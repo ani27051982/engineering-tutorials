@@ -1,0 +1,762 @@
+{
+  "columnOrder" : {
+    "actualRows" : 4,
+    "bestByActualCost" : "IndexScan(orders_user_created)",
+    "chosen" : "IndexScan(orders_user_created)",
+    "estimatedRows" : 3,
+    "plans" : [ {
+      "actualCost" : 22.1,
+      "coldRandomReads" : 5,
+      "coldSequentialReads" : 2,
+      "estimatedCost" : 17.0,
+      "estimatedPages" : 6,
+      "indexEntries" : 4,
+      "pageAccesses" : 7,
+      "plan" : "IndexScan(orders_user_created)",
+      "rows" : 4
+    }, {
+      "actualCost" : 978.0,
+      "coldRandomReads" : 5,
+      "coldSequentialReads" : 583,
+      "estimatedCost" : 964.0,
+      "estimatedPages" : 585,
+      "indexEntries" : 49999,
+      "pageAccesses" : 588,
+      "plan" : "IndexScan(orders_created_user)",
+      "rows" : 4
+    }, {
+      "actualCost" : 4531.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4531.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 4
+    } ],
+    "query" : {
+      "createdAt" : [ 1767225600, 1767725600 ],
+      "userId" : 42
+    }
+  },
+  "covering" : {
+    "allColumns" : {
+      "actualRows" : 8,
+      "bestByActualCost" : "IndexScan(orders_user_created)",
+      "chosen" : "IndexScan(orders_user_created)",
+      "estimatedRows" : 6,
+      "plans" : [ {
+        "actualCost" : 38.1,
+        "coldRandomReads" : 9,
+        "coldSequentialReads" : 2,
+        "estimatedCost" : 30.0,
+        "estimatedPages" : 9,
+        "indexEntries" : 8,
+        "pageAccesses" : 11,
+        "plan" : "IndexScan(orders_user_created)",
+        "rows" : 8
+      }, {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 8
+      } ],
+      "query" : {
+        "userId" : 42
+      }
+    },
+    "indexedColumnsOnly" : {
+      "actualRows" : 8,
+      "bestByActualCost" : "IndexOnlyScan(orders_user_created)",
+      "chosen" : "IndexOnlyScan(orders_user_created)",
+      "estimatedRows" : 6,
+      "plans" : [ {
+        "actualCost" : 6.0,
+        "coldRandomReads" : 1,
+        "coldSequentialReads" : 2,
+        "estimatedCost" : 4.0,
+        "estimatedPages" : 3,
+        "indexEntries" : 8,
+        "pageAccesses" : 3,
+        "plan" : "IndexOnlyScan(orders_user_created)",
+        "rows" : 8
+      }, {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 8
+      } ],
+      "query" : {
+        "userId" : 42
+      },
+      "select" : [ "id", "createdAt", "amount" ]
+    }
+  },
+  "partial" : {
+    "actualRows" : 812,
+    "bestByActualCost" : "IndexScan(orders_pending)",
+    "chosen" : "IndexScan(orders_pending)",
+    "estimatedRows" : 820,
+    "plans" : [ {
+      "actualCost" : 330.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 310,
+      "estimatedCost" : 355.3,
+      "estimatedPages" : 338,
+      "indexEntries" : 812,
+      "pageAccesses" : 822,
+      "plan" : "IndexScan(orders_pending)",
+      "rows" : 812
+    }, {
+      "actualCost" : 604.0,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 421,
+      "estimatedCost" : 650.6,
+      "estimatedPages" : 457,
+      "indexEntries" : 10000,
+      "pageAccesses" : 10119,
+      "plan" : "IndexScan(orders_created_user)",
+      "rows" : 812
+    }, {
+      "actualCost" : 333.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 313,
+      "estimatedCost" : 2897.9,
+      "estimatedPages" : 730,
+      "indexEntries" : 812,
+      "pageAccesses" : 825,
+      "plan" : "IndexScan(orders_status_created)",
+      "rows" : 812
+    }, {
+      "actualCost" : 4531.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4531.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 812
+    }, {
+      "actualCost" : 3249.9,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3104,
+      "estimatedCost" : 11332.5,
+      "estimatedPages" : 2855,
+      "indexEntries" : 7882,
+      "pageAccesses" : 7959,
+      "plan" : "IndexScan(orders_status)",
+      "rows" : 812
+    } ],
+    "query" : {
+      "createdAt" : [ 1767425600, 1767525600 ],
+      "status" : "pending"
+    }
+  },
+  "randomPageCost" : {
+    "randomPageCost1_1" : {
+      "actualRows" : 1979,
+      "bestByActualCost" : "IndexScan(orders_status)",
+      "chosen" : "IndexScan(orders_status)",
+      "estimatedRows" : 2233,
+      "plans" : [ {
+        "actualCost" : 2999.8,
+        "coldRandomReads" : 11,
+        "coldSequentialReads" : 2958,
+        "estimatedCost" : 1793.9,
+        "estimatedPages" : 1604,
+        "indexEntries" : 1979,
+        "pageAccesses" : 2001,
+        "plan" : "IndexScan(orders_status)",
+        "rows" : 1979
+      }, {
+        "actualCost" : 3003.8,
+        "coldRandomReads" : 11,
+        "coldSequentialReads" : 2962,
+        "estimatedCost" : 1797.9,
+        "estimatedPages" : 1608,
+        "indexEntries" : 1979,
+        "pageAccesses" : 2005,
+        "plan" : "IndexScan(orders_status_created)",
+        "rows" : 1979
+      }, {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 1979
+      } ],
+      "query" : {
+        "status" : "cancelled"
+      }
+    },
+    "randomPageCost4" : {
+      "actualRows" : 1979,
+      "bestByActualCost" : "IndexScan(orders_status)",
+      "chosen" : "SeqScan",
+      "estimatedRows" : 2233,
+      "plans" : [ {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 1979
+      }, {
+        "actualCost" : 3031.7,
+        "coldRandomReads" : 11,
+        "coldSequentialReads" : 2958,
+        "estimatedCost" : 6379.5,
+        "estimatedPages" : 1604,
+        "indexEntries" : 1979,
+        "pageAccesses" : 2001,
+        "plan" : "IndexScan(orders_status)",
+        "rows" : 1979
+      }, {
+        "actualCost" : 3035.7,
+        "coldRandomReads" : 11,
+        "coldSequentialReads" : 2962,
+        "estimatedCost" : 6383.5,
+        "estimatedPages" : 1608,
+        "indexEntries" : 1979,
+        "pageAccesses" : 2005,
+        "plan" : "IndexScan(orders_status_created)",
+        "rows" : 1979
+      } ],
+      "query" : {
+        "status" : "cancelled"
+      }
+    }
+  },
+  "selectivityCrossover" : [ {
+    "actualRows" : 102,
+    "bestByActualCost" : "IndexScan(orders_amount)",
+    "chosen" : "IndexScan(orders_amount)",
+    "estimatedRows" : 99,
+    "plans" : [ {
+      "actualCost" : 416.5,
+      "coldRandomReads" : 103,
+      "coldSequentialReads" : 3,
+      "estimatedCost" : 395.7,
+      "estimatedPages" : 101,
+      "indexEntries" : 102,
+      "pageAccesses" : 106,
+      "plan" : "IndexScan(orders_amount)",
+      "rows" : 102
+    }, {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 102
+    } ],
+    "query" : {
+      "amount" : [ 10000, 10100 ]
+    },
+    "share" : 0.001
+  }, {
+    "actualRows" : 1023,
+    "bestByActualCost" : "IndexScan(orders_amount)",
+    "chosen" : "IndexScan(orders_amount)",
+    "estimatedRows" : 982,
+    "plans" : [ {
+      "actualCost" : 4125.3,
+      "coldRandomReads" : 1020,
+      "coldSequentialReads" : 30,
+      "estimatedCost" : 3382.3,
+      "estimatedPages" : 851,
+      "indexEntries" : 1023,
+      "pageAccesses" : 1035,
+      "plan" : "IndexScan(orders_amount)",
+      "rows" : 1023
+    }, {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 1023
+    } ],
+    "query" : {
+      "amount" : [ 10000, 10999 ]
+    },
+    "share" : 0.01
+  }, {
+    "actualRows" : 5032,
+    "bestByActualCost" : "SeqScan",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 4867,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 5032
+    }, {
+      "actualCost" : 20277.5,
+      "coldRandomReads" : 5009,
+      "coldSequentialReads" : 166,
+      "estimatedCost" : 9811.0,
+      "estimatedPages" : 2470,
+      "indexEntries" : 5032,
+      "pageAccesses" : 5082,
+      "plan" : "IndexScan(orders_amount)",
+      "rows" : 5032
+    } ],
+    "query" : {
+      "amount" : [ 10000, 14995 ]
+    },
+    "share" : 0.05
+  }, {
+    "actualRows" : 19853,
+    "bestByActualCost" : "SeqScan",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 19449,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 19853
+    }, {
+      "actualCost" : 79993.8,
+      "coldRandomReads" : 19764,
+      "coldSequentialReads" : 640,
+      "estimatedCost" : 12581.5,
+      "estimatedPages" : 3212,
+      "indexEntries" : 19853,
+      "pageAccesses" : 20043,
+      "plan" : "IndexScan(orders_amount)",
+      "rows" : 19853
+    } ],
+    "query" : {
+      "amount" : [ 10000, 29980 ]
+    },
+    "share" : 0.2
+  }, {
+    "actualRows" : 49833,
+    "bestByActualCost" : "SeqScan",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 50890,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 49833
+    }, {
+      "actualCost" : 200676.5,
+      "coldRandomReads" : 49607,
+      "coldSequentialReads" : 1501,
+      "estimatedCost" : 13370.0,
+      "estimatedPages" : 3514,
+      "indexEntries" : 49833,
+      "pageAccesses" : 50306,
+      "plan" : "IndexScan(orders_amount)",
+      "rows" : 49833
+    } ],
+    "query" : {
+      "amount" : [ 10000, 59950 ]
+    },
+    "share" : 0.5
+  } ],
+  "statusEquality" : [ {
+    "actualRows" : 70146,
+    "bestByActualCost" : "SeqScan",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 70233,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 70146
+    }, {
+      "actualCost" : 4753.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3693,
+      "estimatedCost" : 13844.4,
+      "estimatedPages" : 3697,
+      "indexEntries" : 70146,
+      "pageAccesses" : 70810,
+      "plan" : "IndexScan(orders_status)",
+      "rows" : 70146
+    }, {
+      "actualCost" : 4907.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3847,
+      "estimatedCost" : 13997.4,
+      "estimatedPages" : 3850,
+      "indexEntries" : 70146,
+      "pageAccesses" : 70964,
+      "plan" : "IndexScan(orders_status_created)",
+      "rows" : 70146
+    } ],
+    "query" : {
+      "status" : "paid"
+    }
+  }, {
+    "actualRows" : 19993,
+    "bestByActualCost" : "IndexScan(orders_status)",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 19967,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 19993
+    }, {
+      "actualCost" : 3528.9,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3221,
+      "estimatedCost" : 12598.7,
+      "estimatedPages" : 3218,
+      "indexEntries" : 19993,
+      "pageAccesses" : 20185,
+      "plan" : "IndexScan(orders_status)",
+      "rows" : 19993
+    }, {
+      "actualCost" : 3572.9,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3265,
+      "estimatedCost" : 12642.7,
+      "estimatedPages" : 3262,
+      "indexEntries" : 19993,
+      "pageAccesses" : 20229,
+      "plan" : "IndexScan(orders_status_created)",
+      "rows" : 19993
+    } ],
+    "query" : {
+      "status" : "shipped"
+    }
+  }, {
+    "actualRows" : 7882,
+    "bestByActualCost" : "IndexScan(orders_pending)",
+    "chosen" : "IndexScan(orders_pending)",
+    "estimatedRows" : 7567,
+    "plans" : [ {
+      "actualCost" : 3229.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3103,
+      "estimatedCost" : 3222.5,
+      "estimatedPages" : 3104,
+      "indexEntries" : 7882,
+      "pageAccesses" : 7958,
+      "plan" : "IndexScan(orders_pending)",
+      "rows" : 7882
+    }, {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 7882
+    }, {
+      "actualCost" : 3230.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3104,
+      "estimatedCost" : 11313.6,
+      "estimatedPages" : 2855,
+      "indexEntries" : 7882,
+      "pageAccesses" : 7959,
+      "plan" : "IndexScan(orders_status)",
+      "rows" : 7882
+    }, {
+      "actualCost" : 3247.2,
+      "coldRandomReads" : 2,
+      "coldSequentialReads" : 3121,
+      "estimatedCost" : 11330.6,
+      "estimatedPages" : 2872,
+      "indexEntries" : 7882,
+      "pageAccesses" : 7976,
+      "plan" : "IndexScan(orders_status_created)",
+      "rows" : 7882
+    } ],
+    "query" : {
+      "status" : "pending"
+    }
+  }, {
+    "actualRows" : 1979,
+    "bestByActualCost" : "IndexScan(orders_status)",
+    "chosen" : "SeqScan",
+    "estimatedRows" : 2233,
+    "plans" : [ {
+      "actualCost" : 4281.0,
+      "coldRandomReads" : 0,
+      "coldSequentialReads" : 3031,
+      "estimatedCost" : 4281.0,
+      "estimatedPages" : 3031,
+      "indexEntries" : 0,
+      "pageAccesses" : 3031,
+      "plan" : "SeqScan",
+      "rows" : 1979
+    }, {
+      "actualCost" : 3031.7,
+      "coldRandomReads" : 11,
+      "coldSequentialReads" : 2958,
+      "estimatedCost" : 6379.5,
+      "estimatedPages" : 1604,
+      "indexEntries" : 1979,
+      "pageAccesses" : 2001,
+      "plan" : "IndexScan(orders_status)",
+      "rows" : 1979
+    }, {
+      "actualCost" : 3035.7,
+      "coldRandomReads" : 11,
+      "coldSequentialReads" : 2962,
+      "estimatedCost" : 6383.5,
+      "estimatedPages" : 1608,
+      "indexEntries" : 1979,
+      "pageAccesses" : 2005,
+      "plan" : "IndexScan(orders_status_created)",
+      "rows" : 1979
+    } ],
+    "query" : {
+      "status" : "cancelled"
+    }
+  } ],
+  "table" : {
+    "heapPages" : 3031,
+    "indexes" : [ {
+      "columns" : [ "id" ],
+      "entries" : 100000,
+      "height" : 3,
+      "leafPages" : 715,
+      "name" : "orders_pkey",
+      "primary" : true
+    }, {
+      "columns" : [ "userId", "createdAt" ],
+      "entries" : 100000,
+      "height" : 3,
+      "include" : [ "amount" ],
+      "leafPages" : 1389,
+      "name" : "orders_user_created"
+    }, {
+      "columns" : [ "createdAt", "userId" ],
+      "entries" : 100000,
+      "height" : 3,
+      "leafPages" : 1163,
+      "name" : "orders_created_user"
+    }, {
+      "columns" : [ "status" ],
+      "entries" : 100000,
+      "height" : 3,
+      "leafPages" : 944,
+      "name" : "orders_status"
+    }, {
+      "columns" : [ "status", "createdAt" ],
+      "entries" : 100000,
+      "height" : 3,
+      "leafPages" : 1163,
+      "name" : "orders_status_created"
+    }, {
+      "columns" : [ "createdAt" ],
+      "entries" : 7882,
+      "height" : 2,
+      "leafPages" : 75,
+      "name" : "orders_pending",
+      "where" : {
+        "status" : "pending"
+      }
+    }, {
+      "columns" : [ "amount" ],
+      "entries" : 100000,
+      "height" : 3,
+      "leafPages" : 944,
+      "name" : "orders_amount"
+    } ],
+    "rows" : 100000,
+    "rowsPerPage" : 33
+  },
+  "withoutStatistics" : {
+    "narrowRangeAnalyzed" : {
+      "actualRows" : 102,
+      "bestByActualCost" : "IndexScan(orders_amount)",
+      "chosen" : "IndexScan(orders_amount)",
+      "estimatedRows" : 99,
+      "plans" : [ {
+        "actualCost" : 416.5,
+        "coldRandomReads" : 103,
+        "coldSequentialReads" : 3,
+        "estimatedCost" : 395.7,
+        "estimatedPages" : 101,
+        "indexEntries" : 102,
+        "pageAccesses" : 106,
+        "plan" : "IndexScan(orders_amount)",
+        "rows" : 102
+      }, {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 102
+      } ],
+      "query" : {
+        "amount" : [ 10000, 10100 ]
+      }
+    },
+    "narrowRangeNeverAnalyzed" : {
+      "actualRows" : 102,
+      "bestByActualCost" : "IndexScan(orders_amount)",
+      "chosen" : "SeqScan",
+      "estimatedRows" : 33333,
+      "plans" : [ {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 102
+      }, {
+        "actualCost" : 416.5,
+        "coldRandomReads" : 103,
+        "coldSequentialReads" : 3,
+        "estimatedCost" : 12941.8,
+        "estimatedPages" : 3348,
+        "indexEntries" : 102,
+        "pageAccesses" : 106,
+        "plan" : "IndexScan(orders_amount)",
+        "rows" : 102
+      } ],
+      "query" : {
+        "amount" : [ 10000, 10100 ]
+      }
+    },
+    "paidAnalyzed" : {
+      "actualRows" : 70146,
+      "bestByActualCost" : "SeqScan",
+      "chosen" : "SeqScan",
+      "estimatedRows" : 70233,
+      "plans" : [ {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 70146
+      }, {
+        "actualCost" : 4753.2,
+        "coldRandomReads" : 2,
+        "coldSequentialReads" : 3693,
+        "estimatedCost" : 13844.4,
+        "estimatedPages" : 3697,
+        "indexEntries" : 70146,
+        "pageAccesses" : 70810,
+        "plan" : "IndexScan(orders_status)",
+        "rows" : 70146
+      }, {
+        "actualCost" : 4907.2,
+        "coldRandomReads" : 2,
+        "coldSequentialReads" : 3847,
+        "estimatedCost" : 13997.4,
+        "estimatedPages" : 3850,
+        "indexEntries" : 70146,
+        "pageAccesses" : 70964,
+        "plan" : "IndexScan(orders_status_created)",
+        "rows" : 70146
+      } ],
+      "query" : {
+        "status" : "paid"
+      }
+    },
+    "paidNeverAnalyzed" : {
+      "actualRows" : 70146,
+      "bestByActualCost" : "SeqScan",
+      "chosen" : "IndexScan(orders_status)",
+      "estimatedRows" : 500,
+      "plans" : [ {
+        "actualCost" : 4753.2,
+        "coldRandomReads" : 2,
+        "coldSequentialReads" : 3693,
+        "estimatedCost" : 1859.2,
+        "estimatedPages" : 468,
+        "indexEntries" : 70146,
+        "pageAccesses" : 70810,
+        "plan" : "IndexScan(orders_status)",
+        "rows" : 70146
+      }, {
+        "actualCost" : 4907.2,
+        "coldRandomReads" : 2,
+        "coldSequentialReads" : 3847,
+        "estimatedCost" : 1860.2,
+        "estimatedPages" : 469,
+        "indexEntries" : 70146,
+        "pageAccesses" : 70964,
+        "plan" : "IndexScan(orders_status_created)",
+        "rows" : 70146
+      }, {
+        "actualCost" : 4281.0,
+        "coldRandomReads" : 0,
+        "coldSequentialReads" : 3031,
+        "estimatedCost" : 4281.0,
+        "estimatedPages" : 3031,
+        "indexEntries" : 0,
+        "pageAccesses" : 3031,
+        "plan" : "SeqScan",
+        "rows" : 70146
+      } ],
+      "query" : {
+        "status" : "paid"
+      }
+    }
+  }
+}

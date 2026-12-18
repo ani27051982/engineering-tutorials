@@ -1,0 +1,329 @@
+{
+  "block_for": [
+    {
+      "cl": "one",
+      "eu_west": 1,
+      "us_east": 1
+    },
+    {
+      "cl": "local_quorum",
+      "eu_west": 2,
+      "us_east": 2
+    },
+    {
+      "cl": "quorum",
+      "eu_west": 3,
+      "us_east": 3
+    },
+    {
+      "cl": "all",
+      "eu_west": 5,
+      "us_east": 5
+    }
+  ],
+  "n": 5,
+  "pairs": [
+    {
+      "guaranteed": true,
+      "read": "quorum in eu-west",
+      "write": "quorum in us-east"
+    },
+    {
+      "guaranteed": true,
+      "read": "one in eu-west",
+      "write": "all in us-east"
+    },
+    {
+      "guaranteed": true,
+      "read": "all in us-east",
+      "write": "one in eu-west"
+    },
+    {
+      "guaranteed": true,
+      "read": "local_quorum in us-east",
+      "write": "local_quorum in us-east"
+    },
+    {
+      "guaranteed": true,
+      "read": "local_quorum in eu-west",
+      "write": "local_quorum in eu-west"
+    },
+    {
+      "guaranteed": false,
+      "read": "local_quorum in eu-west",
+      "read_from": [
+        "b0",
+        "b1"
+      ],
+      "write": "local_quorum in us-east",
+      "written_on": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "guaranteed": false,
+      "read": "local_quorum in eu-west",
+      "read_from": [
+        "b0",
+        "b1"
+      ],
+      "write": "quorum in us-east",
+      "written_on": [
+        "a0",
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "guaranteed": false,
+      "read": "quorum in us-east",
+      "read_from": [
+        "a1",
+        "a2",
+        "b0"
+      ],
+      "write": "one in us-east",
+      "written_on": [
+        "a0"
+      ]
+    }
+  ],
+  "r_w_table": [
+    {
+      "overlap_pct": 20.0,
+      "overlapping": 5,
+      "pairs": 25,
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "w": 1
+    },
+    {
+      "overlap_pct": 40.0,
+      "overlapping": 20,
+      "pairs": 50,
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "w": 2
+    },
+    {
+      "overlap_pct": 60.0,
+      "overlapping": 30,
+      "pairs": 50,
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "w": 3
+    },
+    {
+      "overlap_pct": 80.0,
+      "overlapping": 20,
+      "pairs": 25,
+      "r": 1,
+      "r_plus_w_gt_n": false,
+      "w": 4
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 5,
+      "pairs": 5,
+      "r": 1,
+      "r_plus_w_gt_n": true,
+      "w": 5
+    },
+    {
+      "overlap_pct": 40.0,
+      "overlapping": 20,
+      "pairs": 50,
+      "r": 2,
+      "r_plus_w_gt_n": false,
+      "w": 1
+    },
+    {
+      "overlap_pct": 70.0,
+      "overlapping": 70,
+      "pairs": 100,
+      "r": 2,
+      "r_plus_w_gt_n": false,
+      "w": 2
+    },
+    {
+      "overlap_pct": 90.0,
+      "overlapping": 90,
+      "pairs": 100,
+      "r": 2,
+      "r_plus_w_gt_n": false,
+      "w": 3
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 50,
+      "pairs": 50,
+      "r": 2,
+      "r_plus_w_gt_n": true,
+      "w": 4
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 10,
+      "pairs": 10,
+      "r": 2,
+      "r_plus_w_gt_n": true,
+      "w": 5
+    },
+    {
+      "overlap_pct": 60.0,
+      "overlapping": 30,
+      "pairs": 50,
+      "r": 3,
+      "r_plus_w_gt_n": false,
+      "w": 1
+    },
+    {
+      "overlap_pct": 90.0,
+      "overlapping": 90,
+      "pairs": 100,
+      "r": 3,
+      "r_plus_w_gt_n": false,
+      "w": 2
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 100,
+      "pairs": 100,
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "w": 3
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 50,
+      "pairs": 50,
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "w": 4
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 10,
+      "pairs": 10,
+      "r": 3,
+      "r_plus_w_gt_n": true,
+      "w": 5
+    },
+    {
+      "overlap_pct": 80.0,
+      "overlapping": 20,
+      "pairs": 25,
+      "r": 4,
+      "r_plus_w_gt_n": false,
+      "w": 1
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 50,
+      "pairs": 50,
+      "r": 4,
+      "r_plus_w_gt_n": true,
+      "w": 2
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 50,
+      "pairs": 50,
+      "r": 4,
+      "r_plus_w_gt_n": true,
+      "w": 3
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 25,
+      "pairs": 25,
+      "r": 4,
+      "r_plus_w_gt_n": true,
+      "w": 4
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 5,
+      "pairs": 5,
+      "r": 4,
+      "r_plus_w_gt_n": true,
+      "w": 5
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 5,
+      "pairs": 5,
+      "r": 5,
+      "r_plus_w_gt_n": true,
+      "w": 1
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 10,
+      "pairs": 10,
+      "r": 5,
+      "r_plus_w_gt_n": true,
+      "w": 2
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 10,
+      "pairs": 10,
+      "r": 5,
+      "r_plus_w_gt_n": true,
+      "w": 3
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 5,
+      "pairs": 5,
+      "r": 5,
+      "r_plus_w_gt_n": true,
+      "w": 4
+    },
+    {
+      "overlap_pct": 100.0,
+      "overlapping": 1,
+      "pairs": 1,
+      "r": 5,
+      "r_plus_w_gt_n": true,
+      "w": 5
+    }
+  ],
+  "rf": {
+    "eu_west": 2,
+    "us_east": 3
+  },
+  "runs": [
+    {
+      "case": "LOCAL_QUORUM write in us-east, LOCAL_QUORUM read in eu-west 10 ms later",
+      "read_ms": 1.58,
+      "read_value": "v1",
+      "stale": true,
+      "write_ms": 1.73
+    },
+    {
+      "case": "LOCAL_QUORUM write in us-east, LOCAL_QUORUM read in eu-west 100 ms later",
+      "read_ms": 1.26,
+      "read_value": "v2",
+      "stale": false,
+      "write_ms": 1.73
+    },
+    {
+      "case": "QUORUM write in us-east, QUORUM read in eu-west 10 ms later",
+      "read_ms": 72.99,
+      "read_value": "v2",
+      "stale": false,
+      "write_ms": 1.73
+    },
+    {
+      "case": "ONE write in eu-west during a partition, ONE read in us-east",
+      "quorum_read_value": "v1",
+      "read_ms": 0.87,
+      "read_value": "v1",
+      "stale": true,
+      "write_ms": 0.53
+    }
+  ]
+}

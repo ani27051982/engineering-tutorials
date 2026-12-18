@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1340" viewBox="0 0 1800 1340" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the index structures behave, measured in pages">
+<title>How the index structures behave, measured in pages</title>
+<rect x="0" y="0" width="1800" height="1340" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the index structures behave, measured in pages</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Each panel is one worked example; the numbers are page accesses counted by the buffer pool, from the golden files.</text>
+<rect x="20" y="140" width="870" height="590" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. B+ tree vs LSM tree, same workload (btree_vs_lsm.json)</text>
+<text x="40" y="196" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write amplification (bytes written per byte inserted)</text>
+<text x="50" y="227" font-size="15" fill="#1f2937" xml:space="preserve">B+ tree</text>
+<rect x="220" y="210" width="420" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="648" y="227" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">21.56</text>
+<text x="50" y="257" font-size="15" fill="#1f2937" xml:space="preserve">LSM levelled</text>
+<rect x="220" y="240" width="123.5" height="24" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="351.5" y="257" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">6.34</text>
+<text x="50" y="287" font-size="15" fill="#1f2937" xml:space="preserve">LSM tiered</text>
+<rect x="220" y="270" width="57.1" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="285.1" y="287" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2.93</text>
+<text x="40" y="322" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">pages read per point lookup</text>
+<text x="50" y="353" font-size="15" fill="#1f2937" xml:space="preserve">B+ tree</text>
+<rect x="220" y="336" width="420" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="648" y="353" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">3</text>
+<text x="50" y="383" font-size="15" fill="#1f2937" xml:space="preserve">LSM levelled</text>
+<rect x="220" y="366" width="109.2" height="24" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="337.2" y="383" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">0.78</text>
+<text x="50" y="413" font-size="15" fill="#1f2937" xml:space="preserve">LSM tiered</text>
+<rect x="220" y="396" width="112" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="340" y="413" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.8</text>
+<text x="40" y="448" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">space amplification (bytes on disk per live byte)</text>
+<text x="50" y="479" font-size="15" fill="#1f2937" xml:space="preserve">B+ tree</text>
+<rect x="220" y="462" width="376.2" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="604.2" y="479" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">1.63</text>
+<text x="50" y="509" font-size="15" fill="#1f2937" xml:space="preserve">LSM levelled</text>
+<rect x="220" y="492" width="279.2" height="24" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="507.2" y="509" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">1.21</text>
+<text x="50" y="539" font-size="15" fill="#1f2937" xml:space="preserve">LSM tiered</text>
+<rect x="220" y="522" width="420" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="648" y="539" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">1.82</text>
+<text x="40" y="574" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100,000 inserts: how full the B+ tree leaves end up</text>
+<text x="50" y="605" font-size="15" fill="#1f2937" xml:space="preserve">increasing, append split</text>
+<rect x="280" y="588" width="267.6" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="555.6" y="605" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">89% full, 3,031 leaves</text>
+<text x="50" y="635" font-size="15" fill="#1f2937" xml:space="preserve">increasing, 50/50 split</text>
+<rect x="280" y="618" width="154.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="442.2" y="635" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">51% full, 5,263 leaves</text>
+<text x="50" y="665" font-size="15" fill="#1f2937" xml:space="preserve">random keys</text>
+<rect x="280" y="648" width="206.4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="494.4" y="665" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">69% full, 3,930 leaves</text>
+<rect x="910" y="140" width="870" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Column order, covering and partial indexes (composite_and_covering.json)</text>
+<text x="930" y="196" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">WHERE userId = 42 AND createdAt in a 5-day range (4 rows): equality column first, range column</text>
+<text x="930" y="218" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">last</text>
+<text x="940" y="243" font-size="15" fill="#1f2937" xml:space="preserve">(userId, createdAt)</text>
+<rect x="1140" y="226" width="4" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1152" y="243" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7 pages, 4 entries</text>
+<text x="940" y="273" font-size="15" fill="#1f2937" xml:space="preserve">(createdAt, userId)</text>
+<rect x="1140" y="256" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1478" y="273" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">588 pages, 49,999 entries</text>
+<text x="930" y="314" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">WHERE userId = 42 (8 rows): include amount so the index covers the query</text>
+<text x="940" y="339" font-size="15" fill="#1f2937" xml:space="preserve">SELECT * (heap fetch)</text>
+<rect x="1140" y="322" width="330" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1478" y="339" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">IndexScan, 11 pages</text>
+<text x="940" y="369" font-size="15" fill="#1f2937" xml:space="preserve">id, createdAt, amount</text>
+<rect x="1140" y="352" width="90" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1238" y="369" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">IndexOnlyScan, 3 pages</text>
+<text x="930" y="410" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Pending orders in a range (812 rows): a partial index holds only the rows its WHERE matches</text>
+<text x="940" y="435" font-size="15" fill="#1f2937" xml:space="preserve">orders_pending (partial)</text>
+<rect x="1140" y="418" width="21.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1169.3" y="435" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7,882 entries, 75 leaves</text>
+<text x="940" y="465" font-size="15" fill="#1f2937" xml:space="preserve">(status, createdAt)</text>
+<rect x="1140" y="448" width="330" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1478" y="465" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">100,000 entries, 1,163 leaves</text>
+<text x="930" y="502" font-size="15" fill="#4b5563" xml:space="preserve">Both read about 822 pages here, but the partial index is 15x smaller to keep in memory and to update; the</text>
+<text x="930" y="524" font-size="15" fill="#4b5563" xml:space="preserve">planner estimated 2897.9 vs 355.3.</text>
+<text x="930" y="560" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Rules the numbers back</text>
+<text x="940" y="588" font-size="15" fill="#1f2937" xml:space="preserve">1. Equality columns first, the range column last: the range then reads one contiguous slice.</text>
+<text x="940" y="614" font-size="15" fill="#1f2937" xml:space="preserve">2. Include the columns a hot query selects, and it never touches the heap.</text>
+<text x="940" y="640" font-size="15" fill="#1f2937" xml:space="preserve">3. Index only the rows you query (WHERE status = pending): smaller, cheaper to write.</text>
+<text x="940" y="666" font-size="15" fill="#1f2937" xml:space="preserve">4. An index on a column most rows share is not used: status = paid matches 70% of rows, so the planner</text>
+<text x="940" y="688" font-size="15" fill="#1f2937" xml:space="preserve">scans.</text>
+<rect x="20" y="760" width="870" height="490" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="788" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. When the planner prefers a full scan (selectivityCrossover)</text>
+<text x="40" y="816" font-size="15" fill="#4b5563" xml:space="preserve">WHERE amount BETWEEN ... on 100,000 rows in 3,031 heap pages. Actual cost of each plan, in the planner's</text>
+<text x="40" y="838" font-size="15" fill="#4b5563" xml:space="preserve">units, after running it on a cold cache:</text>
+<text x="40" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">share of rows</text>
+<text x="190" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">rows</text>
+<text x="290" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">chosen</text>
+<text x="510" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">index scan</text>
+<text x="650" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">full scan</text>
+<text x="780" y="866" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">right?</text>
+<text x="40" y="898" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">0.1%</text>
+<text x="190" y="898" font-size="15" fill="#1f2937" xml:space="preserve">102</text>
+<text x="290" y="898" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">index scan</text>
+<text x="510" y="898" font-size="15" fill="#1f2937" xml:space="preserve">416</text>
+<text x="650" y="898" font-size="15" fill="#1f2937" xml:space="preserve">4,281</text>
+<text x="780" y="898" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="40" y="928" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1.0%</text>
+<text x="190" y="928" font-size="15" fill="#1f2937" xml:space="preserve">1,023</text>
+<text x="290" y="928" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">index scan</text>
+<text x="510" y="928" font-size="15" fill="#1f2937" xml:space="preserve">4,125</text>
+<text x="650" y="928" font-size="15" fill="#1f2937" xml:space="preserve">4,281</text>
+<text x="780" y="928" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="40" y="958" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">5.0%</text>
+<text x="190" y="958" font-size="15" fill="#1f2937" xml:space="preserve">5,032</text>
+<text x="290" y="958" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">full scan</text>
+<text x="510" y="958" font-size="15" fill="#1f2937" xml:space="preserve">20,278</text>
+<text x="650" y="958" font-size="15" fill="#1f2937" xml:space="preserve">4,281</text>
+<text x="780" y="958" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="40" y="988" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">20.0%</text>
+<text x="190" y="988" font-size="15" fill="#1f2937" xml:space="preserve">19,853</text>
+<text x="290" y="988" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">full scan</text>
+<text x="510" y="988" font-size="15" fill="#1f2937" xml:space="preserve">79,994</text>
+<text x="650" y="988" font-size="15" fill="#1f2937" xml:space="preserve">4,281</text>
+<text x="780" y="988" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="40" y="1018" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">50.0%</text>
+<text x="190" y="1018" font-size="15" fill="#1f2937" xml:space="preserve">49,833</text>
+<text x="290" y="1018" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">full scan</text>
+<text x="510" y="1018" font-size="15" fill="#1f2937" xml:space="preserve">200,676</text>
+<text x="650" y="1018" font-size="15" fill="#1f2937" xml:space="preserve">4,281</text>
+<text x="780" y="1018" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">yes</text>
+<text x="40" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">Random heap reads cost 4x a sequential page, so past a few percent of the rows the full scan wins.</text>
+<text x="40" y="1086" font-size="15" fill="#4b5563" xml:space="preserve">Without ANALYZE the planner guesses: status = paid is estimated at 500 rows (really 70,146) and it picks the</text>
+<text x="40" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">index; a narrow amount range is guessed at 33,333 rows (really 102) and it scans the table.</text>
+<text x="40" y="1140" font-size="15" fill="#4b5563" xml:space="preserve">status = cancelled (1,979 rows): random_page_cost 4 picks the full scan, 1.1 (an SSD) picks the index, which</text>
+<text x="40" y="1162" font-size="15" fill="#4b5563" xml:space="preserve">really is cheaper (3,000 vs 4,281).</text>
+<text x="40" y="1190" font-size="15" fill="#4b5563" xml:space="preserve">status = shipped: the planner still scans, though the index costs 3,529: its heap fetches come in id order, so</text>
+<text x="40" y="1212" font-size="15" fill="#4b5563" xml:space="preserve">read-ahead makes them nearly sequential (a bitmap scan's trick).</text>
+<rect x="910" y="760" width="870" height="490" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="788" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Index writes, online builds and bloat (write_cost_and_builds.json)</text>
+<text x="930" y="816" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Pages touched per insert, by secondary indexes</text>
+<text x="940" y="847" font-size="15" fill="#1f2937" xml:space="preserve">0 indexes</text>
+<rect x="1060" y="830" width="45.7" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1113.7" y="847" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">3.92 pages, 0.05 written</text>
+<text x="940" y="877" font-size="15" fill="#1f2937" xml:space="preserve">1 index</text>
+<rect x="1060" y="860" width="81.7" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1149.7" y="877" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">7 pages, 0.85 written</text>
+<text x="940" y="907" font-size="15" fill="#1f2937" xml:space="preserve">3 indexes</text>
+<rect x="1060" y="890" width="152.6" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1220.6" y="907" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">13.08 pages, 1.57 written</text>
+<text x="940" y="937" font-size="15" fill="#1f2937" xml:space="preserve">8 indexes</text>
+<rect x="1060" y="920" width="330" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1398" y="937" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">28.28 pages, 3.52 written</text>
+<text x="930" y="976" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Build an index on 50,000 rows while 10,000 inserts/s arrive</text>
+<text x="940" y="1007" font-size="15" fill="#1f2937" xml:space="preserve">blocking build</text>
+<rect x="1100" y="990" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1438" y="1007" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">inserts wait up to 74.102 ms</text>
+<text x="940" y="1037" font-size="15" fill="#1f2937" xml:space="preserve">online build</text>
+<rect x="1100" y="1020" width="28.1" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1136.1" y="1037" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">up to 6.31 ms</text>
+<text x="930" y="1068" font-size="15" fill="#1f2937" xml:space="preserve">Online: 100 batches, 7,625 concurrent changes logged and applied in 16 catch-up steps; verify passes.</text>
+<text x="930" y="1094" font-size="15" fill="#dc2626" xml:space="preserve">Without the catch-up: the index is missing 6006 rows and has 274 entries for rows that are gone.</text>
+<text x="930" y="1128" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Delete 90% of the rows, then REINDEX</text>
+<text x="940" y="1159" font-size="15" fill="#1f2937" xml:space="preserve">empty pages only: 9% full</text>
+<rect x="1190" y="1142" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1528" y="1159" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">472 leaves</text>
+<text x="940" y="1189" font-size="15" fill="#1f2937" xml:space="preserve">merge below 40%: 49% full</text>
+<rect x="1190" y="1172" width="59.4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1257.4" y="1189" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">85 leaves</text>
+<text x="940" y="1219" font-size="15" fill="#1f2937" xml:space="preserve">after REINDEX: 89% full</text>
+<rect x="1190" y="1202" width="32.9" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1230.9" y="1219" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">47 leaves</text>
+<rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1289" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">B+ tree</text>
+<rect x="281.8" y="1289" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="323.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">LSM levelled</text>
+<rect x="466.9" y="1289" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="508.9" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">better choice</text>
+<rect x="658" y="1289" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="700" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">cost or middle ground</text>
+<rect x="928" y="1289" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="970" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">bug or worst case</text>
+<rect x="1160.8" y="1289" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1202.8" y="1306" font-size="18" fill="#4b5563" xml:space="preserve">planner</text>
+</svg>

@@ -1,0 +1,226 @@
+{
+  "document_size": {
+    "bytes_per_embedded_order": 172,
+    "day_limit_reached": 70,
+    "largest_document": {
+      "bytes": 576,
+      "id": "products/p0001"
+    },
+    "limit_bytes": 16384,
+    "orders_embedded_before_limit": 95,
+    "product": "p0000",
+    "product_doc_bytes_all_reviews_embedded": 5869,
+    "product_doc_bytes_subset": 565,
+    "product_reviews": 74,
+    "reviews_until_limit": 236,
+    "user": "u0000",
+    "user_orders": 125
+  },
+  "hot_partition": {
+    "partition_write_limit_per_s": 1000,
+    "runs": [
+      {
+        "design": "feed in one partition per day, GSI by category",
+        "feed_max_writes_per_s": 3000,
+        "feed_partitions": 1,
+        "gsi_max_writes_per_s": 1525,
+        "gsi_shards": 1,
+        "hottest_node_share_16": 0.171,
+        "hottest_partition": "DAY#90",
+        "hottest_partition_share": 0.112,
+        "hottest_partition_writes_per_s": 3000,
+        "orders": 3000,
+        "report_feed": "single",
+        "report_reads": 4500,
+        "report_round_trips": 91,
+        "throttled_writes": 2525,
+        "top_partitions": [
+          [
+            "DAY#90",
+            3000
+          ],
+          [
+            "GSI1#CAT#books",
+            1525
+          ],
+          [
+            "GSI1#CAT#electronics",
+            985
+          ]
+        ],
+        "top_sellers_round_trips": 1,
+        "writes": 26764
+      },
+      {
+        "design": "feed write-sharded x8, GSI by category",
+        "feed_max_writes_per_s": 398,
+        "feed_partitions": 8,
+        "gsi_max_writes_per_s": 1525,
+        "gsi_shards": 1,
+        "hottest_node_share_16": 0.127,
+        "hottest_partition": "GSI1#CAT#books",
+        "hottest_partition_share": 0.057,
+        "hottest_partition_writes_per_s": 1525,
+        "orders": 3000,
+        "report_feed": "sharded",
+        "report_reads": 4500,
+        "report_round_trips": 728,
+        "throttled_writes": 525,
+        "top_partitions": [
+          [
+            "GSI1#CAT#books",
+            1525
+          ],
+          [
+            "GSI1#CAT#electronics",
+            985
+          ],
+          [
+            "BUYERS#p0000",
+            954
+          ]
+        ],
+        "top_sellers_round_trips": 1,
+        "writes": 26764
+      },
+      {
+        "design": "feed x8 and GSI write-sharded x4 (default)",
+        "feed_max_writes_per_s": 398,
+        "feed_partitions": 8,
+        "gsi_max_writes_per_s": 1223,
+        "gsi_shards": 4,
+        "hottest_node_share_16": 0.117,
+        "hottest_partition": "GSI1#CAT#books#2",
+        "hottest_partition_share": 0.046,
+        "hottest_partition_writes_per_s": 1223,
+        "orders": 3000,
+        "report_feed": "sharded",
+        "report_reads": 4500,
+        "report_round_trips": 728,
+        "throttled_writes": 223,
+        "top_partitions": [
+          [
+            "GSI1#CAT#books#2",
+            1223
+          ],
+          [
+            "BUYERS#p0000",
+            954
+          ],
+          [
+            "PRODUCT#p0000",
+            954
+          ]
+        ],
+        "top_sellers_round_trips": 4,
+        "writes": 26764
+      },
+      {
+        "design": "no feed, reports scan the table",
+        "feed_max_writes_per_s": 0,
+        "feed_partitions": 0,
+        "gsi_max_writes_per_s": 1223,
+        "gsi_shards": 4,
+        "hottest_node_share_16": 0.115,
+        "hottest_partition": "GSI1#CAT#books#2",
+        "hottest_partition_share": 0.051,
+        "hottest_partition_writes_per_s": 1223,
+        "orders": 3000,
+        "report_feed": "scan",
+        "report_reads": 14458,
+        "report_round_trips": 15,
+        "throttled_writes": 223,
+        "top_partitions": [
+          [
+            "GSI1#CAT#books#2",
+            1223
+          ],
+          [
+            "BUYERS#p0000",
+            954
+          ],
+          [
+            "PRODUCT#p0000",
+            954
+          ]
+        ],
+        "top_sellers_round_trips": 4,
+        "writes": 23764
+      }
+    ]
+  },
+  "rebalance": [
+    {
+      "from_nodes": 4,
+      "ideal": 0.2,
+      "mod_n_moved": 0.824,
+      "ring_moved": 0.221,
+      "to_nodes": 5
+    },
+    {
+      "from_nodes": 16,
+      "ideal": 0.059,
+      "mod_n_moved": 0.95,
+      "ring_moved": 0.038,
+      "to_nodes": 17
+    }
+  ],
+  "sharded_sql": [
+    {
+      "busiest_shard_orders": 616,
+      "order_history_shards_contacted_mean": 3.26,
+      "orders_per_shard_max_over_mean": 1.64,
+      "orders_placed": 400,
+      "per_shard_top_n_merge": {
+        "correct": false,
+        "correct_units": [
+          255,
+          60,
+          41,
+          33,
+          29
+        ],
+        "units": [
+          255,
+          60,
+          41,
+          28,
+          25
+        ]
+      },
+      "shards": 4,
+      "top_sellers_correct": true,
+      "top_sellers_round_trips": 8,
+      "top_sellers_shards_contacted": 4,
+      "two_phase_commit_share": 0.895
+    },
+    {
+      "busiest_shard_orders": 249,
+      "order_history_shards_contacted_mean": 5.83,
+      "orders_per_shard_max_over_mean": 2.66,
+      "orders_placed": 400,
+      "per_shard_top_n_merge": {
+        "correct": false,
+        "correct_units": [
+          255,
+          60,
+          41,
+          33,
+          29
+        ],
+        "units": [
+          255,
+          57,
+          37,
+          28,
+          25
+        ]
+      },
+      "shards": 16,
+      "top_sellers_correct": true,
+      "top_sellers_round_trips": 32,
+      "top_sellers_shards_contacted": 16,
+      "two_phase_commit_share": 0.98
+    }
+  ]
+}

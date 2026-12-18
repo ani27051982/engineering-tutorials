@@ -1,0 +1,88 @@
+{
+  "note_on_trace": "lines for each flush, each acknowledged write and each refused write are left out",
+  "rows": [
+    {
+      "mode": "async",
+      "fencing": true,
+      "acked_by_old_primary": 360,
+      "refused_by_old_primary": 240,
+      "timed_out_on_old_primary": 0,
+      "acked_after_semisync_fell_back": 0,
+      "acked_by_old_after_new_elected": 0,
+      "acked_writes_lost": 360,
+      "last_old_ack_ms": 1798.5,
+      "new_primary_writes_from_ms": 2050
+    },
+    {
+      "mode": "semisync",
+      "fencing": true,
+      "acked_by_old_primary": 360,
+      "refused_by_old_primary": 240,
+      "timed_out_on_old_primary": 0,
+      "acked_after_semisync_fell_back": 360,
+      "acked_by_old_after_new_elected": 0,
+      "acked_writes_lost": 360,
+      "last_old_ack_ms": 1798.5,
+      "new_primary_writes_from_ms": 2050
+    },
+    {
+      "mode": "quorum",
+      "fencing": true,
+      "acked_by_old_primary": 0,
+      "refused_by_old_primary": 240,
+      "timed_out_on_old_primary": 360,
+      "acked_after_semisync_fell_back": 0,
+      "acked_by_old_after_new_elected": 0,
+      "acked_writes_lost": 0,
+      "last_old_ack_ms": 0,
+      "new_primary_writes_from_ms": 2050
+    },
+    {
+      "mode": "async",
+      "fencing": false,
+      "acked_by_old_primary": 600,
+      "refused_by_old_primary": 0,
+      "timed_out_on_old_primary": 0,
+      "acked_after_semisync_fell_back": 0,
+      "acked_by_old_after_new_elected": 190,
+      "acked_writes_lost": 600,
+      "last_old_ack_ms": 2998.5,
+      "new_primary_writes_from_ms": 2050
+    },
+    {
+      "mode": "semisync",
+      "fencing": false,
+      "acked_by_old_primary": 600,
+      "refused_by_old_primary": 0,
+      "timed_out_on_old_primary": 0,
+      "acked_after_semisync_fell_back": 600,
+      "acked_by_old_after_new_elected": 190,
+      "acked_writes_lost": 600,
+      "last_old_ack_ms": 2998.5,
+      "new_primary_writes_from_ms": 2050
+    },
+    {
+      "mode": "quorum",
+      "fencing": false,
+      "acked_by_old_primary": 0,
+      "refused_by_old_primary": 0,
+      "timed_out_on_old_primary": 600,
+      "acked_after_semisync_fell_back": 0,
+      "acked_by_old_after_new_elected": 0,
+      "acked_writes_lost": 0,
+      "last_old_ack_ms": 0,
+      "new_primary_writes_from_ms": 2050
+    }
+  ],
+  "setup": "1 primary, 2 replicas, lease 2 s (renewed every 667 ms, the primary stops writing 200 ms before it ends); at 3 ms the primary is cut off from the replicas and the coordinator, a client keeps writing to it every 5 ms for 3 s, then the network heals",
+  "trace_async": [
+    "     3.0 ms  primary   is cut off from the other nodes and the coordinator",
+    "  2000.0 ms  coord     lease of primary expired: promotes replica-1 (WAL to LSN 308, 0 records to replay), epoch 2",
+    "  2050.0 ms  replica-1 is primary for epoch 2, accepts writes from LSN 308",
+    "  2050.5 ms  replica-1 replica-2 reconnects at LSN 220: streams 88 bytes of WAL to catch up",
+    "  3003.0 ms  coord     network healed",
+    "  3333.3 ms  primary   lease renewal refused: epoch 2 belongs to replica-1",
+    "  3333.3 ms  primary   steps down: epoch 2 is newer than its 1",
+    "  3333.6 ms  primary   rewinds 363 record(s) after LSN 308 (363 had been acknowledged to clients: lost)"
+  ]
+}

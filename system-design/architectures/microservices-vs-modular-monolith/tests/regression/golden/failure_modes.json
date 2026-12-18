@@ -1,0 +1,47 @@
+{
+  "microservices: catalog service down" : {
+    "GET /products" : "503 catalog unavailable: injected unavailable",
+    "POST /cart/{user}/items" : "503 catalog unavailable: injected unavailable",
+    "POST /checkout" : "FAILED",
+    "money kept by the provider (cents)" : 0,
+    "stock of sku-001 afterwards" : 100
+  },
+  "microservices: inventory service down" : {
+    "GET /products" : "ok",
+    "POST /cart/{user}/items" : "ok",
+    "POST /checkout" : "FAILED (compensated: inventory: release failed (inventory unavailable: injected unavailable), left in the saga log for recovery; orders: CANCELLED, saga log COMPENSATING)",
+    "money kept by the provider (cents)" : 0,
+    "stock of sku-001 afterwards" : 100
+  },
+  "microservices: payments service down" : {
+    "GET /products" : "ok",
+    "POST /cart/{user}/items" : "ok",
+    "POST /checkout" : "FAILED (compensated: payments: void failed (payments unavailable: injected unavailable), left in the saga log for recovery; inventory: released; orders: CANCELLED, saga log COMPENSATING)",
+    "money kept by the provider (cents)" : 0,
+    "stock of sku-001 afterwards" : 100
+  },
+  "microservices: the payment reply is lost after the charge" : {
+    "checkout" : {
+      "amount_cents" : 1600,
+      "compensations" : [ "payments: REFUNDED", "inventory: released", "orders: CANCELLED" ],
+      "order" : "ord-lost-reply",
+      "outcome" : "FAILED",
+      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "orders: order PENDING + saga log STARTED (one local commit)", "inventory: RESERVED", "payments: payments timeout: no reply within 2500 ms" ]
+    },
+    "money kept by the provider (cents)" : 0,
+    "provider charges" : 1,
+    "provider refunds" : 1,
+    "stock of sku-001 afterwards" : 100
+  },
+  "monolith: the payment provider is down" : {
+    "GET /products" : "ok",
+    "POST /cart/{user}/items" : "ok",
+    "POST /checkout" : "FAILED (compensated: payments: void failed (psp unavailable: provider is down), left PENDING for reconciliation)",
+    "stock of sku-001 afterwards" : 100
+  },
+  "monolith: the process is down (all replicas, or a bad deploy)" : {
+    "GET /products" : "503 monolith unavailable: the monolith process is down: every route fails",
+    "POST /cart/{user}/items" : "503 monolith unavailable: the monolith process is down: every route fails",
+    "POST /checkout" : "503 monolith unavailable: the monolith process is down: every route fails"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "add_field": {
+    "document": {
+      "migrated": 115,
+      "migrated_share": 0.958,
+      "product_page_reads": 1000,
+      "still_old_version": 5,
+      "strategy": "lazy, on read"
+    },
+    "graph": {
+      "strategy": "schemaless: set the property when it is next written"
+    },
+    "sql": {
+      "model_latency_ms": 0.55,
+      "reads": 0,
+      "round_trips": 1,
+      "rows_rewritten": 0,
+      "scatter": false,
+      "serial": 1,
+      "two_phase_write": false,
+      "writes": 0
+    },
+    "wide": {
+      "model_latency_ms": 236.2,
+      "reads": 7690,
+      "round_trips": 128,
+      "scatter": true,
+      "serial": 128,
+      "two_phase_write": false,
+      "writes": 120
+    }
+  },
+  "adhoc_revenue_by_city": {
+    "answer": {
+      "Austin": 2125950,
+      "Leeds": 2507250,
+      "Lyon": 2574650,
+      "Osaka": 2025550,
+      "Perth": 1764150,
+      "Porto": 1616750,
+      "Pune": 2906300,
+      "Turin": 1864050
+    },
+    "models": {
+      "document": {
+        "how": "aggregation with $lookup of users (orders hold no city)",
+        "model_latency_ms": 36.55,
+        "reads": 1800,
+        "round_trips": 1,
+        "same_answer": true,
+        "scatter": true,
+        "serial": 1,
+        "two_phase_write": false,
+        "writes": 0
+      },
+      "graph": {
+        "how": "MATCH (u:User)-[:PLACED]->(o): walk every user",
+        "model_latency_ms": 36.55,
+        "reads": 1800,
+        "round_trips": 1,
+        "same_answer": true,
+        "scatter": true,
+        "serial": 1,
+        "two_phase_write": false,
+        "writes": 0
+      },
+      "sql": {
+        "how": "one new GROUP BY joining users",
+        "model_latency_ms": 88.87,
+        "reads": 4416,
+        "round_trips": 1,
+        "scatter": true,
+        "serial": 1,
+        "two_phase_write": false,
+        "writes": 0
+      },
+      "wide": {
+        "how": "scan the whole table, join in the client (or build a new GSI or feed)",
+        "model_latency_ms": 158.2,
+        "reads": 7690,
+        "round_trips": 8,
+        "same_answer": true,
+        "scatter": true,
+        "serial": 8,
+        "two_phase_write": false,
+        "writes": 0
+      }
+    }
+  },
+  "rename_product": {
+    "buyer": "u0181",
+    "models": {
+      "document": {
+        "old_orders_show": "Compact Novel 0",
+        "stored_copies_of_name": 197,
+        "writes": 1
+      },
+      "graph": {
+        "old_orders_show": "Compact Novel 0 (2nd edition)",
+        "stored_copies_of_name": 1,
+        "writes": 1
+      },
+      "sql": {
+        "old_orders_show": "Compact Novel 0 (2nd edition)",
+        "stored_copies_of_name": 1,
+        "writes": 1
+      },
+      "wide": {
+        "old_orders_show": "Compact Novel 0",
+        "stored_copies_of_name": 305,
+        "writes": 1
+      }
+    },
+    "product": "p0000"
+  }
+}

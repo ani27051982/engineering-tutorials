@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1410" viewBox="0 0 1800 1410" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Replication at scale: commit latency, read scaling, stale reads, failover, sharding">
+<title>Replication at scale: commit latency, read scaling, stale reads, failover, sharding</title>
+<rect x="0" y="0" width="1800" height="1410" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Replication at scale: commit latency, read scaling, stale reads, failover, sharding</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real cluster, router and failover code; numbers read from databases/replication-read-replicas/tests/regression/golden/.</text>
+<rect x="20" y="140" width="870" height="440" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Write latency by commit mode (write_latency_simulation.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">10,000 ops/s, 70% writes, 100,000 keys, replicas over 3 zones. Bars: p50, line: p99.</text>
+<text x="40" y="231" font-size="14" fill="#1f2937" xml:space="preserve">async, 1 replica</text>
+<rect x="250" y="216" width="105.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<polyline points="355.4,226 384.5,226" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="384.5,219 384.5,233" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="231" font-size="14" fill="#4b5563" xml:space="preserve">p50 0.94, p99 1.2 ms</text>
+<text x="40" y="262" font-size="14" fill="#1f2937" xml:space="preserve">semisync, 1 replica</text>
+<rect x="250" y="247" width="161.4" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<polyline points="411.4,257 451.8,257" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="451.8,250 451.8,264" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="262" font-size="14" fill="#4b5563" xml:space="preserve">p50 1.44, p99 1.8 ms</text>
+<text x="40" y="293" font-size="14" fill="#1f2937" xml:space="preserve">quorum, 1 replica</text>
+<rect x="250" y="278" width="161.4" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="411.4,288 451.8,288" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="451.8,281 451.8,295" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="293" font-size="14" fill="#4b5563" xml:space="preserve">p50 1.44, p99 1.8 ms</text>
+<text x="40" y="324" font-size="14" fill="#1f2937" xml:space="preserve">async, 3 replicas</text>
+<rect x="250" y="309" width="105.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<polyline points="355.4,319 384.5,319" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="384.5,312 384.5,326" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="324" font-size="14" fill="#4b5563" xml:space="preserve">p50 0.94, p99 1.2 ms</text>
+<text x="40" y="355" font-size="14" fill="#1f2937" xml:space="preserve">semisync, 3 replicas</text>
+<rect x="250" y="340" width="161.4" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<polyline points="411.4,350 451.8,350" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="451.8,343 451.8,357" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="355" font-size="14" fill="#4b5563" xml:space="preserve">p50 1.44, p99 1.8 ms</text>
+<text x="40" y="386" font-size="14" fill="#1f2937" xml:space="preserve">quorum, 3 replicas</text>
+<rect x="250" y="371" width="284.7" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="534.7,381 630,381" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="630,374 630,388" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="386" font-size="14" fill="#4b5563" xml:space="preserve">p50 2.54, p99 3.39 ms</text>
+<text x="40" y="417" font-size="14" fill="#1f2937" xml:space="preserve">async, 7 replicas</text>
+<rect x="250" y="402" width="105.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<polyline points="355.4,412 384.5,412" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="384.5,405 384.5,419" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="417" font-size="14" fill="#4b5563" xml:space="preserve">p50 0.94, p99 1.2 ms</text>
+<text x="40" y="448" font-size="14" fill="#1f2937" xml:space="preserve">semisync, 7 replicas</text>
+<rect x="250" y="433" width="155.8" height="20" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<polyline points="405.8,443 437.2,443" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="437.2,436 437.2,450" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="448" font-size="14" fill="#4b5563" xml:space="preserve">p50 1.39, p99 1.67 ms</text>
+<text x="40" y="479" font-size="14" fill="#1f2937" xml:space="preserve">quorum, 7 replicas</text>
+<rect x="250" y="464" width="271.3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<polyline points="521.3,474 580.7,474" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="580.7,467 580.7,481" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="479" font-size="14" fill="#4b5563" xml:space="preserve">p50 2.42, p99 2.95 ms</text>
+<text x="40" y="516" font-size="14" fill="#4b5563" xml:space="preserve">One replica ack (semisync) costs about one round trip plus a replica fsync; a quorum of 3 or 7 waits for the second or</text>
+<text x="40" y="535" font-size="14" fill="#4b5563" xml:space="preserve">fourth fastest.</text>
+<rect x="910" y="140" width="870" height="440" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Read throughput by replica count (read_scaling_simulation.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">40,000 ops/s, 5% writes; each node has 16 workers at 2 ms a read (8,000 reads/s); excess reads are shed.</text>
+<text x="930" y="234" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">primary only</text>
+<rect x="930" y="244" width="86.9" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1024.9" y="260.5" font-size="14" fill="#4b5563" xml:space="preserve">7,957 reads/s, 60,475 shed, read p99 52 ms</text>
+<text x="950" y="287" font-size="13" fill="#4b5563" xml:space="preserve">write p99 51.16 ms</text>
+<text x="930" y="316" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 replica</text>
+<rect x="930" y="326" width="87.4" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1025.4" y="342.5" font-size="14" fill="#4b5563" xml:space="preserve">8,000 reads/s, 60,876 shed, read p99 52 ms</text>
+<text x="950" y="369" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
+<text x="930" y="398" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3 replicas</text>
+<rect x="930" y="408" width="262.2" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1200.2" y="424.5" font-size="14" fill="#4b5563" xml:space="preserve">24,000 reads/s, 28,876 shed, read p99 52 ms</text>
+<text x="950" y="451" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
+<text x="930" y="480" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">7 replicas</text>
+<rect x="930" y="490" width="420" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1358" y="506.5" font-size="14" fill="#4b5563" xml:space="preserve">38,438 reads/s, 0 shed, read p99 2 ms</text>
+<text x="950" y="533" font-size="13" fill="#4b5563" xml:space="preserve">write p99 1.19 ms</text>
+<text x="930" y="565" font-size="14" fill="#4b5563" xml:space="preserve">Reads on the primary also slow its writes; replicas take the reads off it.</text>
+<rect x="20" y="600" width="870" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="628" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Stale reads by routing policy (routing_simulation.json)</text>
+<text x="40" y="650" font-size="15" fill="#4b5563" xml:space="preserve">Replica-1 same zone, replica-2 another zone applying 5 ms late, replica-3 another region. 100 sessions</text>
+<text x="40" y="672" font-size="15" fill="#4b5563" xml:space="preserve">re-read their own writes.</text>
+<text x="40" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">policy</text>
+<text x="240" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">stale vs primary</text>
+<text x="560" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">RYW</text>
+<text x="640" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">mono</text>
+<text x="730" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">fallback</text>
+<text x="40" y="741" font-size="14" fill="#1f2937" xml:space="preserve">any-replica</text>
+<rect x="240" y="726" width="200" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="448" y="740.5" font-size="13" fill="#4b5563" xml:space="preserve">19.2%</text>
+<text x="560" y="741" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">115</text>
+<text x="640" y="741" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">227</text>
+<text x="730" y="741" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="773" font-size="14" fill="#1f2937" xml:space="preserve">lag-aware (10 ms)</text>
+<rect x="240" y="758" width="79.7" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="327.7" y="772.5" font-size="13" fill="#4b5563" xml:space="preserve">7.6%</text>
+<text x="560" y="773" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">15</text>
+<text x="640" y="773" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1</text>
+<text x="730" y="773" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="805" font-size="14" fill="#1f2937" xml:space="preserve">session</text>
+<rect x="240" y="790" width="79.3" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="327.3" y="804.5" font-size="13" fill="#4b5563" xml:space="preserve">7.6%</text>
+<text x="560" y="805" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="640" y="805" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
+<text x="730" y="805" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">47</text>
+<text x="40" y="837" font-size="14" fill="#1f2937" xml:space="preserve">pinned</text>
+<rect x="240" y="822" width="152" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="400" y="836.5" font-size="13" fill="#4b5563" xml:space="preserve">14.6%</text>
+<text x="560" y="837" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">88</text>
+<text x="640" y="837" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="730" y="837" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="869" font-size="14" fill="#1f2937" xml:space="preserve">lsn-floor</text>
+<rect x="240" y="854" width="71.3" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="319.3" y="868.5" font-size="13" fill="#4b5563" xml:space="preserve">6.8%</text>
+<text x="560" y="869" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="640" y="869" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="730" y="869" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">47</text>
+<text x="40" y="901" font-size="14" fill="#1f2937" xml:space="preserve">primary</text>
+<rect x="240" y="886" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="251" y="900.5" font-size="13" fill="#4b5563" xml:space="preserve">0.0%</text>
+<text x="560" y="901" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="640" y="901" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="730" y="901" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="939" font-size="14" fill="#4b5563" xml:space="preserve">RYW: a session read older than its own write. mono: older than a value it read before. Only the session token and the</text>
+<text x="40" y="958" font-size="14" fill="#4b5563" xml:space="preserve">LSN floor reach 0 RYW without sending every read to the primary.</text>
+<rect x="910" y="600" width="870" height="450" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="628" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Primary crash (failover_simulation.json)</text>
+<text x="930" y="650" font-size="15" fill="#4b5563" xml:space="preserve">5,000 ops/s, 80% writes; the primary crashes 1 s after warm-up; lease 2 s unless stated.</text>
+<text x="930" y="689" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">async, 3 replicas</text>
+<text x="1770" y="689" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">0 acked writes lost</text>
+<rect x="930" y="698" width="405.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1335.4" y="698" width="14" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1357.4" y="712.5" font-size="13" fill="#4b5563" xml:space="preserve">elected 1466.67 ms, first write 1517.24 ms</text>
+<text x="930" y="745" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">semisync, 3 replicas</text>
+<text x="1770" y="745" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">0 acked writes lost</text>
+<rect x="930" y="754" width="405.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1335.4" y="754" width="14.4" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1357.8" y="768.5" font-size="13" fill="#4b5563" xml:space="preserve">elected 1466.67 ms, first write 1518.67 ms</text>
+<text x="930" y="801" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">quorum, 3 replicas</text>
+<text x="1770" y="801" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">0 acked writes lost</text>
+<rect x="930" y="810" width="405.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1335.4" y="810" width="14.6" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1358" y="824.5" font-size="13" fill="#4b5563" xml:space="preserve">elected 1466.67 ms, first write 1519.47 ms</text>
+<text x="930" y="857" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">async, 3 replicas in another region</text>
+<text x="1770" y="857" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">141 acked writes lost</text>
+<rect x="930" y="866" width="405.4" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1335.4" y="866" width="14" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1357.4" y="880.5" font-size="13" fill="#4b5563" xml:space="preserve">elected 1466.67 ms, first write 1517.24 ms</text>
+<text x="930" y="913" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">quorum, 3 replicas, lease 500 ms</text>
+<text x="1770" y="913" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">0 acked writes lost</text>
+<rect x="930" y="922" width="129" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1059" y="922" width="14.6" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1081.6" y="936.5" font-size="13" fill="#4b5563" xml:space="preserve">elected 466.67 ms, first write 519.4 ms</text>
+<text x="930" y="973" font-size="14" fill="#4b5563" xml:space="preserve">Purple: waiting for the lease to run out. Green: promotion. Replicas in another region are behind at the crash: async</text>
+<text x="930" y="992" font-size="14" fill="#4b5563" xml:space="preserve">loses what they had not received.</text>
+<rect x="20" y="1070" width="1760" height="250" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1098" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Past one primary's writes: shards of replication groups (partitioning.json)</text>
+<text x="40" y="1120" font-size="15" fill="#4b5563" xml:space="preserve">4 shards on a consistent-hash ring (64 virtual nodes each), each shard 1 primary + 2 replicas; 10,000 keys, writes and reads Zipf-distributed (s = 1.1).</text>
+<text x="40" y="1159" font-size="14" fill="#1f2937" xml:space="preserve">shard-0</text>
+<rect x="130" y="1144" width="183.7" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="321.7" y="1158.5" font-size="13" fill="#4b5563" xml:space="preserve">21% of writes, 2,485 keys</text>
+<text x="40" y="1187" font-size="14" fill="#1f2937" xml:space="preserve">shard-1</text>
+<rect x="130" y="1172" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="438" y="1186.5" font-size="13" fill="#4b5563" xml:space="preserve">34.3% of writes, 2,391 keys (hot key)</text>
+<text x="40" y="1215" font-size="14" fill="#1f2937" xml:space="preserve">shard-2</text>
+<rect x="130" y="1200" width="115.5" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="253.5" y="1214.5" font-size="13" fill="#4b5563" xml:space="preserve">13.2% of writes, 2,149 keys</text>
+<text x="40" y="1243" font-size="14" fill="#1f2937" xml:space="preserve">shard-3</text>
+<rect x="130" y="1228" width="217.8" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="355.8" y="1242.5" font-size="13" fill="#4b5563" xml:space="preserve">24.9% of writes, 2,975 keys</text>
+<text x="920" y="1160" font-size="15" fill="#1f2937" xml:space="preserve">Hot key user:00000: 15.1% of all traffic, on one shard.</text>
+<text x="920" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">Adding shard-4 moved 2,215 keys (22.2%), 97,460 bytes copied</text>
+<text x="920" y="1220" font-size="15" fill="#1f2937" xml:space="preserve">hash mod N would move 79.8%.</text>
+<rect x="920" y="1240" width="133.2" height="20" rx="5" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1061.2" y="1254.5" font-size="13" fill="#4b5563" xml:space="preserve">ring: 22.2%</text>
+<rect x="920" y="1270" width="478.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1406.8" y="1284.5" font-size="13" fill="#4b5563" xml:space="preserve">mod N: 79.8%</text>
+<rect x="20" y="1346" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1376" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1359" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">async / stale</text>
+<rect x="325.9" y="1359" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="367.9" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">semisync</text>
+<rect x="482.2" y="1359" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="524.2" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">quorum / fine</text>
+<rect x="675.7" y="1359" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="717.7" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">shed, lost, hot</text>
+<rect x="875.8" y="1359" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="917.8" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">lease wait / shards</text>
+<rect x="1116.1" y="1359" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1158.1" y="1376" font-size="18" fill="#4b5563" xml:space="preserve">replicas</text>
+</svg>

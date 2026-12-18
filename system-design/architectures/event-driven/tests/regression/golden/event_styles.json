@@ -1,0 +1,73 @@
+{
+  "styles": [
+    {
+      "style": "notification",
+      "orders": 300,
+      "bytesPerEvent": 203,
+      "callbacksPerOrder": 6.92,
+      "outage": {
+        "orders": 200,
+        "completedWhileDown": 0,
+        "completedAfter": 200,
+        "apiFailures": 150,
+        "slowestFlowMs": 13848.59
+      }
+    },
+    {
+      "style": "state",
+      "orders": 300,
+      "bytesPerEvent": 283,
+      "callbacksPerOrder": 0,
+      "outage": {
+        "orders": 200,
+        "completedWhileDown": 200,
+        "completedAfter": 200,
+        "apiFailures": 0,
+        "slowestFlowMs": 101.04
+      }
+    }
+  ],
+  "coupling": [
+    {
+      "consumer": "payment",
+      "readsVersion": 2,
+      "fieldsFromEvent": 8
+    },
+    {
+      "consumer": "kitchen",
+      "readsVersion": 1,
+      "fieldsFromEvent": 6
+    },
+    {
+      "consumer": "orchestrator",
+      "readsVersion": 2,
+      "fieldsFromEvent": 8
+    },
+    {
+      "consumer": "view",
+      "readsVersion": 2,
+      "fieldsFromEvent": 8
+    },
+    {
+      "consumer": "analytics",
+      "readsVersion": 3,
+      "fieldsFromEvent": 9
+    }
+  ],
+  "eventSourcing": {
+    "events": [
+      "OrderPlaced",
+      "PaymentAuthorized",
+      "OrderAccepted",
+      "FoodReady",
+      "CourierAssigned",
+      "OrderDelivered"
+    ],
+    "folded": {
+      "status": "DELIVERED",
+      "version": 6,
+      "courierId": "courier-239"
+    },
+    "matchesView": true
+  }
+}

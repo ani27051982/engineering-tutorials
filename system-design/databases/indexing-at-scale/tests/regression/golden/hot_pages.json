@@ -1,0 +1,31 @@
+[ {
+  "diskReadsPerInsertWithPoolAt10Percent" : 0.0,
+  "hottestLeafShareOf64Inserts" : 0.515,
+  "hottestShardShareRangePartitioned16" : 1.0,
+  "keys" : "sequential",
+  "leafFill" : 0.892,
+  "leafPages" : 3031,
+  "leafPagesPer64Inserts" : 2.91,
+  "pageWritesPerInsert" : 0.033,
+  "seeksToReadIdsInCreationOrder" : "1 (one range scan)"
+}, {
+  "diskReadsPerInsertWithPoolAt10Percent" : 0.985,
+  "hottestLeafShareOf64Inserts" : 0.024,
+  "hottestShardShareRangePartitioned16" : 0.066,
+  "keys" : "random_uuid",
+  "leafFill" : 0.69,
+  "leafPages" : 3917,
+  "leafPagesPer64Inserts" : 63.29,
+  "pageWritesPerInsert" : 1.044,
+  "seeksToReadIdsInCreationOrder" : "one per row (needs a separate index on a time column)"
+}, {
+  "diskReadsPerInsertWithPoolAt10Percent" : 0.0,
+  "hottestLeafShareOf64Inserts" : 0.119,
+  "hottestShardShareRangePartitioned16" : 0.125,
+  "keys" : "hashed_prefix_16",
+  "leafFill" : 0.835,
+  "leafPages" : 3238,
+  "leafPagesPer64Inserts" : 17.29,
+  "pageWritesPerInsert" : 0.08,
+  "seeksToReadIdsInCreationOrder" : "16 (one range scan per prefix, merged)"
+} ]

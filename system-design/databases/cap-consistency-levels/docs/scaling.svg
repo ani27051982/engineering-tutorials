@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1210" viewBox="0 0 1800 1210" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Every consistency level through a 10 s partition between the regions">
+<title>Every consistency level through a 10 s partition between the regions</title>
+<rect x="0" y="0" width="1800" height="1210" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Every consistency level through a 10 s partition between the regions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual clock, seed 7, 3 + 2 replicas, last writer wins, blocking read repair, hints, anti-entropy every 2 s (loadtest.json).</text>
+<rect x="20" y="130" width="870" height="590" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Availability while the regions are partitioned</text>
+<text x="40" y="180" font-size="15" fill="#4b5563" xml:space="preserve">10 + 10 clients for 30 s, partition from 10 s to 20 s, 10% of requests sent to the other region's coordinator.</text>
+<text x="40" y="201" font-size="15" fill="#4b5563" xml:space="preserve">Share of requests answered during the partition, by client region.</text>
+<text x="40" y="269" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ONE</text>
+<text x="60" y="293" font-size="13" fill="#4b5563" xml:space="preserve">us-east (3 of 5)</text>
+<rect x="230" y="279" width="520" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="758" y="292.5" font-size="13" fill="#4b5563" xml:space="preserve">100.0%</text>
+<text x="60" y="315" font-size="13" fill="#4b5563" xml:space="preserve">eu-west (2 of 5)</text>
+<rect x="230" y="301" width="520" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="758" y="314.5" font-size="13" fill="#4b5563" xml:space="preserve">100.0%</text>
+<text x="40" y="349" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ONE + session tokens</text>
+<text x="60" y="373" font-size="13" fill="#4b5563" xml:space="preserve">us-east (3 of 5)</text>
+<rect x="230" y="359" width="459" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="697" y="372.5" font-size="13" fill="#4b5563" xml:space="preserve">88.3%</text>
+<text x="60" y="395" font-size="13" fill="#4b5563" xml:space="preserve">eu-west (2 of 5)</text>
+<rect x="230" y="381" width="471.2" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="709.2" y="394.5" font-size="13" fill="#4b5563" xml:space="preserve">90.6%</text>
+<text x="40" y="429" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">LOCAL_QUORUM</text>
+<text x="60" y="453" font-size="13" fill="#4b5563" xml:space="preserve">us-east (3 of 5)</text>
+<rect x="230" y="439" width="520" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="758" y="452.5" font-size="13" fill="#4b5563" xml:space="preserve">100.0%</text>
+<text x="60" y="475" font-size="13" fill="#4b5563" xml:space="preserve">eu-west (2 of 5)</text>
+<rect x="230" y="461" width="520" height="18" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="758" y="474.5" font-size="13" fill="#4b5563" xml:space="preserve">100.0%</text>
+<text x="40" y="509" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">QUORUM</text>
+<text x="60" y="533" font-size="13" fill="#4b5563" xml:space="preserve">us-east (3 of 5)</text>
+<rect x="230" y="519" width="470.7" height="18" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="708.7" y="532.5" font-size="13" fill="#4b5563" xml:space="preserve">90.5%</text>
+<text x="60" y="555" font-size="13" fill="#4b5563" xml:space="preserve">eu-west (2 of 5)</text>
+<rect x="230" y="541" width="55.2" height="18" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="293.2" y="554.5" font-size="13" fill="#4b5563" xml:space="preserve">10.6%</text>
+<text x="40" y="589" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ALL</text>
+<text x="60" y="613" font-size="13" fill="#4b5563" xml:space="preserve">us-east (3 of 5)</text>
+<rect x="230" y="599" width="3" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="241" y="612.5" font-size="13" fill="#4b5563" xml:space="preserve">0.0%</text>
+<text x="60" y="635" font-size="13" fill="#4b5563" xml:space="preserve">eu-west (2 of 5)</text>
+<rect x="230" y="621" width="3" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="241" y="634.5" font-size="13" fill="#4b5563" xml:space="preserve">0.0%</text>
+<text x="40" y="668" font-size="14" fill="#4b5563" xml:space="preserve">Refused requests are cheap but not free: without backoff, eu-west's QUORUM clients sent 3,142 requests in the</text>
+<text x="40" y="687" font-size="14" fill="#4b5563" xml:space="preserve">partition instead of 198. QUORUM over the whole run: 95.43%.</text>
+<rect x="910" y="130" width="870" height="590" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Latency with no partition (PACELC: else latency)</text>
+<text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">p50 and p99 of requests to a coordinator in the client's own region, outside the partition (log scale). QUORUM</text>
+<text x="930" y="201" font-size="15" fill="#4b5563" xml:space="preserve">is local for us-east and crosses the ocean for eu-west.</text>
+<polyline points="1180,250 1180,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1180" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">0.5 ms</text>
+<polyline points="1239,250 1239,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1239" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
+<polyline points="1298,250 1298,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1298" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">2 ms</text>
+<polyline points="1376,250 1376,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1376" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 ms</text>
+<polyline points="1435,250 1435,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1435" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 ms</text>
+<polyline points="1494,250 1494,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1494" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 ms</text>
+<polyline points="1572,250 1572,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1572" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 ms</text>
+<polyline points="1631,250 1631,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1631" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
+<polyline points="1690,250 1690,636" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1690" y="652" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">200 ms</text>
+<text x="930" y="271" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ONE</text>
+<text x="1170" y="267" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">us-east</text>
+<rect x="1180" y="254" width="34.5" height="14" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<polyline points="1214.5,261 1272.9,261" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1272.9" cy="261" r="4" fill="#dc2626"/>
+<text x="1280.9" y="266" font-size="12" fill="#4b5563" xml:space="preserve">0.75 / 1.49 ms</text>
+<text x="1170" y="301" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">eu-west</text>
+<rect x="1180" y="288" width="35.6" height="14" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<polyline points="1215.6,295 1273.5,295" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1273.5" cy="295" r="4" fill="#dc2626"/>
+<text x="1281.5" y="300" font-size="12" fill="#4b5563" xml:space="preserve">0.76 / 1.5 ms</text>
+<text x="930" y="347" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ONE + session tokens</text>
+<text x="1170" y="343" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">us-east</text>
+<rect x="1180" y="330" width="34.5" height="14" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<polyline points="1214.5,337 1274.1,337" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1274.1" cy="337" r="4" fill="#d97706"/>
+<text x="1282.1" y="342" font-size="12" fill="#4b5563" xml:space="preserve">0.75 / 1.51 ms</text>
+<text x="1170" y="377" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">eu-west</text>
+<rect x="1180" y="364" width="34.5" height="14" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<polyline points="1214.5,371 1272.9,371" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1272.9" cy="371" r="4" fill="#d97706"/>
+<text x="1280.9" y="376" font-size="12" fill="#4b5563" xml:space="preserve">0.75 / 1.49 ms</text>
+<text x="930" y="423" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">LOCAL_QUORUM</text>
+<text x="1170" y="419" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">us-east</text>
+<rect x="1180" y="406" width="90.6" height="14" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.4"/>
+<polyline points="1270.6,413 1313.5,413" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1313.5" cy="413" r="4" fill="#7c3aed"/>
+<text x="1321.5" y="418" font-size="12" fill="#4b5563" xml:space="preserve">1.45 / 2.4 ms</text>
+<text x="1170" y="453" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">eu-west</text>
+<rect x="1180" y="440" width="97.4" height="14" rx="3" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.4"/>
+<polyline points="1277.4,447 1316.7,447" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1316.7" cy="447" r="4" fill="#7c3aed"/>
+<text x="1324.7" y="452" font-size="12" fill="#4b5563" xml:space="preserve">1.57 / 2.49 ms</text>
+<text x="930" y="499" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">QUORUM</text>
+<text x="1170" y="495" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">us-east</text>
+<rect x="1180" y="482" width="104.2" height="14" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<polyline points="1284.2,489 1325.7,489" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1325.7" cy="489" r="4" fill="#2563eb"/>
+<text x="1333.7" y="494" font-size="12" fill="#4b5563" xml:space="preserve">1.7 / 2.77 ms</text>
+<text x="1170" y="529" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">eu-west</text>
+<rect x="1180" y="516" width="421.4" height="14" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<polyline points="1601.4,523 1611.8,523" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1611.8" cy="523" r="4" fill="#2563eb"/>
+<text x="1619.8" y="528" font-size="12" fill="#4b5563" xml:space="preserve">70.64 / 79.82 ms</text>
+<text x="930" y="575" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">ALL</text>
+<text x="1170" y="571" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">us-east</text>
+<rect x="1180" y="558" width="422.1" height="14" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<polyline points="1602.1,565 1629.9,565" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1629.9" cy="565" r="4" fill="#059669"/>
+<text x="1637.9" y="570" font-size="12" fill="#4b5563" xml:space="preserve">71.22 / 98.7 ms</text>
+<text x="1170" y="605" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">eu-west</text>
+<rect x="1180" y="592" width="422.9" height="14" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<polyline points="1602.9,599 1630.6,599" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1630.6" cy="599" r="4" fill="#059669"/>
+<text x="1638.6" y="604" font-size="12" fill="#4b5563" xml:space="preserve">71.88 / 99.52 ms</text>
+<text x="930" y="675" font-size="14" fill="#4b5563" xml:space="preserve">Bar: p50; dot: p99. Without a partition the choice is latency against consistency: LOCAL_QUORUM answers in about</text>
+<text x="930" y="694" font-size="14" fill="#4b5563" xml:space="preserve">1.5 ms everywhere but can miss a write made in the other region; QUORUM never misses it but costs eu-west one</text>
+<text x="930" y="713" font-size="14" fill="#4b5563" xml:space="preserve">round trip (74 ms).</text>
+<rect x="20" y="740" width="1190" height="370" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. What each level guaranteed (the checker on every history)</text>
+<text x="40" y="789" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">level</text>
+<text x="380" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lin. violations</text>
+<text x="520" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">stale reads</text>
+<text x="650" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">RYW</text>
+<text x="740" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">mono.</text>
+<text x="850" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">causal</text>
+<text x="1010" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost incr.</text>
+<text x="1180" y="789" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">converged</text>
+<polyline points="40,819 62,819" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="823" font-size="14" fill="#1f2937" xml:space="preserve">ONE</text>
+<text x="380" y="823" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">1,760 (174 keys)</text>
+<text x="520" y="823" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">3,226</text>
+<text x="650" y="823" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">85</text>
+<text x="740" y="823" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">23</text>
+<text x="850" y="823" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">780</text>
+<text x="1010" y="823" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,124 of 3,100</text>
+<text x="1180" y="823" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3.30 s</text>
+<polyline points="40,853 62,853" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="857" font-size="14" fill="#1f2937" xml:space="preserve">ONE + session tokens</text>
+<text x="380" y="857" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">1,046 (81 keys)</text>
+<text x="520" y="857" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">2,097</text>
+<text x="650" y="857" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="740" y="857" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="850" y="857" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="1010" y="857" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">922 of 2,784</text>
+<text x="1180" y="857" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3.30 s</text>
+<polyline points="40,887 62,887" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="891" font-size="14" fill="#1f2937" xml:space="preserve">LOCAL_QUORUM</text>
+<text x="380" y="891" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">1,589 (162 keys)</text>
+<text x="520" y="891" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">2,945</text>
+<text x="650" y="891" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">58</text>
+<text x="740" y="891" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">30</text>
+<text x="850" y="891" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">662</text>
+<text x="1010" y="891" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,186 of 3,037</text>
+<text x="1180" y="891" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">3.30 s</text>
+<polyline points="40,921 62,921" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="925" font-size="14" fill="#1f2937" xml:space="preserve">QUORUM</text>
+<text x="380" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0 (0 keys)</text>
+<text x="520" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="650" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="740" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="850" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="1010" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">217 of 1,372</text>
+<text x="1180" y="925" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2.50 s</text>
+<polyline points="40,955 62,955" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="959" font-size="14" fill="#1f2937" xml:space="preserve">ALL</text>
+<text x="380" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0 (0 keys)</text>
+<text x="520" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="650" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="740" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="850" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="1010" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">87 of 456</text>
+<text x="1180" y="959" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1.05 s</text>
+<text x="40" y="1009" font-size="14" fill="#4b5563" xml:space="preserve">Checked over 13,504 reads (ONE) with a Wing and Gong search per key; QUORUM and ALL: no violation and nothing unknown. Session tokens remove every</text>
+<text x="40" y="1028" font-size="14" fill="#4b5563" xml:space="preserve">session anomaly at ONE but not stale reads or linearizability. Lost increments: concurrent read-modify-write under last writer wins loses updates at every level (a</text>
+<text x="40" y="1047" font-size="14" fill="#4b5563" xml:space="preserve">linearizable register is not an atomic increment); CRDT counters lose none. Converged: time after healing until every replica of every key agrees (hints, read</text>
+<text x="40" y="1066" font-size="14" fill="#4b5563" xml:space="preserve">repair, anti-entropy).</text>
+<rect x="1230" y="740" width="550" height="370" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1248" y="768" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Partitioning at 12 nodes</text>
+<text x="1250" y="789" font-size="14" fill="#4b5563" xml:space="preserve">100,000 keys on 6 + 6 nodes, rf 3 + 2, 16 virtual nodes each.</text>
+<text x="1250" y="833" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Share of all copies per node:</text>
+<text x="1250" y="860" font-size="13" fill="#1f2937" xml:space="preserve">us-east</text>
+<rect x="1340" y="846" width="261.1" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1609.1" y="859.5" font-size="12" fill="#4b5563" xml:space="preserve">8.59-11.87% (ideal 10.0%)</text>
+<text x="1250" y="886" font-size="13" fill="#1f2937" xml:space="preserve">eu-west</text>
+<rect x="1340" y="872" width="175.6" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1523.6" y="885.5" font-size="12" fill="#4b5563" xml:space="preserve">5.45-7.98% (ideal 6.67%)</text>
+<text x="1250" y="921" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Keys that move when a 13th node joins:</text>
+<text x="1250" y="948" font-size="13" fill="#1f2937" xml:space="preserve">ring</text>
+<rect x="1340" y="934" width="159.9" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1507.9" y="947.5" font-size="12" fill="#4b5563" xml:space="preserve">53.3%</text>
+<text x="1250" y="974" font-size="13" fill="#1f2937" xml:space="preserve">ideal 3/7</text>
+<rect x="1340" y="960" width="128.6" height="18" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1476.6" y="973.5" font-size="12" fill="#4b5563" xml:space="preserve">42.9%</text>
+<text x="1250" y="1000" font-size="13" fill="#1f2937" xml:space="preserve">hash mod N</text>
+<rect x="1340" y="986" width="271.3" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1619.3" y="999.5" font-size="12" fill="#4b5563" xml:space="preserve">90.4%</text>
+<text x="1250" y="1035" font-size="14" fill="#4b5563" xml:space="preserve">Hot key (Zipf 1.1): 13.47% of requests on its 5 replicas; the busiest node</text>
+<text x="1250" y="1054" font-size="14" fill="#4b5563" xml:space="preserve">serves 13.81% of replica work, 13.13% once the key is split 8 ways.</text>
+<rect x="20" y="1146" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1176" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1159" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">ONE</text>
+<rect x="251.5" y="1159" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="293.5" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">ONE + session tokens</text>
+<rect x="521.1" y="1159" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="563.1" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">LOCAL_QUORUM</text>
+<rect x="743.3" y="1159" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="785.3" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">QUORUM</text>
+<rect x="898" y="1159" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="940" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">ALL / ring</text>
+<rect x="1055.1" y="1159" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1097.1" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">ideal</text>
+</svg>

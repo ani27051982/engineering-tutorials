@@ -1,0 +1,152 @@
+{
+  "chunk_length": [
+    {
+      "bytes_per_sample": 3.197,
+      "ratio": 5.0,
+      "samples_per_chunk": 10
+    },
+    {
+      "bytes_per_sample": 1.949,
+      "ratio": 8.21,
+      "samples_per_chunk": 30
+    },
+    {
+      "bytes_per_sample": 1.472,
+      "ratio": 10.87,
+      "samples_per_chunk": 120
+    },
+    {
+      "bytes_per_sample": 1.333,
+      "ratio": 12.0,
+      "samples_per_chunk": 720
+    }
+  ],
+  "jitter": [
+    {
+      "bytes": 1060,
+      "bytes_per_sample": 1.472,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 461,
+        "value_new_window": 161,
+        "value_same": 92
+      },
+      "ratio": 10.87,
+      "samples": 720,
+      "timestamps": "perfectly regular"
+    },
+    {
+      "bytes": 2273,
+      "bytes_per_sample": 3.157,
+      "cases": {
+        "dod_0": 61,
+        "dod_14bit": 647,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 461,
+        "value_new_window": 161,
+        "value_same": 92
+      },
+      "ratio": 5.07,
+      "samples": 720,
+      "timestamps": "jitter +-2 ms"
+    },
+    {
+      "bytes": 1469,
+      "bytes_per_sample": 2.04,
+      "cases": {
+        "dod_0": 490,
+        "dod_14bit": 218,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 461,
+        "value_new_window": 161,
+        "value_same": 92
+      },
+      "ratio": 7.84,
+      "samples": 720,
+      "timestamps": "jitter +-2 ms, aligned (2 ms tolerance)"
+    }
+  ],
+  "kinds": [
+    {
+      "bytes": 294,
+      "bytes_per_sample": 0.408,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_same": 714
+      },
+      "ratio": 39.18,
+      "samples": 720,
+      "series": "constant gauge (up = 1)"
+    },
+    {
+      "bytes": 1060,
+      "bytes_per_sample": 1.472,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 461,
+        "value_new_window": 161,
+        "value_same": 92
+      },
+      "ratio": 10.87,
+      "samples": 720,
+      "series": "slow counter (requests_total)"
+    },
+    {
+      "bytes": 2231,
+      "bytes_per_sample": 3.099,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 599,
+        "value_new_window": 115
+      },
+      "ratio": 5.16,
+      "samples": 720,
+      "series": "busy counter (bytes_total)"
+    },
+    {
+      "bytes": 5433,
+      "bytes_per_sample": 7.546,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 669,
+        "value_new_window": 39,
+        "value_same": 6
+      },
+      "ratio": 2.12,
+      "samples": 720,
+      "series": "gauge with 2 decimals (cpu %)"
+    },
+    {
+      "bytes": 5390,
+      "bytes_per_sample": 7.486,
+      "cases": {
+        "dod_0": 708,
+        "dod_17bit": 6,
+        "first_sample": 6,
+        "value_in_window": 685,
+        "value_new_window": 29
+      },
+      "ratio": 2.14,
+      "samples": 720,
+      "series": "random float (latency seconds)"
+    }
+  ],
+  "mix": {
+    "bytes_per_sample": 4.002,
+    "ratio": 4.0
+  },
+  "raw_bytes_per_sample": 16,
+  "samples_per_series": 720
+}

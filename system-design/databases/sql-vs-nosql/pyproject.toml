@@ -1,0 +1,13 @@
+# pytest configuration for the sql-vs-nosql lesson.
+# Author: Animesh Kumar Dubey
+# Only pytest configuration lives here: the tutorial has no install step and
+# no third-party runtime dependencies. Run `make test` from this folder.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "unit: one store, the cost model or another building block in isolation",
+    "integration: several parts together, including a real localhost HTTP server",
+    "regression: golden files and named bug regressions",
+]

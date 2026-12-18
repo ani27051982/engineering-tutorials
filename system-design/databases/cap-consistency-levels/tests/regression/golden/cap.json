@@ -1,0 +1,185 @@
+{
+  "lww_clock_skew": {
+    "a1_clock_ahead_ms": 50,
+    "first": {
+      "at_ms": 0.0,
+      "outcome": "ok",
+      "timestamp_ms": 50.45,
+      "via": "a1"
+    },
+    "later_write_lost": true,
+    "read_after_both": "first",
+    "second": {
+      "at_ms": 11.48,
+      "outcome": "ok",
+      "timestamp_ms": 11.9,
+      "via": "a0"
+    }
+  },
+  "pacelc_else_latency": [
+    {
+      "cl": "one",
+      "eu_west": {
+        "p50_ms": 0.76,
+        "p99_ms": 1.5
+      },
+      "us_east": {
+        "p50_ms": 0.75,
+        "p99_ms": 1.45
+      }
+    },
+    {
+      "cl": "local_quorum",
+      "eu_west": {
+        "p50_ms": 1.6,
+        "p99_ms": 2.48
+      },
+      "us_east": {
+        "p50_ms": 1.45,
+        "p99_ms": 2.33
+      }
+    },
+    {
+      "cl": "quorum",
+      "eu_west": {
+        "p50_ms": 70.91,
+        "p99_ms": 77.36
+      },
+      "us_east": {
+        "p50_ms": 1.67,
+        "p99_ms": 2.83
+      }
+    },
+    {
+      "cl": "all",
+      "eu_west": {
+        "p50_ms": 72.05,
+        "p99_ms": 89.8
+      },
+      "us_east": {
+        "p50_ms": 71.72,
+        "p99_ms": 89.8
+      }
+    }
+  ],
+  "partition_runs": [
+    {
+      "accepted": {
+        "eu_west": 0,
+        "us_east": 32
+      },
+      "availability_pct": 59.3,
+      "cart": "apple,eggs",
+      "cart_siblings": [
+        "apple,eggs"
+      ],
+      "cl": "quorum",
+      "converge_ms": 2250,
+      "increments_acknowledged": 30,
+      "keys_divergent_at_heal": 2,
+      "likes": 130,
+      "likes_siblings": [
+        "130"
+      ],
+      "lost_increments": 0,
+      "name": "CP: QUORUM, last writer wins",
+      "refused": {
+        "eu_west": 22,
+        "us_east": 0
+      },
+      "resolution": "lww"
+    },
+    {
+      "accepted": {
+        "eu_west": 22,
+        "us_east": 32
+      },
+      "availability_pct": 100.0,
+      "cart": "cheese,milk",
+      "cart_siblings": [
+        "cheese,milk"
+      ],
+      "cl": "local_quorum",
+      "converge_ms": 3450,
+      "increments_acknowledged": 50,
+      "keys_divergent_at_heal": 2,
+      "likes": 130,
+      "likes_siblings": [
+        "130"
+      ],
+      "lost_increments": 20,
+      "name": "AP: LOCAL_QUORUM, last writer wins",
+      "refused": {
+        "eu_west": 0,
+        "us_east": 0
+      },
+      "resolution": "lww"
+    },
+    {
+      "accepted": {
+        "eu_west": 22,
+        "us_east": 32
+      },
+      "availability_pct": 100.0,
+      "cart_siblings": [
+        "apple,eggs",
+        "cheese,milk"
+      ],
+      "cl": "local_quorum",
+      "converge_ms": 3450,
+      "increments_acknowledged": 50,
+      "keys_divergent_at_heal": 2,
+      "likes_siblings": [
+        "120",
+        "130"
+      ],
+      "name": "AP: LOCAL_QUORUM, vector clocks",
+      "refused": {
+        "eu_west": 0,
+        "us_east": 0
+      },
+      "resolution": "vector-clock",
+      "resolve_cart_by_union": {
+        "removed_items_back": [
+          "eggs",
+          "milk"
+        ],
+        "value": "apple,cheese,eggs,milk"
+      },
+      "resolve_likes_by_max": {
+        "lost_increments": 20,
+        "value": 130
+      },
+      "resolve_likes_by_sum": {
+        "double_counted": 100,
+        "value": 250
+      }
+    },
+    {
+      "accepted": {
+        "eu_west": 22,
+        "us_east": 32
+      },
+      "availability_pct": 100.0,
+      "cart": "[apple,cheese]",
+      "cart_siblings": [
+        "[apple,cheese]"
+      ],
+      "cl": "local_quorum",
+      "converge_ms": 3400,
+      "increments_acknowledged": 50,
+      "keys_divergent_at_heal": 2,
+      "likes": 150,
+      "likes_siblings": [
+        "150"
+      ],
+      "lost_increments": 0,
+      "name": "AP: LOCAL_QUORUM, CRDTs",
+      "refused": {
+        "eu_west": 0,
+        "us_east": 0
+      },
+      "resolution": "crdt"
+    }
+  ]
+}

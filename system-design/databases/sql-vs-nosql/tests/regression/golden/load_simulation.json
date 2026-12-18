@@ -1,0 +1,569 @@
+{
+  "rows": [
+    {
+      "busiest_utilisation": 3.79,
+      "capacity_ops_per_s": 213,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.6764,
+      "errors": 2724,
+      "errors_by_op": {
+        "add_review": 73,
+        "also_bought": 117,
+        "order_history": 616,
+        "place_order": 1268,
+        "product_page": 546,
+        "revenue_report": 7,
+        "top_sellers": 97
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 99.63,
+        "p95": 105.73,
+        "p99": 171.97
+      },
+      "model": "sql",
+      "name": "sql",
+      "nodes": 1,
+      "ops_per_s": 260.6,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 4.702
+    },
+    {
+      "busiest_utilisation": 1.64,
+      "capacity_ops_per_s": 490,
+      "cross_node_share": 0.851,
+      "distributed_commit_share_of_writes": 0.803,
+      "error_rate": 0.2059,
+      "errors": 829,
+      "errors_by_op": {
+        "add_review": 34,
+        "also_bought": 57,
+        "order_history": 261,
+        "place_order": 331,
+        "product_page": 104,
+        "top_sellers": 42
+      },
+      "hottest_node_share": 0.427,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 44.03,
+        "p95": 103.17,
+        "p99": 109.43
+      },
+      "model": "sql",
+      "name": "sql",
+      "nodes": 4,
+      "ops_per_s": 639.6,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 4.786
+    },
+    {
+      "busiest_utilisation": 0.67,
+      "capacity_ops_per_s": 1204,
+      "cross_node_share": 0.96,
+      "distributed_commit_share_of_writes": 0.922,
+      "error_rate": 0.0124,
+      "errors": 50,
+      "errors_by_op": {
+        "also_bought": 7,
+        "order_history": 24,
+        "place_order": 6,
+        "product_page": 2,
+        "top_sellers": 11
+      },
+      "hottest_node_share": 0.17,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 5.19,
+        "p95": 57.27,
+        "p99": 93.74
+      },
+      "model": "sql",
+      "name": "sql",
+      "nodes": 16,
+      "ops_per_s": 795.4,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 4.878
+    },
+    {
+      "busiest_utilisation": 3.79,
+      "capacity_ops_per_s": 213,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.6764,
+      "errors": 2724,
+      "errors_by_op": {
+        "add_review": 73,
+        "also_bought": 117,
+        "order_history": 616,
+        "place_order": 1268,
+        "product_page": 546,
+        "revenue_report": 7,
+        "top_sellers": 97
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 99.63,
+        "p95": 105.73,
+        "p99": 171.97
+      },
+      "model": "sql",
+      "name": "sql, product table on every node",
+      "nodes": 1,
+      "ops_per_s": 260.6,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 4.702
+    },
+    {
+      "busiest_utilisation": 1.73,
+      "capacity_ops_per_s": 465,
+      "cross_node_share": 0.463,
+      "distributed_commit_share_of_writes": 0.925,
+      "error_rate": 0.2086,
+      "errors": 840,
+      "errors_by_op": {
+        "add_review": 22,
+        "also_bought": 58,
+        "order_history": 97,
+        "place_order": 583,
+        "product_page": 36,
+        "top_sellers": 44
+      },
+      "hottest_node_share": 0.427,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 38.27,
+        "p95": 104.03,
+        "p99": 112.51
+      },
+      "model": "sql",
+      "name": "sql, product table on every node",
+      "nodes": 4,
+      "ops_per_s": 637.4,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 5.032
+    },
+    {
+      "busiest_utilisation": 0.8,
+      "capacity_ops_per_s": 1004,
+      "cross_node_share": 0.543,
+      "distributed_commit_share_of_writes": 0.937,
+      "error_rate": 0.0144,
+      "errors": 58,
+      "errors_by_op": {
+        "also_bought": 13,
+        "order_history": 13,
+        "place_order": 19,
+        "product_page": 4,
+        "top_sellers": 9
+      },
+      "hottest_node_share": 0.155,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.067,
+      "latency_ms": {
+        "p50": 5.45,
+        "p95": 85.12,
+        "p99": 99.71
+      },
+      "model": "sql",
+      "name": "sql, product table on every node",
+      "nodes": 16,
+      "ops_per_s": 793.8,
+      "single_node_work_ms_per_op": 4.702,
+      "throttled": 0,
+      "work_ms_per_op": 6.439
+    },
+    {
+      "busiest_utilisation": 1.42,
+      "capacity_ops_per_s": 568,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.3529,
+      "errors": 1421,
+      "errors_by_op": {
+        "add_review": 35,
+        "also_bought": 49,
+        "order_history": 261,
+        "place_order": 823,
+        "product_page": 217,
+        "top_sellers": 36
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.109,
+      "latency_ms": {
+        "p50": 64.41,
+        "p95": 103.94,
+        "p99": 113.09
+      },
+      "model": "document",
+      "name": "document",
+      "nodes": 1,
+      "ops_per_s": 521.2,
+      "single_node_work_ms_per_op": 1.761,
+      "throttled": 0,
+      "work_ms_per_op": 1.761
+    },
+    {
+      "busiest_utilisation": 0.64,
+      "capacity_ops_per_s": 1262,
+      "cross_node_share": 0.476,
+      "distributed_commit_share_of_writes": 0.847,
+      "error_rate": 0.0015,
+      "errors": 6,
+      "errors_by_op": {
+        "order_history": 1,
+        "place_order": 1,
+        "product_page": 3,
+        "top_sellers": 1
+      },
+      "hottest_node_share": 0.436,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.109,
+      "latency_ms": {
+        "p50": 4.33,
+        "p95": 60.35,
+        "p99": 81.88
+      },
+      "model": "document",
+      "name": "document",
+      "nodes": 4,
+      "ops_per_s": 804.2,
+      "single_node_work_ms_per_op": 1.761,
+      "throttled": 0,
+      "work_ms_per_op": 1.816
+    },
+    {
+      "busiest_utilisation": 0.25,
+      "capacity_ops_per_s": 3232,
+      "cross_node_share": 0.536,
+      "distributed_commit_share_of_writes": 0.978,
+      "error_rate": 0.0,
+      "errors": 0,
+      "errors_by_op": {},
+      "hottest_node_share": 0.165,
+      "hottest_partition": "pr:p0000",
+      "hottest_partition_share": 0.109,
+      "latency_ms": {
+        "p50": 3.28,
+        "p95": 6.64,
+        "p99": 14.08
+      },
+      "model": "document",
+      "name": "document",
+      "nodes": 16,
+      "ops_per_s": 805.4,
+      "single_node_work_ms_per_op": 1.761,
+      "throttled": 0,
+      "work_ms_per_op": 1.878
+    },
+    {
+      "busiest_utilisation": 1.95,
+      "capacity_ops_per_s": 413,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.4922,
+      "errors": 1982,
+      "errors_by_op": {
+        "add_review": 45,
+        "also_bought": 61,
+        "order_history": 346,
+        "place_order": 1198,
+        "product_page": 289,
+        "top_sellers": 43
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "GSI1#CAT#books#2",
+      "hottest_partition_share": 0.041,
+      "latency_ms": {
+        "p50": 59.86,
+        "p95": 103.93,
+        "p99": 127.01
+      },
+      "model": "wide",
+      "name": "wide",
+      "nodes": 1,
+      "ops_per_s": 409.0,
+      "single_node_work_ms_per_op": 2.423,
+      "throttled": 0,
+      "work_ms_per_op": 2.423
+    },
+    {
+      "busiest_utilisation": 0.65,
+      "capacity_ops_per_s": 1236,
+      "cross_node_share": 0.501,
+      "distributed_commit_share_of_writes": 0.966,
+      "error_rate": 0.0775,
+      "errors": 312,
+      "errors_by_op": {
+        "add_review": 2,
+        "also_bought": 6,
+        "order_history": 8,
+        "place_order": 277,
+        "product_page": 16,
+        "top_sellers": 3
+      },
+      "hottest_node_share": 0.323,
+      "hottest_partition": "GSI1#CAT#books#2",
+      "hottest_partition_share": 0.041,
+      "latency_ms": {
+        "p50": 10.9,
+        "p95": 102.33,
+        "p99": 103.1
+      },
+      "model": "wide",
+      "name": "wide",
+      "nodes": 4,
+      "ops_per_s": 743.0,
+      "single_node_work_ms_per_op": 2.423,
+      "throttled": 0,
+      "work_ms_per_op": 2.504
+    },
+    {
+      "busiest_utilisation": 0.22,
+      "capacity_ops_per_s": 3740,
+      "cross_node_share": 0.546,
+      "distributed_commit_share_of_writes": 0.998,
+      "error_rate": 0.0,
+      "errors": 0,
+      "errors_by_op": {},
+      "hottest_node_share": 0.102,
+      "hottest_partition": "GSI1#CAT#books#2",
+      "hottest_partition_share": 0.041,
+      "latency_ms": {
+        "p50": 2.42,
+        "p95": 6.66,
+        "p99": 22.15
+      },
+      "model": "wide",
+      "name": "wide",
+      "nodes": 16,
+      "ops_per_s": 805.4,
+      "single_node_work_ms_per_op": 2.423,
+      "throttled": 0,
+      "work_ms_per_op": 2.63
+    },
+    {
+      "busiest_utilisation": 1.64,
+      "capacity_ops_per_s": 491,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.4688,
+      "errors": 1888,
+      "errors_by_op": {
+        "add_review": 30,
+        "also_bought": 46,
+        "order_history": 256,
+        "place_order": 1298,
+        "product_page": 223,
+        "revenue_report": 1,
+        "top_sellers": 34
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "DAY#90",
+      "hottest_partition_share": 0.098,
+      "latency_ms": {
+        "p50": 42.69,
+        "p95": 103.67,
+        "p99": 122.49
+      },
+      "model": "wide",
+      "name": "wide, bad keys",
+      "nodes": 1,
+      "ops_per_s": 427.8,
+      "single_node_work_ms_per_op": 2.338,
+      "throttled": 529,
+      "work_ms_per_op": 2.037
+    },
+    {
+      "busiest_utilisation": 0.56,
+      "capacity_ops_per_s": 1448,
+      "cross_node_share": 0.395,
+      "distributed_commit_share_of_writes": 0.985,
+      "error_rate": 0.1974,
+      "errors": 795,
+      "errors_by_op": {
+        "add_review": 3,
+        "also_bought": 4,
+        "order_history": 17,
+        "place_order": 758,
+        "product_page": 13
+      },
+      "hottest_node_share": 0.33,
+      "hottest_partition": "DAY#90",
+      "hottest_partition_share": 0.098,
+      "latency_ms": {
+        "p50": 3.36,
+        "p95": 102.39,
+        "p99": 103.09
+      },
+      "model": "wide",
+      "name": "wide, bad keys",
+      "nodes": 4,
+      "ops_per_s": 646.4,
+      "single_node_work_ms_per_op": 2.338,
+      "throttled": 529,
+      "work_ms_per_op": 2.094
+    },
+    {
+      "busiest_utilisation": 0.18,
+      "capacity_ops_per_s": 4601,
+      "cross_node_share": 0.435,
+      "distributed_commit_share_of_writes": 0.993,
+      "error_rate": 0.1314,
+      "errors": 529,
+      "errors_by_op": {
+        "place_order": 529
+      },
+      "hottest_node_share": 0.1,
+      "hottest_partition": "DAY#90",
+      "hottest_partition_share": 0.098,
+      "latency_ms": {
+        "p50": 0.75,
+        "p95": 6.07,
+        "p99": 18.09
+      },
+      "model": "wide",
+      "name": "wide, bad keys",
+      "nodes": 16,
+      "ops_per_s": 699.6,
+      "single_node_work_ms_per_op": 2.338,
+      "throttled": 529,
+      "work_ms_per_op": 2.178
+    },
+    {
+      "busiest_utilisation": 4.08,
+      "capacity_ops_per_s": 197,
+      "cross_node_share": 0.0,
+      "distributed_commit_share_of_writes": 0.0,
+      "error_rate": 0.699,
+      "errors": 2815,
+      "errors_by_op": {
+        "add_review": 85,
+        "also_bought": 127,
+        "order_history": 647,
+        "place_order": 1254,
+        "product_page": 594,
+        "revenue_report": 3,
+        "top_sellers": 105
+      },
+      "hottest_node_share": 1.0,
+      "hottest_partition": "n:p0000",
+      "hottest_partition_share": 0.074,
+      "latency_ms": {
+        "p50": 100.08,
+        "p95": 108.72,
+        "p99": 170.44
+      },
+      "model": "graph",
+      "name": "graph",
+      "nodes": 1,
+      "ops_per_s": 242.4,
+      "single_node_work_ms_per_op": 5.067,
+      "throttled": 0,
+      "work_ms_per_op": 5.067
+    },
+    {
+      "busiest_utilisation": 1.39,
+      "capacity_ops_per_s": 578,
+      "cross_node_share": 0.738,
+      "distributed_commit_share_of_writes": 0.952,
+      "error_rate": 0.1294,
+      "errors": 521,
+      "errors_by_op": {
+        "add_review": 15,
+        "also_bought": 51,
+        "order_history": 208,
+        "place_order": 152,
+        "product_page": 61,
+        "top_sellers": 34
+      },
+      "hottest_node_share": 0.332,
+      "hottest_partition": "n:p0000",
+      "hottest_partition_share": 0.074,
+      "latency_ms": {
+        "p50": 38.34,
+        "p95": 98.78,
+        "p99": 105.25
+      },
+      "model": "graph",
+      "name": "graph",
+      "nodes": 4,
+      "ops_per_s": 701.2,
+      "single_node_work_ms_per_op": 5.067,
+      "throttled": 0,
+      "work_ms_per_op": 5.206
+    },
+    {
+      "busiest_utilisation": 0.46,
+      "capacity_ops_per_s": 1764,
+      "cross_node_share": 0.776,
+      "distributed_commit_share_of_writes": 0.996,
+      "error_rate": 0.0,
+      "errors": 0,
+      "errors_by_op": {},
+      "hottest_node_share": 0.106,
+      "hottest_partition": "n:p0000",
+      "hottest_partition_share": 0.074,
+      "latency_ms": {
+        "p50": 1.64,
+        "p95": 21.68,
+        "p99": 34.98
+      },
+      "model": "graph",
+      "name": "graph",
+      "nodes": 16,
+      "ops_per_s": 805.4,
+      "single_node_work_ms_per_op": 5.067,
+      "throttled": 0,
+      "work_ms_per_op": 5.346
+    }
+  ],
+  "workload": {
+    "duration_ms": 5000.0,
+    "mix": {
+      "add_review": 0.05,
+      "also_bought": 0.065,
+      "order_history": 0.36,
+      "place_order": 0.12,
+      "product_page": 0.34,
+      "revenue_report": 0.005,
+      "top_sellers": 0.06
+    },
+    "operations": 4027,
+    "operations_by_type": {
+      "add_review": 118,
+      "also_bought": 171,
+      "order_history": 944,
+      "place_order": 1761,
+      "product_page": 881,
+      "revenue_report": 9,
+      "top_sellers": 143
+    },
+    "partition_write_limit_per_s": 1000,
+    "queue_limit_ms": 100.0,
+    "rate_per_s": 500.0,
+    "read_ms": 0.02,
+    "request_ms": 0.05,
+    "rtt_ms": 0.5,
+    "sale_from_ms": 2000.0,
+    "sale_rate_per_s": 1500.0,
+    "sale_to_ms": 3000.0,
+    "seed": 2026,
+    "txn_factor": 2.0,
+    "write_ms": 0.1
+  }
+}

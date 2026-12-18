@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "bytes_per_series": 760,
+      "case": "base: service x instance x method x status",
+      "chunk_bytes_per_sample": 3.7,
+      "memory_bytes": {
+        "chunks": 37000,
+        "labels": 80000,
+        "postings": 41600,
+        "series": 600000,
+        "symbols": 1364,
+        "total": 759964
+      },
+      "postings_lists": 25,
+      "query_checkout_5xx": {
+        "postings": 1600,
+        "samples": 560,
+        "series": 80
+      },
+      "query_sum_by_service": {
+        "postings": 1000,
+        "samples": 7000,
+        "series": 1000
+      },
+      "rejected_series_limit": 0,
+      "samples": 10000,
+      "samples_sent": 10000,
+      "series": 1000,
+      "symbols": 30
+    },
+    {
+      "bytes_per_series": 781,
+      "case": "+ route label (20 templated paths)",
+      "chunk_bytes_per_sample": 3.7,
+      "memory_bytes": {
+        "chunks": 740000,
+        "labels": 1920000,
+        "postings": 962880,
+        "series": 12000000,
+        "symbols": 2419,
+        "total": 15625299
+      },
+      "postings_lists": 45,
+      "query_checkout_5xx": {
+        "postings": 32000,
+        "samples": 11200,
+        "series": 1600
+      },
+      "query_sum_by_service": {
+        "postings": 20000,
+        "samples": 140000,
+        "series": 20000
+      },
+      "rejected_series_limit": 0,
+      "samples": 200000,
+      "samples_sent": 200000,
+      "series": 20000,
+      "symbols": 51
+    },
+    {
+      "bytes_per_series": 847,
+      "case": "+ user_id label (2,000 requests a scrape)",
+      "chunk_bytes_per_sample": 11.899,
+      "memory_bytes": {
+        "chunks": 356959,
+        "labels": 1999616,
+        "postings": 2057088,
+        "series": 12597600,
+        "symbols": 776676,
+        "total": 17787939
+      },
+      "postings_lists": 16520,
+      "query_checkout_5xx": {
+        "postings": 33618,
+        "samples": 1704,
+        "series": 1223
+      },
+      "query_sum_by_service": {
+        "postings": 20996,
+        "samples": 21000,
+        "series": 14998
+      },
+      "rejected_series_limit": 0,
+      "samples": 30000,
+      "samples_sent": 30000,
+      "series": 20996,
+      "symbols": 16526
+    },
+    {
+      "bytes_per_series": 845,
+      "case": "+ user_id label, limit 5,000 series per metric",
+      "chunk_bytes_per_sample": 7.214,
+      "memory_bytes": {
+        "chunks": 101013,
+        "labels": 464000,
+        "postings": 478784,
+        "series": 3000000,
+        "symbols": 181468,
+        "total": 4225265
+      },
+      "postings_lists": 3856,
+      "query_checkout_5xx": {
+        "postings": 7971,
+        "samples": 560,
+        "series": 80
+      },
+      "query_sum_by_service": {
+        "postings": 5000,
+        "samples": 7002,
+        "series": 1002
+      },
+      "rejected_series_limit": 15998,
+      "samples": 14002,
+      "samples_sent": 30000,
+      "series": 5000,
+      "symbols": 3862
+    }
+  ],
+  "interval_s": 10,
+  "scrapes": 10
+}

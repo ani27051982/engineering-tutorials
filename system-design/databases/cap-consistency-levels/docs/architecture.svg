@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="CAP and consistency levels: one key on 5 replicas in 2 regions">
+<title>CAP and consistency levels: one key on 5 replicas in 2 regions</title>
+<rect x="0" y="0" width="1800" height="1150" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">CAP and consistency levels: one key on 5 replicas in 2 regions</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/cap-consistency-levels/ (Rust, standard library). The level is chosen per request; the coordinator asks every replica.</text>
+<rect x="20" y="130" width="400" height="510" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients and the service</text>
+<rect x="45" y="175" width="350" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="220" y="214.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">client in us-east</text>
+<text x="220" y="238.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">?cl=quorum&amp;region=us-east</text>
+<rect x="45" y="285" width="350" height="90" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="220" y="324.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">client in eu-west</text>
+<text x="220" y="348.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Session-Token: k=73650.0</text>
+<rect x="45" y="400" width="350" height="215" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="220" y="456" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service (server.rs)</text>
+<text x="220" y="480" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET / PUT /kv/{key}?cl=</text>
+<text x="220" y="503" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /replicas/{key}</text>
+<text x="220" y="526" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/partition, heal,</text>
+<text x="220" y="549" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">crash, clock/advance</text>
+<text x="220" y="572" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics (Prometheus)</text>
+<rect x="450" y="130" width="660" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="468" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">us-east: 3 replicas (rf 3)</text>
+<rect x="1160" y="130" width="620" height="510" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1178" y="158" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">eu-west: 2 replicas (rf 2)</text>
+<rect x="480" y="190" width="180" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="570" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a0</text>
+<text x="570" y="253" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">store, hints</text>
+<text x="570" y="275" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<rect x="685" y="190" width="180" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="775" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a1</text>
+<text x="775" y="253" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">store, hints</text>
+<text x="775" y="275" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<rect x="890" y="190" width="180" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="980" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">a2</text>
+<text x="980" y="253" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">store, hints</text>
+<text x="980" y="275" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<rect x="1190" y="190" width="260" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1320" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b0</text>
+<text x="1320" y="253" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">store, hints</text>
+<text x="1320" y="275" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<rect x="1490" y="190" width="260" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1620" y="230" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">b1</text>
+<text x="1620" y="253" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">store, hints</text>
+<text x="1620" y="275" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<text x="780" y="333" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">intra-region hop 0.25 ms + exp(0.15 ms)</text>
+<text x="1475" y="333" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">same inside eu-west</text>
+<polyline points="395,220 470,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="480,220 465.4,226.5 465.4,213.5" fill="#646e7d"/>
+<rect x="426.2" y="209" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="437" y="225" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="660,240 675,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="685,240 670.4,246.5 670.4,233.5" fill="#646e7d"/>
+<polyline points="570,300 570,360 980,360 980,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="980,300 986.5,314.6 973.5,314.6" fill="#646e7d"/>
+<polyline points="530,300 530,395 1320,395 1320,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1320,300 1326.5,314.6 1313.5,314.6" fill="#646e7d"/>
+<polyline points="1360,395 1620,395 1620,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1620,300 1626.5,314.6 1613.5,314.6" fill="#646e7d"/>
+<rect x="1340" y="428" width="380" height="22" rx="6" fill="#ffffff"/>
+<text x="1530" y="444" font-size="15" fill="#dc2626" text-anchor="middle" xml:space="preserve">35 ms + exp(2 ms) each way: a 74 ms round trip</text>
+<polyline points="395,330 430,330 430,470 1260,470 1260,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1260,300 1266.5,314.6 1253.5,314.6" fill="#646e7d"/>
+<rect x="789.2" y="459" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="800" y="475" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<text x="480" y="520" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">The coordinator replies when the level is met (rf = [3, 2], N = 5):</text>
+<rect x="480" y="537" width="55.5" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="507.8" y="557" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ONE</text>
+<text x="545.5" y="556" font-size="15" fill="#4b5563" xml:space="preserve">any 1 replica</text>
+<rect x="1135" y="537" width="157.8" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1213.9" y="557" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LOCAL_QUORUM</text>
+<text x="1302.8" y="556" font-size="15" fill="#4b5563" xml:space="preserve">2 in the coordinator's region</text>
+<rect x="480" y="581" width="96.3" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="528.2" y="601" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">QUORUM</text>
+<text x="586.3" y="600" font-size="15" fill="#4b5563" xml:space="preserve">3 of 5 anywhere: eu-west must wait for us-east</text>
+<rect x="1135" y="581" width="50.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1160.4" y="601" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ALL</text>
+<text x="1195.7" y="600" font-size="15" fill="#4b5563" xml:space="preserve">all 5: always crosses the ocean</text>
+<rect x="20" y="670" width="1090" height="400" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="698" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Around every request (cluster.rs, net.rs, ring.rs, merkle.rs)</text>
+<rect x="45" y="715" width="245" height="190" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="772" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Failure detector</text>
+<text x="167.5" y="795" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">sees a crash or partition</text>
+<text x="167.5" y="817" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s late: until then,</text>
+<text x="167.5" y="839" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">requests time out (504)</text>
+<text x="167.5" y="861" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">instead of failing fast (503)</text>
+<rect x="310" y="715" width="245" height="190" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="432.5" y="772" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Read repair</text>
+<text x="432.5" y="795" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">blocking: write the newest</text>
+<text x="432.5" y="817" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">value back to stale</text>
+<text x="432.5" y="839" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">answerers before replying</text>
+<text x="432.5" y="861" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(QUORUM stays monotonic)</text>
+<rect x="575" y="715" width="245" height="190" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="697.5" y="772" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hinted handoff</text>
+<text x="697.5" y="795" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">coordinator keeps a hint</text>
+<text x="697.5" y="817" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">for each replica that</text>
+<text x="697.5" y="839" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">missed a write; replays</text>
+<text x="697.5" y="861" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">it if down &lt; 5 s</text>
+<rect x="840" y="715" width="245" height="190" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="962.5" y="772" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Anti-entropy</text>
+<text x="962.5" y="795" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 2 s each node</text>
+<text x="962.5" y="817" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">compares a depth-6</text>
+<text x="962.5" y="839" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">Merkle tree with a</text>
+<text x="962.5" y="861" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">peer, swaps differences</text>
+<text x="45" y="939" font-size="15" fill="#4b5563" xml:space="preserve">Placement: consistent hashing with 16 virtual nodes per node; a key's replicas are the first 3 distinct us-east and the first 2 distinct</text>
+<text x="45" y="960" font-size="15" fill="#4b5563" xml:space="preserve">eu-west nodes clockwise from its hash. Sloppy quorum (off by default) lets the next healthy nodes stand in for down home replicas and</text>
+<text x="45" y="981" font-size="15" fill="#4b5563" xml:space="preserve">hand the data back later. Conflicts: last writer wins by (timestamp, node), vector clocks with siblings, or CRDTs (G-counter, OR-set) that</text>
+<text x="45" y="1002" font-size="15" fill="#4b5563" xml:space="preserve">merge.</text>
+<rect x="1160" y="670" width="620" height="400" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1178" y="698" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">Checking what a level guaranteed</text>
+<rect x="1190" y="715" width="560" height="125" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1470" y="750.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">History checker (checker.rs)</text>
+<text x="1470" y="773.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">linearizability: Wing and Gong search, memoised,</text>
+<text x="1470" y="795.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">timed-out writes as unknown outcomes;</text>
+<text x="1470" y="817.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">read-your-writes, monotonic, causal, stale reads</text>
+<rect x="1190" y="860" width="560" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1470" y="905" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Simulation (sim.rs, virtual clock)</text>
+<text x="1470" y="928" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 clients, 30 s, a 10 s partition, every level</text>
+<text x="1190" y="992" font-size="15" fill="#4b5563" xml:space="preserve">Session tokens (session.rs): the client sends the newest version it has</text>
+<text x="1190" y="1013" font-size="15" fill="#4b5563" xml:space="preserve">seen per key; even a ONE read then waits for a replica that new.</text>
+<rect x="20" y="1086" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1116" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1099" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">us-east / QUORUM</text>
+<rect x="378.5" y="1099" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="420.5" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">eu-west</text>
+<rect x="521.7" y="1099" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="563.7" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">LOCAL_QUORUM / repair</text>
+<rect x="814.4" y="1099" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="856.4" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">ONE / checker</text>
+<rect x="1013.4" y="1099" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1055.4" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">ALL</text>
+<polyline points="1117.8,1110 1153.8,1110" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1163.8,1110 1149.2,1116.5 1149.2,1103.5" fill="#646e7d"/>
+<text x="1175.8" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1274.2,1110 1310.2,1110" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1320.2,1110 1305.6,1116.5 1305.6,1103.5" fill="#646e7d"/>
+<text x="1332.2" y="1116" font-size="18" fill="#4b5563" xml:space="preserve">replica message</text>
+</svg>

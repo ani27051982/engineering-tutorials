@@ -1,0 +1,73 @@
+{
+  "modes": [
+    {
+      "mode": "async",
+      "acks_needed": 0,
+      "commit_latency_ms": 0.5,
+      "acks": 0,
+      "survives_primary_crash_at_ack": false,
+      "new_primary": "replica-1"
+    },
+    {
+      "mode": "semisync",
+      "acks_needed": 1,
+      "commit_latency_ms": 0.98,
+      "acks": 1,
+      "survives_primary_crash_at_ack": true,
+      "new_primary": "replica-1"
+    },
+    {
+      "mode": "quorum",
+      "acks_needed": 2,
+      "commit_latency_ms": 1.74,
+      "acks": 2,
+      "survives_primary_crash_at_ack": true,
+      "new_primary": "replica-1"
+    }
+  ],
+  "quorum_sizes": [
+    {
+      "acks_needed": 1,
+      "replica_failures_tolerated_without_blocking": 0,
+      "replicas": 1
+    },
+    {
+      "acks_needed": 1,
+      "replica_failures_tolerated_without_blocking": 1,
+      "replicas": 2
+    },
+    {
+      "acks_needed": 2,
+      "replica_failures_tolerated_without_blocking": 1,
+      "replicas": 3
+    },
+    {
+      "acks_needed": 2,
+      "replica_failures_tolerated_without_blocking": 2,
+      "replicas": 4
+    },
+    {
+      "acks_needed": 3,
+      "replica_failures_tolerated_without_blocking": 2,
+      "replicas": 5
+    },
+    {
+      "acks_needed": 4,
+      "replica_failures_tolerated_without_blocking": 3,
+      "replicas": 7
+    }
+  ],
+  "semisync_trace": [
+    "    0.500 ms  primary   flushes 1 record(s) to its WAL, LSN 44 (group commit)",
+    "    0.807 ms  replica-1 flushes WAL to LSN 44, acknowledges to primary",
+    "    0.980 ms  primary   tells the client LSN 44 committed (semisync, 1 replica ack(s))",
+    "    0.990 ms  primary   crashes (WAL flushed to LSN 44 survives on disk)",
+    " 2000.000 ms  coord     lease of primary expired: promotes replica-1 (WAL to LSN 44, 0 records to replay), epoch 2",
+    " 2050.000 ms  replica-1 is primary for epoch 2, accepts writes from LSN 44",
+    " 2050.534 ms  replica-1 replica-2 reconnects at LSN 0: streams 44 bytes of WAL to catch up",
+    " 2051.252 ms  replica-1 replica-3 reconnects at LSN 0: streams 44 bytes of WAL to catch up",
+    " 2051.580 ms  replica-2 flushes WAL to LSN 44, acknowledges to replica-1",
+    " 2052.003 ms  replica-3 flushes WAL to LSN 44, acknowledges to replica-1"
+  ],
+  "setup": "1 primary and 3 replicas (us-east-1a, 1b, 1c); WAL fsync 0.5 ms on the primary, 0.2 ms on a replica; one write per mode, and the primary is killed the instant the client is told it committed"
+}

@@ -19,6 +19,7 @@ on:
       - "system-design/patterns/retry-backoff/**"
       - "system-design/patterns/api-gateway/**"
       - "system-design/caching-layers/stampede-protection/**"
+      - "system-design/databases/replication-read-replicas/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -36,6 +37,7 @@ on:
       - "system-design/patterns/retry-backoff/**"
       - "system-design/patterns/api-gateway/**"
       - "system-design/caching-layers/stampede-protection/**"
+      - "system-design/databases/replication-read-replicas/**"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +63,7 @@ jobs:
           - system-design/patterns/retry-backoff
           - system-design/patterns/api-gateway
           - system-design/caching-layers/stampede-protection
+          - system-design/databases/replication-read-replicas
     defaults:
       run:
         working-directory: ${{ matrix.project }}

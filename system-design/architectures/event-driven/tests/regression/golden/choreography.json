@@ -1,0 +1,73 @@
+{
+  "rows": [
+    {
+      "flow": "choreography",
+      "orders": 500,
+      "messagesPerOrder": 5.91,
+      "p50Ms": 73,
+      "p99Ms": 205,
+      "subscriptions": 15,
+      "serviceEdges": [
+        "dispatch -> notification",
+        "kitchen -> dispatch",
+        "order -> kitchen",
+        "order -> notification",
+        "order -> payment",
+        "payment -> kitchen",
+        "payment -> order"
+      ],
+      "whoKnowsTheNextStep": {
+        "payment": "OrderPlaced",
+        "kitchen": "PaymentAuthorized",
+        "dispatch": "FoodReady",
+        "order": "PaymentFailed"
+      },
+      "addFraudCheck": {
+        "change": [
+          "kitchen (listen to FraudCleared instead of PaymentAuthorized)",
+          "order (also cancel on FraudRejected)"
+        ],
+        "add": [
+          "fraud (listen to PaymentAuthorized)"
+        ]
+      },
+      "whereIsMyOrder": "rebuild the flow from logs (GET /flows/{correlationId})"
+    },
+    {
+      "flow": "orchestration",
+      "orders": 500,
+      "messagesPerOrder": 8.88,
+      "p50Ms": 98,
+      "p99Ms": 224,
+      "subscriptions": 18,
+      "serviceEdges": [
+        "dispatch -> notification",
+        "dispatch -> orchestrator",
+        "kitchen -> orchestrator",
+        "orchestrator -> dispatch",
+        "orchestrator -> kitchen",
+        "orchestrator -> order",
+        "orchestrator -> payment",
+        "order -> notification",
+        "order -> orchestrator",
+        "payment -> orchestrator"
+      ],
+      "whoKnowsTheNextStep": {
+        "orchestrator": "OrderPlaced, PaymentAuthorized, PaymentFailed, FoodReady",
+        "payment": "AuthorizePayment",
+        "kitchen": "PrepareFood",
+        "dispatch": "AssignCourier",
+        "order": "CancelOrder"
+      },
+      "addFraudCheck": {
+        "change": [
+          "orchestrator (one new step)"
+        ],
+        "add": [
+          "fraud (listen to CheckFraud commands)"
+        ]
+      },
+      "whereIsMyOrder": "the orchestrator's state: delivered"
+    }
+  ]
+}

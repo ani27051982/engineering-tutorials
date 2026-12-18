@@ -1,0 +1,582 @@
+{
+  "workload": {
+    "ordersPerMin": 5000,
+    "durationSec": 180,
+    "drainSec": 120,
+    "restaurants": 500,
+    "restaurantZipf": 1.1,
+    "customers": 100000,
+    "poisonEvery": 2000,
+    "producerDuplicateRate": 0.005,
+    "readAfterMs": 50,
+    "seed": 42
+  },
+  "platform": {
+    "partitions": 8,
+    "callbackMs": 8,
+    "fetchWaitMs": 5,
+    "batchOverheadMs": 2,
+    "maxBatch": 50,
+    "sessionTimeoutMs": 10000,
+    "retry": {
+      "baseMs": 50,
+      "capMs": 2000,
+      "maxAttempts": 3
+    },
+    "costs": {
+      "order": 2,
+      "payment": 30,
+      "kitchen": 4,
+      "dispatch": 6,
+      "notification": 3,
+      "analytics": 0.25,
+      "view": 0.5,
+      "orchestrator": 1
+    }
+  },
+  "results": [
+    {
+      "config": "baseline: state events, choreography, 8 partitions",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 283,
+      "p50Ms": 99.65,
+      "p95Ms": 245.66,
+      "p99Ms": 393.97,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 14,
+      "readAfterWriteMissPct": 0.15,
+      "maxLagEvents": 23,
+      "maxLagGroup": "analytics",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1280,
+      "producerDuplicates": 435,
+      "dlq": 28,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 16,
+      "kitchenParked": 1,
+      "upcasts": 14715,
+      "forwardReads": 14715,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05
+    },
+    {
+      "config": "2 partitions (payment cannot keep up)",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 283,
+      "p50Ms": 24992.57,
+      "p95Ms": 47938.99,
+      "p99Ms": 52087.11,
+      "viewLagP50Ms": 31.7,
+      "viewLagP99Ms": 59,
+      "readAfterWriteMissPct": 0.69,
+      "maxLagEvents": 3262,
+      "maxLagGroup": "payment",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1319,
+      "producerDuplicates": 437,
+      "dlq": 28,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 2,
+      "kitchenParked": 0,
+      "upcasts": 14715,
+      "forwardReads": 14715,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05
+    },
+    {
+      "config": "analytics crashes at 60 s, back at 120 s",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 283,
+      "p50Ms": 99.52,
+      "p95Ms": 248.52,
+      "p99Ms": 396.83,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 14,
+      "readAfterWriteMissPct": 0.14,
+      "maxLagEvents": 29108,
+      "maxLagGroup": "analytics",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1303,
+      "producerDuplicates": 436,
+      "dlq": 28,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 19,
+      "kitchenParked": 1,
+      "upcasts": 14715,
+      "forwardReads": 14715,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05,
+      "catchUpSec": 11,
+      "series": [
+        {
+          "t": 5,
+          "lag": 6
+        },
+        {
+          "t": 10,
+          "lag": 2
+        },
+        {
+          "t": 15,
+          "lag": 5
+        },
+        {
+          "t": 20,
+          "lag": 8
+        },
+        {
+          "t": 25,
+          "lag": 4
+        },
+        {
+          "t": 30,
+          "lag": 6
+        },
+        {
+          "t": 35,
+          "lag": 1
+        },
+        {
+          "t": 40,
+          "lag": 0
+        },
+        {
+          "t": 45,
+          "lag": 4
+        },
+        {
+          "t": 50,
+          "lag": 0
+        },
+        {
+          "t": 55,
+          "lag": 3
+        },
+        {
+          "t": 60,
+          "lag": 1
+        },
+        {
+          "t": 65,
+          "lag": 2247
+        },
+        {
+          "t": 70,
+          "lag": 4594
+        },
+        {
+          "t": 75,
+          "lag": 6891
+        },
+        {
+          "t": 80,
+          "lag": 9289
+        },
+        {
+          "t": 85,
+          "lag": 11635
+        },
+        {
+          "t": 90,
+          "lag": 14244
+        },
+        {
+          "t": 95,
+          "lag": 16844
+        },
+        {
+          "t": 100,
+          "lag": 19228
+        },
+        {
+          "t": 105,
+          "lag": 21801
+        },
+        {
+          "t": 110,
+          "lag": 24261
+        },
+        {
+          "t": 115,
+          "lag": 26678
+        },
+        {
+          "t": 120,
+          "lag": 29108
+        },
+        {
+          "t": 125,
+          "lag": 15074
+        },
+        {
+          "t": 130,
+          "lag": 728
+        },
+        {
+          "t": 135,
+          "lag": 2
+        },
+        {
+          "t": 140,
+          "lag": 1
+        },
+        {
+          "t": 145,
+          "lag": 2
+        },
+        {
+          "t": 150,
+          "lag": 6
+        },
+        {
+          "t": 155,
+          "lag": 6
+        },
+        {
+          "t": 160,
+          "lag": 1
+        },
+        {
+          "t": 165,
+          "lag": 0
+        },
+        {
+          "t": 170,
+          "lag": 1
+        },
+        {
+          "t": 175,
+          "lag": 0
+        },
+        {
+          "t": 180,
+          "lag": 2
+        },
+        {
+          "t": 185,
+          "lag": 0
+        },
+        {
+          "t": 190,
+          "lag": 0
+        },
+        {
+          "t": 195,
+          "lag": 0
+        },
+        {
+          "t": 200,
+          "lag": 0
+        },
+        {
+          "t": 205,
+          "lag": 0
+        },
+        {
+          "t": 210,
+          "lag": 0
+        },
+        {
+          "t": 215,
+          "lag": 0
+        },
+        {
+          "t": 220,
+          "lag": 0
+        },
+        {
+          "t": 225,
+          "lag": 0
+        },
+        {
+          "t": 230,
+          "lag": 0
+        },
+        {
+          "t": 235,
+          "lag": 0
+        },
+        {
+          "t": 240,
+          "lag": 0
+        },
+        {
+          "t": 245,
+          "lag": 0
+        },
+        {
+          "t": 250,
+          "lag": 0
+        },
+        {
+          "t": 255,
+          "lag": 0
+        },
+        {
+          "t": 260,
+          "lag": 0
+        },
+        {
+          "t": 265,
+          "lag": 0
+        },
+        {
+          "t": 270,
+          "lag": 0
+        },
+        {
+          "t": 275,
+          "lag": 0
+        },
+        {
+          "t": 280,
+          "lag": 0
+        },
+        {
+          "t": 285,
+          "lag": 0
+        },
+        {
+          "t": 290,
+          "lag": 0
+        },
+        {
+          "t": 295,
+          "lag": 0
+        },
+        {
+          "t": 300,
+          "lag": 0
+        }
+      ],
+      "rebalances": 4
+    },
+    {
+      "config": "thin events, order API down 60-90 s",
+      "orders": 14701,
+      "completed": 14701,
+      "stuckOrders": 0,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 203,
+      "p50Ms": 12495.53,
+      "p95Ms": 31837.41,
+      "p99Ms": 34675.4,
+      "viewLagP50Ms": 32,
+      "viewLagP99Ms": 25200.66,
+      "readAfterWriteMissPct": 32.51,
+      "maxLagEvents": 17918,
+      "maxLagGroup": "analytics",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1228,
+      "producerDuplicates": 433,
+      "dlq": 0,
+      "callbacksPerOrder": 6.93,
+      "orderApiFailures": 418,
+      "viewParked": 254,
+      "kitchenParked": 0,
+      "upcasts": 0,
+      "forwardReads": 0,
+      "completedPerSec": 81.67,
+      "errorPct": 0
+    },
+    {
+      "config": "state events, order API down 60-90 s",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 283,
+      "p50Ms": 99.65,
+      "p95Ms": 245.66,
+      "p99Ms": 393.97,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 14,
+      "readAfterWriteMissPct": 0.15,
+      "maxLagEvents": 23,
+      "maxLagGroup": "analytics",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1280,
+      "producerDuplicates": 435,
+      "dlq": 28,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 16,
+      "kitchenParked": 1,
+      "upcasts": 14715,
+      "forwardReads": 14715,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05
+    },
+    {
+      "config": "orchestration (state events)",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.91,
+      "messagesPerOrder": 8.9,
+      "bytesPerEvent": 289,
+      "p50Ms": 127.76,
+      "p95Ms": 272.3,
+      "p99Ms": 395.39,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 14,
+      "readAfterWriteMissPct": 0.19,
+      "maxLagEvents": 27,
+      "maxLagGroup": "notification",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1506,
+      "producerDuplicates": 655,
+      "dlq": 21,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 6,
+      "kitchenParked": 0,
+      "upcasts": 14715,
+      "forwardReads": 0,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05
+    },
+    {
+      "config": "schema v3 rollout at 90 s, registry + upcaster",
+      "orders": 14701,
+      "completed": 14694,
+      "stuckOrders": 7,
+      "eventsPerOrder": 5.93,
+      "messagesPerOrder": 5.93,
+      "bytesPerEvent": 285,
+      "p50Ms": 99.65,
+      "p95Ms": 245.66,
+      "p99Ms": 393.97,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 14,
+      "readAfterWriteMissPct": 0.15,
+      "maxLagEvents": 23,
+      "maxLagGroup": "analytics",
+      "lagAtEnd": 0,
+      "duplicatesAbsorbed": 1280,
+      "producerDuplicates": 435,
+      "dlq": 28,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 16,
+      "kitchenParked": 1,
+      "upcasts": 7299,
+      "forwardReads": 29547,
+      "completedPerSec": 81.63,
+      "errorPct": 0.05
+    },
+    {
+      "config": "breaking v3 at 90 s, no registry",
+      "orders": 14701,
+      "completed": 7290,
+      "stuckOrders": 7411,
+      "eventsPerOrder": 3.44,
+      "messagesPerOrder": 3.44,
+      "bytesPerEvent": 302,
+      "p50Ms": 96.61,
+      "p95Ms": 240.46,
+      "p99Ms": 384.76,
+      "viewLagP50Ms": 8,
+      "viewLagP99Ms": 13.5,
+      "readAfterWriteMissPct": 0.16,
+      "maxLagEvents": 7323,
+      "maxLagGroup": "payment",
+      "lagAtEnd": 22571,
+      "duplicatesAbsorbed": 591,
+      "producerDuplicates": 250,
+      "dlq": 7261,
+      "callbacksPerOrder": 0,
+      "orderApiFailures": 0,
+      "viewParked": 8,
+      "kitchenParked": 0,
+      "upcasts": 7299,
+      "forwardReads": 24281,
+      "completedPerSec": 40.5,
+      "errorPct": 50.41
+    }
+  ],
+  "replay": {
+    "orders": 300000,
+    "minutes": 60,
+    "v1Minutes": 20,
+    "applyMs": 0.05,
+    "fetchMs": 5,
+    "batch": 500,
+    "totals": {
+      "orders": 300000,
+      "delivered": 293968,
+      "cancelled": 6032,
+      "valueCents": {
+        "EUR": 1525931750,
+        "GBP": 651188600
+      }
+    },
+    "results": [
+      {
+        "config": "1 partition, keyed by order",
+        "partitions": 1,
+        "keyBy": "order",
+        "events": 1781904,
+        "rebuildSec": 106.92,
+        "eventsPerSec": 16666,
+        "busiestPartitionPct": 100,
+        "evenSharePct": 100,
+        "sameResult": true,
+        "upcastV1": 300000
+      },
+      {
+        "config": "4 partitions, keyed by order",
+        "partitions": 4,
+        "keyBy": "order",
+        "events": 1781904,
+        "rebuildSec": 26.82,
+        "eventsPerSec": 66439,
+        "busiestPartitionPct": 25.08,
+        "evenSharePct": 25,
+        "sameResult": true,
+        "upcastV1": 300000
+      },
+      {
+        "config": "16 partitions, keyed by order",
+        "partitions": 16,
+        "keyBy": "order",
+        "events": 1781904,
+        "rebuildSec": 6.84,
+        "eventsPerSec": 260512,
+        "busiestPartitionPct": 6.39,
+        "evenSharePct": 6.25,
+        "sameResult": true,
+        "upcastV1": 300000
+      },
+      {
+        "config": "16 partitions, keyed by restaurant",
+        "partitions": 16,
+        "keyBy": "restaurant",
+        "events": 1781904,
+        "rebuildSec": 27.18,
+        "eventsPerSec": 65559,
+        "busiestPartitionPct": 25.4,
+        "evenSharePct": 6.25,
+        "sameResult": true,
+        "upcastV1": 300000
+      }
+    ]
+  }
+}

@@ -16,6 +16,8 @@ on:
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
       - "system-design/caching-layers/write-policies/**"
+      - "system-design/databases/indexing-at-scale/**"
+      - "system-design/architectures/microservices-vs-modular-monolith/**"
   pull_request:
     paths:
       - "dsa/java/**"
@@ -30,6 +32,8 @@ on:
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
       - "system-design/caching-layers/write-policies/**"
+      - "system-design/databases/indexing-at-scale/**"
+      - "system-design/architectures/microservices-vs-modular-monolith/**"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +56,8 @@ jobs:
           - system-design/patterns/saga
           - system-design/patterns/transactional-outbox
           - system-design/caching-layers/write-policies
+          - system-design/databases/indexing-at-scale
+          - system-design/architectures/microservices-vs-modular-monolith
     defaults:
       run:
         working-directory: ${{ matrix.project }}

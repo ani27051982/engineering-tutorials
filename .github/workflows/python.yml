@@ -16,6 +16,8 @@ on:
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
       - "system-design/caching-layers/hot-keys/**"
+      - "system-design/databases/sql-vs-nosql/**"
+      - "system-design/databases/time-series-and-search/**"
   pull_request:
     paths:
       - "dsa/python/**"
@@ -30,6 +32,8 @@ on:
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
       - "system-design/caching-layers/hot-keys/**"
+      - "system-design/databases/sql-vs-nosql/**"
+      - "system-design/databases/time-series-and-search/**"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +56,8 @@ jobs:
           - system-design/search-autocomplete
           - system-design/patterns/idempotency-keys
           - system-design/caching-layers/hot-keys
+          - system-design/databases/sql-vs-nosql
+          - system-design/databases/time-series-and-search
     defaults:
       run:
         working-directory: ${{ matrix.project }}

@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1370" viewBox="0 0 1800 1370" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Black Friday on a virtual clock: one slow dependency, three deployments">
+<title>Black Friday on a virtual clock: one slow dependency, three deployments</title>
+<rect x="0" y="0" width="1800" height="1370" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Black Friday on a virtual clock: one slow dependency, three deployments</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">load_test.json: 1,000 to 6,000 req/s (ramp 5 to 15 s), 80% reads, 12% cart, 8% checkout, 200 SKUs (Zipf), seed 42; scaling.json for the plans.</text>
+<rect x="20" y="140" width="1760" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Per second, payment provider slow from 16 to 22 s</text>
+<text x="40" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">app cores (60% CPU target; the monoliths overlap)</text>
+<rect x="356.7" y="210" width="100" height="240" rx="0" fill="#fef2f2"/>
+<text x="406.7" y="227" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">slow</text>
+<polyline points="90,450 590,450" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="454" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="90,390 590,390" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="394" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">10</text>
+<polyline points="90,330 590,330" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="334" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">20</text>
+<polyline points="90,270 590,270" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="274" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">30</text>
+<polyline points="90,210 590,210" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="214" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">40</text>
+<text x="90" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0s</text>
+<text x="256.7" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10s</text>
+<text x="423.3" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20s</text>
+<text x="590" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30s</text>
+<polyline points="90,450 590,450" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,378 106.7,378 123.3,378 140,378 156.7,378 173.3,378 190,378 206.7,378 223.3,378 240,378 256.7,378 273.3,378 290,354 306.7,354 323.3,354 340,330 356.7,330 373.3,330 390,330 406.7,330 423.3,330 440,330 456.7,330 473.3,330 490,330 506.7,330 523.3,330 540,330 556.7,330 573.3,330" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,378 106.7,378 123.3,378 140,378 156.7,378 173.3,378 190,378 206.7,378 223.3,378 240,378 256.7,378 273.3,378 290,354 306.7,354 323.3,354 340,330 356.7,330 373.3,330 390,330 406.7,330 423.3,330 440,330 456.7,330 473.3,330 490,330 506.7,330 523.3,330 540,330 556.7,330 573.3,330" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="90,342 106.7,342 123.3,342 140,342 156.7,342 173.3,342 190,342 206.7,342 223.3,342 240,342 256.7,324 273.3,312 290,312 306.7,294 323.3,282 340,282 356.7,270 373.3,270 390,264 406.7,264 423.3,264 440,264 456.7,264 473.3,258 490,258 506.7,258 523.3,258 540,258 556.7,258 573.3,258" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="620" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">checkouts that succeed (%)</text>
+<rect x="936.7" y="210" width="100" height="240" rx="0" fill="#fef2f2"/>
+<text x="986.7" y="227" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">slow</text>
+<polyline points="670,450 1170,450" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="454" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0%</text>
+<polyline points="670,390 1170,390" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="394" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">25%</text>
+<polyline points="670,330 1170,330" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="334" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">50%</text>
+<polyline points="670,270 1170,270" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="274" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">75%</text>
+<polyline points="670,210 1170,210" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="214" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<text x="670" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0s</text>
+<text x="836.7" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10s</text>
+<text x="1003.3" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20s</text>
+<text x="1170" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30s</text>
+<polyline points="670,450 1170,450" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="670,210 686.7,210 703.3,210 720,210 736.7,210 753.3,210 770,210 786.7,210 803.3,210 820,210 836.7,210 853.3,210 870,210 886.7,210 903.3,210 920,210.5 936.7,424.1 953.3,426.5 970,427.7 986.7,423.4 1003.3,427.2 1020,410.9 1036.7,223.4 1053.3,210 1070,210 1086.7,210 1103.3,210 1120,210 1136.7,210 1153.3,210" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="670,210 686.7,210 703.3,210 720,210 736.7,210 753.3,210 770,210 786.7,210 803.3,210 820,210 836.7,210 853.3,210 870,210 886.7,210 903.3,210 920,210.5 936.7,439.7 953.3,449.5 970,439.2 986.7,449.5 1003.3,439.4 1020,449.5 1036.7,226.6 1053.3,210 1070,210 1086.7,210 1103.3,210 1120,210 1136.7,210 1153.3,210" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="670,210 686.7,210 703.3,210 720,210 736.7,210 753.3,210 770,210 786.7,210 803.3,210 820,210 836.7,210 853.3,210 870,210 886.7,210 903.3,210 920,211 936.7,428.4 953.3,449.5 970,441.4 986.7,449.5 1003.3,342.2 1020,444.2 1036.7,215.3 1053.3,210 1070,210 1086.7,210 1103.3,210 1120,210 1136.7,210 1153.3,210" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1200" y="195" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">reads that fail or miss the 200 ms SLO (%)</text>
+<rect x="1516.7" y="210" width="100" height="240" rx="0" fill="#fef2f2"/>
+<text x="1566.7" y="227" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">slow</text>
+<polyline points="1250,450 1750,450" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1242" y="454" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0%</text>
+<polyline points="1250,390 1750,390" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1242" y="394" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">7.5%</text>
+<polyline points="1250,330 1750,330" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1242" y="334" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">15%</text>
+<polyline points="1250,270 1750,270" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1242" y="274" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">22.5%</text>
+<polyline points="1250,210 1750,210" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1242" y="214" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">30%</text>
+<text x="1250" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0s</text>
+<text x="1416.7" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10s</text>
+<text x="1583.3" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20s</text>
+<text x="1750" y="469" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30s</text>
+<polyline points="1250,450 1750,450" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,450 1266.7,450 1283.3,450 1300,450 1316.7,450 1333.3,450 1350,450 1366.7,450 1383.3,450 1400,450 1416.7,450 1433.3,450 1450,450 1466.7,450 1483.3,450 1500,450 1516.7,450 1533.3,252.4 1550,450 1566.7,450 1583.3,434 1600,446.8 1616.7,410 1633.3,450 1650,450 1666.7,450 1683.3,450 1700,450 1716.7,450 1733.3,450" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,450 1266.7,450 1283.3,450 1300,450 1316.7,450 1333.3,450 1350,450 1366.7,450 1383.3,450 1400,450 1416.7,450 1433.3,450 1450,450 1466.7,450 1483.3,450 1500,450 1516.7,450 1533.3,450 1550,450 1566.7,450 1583.3,450 1600,450 1616.7,450 1633.3,450 1650,450 1666.7,450 1683.3,450 1700,450 1716.7,450 1733.3,450" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1250,450 1266.7,450 1283.3,450 1300,450 1316.7,450 1333.3,450 1350,450 1366.7,450 1383.3,450 1400,450 1416.7,450 1433.3,450 1450,450 1466.7,450 1483.3,450 1500,450 1516.7,450 1533.3,450 1550,450 1566.7,450 1583.3,450 1600,450 1616.7,450 1633.3,450 1650,450 1666.7,450 1683.3,450 1700,450 1716.7,450 1733.3,450" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="60,492 96,492" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="106" y="497" font-size="15" fill="#1f2937" xml:space="preserve">monolith</text>
+<polyline points="212.2,492 248.2,492" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="258.2" y="497" font-size="15" fill="#1f2937" xml:space="preserve">monolith + bulkhead</text>
+<polyline points="455.8,492 491.8,492" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="501.8" y="497" font-size="15" fill="#1f2937" xml:space="preserve">microservices</text>
+<text x="645.4" y="497" font-size="15" fill="#4b5563" xml:space="preserve">The bulkhead (48 checkout permits per replica) keeps slow checkouts from starving reads.</text>
+<rect x="20" y="550" width="1760" height="350" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="578" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Results: checkout latency, success, read health, blast radius, cost (30 s each)</text>
+<text x="40" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">architecture</text>
+<text x="290" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">scenario</text>
+<text x="560" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">checkout p50 / p95 / p99 ms</text>
+<text x="880" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">success</text>
+<text x="990" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">read p99</text>
+<text x="1100" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">read errors</text>
+<text x="1230" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">blast radius</text>
+<text x="1370" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">peak cores</text>
+<text x="1500" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">core-s</text>
+<text x="1610" y="606" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">processes</text>
+<text x="40" y="640" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">monolith</text>
+<text x="290" y="640" font-size="15" fill="#1f2937" xml:space="preserve">spike</text>
+<text x="560" y="640" font-size="15" fill="#1f2937" xml:space="preserve">86.9 / 104.6 / 109.1</text>
+<text x="880" y="640" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">100%</text>
+<text x="990" y="640" font-size="15" fill="#1f2937" xml:space="preserve">5 ms</text>
+<text x="1100" y="640" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1230" y="640" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="1370" y="640" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="1500" y="640" font-size="15" fill="#1f2937" xml:space="preserve">972</text>
+<text x="1610" y="640" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="40" y="674" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">monolith + bulkhead</text>
+<text x="290" y="674" font-size="15" fill="#1f2937" xml:space="preserve">spike</text>
+<text x="560" y="674" font-size="15" fill="#1f2937" xml:space="preserve">86.9 / 104.6 / 109.1</text>
+<text x="880" y="674" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">100%</text>
+<text x="990" y="674" font-size="15" fill="#1f2937" xml:space="preserve">5 ms</text>
+<text x="1100" y="674" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1230" y="674" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="1370" y="674" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="1500" y="674" font-size="15" fill="#1f2937" xml:space="preserve">972</text>
+<text x="1610" y="674" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="40" y="708" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">microservices</text>
+<text x="290" y="708" font-size="15" fill="#1f2937" xml:space="preserve">spike</text>
+<text x="560" y="708" font-size="15" fill="#1f2937" xml:space="preserve">98.7 / 117.2 / 123.1</text>
+<text x="880" y="708" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">100%</text>
+<text x="990" y="708" font-size="15" fill="#1f2937" xml:space="preserve">12.1 ms</text>
+<text x="1100" y="708" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1230" y="708" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="1370" y="708" font-size="15" fill="#1f2937" xml:space="preserve">31</text>
+<text x="1500" y="708" font-size="15" fill="#1f2937" xml:space="preserve">1301</text>
+<text x="1610" y="708" font-size="15" fill="#1f2937" xml:space="preserve">27</text>
+<text x="40" y="742" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">monolith</text>
+<text x="290" y="742" font-size="15" fill="#1f2937" xml:space="preserve">spike + slow payment provider</text>
+<text x="560" y="742" font-size="15" fill="#1f2937" xml:space="preserve">98.1 / 2052.6 / 2107.6</text>
+<text x="880" y="742" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">68.8%</text>
+<text x="990" y="742" font-size="15" fill="#1f2937" xml:space="preserve">130.3 ms</text>
+<text x="1100" y="742" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,212</text>
+<text x="1230" y="742" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4.5%</text>
+<text x="1370" y="742" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="1500" y="742" font-size="15" fill="#1f2937" xml:space="preserve">972</text>
+<text x="1610" y="742" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="40" y="776" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">monolith + bulkhead</text>
+<text x="290" y="776" font-size="15" fill="#1f2937" xml:space="preserve">spike + slow payment provider</text>
+<text x="560" y="776" font-size="15" fill="#1f2937" xml:space="preserve">80.9 / 2003.2 / 2004.4</text>
+<text x="880" y="776" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">65.7%</text>
+<text x="990" y="776" font-size="15" fill="#1f2937" xml:space="preserve">5.6 ms</text>
+<text x="1100" y="776" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1230" y="776" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="1370" y="776" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="1500" y="776" font-size="15" fill="#1f2937" xml:space="preserve">972</text>
+<text x="1610" y="776" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="40" y="810" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">microservices</text>
+<text x="290" y="810" font-size="15" fill="#1f2937" xml:space="preserve">spike + slow payment provider</text>
+<text x="560" y="810" font-size="15" fill="#1f2937" xml:space="preserve">100.5 / 2525.6 / 3000</text>
+<text x="880" y="810" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">68.5%</text>
+<text x="990" y="810" font-size="15" fill="#1f2937" xml:space="preserve">55.8 ms</text>
+<text x="1100" y="810" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1230" y="810" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="1370" y="810" font-size="15" fill="#1f2937" xml:space="preserve">32</text>
+<text x="1500" y="810" font-size="15" fill="#1f2937" xml:space="preserve">1308</text>
+<text x="1610" y="810" font-size="15" fill="#1f2937" xml:space="preserve">28</text>
+<text x="40" y="853" font-size="14" fill="#4b5563" xml:space="preserve">Blast radius = the share of reads hurt while only payments was slow. Instances in the spike run: monolith: monolith 5; monolith + bulkhead: monolith 5; microservices: gateway 5, catalog 9, cart 2, inventory 2, payments 2, orders 2.</text>
+<rect x="20" y="930" width="1760" height="360" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="958" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Capacity plan (60% CPU target): the monolith replicates everything, microservices scale the hot service</text>
+<text x="40" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">load</text>
+<text x="200" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">architecture</text>
+<text x="400" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">app cores</text>
+<text x="530" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">DB cores (shards)</text>
+<text x="730" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">processes</text>
+<text x="860" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">hot row</text>
+<text x="980" y="986" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">instances per unit</text>
+<text x="40" y="1020" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1x 6,000/s</text>
+<text x="200" y="1020" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">monolith</text>
+<text x="400" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="530" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">16 (1)</text>
+<text x="730" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="860" y="1020" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.36</text>
+<text x="980" y="1020" font-size="15" fill="#1f2937" xml:space="preserve">monolith 5</text>
+<text x="40" y="1054" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1x 6,000/s</text>
+<text x="200" y="1054" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">microservices</text>
+<text x="400" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">30</text>
+<text x="530" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">18 (5)</text>
+<text x="730" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">26</text>
+<text x="860" y="1054" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0.26</text>
+<text x="980" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">gateway 4, catalog 9, cart 2, inventory 2, payments 2, orders 2</text>
+<text x="40" y="1088" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x 60,000/s</text>
+<text x="200" y="1088" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">monolith</text>
+<text x="400" y="1088" font-size="15" fill="#1f2937" xml:space="preserve">184</text>
+<text x="530" y="1088" font-size="15" fill="#1f2937" xml:space="preserve">108 (4)</text>
+<text x="730" y="1088" font-size="15" fill="#1f2937" xml:space="preserve">50</text>
+<text x="860" y="1088" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3.64</text>
+<text x="980" y="1088" font-size="15" fill="#1f2937" xml:space="preserve">monolith 46</text>
+<text x="40" y="1122" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10x 60,000/s</text>
+<text x="200" y="1122" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">microservices</text>
+<text x="400" y="1122" font-size="15" fill="#1f2937" xml:space="preserve">248</text>
+<text x="530" y="1122" font-size="15" fill="#1f2937" xml:space="preserve">143 (8)</text>
+<text x="730" y="1122" font-size="15" fill="#1f2937" xml:space="preserve">174</text>
+<text x="860" y="1122" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2.62</text>
+<text x="980" y="1122" font-size="15" fill="#1f2937" xml:space="preserve">gateway 40, catalog 82, cart 17, inventory 7, payments 4, orders 16</text>
+<text x="40" y="1156" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x 600,000/s</text>
+<text x="200" y="1156" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">monolith</text>
+<text x="400" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">1,820</text>
+<text x="530" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">1,080 (34)</text>
+<text x="730" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">489</text>
+<text x="860" y="1156" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">36.4</text>
+<text x="980" y="1156" font-size="15" fill="#1f2937" xml:space="preserve">monolith 455</text>
+<text x="40" y="1190" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">100x 600,000/s</text>
+<text x="200" y="1190" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">microservices</text>
+<text x="400" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">2,450</text>
+<text x="530" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">1,401 (46)</text>
+<text x="730" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">1,684</text>
+<text x="860" y="1190" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">26.21</text>
+<text x="980" y="1190" font-size="15" fill="#1f2937" xml:space="preserve">gateway 400, catalog 812, cart 170, inventory 64, payments 36, orders 156</text>
+<text x="40" y="1232" font-size="15" fill="#1f2937" xml:space="preserve">Hot key: the top SKU takes 30% of checkouts. Its stock row is a lock both designs share; above 0.7 utilisation it queues, so at 10x split the row into stock buckets or reserve asynchronously, whatever the architecture.</text>
+<text x="40" y="1260" font-size="15" fill="#4b5563" xml:space="preserve">Shared database: one shop-db shards as a whole. Database per service: only catalog-db and orders-db need shards at 10x; the others stay single nodes.</text>
+<rect x="20" y="1306" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1336" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1319" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">monolith</text>
+<rect x="291.9" y="1319" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="333.9" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">monolith + bulkhead, ok</text>
+<rect x="585.9" y="1319" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="627.9" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">microservices</text>
+<rect x="782.2" y="1319" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="824.2" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">slow window, hurt</text>
+<rect x="1017.1" y="1319" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1059.1" y="1336" font-size="18" fill="#4b5563" xml:space="preserve">degraded</text>
+</svg>

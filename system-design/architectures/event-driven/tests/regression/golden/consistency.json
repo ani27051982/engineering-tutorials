@@ -1,0 +1,93 @@
+{
+  "readAfterMs": 50,
+  "waitMs": 200,
+  "delaysMs": [
+    0,
+    10,
+    50,
+    200,
+    1000
+  ],
+  "rows": [
+    {
+      "view": "view keeping up",
+      "orders": 600,
+      "placedLagP50Ms": 7.5,
+      "placedLagP99Ms": 28.5,
+      "placedLagMaxMs": 35.06,
+      "foundAfter": {
+        "0ms": 0,
+        "10ms": 86.5,
+        "50ms": 100,
+        "200ms": 100,
+        "1000ms": 100
+      },
+      "withoutToken": {
+        "notFoundPct": 0
+      },
+      "withToken": {
+        "notFoundPct": 0,
+        "readModelPct": 100,
+        "afterWaitPct": 0,
+        "writeModelPct": 0,
+        "waitP99Ms": 0
+      }
+    },
+    {
+      "view": "view 8x slower (falling behind)",
+      "orders": 600,
+      "placedLagP50Ms": 375,
+      "placedLagP99Ms": 3531,
+      "placedLagMaxMs": 3593,
+      "foundAfter": {
+        "0ms": 0,
+        "10ms": 0,
+        "50ms": 1.17,
+        "200ms": 8.5,
+        "1000ms": 73.17
+      },
+      "withoutToken": {
+        "notFoundPct": 98.83
+      },
+      "withToken": {
+        "notFoundPct": 0,
+        "readModelPct": 1.17,
+        "afterWaitPct": 17.33,
+        "writeModelPct": 81.5,
+        "waitP99Ms": 200
+      }
+    }
+  ],
+  "oneOrder": [
+    {
+      "type": "OrderPlaced",
+      "version": 1,
+      "lagMs": 7.5
+    },
+    {
+      "type": "PaymentAuthorized",
+      "version": 2,
+      "lagMs": 7.5
+    },
+    {
+      "type": "OrderAccepted",
+      "version": 3,
+      "lagMs": 8
+    },
+    {
+      "type": "FoodReady",
+      "version": 4,
+      "lagMs": 8
+    },
+    {
+      "type": "CourierAssigned",
+      "version": 5,
+      "lagMs": 8
+    },
+    {
+      "type": "OrderDelivered",
+      "version": 6,
+      "lagMs": 8
+    }
+  ]
+}

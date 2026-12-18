@@ -1,0 +1,325 @@
+{
+  "cost_per_request" : {
+    "microservices" : {
+      "cart" : {
+        "cpu_ms" : 1.65,
+        "db_ms" : 0.8
+      },
+      "checkout" : {
+        "cpu_ms" : 4.65,
+        "db_ms" : 8.3
+      },
+      "read" : {
+        "cpu_ms" : 2.35,
+        "db_ms" : 0.8
+      }
+    },
+    "monolith" : {
+      "cart" : {
+        "cpu_ms" : 0.9,
+        "db_ms" : 0.8
+      },
+      "checkout" : {
+        "cpu_ms" : 1.4,
+        "db_ms" : 4.3
+      },
+      "read" : {
+        "cpu_ms" : 2.0,
+        "db_ms" : 0.8
+      }
+    }
+  },
+  "hottest_sku_share_of_checkouts" : 0.3,
+  "plans" : [ {
+    "app_cores" : 20,
+    "architecture" : "monolith",
+    "busiest_db_connections" : 100,
+    "connections" : 100,
+    "databases" : [ {
+      "busy_cores" : 6.48,
+      "connections" : 100,
+      "cores" : 16,
+      "database" : "shop-db",
+      "shards" : 1
+    } ],
+    "db_cores" : 16,
+    "hot_row_ok" : true,
+    "hot_row_utilization" : 0.36,
+    "memory_gb" : 10.0,
+    "processes" : 6,
+    "rps" : 6000,
+    "units" : [ {
+      "busy_cores" : 10.92,
+      "cores" : 20,
+      "instances" : 5,
+      "unit" : "monolith"
+    } ]
+  }, {
+    "app_cores" : 30,
+    "architecture" : "microservices",
+    "busiest_db_connections" : 90,
+    "connections" : 154,
+    "databases" : [ {
+      "busy_cores" : 4.34,
+      "connections" : 90,
+      "cores" : 8,
+      "database" : "catalog-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 0.79,
+      "connections" : 16,
+      "cores" : 2,
+      "database" : "cart-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 0.86,
+      "connections" : 16,
+      "cores" : 2,
+      "database" : "inventory-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 0.38,
+      "connections" : 16,
+      "cores" : 2,
+      "database" : "payments-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 2.02,
+      "connections" : 16,
+      "cores" : 4,
+      "database" : "orders-db",
+      "shards" : 1
+    } ],
+    "db_cores" : 18,
+    "hot_row_ok" : true,
+    "hot_row_utilization" : 0.26,
+    "memory_gb" : 15.0,
+    "processes" : 26,
+    "rps" : 6000,
+    "units" : [ {
+      "busy_cores" : 2.4,
+      "cores" : 4,
+      "instances" : 4,
+      "unit" : "gateway"
+    }, {
+      "busy_cores" : 9.74,
+      "cores" : 18,
+      "instances" : 9,
+      "unit" : "catalog"
+    }, {
+      "busy_cores" : 1.02,
+      "cores" : 2,
+      "instances" : 2,
+      "unit" : "cart"
+    }, {
+      "busy_cores" : 0.38,
+      "cores" : 2,
+      "instances" : 2,
+      "unit" : "inventory"
+    }, {
+      "busy_cores" : 0.22,
+      "cores" : 2,
+      "instances" : 2,
+      "unit" : "payments"
+    }, {
+      "busy_cores" : 0.94,
+      "cores" : 2,
+      "instances" : 2,
+      "unit" : "orders"
+    } ]
+  }, {
+    "app_cores" : 184,
+    "architecture" : "monolith",
+    "busiest_db_connections" : 920,
+    "connections" : 920,
+    "databases" : [ {
+      "busy_cores" : 64.8,
+      "connections" : 920,
+      "cores" : 108,
+      "database" : "shop-db",
+      "shards" : 4
+    } ],
+    "db_cores" : 108,
+    "hot_row_ok" : false,
+    "hot_row_utilization" : 3.64,
+    "memory_gb" : 92.0,
+    "processes" : 50,
+    "rps" : 60000,
+    "units" : [ {
+      "busy_cores" : 109.2,
+      "cores" : 184,
+      "instances" : 46,
+      "unit" : "monolith"
+    } ]
+  }, {
+    "app_cores" : 248,
+    "architecture" : "microservices",
+    "busiest_db_connections" : 820,
+    "connections" : 1172,
+    "databases" : [ {
+      "busy_cores" : 43.44,
+      "connections" : 820,
+      "cores" : 73,
+      "database" : "catalog-db",
+      "shards" : 3
+    }, {
+      "busy_cores" : 7.92,
+      "connections" : 136,
+      "cores" : 14,
+      "database" : "cart-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 8.64,
+      "connections" : 56,
+      "cores" : 15,
+      "database" : "inventory-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 3.84,
+      "connections" : 32,
+      "cores" : 7,
+      "database" : "payments-db",
+      "shards" : 1
+    }, {
+      "busy_cores" : 20.16,
+      "connections" : 128,
+      "cores" : 34,
+      "database" : "orders-db",
+      "shards" : 2
+    } ],
+    "db_cores" : 143,
+    "hot_row_ok" : false,
+    "hot_row_utilization" : 2.62,
+    "memory_gb" : 124.0,
+    "processes" : 174,
+    "rps" : 60000,
+    "units" : [ {
+      "busy_cores" : 24.0,
+      "cores" : 40,
+      "instances" : 40,
+      "unit" : "gateway"
+    }, {
+      "busy_cores" : 97.44,
+      "cores" : 164,
+      "instances" : 82,
+      "unit" : "catalog"
+    }, {
+      "busy_cores" : 10.2,
+      "cores" : 17,
+      "instances" : 17,
+      "unit" : "cart"
+    }, {
+      "busy_cores" : 3.84,
+      "cores" : 7,
+      "instances" : 7,
+      "unit" : "inventory"
+    }, {
+      "busy_cores" : 2.16,
+      "cores" : 4,
+      "instances" : 4,
+      "unit" : "payments"
+    }, {
+      "busy_cores" : 9.36,
+      "cores" : 16,
+      "instances" : 16,
+      "unit" : "orders"
+    } ]
+  }, {
+    "app_cores" : 1820,
+    "architecture" : "monolith",
+    "busiest_db_connections" : 9100,
+    "connections" : 9100,
+    "databases" : [ {
+      "busy_cores" : 648.0,
+      "connections" : 9100,
+      "cores" : 1080,
+      "database" : "shop-db",
+      "shards" : 34
+    } ],
+    "db_cores" : 1080,
+    "hot_row_ok" : false,
+    "hot_row_utilization" : 36.4,
+    "memory_gb" : 910.0,
+    "processes" : 489,
+    "rps" : 600000,
+    "units" : [ {
+      "busy_cores" : 1092.0,
+      "cores" : 1820,
+      "instances" : 455,
+      "unit" : "monolith"
+    } ]
+  }, {
+    "app_cores" : 2450,
+    "architecture" : "microservices",
+    "busiest_db_connections" : 8120,
+    "connections" : 11528,
+    "databases" : [ {
+      "busy_cores" : 434.4,
+      "connections" : 8120,
+      "cores" : 725,
+      "database" : "catalog-db",
+      "shards" : 23
+    }, {
+      "busy_cores" : 79.2,
+      "connections" : 1360,
+      "cores" : 132,
+      "database" : "cart-db",
+      "shards" : 5
+    }, {
+      "busy_cores" : 86.4,
+      "connections" : 512,
+      "cores" : 144,
+      "database" : "inventory-db",
+      "shards" : 5
+    }, {
+      "busy_cores" : 38.4,
+      "connections" : 288,
+      "cores" : 64,
+      "database" : "payments-db",
+      "shards" : 2
+    }, {
+      "busy_cores" : 201.6,
+      "connections" : 1248,
+      "cores" : 336,
+      "database" : "orders-db",
+      "shards" : 11
+    } ],
+    "db_cores" : 1401,
+    "hot_row_ok" : false,
+    "hot_row_utilization" : 26.21,
+    "memory_gb" : 1225.0,
+    "processes" : 1684,
+    "rps" : 600000,
+    "units" : [ {
+      "busy_cores" : 240.0,
+      "cores" : 400,
+      "instances" : 400,
+      "unit" : "gateway"
+    }, {
+      "busy_cores" : 974.4,
+      "cores" : 1624,
+      "instances" : 812,
+      "unit" : "catalog"
+    }, {
+      "busy_cores" : 102.0,
+      "cores" : 170,
+      "instances" : 170,
+      "unit" : "cart"
+    }, {
+      "busy_cores" : 38.4,
+      "cores" : 64,
+      "instances" : 64,
+      "unit" : "inventory"
+    }, {
+      "busy_cores" : 21.6,
+      "cores" : 36,
+      "instances" : 36,
+      "unit" : "payments"
+    }, {
+      "busy_cores" : 93.6,
+      "cores" : 156,
+      "instances" : 156,
+      "unit" : "orders"
+    } ]
+  } ]
+}

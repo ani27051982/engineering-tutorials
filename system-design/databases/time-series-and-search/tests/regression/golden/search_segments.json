@@ -1,0 +1,112 @@
+{
+  "crash": [
+    {
+      "acknowledged": 1200,
+      "documents_after_recovery": 1200,
+      "durability": "request",
+      "lost": 0,
+      "replayed": 600
+    },
+    {
+      "acknowledged": 1200,
+      "documents_after_recovery": 1000,
+      "durability": "async",
+      "lost": 200,
+      "replayed": 400
+    }
+  ],
+  "nrt": {
+    "indexed_at_ms": 300,
+    "refresh_interval_ms": 1000,
+    "timeline": [
+      {
+        "realtime_get": true,
+        "search_hits": 0,
+        "t_ms": 300
+      },
+      {
+        "realtime_get": true,
+        "search_hits": 0,
+        "t_ms": 600
+      },
+      {
+        "realtime_get": true,
+        "search_hits": 0,
+        "t_ms": 999
+      },
+      {
+        "realtime_get": true,
+        "search_hits": 1,
+        "t_ms": 1000
+      },
+      {
+        "realtime_get": true,
+        "search_hits": 1,
+        "t_ms": 1500
+      }
+    ]
+  },
+  "segments": [
+    {
+      "docs": 6000,
+      "freshness_lag_ms": {
+        "max": 1000,
+        "mean": 505
+      },
+      "max_segments": 12,
+      "merged_docs": 8700,
+      "merges": 6,
+      "refresh_interval_ms": 1000,
+      "refreshes": 61,
+      "segments_at_end": 7,
+      "segments_created": 61,
+      "segments_per_search_avg": 6.2,
+      "write_amplification": 2.45
+    },
+    {
+      "docs": 6000,
+      "freshness_lag_ms": {
+        "max": 30000,
+        "mean": 15005
+      },
+      "max_segments": 2,
+      "merged_docs": 0,
+      "merges": 0,
+      "refresh_interval_ms": 30000,
+      "refreshes": 3,
+      "segments_at_end": 3,
+      "segments_created": 3,
+      "segments_per_search_avg": 0.7,
+      "write_amplification": 1.0
+    }
+  ],
+  "tombstones": {
+    "probe": "doc-00013",
+    "rows": [
+      {
+        "deleted": 0,
+        "df_kafka": 159,
+        "docs_in_stats": 1000,
+        "live_matches": 159,
+        "score_of_probe": 2.44,
+        "state": "1,000 documents"
+      },
+      {
+        "deleted": 66,
+        "df_kafka": 159,
+        "docs_in_stats": 1000,
+        "live_matches": 93,
+        "score_of_probe": 2.44,
+        "state": "66 kafka documents deleted (tombstones)"
+      },
+      {
+        "deleted": 0,
+        "df_kafka": 93,
+        "docs_in_stats": 934,
+        "live_matches": 93,
+        "score_of_probe": 3.0495,
+        "state": "after a merge"
+      }
+    ]
+  }
+}

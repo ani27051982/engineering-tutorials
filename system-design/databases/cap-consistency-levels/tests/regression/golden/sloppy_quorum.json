@@ -1,0 +1,68 @@
+{
+  "n": 3,
+  "nodes": 6,
+  "r": 2,
+  "runs": [
+    {
+      "client_side": [
+        "a0",
+        "a3",
+        "a4"
+      ],
+      "fallback_copies_held": 0,
+      "handed_off_ms_after_heal": null,
+      "handoffs": 0,
+      "home_replicas": [
+        "a2",
+        "a5",
+        "a1"
+      ],
+      "read_after_heal": "v1",
+      "read_on_client_side": {
+        "outcome": "unavailable",
+        "value": null
+      },
+      "read_on_home_side": {
+        "outcome": "ok",
+        "value": "v1"
+      },
+      "sloppy": false,
+      "write_before_partition": "ok",
+      "write_during_partition": {
+        "acks": 0,
+        "outcome": "unavailable"
+      }
+    },
+    {
+      "client_side": [
+        "a0",
+        "a3",
+        "a4"
+      ],
+      "fallback_copies_held": 3,
+      "handed_off_ms_after_heal": 2000,
+      "handoffs": 3,
+      "home_replicas": [
+        "a2",
+        "a5",
+        "a1"
+      ],
+      "read_after_heal": "v2",
+      "read_on_client_side": {
+        "outcome": "ok",
+        "value": "v2"
+      },
+      "read_on_home_side": {
+        "outcome": "ok",
+        "value": "v1"
+      },
+      "sloppy": true,
+      "write_before_partition": "ok",
+      "write_during_partition": {
+        "acks": 2,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "w": 2
+}

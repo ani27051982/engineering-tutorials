@@ -1,0 +1,62 @@
+{
+  "cart" : [ "2 x sku-001 (5.00)", "1 x sku-002 (6.00)" ],
+  "microservices" : {
+    "databases" : 5,
+    "network_calls_from_orders" : {
+      "cart" : 2,
+      "catalog" : 1,
+      "inventory" : 2,
+      "payments" : 1
+    },
+    "network_hops" : 7,
+    "result" : {
+      "amount_cents" : 1600,
+      "compensations" : [ ],
+      "order" : "ord-first",
+      "outcome" : "CONFIRMED",
+      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "orders: order PENDING + saga log STARTED (one local commit)", "inventory: RESERVED", "payments: APPROVED", "inventory: committed (stock sold)", "orders: CONFIRMED, saga log DONE", "cart: cleared" ]
+    },
+    "transactions_committed" : {
+      "cart-db" : 1,
+      "catalog-db" : 0,
+      "inventory-db" : 2,
+      "orders-db" : 7,
+      "payments-db" : 2
+    },
+    "unloaded_latency_ms" : {
+      "cpu_and_serialisation" : 4.65,
+      "database" : 8.3,
+      "network" : 3.5,
+      "payment_provider" : 80.0,
+      "total" : 96.45,
+      "total_without_provider" : 16.45
+    }
+  },
+  "monolith" : {
+    "databases" : 1,
+    "module_calls_in_process" : {
+      "cart" : 2,
+      "catalog" : 1,
+      "inventory" : 2,
+      "payments" : 1
+    },
+    "network_hops" : 0,
+    "result" : {
+      "amount_cents" : 1600,
+      "compensations" : [ ],
+      "order" : "ord-first",
+      "outcome" : "CONFIRMED",
+      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "payments: APPROVED", "transaction: stock sold + order CONFIRMED + cart cleared, one commit" ]
+    },
+    "transactions_committed" : 3,
+    "unloaded_latency_ms" : {
+      "cpu_and_serialisation" : 1.4,
+      "database" : 4.3,
+      "network" : 0.0,
+      "payment_provider" : 80.0,
+      "total" : 85.7,
+      "total_without_provider" : 5.7
+    }
+  },
+  "same_outcome" : true
+}

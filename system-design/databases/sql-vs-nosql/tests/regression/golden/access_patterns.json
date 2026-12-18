@@ -1,0 +1,499 @@
+{
+  "agree_after_writes": {
+    "order history after the order": true,
+    "product page after the review": true,
+    "top sellers after the order": true
+  },
+  "cases": [
+    {
+      "args": [
+        "u0000"
+      ],
+      "case": "order history, heavy user",
+      "models": {
+        "document": {
+          "model_latency_ms": 0.65,
+          "reads": 5,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 3.47,
+          "reads": 146,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 0.97,
+          "reads": 21,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 0.65,
+          "reads": 5,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "order_history",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "u0054"
+      ],
+      "case": "order history, typical user",
+      "models": {
+        "document": {
+          "model_latency_ms": 0.63,
+          "reads": 4,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 0.99,
+          "reads": 22,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 0.91,
+          "reads": 18,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 0.63,
+          "reads": 4,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "order_history",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "p0000"
+      ],
+      "case": "product page, best seller",
+      "models": {
+        "document": {
+          "model_latency_ms": 0.57,
+          "reads": 1,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 2.07,
+          "reads": 76,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 2.7,
+          "reads": 80,
+          "round_trips": 2,
+          "scatter": false,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 0.67,
+          "reads": 6,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "product_page",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "p0058"
+      ],
+      "case": "product page, typical product",
+      "models": {
+        "document": {
+          "model_latency_ms": 0.57,
+          "reads": 1,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 0.69,
+          "reads": 7,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 1.32,
+          "reads": 11,
+          "round_trips": 2,
+          "scatter": false,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 0.67,
+          "reads": 6,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "product_page",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "books"
+      ],
+      "case": "top sellers in a category",
+      "models": {
+        "document": {
+          "model_latency_ms": 0.65,
+          "reads": 5,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 9.99,
+          "reads": 472,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 9.59,
+          "reads": 452,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 1.04,
+          "reads": 17,
+          "round_trips": 4,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "top_sellers",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "p0000"
+      ],
+      "case": "customers also bought (best seller)",
+      "models": {
+        "document": {
+          "model_latency_ms": 24.86,
+          "reads": 1188,
+          "round_trips": 2,
+          "scatter": true,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 65.87,
+          "reads": 3266,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 65.87,
+          "reads": 3266,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 29.85,
+          "reads": 1095,
+          "round_trips": 109,
+          "scatter": false,
+          "serial": 5,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "also_bought",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "p0058"
+      ],
+      "case": "customers also bought (typical)",
+      "models": {
+        "document": {
+          "model_latency_ms": 3.24,
+          "reads": 107,
+          "round_trips": 2,
+          "scatter": true,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 7.27,
+          "reads": 336,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 7.27,
+          "reads": 336,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 3.69,
+          "reads": 107,
+          "round_trips": 11,
+          "scatter": false,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "also_bought",
+      "same_answer": true
+    },
+    {
+      "args": [],
+      "case": "revenue by category and month",
+      "models": {
+        "document": {
+          "model_latency_ms": 30.55,
+          "reads": 1500,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "graph": {
+          "model_latency_ms": 135.19,
+          "reads": 6732,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "sql": {
+          "model_latency_ms": 85.27,
+          "reads": 4236,
+          "round_trips": 1,
+          "scatter": true,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 0
+        },
+        "wide": {
+          "model_latency_ms": 77.5,
+          "reads": 1500,
+          "round_trips": 720,
+          "scatter": false,
+          "serial": 23,
+          "two_phase_write": false,
+          "writes": 0
+        }
+      },
+      "op": "revenue_report",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "u0054",
+        [
+          [
+            "p0000",
+            1
+          ],
+          [
+            "p0058",
+            2
+          ]
+        ],
+        "n000001",
+        7776000000,
+        "key-ex1"
+      ],
+      "case": "place an order (2 lines)",
+      "models": {
+        "document": {
+          "model_latency_ms": 4.07,
+          "reads": 6,
+          "round_trips": 7,
+          "scatter": false,
+          "serial": 6,
+          "two_phase_write": true,
+          "writes": 3
+        },
+        "graph": {
+          "model_latency_ms": 1.53,
+          "reads": 4,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 9
+        },
+        "sql": {
+          "model_latency_ms": 5.06,
+          "reads": 8,
+          "round_trips": 8,
+          "scatter": false,
+          "serial": 8,
+          "two_phase_write": false,
+          "writes": 5
+        },
+        "wide": {
+          "model_latency_ms": 4.04,
+          "reads": 7,
+          "round_trips": 4,
+          "scatter": false,
+          "serial": 3,
+          "two_phase_write": true,
+          "writes": 11
+        }
+      },
+      "op": "place_order",
+      "same_answer": true
+    },
+    {
+      "args": [
+        "rn00001",
+        "u0054",
+        "p0058",
+        5,
+        7776000000
+      ],
+      "case": "add a review",
+      "models": {
+        "document": {
+          "model_latency_ms": 1.32,
+          "reads": 1,
+          "round_trips": 2,
+          "scatter": false,
+          "serial": 2,
+          "two_phase_write": false,
+          "writes": 2
+        },
+        "graph": {
+          "model_latency_ms": 0.79,
+          "reads": 2,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 2
+        },
+        "sql": {
+          "model_latency_ms": 0.69,
+          "reads": 2,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": false,
+          "writes": 1
+        },
+        "wide": {
+          "model_latency_ms": 1.19,
+          "reads": 2,
+          "round_trips": 1,
+          "scatter": false,
+          "serial": 1,
+          "two_phase_write": true,
+          "writes": 3
+        }
+      },
+      "op": "add_review",
+      "same_answer": true
+    }
+  ],
+  "dataset": {
+    "categories": 6,
+    "days": 90,
+    "order_lines": 2616,
+    "orders": 1500,
+    "products": 120,
+    "reviews": 900,
+    "users": 300
+  },
+  "items_written_per_order": {
+    "document": 3,
+    "graph": 9,
+    "sql": 5,
+    "wide": 11
+  }
+}

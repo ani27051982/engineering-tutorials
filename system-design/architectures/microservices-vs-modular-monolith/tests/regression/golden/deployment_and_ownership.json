@@ -1,0 +1,70 @@
+{
+  "module_boundary_check" : {
+    "a file that breaks the rules is caught" : [ "modules/cart/internal/Sneaky.java:2 [internal-access] cart -> com.tutorials.architectures.modules.inventory.internal.InventoryModule", "modules/cart/internal/Sneaky.java:3 [undeclared-dependency] cart -> com.tutorials.architectures.modules.orders.Order", "modules/cart/internal/Sneaky.java:4 [database-handle] cart -> com.tutorials.architectures.db.Database" ],
+    "cycles" : 0,
+    "module dependencies found" : {
+      "cart" : [ "catalog" ],
+      "catalog" : [ ],
+      "inventory" : [ ],
+      "orders" : [ "cart", "catalog", "inventory", "payments" ],
+      "payments" : [ ]
+    },
+    "module files checked" : 38,
+    "violations in this lesson's code" : 0
+  },
+  "operational_cost_at_baseline" : [ {
+    "app cores" : 12,
+    "app processes at minimum size" : 3,
+    "architecture" : "monolith",
+    "dashboards (one per deployable and per database)" : 2,
+    "database connections" : 60,
+    "databases" : 1,
+    "deployables" : 1,
+    "memory_gb" : 6.0,
+    "network calls per checkout" : 0,
+    "pipelines" : 1
+  }, {
+    "app cores" : 18,
+    "app processes at minimum size" : 14,
+    "architecture" : "microservices",
+    "dashboards (one per deployable and per database)" : 11,
+    "database connections" : 104,
+    "databases" : 5,
+    "deployables" : 6,
+    "memory_gb" : 9.0,
+    "network calls per checkout" : 7,
+    "pipelines" : 6
+  } ],
+  "ownership" : {
+    "microservices" : "4 teams own 5 deployables, 5 pipelines and 5 databases; the checkout team owns 2 services",
+    "module or service to team" : {
+      "cart" : "checkout team",
+      "catalog" : "storefront team",
+      "inventory" : "fulfilment team",
+      "orders" : "checkout team",
+      "payments" : "payments team"
+    },
+    "monolith" : "4 teams share 1 deployable, 1 pipeline, 1 release train and 1 database; each team owns its module's package and schema"
+  },
+  "what_a_change_redeploys" : [ {
+    "change" : "fix inside payments (API unchanged)",
+    "microservices redeploys" : "payments service only",
+    "monolith redeploys" : "the whole monolith: 5 modules, every replica (rolling)",
+    "tests to run" : "monolith: the full suite; microservices: the payments suite plus contract tests of [orders]"
+  }, {
+    "change" : "fix inside catalog (API unchanged)",
+    "microservices redeploys" : "catalog service only",
+    "monolith redeploys" : "the whole monolith: 5 modules, every replica (rolling)",
+    "tests to run" : "monolith: the full suite; microservices: the catalog suite plus contract tests of [cart, orders]"
+  }, {
+    "change" : "fix inside orders (API unchanged)",
+    "microservices redeploys" : "orders service only",
+    "monolith redeploys" : "the whole monolith: 5 modules, every replica (rolling)",
+    "tests to run" : "monolith: the full suite; microservices: the orders suite plus nothing else"
+  }, {
+    "change" : "payments API changes (new field)",
+    "microservices redeploys" : "payments first (accepts old and new), then orders; old field removed in a third release",
+    "monolith redeploys" : "the whole monolith, once: caller and callee change in one commit",
+    "tests to run" : "monolith: the compiler finds every caller; microservices: contract tests of [orders]"
+  } ]
+}

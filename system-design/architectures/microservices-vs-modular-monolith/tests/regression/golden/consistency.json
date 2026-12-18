@@ -1,0 +1,66 @@
+{
+  "a_intermediate_state" : {
+    "microservices" : {
+      "available after dave's compensation" : 1,
+      "available while dave held it" : 0,
+      "dave" : "PAYMENT_DECLINED",
+      "dave compensations" : [ "payments: DECLINED", "inventory: released", "orders: CANCELLED" ],
+      "dave reserved the last unit" : "RESERVED",
+      "erin" : "OUT_OF_STOCK",
+      "result" : "erin was turned away for stock nobody bought"
+    },
+    "monolith" : {
+      "available" : 0,
+      "dave" : "PAYMENT_DECLINED",
+      "erin" : "CONFIRMED",
+      "result" : "the stock is only touched inside the commit, after the payment"
+    },
+    "setup" : "1 unit of sku-001 left; dave's card will be declined; erin checks out while dave's checkout is in flight"
+  },
+  "b_lost_update" : {
+    "database with optimistic concurrency control" : {
+      "commits" : [ "committed", "conflict, rolled back (the checkout retries and sees no stock)" ],
+      "oversold" : false,
+      "reservations stored" : 1,
+      "reserve calls" : [ "RESERVED", "RESERVED" ],
+      "stock row available" : 0
+    },
+    "database without read validation" : {
+      "commits" : [ "committed", "committed" ],
+      "oversold" : true,
+      "reservations stored" : 2,
+      "reserve calls" : [ "RESERVED", "RESERVED" ],
+      "stock row available" : 0
+    },
+    "setup" : "1 unit of sku-001; two checkouts reserve it in overlapping transactions"
+  },
+  "c_crash_after_reserving" : {
+    "with the durable saga log" : {
+      "crash" : "orders crashed after logging RESERVED",
+      "order" : "CANCELLED",
+      "sagas recovered after the restart" : 1,
+      "sku-001 available after recovery" : 10,
+      "sku-001 available after the crash" : 8
+    },
+    "without the saga log (state only in memory)" : {
+      "crash" : "orders crashed after logging RESERVED",
+      "order" : "PENDING",
+      "sagas recovered after the restart" : 0,
+      "sku-001 available after recovery" : 8,
+      "sku-001 available after the crash" : 8
+    }
+  },
+  "d_local_transaction_over_remote_services" : {
+    "checkout" : {
+      "amount_cents" : 1600,
+      "compensations" : [ "payments: REFUNDED" ],
+      "order" : "ord-remote",
+      "outcome" : "FAILED",
+      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "payments: APPROVED", "transaction: failed and rolled back (cart unavailable: injected unavailable)" ]
+    },
+    "order stored" : false,
+    "result" : "the orders database rolled back, but the inventory service had already committed: 2 units sold for an order that does not exist",
+    "setup" : "the monolith's checkout code, unchanged, with each module in its own service and database; the cart service fails on the last step (clear the cart)",
+    "sku-001 available (was 10, cart had 2)" : 8
+  }
+}

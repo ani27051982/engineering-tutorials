@@ -1,0 +1,203 @@
+{
+  "bloomFilters" : [ {
+    "bitsPerKey" : 5,
+    "bytesPerMillionKeys" : 625000,
+    "falsePositiveRateMeasured" : 0.0911,
+    "falsePositiveRateTheory" : 0.0918,
+    "hashFunctions" : 3
+  }, {
+    "bitsPerKey" : 10,
+    "bytesPerMillionKeys" : 1250000,
+    "falsePositiveRateMeasured" : 0.0086,
+    "falsePositiveRateTheory" : 0.0082,
+    "hashFunctions" : 7
+  }, {
+    "bitsPerKey" : 16,
+    "bytesPerMillionKeys" : 2000000,
+    "falsePositiveRateMeasured" : 5.0E-4,
+    "falsePositiveRateTheory" : 5.0E-4,
+    "hashFunctions" : 11
+  } ],
+  "bplusTree" : {
+    "delete90Percent" : [ {
+      "deleted" : 90013,
+      "entries" : 9987,
+      "height" : 3,
+      "innerPages" : 58,
+      "leafFill" : 0.07,
+      "leafPages" : 3881,
+      "mergeThreshold" : 0.0,
+      "merges" : 359,
+      "splits" : 4295
+    }, {
+      "deleted" : 90013,
+      "entries" : 9987,
+      "height" : 3,
+      "innerPages" : 10,
+      "leafFill" : 0.502,
+      "leafPages" : 538,
+      "mergeThreshold" : 0.4,
+      "merges" : 3750,
+      "splits" : 4295
+    } ],
+    "fanout" : 126,
+    "fillFactor" : [ {
+      "fillFactor" : 1.0,
+      "leafFillAfter" : 0.58,
+      "leafPagesAfter" : 5490,
+      "leafPagesAfterLoad" : 2703,
+      "splitsDuring20kInserts" : 2819
+    }, {
+      "fillFactor" : 0.9,
+      "leafFillAfter" : 0.617,
+      "leafPagesAfter" : 5163,
+      "leafPagesAfterLoad" : 3031,
+      "splitsDuring20kInserts" : 2161
+    }, {
+      "fillFactor" : 0.7,
+      "leafFillAfter" : 0.826,
+      "leafPagesAfter" : 3855,
+      "leafPagesAfterLoad" : 3847,
+      "splitsDuring20kInserts" : 8
+    } ],
+    "insert100k" : {
+      "increasingKeysAppendSplit" : {
+        "entries" : 100000,
+        "height" : 3,
+        "innerPages" : 28,
+        "leafFill" : 0.892,
+        "leafPages" : 3031,
+        "merges" : 0,
+        "splits" : 3056
+      },
+      "increasingKeysHalfSplit" : {
+        "entries" : 100000,
+        "height" : 3,
+        "innerPages" : 84,
+        "leafFill" : 0.514,
+        "leafPages" : 5263,
+        "merges" : 0,
+        "splits" : 5344
+      },
+      "randomKeys" : {
+        "entries" : 100000,
+        "height" : 3,
+        "innerPages" : 44,
+        "leafFill" : 0.688,
+        "leafPages" : 3930,
+        "merges" : 0,
+        "splits" : 3971
+      }
+    },
+    "leafCapacity" : 37,
+    "reads" : {
+      "pointLookupPages" : 3,
+      "rangeScan10" : {
+        "pages" : 3,
+        "rows" : 10
+      },
+      "rangeScan100" : {
+        "pages" : 7,
+        "rows" : 100
+      },
+      "rangeScan1000" : {
+        "pages" : 43,
+        "rows" : 1000
+      },
+      "rangeScan10000" : {
+        "pages" : 412,
+        "rows" : 10000
+      }
+    }
+  },
+  "lsmTree" : {
+    "levelled" : {
+      "bloomBytes" : 65000,
+      "compactions" : 146,
+      "levels" : [ {
+        "entries" : 938,
+        "level" : 0,
+        "tables" : 1
+      }, {
+        "entries" : 3000,
+        "level" : 1,
+        "tables" : 3
+      }, {
+        "entries" : 34507,
+        "level" : 2,
+        "tables" : 36
+      }, {
+        "entries" : 13315,
+        "level" : 3,
+        "tables" : 14
+      } ],
+      "liveKeys" : 35409,
+      "pagesPerGet" : 0.45,
+      "pagesPerScanOf100" : 6.84,
+      "spaceAmplification" : 1.67,
+      "sstablesReadPerGet" : 0.45,
+      "writeAmplification" : 8.14
+    },
+    "tiered" : {
+      "bloomBytes" : 95664,
+      "compactions" : 34,
+      "levels" : [ {
+        "entries" : 938,
+        "level" : 0,
+        "tables" : 1
+      }, {
+        "entries" : 11664,
+        "level" : 1,
+        "tables" : 3
+      }, {
+        "entries" : 27548,
+        "level" : 2,
+        "tables" : 2
+      }, {
+        "entries" : 36356,
+        "level" : 3,
+        "tables" : 1
+      } ],
+      "liveKeys" : 35409,
+      "pagesPerGet" : 0.47,
+      "pagesPerScanOf100" : 12.57,
+      "spaceAmplification" : 2.4,
+      "sstablesReadPerGet" : 0.47,
+      "writeAmplification" : 3.65
+    }
+  },
+  "sameWorkload" : [ {
+    "diskReadsPerGet" : 1.01,
+    "engine" : "B+ tree",
+    "pagesPerScanOf50" : 4.91,
+    "readAmplificationPagesPerGet" : 3.0,
+    "spaceAmplification" : 1.63,
+    "writeAmplification" : 21.56
+  }, {
+    "diskReadsPerGet" : 0.73,
+    "engine" : "LSM levelled",
+    "pagesPerScanOf50" : 3.05,
+    "readAmplificationPagesPerGet" : 0.78,
+    "spaceAmplification" : 1.21,
+    "writeAmplification" : 6.34
+  }, {
+    "diskReadsPerGet" : 0.76,
+    "engine" : "LSM tiered",
+    "pagesPerScanOf50" : 8.18,
+    "readAmplificationPagesPerGet" : 0.8,
+    "spaceAmplification" : 1.82,
+    "writeAmplification" : 2.93
+  } ],
+  "walCrash" : {
+    "withWal" : {
+      "acknowledgedWrites" : 2500,
+      "lostInCrash" : 0,
+      "readableAfterRestart" : 2500
+    },
+    "withoutWal" : {
+      "acknowledgedWrites" : 2500,
+      "lostInCrash" : 500,
+      "readableAfterRestart" : 2000
+    }
+  }
+}

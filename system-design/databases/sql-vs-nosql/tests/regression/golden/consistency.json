@@ -1,0 +1,103 @@
+{
+  "all_or_nothing": [
+    {
+      "crash": "crashed",
+      "crashed_order_visible": false,
+      "model": "sql",
+      "out_of_stock_result": "out_of_stock",
+      "stock_taken_by_crashed_order": 0,
+      "stock_taken_by_rejected_order": 0
+    },
+    {
+      "crash": "crashed",
+      "crashed_order_visible": false,
+      "model": "document",
+      "out_of_stock_result": "out_of_stock",
+      "stock_taken_by_crashed_order": 0,
+      "stock_taken_by_rejected_order": 0
+    },
+    {
+      "crash": "crashed",
+      "crashed_order_visible": false,
+      "model": "document without transactions",
+      "out_of_stock_result": "out_of_stock",
+      "stock_taken_by_crashed_order": 1,
+      "stock_taken_by_rejected_order": 0
+    },
+    {
+      "crash": "crashed",
+      "crashed_order_visible": false,
+      "model": "wide",
+      "out_of_stock_result": "out_of_stock",
+      "stock_taken_by_crashed_order": 0,
+      "stock_taken_by_rejected_order": 0
+    },
+    {
+      "crash": "crashed",
+      "crashed_order_visible": false,
+      "model": "graph",
+      "out_of_stock_result": "out_of_stock",
+      "stock_taken_by_crashed_order": 0,
+      "stock_taken_by_rejected_order": 0
+    }
+  ],
+  "gsi_lag": {
+    "lag_ms": 100.0,
+    "reads": [
+      {
+        "base_table_stock": 47,
+        "gsi_has_it": false,
+        "ms_after_write": 0,
+        "units": 0
+      },
+      {
+        "base_table_stock": 47,
+        "gsi_has_it": false,
+        "ms_after_write": 50,
+        "units": 0
+      },
+      {
+        "base_table_stock": 47,
+        "gsi_has_it": false,
+        "ms_after_write": 99,
+        "units": 0
+      },
+      {
+        "base_table_stock": 47,
+        "gsi_has_it": true,
+        "ms_after_write": 100,
+        "units": 3
+      },
+      {
+        "base_table_stock": 47,
+        "gsi_has_it": true,
+        "ms_after_write": 150,
+        "units": 3
+      }
+    ]
+  },
+  "last_unit_race": {
+    "conditional": {
+      "stock_after": 0,
+      "units_in_stock": 1,
+      "units_sold": 1
+    },
+    "read_modify_write": {
+      "stock_after": 0,
+      "units_in_stock": 1,
+      "units_sold": 2
+    }
+  },
+  "lost_update": {
+    "read_modify_write": {
+      "counted": 100,
+      "retries": 0,
+      "updates": 200
+    },
+    "versioned": {
+      "counted": 200,
+      "retries": 100,
+      "updates": 200
+    }
+  }
+}

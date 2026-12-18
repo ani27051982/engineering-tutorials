@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1130" viewBox="0 0 1800 1130" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Replication: commit modes, read routing, fencing a partitioned primary, catch-up">
+<title>Replication: commit modes, read routing, fencing a partitioned primary, catch-up</title>
+<rect x="0" y="0" width="1800" height="1130" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Replication: commit modes, read routing, fencing a partitioned primary, catch-up</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from databases/replication-read-replicas/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="430" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Commit modes (commit_modes.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">1 primary and 3 replicas (us-east-1a, 1b, 1c); WAL fsync 0.5 ms on the primary, 0.2 ms on a replica; one write</text>
+<text x="40" y="211" font-size="15" fill="#4b5563" xml:space="preserve">per mode, and the primary is killed the instant the client is told it committed.</text>
+<text x="40" y="247" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">async</text>
+<rect x="150" y="230" width="86.2" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="244.2" y="247" font-size="15" fill="#4b5563" xml:space="preserve">0.5 ms, 0 ack(s): LOST in the failover</text>
+<text x="40" y="287" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">semisync</text>
+<rect x="150" y="270" width="169" height="24" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="327" y="287" font-size="15" fill="#4b5563" xml:space="preserve">0.98 ms, 1 ack(s): survives the crash</text>
+<text x="40" y="327" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">quorum</text>
+<rect x="150" y="310" width="300" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="458" y="327" font-size="15" fill="#4b5563" xml:space="preserve">1.74 ms, 2 ack(s): survives the crash</text>
+<text x="40" y="370" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Semisync, one write (time, node, event):</text>
+<text x="40" y="395" font-size="13" fill="#4b5563" xml:space="preserve">0.50 ms primary: flushes 1 record(s) to its WAL, LSN 44 (group commit)</text>
+<text x="40" y="413" font-size="13" fill="#4b5563" xml:space="preserve">0.81 ms replica-1: flushes WAL to LSN 44, acknowledges to primary</text>
+<text x="40" y="431" font-size="13" fill="#4b5563" xml:space="preserve">0.98 ms primary: tells the client LSN 44 committed (semisync, 1 replica ack(s))</text>
+<text x="40" y="449" font-size="13" fill="#4b5563" xml:space="preserve">0.99 ms primary: crashes (WAL flushed to LSN 44 survives on disk)</text>
+<text x="40" y="467" font-size="13" fill="#4b5563" xml:space="preserve">2000.00 ms coord: lease of primary expired: promotes replica-1 (WAL to LSN 44, 0 records to replay), epoch 2</text>
+<text x="40" y="485" font-size="13" fill="#4b5563" xml:space="preserve">2050.00 ms replica-1: is primary for epoch 2, accepts writes from LSN 44</text>
+<text x="40" y="511" font-size="14" fill="#4b5563" xml:space="preserve">Quorum acks needed by replicas: 1 -&gt; 1, 2 -&gt; 1, 3 -&gt; 2, 4 -&gt; 2, 5 -&gt; 3, 7 -&gt; 4.</text>
+<rect x="910" y="140" width="870" height="430" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">2. Read anomalies and routing (read_anomalies.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">Primary, replica-1 (current) and replica-2 (applies 1 s late); profile:alice is "bio v0", then the primary commits</text>
+<text x="930" y="211" font-size="15" fill="#4b5563" xml:space="preserve">"bio v1"; 20 ms later, four reads 1 ms apart, round robin where the policy allows.</text>
+<text x="930" y="242" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Alice reads her own write</text>
+<text x="930" y="272" font-size="14" fill="#1f2937" xml:space="preserve">any-replica</text>
+<rect x="1040" y="254" width="45.7" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1062.8" y="271.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1091.7" y="254" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.5" y="271.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1143.4" y="254" width="45.7" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1166.2" y="271.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1195.1" y="254" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1217.9" y="271.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<text x="1252.8" y="271" font-size="12" fill="#dc2626" xml:space="preserve">stale read after own write, and back in time</text>
+<text x="930" y="306" font-size="14" fill="#1f2937" xml:space="preserve">session</text>
+<rect x="1040" y="288" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1062.8" y="305.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1091.7" y="288" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.5" y="305.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1143.4" y="288" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1166.2" y="305.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1195.1" y="288" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1217.9" y="305.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<text x="1252.8" y="305" font-size="12" fill="#059669" xml:space="preserve">no anomaly</text>
+<text x="930" y="340" font-size="14" fill="#1f2937" xml:space="preserve">lsn-floor</text>
+<rect x="1040" y="322" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1062.8" y="339.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1091.7" y="322" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.5" y="339.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1143.4" y="322" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1166.2" y="339.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1195.1" y="322" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1217.9" y="339.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<text x="1252.8" y="339" font-size="12" fill="#059669" xml:space="preserve">no anomaly</text>
+<text x="930" y="380" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Bob reads 4 times</text>
+<text x="930" y="410" font-size="14" fill="#1f2937" xml:space="preserve">any-replica</text>
+<rect x="1040" y="392" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1062.8" y="409.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1091.7" y="392" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.5" y="409.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1143.4" y="392" width="45.7" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1166.2" y="409.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1195.1" y="392" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1217.9" y="409.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<text x="1252.8" y="409" font-size="12" fill="#dc2626" xml:space="preserve">went back in time</text>
+<text x="930" y="444" font-size="14" fill="#1f2937" xml:space="preserve">pinned</text>
+<rect x="1040" y="426" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1062.8" y="443.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1091.7" y="426" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1114.5" y="443.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1143.4" y="426" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1166.2" y="443.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1195.1" y="426" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1217.9" y="443.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<text x="1252.8" y="443" font-size="12" fill="#059669" xml:space="preserve">no anomaly</text>
+<text x="930" y="478" font-size="14" fill="#1f2937" xml:space="preserve">lsn-floor</text>
+<rect x="1040" y="460" width="45.7" height="26" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1062.8" y="477.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v0 r2</text>
+<rect x="1091.7" y="460" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1114.5" y="477.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1143.4" y="460" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1166.2" y="477.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<rect x="1195.1" y="460" width="45.7" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1217.9" y="477.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">v1 r1</text>
+<text x="1252.8" y="477" font-size="12" fill="#059669" xml:space="preserve">no anomaly</text>
+<text x="930" y="515" font-size="14" fill="#4b5563" xml:space="preserve">Pinned keeps Bob on one replica (monotonic, still stale). The LSN floor and the session token never go below what the</text>
+<text x="930" y="534" font-size="14" fill="#4b5563" xml:space="preserve">client saw or wrote.</text>
+<rect x="20" y="590" width="870" height="450" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="618" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. A partitioned primary (partitioned_primary.json)</text>
+<text x="40" y="639" font-size="14" fill="#4b5563" xml:space="preserve">1 primary, 2 replicas, lease 2 s (renewed every 667 ms, the primary stops writing 200 ms before it ends); at 3 ms the</text>
+<text x="40" y="658" font-size="14" fill="#4b5563" xml:space="preserve">primary is cut off from the replicas and the coordinator, a client keeps writing to it every 5 ms for 3 s, then the</text>
+<text x="40" y="677" font-size="14" fill="#4b5563" xml:space="preserve">network heals.</text>
+<text x="40" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">mode</text>
+<text x="150" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">fencing</text>
+<text x="250" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">acked</text>
+<text x="340" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<text x="420" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">split brain</text>
+<text x="550" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">refused</text>
+<text x="650" y="706" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timed out</text>
+<text x="40" y="730" font-size="14" fill="#4b5563" xml:space="preserve">async</text>
+<text x="150" y="730" font-size="14" fill="#4b5563" xml:space="preserve">on</text>
+<text x="250" y="730" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360</text>
+<text x="340" y="730" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360</text>
+<text x="420" y="730" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="550" y="730" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">240</text>
+<text x="650" y="730" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="752" font-size="14" fill="#4b5563" xml:space="preserve">semisync</text>
+<text x="150" y="752" font-size="14" fill="#4b5563" xml:space="preserve">on</text>
+<text x="250" y="752" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360</text>
+<text x="340" y="752" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360</text>
+<text x="420" y="752" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="550" y="752" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">240</text>
+<text x="650" y="752" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="774" font-size="14" fill="#4b5563" xml:space="preserve">quorum</text>
+<text x="150" y="774" font-size="14" fill="#4b5563" xml:space="preserve">on</text>
+<text x="250" y="774" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="340" y="774" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="420" y="774" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="550" y="774" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">240</text>
+<text x="650" y="774" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">360</text>
+<text x="40" y="796" font-size="14" fill="#4b5563" xml:space="preserve">async</text>
+<text x="150" y="796" font-size="14" fill="#4b5563" xml:space="preserve">off</text>
+<text x="250" y="796" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="340" y="796" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="420" y="796" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">190</text>
+<text x="550" y="796" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="650" y="796" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="818" font-size="14" fill="#4b5563" xml:space="preserve">semisync</text>
+<text x="150" y="818" font-size="14" fill="#4b5563" xml:space="preserve">off</text>
+<text x="250" y="818" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="340" y="818" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="420" y="818" font-size="14" fill="#dc2626" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">190</text>
+<text x="550" y="818" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="650" y="818" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="40" y="840" font-size="14" fill="#4b5563" xml:space="preserve">quorum</text>
+<text x="150" y="840" font-size="14" fill="#4b5563" xml:space="preserve">off</text>
+<text x="250" y="840" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="340" y="840" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="420" y="840" font-size="14" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="550" y="840" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
+<text x="650" y="840" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">600</text>
+<text x="40" y="870" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Async with fencing (time, node, event):</text>
+<text x="40" y="892" font-size="13" fill="#4b5563" xml:space="preserve">3 ms primary: is cut off from the other nodes and the coordinator</text>
+<text x="40" y="909" font-size="13" fill="#4b5563" xml:space="preserve">2000 ms coord: lease of primary expired: promotes replica-1 (WAL to LSN 308, 0 records to replay), epoch 2</text>
+<text x="40" y="926" font-size="13" fill="#4b5563" xml:space="preserve">2050 ms replica-1: is primary for epoch 2, accepts writes from LSN 308</text>
+<text x="40" y="943" font-size="13" fill="#4b5563" xml:space="preserve">2050 ms replica-1: replica-2 reconnects at LSN 220: streams 88 bytes of WAL to catch up</text>
+<text x="40" y="960" font-size="13" fill="#4b5563" xml:space="preserve">3003 ms coord: network healed</text>
+<text x="40" y="977" font-size="13" fill="#4b5563" xml:space="preserve">3333 ms primary: lease renewal refused: epoch 2 belongs to replica-1</text>
+<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">3333 ms primary: steps down: epoch 2 is newer than its 1</text>
+<text x="40" y="1011" font-size="13" fill="#4b5563" xml:space="preserve">3334 ms primary: rewinds 363 record(s) after LSN 308 (363 had been acknowledged to clients: lost)</text>
+<rect x="910" y="590" width="870" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="618" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Catch-up and cascading (catch_up.json, cascading_regions.json)</text>
+<text x="930" y="639" font-size="14" fill="#4b5563" xml:space="preserve">A replica comes back after an outage; the primary keeps 4 MB of WAL (about 4 s). Past that, it ships a snapshot first.</text>
+<text x="930" y="666" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">down 1 s: WAL, caught up in 45 ms</text>
+<rect x="930" y="675" width="16.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="954.4" y="689.5" font-size="13" fill="#4b5563" xml:space="preserve">WAL 1.07 MB; primary kept 1.06 MB</text>
+<text x="930" y="720" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">down 10 s: snapshot + WAL, caught up in 442 ms</text>
+<rect x="930" y="729" width="323.1" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="1253.1" y="729" width="6.9" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1268" y="743.5" font-size="13" fill="#4b5563" xml:space="preserve">snapshot 20.98 MB + WAL 0.45 MB; primary kept 4.19 MB</text>
+<text x="930" y="774" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">down 10 s, replication slot: WAL, caught up in 260 ms</text>
+<rect x="930" y="783" width="164" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1102" y="797.5" font-size="13" fill="#4b5563" xml:space="preserve">WAL 10.65 MB; primary kept 10.65 MB</text>
+<text x="930" y="838" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">5 replicas, 3 of them in eu-west-1: bytes across the ocean</text>
+<text x="930" y="862" font-size="13" fill="#1f2937" xml:space="preserve">all 5 replicas stream from the primary</text>
+<rect x="930" y="869" width="330" height="20" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1268" y="883.5" font-size="13" fill="#4b5563" xml:space="preserve">4.21 MB cross-region, primary sent 6.00 MB, eu-3 p99 lag 46 ms</text>
+<text x="930" y="912" font-size="13" fill="#1f2937" xml:space="preserve">eu-1 relays to eu-2 and eu-3 (cascading)</text>
+<rect x="930" y="919" width="110" height="20" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1048" y="933.5" font-size="13" fill="#4b5563" xml:space="preserve">1.40 MB cross-region, primary sent 3.60 MB, eu-3 p99 lag 48.5 ms</text>
+<text x="930" y="966" font-size="14" fill="#4b5563" xml:space="preserve">Quorum commit p50: 1.98 ms with voters in one region, 74.71 ms when one ack must cross the ocean.</text>
+<rect x="20" y="1066" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1096" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1079" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">async / WAL</text>
+<rect x="321.5" y="1079" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="363.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">semisync</text>
+<rect x="477.8" y="1079" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="519.8" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">quorum / current value</text>
+<rect x="757.3" y="1079" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="799.3" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">stale, lost, snapshot</text>
+<rect x="1010.3" y="1079" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1052.3" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">replica / cross-region</text>
+<rect x="1270.3" y="1079" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1312.3" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">old value, no anomaly for Bob</text>
+</svg>

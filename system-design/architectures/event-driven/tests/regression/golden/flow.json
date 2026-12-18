@@ -1,0 +1,378 @@
+{
+  "choreography": {
+    "events": 6,
+    "commands": 0,
+    "durationMs": 61,
+    "services": [
+      "analytics",
+      "dispatch",
+      "kitchen",
+      "notification",
+      "order",
+      "payment",
+      "view"
+    ],
+    "outcome": "DELIVERED",
+    "tree": [
+      "OrderPlaced [order, orders/6@0, +0 ms] -> analytics, kitchen, view, payment",
+      "  PaymentAuthorized [payment, payments/6@0, +37 ms] -> analytics, view, kitchen",
+      "    OrderAccepted [kitchen, kitchen/6@0, +48 ms] -> analytics, view",
+      "      FoodReady [kitchen, kitchen/6@1, +48 ms] -> analytics, view, dispatch",
+      "        CourierAssigned [dispatch, dispatch/6@0, +61 ms] -> analytics, view, notification",
+      "          OrderDelivered [dispatch, dispatch/6@1, +61 ms] -> analytics, view, notification"
+    ],
+    "steps": [
+      {
+        "type": "OrderPlaced",
+        "kind": "event",
+        "producer": "order",
+        "at": "orders/6@0",
+        "orderVersion": 1,
+        "causedBy": null,
+        "atMs": 0,
+        "handledBy": [
+          "analytics",
+          "kitchen",
+          "view",
+          "payment"
+        ]
+      },
+      {
+        "type": "PaymentAuthorized",
+        "kind": "event",
+        "producer": "payment",
+        "at": "payments/6@0",
+        "orderVersion": 2,
+        "causedBy": "evt-000001",
+        "atMs": 37,
+        "handledBy": [
+          "analytics",
+          "view",
+          "kitchen"
+        ]
+      },
+      {
+        "type": "OrderAccepted",
+        "kind": "event",
+        "producer": "kitchen",
+        "at": "kitchen/6@0",
+        "orderVersion": 3,
+        "causedBy": "evt-000002",
+        "atMs": 48,
+        "handledBy": [
+          "analytics",
+          "view"
+        ]
+      },
+      {
+        "type": "FoodReady",
+        "kind": "event",
+        "producer": "kitchen",
+        "at": "kitchen/6@1",
+        "orderVersion": 4,
+        "causedBy": "evt-000003",
+        "atMs": 48,
+        "handledBy": [
+          "analytics",
+          "view",
+          "dispatch"
+        ]
+      },
+      {
+        "type": "CourierAssigned",
+        "kind": "event",
+        "producer": "dispatch",
+        "at": "dispatch/6@0",
+        "orderVersion": 5,
+        "causedBy": "evt-000004",
+        "atMs": 61,
+        "handledBy": [
+          "analytics",
+          "view",
+          "notification"
+        ]
+      },
+      {
+        "type": "OrderDelivered",
+        "kind": "event",
+        "producer": "dispatch",
+        "at": "dispatch/6@1",
+        "orderVersion": 6,
+        "causedBy": "evt-000005",
+        "atMs": 61,
+        "handledBy": [
+          "analytics",
+          "view",
+          "notification"
+        ]
+      }
+    ],
+    "view": {
+      "status": "DELIVERED",
+      "version": 6,
+      "currency": "GBP",
+      "history": [
+        {
+          "type": "OrderPlaced",
+          "version": 1,
+          "lagMs": 7.5
+        },
+        {
+          "type": "PaymentAuthorized",
+          "version": 2,
+          "lagMs": 7.5
+        },
+        {
+          "type": "OrderAccepted",
+          "version": 3,
+          "lagMs": 8
+        },
+        {
+          "type": "FoodReady",
+          "version": 4,
+          "lagMs": 8
+        },
+        {
+          "type": "CourierAssigned",
+          "version": 5,
+          "lagMs": 8
+        },
+        {
+          "type": "OrderDelivered",
+          "version": 6,
+          "lagMs": 8
+        }
+      ]
+    }
+  },
+  "orchestration": {
+    "events": 6,
+    "commands": 3,
+    "durationMs": 85,
+    "services": [
+      "analytics",
+      "dispatch",
+      "kitchen",
+      "notification",
+      "orchestrator",
+      "order",
+      "payment",
+      "view"
+    ],
+    "outcome": "DELIVERED",
+    "tree": [
+      "OrderPlaced [order, orders/6@0, +0 ms] -> analytics, view, orchestrator",
+      "  AuthorizePayment [orchestrator, payment.commands/6@0, +8 ms] -> payment",
+      "    PaymentAuthorized [payment, payments/6@0, +45 ms] -> analytics, view, orchestrator",
+      "      PrepareFood [orchestrator, kitchen.commands/6@0, +53 ms] -> kitchen",
+      "        OrderAccepted [kitchen, kitchen/6@0, +64 ms] -> analytics, view",
+      "          FoodReady [kitchen, kitchen/6@1, +64 ms] -> analytics, view, orchestrator",
+      "            AssignCourier [orchestrator, dispatch.commands/6@0, +72 ms] -> dispatch",
+      "              CourierAssigned [dispatch, dispatch/6@0, +85 ms] -> analytics, view, notification",
+      "                OrderDelivered [dispatch, dispatch/6@1, +85 ms] -> analytics, view, orchestrator, notification"
+    ],
+    "steps": [
+      {
+        "type": "OrderPlaced",
+        "kind": "event",
+        "producer": "order",
+        "at": "orders/6@0",
+        "orderVersion": 1,
+        "causedBy": null,
+        "atMs": 0,
+        "handledBy": [
+          "analytics",
+          "view",
+          "orchestrator"
+        ]
+      },
+      {
+        "type": "AuthorizePayment",
+        "kind": "command",
+        "producer": "orchestrator",
+        "at": "payment.commands/6@0",
+        "orderVersion": 1,
+        "causedBy": "evt-000001",
+        "atMs": 8,
+        "handledBy": [
+          "payment"
+        ]
+      },
+      {
+        "type": "PaymentAuthorized",
+        "kind": "event",
+        "producer": "payment",
+        "at": "payments/6@0",
+        "orderVersion": 2,
+        "causedBy": "evt-000002",
+        "atMs": 45,
+        "handledBy": [
+          "analytics",
+          "view",
+          "orchestrator"
+        ]
+      },
+      {
+        "type": "PrepareFood",
+        "kind": "command",
+        "producer": "orchestrator",
+        "at": "kitchen.commands/6@0",
+        "orderVersion": 2,
+        "causedBy": "evt-000003",
+        "atMs": 53,
+        "handledBy": [
+          "kitchen"
+        ]
+      },
+      {
+        "type": "OrderAccepted",
+        "kind": "event",
+        "producer": "kitchen",
+        "at": "kitchen/6@0",
+        "orderVersion": 3,
+        "causedBy": "evt-000004",
+        "atMs": 64,
+        "handledBy": [
+          "analytics",
+          "view"
+        ]
+      },
+      {
+        "type": "FoodReady",
+        "kind": "event",
+        "producer": "kitchen",
+        "at": "kitchen/6@1",
+        "orderVersion": 4,
+        "causedBy": "evt-000005",
+        "atMs": 64,
+        "handledBy": [
+          "analytics",
+          "view",
+          "orchestrator"
+        ]
+      },
+      {
+        "type": "AssignCourier",
+        "kind": "command",
+        "producer": "orchestrator",
+        "at": "dispatch.commands/6@0",
+        "orderVersion": 4,
+        "causedBy": "evt-000006",
+        "atMs": 72,
+        "handledBy": [
+          "dispatch"
+        ]
+      },
+      {
+        "type": "CourierAssigned",
+        "kind": "event",
+        "producer": "dispatch",
+        "at": "dispatch/6@0",
+        "orderVersion": 5,
+        "causedBy": "evt-000007",
+        "atMs": 85,
+        "handledBy": [
+          "analytics",
+          "view",
+          "notification"
+        ]
+      },
+      {
+        "type": "OrderDelivered",
+        "kind": "event",
+        "producer": "dispatch",
+        "at": "dispatch/6@1",
+        "orderVersion": 6,
+        "causedBy": "evt-000008",
+        "atMs": 85,
+        "handledBy": [
+          "analytics",
+          "view",
+          "orchestrator",
+          "notification"
+        ]
+      }
+    ],
+    "view": {
+      "status": "DELIVERED",
+      "version": 6,
+      "currency": "GBP",
+      "history": [
+        {
+          "type": "OrderPlaced",
+          "version": 1,
+          "lagMs": 7.5
+        },
+        {
+          "type": "PaymentAuthorized",
+          "version": 2,
+          "lagMs": 7.5
+        },
+        {
+          "type": "OrderAccepted",
+          "version": 3,
+          "lagMs": 8
+        },
+        {
+          "type": "FoodReady",
+          "version": 4,
+          "lagMs": 8
+        },
+        {
+          "type": "CourierAssigned",
+          "version": 5,
+          "lagMs": 8
+        },
+        {
+          "type": "OrderDelivered",
+          "version": 6,
+          "lagMs": 8
+        }
+      ]
+    }
+  },
+  "declined": {
+    "correlationId": "try-32",
+    "outcome": "CANCELLED",
+    "tree": [
+      "OrderPlaced [order, orders/5@5, +0 ms] -> kitchen, view, analytics, payment",
+      "  PaymentFailed [payment, payments/5@5, +277 ms] -> order, analytics, view",
+      "    OrderCancelled [order, orders/5@6, +286 ms] -> analytics, view, notification"
+    ]
+  },
+  "poison": {
+    "outcome": null,
+    "complete": false,
+    "stuck": {
+      "after": "OrderPlaced",
+      "waitingFor": "PaymentAuthorized",
+      "deadLettered": true
+    },
+    "deadLettered": [
+      {
+        "service": "kitchen",
+        "type": "OrderPlaced",
+        "error": "OrderPlaced v2 read as v1: missing required field \"items\""
+      },
+      {
+        "service": "view",
+        "type": "OrderPlaced",
+        "error": "OrderPlaced v2 read as v2: missing required field \"items\""
+      },
+      {
+        "service": "analytics",
+        "type": "OrderPlaced",
+        "error": "OrderPlaced v2 read as v3: missing required field \"items\""
+      },
+      {
+        "service": "payment",
+        "type": "OrderPlaced",
+        "error": "OrderPlaced v2 read as v2: missing required field \"items\""
+      }
+    ],
+    "failures": 8,
+    "tree": [
+      "OrderPlaced [order, orders/7@2, +0 ms] -> (nobody yet)"
+    ]
+  }
+}

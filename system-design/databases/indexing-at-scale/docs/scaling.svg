@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1280" viewBox="0 0 1800 1280" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="At scale: the load test, hot index pages and failures">
+<title>At scale: the load test, hot index pages and failures</title>
+<rect x="0" y="0" width="1800" height="1280" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">At scale: the load test, hot index pages and failures</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulation (load_test.json): the same numbers on every machine. A 10,000,000-row table is modelled from a 100,000-row sample.</text>
+<rect x="20" y="140" width="1760" height="300" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Storage engines: 12,000 ops/s for 4 s, 4 disk channels, buffer pool = 10% of the B+ tree</text>
+<text x="40" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">workload</text>
+<text x="190" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">engine</text>
+<text x="360" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">point p50/p95/p99 ms</text>
+<text x="620" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">range p50/p95/p99 ms</text>
+<text x="880" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">insert p99 ms</text>
+<text x="1040" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">pages per point read</text>
+<text x="1260" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">write amp.</text>
+<text x="1410" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">space amp.</text>
+<text x="1560" y="196" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">stalls</text>
+<text x="40" y="228" font-size="15" fill="#1f2937" xml:space="preserve">read-heavy</text>
+<text x="190" y="228" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">B+ tree</text>
+<text x="360" y="228" font-size="15" fill="#1f2937" xml:space="preserve">0.116/0.203/0.306</text>
+<text x="620" y="228" font-size="15" fill="#1f2937" xml:space="preserve">0.32/0.422/0.514</text>
+<text x="880" y="228" font-size="15" fill="#1f2937" xml:space="preserve">0.355</text>
+<text x="1040" y="228" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="1260" y="228" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">44.28</text>
+<text x="1410" y="228" font-size="15" fill="#1f2937" xml:space="preserve">1.62</text>
+<text x="1560" y="228" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="258" font-size="15" fill="#1f2937" xml:space="preserve">read-heavy</text>
+<text x="190" y="258" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">LSM levelled</text>
+<text x="360" y="258" font-size="15" fill="#1f2937" xml:space="preserve">0.112/0.299/0.508</text>
+<text x="620" y="258" font-size="15" fill="#1f2937" xml:space="preserve">0.367/0.64/0.84</text>
+<text x="880" y="258" font-size="15" fill="#1f2937" xml:space="preserve">0.041</text>
+<text x="1040" y="258" font-size="15" fill="#1f2937" xml:space="preserve">1.02</text>
+<text x="1260" y="258" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">10.69</text>
+<text x="1410" y="258" font-size="15" fill="#1f2937" xml:space="preserve">1.15</text>
+<text x="1560" y="258" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="288" font-size="15" fill="#1f2937" xml:space="preserve">read-heavy</text>
+<text x="190" y="288" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">LSM tiered</text>
+<text x="360" y="288" font-size="15" fill="#1f2937" xml:space="preserve">0.112/0.902/1.51</text>
+<text x="620" y="288" font-size="15" fill="#1f2937" xml:space="preserve">0.626/1.463/1.996</text>
+<text x="880" y="288" font-size="15" fill="#1f2937" xml:space="preserve">0.041</text>
+<text x="1040" y="288" font-size="15" fill="#1f2937" xml:space="preserve">1.03</text>
+<text x="1260" y="288" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2.1</text>
+<text x="1410" y="288" font-size="15" fill="#1f2937" xml:space="preserve">1.11</text>
+<text x="1560" y="288" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="318" font-size="15" fill="#1f2937" xml:space="preserve">write-heavy</text>
+<text x="190" y="318" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">B+ tree</text>
+<text x="360" y="318" font-size="15" fill="#1f2937" xml:space="preserve">0.116/0.218/0.347</text>
+<text x="620" y="318" font-size="15" fill="#1f2937" xml:space="preserve">0.32/0.424/0.539</text>
+<text x="880" y="318" font-size="15" fill="#1f2937" xml:space="preserve">0.38</text>
+<text x="1040" y="318" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="1260" y="318" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">42.44</text>
+<text x="1410" y="318" font-size="15" fill="#1f2937" xml:space="preserve">1.64</text>
+<text x="1560" y="318" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="348" font-size="15" fill="#1f2937" xml:space="preserve">write-heavy</text>
+<text x="190" y="348" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">LSM levelled</text>
+<text x="360" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0.112/0.16/0.316</text>
+<text x="620" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0.326/0.622/0.724</text>
+<text x="880" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0.045</text>
+<text x="1040" y="348" font-size="15" fill="#1f2937" xml:space="preserve">1.02</text>
+<text x="1260" y="348" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">11.94</text>
+<text x="1410" y="348" font-size="15" fill="#1f2937" xml:space="preserve">1.15</text>
+<text x="1560" y="348" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="378" font-size="15" fill="#1f2937" xml:space="preserve">write-heavy</text>
+<text x="190" y="378" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">LSM tiered</text>
+<text x="360" y="378" font-size="15" fill="#1f2937" xml:space="preserve">0.112/0.413/0.78</text>
+<text x="620" y="378" font-size="15" fill="#1f2937" xml:space="preserve">0.528/1.032/1.523</text>
+<text x="880" y="378" font-size="15" fill="#1f2937" xml:space="preserve">0.045</text>
+<text x="1040" y="378" font-size="15" fill="#1f2937" xml:space="preserve">1.03</text>
+<text x="1260" y="378" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">4.99</text>
+<text x="1410" y="378" font-size="15" fill="#1f2937" xml:space="preserve">1.11</text>
+<text x="1560" y="378" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="416" font-size="15" fill="#4b5563" xml:space="preserve">The B+ tree rewrites a 4 KiB page for every 100-byte insert (write amplification above 40) but reads 3 pages per lookup and has the lowest point-read p99; tiered compaction writes the least and has the worst read tail,</text>
+<text x="40" y="438" font-size="15" fill="#4b5563" xml:space="preserve">levelled sits between.</text>
+<rect x="20" y="470" width="860" height="300" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="498" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Insert throughput by secondary indexes (16 writers)</text>
+<text x="40" y="532" font-size="15" fill="#1f2937" xml:space="preserve">0 indexes</text>
+<rect x="150" y="515" width="380" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="538" y="532" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">124,964/s</text>
+<text x="40" y="564" font-size="15" fill="#1f2937" xml:space="preserve">3 indexes</text>
+<rect x="150" y="547" width="70" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="228" y="564" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">23,021/s</text>
+<text x="40" y="596" font-size="15" fill="#1f2937" xml:space="preserve">8 indexes</text>
+<rect x="150" y="579" width="21.4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="179.4" y="596" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">7,022/s</text>
+<text x="40" y="631" font-size="15" fill="#4b5563" xml:space="preserve">0 indexes: p99 0.128 ms, 4.01 pages and 0 disk reads per insert</text>
+<text x="40" y="657" font-size="15" fill="#4b5563" xml:space="preserve">3 indexes: p99 1.1 ms, 13.09 pages and 1.18 disk reads per insert</text>
+<text x="40" y="683" font-size="15" fill="#4b5563" xml:space="preserve">8 indexes: p99 3 ms, 28.19 pages and 3.17 disk reads per insert</text>
+<text x="40" y="715" font-size="15" fill="#4b5563" xml:space="preserve">Each index is one more random leaf to find, read from disk when it is cold, and write back.</text>
+<rect x="900" y="470" width="880" height="300" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="918" y="498" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Index on userId, 16 shards, 3,000 queries/s + 1,000 inserts/s</text>
+<text x="920" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">index</text>
+<text x="1060" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">shards/query</text>
+<text x="1190" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">query p99</text>
+<text x="1310" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">insert p50</text>
+<text x="1430" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">cross-shard</text>
+<text x="1560" y="529" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">stale reads</text>
+<text x="920" y="561" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">local</text>
+<text x="1060" y="561" font-size="15" fill="#1f2937" xml:space="preserve">16</text>
+<text x="1190" y="561" font-size="15" fill="#1f2937" xml:space="preserve">5.967 ms</text>
+<text x="1310" y="561" font-size="15" fill="#1f2937" xml:space="preserve">0.438 ms</text>
+<text x="1430" y="561" font-size="15" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1560" y="561" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="920" y="591" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">global sync</text>
+<text x="1060" y="591" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="1190" y="591" font-size="15" fill="#1f2937" xml:space="preserve">1.703 ms</text>
+<text x="1310" y="591" font-size="15" fill="#1f2937" xml:space="preserve">1.128 ms</text>
+<text x="1430" y="591" font-size="15" fill="#1f2937" xml:space="preserve">93%</text>
+<text x="1560" y="591" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0%</text>
+<text x="920" y="621" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">global async</text>
+<text x="1060" y="621" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="1190" y="621" font-size="15" fill="#1f2937" xml:space="preserve">1.647 ms</text>
+<text x="1310" y="621" font-size="15" fill="#1f2937" xml:space="preserve">0.44 ms</text>
+<text x="1430" y="621" font-size="15" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1560" y="621" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">65%</text>
+<text x="920" y="657" font-size="15" fill="#4b5563" xml:space="preserve">A local read waits for the slowest of 16 shards; a synchronous global index makes most inserts cross-shard; the</text>
+<text x="920" y="679" font-size="15" fill="#4b5563" xml:space="preserve">asynchronous one lags (up to 12 ms here), so a read 5 ms after a write often misses it.</text>
+<text x="920" y="707" font-size="15" fill="#1f2937" xml:space="preserve">Shard requests per second: local 65,020, global sync 5,997, global async 4,999: the scatter-gather costs 16</text>
+<text x="920" y="729" font-size="15" fill="#1f2937" xml:space="preserve">shard reads per query.</text>
+<rect x="20" y="800" width="860" height="390" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="828" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Hot index pages: which key to index (hot_pages.json)</text>
+<text x="40" y="856" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">share of 64 concurrent inserts landing on the busiest leaf</text>
+<text x="50" y="887" font-size="15" fill="#1f2937" xml:space="preserve">sequential id</text>
+<rect x="240" y="870" width="154.5" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="402.5" y="887" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">51.5%</text>
+<text x="50" y="917" font-size="15" fill="#1f2937" xml:space="preserve">random UUID</text>
+<rect x="240" y="900" width="7.2" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="255.2" y="917" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">2.4%</text>
+<text x="50" y="947" font-size="15" fill="#1f2937" xml:space="preserve">16 hashed prefixes</text>
+<rect x="240" y="930" width="35.7" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="283.7" y="947" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">11.9%</text>
+<text x="40" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">disk reads per insert, buffer pool = 10% of the index</text>
+<text x="50" y="1013" font-size="15" fill="#1f2937" xml:space="preserve">sequential id</text>
+<rect x="240" y="996" width="4" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="252" y="1013" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">0, leaves 89% full</text>
+<text x="50" y="1043" font-size="15" fill="#1f2937" xml:space="preserve">random UUID</text>
+<rect x="240" y="1026" width="295.5" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="543.5" y="1043" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.985, leaves 69% full</text>
+<text x="50" y="1073" font-size="15" fill="#1f2937" xml:space="preserve">16 hashed prefixes</text>
+<rect x="240" y="1056" width="4" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="252" y="1073" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0, leaves 84% full</text>
+<text x="40" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">Range-partitioned over 16 shards, sequential ids send 100% of inserts to one shard; hashed prefixes 12.5%.</text>
+<rect x="900" y="800" width="880" height="390" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="918" y="828" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">5. Failures and growth (secondary_indexes_sharded.json)</text>
+<text x="920" y="856" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Index shard 3 down for 100 ms during 1,000 inserts</text>
+<text x="930" y="887" font-size="15" fill="#1f2937" xml:space="preserve">global sync</text>
+<rect x="1070" y="870" width="200" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1278" y="887" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">117 refused, 0 retries, 0 missing after</text>
+<text x="930" y="917" font-size="15" fill="#1f2937" xml:space="preserve">global async</text>
+<rect x="1070" y="900" width="95.7" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1173.7" y="917" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">56 refused, 236 retries, 0 missing after</text>
+<text x="920" y="952" font-size="15" fill="#1f2937" xml:space="preserve">Reordered index messages: 798 ghost entries without a version guard, 0 with it.</text>
+<text x="920" y="980" font-size="15" fill="#1f2937" xml:space="preserve">Reading the async index without rechecking the row returned 997 rows of another user in 1,000 queries; with</text>
+<text x="920" y="1002" font-size="15" fill="#1f2937" xml:space="preserve">the recheck 0.</text>
+<text x="920" y="1030" font-size="15" fill="#1f2937" xml:space="preserve">20% duplicate messages (4,311 delivered): 0 ghosts, 0 missing.</text>
+<text x="920" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">Grow 16 to 20 shards: 48 of 256 slots, 3,819 of 20,000 rows move (hash mod N would move 15,952).</text>
+<text x="920" y="1086" font-size="15" fill="#1f2937" xml:space="preserve">One hot user (Zipf 1.1) puts 21% of global index reads on one shard (even share 6.3%).</text>
+<rect x="20" y="1216" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1246" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1229" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">B+ tree</text>
+<rect x="281.8" y="1229" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="323.8" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">LSM levelled</text>
+<rect x="466.9" y="1229" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="508.9" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">LSM tiered, good</text>
+<rect x="690.5" y="1229" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="732.5" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">cost</text>
+<rect x="799.9" y="1229" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="841.9" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">hot spot or failure</text>
+<rect x="1032.7" y="1229" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1074.7" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">shards</text>
+</svg>

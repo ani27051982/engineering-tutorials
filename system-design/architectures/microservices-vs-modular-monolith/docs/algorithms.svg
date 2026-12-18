@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="One checkout: a local transaction against a saga">
+<title>One checkout: a local transaction against a saga</title>
+<rect x="0" y="0" width="1800" height="1300" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">One checkout: a local transaction against a saga</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Steps, latency and commits of the same checkout in both modes (one_checkout.json, failure_modes.json); cart: 2 x sku-001 (5.00), 1 x sku-002 (6.00).</text>
+<rect x="20" y="140" width="680" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Modular monolith: prepare, pay, then ONE commit</text>
+<rect x="40" y="190" width="226.8" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="153.4" y="211" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. cart: read 2 lines, 3 units</text>
+<rect x="40" y="242" width="340.1" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="210.1" y="263" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. catalog: priced 2 SKUs, total 1600 cents</text>
+<polyline points="64,222 64,232" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="64,242 57.5,227.4 70.5,227.4" fill="#646e7d"/>
+<rect x="40" y="294" width="205.1" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="142.6" y="315" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. payments: APPROVED</text>
+<polyline points="64,274 64,284" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="64,294 57.5,279.4 70.5,279.4" fill="#646e7d"/>
+<rect x="40" y="346" width="577.3" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="328.6" y="367" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. transaction: stock sold + order CONFIRMED + cart cleared, one commit</text>
+<polyline points="64,326 64,336" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="64,346 57.5,331.4 70.5,331.4" fill="#646e7d"/>
+<text x="40" y="416" font-size="15" fill="#1f2937" xml:space="preserve">Payment runs outside the transaction (never hold row locks over a network call).</text>
+<text x="40" y="442" font-size="15" fill="#4b5563" xml:space="preserve">Step 4 reserves and sells stock, writes the order CONFIRMED and clears the cart in</text>
+<text x="40" y="464" font-size="15" fill="#4b5563" xml:space="preserve">one commit: all or nothing.</text>
+<text x="40" y="490" font-size="15" fill="#4b5563" xml:space="preserve">If the provider declines or fails: nothing to undo but the payment (void).</text>
+<rect x="720" y="140" width="1060" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="738" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Microservices: a saga with a durable log and compensations</text>
+<rect x="740" y="190" width="226.8" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="853.4" y="211" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. cart: read 2 lines, 3 units</text>
+<rect x="740" y="242" width="340.1" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="910.1" y="263" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. catalog: priced 2 SKUs, total 1600 cents</text>
+<polyline points="764,222 764,232" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,242 757.5,227.4 770.5,227.4" fill="#646e7d"/>
+<rect x="740" y="294" width="513.1" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="996.5" y="315" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. orders: order PENDING + saga log STARTED (one local commit)</text>
+<polyline points="764,274 764,284" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,294 757.5,279.4 770.5,279.4" fill="#646e7d"/>
+<rect x="740" y="346" width="199" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="839.5" y="367" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. inventory: RESERVED</text>
+<polyline points="764,326 764,336" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,346 757.5,331.4 770.5,331.4" fill="#646e7d"/>
+<rect x="740" y="398" width="205.1" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="842.6" y="419" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5. payments: APPROVED</text>
+<polyline points="764,378 764,388" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,398 757.5,383.4 770.5,383.4" fill="#646e7d"/>
+<rect x="740" y="450" width="292.2" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="886.1" y="471" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6. inventory: committed (stock sold)</text>
+<polyline points="764,430 764,440" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,450 757.5,435.4 770.5,435.4" fill="#646e7d"/>
+<rect x="740" y="502" width="309.3" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="894.7" y="523" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7. orders: CONFIRMED, saga log DONE</text>
+<polyline points="764,482 764,492" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,502 757.5,487.4 770.5,487.4" fill="#646e7d"/>
+<rect x="740" y="554" width="133.8" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="806.9" y="575" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8. cart: cleared</text>
+<polyline points="764,534 764,544" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="764,554 757.5,539.4 770.5,539.4" fill="#646e7d"/>
+<text x="1360" y="204" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">If a step fails, undo in reverse:</text>
+<text x="1360" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">payment fails</text>
+<text x="1380" y="260" font-size="15" fill="#dc2626" xml:space="preserve">release stock, cancel order</text>
+<text x="1360" y="294" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">reply lost after charge</text>
+<text x="1380" y="316" font-size="15" fill="#dc2626" xml:space="preserve">refund, release, cancel</text>
+<text x="1360" y="350" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">commit fails</text>
+<text x="1380" y="372" font-size="15" fill="#dc2626" xml:space="preserve">void/refund, release, cancel</text>
+<text x="1360" y="406" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">crash mid-saga</text>
+<text x="1380" y="428" font-size="15" fill="#dc2626" xml:space="preserve">recovery reads the log</text>
+<text x="1360" y="467" font-size="14" fill="#1f2937" xml:space="preserve">Idempotency key = order id, so a retry never charges</text>
+<text x="1360" y="487" font-size="14" fill="#1f2937" xml:space="preserve">twice.</text>
+<text x="1360" y="511" font-size="14" fill="#4b5563" xml:space="preserve">Each compensation is tried on its own; a failed one stays</text>
+<text x="1360" y="531" font-size="14" fill="#4b5563" xml:space="preserve">in the log for recovery.</text>
+<rect x="20" y="650" width="880" height="350" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="678" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Unloaded latency of one checkout (ms)</text>
+<text x="40" y="720" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">monolith</text>
+<rect x="190" y="700" width="5" height="32" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="195" y="700" width="15.5" height="32" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="210.5" y="700" width="288" height="32" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="508.5" y="720" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">85.7 ms (5.7 without the provider)</text>
+<text x="40" y="790" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">microservices</text>
+<rect x="190" y="770" width="16.7" height="32" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="206.7" y="770" width="29.9" height="32" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="236.6" y="770" width="12.6" height="32" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<rect x="249.2" y="770" width="288" height="32" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="547.2" y="790" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">96.45 ms (16.45 without the provider)</text>
+<rect x="40" y="860" width="26" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="74" y="873" font-size="14" fill="#4b5563" xml:space="preserve">CPU + serialisation</text>
+<rect x="231.7" y="860" width="26" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="265.7" y="873" font-size="14" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="354.6" y="860" width="26" height="20" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="388.6" y="873" font-size="14" fill="#4b5563" xml:space="preserve">network</text>
+<rect x="469.5" y="860" width="26" height="20" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="503.5" y="873" font-size="14" fill="#4b5563" xml:space="preserve">payment provider</text>
+<text x="40" y="914" font-size="15" fill="#1f2937" xml:space="preserve">Network hops: monolith 0, microservices 7. The provider dominates both; without it the saga is 2.9x slower.</text>
+<rect x="920" y="650" width="860" height="350" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="938" y="678" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Commits per database for one checkout</text>
+<text x="940" y="708" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">monolith: shop-db</text>
+<rect x="1180" y="690" width="120" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1310" y="708" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">3</text>
+<text x="940" y="750" font-size="15" fill="#1f2937" xml:space="preserve">microservices: orders-db</text>
+<rect x="1180" y="734" width="280" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1470" y="750" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">7</text>
+<text x="940" y="784" font-size="15" fill="#1f2937" xml:space="preserve">microservices: inventory-db</text>
+<rect x="1180" y="768" width="80" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1270" y="784" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">2</text>
+<text x="940" y="818" font-size="15" fill="#1f2937" xml:space="preserve">microservices: payments-db</text>
+<rect x="1180" y="802" width="80" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1270" y="818" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">2</text>
+<text x="940" y="852" font-size="15" fill="#1f2937" xml:space="preserve">microservices: cart-db</text>
+<rect x="1180" y="836" width="40" height="24" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1230" y="852" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">1</text>
+<text x="940" y="886" font-size="15" fill="#1f2937" xml:space="preserve">microservices: catalog-db</text>
+<text x="1190" y="886" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">0</text>
+<text x="940" y="925" font-size="14" fill="#4b5563" xml:space="preserve">orders-db: order + saga log writes before and after every step.</text>
+<rect x="20" y="1030" width="1760" height="190" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="1058" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">What a failure does (failure_modes.json) and what readers can see (consistency.json)</text>
+<text x="40" y="1084" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">monolith process down</text>
+<text x="330" y="1084" font-size="15" fill="#dc2626" xml:space="preserve">every route fails (503)</text>
+<text x="40" y="1112" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">monolith: provider down</text>
+<text x="330" y="1112" font-size="15" fill="#d97706" xml:space="preserve">products and cart ok; checkout fails, nothing sold</text>
+<text x="40" y="1140" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">micro: payments down</text>
+<text x="330" y="1140" font-size="15" fill="#d97706" xml:space="preserve">products and cart ok; saga compensates, stock back to 100</text>
+<text x="40" y="1168" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">micro: catalog down</text>
+<text x="330" y="1168" font-size="15" fill="#dc2626" xml:space="preserve">products, cart and checkout fail (everyone depends on catalog)</text>
+<text x="40" y="1196" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">micro: reply lost after charge</text>
+<text x="330" y="1196" font-size="15" fill="#059669" xml:space="preserve">refunded, released, cancelled; provider keeps 0 cents</text>
+<text x="1050" y="1084" font-size="15" fill="#1f2937" xml:space="preserve">Saga: readers see the in-between state (a reserved unit held by an order that is later</text>
+<text x="1050" y="1106" font-size="15" fill="#1f2937" xml:space="preserve">declined), so another buyer can get OUT_OF_STOCK. The monolith commits once and never</text>
+<text x="1050" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">shows it.</text>
+<text x="1050" y="1156" font-size="15" fill="#4b5563" xml:space="preserve">A crash after RESERVED: the durable log lets recovery release the stock; without it the units</text>
+<text x="1050" y="1178" font-size="15" fill="#4b5563" xml:space="preserve">stay held.</text>
+<rect x="20" y="1236" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1266" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1249" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">read, monolith</text>
+<rect x="343.9" y="1249" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="385.9" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">remote step</text>
+<rect x="525.3" y="1249" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="567.3" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">saga log (orders-db)</text>
+<rect x="779.8" y="1249" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="821.8" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">payment</text>
+<rect x="932" y="1249" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="974" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">commit, fixed</text>
+<rect x="1127.4" y="1249" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1169.4" y="1266" font-size="18" fill="#4b5563" xml:space="preserve">failure, compensation</text>
+</svg>

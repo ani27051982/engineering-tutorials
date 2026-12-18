@@ -1,0 +1,106 @@
+{
+  "idempotent_retry": {
+    "document": {
+      "duplicate": true,
+      "orders_with_key": 1,
+      "orders_without_key": 2,
+      "retry_answer": "r1",
+      "retry_round_trips": 1
+    },
+    "graph": {
+      "duplicate": true,
+      "orders_with_key": 1,
+      "orders_without_key": 2,
+      "retry_answer": "r1",
+      "retry_round_trips": 1
+    },
+    "sql": {
+      "duplicate": true,
+      "orders_with_key": 1,
+      "orders_without_key": 2,
+      "retry_answer": "r1",
+      "retry_round_trips": 3
+    },
+    "wide": {
+      "duplicate": true,
+      "orders_with_key": 1,
+      "orders_without_key": 2,
+      "retry_answer": "r1",
+      "retry_round_trips": 1
+    }
+  },
+  "slow_shard": {
+    "backoff": "10 ms x 2^attempt x uniform(0.5, 1.5)",
+    "breaker_open_ms": 1000.0,
+    "retries": 2,
+    "runs": [
+      {
+        "case": "pause of 100 ms",
+        "correct": true,
+        "elapsed_ms": 185.3,
+        "fast_failures": 0,
+        "healthy_elapsed_ms": 64.0,
+        "missing_shards": [],
+        "result": "complete",
+        "retries": 2,
+        "timeouts": 2
+      },
+      {
+        "case": "shard down",
+        "correct": false,
+        "elapsed_ms": 181.3,
+        "fast_failures": 0,
+        "healthy_elapsed_ms": 64.0,
+        "missing_shards": [
+          "node-05"
+        ],
+        "result": "error",
+        "retries": 2,
+        "timeouts": 3
+      },
+      {
+        "case": "shard down, partial results allowed",
+        "correct": false,
+        "elapsed_ms": 231.3,
+        "fast_failures": 0,
+        "healthy_elapsed_ms": 64.0,
+        "missing_shards": [
+          "node-05"
+        ],
+        "result": "partial",
+        "retries": 2,
+        "timeouts": 3
+      },
+      {
+        "case": "shard down, the next query (breaker open)",
+        "correct": false,
+        "elapsed_ms": 60.0,
+        "fast_failures": 1,
+        "healthy_elapsed_ms": 64.0,
+        "missing_shards": [
+          "node-05"
+        ],
+        "result": "partial",
+        "retries": 0,
+        "timeouts": 0
+      }
+    ],
+    "timeout_ms": 50.0
+  },
+  "two_phase_commit_crash": {
+    "coordinator_crashed": true,
+    "in_doubt_shards": 2,
+    "order_visible_after_recovery": true,
+    "order_visible_while_in_doubt": "blocked: the in-doubt transaction holds its locks",
+    "other_write_blocked": true,
+    "participants": [
+      "node-01",
+      "node-03"
+    ],
+    "recovery": {
+      "node-01": "commit",
+      "node-03": "commit"
+    },
+    "stock_taken": 1
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "failures": {
+    "rows": [
+      {
+        "case": "healthy",
+        "hits_total": 1152,
+        "retries": 0,
+        "searches": 20,
+        "shards_failed": 0,
+        "took_ms_max": 60.98,
+        "took_ms_p50": 0.99
+      },
+      {
+        "case": "primary of shard 0 down",
+        "hits_total": 1152,
+        "retries": 10,
+        "searches": 20,
+        "shards_failed": 0,
+        "took_ms_max": 60.99,
+        "took_ms_p50": 4.71
+      },
+      {
+        "case": "both copies of shard 0 down",
+        "hits_total": 871,
+        "retries": 20,
+        "searches": 20,
+        "shards_failed": 20,
+        "took_ms_max": 60.96,
+        "took_ms_p50": 7.38
+      },
+      {
+        "case": "one copy of shard 1 slow (+150 ms)",
+        "hits_total": 1152,
+        "retries": 10,
+        "searches": 20,
+        "shards_failed": 0,
+        "took_ms_max": 107.01,
+        "took_ms_p50": 0.99
+      }
+    ],
+    "shard_timeout_ms": 100.0
+  },
+  "idf_skew": {
+    "docs": 1600,
+    "kafka_docs_per_shard": [
+      {
+        "df_kafka": 24,
+        "docs": 600,
+        "shard": 0
+      },
+      {
+        "df_kafka": 4,
+        "docs": 100,
+        "shard": 1
+      },
+      {
+        "df_kafka": 408,
+        "docs": 600,
+        "shard": 2
+      },
+      {
+        "df_kafka": 12,
+        "docs": 300,
+        "shard": 3
+      }
+    ],
+    "modes": [
+      {
+        "mode": "query_then_fetch",
+        "overlap_with_reference": 0,
+        "same_as_single_shard": false,
+        "shard_requests": 4,
+        "took_ms": 1.141,
+        "top10": [
+          "t01-0000",
+          "t01-0025",
+          "t01-0050",
+          "t01-0075",
+          "t02-0000",
+          "t02-0025",
+          "t02-0050",
+          "t02-0075",
+          "t03-0000",
+          "t03-0025"
+        ],
+        "top3": [
+          {
+            "id": "t01-0000",
+            "score": 3.099,
+            "shard": 0
+          },
+          {
+            "id": "t01-0025",
+            "score": 3.099,
+            "shard": 0
+          },
+          {
+            "id": "t01-0050",
+            "score": 3.099,
+            "shard": 0
+          }
+        ]
+      },
+      {
+        "mode": "dfs_query_then_fetch",
+        "overlap_with_reference": 10,
+        "same_as_single_shard": true,
+        "shard_requests": 8,
+        "took_ms": 1.541,
+        "top10": [
+          "si-0053",
+          "si-0059",
+          "si-0158",
+          "si-0336",
+          "si-0383",
+          "si-0386",
+          "si-0002",
+          "si-0007",
+          "si-0010",
+          "si-0017"
+        ],
+        "top3": [
+          {
+            "id": "si-0053",
+            "score": 3.384,
+            "shard": 2
+          },
+          {
+            "id": "si-0059",
+            "score": 3.384,
+            "shard": 2
+          },
+          {
+            "id": "si-0158",
+            "score": 3.384,
+            "shard": 2
+          }
+        ]
+      }
+    ],
+    "query": "kafka partition",
+    "reference_top10": [
+      "si-0053",
+      "si-0059",
+      "si-0158",
+      "si-0336",
+      "si-0383",
+      "si-0386",
+      "si-0002",
+      "si-0007",
+      "si-0010",
+      "si-0017"
+    ]
+  },
+  "replicas": {
+    "refresh_ms": 1000,
+    "replica_offset_ms": 500,
+    "searches": [
+      {
+        "found": 10,
+        "preference": "round robin",
+        "result_changed_between_searches": 19,
+        "searches": 20
+      },
+      {
+        "found": 0,
+        "preference": "user-1",
+        "result_changed_between_searches": 0,
+        "searches": 20
+      },
+      {
+        "found": 20,
+        "preference": "user-2",
+        "result_changed_between_searches": 0,
+        "searches": 20
+      }
+    ],
+    "wait_for": {
+      "found_in_10_searches": 10,
+      "returned_at_ms": 2500.0,
+      "searchable_at_ms": 2500.0,
+      "written_at_ms": 2200
+    },
+    "window": "t = 1,500 to 2,000 ms"
+  },
+  "routing": {
+    "docs": 10000,
+    "rows": [
+      {
+        "docs_per_shard": [
+          1268,
+          1293,
+          1239,
+          1224,
+          1235,
+          1235,
+          1251,
+          1255
+        ],
+        "max_over_mean": 1.03,
+        "routing": "by document id",
+        "shards_a_tenant_search_asks": 8,
+        "shards_holding_top_tenant": 8
+      },
+      {
+        "docs_per_shard": [
+          1473,
+          919,
+          3180,
+          626,
+          2301,
+          551,
+          522,
+          428
+        ],
+        "max_over_mean": 2.54,
+        "routing": "by tenant",
+        "shards_a_tenant_search_asks": 1,
+        "shards_holding_top_tenant": 1
+      },
+      {
+        "docs_per_shard": [
+          806,
+          959,
+          1866,
+          1553,
+          2024,
+          1177,
+          1134,
+          481
+        ],
+        "max_over_mean": 1.62,
+        "routing": "by tenant, routing_partition_size 3",
+        "shards_a_tenant_search_asks": 3,
+        "shards_holding_top_tenant": 3
+      }
+    ],
+    "tenants": 50,
+    "top_tenant_share": 0.263
+  },
+  "split": {
+    "after": [
+      379,
+      366,
+      352,
+      376,
+      389,
+      385,
+      386,
+      367
+    ],
+    "before": [
+      768,
+      751,
+      738,
+      743
+    ],
+    "docs_moving_shard_if_4_became_5": 0.788,
+    "old_shards_feeding_each_new_shard": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "same_top20": true,
+    "same_total": true
+  },
+  "topk_merge": {
+    "k": 10,
+    "rows": [
+      {
+        "candidates": 16,
+        "correct_top10": false,
+        "missing_from_top10": 3,
+        "per_shard_k": 2
+      },
+      {
+        "candidates": 40,
+        "correct_top10": true,
+        "missing_from_top10": 0,
+        "per_shard_k": 5
+      },
+      {
+        "candidates": 80,
+        "correct_top10": true,
+        "missing_from_top10": 0,
+        "per_shard_k": 10
+      }
+    ],
+    "shards": 8
+  }
+}

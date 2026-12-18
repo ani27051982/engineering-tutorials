@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="SQL vs NoSQL at scale: nodes, shards, hot partitions, document limits">
+<title>SQL vs NoSQL at scale: nodes, shards, hot partitions, document limits</title>
+<rect x="0" y="0" width="1800" height="1250" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">SQL vs NoSQL at scale: nodes, shards, hot partitions, document limits</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/sql-vs-nosql/ (Python 3.12). Numbers from load_simulation.json and scaling.json (virtual clock, deterministic).</text>
+<rect x="20" y="140" width="1760" height="580" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Load test on a virtual clock: 4,027 operations in 5 s (500/s + a flash sale of 1,500 orders/s), 1, 4 and 16 nodes</text>
+<text x="40" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">model</text>
+<text x="380" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">errors (bar)</text>
+<text x="760" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">p99</text>
+<text x="880" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">cross-node</text>
+<text x="1020" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">hottest partition</text>
+<text x="1330" y="198" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">capacity, ops/s (bar)</text>
+<text x="40" y="230" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">sql</text>
+<text x="362" y="229" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="216" width="175.9" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="563.9" y="228" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">67.6%</text>
+<text x="760" y="228" font-size="13" fill="#1f2937" xml:space="preserve">172 ms</text>
+<text x="880" y="228" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="228" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="216" width="17.6" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1355.6" y="228" font-size="13" fill="#1f2937" xml:space="preserve">213</text>
+<text x="362" y="252" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="239" width="53.5" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="441.5" y="251" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">20.6%</text>
+<text x="760" y="251" font-size="13" fill="#1f2937" xml:space="preserve">109 ms</text>
+<text x="880" y="251" font-size="13" fill="#1f2937" xml:space="preserve">85%</text>
+<text x="1020" y="251" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="239" width="40.5" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1378.5" y="251" font-size="13" fill="#1f2937" xml:space="preserve">490</text>
+<text x="362" y="275" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="262" width="3.2" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.2"/>
+<text x="391.2" y="274" font-size="13" fill="#d97706" xml:space="preserve">1.2%</text>
+<text x="760" y="274" font-size="13" fill="#1f2937" xml:space="preserve">94 ms</text>
+<text x="880" y="274" font-size="13" fill="#1f2937" xml:space="preserve">96%</text>
+<text x="1020" y="274" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="262" width="99.4" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1437.4" y="274" font-size="13" fill="#1f2937" xml:space="preserve">1,204</text>
+<text x="40" y="305" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">sql, product table on every node</text>
+<text x="362" y="304" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="291" width="175.9" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="563.9" y="303" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">67.6%</text>
+<text x="760" y="303" font-size="13" fill="#1f2937" xml:space="preserve">172 ms</text>
+<text x="880" y="303" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="303" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="291" width="17.6" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1355.6" y="303" font-size="13" fill="#1f2937" xml:space="preserve">213</text>
+<text x="362" y="327" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="314" width="54.2" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="442.2" y="326" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">20.9%</text>
+<text x="760" y="326" font-size="13" fill="#1f2937" xml:space="preserve">113 ms</text>
+<text x="880" y="326" font-size="13" fill="#1f2937" xml:space="preserve">46%</text>
+<text x="1020" y="326" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="314" width="38.4" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1376.4" y="326" font-size="13" fill="#1f2937" xml:space="preserve">465</text>
+<text x="362" y="350" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="337" width="3.7" height="16" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.2"/>
+<text x="391.7" y="349" font-size="13" fill="#d97706" xml:space="preserve">1.4%</text>
+<text x="760" y="349" font-size="13" fill="#1f2937" xml:space="preserve">100 ms</text>
+<text x="880" y="349" font-size="13" fill="#1f2937" xml:space="preserve">54%</text>
+<text x="1020" y="349" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="337" width="82.9" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1420.9" y="349" font-size="13" fill="#1f2937" xml:space="preserve">1,004</text>
+<text x="40" y="380" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">document</text>
+<text x="362" y="379" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="366" width="91.8" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="479.8" y="378" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">35.3%</text>
+<text x="760" y="378" font-size="13" fill="#1f2937" xml:space="preserve">113 ms</text>
+<text x="880" y="378" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="378" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="366" width="46.9" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1384.9" y="378" font-size="13" fill="#1f2937" xml:space="preserve">568</text>
+<text x="362" y="402" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="389" width="3" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="391" y="401" font-size="13" fill="#059669" xml:space="preserve">0.1%</text>
+<text x="760" y="401" font-size="13" fill="#1f2937" xml:space="preserve">82 ms</text>
+<text x="880" y="401" font-size="13" fill="#1f2937" xml:space="preserve">48%</text>
+<text x="1020" y="401" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="389" width="104.2" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1442.2" y="401" font-size="13" fill="#1f2937" xml:space="preserve">1,262</text>
+<text x="362" y="425" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="412" width="3" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="391" y="424" font-size="13" fill="#059669" xml:space="preserve">0.0%</text>
+<text x="760" y="424" font-size="13" fill="#1f2937" xml:space="preserve">14 ms</text>
+<text x="880" y="424" font-size="13" fill="#1f2937" xml:space="preserve">54%</text>
+<text x="1020" y="424" font-size="13" fill="#1f2937" xml:space="preserve">pr:p0000</text>
+<rect x="1330" y="412" width="266.9" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1604.9" y="424" font-size="13" fill="#1f2937" xml:space="preserve">3,232</text>
+<text x="40" y="455" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">wide</text>
+<text x="362" y="454" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="441" width="128" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="516" y="453" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">49.2%</text>
+<text x="760" y="453" font-size="13" fill="#1f2937" xml:space="preserve">127 ms</text>
+<text x="880" y="453" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="453" font-size="13" fill="#1f2937" xml:space="preserve">GSI1#CAT#books#2</text>
+<rect x="1330" y="441" width="34.1" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1372.1" y="453" font-size="13" fill="#1f2937" xml:space="preserve">413</text>
+<text x="362" y="477" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="464" width="20.1" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="408.1" y="476" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">7.8%</text>
+<text x="760" y="476" font-size="13" fill="#1f2937" xml:space="preserve">103 ms</text>
+<text x="880" y="476" font-size="13" fill="#1f2937" xml:space="preserve">50%</text>
+<text x="1020" y="476" font-size="13" fill="#1f2937" xml:space="preserve">GSI1#CAT#books#2</text>
+<rect x="1330" y="464" width="102.1" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1440.1" y="476" font-size="13" fill="#1f2937" xml:space="preserve">1,236</text>
+<text x="362" y="500" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="487" width="3" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="391" y="499" font-size="13" fill="#059669" xml:space="preserve">0.0%</text>
+<text x="760" y="499" font-size="13" fill="#1f2937" xml:space="preserve">22 ms</text>
+<text x="880" y="499" font-size="13" fill="#1f2937" xml:space="preserve">55%</text>
+<text x="1020" y="499" font-size="13" fill="#1f2937" xml:space="preserve">GSI1#CAT#books#2</text>
+<rect x="1330" y="487" width="308.9" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1646.9" y="499" font-size="13" fill="#1f2937" xml:space="preserve">3,740</text>
+<text x="40" y="530" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">wide, bad keys</text>
+<text x="362" y="529" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="516" width="121.9" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="509.9" y="528" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">46.9%</text>
+<text x="760" y="528" font-size="13" fill="#1f2937" xml:space="preserve">122 ms</text>
+<text x="880" y="528" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="528" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">DAY#90 (529 throttled)</text>
+<rect x="1330" y="516" width="40.6" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1378.6" y="528" font-size="13" fill="#1f2937" xml:space="preserve">491</text>
+<text x="362" y="552" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="539" width="51.3" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="439.3" y="551" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">19.7%</text>
+<text x="760" y="551" font-size="13" fill="#1f2937" xml:space="preserve">103 ms</text>
+<text x="880" y="551" font-size="13" fill="#1f2937" xml:space="preserve">40%</text>
+<text x="1020" y="551" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">DAY#90 (529 throttled)</text>
+<rect x="1330" y="539" width="119.6" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1457.6" y="551" font-size="13" fill="#1f2937" xml:space="preserve">1,448</text>
+<text x="362" y="575" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="562" width="34.2" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="422.2" y="574" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">13.1%</text>
+<text x="760" y="574" font-size="13" fill="#1f2937" xml:space="preserve">18 ms</text>
+<text x="880" y="574" font-size="13" fill="#1f2937" xml:space="preserve">44%</text>
+<text x="1020" y="574" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">DAY#90 (529 throttled)</text>
+<rect x="1330" y="562" width="380" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1718" y="574" font-size="13" fill="#1f2937" xml:space="preserve">4,601</text>
+<text x="40" y="605" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">graph</text>
+<text x="362" y="604" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 1</text>
+<rect x="380" y="591" width="181.7" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="569.7" y="603" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">69.9%</text>
+<text x="760" y="603" font-size="13" fill="#1f2937" xml:space="preserve">170 ms</text>
+<text x="880" y="603" font-size="13" fill="#1f2937" xml:space="preserve">0%</text>
+<text x="1020" y="603" font-size="13" fill="#1f2937" xml:space="preserve">n:p0000</text>
+<rect x="1330" y="591" width="16.3" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1354.3" y="603" font-size="13" fill="#1f2937" xml:space="preserve">197</text>
+<text x="362" y="627" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve"> 4</text>
+<rect x="380" y="614" width="33.6" height="16" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="421.6" y="626" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">12.9%</text>
+<text x="760" y="626" font-size="13" fill="#1f2937" xml:space="preserve">105 ms</text>
+<text x="880" y="626" font-size="13" fill="#1f2937" xml:space="preserve">74%</text>
+<text x="1020" y="626" font-size="13" fill="#1f2937" xml:space="preserve">n:p0000</text>
+<rect x="1330" y="614" width="47.7" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1385.7" y="626" font-size="13" fill="#1f2937" xml:space="preserve">578</text>
+<text x="362" y="650" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">16</text>
+<rect x="380" y="637" width="3" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="391" y="649" font-size="13" fill="#059669" xml:space="preserve">0.0%</text>
+<text x="760" y="649" font-size="13" fill="#1f2937" xml:space="preserve">35 ms</text>
+<text x="880" y="649" font-size="13" fill="#1f2937" xml:space="preserve">78%</text>
+<text x="1020" y="649" font-size="13" fill="#1f2937" xml:space="preserve">n:p0000</text>
+<rect x="1330" y="637" width="145.7" height="16" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+<text x="1483.7" y="649" font-size="13" fill="#1f2937" xml:space="preserve">1,764</text>
+<text x="40" y="679" font-size="14" fill="#4b5563" xml:space="preserve">Capacity = ops/s the layout carries with its busiest node at 100% (throttled orders did no work, so bad keys look roomy). SQL and graph scale out worst: most operations touch several nodes and most orders need a distributed commit. Bad keys</text>
+<text x="40" y="699" font-size="14" fill="#4b5563" xml:space="preserve">lose orders to throttling on any number of nodes.</text>
+<rect x="20" y="740" width="870" height="270" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="768" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. SQL sharded by user id</text>
+<text x="40" y="799" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards</text>
+<text x="160" y="797" font-size="14" fill="#1f2937" xml:space="preserve">orders max/mean 1.64, order history contacts 3.26 shards, top sellers 8 trips, 2PC on 90% of orders</text>
+<text x="160" y="817" font-size="14" fill="#dc2626" xml:space="preserve">merging each shard's top 5: [255, 60, 41, 28, 25] instead of [255, 60, 41, 33, 29]</text>
+<text x="40" y="883" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards</text>
+<text x="160" y="881" font-size="14" fill="#1f2937" xml:space="preserve">orders max/mean 2.66, order history contacts 5.83 shards, top sellers 32 trips, 2PC on 98% of orders</text>
+<text x="160" y="901" font-size="14" fill="#dc2626" xml:space="preserve">merging each shard's top 5: [255, 57, 37, 28, 25] instead of [255, 60, 41, 33, 29]</text>
+<text x="40" y="977" font-size="14" fill="#4b5563" xml:space="preserve">Add a node: 4 to 5 moves 22% (ring) vs 82% (mod N); 16 to 17 moves 4% (ring) vs 95% (mod N)</text>
+<rect x="910" y="740" width="870" height="270" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="768" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Wide table, flash sale of 3,000 orders in 1 s: hottest partition</text>
+<text x="930" y="795" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">feed in one partition per day, GSI by category</text>
+<rect x="930" y="804" width="300" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<polyline points="1030,800 1030,826" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1238" y="817" font-size="13" fill="#dc2626" xml:space="preserve">DAY#90: 3,000/s, throttled 2,525; report 91 trips</text>
+<text x="930" y="847" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">feed write-sharded x8, GSI by category</text>
+<rect x="930" y="856" width="152.5" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<polyline points="1030,852 1030,878" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1090.5" y="869" font-size="13" fill="#dc2626" xml:space="preserve">GSI1#CAT#books: 1,525/s, throttled 525; report 728 trips</text>
+<text x="930" y="899" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">feed x8 and GSI write-sharded x4, default</text>
+<rect x="930" y="908" width="122.3" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<polyline points="1030,904 1030,930" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1060.3" y="921" font-size="13" fill="#dc2626" xml:space="preserve">GSI1#CAT#books#2: 1,223/s, throttled 223; report 728 trips</text>
+<text x="930" y="951" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no feed, reports scan the table</text>
+<rect x="930" y="960" width="122.3" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<polyline points="1030,956 1030,982" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1060.3" y="973" font-size="13" fill="#dc2626" xml:space="preserve">GSI1#CAT#books#2: 1,223/s, throttled 223; report 15 trips</text>
+<text x="930" y="1001" font-size="13" fill="#4b5563" xml:space="preserve">Black tick: the partition limit, 1,000 writes/s. Writes above it are throttled.</text>
+<rect x="20" y="1030" width="1760" height="140" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1058" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Document size: embed what stays small</text>
+<text x="40" y="1090" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">u0000's orders embedded</text>
+<rect x="330" y="1076" width="700" height="22" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2"/>
+<rect x="330" y="1076" width="532" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text x="1040" y="1090" font-size="14" fill="#dc2626" xml:space="preserve">95 of 125 fit in 16 KB (172 bytes each): full on day 70</text>
+<text x="40" y="1130" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">p0000 with reviews</text>
+<rect x="330" y="1116" width="11.7" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="349.7" y="1130" font-size="13" fill="#1f2937" xml:space="preserve">newest 5: 565 B</text>
+<rect x="690" y="1116" width="121.8" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.2"/>
+<text x="819.8" y="1130" font-size="13" fill="#1f2937" xml:space="preserve">all 74: 5,869 B</text>
+<text x="1040" y="1130" font-size="14" fill="#4b5563" xml:space="preserve">236 more embedded reviews would hit the limit</text>
+<rect x="20" y="1186" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1216" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1199" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">within limits</text>
+<rect x="321.8" y="1199" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="363.8" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">busy or growing</text>
+<rect x="538.5" y="1199" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="580.5" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">errors, throttled, too big</text>
+<rect x="827.1" y="1199" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="869.1" y="1216" font-size="18" fill="#4b5563" xml:space="preserve">sharded SQL</text>
+</svg>

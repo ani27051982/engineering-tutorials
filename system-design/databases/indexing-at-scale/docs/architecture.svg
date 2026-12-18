@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes">
+<title>Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes</title>
+<rect x="0" y="0" width="1800" height="1220" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/indexing-at-scale/ (Java 21). Every page access goes through a buffer pool over a simulated disk, so page I/O is counted, not guessed.</text>
+<rect x="30" y="140" width="240" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="150" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
+<text x="150" y="206" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders</text>
+<text x="150" y="230" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /query, /explain</text>
+<text x="150" y="254" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /indexes</text>
+<rect x="310" y="140" width="330" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="475" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="475" y="206" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id, JSON logs</text>
+<text x="475" y="230" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 + Retry-After</text>
+<text x="475" y="254" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics (Prometheus)</text>
+<rect x="680" y="140" width="400" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="880" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Cost-based planner</text>
+<text x="880" y="206" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ANALYZE statistics (sampled)</text>
+<text x="880" y="230" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">SeqScan, IndexScan, IndexOnlyScan</text>
+<text x="880" y="254" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PostgreSQL-like page costs</text>
+<rect x="1120" y="140" width="330" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1285" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Executor</text>
+<text x="1285" y="206" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">runs the plan, counts</text>
+<text x="1285" y="230" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">pages, disk reads,</text>
+<text x="1285" y="254" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">heap fetches</text>
+<rect x="1490" y="140" width="280" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1630" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics + logs</text>
+<text x="1630" y="206" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">plans chosen</text>
+<text x="1630" y="230" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">pages per query</text>
+<text x="1630" y="254" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">build progress, lag</text>
+<polyline points="270,210 300,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,210 295.4,216.5 295.4,203.5" fill="#646e7d"/>
+<polyline points="640,210 670,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="680,210 665.4,216.5 665.4,203.5" fill="#646e7d"/>
+<polyline points="1080,210 1110,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,210 1105.4,216.5 1105.4,203.5" fill="#646e7d"/>
+<rect x="1077.8" y="169" width="44.4" height="22" rx="6" fill="#ffffff"/>
+<text x="1100" y="185" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">plan</text>
+<rect x="30" y="320" width="1030" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="348" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">orders table: 100,000 rows in the examples, 33 rows per 4 KiB heap page</text>
+<rect x="60" y="370" width="300" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="210" y="417" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Heap pages</text>
+<text x="210" y="441" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,031 pages</text>
+<text x="210" y="464" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rows in insert order</text>
+<text x="210" y="487" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">row = (page, slot)</text>
+<rect x="390" y="370" width="310" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="545" y="417" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Primary key B+ tree</text>
+<text x="545" y="441" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">id -&gt; heap page</text>
+<text x="545" y="464" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">leaf holds 37 entries</text>
+<text x="545" y="487" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">inner fanout 126</text>
+<rect x="730" y="370" width="300" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="880" y="417" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Online build</text>
+<text x="880" y="441" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">backfill in batches,</text>
+<text x="880" y="464" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">log concurrent changes,</text>
+<text x="880" y="487" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">catch up in steps</text>
+<text x="60" y="560" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">Secondary indexes (B+ trees; key = columns + id)</text>
+<text x="60" y="589" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_user_created</text>
+<text x="330" y="589" font-size="15" fill="#1f2937" xml:space="preserve">(userId, createdAt) include amount</text>
+<text x="800" y="589" font-size="15" fill="#4b5563" xml:space="preserve">100,000 entries</text>
+<text x="940" y="589" font-size="15" fill="#4b5563" xml:space="preserve">1,389 pg</text>
+<text x="60" y="616" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_created_user</text>
+<text x="330" y="616" font-size="15" fill="#1f2937" xml:space="preserve">(createdAt, userId)</text>
+<text x="800" y="616" font-size="15" fill="#4b5563" xml:space="preserve">100,000 entries</text>
+<text x="940" y="616" font-size="15" fill="#4b5563" xml:space="preserve">1,163 pg</text>
+<text x="60" y="643" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_status</text>
+<text x="330" y="643" font-size="15" fill="#1f2937" xml:space="preserve">(status)</text>
+<text x="800" y="643" font-size="15" fill="#4b5563" xml:space="preserve">100,000 entries</text>
+<text x="940" y="643" font-size="15" fill="#4b5563" xml:space="preserve">944 pg</text>
+<text x="60" y="670" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_status_created</text>
+<text x="330" y="670" font-size="15" fill="#1f2937" xml:space="preserve">(status, createdAt)</text>
+<text x="800" y="670" font-size="15" fill="#4b5563" xml:space="preserve">100,000 entries</text>
+<text x="940" y="670" font-size="15" fill="#4b5563" xml:space="preserve">1,163 pg</text>
+<text x="60" y="697" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_pending</text>
+<text x="330" y="697" font-size="15" fill="#1f2937" xml:space="preserve">(createdAt) where status = pending</text>
+<text x="800" y="697" font-size="15" fill="#4b5563" xml:space="preserve">7,882 entries</text>
+<text x="940" y="697" font-size="15" fill="#4b5563" xml:space="preserve">75 pg</text>
+<text x="60" y="724" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">orders_amount</text>
+<text x="330" y="724" font-size="15" fill="#1f2937" xml:space="preserve">(amount)</text>
+<text x="800" y="724" font-size="15" fill="#4b5563" xml:space="preserve">100,000 entries</text>
+<text x="940" y="724" font-size="15" fill="#4b5563" xml:space="preserve">944 pg</text>
+<text x="60" y="761" font-size="15" fill="#4b5563" xml:space="preserve">An entry is the key columns plus the row id and its heap page; an included column is stored in the leaf too, so a query that needs</text>
+<text x="60" y="783" font-size="15" fill="#4b5563" xml:space="preserve">only those columns never reads the heap.</text>
+<rect x="1100" y="320" width="670" height="480" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1118" y="348" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Storage under every engine</text>
+<rect x="1130" y="370" width="610" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1435" y="418.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Buffer pool (LRU)</text>
+<text x="1435" y="442.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">logical reads, hits, misses</text>
+<text x="1435" y="465.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dirty pages written back on eviction or checkpoint</text>
+<rect x="1130" y="540" width="610" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1435" y="590" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PageStore: simulated disk</text>
+<text x="1435" y="614" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 KiB pages per file; counts every read and write</text>
+<rect x="1130" y="670" width="610" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1435" y="708.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LSM tree</text>
+<text x="1435" y="732.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">memtable + WAL, SSTables with fence keys and Bloom filters</text>
+<text x="1435" y="755.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">levelled (here 4 levels) or tiered compaction</text>
+<polyline points="1435,500 1435,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1435,540 1428.5,525.4 1441.5,525.4" fill="#646e7d"/>
+<polyline points="1285,280 1285,300 1640,300 1640,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1640,370 1633.5,355.4 1646.5,355.4" fill="#646e7d"/>
+<rect x="1452.1" y="289" width="95.8" height="22" rx="6" fill="#ffffff"/>
+<text x="1500" y="305" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">page reads</text>
+<polyline points="1060,445 1120,445" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1130,445 1115.4,451.5 1115.4,438.5" fill="#646e7d"/>
+<rect x="30" y="820" width="1740" height="310" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="48" y="848" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Sharded copy: 16 shards, 256 hash slots (rows by order id), secondary index on userId</text>
+<rect x="60" y="870" width="540" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="330" y="912" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Local index (one per shard)</text>
+<text x="330" y="936" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write: 1 shard</text>
+<text x="330" y="959" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read by user: ask all 16 shards</text>
+<text x="330" y="982" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">always consistent with its shard</text>
+<rect x="630" y="870" width="540" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="900" y="912" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Global index, synchronous</text>
+<text x="900" y="936" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write: 2 shards before the ack</text>
+<text x="900" y="959" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read: 1 index shard (covering)</text>
+<text x="900" y="982" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">9 shards with row fetch</text>
+<rect x="1200" y="870" width="540" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1470" y="912" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Global index, asynchronous</text>
+<text x="1470" y="936" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">write: 1 shard + outbox message</text>
+<text x="1470" y="959" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">applied 2 to 12 ms later</text>
+<text x="1470" y="982" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">version guard + recheck on fetch</text>
+<text x="60" y="1044" font-size="15" fill="#1f2937" xml:space="preserve">Rows live on the shard of their id; an index on userId either stays with the rows (local: cheap writes, scatter-gather reads) or is partitioned by userId (global: one-shard reads, a second shard per write).</text>
+<text x="60" y="1066" font-size="15" fill="#4b5563" xml:space="preserve">The asynchronous global index is eventually consistent: a read right after a write can miss it, and a stale entry can point at a row that moved, so every fetched row is checked against the query again.</text>
+<rect x="20" y="1156" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1186" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1169" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">table and B+ trees</text>
+<rect x="382.1" y="1169" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="424.1" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">planner, shards</text>
+<rect x="594" y="1169" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="636" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">pages and disk</text>
+<rect x="801.8" y="1169" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="843.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">LSM, metrics</text>
+<rect x="989.6" y="1169" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1031.6" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">online build</text>
+<rect x="1166.5" y="1169" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1208.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<polyline points="1304.8,1180 1340.8,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350.8,1180 1336.2,1186.5 1336.2,1173.5" fill="#646e7d"/>
+<text x="1362.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1423.8,1180 1459.8,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1469.8,1180 1455.2,1186.5 1455.2,1173.5" fill="#646e7d"/>
+<text x="1481.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">same pages</text>
+</svg>

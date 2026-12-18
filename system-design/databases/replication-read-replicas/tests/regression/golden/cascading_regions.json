@@ -1,0 +1,41 @@
+{
+  "quorum": [
+    {
+      "acks_needed": 1,
+      "commit_p50_ms": 1.98,
+      "replicas": "us-1, us-2 (2 of 3 votes in us-east-1)"
+    },
+    {
+      "acks_needed": 2,
+      "commit_p50_ms": 74.71,
+      "replicas": "us-1, eu-1, eu-2 (2 acks: one must cross the ocean)"
+    }
+  ],
+  "rows": [
+    {
+      "topology": "all 5 replicas stream from the primary",
+      "cross_region_bytes": 4210096,
+      "primary_egress_bytes": 5995600,
+      "p99_lag_ms": {
+        "eu-1": 47,
+        "eu-2": 47,
+        "eu-3": 46,
+        "us-1": 1.5,
+        "us-2": 2
+      }
+    },
+    {
+      "topology": "eu-1 relays to eu-2 and eu-3 (cascading)",
+      "cross_region_bytes": 1403664,
+      "primary_egress_bytes": 3597360,
+      "p99_lag_ms": {
+        "eu-1": 47,
+        "eu-2": 48.5,
+        "eu-3": 48.5,
+        "us-1": 2,
+        "us-2": 2
+      }
+    }
+  ],
+  "setup": "primary in us-east-1a, us-1 and us-2 in us-east-1, eu-1..eu-3 in eu-west-1 (35 ms one way, 100 MB/s); 2,000 writes/s of 200 bytes for 2 s, async"
+}

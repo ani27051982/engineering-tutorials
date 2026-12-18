@@ -1,0 +1,101 @@
+{
+  "bloatAndRebuild" : [ {
+    "leafFillAfterDeletes" : 0.089,
+    "leafFillAfterRebuild" : 0.89,
+    "leafPagesAfterDeletes" : 472,
+    "leafPagesAfterRebuild" : 47,
+    "leafPagesBefore" : 472,
+    "mergeThreshold" : 0.0,
+    "plan" : "IndexOnlyScan(orders_amount)",
+    "rangeScanPagesAfterDeletes" : 50,
+    "rangeScanPagesAfterRebuild" : 6,
+    "rebuildPagesWritten" : 48,
+    "rowsLeft" : 4934,
+    "verify" : "null"
+  }, {
+    "leafFillAfterDeletes" : 0.492,
+    "leafFillAfterRebuild" : 0.89,
+    "leafPagesAfterDeletes" : 85,
+    "leafPagesAfterRebuild" : 47,
+    "leafPagesBefore" : 472,
+    "mergeThreshold" : 0.4,
+    "plan" : "IndexOnlyScan(orders_amount)",
+    "rangeScanPagesAfterDeletes" : 11,
+    "rangeScanPagesAfterRebuild" : 6,
+    "rebuildPagesWritten" : 48,
+    "rowsLeft" : 4934,
+    "verify" : "null"
+  } ],
+  "buildWithoutCatchUp" : {
+    "batches" : 100,
+    "buildMs" : 604.874,
+    "catchUpSteps" : 1,
+    "changesAppliedByFinalStep" : 0,
+    "changesLogged" : 0,
+    "deletesDuringBuild" : 574,
+    "entries" : 49742,
+    "insertsDuringBuild" : 6048,
+    "longestBatchMs" : 6.344,
+    "longestInsertWaitMs" : 6.31,
+    "rows" : 55474,
+    "verify" : "orders_seller_status is missing 6006 rows and has 274 entries for rows that are gone"
+  },
+  "crashDuringBackfill" : {
+    "batchRows" : 1000,
+    "entries" : 20000,
+    "entriesWhenCrashed" : 2600,
+    "rows" : 20000,
+    "rowsRedoneAfterRestart" : 600,
+    "stepsToFinish" : 19,
+    "verify" : "null"
+  },
+  "onlineVsBlockingBuild" : {
+    "blocking" : {
+      "buildMs" : 74.102,
+      "entries" : 50000,
+      "insertsArrivingDuringBuild" : 741,
+      "leafFill" : 0.895,
+      "longestInsertWaitMs" : 74.102,
+      "verify" : "null"
+    },
+    "online" : {
+      "batches" : 100,
+      "buildMs" : 697.457,
+      "catchUpSteps" : 16,
+      "changesAppliedByFinalStep" : 125,
+      "changesLogged" : 7625,
+      "deletesDuringBuild" : 664,
+      "entries" : 56310,
+      "insertsDuringBuild" : 6974,
+      "longestBatchMs" : 6.344,
+      "longestInsertWaitMs" : 6.31,
+      "rows" : 56310,
+      "verify" : "null"
+    }
+  },
+  "pagesPerInsert" : [ {
+    "diskReadsPerInsert" : 0.0,
+    "indexEntriesPerInsert" : 1.0,
+    "pageAccessesPerInsert" : 3.92,
+    "pageWritesPerInsert" : 0.05,
+    "secondaryIndexes" : 0
+  }, {
+    "diskReadsPerInsert" : 0.14,
+    "indexEntriesPerInsert" : 2.0,
+    "pageAccessesPerInsert" : 7.0,
+    "pageWritesPerInsert" : 0.85,
+    "secondaryIndexes" : 1
+  }, {
+    "diskReadsPerInsert" : 0.37,
+    "indexEntriesPerInsert" : 4.0,
+    "pageAccessesPerInsert" : 13.08,
+    "pageWritesPerInsert" : 1.57,
+    "secondaryIndexes" : 3
+  }, {
+    "diskReadsPerInsert" : 2.61,
+    "indexEntriesPerInsert" : 9.0,
+    "pageAccessesPerInsert" : 28.28,
+    "pageWritesPerInsert" : 3.52,
+    "secondaryIndexes" : 8
+  } ]
+}

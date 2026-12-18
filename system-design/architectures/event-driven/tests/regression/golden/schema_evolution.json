@@ -1,0 +1,158 @@
+{
+  "compatibility": [
+    {
+      "change": "v1 -> v2: add currency (default EUR) and promoCode (optional)",
+      "BACKWARD": true,
+      "FORWARD": true,
+      "FULL_TRANSITIVE": true,
+      "problems": []
+    },
+    {
+      "change": "v2 -> v3: add totalCents (default null)",
+      "BACKWARD": true,
+      "FORWARD": true,
+      "FULL_TRANSITIVE": true,
+      "problems": []
+    },
+    {
+      "change": "v3: rename total to required totalCents",
+      "BACKWARD": false,
+      "FORWARD": false,
+      "FULL_TRANSITIVE": false,
+      "problems": [
+        "new required field \"totalCents\" has no default: a new reader cannot read old events",
+        "required field \"total\" removed: old readers fail on new events"
+      ]
+    },
+    {
+      "change": "v3: items becomes a string",
+      "BACKWARD": false,
+      "FORWARD": false,
+      "FULL_TRANSITIVE": false,
+      "problems": [
+        "field \"items\" changed type from array to string"
+      ]
+    },
+    {
+      "change": "v3: add required deliveryWindow, no default",
+      "BACKWARD": false,
+      "FORWARD": true,
+      "FULL_TRANSITIVE": false,
+      "problems": [
+        "new required field \"deliveryWindow\" has no default: a new reader cannot read old events"
+      ]
+    },
+    {
+      "change": "v3: drop optional promoCode",
+      "BACKWARD": true,
+      "FORWARD": true,
+      "FULL_TRANSITIVE": true,
+      "problems": []
+    }
+  ],
+  "deploys": [
+    {
+      "schema": "v1",
+      "registered": true,
+      "version": 1
+    },
+    {
+      "schema": "v2",
+      "registered": true,
+      "version": 2
+    },
+    {
+      "schema": "breaking v3 (total -> totalCents)",
+      "registered": false,
+      "problems": [
+        "new required field \"totalCents\" has no default: a new reader cannot read old events",
+        "required field \"total\" removed: old readers fail on new events"
+      ]
+    },
+    {
+      "schema": "v3 (adds totalCents)",
+      "registered": true,
+      "version": 3
+    }
+  ],
+  "producerCheck": [
+    "missing required field \"total\""
+  ],
+  "upcast": {
+    "event": {
+      "orderId": "ord-1",
+      "customerId": "c-1",
+      "restaurantId": "r-1",
+      "city": "London",
+      "items": [
+        {
+          "sku": "a",
+          "qty": 1,
+          "price": 9.99
+        }
+      ],
+      "total": 9.99
+    },
+    "withUpcaster": {
+      "currency": "GBP",
+      "totalCents": 999
+    },
+    "defaultsOnly": {
+      "currency": "EUR",
+      "totalCents": null
+    }
+  },
+  "matrix": [
+    {
+      "consumer": "payment",
+      "reads": "v2",
+      "v1": "upcast",
+      "v2": "as written",
+      "v3": "forward read",
+      "v3 breaking": "fails: missing required field \"total\""
+    },
+    {
+      "consumer": "kitchen",
+      "reads": "v1",
+      "v1": "as written",
+      "v2": "forward read",
+      "v3": "forward read",
+      "v3 breaking": "fails: missing required field \"total\""
+    },
+    {
+      "consumer": "orchestrator",
+      "reads": "v2",
+      "v1": "upcast",
+      "v2": "as written",
+      "v3": "forward read",
+      "v3 breaking": "fails: missing required field \"total\""
+    },
+    {
+      "consumer": "view",
+      "reads": "v2",
+      "v1": "upcast",
+      "v2": "as written",
+      "v3": "forward read",
+      "v3 breaking": "fails: missing required field \"total\""
+    },
+    {
+      "consumer": "analytics",
+      "reads": "v3",
+      "v1": "upcast",
+      "v2": "upcast",
+      "v3": "as written",
+      "v3 breaking": "fails: missing required field \"total\""
+    }
+  ],
+  "revenueFromV1": {
+    "orders": 2000,
+    "withUpcaster": {
+      "EUR": 9778450,
+      "GBP": 4474950
+    },
+    "defaultsOnly": {
+      "EUR": 14253400,
+      "GBP": 0
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "cluster_runs": [
+    {
+      "if_timeouts_were_failures": {
+        "linearizable": false,
+        "violations": 1
+      },
+      "linearizable": false,
+      "name": "QUORUM, no read repair",
+      "ops": [
+        {
+          "cl": "all",
+          "end_ms": 73.65,
+          "op": "put",
+          "outcome": "ok",
+          "start_ms": 0.0,
+          "value": "v1",
+          "via": "a0",
+          "who": "setup"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 1074.18,
+          "op": "put",
+          "outcome": "timeout",
+          "start_ms": 73.65,
+          "value": "v2",
+          "via": "a0",
+          "who": "client 1: write v2"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 77.4,
+          "op": "get",
+          "outcome": "ok",
+          "start_ms": 75.65,
+          "value": "v2",
+          "via": "a0",
+          "who": "client 2: read"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 149.87,
+          "op": "get",
+          "outcome": "ok",
+          "start_ms": 77.4,
+          "value": "v1",
+          "via": "a1",
+          "who": "client 3: read"
+        }
+      ],
+      "replicas_repaired_by_first_read": 0,
+      "violations": 1
+    },
+    {
+      "if_timeouts_were_failures": {
+        "linearizable": false,
+        "violations": 1
+      },
+      "linearizable": true,
+      "name": "QUORUM, blocking read repair",
+      "ops": [
+        {
+          "cl": "all",
+          "end_ms": 73.65,
+          "op": "put",
+          "outcome": "ok",
+          "start_ms": 0.0,
+          "value": "v1",
+          "via": "a0",
+          "who": "setup"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 1074.16,
+          "op": "put",
+          "outcome": "timeout",
+          "start_ms": 73.65,
+          "value": "v2",
+          "via": "a0",
+          "who": "client 1: write v2"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 78.1,
+          "op": "get",
+          "outcome": "ok",
+          "start_ms": 75.65,
+          "value": "v2",
+          "via": "a0",
+          "who": "client 2: read"
+        },
+        {
+          "cl": "quorum",
+          "end_ms": 224.74,
+          "op": "get",
+          "outcome": "ok",
+          "start_ms": 78.1,
+          "value": "v2",
+          "via": "a1",
+          "who": "client 3: read"
+        }
+      ],
+      "replicas_repaired_by_first_read": 2,
+      "violations": 0
+    }
+  ],
+  "histories": [
+    {
+      "linearizable": true,
+      "name": "overlapping write and read",
+      "note": "the read may be ordered before the write: linearizable",
+      "ops": [
+        {
+          "client": 1,
+          "complete": 10,
+          "invoke": 0,
+          "op": "write",
+          "outcome": "ok",
+          "value": 1
+        },
+        {
+          "client": 2,
+          "complete": 15,
+          "invoke": 5,
+          "op": "read",
+          "outcome": "ok",
+          "value": 0
+        }
+      ],
+      "segments": 1,
+      "states_explored": 4
+    },
+    {
+      "linearizable": false,
+      "name": "stale read",
+      "note": "the write finished before the read started, yet the read missed it",
+      "ops": [
+        {
+          "client": 1,
+          "complete": 10,
+          "invoke": 0,
+          "op": "write",
+          "outcome": "ok",
+          "value": 1
+        },
+        {
+          "client": 2,
+          "complete": 30,
+          "invoke": 20,
+          "op": "read",
+          "outcome": "ok",
+          "value": 0
+        }
+      ],
+      "segments": 2,
+      "states_explored": 3
+    },
+    {
+      "linearizable": false,
+      "name": "new then old",
+      "note": "a later read returns an older value than an earlier read",
+      "ops": [
+        {
+          "client": 1,
+          "complete": 100,
+          "invoke": 0,
+          "op": "write",
+          "outcome": "ok",
+          "value": 1
+        },
+        {
+          "client": 2,
+          "complete": 20,
+          "invoke": 10,
+          "op": "read",
+          "outcome": "ok",
+          "value": 1
+        },
+        {
+          "client": 3,
+          "complete": 40,
+          "invoke": 30,
+          "op": "read",
+          "outcome": "ok",
+          "value": 0
+        }
+      ],
+      "segments": 1,
+      "states_explored": 3
+    },
+    {
+      "linearizable": true,
+      "name": "timed-out write seen late",
+      "note": "a timeout is an unknown outcome: the write may take effect any time later",
+      "ops": [
+        {
+          "client": 1,
+          "complete": 1000,
+          "invoke": 0,
+          "op": "write",
+          "outcome": "timeout",
+          "value": 1
+        },
+        {
+          "client": 2,
+          "complete": 2010,
+          "invoke": 2000,
+          "op": "read",
+          "outcome": "ok",
+          "value": 0
+        },
+        {
+          "client": 2,
+          "complete": 5010,
+          "invoke": 5000,
+          "op": "read",
+          "outcome": "ok",
+          "value": 1
+        }
+      ],
+      "segments": 1,
+      "states_explored": 5
+    }
+  ]
+}

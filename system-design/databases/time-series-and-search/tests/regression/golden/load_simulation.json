@@ -1,0 +1,185 @@
+{
+  "metrics": [
+    {
+      "active_series": 100000,
+      "bytes_per_point": 11.26,
+      "bytes_per_series": 717,
+      "head_memory_mb": 71.7,
+      "ingest_points_per_s": 10000,
+      "marginal_bytes_per_point": 6.52,
+      "phase": "steady, before the explosion",
+      "queries": 42,
+      "queries_refused": 0,
+      "query_ms": {
+        "p50": 1.349,
+        "p95": 1.84,
+        "p99": 11.846
+      },
+      "refused_points_per_s": 0,
+      "series_per_shard_max_over_mean": 1.011,
+      "series_read_per_query": 221
+    },
+    {
+      "active_series": 140000,
+      "bytes_per_point": 8.04,
+      "bytes_per_series": 754,
+      "head_memory_mb": 105.5,
+      "ingest_points_per_s": 13000,
+      "marginal_bytes_per_point": 4.56,
+      "phase": "explosion, no series limit",
+      "queries": 42,
+      "queries_refused": 1,
+      "query_ms": {
+        "p50": 1.978,
+        "p95": 8.322,
+        "p99": 35.883
+      },
+      "refused_points_per_s": 0,
+      "series_per_shard_max_over_mean": 1.008,
+      "series_read_per_query": 630
+    },
+    {
+      "active_series": 120000,
+      "bytes_per_point": 7.68,
+      "bytes_per_series": 742,
+      "head_memory_mb": 89.0,
+      "ingest_points_per_s": 11991,
+      "marginal_bytes_per_point": 4.56,
+      "phase": "explosion, limit 25,000 series per metric",
+      "queries": 42,
+      "queries_refused": 0,
+      "query_ms": {
+        "p50": 1.978,
+        "p95": 5.329,
+        "p99": 56.278
+      },
+      "refused_points_per_s": 1009,
+      "series_per_shard_max_over_mean": 1.008,
+      "series_read_per_query": 1165
+    }
+  ],
+  "metrics_workload": {
+    "duration_ms": 40000,
+    "explosion_at_ms": 20000,
+    "interval_ms": 10000,
+    "max_query_series": 30000,
+    "metrics": 20,
+    "new_user_series": 20000,
+    "per_metric_limit": 25000,
+    "pods_per_service": 100,
+    "seed": 11,
+    "series": 100000,
+    "services": 50,
+    "shards": 4
+  },
+  "search": [
+    {
+      "docs_indexed_per_s": 300,
+      "docs_per_shard": 16496,
+      "freshness_lag_ms": {
+        "max": 1000,
+        "mean": 750,
+        "p99": 994
+      },
+      "merged_docs_per_indexed_doc": 0.65,
+      "merges": 2,
+      "name": "1 shard, refresh 1 s",
+      "postings_per_query": 6098,
+      "queries": 308,
+      "queries_over_50ms": 2,
+      "query_ms": {
+        "p50": 3.158,
+        "p95": 5.246,
+        "p99": 6.435
+      },
+      "refresh_ms": 1000,
+      "refreshes_per_s": 2.2,
+      "segments_per_shard": 7.5,
+      "shard_requests_per_query": 1.0,
+      "shards": 1
+    },
+    {
+      "docs_indexed_per_s": 300,
+      "docs_per_shard": 4124,
+      "freshness_lag_ms": {
+        "max": 1000,
+        "mean": 750,
+        "p99": 994
+      },
+      "merged_docs_per_indexed_doc": 0.65,
+      "merges": 8,
+      "name": "4 shards, refresh 1 s",
+      "postings_per_query": 6098,
+      "queries": 308,
+      "queries_over_50ms": 7,
+      "query_ms": {
+        "p50": 1.64,
+        "p95": 2.282,
+        "p99": 61.462
+      },
+      "refresh_ms": 1000,
+      "refreshes_per_s": 8.8,
+      "segments_per_shard": 7.5,
+      "shard_requests_per_query": 4.0,
+      "shards": 4
+    },
+    {
+      "docs_indexed_per_s": 300,
+      "docs_per_shard": 1031,
+      "freshness_lag_ms": {
+        "max": 1000,
+        "mean": 750,
+        "p99": 994
+      },
+      "merged_docs_per_indexed_doc": 0.66,
+      "merges": 32,
+      "name": "16 shards, refresh 1 s",
+      "postings_per_query": 6098,
+      "queries": 308,
+      "queries_over_50ms": 19,
+      "query_ms": {
+        "p50": 1.45,
+        "p95": 61.248,
+        "p99": 61.56
+      },
+      "refresh_ms": 1000,
+      "refreshes_per_s": 35.2,
+      "segments_per_shard": 7.5,
+      "shard_requests_per_query": 16.0,
+      "shards": 16
+    },
+    {
+      "docs_indexed_per_s": 300,
+      "docs_per_shard": 4124,
+      "freshness_lag_ms": {
+        "max": 29996,
+        "mean": 22495,
+        "p99": 29865
+      },
+      "merged_docs_per_indexed_doc": 0.0,
+      "merges": 0,
+      "name": "4 shards, refresh 30 s",
+      "postings_per_query": 5251,
+      "queries": 308,
+      "queries_over_50ms": 7,
+      "query_ms": {
+        "p50": 1.338,
+        "p95": 1.798,
+        "p99": 61.294
+      },
+      "refresh_ms": 30000,
+      "refreshes_per_s": 1.1,
+      "segments_per_shard": 2.0,
+      "shard_requests_per_query": 4.0,
+      "shards": 4
+    }
+  ],
+  "search_workload": {
+    "docs_per_s": 300.0,
+    "duration_ms": 15000,
+    "preload_docs": 12000,
+    "queries_per_s": 20.0,
+    "replicas": 1,
+    "seed": 13
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "add_shard_bytes_copied": 97460,
+  "add_shard_moved_keys": 2215,
+  "add_shard_moved_pct": 22.2,
+  "hot_key": "user:00000",
+  "hot_key_shard": "shard-1",
+  "hot_key_share_pct": 15.1,
+  "mod_n_would_move_pct": 79.8,
+  "moved_keys_on_new_replicas": 2215,
+  "setup": "4 shards on a consistent-hash ring (64 virtual nodes each), each shard 1 primary + 2 replicas; 10,000 keys, writes and reads Zipf-distributed (s = 1.1)",
+  "shards": [
+    {
+      "shard": "shard-0",
+      "keys": 2485,
+      "write_share_pct": 21,
+      "read_share_per_replica_pct": 10.5
+    },
+    {
+      "shard": "shard-1",
+      "keys": 2391,
+      "write_share_pct": 34.3,
+      "read_share_per_replica_pct": 17.1
+    },
+    {
+      "shard": "shard-2",
+      "keys": 2149,
+      "write_share_pct": 13.2,
+      "read_share_per_replica_pct": 6.6
+    },
+    {
+      "shard": "shard-3",
+      "keys": 2975,
+      "write_share_pct": 24.9,
+      "read_share_per_replica_pct": 12.4
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "next steps" : [ "backfill or age out the old payment rows, then delete the monolith's payments module", "orders still calls PaymentsApi; only the implementation behind it moved", "payments was extracted first because the monolith already called it outside the checkout transaction: no ACID guarantee was lost" ],
+  "payments service database" : {
+    "schemas" : {
+      "payments" : "payments"
+    },
+    "write transactions" : 144
+  },
+  "phases" : [ {
+    "charged in the monolith" : 40,
+    "charged in the payments service" : 0,
+    "checkouts" : 40,
+    "confirmed" : 40,
+    "phase" : "route 0% of new payments to the payments service"
+  }, {
+    "charged in the monolith" : 28,
+    "charged in the payments service" : 12,
+    "checkouts" : 40,
+    "confirmed" : 40,
+    "phase" : "route 10% of new payments to the payments service"
+  }, {
+    "charged in the monolith" : 20,
+    "charged in the payments service" : 20,
+    "checkouts" : 40,
+    "confirmed" : 40,
+    "phase" : "route 50% of new payments to the payments service"
+  }, {
+    "charged in the monolith" : 0,
+    "charged in the payments service" : 40,
+    "checkouts" : 40,
+    "confirmed" : 40,
+    "phase" : "route 100% of new payments to the payments service"
+  } ],
+  "refund of an old payment after 100%" : {
+    "payment" : "ord-m1",
+    "served by" : "the monolith's payments module (the row lives there)",
+    "status" : "REFUNDED"
+  }
+}

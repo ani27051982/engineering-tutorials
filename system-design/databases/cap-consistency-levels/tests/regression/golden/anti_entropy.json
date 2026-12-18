@@ -1,0 +1,249 @@
+{
+  "hint_window_5s": [
+    {
+      "down_s": 3,
+      "hints_delivered": 139,
+      "hints_skipped_window": 0,
+      "hints_stored": 139,
+      "still_divergent": 0,
+      "writes": 139
+    },
+    {
+      "down_s": 8,
+      "hints_delivered": 277,
+      "hints_skipped_window": 92,
+      "hints_stored": 277,
+      "still_divergent": 92,
+      "writes": 369
+    }
+  ],
+  "merkle": {
+    "by_depth": [
+      {
+        "depth": 4,
+        "differing_leaves": 13,
+        "hashes_compared": 31,
+        "keys_in_differing_leaves": 8125.0,
+        "leaves": 16
+      },
+      {
+        "depth": 8,
+        "differing_leaves": 24,
+        "hashes_compared": 183,
+        "keys_in_differing_leaves": 938.0,
+        "leaves": 256
+      },
+      {
+        "depth": 10,
+        "differing_leaves": 25,
+        "hashes_compared": 281,
+        "keys_in_differing_leaves": 244.0,
+        "leaves": 1024
+      },
+      {
+        "depth": 12,
+        "differing_leaves": 25,
+        "hashes_compared": 381,
+        "keys_in_differing_leaves": 61.0,
+        "leaves": 4096
+      },
+      {
+        "depth": 16,
+        "differing_leaves": 25,
+        "hashes_compared": 581,
+        "keys_in_differing_leaves": 4.0,
+        "leaves": 65536
+      }
+    ],
+    "differing_keys": 25,
+    "keys": 10000
+  },
+  "replica_missed_500_writes": [
+    {
+      "anti_entropy_sessions": 0,
+      "converged_ms_after_restart": null,
+      "divergent_after_100_reads": 445,
+      "divergent_after_20_s": 445,
+      "divergent_after_restart": 500,
+      "merkle_hashes_compared": 0,
+      "name": "read repair only",
+      "repaired_by_anti_entropy": 0,
+      "repaired_by_read_repair": 55,
+      "timeline": [
+        {
+          "divergent": 445,
+          "t_s": 1
+        },
+        {
+          "divergent": 445,
+          "t_s": 2
+        },
+        {
+          "divergent": 445,
+          "t_s": 3
+        },
+        {
+          "divergent": 445,
+          "t_s": 4
+        },
+        {
+          "divergent": 445,
+          "t_s": 5
+        },
+        {
+          "divergent": 445,
+          "t_s": 6
+        },
+        {
+          "divergent": 445,
+          "t_s": 7
+        },
+        {
+          "divergent": 445,
+          "t_s": 8
+        },
+        {
+          "divergent": 445,
+          "t_s": 9
+        },
+        {
+          "divergent": 445,
+          "t_s": 10
+        },
+        {
+          "divergent": 445,
+          "t_s": 11
+        },
+        {
+          "divergent": 445,
+          "t_s": 12
+        },
+        {
+          "divergent": 445,
+          "t_s": 13
+        },
+        {
+          "divergent": 445,
+          "t_s": 14
+        },
+        {
+          "divergent": 445,
+          "t_s": 15
+        },
+        {
+          "divergent": 445,
+          "t_s": 16
+        },
+        {
+          "divergent": 445,
+          "t_s": 17
+        },
+        {
+          "divergent": 445,
+          "t_s": 18
+        },
+        {
+          "divergent": 445,
+          "t_s": 19
+        },
+        {
+          "divergent": 445,
+          "t_s": 20
+        }
+      ]
+    },
+    {
+      "anti_entropy_sessions": 56,
+      "converged_ms_after_restart": 1159,
+      "divergent_after_100_reads": 0,
+      "divergent_after_20_s": 0,
+      "divergent_after_restart": 500,
+      "merkle_hashes_compared": 182,
+      "name": "read repair + anti-entropy every 2 s",
+      "repaired_by_anti_entropy": 453,
+      "repaired_by_read_repair": 47,
+      "timeline": [
+        {
+          "divergent": 0,
+          "t_s": 1
+        },
+        {
+          "divergent": 0,
+          "t_s": 2
+        },
+        {
+          "divergent": 0,
+          "t_s": 3
+        },
+        {
+          "divergent": 0,
+          "t_s": 4
+        },
+        {
+          "divergent": 0,
+          "t_s": 5
+        },
+        {
+          "divergent": 0,
+          "t_s": 6
+        },
+        {
+          "divergent": 0,
+          "t_s": 7
+        },
+        {
+          "divergent": 0,
+          "t_s": 8
+        },
+        {
+          "divergent": 0,
+          "t_s": 9
+        },
+        {
+          "divergent": 0,
+          "t_s": 10
+        },
+        {
+          "divergent": 0,
+          "t_s": 11
+        },
+        {
+          "divergent": 0,
+          "t_s": 12
+        },
+        {
+          "divergent": 0,
+          "t_s": 13
+        },
+        {
+          "divergent": 0,
+          "t_s": 14
+        },
+        {
+          "divergent": 0,
+          "t_s": 15
+        },
+        {
+          "divergent": 0,
+          "t_s": 16
+        },
+        {
+          "divergent": 0,
+          "t_s": 17
+        },
+        {
+          "divergent": 0,
+          "t_s": 18
+        },
+        {
+          "divergent": 0,
+          "t_s": 19
+        },
+        {
+          "divergent": 0,
+          "t_s": 20
+        }
+      ]
+    }
+  ]
+}

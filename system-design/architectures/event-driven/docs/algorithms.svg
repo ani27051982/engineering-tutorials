@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1210" viewBox="0 0 1800 1210" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="How the events flow: causation, styles, schemas, ordering, consistency">
+<title>How the events flow: causation, styles, schemas, ordering, consistency</title>
+<rect x="0" y="0" width="1800" height="1210" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">How the events flow: causation, styles, schemas, ordering, consistency</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Each panel is a worked example from the lesson's golden files (virtual clock, fixed seeds).</text>
+<rect x="20" y="130" width="580" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One order, rebuilt from logs (flow.json)</text>
+<rect x="40" y="172" width="113.6" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="96.8" y="190.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">OrderPlaced</text>
+<text x="161.6" y="190" font-size="13" fill="#4b5563" xml:space="preserve">order, +0 ms</text>
+<rect x="62" y="205" width="171.2" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="147.6" y="223.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PaymentAuthorized</text>
+<text x="241.2" y="223" font-size="13" fill="#4b5563" xml:space="preserve">payment, +37 ms</text>
+<rect x="84" y="238" width="134.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="151.2" y="256.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">OrderAccepted</text>
+<text x="226.4" y="256" font-size="13" fill="#4b5563" xml:space="preserve">kitchen, +48 ms</text>
+<rect x="106" y="271" width="103.1" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="157.6" y="289.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FoodReady</text>
+<text x="217.1" y="289" font-size="13" fill="#4b5563" xml:space="preserve">kitchen, +48 ms</text>
+<rect x="128" y="304" width="145.8" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="200.9" y="322.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CourierAssigned</text>
+<text x="281.8" y="322" font-size="13" fill="#4b5563" xml:space="preserve">dispatch, +61 ms</text>
+<rect x="150" y="337" width="137" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="218.5" y="355.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">OrderDelivered</text>
+<text x="295" y="355" font-size="13" fill="#4b5563" xml:space="preserve">dispatch, +61 ms</text>
+<text x="40" y="387" font-size="13" fill="#4b5563" xml:space="preserve">Each event's causationId is the event before it; 61 ms end to end.</text>
+<text x="40" y="417" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">A declined card (compensation):</text>
+<rect x="40" y="430" width="93.8" height="26" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="86.9" y="447.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">OrderPlaced</text>
+<rect x="145.8" y="430" width="108.6" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="200.1" y="447.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">PaymentFailed</text>
+<rect x="266.4" y="430" width="114.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="323.8" y="447.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">OrderCancelled</text>
+<text x="40" y="483" font-size="13" fill="#4b5563" xml:space="preserve">A poison order: stuck after OrderPlaced, waiting for PaymentAuthorized; 8 failed</text>
+<text x="40" y="502" font-size="13" fill="#4b5563" xml:space="preserve">attempts, then dead-lettered by 4 groups. The other orders kept moving.</text>
+<text x="40" y="529" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">The same order, orchestrated:</text>
+<rect x="40" y="542" width="133.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="106.5" y="559.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">AuthorizePayment</text>
+<rect x="185.1" y="542" width="95.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="232.7" y="559.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">PrepareFood</text>
+<rect x="292.2" y="542" width="104.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="344.3" y="559.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">AssignCourier</text>
+<text x="40" y="593" font-size="13" fill="#4b5563" xml:space="preserve">6 events plus 3 commands; 85 ms end to end, because every step goes through</text>
+<text x="40" y="612" font-size="13" fill="#4b5563" xml:space="preserve">the orchestrator.</text>
+<rect x="620" y="130" width="570" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="638" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Event styles and flow styles</text>
+<text x="640" y="185" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Order read API down for 10 s, 200 orders (event_styles.json):</text>
+<text x="640" y="218" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">thin (notification)</text>
+<rect x="810" y="202" width="3" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="821" y="217.5" font-size="13" fill="#4b5563" xml:space="preserve">0 done while down</text>
+<text x="810" y="243" font-size="13" fill="#4b5563" xml:space="preserve">203 B/event, 6.92 call-backs/order</text>
+<text x="640" y="276" font-size="13" fill="#1f2937" font-weight="bold" xml:space="preserve">fat (state transfer)</text>
+<rect x="810" y="260" width="201" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1019" y="275.5" font-size="13" fill="#4b5563" xml:space="preserve">200 done while down</text>
+<text x="810" y="301" font-size="13" fill="#4b5563" xml:space="preserve">283 B/event, 0 call-backs/order</text>
+<text x="640" y="337" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Choreography vs orchestration (choreography.json):</text>
+<rect x="640" y="354" width="115.6" height="26" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="697.8" y="371.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">choreography</text>
+<text x="790" y="371" font-size="13" fill="#4b5563" xml:space="preserve">5.91 msgs/order, p50 73 ms, 7 service edges</text>
+<rect x="640" y="388" width="113.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="696.5" y="405.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orchestration</text>
+<text x="790" y="405" font-size="13" fill="#4b5563" xml:space="preserve">8.88 msgs/order, p50 98 ms, 10 service edges</text>
+<text x="640" y="437" font-size="13" fill="#4b5563" xml:space="preserve">Add a fraud check: choreography changes kitchen and order; orchestration</text>
+<text x="640" y="456" font-size="13" fill="#4b5563" xml:space="preserve">changes only the orchestrator.</text>
+<text x="640" y="479" font-size="13" fill="#4b5563" xml:space="preserve">Where is my order: choreography rebuilds it from logs, orchestration reads the</text>
+<text x="640" y="498" font-size="13" fill="#4b5563" xml:space="preserve">orchestrator's state.</text>
+<text x="640" y="529" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Fields of OrderPlaced each consumer depends on:</text>
+<rect x="640" y="542" width="76.9" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="678.5" y="558.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">payment 8</text>
+<rect x="724.9" y="542" width="67.6" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="758.8" y="558.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">kitchen 6</text>
+<rect x="800.6" y="542" width="97.3" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="849.2" y="558.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">orchestrator 8</text>
+<rect x="905.9" y="542" width="51.1" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="931.4" y="558.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">view 8</text>
+<rect x="965" y="542" width="77.1" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1003.5" y="558.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">analytics 9</text>
+<text x="640" y="591" font-size="13" fill="#4b5563" xml:space="preserve">Event sourcing: folding the 6 events gives DELIVERED v6, the same as the view.</text>
+<rect x="1210" y="130" width="570" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1228" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Schema evolution (schema_evolution.json)</text>
+<text x="1590" y="183" font-size="11" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">BACKWARD</text>
+<text x="1660" y="183" font-size="11" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FORWARD</text>
+<text x="1726" y="183" font-size="11" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">FULL_T</text>
+<text x="1230" y="210" font-size="12" fill="#1f2937" xml:space="preserve">v1 -&gt; v2</text>
+<rect x="1572" y="196" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1583.6" y="210" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1642" y="196" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1653.6" y="210" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1708" y="196" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1719.6" y="210" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="238" font-size="12" fill="#1f2937" xml:space="preserve">v2 -&gt; v3</text>
+<rect x="1572" y="224" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1583.6" y="238" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1642" y="224" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1653.6" y="238" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1708" y="224" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1719.6" y="238" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="266" font-size="12" fill="#1f2937" xml:space="preserve">v3: rename total to required totalCents</text>
+<rect x="1572" y="252" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1583.9" y="266" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<rect x="1642" y="252" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1653.9" y="266" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<rect x="1708" y="252" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1719.9" y="266" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<text x="1230" y="294" font-size="12" fill="#1f2937" xml:space="preserve">v3: items becomes a string</text>
+<rect x="1572" y="280" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1583.9" y="294" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<rect x="1642" y="280" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1653.9" y="294" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<rect x="1708" y="280" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1719.9" y="294" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<text x="1230" y="322" font-size="12" fill="#1f2937" xml:space="preserve">v3: add required deliveryWindow, no default</text>
+<rect x="1572" y="308" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1583.9" y="322" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<rect x="1642" y="308" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1653.6" y="322" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1708" y="308" width="23.7" height="20" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1719.9" y="322" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">no</text>
+<text x="1230" y="350" font-size="12" fill="#1f2937" xml:space="preserve">v3: drop optional promoCode</text>
+<rect x="1572" y="336" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1583.6" y="350" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1642" y="336" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1653.6" y="350" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<rect x="1708" y="336" width="23.1" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1719.6" y="350" font-size="11" fill="#1f2937" text-anchor="middle" xml:space="preserve">ok</text>
+<text x="1230" y="385" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Registering in order:</text>
+<rect x="1230" y="398" width="73" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1266.5" y="414.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">registered</text>
+<text x="1340" y="414" font-size="13" fill="#4b5563" xml:space="preserve">v1</text>
+<rect x="1230" y="428" width="73" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1266.5" y="444.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">registered</text>
+<text x="1340" y="444" font-size="13" fill="#4b5563" xml:space="preserve">v2</text>
+<rect x="1230" y="458" width="71.6" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1265.8" y="474.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">REJECTED</text>
+<text x="1340" y="474" font-size="13" fill="#4b5563" xml:space="preserve">breaking v3 (total -&gt; totalCents)</text>
+<rect x="1230" y="488" width="73" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1266.5" y="504.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">registered</text>
+<text x="1340" y="504" font-size="13" fill="#4b5563" xml:space="preserve">v3 (adds totalCents)</text>
+<text x="1230" y="537" font-size="13" fill="#4b5563" xml:space="preserve">A v1 London order read as v3: with the upcaster GBP, 999 cents; defaults alone</text>
+<text x="1230" y="556" font-size="13" fill="#4b5563" xml:space="preserve">say EUR and no totalCents.</text>
+<text x="1230" y="577" font-size="13" fill="#4b5563" xml:space="preserve">Over 2,000 v1 orders, defaults alone move 44,749 GBP of revenue into EUR.</text>
+<rect x="20" y="660" width="580" height="465" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Partition keys and skew (ordering.json)</text>
+<text x="40" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">15,000 orders on 8 partitions:</text>
+<text x="40" y="741" font-size="13" fill="#4b5563" xml:space="preserve">key = orderId (max/mean 1.02)</text>
+<rect x="50" y="781.3" width="40" height="28.7" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="108" y="782" width="40" height="28" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="166" y="782.3" width="40" height="27.7" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="224" y="782.1" width="40" height="27.9" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="282" y="781.3" width="40" height="28.7" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="340" y="782.2" width="40" height="27.8" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="398" y="781.7" width="40" height="28.3" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="456" y="782.9" width="40" height="27.1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="40" y="835" font-size="13" fill="#4b5563" xml:space="preserve">key = restaurantId (max/mean 2.14)</text>
+<rect x="50" y="883.6" width="40" height="20.4" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="108" y="881.6" width="40" height="22.4" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="166" y="878.5" width="40" height="25.5" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="224" y="884.8" width="40" height="19.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="282" y="873.8" width="40" height="30.2" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="340" y="872" width="40" height="32" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="398" y="889.4" width="40" height="14.6" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<rect x="456" y="844" width="40" height="60" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="40" y="929" font-size="13" fill="#4b5563" xml:space="preserve">Restaurant r-1 alone is 18.86% of orders: per-restaurant order costs a hot</text>
+<text x="40" y="948" font-size="13" fill="#4b5563" xml:space="preserve">partition.</text>
+<text x="40" y="975" font-size="13" fill="#4b5563" xml:space="preserve">Per key: 0 inversions in 1,000 events, while 623 events overtook other keys.</text>
+<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">Growing 4 to 8 partitions with a backlog moved 60 of 100 keys and put 157</text>
+<text x="40" y="1013" font-size="13" fill="#4b5563" xml:space="preserve">events out of order.</text>
+<rect x="40" y="1025" width="147" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="195" y="1040.5" font-size="13" fill="#4b5563" xml:space="preserve">naive view: 49 delivered</text>
+<rect x="40" y="1055" width="300" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="348" y="1070.5" font-size="13" fill="#4b5563" xml:space="preserve">version-checked: 100</text>
+<rect x="620" y="660" width="570" height="465" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="638" y="688" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. Out of order, duplicates, poison</text>
+<text x="640" y="713" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">One order's events arriving across topics:</text>
+<text x="640" y="738" font-size="12" fill="#4b5563" font-weight="bold" xml:space="preserve">arrives</text>
+<text x="840" y="738" font-size="12" fill="#4b5563" font-weight="bold" xml:space="preserve">check</text>
+<text x="935" y="738" font-size="12" fill="#4b5563" font-weight="bold" xml:space="preserve">view</text>
+<text x="1060" y="738" font-size="12" fill="#4b5563" font-weight="bold" xml:space="preserve">last write wins</text>
+<text x="640" y="765" font-size="13" fill="#1f2937" xml:space="preserve">OrderPlaced v1</text>
+<rect x="840" y="748" width="56.3" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="868.1" y="764.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">applied</text>
+<text x="935" y="764" font-size="12" fill="#4b5563" xml:space="preserve">PLACED</text>
+<text x="1060" y="764" font-size="12" fill="#4b5563" xml:space="preserve">PLACED</text>
+<text x="640" y="795" font-size="13" fill="#1f2937" xml:space="preserve">OrderAccepted v3</text>
+<rect x="840" y="778" width="53.5" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="866.7" y="794.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">parked</text>
+<text x="935" y="794" font-size="12" fill="#4b5563" xml:space="preserve">PLACED</text>
+<text x="1060" y="794" font-size="12" fill="#dc2626" xml:space="preserve">ACCEPTED</text>
+<text x="640" y="825" font-size="13" fill="#1f2937" xml:space="preserve">FoodReady v4</text>
+<rect x="840" y="808" width="53.5" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="866.7" y="824.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">parked</text>
+<text x="935" y="824" font-size="12" fill="#4b5563" xml:space="preserve">PLACED</text>
+<text x="1060" y="824" font-size="12" fill="#dc2626" xml:space="preserve">READY</text>
+<text x="640" y="855" font-size="13" fill="#1f2937" xml:space="preserve">PaymentAuthorized v2</text>
+<rect x="840" y="838" width="56.3" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="868.1" y="854.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">applied</text>
+<text x="935" y="854" font-size="12" fill="#4b5563" xml:space="preserve">READY</text>
+<text x="1060" y="854" font-size="12" fill="#dc2626" xml:space="preserve">PAID</text>
+<text x="640" y="885" font-size="13" fill="#1f2937" xml:space="preserve">PaymentAuthorized v2</text>
+<rect x="840" y="868" width="67.6" height="24" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="873.8" y="884.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">duplicate</text>
+<text x="935" y="884" font-size="12" fill="#4b5563" xml:space="preserve">READY</text>
+<text x="1060" y="884" font-size="12" fill="#dc2626" xml:space="preserve">PAID</text>
+<text x="640" y="915" font-size="13" fill="#1f2937" xml:space="preserve">OrderDelivered v6</text>
+<rect x="840" y="898" width="53.5" height="24" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="866.7" y="914.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">parked</text>
+<text x="935" y="914" font-size="12" fill="#4b5563" xml:space="preserve">READY</text>
+<text x="1060" y="914" font-size="12" fill="#dc2626" xml:space="preserve">DELIVERED</text>
+<text x="640" y="945" font-size="13" fill="#1f2937" xml:space="preserve">CourierAssigned v5</text>
+<rect x="840" y="928" width="56.3" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="868.1" y="944.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">applied</text>
+<text x="935" y="944" font-size="12" fill="#4b5563" xml:space="preserve">DELIVERED</text>
+<text x="1060" y="944" font-size="12" fill="#dc2626" xml:space="preserve">COURIER_ASSIGNED</text>
+<text x="640" y="977" font-size="13" fill="#4b5563" xml:space="preserve">78 redelivered records: charges stay 50; deduplicated analytics EUR 230,900,</text>
+<text x="640" y="996" font-size="13" fill="#4b5563" xml:space="preserve">naive 397,300.</text>
+<text x="640" y="1021" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">One poison event, 99 good ones, 10 s later:</text>
+<rect x="640" y="1034" width="297" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="945" y="1049.5" font-size="13" fill="#4b5563" xml:space="preserve">DLQ on: 99 handled, lag 0</text>
+<rect x="640" y="1064" width="30" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="678" y="1079.5" font-size="13" fill="#4b5563" xml:space="preserve">DLQ off: 10 handled, lag 90</text>
+<rect x="1210" y="660" width="570" height="465" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1228" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">6. Read your own write 50 ms later</text>
+<text x="1230" y="713" font-size="13" fill="#4b5563" xml:space="preserve">GET right after POST, 600 orders (consistency.json). With X-Min-Version the</text>
+<text x="1230" y="732" font-size="13" fill="#4b5563" xml:space="preserve">server waits up to 200 ms, then answers from the write model.</text>
+<text x="1230" y="763" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">view keeping up</text>
+<text x="1230" y="787" font-size="13" fill="#4b5563" xml:space="preserve">visible after p50 7.5 ms, p99 28.5 ms</text>
+<rect x="1230" y="800" width="3" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1241" y="814.5" font-size="13" fill="#4b5563" xml:space="preserve">no token: 0% 404</text>
+<rect x="1230" y="828" width="300" height="20" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1230" y="866" font-size="12" fill="#4b5563" xml:space="preserve">token: 100% view, 0% after wait, 0% write model, 0% 404</text>
+<text x="1230" y="907" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">view 8x slower (falling behind)</text>
+<text x="1230" y="931" font-size="13" fill="#4b5563" xml:space="preserve">visible after p50 375 ms, p99 3531 ms</text>
+<rect x="1230" y="944" width="297.5" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1535.5" y="958.5" font-size="13" fill="#4b5563" xml:space="preserve">no token: 98.83% 404</text>
+<rect x="1230" y="972" width="3.5" height="20" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<rect x="1233.5" y="972" width="52" height="20" rx="3" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="1285.5" y="972" width="244.5" height="20" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1230" y="1010" font-size="12" fill="#4b5563" xml:space="preserve">token: 1.17% view, 17.33% after wait, 81.5% write model, 0% 404</text>
+<rect x="20" y="1146" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1176" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1159" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">good outcome, read model</text>
+<rect x="455.8" y="1159" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="497.8" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">order, parked, waited</text>
+<rect x="721.2" y="1159" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="763.2" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">reaction</text>
+<rect x="866.7" y="1159" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="908.7" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">error, anomaly, rejected</text>
+<rect x="1156.4" y="1159" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1198.4" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">orchestration, schema</text>
+<rect x="1430" y="1159" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1472" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">write model</text>
+</svg>

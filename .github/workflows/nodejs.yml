@@ -16,6 +16,7 @@ on:
       - "system-design/patterns/backend-for-frontend/**"
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
+      - "system-design/architectures/event-driven/**"
   pull_request:
     paths:
       - "dsa/nodejs/**"
@@ -30,6 +31,7 @@ on:
       - "system-design/patterns/backend-for-frontend/**"
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
+      - "system-design/architectures/event-driven/**"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,7 @@ jobs:
           - system-design/patterns/backend-for-frontend
           - system-design/patterns/strangler-fig
           - system-design/caching-layers/cdn-edge-cache
+          - system-design/architectures/event-driven
     defaults:
       run:
         working-directory: ${{ matrix.project }}

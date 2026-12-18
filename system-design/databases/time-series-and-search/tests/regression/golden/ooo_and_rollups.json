@@ -1,0 +1,148 @@
+{
+  "ooo": [
+    {
+      "appended": 133,
+      "ooo_window_min": 0,
+      "out_of_order": 0,
+      "results": {
+        "2 samples between existing ones, 30 s old": {
+          "out_of_bounds": 2
+        },
+        "6 samples 15 min old": {
+          "out_of_bounds": 6
+        },
+        "existing timestamp, another value": {
+          "duplicate_conflict": 1
+        },
+        "new series from an agent back online, first samples 2 min old (12)": {
+          "ok": 12
+        },
+        "new series, first sample 90 min old": {
+          "out_of_bounds": 1
+        },
+        "the same batch retried (12)": {
+          "duplicate": 12
+        }
+      }
+    },
+    {
+      "appended": 135,
+      "ooo_window_min": 10,
+      "out_of_order": 2,
+      "results": {
+        "2 samples between existing ones, 30 s old": {
+          "out_of_order": 2
+        },
+        "6 samples 15 min old": {
+          "out_of_bounds": 6
+        },
+        "existing timestamp, another value": {
+          "duplicate_conflict": 1
+        },
+        "new series from an agent back online, first samples 2 min old (12)": {
+          "ok": 12
+        },
+        "new series, first sample 90 min old": {
+          "out_of_bounds": 1
+        },
+        "the same batch retried (12)": {
+          "duplicate": 12
+        }
+      }
+    }
+  ],
+  "queries": [
+    {
+      "1h": 0.9961,
+      "1m": 0.913,
+      "promql": "rate(orders_total[6h])",
+      "query": "orders per second over 6 h, across the restart",
+      "raw": 0.913
+    },
+    {
+      "1h": null,
+      "1m": 0.9853,
+      "promql": "rate(orders_total[1h])",
+      "query": "orders per second over 1 h, at the end",
+      "raw": 0.9853
+    },
+    {
+      "1h": 63518.6087,
+      "1m": 64360.6949,
+      "promql": "increase(orders_total[24h])",
+      "query": "increase over 24 h",
+      "raw": 64360.6949
+    },
+    {
+      "1h": 0.8005,
+      "1m": 0.8005,
+      "promql": "max_over_time(checkout_latency_seconds[1h])",
+      "query": "max latency over 1 h",
+      "raw": 0.8005
+    },
+    {
+      "1h": 0.1751,
+      "1m": 0.1751,
+      "promql": "avg_over_time(checkout_latency_seconds[1h])",
+      "query": "avg latency over 1 h",
+      "raw": 0.1751
+    },
+    {
+      "1h": "refused",
+      "1m": "refused",
+      "promql": "quantile_over_time(0.99, checkout_latency_seconds[1h])",
+      "query": "p99 latency over 1 h",
+      "raw": 0.6452
+    }
+  ],
+  "rollup_input": {
+    "blocks": 35,
+    "days": 3,
+    "interval_s": 60,
+    "rows_1h": 140,
+    "rows_1m": 8400
+  },
+  "storage": [
+    {
+      "bytes_per_day_per_series": 6839,
+      "rows_per_day_per_series": 1440,
+      "tier": "raw (Gorilla chunks)"
+    },
+    {
+      "bytes_per_day_per_series": 80640,
+      "rows_per_day_per_series": 1440,
+      "tier": "1m rollup"
+    },
+    {
+      "bytes_per_day_per_series": 1344,
+      "rows_per_day_per_series": 24,
+      "tier": "1h rollup"
+    }
+  ],
+  "tier_choice": [
+    {
+      "query": "last hour, 15 s step",
+      "tier": "raw"
+    },
+    {
+      "query": "last 2 days, 5 min step",
+      "tier": "1m"
+    },
+    {
+      "query": "last 7 days, 1 h step",
+      "tier": "1h"
+    },
+    {
+      "query": "30 days ago, 15 s step",
+      "tier": "1m"
+    },
+    {
+      "query": "200 days ago, 5 min step",
+      "tier": "1h"
+    },
+    {
+      "query": "3 years ago, 1 day step",
+      "tier": null
+    }
+  ]
+}

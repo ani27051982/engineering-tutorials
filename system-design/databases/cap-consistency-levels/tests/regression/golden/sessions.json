@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "case": "read_your_writes",
+      "plain": {
+        "last_read_ms": 0.71,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 0.85,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.0,
+            "value": "new name",
+            "via": "b0",
+            "who": "client: write via b0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 1.56,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 0.85,
+            "value": null,
+            "via": "b1",
+            "who": "client: read via b1"
+          }
+        ],
+        "violations": {
+          "causal": 1,
+          "monotonic_reads": 0,
+          "read_your_writes": 1
+        }
+      },
+      "with_token": {
+        "last_read_ms": 74.1,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 0.85,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.0,
+            "value": "new name",
+            "via": "b0",
+            "who": "client: write via b0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 74.95,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 0.85,
+            "value": "new name",
+            "via": "b1",
+            "who": "client: read via b1"
+          }
+        ],
+        "violations": {
+          "causal": 0,
+          "monotonic_reads": 0,
+          "read_your_writes": 0
+        }
+      }
+    },
+    {
+      "case": "monotonic_reads",
+      "plain": {
+        "last_read_ms": 70.7,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 74.57,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 73.81,
+            "value": "2",
+            "via": "a1",
+            "who": "client: read via a1"
+          },
+          {
+            "cl": "one",
+            "end_ms": 145.27,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 74.57,
+            "value": "1",
+            "via": "b0",
+            "who": "client: read via b0"
+          }
+        ],
+        "violations": {
+          "causal": 1,
+          "monotonic_reads": 1,
+          "read_your_writes": 0
+        }
+      },
+      "with_token": {
+        "last_read_ms": 77.88,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 74.57,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 73.81,
+            "value": "2",
+            "via": "a1",
+            "who": "client: read via a1"
+          },
+          {
+            "cl": "one",
+            "end_ms": 152.45,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 74.57,
+            "value": "2",
+            "via": "b0",
+            "who": "client: read via b0"
+          }
+        ],
+        "violations": {
+          "causal": 0,
+          "monotonic_reads": 0,
+          "read_your_writes": 0
+        }
+      }
+    },
+    {
+      "case": "causal",
+      "plain": {
+        "last_read_ms": 0.6,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 0.85,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.0,
+            "value": "beach.jpg",
+            "via": "a0",
+            "who": "alice: write photo via a0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 1.66,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.85,
+            "value": "look at my photo",
+            "via": "a0",
+            "who": "alice: write post via a0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 102.34,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 101.66,
+            "value": "look at my photo",
+            "via": "b0",
+            "who": "bob: read post via b0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 102.94,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 102.34,
+            "value": null,
+            "via": "b0",
+            "who": "bob: read photo via b0"
+          }
+        ],
+        "violations": {
+          "causal": 1,
+          "monotonic_reads": 0,
+          "read_your_writes": 0
+        }
+      },
+      "with_token": {
+        "last_read_ms": 73.4,
+        "ops": [
+          {
+            "cl": "one",
+            "end_ms": 0.85,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.0,
+            "value": "beach.jpg",
+            "via": "a0",
+            "who": "alice: write photo via a0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 1.66,
+            "op": "put",
+            "outcome": "ok",
+            "start_ms": 0.85,
+            "value": "look at my photo",
+            "via": "a0",
+            "who": "alice: write post via a0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 102.34,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 101.66,
+            "value": "look at my photo",
+            "via": "b0",
+            "who": "bob: read post via b0"
+          },
+          {
+            "cl": "one",
+            "end_ms": 175.74,
+            "op": "get",
+            "outcome": "ok",
+            "start_ms": 102.34,
+            "value": "beach.jpg",
+            "via": "b0",
+            "who": "bob: read photo via b0"
+          }
+        ],
+        "violations": {
+          "causal": 0,
+          "monotonic_reads": 0,
+          "read_your_writes": 0
+        }
+      }
+    }
+  ],
+  "during_partition_client_moved_to_eu_west": [
+    {
+      "latency_ms": 71.93,
+      "outcome": "ok",
+      "token": false,
+      "value": null
+    },
+    {
+      "latency_ms": 71.68,
+      "outcome": "unavailable",
+      "token": true,
+      "value": null
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "monotonic_reads": [
+    {
+      "policy": "any-replica",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-2",
+          "value": "bio v0"
+        },
+        {
+          "read": 2,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 3,
+          "node": "replica-2",
+          "value": "bio v0",
+          "note": "went back in time"
+        },
+        {
+          "read": 4,
+          "node": "replica-1",
+          "value": "bio v1"
+        }
+      ],
+      "anomaly": "went back in time",
+      "primary_fallbacks": 0
+    },
+    {
+      "policy": "pinned",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-2",
+          "value": "bio v0"
+        },
+        {
+          "read": 2,
+          "node": "replica-2",
+          "value": "bio v0"
+        },
+        {
+          "read": 3,
+          "node": "replica-2",
+          "value": "bio v0"
+        },
+        {
+          "read": 4,
+          "node": "replica-2",
+          "value": "bio v0"
+        }
+      ],
+      "anomaly": "none",
+      "primary_fallbacks": 0
+    },
+    {
+      "policy": "lsn-floor",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-2",
+          "value": "bio v0"
+        },
+        {
+          "read": 2,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 3,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 4,
+          "node": "replica-1",
+          "value": "bio v1"
+        }
+      ],
+      "anomaly": "none",
+      "primary_fallbacks": 0
+    }
+  ],
+  "read_your_writes": [
+    {
+      "policy": "any-replica",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-2",
+          "value": "bio v0",
+          "note": "stale: older than the session's own write"
+        },
+        {
+          "read": 2,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 3,
+          "node": "replica-2",
+          "value": "bio v0",
+          "note": "went back in time"
+        },
+        {
+          "read": 4,
+          "node": "replica-1",
+          "value": "bio v1"
+        }
+      ],
+      "anomaly": "stale read after own write, and back in time",
+      "primary_fallbacks": 0
+    },
+    {
+      "policy": "session",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 2,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 3,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 4,
+          "node": "replica-1",
+          "value": "bio v1"
+        }
+      ],
+      "anomaly": "none",
+      "primary_fallbacks": 0
+    },
+    {
+      "policy": "lsn-floor",
+      "reads": [
+        {
+          "read": 1,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 2,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 3,
+          "node": "replica-1",
+          "value": "bio v1"
+        },
+        {
+          "read": 4,
+          "node": "replica-1",
+          "value": "bio v1"
+        }
+      ],
+      "anomaly": "none",
+      "primary_fallbacks": 0
+    }
+  ],
+  "setup": "primary, replica-1 (current) and replica-2 (applies 1 s late); profile:alice is \"bio v0\", then the primary commits \"bio v1\"; 20 ms later, four reads 1 ms apart, round robin where the policy allows"
+}

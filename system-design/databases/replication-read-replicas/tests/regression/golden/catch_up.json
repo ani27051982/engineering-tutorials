@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "case": "down 1 s",
+      "replica_down_s": 1,
+      "method": "WAL",
+      "wal_bytes_streamed": 1066065,
+      "snapshot_bytes": 0,
+      "caught_up_after_ms": 45,
+      "primary_wal_kept_bytes_at_restart": 1065000
+    },
+    {
+      "case": "down 10 s",
+      "replica_down_s": 10,
+      "method": "snapshot + WAL",
+      "wal_bytes_streamed": 448365,
+      "snapshot_bytes": 20984096,
+      "caught_up_after_ms": 442,
+      "primary_wal_kept_bytes_at_restart": 4193970
+    },
+    {
+      "case": "down 10 s, replication slot",
+      "replica_down_s": 10,
+      "method": "WAL",
+      "wal_bytes_streamed": 10651065,
+      "snapshot_bytes": 0,
+      "caught_up_after_ms": 260,
+      "primary_wal_kept_bytes_at_restart": 10650000
+    }
+  ],
+  "setup": "1 primary and 2 replicas, 20,000 rows of 1 KB (about 21 MB), 1,000 writes/s of 1 KB, WAL kept: 4 MB (about 4 s of writes), cross-zone link 50 MB/s; replica-2 is down, then restarts while writes go on"
+}

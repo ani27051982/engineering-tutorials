@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1190" viewBox="0 0 1800 1190" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Compression, cardinality, near-real-time search, distributed scoring">
+<title>Compression, cardinality, near-real-time search, distributed scoring</title>
+<rect x="0" y="0" width="1800" height="1190" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Compression, cardinality, near-real-time search, distributed scoring</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is a worked example from databases/time-series-and-search/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Gorilla chunks: delta-of-delta timestamps, XOR values</text>
+<text x="40" y="194" font-size="15" fill="#4b5563" xml:space="preserve">720 samples (2 h at 10 s); raw = 16 bytes a sample. Bar: bytes per sample.</text>
+<text x="40" y="227" font-size="14" fill="#1f2937" xml:space="preserve">constant gauge (up = 1)</text>
+<rect x="330" y="212" width="16.3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="354.3" y="227" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.41 B (39.2x)</text>
+<text x="40" y="261" font-size="14" fill="#1f2937" xml:space="preserve">slow counter (requests_total)</text>
+<rect x="330" y="246" width="58.9" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="396.9" y="261" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">1.47 B (10.9x)</text>
+<text x="40" y="295" font-size="14" fill="#1f2937" xml:space="preserve">busy counter (bytes_total)</text>
+<rect x="330" y="280" width="124" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="462" y="295" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">3.10 B (5.2x)</text>
+<text x="40" y="329" font-size="14" fill="#1f2937" xml:space="preserve">gauge with 2 decimals (cpu %)</text>
+<rect x="330" y="314" width="301.8" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="639.8" y="329" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">7.55 B (2.1x)</text>
+<text x="40" y="363" font-size="14" fill="#1f2937" xml:space="preserve">random float (latency seconds)</text>
+<rect x="330" y="348" width="299.4" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="637.4" y="363" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">7.49 B (2.1x)</text>
+<text x="40" y="397" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">mix of the five</text>
+<rect x="330" y="382" width="160.1" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="498.1" y="397" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">4.00 B (4.0x)</text>
+<text x="40" y="439" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timestamp jitter, slow counter:</text>
+<text x="40" y="469" font-size="14" fill="#1f2937" xml:space="preserve">perfectly regular</text>
+<rect x="330" y="454" width="58.9" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="396.9" y="468" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">1.47 B</text>
+<text x="40" y="499" font-size="14" fill="#1f2937" xml:space="preserve">jitter +-2 ms</text>
+<rect x="330" y="484" width="126.3" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="464.3" y="498" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">3.16 B</text>
+<text x="40" y="529" font-size="14" fill="#1f2937" xml:space="preserve">jitter +-2 ms, aligned</text>
+<rect x="330" y="514" width="81.6" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="419.6" y="528" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">2.04 B</text>
+<text x="40" y="563" font-size="14" fill="#4b5563" xml:space="preserve">Samples per chunk: 10 -&gt; 3.20 B, 30 -&gt; 1.95 B, 120 -&gt; 1.47 B, 720 -&gt; 1.33 B. dod 0 costs 1 bit; an unchanged value</text>
+<text x="40" y="583" font-size="14" fill="#4b5563" xml:space="preserve">1 bit.</text>
+<rect x="40" y="600" width="383.9" height="28" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="232" y="618.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dod: 0 | 10+14b | 110+17b | 1110+20b | 1111+64b</text>
+<rect x="470" y="600" width="227.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="583.7" y="618.5" font-size="13" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">xor: 0 | 10 window | 11 new</text>
+<rect x="910" y="140" width="870" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Cardinality: 10 scrapes at 10 s; head memory</text>
+<text x="930" y="197" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">base: service x instance x method x status</text>
+<rect x="930" y="208" width="17.9" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="955.9" y="222" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.8 MB, 3.7 B a sample</text>
+<text x="1760" y="199" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000 series, 760 B each</text>
+<text x="930" y="273" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">+ route label (20 templated paths)</text>
+<rect x="930" y="284" width="368.9" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1306.9" y="298" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">15.6 MB, 3.7 B a sample</text>
+<text x="1760" y="275" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">20,000 series, 781 B each</text>
+<text x="930" y="349" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">+ user_id label (2,000 requests a scrape)</text>
+<rect x="930" y="360" width="420" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1358" y="374" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">17.8 MB, 11.9 B a sample</text>
+<text x="1760" y="351" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">20,996 series, 847 B each</text>
+<text x="930" y="425" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">+ user_id label, limit 5,000 series per metric</text>
+<rect x="930" y="436" width="99.8" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1037.8" y="450" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">4.2 MB, 7.2 B a sample</text>
+<text x="1760" y="427" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">5,000 series, 845 B each, 15,998 samples refused</text>
+<text x="930" y="507" font-size="14" fill="#4b5563" xml:space="preserve">Each series costs about 760 bytes before its first sample (struct, label references, postings). A user_id label makes</text>
+<text x="930" y="527" font-size="14" fill="#4b5563" xml:space="preserve">16,520 postings lists and 11.9 bytes a sample: short-lived series never reach the cheap part of a chunk.</text>
+<text x="930" y="547" font-size="14" fill="#4b5563" xml:space="preserve">The limit refuses new series of one metric (429), keeps existing ones, and the query limit refuses a dashboard before</text>
+<text x="930" y="567" font-size="14" fill="#4b5563" xml:space="preserve">it decodes anything.</text>
+<rect x="20" y="660" width="870" height="450" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Near-real-time search inside one shard copy</text>
+<text x="40" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Indexed at 300 ms, refresh every 1,000 ms; search hits below, real-time get finds it every time:</text>
+<rect x="40" y="730" width="104.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="92.5" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">300 ms: 0 hits</text>
+<rect x="152.9" y="730" width="104.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="205.4" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">600 ms: 0 hits</text>
+<rect x="265.9" y="730" width="104.9" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="318.3" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">999 ms: 0 hits</text>
+<rect x="378.8" y="730" width="106.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="432" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1000 ms: 1 hit</text>
+<rect x="493.2" y="730" width="106.4" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="546.5" y="748.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">1500 ms: 1 hit</text>
+<text x="40" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">refresh</text>
+<text x="170" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">segments made</text>
+<text x="330" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">merges</text>
+<text x="430" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">write amp.</text>
+<text x="560" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">segs/search</text>
+<text x="690" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">lag mean, max</text>
+<text x="40" y="825" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">1 s</text>
+<text x="170" y="825" font-size="14" fill="#1f2937" xml:space="preserve">61</text>
+<text x="330" y="825" font-size="14" fill="#1f2937" xml:space="preserve">6</text>
+<text x="430" y="825" font-size="14" fill="#1f2937" xml:space="preserve">2.45</text>
+<text x="560" y="825" font-size="14" fill="#1f2937" xml:space="preserve">6.2</text>
+<text x="690" y="825" font-size="14" fill="#1f2937" xml:space="preserve">505 / 1,000 ms</text>
+<text x="40" y="853" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">30 s</text>
+<text x="170" y="853" font-size="14" fill="#1f2937" xml:space="preserve">3</text>
+<text x="330" y="853" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
+<text x="430" y="853" font-size="14" fill="#1f2937" xml:space="preserve">1.0</text>
+<text x="560" y="853" font-size="14" fill="#1f2937" xml:space="preserve">0.7</text>
+<text x="690" y="853" font-size="14" fill="#1f2937" xml:space="preserve">15,005 / 30,000 ms</text>
+<text x="40" y="893" font-size="14" fill="#4b5563" xml:space="preserve">Tombstones: after deleting 66 'kafka' documents df stays 159 (live 93) and a probe scores 2.44; after the merge df</text>
+<text x="40" y="913" font-size="14" fill="#4b5563" xml:space="preserve">93, score 3.0495.</text>
+<text x="40" y="933" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Crash: translog fsync per request lost 0 of 1,200 acknowledged writes; async (5 s) lost 200.</text>
+<text x="40" y="953" font-size="14" fill="#4b5563" xml:space="preserve">A real-time get reads the version map, so it sees a write at once; a search reads segments.</text>
+<rect x="910" y="660" width="870" height="450" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Scoring across shards: local IDF, DFS, per-shard k</text>
+<text x="930" y="714" font-size="15" fill="#4b5563" xml:space="preserve">'kafka partition', 1,600 documents routed by tenant. df(kafka) / docs per shard:</text>
+<text x="930" y="746" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shard 0</text>
+<rect x="1020" y="732" width="17.6" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1045.6" y="746" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">24 / 600</text>
+<text x="930" y="776" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shard 1</text>
+<rect x="1020" y="762" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1031" y="776" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">4 / 100</text>
+<text x="930" y="806" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shard 2</text>
+<rect x="1020" y="792" width="300" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1328" y="806" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">408 / 600</text>
+<text x="930" y="836" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">shard 3</text>
+<rect x="1020" y="822" width="8.8" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1036.8" y="836" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">12 / 300</text>
+<text x="930" y="874" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">query_then_fetch: 0/10 of the one-shard top 10, 4 shard requests</text>
+<text x="930" y="902" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">dfs_query_then_fetch: 10/10, 8 shard requests (a statistics round first)</text>
+<text x="930" y="944" font-size="15" fill="#4b5563" xml:space="preserve">Top 10 from 8 shards, each shard returns:</text>
+<rect x="930" y="958" width="101.2" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="980.6" y="977.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2: 3 missing</text>
+<rect x="1041.2" y="958" width="83.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1082.8" y="977.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5: correct</text>
+<rect x="1134.3" y="958" width="92" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1180.3" y="977.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10: correct</text>
+<text x="930" y="1019" font-size="14" fill="#4b5563" xml:space="preserve">Skewed shards (tenant routing) need DFS; uniform ones rarely do.</text>
+<rect x="20" y="1126" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1156" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1139" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">cheap, correct or fresh</text>
+<rect x="416.9" y="1139" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="458.9" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">costly</text>
+<rect x="541.9" y="1139" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="583.9" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">wrong, lost or exploding</text>
+<rect x="831.3" y="1139" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="873.3" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">encoding</text>
+<rect x="985.9" y="1139" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1027.9" y="1156" font-size="18" fill="#4b5563" xml:space="preserve">distributed</text>
+</svg>

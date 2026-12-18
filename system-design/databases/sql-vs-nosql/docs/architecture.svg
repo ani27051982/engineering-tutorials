@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1210" viewBox="0 0 1800 1210" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="SQL vs NoSQL: one shop, four data models, one API">
+<title>SQL vs NoSQL: one shop, four data models, one API</title>
+<rect x="0" y="0" width="1800" height="1210" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">SQL vs NoSQL: one shop, four data models, one API</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/sql-vs-nosql/ (Python 3.12, standard library and sqlite3). The access patterns stay the same; only the storage layout, and so the cost, changes.</text>
+<rect x="30" y="140" width="300" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="180" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="180" y="216" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">order history, product page,</text>
+<text x="180" y="240" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">top sellers, also bought,</text>
+<text x="180" y="264" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">orders, reviews, reports</text>
+<rect x="420" y="140" width="580" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="710" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API (ShopService)</text>
+<text x="710" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">?model=sql | document | wide | graph (reads: all)</text>
+<text x="710" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same JSON answer from every model, plus its cost:</text>
+<text x="710" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">round trips, items read and written, latency</text>
+<rect x="1090" y="140" width="310" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1245" y="191" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1245" y="216" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">db_operations_total,</text>
+<text x="1245" y="240" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">items read per model,</text>
+<text x="1245" y="264" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">latency histograms</text>
+<rect x="1470" y="140" width="300" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1620" y="181" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Seeded dataset</text>
+<text x="1620" y="205" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">300 users, 120 products</text>
+<text x="1620" y="228" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,500 orders, 2,616 lines</text>
+<text x="1620" y="251" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">900 reviews, 90 days</text>
+<text x="1620" y="274" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">loaded into all four</text>
+<polyline points="330,220 410,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="420,220 405.4,226.5 405.4,213.5" fill="#646e7d"/>
+<rect x="350.5" y="185" width="49" height="22" rx="6" fill="#ffffff"/>
+<text x="375" y="201" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">JSON</text>
+<polyline points="1000,220 1080,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1090,220 1075.4,226.5 1075.4,213.5" fill="#646e7d"/>
+<rect x="30" y="340" width="430" height="480" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="48" y="368" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Relational (sqlite3)</text>
+<text x="50" y="404" font-size="15" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">users</text>
+<text x="200" y="403" font-size="14" fill="#1f2937" xml:space="preserve">user_id PK</text>
+<text x="50" y="438" font-size="15" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">products</text>
+<text x="200" y="437" font-size="14" fill="#1f2937" xml:space="preserve">stock CHECK &gt;= 0</text>
+<text x="50" y="472" font-size="15" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders</text>
+<text x="200" y="471" font-size="14" fill="#1f2937" xml:space="preserve">idempotency_key UNIQUE</text>
+<text x="50" y="506" font-size="15" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">order_lines</text>
+<text x="200" y="505" font-size="14" fill="#1f2937" xml:space="preserve">FK order, FK product</text>
+<text x="50" y="540" font-size="15" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">reviews</text>
+<text x="200" y="539" font-size="14" fill="#1f2937" xml:space="preserve">FK product, FK user</text>
+<text x="50" y="624" font-size="15" fill="#4b5563" xml:space="preserve">joins at read time: a rename</text>
+<text x="50" y="646" font-size="15" fill="#4b5563" xml:space="preserve">reaches every old order</text>
+<rect x="50" y="676" width="215.3" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="157.7" y="695.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2-line order: 8 trips, 5 writes</text>
+<rect x="50" y="720" width="262.7" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="181.3" y="739.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">heavy user's history: 21 items read</text>
+<rect x="50" y="764" width="252.1" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="176.1" y="783.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">best seller page: 2 trips, 80 items</text>
+<rect x="470" y="340" width="430" height="480" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="488" y="368" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Document store</text>
+<text x="490" y="404" font-size="15" fill="#0d9488" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">users</text>
+<text x="640" y="403" font-size="14" fill="#1f2937" xml:space="preserve">{name, city}</text>
+<text x="490" y="438" font-size="15" fill="#0d9488" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">products</text>
+<text x="640" y="437" font-size="14" fill="#1f2937" xml:space="preserve">{rating, units_sold,</text>
+<text x="640" y="471" font-size="14" fill="#1f2937" xml:space="preserve">recent_reviews[5]}</text>
+<text x="490" y="506" font-size="15" fill="#0d9488" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders</text>
+<text x="640" y="505" font-size="14" fill="#1f2937" xml:space="preserve">{lines[]: name, price</text>
+<text x="640" y="539" font-size="14" fill="#1f2937" xml:space="preserve">snapshot at purchase}</text>
+<text x="490" y="574" font-size="15" fill="#0d9488" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">reviews</text>
+<text x="640" y="573" font-size="14" fill="#1f2937" xml:space="preserve">separate (unbounded)</text>
+<text x="490" y="624" font-size="15" fill="#4b5563" xml:space="preserve">embed what is read together,</text>
+<text x="490" y="646" font-size="15" fill="#4b5563" xml:space="preserve">reference what grows</text>
+<rect x="490" y="676" width="314.6" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="647.3" y="695.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2-line order: 7 trips, 3 writes, 2x write cost</text>
+<rect x="490" y="720" width="253.8" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="616.9" y="739.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">heavy user's history: 5 items read</text>
+<rect x="490" y="764" width="228.6" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="604.3" y="783.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">best seller page: 1 trip, 1 item</text>
+<rect x="910" y="340" width="430" height="480" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="368" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Wide column, one table</text>
+<text x="930" y="404" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">USER#u</text>
+<text x="1100" y="403" font-size="14" fill="#1f2937" xml:space="preserve">PROFILE, ORDER#t#o,</text>
+<text x="1100" y="437" font-size="14" fill="#1f2937" xml:space="preserve">BOUGHT#p</text>
+<text x="930" y="472" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">PRODUCT#p</text>
+<text x="1100" y="471" font-size="14" fill="#1f2937" xml:space="preserve">REVIEW#t#r, ~META</text>
+<text x="930" y="506" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">BUYERS#p</text>
+<text x="1100" y="505" font-size="14" fill="#1f2937" xml:space="preserve">one item per buyer</text>
+<text x="930" y="540" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">DAY#d#0..7</text>
+<text x="1100" y="539" font-size="14" fill="#1f2937" xml:space="preserve">report feed</text>
+<text x="930" y="574" font-size="15" fill="#d97706" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">GSI1 CAT#c#0..3</text>
+<text x="1100" y="573" font-size="14" fill="#1f2937" xml:space="preserve">units sold, 100 ms lag</text>
+<text x="930" y="624" font-size="15" fill="#4b5563" xml:space="preserve">one key layout per page,</text>
+<text x="930" y="646" font-size="15" fill="#4b5563" xml:space="preserve">no joins, no ad-hoc filters</text>
+<rect x="930" y="676" width="323.5" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1091.7" y="695.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2-line order: 4 trips, 11 writes, 2x write cost</text>
+<rect x="930" y="720" width="253.8" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1056.9" y="739.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">heavy user's history: 5 items read</text>
+<rect x="930" y="764" width="235.9" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1048" y="783.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">best seller page: 1 trip, 6 items</text>
+<rect x="1350" y="340" width="420" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1368" y="368" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Property graph</text>
+<text x="1370" y="404" font-size="15" fill="#7c3aed" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">(User)</text>
+<text x="1520" y="403" font-size="14" fill="#1f2937" xml:space="preserve">-[PLACED]-&gt;(Order)</text>
+<text x="1370" y="438" font-size="15" fill="#7c3aed" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">(Order)</text>
+<text x="1520" y="437" font-size="14" fill="#1f2937" xml:space="preserve">-[CONTAINS {qty}]-&gt;</text>
+<text x="1370" y="472" font-size="15" fill="#7c3aed" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">(Product)</text>
+<text x="1520" y="471" font-size="14" fill="#1f2937" xml:space="preserve">-[IN]-&gt;(Category)</text>
+<text x="1370" y="506" font-size="15" fill="#7c3aed" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">(User)</text>
+<text x="1520" y="505" font-size="14" fill="#1f2937" xml:space="preserve">-[REVIEWED]-&gt;(Product)</text>
+<text x="1520" y="539" font-size="14" fill="#1f2937" xml:space="preserve">edges stored on both ends</text>
+<text x="1370" y="624" font-size="15" fill="#4b5563" xml:space="preserve">traversals are cheap,</text>
+<text x="1370" y="646" font-size="15" fill="#4b5563" xml:space="preserve">aggregations walk everything</text>
+<rect x="1370" y="676" width="208" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1474" y="695.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2-line order: 1 trip, 9 writes</text>
+<rect x="1370" y="720" width="271.6" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1505.8" y="739.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">heavy user's history: 146 items read</text>
+<rect x="1370" y="764" width="244.8" height="30" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1492.4" y="783.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">best seller page: 1 trip, 76 items</text>
+<polyline points="710,300 710,325 245,325 245,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="245,340 238.5,325.4 251.5,325.4" fill="#646e7d"/>
+<polyline points="685,325 685,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="685,340 678.5,325.4 691.5,325.4" fill="#646e7d"/>
+<polyline points="1125,325 1125,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1125,340 1118.5,325.4 1131.5,325.4" fill="#646e7d"/>
+<polyline points="1560,325 1560,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1560,340 1553.5,325.4 1566.5,325.4" fill="#646e7d"/>
+<polyline points="245,325 1560,325" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="850" width="1740" height="280" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="48" y="878" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Scaling out: the same routing for every model</text>
+<rect x="60" y="900" width="380" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="250" y="942" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hash ring</text>
+<text x="250" y="966" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">16 nodes x 64 virtual nodes,</text>
+<text x="250" y="989" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">BLAKE2b (stable across</text>
+<text x="250" y="1012" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">processes)</text>
+<rect x="500" y="900" width="400" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="700" y="942" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Routing keys</text>
+<text x="700" y="966" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">u:&lt;user&gt; orders and lines</text>
+<text x="700" y="989" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">pr:&lt;product&gt; stock, page</text>
+<text x="700" y="1012" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">PK itself in the wide model</text>
+<rect x="960" y="900" width="380" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1150" y="942" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Scatter-gather</text>
+<text x="1150" y="966" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no partition key: ask every</text>
+<text x="1150" y="989" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">node, merge partial sums</text>
+<text x="1150" y="1012" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">top sellers: 32 trips</text>
+<rect x="1400" y="900" width="340" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1570" y="942" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Two-phase commit</text>
+<text x="1570" y="966" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">order on user's shard,</text>
+<text x="1570" y="989" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stock on product's shard</text>
+<text x="1570" y="1012" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">98% of orders (16)</text>
+<polyline points="440,970 490,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="500,970 485.4,976.5 485.4,963.5" fill="#646e7d"/>
+<polyline points="900,970 950,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="960,970 945.4,976.5 945.4,963.5" fill="#646e7d"/>
+<polyline points="1340,970 1390,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400,970 1385.4,976.5 1385.4,963.5" fill="#646e7d"/>
+<text x="60" y="1094" font-size="15" fill="#4b5563" xml:space="preserve">Timeouts (50 ms), two jittered retries and a circuit breaker per shard; Idempotency-Key on every order; the wide model throttles a partition above 1,000 writes/s, so keys are write-sharded (#0..7, #0..3).</text>
+<rect x="20" y="1146" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1176" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1159" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">relational</text>
+<rect x="297.1" y="1159" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="339.1" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">document</text>
+<rect x="459.9" y="1159" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="501.9" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">wide column</text>
+<rect x="646.1" y="1159" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="688.1" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">graph</text>
+<rect x="770.8" y="1159" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="812.8" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">partitioning</text>
+<rect x="947" y="1159" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="989" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">cross-node work</text>
+<rect x="1166.4" y="1159" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1208.4" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<polyline points="1304.8,1170 1340.8,1170" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350.8,1170 1336.2,1176.5 1336.2,1163.5" fill="#646e7d"/>
+<text x="1362.8" y="1176" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+</svg>

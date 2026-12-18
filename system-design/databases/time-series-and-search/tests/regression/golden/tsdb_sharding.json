@@ -1,0 +1,86 @@
+{
+  "add_shard": [
+    {
+      "from": 4,
+      "hash_mod_n": 0.8,
+      "jump_hash": 0.199,
+      "to": 5
+    },
+    {
+      "from": 16,
+      "hash_mod_n": 0.939,
+      "jump_hash": 0.058,
+      "to": 17
+    }
+  ],
+  "series": 2600,
+  "shards": 4,
+  "strategies": [
+    {
+      "appends_max_over_mean": 1.04,
+      "appends_per_shard": [
+        24300,
+        22212,
+        23364,
+        23724
+      ],
+      "query_fanout": {
+        "every metric of one pod": 4,
+        "one metric, last 1 h": 4,
+        "one metric, last 6 h": 4
+      },
+      "series_per_shard": [
+        675,
+        617,
+        649,
+        659
+      ],
+      "strategy": "series",
+      "writes_now_max_over_mean": 1.04
+    },
+    {
+      "appends_max_over_mean": 2.46,
+      "appends_per_shard": [
+        0,
+        0,
+        57600,
+        36000
+      ],
+      "query_fanout": {
+        "every metric of one pod": 4,
+        "one metric, last 1 h": 1,
+        "one metric, last 6 h": 1
+      },
+      "series_per_shard": [
+        0,
+        0,
+        1600,
+        1000
+      ],
+      "strategy": "metric",
+      "writes_now_max_over_mean": 2.46
+    },
+    {
+      "appends_max_over_mean": 1.33,
+      "appends_per_shard": [
+        31200,
+        31200,
+        0,
+        31200
+      ],
+      "query_fanout": {
+        "every metric of one pod": 1,
+        "one metric, last 1 h": 1,
+        "one metric, last 6 h": 3
+      },
+      "series_per_shard": [
+        2600,
+        2600,
+        0,
+        2600
+      ],
+      "strategy": "time",
+      "writes_now_max_over_mean": 4.0
+    }
+  ]
+}

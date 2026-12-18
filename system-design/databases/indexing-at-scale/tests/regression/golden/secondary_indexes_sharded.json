@@ -1,0 +1,112 @@
+{
+  "duplicateMessages" : {
+    "duplicateRate" : 0.2,
+    "duplicatesDelivered" : 4311,
+    "ghostEntries" : 0,
+    "missingEntries" : 0,
+    "staleMessagesIgnored" : 4726
+  },
+  "growTo20Shards" : {
+    "globalEntriesMoved" : 3740,
+    "hashModNWouldMove" : 15952,
+    "rows" : 20000,
+    "rowsMoved" : 3819,
+    "sameAnswersAfterGrow" : true,
+    "slots" : 256,
+    "slotsMoved" : 48
+  },
+  "hotUser" : [ {
+    "evenShare" : 0.063,
+    "hottestShardRequests" : 10000,
+    "hottestShardShare" : 0.063,
+    "index" : "local",
+    "queries" : 10000,
+    "shardRequests" : 160000
+  }, {
+    "evenShare" : 0.063,
+    "hottestShardRequests" : 2117,
+    "hottestShardShare" : 0.212,
+    "index" : "global",
+    "queries" : 10000,
+    "shardRequests" : 10000
+  } ],
+  "indexShardDown" : {
+    "globalAsync" : {
+      "downForMs" : 100,
+      "downShard" : 3,
+      "inserts" : 1000,
+      "missingEntriesAfterRecovery" : 0,
+      "pendingAfterRecovery" : 0,
+      "pendingWhileDown" : 118,
+      "retries" : 236,
+      "writesAcknowledged" : 944,
+      "writesRefused" : 56
+    },
+    "globalSync" : {
+      "downForMs" : 100,
+      "downShard" : 3,
+      "inserts" : 1000,
+      "missingEntriesAfterRecovery" : 0,
+      "pendingAfterRecovery" : 0,
+      "pendingWhileDown" : 0,
+      "retries" : 0,
+      "writesAcknowledged" : 883,
+      "writesRefused" : 117
+    }
+  },
+  "localVsGlobal" : {
+    "crossShardShareOfInsertsGlobalSync" : 0.939,
+    "indexShardOfUser" : 12,
+    "orders" : 12,
+    "sameRows" : true,
+    "shardsAskedGlobalCovering" : 1,
+    "shardsAskedGlobalWithRowFetch" : 9,
+    "shardsAskedLocal" : 16,
+    "shardsWrittenGlobalAsync" : 1,
+    "shardsWrittenGlobalSync" : 2,
+    "shardsWrittenLocal" : 1,
+    "user" : 42
+  },
+  "recheckOnFetch" : [ {
+    "queries" : 1000,
+    "recheck" : false,
+    "rowsOfAnotherUserReturned" : 997,
+    "staleEntriesDroppedByRecheck" : 0
+  }, {
+    "queries" : 1000,
+    "recheck" : true,
+    "rowsOfAnotherUserReturned" : 0,
+    "staleEntriesDroppedByRecheck" : 997
+  } ],
+  "reorderedUpdates" : [ {
+    "ghostEntries" : 798,
+    "missingEntries" : 3,
+    "staleMessagesIgnored" : 0,
+    "versionGuard" : false
+  }, {
+    "ghostEntries" : 0,
+    "missingEntries" : 0,
+    "staleMessagesIgnored" : 802,
+    "versionGuard" : true
+  } ],
+  "staleRead" : {
+    "lagMaxMs" : 12.0,
+    "lagMinMs" : 2.0,
+    "reads" : [ {
+      "globalIndexSeesIt" : false,
+      "localIndexSeesIt" : true,
+      "msAfterWrite" : 1.0,
+      "pendingIndexUpdates" : 1
+    }, {
+      "globalIndexSeesIt" : true,
+      "localIndexSeesIt" : true,
+      "msAfterWrite" : 5.0,
+      "pendingIndexUpdates" : 0
+    }, {
+      "globalIndexSeesIt" : true,
+      "localIndexSeesIt" : true,
+      "msAfterWrite" : 20.0,
+      "pendingIndexUpdates" : 0
+    } ]
+  }
+}

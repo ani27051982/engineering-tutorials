@@ -1,0 +1,205 @@
+{
+  "partitioning": {
+    "orders": 15000,
+    "byOrder": {
+      "counts": [
+        1921,
+        1872,
+        1855,
+        1868,
+        1919,
+        1862,
+        1893,
+        1810
+      ],
+      "maxOverMean": 1.02
+    },
+    "byRestaurant": {
+      "counts": [
+        1365,
+        1495,
+        1704,
+        1287,
+        2017,
+        2142,
+        978,
+        4012
+      ],
+      "maxOverMean": 2.14
+    },
+    "hottestRestaurant": {
+      "id": "r-1",
+      "sharePct": 18.86
+    }
+  },
+  "rebalances": [
+    {
+      "what": "payment-1 joins",
+      "generation": 2,
+      "members": 1,
+      "moved": 8,
+      "idle": 0,
+      "perMember": {
+        "payment-1": 8
+      }
+    },
+    {
+      "what": "payment-2 joins",
+      "generation": 3,
+      "members": 2,
+      "moved": 4,
+      "idle": 0,
+      "perMember": {
+        "payment-1": 4,
+        "payment-2": 4
+      }
+    },
+    {
+      "what": "payment-3 and payment-4 join",
+      "generation": 5,
+      "members": 4,
+      "moved": 4,
+      "idle": 0,
+      "perMember": {
+        "payment-1": 2,
+        "payment-2": 2,
+        "payment-3": 2,
+        "payment-4": 2
+      }
+    },
+    {
+      "what": "payment-2 dies (session timeout)",
+      "generation": 6,
+      "members": 3,
+      "moved": 7,
+      "idle": 0,
+      "perMember": {
+        "payment-1": 3,
+        "payment-3": 3,
+        "payment-4": 2
+      }
+    },
+    {
+      "what": "10 members for 8 partitions",
+      "generation": 13,
+      "members": 10,
+      "moved": 7,
+      "idle": 2,
+      "perMember": {
+        "payment-1": 1,
+        "payment-3": 1,
+        "payment-4": 1,
+        "payment-5": 1,
+        "payment-6": 1,
+        "payment-7": 1,
+        "payment-8": 0,
+        "payment-9": 0,
+        "payment-10": 1,
+        "payment-11": 1
+      }
+    }
+  ],
+  "perKey": {
+    "events": 1000,
+    "keys": 40,
+    "partitions": 4,
+    "perKeyInversions": 0,
+    "arrivedBeforeAnEarlierPublishedEvent": 623
+  },
+  "repartition": {
+    "keys": 100,
+    "keysMoved": 60,
+    "eventsOutOfOrder": 157,
+    "keysOutOfOrder": 54,
+    "naiveRegressions": 54,
+    "naiveDelivered": 49,
+    "viewParked": 156,
+    "viewDelivered": 100
+  },
+  "crossTopic": [
+    {
+      "arrives": "OrderPlaced",
+      "orderVersion": 1,
+      "versionCheck": "applied",
+      "viewStatus": "PLACED",
+      "naiveStatus": "PLACED"
+    },
+    {
+      "arrives": "OrderAccepted",
+      "orderVersion": 3,
+      "versionCheck": "parked",
+      "viewStatus": "PLACED",
+      "naiveStatus": "ACCEPTED"
+    },
+    {
+      "arrives": "FoodReady",
+      "orderVersion": 4,
+      "versionCheck": "parked",
+      "viewStatus": "PLACED",
+      "naiveStatus": "READY"
+    },
+    {
+      "arrives": "PaymentAuthorized",
+      "orderVersion": 2,
+      "versionCheck": "applied",
+      "viewStatus": "READY",
+      "naiveStatus": "PAID"
+    },
+    {
+      "arrives": "PaymentAuthorized",
+      "orderVersion": 2,
+      "versionCheck": "duplicate",
+      "viewStatus": "READY",
+      "naiveStatus": "PAID"
+    },
+    {
+      "arrives": "OrderDelivered",
+      "orderVersion": 6,
+      "versionCheck": "parked",
+      "viewStatus": "READY",
+      "naiveStatus": "DELIVERED"
+    },
+    {
+      "arrives": "CourierAssigned",
+      "orderVersion": 5,
+      "versionCheck": "applied",
+      "viewStatus": "DELIVERED",
+      "naiveStatus": "COURIER_ASSIGNED"
+    }
+  ],
+  "idempotency": {
+    "redelivered": 78,
+    "charges": {
+      "before": 50,
+      "after": 50
+    },
+    "analyticsValue": {
+      "before": {
+        "EUR": 230900,
+        "GBP": 131600
+      },
+      "afterDedupe": {
+        "EUR": 230900,
+        "GBP": 131600
+      },
+      "afterNaive": {
+        "EUR": 397300,
+        "GBP": 223550
+      }
+    }
+  },
+  "poison": [
+    {
+      "dlq": true,
+      "handled": 99,
+      "lagAfter10s": 0,
+      "deadLettered": 1
+    },
+    {
+      "dlq": false,
+      "handled": 10,
+      "lagAfter10s": 90,
+      "deadLettered": 0
+    }
+  ]
+}

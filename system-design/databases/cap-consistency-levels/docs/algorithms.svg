@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1380" viewBox="0 0 1800 1380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Quorums, linearizability, CAP and repair, measured">
+<title>Quorums, linearizability, CAP and repair, measured</title>
+<rect x="0" y="0" width="1800" height="1380" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Quorums, linearizability, CAP and repair, measured</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from databases/cap-consistency-levels/tests/regression/golden/ (scripted operations on a virtual clock).</text>
+<rect x="20" y="130" width="870" height="650" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. R + W &gt; N, by enumeration (quorum_math.json)</text>
+<text x="40" y="180" font-size="15" fill="#4b5563" xml:space="preserve">N = 5. Share of (write set, read set) pairs that share a replica, over every choice of W and R replicas. Only R +</text>
+<text x="40" y="201" font-size="15" fill="#4b5563" xml:space="preserve">W &gt; N is 100%: anything less can miss the write.</text>
+<text x="181" y="237" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W=1</text>
+<text x="243" y="237" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W=2</text>
+<text x="305" y="237" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W=3</text>
+<text x="367" y="237" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W=4</text>
+<text x="429" y="237" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W=5</text>
+<text x="138" y="285" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">R=1</text>
+<text x="138" y="347" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">R=2</text>
+<text x="138" y="409" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">R=3</text>
+<text x="138" y="471" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">R=4</text>
+<text x="138" y="533" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">R=5</text>
+<rect x="152" y="252" width="58" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="181" y="285" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">20%</text>
+<rect x="214" y="252" width="58" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="243" y="285" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">40%</text>
+<rect x="276" y="252" width="58" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="305" y="285" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">60%</text>
+<rect x="338" y="252" width="58" height="58" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="367" y="285" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">80%</text>
+<rect x="400" y="252" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="429" y="285" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="152" y="314" width="58" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="181" y="347" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">40%</text>
+<rect x="214" y="314" width="58" height="58" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="243" y="347" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">70%</text>
+<rect x="276" y="314" width="58" height="58" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="305" y="347" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">90%</text>
+<rect x="338" y="314" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="367" y="347" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="400" y="314" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="429" y="347" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="152" y="376" width="58" height="58" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="181" y="409" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">60%</text>
+<rect x="214" y="376" width="58" height="58" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="243" y="409" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">90%</text>
+<rect x="276" y="376" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="305" y="409" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="338" y="376" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="367" y="409" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="400" y="376" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="429" y="409" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="152" y="438" width="58" height="58" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="181" y="471" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">80%</text>
+<rect x="214" y="438" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="243" y="471" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="276" y="438" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="305" y="471" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="338" y="438" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="367" y="471" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="400" y="438" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="429" y="471" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="152" y="500" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="181" y="533" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="214" y="500" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="243" y="533" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="276" y="500" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="305" y="533" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="338" y="500" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="367" y="533" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<rect x="400" y="500" width="58" height="58" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="429" y="533" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%</text>
+<text x="150" y="585" font-size="14" fill="#4b5563" xml:space="preserve">R = W = 3 is QUORUM; R = W = 2 overlaps 70%.</text>
+<text x="500" y="234" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Level pairs with rf = [3, 2]:</text>
+<rect x="500" y="250" width="53.2" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="526.6" y="265.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">always</text>
+<text x="561.2" y="264" font-size="12" fill="#4b5563" xml:space="preserve">quorum in us-east / quorum in eu-west</text>
+<rect x="500" y="280" width="53.2" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="526.6" y="295.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">always</text>
+<text x="561.2" y="294" font-size="12" fill="#4b5563" xml:space="preserve">all in us-east / one in eu-west</text>
+<rect x="500" y="310" width="53.2" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="526.6" y="325.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">always</text>
+<text x="561.2" y="324" font-size="12" fill="#4b5563" xml:space="preserve">one in eu-west / all in us-east</text>
+<rect x="500" y="340" width="53.2" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="526.6" y="355.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">always</text>
+<text x="561.2" y="354" font-size="12" fill="#4b5563" xml:space="preserve">local_quorum in us-east / local_quorum in us-east</text>
+<rect x="500" y="370" width="53.2" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="526.6" y="385.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">always</text>
+<text x="561.2" y="384" font-size="12" fill="#4b5563" xml:space="preserve">local_quorum in eu-west / local_quorum in eu-west</text>
+<rect x="500" y="400" width="64.9" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="532.4" y="415.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">can miss</text>
+<text x="572.9" y="414" font-size="12" fill="#4b5563" xml:space="preserve">local_quorum in us-east / local_quorum in eu-west</text>
+<rect x="500" y="430" width="64.9" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="532.4" y="445.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">can miss</text>
+<text x="572.9" y="444" font-size="12" fill="#4b5563" xml:space="preserve">quorum in us-east / local_quorum in eu-west</text>
+<rect x="500" y="460" width="64.9" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="532.4" y="475.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">can miss</text>
+<text x="572.9" y="474" font-size="12" fill="#4b5563" xml:space="preserve">one in us-east / quorum in us-east</text>
+<text x="500" y="509" font-size="13" fill="#4b5563" xml:space="preserve">Counter-example: written on a0, a1, read from b0, b1.</text>
+<text x="40" y="624" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Runs on the cluster (read issued right after the write is acknowledged):</text>
+<rect x="40" y="638" width="47.4" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="63.7" y="654.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale</text>
+<text x="97.4" y="654" font-size="13" fill="#4b5563" xml:space="preserve">LOCAL_QUORUM write in us-east, LOCAL_QUORUM read in eu-west 10 ms later: read 1.58 ms</text>
+<rect x="40" y="670" width="48.6" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="64.3" y="686.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh</text>
+<text x="98.6" y="686" font-size="13" fill="#4b5563" xml:space="preserve">LOCAL_QUORUM write in us-east, LOCAL_QUORUM read in eu-west 100 ms later: read 1.26 ms</text>
+<rect x="40" y="702" width="48.6" height="24" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="64.3" y="718.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">fresh</text>
+<text x="98.6" y="718" font-size="13" fill="#4b5563" xml:space="preserve">QUORUM write in us-east, QUORUM read in eu-west 10 ms later: read 72.99 ms</text>
+<rect x="40" y="734" width="47.4" height="24" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="63.7" y="750.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale</text>
+<text x="97.4" y="750" font-size="13" fill="#4b5563" xml:space="preserve">ONE write in eu-west during a partition, ONE read in us-east: read 0.87 ms</text>
+<rect x="910" y="130" width="870" height="650" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. Linearizability, checked (linearizability.json)</text>
+<text x="930" y="180" font-size="15" fill="#4b5563" xml:space="preserve">v2 reaches only a0 before a0 is cut off; the write times out (outcome unknown). Client 2 reads v2 through a0;</text>
+<text x="930" y="201" font-size="15" fill="#4b5563" xml:space="preserve">then a0 crashes and client 3 reads through a1.</text>
+<polyline points="1140,242 1140,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1140" y="626" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">80 ms</text>
+<polyline points="1300,242 1300,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1300" y="626" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">120 ms</text>
+<polyline points="1460,242 1460,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1460" y="626" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">160 ms</text>
+<polyline points="1620,242 1620,610" fill="none" stroke="#e2e6ec" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1620" y="626" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">200 ms</text>
+<text x="930" y="263" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">QUORUM, no read repair</text>
+<rect x="1500" y="246" width="74.9" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1537.5" y="261.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 violation</text>
+<text x="930" y="295" font-size="13" fill="#4b5563" xml:space="preserve">client 1: write v2</text>
+<rect x="1114.6" y="280" width="625.4" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1120.6" y="294" font-size="12" fill="#d97706" xml:space="preserve">v2 (timeout at 1,074 ms)</text>
+<text x="930" y="323" font-size="13" fill="#4b5563" xml:space="preserve">client 2: read</text>
+<rect x="1122.6" y="308" width="7" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1135.6" y="322" font-size="12" fill="#0d9488" xml:space="preserve">v2</text>
+<text x="930" y="351" font-size="13" fill="#4b5563" xml:space="preserve">client 3: read</text>
+<rect x="1129.6" y="336" width="289.9" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1425.5" y="350" font-size="12" fill="#0d9488" xml:space="preserve">v1</text>
+<text x="930" y="403" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">QUORUM, blocking read repair</text>
+<rect x="1500" y="386" width="81.3" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1540.6" y="401.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">linearizable</text>
+<text x="930" y="435" font-size="13" fill="#4b5563" xml:space="preserve">client 1: write v2</text>
+<rect x="1114.6" y="420" width="625.4" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1120.6" y="434" font-size="12" fill="#d97706" xml:space="preserve">v2 (timeout at 1,074 ms)</text>
+<text x="930" y="463" font-size="13" fill="#4b5563" xml:space="preserve">client 2: read</text>
+<rect x="1122.6" y="448" width="9.8" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1138.4" y="462" font-size="12" fill="#0d9488" xml:space="preserve">v2</text>
+<text x="930" y="491" font-size="13" fill="#4b5563" xml:space="preserve">client 3: read</text>
+<rect x="1132.4" y="476" width="586.6" height="20" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1725" y="490" font-size="12" fill="#0d9488" xml:space="preserve">v2</text>
+<text x="930" y="661" font-size="14" fill="#4b5563" xml:space="preserve">Without read repair client 3 reads v1 after client 2 read v2: no order of the operations explains both. Blocking repair</text>
+<text x="930" y="680" font-size="14" fill="#4b5563" xml:space="preserve">writes v2 back to a1 and a2 before client 2's answer. Scripted histories: overlapping write and read: yes, stale read:</text>
+<text x="930" y="699" font-size="14" fill="#4b5563" xml:space="preserve">no, new then old: no, timed-out write seen late: yes.</text>
+<rect x="20" y="800" width="870" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="828" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. CP or AP through a partition (cap.json)</text>
+<text x="40" y="850" font-size="15" fill="#4b5563" xml:space="preserve">likes = 100 and cart = {eggs, milk}; then 2 s of partition: us-east adds 30 likes, eu-west 20</text>
+<text x="40" y="871" font-size="15" fill="#4b5563" xml:space="preserve">(read-modify-write or CRDT increment), and each side edits the cart.</text>
+<text x="40" y="918" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">variant</text>
+<text x="470" y="918" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">available</text>
+<text x="600" y="918" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">likes</text>
+<text x="700" y="918" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">lost</text>
+<text x="720" y="918" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cart after healing</text>
+<polyline points="40,948 60,948" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="952" font-size="13" fill="#1f2937" xml:space="preserve">CP: QUORUM, last writer wins</text>
+<text x="470" y="952" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">59.3%</text>
+<text x="600" y="952" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">130</text>
+<text x="700" y="952" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="720" y="952" font-size="13" fill="#1f2937" xml:space="preserve">apple,eggs</text>
+<polyline points="40,982 60,982" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="986" font-size="13" fill="#1f2937" xml:space="preserve">AP: LOCAL_QUORUM, last writer wins</text>
+<text x="470" y="986" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.0%</text>
+<text x="600" y="986" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">130</text>
+<text x="700" y="986" font-size="13" fill="#dc2626" text-anchor="end" xml:space="preserve">20</text>
+<text x="720" y="986" font-size="13" fill="#1f2937" xml:space="preserve">cheese,milk</text>
+<polyline points="40,1016 60,1016" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="1020" font-size="13" fill="#1f2937" xml:space="preserve">AP: LOCAL_QUORUM, vector clocks</text>
+<text x="470" y="1020" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.0%</text>
+<text x="600" y="1020" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">120 / 130</text>
+<text x="700" y="1020" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">siblings</text>
+<text x="720" y="1020" font-size="13" fill="#1f2937" xml:space="preserve">apple,eggs | cheese,milk</text>
+<polyline points="40,1050 60,1050" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="1054" font-size="13" fill="#1f2937" xml:space="preserve">AP: LOCAL_QUORUM, CRDTs</text>
+<text x="470" y="1054" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">100.0%</text>
+<text x="600" y="1054" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">150</text>
+<text x="700" y="1054" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<text x="720" y="1054" font-size="13" fill="#1f2937" xml:space="preserve">[apple,cheese]</text>
+<text x="40" y="1105" font-size="15" fill="#4b5563" xml:space="preserve">Vector clocks keep both versions; the application must merge. Taking the max loses 20 likes, the sum double</text>
+<text x="40" y="1126" font-size="15" fill="#4b5563" xml:space="preserve">counts 100, a union of carts brings back eggs and milk that were removed. CRDTs merge correctly: every like</text>
+<text x="40" y="1147" font-size="15" fill="#4b5563" xml:space="preserve">counts and a remove wins over what it saw.</text>
+<text x="40" y="1178" font-size="15" fill="#4b5563" xml:space="preserve">No partition needed for LWW to lose data: with a1's clock 50 ms ahead, a write through a0 11.48 ms later is</text>
+<text x="40" y="1199" font-size="15" fill="#4b5563" xml:space="preserve">older by timestamp; reading both returns "first".</text>
+<rect x="910" y="800" width="870" height="480" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="828" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Sessions, sloppy quorum, repair</text>
+<text x="930" y="850" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Session anomalies at ONE (sessions.json): without a token / with one</text>
+<text x="930" y="879" font-size="14" fill="#1f2937" xml:space="preserve">read your writes</text>
+<rect x="1140" y="864" width="124.8" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1202.4" y="879.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 flagged, 0.71 ms</text>
+<rect x="1360" y="864" width="124.8" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1422.4" y="879.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 flagged, 74.1 ms</text>
+<text x="930" y="909" font-size="14" fill="#1f2937" xml:space="preserve">monotonic reads</text>
+<rect x="1140" y="894" width="124.8" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1202.4" y="909.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 flagged, 70.7 ms</text>
+<rect x="1360" y="894" width="132.4" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1426.2" y="909.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 flagged, 77.88 ms</text>
+<text x="930" y="939" font-size="14" fill="#1f2937" xml:space="preserve">causal</text>
+<rect x="1140" y="924" width="117.1" height="22" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1198.6" y="939.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 flagged, 0.6 ms</text>
+<rect x="1360" y="924" width="124.8" height="22" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1422.4" y="939.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 flagged, 73.4 ms</text>
+<text x="930" y="975" font-size="14" fill="#4b5563" xml:space="preserve">Sloppy quorum (sloppy_quorum.json, N = 3, R = W = 2, home replicas cut off): the write succeeds on 2 fallback</text>
+<text x="930" y="994" font-size="14" fill="#4b5563" xml:space="preserve">nodes, yet a QUORUM read on the home side returns v1: R + W &gt; N no longer means overlap. Handed back 2000 ms</text>
+<text x="930" y="1013" font-size="14" fill="#4b5563" xml:space="preserve">after healing.</text>
+<text x="930" y="1047" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Merkle tree: 10,000 keys, 25 differ. Keys left to compare per depth:</text>
+<text x="930" y="1076" font-size="13" fill="#1f2937" xml:space="preserve">depth 4</text>
+<rect x="1030" y="1061" width="293.9" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1331.9" y="1074.5" font-size="12" fill="#4b5563" xml:space="preserve">8,125 keys, 31 hashes compared</text>
+<text x="930" y="1100" font-size="13" fill="#1f2937" xml:space="preserve">depth 8</text>
+<rect x="1030" y="1085" width="230.6" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1268.6" y="1098.5" font-size="12" fill="#4b5563" xml:space="preserve">938 keys, 183 hashes compared</text>
+<text x="930" y="1124" font-size="13" fill="#1f2937" xml:space="preserve">depth 10</text>
+<rect x="1030" y="1109" width="191.1" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1229.1" y="1122.5" font-size="12" fill="#4b5563" xml:space="preserve">244 keys, 281 hashes compared</text>
+<text x="930" y="1148" font-size="13" fill="#1f2937" xml:space="preserve">depth 12</text>
+<rect x="1030" y="1133" width="150.5" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1188.5" y="1146.5" font-size="12" fill="#4b5563" xml:space="preserve">61 keys, 381 hashes compared</text>
+<text x="930" y="1172" font-size="13" fill="#1f2937" xml:space="preserve">depth 16</text>
+<rect x="1030" y="1157" width="70.6" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1108.6" y="1170.5" font-size="12" fill="#4b5563" xml:space="preserve">4 keys, 581 hashes compared</text>
+<text x="930" y="1202" font-size="14" fill="#4b5563" xml:space="preserve">A replica that missed 500 writes: read repair alone fixes the 55 keys that were read (445 stay divergent); with</text>
+<text x="930" y="1221" font-size="14" fill="#4b5563" xml:space="preserve">anti-entropy all converge in 1159 ms. Hints: down 3 s, all 139 delivered; down 8 s, 92 writes past the 5 s window get</text>
+<text x="930" y="1240" font-size="14" fill="#4b5563" xml:space="preserve">no hint.</text>
+<rect x="20" y="1316" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1346" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1329" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">guaranteed / correct</text>
+<rect x="397.4" y="1329" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="439.4" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">can miss / anomaly</text>
+<rect x="643.9" y="1329" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="685.9" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">AP, last writer wins</text>
+<rect x="887.5" y="1329" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="929.5" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">write / CP</text>
+<rect x="1045.7" y="1329" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1087.7" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">read</text>
+<rect x="1158.3" y="1329" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1200.3" y="1346" font-size="18" fill="#4b5563" xml:space="preserve">partition</text>
+</svg>
