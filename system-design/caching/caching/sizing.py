@@ -53,7 +53,7 @@ def keys_for_share(trace: Iterable[Hashable], share: float) -> int:
         running += c
         if running >= target - 1e-9:
             return n
-    return len(counts)  # pragma: no cover - share <= 1 always reaches the total
+    return len(counts)  # share <= 1 always reaches the total
 
 
 class _Fenwick:
@@ -141,7 +141,7 @@ def size_for_target(curve: dict[int, float], target: float) -> int | None:
         if h1 >= target:
             frac = (target - h0) / (h1 - h0) if h1 > h0 else 1.0
             return math.ceil(math.exp(math.log(s0) + frac * (math.log(s1) - math.log(s0))))
-    return None  # pragma: no cover - unreachable, the last point reaches target
+    return None  # unreachable, the last point reaches target
 
 
 def gain_per_doubling(curve: dict[int, float]) -> list[float]:

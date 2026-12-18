@@ -122,7 +122,7 @@ class ShardMap:
         if not 0 <= lo < hi <= self.num_slots:
             raise ValueError("bad slot range")
         owner = [self.shard_for_slot(s) for s in range(self.num_slots)] if self.num_slots <= 65536 else None
-        if owner is None:  # pragma: no cover - not used with the default slot count
+        if owner is None:  # not used with the default slot count
             raise ValueError("slot space too large for this simple implementation")
         owner[lo:hi] = [target] * (hi - lo)
         starts, owners = [0], [owner[0]]

@@ -84,7 +84,7 @@ def run_config(name: str, seed: int) -> tuple[dict, list[Request]]:
     elif name == "open loop, Poisson arrivals":
         reqs = run_open(server, RATE_PER_S, DURATION_MS, seed)
         use_intended, interval = True, None
-    else:  # pragma: no cover
+    else:
         raise ValueError(name)
     clock = FakeClock(0)
     svc = LatencyService(clock, Config(interval_ms=10_000, slots=60))

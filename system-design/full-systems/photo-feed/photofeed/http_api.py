@@ -224,7 +224,7 @@ def _make_handler(service: PhotoService) -> type[BaseHTTPRequestHandler]:
             d = body(raw)
             out = s.rebalance(d.get("add_node") or None)
             return 200, {k: v for k, v in out.items() if k != "moves"} | {"moves": out["moves"][:50]}, {}, {}
-        raise ApiError(404, "unknown_route")  # pragma: no cover - every template is handled above
+        raise ApiError(404, "unknown_route")  # every template is handled above
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"

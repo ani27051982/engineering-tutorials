@@ -67,3 +67,11 @@ def test_publish_is_compare_and_set_on_the_version():
         service.publish(ShardMap.even(["a", "b"]).with_move(0, 10, "d"), expected_version=1)
     assert service.current is v2 and seen == [v2]
     assert [m.version for m in service.history] == [1, 2]
+
+
+def test_moving_slots_in_a_slot_space_above_65536_is_refused():
+    # The simple copy-the-owner-list implementation only supports up to 65,536 slots.
+    m = ShardMap.even(["a", "b"], num_slots=70_000)
+    assert m.shard_for_slot(69_999) == "b"
+    with pytest.raises(ValueError, match="slot space too large"):
+        m.with_move(0, 10, "b")

@@ -66,7 +66,7 @@ class Policy:
     name = "policy"
     metric: str | None = None
 
-    def recommend(self, view: View) -> Recommendation:  # pragma: no cover - interface
+    def recommend(self, view: View) -> Recommendation:  # interface
         raise NotImplementedError
 
 

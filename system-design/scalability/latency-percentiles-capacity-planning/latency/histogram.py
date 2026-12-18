@@ -246,7 +246,7 @@ class LogLinearHistogram:
                 lo, hi = self.bounds(i)
                 mid = (lo + hi) / 2
                 return float(min(max(mid, self.min), self.max))
-        return float(self.max)  # pragma: no cover - ranks never exceed total
+        return float(self.max)  # ranks never exceed total
 
     def percentiles(self, qs: Iterable[float] = (0.5, 0.95, 0.99, 0.999)) -> dict[str, float]:
         """``{"p50": us, "p99.9": us, ...}`` for the given quantiles."""

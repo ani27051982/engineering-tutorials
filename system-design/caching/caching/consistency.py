@@ -205,7 +205,7 @@ class Strategy:
         self.cache.set(key, value)
         return value
 
-    def write(self, key: Hashable, value: Any) -> Step:  # pragma: no cover - abstract
+    def write(self, key: Hashable, value: Any) -> Step:  # abstract
         raise NotImplementedError
         yield
 

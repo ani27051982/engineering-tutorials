@@ -45,10 +45,10 @@ class CollectionIterator(Protocol[T_co]):
 class _PythonProtocol(Generic[T]):
     """Mixin: adapt ``has_next``/``next`` to Python's iterator protocol."""
 
-    def has_next(self) -> bool:  # pragma: no cover - always overridden
+    def has_next(self) -> bool:  # always overridden
         raise NotImplementedError
 
-    def next(self) -> T:  # pragma: no cover - always overridden
+    def next(self) -> T:  # always overridden
         raise NotImplementedError
 
     def __iter__(self) -> Iterator[T]:

@@ -71,7 +71,7 @@ def call_with_retries(
             if on_retry is not None:
                 on_retry(attempt, exc, delay)
             sleep(delay)
-    raise AssertionError("unreachable")  # pragma: no cover
+    raise AssertionError("unreachable")
 
 
 class RetryBudget:

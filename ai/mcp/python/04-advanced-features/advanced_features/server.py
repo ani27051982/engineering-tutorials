@@ -146,7 +146,7 @@ def build_advanced_server(
                 return WaitlistResult(book_id=book_id, status="declined")
             case CancelledElicitation():
                 return WaitlistResult(book_id=book_id, status="cancelled")
-        raise ToolError("unexpected elicitation outcome")  # pragma: no cover
+        raise ToolError("unexpected elicitation outcome")
 
     # ---- progress and logging -------------------------------------------------------
     @mcp.tool()

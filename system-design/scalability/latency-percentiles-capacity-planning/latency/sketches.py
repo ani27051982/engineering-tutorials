@@ -138,7 +138,7 @@ class DDSketch:
             seen += self.bins[i]
             if seen >= rank:
                 return 2 * self.gamma ** i / (self.gamma + 1)
-        return 0.0  # pragma: no cover
+        return 0.0
 
     @property
     def memory_bytes(self) -> int:
@@ -184,7 +184,7 @@ class PrometheusBuckets:
                 upper = self.bounds_us[i]
                 return lower + (upper - lower) * (rank - seen) / c
             seen += c
-        return self.bounds_us[-1]  # pragma: no cover
+        return self.bounds_us[-1]
 
     @property
     def memory_bytes(self) -> int:

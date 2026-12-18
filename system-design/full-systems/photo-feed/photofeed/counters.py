@@ -41,7 +41,7 @@ def approx_display(n: int) -> str:
                 tenth = (n * 10 // size) % 10
                 return f"{whole}.{tenth}{unit}" if tenth else f"{whole}{unit}"
             return f"{whole}{unit}"
-    return str(n)  # pragma: no cover
+    return str(n)
 
 
 class LikeStore:
