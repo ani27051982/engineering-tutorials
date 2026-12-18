@@ -1,0 +1,8 @@
+== 05-chat-memory ==
+window(10):       Your name is Ana. [5 messages kept]
+window(3):        I do not know your name yet. [3 messages kept]
+tokenWindow(40):  I do not know your name yet. [4 messages kept]
+@MemoryId ana:    Your name is Ana.
+@MemoryId ben:    Your name is Ben.
+after restart:    Your name is Ana.
+stored JSON:      [{"text":"You are a friendly assistant that remembers what u...

@@ -1,0 +1,25 @@
+{
+  "plannerPrompts" : [ "The user request is: 'Where is my order A-1001 and what is its total in EUR?'.\nThe last received response is: ''.", "The user request is: 'Where is my order A-1001 and what is its total in EUR?'.\nThe last received response is: 'Order A-1001 is SHIPPED, total 114.90 USD.'.", "The user request is: 'Where is my order A-1001 and what is its total in EUR?'.\nThe last received response is: 'That is 105.71 EUR.'.", "The user request is: 'Where is my order A-1001 and what is its total in EUR?'.\nThe last received response is: 'Hi! Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR. Thanks for riding with Spoke & Chain.'." ],
+  "result" : "Hi! Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR. Thanks for riding with Spoke & Chain.",
+  "steps" : [ {
+    "agent" : "orderLookup",
+    "input" : {
+      "orderId" : "A-1001"
+    },
+    "output" : "Order A-1001 is SHIPPED, total 114.90 USD."
+  }, {
+    "agent" : "currencyConverter",
+    "input" : {
+      "amount" : "114.90",
+      "from" : "USD",
+      "to" : "EUR"
+    },
+    "output" : "That is 105.71 EUR."
+  }, {
+    "agent" : "replyWriter",
+    "input" : {
+      "facts" : "Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR."
+    },
+    "output" : "Hi! Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR. Thanks for riding with Spoke & Chain."
+  } ]
+}

@@ -1,0 +1,13 @@
+== 04-tools ==
+tool specs:     [bookRepair, convert, orderStatus]
+one tool:       That is 92.0.
+parallel:       Your order A-1001: SHIPPED, total 114.90 USD. Your order A-1002: PACKING, total 42.00 USD.
+sequential:     That is 105.71. (2 tool calls)
+tool error:     Sorry, I could not do that (No order with id Z-9999 in table shop.orders)
+sanitised:      Sorry, I could not do that (Tool orderStatus failed: the order was not found.)
+hallucinated:   Sorry, I could not do that (There is no tool called teleportBike.)
+bad arguments:  Sorry, I could not do that (Invalid arguments for orderStatus, send valid JSON.)
+round-trip cap: Something is wrong, exceeded 2 tool calling round trips (maxToolCallingRoundTrips)
+IMMEDIATE:      content=null tool result=REPAIR-321
+manual loop:    4 messages, answer=That is 79.0.
+calls:          [convert(100.0,USD,EUR), orderStatus(A-1001), orderStatus(A-1002), orderStatus(A-1001), convert(114.9,USD,EUR), orderStatus(Z-9999), bookRepair(squeaky brakes)]

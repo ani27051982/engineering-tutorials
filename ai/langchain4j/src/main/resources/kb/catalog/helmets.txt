@@ -1,0 +1,5 @@
+Helmets sold.
+
+The Aero Helmet weighs 260 grams, comes in sizes S, M and L and costs 89.90 EUR.
+
+The Commuter Helmet has an integrated rear light, comes in sizes M and L and costs 59.00 EUR.

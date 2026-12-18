@@ -1,0 +1,48 @@
+[ {
+  "description" : "Books a repair slot for a bike and returns the booking number",
+  "name" : "bookRepair",
+  "parameters" : {
+    "properties" : {
+      "problem" : {
+        "description" : "short description of the problem",
+        "type" : "string"
+      }
+    },
+    "required" : [ "problem" ],
+    "type" : "object"
+  }
+}, {
+  "description" : "Converts an amount of money from one currency to another",
+  "name" : "convert",
+  "parameters" : {
+    "properties" : {
+      "amount" : {
+        "description" : "amount to convert",
+        "type" : "number"
+      },
+      "from" : {
+        "description" : "ISO 4217 code of the source currency, for example USD",
+        "type" : "string"
+      },
+      "to" : {
+        "description" : "ISO 4217 code of the target currency, for example EUR",
+        "type" : "string"
+      }
+    },
+    "required" : [ "amount", "from", "to" ],
+    "type" : "object"
+  }
+}, {
+  "description" : "Looks up the status and total of a customer order",
+  "name" : "orderStatus",
+  "parameters" : {
+    "properties" : {
+      "orderId" : {
+        "description" : "order id, for example A-1001",
+        "type" : "string"
+      }
+    },
+    "required" : [ "orderId" ],
+    "type" : "object"
+  }
+} ]

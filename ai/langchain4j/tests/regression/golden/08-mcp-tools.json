@@ -1,0 +1,31 @@
+[ {
+  "description" : "Quotes the shipping cost of a parcel to a country",
+  "name" : "shipping_quote",
+  "parameters" : {
+    "properties" : {
+      "country" : {
+        "description" : "destination country",
+        "type" : "string"
+      },
+      "weightKg" : {
+        "description" : "parcel weight in kg",
+        "type" : "number"
+      }
+    },
+    "required" : [ "country", "weightKg" ],
+    "type" : "object"
+  }
+}, {
+  "description" : "Returns how many units of a product the warehouse holds",
+  "name" : "stock_level",
+  "parameters" : {
+    "properties" : {
+      "sku" : {
+        "description" : "product SKU, for example AERO-HELMET",
+        "type" : "string"
+      }
+    },
+    "required" : [ "sku" ],
+    "type" : "object"
+  }
+} ]

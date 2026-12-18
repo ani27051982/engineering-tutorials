@@ -1,0 +1,18 @@
+== 06-rag ==
+documents:  4, segments: 8
+ingested:   242 embedding tokens
+Q: How long does standard shipping take?
+A: Standard shipping within the EU takes 3 to 5 working days and costs 4.90 EUR. [shipping.txt#0]
+   source shipping.txt#0 score=0.7309
+   source workshop.txt#1 score=0.6132
+   source shipping.txt#1 score=0.563
+Q: Can I return a worn helmet?
+A: Custom-built wheels and worn helmets cannot be returned, for hygiene and safety reasons. [returns.txt#1]
+   source returns.txt#1 score=0.7357
+   source returns.txt#0 score=0.5962
+Q: Does the warranty cover crash damage?
+A: The warranty does not cover crash damage, wear parts like chains, tyres and brake pads, or bikes used in competition. [warranty.txt#1]
+   source warranty.txt#1 score=0.7739
+   source warranty.txt#0 score=0.65
+Q: Do you sell skateboards?
+A: I could not find that in the shop documents.

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LangChain4j tutorial (ai/langchain4j): nine offline lessons on LangChain4j 1.25.
+
+  Author: Animesh Kumar Dubey
+
+  Build notes:
+  * Java 21 (see .java-version).
+  * Every LangChain4j module comes from the langchain4j-bom, so the stable modules (1.25.0) and the
+    beta modules (agentic, mcp, pgvector: 1.25.0-beta35) always match.
+  * NO model provider is on the classpath. Lessons run against deterministic stand-in models in the
+    package com.tutorials.langchain4j.fakes: no API key, no network.
+  * Tests live under tests/ and are tagged "unit", "integration" or "regression"; the Makefile picks
+    one tag with -Dgroups=<tag>.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorials</groupId>
+  <artifactId>ai-langchain4j</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>LangChain4j 1.25: chat, AI services, tools, memory, RAG, agents, MCP, guardrails (offline)</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <langchain4j.version>1.25.0</langchain4j.version>
+    <postgresql.version>42.7.15</postgresql.version>
+    <junit.version>5.14.5</junit.version>
+    <assertj.version>3.27.7</assertj.version>
+    <!-- Which lesson `mvn exec:java` runs; the Makefile's run-all overrides it per lesson. -->
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Pins every langchain4j-* module: 1.25.0 for stable ones, 1.25.0-beta35 for beta ones. -->
+      <dependency>
+        <groupId>dev.langchain4j</groupId>
+        <artifactId>langchain4j-bom</artifactId>
+        <version>${langchain4j.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- High-level API: AiServices, memory, RAG, document splitters, in-memory store. -->
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j</artifactId>
+    </dependency>
+    <!-- Agentic workflows (sequential, supervisor). Beta. -->
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-agentic</artifactId>
+    </dependency>
+    <!-- MCP client and tool provider. Beta. -->
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-mcp</artifactId>
+    </dependency>
+    <!-- PgVectorEmbeddingStore. Beta. -->
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-pgvector</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Repo convention: tests live in tests/, not src/test/java. -->
+    <testSourceDirectory>tests</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <configuration>
+          <!-- Parameter names in bytecode: AiServices maps {{name}} templates and tool args by name. -->
+          <parameters>true</parameters>
+          <compilerArgs>
+            <arg>-Xlint:all,-processing,-serial,-options</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
+          <!-- Golden files are read relative to the module folder. -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- `make run-all` writes the runtime classpath with it, then starts each demo with java. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

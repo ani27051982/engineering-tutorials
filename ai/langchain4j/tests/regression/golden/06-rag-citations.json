@@ -1,0 +1,46 @@
+{
+  "Can I return a worn helmet?" : {
+    "answer" : "Custom-built wheels and worn helmets cannot be returned, for hygiene and safety reasons. [returns.txt#1]",
+    "citations" : [ {
+      "fileName" : "returns.txt",
+      "index" : 1,
+      "score" : 0.7357
+    }, {
+      "fileName" : "returns.txt",
+      "index" : 0,
+      "score" : 0.5962
+    } ]
+  },
+  "Do you sell skateboards?" : {
+    "answer" : "I could not find that in the shop documents.",
+    "citations" : [ ]
+  },
+  "Does the warranty cover crash damage?" : {
+    "answer" : "The warranty does not cover crash damage, wear parts like chains, tyres and brake pads, or bikes used in competition. [warranty.txt#1]",
+    "citations" : [ {
+      "fileName" : "warranty.txt",
+      "index" : 1,
+      "score" : 0.7739
+    }, {
+      "fileName" : "warranty.txt",
+      "index" : 0,
+      "score" : 0.65
+    } ]
+  },
+  "How long does standard shipping take?" : {
+    "answer" : "Standard shipping within the EU takes 3 to 5 working days and costs 4.90 EUR. [shipping.txt#0]",
+    "citations" : [ {
+      "fileName" : "shipping.txt",
+      "index" : 0,
+      "score" : 0.7309
+    }, {
+      "fileName" : "workshop.txt",
+      "index" : 1,
+      "score" : 0.6132
+    }, {
+      "fileName" : "shipping.txt",
+      "index" : 1,
+      "score" : 0.563
+    } ]
+  }
+}

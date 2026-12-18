@@ -1,0 +1,9 @@
+{
+  "competitor" : "OutputGuardrailException: The guardrail com.tutorials.langchain4j.lesson09_guardrails.OutputGuards$CompetitorGuard failed with this message: Mentions a competitor",
+  "injection" : "InputGuardrailException: The guardrail com.tutorials.langchain4j.lesson09_guardrails.InputGuards$PromptInjectionGuard failed with this message: Blocked: the message looks like a prompt injection",
+  "invented price" : "OK: Please check the current price on the product page.",
+  "out of retries" : "OutputGuardrailException: Output validation failed. The guardrails have reached the maximum number of retries. | Guardrail messages: |  | Invented price 49.99 EUR | ",
+  "passed" : "OK: Our workshop opens at 9:00 from Monday to Saturday.",
+  "pii" : "OK: Noted: My card [CARD] and mail [EMAIL]",
+  "rude" : "OK: That is a good question, we open at 9:00."
+}

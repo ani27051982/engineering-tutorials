@@ -1,0 +1,53 @@
+{
+  "name" : "Ticket",
+  "schema" : {
+    "description" : "A support ticket extracted from one customer email",
+    "properties" : {
+      "category" : {
+        "enum" : [ "ORDER", "REPAIR", "BILLING", "OTHER" ],
+        "type" : "string"
+      },
+      "customer" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ ],
+        "type" : "object"
+      },
+      "items" : {
+        "items" : {
+          "properties" : {
+            "product" : {
+              "type" : "string"
+            },
+            "quantity" : {
+              "type" : "integer"
+            },
+            "unitPrice" : {
+              "type" : "number"
+            }
+          },
+          "required" : [ ],
+          "type" : "object"
+        },
+        "type" : "array"
+      },
+      "priority" : {
+        "description" : "HIGH when the customer is blocked or mentions a deadline",
+        "enum" : [ "LOW", "MEDIUM", "HIGH" ],
+        "type" : "string"
+      },
+      "summary" : {
+        "description" : "one sentence, at most 15 words",
+        "type" : "string"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  }
+}

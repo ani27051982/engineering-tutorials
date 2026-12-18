@@ -1,0 +1,26 @@
+[ {
+  "text" : "You are a friendly assistant that remembers what users tell you.",
+  "type" : "SYSTEM"
+}, {
+  "contents" : [ {
+    "text" : "My name is Ana",
+    "type" : "TEXT"
+  } ],
+  "type" : "USER"
+}, {
+  "attributes" : { },
+  "text" : "Nice to meet you, Ana.",
+  "toolExecutionRequests" : [ ],
+  "type" : "AI"
+}, {
+  "contents" : [ {
+    "text" : "What is my name?",
+    "type" : "TEXT"
+  } ],
+  "type" : "USER"
+}, {
+  "attributes" : { },
+  "text" : "Your name is Ana.",
+  "toolExecutionRequests" : [ ],
+  "type" : "AI"
+} ]

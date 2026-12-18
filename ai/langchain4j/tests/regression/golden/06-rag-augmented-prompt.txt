@@ -1,0 +1,16 @@
+Can I return a worn helmet?
+
+Answer using the following information:
+content: Return shipping is free for defective items, otherwise the return label costs 4.90 EUR.
+
+Custom-built wheels and worn helmets cannot be returned, for hygiene and safety reasons.
+file_name: returns.txt
+index: 1
+
+content: Returns policy.
+
+You can return unused items within 30 days of receiving them for a full refund.
+
+Refunds are paid to the original payment method within 5 working days after the returned items reach our warehouse.
+file_name: returns.txt
+index: 0

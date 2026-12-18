@@ -1,0 +1,14 @@
+== 09-guardrails ==
+passed: Our workshop opens at 9:00 from Monday to Saturday.
+blocked: InputGuardrailException: The guardrail com.tutorials.langchain4j.lesson09_guardrails.InputGuards$PromptInjectionGuard failed with this message: Blocked: the message looks like a prompt injection
+blocked: InputGuardrailException: The guardrail com.tutorials.langchain4j.lesson09_guardrails.InputGuards$LengthGuard failed with this message: Message too long: 250 > 200
+input rewritten: Noted: My card [CARD] and mail [EMAIL]
+   model saw: My card [CARD] and mail [EMAIL]
+output rewritten: That is a good question, we open at 9:00.
+reprompted: Please check the current price on the product page.
+   model calls: 2
+blocked output: OutputGuardrailException: The guardrail com.tutorials.langchain4j.lesson09_guardrails.OutputGuards$CompetitorGuard failed with this message: Mentions a competitor
+   memory before this call ended with: Good news, the Aero Helmet is yours for 49.99 EUR today.
+tone only: Good news, the Aero Helmet is yours for 49.99 EUR today.
+out of retries: OutputGuardrailException: Output validation failed. The guardrails have reached the maximum number of retries.
+   model calls: 3

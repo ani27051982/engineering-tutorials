@@ -1,0 +1,14 @@
+You must answer strictly in the following JSON format: {
+"customer": (type: com.tutorials.langchain4j.lesson03_structuredoutput.TicketModel$Customer: {
+"name": (type: string),
+"email": (type: string)
+}),
+"category": (type: enum, must be one of [ORDER, REPAIR, BILLING, OTHER]),
+"priority": (HIGH when the customer is blocked or mentions a deadline; type: enum, must be one of [LOW, MEDIUM, HIGH]),
+"items": (type: array of com.tutorials.langchain4j.lesson03_structuredoutput.TicketModel$LineItem: {
+"product": (type: string),
+"quantity": (type: integer),
+"unitPrice": (type: double)
+}),
+"summary": (one sentence, at most 15 words; type: string)
+}

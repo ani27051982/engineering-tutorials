@@ -1,0 +1,9 @@
+== 03-structured-output ==
+record:        Ana Lima / ORDER / HIGH / 2 items
+response fmt:  JSON schema=Ticket
+enum:          ORDER
+boolean:       true
+List<String>:  [Aero Helmet, Bottle Cage]
+List<record>:  [LineItem[product=Aero Helmet, quantity=1, unitPrice=89.9], LineItem[product=Bottle Cage, quantity=2, unitPrice=12.5]]
+no schema cap: instructions appended -> You must answer strictly in the following JSON format: {
+no schema cap: List<record> fails with IllegalStateException

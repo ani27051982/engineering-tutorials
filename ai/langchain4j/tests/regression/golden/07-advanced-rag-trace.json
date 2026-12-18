@@ -1,0 +1,17 @@
+[ {
+  "answer" : "Standard shipping within the EU takes 3 to 5 working days and costs 4.90 EUR. [shipping.txt#0]",
+  "question" : "How much time until my package shows up?",
+  "retrievals" : [ "policies <- \"How much days until my ship shows up?\" (3 hits)", "policies <- \"How much takes until my shipping shows up?\" (3 hits)", "policies <- \"How much time until my delivery shows up?\" (2 hits)", "policies <- \"How much time until my package shows up?\" (1 hits)" ]
+}, {
+  "answer" : "A full service costs 129 EUR and adds bearing checks, a wheel true and a chain replacement if needed. [workshop.txt#1]",
+  "question" : "Tell me about the full service.",
+  "retrievals" : [ "policies <- \"Tell me about the full repair.\" (2 hits)", "policies <- \"Tell me about the full service.\" (3 hits)", "policies <- \"Tell me about the full workshop.\" (3 hits)" ]
+}, {
+  "answer" : "A full service costs 129 EUR and adds bearing checks, a wheel true and a chain replacement if needed. [workshop.txt#1]",
+  "question" : "And how much does it cost?",
+  "retrievals" : [ "policies <- \"How much does the full repair price?\" (2 hits)", "policies <- \"How much does the full service cost?\" (3 hits)", "policies <- \"How much does the full workshop costs?\" (3 hits)" ]
+}, {
+  "answer" : "The Aero Helmet weighs 260 grams, comes in sizes S, M and L and costs 89.90 EUR. [helmets.txt#0]",
+  "question" : "How much does the Aero Helmet cost?",
+  "retrievals" : [ "catalog <- \"How much does the Aero Helmet cost?\" (3 hits)", "catalog <- \"How much does the Aero Helmet costs?\" (3 hits)", "catalog <- \"How much does the Aero Helmet price?\" (1 hits)" ]
+} ]

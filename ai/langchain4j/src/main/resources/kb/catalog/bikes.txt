@@ -1,0 +1,5 @@
+Bikes sold.
+
+The Gravel One has a steel frame, 40 mm tyres and a 1x11 drivetrain and costs 1290 EUR.
+
+The City E has a 250 W hub motor, a range of 80 km and a belt drive and costs 2490 EUR.

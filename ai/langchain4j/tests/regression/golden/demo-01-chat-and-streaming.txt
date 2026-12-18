@@ -1,0 +1,13 @@
+== 01-chat-and-streaming ==
+chat(String):        Paris is the capital of France.
+system message:      Arr, Paris is the capital of France. [finish=STOP, tokens=17]
+maxOutputTokens=6:   LangChain4j is a Java library for [finish=LENGTH]
+merged parameters:   model=fake-small temperature=0.0
+streamed partials:   23 -> LangChain4j is a Java library for LLM apps. One ChatModel interface hides each provider. AI services, tools, memory and RAG build on it.
+cancelled after 3:   'LangChain4j is a' complete=false
+listener:            request model=fake-small temperature=0.7 messages=1
+listener:            response finish=STOP tokens=12
+listener:            request model=fake-small temperature=0.7 messages=2
+listener:            response finish=STOP tokens=17
+listener:            request model=fake-small temperature=0.0 messages=1
+listener:            response finish=LENGTH tokens=9

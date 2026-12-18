@@ -1,0 +1,10 @@
+== 02-ai-services ==
+plain service:   Hello! How can I help?
+system template: Spoke & Chain is open Monday to Saturday, 9:00 to 18:00.
+  system sent:   You are the support assistant of Spoke & Chain, a bicycle shop. | Answer in one short sentence and never invent prices.
+translate:       Bonjour
+  user sent:     Translate to French: good morning
+summarize {{it}}: The rear derailleur needs a ...
+-parameters:     niahc
+Result<String>:  Spoke & Chain repairs any bike within three working days. [finish=STOP, tokens=26]
+TokenStream:     11 partials -> Spoke & Chain is open Monday to Saturday, 9:00 to 18:00.

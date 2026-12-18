@@ -1,0 +1,12 @@
+== 08-agents-and-mcp ==
+sequence:   The Aero Helmet, only 89.90 EUR!
+supervisor: Hi! Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR. Thanks for riding with Spoke & Chain.
+   ran orderLookup -> Order A-1001 is SHIPPED, total 114.90 USD.
+   ran currencyConverter -> That is 105.71 EUR.
+   ran replyWriter -> Hi! Order A-1001 is SHIPPED, total 114.90 USD. That is 105.71 EUR. Thanks for riding with Spoke & Chain.
+runaway:    Order A-1002 is PACKING, total 42.00 USD. (after 3 invocations, cap 3)
+mcp tools:  [shipping_quote, stock_level]
+direct:     GLOW-REAR: 52 units in stock
+assistant:  The shop system says: AERO-HELMET: 14 units in stock
+assistant:  The shop system says: Shipping to Norway costs 22.00 EUR
+assistant:  The shop system says: Unknown SKU SKATE-1
