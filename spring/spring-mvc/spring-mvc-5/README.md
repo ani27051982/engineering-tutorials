@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-mvc-spring-mvc-5.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 A small book-catalogue REST API written with **plain Spring Framework 5.3 Web MVC** (no Spring
 Boot). Each feature that Spring 5.x brought to (or made standard in) Web MVC lives in its own
 package, with a runnable example and unit, integration and regression tests.

@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-ai-spring-ai-2.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 The same small Spring Boot app as [`../spring-ai-1`](../spring-ai-1/README.md), a **library
 assistant** for a catalogue of eight classic books, ported to **Spring AI 2.1 on Spring Boot 4.2**.
 Every class has the same name and the same job in both folders, so `diff -r` between them shows the

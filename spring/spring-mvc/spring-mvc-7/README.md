@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-mvc-spring-mvc-7.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 The book-catalogue API of `../spring-mvc-5` and `../spring-mvc-6`, rebuilt with **plain Spring
 Framework 7.1 Web MVC** (no Spring Boot) on Java 21. Each feature that Spring 7.0 or 7.1 added
 lives in its own package with a runnable example and unit, integration and regression tests.

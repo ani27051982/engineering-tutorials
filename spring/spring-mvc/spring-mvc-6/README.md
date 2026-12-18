@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-mvc-spring-mvc-6.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 The book-catalogue API of `../spring-mvc-5`, rebuilt with **plain Spring Framework 6.2 Web MVC**
 (no Spring Boot) on Java 17. Each feature that Spring 6.0, 6.1 or 6.2 added to Web MVC lives in
 its own package, with a runnable example and unit, integration and regression tests.

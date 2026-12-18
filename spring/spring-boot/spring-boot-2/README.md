@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-boot-spring-boot-2.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 A small **book catalogue** REST API that shows what the Spring Boot 2.x line is about. 2.7 is the last
 2.x release: it introduced the auto-configuration imports file that Boot 3 requires, so it is also the
 release to be on before moving to Boot 3.

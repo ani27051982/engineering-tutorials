@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-boot-spring-boot-4.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 The book catalogue from `../spring-boot-3`, moved to the Boot 4 line. Boot 4 runs on Spring
 Framework 7, so the headline features come from both: API versioning and HTTP service groups
 (Framework 7, configured by Boot from properties), Jackson 3, JSpecify null-safety, `@Retryable` in

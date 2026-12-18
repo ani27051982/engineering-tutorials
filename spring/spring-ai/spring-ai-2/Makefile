@@ -8,7 +8,7 @@
 # current behaviour (review the diff before committing).
 MVN ?= mvn -B --no-transfer-progress
 
-.PHONY: test test-unit test-integration test-regression golden run clean
+.PHONY: test test-unit test-integration test-regression golden run clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -30,3 +30,9 @@ run:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage: the JaCoCo agent records every test target above into target/jacoco.exec (they
+# add up); this writes target/site/jacoco/ (index.html, jacoco.xml). CI gates jacoco.xml at 90%.
+#   make test coverage
+coverage:
+	$(MVN) -q jacoco:report

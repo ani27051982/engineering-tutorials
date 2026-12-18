@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-boot-spring-boot-3.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 The book catalogue from `../spring-boot-2`, rebuilt on the Boot 3 line to show what 3.0 to 3.5 added.
 Each feature is a package under `src/main/java/com/tutorials/springboot3/` with tests in `tests/`.
 

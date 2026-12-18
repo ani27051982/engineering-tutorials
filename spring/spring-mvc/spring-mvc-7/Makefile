@@ -15,7 +15,7 @@ DB ?=
 MAIN ?= com.tutorials.springmvc7.database.RepositoryDemo
 DATABASES := h2 postgresql mysql oracle sqlserver
 
-.PHONY: test test-unit test-integration test-regression test-db golden run run-main clean
+.PHONY: test test-unit test-integration test-regression test-db golden run run-main clean coverage
 
 # All three suites, one after the other.
 test: test-unit test-integration test-regression
@@ -54,3 +54,9 @@ run-main:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage: the JaCoCo agent records every test target above into target/jacoco.exec (they
+# add up); this writes target/site/jacoco/ (index.html, jacoco.xml). CI gates jacoco.xml at 90%.
+#   make test coverage
+coverage:
+	$(MVN) -q jacoco:report

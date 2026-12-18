@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring--spring-ai-spring-ai-1.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
+
 One small Spring Boot app, a **library assistant** for a catalogue of eight classic books, that
 uses every headline feature of Spring AI 1.1: the `ChatClient` fluent API, prompt templates,
 structured output, advisors, chat memory, tool calling, embeddings, ETL, RAG and evaluation.
