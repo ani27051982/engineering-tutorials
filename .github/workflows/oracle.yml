@@ -39,8 +39,13 @@ jobs:
   test:
     name: Oracle
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # the last step publishes the coverage badges to the badges branch
     env:
       DBS: oracle
+      # pytest arguments the Makefile adds to every suite: line coverage of the Python code this
+      # workflow is responsible for (the SQL runner and seed generator in tools/ and connect/python/oracle).
+      COV: "--cov=tools --cov=connect/python/oracle --cov-append --cov-report="
     defaults:
       run:
         working-directory: databases
@@ -73,6 +78,24 @@ jobs:
         run: make test-regression PYTHON=python
       - name: Connect lessons (Python, Node.js, Java)
         run: make test-connect PYTHON=python
+      - name: Coverage gate (90%) and badge, Python
+        run: |
+          python -m coverage report
+          python -m coverage xml -o coverage.xml
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml \
+            --name oracle--databases --label "coverage (oracle)" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Coverage gate (90%) and badge, Node.js connect lesson
+        run: |
+          make -C connect/nodejs coverage DBS=oracle
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report connect/nodejs/lcov.info \
+            --name oracle--databases-connect-nodejs --label "coverage (oracle)" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badges
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: oracle
+          BADGE_GROUP_LABEL: "oracle coverage (lowest)"
       - name: Database logs
         if: failure()
         run: docker compose logs --tail 200 oracle

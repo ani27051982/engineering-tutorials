@@ -1,0 +1,7 @@
+# Coverage settings for the database tutorials' Python code (CI: the coverage step of each
+# database workflow). Author: Animesh Kumar Dubey
+#
+# patch = subprocess also measures the scripts the tests start as child processes
+# (tools/make_seed.py --check).
+[run]
+patch = subprocess

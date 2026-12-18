@@ -37,8 +37,13 @@ jobs:
   test:
     name: MongoDB
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # the last step publishes the coverage badges to the badges branch
     env:
       DBS: mongodb
+      # pytest arguments the Makefile adds to every suite: line coverage of the Python code this
+      # workflow is responsible for (the mongodb/ lessons and connect/python/mongodb).
+      COV: "--cov=mongodb --cov=connect/python/mongodb --cov-append --cov-report="
     defaults:
       run:
         working-directory: databases
@@ -71,6 +76,29 @@ jobs:
         run: make test-regression PYTHON=python
       - name: Connect lessons (Python, Node.js, Java)
         run: make test-connect PYTHON=python
+      - name: Coverage gate (90%) and badge, Python
+        run: |
+          python -m coverage report
+          python -m coverage xml -o coverage.xml
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml \
+            --name mongodb--databases --label "coverage (mongodb)" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Coverage gate (90%) and badge, Node.js connect lesson
+        run: |
+          make -C connect/nodejs coverage DBS=mongodb
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report connect/nodejs/lcov.info \
+            --name mongodb--databases-connect-nodejs --label "coverage (mongodb)" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Coverage gate (90%) and badge, Java connect lesson
+        run: |
+          make -C connect/java coverage DB=mongodb
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report connect/java/target/site/jacoco/jacoco.xml \
+            --name mongodb--databases-connect-java --label "coverage (mongodb)" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badges
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: mongodb
+          BADGE_GROUP_LABEL: "mongodb coverage (lowest)"
       - name: Database logs
         if: failure()
         run: docker compose logs --tail 200 mongodb

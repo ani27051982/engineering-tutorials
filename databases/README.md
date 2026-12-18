@@ -8,6 +8,12 @@ Author: Animesh Kumar Dubey
 [![SQL Server](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml)
 [![MongoDB](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
 [![Redis](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
+[![coverage (postgresql)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/postgresql--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/postgresql.yml)
+[![coverage (mysql)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/mysql--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mysql.yml)
+[![coverage (oracle)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/oracle--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/oracle.yml)
+[![coverage (sqlserver)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/sqlserver--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml)
+[![coverage (mongodb)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/mongodb--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
+[![coverage (redis)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/redis--databases.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
 
 Six databases, taught the way the language tutorials are: small lessons, every one runnable
 and tested against the real server in CI.

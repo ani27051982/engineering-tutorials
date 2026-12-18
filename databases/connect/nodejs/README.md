@@ -2,6 +2,13 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage (postgresql)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/postgresql--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/postgresql.yml)
+[![coverage (mysql)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/mysql--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mysql.yml)
+[![coverage (oracle)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/oracle--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/oracle.yml)
+[![coverage (sqlserver)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/sqlserver--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/sqlserver.yml)
+[![coverage (mongodb)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/mongodb--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
+[![coverage (redis)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/redis--databases-connect-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
+
 Six lessons, one per database, each a single ES module you can run with `node <db>.js`.
 They do the same job as the Python lessons in [`../python`](../python) on the same small
 `books` data, so the two languages can be read side by side: settings from environment

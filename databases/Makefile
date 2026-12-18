@@ -10,12 +10,16 @@
 #   make seed                      regenerate sql/seed/*.sql from tools/make_seed.py
 #   make golden                    rewrite the MongoDB/Redis golden outputs (review the diff)
 #   make test-connect              the Java, Python and Node.js connection lessons in connect/
+#   make coverage DB=mysql         unit + integration + regression with line coverage of that
+#                                  database's Python code (coverage.xml; CI gates it at 90%)
 PYTHON ?= python3
 DBS ?= postgresql,mysql,oracle,sqlserver,mongodb,redis
 export DBS
-PYTEST = $(PYTHON) -m pytest
+# Extra pytest arguments, e.g. COV="--cov=redis --cov-append --cov-report=" (what `make coverage` sets).
+COV ?=
+PYTEST = $(PYTHON) -m pytest $(COV)
 
-.PHONY: test test-unit test-integration test-regression run check record seed golden up down test-connect
+.PHONY: test test-unit test-integration test-regression run check record seed golden up down test-connect coverage
 
 test: test-unit test-integration test-regression
 
@@ -59,3 +63,16 @@ test-connect:
 	@test -d connect/nodejs/node_modules || (cd connect/nodejs && npm ci --no-audit --no-fund)
 	$(MAKE) -C connect/nodejs test
 	$(MAKE) -C connect/java test
+
+# The Python code one database workflow is responsible for: the SQL runner and seed generator
+# (tools/) for a SQL database, the lesson scripts for MongoDB and Redis, and that database's
+# connect/python lesson. Run the three suites with coverage, then write coverage.xml.
+cov_paths = $(if $(filter mongodb redis,$(1)),--cov=$(1),--cov=tools) --cov=connect/python/$(1)
+
+coverage:
+	@case "$(DB)" in postgresql|mysql|oracle|sqlserver|mongodb|redis) ;; \
+	  *) echo "usage: make coverage DB=postgresql|mysql|oracle|sqlserver|mongodb|redis" >&2; exit 2;; esac
+	rm -f .coverage .coverage.* coverage.xml
+	$(MAKE) test DBS=$(DB) COV="$(call cov_paths,$(DB)) --cov-append --cov-report="
+	$(PYTHON) -m coverage xml -o coverage.xml
+	$(PYTHON) -m coverage report

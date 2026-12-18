@@ -123,6 +123,11 @@ _TSQL_WHOLE_BATCH = re.compile(
 _DIRECTIVE = re.compile(r"^\s*--\s*(check|show|session|expect-error)(?:(?<=error)\s*$|\s*:\s*)(.*?)\s*$")
 
 
+def _first_line(sql: str, line: int) -> int:
+    """The line a statement starts on: ``line`` is where its text (with leading newlines) began."""
+    return line + sql[: len(sql) - len(sql.lstrip())].count("\n")
+
+
 def _strip_comments(sql: str) -> str:
     """The statement without leading comments and blank lines (for keyword tests)."""
     out = sql
@@ -162,7 +167,7 @@ class _Scanner:
         self.statements.append(
             Statement(
                 sql=body,
-                line=line,
+                line=_first_line(sql, line),
                 check=self.pending.get("check"),
                 unordered=self.pending.get("unordered", False),
                 expect_error=self.pending.get("expect_error", False),
@@ -375,7 +380,7 @@ def _split_simple(batch: str, line: int, session: str = "a") -> list[Statement]:
         if _strip_comments(text).strip():
             out.append(
                 Statement(
-                    text.strip(), ln, pending.get("check"), pending.get("unordered", False),
+                    text.strip(), _first_line(text, ln), pending.get("check"), pending.get("unordered", False),
                     pending.get("expect_error", False), session, pending.get("show"),
                 )
             )

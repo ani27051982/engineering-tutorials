@@ -2,6 +2,8 @@
 # Author: Animesh Kumar Dubey
 # All are pure-Python or ship binary wheels: no database client libraries to install.
 pytest==9.2.0
+pytest-cov==7.1.0   # line coverage for the CI gate (pulls in coverage)
+coverage==7.18.0
 psycopg[binary]==3.3.10
 PyMySQL==1.2.4
 oracledb==26.2.0

@@ -7,11 +7,13 @@
 # so `make test DBS=redis` needs only the Redis container. Unit tests need no database at all.
 # `make golden` rewrites ../../tests/regression/golden/connect-java-*.txt from the current demos
 # (review the diff before committing).
+# `make coverage DB=mongodb` (or redis) writes target/site/jacoco/jacoco.xml for that lesson's
+# package from the coverage the three test targets recorded (CI gates it at 90%).
 MVN ?= mvn -B --no-transfer-progress
 DBS ?= postgresql,mysql,oracle,sqlserver,mongodb,redis
 export DBS
 
-.PHONY: test test-unit test-integration test-regression golden run run-all list-mains clean
+.PHONY: test test-unit test-integration test-regression golden run run-all list-mains clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -68,3 +70,7 @@ list-mains:
 
 clean:
 	$(MVN) -q clean
+
+coverage:
+	@case "$(DB)" in mongodb|redis) ;; *) echo "usage: make coverage DB=mongodb|redis" >&2; exit 2;; esac
+	$(MVN) -q jacoco:report -Dcoverage.include='com/tutorials/connect/$(DB)/*'

@@ -37,6 +37,8 @@
     <mongodb.version>5.17.0</mongodb.version>
     <jedis.version>8.1.0</jedis.version>
     <slf4j.version>2.0.17</slf4j.version>
+    <!-- Classes `mvn jacoco:report` covers; `make coverage DB=<db>` narrows it to one lesson. -->
+    <coverage.include>**/*</coverage.include>
   </properties>
 
   <dependencies>
@@ -73,6 +75,32 @@
   <build>
     <testSourceDirectory>tests</testSourceDirectory>
     <plugins>
+      <!-- JaCoCo: line coverage of src/main across the unit, integration and regression runs
+           (the agent appends to target/jacoco.exec). `make coverage DB=mongodb` writes the report
+           for one database's lesson (-Dcoverage.include picks its package), which CI checks
+           against 90%. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.14</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <!-- `mvn jacoco:report` from the command line runs this execution. -->
+          <execution>
+            <id>default-cli</id>
+            <configuration>
+              <includes>
+                <include>${coverage.include}</include>
+              </includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

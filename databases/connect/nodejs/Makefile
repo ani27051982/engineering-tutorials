@@ -8,6 +8,7 @@
 #   make run DB=oracle                one lesson's walkthrough (node oracle.js)
 #   make run-all                      every lesson in DBS, stops at the first failure
 #   make golden DBS=mysql             rewrite ../../tests/regression/golden/connect-nodejs-mysql.txt
+#   make coverage DBS=mysql           the three suites once, with line coverage of mysql.js and books.js (lcov.info)
 #
 # The test globs are left to the shell (unquoted), so they work on Node 20 as well as 22.
 # --test-concurrency=1: integration and regression files share one namespace per database, so
@@ -17,7 +18,7 @@ DBS ?= postgresql,mysql,oracle,sqlserver,mongodb,redis
 export DBS
 comma := ,
 
-.PHONY: test test-unit test-integration test-regression golden run run-all
+.PHONY: test test-unit test-integration test-regression golden run run-all coverage
 
 test: test-unit test-integration test-regression
 
@@ -39,3 +40,12 @@ run:
 
 run-all:
 	@set -e; for db in $(subst $(comma), ,$(DBS)); do echo "==> $$db"; $(NODE) $$db.js; done
+
+# Line coverage of the lessons for the databases in DBS (and books.js, which they share): the three
+# suites in one node --test run, written to lcov.info (CI gates it at 90%).
+coverage:
+	$(NODE) --test --test-concurrency=1 --experimental-test-coverage \
+	  $(foreach db,$(subst $(comma), ,$(DBS)),--test-coverage-include=$(db).js) --test-coverage-include=books.js \
+	  --test-reporter=spec --test-reporter-destination=stdout \
+	  --test-reporter=lcov --test-reporter-destination=lcov.info \
+	  tests/unit/*.test.js tests/integration/*.test.js tests/regression/*.test.js

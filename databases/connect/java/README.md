@@ -2,6 +2,9 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage (mongodb)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/mongodb--databases-connect-java.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/mongodb.yml)
+[![coverage (redis)](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/redis--databases-connect-java.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
+
 A Maven module (Java 21) with two lessons: the MongoDB Java sync driver and Jedis for
 Redis. Each class has a `demo(PrintStream)` that prints a deterministic walkthrough and a
 `main` that runs it, like every runnable file in this repository. SQL databases from Java
