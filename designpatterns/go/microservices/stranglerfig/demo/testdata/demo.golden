@@ -1,0 +1,13 @@
+== Strangler fig ==
+Shadow(/invoices); Routes() -> [/invoices=shadow]
+GET /invoices/1 -> Route legacy; answered by legacy: 200 "data for /invoices/1"
+GET /invoices/2 -> Route legacy; answered by legacy: 200 "data for /invoices/2"
+Mismatches() -> ["GET /invoices/2 legacy=200:data for /invoices/2 modern=500:nil pointer"]
+Migrate(/invoices, /users); Routes() -> [/invoices=migrated /users=migrated]
+GET /invoices/1 -> Route modern; answered by modern: 200 "data for /invoices/1"
+GET /users/7 -> Route modern; answered by modern: 200 "data for /users/7"
+GET /usersettings -> Route legacy; answered by legacy: 200 "data for /usersettings"
+Rollback(/users) -> Route(/users/7) = legacy
+Rollback(/catalog) -> error: stranglerfig: prefix is not migrated or shadowed: "/catalog"
+Migrate(/invoices again) -> error: stranglerfig: prefix is already routed in that mode: /invoices is migrated
+Shadow(reports) -> error: stranglerfig: prefix must start with / and not end with / (except "/"): "reports"

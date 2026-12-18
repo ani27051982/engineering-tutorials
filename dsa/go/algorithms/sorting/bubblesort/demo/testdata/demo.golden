@@ -1,0 +1,7 @@
+== Bubble sort ==
+bubbleSort([5 1 4 2 8]) -> [1 2 4 5 8] (input still [5 1 4 2 8])
+bubbleSort([1 2 3 4 5]) -> [1 2 3 4 5] (one pass, no swaps)
+bubbleSort(strings) -> [apple fig pear]
+bubbleSort([]) -> [] (empty input)
+bubbleSortFunc by age -> [{Bo 25} {Di 25} {Ana 30} {Cy 30}] (stable: Bo before Di, Ana before Cy)
+errors -> none: sorting cannot fail, every input has a sorted order

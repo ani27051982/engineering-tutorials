@@ -1,0 +1,11 @@
+== Binary search on the answer ==
+intSqrt(0) -> 0
+intSqrt(15) -> 3
+intSqrt(16) -> 4
+intSqrt(1000000) -> 1000
+minEatingSpeed([3 6 7 11], h=8) -> 4 bananas/hour
+minEatingSpeed([3 6 7 11], h=4) -> 11 (one hour per pile: the largest pile)
+shipWithinDays([1 2 3 4 5 6 7 8 9 10], days=5) -> capacity 15
+shipWithinDays(..., days=1) -> capacity 55 (the total)
+intSqrt(-4) -> error: negative input
+minEatingSpeed([3 6 7 11], h=3) -> error: fewer hours than piles: 3 hours for 4 piles

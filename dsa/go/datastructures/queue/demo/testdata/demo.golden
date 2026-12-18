@@ -1,0 +1,13 @@
+== Queue ==
+enqueue a, b, c -> size 3
+peek -> a
+dequeue -> a (size 2)
+enqueue d, e then drain -> [b c d e] (first in, first out)
+dequeue on empty queue -> error: queue is empty
+
+== Deque ==
+pushBack 2, 3; pushFront 1, 0 -> [0 1 2 3] (capacity 4)
+pushBack 4 -> [0 1 2 3 4] (capacity 8)
+popFront -> 0, popBack -> 4, deque [1 2 3]
+get(1) -> 2
+get(5) -> error: index out of range: index 5, size 3

@@ -1,0 +1,10 @@
+== Binary tree ==
+fromLevelOrder [1 2 3 4 null 5 6] -> size 6, height 3
+preOrder -> [1 2 4 3 5 6], inOrder -> [4 2 1 5 3 6], postOrder -> [4 2 5 6 3 1]
+iterative pre/in/post -> [1 2 4 3 5 6] [4 2 1 5 3 6] [4 2 5 6 3 1]
+levelOrder -> [[1] [2 3] [4 5 6]]
+lca(4, 2) -> 2, lca(4, 6) -> 1
+mirror -> levelOrder [[1] [3 2] [6 5 4]], toLevelOrder [1 3 2 6 5 null 4]
+fromLevelOrder [] -> size 0, levelOrder []
+lca(4, 42) -> error: value not in tree: 42
+fromLevelOrder [null 1] -> error: invalid level-order list: value 1 has no parent

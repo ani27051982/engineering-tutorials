@@ -1,0 +1,14 @@
+== Feature flags ==
+qa-1                         -> true  (allowlist)
+vip-9 in DE                  -> false (denylist)
+u-1 in DE                    -> true  (rule)
+u-1 in FR                    -> false (default)
+SetRollout(10) -> 11 of 100 users enabled
+SetRollout(50) -> 47 of 100 users enabled
+Kill(); qa-1                 -> false (kill_switch)
+Enable(); qa-1               -> true  (allowlist)
+zero-value FlagDefinition    -> false (kill_switch)
+Evaluate(missing, default true) -> true (unknown_flag)
+Define(new-checkout again) -> error: featureflags: flag already exists: "new-checkout"
+SetRollout(150) -> error: featureflags: rollout percent must be in 0..100: 150
+Kill(missing) -> error: featureflags: unknown flag: "missing"

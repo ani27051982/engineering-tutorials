@@ -1,0 +1,6 @@
+== Merge sort ==
+mergeSort([38 27 43 3 9 82 10]) -> [3 9 10 27 38 43 82]
+mergeSort([5 4 3 2 1]) -> [1 2 3 4 5] (reverse order is no worse)
+mergeSortFunc by priority -> [{test 1} {lint 1} {deploy 2} {docs 2}] (stable)
+mergeSort([]) -> [] (empty input)
+errors -> none: sorting cannot fail, every input has a sorted order

@@ -1,0 +1,5 @@
+== Connected components ==
+components(n=6, [[0 1] [1 2] [3 4]]) -> [[0 1 2] [3 4] [5]] (5 is alone)
+components(n=3, no edges) -> [[0] [1] [2]]
+components(n=0) -> [] (empty graph)
+components(n=3, [[0 1 2 3]]) -> error: edge must be [u, v] or [u, v, w]: edge 0 is [0 1 2 3]

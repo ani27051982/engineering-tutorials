@@ -1,0 +1,7 @@
+== API composition ==
+all services up -> user Ada, 4 items, total 2950 cents, recs [INK BOOKMARK], errors []
+recommendations down -> user Ada, 4 items, total 2950 cents, recs [], errors [recommendations]
+unknown user -> error: apicomposition: required part "user" failed: user u2 not found
+errors.As(*CompositionError) -> part "user"
+Composer -> values map[price:999], failures [{Part:stock Message:inventory slow}]
+AddPart(price again) -> error: apicomposition: duplicate part: "price"

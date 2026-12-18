@@ -1,0 +1,12 @@
+== State ==
+NewOrder(A-1) -> NEW
+Apply(pay) -> PAID (err <nil>)
+Apply(ship) -> SHIPPED (err <nil>)
+Cancel() -> error: state: cannot cancel an order that is SHIPPED; still SHIPPED
+errors.As(*TransitionError) -> from SHIPPED, event cancel; errors.Is(ErrInvalidTransition) -> true
+Deliver() -> DELIVERED
+Pay() on a delivered order -> error: state: cannot pay an order that is DELIVERED
+Restore(saved) -> SHIPPED
+NewOrder(B-2).Cancel() -> CANCELLED; Pay() -> error: state: cannot pay an order that is CANCELLED
+Apply(refund) -> error: state: unknown event: "refund"
+Restore(zero Memento) -> error: state: invalid memento

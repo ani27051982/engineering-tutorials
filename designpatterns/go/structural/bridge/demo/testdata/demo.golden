@@ -1,0 +1,9 @@
+== Bridge ==
+VolumeUp while off -> Radio: off, volume 20, channel 1
+TogglePower, VolumeUp -> Radio: on, volume 30, channel 1
+ChannelDown from 1 -> Radio: on, volume 30, channel 5 (wraps to 5)
+AdvancedRemote(Tv): TogglePower, Tune(42), VolumeUp -> Tv: on, volume 40, channel 42
+Mute -> Tv: on, volume 0, channel 42
+VolumeUp x12 -> Tv: on, volume 100, channel 42 (clamped at 100)
+Tune(150) -> error: bridge: no such channel: Tv has no channel 150 (1..99)
+Radio Tune(9) -> error: bridge: no such channel: Radio has no channel 9 (1..5)

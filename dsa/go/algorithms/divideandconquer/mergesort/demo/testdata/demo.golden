@@ -1,0 +1,7 @@
+== Merge sort with inversion count ==
+countInversions([2 4 1 3 5]) -> sorted [1 2 3 4 5], inversions 3
+countInversions([1 2 3 4]) -> sorted [1 2 3 4], inversions 0
+countInversions([4 3 2 1]) -> sorted [1 2 3 4], inversions 6
+countInversions([3 3 1]) -> sorted [1 3 3], inversions 2
+countInversions([]) -> sorted [], inversions 0
+errors -> none: every slice has an inversion count

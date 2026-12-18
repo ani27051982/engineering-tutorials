@@ -1,0 +1,7 @@
+== Minimum window substring ==
+minWindow("ADOBECODEBANC", "ABC") -> "BANC"
+minWindow("aaflslflsldkalskaaa", "aaa") -> "aaa"
+minWindow("a", "aa") -> ""
+minWindow("abc", "C") -> ""
+minWindow("abc", "") -> ""
+errors -> none: no window is the empty string

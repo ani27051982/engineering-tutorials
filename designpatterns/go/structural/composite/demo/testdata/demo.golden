@@ -1,0 +1,16 @@
+== Composite ==
+Listing() ->
+  project/ (2300 B)
+    README.md (300 B)
+    src/ (2000 B)
+      main.go (1200 B)
+      util.go (800 B)
+root Size() -> 2300 B, FileCount() -> 3
+FindByExtension(go) -> [project/src/main.go project/src/util.go]
+readme Size() -> 300 B, FileCount() -> 1, FindByExtension(go) -> []
+readme.Add -> error: composite: not a directory: README.md
+src.Add(root) -> error: composite: a directory cannot contain itself: project into src
+other.Add(main.go) -> error: composite: node already has a parent: main.go
+src.Add(second main.go) -> error: composite: duplicate name in directory: src/main.go
+NewFile(a/b) -> error: composite: invalid node name: "a/b"
+NewFile(big.bin, -1) -> error: composite: negative file size: big.bin has -1 bytes

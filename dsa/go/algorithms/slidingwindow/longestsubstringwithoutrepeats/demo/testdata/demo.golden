@@ -1,0 +1,7 @@
+== Longest substring without repeats ==
+longestSubstring("abcabcbb") -> "abc" (length 3)
+longestSubstring("bbbbb") -> "b" (length 1)
+longestSubstring("pwwkew") -> "wke" (length 3)
+longestSubstring("abba") -> "ab" (length 2)
+longestSubstring("") -> "" (length 0)
+errors -> none: the empty string gives an empty answer

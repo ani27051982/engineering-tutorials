@@ -1,0 +1,7 @@
+== Knuth-Morris-Pratt ==
+prefixFunction(aabaaab) -> [0 1 0 1 2 2 3]
+prefixFunction(abcd) -> [0 0 0 0] (no borders)
+kmpSearch(ababcabcabababd, ababd) -> [10]
+kmpSearch(aaaaa, aaa) -> [0 1 2] (overlapping)
+kmpSearch(abc, d) -> []
+kmpSearch(abc, "") -> error: pattern must not be empty

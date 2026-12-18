@@ -1,5 +1,7 @@
 # Data structures and algorithms in Go
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--dsa-go.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Small Go packages with doc comments, a runnable example, a runnable demo
 (`demo/main.go`), unit tests and a README each. The same lessons exist in
 Java, Python, Node.js, Rust and R under `dsa/<language>/` with identical

@@ -1,0 +1,17 @@
+== Hash table: separate chaining ==
+put 1, 9, 17 (same bucket mod 8) -> keys [1 9 17] (size 3, capacity 8)
+get(9) -> 900
+put(9, 999) -> new key? false, get(9) -> 999
+remove(1) -> true, contains(17) -> true (still reachable after removal)
+put 20..25 -> size 8, capacity 16
+remove(42) missing -> false
+get(42) -> error: key not found: 42
+
+== Hash table: linear probing ==
+put 1, 9, 17 (same bucket mod 8) -> keys [1 9 17] (size 3, capacity 8)
+get(9) -> 900
+put(9, 999) -> new key? false, get(9) -> 999
+remove(1) -> true, contains(17) -> true (still reachable after removal)
+put 20..25 -> size 8, capacity 16
+remove(42) missing -> false
+get(42) -> error: key not found: 42

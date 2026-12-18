@@ -1,0 +1,7 @@
+== Facade ==
+start -> stock 3, ada balance 4000, active shipments 0
+PlaceOrder(ada, BOOK x2) -> {TotalCents:3000 TransactionID:tx-1 TrackingID:ship-1} err <nil>; stock 1, ada balance 1000, active shipments 1
+PlaceOrder(ada, BOOK x1, balance too low) -> error: place order: facade: insufficient funds: ada has 1000, needs 1500; stock 1, ada balance 1000, active shipments 1
+PlaceOrder(blank address) -> error: place order: facade: invalid shipping address; stock 1, ada balance 6000, active shipments 1
+PlaceOrder(BOOK x5) -> error: place order: facade: out of stock: "BOOK" has 1, want 5
+PlaceOrder(PEN) -> error: place order: facade: unknown sku: "PEN"

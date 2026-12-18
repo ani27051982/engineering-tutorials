@@ -1,0 +1,7 @@
+== Interpolation search ==
+interpolationSearch([1000 1010 1020 1030 1040 1050 1060], 1050) -> 5
+interpolationSearch(ids, 1000) -> 0 (first element)
+interpolationSearch([7 7 7], 7) -> 0 (leftmost, no division by zero)
+interpolationSearch([1 2 3 4 5 1000000], 5) -> 4 (skewed values need more probes)
+interpolationSearch([], 1) -> -1 (empty slice)
+interpolationSearch(ids, 1055) -> -1 (absent is -1, not an error)

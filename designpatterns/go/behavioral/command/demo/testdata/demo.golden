@@ -1,0 +1,13 @@
+== Command ==
+Append("Hello") -> "Hello"
+Append(", world") -> "Hello, world"
+Delete(5) -> "Hello, "
+Undo() -> "Hello, world"
+Undo() -> "Hello"
+Redo() -> "Hello, world"
+Append("!") -> "Hello, world!"
+Redo() (stack cleared) -> "Hello, world!"
+History on a raw TextBuffer: Append(abc), Delete(10) -> ""; CanUndo true
+Undo() -> "abc"; CanRedo true
+fresh editor Undo() -> err <nil>, text ""
+Delete(-1) -> error: command: count must be >= 0: -1

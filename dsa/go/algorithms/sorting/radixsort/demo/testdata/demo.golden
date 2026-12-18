@@ -1,0 +1,6 @@
+== Radix sort ==
+radixSort([170 45 75 90 802 24 2 66]) -> [2 24 45 66 75 90 170 802]
+radixSort([-15 3 -2 40]) -> [-15 -2 3 40] (negatives)
+radixSortByKey by cents -> [{d 5} {b 99} {a 1250} {c 1250}] (stable)
+radixSort([]) -> [] (empty input)
+errors -> none: sorting cannot fail, every input has a sorted order

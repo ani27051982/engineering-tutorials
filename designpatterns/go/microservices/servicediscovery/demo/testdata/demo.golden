@@ -1,0 +1,10 @@
+== Service discovery ==
+NextInstance x4 (round robin) -> [orders-1 orders-2 orders-3 orders-1]
+t=30s HealthyInstances -> 2 (orders-3 missed its heartbeat)
+NextInstance x2 -> [orders-1 orders-2]
+EvictExpired() -> removed 1
+late Heartbeat(orders-1) -> error: servicediscovery: unknown instance: orders/orders-1 expired; register again
+t=90s NextInstance -> error: servicediscovery: no healthy instance: every instance of "orders" has expired
+Deregister(orders-2) -> true
+NextInstance(payments) -> error: servicediscovery: unknown service: "payments"
+Register(blank id) -> error: servicediscovery: invalid argument: service, instance id and address must not be blank

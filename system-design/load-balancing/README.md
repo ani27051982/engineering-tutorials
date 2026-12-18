@@ -1,5 +1,7 @@
 # Load balancing (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-load-balancing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 A load balancer sits in front of a pool of identical servers and decides,
 for every request, which server handles it. It is how you scale out
 horizontally and how you survive one server dying. This lesson builds five

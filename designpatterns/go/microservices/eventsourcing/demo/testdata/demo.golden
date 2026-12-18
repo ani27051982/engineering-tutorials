@@ -1,0 +1,12 @@
+== Event sourcing ==
+open, deposit 10000, withdraw 2500 -> version 3, balance 7500
+History(acc-1) -> [AccountOpened MoneyDeposited MoneyWithdrawn]
+Replay(first 2 events) -> balance 10000 at version 2
+two withdrawals from version 3 -> first err <nil>; second error: stream acc-1: expected version 3, actual 4; balance 2500
+errors.Is(second, ErrConcurrencyConflict) -> true
+Withdraw(9999) -> error: eventsourcing: account rule broken: insufficient funds: balance 2500, requested 9999
+CloseAccount with money left -> error: eventsourcing: account rule broken: withdraw the balance before closing
+withdraw the rest, CloseAccount -> history [AccountOpened MoneyDeposited MoneyWithdrawn MoneyWithdrawn MoneyWithdrawn AccountClosed]
+Deposit on closed account -> error: eventsourcing: account rule broken: account is closed: acc-1
+Balance(acc-404) -> error: eventsourcing: account rule broken: unknown account: acc-404
+ReadAll(0) -> 6 events across all streams

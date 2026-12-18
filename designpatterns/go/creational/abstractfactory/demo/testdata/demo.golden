@@ -1,0 +1,9 @@
+== Abstract factory ==
+Themes() -> [dark light]
+LoginDialog(dark).Render() -> [[Dark Checkbox: _ Remember me] [Dark Button: Log in] [Dark Button: Cancel]]
+ToggleRemember() -> [[Dark Checkbox: x Remember me] [Dark Button: Log in] [Dark Button: Cancel]]
+LoginDialog(light).Render() -> [[Light Checkbox: _ Remember me] [Light Button: Log in] [Light Button: Cancel]]
+ToggleRemember() -> [[Light Checkbox: x Remember me] [Light Button: Log in] [Light Button: Cancel]]
+FactoryFor("  Dark ") -> dark factory; button [Dark Button: OK], checkbox [Dark Checkbox: x Subscribe]
+FactoryFor(neon) -> error: abstractfactory: unknown theme: "neon" (known: dark, light)
+CreateButton(blank) -> error: abstractfactory: blank widget label: "   "

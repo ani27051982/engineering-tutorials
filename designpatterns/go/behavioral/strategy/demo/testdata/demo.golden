@@ -1,0 +1,10 @@
+== Strategy ==
+regular    Quote(250, 12) -> 3000 cents
+percentage Quote(250, 12) -> 2550 cents
+bulk       Quote(250, 12) -> 2640 cents
+bulk       Quote(250, 9) -> 2250 cents (below threshold 10)
+FromConfig(percentage, 50%).Total(250, 12) -> 1500 cents
+FromConfig(bulk, no discount) -> error: strategy: invalid parameter: bulk needs "discount_cents"
+NewPercentage(120) -> error: strategy: invalid parameter: percent 120 not in 0..100
+FromConfig(bogo) -> error: strategy: unknown strategy: "bogo"
+Quote(-1, 2) -> error: strategy: price and quantity must be >= 0

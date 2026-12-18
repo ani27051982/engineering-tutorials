@@ -1,0 +1,6 @@
+== Sieve of Eratosthenes ==
+sieve(30) -> [2 3 5 7 11 13 17 19 23 29]
+sieve(2) -> [2] (2 is the first prime)
+sieve(100000) -> 9592 primes, the last is 99991
+sieve(1) -> [], sieve(-5) -> [] (no primes below 2)
+errors -> none: n < 2 gives an empty list

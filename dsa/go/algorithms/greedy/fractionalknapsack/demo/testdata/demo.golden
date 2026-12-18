@@ -1,0 +1,7 @@
+== Fractional knapsack ==
+fractionalKnapsack(weights [10 20 30], values [60 100 120], capacity 50) -> 240.00
+  (the 0/1 knapsack on the same items gives 220: splitting items pays off)
+fractionalKnapsack(capacity 100) -> 280.00 (everything fits)
+fractionalKnapsack(capacity 0) -> 0.00
+fractionalKnapsack(weights [0]) -> error: weights must be positive: weights[0] = 0
+fractionalKnapsack(capacity -5) -> error: capacity must be non-negative: -5

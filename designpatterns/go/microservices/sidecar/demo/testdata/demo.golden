@@ -1,0 +1,11 @@
+== Sidecar ==
+GET /orders -> 200 auth="Bearer platform-secret" id="req-1" (app calls 2)
+GET /orders -> 200 auth="Bearer platform-secret" id="trace-7" (app calls 1)
+POST /payments -> 502 app error: connection reset (app calls 1)
+GET /orders -> 200 auth="" id="req-3" (app calls 1)
+metrics GET /orders    -> count 3, errors 0
+metrics POST /payments -> count 1, errors 1
+log -> req-1 GET /orders -> 200 attempts=2
+log -> trace-7 GET /orders -> 200 attempts=1
+log -> req-2 POST /payments -> 502 attempts=1
+log -> req-3 GET /orders -> 200 attempts=1

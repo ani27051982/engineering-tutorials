@@ -1,0 +1,6 @@
+== Linear search ==
+linearSearch([7 3 9 3 1], 9) -> 2
+linearSearch([7 3 9 3 1], 3) -> 1 (first of two matches)
+linearSearch([kim ana lee], lee) -> 2
+linearSearch([], 1) -> -1 (empty slice)
+linearSearch([7 3 9 3 1], 42) -> -1 (absent is -1, not an error)

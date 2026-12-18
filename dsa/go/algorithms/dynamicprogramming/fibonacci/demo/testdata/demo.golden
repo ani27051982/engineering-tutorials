@@ -1,0 +1,9 @@
+== Fibonacci ==
+fib(0) -> memo 0, bottom-up 0
+fib(1) -> memo 1, bottom-up 1
+fib(2) -> memo 1, bottom-up 1
+fib(10) -> memo 55, bottom-up 55
+fib(50) -> memo 12586269025, bottom-up 12586269025
+fib(92) -> 7540113804746346429 (the largest that fits in int64)
+fib(93) -> error: result does not fit in int64: n = 93 > 92
+fib(-1) -> error: input must be non-negative: n = -1

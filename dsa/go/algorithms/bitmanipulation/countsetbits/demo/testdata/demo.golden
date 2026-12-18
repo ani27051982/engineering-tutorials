@@ -1,0 +1,9 @@
+== Count set bits ==
+countSetBits(0 = 0) -> 0
+countSetBits(1 = 1) -> 1
+countSetBits(7 = 111) -> 3
+countSetBits(8 = 1000) -> 1
+countSetBits(255 = 11111111) -> 8
+countSetBits(2147483647 = 1111111111111111111111111111111) -> 31
+countSetBits(-1) -> error: n must be in [0, 2^31): -1
+countSetBits(2^31) -> error: n must be in [0, 2^31): 2147483648

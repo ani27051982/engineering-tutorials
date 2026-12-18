@@ -1,0 +1,6 @@
+== 0/1 knapsack ==
+knapsack(weights [1 3 4 5], values [1 4 5 7], capacity 7) -> 9 (items of weight 3 + 4)
+knapsack(weights [10 20 30], values [60 100 120], capacity 50) -> 220
+knapsack(capacity 0) -> 0 (nothing fits)
+knapsack(weights [1 2], values [3]) -> error: weights and values must have the same length: 2 weights, 1 values
+knapsack(capacity -1) -> error: input must be non-negative: capacity = -1

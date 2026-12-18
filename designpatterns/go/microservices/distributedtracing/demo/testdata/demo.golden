@@ -1,0 +1,14 @@
+== Distributed tracing ==
+outgoing traceparent: 00-00000000000000000000000000000001-0000000000000001-01
+all spans share trace 00000000000000000000000000000001: true
+Render() ->
+  gateway:GET /checkout 35ms
+    orders:POST /orders 31ms
+      orders:SELECT stock 4ms
+      payments:POST /charge 22ms ERROR
+CriticalPath() -> [gateway:GET /checkout orders:POST /orders payments:POST /charge]
+bad traceparent -> new trace true, parent ""
+ParseTraceparent(all-zero trace id) -> ok false
+root.End() again -> error: distributedtracing: span already ended: "GET /checkout"
+SetAttribute after End -> error: distributedtracing: span already ended: "GET /checkout"
+BuildTrace(no spans) -> error: distributedtracing: spans do not form a trace: no spans

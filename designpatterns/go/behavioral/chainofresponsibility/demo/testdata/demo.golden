@@ -1,0 +1,10 @@
+== Chain of responsibility ==
+default Approve(50000) -> TeamLead (approved true, path [TeamLead])
+default Approve(100000) -> TeamLead (approved true, path [TeamLead])
+default Approve(300000) -> Manager (approved true, path [TeamLead Manager])
+default Approve(1500000) -> Director (approved true, path [TeamLead Manager Director])
+default Approve(5000000) -> rejected (approved false, path [TeamLead Manager Director])
+from Manager Approve(50000) -> Manager (approved true, path [Manager])
+lead->director Approve(300000) -> Director (approved true, path [TeamLead Director])
+default Approve(0) -> TeamLead (approved true, path [TeamLead])
+default Approve(-1) -> error: chainofresponsibility: amount must not be negative: -1

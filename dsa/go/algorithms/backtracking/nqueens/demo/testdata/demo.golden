@@ -1,0 +1,12 @@
+== N-Queens ==
+nQueensSolutions(4) -> [[1 3 0 2] [2 0 3 1]] (column of the queen in each row)
+  .Q..
+  ...Q
+  Q...
+  ..Q.
+nQueensCount(1) -> 1
+nQueensCount(2) -> 0
+nQueensCount(3) -> 0
+nQueensCount(6) -> 4
+nQueensCount(8) -> 92
+nQueensCount(-1) -> error: n must be non-negative: -1

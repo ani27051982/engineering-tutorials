@@ -1,0 +1,8 @@
+== Manacher ==
+manacher("babad") -> "bab"
+manacher("cbbd") -> "bb"
+manacher("forgeeksskeegfor") -> "geeksskeeg"
+manacher("abc") -> "a"
+manacher("Aa") -> "A"
+manacher("") -> ""
+errors -> none: the empty string gives an empty answer

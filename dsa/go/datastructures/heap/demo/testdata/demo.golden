@@ -1,0 +1,17 @@
+== Min-heap ==
+push 5, 3, 8, 1, 9, 2 -> peek 1 (size 6)
+pop -> 1
+drain -> [2 3 5 8 9]
+pop on empty heap -> error: heap is empty
+
+== Max-heap ==
+heapify [4 10 3 5 1] -> peek 10
+drain -> [10 5 4 3 1]
+
+== Priority queue ==
+push (2 write tests), (1 fix outage), (2 review PR), (3 lunch) -> size 4
+pop -> priority 1: fix outage
+pop -> priority 2: write tests
+pop -> priority 2: review PR
+pop -> priority 3: lunch
+peek on empty queue -> error: heap is empty

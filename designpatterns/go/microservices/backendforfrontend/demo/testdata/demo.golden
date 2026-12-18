@@ -1,0 +1,10 @@
+== Backend for frontend ==
+mobile ProductList(1) -> {"items":[{"id":"p1","name":"Pen","price_cents":150,"thumbnail_url":"https://img/p1.png?w=200"},{"id":"p2","name":"Notebook","price_cents":320,"thumbnail_url":"https://img/p2.png?w=200"}],"next_page":2}
+mobile ProductList(2) -> {"items":[{"id":"p3","name":"Mug","price_cents":900,"thumbnail_url":"https://img/p3.png?w=200"}],"next_page":null} (last page: next_page is null)
+mobile ProductDetail(p2) -> {"id":"p2","name":"Notebook","price_cents":320,"thumbnail_url":"https://img/p2.png?w=200","in_stock":false}
+web ProductList(1) -> 3 items, page 1 of 1, first {"id":"p1","name":"Pen","description":"Blue gel pen","price_cents":150,"image_url":"https://img/p1.png","category":"stationery","in_stock":true}
+web ProductDetail(p1) related -> [{"id":"p2","name":"Notebook","price_cents":320}]
+mobile ProductList(9) -> {"items":[],"next_page":null}
+mobile ProductList(0) -> error: backendforfrontend: invalid page: pages start at 1, got 0
+web ProductDetail(p404) -> error: backendforfrontend: unknown product: "p404"
+NewWebBFF(page size 0) -> error: backendforfrontend: invalid config: page size 0, related limit 1

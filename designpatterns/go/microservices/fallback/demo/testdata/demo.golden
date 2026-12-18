@@ -1,0 +1,8 @@
+== Fallback ==
+Get(PEN) -> 150 from primary
+Get(PEN) -> 150 from cache
+Get(BOOK) -> 999 from default
+Get(PEN) -> 175 from primary
+Get(PEN) -> 175 from cache
+strict Get(PEN) -> error: fallback: no fallback left for "PEN" (primary: pricing service timed out; cache: no cached value; default: no default configured)
+errors.As -> 3 failures; errors.Is(ErrNoFallbackLeft) true

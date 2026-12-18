@@ -1,0 +1,9 @@
+== Saga ==
+all steps succeed -> COMPLETED, log [do:reserve-stock do:charge-card do:book-courier]
+charge-card fails -> COMPENSATED, log [do:reserve-stock fail:charge-card undo:reserve-stock]
+  error: step "charge-card": card declined
+charge fails and release fails -> COMPENSATION_FAILED, log [do:reserve-stock fail:charge-card undo-failed:reserve-stock]
+  error: step "charge-card": card declined; compensate "reserve-stock": inventory service down
+no compensations -> COMPENSATED, log [do:send-email fail:charge]
+  error: step "charge": timeout
+Add("broken", nil action) -> panic: saga: step has no action: "broken"

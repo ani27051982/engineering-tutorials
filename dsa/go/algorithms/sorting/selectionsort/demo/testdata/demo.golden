@@ -1,0 +1,7 @@
+== Selection sort ==
+selectionSort([64 25 12 22 11]) -> [11 12 22 25 64]
+selectionSort([1 2 3 4 5]) -> [1 2 3 4 5] (still O(n^2) comparisons)
+selectionSort([-3 0 -3 7]) -> [-3 -3 0 7] (negatives and duplicates)
+selectionSort(strings) -> [alpha bravo charlie delta]
+selectionSort([42]) -> [42] (single element)
+errors -> none: sorting cannot fail, every input has a sorted order

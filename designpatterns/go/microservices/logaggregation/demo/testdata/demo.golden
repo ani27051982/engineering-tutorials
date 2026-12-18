@@ -1,0 +1,21 @@
+== Log aggregation ==
+ingest (service, accepted, raw line):
+  orders   true  {"ts":1000,"level":"INFO","msg":"order created","items":"3","order_id":"42"}
+  payments true  ts=1010 level=WARN msg="retrying card" order_id=42
+  payments true  ts=1020 level=ERROR msg="card declined" order_id=42 reason="insufficient funds"
+  orders   true  {"ts":1030,"level":"INFO","msg":"order created","order_id":"43"}
+  payments false panic: runtime error
+Records() -> 4, DroppedCount() -> 1
+Query(order_id=42) -> 3 hit(s)
+    1000 orders INFO "order created" map[items:3 order_id:42]
+    1010 payments WARN "retrying card" map[order_id:42]
+    1020 payments ERROR "card declined" map[order_id:42 reason:insufficient funds]
+Query(min WARN) -> 2 hit(s)
+    1010 payments WARN "retrying card" map[order_id:42]
+    1020 payments ERROR "card declined" map[order_id:42 reason:insufficient funds]
+Query(orders, 1000 <= ts < 1030) -> 1 hit(s)
+    1000 orders INFO "order created" map[items:3 order_id:42]
+CountByLevel() -> map[DEBUG:0 INFO:2 WARN:1 ERROR:1]
+Query(min LEVEL=FATAL) -> error: logaggregation: unknown log level: "FATAL"
+Query(from 2000 to 1000) -> error: logaggregation: invalid query: from_ts 2000 is after to_ts 1000
+NewServiceLogger(xml) -> error: logaggregation: unknown log format "xml"

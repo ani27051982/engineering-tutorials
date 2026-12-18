@@ -1,0 +1,9 @@
+== Timeout ==
+TimeLimiter 200ms -> 80ms call: err <nil> (clock 80ms)
+TimeLimiter 200ms -> 900ms call: error: timeout: call timed out: no answer within 200ms (clock 280ms)
+Deadline: inventory (needs 150ms) with 500ms left -> err <nil>; 350ms left
+Deadline: pricing (needs 300ms) with 350ms left -> err <nil>; 50ms left
+Deadline: shipping (needs 100ms) with 50ms left -> err timeout: call timed out: no answer within 50ms; 0s left
+expired deadline -> error: timeout: request deadline exceeded (downstream calls 0)
+CallWithTimeout(100ms) inside a 1s budget -> error: timeout: call timed out: no answer within 100ms; 900ms left
+TimeLimiter.Call(0) -> error: timeout: invalid duration: timeout 0s

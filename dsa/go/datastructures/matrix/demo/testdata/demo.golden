@@ -1,0 +1,12 @@
+== Matrix ==
+a = [[1 2 3] [4 5 6]] -> shape 2x3
+add(a, a) -> [[2 4 6] [8 10 12]]
+multiply(a, b) -> [[58 64] [139 154]]
+transpose(a) -> [[1 4] [2 5] [3 6]]
+rotateClockwise(a) -> [[4 1] [5 2] [6 3]]
+spiralOrder [[1 2 3] [4 5 6] [7 8 9]] -> [1 2 3 6 9 8 7 4 5]
+searchSorted([[1 4 7] [2 5 8] [3 6 9]], 6) -> (2, 1)
+searchSorted(..., 10) -> (-1, -1) (not found)
+spiralOrder [] -> [] (empty matrix)
+add(a, b) -> error: matrix shapes differ: 2x3 + 3x2
+transpose [[1 2] [3]] -> error: not a rectangular matrix: row 1 has 1 columns, row 0 has 2

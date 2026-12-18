@@ -1,0 +1,12 @@
+== Dead letter queue ==
+ProcessNext -> m1 attempt 1: acked
+ProcessNext -> m2 attempt 1: retried
+ProcessNext -> m3 attempt 1: acked
+ProcessNext -> m2 attempt 2: retried
+ProcessNext -> m2 attempt 3: dead_lettered
+Acked() -> [m1 m3]; queue depth 0; DLQ size 1
+dead letter -> m2 after 3 attempts: unexpected end of JSON input (body {"sku":)
+Redrive() -> 1 message(s) back on the queue
+ProcessNext -> m2 attempt 1: acked
+ProcessNext on empty queue -> ok false
+NewRetryingConsumer(maxAttempts 0) -> error: deadletterqueue: max attempts must be at least 1

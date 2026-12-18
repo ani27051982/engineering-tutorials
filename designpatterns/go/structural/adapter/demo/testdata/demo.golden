@@ -1,0 +1,7 @@
+== Adapter ==
+legacy reads 986 tenths °F -> adapter Celsius() = 37.00
+SetReading(320) -> Celsius() = 0.00
+Average(adapted 0.00, native 21.50) -> 10.75
+SetReading(-9999) -> Celsius() error: adapter: sensor unavailable
+Average(disconnected, native 21.50) -> 21.50 (unavailable sensor skipped)
+Average(disconnected only) -> error: adapter: sensor unavailable

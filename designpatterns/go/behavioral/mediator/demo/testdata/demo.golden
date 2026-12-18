@@ -1,0 +1,12 @@
+== Mediator ==
+Members() -> [ada bob cy]
+ada.Send(standup in 5) -> delivered to 2 (not back to ada)
+bob.SendTo(ada, running late) -> ok
+  ada inbox: ["bob (direct): running late"]
+  bob inbox: ["ada: standup in 5"]
+  cy inbox: ["ada: standup in 5"]
+lone dee.Send -> delivered 0, err <nil>
+Join(another ada) -> error: mediator: already a member of the room: ada
+ada.SendTo(ada) -> error: mediator: cannot send a direct message to yourself
+cy left; cy.Send -> error: mediator: not a member of the room: cy
+ada.SendTo(cy) -> error: mediator: not a member of the room: cy

@@ -1,0 +1,7 @@
+== Jump search ==
+jumpSearch([0 1 1 2 3 5 8 13 21 34 55 89 144], 55) -> 10
+jumpSearch(xs, 1) -> 1 (leftmost duplicate)
+jumpSearch(xs, 144) -> 12 (last element)
+jumpSearch([ant bee cat], cat) -> 2
+jumpSearch([], 1) -> -1 (empty slice)
+jumpSearch(xs, 4) -> -1 (absent is -1, not an error)

@@ -1,0 +1,5 @@
+== Bellman-Ford ==
+edges [[0 1 4] [0 2 5] [1 2 -3] [2 3 4]], n = 5
+bellmanFord(directed, source 0) -> [0 4 1 5 inf] (4 unreachable)
+bellmanFord([[0 1 1] [1 2 -2] [2 1 1]]) -> error: negative cycle reachable from the source (source 0)
+bellmanFord(undirected [[0 1 -1]]) -> error: negative cycle reachable from the source (source 0)

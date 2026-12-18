@@ -1,0 +1,16 @@
+== Rate limiter ==
+TryAcquire(alice) -> allowed, 2 left
+TryAcquire(alice) -> allowed, 1 left
+TryAcquire(alice) -> allowed, 0 left
+TryAcquire(alice) -> refused, retry after 500ms
+TryAcquire(bob) -> allowed, 2 left
+TryAcquire(alice) -> refused, retry after 300ms
+TryAcquire(alice) -> allowed, 0 left
+TryAcquire(alice) -> allowed, 2 left
+TryAcquire(alice) -> allowed, 1 left
+TryAcquire(alice) -> allowed, 0 left
+TryAcquire(alice) -> refused, retry after 500ms
+SetOverride(partner, 10, 5); LimitsFor(partner) -> capacity 10, 5/s
+TryAcquire(partner) -> allowed, 9 left
+TryAcquire("") -> error: ratelimiter: empty api key
+New(capacity 0) -> error: ratelimiter: capacity and refill rate must be >= 1: capacity=0 refill=1

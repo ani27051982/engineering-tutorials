@@ -1,0 +1,5 @@
+== Closest pair of points ==
+closestPair([[2 3] [12 30] [40 50] [5 1] [12 10] [3 4]]) -> 2 ((2,3) and (3,4): 1^2 + 1^2)
+closestPair(x = 0, 10, 19, 21, 30, 40 on a line) -> 4
+closestPair with a duplicate point -> 0
+closestPair([[0 0]]) -> error: need at least two points: got 1

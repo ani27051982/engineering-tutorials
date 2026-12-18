@@ -1,0 +1,6 @@
+== Naive string matching ==
+naiveSearch(abracadabra, abra) -> [0 7]
+naiveSearch(aaaa, aa) -> [0 1 2] (overlapping matches count)
+naiveSearch(hello, xyz) -> []
+naiveSearch(ab, abc) -> [] (pattern longer than text)
+naiveSearch(text, "") -> error: pattern must not be empty

@@ -1,0 +1,37 @@
+== strategies: backends a (weight 5), b (weight 1), c (weight 1)
+round robin, 6 picks:                      a b c a b c
+round robin with b dead, 4 picks:          a c a c
+smooth weighted round robin, 7 picks:      a a b a c a a  (nginx: weights interleaved, not bursted)
+least connections, active a=2 b=1 c=0:     c
+least connections, active a=0 b=1 c=2:     a
+consistent hash (160 vnodes), sticky keys: user-1->c user-2->a user-3->c user-4->a user-5->a user-6->c
+consistent hash with c dead:               3 keys moved (user-1->b user-3->b user-6->b), 3 stayed put
+power of two choices, a has 5 active, 30 picks: a=0 b=14 c=16 (never the busier of the two sampled)
+== reverse proxy: round robin over httptest backends a, b, c on 127.0.0.1, eject after 2 failures for 30s
+request  1: 200 served-by=a body="hello from a"
+request  2: 200 served-by=b body="hello from b"
+request  3: 500 served-by=c body="c is broken"  (c failure 1)
+request  4: 200 served-by=a body="hello from a"
+request  5: 200 served-by=b body="hello from b"
+request  6: 500 served-by=c body="c is broken"  (c failure 2: c ejected)
+request  7: 200 served-by=a body="hello from a"
+request  8: 200 served-by=b body="hello from b"
+request  9: 200 served-by=a body="hello from a"
+... 31s later (cooldown over) and c has been fixed: c is readmitted on probation
+request 10: 200 served-by=b body="hello from b"
+request 11: 200 served-by=c body="hello from c"
+request 12: 200 served-by=a body="hello from a"
+OK: c was ejected after 2 failures and readmitted after the cooldown
+== advanced proxy: P2C, outlier ejection after 3 failures, 2 attempts per request, 20% retry budget, metrics
+9 requests, served-by(attempts): a(1) b(1) a(2) b(1) a(2) b(1) a(2) b(1) a(1)
+every client got 200; c failed 3 times, was ejected 1 time(s), 3 retries were made
+  /metrics: lb_backend_up{backend="a"} 1
+  /metrics: lb_backend_up{backend="b"} 1
+  /metrics: lb_backend_up{backend="c"} 0
+  /metrics: lb_ejections_total{backend="c",reason="consecutive_5xx"} 1
+  /metrics: lb_upstream_requests_total{backend="a",code="200"} 5
+  /metrics: lb_upstream_requests_total{backend="b",code="200"} 4
+  /metrics: lb_upstream_requests_total{backend="c",code="503"} 3
+slow start (30 s window, 10% minimum), new backend d's weight: 0s=10% 6s=20% 15s=50% 24s=80% 30s=100%
+zone-aware (proxy in zone A, overprovisioning 1.4), share kept in A: 3/3 healthy=100%, 2/3 healthy=93%, 1/3 healthy=47%, 0/3 healthy=0%
+OK: retries hid the failing backend, outlier detection ejected it, metrics recorded both

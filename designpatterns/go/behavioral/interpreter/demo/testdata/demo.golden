@@ -1,0 +1,14 @@
+== Interpreter ==
+Tokenize(price * qty - 5) -> ["price" "*" "qty" "-" "5"]
+2 + 3 * 4    -> tree (2 + (3 * 4)) = 14
+(2 + 3) * 4  -> tree ((2 + 3) * 4) = 20
+-x + 10      -> tree ((-x) + 10) = 6
+7 / 2        -> tree (7 / 2) = 3
+-7 / 2       -> tree ((-7) / 2) = -3
+((price * qty) - discount) with map[discount:100 price:250 qty:4] -> 900
+((price * qty) - discount) with map[discount:500 price:250 qty:10] -> 2000
+Evaluate("2 +") -> error: interpreter: syntax error: unexpected end of input
+Evaluate("(1 + 2") -> error: interpreter: syntax error: expected ')'
+Evaluate("3 $ 4") -> error: interpreter: syntax error: unexpected character '$' at position 2
+Evaluate("a * 2") -> error: interpreter: unknown variable: a
+Evaluate("10 / (5 - 5)") -> error: interpreter: division by zero in (10 / (5 - 5))

@@ -1,0 +1,16 @@
+== String builder ==
+append hello, " world" -> "hello world" (length 11, capacity 16)
+insert(5, ",") -> "hello, world"
+delete(0, 7) -> "world", charAt(0) 'w'
+reverse -> "dlrow"
+append long tail -> length 28, capacity 32
+charAt(99) -> error: index out of range: index 99, length 28
+
+== String helpers ==
+reverseWords("  the sky  is blue ") -> "blue is sky the"
+isAnagram(listen, silent) -> true, isAnagram(rat, car) -> false
+rleEncode(aaabccdddd) -> "3a1b2c4d", rleDecode -> "aaabccdddd"
+longestCommonPrefix [flower flow flight] -> "fl"
+longestCommonPrefix [] -> "" (empty input)
+rleEncode(a1) -> error: run-length encoding input contains a digit: '1' at index 1
+rleDecode(3) -> error: malformed run-length encoding: count 3 has no character

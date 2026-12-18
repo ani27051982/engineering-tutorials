@@ -1,0 +1,7 @@
+== Longest common subsequence ==
+lcs("abcde", "ace") -> 3
+lcs("AGGTAB", "GXTXAYB") -> 4
+lcs("abc", "def") -> 0
+lcs("naïve café", "nave cafe") -> 8
+lcs("", "abc") -> 0
+errors -> none: any two strings have an LCS, possibly of length 0

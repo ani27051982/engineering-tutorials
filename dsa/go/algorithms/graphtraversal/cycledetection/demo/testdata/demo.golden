@@ -1,0 +1,6 @@
+== Cycle detection ==
+hasCycle([[0 1] [1 2] [0 2]], undirected) -> true (0-1-2-0)
+hasCycle([[0 1] [1 2] [0 2]], directed) -> false (two routes from 0 to 2, but no way back)
+hasCycle([[0 1] [1 2] [2 0]], directed) -> true
+hasCycle([[0 1] [1 2]], undirected) -> false (a tree; the edge back to the parent does not count)
+hasCycle(n=2, [[0 5]]) -> error: edge 0: vertex out of range: 5 not in [0, 2)

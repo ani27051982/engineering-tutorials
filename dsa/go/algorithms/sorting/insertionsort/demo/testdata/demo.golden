@@ -1,0 +1,7 @@
+== Insertion sort ==
+insertionSort([12 11 13 5 6]) -> [5 6 11 12 13]
+insertionSort([1 2 4 3 5]) -> [1 2 3 4 5] (one shift)
+insertionSortFunc descending([3 1 2]) -> [3 2 1]
+insertionSortFunc case-insensitive([b A c a]) -> [A a b c] (stable: A stays before a)
+insertionSort([]) -> [] (empty input)
+errors -> none: sorting cannot fail, every input has a sorted order

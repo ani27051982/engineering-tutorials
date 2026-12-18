@@ -1,0 +1,15 @@
+== Circuit breaker ==
+Call #1 (failing)      -> err 503 from payments                    state CLOSED    backend calls 1
+Call #2 (failing)      -> err 503 from payments                    state CLOSED    backend calls 2
+Call #3 (failing)      -> err 503 from payments                    state OPEN      backend calls 3
+Call while OPEN        -> err circuitbreaker: circuit open         state OPEN      backend calls 3
+errors.Is(that error, ErrOpen) -> true
+t+10s trial (fails)    -> err 503 from payments                    state OPEN      backend calls 4
+t+15s (still OPEN)     -> err circuitbreaker: circuit open         state OPEN      backend calls 4
+t+20s trial (succeeds) -> err <nil>                                state CLOSED    backend calls 5
+Call (CLOSED again)    -> err <nil>                                state CLOSED    backend calls 6
+fail                   -> err 503 from payments                    state CLOSED    backend calls 7
+fail                   -> err 503 from payments                    state CLOSED    backend calls 8
+success resets count   -> err <nil>                                state CLOSED    backend calls 9
+fail                   -> err 503 from payments                    state CLOSED    backend calls 10
+New(threshold 0) -> error: circuitbreaker: invalid config: threshold=0 resetTimeout=1s

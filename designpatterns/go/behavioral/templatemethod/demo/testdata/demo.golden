@@ -1,0 +1,19 @@
+== Template method ==
+csv steps [open header row:1 row:2 close]:
+  sku,name,price
+  A1,Pen,1.50
+  B2,"Notebook, ""A5"" | ruled",3.20
+csv_no_header steps [open row:1 row:2 close]:
+  A1,Pen,1.50
+  B2,"Notebook, ""A5"" | ruled",3.20
+markdown steps [open header row:1 row:2 footer close]:
+  | sku | name | price |
+  | --- | --- | --- |
+  | A1 | Pen | 1.50 |
+  | B2 | Notebook, "A5" \| ruled | 3.20 |
+  
+  _2 rows_
+markdown Export(no rows) -> steps [open header footer close], last line "_0 rows_"
+Export(short row) -> error: templatemethod: row width does not match the columns: row 1 has 2 cells, expected 3
+NewExporter(xml) -> error: templatemethod: unknown export format: "xml"
+NewExporter(csv, no columns) -> error: templatemethod: at least one column is required

@@ -1,0 +1,17 @@
+== Correlation ID ==
+request without an id:
+  log gateway  ts=1000 level=INFO msg="request received" correlation_id=gw-1 path=/checkout
+  log payments {"ts":1000,"level":"INFO","msg":"payment captured","amount_cents":"2500","correlation_id":"gw-1"}
+  response 200 "paid", X-Correlation-ID: gw-1
+request with x-correlation-id: mobile-abc.1:
+  log gateway  ts=1000 level=INFO msg="request received" correlation_id=mobile-abc.1 path=/checkout
+  log payments {"ts":1000,"level":"INFO","msg":"payment captured","amount_cents":"2500","correlation_id":"mobile-abc.1"}
+  response 200 "paid", X-Correlation-ID: mobile-abc.1
+request with an invalid id:
+  log gateway  ts=1000 level=WARN msg="invalid correlation id replaced" correlation_id=gw-2
+  log gateway  ts=1000 level=INFO msg="request received" correlation_id=gw-2 path=/checkout
+  log payments {"ts":1000,"level":"INFO","msg":"payment captured","amount_cents":"2500","correlation_id":"gw-2"}
+  response 200 "paid", X-Correlation-ID: gw-2
+IsValidCorrelationID("a-b_c.9") -> true; (65 chars) -> false
+audit request:
+  ctx.Log(LOUD) -> error: correlationid: unknown log level: "LOUD"

@@ -1,0 +1,8 @@
+== Fast modular exponentiation ==
+fastPower(2, 10, mod 1000) -> 24
+fastPower(3, 13, mod 7) -> 3
+fastPower(7, 1000000000, mod 13) -> 9
+fastPower(-2, 3, mod 5) -> 2
+fastPower(5, 0, mod 9) -> 1
+fastPower(2, -1, 7) -> error: exponent must be non-negative: -1
+fastPower(2, 5, mod 0) -> error: modulus must be between 1 and MaxModulus: 0

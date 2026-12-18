@@ -1,0 +1,7 @@
+== Modular inverse ==
+modInverse(3, 11) -> 4 (check: a*x mod m = 1)
+modInverse(10, 17) -> 12 (check: a*x mod m = 1)
+modInverse(-3, 11) -> 7 (check: a*x mod m = 1)
+modInverse(1, 2) -> 1 (check: a*x mod m = 1)
+modInverse(6, 9) -> error: no inverse: a and m are not coprime: gcd(6, 9) = 3
+modInverse(3, 1) -> error: modulus must be at least 2: 1

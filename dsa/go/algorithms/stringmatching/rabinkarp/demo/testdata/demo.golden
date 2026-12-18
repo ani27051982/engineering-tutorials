@@ -1,0 +1,7 @@
+== Rabin-Karp ==
+rabinKarpHash(abc) -> 6382179, rabinKarpHash("") -> 0
+rabinKarpSearch("the cat sat on the mat", at) -> [5 9 20]
+rabinKarpSearch(aaaa, aa) -> [0 1 2] (overlapping)
+hash("hapyla") == hash("anaaar"): true
+candidates -> [0], verified matches -> [] (the candidate was a false positive)
+rabinKarpSearch(abc, "") -> error: pattern must not be empty

@@ -1,0 +1,6 @@
+== Single number ==
+singleNumber([2 2 1]) -> 1
+singleNumber([4 1 2 1 2]) -> 4
+singleNumber([-3 7 7]) -> -3
+singleNumber([9]) -> 9
+singleNumber([]) -> error: nums must not be empty

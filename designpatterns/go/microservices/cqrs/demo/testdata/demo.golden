@@ -1,0 +1,12 @@
+== CQRS ==
+4 commands -> write model at position 4; view lag 4
+ListCategory(stationery) before projecting -> []
+Project() -> applied 4 events, lag 0
+Categories() -> [kitchen stationery]
+ListCategory(stationery) -> [{SKU:INK Name:Ink refill PriceCents:90 InStock:false} {SKU:PEN Name:Gel pen PriceCents:150 InStock:true}]
+ChangePrice + AdjustStock -> lag 2; Project() -> 2; stationery [{SKU:INK Name:Ink refill PriceCents:90 InStock:false} {SKU:PEN Name:Gel pen PriceCents:175 InStock:false}]
+Project() again -> applied 0 (checkpoint 6)
+command -> error: cqrs: command rejected: only 0 of MUG in stock
+command -> error: cqrs: command rejected: product PEN already exists
+command -> error: cqrs: command rejected: unknown product CUP
+write model still at position 6

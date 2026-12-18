@@ -1,0 +1,10 @@
+== Stack ==
+push 1, 2, 3 -> size 3
+peek -> 3 (size still 3)
+pop -> 3
+pop -> 2
+pop -> 1
+pop on empty stack -> error: stack is empty
+balanced("(a[b]{c})") -> true
+balanced("(a[b)]") -> false
+balanced("") -> true

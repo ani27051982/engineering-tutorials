@@ -1,0 +1,5 @@
+== Subsets ==
+subsets([1 2 3]) -> 8 subsets [[] [1] [1 2] [1 2 3] [1 3] [2] [2 3] [3]]
+subsets([5 5]) -> [[] [5] [5 5] [5]] (duplicate values are not merged)
+subsets([]) -> [[]] (just the empty set)
+errors -> none: every list has subsets

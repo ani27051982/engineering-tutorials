@@ -1,0 +1,7 @@
+== Quick sort ==
+quickSort([10 80 30 90 40 50 70]) -> [10 30 40 50 70 80 90]
+quickSort(0..1999 already sorted) -> first [0 1 2], last 1999
+quickSort([2 2 1 2 1 2]) -> [1 1 2 2 2 2] (many duplicates)
+quickSort(strings) -> [apple kiwi mango]
+quickSort([]) -> [] (empty input)
+errors -> none: sorting cannot fail, every input has a sorted order

@@ -1,0 +1,11 @@
+== Power of two ==
+isPowerOfTwo(1) -> true
+isPowerOfTwo(2) -> true
+isPowerOfTwo(16) -> true
+isPowerOfTwo(1024) -> true
+isPowerOfTwo(6) -> false
+isPowerOfTwo(12) -> false
+isPowerOfTwo(0) -> false
+isPowerOfTwo(-8) -> false
+isPowerOfTwo(-2147483648) -> false
+errors -> none: 0 and negatives are simply false (the n > 0 check comes first)

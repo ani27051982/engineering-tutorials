@@ -1,0 +1,7 @@
+== Builder ==
+POST build -> POST https://api.example.com/orders?dry_run=true (timeout 5s, body {"sku":"A1"})
+Header(Content-Type) -> "application/json" (names are canonicalised)
+minimal build -> GET http://localhost/health (timeout 30s)
+broken build -> error: builder: header name is empty; builder: url must be absolute http(s): "ftp://files"; builder: GET request cannot have a body; builder: timeout must be positive
+errors.Is(err, ErrBodyNotAllowed) -> true
+no URL -> error: builder: url is required

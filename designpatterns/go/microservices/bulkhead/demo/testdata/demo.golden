@@ -1,0 +1,15 @@
+== Bulkhead ==
+Names() -> [payments search]
+payments.Acquire(c1) -> active (active 1, queued 0, rejected 0)
+payments.Acquire(c2) -> active (active 2, queued 0, rejected 0)
+payments.Acquire(c3) -> queued (active 2, queued 1, rejected 0)
+payments.Acquire(c4) -> rejected (active 2, queued 1, rejected 1)
+search.Acquire(s1) -> active (active 1, queued 0, rejected 0)
+payments.Release(c1) -> promoted "c3" (true); active 2, queued 0, rejected 1
+payments.Execute while saturated (true) -> error: bulkhead: full: "payments"
+after Release(c2) Execute -> err <nil>; active 1, queued 0, rejected 2
+tiny(1 slot, no queue).Acquire(t2) -> rejected
+Acquire(c3 again) -> error: bulkhead: call already admitted: "c3" in "payments"
+Release(ghost) -> error: bulkhead: call not active: "ghost" in "payments"
+Get(inventory) -> error: bulkhead: unknown name: "inventory"
+errors.Is(full, ErrBulkheadFull) -> true

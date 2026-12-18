@@ -1,0 +1,9 @@
+== Factory method ==
+Channels() -> [email push sms]
+Create(email).Send -> "email to ada@example.com: Your order shipped"
+Create(sms).Send -> "sms to ada@example.com: Your order shipped"
+Create(push).Send -> "push to ada@example.com: Your order shipped"
+Register(slack); Create(slack).Send -> "slack to #ops: deploy finished"; Channels() -> [email push slack sms]
+Create(fax) -> error: factorymethod: unknown channel: "fax"
+email.Send(blank recipient) -> error: factorymethod: empty recipient
+sms.Send(161 chars) -> error: factorymethod: message too long: 161 > 160

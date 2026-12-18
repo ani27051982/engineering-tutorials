@@ -1,0 +1,7 @@
+== Remove duplicates (two pointers) ==
+removeDuplicates([0 0 1 1 1 2 2 3 3 4]) -> [0 1 2 3 4] (length 5)
+input after the call -> [0 0 1 1 1 2 2 3 3 4] (a new slice is returned)
+removeDuplicates([a a b c c]) -> [a b c]
+removeDuplicates([1 2 3]) -> [1 2 3] (nothing to remove)
+removeDuplicates([]) -> [] (empty, not nil)
+errors -> none: any sorted slice can be de-duplicated

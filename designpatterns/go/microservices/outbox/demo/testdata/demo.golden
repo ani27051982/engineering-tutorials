@@ -1,0 +1,10 @@
+== Outbox ==
+PlaceOrder x2 -> orders 2, pending events 2
+pending[0] -> {"id":"evt-1","type":"order.created","aggregate_id":"o-1","payload":"{\"order_id\":\"o-1\",\"customer\":\"ada\",\"total_cents\":2500}"}
+PlaceOrder(o-3) with outbox fault -> error: write outbox: disk full; order saved false
+relay run 1 -> sent 1, error: relay: publish evt-2: ack lost; still pending 1
+relay run 2 -> sent 1, err <nil>; pending 0
+broker saw 3 publishes; consumer handled [o-1 o-2] once each (processed 2)
+relay run 3 -> sent 0
+PlaceOrder(o-1 again) -> error: outbox: duplicate order id: "o-1"
+MarkSent(evt-99) -> error: outbox: unknown event id: "evt-99"

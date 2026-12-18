@@ -1,0 +1,9 @@
+== Database per service ==
+PlaceOrder(o-1, 6000) -> PLACED; ada available credit 4000
+PlaceOrder(o-2, 5000) -> error: databaseperservice: credit limit exceeded: customer ada: 5000 requested, 4000 available
+CancelOrder(o-1) -> CANCELLED; ada available credit 10000
+PlaceOrder(o-2, 5000) again -> PLACED; credit 5000
+PlaceOrder(o-3, 5000 = all that is left) -> PLACED; credit 0
+CancelOrder(o-1 again) -> error: databaseperservice: invalid state: order o-1 is CANCELLED
+PlaceOrder(customer zed) -> error: databaseperservice: unknown customer: zed
+shared DB: two orders of 6000 against a 10000 limit -> reserved 12000, over-committed true

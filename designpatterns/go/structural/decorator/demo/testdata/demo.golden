@@ -1,0 +1,8 @@
+== Decorator ==
+Espresso -> "Espresso" costs 200 cents
+WithMilk(Espresso) -> "Espresso, Milk" costs 250 cents
+WithWhip(WithMilk(Espresso)) -> "Espresso, Milk, Whip" costs 320 cents
+Order(house_blend, sugar, sugar, milk) -> "House Blend, Sugar, Sugar, Milk" costs 240 cents
+Order(house_blend) -> "House Blend" costs 150 cents
+Order(latte) -> error: decorator: unknown menu item: base "latte"
+Order(espresso, caramel) -> error: decorator: unknown menu item: add-on "caramel"

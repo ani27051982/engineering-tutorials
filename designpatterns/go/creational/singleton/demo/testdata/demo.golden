@@ -1,0 +1,6 @@
+== Singleton ==
+8 goroutines call Instance() -> same pointer: true, constructor ran 1 time(s)
+Keys() -> [app.name env log.level] (the defaults)
+cfg.Set(log.level, debug); Instance().Get(log.level) -> "debug"
+Get(db.url) -> not found (value "", ok false)
+CreatedCount() after all calls -> 1

@@ -1,0 +1,10 @@
+== Proxy ==
+cache.Fetch(user/1) #1 -> "Ada" (hits 0, misses 1, backend calls 1, simulated wait 200ms)
+cache.Fetch(user/1) #2 -> "Ada" (hits 1, misses 1, backend calls 1, simulated wait 200ms)
+cache.Fetch(user/1) #3 -> "Ada" (hits 2, misses 1, backend calls 1, simulated wait 200ms)
+backend.Update; cache.Fetch -> "Ada" (stale until TTL or Invalidate)
+clock +1m; cache.Fetch -> "Ada Lovelace" (backend calls 2)
+cache.Fetch(user/2) -> error: proxy: key not found: "user/2"
+guest.Fetch(admin/payroll) -> error: proxy: forbidden: role "guest" cannot read "admin/payroll"
+admin.Fetch(admin/payroll) -> "secret"
+guest.Fetch(user/1) -> "Ada Lovelace"

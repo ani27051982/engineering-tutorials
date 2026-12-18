@@ -1,0 +1,7 @@
+== Prototype ==
+Register(incident); Names() -> [incident]
+Create + edit -> "DB outage" tags [incident database] meta map[severity:high] timeline [detected at 02:10 mitigated]
+second Create -> "Incident report" tags [incident] meta map[severity:tbd] timeline [detected mitigated] (untouched)
+shallow copy edit -> template meta map[severity:LEAKED], heading "LEAKED" (the bug Clone prevents)
+(*Document)(nil).Clone() -> <nil>
+Create(postmortem) -> error: prototype: unknown prototype: "postmortem"

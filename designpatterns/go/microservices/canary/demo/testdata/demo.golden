@@ -1,0 +1,14 @@
+== Canary ==
+FNV1a32("a") -> 3826002220; StableBucket(user-7) -> 62
+state PENDING, 0% -> 0 of 40 users on canary
+Promote() -> 1% (RUNNING): 1 of 40 users on canary
+Promote() -> 5% (RUNNING): 2 of 40 users on canary
+Promote() -> 25% (RUNNING): 10 of 40 users on canary
+user-1 (bucket 0) was on canary at 5% -> at 25% routes to canary
+user-32 (bucket 4) was on canary at 5% -> at 25% routes to canary
+serve /checkout -> state ROLLED_BACK, 0%; canary requests 5, errors 5
+Promote() after rollback -> error: canary: the release is complete or rolled back: ROLLED_BACK
+healthy release -> state COMPLETE, 100%; canary requests 73, errors 0
+Record(stable, failed) -> state still COMPLETE
+Record(beta) -> error: canary: unknown version: "beta"
+New(threshold 2000) -> error: canary: threshold must be in 0..1000 and minRequests >= 1: threshold=2000 minRequests=1

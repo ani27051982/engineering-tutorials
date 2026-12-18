@@ -1,0 +1,9 @@
+== Flyweight ==
+planted 6 trees -> 2 tree types
+oak at (1,2) and oak at (3,4) share one TreeType: true
+Draw -> oak [green, rough-bark] at (1, 2)
+Draw -> pine [dark-green, needles] at (5, 8)
+MemoryEstimate -> with flyweight 183 B, without 210 B, saved 27 B
+second forest on the same factory -> 1 tree, factory still has 2 types
+PlantTree -> error: flyweight: blank tree-type field: color
+after the failed plant -> 6 trees, 2 types (nothing added)

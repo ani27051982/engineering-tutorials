@@ -1,0 +1,11 @@
+== Huffman coding ==
+a (count 45) -> 0
+b (count 13) -> 101
+c (count 12) -> 100
+d (count 16) -> 111
+e (count  9) -> 1101
+f (count  5) -> 1100
+huffmanTotalBits -> 224 (fixed-length 3-bit codes: 300)
+huffmanCodes([x:7]) -> [{x 0}] (one symbol still needs one bit)
+huffmanCodes([a:1 a:2]) -> error: duplicate symbol: "a"
+huffmanCodes([]) -> error: need at least one symbol

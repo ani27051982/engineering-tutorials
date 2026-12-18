@@ -1,0 +1,7 @@
+== Floyd-Warshall ==
+edges [[0 1 3] [1 2 1] [0 2 6] [2 0 2]], n = 4 (vertex 3 has no edges)
+dist from 0 -> [0 3 4 inf]
+dist from 1 -> [3 0 1 inf]
+dist from 2 -> [2 5 0 inf]
+dist from 3 -> [inf inf inf 0]
+floydWarshall([[0 1 1] [1 0 -2]]) -> error: negative cycle through vertex 0

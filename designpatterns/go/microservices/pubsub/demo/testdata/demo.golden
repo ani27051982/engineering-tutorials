@@ -1,0 +1,16 @@
+== Pub/sub ==
+Publish(order.paid, #42) -> m1
+Publish(order.shipped, #42) -> m2
+Publish(user.signed_up, ada) -> m3
+PendingCount(billing) -> 1
+PendingCount(analytics) -> 2
+PendingCount(audit) -> 3
+TopicMatches(order.*, order.paid.eu) -> false
+Poll(analytics) -> [{ID:m1 Topic:order.paid Payload:#42 Attempt:1} {ID:m2 Topic:order.shipped Payload:#42 Attempt:1}]
+Ack(analytics, m1) -> true; the other message is not acked
+Poll again at once -> 0 messages (still in flight)
+clock +30s; Poll -> [{ID:m2 Topic:order.shipped Payload:#42 Attempt:2}] (redelivered)
+Unsubscribe(audit) -> true
+Poll(audit) -> error: pubsub: unknown subscription: "audit"
+Publish(order..paid) -> error: pubsub: invalid topic or pattern: empty segment in "order..paid"
+Subscribe(billing again) -> error: pubsub: subscription already exists: "billing"

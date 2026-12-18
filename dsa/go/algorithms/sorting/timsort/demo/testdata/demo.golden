@@ -1,0 +1,6 @@
+== Timsort ==
+timSort([5 21 7 23 19]) -> [5 7 19 21 23] (shorter than MinRun 32: one insertion sort)
+timSort(odds 1..79 then evens 0..78) -> first [0 1 2 3 4 5] ... last [77 78 79]
+timSortFunc by key -> [{1 b} {1 d} {2 a} {2 c}] (stable)
+timSort([]) -> [] (empty input)
+errors -> none: sorting cannot fail, every input has a sorted order

@@ -1,0 +1,10 @@
+== Rat in a maze ==
+ratInMaze(1 = open) -> [DDRDRR DRDDRR]
+path DDRDRR drawn:
+*###
+*.#.
+**##
+#***
+ratInMaze([[1 0] [0 1]]) -> [] (no way through)
+ratInMaze(cell 2) -> error: cells must be 0 or 1: (0, 1) = 2
+ratInMaze([]) -> error: grid must not be empty

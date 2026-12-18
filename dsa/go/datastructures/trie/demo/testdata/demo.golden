@@ -1,0 +1,9 @@
+== Trie ==
+insert car, card, care, cat, dog -> size 5, nodes 10
+insert(car) again -> false (already present)
+search(car) -> true, search(ca) -> false (a prefix is not a word)
+startsWith(ca) -> true, countPrefix(car) -> 3
+autocomplete(car) -> [car card care]
+delete(card) -> true, nodes 9, autocomplete(car) -> [car care]
+delete(ca) -> false, size 4
+autocomplete(x) -> [] (no match is an empty list, not an error)

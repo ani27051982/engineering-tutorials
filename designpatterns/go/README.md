@@ -1,5 +1,7 @@
 # Design patterns in Go
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--designpatterns-go.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Fifty patterns (five creational, seven structural, eleven behavioral,
 twenty-seven microservices) as small, tested Go packages. Every folder has the same name in
 all six languages of this repo (see `../../CONTRIBUTING.md`), so you can read

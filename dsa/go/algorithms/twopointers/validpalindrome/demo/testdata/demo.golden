@@ -1,0 +1,8 @@
+== Valid palindrome ==
+isPalindrome("A man, a plan, a canal: Panama") -> true
+isPalindrome("race a car") -> false
+isPalindrome("No 'x' in Nixon") -> true
+isPalindrome("12321") -> true
+isPalindrome("") -> true
+isPalindrome(".,!") -> true
+errors -> none: every string is either a palindrome or not

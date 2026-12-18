@@ -1,0 +1,10 @@
+== A* search ==
+  ....#
+  .##.#
+  ...#.
+  #....
+aStar((0,0) -> (3,4)) -> 7 moves
+aStar((0,0) -> (0,3)) -> 3 moves
+aStar((2,2) -> (2,2)) -> 0 (start is the goal)
+aStar([.#. ##. ...], (0,0) -> (2,2)) -> -1 (walled in: no path)
+aStar(goal (9,9)) -> error: cell outside the grid: [9 9] in a 4x5 grid

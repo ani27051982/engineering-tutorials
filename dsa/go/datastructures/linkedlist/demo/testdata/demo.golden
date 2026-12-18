@@ -1,0 +1,22 @@
+== Singly linked list ==
+pushBack 2, 3; pushFront 1 -> [1 2 3] (size 3)
+find(3) -> 2, find(9) -> -1
+reverse -> [3 2 1]
+popBack -> 1, list [3 2]
+remove(2) -> true, list [3]
+popFront -> 3, list []
+popFront on empty list -> error: linked list is empty
+
+== Doubly linked list ==
+pushBack b, c, d; pushFront a -> [a b c d]
+insert(2, x) -> [a b x c d]
+toSliceReverse -> [d c x b a]
+removeAt(2) -> x, popBack -> d, list [a b c]
+get(10) -> error: index out of range: index 10, valid range [0, 3)
+
+== Circular linked list ==
+pushBack 1..5 -> [1 2 3 4 5]
+rotate(2) -> [3 4 5 1 2]
+cycle(8) -> [3 4 5 1 2 3 4 5]
+josephus(k=3) on 1..7 -> elimination order [3 6 2 7 5 1 4]
+rotate(-1) -> error: invalid argument: rotate by -1, want k >= 0

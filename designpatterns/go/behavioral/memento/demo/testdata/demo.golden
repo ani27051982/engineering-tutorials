@@ -1,0 +1,13 @@
+== Memento ==
+Type(Hello) -> "Hello" (cursor 5, history 0)
+Save; Type( world) -> "Hello world" (cursor 11, history 1)
+Save; MoveTo(5); Type(,) -> "Hello, world" (cursor 6, history 2)
+Backspace(3) -> "Hel world" (cursor 3, history 2)
+Pop + Restore -> "Hello world" (cursor 11, history 1)
+Pop + Restore -> "Hello" (cursor 5, history 0)
+Type+Save a, b, c (max 2) -> "Helloabc" (cursor 8, history 2)
+Pop + Restore x2 (snapshot after 'a' was dropped) -> "Helloab" (cursor 7, history 0)
+Pop() on empty history -> error: memento: nothing to restore, the history is empty
+other.Restore(ed's snapshot) -> error: memento: snapshot belongs to a different editor
+MoveTo(99) -> error: memento: cursor position out of range: 99 not in 0..7
+NewHistory(0) -> error: memento: history size must be at least 1: 0

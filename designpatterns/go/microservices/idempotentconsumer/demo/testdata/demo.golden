@@ -1,0 +1,10 @@
+== Idempotent consumer ==
+Handle(m1, +500) -> processed true, err <nil>; ada balance 500, duplicates 0
+Handle(m1, +500) -> processed false, err <nil>; ada balance 500, duplicates 1
+Handle(m2, +300) -> processed false, err database timeout; ada balance 500, duplicates 1
+Handle(m2, +300) -> processed true, err <nil>; ada balance 800, duplicates 1
+Remembered() -> 2 ids
+clock +60s; Remembered() -> 0 ids
+RecordFirstConsumer Handle(m2) -> error: database timeout; balance 0
+RecordFirstConsumer retry m2 -> processed false; balance 0 (the payment is lost)
+New(retention 0) -> error: idempotentconsumer: retention must be positive

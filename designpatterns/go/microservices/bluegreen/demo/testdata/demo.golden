@@ -1,0 +1,11 @@
+== Blue/green ==
+start -> live blue (blue="v1" green=""); traffic: v1 served /home
+SwitchOver() before any deploy -> error: bluegreen: the idle environment has nothing deployed: green
+Deploy(v2) -> went to green; live blue (blue="v1" green="v2"); traffic: v1 served /home
+SwitchOver() -> live green; traffic: v2 served /home
+Rollback() -> live blue; traffic: v1 served /home (v2 is still deployed on green)
+Deploy(v3, unhealthy); SwitchOver() -> error: bluegreen: the idle environment failed its health check: green (v3); traffic: v1 served /home
+BeginSwitch() -> green; Deploy(v5) meanwhile -> error: bluegreen: a switch is in progress
+CompleteSwitch() -> live green; traffic: v4 served /home
+AbortSwitch() with no switch -> error: bluegreen: no switch in progress
+VersionOf(purple) -> error: bluegreen: unknown environment: "purple"

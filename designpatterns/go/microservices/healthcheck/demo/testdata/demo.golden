@@ -1,0 +1,8 @@
+== Health check ==
+Liveness -> UP (HTTP 200)
+Readiness -> DEGRADED (HTTP 200) | cache UP "hit rate 93%" | database UP "5 connections" | search DOWN "check panicked: index missing" | db checks 1
+t+5s Readiness (cached) -> DEGRADED (HTTP 200) | cache UP "hit rate 93%" | database UP "5 connections" | search DOWN "check panicked: index missing" | db checks 1
+t+10s Readiness (db down) -> DOWN (HTTP 503) | cache UP "hit rate 93%" | database DOWN "check failed: connection refused" | search DOWN "check panicked: index missing" | db checks 2
+Liveness while db is down -> UP (HTTP 200)
+Register(cache again) -> error: healthcheck: component already registered: "cache"
+New(ttl -1s) -> error: healthcheck: ttl must be >= 0: -1s

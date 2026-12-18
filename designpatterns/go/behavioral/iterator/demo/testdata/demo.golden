@@ -1,0 +1,10 @@
+== Iterator ==
+Iterator() -> [Blue in Green Paranoid Android So What Karma Police]
+ReverseIterator() -> [Karma Police So What Paranoid Android Blue in Green]
+GenreIterator(jazz) -> [Blue in Green So What]
+GenreIterator(pop) -> []
+FilterIterator(even, 1..6) -> [2 4 6]
+PaginatedIterator: first song "Blue in Green" after 1 page fetch(es)
+collect the rest -> [Paranoid Android So What Karma Police] after 2 page fetches
+Next() past the end -> error: iterator: exhausted
+NewPagedSongAPI(pageSize 0) -> error: iterator: page size must be at least 1: 0

@@ -1,0 +1,6 @@
+== Counting sort ==
+countingSort([4 2 2 8 3 3 1]) -> [1 2 2 3 3 4 8]
+countingSort([-2 3 -5 0 3]) -> [-5 -2 0 3 3]
+countingSortByKey by score -> [{Bo 85} {Di 85} {Ana 90} {Cy 90}] (stable)
+countingSort([]) -> [] (empty input)
+errors -> none, but memory grows with max - min, so keep the value range small

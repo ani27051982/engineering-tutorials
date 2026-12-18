@@ -1,0 +1,6 @@
+== Exponential search ==
+exponentialSearch([2 3 4 10 40 41 41 80], 10) -> 3
+exponentialSearch(xs, 41) -> 5 (leftmost duplicate)
+exponentialSearch(1e6 timestamps 100, 105, ..., 135) -> 7 (bounds 1, 2, 4, 8 only)
+exponentialSearch([], 1) -> -1 (empty slice)
+exponentialSearch(xs, 5) -> -1 (absent is -1, not an error)

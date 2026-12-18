@@ -1,0 +1,9 @@
+== Retry ==
+Delay(0..4) -> 100ms 200ms 400ms 500ms 500ms
+flaky call -> attempts 3, err <nil>, slept [100ms 200ms]
+always failing -> attempts 5, slept [100ms 200ms 400ms 500ms]
+error: retry: attempts exhausted after 5 attempts: connection reset
+errors.Is(err, ErrExhausted) -> true
+non-retryable -> attempts 1, err 400 bad request, slept []
+with jitter d/2 -> slept [50ms 100ms 200ms]
+MaxAttempts 0 -> error: retry: invalid policy: {MaxAttempts:0 BaseDelay:0s Multiplier:2 MaxDelay:0s Sleep:<nil> Jitter:<nil> Retryable:<nil>}

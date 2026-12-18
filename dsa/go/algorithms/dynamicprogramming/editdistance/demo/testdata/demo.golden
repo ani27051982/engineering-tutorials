@@ -1,0 +1,8 @@
+== Edit distance ==
+editDistance("kitten", "sitting") -> 3
+editDistance("horse", "ros") -> 3
+editDistance("flaw", "lawn") -> 2
+editDistance("same", "same") -> 0
+editDistance("Apple", "apple") -> 1
+editDistance("", "abc") -> 3
+errors -> none: any string can be turned into any other

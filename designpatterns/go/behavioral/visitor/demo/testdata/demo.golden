@@ -1,0 +1,11 @@
+== Visitor ==
+Add book "Go in Action" (3999 cents, 450 g)
+Add electronics "Headphones" (12999 cents, 1200 g)
+Add food "Coffee beans" (1499 cents, 1000 g)
+TaxVisitor -> per item [0 2340 75], total 2415 cents (rates map[book:0 electronics:18 food:5]%)
+ShippingVisitor -> per item [199 699 250], total 1148 cents
+WeightVisitor -> 2650 g
+countByKind (new visitor) -> {books:1 electronics:1 food:1}
+ShippingVisitor on a 2500 g book -> [399]
+CreateItem(toy) -> error: visitor: invalid item: unknown kind "toy"
+NewFood(price -1) -> error: visitor: invalid item: Milk: price and weight must not be negative

@@ -1,0 +1,20 @@
+== Observer ==
+Subscribe(email, order.paid) -> true
+Subscribe(audit, order.paid) -> true
+Subscribe(email again) -> false
+Publish(order.paid, #42):
+    email got order.paid: #42
+    audit got order.paid: #42
+  reached 2 subscribers
+Publish(order.refunded) -> reached 0
+Publish(order.paid, #43) with a subscriber that adds 'late':
+    email got order.paid: #43
+    audit got order.paid: #43
+  reached 3 (email, audit, recruiter; late joins after this publish)
+Publish(order.paid, #44):
+    email got order.paid: #44
+    audit got order.paid: #44
+    late got order.paid: #44
+  reached 4 (late included now)
+Unsubscribe(audit) -> true, count now 3
+Unsubscribe(nobody) -> false

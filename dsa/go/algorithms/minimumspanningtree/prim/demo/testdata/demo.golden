@@ -1,0 +1,5 @@
+== Prim ==
+edges [[0 1 4] [0 2 3] [1 2 1] [1 3 2] [2 3 4] [3 4 2]], n = 5
+prim -> [[0 2 3] [2 1 1] [1 3 2] [3 4 2]], total weight 8
+prim(n=4, [[0 1 5] [2 3 1]]) -> [[0 1 5] [2 3 1]] (restarts in each component)
+prim(n=2, [[0]]) -> error: edge must be [u, v] or [u, v, w]: edge 0 is [0]

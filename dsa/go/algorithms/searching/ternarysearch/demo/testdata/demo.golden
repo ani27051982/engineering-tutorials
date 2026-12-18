@@ -1,0 +1,6 @@
+== Ternary search ==
+ternarySearch([1 3 8 12 9 4 2]) -> peak at 3 (value 12)
+ternarySearch([1 2 3 4 5]) -> peak at 4 (value 5)
+ternarySearch([9 7 5]) -> peak at 0 (value 9)
+ternarySearch([42]) -> peak at 0 (value 42)
+ternarySearch([]) -> error: ternary search of an empty slice

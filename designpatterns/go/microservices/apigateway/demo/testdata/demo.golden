@@ -1,0 +1,13 @@
+== API gateway ==
+Routes() -> [{/orders orders} {/reports reports} {/users users} {/users/admin admin}]
+Resolve(/users/7) -> users
+Resolve(/users/admin/audit) -> admin
+Resolve(/usersx) -> 404
+Resolve(/) -> 404
+Handle(GET /users/7) -> 200 "users handled GET /users/7" (X-Request-Id req-1)
+Handle(GET /users/admin/audit) -> 200 "admin handled GET /users/admin/audit" (X-Request-Id trace-abc)
+Handle(GET /catalog) -> 404 "no route for /catalog" (X-Request-Id req-2)
+Handle(GET /reports/q1) -> 502 "no handler for reports" (X-Request-Id req-3)
+Handle(GET /orders/1) -> 503 "orders unavailable: connection refused" (X-Request-Id req-4)
+Add(/bad/) -> error: apigateway: prefix must start with / and not end with / (except "/"): "/bad/"
+ServeHTTP(POST /users) -> 200 "users handled POST /users" (X-Request-Id req-5)

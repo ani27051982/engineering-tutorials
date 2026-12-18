@@ -1,0 +1,5 @@
+== Bipartite check ==
+isBipartite(square [[0 1] [1 2] [2 3] [3 0]]) -> true, colouring [0 1 0 1]
+isBipartite(triangle [[0 1] [1 2] [2 0]]) -> false, colouring [] (none exists)
+isBipartite(n=5, [[0 1] [3 4]]) -> true, colouring [0 1 0 0 1] (each piece starts at colour 0)
+isBipartite(n=2, [[0 2]]) -> error: edge 0: vertex out of range: 2 not in [0, 2)
