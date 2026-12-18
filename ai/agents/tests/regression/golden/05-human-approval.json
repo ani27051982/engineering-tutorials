@@ -1,0 +1,232 @@
+{
+  "approve_both": {
+    "asked": [
+      "issue_refund",
+      "send_email"
+    ],
+    "ledger": [
+      "refund A100 42.50",
+      "email ada@example.com"
+    ],
+    "messages": [
+      {
+        "content": "Refund order A100 and email the customer",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c1",
+            "name": "lookup_order"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "{\"order_id\": \"A100\", \"total\": 42.5, \"email\": \"ada@example.com\"}",
+        "name": "lookup_order",
+        "status": "success",
+        "tool_call_id": "c1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "amount": 42.5,
+              "order_id": "A100"
+            },
+            "id": "c2",
+            "name": "issue_refund"
+          },
+          {
+            "args": {
+              "body": "Your refund is on its way.",
+              "to": "ada@example.com"
+            },
+            "id": "c3",
+            "name": "send_email"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "refunded 42.50 on A100",
+        "name": "issue_refund",
+        "status": "success",
+        "tool_call_id": "c2",
+        "type": "tool"
+      },
+      {
+        "content": "email sent to ada@example.com",
+        "name": "send_email",
+        "status": "success",
+        "tool_call_id": "c3",
+        "type": "tool"
+      },
+      {
+        "content": "Done. Refund: refunded 42.50 on A100. Email: email sent to ada@example.com.",
+        "type": "ai"
+      }
+    ],
+    "review_node_entries": 4
+  },
+  "edit_refund": {
+    "asked": [
+      "issue_refund",
+      "send_email"
+    ],
+    "ledger": [
+      "refund A100 20.00",
+      "email ada@example.com"
+    ],
+    "messages": [
+      {
+        "content": "Refund order A100 and email the customer",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c1",
+            "name": "lookup_order"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "{\"order_id\": \"A100\", \"total\": 42.5, \"email\": \"ada@example.com\"}",
+        "name": "lookup_order",
+        "status": "success",
+        "tool_call_id": "c1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "amount": 20.0,
+              "order_id": "A100"
+            },
+            "id": "c2",
+            "name": "issue_refund"
+          },
+          {
+            "args": {
+              "body": "Your refund is on its way.",
+              "to": "ada@example.com"
+            },
+            "id": "c3",
+            "name": "send_email"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "refunded 20.00 on A100",
+        "name": "issue_refund",
+        "status": "success",
+        "tool_call_id": "c2",
+        "type": "tool"
+      },
+      {
+        "content": "email sent to ada@example.com",
+        "name": "send_email",
+        "status": "success",
+        "tool_call_id": "c3",
+        "type": "tool"
+      },
+      {
+        "content": "Done. Refund: refunded 20.00 on A100. Email: email sent to ada@example.com.",
+        "type": "ai"
+      }
+    ],
+    "review_node_entries": 4
+  },
+  "reject_email": {
+    "asked": [
+      "issue_refund",
+      "send_email"
+    ],
+    "ledger": [
+      "refund A100 42.50"
+    ],
+    "messages": [
+      {
+        "content": "Refund order A100 and email the customer",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c1",
+            "name": "lookup_order"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "{\"order_id\": \"A100\", \"total\": 42.5, \"email\": \"ada@example.com\"}",
+        "name": "lookup_order",
+        "status": "success",
+        "tool_call_id": "c1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "args": {
+              "amount": 42.5,
+              "order_id": "A100"
+            },
+            "id": "c2",
+            "name": "issue_refund"
+          },
+          {
+            "args": {
+              "body": "Your refund is on its way.",
+              "to": "ada@example.com"
+            },
+            "id": "c3",
+            "name": "send_email"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "refunded 42.50 on A100",
+        "name": "issue_refund",
+        "status": "success",
+        "tool_call_id": "c2",
+        "type": "tool"
+      },
+      {
+        "content": "Rejected by reviewer: customer asked for no email",
+        "name": "send_email",
+        "status": "error",
+        "tool_call_id": "c3",
+        "type": "tool"
+      },
+      {
+        "content": "Done. Refund: refunded 42.50 on A100. Email: Rejected by reviewer: customer asked for no email.",
+        "type": "ai"
+      }
+    ],
+    "review_node_entries": 4
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "after_restart": "Your name is Ada.",
+  "fork": [
+    {
+      "content": "My name is Grace",
+      "type": "human"
+    },
+    {
+      "content": "Nice to meet you, Grace.",
+      "type": "ai"
+    },
+    {
+      "content": "What is my name?",
+      "type": "human"
+    },
+    {
+      "content": "Your name is Grace.",
+      "type": "ai"
+    }
+  ],
+  "history": [
+    {
+      "messages": 6,
+      "next": [],
+      "source": "loop",
+      "step": 7
+    },
+    {
+      "messages": 5,
+      "next": [
+        "chatbot"
+      ],
+      "source": "loop",
+      "step": 6
+    },
+    {
+      "messages": 4,
+      "next": [
+        "__start__"
+      ],
+      "source": "input",
+      "step": 5
+    },
+    {
+      "messages": 4,
+      "next": [],
+      "source": "loop",
+      "step": 4
+    },
+    {
+      "messages": 3,
+      "next": [
+        "chatbot"
+      ],
+      "source": "loop",
+      "step": 3
+    },
+    {
+      "messages": 2,
+      "next": [
+        "__start__"
+      ],
+      "source": "input",
+      "step": 2
+    },
+    {
+      "messages": 2,
+      "next": [],
+      "source": "loop",
+      "step": 1
+    },
+    {
+      "messages": 1,
+      "next": [
+        "chatbot"
+      ],
+      "source": "loop",
+      "step": 0
+    },
+    {
+      "messages": 0,
+      "next": [
+        "__start__"
+      ],
+      "source": "input",
+      "step": -1
+    }
+  ],
+  "history_after_fork": 17,
+  "other_thread": "I do not know your name yet.",
+  "replay": [
+    {
+      "content": "My name is Ada",
+      "type": "human"
+    },
+    {
+      "content": "Nice to meet you, Ada.",
+      "type": "ai"
+    },
+    {
+      "content": "What is my name?",
+      "type": "human"
+    },
+    {
+      "content": "Your name is Ada.",
+      "type": "ai"
+    }
+  ],
+  "same_thread": "Your name is Ada.",
+  "trimmed": {
+    "kept": 2,
+    "reply": "I do not know your name yet."
+  }
+}

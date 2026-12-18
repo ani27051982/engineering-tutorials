@@ -1,0 +1,47 @@
+{
+  "accepted_after_retry": {
+    "attempts": 2,
+    "critiques": [
+      "cite the source document"
+    ],
+    "draft": "Shipping 3 books to Canada costs 18.50 (5.00 base + 3 x 4.50) [source: rates.md].",
+    "plan": [
+      {
+        "input": "shipping rates canada",
+        "tool": "search_docs"
+      },
+      {
+        "input": "5 + 3 * 4.5",
+        "tool": "calculator"
+      }
+    ],
+    "results": [
+      "RESULT search_docs: Canada shipping: 5.00 base plus 4.50 per book. [source: rates.md]",
+      "RESULT calculator: 18.50"
+    ],
+    "status": "accepted"
+  },
+  "budget_exhausted": {
+    "attempts": 2,
+    "critiques": [
+      "cite the source document; state the computed total 18.50",
+      "cite the source document; state the computed total 18.50"
+    ],
+    "draft": "Shipping is cheap.",
+    "plan": [
+      {
+        "input": "shipping rates canada",
+        "tool": "search_docs"
+      },
+      {
+        "input": "5 + 3 * 4.5",
+        "tool": "calculator"
+      }
+    ],
+    "results": [
+      "RESULT search_docs: Canada shipping: 5.00 base plus 4.50 per book. [source: rates.md]",
+      "RESULT calculator: 18.50"
+    ],
+    "status": "budget_exhausted"
+  }
+}

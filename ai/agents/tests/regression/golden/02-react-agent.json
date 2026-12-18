@@ -1,0 +1,123 @@
+{
+  "bound_tools": [
+    "lookup_order",
+    "check_stock",
+    "refund_quote",
+    "SupportAnswer"
+  ],
+  "structured_response": {
+    "in_stock": true,
+    "order_id": "A100",
+    "refund": "21.25",
+    "status": "delivered"
+  },
+  "trace": [
+    {
+      "content": "Order A100: is Dune still in stock, and what is a 50% refund?",
+      "type": "human"
+    },
+    {
+      "content": "",
+      "name": "support",
+      "tool_calls": [
+        {
+          "args": {
+            "order_id": "A100"
+          },
+          "id": "call_1",
+          "name": "lookup_order"
+        },
+        {
+          "args": {
+            "title": "Dune"
+          },
+          "id": "call_2",
+          "name": "check_stock"
+        }
+      ],
+      "type": "ai"
+    },
+    {
+      "content": "{\"order_id\": \"A100\", \"status\": \"delivered\", \"total\": 42.5, \"items\": [\"Dune\"]}",
+      "name": "lookup_order",
+      "status": "success",
+      "tool_call_id": "call_1",
+      "type": "tool"
+    },
+    {
+      "content": "Dune: 3 in north",
+      "name": "check_stock",
+      "status": "success",
+      "tool_call_id": "call_2",
+      "type": "tool"
+    },
+    {
+      "content": "",
+      "name": "support",
+      "tool_calls": [
+        {
+          "args": {
+            "order_id": "A100",
+            "percent": 150
+          },
+          "id": "call_3",
+          "name": "refund_quote"
+        }
+      ],
+      "type": "ai"
+    },
+    {
+      "content": "Error invoking tool 'refund_quote' with kwargs {'order_id': 'A100', 'percent': 150} with error:\n percent: Input should be less than or equal to 100\n Please fix the error and try again.",
+      "name": "refund_quote",
+      "status": "error",
+      "tool_call_id": "call_3",
+      "type": "tool"
+    },
+    {
+      "content": "",
+      "name": "support",
+      "tool_calls": [
+        {
+          "args": {
+            "order_id": "A100",
+            "percent": 50
+          },
+          "id": "call_4",
+          "name": "refund_quote"
+        }
+      ],
+      "type": "ai"
+    },
+    {
+      "content": "21.25",
+      "name": "refund_quote",
+      "status": "success",
+      "tool_call_id": "call_4",
+      "type": "tool"
+    },
+    {
+      "content": "",
+      "name": "support",
+      "tool_calls": [
+        {
+          "args": {
+            "in_stock": true,
+            "order_id": "A100",
+            "refund": "21.25",
+            "status": "delivered"
+          },
+          "id": "call_5",
+          "name": "SupportAnswer"
+        }
+      ],
+      "type": "ai"
+    },
+    {
+      "content": "Returning structured response: order_id='A100' status='delivered' refund='21.25' in_stock=True",
+      "name": "SupportAnswer",
+      "status": "success",
+      "tool_call_id": "call_5",
+      "type": "tool"
+    }
+  ]
+}

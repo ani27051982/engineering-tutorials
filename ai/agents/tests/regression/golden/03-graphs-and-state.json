@@ -1,0 +1,89 @@
+{
+  "gotchas": {
+    "no_reducer_parallel_write": "InvalidUpdateError",
+    "runaway_loop": "GraphRecursionError"
+  },
+  "runs": {
+    "other": {
+      "category": "other",
+      "decision": "escalate_to_human",
+      "findings": [],
+      "messages": [
+        {
+          "content": "Your site is slow today",
+          "type": "human"
+        },
+        {
+          "content": "category=other",
+          "name": "classifier",
+          "type": "ai"
+        },
+        {
+          "content": "escalated",
+          "name": "triage",
+          "type": "ai"
+        }
+      ],
+      "scores": {}
+    },
+    "refund": {
+      "category": "refund",
+      "decision": "approve_refund",
+      "findings": [
+        "refund requested",
+        "order A100 delivered 3 days ago",
+        "policy: refunds within 30 days"
+      ],
+      "messages": [
+        {
+          "content": "I want my money back for order A100",
+          "type": "human"
+        },
+        {
+          "content": "category=refund",
+          "name": "classifier",
+          "type": "ai"
+        },
+        {
+          "content": "decision=approve_refund",
+          "name": "triage",
+          "type": "ai"
+        }
+      ],
+      "scores": {
+        "eligibility": 0.9,
+        "risk": 0.1
+      }
+    },
+    "research": {
+      "category": "research",
+      "decision": "answer_from_docs",
+      "findings": [
+        "faq: 1 hit for 'How do I export my reading list?'",
+        "forum: 1 hit for 'How do I export my reading list?'",
+        "changelog: 1 hit for 'How do I export my reading list?'"
+      ],
+      "messages": [
+        {
+          "content": "How do I export my reading list?",
+          "type": "human"
+        },
+        {
+          "content": "category=research",
+          "name": "classifier",
+          "type": "ai"
+        },
+        {
+          "content": "found 3 sources",
+          "name": "triage",
+          "type": "ai"
+        }
+      ],
+      "scores": {
+        "changelog": 0.5,
+        "faq": 0.5,
+        "forum": 0.5
+      }
+    }
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "healthy": {
+    "answer": "Order A100 was delivered; a 50% refund would be 21.25.",
+    "steps": 5,
+    "stop_reason": "final_answer",
+    "tool_calls_made": 4,
+    "trace": [
+      {
+        "content": "You are a helpful order-support agent. Use tools for facts.",
+        "role": "system"
+      },
+      {
+        "content": "Can I get half of order A100 refunded?",
+        "role": "user"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c1",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "{\"order_id\": \"A100\", \"status\": \"delivered\", \"total\": 42.5}",
+        "role": "tool",
+        "tool_call_id": "c1"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "percent": "50",
+              "total": 42.5
+            },
+            "id": "c2",
+            "name": "refund_quote"
+          }
+        ]
+      },
+      {
+        "content": "bad arguments: percent must be int, got str",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c2"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "percent": 500,
+              "total": 42.5
+            },
+            "id": "c3",
+            "name": "refund_quote"
+          }
+        ]
+      },
+      {
+        "content": "refund_quote raised ValueError: percent must be in 1..100",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c3"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "percent": 50,
+              "total": 42.5
+            },
+            "id": "c4",
+            "name": "refund_quote"
+          }
+        ]
+      },
+      {
+        "content": "21.25",
+        "role": "tool",
+        "tool_call_id": "c4"
+      },
+      {
+        "content": "Order A100 was delivered; a 50% refund would be 21.25.",
+        "role": "assistant"
+      }
+    ]
+  },
+  "loop_detected": {
+    "answer": null,
+    "steps": 2,
+    "stop_reason": "loop_detected",
+    "tool_calls_made": 1,
+    "trace": [
+      {
+        "content": "You are a helpful order-support agent. Use tools for facts.",
+        "role": "system"
+      },
+      {
+        "content": "Status of A100?",
+        "role": "user"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c2",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "{\"order_id\": \"A100\", \"status\": \"delivered\", \"total\": 42.5}",
+        "role": "tool",
+        "tool_call_id": "c2"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "c4",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "duplicate call refused",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c4"
+      }
+    ]
+  },
+  "max_steps": {
+    "answer": null,
+    "steps": 3,
+    "stop_reason": "max_steps",
+    "tool_calls_made": 3,
+    "trace": [
+      {
+        "content": "You are a helpful order-support agent. Use tools for facts.",
+        "role": "system"
+      },
+      {
+        "content": "Check every order",
+        "role": "user"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A102"
+            },
+            "id": "c2",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "get_order raised KeyError: 'no order A102'",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c2"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A104"
+            },
+            "id": "c4",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "get_order raised KeyError: 'no order A104'",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c4"
+      },
+      {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A106"
+            },
+            "id": "c6",
+            "name": "get_order"
+          }
+        ]
+      },
+      {
+        "content": "get_order raised KeyError: 'no order A106'",
+        "is_error": true,
+        "role": "tool",
+        "tool_call_id": "c6"
+      }
+    ]
+  }
+}

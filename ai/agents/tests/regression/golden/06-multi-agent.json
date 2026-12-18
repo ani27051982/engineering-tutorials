@@ -1,0 +1,252 @@
+{
+  "billing_only": {
+    "hops": 1,
+    "messages": [
+      {
+        "content": "Please refund the charge on A100",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "name": "billing",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100",
+              "percent": 10
+            },
+            "id": "bill_1",
+            "name": "refund_quote"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "4.25",
+        "name": "refund_quote",
+        "status": "success",
+        "tool_call_id": "bill_1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "billing",
+        "tool_calls": [
+          {
+            "args": {
+              "amount": 4.25,
+              "order_id": "A100"
+            },
+            "id": "bill_2",
+            "name": "issue_refund"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "refunded 4.25 on A100",
+        "name": "issue_refund",
+        "status": "success",
+        "tool_call_id": "bill_2",
+        "type": "tool"
+      },
+      {
+        "content": "Refunded 4.25 on A100.",
+        "name": "billing",
+        "type": "ai"
+      }
+    ],
+    "route_log": [
+      "supervisor->billing",
+      "finish"
+    ]
+  },
+  "handoff": {
+    "hops": 2,
+    "messages": [
+      {
+        "content": "My order A100 is late and I want a refund for the delay",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "name": "shipping",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "ship_1",
+            "name": "track_package"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "A100: delayed 4 days at the north depot",
+        "name": "track_package",
+        "status": "success",
+        "tool_call_id": "ship_1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "shipping",
+        "tool_calls": [
+          {
+            "args": {
+              "reason": "customer wants a refund for the delay"
+            },
+            "id": "ship_2",
+            "name": "transfer_to_billing"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "Transferred to billing: customer wants a refund for the delay",
+        "name": "transfer_to_billing",
+        "status": "success",
+        "tool_call_id": "ship_2",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "billing",
+        "tool_calls": [
+          {
+            "args": {
+              "order_id": "A100",
+              "percent": 10
+            },
+            "id": "bill_1",
+            "name": "refund_quote"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "4.25",
+        "name": "refund_quote",
+        "status": "success",
+        "tool_call_id": "bill_1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "billing",
+        "tool_calls": [
+          {
+            "args": {
+              "amount": 4.25,
+              "order_id": "A100"
+            },
+            "id": "bill_2",
+            "name": "issue_refund"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "refunded 4.25 on A100",
+        "name": "issue_refund",
+        "status": "success",
+        "tool_call_id": "bill_2",
+        "type": "tool"
+      },
+      {
+        "content": "Sorry about the delay (A100: delayed 4 days at the north depot). Refunded 4.25 on A100.",
+        "name": "billing",
+        "type": "ai"
+      }
+    ],
+    "route_log": [
+      "supervisor->shipping",
+      "handoff->billing",
+      "finish"
+    ]
+  },
+  "ping_pong": {
+    "hops": 3,
+    "messages": [
+      {
+        "content": "Where is my order A100?",
+        "type": "human"
+      },
+      {
+        "content": "",
+        "name": "shipping",
+        "tool_calls": [
+          {
+            "args": {
+              "reason": "not mine"
+            },
+            "id": "ship_0",
+            "name": "transfer_to_billing"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "Transferred to billing: not mine",
+        "name": "transfer_to_billing",
+        "status": "success",
+        "tool_call_id": "ship_0",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "billing",
+        "tool_calls": [
+          {
+            "args": {
+              "reason": "not mine"
+            },
+            "id": "bill_1",
+            "name": "transfer_to_shipping"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "Transferred to shipping: not mine",
+        "name": "transfer_to_shipping",
+        "status": "success",
+        "tool_call_id": "bill_1",
+        "type": "tool"
+      },
+      {
+        "content": "",
+        "name": "shipping",
+        "tool_calls": [
+          {
+            "args": {
+              "reason": "not mine"
+            },
+            "id": "ship_2",
+            "name": "transfer_to_billing"
+          }
+        ],
+        "type": "ai"
+      },
+      {
+        "content": "handoff refused: hop limit 3 reached; answer the user yourself",
+        "name": "transfer_to_billing",
+        "status": "success",
+        "tool_call_id": "ship_2",
+        "type": "tool"
+      },
+      {
+        "content": "ship: I will handle it myself.",
+        "name": "shipping",
+        "type": "ai"
+      }
+    ],
+    "route_log": [
+      "supervisor->shipping",
+      "handoff->billing",
+      "handoff->shipping",
+      "stop:max_hops"
+    ]
+  }
+}
