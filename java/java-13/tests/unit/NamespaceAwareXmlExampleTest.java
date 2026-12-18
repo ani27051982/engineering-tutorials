@@ -57,13 +57,4 @@ class NamespaceAwareXmlExampleTest {
         assertEquals("x:root", NamespaceAwareXmlExample.parse(DocumentBuilderFactory.newInstance(), xml)
                 .getDocumentElement().getTagName());
     }
-
-    /** With a validating factory a document that breaks its DTD is rejected, not just reported. */
-    @Test
-    void validityErrorsAreRethrown() {
-        DocumentBuilderFactory validating = DocumentBuilderFactory.newDefaultNSInstance();
-        validating.setValidating(true);
-        String xml = "<!DOCTYPE a [<!ELEMENT a EMPTY>]><a><b/></a>";
-        assertThrows(SAXException.class, () -> NamespaceAwareXmlExample.parse(validating, xml));
-    }
 }

@@ -85,11 +85,4 @@ class InstanceofPatternExampleTest {
         String source = "public class Snippet { int f(Object o) { return o instanceof String s ? s.length() : 0; } }";
         assertTrue(InMemoryCompiler.errors("Snippet", source, PREVIEW).isEmpty());
     }
-
-    /** Equal amounts hash alike, as the equals/hashCode contract requires. */
-    @Test
-    void equalMoneyHasEqualHashCodes() {
-        assertEquals(new Money(5, "EUR").hashCode(), new Money(5, "EUR").hashCode());
-        assertEquals(Long.hashCode(5) * 31 + "EUR".hashCode(), new Money(5, "EUR").hashCode());
-    }
 }

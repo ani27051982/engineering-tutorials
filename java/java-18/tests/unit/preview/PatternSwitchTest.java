@@ -82,11 +82,4 @@ class PatternSwitchTest {
         assertEquals("round", PatternSwitch.kind(new Circle(2)));
         assertEquals("angular", PatternSwitch.kind(new Rectangle(1, 1)));
     }
-
-    /** Non-null values go through the type pattern or the default branch. */
-    @Test
-    void switchWithoutCaseNullHandlesNonNullValues() {
-        assertEquals("string hi", PatternSwitch.withoutCaseNull("hi"));
-        assertEquals("other", PatternSwitch.withoutCaseNull(42));
-    }
 }

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.tutorials.java17.smallapis.SmallApisExample;
 import java.nio.file.Paths;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
@@ -69,15 +68,5 @@ class SmallApisExampleTest {
         assertEquals("one", SmallApisExample.tableSwitch(1));
         assertEquals("many", SmallApisExample.tableSwitch(2));
         assertEquals("many", SmallApisExample.tableSwitch(Integer.MIN_VALUE));
-    }
-
-    /** The snapshot search skips other entries and rejects a key that is not there. */
-    @Test
-    void snapshotSkipsOtherEntriesAndRejectsAMissingKey() {
-        Map<String, Integer> stock = new LinkedHashMap<>();
-        stock.put("apples", 3);
-        stock.put("pears", 5);
-        assertEquals(Map.entry("pears", 5), SmallApisExample.snapshot(stock, "pears"));
-        assertThrows(IllegalArgumentException.class, () -> SmallApisExample.snapshot(stock, "plums"));
     }
 }

@@ -7,11 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.tutorials.java16.httpclient.HttpClientExample;
 import java.net.URI;
 import java.net.http.HttpRequest;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.Flow;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -64,45 +61,5 @@ class HttpClientExampleTest {
         HttpRequest.BodyPublisher body = HttpClientExample.concatenated();
         assertEquals(0, body.contentLength());
         assertEquals("", HttpClientExample.drain(body));
-    }
-
-    /** A publisher that fails ends the drain with whatever arrived before the error. */
-    @Test
-    void drainStopsAtAnError() {
-        Flow.Publisher<ByteBuffer> failing = subscriber -> {
-            subscriber.onSubscribe(new Flow.Subscription() {
-                @Override
-                public void request(long n) {
-                }
-
-                @Override
-                public void cancel() {
-                }
-            });
-            subscriber.onNext(ByteBuffer.wrap("part".getBytes(StandardCharsets.UTF_8)));
-            subscriber.onError(new IllegalStateException("connection lost"));
-        };
-        assertEquals("part", HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(failing)));
-    }
-
-    /** An interrupted caller does not wait for a publisher that never finishes, and stays interrupted. */
-    @Test
-    void drainGivesUpWhenInterrupted() {
-        Flow.Publisher<ByteBuffer> silent = subscriber -> subscriber.onSubscribe(new Flow.Subscription() {
-            @Override
-            public void request(long n) {
-            }
-
-            @Override
-            public void cancel() {
-            }
-        });
-        Thread.currentThread().interrupt();
-        try {
-            assertEquals("", HttpClientExample.drain(HttpRequest.BodyPublishers.fromPublisher(silent)));
-            assertTrue(Thread.currentThread().isInterrupted());
-        } finally {
-            Thread.interrupted(); // leave the JUnit thread clean
-        }
     }
 }

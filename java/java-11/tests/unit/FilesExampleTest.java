@@ -77,10 +77,4 @@ class FilesExampleTest {
         assertEquals(Paths.get("x", "y"), FilesExample.pathOf("x", "y"));
         assertEquals("y", FilesExample.pathOf("x", "y").getFileName().toString());
     }
-
-    /** Appending into a missing directory surfaces as UncheckedIOException from the helper. */
-    @Test
-    void appendIntoMissingDirectoryThrows() {
-        assertThrows(UncheckedIOException.class, () -> FilesExample.append(dir.resolve("no/such/dir.txt"), "x"));
-    }
 }

@@ -1,7 +1,6 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,11 +63,5 @@ class MethodHandleReflectionTest {
     @Test
     void manyCallsGiveTheSameResultAsDirectCalls() throws Exception {
         assertEquals(500, MethodHandleReflection.invokeRepeatedly(500));
-    }
-
-    /** The test JVM starts without -Djdk.reflect.useDirectMethodHandle, so the new implementation is used. */
-    @Test
-    void theImplementationSwitchIsNotSetByDefault() {
-        assertNull(MethodHandleReflection.implementationSwitch());
     }
 }

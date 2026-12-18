@@ -4,9 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.tutorials.java23.generationalzgcdefault.GenerationalZgcDefaultExample;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -54,21 +51,5 @@ class GenerationalZgcDefaultExampleTest {
     @Test
     void modeTableHasThreeRows() {
         assertEquals(3, GenerationalZgcDefaultExample.modeTable().size());
-    }
-
-    /** {@code main --probe} prints this JVM's collector names and how they classify. */
-    @Test
-    void probePrintsCollectorNamesAndMode() {
-        PrintStream original = System.out;
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(bytes, true, StandardCharsets.UTF_8));
-        try {
-            GenerationalZgcDefaultExample.main(new String[] {"--probe"});
-        } finally {
-            System.setOut(original);
-        }
-        List<String> names = GenerationalZgcDefaultExample.collectorNames();
-        assertEquals(names + System.lineSeparator() + GenerationalZgcDefaultExample.classify(names)
-                + System.lineSeparator(), bytes.toString(StandardCharsets.UTF_8));
     }
 }

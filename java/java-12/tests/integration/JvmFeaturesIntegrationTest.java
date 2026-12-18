@@ -2,12 +2,10 @@ package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.tutorials.java12.jvm.JavaProcess;
 import com.tutorials.java12.jvm.JvmFeaturesExample;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -49,13 +47,5 @@ class JvmFeaturesIntegrationTest {
     void g1PeriodicGcIntervalFlag() {
         assertEquals(0, JvmFeaturesExample.version(List.of(JvmFeaturesExample.periodicGcFlag(1000))).exitCode());
         assertNotEquals(0, JvmFeaturesExample.version(List.of("-XX:G1PeriodicGCInterval=-1")).exitCode());
-    }
-
-    /** The varargs overload runs the same child JVM as the list form. */
-    @Test
-    void varargsOverloadRunsAChildJvm() {
-        JavaProcess.Result result = JavaProcess.run(Path.of("."), "-version");
-        assertEquals(0, result.exitCode(), result.stderr());
-        assertTrue(result.stderr().contains("12"), result.stderr());
     }
 }

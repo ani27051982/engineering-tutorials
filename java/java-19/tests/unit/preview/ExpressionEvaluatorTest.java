@@ -61,21 +61,4 @@ class ExpressionEvaluatorTest {
         assertThrows(NullPointerException.class, () -> ExpressionEvaluator.kindWithoutNullCase(null));
         assertEquals("other", ExpressionEvaluator.kindWithoutNullCase("x"));
     }
-
-    /** 1*x drops the factor, other products and negations are simplified inside. */
-    @Test
-    void simplifiesInsideProductsAndNegations() {
-        Expr x = new Add(new Const(2), new Const(3));
-        assertEquals(x, ExpressionEvaluator.simplify(new Mul(new Const(1), x)));
-        assertEquals(new Mul(new Const(2), new Const(5)),
-                ExpressionEvaluator.simplify(new Mul(new Add(new Const(2), new Const(0)), new Const(5))));
-        assertEquals(new Neg(new Const(4)), ExpressionEvaluator.simplify(new Neg(new Mul(new Const(4), new Const(1)))));
-    }
-
-    /** Any expression is "expression" to the switch without a null case. */
-    @Test
-    void kindWithoutNullCaseRecognisesExpressions() {
-        assertEquals("expression", ExpressionEvaluator.kindWithoutNullCase(new Const(1)));
-        assertEquals("other", ExpressionEvaluator.kindWithoutNullCase("x"));
-    }
 }

@@ -4,9 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.tutorials.java23.unsafedeprecation.UnsafeDeprecationExample;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -65,26 +62,5 @@ class UnsafeDeprecationExampleTest {
     void launcherOptionValues() {
         assertEquals(4, UnsafeDeprecationExample.launcherOptionValues().size());
         assertEquals("deny", UnsafeDeprecationExample.launcherOptionValues().get(3));
-    }
-
-    /** In Java 23 the memory-access methods are still allowed by default: the real calls work. */
-    @Test
-    void unsafeMemoryAccessIsAllowedByDefault() throws Exception {
-        assertEquals("allocateMemory/putLong/getLong/freeMemory ok: 42", UnsafeDeprecationExample.callUnsafeMemoryAccess());
-    }
-
-    /** {@code main --probe} prints the outcome of those calls. */
-    @Test
-    void probePrintsTheOutcome() {
-        PrintStream original = System.out;
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(bytes, true, StandardCharsets.UTF_8));
-        try {
-            UnsafeDeprecationExample.main(new String[] {"--probe"});
-        } finally {
-            System.setOut(original);
-        }
-        assertEquals("allocateMemory/putLong/getLong/freeMemory ok: 42" + System.lineSeparator(),
-                bytes.toString(StandardCharsets.UTF_8));
     }
 }

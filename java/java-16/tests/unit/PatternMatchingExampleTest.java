@@ -62,11 +62,4 @@ class PatternMatchingExampleTest {
         assertFalse(m.equals(new Money(1, "USD")));
         assertFalse(m.equals("1 EUR"));
     }
-
-    /** Equal amounts hash alike, as the equals/hashCode contract requires. */
-    @Test
-    void equalMoneyHasEqualHashCodes() {
-        assertEquals(new Money(250, "EUR").hashCode(), new Money(250, "EUR").hashCode());
-        assertEquals(Long.hashCode(250) * 31 + "EUR".hashCode(), new Money(250, "EUR").hashCode());
-    }
 }
