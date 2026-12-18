@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/hibernate--hibernate-7.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/hibernate.yml)
+
 Hibernate ORM 7.4 (here **7.4.18.Final**, the newest release on Maven Central when this module
 was written) on Jakarta Persistence 3.2, with **Java 21**. No Spring: Hibernate's own
 `SessionFactory`, built from `hibernate.cfg.xml`, from code, or from the new JPA 3.2

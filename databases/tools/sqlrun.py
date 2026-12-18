@@ -546,7 +546,7 @@ class Session:
                 if self.dialect in ("sqlserver", "mysql"):
                     try:
                         more = cur.nextset()
-                    except Exception:  # pragma: no cover - driver quirk
+                    except Exception:  # driver quirk: a failing nextset() means no more results
                         more = None
                     if not more:
                         break

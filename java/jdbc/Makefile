@@ -15,7 +15,7 @@ MVN ?= mvn -B --no-transfer-progress
 DB ?=
 DB_FLAG = $(if $(DB),-Ddb=$(DB),)
 
-.PHONY: test test-unit test-integration test-regression test-db golden run run-all list-mains classpath clean
+.PHONY: test test-unit test-integration test-regression test-db golden run run-all list-mains classpath clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -86,3 +86,11 @@ list-mains:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage: the JaCoCo agent records every test target above into target/jacoco.exec (they
+# add up); this writes target/site/jacoco/ (index.html, jacoco.xml). Each database's own code paths
+# run only in `make test-db`, so CI adds the H2 run and the four database runs together and gates
+# that figure at 90%. Locally: make test, then make test-db DB=... for each database, then
+#   make coverage
+coverage:
+	$(MVN) -q jacoco:report

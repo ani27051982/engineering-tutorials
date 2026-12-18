@@ -6,6 +6,9 @@
 # makes `up --wait` return only when the server accepts connections) and runs the tests tagged
 # "database" against it with `make test-db DB=<db>`. Credentials are the compose file's, which
 # are also the defaults in java/jdbc/src/main/java/com/tutorials/jdbc/common/Databases.java.
+# Every job keeps the JaCoCo data of its tests; the "coverage" job adds them up (H2 plus the four
+# databases, since each database's own code paths only run there), fails below 90% of the lines
+# and publishes the jdbc--java-jdbc badge.
 name: JDBC
 
 on:
@@ -40,6 +43,12 @@ jobs:
         run: make test-integration
       - name: Regression tests
         run: make test-regression
+      - name: Keep the coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-h2
+          path: java/jdbc/target/jacoco.exec
+          retention-days: 1
       - name: Run every example
         run: make run-all
 
@@ -63,9 +72,54 @@ jobs:
       - name: Database tests on ${{ matrix.db }}
         working-directory: java/jdbc
         run: make test-db DB=${{ matrix.db }}
+      - name: Keep the coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-${{ matrix.db }}
+          path: java/jdbc/target/jacoco.exec
+          retention-days: 1
       - name: Run every example on ${{ matrix.db }}
         working-directory: java/jdbc
         run: make run-all DB=${{ matrix.db }}
       - name: Database logs on failure
         if: failure()
         run: docker compose -f databases/docker-compose.yml logs ${{ matrix.db }}
+
+  coverage:
+    name: Coverage (H2 and every database)
+    needs: [test, database]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # the last step publishes the coverage badge to the badges branch
+    defaults:
+      run:
+        working-directory: java/jdbc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: java/jdbc/.java-version
+          cache: maven
+          cache-dependency-path: java/jdbc/pom.xml
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jacoco-*
+          path: java/jdbc/target/coverage-data
+      - name: Coverage gate (90%) and badge
+        # The exec files are concatenated (the format allows it, it is what the agent's append does)
+        # and reported against freshly compiled classes.
+        run: |
+          ls target/coverage-data
+          cat target/coverage-data/*/jacoco.exec > target/jacoco.exec
+          mvn -B -q --no-transfer-progress compile
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report target/site/jacoco/jacoco.xml \
+            --name jdbc--java-jdbc --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: jdbc
+          BADGE_GROUP_LABEL: "jdbc coverage (lowest)"

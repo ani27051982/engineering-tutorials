@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/hibernate--hibernate-6.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/hibernate.yml)
+
 Hibernate ORM 6.6 (here **6.6.59.Final**) on Jakarta Persistence 3.1 (`jakarta.persistence`),
 with **Java 17**. No Spring: Hibernate's own `SessionFactory`, built from `hibernate.cfg.xml` or
 from code.

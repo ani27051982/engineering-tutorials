@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/jdbc--java-jdbc.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/jdbc.yml)
+
 JDBC (`java.sql`, part of the JDK since 1.1) is how Java talks to a relational database. Spring's
 `JdbcTemplate`, Hibernate, jOOQ and MyBatis all sit on top of it, so every problem they solve
 (connections, transactions, mapping rows, errors) shows up here first, in plain form. This module

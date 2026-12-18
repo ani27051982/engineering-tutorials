@@ -2,6 +2,8 @@
 
 Author: Animesh Kumar Dubey
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/hibernate--hibernate-5.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/hibernate.yml)
+
 Hibernate ORM 5.6 (here **5.6.15.Final**, the last release of the 5.x line) on the old
 `javax.persistence` API (JPA 2.2), with **Java 11**. No Spring: Hibernate's own
 `SessionFactory`, built from `hibernate.cfg.xml` or from code.

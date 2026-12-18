@@ -98,6 +98,22 @@
   <build>
     <testSourceDirectory>tests</testSourceDirectory>
     <plugins>
+      <!-- JaCoCo: line coverage of src/main across the unit, integration and regression runs
+           (the agent appends to target/jacoco.exec; `make coverage` writes the report that CI
+           checks against 90%). -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.14</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

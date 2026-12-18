@@ -12,7 +12,7 @@ MVN ?= mvn -B --no-transfer-progress
 DB ?=
 DB_FLAG = $(if $(DB),-Ddb=$(DB),)
 
-.PHONY: test test-unit test-integration test-regression test-db golden run run-all list-mains clean
+.PHONY: test test-unit test-integration test-regression test-db golden run run-all list-mains clean coverage
 
 test: test-unit test-integration test-regression
 
@@ -84,3 +84,9 @@ list-mains:
 
 clean:
 	$(MVN) -q clean
+
+# Line coverage: the JaCoCo agent records every test target above into target/jacoco.exec (they
+# add up); this writes target/site/jacoco/ (index.html, jacoco.xml). CI gates jacoco.xml at 90%.
+#   make test coverage
+coverage:
+	$(MVN) -q jacoco:report
