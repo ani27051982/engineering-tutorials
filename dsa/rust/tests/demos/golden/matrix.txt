@@ -1,0 +1,12 @@
+== Matrix ==
+from_rows [[1, 2, 3], [4, 5, 6]] -> shape (2, 3)
+get(1, 2) -> Some(6), get(5, 5) -> None
+transpose -> [[1, 4], [2, 5], [3, 6]]
+rotate_clockwise -> [[4, 1], [5, 2], [6, 3]]
+spiral_order -> [1, 2, 3, 6, 5, 4]
+add(self) -> Ok([[2, 4, 6], [8, 10, 12]])
+multiply(transpose) -> Ok([[14, 32], [32, 77]])
+sorted [[1, 4, 7], [2, 5, 8], [3, 6, 9]] search_sorted(6) -> Some((2, 1))
+search_sorted(10) -> None
+from_rows [[1, 2], [3]] -> error: row 1 has 1 entries, expected 2
+(2x3).multiply(2x3) -> error: cannot multiply: 3 columns on the left, 2 rows on the right

@@ -1,0 +1,7 @@
+== Manacher (longest palindromic substring) ==
+manacher("babad") -> "bab"
+manacher("cbbd") -> "bb"
+manacher("forgeeksskeegfor") -> "geeksskeeg"
+manacher("racecar") -> "racecar"
+manacher("abc") -> "a"
+manacher("") -> ""

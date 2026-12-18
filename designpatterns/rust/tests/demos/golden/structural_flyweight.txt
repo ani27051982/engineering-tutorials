@@ -1,0 +1,10 @@
+== Flyweight (Forest) ==
+plant 1000 Oaks and 3 Pines
+tree_count() -> 1003
+type_count() -> 2
+draw()[0] -> Oak [green, rough] at (0, 0)
+draw()[1000] -> Pine [dark green, needles] at (0, 1)
+memory_estimate() -> with 24106 bytes, without 29111 bytes, saved 5005
+get_tree_type(Oak) twice -> same object: true
+Forest::new().memory_estimate().saved -> 0
+plant_tree("Birch", "  ", "smooth") -> error: tree-type color must not be blank

@@ -1,0 +1,13 @@
+== Stack ==
+push 1, 2, 3 -> len 3
+peek -> Ok(3) (the last value pushed)
+pop -> Ok(3)
+pop -> Ok(2)
+len -> 1, is_empty -> false
+pop -> Ok(1)
+pop on empty -> error: the collection is empty
+peek on empty -> error: the collection is empty
+balanced("{[()()]}") -> true
+balanced("([)]") -> false
+balanced("((") -> false
+balanced("") -> true

@@ -1,0 +1,14 @@
+== Publish-Subscribe (PubSubBroker) ==
+topic_matches("orders.*", "orders.created") -> true
+topic_matches("orders.*", "orders.created.eu") -> false
+publish orders.created -> "m1"; publish orders.shipped
+pending: billing Ok(2), email Ok(1)
+poll(billing, 10) -> ["m1 orders.created o-1 attempt 1", "m2 orders.shipped o-1 attempt 1"]
+poll(billing, 10) again at once -> []
+advance 1000 ms; poll(billing, 1) -> ["m1 orders.created o-1 attempt 2"]
+ack(billing, m1) -> Ok(true)
+poll(email, 10) -> ["m1 orders.created o-1 attempt 1"]
+ack(email, m1) twice -> Ok(true), Ok(false)
+poll(audit, 1) -> error: unknown subscription audit
+subscribe(billing) again -> Err("subscription billing exists")
+publish("") -> Err("invalid topic or pattern \"\"")

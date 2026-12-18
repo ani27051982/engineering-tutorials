@@ -1,0 +1,24 @@
+== Adjacency list (undirected, 4 vertices) ==
+add_edge (0,1), (1,2), (2,0), (2,3) -> edge_count 4
+edges -> [(0, 1), (0, 2), (1, 2), (2, 3)]
+add_edge(1, 0) -> Ok(false) (already there)
+has_edge(3, 2) -> Ok(true)
+neighbors(2) -> Ok([0, 1, 3]), degree(2) -> Ok(3)
+remove_edge(0, 2) -> Ok(true), edges [(0, 1), (1, 2), (2, 3)]
+add_edge(1, 1) -> error: a simple graph cannot have the self-loop 1-1
+neighbors(9) -> error: vertex 9 is not in 0..4
+
+== Adjacency matrix (undirected, 4 vertices) ==
+add_edge (0,1), (1,2), (2,0), (2,3) -> edge_count 4
+edges -> [(0, 1), (0, 2), (1, 2), (2, 3)]
+add_edge(1, 0) -> Ok(false) (already there)
+has_edge(3, 2) -> Ok(true)
+neighbors(2) -> Ok([0, 1, 3]), degree(2) -> Ok(3)
+remove_edge(0, 2) -> Ok(true), edges [(0, 1), (1, 2), (2, 3)]
+add_edge(1, 1) -> error: a simple graph cannot have the self-loop 1-1
+neighbors(9) -> error: vertex 9 is not in 0..4
+
+== Directed adjacency list ==
+add_edge (0,2), (0,1), (1,2) -> neighbors(0) Ok([1, 2])
+degree(0) (out) -> Ok(2), in_degree(2) -> Ok(2)
+has_edge(2, 0) -> Ok(false) (direction matters)

@@ -1,0 +1,21 @@
+== Bucket function ==
+bucket(1, 8) -> 1
+bucket(9, 8) -> 1
+bucket(17, 8) -> 1
+bucket(-7, 8) -> 1
+
+== Separate chaining ==
+put 1, 9, 17 (one bucket) -> len 3, items [(1, "one"), (9, "nine"), (17, "seventeen")]
+put(1, "uno") -> false (an update, not a new key)
+get(1) -> Some("uno")
+remove(9) -> true, keys [1, 17]
+get(42) -> None (missing keys are None)
+put 10 more keys -> len 12, capacity 16
+
+== Linear probing ==
+put 1, 9, 17 -> items [(1, 10), (9, 90), (17, 170)]
+remove(9) -> true
+get(17) -> Some(170) (still found past the tombstone)
+contains(9) -> false
+remove(9) again -> false (nothing to remove)
+put 10 more keys -> len 12, capacity 16

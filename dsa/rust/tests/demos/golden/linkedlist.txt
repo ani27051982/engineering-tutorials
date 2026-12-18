@@ -1,0 +1,25 @@
+== Singly linked list ==
+push_back 2, push_front 1, push_back 3, 4 -> [1, 2, 3, 4]
+peek_front -> Ok(1)
+find(3) -> Some(2)
+remove(2) -> true, now [1, 3, 4]
+reverse -> [4, 3, 1]
+pop_back -> Ok(1)
+pop_front -> Ok(4)
+pop_front -> Ok(3)
+pop_front on empty -> error: the collection is empty
+
+== Doubly linked list ==
+collect [1, 2, 4], insert(2, 3) -> [1, 2, 3, 4]
+to_vec_reverse -> [4, 3, 2, 1]
+pop_back -> Ok(4) (O(1) thanks to prev links)
+remove_at(0) -> Ok(1), now [2, 3]
+get(7) -> error: index 7 is out of bounds for length 2
+
+== Circular linked list ==
+collect 1..=5 -> [1, 2, 3, 4, 5]
+rotate(2) -> [3, 4, 5, 1, 2]
+cycle(7) -> [3, 4, 5, 1, 2, 3, 4]
+josephus(7 people, every 3rd) -> [3, 6, 2, 7, 5, 1, 4]
+after josephus the ring is empty -> true
+peek_front on empty -> error: the collection is empty

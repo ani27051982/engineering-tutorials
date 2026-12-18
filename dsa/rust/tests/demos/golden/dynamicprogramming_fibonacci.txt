@@ -1,0 +1,8 @@
+== Fibonacci ==
+fibonacci(0..=10) -> [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
+fibonacci_memo(50) -> Some(12586269025)
+fibonacci_bottom_up(50) -> Some(12586269025)
+fibonacci_memo(70) == fibonacci_bottom_up(70) -> true
+fibonacci(0) -> Some(0), fibonacci(1) -> Some(1)
+fibonacci(93) -> Some(12200160415121876738)
+fibonacci(94) -> None (overflow: larger than u64::MAX)

@@ -1,0 +1,10 @@
+== Visitor (ShoppingCart) ==
+TAX_PERCENT -> [("book", 0), ("electronics", 18), ("food", 5)]
+cart -> ["Dune", "Headphones", "Coffee"]
+TaxVisitor -> per item [0, 1620, 63], total 1683
+ShippingVisitor -> per item [199, 599, 250], total 1048
+WeightVisitor -> total 1650 g
+KindCounter (new visitor) -> books 1, electronics 1, food 1
+empty cart TaxVisitor total -> 0
+Book::new("Free?", -1, 100) -> error: invalid item: price and weight must not be negative
+create_item("toy", ..) -> error: unknown item kind "toy"

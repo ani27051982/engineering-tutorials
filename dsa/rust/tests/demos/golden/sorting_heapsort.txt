@@ -1,0 +1,8 @@
+== Heap sort ==
+heap_sort([5, 2, 9, 1, 5, 6]) -> [1, 2, 5, 5, 6, 9]
+input afterwards -> [5, 2, 9, 1, 5, 6]
+heap_sort([5, 4, 3, 2, 1]) -> [1, 2, 3, 4, 5] (reversed input)
+heap_sort([1, 2, 3, 4, 5]) -> [1, 2, 3, 4, 5] (already sorted)
+heap_sort([-3, 0, -3, 7]) -> [-3, -3, 0, 7] (negatives, duplicates)
+heap_sort(["pear", "apple", "fig"]) -> ["apple", "fig", "pear"] (any Ord type)
+heap_sort([]) -> [], heap_sort([42]) -> [42]

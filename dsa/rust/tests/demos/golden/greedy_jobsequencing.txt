@@ -1,0 +1,7 @@
+== Job sequencing ==
+jobs (id, deadline, profit) -> [("a", 2, 100), ("b", 1, 19), ("c", 2, 27), ("d", 1, 25), ("e", 3, 15)]
+job_sequencing -> profit 142, 3 jobs, schedule ["c", "a", "e"]
+job_sequencing([(x, 1, 5), (y, 1, 9)]) -> Ok(JobSchedule { profit: 9, count: 1, schedule: ["y"] })
+job_sequencing([]) -> Ok(JobSchedule { profit: 0, count: 0, schedule: [] })
+job_sequencing([(late, 0, 10)]) -> error: job "late" has deadline 0, the first slot is 1
+job_sequencing([(loss, 1, -5)]) -> error: job "loss" has negative profit -5

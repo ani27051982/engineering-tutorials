@@ -1,0 +1,11 @@
+== Observer (EventBus) ==
+subscribe(billing, order.created) -> true
+subscribe(email, order.created) -> true
+subscribe(email, order.created) again -> false
+subscribers(order.created) -> ["billing", "email", "audit"]
+publish(order.created, o1) -> ["billing:o1", "email:o1", "audit:o1"]
+audit handler saw -> ["order.created=o1"]
+unsubscribe(email, order.created) -> true
+publish(order.created, o2) -> ["billing:o2", "audit:o2"]
+publish(order.cancelled, o3) -> []
+unsubscribe(sms, order.created) -> false

@@ -1,0 +1,7 @@
+== Naive string matching ==
+naive_search("abracadabra", "abra") -> Ok([0, 7])
+naive_search("aaaa", "aa") -> Ok([0, 1, 2]) (overlapping)
+naive_search("hello", "lo") -> Ok([3])
+naive_search("hello", "xyz") -> Ok([])
+naive_search("hi", "high") -> Ok([]) (pattern longer than text)
+naive_search("abc", "") -> error: the pattern is empty

@@ -1,0 +1,16 @@
+== Feature Flags ==
+define(new-checkout: allow qa-1, deny vip-7, country=DE, rollout 10 %) -> Ok(())
+evaluate(new-checkout, qa-1) -> true (allowlist)
+evaluate(new-checkout, vip-7) -> false (denylist)
+evaluate(new-checkout, u-100) -> true (rule)
+evaluate(new-checkout, u-101) -> true (rollout)
+set_rollout(10) -> 107 of 1000 plain users enabled
+set_rollout(50) -> 509 of 1000 plain users enabled
+set_rollout(100) -> 1000 of 1000 plain users enabled
+kill(new-checkout); evaluate(qa-1) -> false (kill_switch)
+enable(new-checkout); is_enabled(qa-1) -> true
+evaluate(dark-mode, default true) -> true (unknown_flag)
+define(new-checkout) again -> Err("flag \"new-checkout\" already exists")
+define("") -> Err("flag name must not be empty")
+set_rollout(new-checkout, 150) -> Err("rollout percent must be in 0..=100, got 150")
+kill(dark-mode) -> Err("unknown flag \"dark-mode\"")

@@ -1,0 +1,14 @@
+== Rate Limiter (token bucket) ==
+t=0: try_acquire(free-key) -> allowed true, remaining 1, retry_after_ms 0
+t=0: try_acquire(free-key) -> allowed true, remaining 0, retry_after_ms 0
+t=0: try_acquire(free-key) -> allowed false, remaining 0, retry_after_ms 1000
+t=0: try_acquire(other-key) -> allowed true, remaining 1, retry_after_ms 0
+t=500: try_acquire(free-key) -> allowed false, remaining 0, retry_after_ms 500
+t=1000: try_acquire(free-key) -> allowed true, remaining 0, retry_after_ms 0
+t=61000: try_acquire(free-key) -> allowed true, remaining 1, retry_after_ms 0
+t=61000: try_acquire(free-key) -> allowed true, remaining 0, retry_after_ms 0
+t=61000: try_acquire(free-key) -> allowed false, remaining 0, retry_after_ms 1000
+set_override(partner-key, 100, 50); limits_for -> (100, 50)
+t=61000: try_acquire(partner-key) -> allowed true, remaining 99, retry_after_ms 0
+t=61000: try_acquire("") -> error: empty api key
+RateLimiter::new(capacity 0) -> error: capacity and refill_per_second must be >= 1

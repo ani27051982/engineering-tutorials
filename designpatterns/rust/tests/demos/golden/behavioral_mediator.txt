@@ -1,0 +1,13 @@
+== Mediator (ChatRoom) ==
+members() -> ["alice", "bob", "carol"]
+alice.send("hi all") -> delivered to Ok(2)
+bob.send_to("alice", "psst") -> Ok(())
+alice.received() -> ["bob (direct): psst"]
+carol.received() -> ["alice: hi all"]
+room.leave(carol) -> Ok(())
+bob.send("carol left?") -> delivered to Ok(1)
+drop(bob); members() -> ["alice"]
+room.join(alice) again -> error: alice is already in the room
+alice.send_to("alice", ..) -> error: cannot send a direct message to yourself
+alice.send_to("zoe", ..) -> error: zoe is not in the room
+carol.send after leaving -> error: carol is not in the room

@@ -1,0 +1,11 @@
+== Interpreter (pricing rules) ==
+tokenize("price * qty - qty / 10 * price") -> Ok(9) tokens
+parse(..).to_string() -> ((price * qty) - ((qty / 10) * price))
+evaluate with price 1000, qty 25 -> Ok(23000)
+evaluate with price 1000, qty 9 -> Ok(9000)
+(-(2 + x)) with x=5 -> Ok(-7)
+evaluate("-(3 - 10) * 2") -> Ok(14)
+evaluate("2 + * 3") -> error: syntax error: unexpected '*'
+evaluate("total + 1") -> error: unknown variable "total"
+evaluate("10 / (5 - 5)") -> error: division by zero
+evaluate("9007199254740991 * 9007199254740991") -> error: integer overflow

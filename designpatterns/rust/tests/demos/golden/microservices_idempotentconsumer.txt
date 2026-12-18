@@ -1,0 +1,13 @@
+== Idempotent Consumer ==
+handle(m1 "500") -> Ok(true)
+handle(m1 "500") again -> Ok(false)
+value(acct) -> 500, duplicates 1
+handle(m2 "abc") -> Err("bad amount \"abc\"")
+handle(m2 "250") retry -> Ok(true)
+value(acct) -> 750
+remembered() -> 2
+advance 60000 ms; remembered() -> 0
+record-first: handle(m2 "abc") -> Err("bad amount \"abc\"")
+record-first: handle(m2 "250") retry -> Ok(false)
+record-first: value(acct) -> 0 (the 250 was lost)
+new(retention 0) -> error: retention must be positive

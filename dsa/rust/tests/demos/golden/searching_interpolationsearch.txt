@@ -1,0 +1,8 @@
+== Interpolation search ==
+even = [0, 3, 6, ..., 297]
+interpolation_search(even, 297) -> Some(99)
+interpolation_search(even, 150) -> Some(50)
+interpolation_search(even, 100) -> None (not a multiple of 3)
+interpolation_search([1, 2, 4, 8, 16, 32, 64, 1024], 64) -> Some(6)
+interpolation_search([7, 7, 7], 7) -> Some(0)
+interpolation_search([], 1) -> None (no error path: missing is None)

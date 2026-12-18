@@ -1,0 +1,6 @@
+== Matrix chain multiplication ==
+matrix_chain([10, 30, 5, 60]) -> cost 4500, order ((A1A2)A3)
+matrix_chain([40, 20, 30, 10, 30]) -> cost 26000, order ((A1(A2A3))A4)
+matrix_chain([5, 7]) -> Ok(MatrixChain { cost: 0, parenthesization: "A1" })
+matrix_chain([5]) -> error: need at least two dimensions (one matrix)
+matrix_chain([10, 0, 5]) -> error: dims[1] = 0 is not a positive dimension

@@ -1,0 +1,6 @@
+== Counting sort ==
+counting_sort([4, -1, 3, 4, 0, -1, 2]) -> Ok([-1, -1, 0, 2, 3, 4, 4])
+counting_sort([7, 7, 7]) -> Ok([7, 7, 7])
+counting_sort_by_key([(2, "b"), (1, "z"), (2, "a")], key .0) -> Ok([(1, "z"), (2, "b"), (2, "a")])
+counting_sort([]) -> Ok([])
+counting_sort([0, 1000000000]) -> error: value range 1000000001 exceeds the limit of 16777216

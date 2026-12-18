@@ -1,0 +1,10 @@
+== Strategy (Checkout) ==
+regular: total(1999, 3) -> 5997
+percentage: total(1999, 3) -> 5397
+bulk: total(1999, 3) -> 5997 (below threshold 10)
+bulk: total(1999, 10) -> 18990
+bulk: total(1999, 0) -> 0
+PercentageDiscount::new(150) -> error: invalid value 150 for percent
+strategy_from_config("percentage", {"percent": 25}) -> total(1000, 2) = 1500
+strategy_from_config("percentage", {}) -> error: missing parameter percent
+strategy_from_config("loyalty", {}) -> error: unknown pricing strategy loyalty

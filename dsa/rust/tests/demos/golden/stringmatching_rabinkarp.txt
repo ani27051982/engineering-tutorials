@@ -1,0 +1,8 @@
+== Rabin-Karp ==
+BASE 256, MODULUS 1000000007
+rabin_karp_hash("ab") -> 24930
+rabin_karp_hash("abra") -> 633841754
+rabin_karp_search("abracadabra", "abra") -> Ok([0, 7])
+rabin_karp_search("aaaa", "aa") -> Ok([0, 1, 2])
+rabin_karp_search("hello", "xyz") -> Ok([])
+rabin_karp_search("abc", "") -> error: the pattern is empty

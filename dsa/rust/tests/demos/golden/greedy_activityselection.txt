@@ -1,0 +1,6 @@
+== Activity selection ==
+activities (start, finish) -> [(1, 4), (3, 5), (0, 6), (5, 7), (8, 9)]
+activity_selection -> Ok([0, 3, 4]) (indexes)
+activity_selection([(1, 2), (2, 3), (3, 4)]) -> Ok([0, 1, 2])
+activity_selection([]) -> Ok([])
+activity_selection([(1, 3), (5, 2)]) -> error: activity 1 starts at 5 after it finishes at 2

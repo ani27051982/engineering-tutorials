@@ -1,0 +1,7 @@
+== API Gateway ==
+GET /users/7 -> 200 "user-service saw /users/7" (x-request-id=Some("req-1"))
+GET /users/admin/stats -> 200 "admin-service saw /users/admin/stats" (x-request-id=Some("req-2"))
+GET /usersX -> 404 "no route for /usersX" (x-request-id=Some("req-3"))
+GET /users/1 with x-request-id -> 200 "user-service saw /users/1" (x-request-id=Some("abc-123"))
+routes().resolve("/orders/9") -> Some("order-service")
+GET /orders/9 (no handler) -> 502 "service order-service is not registered" (x-request-id=Some("req-4"))

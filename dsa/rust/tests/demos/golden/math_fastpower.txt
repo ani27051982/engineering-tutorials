@@ -1,0 +1,8 @@
+== Fast modular exponentiation ==
+fast_power(2, 10, 1000) -> Ok(24)
+fast_power(3, 200, 13) -> Ok(9)
+fast_power(7, 10^18, 1000007) -> Ok(676084) (about 60 steps)
+fast_power(-2, 3, 5) -> Ok(2)
+fast_power(5, 0, 7) -> Ok(1), fast_power(5, 3, 1) -> Ok(0)
+fast_power(2, -1, 7) -> error: exponent -1 is negative
+fast_power(2, 5, 0) -> error: modulus 0 is not in 1..=94906265

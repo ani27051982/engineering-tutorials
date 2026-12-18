@@ -1,0 +1,7 @@
+== Topological sort (DFS) ==
+edges -> [(5, 2), (5, 0), (4, 0), (4, 1), (2, 3), (3, 1)]
+topological_sort_dfs(6, edges) -> [5, 4, 2, 3, 1, 0]
+every edge points forward -> true
+topological_sort_dfs(3, []) -> Ok([2, 1, 0])
+topological_sort_dfs(2, [(0, 1), (1, 0)]) -> Ok([])
+topological_sort_dfs(2, [(0, 5)]) -> error: vertex 5 is not in 0..2

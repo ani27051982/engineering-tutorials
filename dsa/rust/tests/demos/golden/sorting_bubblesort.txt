@@ -1,0 +1,7 @@
+== Bubble sort ==
+bubble_sort([5, 2, 9, 1, 5, 6]) -> [1, 2, 5, 5, 6, 9]
+bubble_sort([5, 4, 3, 2, 1]) -> [1, 2, 3, 4, 5] (reversed input)
+bubble_sort([1, 2, 3, 4, 5]) -> [1, 2, 3, 4, 5] (already sorted)
+bubble_sort_by(descending) -> [9, 6, 5, 5, 2, 1]
+bubble_sort_by_key([(2, "b"), (1, "z"), (2, "a")], key .0) -> [(1, "z"), (2, "b"), (2, "a")]
+bubble_sort([]) -> [], bubble_sort([42]) -> [42]

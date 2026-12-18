@@ -1,0 +1,7 @@
+== Valid palindrome ==
+is_palindrome("A man, a plan, a canal: Panama") -> true
+is_palindrome("race a car") -> false
+is_palindrome("No 'x' in Nixon") -> true
+is_palindrome("12321") -> true
+is_palindrome("123ab") -> false
+is_palindrome("") -> true, is_palindrome(".,!") -> true

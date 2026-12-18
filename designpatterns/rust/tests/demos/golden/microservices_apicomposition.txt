@@ -1,0 +1,6 @@
+== API Composition ==
+all up -> order o-1 for Ada, 5 items, total 3750, recommendations Some(["notebook"]), errors []
+recommendations down -> total 3750, recommendations None, errors ["recommendations"]
+unknown user -> error: required part user failed: user u-404 not found
+add_part("price") twice -> error: duplicate part price
+ApiComposer -> price Some(4999), has reviews false, errors ["reviews: reviews timed out"]

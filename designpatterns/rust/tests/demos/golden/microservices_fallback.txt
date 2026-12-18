@@ -1,0 +1,6 @@
+== Fallback (FallbackChain) ==
+get(user-1), engine up -> ["picked for user-1"] from primary
+cached(user-1) -> Some(["picked for user-1"])
+get(user-1), engine down -> ["picked for user-1"] from cache
+get(user-2), engine down -> ["bestsellers"] from default
+no default: get(user-3) -> error: no fallback left for "user-3"; primary: engine down; cache: no cached value; default: no default configured

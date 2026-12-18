@@ -1,0 +1,10 @@
+== Memento (Editor + History) ==
+type Hello, World, !!! (saving each) -> "Hello World!!!", history size 2
+move_to(5), backspace(5) -> " World!!!" cursor 0
+restore(pop()) -> "Hello World!!!" cursor 14
+restore(pop()) -> "Hello World" cursor 11
+pop() on empty -> error: nothing to restore: the history is empty
+restore(other editor's snapshot) -> error: snapshot belongs to a different editor
+move_to(999) -> error: position 999 is outside 0..11
+count_from(-1) -> Err("count must not be negative: -1")
+History::new(0) -> error: history size must be at least 1: 0

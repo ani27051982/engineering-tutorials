@@ -1,0 +1,12 @@
+== Trie ==
+insert car, card, care, cat, dog -> len 5, node_count 10
+insert("car") again -> false (already stored)
+search("car") -> true, search("ca") -> false
+starts_with("ca") -> true, starts_with("cow") -> false
+count_prefix("car") -> 3
+autocomplete("car") -> ["car", "card", "care"]
+autocomplete("") -> ["car", "card", "care", "cat", "dog"] (every word, sorted)
+delete("card") -> true, autocomplete("car") ["car", "care"]
+node_count after delete -> 9 (the 'd' node was pruned)
+delete("cow") -> false (not stored)
+autocomplete("x") -> []

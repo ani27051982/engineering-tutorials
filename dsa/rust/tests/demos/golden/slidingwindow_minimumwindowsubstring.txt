@@ -1,0 +1,6 @@
+== Minimum window substring ==
+minimum_window_substring("ADOBECODEBANC", "ABC") -> "BANC"
+minimum_window_substring("aaflslflsldkalskaaa", "aaa") -> "aaa"
+minimum_window_substring("abc", "cba") -> "abc" (the whole string)
+minimum_window_substring("a", "aa") -> "" (needs two a's)
+minimum_window_substring("abc", "") -> ""

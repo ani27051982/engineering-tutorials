@@ -1,0 +1,8 @@
+== Pair sum (sorted input) ==
+sorted -> [1, 2, 4, 7, 11, 15]
+pair_sum(sorted, 15) -> Some((2, 4)) (indexes of 4 and 11)
+pair_sum(sorted, 3) -> Some((0, 1))
+pair_sum([-5, -1, 0, 3, 3], 6) -> Some((3, 4)) (duplicates)
+pair_sum([-5, -1, 0, 3, 3], -6) -> Some((0, 1)) (negatives)
+pair_sum(sorted, 100) -> None
+pair_sum([5], 10) -> None, pair_sum([], 0) -> None

@@ -1,0 +1,8 @@
+== Adapter (FahrenheitToCelsiusAdapter) ==
+legacy.get_temperature_f() -> 212 (serial 7)
+fahrenheit_to_celsius(98.6) -> 37.0
+sensor "legacy-7".read_celsius() -> 100.0
+sensor "lab".read_celsius() -> 20.0
+average_celsius([adapted, modern]) -> Some(60.0)
+average_celsius([]) -> None
+into_inner().serial_number() -> 7

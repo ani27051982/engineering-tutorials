@@ -1,0 +1,14 @@
+== Sidecar ==
+GET /orders -> 200 "GET /orders with Some(\"Bearer s3cret\")" (x-request-id Some("id-1"), app calls so far 1)
+GET /orders (app 503 once) -> 200 "GET /orders with Some(\"Bearer s3cret\")" (x-request-id Some("id-2"), app calls so far 3)
+POST /orders (app 503) -> 503 "busy" (x-request-id Some("id-3"), app calls so far 4)
+reconfigure(rotated, no retry); GET /orders -> 200 "GET /orders with Some(\"Bearer rotated\")" (x-request-id Some("id-4"), app calls so far 5)
+GET /orders (app 503, no retry now) -> 503 "busy" (x-request-id Some("id-5"), app calls so far 6)
+metrics -> GET /orders count 4 errors 1
+metrics -> POST /orders count 1 errors 1
+log -> id-1 GET /orders -> 200 attempts=1
+log -> id-2 GET /orders -> 200 attempts=2
+log -> id-3 POST /orders -> 503 attempts=1
+log -> id-4 GET /orders -> 200 attempts=1
+log -> id-5 GET /orders -> 503 attempts=1
+config().retry_idempotent -> false

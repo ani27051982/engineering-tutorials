@@ -1,0 +1,12 @@
+== Log Aggregation ==
+orders.log(INFO) -> {"ts":1000,"level":"INFO","msg":"order created","order_id":"42"}
+payments.log(ERROR) -> ts=1010 level=ERROR msg="card declined" order_id=42
+ingest("not a log line") -> false
+records 4, dropped 1
+query(order_id=42) -> ["1000 orders INFO \"order created\"", "1010 payments ERROR \"card declined\""]
+query(min_level WARN) -> ["1010 payments ERROR \"card declined\"", "1030 payments WARN \"slow gateway\""]
+query(service orders, 1000..1015) -> ["1000 orders INFO \"order created\""]
+count_by_level(all) -> Ok({Debug: 1, Info: 1, Warn: 1, Error: 1})
+parse_line(kv) -> Some(("invoice sent", {"invoice": "9"}))
+query(min_level LOUD) -> error: unknown log level "LOUD"
+query(time_range 20..10) -> error: from_ts 20 is after to_ts 10

@@ -1,0 +1,15 @@
+== Correlation ID ==
+gateway(no id) -> 200 "paid", response X-Correlation-ID Some("gw-1")
+gateway(caller id) -> 200 "paid", response X-Correlation-ID Some("mobile-7f3a")
+gateway(invalid id) -> 200 "paid", response X-Correlation-ID Some("gw-2")
+  log: gateway | {"ts":1000,"level":"INFO","msg":"request received","correlation_id":"gw-1"}
+  log: payments | ts=1000 level=INFO msg="payment captured" correlation_id=gw-1
+  log: gateway | {"ts":1000,"level":"INFO","msg":"request received","correlation_id":"mobile-7f3a"}
+  log: payments | ts=1000 level=INFO msg="payment captured" correlation_id=mobile-7f3a
+  log: gateway | {"ts":1000,"level":"WARN","msg":"invalid correlation id replaced","correlation_id":"gw-2"}
+  log: gateway | {"ts":1000,"level":"INFO","msg":"request received","correlation_id":"gw-2"}
+  log: payments | ts=1000 level=INFO msg="payment captured" correlation_id=gw-2
+resolve_id(header web-1) -> ("web-1", false)
+is_valid_correlation_id("abc-123") -> true
+is_valid_correlation_id("") -> false
+ctx.log("LOUD") -> 500 "error: unknown log level \"LOUD\""

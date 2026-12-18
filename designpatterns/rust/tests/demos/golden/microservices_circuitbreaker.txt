@@ -1,0 +1,10 @@
+== Circuit Breaker ==
+t=0 call (ok) -> ok "stock: 7"; state CLOSED, failures 0, backend calls 1
+t=0 call #1 (backend fails) -> error: inventory 500; state CLOSED, failures 1, backend calls 2
+t=0 call #2 (backend fails) -> error: inventory 500; state CLOSED, failures 2, backend calls 3
+t=0 call #3 (backend fails) -> error: inventory 500; state OPEN, failures 3, backend calls 4
+t=0 call while open -> error: circuit open (backend not called); state OPEN, failures 3, backend calls 4
+t=999 call (1 ms before reset) -> error: circuit open (backend not called); state OPEN, failures 3, backend calls 4
+t=1000 trial call fails -> error: inventory 500; state OPEN, failures 3, backend calls 5
+t=2000 trial call succeeds -> ok "stock: 7"; state CLOSED, failures 0, backend calls 6
+t=2000 next call -> ok "stock: 7"; state CLOSED, failures 0, backend calls 7

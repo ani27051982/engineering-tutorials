@@ -1,0 +1,9 @@
+== Binary search on the answer ==
+ship_within_days([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) -> Ok(15)
+ship_within_days([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 1) -> Ok(55) (one day: the total)
+ship_within_days([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 10) -> Ok(10) (one package a day: the heaviest)
+min_eating_speed([3, 6, 7, 11], 8 hours) -> Ok(4)
+integer_sqrt(15) -> 3, integer_sqrt(16) -> 4
+integer_sqrt(u64::MAX) -> 4294967295 (no overflow)
+ship_within_days(.., 0) -> error: needs at least 1 time units, got 0
+min_eating_speed([3, 3], 1) -> error: needs at least 2 time units, got 1

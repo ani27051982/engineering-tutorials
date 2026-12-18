@@ -1,0 +1,7 @@
+== Singleton (AppConfig) ==
+global().get("log.level") -> Some("info")
+Arc::ptr_eq(first, second) -> true
+first.set("log.level", "debug"); second.get -> Some("debug")
+entries() -> [("app.name", "tutorials"), ("db.pool_size", "10"), ("log.level", "debug")]
+get("missing.key") -> None
+creation_count() after 3 global() calls -> 1

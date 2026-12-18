@@ -1,0 +1,19 @@
+== Min-heap ==
+push 5, 3, 8, 1 -> peek Ok(1), len 4
+pop -> Ok(1)
+pop -> Ok(3)
+heapify [9, 4, 7, 1, 6] -> peek Ok(1)
+drain -> [1, 4, 6, 7, 9]
+pop on empty -> error: the collection is empty
+
+== Max-heap ==
+collect [5, 3, 8, 1] -> peek Ok(8)
+pop -> Ok(8)
+push 4, drain -> [5, 4, 3, 1]
+
+== Priority queue (lowest number first, stable) ==
+push (2 tests), (1 build), (2 docs), (3 tidy) -> peek Ok((1, "fix the build"))
+pop -> Ok((1, "fix the build"))
+pop -> Ok((2, "write tests")) (pushed before "write docs")
+drain -> [(2, "write docs"), (3, "tidy up")]
+peek on empty -> error: the collection is empty

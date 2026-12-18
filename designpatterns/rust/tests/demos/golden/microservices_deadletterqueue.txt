@@ -1,0 +1,14 @@
+== Dead Letter Queue ==
+publish m1 sku-1, m2 sku-9, m3 sku-2 -> depth 3
+  m1 attempt 1 -> acked
+  m2 attempt 1 -> retried
+  m3 attempt 1 -> acked
+  m2 attempt 2 -> retried
+  m2 attempt 3 -> dead_lettered
+acked ["m1", "m3"], queue depth 0, dlq size 1
+  dead letter m2 "sku-9": unknown product sku-9 after 3 attempts
+product sku-9 created; redrive -> 1 moved back
+  m2 attempt 1 -> acked
+acked ["m1", "m3", "m2"], dlq size 0
+process_next on empty queue -> None
+RetryingConsumer::new(max 0) -> error: max attempts must be at least 1

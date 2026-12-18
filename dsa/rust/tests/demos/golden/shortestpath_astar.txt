@@ -1,0 +1,11 @@
+== A* search on a grid ==
+  ....
+  .##.
+  .#..
+  ....
+astar_grid((0, 0) -> (2, 2)) -> Ok(Some(6)) moves
+astar_grid((3, 0) -> (0, 3)) -> Ok(Some(6)) moves
+astar_grid((1, 0) -> (1, 0)) -> Ok(Some(0)) moves (start is the goal)
+astar_grid([".#.", ".#.", ".#."], (0, 0) -> (0, 2)) -> Ok(None)
+astar_grid(grid, (0, 0) -> (1, 1)) -> Ok(None) (goal is a wall)
+astar_grid(["..", ".x"]) -> error: cell (1, 1) is 'x', expected '.' or '#'

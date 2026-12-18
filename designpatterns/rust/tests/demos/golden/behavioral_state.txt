@@ -1,0 +1,10 @@
+== State (Order) ==
+Order::new().status() -> NEW
+handle("pay") -> PAID
+handle("ship") -> SHIPPED
+handle("deliver") -> DELIVERED
+cancel() on DELIVERED -> error: cannot cancel an order in state DELIVERED (status DELIVERED)
+pay, then deliver() -> error: cannot deliver an order in state PAID
+cancel() on PAID -> Ok(Cancelled)
+handle("refund") -> error: cannot refund an order in state CANCELLED
+restore(New) -> NEW; pay() -> Ok(Paid)

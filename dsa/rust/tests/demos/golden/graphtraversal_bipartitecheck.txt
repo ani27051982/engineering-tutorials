@@ -1,0 +1,7 @@
+== Bipartite check ==
+is_bipartite(4, square) -> Ok(true) (even cycle)
+is_bipartite(3, triangle) -> Ok(false) (odd cycle)
+bipartite_coloring(5, K2,3) -> Ok(Some([0, 0, 1, 1, 1]))
+bipartite_coloring(2, [(0, 0)]) -> Ok(None) (a self-loop)
+bipartite_coloring(4, [(0, 1), (2, 3)]) -> Ok(Some([0, 1, 0, 1]))
+is_bipartite(2, [(0, 2)]) -> error: vertex 2 is not in 0..2

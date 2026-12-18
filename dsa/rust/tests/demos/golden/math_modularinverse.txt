@@ -1,0 +1,7 @@
+== Modular inverse ==
+mod_inverse(3, 11) -> 4 (check: 3 * 4 mod 11 = 1)
+mod_inverse(10, 17) -> 12 (check: 10 * 12 mod 17 = 1)
+mod_inverse(7, 26) -> 15 (check: 7 * 15 mod 26 = 1)
+mod_inverse(-3, 11) -> Ok(7) (negative a)
+mod_inverse(2, 4) -> error: 2 has no inverse modulo 4 (they share a factor)
+mod_inverse(3, 1) -> error: modulus 1 is below 2

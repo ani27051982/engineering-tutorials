@@ -1,0 +1,7 @@
+== Retry (RetryPolicy) ==
+RetryPolicy::new(4, 100, 2, 300).delay_for(0..4) -> [100, 200, 300, 300]
+execute(fails twice) -> Ok("price 4999 on attempt 3"), slept [100, 200]
+execute(always fails) -> error: gave up after 4 attempt(s): down #4 (attempts 4, slept [100, 200, 300])
+execute_if(non-retryable 400) -> Err((1, 400)), slept []
+with_jitter(d / 2), 3 attempts -> slept [50, 100]
+RetryPolicy::new(0 attempts) -> error: max_attempts must be at least 1

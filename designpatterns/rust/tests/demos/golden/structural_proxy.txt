@@ -1,0 +1,10 @@
+== Proxy (DataService) ==
+caching.fetch("user:1") -> Ok("Ann")
+caching.fetch("user:1") -> Ok("Ann")
+caching.fetch("user:2") -> Ok("Bob")
+hits 1, misses 2, real service calls 2
+update user:1 -> fetch without invalidate -> Ok("Ann") (stale)
+invalidate("user:1"); fetch -> Ok("Annie")
+fetch("user:9") -> error: no record for key user:9
+access(admin).fetch("salary:ann") -> Ok("100")
+access(intern).fetch("salary:ann") -> error: access denied for intern (real calls 1)

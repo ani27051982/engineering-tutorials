@@ -1,0 +1,7 @@
+== Fractional knapsack ==
+weights [10, 20, 30], values [60, 100, 120] (value per kg 6, 5, 4)
+fractional_knapsack(capacity 50) -> Ok(240.0)
+fractional_knapsack(capacity 100) -> Ok(280.0) (everything fits)
+fractional_knapsack(capacity 0) -> Ok(0.0)
+fractional_knapsack(capacity -1) -> error: capacity -1 is negative
+fractional_knapsack([0], [5], 10) -> error: item 0 has non-positive weight 0

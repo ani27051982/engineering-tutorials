@@ -1,0 +1,8 @@
+== Z-algorithm ==
+z_array("aabxaab") -> [7, 1, 0, 0, 3, 1, 0]
+z_array("aaaaa") -> [5, 4, 3, 2, 1]
+z_search("banana", "ana") -> Ok([1, 3])
+z_search("abracadabra", "abra") -> Ok([0, 7])
+z_search("hello", "xyz") -> Ok([])
+z_array("") -> []
+z_search("abc", "") -> error: the pattern is empty

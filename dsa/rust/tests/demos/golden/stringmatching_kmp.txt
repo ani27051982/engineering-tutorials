@@ -1,0 +1,8 @@
+== Knuth-Morris-Pratt ==
+prefix_function("ababaca") -> [0, 0, 1, 2, 3, 0, 1]
+prefix_function("aaaa") -> [0, 1, 2, 3]
+kmp_search("abababa", "aba") -> Ok([0, 2, 4])
+kmp_search("abracadabra", "abra") -> Ok([0, 7])
+kmp_search("hello", "xyz") -> Ok([])
+prefix_function("") -> []
+kmp_search("abc", "") -> error: the pattern is empty

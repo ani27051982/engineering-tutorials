@@ -45,6 +45,9 @@ jobs:
   test:
     name: ${{ matrix.project }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge (orphan `badges` branch) on pushes to main.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +70,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ matrix.project }}
@@ -86,3 +92,50 @@ jobs:
         if: startsWith(matrix.project, 'system-design/')
         run: |
           if grep -q '^load-test:' Makefile; then make load-test; else echo "no load test in this lesson yet"; fi
+      # Line coverage of the crate (library, server binary and examples) over
+      # every test target: unit, integration, regression, and the suites that
+      # run the demos and the programs under cmd/.
+      - name: Coverage
+        run: |
+          cargo llvm-cov --cobertura --output-path cobertura-raw.xml
+          # Several targets compile the same module (cmd/golden, cmd/scenarios and
+          # cmd/loadtest each include `#[path = "../../internal/scenarios.rs"]`),
+          # and llvm-cov names every copy by its own relative path, so the same
+          # source lines would be counted once per target. Count every source
+          # line once: covered if any compiled copy of it ran (the Go gate takes
+          # the same maximum over duplicate blocks).
+          python3 - <<'EOF'
+          import os
+          import xml.etree.ElementTree as ET
+          src, dst = "cobertura-raw.xml", "cobertura.xml"
+          hits = {}
+          for cls in ET.parse(src).getroot().iter("class"):
+              name = os.path.normpath(cls.get("filename"))
+              lines = hits.setdefault(name, {})
+              for line in cls.iter("line"):
+                  n = int(line.get("number"))
+                  lines[n] = max(lines.get(n, 0), int(line.get("hits", "0")))
+          valid = sum(len(v) for v in hits.values())
+          covered = sum(1 for v in hits.values() for h in v.values() if h > 0)
+          root = ET.Element("coverage", {"lines-valid": str(valid), "lines-covered": str(covered),
+                                         "line-rate": f"{covered / valid if valid else 1:.4f}", "version": "merged"})
+          classes = ET.SubElement(ET.SubElement(ET.SubElement(root, "packages"), "package", {"name": "crate"}), "classes")
+          for name in sorted(hits):
+              cls = ET.SubElement(classes, "class", {"name": name, "filename": name})
+              lines = ET.SubElement(cls, "lines")
+              for n in sorted(hits[name]):
+                  ET.SubElement(lines, "line", {"number": str(n), "hits": str(hits[name][n])})
+          ET.ElementTree(root).write(dst, xml_declaration=True, encoding="utf-8")
+          print(f"{len(hits)} files, {covered}/{valid} lines")
+          EOF
+      - name: Coverage gate (90%) and badge
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report cobertura.xml --name "rust--${PROJECT//\//-}" --out "$GITHUB_WORKSPACE/.coverage-badges"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: rust
+          BADGE_GROUP_LABEL: rust coverage (lowest)

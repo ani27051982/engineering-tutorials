@@ -1,5 +1,7 @@
 # Design patterns in Rust
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--designpatterns-rust.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Fifty patterns (twenty-three Gang-of-Four plus twenty-seven microservice
 patterns), each a small, documented module with its own unit tests, plus
 integration tests that wire several patterns together and regression tests

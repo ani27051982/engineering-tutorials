@@ -1,0 +1,8 @@
+== Bridge (Remote x Device) ==
+BasicRemote(Tv) -> Tv: off, volume 30, channel 1
+toggle_power, volume_up, channel_up -> Tv: on, volume 40, channel 2
+AdvancedRemote(Radio) toggle_power -> Radio: on, volume 20, channel 1
+channel_down from 1 -> Radio: on, volume 20, channel 5
+mute -> Radio: on, volume 0, channel 5
+tune(3) -> Radio: on, volume 0, channel 3
+tune(99) -> error: Radio has no channel 99 (still Radio: on, volume 0, channel 3)

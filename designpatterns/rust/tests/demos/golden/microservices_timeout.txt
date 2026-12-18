@@ -1,0 +1,12 @@
+== Timeout (TimeLimiter + Deadline) ==
+limiter.call(500, fast 200 ms) -> Ok("price 4999")
+limiter.call(500, slow 900 ms) -> Err(CallTimeout { timeout_ms: 500 })
+limiter.call(0, ..) -> Err(InvalidTimeout)
+clock now -> 700 ms
+Deadline(1000).call(pricing 600 ms) -> Ok("price"), remaining 400
+call(inventory 700 ms, timeout 300) -> Err(CallTimeout { timeout_ms: 300 }), remaining 100
+call(reviews 50 ms) -> Ok("reviews"), remaining 50
+call(more 100 ms) -> Err(CallTimeout { timeout_ms: 50 })
+is_expired() -> true
+call after expiry -> error: request deadline exceeded
+clock moved 1100 ms since the deadline started (budget 1000)

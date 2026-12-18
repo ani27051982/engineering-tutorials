@@ -1,0 +1,7 @@
+== 0/1 knapsack ==
+weights [1, 3, 4, 5], values [1, 4, 5, 7]
+knapsack(capacity 7) -> Ok(9)
+knapsack(capacity 5) -> Ok(7)
+knapsack(capacity 0) -> Ok(0)
+knapsack([10], [100], capacity 9) -> Ok(0) (too heavy)
+knapsack([1, 2], [3], 5) -> error: slices must have the same length, got 2 and 1

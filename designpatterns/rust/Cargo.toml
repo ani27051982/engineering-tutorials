@@ -12,7 +12,7 @@ publish = false
 path = "lib.rs"
 
 # Cargo would discover these on its own (tests/<name>/main.rs), but listing them
-# makes the three suites explicit and lets the Makefile select one by name.
+# makes the suites explicit and lets the Makefile select one by name.
 [[test]]
 name = "integration"
 path = "tests/integration/main.rs"
@@ -20,6 +20,11 @@ path = "tests/integration/main.rs"
 [[test]]
 name = "regression"
 path = "tests/regression/main.rs"
+
+# Runs every example below and compares its output with tests/demos/golden.
+[[test]]
+name = "demos"
+path = "tests/demos/main.rs"
 
 [dependencies]
 # None: every pattern uses only the standard library.

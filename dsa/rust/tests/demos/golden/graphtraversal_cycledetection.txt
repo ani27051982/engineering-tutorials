@@ -1,0 +1,9 @@
+== Cycle detection ==
+has_cycle(4, [(0, 1), (0, 2), (1, 3), (2, 3)], directed) -> Ok(false)
+has_cycle(4, [(0, 1), (0, 2), (1, 3), (2, 3)], undirected) -> Ok(true)
+has_cycle(3, [(0, 1), (1, 2), (2, 0)], directed) -> Ok(true)
+has_cycle(2, [(0, 1)], undirected) -> Ok(false)
+has_cycle(2, [(0, 1), (0, 1)], undirected) -> Ok(true)
+has_cycle(1, [(0, 0)], directed) -> Ok(true) (self-loop)
+has_cycle(5, [(0, 1), (2, 3)], undirected) -> Ok(false) (a forest)
+has_cycle(2, [(0, 4)], directed) -> error: vertex 4 is not in 0..2

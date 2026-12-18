@@ -1,0 +1,5 @@
+== Bellman-Ford ==
+edges (u, v, weight) -> [(0, 1, 4), (0, 2, 5), (1, 2, -3), (2, 3, 2)]
+bellman_ford(5, edges, directed, 0) -> Ok([Some(0), Some(4), Some(1), Some(3), None])
+bellman_ford(5, edges, directed, 2) -> Ok([None, None, Some(0), Some(2), None])
+bellman_ford(3, [(0, 1, 1), (1, 2, -1), (2, 1, -1)], directed, 0) -> error: the graph has a negative cycle, so shortest paths are undefined

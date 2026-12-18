@@ -1,0 +1,7 @@
+== Quickselect ==
+items -> [3, 2, 1, 5, 6, 4]
+quickselect(items, k) for k = 1..=6 -> [1, 2, 3, 4, 5, 6]
+quickselect([7, 7, 1, 7], 3) -> Ok(7) (duplicates)
+median of [9, 1, 8, 2, 7] -> Ok(7)
+quickselect(items, 0) -> error: k = 0 is not in 1..=6
+quickselect(items, 7) -> error: k = 7 is not in 1..=6

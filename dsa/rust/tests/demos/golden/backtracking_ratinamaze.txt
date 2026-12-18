@@ -1,0 +1,11 @@
+== Rat in a maze ==
+  [1, 0, 0, 0]
+  [1, 1, 0, 1]
+  [1, 1, 0, 0]
+  [0, 1, 1, 1]
+rat_in_maze -> Ok(["DDRDRR", "DRDDRR"])
+rat_in_maze(open 3x3) -> 12 paths
+rat_in_maze([[0, 1], [1, 1]]) -> Ok([]) (blocked start)
+rat_in_maze([[1]]) -> Ok([""]) (already there)
+rat_in_maze([[1, 2], [1, 1]]) -> error: cell (0, 1) is 2, expected 0 or 1
+rat_in_maze([[1, 1], [1]]) -> error: row 1 has a different length than row 0

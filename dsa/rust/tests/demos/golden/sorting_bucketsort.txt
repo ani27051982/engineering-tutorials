@@ -1,0 +1,5 @@
+== Bucket sort ==
+bucket_sort([42, 7, 93, 18, 64, 7, 55, 30]) -> [7, 7, 18, 30, 42, 55, 64, 93]
+bucket_sort([3, -8, 0, -8, 12]) -> [-8, -8, 0, 3, 12] (negatives)
+bucket_sort([5, 5, 5]) -> [5, 5, 5]
+bucket_sort([]) -> [], bucket_sort([42]) -> [42]

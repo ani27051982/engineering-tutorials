@@ -1,0 +1,13 @@
+== Service Discovery ==
+register orders o-1 10.0.0.1, o-2 10.0.0.2 (ttl 10000 ms)
+next_instance(orders) -> o-1 10.0.0.1:8080
+next_instance(orders) -> o-2 10.0.0.2:8080
+next_instance(orders) -> o-1 10.0.0.1:8080
+t=12000, only o-2 heartbeated at t=6000
+healthy_instances(orders) -> Ok(["o-2"])
+evict_expired() -> 1 removed
+heartbeat(orders, o-1) -> Err("unknown instance: orders/o-1 is not registered")
+deregister(orders, o-2) -> true
+next_instance(orders) with none left -> error: no instance of orders is registered
+next_instance(billing) -> error: no instance of billing is registered
+ServiceRegistry::new(ttl 0) -> Err("invalid argument: ttl_ms must be >= 1")

@@ -1,0 +1,11 @@
+== Health Check ==
+register database (critical *), recommendations; ttl 5000 ms
+readiness() t=0 -> UP (HTTP 200) ["database=UP*", "recommendations=UP"]
+liveness() t=0 -> UP (HTTP 200) []
+recommendations fail, t=5000 readiness() -> DEGRADED (HTTP 200) ["database=UP*", "recommendations=DOWN"]
+database down, t=6000 (cached) readiness() -> DEGRADED (HTTP 200) ["database=UP*", "recommendations=DOWN"]
+t=10000 (cache expired) readiness() -> DOWN (HTTP 503) ["database=DOWN*", "recommendations=DOWN"]
+database check ran 3 times for 4 readiness calls
+liveness() t=10000 -> UP (HTTP 200) []
+register("") -> Err("component name must not be empty")
+register("database") again -> Err("component \"database\" already registered")

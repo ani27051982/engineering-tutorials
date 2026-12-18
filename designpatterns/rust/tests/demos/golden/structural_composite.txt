@@ -1,0 +1,17 @@
+== Composite (file system) ==
+build root/{docs/{a.txt 40, b.md 15}, c.txt 5}
+root.size() -> 60
+root.file_count() -> 3
+docs.size() -> 55 (a directory is just another node)
+root.find_by_extension("txt") -> ["root/c.txt", "root/docs/a.txt"]
+  listing: root/ (60 B)
+  listing:   c.txt (5 B)
+  listing:   docs/ (55 B)
+  listing:     a.txt (40 B)
+  listing:     b.md (15 B)
+Directory("empty").size() -> 0
+c.txt.add(empty) -> error: c.txt is a file and cannot have children
+docs.add(root) -> error: adding root would make a directory contain itself
+root.add(File("c.txt")) -> error: the directory already has a child named c.txt
+empty.add(docs) -> error: docs is already inside a directory
+File::new("", 1) -> error: invalid node name ""

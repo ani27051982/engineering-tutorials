@@ -1,0 +1,7 @@
+== Decorator (Beverage) ==
+Whip(Milk(Espresso)) -> "Espresso, Milk, Whip" 320 cents
+order("espresso", []) -> "Espresso" 200 cents
+order("espresso", ["milk", "whip"]) -> "Espresso, Milk, Whip" 320 cents
+order("house_blend", ["sugar", "sugar", "milk"]) -> "House Blend, Sugar, Sugar, Milk" 240 cents
+order("latte", ["milk"]) -> error: unknown base drink: latte
+order("espresso", ["caramel"]) -> error: unknown add-on: caramel

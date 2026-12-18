@@ -1,0 +1,8 @@
+== Longest substring without repeats ==
+longest_substring_without_repeats("abcabcbb") -> "abc"
+longest_substring_without_repeats("pwwkew") -> "wke"
+longest_substring_without_repeats("dvdf") -> "vdf"
+longest_substring_without_repeats("abba") -> "ab"
+longest_substring_without_repeats("bbbb") -> "b"
+longest_substring_without_repeats("abcdef") -> "abcdef"
+longest_substring_without_repeats("") -> ""

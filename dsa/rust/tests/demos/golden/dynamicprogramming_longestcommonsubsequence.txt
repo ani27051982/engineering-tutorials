@@ -1,0 +1,6 @@
+== Longest common subsequence ==
+lcs("AGGTAB", "GXTXAYB") -> 4 ("GTAB")
+lcs("ABCBDAB", "BDCABA") -> 4
+lcs("same", "same") -> 4
+lcs("abc", "xyz") -> 0 (nothing in common)
+lcs("", "abc") -> 0

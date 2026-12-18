@@ -1,0 +1,17 @@
+== Queue (ring buffer) ==
+enqueue a, b, c -> len 3, capacity 4, peek Ok("a")
+dequeue -> Ok("a") (first in, first out)
+dequeue -> Ok("b")
+enqueue d, e, f, g (wraps, then grows) -> len 5, capacity 8
+dequeue until empty -> ["c", "d", "e", "f", "g"]
+dequeue on empty -> error: the collection is empty
+
+== Deque (double-ended queue) ==
+push_back 2, push_front 1, push_back 3, push_front 0 -> [0, 1, 2, 3]
+peek_front -> Ok(0), peek_back -> Ok(3)
+get(2) -> Ok(2)
+pop_back -> Ok(3)
+pop_front -> Ok(0)
+now -> [1, 2] (len 2)
+get(5) -> error: index 5 is out of bounds for length 2
+pop_back on empty -> error: the collection is empty

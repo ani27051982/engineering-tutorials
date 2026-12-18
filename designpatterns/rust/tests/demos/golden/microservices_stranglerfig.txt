@@ -1,0 +1,17 @@
+== Strangler Fig ==
+shadow(/search) -> ok
+migrate(/orders) -> ok
+routes() -> ["/orders=migrated", "/search=shadow"]
+route(/search/new) -> legacy
+route(/search/old) -> legacy
+route(/orders/7) -> modern
+route(/ordersX) -> legacy
+route(/users/1) -> legacy
+handle(GET /search/new) -> 200 "legacy:/search/new"
+handle(GET /search/old) -> 200 "legacy:/search/old"
+mismatches() -> ["GET /search/old legacy=200:legacy:/search/old modern=404:not found"]
+rollback(/orders) -> ok
+route(/orders/7) after rollback -> legacy
+migrate("orders") (no leading slash) -> error: prefix must start with / and not end with /: "orders"
+shadow(/search) again -> error: /search is already shadow
+rollback(/billing) -> error: /billing is not migrated or shadowed

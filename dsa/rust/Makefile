@@ -5,7 +5,8 @@
 #   make test-regression    tests/regression/main.rs (shared JSON fixtures + named bugs)
 #   make test               all three
 #
-# Extras: make test-doc (runs the examples in the doc comments), make lint
+# Extras: make test-doc (runs the examples in the doc comments), make
+# test-demos (runs every demo and compares its output with tests/demos/golden), make lint
 # (clippy with warnings as errors), make fmt, make doc, make clean.
 #
 # Demos: every lesson folder has a demo.rs, registered in Cargo.toml as an
@@ -15,7 +16,7 @@
 
 CARGO ?= cargo
 
-.PHONY: test test-unit test-integration test-regression test-doc lint fmt doc clean run run-all
+.PHONY: test test-unit test-integration test-regression test-doc test-demos lint fmt doc clean run run-all
 
 test: test-unit test-integration test-regression
 
@@ -30,6 +31,9 @@ test-regression:
 
 test-doc:
 	$(CARGO) test --doc
+
+test-demos:
+	$(CARGO) test --test demos
 
 lint:
 	$(CARGO) clippy --all-targets -- -D warnings

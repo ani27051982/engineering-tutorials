@@ -1,0 +1,10 @@
+== Builder (HttpRequest) ==
+build POST -> POST https://api.example.com/orders?dry_run=true
+  header("content-type") -> Some("application/json")
+  body() -> Some("{\"sku\":\"A1\",\"qty\":2}")
+  timeout() -> 5s
+build with url only -> GET http://localhost/health (timeout 30s, headers 0)
+build no url -> error: url is required
+build ftp url -> error: url must start with http:// or https://: ftp://files
+build GET with body -> error: GET requests cannot have a body
+build zero timeout -> error: timeout must be greater than zero

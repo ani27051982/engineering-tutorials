@@ -1,0 +1,17 @@
+== Distributed Tracing ==
+inject -> traceparent: 00-00000000000000000000000000000001-0000000000000001-01
+trace_ids() -> ["00000000000000000000000000000001"]
+  gateway:GET /checkout 45ms
+    orders:POST /orders 42ms
+      orders:INSERT orders 7ms
+      payments:POST /charge 28ms ERROR
+critical_path() -> ["gateway:GET /checkout 45ms", "orders:POST /orders 42ms", "payments:POST /charge 28ms"]
+error span -> payments:POST /charge {"error": "card declined"}
+format_traceparent(root) -> 00-00000000000000000000000000000001-0000000000000001-01
+parse_traceparent(..) == root context -> true
+parse_traceparent("garbage") -> None
+extract(bad header) -> None
+start_span_from_headers(bad header) -> new trace 00000000000000000000000000000002 (parent None)
+root.end() again -> Err("span \"GET /checkout\" already ended")
+build_trace(&[]) -> Err("no spans")
+SpanStatus::parse("FINE") -> Err("unknown span status \"FINE\"")

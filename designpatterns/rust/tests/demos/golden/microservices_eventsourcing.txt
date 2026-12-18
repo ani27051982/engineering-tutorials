@@ -1,0 +1,17 @@
+== Event Sourcing (bank account) ==
+open_account(a1, ann) -> version Ok(1)
+deposit(a1, 5000) -> version Ok(2)
+withdraw(a1, 1200) -> version Ok(3)
+balance(a1) -> Ok(3800)
+history(a1) -> ["AccountOpened", "MoneyDeposited", "MoneyWithdrawn"]
+BankAccount::replay(a1) -> owner ann, balance 3800, open true, version 3
+replay of the first 2 events -> balance 5000
+append(a1, expected 1) -> Err("stream a1: expected version 1, actual 3")
+withdraw(a1, 9999) -> error: insufficient funds: balance 3800, requested 9999
+deposit(a1, -5) -> error: amount must be positive, got -5
+close_account(a1) with money in it -> error: withdraw the balance (3800) before closing
+deposit(zz, 100) -> error: unknown account zz
+open_account(a1) again -> error: account a1 already exists
+withdraw(a1, 3800); close_account(a1) -> Ok(5)
+deposit after close -> Err("account a1 is closed")
+read_all(0) positions -> [(1, "AccountOpened"), (2, "MoneyDeposited"), (3, "MoneyWithdrawn"), (4, "MoneyWithdrawn"), (5, "AccountClosed")]

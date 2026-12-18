@@ -1,0 +1,8 @@
+== Selection sort ==
+selection_sort([5, 2, 9, 1, 5, 6]) -> [1, 2, 5, 5, 6, 9]
+input afterwards -> [5, 2, 9, 1, 5, 6]
+selection_sort([5, 4, 3, 2, 1]) -> [1, 2, 3, 4, 5] (reversed input)
+selection_sort([1, 2, 3, 4, 5]) -> [1, 2, 3, 4, 5] (already sorted)
+selection_sort([-3, 0, -3, 7]) -> [-3, -3, 0, 7] (negatives, duplicates)
+selection_sort(["pear", "apple", "fig"]) -> ["apple", "fig", "pear"] (any Ord type)
+selection_sort([]) -> [], selection_sort([42]) -> [42]

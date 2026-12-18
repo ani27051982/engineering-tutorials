@@ -1,0 +1,6 @@
+== Merge sort counting inversions ==
+merge_sort_count_inversions([2, 4, 1, 3, 5]) -> sorted [1, 2, 3, 4, 5], inversions 3
+[1, 2, 3, 4, 5] -> inversions 0 (sorted)
+[5, 4, 3, 2, 1] -> inversions 10 (reversed: 5*4/2)
+[2, 2, 1] -> inversions 2
+[] -> SortedWithInversions { sorted: [], inversions: 0 }

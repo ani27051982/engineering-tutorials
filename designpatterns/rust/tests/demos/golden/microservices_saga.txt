@@ -1,0 +1,9 @@
+== Saga ==
+step_names() -> ["reserve_stock", "charge_card", "ship"]
+card ok true: run() -> COMPLETED failure None
+  log ["do:reserve_stock", "do:charge_card", "do:ship"]
+  stock 4, charged 4999, shipped true
+card ok false: run() -> COMPENSATED failure Some(("charge_card", "card declined"))
+  log ["do:reserve_stock", "fail:charge_card", "undo:reserve_stock"]
+  stock 5, charged 0, shipped false
+Saga::new().run() -> COMPLETED log []

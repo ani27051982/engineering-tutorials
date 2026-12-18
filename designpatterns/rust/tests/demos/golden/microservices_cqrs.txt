@@ -1,0 +1,17 @@
+== CQRS ==
+4 commands -> last_position 4
+list_category(kitchen) before projecting -> []
+lag -> 4
+project() -> 4 events applied
+  kitchen: p1 Mug 1200 in_stock true
+  kitchen: p2 Kettle 3500 in_stock false
+categories() -> ["kitchen", "living"], checkpoint 4
+change_price(p1, 990), adjust_stock(p1, -10) -> lag 2
+project() -> 2 events applied
+  kitchen p1 -> Some(ProductRow { sku: "p1", name: "Mug", price_cents: 990, in_stock: false })
+project() again -> 0 events applied
+events_after(5) -> [6]
+create_product(p1) again -> error: command rejected: product p1 already exists
+change_price(p9) -> error: command rejected: unknown product p9
+adjust_stock(p2, -1) -> error: command rejected: only 0 of p2 in stock
+last_position after rejected commands -> 6

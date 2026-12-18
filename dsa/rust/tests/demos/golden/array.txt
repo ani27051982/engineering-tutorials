@@ -1,0 +1,12 @@
+== Dynamic array ==
+new -> [] (len 0, capacity 4)
+push 10, 20, 30, 40, 50 -> [10, 20, 30, 40, 50] (len 5, capacity 8)
+get(2) -> Ok(30)
+insert(1, 15) -> [10, 15, 20, 30, 40, 50]
+set(0, 5) -> [5, 15, 20, 30, 40, 50]
+remove(2) -> removed 20, now [5, 15, 30, 40, 50]
+index_of(40) -> Some(3)
+index_of(99) -> None (not found is None, never -1)
+insert(5, 60) appends -> [5, 15, 30, 40, 50, 60]
+get(99) -> error: index 99 is out of bounds for length 6
+empty.get(0) -> error: index 0 is out of bounds for length 0

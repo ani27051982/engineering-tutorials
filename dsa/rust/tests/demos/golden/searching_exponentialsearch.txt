@@ -1,0 +1,7 @@
+== Exponential search ==
+items -> [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+exponential_search(items, 4) -> Some(2)
+exponential_search(items, 32) -> Some(16) (the last element)
+exponential_search(items, 0) -> Some(0)
+exponential_search(items, 7) -> None
+exponential_search([], 1) -> None

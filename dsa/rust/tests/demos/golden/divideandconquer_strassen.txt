@@ -1,0 +1,7 @@
+== Strassen matrix multiplication ==
+strassen([[1, 2], [3, 4]], [[5, 6], [7, 8]]) -> Ok([[19, 22], [43, 50]])
+naive_multiply(same) -> Ok([[19, 22], [43, 50]])
+strassen(3x2, 2x3) -> Ok([[1, 2, 3], [4, 5, 6], [14, 19, 24]])
+agrees with naive_multiply -> true
+strassen(2x2, 3x2) -> error: a has 2 columns but b has 3 rows
+strassen([], b) -> error: matrix a is empty

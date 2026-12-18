@@ -1,0 +1,13 @@
+== Transactional Outbox ==
+place_order(o1) -> event Ok(1)
+place_order(o2) -> event Ok(2)
+place_order(o3) with event writes failing -> error: write failed: outbox table unavailable
+orders 2, events 2, order(o3) -> None
+place_order(o1) again -> error: order o1 already exists
+relay run 1 (broker down) -> published [], failed Some("1: publish failed: broker unreachable")
+  pending events -> 2
+relay run 2 (broker up) -> published [1, 2]
+relay run 3 (nothing pending) -> published []
+relay total_published -> 2, event 1 status Some(Sent)
+consumer.handle(evt-1) again -> false
+consumer processed 2, duplicates 1

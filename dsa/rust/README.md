@@ -1,5 +1,7 @@
 # Data structures and algorithms in Rust
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--dsa-rust.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 The Rust edition of the DSA tutorials. Every data structure has its own folder under
 `datastructures/`, and every algorithm has its own folder under `algorithms/<category>/`, each with
 a `mod.rs` (code + unit tests), a `README.md` (the lesson) and a `demo.rs` (a runnable `main` that

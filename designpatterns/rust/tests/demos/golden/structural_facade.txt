@@ -1,0 +1,9 @@
+== Facade (OrderFacade) ==
+restock BOOK 5; balances ann 10000, bob 1000
+place_order(ann, BOOK x2 @1500) -> order ORD-1 total 3000 payment 1 tracking TRK-0001
+  stock BOOK 3, ann balance 7000, shipments 1
+place_order(quantity 0) -> error: quantity must be at least 1
+place_order(unknown sku) -> error: unknown sku PEN
+place_order(too many) -> error: out of stock: BOOK requested 9, available 3
+place_order(bob can't pay) -> error: payment of 1500 cents declined for bob
+  stock BOOK after failures -> 3

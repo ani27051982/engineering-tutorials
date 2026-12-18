@@ -1,0 +1,21 @@
+== String functions ==
+reverse_words("  the sky   is blue ") -> "blue is sky the"
+reverse_words("   ") -> ""
+is_anagram("listen", "silent") -> true
+is_anagram("aab", "abb") -> false (same letters, other counts)
+rle_encode("aaabcc") -> "3a1b2c"
+rle_decode("3a1b2c") -> Ok("aaabcc")
+longest_common_prefix([flower, flow, flight]) -> "fl"
+longest_common_prefix([dog, racecar]) -> ""
+rle_encode("a1") -> error: digit at 1: digits cannot be run-length encoded
+rle_decode("3") -> error: count at 0 has no character after it
+
+== StringBuilder ==
+append("world") -> "world" (capacity 16)
+insert(0, "hello ") -> "hello world"
+append(", again!") -> "hello world, again!" (len 19, capacity 32)
+delete(5, 11) -> "hello, again!"
+char_at(1) -> Ok('e')
+reverse -> "!niaga ,olleh"
+char_at(99) -> error: index 99 is out of bounds for length 13
+clear -> "" (is_empty true)

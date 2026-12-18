@@ -1,0 +1,18 @@
+== Canary release ==
+fnv1a32("user-1") -> 4115888500, stable_bucket("user-1") -> 0
+CANARY_STAGES -> [1, 5, 25, 50, 100]
+new -> state PENDING, percent 0, canary users of 1000: 0
+promote() -> 1 %, canary users of 1000: 9
+promote() -> 5 %, canary users of 1000: 49
+promote() -> 25 %, canary users of 1000: 246
+promote() -> 50 %, canary users of 1000: 492
+promote() -> 100 %, canary users of 1000: 1000
+state -> COMPLETE
+promote() after 100 % -> Err("cannot promote a release that is COMPLETE")
+bad canary at 5 %: serve(user-1) #1 -> 500 "v2 crashed"; state RUNNING, percent 5
+bad canary at 5 %: serve(user-1) #2 -> 500 "v2 crashed"; state RUNNING, percent 5
+bad canary at 5 %: serve(user-1) #3 -> 500 "v2 crashed"; state ROLLED_BACK, percent 0
+after rollback: serve(user-1) -> 200 "v1"
+metrics(canary) -> Ok(VersionMetrics { requests: 3, errors: 3 })
+metrics("v3") -> Err("unknown version \"v3\"")
+CanaryRelease::new(threshold 2000 per mille) -> error: threshold must be in 0..=1000 and min_requests >= 1

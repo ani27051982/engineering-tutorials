@@ -1,0 +1,8 @@
+== Floyd-Warshall ==
+edges (u, v, weight) -> [(0, 1, 5), (0, 3, 10), (1, 2, 3), (2, 3, 1)]
+directed, from 0 -> [Some(0), Some(5), Some(8), Some(9)]
+directed, from 1 -> [None, Some(0), Some(3), Some(4)]
+directed, from 2 -> [None, None, Some(0), Some(1)]
+directed, from 3 -> [None, None, None, Some(0)]
+undirected, from 3 -> [Some(9), Some(4), Some(1), Some(0)]
+floyd_warshall(2, [(0, 1, 2), (1, 0, -3)], directed) -> error: the graph has a negative cycle, so shortest paths are undefined

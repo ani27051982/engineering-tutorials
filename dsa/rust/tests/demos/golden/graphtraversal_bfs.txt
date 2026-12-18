@@ -1,0 +1,7 @@
+== Breadth-first search ==
+edges -> [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5)]
+bfs(6, edges, undirected, 0) -> Ok([0, 1, 2, 3, 4, 5])
+bfs(6, edges, undirected, 3) -> Ok([3, 1, 0, 4, 2, 5])
+bfs(6, edges, directed, 3) -> Ok([3])
+bfs(7, edges, undirected, 6) -> Ok([6])
+bfs(6, edges, undirected, 9) -> error: vertex 9 is not in 0..6

@@ -1,0 +1,6 @@
+== Topological sort (Kahn) ==
+edges -> [(5, 2), (5, 0), (4, 0), (4, 1), (2, 3), (3, 1)]
+topological_sort_kahn(6, edges) -> Ok([4, 5, 2, 0, 3, 1])
+topological_sort_kahn(3, []) -> Ok([0, 1, 2]) (no constraints)
+topological_sort_kahn(2, [(0, 1), (1, 0)]) -> Ok([])
+topological_sort_kahn(2, [(0, 5)]) -> error: vertex 5 is not in 0..2

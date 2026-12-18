@@ -1,0 +1,8 @@
+== Timsort ==
+tim_sort([5, 2, 9, 1, 5, 6]) -> [1, 2, 5, 5, 6, 9]
+tim_sort([5, 4, 3, 2, 1]) -> [1, 2, 3, 4, 5] (reversed input)
+tim_sort([1, 2, 3, 4, 5]) -> [1, 2, 3, 4, 5] (already sorted)
+tim_sort_by(descending) -> [9, 6, 5, 5, 2, 1]
+tim_sort_by_key([(2, "b"), (1, "z"), (2, "a")], key .0) -> [(1, "z"), (2, "b"), (2, "a")]
+tim_sort([]) -> [], tim_sort([42]) -> [42]
+tim_sort(0..50 then 49..=0) -> first [0, 0, 1, 1], last [48, 48, 49, 49], MIN_RUN 32

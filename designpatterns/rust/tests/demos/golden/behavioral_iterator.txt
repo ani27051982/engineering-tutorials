@@ -1,0 +1,11 @@
+== Iterator (Playlist) ==
+playlist size 5
+forward -> ["Blue Train", "Paranoid", "So What", "Back in Black", "Take Five"]
+reverse -> ["Take Five", "Back in Black", "So What", "Paranoid", "Blue Train"]
+genre jazz -> ["Blue Train", "So What", "Take Five"]
+rock: has_next() x3 -> true true true
+paged (page size 2): next_item() -> "Blue Train", fetches so far 1
+paged: rest -> ["Paranoid", "So What", "Back in Black", "Take Five"], fetches 3
+into_std(iterator()).map(upper).take(2) -> ["BLUE TRAIN", "PARANOID"]
+genre blues next_item() -> error: iterator is exhausted
+PagedSongApi::new(page size 0) -> error: page size must be at least 1: 0

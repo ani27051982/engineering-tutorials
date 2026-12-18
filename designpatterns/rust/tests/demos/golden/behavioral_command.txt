@@ -1,0 +1,12 @@
+== Command (TextEditor) ==
+append Hello, append " World" -> "Hello World"
+undo() -> true -> "Hello"
+redo() -> true -> "Hello World"
+delete(6) -> "Hello"
+undo() -> true -> "Hello World"
+undo, append "!" -> "Hello!", can_redo() -> false
+run(UpperCase) -> "HELLO!"
+undo() -> true -> "Hello!"
+History on "abc": append def, delete 2 -> "abcd"
+history.undo() -> "abcdef"
+fresh editor: undo() -> false, redo() -> false, can_undo() -> false

@@ -1,0 +1,8 @@
+== Prototype (Document) ==
+template -> title "Weekly report", font Helvetica, tags ["report"], sections 1
+shallow clone set_font("Comic Sans") -> template font now Comic Sans
+deep_clone set_font("Georgia") -> copy Georgia, template still Helvetica
+registry.names() -> ["memo", "report"]
+create("report") then edit -> title "Report for week 51", tags ["report", "q4"]
+create("report") again -> title "Weekly report", tags ["report"]
+create("invoice") -> None (no such prototype)

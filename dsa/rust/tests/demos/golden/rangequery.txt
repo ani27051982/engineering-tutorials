@@ -1,0 +1,18 @@
+== Fenwick tree (binary indexed tree) ==
+new [3, 1, 4, 1, 5] -> to_vec [3, 1, 4, 1, 5]
+prefix_sum(2) -> Ok(8) (3 + 1 + 4)
+range_sum(1, 3) -> Ok(6)
+add(1, 10) -> [3, 11, 4, 1, 5] (a[1] += 10)
+update(4, 0) -> [3, 11, 4, 1, 0] (a[4] = 0)
+range_sum(0, 4) -> Ok(19)
+range_sum(2, 2) -> Ok(4) (one element)
+range_sum(3, 1) -> error: range [3, 1] is not inside 0..5 or is reversed
+add(7, 1) -> error: index 7 is out of bounds for length 5
+
+== Segment tree ==
+new [5, 2, 8, 1, 9] -> to_vec [5, 2, 8, 1, 9]
+range_sum(1, 3) -> Ok(11)
+range_min(0, 2) -> Ok(2)
+update(3, 10) -> [5, 2, 8, 10, 9]
+range_sum(1, 3) -> Ok(20), range_min(2, 4) -> Ok(8)
+range_min(0, 5) -> error: range [0, 5] is not inside 0..5 or is reversed

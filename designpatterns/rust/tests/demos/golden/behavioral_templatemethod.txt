@@ -1,0 +1,23 @@
+== Template Method (DataExporter) ==
+csv with header -> steps ["open", "header", "row:1", "row:2", "close"]
+  name,note
+  "Smith, Ann",ok
+  Bob,pipe | here
+csv without header -> steps ["open", "row:1", "row:2", "close"]
+  "Smith, Ann",ok
+  Bob,pipe | here
+markdown -> steps ["open", "header", "row:1", "row:2", "footer", "close"]
+  | name | note |
+  | --- | --- |
+  | Smith, Ann | ok |
+  | Bob | pipe \| here |
+  
+  _2 rows_
+markdown, no rows -> steps ["open", "header", "footer", "close"]
+  | name |
+  | --- |
+  
+  _0 rows_
+csv, short row -> error: row 1 has 1 cells, expected 2
+create_exporter("xml") -> error: unknown export format "xml"
+CsvExporter::new(no columns) -> error: at least one column is required

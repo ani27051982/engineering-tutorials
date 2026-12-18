@@ -1,0 +1,14 @@
+== Bulkhead ==
+register payments (1 slot, queue 1), catalog (2 slots, queue 0) -> names ["catalog", "payments"]
+payments.acquire(p1) -> active
+payments.acquire(p2) -> queued
+payments.acquire(p3) -> rejected
+payments active 1, queued 1, rejected 1, saturated true
+payments.release(p1) -> promoted Ok(Some("p2"))
+payments.release(p1) again -> error: call "p1" is not active
+catalog.execute(fetch page) -> Ok(Ok("page for sku-1"))
+catalog.execute(failing call) -> Ok(Err("catalog 503")), active after 0
+tiny(1, 0): acquire(a), acquire(b) -> Ok(Rejected)
+tiny.execute while full -> Err("bulkhead \"tiny\" is full")
+Bulkhead::new(0 slots) -> error: max_concurrent must be >= 1
+registry.get(search) -> error: no bulkhead named "search"

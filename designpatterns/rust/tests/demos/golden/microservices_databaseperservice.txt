@@ -1,0 +1,15 @@
+== Database per Service ==
+register_customer(c1, limit 10000) -> available Ok(10000)
+place_order(o1, c1, 6000) -> o1 PLACED
+available_credit(c1) -> Ok(4000)
+place_order(o2, c1, 6000) -> error: customer c1: 6000 requested, 4000 available
+order_status(o2) -> Err("unknown order o2")
+cancel_order(o1) -> Ok(())
+order_status(o1) -> Ok("CANCELLED")
+available_credit(c1) -> Ok(10000)
+cancel_order(o1) again -> Err("order o1 is CANCELLED")
+place_order(o3, c9, 100) -> error: unknown customer c9
+place_order(o4, c1, 0) -> error: amount must be positive
+shared db: place_order(o1, c1, 6000) -> Ok(())
+shared db: place_order(o2, c1, 6000) -> Ok(())
+shared db: over_committed(c1) -> true (12000 reserved on a 10000 limit)

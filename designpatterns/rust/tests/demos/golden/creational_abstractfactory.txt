@@ -1,0 +1,9 @@
+== Abstract Factory (WidgetFactory) ==
+themes() -> ["dark", "light"]
+LoginDialog::new(dark).render() -> ["[Dark Checkbox: _ Remember me]", "[Dark Button: Log in]", "[Dark Button: Cancel]"]
+toggle_remember(); render() -> ["[Dark Checkbox: x Remember me]", "[Dark Button: Log in]", "[Dark Button: Cancel]"]
+LoginDialog::new(light).render() -> ["[Light Checkbox: _ Remember me]", "[Light Button: Log in]", "[Light Button: Cancel]"]
+toggle_remember(); render() -> ["[Light Checkbox: x Remember me]", "[Light Button: Log in]", "[Light Button: Cancel]"]
+factory_for(" Dark ").create_button("OK") -> [Dark Button: OK]
+factory_for("neon") -> error: unknown theme "neon"; known: dark, light
+create_checkbox("   ", true) -> error: a widget label must not be blank

@@ -1,0 +1,9 @@
+== Factory Method (NotificationFactory) ==
+channels() -> ["email", "push", "sms"]
+create("email").send("ana", "hi") -> [EMAIL] to=ana message=hi
+create("sms").send("ana", "hi") -> [SMS] to=ana message=hi
+create("push").send("ana", "hi") -> [PUSH] to=ana message=hi
+create(" SMS ").channel() -> sms
+register("slack"); channels() -> ["email", "push", "slack", "sms"]
+create("slack").send("#ops", "deployed") -> [SLACK] to=#ops message=deployed
+create("fax") -> error: unknown notification channel: "fax"

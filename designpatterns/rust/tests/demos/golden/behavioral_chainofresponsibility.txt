@@ -1,0 +1,10 @@
+== Chain of Responsibility (approvals) ==
+limits (cents) -> TeamLead 100000, Manager 500000, Director 2000000
+approve(50000) -> approved_by "TeamLead", approved true, path ["TeamLead"]
+approve(100000) -> approved_by "TeamLead", approved true, path ["TeamLead"]
+approve(250000) -> approved_by "Manager", approved true, path ["TeamLead", "Manager"]
+approve(1500000) -> approved_by "Director", approved true, path ["TeamLead", "Manager", "Director"]
+approve(3000000) -> approved_by "rejected", approved false, path ["TeamLead", "Manager", "Director"]
+TeamLead -> Manager only: approve(1500000) -> approved_by "rejected", path ["TeamLead", "Manager"]
+approve(0) -> approved_by "TeamLead"
+approve(-5) -> error: amount must not be negative: -5

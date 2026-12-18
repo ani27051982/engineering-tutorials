@@ -1,0 +1,6 @@
+== Depth-first search ==
+edges -> [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5)]
+dfs(6, edges, undirected, 0) -> Ok([0, 1, 3, 4, 2, 5])
+dfs(6, edges, directed, 1) -> Ok([1, 3, 4])
+dfs(3, [(0, 1), (1, 2), (2, 0)], directed, 0) -> Ok([0, 1, 2])
+dfs(3, [(0, 1), (1, 5)], undirected, 0) -> error: vertex 5 is not in 0..3

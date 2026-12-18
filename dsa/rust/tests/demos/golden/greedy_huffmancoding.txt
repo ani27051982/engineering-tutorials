@@ -1,0 +1,13 @@
+== Huffman coding ==
+huffman_codes([(a, 1), (b, 1), (c, 2)]) -> Ok([("a", "10"), ("b", "11"), ("c", "0")])
+  a -> 0
+  b -> 101
+  c -> 100
+  d -> 111
+  e -> 1101
+  f -> 1100
+huffman_total_bits(textbook table) -> Ok(224)
+huffman_codes([(x, 7)]) -> Ok([("x", "0")])
+huffman_codes([]) -> error: no symbols to encode
+huffman_codes([("a", 0)]) -> error: symbol "a" has non-positive frequency 0
+huffman_codes([("a", 1), ("a", 2)]) -> error: symbol "a" appears twice

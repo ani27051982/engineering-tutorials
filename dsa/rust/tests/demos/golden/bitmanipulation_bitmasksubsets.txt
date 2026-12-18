@@ -1,0 +1,12 @@
+== Bitmask subsets ==
+bitmask_subsets([1, 2]) -> Ok([[], [1], [2], [1, 2]])
+  mask 000 -> []
+  mask 001 -> ['a']
+  mask 010 -> ['b']
+  mask 011 -> ['a', 'b']
+  mask 100 -> ['c']
+  mask 101 -> ['a', 'c']
+  mask 110 -> ['b', 'c']
+  mask 111 -> ['a', 'b', 'c']
+bitmask_subsets([]) -> Ok([[]])
+bitmask_subsets(21 items) -> error: 21 items would give 2^21 subsets; the limit is 20 items

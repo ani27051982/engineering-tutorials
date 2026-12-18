@@ -1,0 +1,13 @@
+== Blue/Green ==
+new(v1) -> live blue, idle green, serving "v1"
+deploy(v2) -> Ok("green")
+  serving "v1", version_of(green) Ok("v2")
+switch_over() -> Ok("green"), serving "v2"
+rollback() -> Ok("blue"), serving "v1"
+deploy(v3 unhealthy) -> Ok("green")
+switch_over() -> error: green (v3) failed its health check; live still blue, serving "v1", switching false
+deploy(v4); begin_switch() -> Ok("green"), is_switching true
+begin_switch() again -> Err("a switch is in progress")
+complete_switch() -> Ok("green"), serving "v4"
+complete_switch() with none started -> Err("no switch in progress")
+version_of("red") -> Err("unknown environment \"red\"")

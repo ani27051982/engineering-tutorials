@@ -1,0 +1,18 @@
+== Binary tree ==
+from_level_order [Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(6)]
+len -> 6, height -> 3
+preorder -> [1, 2, 4, 5, 3, 6]
+inorder -> [4, 2, 5, 1, 3, 6]
+postorder -> [4, 5, 2, 6, 3, 1]
+preorder_iterative -> [1, 2, 4, 5, 3, 6]
+inorder_iterative -> [4, 2, 5, 1, 3, 6]
+postorder_iterative -> [4, 5, 2, 6, 3, 1]
+level_order -> [[1], [2, 3], [4, 5, 6]]
+lca(4, 5) -> Some(2)
+lca(4, 6) -> Some(1)
+lca(4, 99) -> None (99 is not in the tree)
+mirror -> level_order [[1], [3, 2], [6, 5, 4]]
+to_level_order -> [Some(1), Some(3), Some(2), Some(6), None, Some(5), Some(4)]
+from_level_order [] -> len 0, height 0
+from_level_order [1, None, 3, 4] -> level_order [[1], [3], [4]]
+from_level_order [1, None, None, 5] -> error: level-order entry 3 has no parent: every node before it is full or missing
