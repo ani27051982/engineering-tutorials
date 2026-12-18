@@ -63,6 +63,17 @@ This lesson needs two Python environments side by side, because the adapter only
 mcp 1.x while the server uses mcp 2.x. You build both once; after that `make` picks the right one.
 Python 3.12 or newer is needed (on a Mac, `brew install python@3.12` if `python3 --version` is older).
 
+**The quick way: one script does it all.** From `ai/mcp/python`:
+
+```
+./setup-and-run.sh              # builds both environments, runs the demo and lesson 06's tests
+./setup-and-run.sh --all-tests  # the same, then every test in this folder
+./setup-and-run.sh --setup-only # only builds the two environments
+```
+
+It finds Python 3.12+ (or use `PYTHON=/path/to/python3.12 ./setup-and-run.sh`) and is safe to run
+again. The steps below are what it does, if you'd rather run them by hand.
+
 ```
 cd engineering-tutorials/ai/mcp/python
 

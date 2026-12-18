@@ -62,6 +62,9 @@ are selected by marker (`unit`, `integration`, `regression`), never by folder.
 
 ## Running
 
+The one-step way: `./setup-and-run.sh` builds both environments and runs lesson 06's demo and tests
+(`--all-tests` runs everything, `--setup-only` just builds). Or by hand:
+
 ```
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
