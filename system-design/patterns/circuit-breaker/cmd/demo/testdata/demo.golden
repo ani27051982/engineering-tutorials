@@ -1,0 +1,86 @@
+
+== 1. state machine (last 10 calls, at least 5 calls, open at 50% failures, 2 probes, open 1 s doubling up to 8 s)
+  t= 0.00s call                                           ok               -> closed
+  t= 0.00s call                                           ok               -> closed
+  t= 0.00s call                                           ok               -> closed
+  t= 0.01s call                                           failed           -> closed
+  t= 0.02s call                                           failed           -> closed
+  t= 0.03s call                                           failed           -> open
+  t= 0.51s call while open                                rejected         -> open, retry after 520 ms
+  t= 1.03s probe 1 starts                                 permitted        -> half_open
+  t= 1.03s third call while half-open                     ok (probe)       -> half_open
+  t= 1.03s answer of the slow call started while closed   ignored (late)   -> half_open
+  t= 1.03s probe 1 answers                                failed           -> open
+  t= 3.03s probe                                          ok (probe)       -> half_open
+  t= 3.03s probe                                          ok (probe)       -> closed
+  t= 3.13s call                                           failed           -> closed
+  t= 3.23s call                                           failed           -> closed
+  t= 3.33s call                                           failed           -> closed
+  t= 3.43s call                                           failed           -> closed
+  t= 3.53s call                                           failed           -> open
+  transition t=0.03s closed -> open (failure_rate) for 1000 ms
+  transition t=1.03s open -> half_open (open_elapsed)
+  transition t=1.03s half_open -> open (probe_failed) for 2000 ms
+  transition t=3.03s open -> half_open (open_elapsed)
+  transition t=3.03s half_open -> closed (probes_passed)
+  transition t=3.53s closed -> open (failure_rate) for 1000 ms
+
+== 2. count window (last 20 calls) versus time window (10 x 1 s)
+  low traffic: 10 failures in the first second, then 1 success every 2 s
+    t=   1s  count window 10 calls, 100.00% failed   time window 10 calls, 100.00% failed
+    t=   5s  count window 12 calls,  83.33% failed   time window 12 calls,  83.33% failed
+    t=  10s  count window 15 calls,  66.67% failed   time window  5 calls,   0.00% failed
+    t=  15s  count window 17 calls,  58.82% failed   time window  5 calls,   0.00% failed
+    t=  30s  count window 20 calls,  25.00% failed   time window  5 calls,   0.00% failed
+    t=  60s  count window 20 calls,   0.00% failed   time window  5 calls,   0.00% failed
+  high traffic: 1,000 calls/s, healthy for 10 s, then 100% failures; threshold 50%
+    count window (last 50) opens 0.025 s after the outage starts, time window (10 s) after 5.000 s
+
+== 3. per-endpoint versus per-host breakers
+   /search fails every call, /profile is healthy; 200 calls each, interleaved, 100 calls/s
+    per_host     1 breaker(s): /search failed 43, rejected 157; /profile ok 46, rejected 154
+    per_endpoint 2 breaker(s): /search failed 24, rejected 176; /profile ok 200
+   skew (both endpoints fail; /hot gets 95 of every 100 calls, /cold 5):
+    breaker opened at (s): /cold 4.2, /hot 0.22; failed calls before it opened: /cold 20, /hot 20
+   1,000 paths /users/<id>/orders: 1000 breakers keyed by raw path, 1 keyed by route /users/{id}/orders
+
+== 4. fallbacks (cache refuses values older than 60 s)
+  t=  0s price sku-1            primary  1999  [dependency healthy, value cached]
+  t=  5s price sku-1            cache    1999 (age 5 s)  [breaker open, cached value is still true]
+  t= 10s price sku-1            cache    1999 (age 10 s)  [price changed to 2499 at the dependency: stale read]
+  t= 10s price sku-2            none     error: breaker open, 503 to the caller  [never cached and no safe default: the caller gets an error]
+  t= 61s price sku-1            none     error: breaker open, 503 to the caller  [cached value older than 60 s: refused]
+  t= 61s price missing-9        none     error: 404 not found  [404 is not a failure and is never replaced by a fallback]
+  t= 61s price sku-1            primary  2499  [dependency back: fresh value replaces the cache]
+  t= 61s stock sku-1            default  unknown (confirmed at checkout)  [a fixed safe answer]
+  t= 61s recommendations alice  degraded popular: sku-1, sku-2, sku-3  [worse, but useful]
+
+== 5. one breaker per client instance versus one shared breaker
+   10 client instances x 100 calls, interleaved; breaker: last 50 calls, at least 20, open at 50%
+    one_bad_path     local_breakers               ok  900, failed  20, rejected  80 (of which the path was healthy:   0)
+    one_bad_path     shared_breaker               ok  900, failed 100, rejected   0 (of which the path was healthy:   0)
+    one_bad_path     shared_breaker_threshold_10  ok   18, failed   2, rejected 980 (of which the path was healthy: 882)
+    dependency_down  local_breakers               ok    0, failed 200, rejected 800 (of which the path was healthy:   0)
+    dependency_down  shared_breaker               ok    0, failed  20, rejected 980 (of which the path was healthy:   0)
+
+== 6. outlier ejection at the load balancer versus a client breaker
+   5 hosts, host-3 fails every request, 1,000 requests at 100/s, round robin
+    client_breaker_threshold_50     ok  800, failed 200, rejected   0 (of which the path was healthy:   0)
+    client_breaker_threshold_20     ok   36, failed  11, rejected 953 (of which the path was healthy: 764)
+    load_balancer_outlier_ejection  ok  995, failed   5, rejected   0 (of which the path was healthy:   0)
+    host-3 ejected at [0.23] s (5 failures in a row, 30 s x times ejected, at most 50% of hosts)
+
+== 7. the HTTP service against its fake downstream (loopback, virtual clock for the breakers)
+  GET /price/sku-1    200 primary  {"source":"primary","value":{"sku":"sku-1","price_cents":7780,"version":1}}
+  downstream /price now answers 503; 25 requests later:
+  GET /price/sku-1    200 cache    {"source":"cache","stale_seconds":0,"value":{"sku":"sku-1","price_cents":7780,"version":1}}
+  GET /price/sku-7    503 none     circuit breaker "<downstream> GET /price/{sku}" is open (next probe in 1s)
+  GET /stock/sku-1    200 primary  {"source":"primary","value":{"sku":"sku-1","in_stock":true,"quantity":30}}
+  the open breaker sent nothing to /price (still 20 calls); /stock has its own breaker and is untouched
+  downstream healthy again and 1.1 s later (virtual): 3 probes close the breaker
+  GET /price/sku-1    200 primary  {"source":"primary","value":{"sku":"sku-1","price_cents":7780,"version":1}}
+  GET /price/sku-1    200 primary  {"source":"primary","value":{"sku":"sku-1","price_cents":7780,"version":1}}
+  GET /price/sku-1    200 primary  {"source":"primary","value":{"sku":"sku-1","price_cents":7780,"version":1}}
+  breaker GET /price/{sku}                         closed    opens=1 rejected=8
+  breaker GET /stock/{sku}                         closed    opens=0 rejected=0
+  OK

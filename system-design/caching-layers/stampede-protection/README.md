@@ -1,5 +1,7 @@
 # Cache stampede protection (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-caching-layers-stampede-protection.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 A popular key in a cache expires. In the next 200 ms, while the first request

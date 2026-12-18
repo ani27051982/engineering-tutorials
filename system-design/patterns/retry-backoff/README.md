@@ -1,5 +1,7 @@
 # Retry with backoff (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-patterns-retry-backoff.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 The basic version is in [designpatterns/go/microservices/retry](../../../designpatterns/go/microservices/retry/); this lesson is the production-scale version.

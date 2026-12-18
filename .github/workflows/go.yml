@@ -58,7 +58,7 @@ permissions:
 env:
   # Projects whose 90% line-coverage gate is switched on (all of them once
   # every project has its tests).
-  COVERAGE_GATED: " dsa/go designpatterns/go system-design/load-balancing system-design/rate-limiting system-design/consistent-hashing system-design/distributed-cache system-design/leader-election system-design/web-crawler "
+  COVERAGE_GATED: " dsa/go designpatterns/go system-design/load-balancing system-design/rate-limiting system-design/consistent-hashing system-design/distributed-cache system-design/leader-election system-design/web-crawler system-design/patterns/circuit-breaker system-design/patterns/retry-backoff system-design/patterns/api-gateway system-design/caching-layers/stampede-protection "
 
 jobs:
   test:

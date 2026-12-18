@@ -1,0 +1,87 @@
+== 1. The stampede, reproduced
+one key, TTL 1 s, written at t = 0; 5 app instances; 50 requests from t = 1.000 s, one every 4 ms, round robin over the instances; a recompute takes 200 ms
+  none          db queries  50, waited   0, stale answers   0, p50 201.0 ms, max 201.0 ms, answers map[recomputed:50]
+  singleflight  db queries   5, waited  45, stale answers   0, p50 101.0 ms, max 201.0 ms, answers map[joined:45 recomputed:5]
+  lease         db queries   1, waited  49, stale answers   0, p50 110.0 ms, max 211.0 ms, answers map[joined:45 lease_waited:4 recomputed:1]
+  stale         db queries   5, waited   0, stale answers  50, p50   1.0 ms, max   1.0 ms, answers map[stale:50]
+  all           db queries   1, waited   0, stale answers  50, p50   1.0 ms, max   1.0 ms, answers map[stale:50]
+
+== 2. Leases: a crashed holder, a paused holder and fencing tokens
+one key, lease TTL 1 s, poll every 20 ms, recompute 200 ms; four app instances
+  t= 0.0s app-0   miss; acquires the lease                                   granted, token 1, expires at 1.0 s
+  t= 0.0s app-0   crashes before storing anything                            the lease is still held
+  t= 0.1s app-1   miss; asks for the lease                                   busy: held by app-0 for 900 ms more
+  t= 1.0s app-1   polls every 20 ms: cache, then lease (46 lease calls in all) app-0's lease expired: granted, token 2
+  t= 1.2s app-1   reads v1, stores it, releases                              stored; released
+  t= 2.0s app-2   expired; acquires the lease, reads v1                      token 3; then pauses for 1.5 s
+  t= 2.3s writer  updates the row (no invalidation)                          the database has v2
+  t= 3.1s app-3   miss on the expired entry                                  app-2's lease expired: granted, token 4
+  t= 3.3s app-3   reads v2, stores it, releases                              stored; released
+  t= 3.5s app-2   wakes up, stores v1 with token 3                           fenced
+  t= 3.5s app-2   releases token 3                                           ignored: not the current lease
+  t= 4.5s app-1   expired; acquires the lease, reads v2                      token 5
+  t= 4.6s writer  updates the row to v3 and invalidates the key              entry deleted, lease dropped, fence raised to 6
+  t= 4.7s app-1   stores v2 with token 5                                     fenced
+  cache at the end: map[cached:false note:nothing cached: the next read loads v3] ; without the guards: map[cached:true value:v2 version:2]
+
+== 3. Stale-while-revalidate and stale-if-error
+one key, soft TTL 10 s, stale window 10 s (hard TTL 20 s), recompute 200 ms, one instance
+  t=  0.0s recomputed v1                                       age   0.0 s [caller waited 200 ms]  (cold: the first request pays for the recompute)
+  t=  5.0s hit        v1                                       age   4.8 s  (fresh)
+  t=  9.0s hit        v1                                       age   8.8 s  (the database has v2 now: a stale read within the TTL)
+  t= 12.0s stale      v1                                       age  11.8 s [background refresh started]  (past the soft TTL (10.2 s): served stale at once)
+  t= 12.1s stale      v1                                       age  11.9 s [refresh already running: none started]  (one refresh per instance)
+  t= 12.3s hit        v2                                       age   0.1 s  (the refresh finished at 12.2 s)
+  t= 23.0s stale      v2                                       age  10.8 s [background refresh failed (database down); stale value kept]  (past the soft TTL, database down: stale-if-error)
+  t= 32.3s error      database down and no stale value: 503    age   0.0 s  (past the hard TTL (22.2 + 10 s), database down: nothing left to serve)
+
+== 4. XFetch: probabilistic early recompute
+one key, TTL 10 s, recompute 200 ms (delta), XFetch without any lock, one instance, Poisson requests, 50 expiry cycles
+     10 req/s, beta 0.5: 2.78 recomputes per cycle,  72.0% before expiry,    67 ms early on average,  83 requests found it expired
+     10 req/s, beta 1.0: 2.06 recomputes per cycle,  88.0% before expiry,   275 ms early on average,  33 requests found it expired
+     10 req/s, beta 2.0: 1.70 recomputes per cycle, 100.0% before expiry,   761 ms early on average,   2 requests found it expired
+    100 req/s, beta 0.5: 6.74 recomputes per cycle, 100.0% before expiry,   120 ms early on average,  52 requests found it expired
+    100 req/s, beta 1.0: 2.58 recomputes per cycle, 100.0% before expiry,   639 ms early on average,   0 requests found it expired
+    100 req/s, beta 2.0: 1.70 recomputes per cycle, 100.0% before expiry,  1692 ms early on average,   0 requests found it expired
+   1000 req/s, beta 0.5: 7.58 recomputes per cycle, 100.0% before expiry,   367 ms early on average,   0 requests found it expired
+   1000 req/s, beta 1.0: 3.06 recomputes per cycle, 100.0% before expiry,  1126 ms early on average,   0 requests found it expired
+   1000 req/s, beta 2.0: 1.68 recomputes per cycle, 100.0% before expiry,  2620 ms early on average,   0 requests found it expired
+
+== 5. TTL jitter and hot keys
+1,000 keys written at t = 0 with TTL 60 s
+  jitter  0%: expiries from 60.000 s to 60.000 s, busiest second 1000 keys, busiest 100 ms 1000 keys
+  jitter 10%: expiries from 54.004 s to 59.993 s, busiest second  189 keys, busiest 100 ms   25 keys
+  jitter 20%: expiries from 48.008 s to 59.986 s, busiest second  104 keys, busiest 100 ms   16 keys
+20,000 requests over 1,000 keys (Zipf s = 1), top-K tracker with 100 slots
+  true top 10 found: 9, true top 50 found: 34; the hottest key gets 0.13 of requests, the top 100 0.694
+
+== 6. Warming a cold cluster
+10 instances, 2,000 req/s, 200 keys (Zipf s = 1), recompute 200 ms, 50 database connections (250 recomputes/s); the old cluster is warm, the new one empty
+  cold, no protection: all traffic moves at 2 s              db queries/s by second [0 0 940 338 151 50 13 0 0 0 0 0], peak 2200/s, max queue 779, p99 3128.1 ms
+  cold, all protections: all traffic moves at 2 s            db queries/s by second [0 0 188 11 1 0 0 0 0 0 0 0], peak 690/s, max queue 61, p99 202 ms
+  warm-up 100 keys/s from 2 s, then ramp 4 s to 8 s (all)    db queries/s by second [0 0 100 99 1 0 0 0 0 0 0 0], peak 100/s, max queue 0, p99 1 ms
+
+== HTTP walkthrough: 4 app instances, a manual clock for TTLs, the database held at a gate
+  20 requests on an expired key, mode none         -> 20 database reads (every request recomputes); answers recomputed=20
+  20 requests on an expired key, mode singleflight ->  4 database reads (one recompute per app instance); answers joined=16 recomputed=4
+  20 requests on an expired key, mode lease        ->  1 database read  (one recompute in the whole fleet); answers joined=16 lease_waited=3 recomputed=1
+  20 requests on an expired key, mode stale        ->  4 database reads (everyone gets the old value at once; one background refresh per instance); answers stale=20
+  20 requests on an expired key, mode all          ->  1 database read  (old value at once; one background refresh in the fleet); answers stale=20
+  POST /admin/write?key=item-1 -> next read is recomputed, version 2
+  database down after the soft TTL -> answered stale_if_error with version 2 instead of a 503
+  /metrics after the walkthrough:
+    cache_recomputes_total{mode="all",reason="stale"} 1
+    cache_recomputes_total{mode="lease",reason="expired"} 1
+    cache_recomputes_total{mode="lease",reason="miss"} 1
+    cache_recomputes_total{mode="none",reason="expired"} 20
+    cache_recomputes_total{mode="none",reason="miss"} 1
+    cache_recomputes_total{mode="singleflight",reason="expired"} 4
+    cache_recomputes_total{mode="stale",reason="miss"} 1
+    cache_recomputes_total{mode="stale",reason="stale"} 4
+    cache_waiters_total{kind="lease"} 3
+    cache_waiters_total{kind="singleflight"} 32
+    db_queries_total{result="error"} 1
+    db_queries_total{result="ok"} 33
+    lease_requests_total{result="busy"} N
+    lease_requests_total{result="granted"} 4
+OK: the HTTP service behaved as described
