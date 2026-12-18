@@ -1,5 +1,7 @@
 # Distributed job scheduler (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-full-systems-job-scheduler.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 Almost every company runs a pile of jobs on a timer: send the 9 AM digest,

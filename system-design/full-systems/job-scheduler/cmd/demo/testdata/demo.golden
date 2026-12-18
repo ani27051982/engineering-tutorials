@@ -1,0 +1,95 @@
+== 1. cron parser, time zones and daylight saving
+   */15 9-17 * * MON-FRI    UTC               -> 2026-01-02 17:15 UTC (17:15Z)
+                                                 (ranges, steps and weekday names; Friday 17:30 is the last of the week)
+   0 0 13 * FRI             UTC               -> 2026-02-13 00:00 UTC (00:00Z)
+                                                 (both day fields set: the 13th OR a Friday (Vixie cron rule))
+   0 0 29 2 *               UTC               -> 2032-02-29 00:00 UTC (00:00Z)
+                                                 (a leap-day job waits two years)
+   0 9 * * *                Asia/Kolkata      -> 2026-03-08 09:00 IST (03:30Z)
+                                                 (a zone without daylight saving: always 03:30 UTC)
+   30 2 * * *               America/New_York  -> 2026-03-08 03:00 EDT (07:00Z)
+                                                 (spring forward: 02:30 does not exist on 03-08, the run moves to 03:00, the end of the gap)
+   30 2 * * *               America/New_York  -> 2026-11-01 02:30 EST (07:30Z)
+                                                 (fall back: 02:30 happens once (after the clock went back), one run)
+   30 1 * * *               America/New_York  -> 2026-11-01 01:30 EDT (05:30Z)
+                                                 (fall back: 01:30 happens twice, a fixed-time job runs at the first)
+   0 * * * *                America/New_York  -> 2026-11-01 01:00 EST (06:00Z)
+                                                 (fall back: an interval job runs at both 01:00s, every real hour)
+   30 1 * * *               Europe/London     -> 2026-03-29 02:00 BST (01:00Z)
+                                                 (London springs forward at 01:00: 01:30 runs at 02:00 BST)
+   America/New_York 2026-03-08 (spring forward 02:00 -> 03:00): 23 hours, hourly job 23 runs, 02:30 job at 03:00 EDT, 01:30 job at 01:30 EST
+   America/New_York 2026-11-01 (fall back 02:00 -> 01:00): 25 hours, hourly job 25 runs, 02:30 job at 02:30 EST, 01:30 job at 01:30 EDT
+   Europe/London 2026-03-29 (spring forward 01:00 -> 02:00): 23 hours, hourly job 23 runs, 02:30 job at 02:30 BST, 01:30 job at 02:00 BST
+   Europe/London 2026-10-25 (fall back 02:00 -> 01:00): 25 hours, hourly job 25 runs, 02:30 job at 02:30 GMT, 01:30 job at 01:30 BST
+   [ok  ] a 02:30 job runs once, at 03:00 EDT, on the spring-forward day
+   [ok  ] a 02:30 job runs once on the fall-back day
+   [ok  ] an hourly job runs 25 times on the 25-hour day
+
+== 2. the double fire: an expired lease and a fencing token
+    09:59:50 sched-1 holds partition 6 with token 1
+    10:00:00 sched-1 reads job job-000001 due at 10:00:00 (token 1), then a 30 s stop-the-world pause starts
+    10:00:08 the lease of sched-1 (token 1) expires; sched-1 is still paused
+    10:00:10 sched-2 holds partition 6 with token 2
+    10:00:10 sched-2 fires 10:00:00 as run-0000001 with token 2
+    10:00:30 sched-1 wakes up and commits its plan with its old token: accepted: a second run for 10:00:00
+    10:00:30 sched-1 fires 10:00:00 as run-0000002 with token 1
+    10:00:34 sched-1 holds partition 6 with token 3
+   bug: no fencing, no unique run key, no execution record    runs for 10:00: 2, effects: 2, zombie commit: accepted: a second run for 10:00:00
+   no fencing, no unique run key (execution record only)      runs for 10:00: 2, effects: 1, zombie commit: accepted: a second run for 10:00:00
+   unique run key only (no fencing)                           runs for 10:00: 1, effects: 1, zombie commit: duplicate suppressed by the unique run key
+   fix: fencing token (all three rules on)                    runs for 10:00: 1, effects: 1, zombie commit: rejected: fenced (stale token)
+   [ok  ] without any guard the 10:00 run fires twice and its effect happens twice
+   [ok  ] with the fencing token the zombie's commit is rejected
+
+== 3. retries, timeouts, the dead-letter queue and exactly-once effects
+   flaky             -> succeeded effects 1: #1 10:00:00-10:00:01 error; #2 10:00:06-10:00:07 error; #3 10:00:16-10:00:17 ok
+   poison            -> dead      effects 0: #1 10:00:00-10:00:01 error; #2 10:00:05-10:00:06 error; #3 10:00:12-10:00:13 error
+   crash-before-ack  -> succeeded effects 1: #1 10:00:00-10:00:02 ok, then the worker crashed before acking; #2 10:00:32-10:00:34 ok
+   too-slow          -> dead      effects 0: #1 10:00:00-10:00:20 timeout; #2 10:00:27-10:00:47 timeout
+   cancelled         -> cancelled effects 0: #1 10:00:00-10:00:20 cancelled
+   without the execution record, crash-before-ack applies its effect 2 times
+   [ok  ] a worker that dies after the effect and before the ack: redelivered, effect applied once
+   [ok  ] a job that always fails ends in the dead-letter queue
+   [ok  ] without the execution record the redelivery repeats the effect
+
+== 4. misfire policies and the catch-up storm
+   fire_once_now  runs after recovery [11:00:00 (catch-up, started 11:08:00)], missed times dropped 3
+   fire_all       runs after recovery [10:15:00 (catch-up, started 11:08:00) 10:30:00 (catch-up, started 11:08:00) 10:45:00 (catch-up, started 11:08:00) 11:00:00 (catch-up, started 11:08:00)], missed times dropped 0
+   skip           runs after recovery <nil>, missed times dropped 4
+   smear none  peak queue  3428, on-time runs p99 lateness  382.0 s
+   smear 10m0s peak queue   468, on-time runs p99 lateness   81.8 s
+   [ok  ] smearing the catch-up over 10 minutes cuts the peak queue by more than half
+
+== 5. fairness between tenants and the midnight herd
+   fifo                             small tenants p99   170 s, bulk tenant p99   197 s
+   wfq                              small tenants p99     0 s, bulk tenant p99   201 s
+   wfq + quota 5 running per tenant small tenants p99     0 s, bulk tenant p99   395 s
+   window none  peak queue  3000, strict jobs p99   28 s, flexible jobs p99 vs their planned time 296.0 s
+   window 30m0s peak queue   300, strict jobs p99   28 s, flexible jobs p99 vs their planned time 8.9 s
+   concurrency allow    runs at once at most 3, map[succeeded:5]
+   concurrency forbid   runs at once at most 1, map[skipped:3 succeeded:2]
+   concurrency replace  runs at once at most 1, map[cancelled:4 succeeded:1]
+   [ok  ] weighted fair queuing keeps small tenants on time behind a bulk tenant
+   [ok  ] concurrency forbid never overlaps runs
+
+== 6. a DAG workflow
+   extract -> (transform_a 60 s, transform_b 20 s) -> load -> report, daily at 02:00, 4 workers, max 2 attempts per step
+   success                   succeeded: extract=succeeded, transform_a=succeeded, transform_b=succeeded, load=succeeded, report=succeeded
+   transform_b_always_fails  failed: extract=succeeded, transform_a=succeeded, transform_b=dead, load=upstream_failed, report=upstream_failed
+   [ok  ] the DAG runs extract, both transforms in parallel, load, report
+   [ok  ] a dead step marks everything downstream upstream_failed
+
+== 7. partitioning and the stale read
+   rendezvous hashing moves 14 of 64 partitions when a node joins, modulo moves 48
+   busiest partition / mean: by job id 1.05, by tenant 16.86
+   pause during a fire, without the version check: 1 runs created after the pause; with it: 0
+   [ok  ] the version check stops a paused job from firing
+
+== 8. the due index: 100,000 jobs
+   naive scan of every job              100000.0 entries examined per tick
+   min-heap (in memory)                    140.3 entries examined per tick
+   minute buckets (due_index table)       2135.5 entries examined per tick
+   second buckets                           70.7 entries examined per tick
+   [ok  ] minute buckets read more than 20 times fewer rows than a scan of every job
+
+OK: every example ran and every check held
