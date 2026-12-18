@@ -1,5 +1,7 @@
 # CDN edge cache (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-caching-layers-cdn-edge-cache.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 A news site has one origin in Virginia and readers on three continents. A

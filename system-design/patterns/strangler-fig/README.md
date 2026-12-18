@@ -1,5 +1,7 @@
 # Strangler Fig (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-patterns-strangler-fig.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 A shop runs on one large monolith with its own database, and the team wants

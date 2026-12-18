@@ -1,5 +1,7 @@
 # Event-driven architecture (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-architectures-event-driven.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 A food delivery app takes an order, charges the card, asks the restaurant

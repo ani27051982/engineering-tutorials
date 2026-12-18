@@ -1,5 +1,7 @@
 # URL shortener (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-url-shortener.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Turn `https://example.com/very/long/path?with=params` into
 `https://sho.rt/4QpsFnAegU`, redirect anyone who opens the short link, and
 count the clicks. It is the classic system-design warm-up because it is

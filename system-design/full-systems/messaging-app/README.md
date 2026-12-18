@@ -1,5 +1,7 @@
 # Messaging app: an end-to-end encrypted messenger, designed and built end to end
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-full-systems-messaging-app.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 The chat basics are in [../../chat-app/](../../chat-app/); this lesson is the full WhatsApp-style messenger built on them.

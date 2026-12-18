@@ -1,5 +1,7 @@
 # File storage and sync (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-file-storage.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 *A Google Drive / Dropbox style system.* This is the **Google Drive full-system
 example** of the repository: the "design Google Drive / Dropbox" interview
 question, built in two layers you can read in order.

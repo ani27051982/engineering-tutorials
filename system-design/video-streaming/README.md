@@ -1,5 +1,7 @@
 # Video streaming (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-video-streaming.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 **A YouTube style system.** This lesson is the repository's full-system
 example of YouTube: the core below plays one video end to end, and
 [Going deeper](#going-deeper-running-it-at-scale) turns it into the whole

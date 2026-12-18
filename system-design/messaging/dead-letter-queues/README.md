@@ -1,5 +1,7 @@
 # Dead-letter queues in production (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-messaging-dead-letter-queues.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 An online shop puts every order event (`OrderCreated`, `OrderPaid`,

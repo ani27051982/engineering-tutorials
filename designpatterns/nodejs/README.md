@@ -1,5 +1,7 @@
 # Design patterns in Node.js
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--designpatterns-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Fifty patterns (twenty-three classic Gang of Four plus twenty-seven
 microservices patterns), each in its own folder with a commented
 implementation, a README and unit, integration and regression tests. The same folders exist in every language of

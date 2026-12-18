@@ -11,7 +11,7 @@ NODE ?= node
 # `if (process.argv[1] === import.meta.filename) main();` (one per lesson folder).
 DEMOS = $(shell grep -rl --include='*.js' 'process.argv\[1\] === import.meta.filename' datastructures algorithms | sort)
 
-.PHONY: test-unit test-integration test-regression test run run-all
+.PHONY: test-unit test-integration test-regression test run run-all coverage
 
 test-unit:
 	$(NODE) --test "tests/unit/**/*.test.js"
@@ -34,3 +34,10 @@ run:
 # Run every lesson's demo in turn; stops with a non-zero exit at the first failure.
 run-all:
 	@set -e; for f in $(DEMOS); do echo "==> $$f"; $(NODE) "$$f"; done
+
+# Line coverage of the lesson code over the same three suites; CI fails below 90%.
+# c8 collects V8's own coverage from every test process (--all also counts files
+# no test loads) and writes coverage/lcov.info plus a summary.
+C8 ?= npx --yes c8@10.1.3
+coverage:
+	$(C8) --all --include 'datastructures/**' --include 'algorithms/**' --include 'index.js' --reporter=lcovonly --reporter=json-summary --reporter=text-summary --report-dir coverage $(NODE) --test "tests/unit/**/*.test.js" "tests/integration/**/*.test.js" "tests/regression/**/*.test.js"

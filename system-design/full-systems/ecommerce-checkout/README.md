@@ -1,5 +1,7 @@
 # Design an e-commerce checkout (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-full-systems-ecommerce-checkout.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Author: Animesh Kumar Dubey
 
 A shop sells T-shirts, lamps and, twice a year, a limited sneaker. A

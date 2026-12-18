@@ -51,6 +51,9 @@ jobs:
   test:
     name: ${{ matrix.project }}
     runs-on: ubuntu-24.04
+    # Write access only to publish the coverage badge to the badges branch.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -84,6 +87,13 @@ jobs:
         run: make test-integration
       - name: Regression tests
         run: make test-regression
+      # The three suites again under c8; the badge script fails the job below 90% line coverage.
+      - name: Coverage (90% gate) and badge
+        run: |
+          make coverage
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name "nodejs--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+        env:
+          PROJECT: ${{ matrix.project }}
       # Every lesson has a runnable main (or demo); run them all so a broken one fails CI.
       - name: Run every main
         run: make run-all
@@ -94,3 +104,10 @@ jobs:
         if: startsWith(matrix.project, 'system-design/')
         run: |
           if grep -q '^load-test:' Makefile; then make load-test; else echo "no load test in this lesson yet"; fi
+      - name: Publish coverage badge
+        working-directory: ${{ github.workspace }}
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: nodejs
+          BADGE_GROUP_LABEL: nodejs coverage (lowest)

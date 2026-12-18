@@ -1,5 +1,7 @@
 # Chat app (Node.js)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-chat-app.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 Let people talk one-to-one and in groups, show everyone the same history in
 the same order, tell the sender when a message reached the other phone and
 when it was read, show who is online, and let a laptop that was shut for a

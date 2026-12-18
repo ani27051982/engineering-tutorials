@@ -8,7 +8,7 @@
 NODE ?= node
 PORT ?= 18122
 
-.PHONY: test-unit test-integration test-regression test golden run run-all load-test
+.PHONY: test-unit test-integration test-regression test golden run run-all load-test coverage
 
 test-unit:
 	$(NODE) --test "tests/unit/*.test.js"
@@ -76,3 +76,10 @@ run-all:
 	  sleep 0.5; i=$$((i+1)); \
 	done; \
 	echo "run-all: no answer from $(SERVE_URL) within 20 s" >&2; exit 1
+
+# Line coverage of the lesson code over the same three suites; CI fails below 90%.
+# c8 collects V8's own coverage from every test process (--all also counts files
+# no test loads) and writes coverage/lcov.info plus a summary.
+C8 ?= npx --yes c8@10.1.3
+coverage:
+	$(C8) --all --include 'src/**' --reporter=lcovonly --reporter=json-summary --reporter=text-summary --report-dir coverage $(NODE) --test "tests/unit/*.test.js" "tests/integration/*.test.js" "tests/regression/*.test.js"

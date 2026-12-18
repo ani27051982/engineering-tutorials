@@ -1,5 +1,7 @@
 # Data structures and algorithms in Node.js
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--dsa-nodejs.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
+
 DSA lessons written in modern JavaScript: ES modules, private class fields,
 JSDoc on every public type and function, and **zero dependencies**. Tests use only
 Node's built-in runner (`node:test`) and `node:assert/strict`.
