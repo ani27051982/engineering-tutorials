@@ -1,5 +1,7 @@
 # Leader election (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-leader-election.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Many systems need exactly one node to do something: accept writes, run the
 scheduler, own a partition. Leader election picks that node, and picks a
 new one when it dies. The hard part is not choosing; it is making sure that

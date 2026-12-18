@@ -16,19 +16,9 @@ import (
 // and returns a function that stops it like Ctrl-C and returns its output.
 func serve(t *testing.T, addr string, args ...string) func() string {
 	t.Helper()
-	done := make(chan string)
-	go func() { done <- clitest.Run(t, main, append([]string{"-addr", addr}, args...)...) }()
+	stop := clitest.Background(t, main, append([]string{"-addr", addr}, args...)...)
 	clitest.WaitHTTP(t, "http://"+addr+"/metrics", 20*time.Second)
-	return func() string {
-		clitest.Interrupt(t)
-		select {
-		case out := <-done:
-			return out
-		case <-time.After(20 * time.Second):
-			t.Fatal("the server did not stop after SIGINT")
-			return ""
-		}
-	}
+	return stop
 }
 
 func TestServerWithDemoBackendsForwardsAndCounts(t *testing.T) {

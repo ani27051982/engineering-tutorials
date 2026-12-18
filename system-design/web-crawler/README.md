@@ -1,5 +1,7 @@
 # Web crawler (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-web-crawler.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 A web crawler starts from a few seed URLs, fetches each page, pulls out its
 links and fetches those in turn, without fetching the same page twice and
 without hammering any one site. Search engines, web archives, SEO tools and

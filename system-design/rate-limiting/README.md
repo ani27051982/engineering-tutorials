@@ -1,5 +1,7 @@
 # Rate limiting (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-rate-limiting.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 A rate limiter caps how many requests a client may make in a period. It
 protects a service from overload (accidental or abusive), enforces API plan
 quotas, and keeps one noisy client from starving everyone else. This lesson

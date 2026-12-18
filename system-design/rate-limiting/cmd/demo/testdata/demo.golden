@@ -1,0 +1,21 @@
+== five limiters, 3 requests/s each, one client, same timeline
+       t | fixed window    | sliding log     | sliding counter | token bucket    | leaky bucket   
+     0ms | ok r=2          | ok r=2          | ok r=2          | ok r=2          | ok r=2         
+   100ms | ok r=1          | ok r=1          | ok r=1          | ok r=1          | ok +233ms      
+   200ms | ok r=0          | ok r=0          | ok r=0          | ok r=0          | ok +466ms      
+   300ms | deny 700ms      | deny 700ms      | deny 1033ms     | deny 33ms       | deny 33ms      
+   900ms | deny 100ms      | deny 100ms      | deny 433ms      | ok r=1          | ok +99ms       
+   950ms | deny 50ms       | deny 50ms       | deny 383ms      | ok r=0          | ok +383ms      
+  1000ms | ok r=2          | ok r=0          | deny 333ms      | ok r=0          | ok +666ms      
+  1050ms | ok r=1          | deny 50ms       | deny 283ms      | deny 283ms      | deny 283ms     
+  1100ms | ok r=0          | ok r=0          | deny 233ms      | deny 233ms      | deny 233ms     
+  1150ms | deny 850ms      | deny 50ms       | deny 183ms      | deny 183ms      | deny 183ms     
+  2500ms | ok r=2          | ok r=2          | ok r=2          | ok r=2          | ok r=2         
+allowed out of 11: fixed window=7, sliding log=6, sliding counter=4, token bucket=7, leaky bucket=7
+== HTTP middleware: token bucket per X-API-Key (burst 2, 1 request/s), httptest server on 127.0.0.1
+t=   0ms key=alice -> 200  X-RateLimit-Remaining=1  Retry-After=-
+t=   0ms key=alice -> 200  X-RateLimit-Remaining=0  Retry-After=-
+t=   0ms key=alice -> 429  X-RateLimit-Remaining=0  Retry-After=1
+t=   0ms key=bob   -> 200  X-RateLimit-Remaining=1  Retry-After=-
+t=1000ms key=alice -> 200  X-RateLimit-Remaining=0  Retry-After=-
+OK: over-limit request got 429 with Retry-After; other keys were unaffected

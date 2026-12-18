@@ -1,5 +1,7 @@
 # Consistent hashing (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-consistent-hashing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Consistent hashing answers one question, "which node owns this key?", in a
 way that stays stable when nodes come and go. Hash mod N reshuffles almost
 every key when N changes; a hash ring moves only the keys that have to move.

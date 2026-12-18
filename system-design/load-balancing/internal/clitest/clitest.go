@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -19,6 +20,11 @@ import (
 	"testing"
 	"time"
 )
+
+// Client is the HTTP client the helpers use. It keeps no idle connections,
+// so a server under test can shut down at once (http.Server.Shutdown waits
+// for open connections).
+var Client = &http.Client{Timeout: 10 * time.Second, Transport: &http.Transport{DisableKeepAlives: true}}
 
 // stdoutMu serialises the swap of os.Stdout, so two captures never mix.
 var stdoutMu sync.Mutex
@@ -67,10 +73,9 @@ func FreeAddr(t testing.TB) string {
 // WaitHTTP polls url until it answers (any status) or the timeout passes.
 func WaitHTTP(t testing.TB, url string, timeout time.Duration) {
 	t.Helper()
-	client := &http.Client{Timeout: time.Second}
 	deadline := time.Now().Add(timeout)
 	for {
-		resp, err := client.Get(url)
+		resp, err := Client.Get(url)
 		if err == nil {
 			resp.Body.Close()
 			return
@@ -92,20 +97,61 @@ func Interrupt(t testing.TB) {
 	}
 }
 
+// Background runs main with args in the background, like Run, and returns
+// a stop function that sends SIGINT (as Ctrl-C would) until main returns,
+// then returns what main printed. While main runs, the test binary itself
+// listens for SIGINT, so a signal sent before main has registered its own
+// handler is not fatal: stop simply sends another one.
+func Background(t testing.TB, main func(), args ...string) (stop func() string) {
+	t.Helper()
+	guard := make(chan os.Signal, 16)
+	signal.Notify(guard, syscall.SIGINT)
+	done := make(chan string, 1)
+	go func() { done <- Run(t, main, args...) }()
+	return func() string {
+		t.Helper()
+		defer signal.Stop(guard)
+		tick := time.NewTicker(100 * time.Millisecond)
+		defer tick.Stop()
+		deadline := time.After(30 * time.Second)
+		for {
+			Interrupt(t)
+			select {
+			case out := <-done:
+				return out
+			case <-tick.C:
+			case <-deadline:
+				t.Fatal("main did not return after SIGINT")
+				return ""
+			}
+		}
+	}
+}
+
 // Get fetches url and returns the status code and body.
 func Get(t testing.TB, url string) (int, string) {
 	t.Helper()
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Get(url)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		t.Fatalf("GET %s: %v", url, err)
+		t.Fatal(err)
+	}
+	resp, body := Do(t, req)
+	return resp.StatusCode, body
+}
+
+// Do sends req with Client and returns the response and its body.
+func Do(t testing.TB, req *http.Request) (*http.Response, string) {
+	t.Helper()
+	resp, err := Client.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s: %v", req.Method, req.URL, err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(resp.Body)
 	if err != nil {
-		t.Fatalf("read %s: %v", url, err)
+		t.Fatalf("read %s: %v", req.URL, err)
 	}
-	return resp.StatusCode, string(b)
+	return resp, string(b)
 }
 
 // Golden compares got with the file at path. With UPDATE_GOLDEN=1 in the

@@ -39,36 +39,52 @@ func main() {
 	writeEvery := flag.Duration("write-every", 200*time.Millisecond, "background writer period (0 = no writes)")
 	tick := flag.Duration("tick", 10*time.Millisecond, "real time per simulated tick")
 	flag.Parse()
+	run(*addr, *seed, *crashEvery, *writeEvery, *tick, nil)
+}
 
+// run starts the cluster and its servers and ticks until stop is closed
+// (main passes nil: it runs until Ctrl-C).
+func run(addr string, seed uint64, crashEvery, writeEvery, tick time.Duration, stop <-chan struct{}) {
 	ids := []int{1, 2, 3, 4, 5}
-	c, err := election.NewCluster(ids, election.ReplicationConfig(), election.NetConfig{MinDelay: 1, MaxDelay: 3}, *seed)
+	c, err := election.NewCluster(ids, election.ReplicationConfig(), election.NetConfig{MinDelay: 1, MaxDelay: 3}, seed)
 	if err != nil {
 		log.Fatal(err)
 	}
-	c.SetTickDuration(*tick)
+	c.SetTickDuration(tick)
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	for _, id := range ids {
 		listen := "127.0.0.1:0"
 		if id == 1 {
-			listen = *addr
+			listen = addr
 		}
 		ln, err := net.Listen("tcp", listen)
 		if err != nil {
 			log.Fatal(err)
 		}
 		h := election.NewNodeServer(c, id, election.NodeServerOptions{Timeout: 2 * time.Second, Logger: logger})
-		go func() { log.Fatal(http.Serve(ln, h)) }()
+		srv := &http.Server{Handler: h}
+		go func() {
+			if err := srv.Serve(ln); err != http.ErrServerClosed {
+				log.Fatal(err)
+			}
+		}()
+		defer srv.Close()
 		log.Printf("node %d at http://%s (/status /metrics /kv/{key})", id, ln.Addr())
 	}
-	if *writeEvery > 0 {
-		go writer(c, *writeEvery)
+	if writeEvery > 0 {
+		go writer(c, writeEvery, stop)
 	}
 
-	ticker := time.NewTicker(*tick)
+	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
 	seen, crashed := 0, 0
 	lastCrash := time.Now()
-	for range ticker.C {
+	for {
+		select {
+		case <-stop:
+			return
+		case <-ticker.C:
+		}
 		c.Tick()
 		events := c.Events()
 		for _, e := range events[seen:] {
@@ -78,7 +94,7 @@ func main() {
 			}
 		}
 		seen = len(events)
-		if *crashEvery > 0 && time.Since(lastCrash) >= *crashEvery {
+		if crashEvery > 0 && time.Since(lastCrash) >= crashEvery {
 			if id, _, ok := c.Leader(); ok {
 				if crashed != 0 {
 					c.Restart(crashed)
@@ -94,12 +110,18 @@ func main() {
 
 // writer proposes counter=1, counter=2, ... to whichever node leads, each
 // with client "demo-writer" and its own sequence number, retrying a write
-// until it commits, so every value is applied exactly once.
-func writer(c *election.Cluster, every time.Duration) {
+// until it commits, so every value is applied exactly once. It returns once
+// stop is closed (nil: never).
+func writer(c *election.Cluster, every time.Duration, stop <-chan struct{}) {
 	for seq := uint64(1); ; seq++ {
 		time.Sleep(every)
 		cmd := election.Command{Kind: "put", Key: "counter", Value: fmt.Sprint(seq), Client: "demo-writer", Seq: seq}
 		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
 			id, _, ok := c.Leader()
 			if !ok {
 				time.Sleep(every)

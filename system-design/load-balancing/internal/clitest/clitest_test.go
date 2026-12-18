@@ -45,6 +45,21 @@ func TestFreeAddrAndWaitHTTPAndGet(t *testing.T) {
 	}
 }
 
+func TestBackgroundStopsMainWithSIGINT(t *testing.T) {
+	main := func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, syscall.SIGINT)
+		defer signal.Stop(sig)
+		fmt.Println("waiting")
+		<-sig
+		fmt.Println("stopped")
+	}
+	stop := Background(t, main)
+	if out := stop(); out != "waiting\nstopped\n" {
+		t.Fatalf("output %q", out)
+	}
+}
+
 func TestInterruptDeliversSIGINT(t *testing.T) {
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, syscall.SIGINT)

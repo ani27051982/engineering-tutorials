@@ -1,5 +1,7 @@
 # Distributed cache (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-distributed-cache.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 One cache server runs out of memory and becomes a single point of failure.
 A distributed cache spreads keys over several cache nodes, keeps a second
 copy of each key so a node can die, and sits in front of a slow database so
