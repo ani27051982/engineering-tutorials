@@ -1,5 +1,7 @@
 # Collaborative editing (Go)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/go--system-design-full-systems-collaborative-editing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/go.yml)
+
 Author: Animesh Kumar Dubey
 
 "Design a live document editor like Google Docs" is one of the classic

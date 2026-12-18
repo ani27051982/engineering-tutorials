@@ -1,0 +1,71 @@
+
+== 1. OT with a central server: transform, TP1 and the divergence bug
+   both insert at the same place (tie)    doc "abc"    alice [1 "X" 2]    bob [1 "Y" 2]    -> alice sees "aXYbc"  bob sees "aXYbc" 
+   same tie, broken transform             doc "abc"    alice [1 "X" 2]    bob [1 "Y" 2]    -> alice sees "aXYbc"  bob sees "aYXbc" 
+   insert inside a deleted range          doc "abcd"   alice [1 -2 1]     bob [2 "Y" 2]    -> alice sees "aYd"    bob sees "aYd"   
+   both delete overlapping ranges         doc "abcdef" alice [1 -3 2]     bob [2 -3 1]     -> alice sees "af"     bob sees "af"    
+   TP1 on 20000 random pairs: correct transform diverged 0 times, broken one 5154 times (first: a ["n"], b ["v"], doc , site_a_text nv, site_b_text vn)
+   alice's client while one op is in flight:
+     alice types d                              awaiting-confirm       "abcd"  sends seq 1 on rev 0: [3 "d"]
+     alice types e                              awaiting-with-buffer   "abcde"
+     alice types f                              awaiting-with-buffer   "abcdef"
+     bob's X at 0 arrives as rev 1              awaiting-with-buffer   "Xabcdef"
+     alice's d comes back as rev 2 (the ack)    awaiting-confirm       "Xabcdef"  sends seq 2 on rev 2: [5 "ef"]
+     ack of ef as rev 3                         synchronized           "Xabcdef"
+   4 clients, random delivery: 30 of 30 seeds converged (1627 revisions, 10819 transforms)
+
+== 2. RGA sequence CRDT: no central order
+   x, y, z typed at once into "ab", every delivery order: xyz azyxb, xzy azyxb, yxz azyxb, yzx azyxb, zxy azyxb, zyx azyxb
+   5 replicas, random delivery with 1698 duplicates: 40 of 40 seeds converged (up to 54 ops waited for a dependency)
+   4 words typed at the same spot at once: 0 of 20 seeds interleaved (seed 1: "DELTAalphacharlieBRAVO")
+   gc_safe_delivered              purged 0 at alice -> alice xcuz1234, bob xcuz1234, carol xcuz1234; stuck 0; converged true
+   gc_safe_in_flight              purged 0 at alice -> alice xcuz1234, bob xcuz1234, carol xcuz1234; stuck 0; converged true
+   gc_naive_delivered_diverges    purged 1 at alice -> alice xucz1234, bob xcuz1234, carol xcuz1234; stuck 0; converged false
+   gc_naive_in_flight_gets_stuck  purged 1 at alice -> alice xcz1234, bob xcuz1234, carol xcuz1234; stuck 1; converged false
+   2,000 chars with 704 tombstones: 10.69 B/char naive encoding, 6.96 B/char run-length, 302848 B in memory (112 B per element)
+
+== 3. Sessions: presence, offline, undo, permissions
+   presence: 2000 cursor moves -> 220 broadcasts (1980 coalesced); messages to other editors 38000 -> 570
+   offline_short: 200 keystrokes offline vs 150 remote ops: resend ok; resend the outstanding op, catch up on the stream, then send the buffered keystrokes as one composed op; converged true
+   offline_past_compaction: 200 keystrokes offline vs 1000 remote ops: resend 410 too old; GET the document, rebase the offline work on a diff of base text to current text, send one op; converged true
+   undo is per user:
+     alice types Hello              "Hello"
+     bob types ' world' after it    "Hello world"
+     bob types '!' at the end       "Hello world!"
+     alice presses undo             " world!"
+     alice presses redo             "Hello world!"
+     bob presses undo               "Hello world"
+   checked on every op (no cache)           carol edits 403 forbidden, carol comments ok, dave edits 403 forbidden, bob after downgrade 403 forbidden
+   cached 5 s, invalidated on share change  carol edits 403 forbidden, carol comments ok, dave edits 403 forbidden, bob after downgrade 403 forbidden
+   checked at connect only (bug)            carol edits 403 forbidden, carol comments ok, dave edits 403 forbidden, bob after downgrade ok
+
+== 4. Persistence: op log, snapshots, compaction, history, restore
+   1040 ops: 86227 log bytes (82.91 B per entry), snapshots every 100, log kept 190 entries; load = snapshot at 1000 + 40 log entries (instead of replaying 1040)
+     text at rev 0     ok
+     text at rev 300   ok
+     text at rev 350   410 too old
+     text at rev 870   410 too old
+     text at rev 960   ok
+     text at rev 1040  ok
+   restore rev 300 becomes rev 1041; bob's concurrent edit lands as rev 1042; result = rev 300 + bob's edit: true
+   comment on "good" at 12 -> "good" at 27 after edits (and 27 after moving the doc)
+
+== 5. Failover, fencing and partitions
+   log before ack: crash of n1 after 10 acks -> retry after 2s, n3 takes over (epoch 2) at rev 10; resend of op 10: duplicate true
+   ack before log (bug): 7 acked, 3 lost, server back at rev 4, a client at rev 7 gets 409 future revision
+   fenced_stale_owner         stale write fenced, log revisions [1], next load ok
+   unfenced_stale_owner_bug   stale write ok, log revisions [1 1], next load fails: log gap loading doc: have 1, next entry 1
+   OT: bob's laptop cut off from the owner:
+     during: alice Q3 Agenda: , bob Agenda: budget, hiring
+     after heal: "Q3 Agenda: budget, hiring" (converged true)
+   owner node cut off from the log and lease table:
+     log unreachable: op log unavailable; after the lease TTL the old owner says "node does not own the document"; new owner n2: ok
+   CRDT: bob and carol (same LAN) cut off from the server and alice:
+     during: alice Draft Plan: , bob Plan: ship friday, carol Plan: ship friday
+     after heal: "Draft Plan: ship friday" (converged true)
+
+== 6. The viral document: fan-out and partitioning
+   500 editors + 10,000 viewers: every op and cursor to everyone 26247500 msgs/s; batched per 50 ms tick 209980; with a viewer relay the owner sends 10060
+   41 docs on 4 nodes: loads n1 200, n2 140, n3 260, n4 700 -> n1 280, n2 260, n3 260, n4 500 after 10 moves (viral doc moved: false); losing n2 moves 7 docs, all of them n2's
+
+OK: every example behaved as described
