@@ -12,9 +12,11 @@
 //!
 //! Author: Animesh Kumar Dubey
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 const MANIFEST_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -42,35 +44,55 @@ fn example_names() -> Vec<String> {
 }
 
 /// `target/<profile>/examples`, next to the `deps` folder this test runs from.
-/// `cargo test` builds the examples before it runs any test; when only this
-/// suite was built, the examples are built here first.
-fn examples_dir(names: &[String]) -> PathBuf {
-    let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("target/<profile>");
-    let dir = profile_dir.join("examples");
-    if names.iter().any(|n| !dir.join(binary(n)).exists()) {
+/// Every example's executable, built if needed. A plain `cargo test` builds
+/// the examples before it runs any test; `cargo test --tests` (what `cargo
+/// llvm-cov` runs) and `cargo test --test <suite>` do not. So this runs
+/// `cargo build --examples` into the target folder of this test binary, with
+/// the flags this test was built with (instrumented ones under `cargo
+/// llvm-cov`), and takes each executable's path from cargo's JSON messages.
+fn example_binaries() -> &'static HashMap<String, PathBuf> {
+    static BINARIES: OnceLock<HashMap<String, PathBuf>> = OnceLock::new();
+    BINARIES.get_or_init(|| {
+        let exe = std::env::current_exe().expect("test binary path");
+        // target/<profile> above this test binary: target/debug/deps/<test>,
+        // or target/debug/build/<package>/<hash>/out/<test> with cargo's
+        // newer build-dir layout.
+        let profile_dir = exe
+            .ancestors()
+            .find(|p| {
+                p.file_name()
+                    .is_some_and(|n| n == "debug" || n == "release")
+            })
+            .expect("target/<profile> above the test binary");
         let mut build = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
         build
-            .args(["build", "--quiet", "--examples", "--manifest-path"])
+            .args(["build", "--quiet", "--examples", "--message-format=json"])
+            .arg("--manifest-path")
             .arg(Path::new(MANIFEST_DIR).join("Cargo.toml"))
             .arg("--target-dir")
             .arg(profile_dir.parent().expect("target dir"));
         if profile_dir.file_name().is_some_and(|p| p == "release") {
             build.arg("--release");
         }
-        assert!(
-            build.status().expect("run cargo").success(),
-            "cargo build --examples failed"
-        );
-    }
-    dir
+        let out = build.stderr(Stdio::inherit()).output().expect("run cargo");
+        assert!(out.status.success(), "cargo build --examples failed");
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .filter(|l| l.contains(r#""reason":"compiler-artifact""#))
+            .filter(|l| l.contains(r#""kind":["example"]"#))
+            .filter_map(|l| {
+                let name = json_string(l.split(r#""target":{"#).nth(1)?, "name")?;
+                Some((name, PathBuf::from(json_string(l, "executable")?)))
+            })
+            .collect()
+    })
 }
 
-fn binary(name: &str) -> String {
-    format!("{name}{}", std::env::consts::EXE_SUFFIX)
+/// The value of the first `"key":"..."` in a line of cargo's JSON output
+/// (the names and paths read here contain no escaped characters).
+fn json_string(json: &str, key: &str) -> Option<String> {
+    let start = json.find(&format!("\"{key}\":\""))? + key.len() + 4;
+    Some(json[start..].split('"').next()?.to_string())
 }
 
 /// The first line that differs, for a readable failure.
@@ -92,7 +114,7 @@ fn first_difference(want: &str, got: &str) -> String {
 fn every_demo_prints_its_golden_output() {
     let names = example_names();
     assert!(!names.is_empty(), "no [[example]] in Cargo.toml");
-    let dir = examples_dir(&names);
+    let binaries = example_binaries();
     let golden = Path::new(MANIFEST_DIR)
         .join("tests")
         .join("demos")
@@ -100,7 +122,10 @@ fn every_demo_prints_its_golden_output() {
     let update = std::env::var_os("UPDATE_GOLDEN").is_some();
     let mut failures = Vec::new();
     for name in &names {
-        let out = Command::new(dir.join(binary(name)))
+        let path = binaries
+            .get(name)
+            .unwrap_or_else(|| panic!("cargo built no example named {name}"));
+        let out = Command::new(path)
             .current_dir(MANIFEST_DIR)
             .output()
             .unwrap_or_else(|e| panic!("run example {name}: {e}"));
