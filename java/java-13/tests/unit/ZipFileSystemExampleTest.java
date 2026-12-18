@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java13.zipfs.ZipFileSystemExample;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -66,5 +67,14 @@ class ZipFileSystemExampleTest {
     @Test
     void emptyArchive() {
         assertEquals(List.of(), ZipFileSystemExample.list(ZipFileSystemExample.create(dir.resolve("e.zip"), Map.of())));
+    }
+
+    /** I/O failures surface as UncheckedIOException: no parent folder, or a .zip file that is not a zip archive. */
+    @Test
+    void ioFailuresAreUnchecked(@TempDir Path dir) throws Exception {
+        assertThrows(UncheckedIOException.class,
+                () -> ZipFileSystemExample.create(dir.resolve("no-such-folder").resolve("a.zip"), Map.of("a", "b")));
+        Path broken = Files.writeString(dir.resolve("broken.zip"), "not a zip archive");
+        assertThrows(UncheckedIOException.class, () -> ZipFileSystemExample.list(broken));
     }
 }

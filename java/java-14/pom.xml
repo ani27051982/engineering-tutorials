@@ -70,8 +70,40 @@
           <!-- Classes compiled with enable-preview only load in a JVM started with it too.
                ShowCodeDetailsInExceptionMessages turns on JEP 358's helpful NullPointerException
                messages, which are OFF by default in Java 14 (on by default from Java 15). -->
-          <argLine>--enable-preview -XX:+ShowCodeDetailsInExceptionMessages</argLine>
+          <argLine>@{argLine} --enable-preview -XX:+ShowCodeDetailsInExceptionMessages</argLine>
         </configuration>
+      </plugin>
+      <!-- Line coverage. CI gates it at 90% and publishes the badge with
+           .github/scripts/coverage_badge.py (target/site/jacoco/jacoco.xml). The agent appends to
+           target/jacoco.exec, so the unit, integration and regression runs add up. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.16</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+            <configuration>
+              <!-- JFR rewrites an event class when it registers. On JDK 14 that fails for a class the
+                   agent already changed (the test JVM crashes), so the agent leaves the event
+                   classes alone. They still count in the report, as lines not covered. -->
+              <excludes>
+                <exclude>com.tutorials.java14.jfrstreaming.EventStreamingExample$OrderPlaced</exclude>
+                <exclude>com.tutorials.java14.jfrstreaming.EventStreamingExample$BatchDone</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

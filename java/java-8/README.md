@@ -1,5 +1,7 @@
 # Java 8: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-8.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 **Released:** 18 March 2014 · **LTS:** yes (the first release most teams treat as long-term; still widely deployed)

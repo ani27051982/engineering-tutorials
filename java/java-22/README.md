@@ -1,5 +1,7 @@
 # Java 22: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-22.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Java 22 was released on **19 March 2024**. It is a **non-LTS** (six-month) release between the

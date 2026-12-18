@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.java19.unicodeandconsole.StdoutEncodingProbe;
 import com.tutorials.java19.unicodeandconsole.UnicodeAndConsole;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -47,5 +51,20 @@ class UnicodeAndConsoleTest {
         String name = UnicodeAndConsole.stdoutEncoding();
         assertNotNull(name);
         assertNotNull(Charset.forName(name));
+    }
+
+    /** The probe prints the stdout.encoding property and the charset of the stream it writes to. */
+    @Test
+    void stdoutEncodingProbePrintsPropertyAndStreamCharset() {
+        PrintStream original = System.out;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(bytes, true, StandardCharsets.UTF_16BE));
+        try {
+            StdoutEncodingProbe.main(new String[0]);
+        } finally {
+            System.setOut(original);
+        }
+        assertEquals(System.getProperty("stdout.encoding") + " UTF-16BE" + System.lineSeparator(),
+                bytes.toString(StandardCharsets.UTF_16BE));
     }
 }

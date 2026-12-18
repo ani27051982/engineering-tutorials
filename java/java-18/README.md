@@ -1,5 +1,7 @@
 # Java 18: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-18.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Released **22 March 2022** (JSR 393). Java 18 is a **non-LTS** feature release: six months of

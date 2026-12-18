@@ -60,4 +60,10 @@ class SmallApisExampleTest {
         assertEquals("anything", SmallApisExample.hiddenClassWithData("anything"));
         assertEquals("no class data", SmallApisExample.ordinaryClassWithoutData());
     }
+
+    /** Class data is mandatory: defineHiddenClassWithClassData rejects null, and the error is passed on as is. */
+    @Test
+    void hiddenClassNeedsNonNullData() {
+        assertThrows(NullPointerException.class, () -> SmallApisExample.hiddenClassWithData(null));
+    }
 }

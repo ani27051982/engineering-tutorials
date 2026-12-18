@@ -1,5 +1,7 @@
 # Java 19: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-19.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 Released **20 September 2022** (JSR 394). Java 19 is a **non-LTS** feature release: six months

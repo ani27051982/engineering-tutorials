@@ -1,11 +1,13 @@
 package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java14.jvm.JavaProcess;
 import com.tutorials.java14.jvm.JvmFeaturesExample;
 import com.tutorials.java14.removals.RemovalsExample;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,5 +97,20 @@ class JvmFeaturesIntegrationTest {
     void zgcStarts(@TempDir Path work) {
         JavaProcess.Result result = JvmFeaturesExample.version(work, JvmFeaturesExample.zgcFlags());
         assertEquals(0, result.exitCode(), result.stderr());
+    }
+
+
+    /** The varargs overload runs the same command as the list form. */
+    @Test
+    void varargsOverloadRunsTheChild(@TempDir Path work) {
+        JavaProcess.Result result = JavaProcess.run(work, "-version");
+        assertEquals(0, result.exitCode(), result.stderr());
+        assertTrue(result.stderr().contains("version \"" + Runtime.version().feature()), result.stderr());
+    }
+
+    /** A working directory that does not exist means the child cannot start. */
+    @Test
+    void missingWorkingDirectoryIsAnUncheckedIoError(@TempDir Path work) {
+        assertThrows(UncheckedIOException.class, () -> JavaProcess.run(work.resolve("missing"), List.of("-version")));
     }
 }

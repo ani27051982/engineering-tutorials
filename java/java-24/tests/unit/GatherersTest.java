@@ -130,4 +130,12 @@ class GatherersTest {
         assertTrue(output.contains("windowFixed(3)"));
         assertTrue(output.contains("runs [[1, 1], [2], [3, 3, 3]]"));
     }
+
+    /** A gatherer stops pushing as soon as the downstream wants no more elements. */
+    @Test
+    void gatherersStopWhenDownstreamIsFull() {
+        assertEquals(List.of(1, 1, 1), Stream.of(1, 2).gather(GatherersExample.repeatEach(3)).limit(3).toList());
+        assertEquals(List.of(List.of(1, 1)),
+                Stream.of(1, 1, 2, 2, 3).gather(GatherersExample.runs()).limit(1).toList());
+    }
 }

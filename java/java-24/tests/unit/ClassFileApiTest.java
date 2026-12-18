@@ -80,4 +80,11 @@ class ClassFileApiTest {
         // Parsing is lazy, but the magic number is checked straight away.
         assertThrows(IllegalArgumentException.class, () -> ClassFileApiExample.methodsOf(new byte[] {1, 2, 3, 4}));
     }
+
+    /** A class generated at run time (here a lambda's hidden class) has no class file to read. */
+    @Test
+    void bytesOfRejectsAClassWithoutAClassFile() {
+        Runnable lambda = () -> { };
+        assertThrows(IllegalArgumentException.class, () -> ClassFileApiExample.bytesOf(lambda.getClass()));
+    }
 }

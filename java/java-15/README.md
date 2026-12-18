@@ -1,5 +1,7 @@
 # Java 15: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-15.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 **Released:** 15 September 2020 · **LTS:** no (non-LTS, six-month release; the next LTS was Java 17)

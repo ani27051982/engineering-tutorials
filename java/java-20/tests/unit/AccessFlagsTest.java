@@ -67,4 +67,13 @@ class AccessFlagsTest {
         assertEquals(ClassFileFormatVersion.RELEASE_17, ClassFileFormatVersion.fromMajor(61));
         assertThrows(IllegalArgumentException.class, () -> ClassFileFormatVersion.fromMajor(10));
     }
+
+    /** The sample class is a real class: its varargs method sums, its field starts at zero. */
+    @Test
+    void sampleClassBehaves() {
+        assertEquals(6, AccessFlags.Sample.sum(1, 2, 3));
+        assertEquals(0, AccessFlags.Sample.sum());
+        assertEquals(0, new AccessFlags.Sample().counter);
+        assertEquals(3, AccessFlags.Sample.LIMIT);
+    }
 }

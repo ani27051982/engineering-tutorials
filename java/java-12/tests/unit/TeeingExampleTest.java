@@ -53,4 +53,13 @@ class TeeingExampleTest {
         assertEquals("total=1200 big=[250,900]", TeeingExample.orderSummary(List.of(10, 250, 40, 900), 100));
         assertEquals("total=0 big=[]", TeeingExample.orderSummary(List.of(), 100));
     }
+
+    /** Range exposes its bounds, and equal ranges hash alike. */
+    @Test
+    void rangeAccessorsAndHashCode() {
+        TeeingExample.Range r = new TeeingExample.Range(2, 9);
+        assertEquals(2, r.min());
+        assertEquals(9, r.max());
+        assertEquals(new TeeingExample.Range(2, 9).hashCode(), r.hashCode());
+    }
 }

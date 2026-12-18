@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java18.utf8default.Utf8ByDefault;
+import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
 import java.nio.charset.IllegalCharsetNameException;
 import java.nio.charset.StandardCharsets;
@@ -92,5 +93,18 @@ class Utf8ByDefaultTest {
     @Test
     void forNameWithFallbackRejectsNullName() {
         assertThrows(IllegalArgumentException.class, () -> Utf8ByDefault.lookupOrFallback(null, StandardCharsets.UTF_8));
+    }
+
+    /** Writing into a folder that does not exist is reported as UncheckedIOException. */
+    @Test
+    void roundTripIntoAMissingFolderFails(@TempDir Path dir) {
+        assertThrows(UncheckedIOException.class,
+                () -> Utf8ByDefault.roundTripWithoutCharset(dir.resolve("missing").resolve("t.txt"), "x"));
+    }
+
+    /** A file that does not exist cannot be checked for its encoding. */
+    @Test
+    void checkingAMissingFileFails(@TempDir Path dir) {
+        assertThrows(UncheckedIOException.class, () -> Utf8ByDefault.fileIsUtf8(dir.resolve("absent.txt"), "x"));
     }
 }

@@ -1,5 +1,7 @@
 # Java 16: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-16.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 **Released:** 16 March 2021 · **LTS:** no (non-LTS, six-month release; the next LTS was Java 17)

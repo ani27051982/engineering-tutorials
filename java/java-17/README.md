@@ -1,5 +1,7 @@
 # Java 17: what's new
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions--java-17.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
+
 Author: Animesh Kumar Dubey
 
 **Released:** 14 September 2021 · **LTS:** yes (the long-term-support release after Java 11; the next LTS was Java 21)
