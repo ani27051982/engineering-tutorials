@@ -1,5 +1,7 @@
 # Payment system
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--system-design-payment-system.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 > System-design case study, implemented in **Java 21** (records, enums, pattern-matching `switch`),
 > built with Maven. Production code uses only the JDK; tests use JUnit 5, with Jackson (test scope)
 > for the golden files.

@@ -1,5 +1,7 @@
 # Ticket booking: seats, holds and flash sales (Java 21)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java--system-design-full-systems-ticket-booking.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
+
 Author: Animesh Kumar Dubey
 
 A ticketing platform in the style of BookMyShow or Ticketmaster sells
