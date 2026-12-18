@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.SimpleFileServer;
 import com.tutorials.java18.simplewebserver.SimpleWebServerExample;
+import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -117,5 +118,32 @@ class SimpleWebServerTest {
         } finally {
             api.stop(0);
         }
+    }
+
+    /** Once a server is stopped its port refuses connections, which the helper reports as UncheckedIOException. */
+    @Test
+    void requestToAStoppedServerFails() {
+        HttpServer other = SimpleWebServerExample.startFileServer(site);
+        URI stopped = SimpleWebServerExample.baseUri(other);
+        other.stop(0);
+        assertThrows(UncheckedIOException.class, () -> SimpleWebServerExample.get(client, stopped, "/"));
+    }
+
+    /** An interrupted caller gets IllegalStateException and keeps its interrupt flag. */
+    @Test
+    void interruptedRequestKeepsTheInterruptFlag() {
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(IllegalStateException.class, () -> SimpleWebServerExample.get(client, base, "/"));
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted(); // leave the JUnit thread clean
+        }
+    }
+
+    /** Deleting a folder that does not exist is reported, not ignored. */
+    @Test
+    void deletingAMissingTreeFails() {
+        assertThrows(UncheckedIOException.class, () -> SimpleWebServerExample.deleteTree(site.resolve("missing")));
     }
 }

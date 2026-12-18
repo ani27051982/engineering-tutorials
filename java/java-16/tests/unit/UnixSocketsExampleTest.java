@@ -2,10 +2,12 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.tutorials.java16.unixsockets.UnixSocketsExample;
+import java.io.UncheckedIOException;
 import java.net.UnixDomainSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,5 +63,30 @@ class UnixSocketsExampleTest {
     void peerCredentialsNameOurUser() {
         String user = UnixSocketsExample.peerUser(dir.resolve("e.sock"));
         assertTrue(!user.isEmpty());
+    }
+
+    /** A request that does not fit the 4 KB read buffer is refused, not truncated. */
+    @Test
+    void messageLargerThanTheBufferIsRefused() {
+        UncheckedIOException e = assertThrows(UncheckedIOException.class,
+                () -> UnixSocketsExample.echoUpperCase(dir.resolve("big.sock"), "x".repeat(5000)));
+        assertEquals("message too large for this example", e.getCause().getMessage());
+        assertFalse(Files.exists(dir.resolve("big.sock")), "socket file is still cleaned up");
+    }
+
+    /** Binding where a non-empty directory already sits fails; the clean-up leaves the directory alone. */
+    @Test
+    void bindingOverAnExistingDirectoryFails() throws Exception {
+        Path taken = Files.createDirectories(dir.resolve("taken"));
+        Files.writeString(taken.resolve("keep.txt"), "x");
+        assertThrows(UncheckedIOException.class, () -> UnixSocketsExample.echoUpperCase(taken, "abc"));
+        assertTrue(Files.exists(taken.resolve("keep.txt")));
+    }
+
+    /** peerUser cannot bind inside a folder that does not exist. */
+    @Test
+    void peerUserNeedsAnExistingFolder() {
+        assertThrows(UncheckedIOException.class,
+                () -> UnixSocketsExample.peerUser(dir.resolve("missing").resolve("p.sock")));
     }
 }

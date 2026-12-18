@@ -1,20 +1,26 @@
 package regression;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java18.corereflection.MethodHandleReflection;
 import com.tutorials.java18.finalization.CleanerInsteadOfFinalize;
 import com.tutorials.java18.inetaddressresolver.ResolverExample;
+import com.tutorials.java18.inetaddressresolver.SystemLookupMain;
 import com.tutorials.java18.javadocsnippets.JavadocSnippets;
 import com.tutorials.java18.mathdivision.CeilingDivision;
 import com.tutorials.java18.propertiesstore.ReproducibleProperties;
 import com.tutorials.java18.simplewebserver.SimpleWebServerExample;
 import com.tutorials.java18.smallapis.SmallApiAdditions;
+import com.tutorials.java18.utf8default.CharsetReport;
 import com.tutorials.java18.utf8default.Utf8ByDefault;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import support.Golden;
@@ -98,5 +104,27 @@ class MainEntryPointsTest {
     @Test
     void utf8ByDefaultMainPrintsItsWalkthrough() throws Exception {
         Golden.assertMatches("utf8default", console(Utf8ByDefault::main));
+    }
+
+    /** CharsetReport prints the default charset, native.encoding and file.encoding, one per line. */
+    @Test
+    void charsetReportMainPrintsTheThreeEncodings() throws Exception {
+        assertEquals(Charset.defaultCharset().name() + "\n" + System.getProperty("native.encoding") + "\n"
+                + System.getProperty("file.encoding") + "\n", console(CharsetReport::main));
+    }
+
+    /**
+     * Without samples/inet-resolver on the class path the tutorial provider is not installed, so
+     * the made-up names are unknown to the system resolver (the integration test runs the same
+     * main with the provider and sees them resolve).
+     */
+    @Test
+    void systemLookupMainWithoutTheProviderFindsNoTutorialNames() throws Exception {
+        List<String> lines = console(SystemLookupMain::main).lines().toList();
+        assertEquals(4, lines.size(), lines.toString());
+        assertEquals("app.tutorial.test -> UnknownHostException", lines.get(0));
+        assertEquals("db.tutorial.test -> UnknownHostException", lines.get(1));
+        assertTrue(lines.get(2).startsWith("10.0.0.7 -> "), lines.get(2));
+        assertEquals("missing.tutorial.test -> UnknownHostException", lines.get(3));
     }
 }

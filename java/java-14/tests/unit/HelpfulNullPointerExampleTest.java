@@ -75,4 +75,15 @@ class HelpfulNullPointerExampleTest {
     void messageOfNeedsAnNpe() {
         assertThrows(IllegalStateException.class, () -> HelpfulNullPointerExample.messageOf(() -> { }));
     }
+
+    /** With real objects the same helpers simply work: no NPE without a null. */
+    @Test
+    void helpersWorkWithoutNulls() {
+        Customer customer = new Customer("Ada");
+        HelpfulNullPointerExample.rename(customer, "Grace");
+        assertEquals("Grace", customer.name);
+        assertEquals("Grace", HelpfulNullPointerExample.customerName(new Order(customer)));
+        assertEquals(7, HelpfulNullPointerExample.unbox(7));
+        assertEquals(3, HelpfulNullPointerExample.first(new int[] {3, 4}));
+    }
 }

@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.io.Writer;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -73,5 +74,21 @@ class NullStreamsExampleTest {
     void writeBytesConcatenates() {
         assertArrayEquals(new byte[] {1, 2, 3}, NullStreamsExample.concat(new byte[] {1}, new byte[] {2, 3}));
         assertArrayEquals(new byte[0], NullStreamsExample.concat(new byte[0], new byte[0]));
+    }
+
+    /** An IOException from a closed stream comes out of the helpers as UncheckedIOException. */
+    @Test
+    void helpersWrapIoFailures() throws IOException {
+        InputStream closedIn = InputStream.nullInputStream();
+        closedIn.close();
+        assertThrows(UncheckedIOException.class, () -> NullStreamsExample.copy(closedIn, new ByteArrayOutputStream()));
+
+        Writer closedWriter = Writer.nullWriter();
+        closedWriter.close();
+        assertThrows(UncheckedIOException.class, () -> NullStreamsExample.writeReport(closedWriter, "a"));
+
+        Reader closedReader = Reader.nullReader();
+        closedReader.close();
+        assertThrows(UncheckedIOException.class, () -> NullStreamsExample.readAll(closedReader));
     }
 }
