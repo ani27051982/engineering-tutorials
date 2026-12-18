@@ -57,11 +57,37 @@ any interpreter with those packages. Tests and `run-all` fail with instructions 
 * `langgraph.prebuilt.create_react_agent` is deprecated in LangGraph 1.x; the graph is written out.
 * The stdio connection's `env` replaces the child's environment; pass `PYTHONPATH` explicitly.
 
-## Run
+## Run it on your machine
+
+This lesson needs two Python environments side by side, because the adapter only works with
+mcp 1.x while the server uses mcp 2.x. You build both once; after that `make` picks the right one.
+Python 3.12 or newer is needed (on a Mac, `brew install python@3.12` if `python3 --version` is older).
 
 ```
-make agent-venv            # once
-make run-all               # or:
+cd engineering-tutorials/ai/mcp/python
+
+# 1. Main environment (mcp 2.x): the server, lessons 01-05 and all the tests
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Agent environment (mcp 1.x + langchain-mcp-adapters): builds ./.venv-agent
+make agent-venv
+
+# 3. Run lesson 06 (keep the main environment active)
+make run-06        # the agent demo: the agent starts the server and calls its tools
+make test-06       # only lesson 06's tests
+make test          # every test in this folder
+```
+
+You never activate `.venv-agent` yourself: `mcp_agent.main` runs in the main environment and
+starts the agent with `./.venv-agent/bin/python`. To use another interpreter for the agent, set
+`AGENT_PYTHON=/path/to/python`. If the agent environment is missing, the demo and tests stop with
+a message that says to run `make agent-venv`. Next time, only `source .venv/bin/activate` is needed.
+
+The same demo without make:
+
+```
 PYTHONPATH=01-first-server:02-client:03-transports:06-mcp-with-agent python -m mcp_agent.main
 ```
 

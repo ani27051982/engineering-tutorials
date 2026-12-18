@@ -7,6 +7,7 @@
 #   make run-all            run every lesson's demo (python -m <module>)
 #   make golden             rewrite the golden files (GOLDEN_UPDATE=1); review the diff
 #   make agent-venv         build the second environment lesson 06 needs (see README)
+#   make run-06 / test-06   lesson 06's demo / its tests only
 #
 # Suites are selected by pytest marker, not by folder.
 #
@@ -27,7 +28,7 @@ LESSON_PATH := $(subst $(eval) ,:,$(LESSONS))
 RUN_MODULES := first_server.server client_basics.client transports.demo \
 	advanced_features.client mcp_security.demo mcp_agent.main
 
-.PHONY: test test-unit test-integration test-regression run-all golden agent-venv clean
+.PHONY: test test-unit test-integration test-regression run-all run-06 test-06 golden agent-venv clean
 
 test-unit:
 	$(PYTEST) -m unit
@@ -46,6 +47,13 @@ run-all:
 		echo "==> $$module"; \
 		PYTHONPATH=$(LESSON_PATH) $(PYTHON) -m $$module; \
 	done
+
+# Lesson 06 alone: its demo, and every test that touches it (needs `make agent-venv` first).
+run-06:
+	PYTHONPATH=$(LESSON_PATH) $(PYTHON) -m mcp_agent.main
+
+test-06:
+	$(PYTEST) tests -k "06"
 
 golden:
 	GOLDEN_UPDATE=1 $(PYTEST) -m regression

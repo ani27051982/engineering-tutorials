@@ -68,7 +68,11 @@ pip install -r requirements.txt
 make agent-venv                  # builds ./.venv-agent from requirements-agent.txt
 make test                        # or test-unit, test-integration, test-regression
 make run-all                     # every lesson's demo
+make run-06                      # lesson 06 only (make test-06 for its tests)
 ```
+
+Lesson 06 needs the second environment; its README has the step-by-step setup:
+[06-mcp-with-agent/README.md](06-mcp-with-agent/README.md#run-it-on-your-machine).
 
 `AGENT_PYTHON` overrides the agent interpreter (default `./.venv-agent/bin/python`). Only lesson
 06's integration and regression tests and its demo need it; they fail with instructions when it
