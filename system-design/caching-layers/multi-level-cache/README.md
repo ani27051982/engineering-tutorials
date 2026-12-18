@@ -1,5 +1,7 @@
 # Multi-level cache (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-caching-layers-multi-level-cache.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A busy read path usually has two caches in front of the database: a small

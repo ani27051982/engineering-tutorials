@@ -22,7 +22,7 @@
 
 CARGO ?= cargo
 
-.PHONY: test test-unit test-integration test-regression golden load-test run lint fmt doc clean run-all scenarios
+.PHONY: test test-unit test-integration test-regression test-cmd golden load-test run lint fmt doc clean run-all scenarios
 
 test: test-unit test-integration test-regression
 
@@ -34,6 +34,10 @@ test-integration:
 
 test-regression:
 	$(CARGO) test --test regression
+
+# The server binary and the examples, run as programs (tests/cmd/main.rs).
+test-cmd:
+	$(CARGO) test --test cmd
 
 # Regenerate tests/regression/golden/*.json (only when a change is intended).
 golden:

@@ -1,5 +1,7 @@
 # Partitioning and rebalancing (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-scalability-partitioning-rebalancing.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A data set too big or too busy for one machine is cut into partitions and

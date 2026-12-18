@@ -1,5 +1,7 @@
 # CAP and consistency levels (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-databases-cap-consistency-levels.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A replicated database keeps several copies of every key, often in more than

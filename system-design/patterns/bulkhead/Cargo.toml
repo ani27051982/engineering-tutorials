@@ -42,6 +42,11 @@ path = "tests/integration/main.rs"
 name = "regression"
 path = "tests/regression/main.rs"
 
+# Runs the server binary and the examples under cmd/ (tests/cmd/main.rs).
+[[test]]
+name = "cmd"
+path = "tests/cmd/main.rs"
+
 [dependencies]
 # None: the library and the server use only the standard library.
 

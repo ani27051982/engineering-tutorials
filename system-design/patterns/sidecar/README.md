@@ -1,5 +1,7 @@
 # Sidecar (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-patterns-sidecar.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A sidecar is a second process that runs next to every instance of a service

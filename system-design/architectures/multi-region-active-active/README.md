@@ -1,5 +1,7 @@
 # Multi-region active-active (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-architectures-multi-region-active-active.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A service with users on three continents can serve each of them from a

@@ -1,5 +1,7 @@
 # Unique ID generator (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-unique-id-generator.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Every row, message, order and event needs an ID that no other one has, and
 in a distributed system many machines mint IDs at once. A single database
 sequence would hand them out in order, but it is a bottleneck and a single

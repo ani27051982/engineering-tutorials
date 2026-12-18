@@ -1,5 +1,7 @@
 # Exactly-once processing (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-messaging-exactly-once.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 A payment is sent to a broker, read by a service and written to a ledger,

@@ -1,5 +1,7 @@
 # Elevator system (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-full-systems-elevator-system.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 Author: Animesh Kumar Dubey
 
 > Full-system design, implemented in **Rust 2021** (standard library only; `serde_json` for the tests and the golden files).

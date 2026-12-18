@@ -1,5 +1,7 @@
 # Distributed key-value store (Rust)
 
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/rust--system-design-distributed-kv-store.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/rust.yml)
+
 A key-value store spread over many machines has to decide where each key
 lives, keep copies on several machines, stay writable while some of them are
 down, and put the copies back in agreement afterwards. This lesson builds the
