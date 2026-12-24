@@ -1,0 +1,51 @@
+{
+  "setup" : "3 cache nodes, 1,500 items, 30 categories; cache-2 is cut off while 600 random items change, then it comes back with its old memory",
+  "hintsFit" : {
+    "entriesOnTheNode" : 473,
+    "keysMissed" : 152,
+    "hintsKept" : 152,
+    "logRecordsHeldUp" : 0,
+    "firstReadAfterTheReturn" : "DATABASE_NODE_AWAY",
+    "firstReadIsStale" : false,
+    "packetsToCatchUp" : 4,
+    "entriesLeft" : 321,
+    "staleKeysAfter" : 0,
+    "databaseReadsToRefillTheNode" : 152
+  },
+  "boundPassedThenFlush" : {
+    "entriesOnTheNode" : 473,
+    "keysMissed" : 152,
+    "hintsKept" : 0,
+    "logRecordsHeldUp" : 0,
+    "firstReadAfterTheReturn" : "DATABASE_NODE_AWAY",
+    "firstReadIsStale" : false,
+    "packetsToCatchUp" : 0,
+    "entriesLeft" : 0,
+    "staleKeysAfter" : 0,
+    "databaseReadsToRefillTheNode" : 473
+  },
+  "boundPassedThenTtl" : {
+    "entriesOnTheNode" : 473,
+    "keysMissed" : 152,
+    "hintsKept" : 0,
+    "logRecordsHeldUp" : 0,
+    "firstReadAfterTheReturn" : "DATABASE_NODE_AWAY",
+    "firstReadIsStale" : false,
+    "packetsToCatchUp" : 0,
+    "entriesLeft" : 473,
+    "staleKeysAfter" : 152,
+    "databaseReadsToRefillTheNode" : 0
+  },
+  "hintsFitButNoGate" : {
+    "entriesOnTheNode" : 473,
+    "keysMissed" : 152,
+    "hintsKept" : 152,
+    "logRecordsHeldUp" : 0,
+    "firstReadAfterTheReturn" : "CACHE",
+    "firstReadIsStale" : true,
+    "packetsToCatchUp" : 4,
+    "entriesLeft" : 321,
+    "staleKeysAfter" : 0,
+    "databaseReadsToRefillTheNode" : 152
+  }
+}

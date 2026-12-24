@@ -1,0 +1,61 @@
+{
+  "burst": {
+    "seed": 11,
+    "readsPerSec": 2000,
+    "writesPerSec": 400,
+    "startMs": 1000,
+    "endMs": 3000,
+    "durationMs": 4000,
+    "category": "shoes",
+    "dbSlots": 8,
+    "dbBaseMs": 10,
+    "feedDelayMs": 5,
+    "maxLoads": 4,
+    "maxStaleMs": 250,
+    "rebuildEveryMs": 100
+  },
+  "results": [
+    {
+      "config": "drop at once, every reader queries",
+      "reads": 4000,
+      "writes": 800,
+      "dbQueriesDuringBurst": 1489,
+      "dbPeakInFlight": 8,
+      "dbPeakQueue": 482,
+      "loadPeakQueue": 0,
+      "p50Ms": 0,
+      "p99Ms": 632,
+      "staleAnswers": 0,
+      "worstOutOfDateMs": 11.8,
+      "wrongAfterBurst": 0
+    },
+    {
+      "config": "drop at once, coalesced and capped",
+      "reads": 4000,
+      "writes": 800,
+      "dbQueriesDuringBurst": 651,
+      "dbPeakInFlight": 4,
+      "dbPeakQueue": 0,
+      "loadPeakQueue": 9,
+      "p50Ms": 0,
+      "p99Ms": 23.6,
+      "staleAnswers": 0,
+      "worstOutOfDateMs": 11.8,
+      "wrongAfterBurst": 0
+    },
+    {
+      "config": "serve stale 250 ms, coalesced and capped",
+      "reads": 4000,
+      "writes": 800,
+      "dbQueriesDuringBurst": 328,
+      "dbPeakInFlight": 4,
+      "dbPeakQueue": 0,
+      "loadPeakQueue": 7,
+      "p50Ms": 0,
+      "p99Ms": 0,
+      "staleAnswers": 2489,
+      "worstOutOfDateMs": 238,
+      "wrongAfterBurst": 0
+    }
+  ]
+}

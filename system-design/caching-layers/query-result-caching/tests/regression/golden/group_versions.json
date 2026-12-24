@@ -1,0 +1,108 @@
+{
+  "trace": [
+    {
+      "step": "first read",
+      "key": "list|shoes|0-1048575|all|price|3+0@0",
+      "source": "miss",
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ]
+    },
+    {
+      "step": "second read",
+      "key": "list|shoes|0-1048575|all|price|3+0@0",
+      "source": "hit",
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ]
+    },
+    {
+      "step": "product 6 (the dearest shoe): price 99.00 -> 98.00",
+      "key": "list|shoes|0-1048575|all|price|3+0@1",
+      "source": "miss",
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ]
+    },
+    {
+      "step": "product 7 (a bag): price 15.00 -> 16.00",
+      "key": "list|shoes|0-1048575|all|price|3+0@1",
+      "source": "hit",
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ]
+    },
+    {
+      "step": "product 10: moves from mugs to shoes",
+      "key": "list|shoes|0-1048575|all|price|3+0@2",
+      "source": "miss",
+      "answer": [
+        "10:700",
+        "1:2000",
+        "2:3500"
+      ]
+    }
+  ],
+  "byWriteShare": [
+    {
+      "readsPerWrite": 1000,
+      "groups": {
+        "hitPct": 91.2,
+        "entriesKept": 526,
+        "wrong": 0
+      },
+      "ranges": {
+        "hitPct": 92.7,
+        "entriesKept": 423,
+        "wrong": 0
+      }
+    },
+    {
+      "readsPerWrite": 100,
+      "groups": {
+        "hitPct": 79.5,
+        "entriesKept": 1228,
+        "wrong": 0
+      },
+      "ranges": {
+        "hitPct": 91.9,
+        "entriesKept": 414,
+        "wrong": 0
+      }
+    },
+    {
+      "readsPerWrite": 25,
+      "groups": {
+        "hitPct": 60.1,
+        "entriesKept": 2396,
+        "wrong": 0
+      },
+      "ranges": {
+        "hitPct": 88.1,
+        "entriesKept": 406,
+        "wrong": 0
+      }
+    },
+    {
+      "readsPerWrite": 10,
+      "groups": {
+        "hitPct": 41.8,
+        "entriesKept": 3492,
+        "wrong": 0
+      },
+      "ranges": {
+        "hitPct": 81.5,
+        "entriesKept": 351,
+        "wrong": 0
+      }
+    }
+  ]
+}

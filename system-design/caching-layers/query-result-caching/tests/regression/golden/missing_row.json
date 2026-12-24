@@ -1,0 +1,203 @@
+{
+  "tags": {
+    "shoes, 3 cheapest": {
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ],
+      "rowIds": [
+        1,
+        2,
+        3
+      ],
+      "priceRange": [
+        0,
+        4200
+      ],
+      "boundary": 3
+    },
+    "shoes, 40.00 to 80.00": {
+      "answer": [
+        "3:4200",
+        "4:5600",
+        "5:7000"
+      ],
+      "rowIds": [
+        3,
+        4,
+        5
+      ],
+      "priceRange": [
+        4000,
+        8000
+      ],
+      "boundary": null
+    },
+    "shoes, count in stock": {
+      "answer": 5,
+      "rowIds": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "priceRange": [
+        0,
+        1048575
+      ],
+      "boundary": null
+    },
+    "bags, best rated 2": {
+      "answer": [
+        "8:4000",
+        "7:1500"
+      ],
+      "rowIds": [
+        8,
+        7
+      ],
+      "priceRange": [
+        0,
+        1048575
+      ],
+      "boundary": 7
+    }
+  },
+  "steps": [
+    {
+      "write": "new product 13: shoes, 25.00, in stock",
+      "cleared": [],
+      "wrong": [
+        {
+          "query": "shoes, 3 cheapest",
+          "cached": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "right": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ]
+        },
+        {
+          "query": "shoes, count in stock",
+          "cached": 5,
+          "right": 6
+        }
+      ]
+    },
+    {
+      "write": "product 6: price 99.00 -> 60.00, enters 40.00 to 80.00",
+      "cleared": [
+        "shoes, count in stock"
+      ],
+      "wrong": [
+        {
+          "query": "shoes, 3 cheapest",
+          "cached": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "right": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ]
+        },
+        {
+          "query": "shoes, 40.00 to 80.00",
+          "cached": [
+            "3:4200",
+            "4:5600",
+            "5:7000"
+          ],
+          "right": [
+            "3:4200",
+            "4:5600",
+            "6:6000",
+            "5:7000"
+          ]
+        }
+      ]
+    },
+    {
+      "write": "product 7: rating 330 -> 495, enters the best rated bags",
+      "cleared": [
+        "bags, best rated 2"
+      ],
+      "wrong": [
+        {
+          "query": "shoes, 3 cheapest",
+          "cached": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "right": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ]
+        },
+        {
+          "query": "shoes, 40.00 to 80.00",
+          "cached": [
+            "3:4200",
+            "4:5600",
+            "5:7000"
+          ],
+          "right": [
+            "3:4200",
+            "4:5600",
+            "6:6000",
+            "5:7000"
+          ]
+        }
+      ]
+    },
+    {
+      "write": "product 10: moves from mugs to shoes",
+      "cleared": [],
+      "wrong": [
+        {
+          "query": "shoes, 3 cheapest",
+          "cached": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "right": [
+            "10:700",
+            "1:2000",
+            "13:2500"
+          ]
+        },
+        {
+          "query": "shoes, 40.00 to 80.00",
+          "cached": [
+            "3:4200",
+            "4:5600",
+            "5:7000"
+          ],
+          "right": [
+            "3:4200",
+            "4:5600",
+            "6:6000",
+            "5:7000"
+          ]
+        },
+        {
+          "query": "shoes, count in stock",
+          "cached": 6,
+          "right": 7
+        }
+      ]
+    }
+  ],
+  "dbQueries": 6
+}

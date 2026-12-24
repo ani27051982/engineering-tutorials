@@ -1,0 +1,90 @@
+{
+  "runs": [
+    {
+      "bug": "lost_delete",
+      "causes": {
+        "lost_delete": 106
+      },
+      "expected": "lost_delete",
+      "findings": 106
+    },
+    {
+      "bug": "stale_fill",
+      "causes": {
+        "stale_fill": 91
+      },
+      "expected": "stale_fill",
+      "findings": 91
+    },
+    {
+      "bug": "wrong_compare",
+      "causes": {
+        "wrong_compare": 146
+      },
+      "expected": "wrong_compare",
+      "findings": 146
+    },
+    {
+      "bug": "skip_new_replica",
+      "causes": {
+        "replica_skipped": 1323
+      },
+      "expected": "replica_skipped",
+      "findings": 1323
+    },
+    {
+      "bug": "torn_fill",
+      "causes": {
+        "torn_fill": 277
+      },
+      "expected": "torn_fill",
+      "findings": 277
+    }
+  ],
+  "short_window": {
+    "causes": {
+      "lost_delete": 18,
+      "stale_fill": 73
+    },
+    "window_ms": 300
+  },
+  "story": {
+    "cause": "stale_fill",
+    "key": "item-03862",
+    "records": [
+      {
+        "action": "commit",
+        "after_ms": 0.0,
+        "version": 68,
+        "where": "database"
+      },
+      {
+        "action": "sent",
+        "after_ms": 0.0,
+        "version": 68,
+        "where": "relay"
+      },
+      {
+        "action": "received",
+        "after_ms": 136.1,
+        "version": 68,
+        "where": "r2"
+      },
+      {
+        "action": "set",
+        "after_ms": 147.6,
+        "version": 67,
+        "where": "r2"
+      }
+    ],
+    "replica": "r2",
+    "seen": "version 67",
+    "version": 68
+  },
+  "volume": {
+    "reads_per_write": 450,
+    "records_if_everything_is_logged": 78417,
+    "records_kept": 2026,
+    "share_kept": 0.0258
+  }
+}

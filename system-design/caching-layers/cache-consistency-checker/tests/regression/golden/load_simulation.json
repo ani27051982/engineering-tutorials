@@ -1,0 +1,296 @@
+{
+  "audit": {
+    "false_alarms": 0,
+    "missed": 0,
+    "true_findings": 5626
+  },
+  "checkers": [
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.4,
+          "samples": 143761,
+          "unknown": 0,
+          "wrong": 5626
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.58,
+          "samples": 143749,
+          "unknown": 0,
+          "wrong": 3758
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.77,
+          "samples": 143742,
+          "unknown": 0,
+          "wrong": 2390
+        }
+      ],
+      "bugs_found": 5,
+      "cache_reads": 193598,
+      "cache_reads_per_s": 46.09,
+      "database_reads": 11465,
+      "found": {
+        "lost_delete": {
+          "findings": 215,
+          "first_suspect_s": 5.0,
+          "reported_s": 60.0
+        },
+        "skip_new_replica": {
+          "findings": 3281,
+          "first_suspect_s": 6.0,
+          "reported_s": 61.0
+        },
+        "stale_fill": {
+          "findings": 221,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "torn_fill": {
+          "findings": 714,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "wrong_compare": {
+          "findings": 295,
+          "first_suspect_s": 6.0,
+          "reported_s": 61.0
+        }
+      },
+      "late_cleared_by_5_min": 900,
+      "late_reported": 900,
+      "naive_database_reads": 42000,
+      "sample_rate": 1.0,
+      "suspects": 7183
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.4,
+          "samples": 36995,
+          "unknown": 0,
+          "wrong": 1441
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.59,
+          "samples": 36993,
+          "unknown": 0,
+          "wrong": 948
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.78,
+          "samples": 36992,
+          "unknown": 0,
+          "wrong": 612
+        }
+      ],
+      "bugs_found": 5,
+      "cache_reads": 49788,
+      "cache_reads_per_s": 11.85,
+      "database_reads": 2927,
+      "found": {
+        "lost_delete": {
+          "findings": 56,
+          "first_suspect_s": 10.0,
+          "reported_s": 65.0
+        },
+        "skip_new_replica": {
+          "findings": 820,
+          "first_suspect_s": 8.0,
+          "reported_s": 63.0
+        },
+        "stale_fill": {
+          "findings": 63,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "torn_fill": {
+          "findings": 190,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "wrong_compare": {
+          "findings": 82,
+          "first_suspect_s": 9.0,
+          "reported_s": 64.0
+        }
+      },
+      "late_cleared_by_5_min": 230,
+      "late_reported": 230,
+      "naive_database_reads": 10803,
+      "sample_rate": 0.25,
+      "suspects": 1858
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.39,
+          "samples": 7347,
+          "unknown": 0,
+          "wrong": 299
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.58,
+          "samples": 7347,
+          "unknown": 0,
+          "wrong": 193
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.74,
+          "samples": 7347,
+          "unknown": 0,
+          "wrong": 133
+        }
+      ],
+      "bugs_found": 5,
+      "cache_reads": 9974,
+      "cache_reads_per_s": 2.37,
+      "database_reads": 614,
+      "found": {
+        "lost_delete": {
+          "findings": 10,
+          "first_suspect_s": 10.0,
+          "reported_s": 65.0
+        },
+        "skip_new_replica": {
+          "findings": 176,
+          "first_suspect_s": 14.0,
+          "reported_s": 69.0
+        },
+        "stale_fill": {
+          "findings": 12,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "torn_fill": {
+          "findings": 37,
+          "first_suspect_s": 37.0,
+          "reported_s": 92.0
+        },
+        "wrong_compare": {
+          "findings": 10,
+          "first_suspect_s": 124.0,
+          "reported_s": 179.0
+        }
+      },
+      "late_cleared_by_5_min": 54,
+      "late_reported": 54,
+      "naive_database_reads": 2144,
+      "sample_rate": 0.05,
+      "suspects": 378
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.3,
+          "samples": 1739,
+          "unknown": 0,
+          "wrong": 87
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.51,
+          "samples": 1739,
+          "unknown": 0,
+          "wrong": 53
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.7,
+          "samples": 1739,
+          "unknown": 0,
+          "wrong": 34
+        }
+      ],
+      "bugs_found": 5,
+      "cache_reads": 2475,
+      "cache_reads_per_s": 0.59,
+      "database_reads": 174,
+      "found": {
+        "lost_delete": {
+          "findings": 1,
+          "first_suspect_s": 422.0,
+          "reported_s": 477.0
+        },
+        "skip_new_replica": {
+          "findings": 55,
+          "first_suspect_s": 27.0,
+          "reported_s": 82.0
+        },
+        "stale_fill": {
+          "findings": 2,
+          "first_suspect_s": 7.0,
+          "reported_s": 62.0
+        },
+        "torn_fill": {
+          "findings": 13,
+          "first_suspect_s": 56.0,
+          "reported_s": 111.0
+        },
+        "wrong_compare": {
+          "findings": 1,
+          "first_suspect_s": 439.0,
+          "reported_s": 494.0
+        }
+      },
+      "late_cleared_by_5_min": 15,
+      "late_reported": 15,
+      "naive_database_reads": 504,
+      "sample_rate": 0.01,
+      "suspects": 103
+    }
+  ],
+  "trace": {
+    "kept": 308312,
+    "offered": 393689
+  },
+  "workload": {
+    "bug_starts_min": {
+      "lost_delete": 10.0,
+      "skip_new_replica": 40.0,
+      "stale_fill": 20.0,
+      "torn_fill": 50.0,
+      "wrong_compare": 30.0
+    },
+    "keys": 5000,
+    "minutes": 70,
+    "reads_per_s": 60,
+    "replicas": 3,
+    "slow_spells_min": [
+      [
+        3,
+        5,
+        20000
+      ],
+      [
+        6,
+        7,
+        90000
+      ]
+    ],
+    "writes": 42000,
+    "writes_per_s": 10
+  }
+}

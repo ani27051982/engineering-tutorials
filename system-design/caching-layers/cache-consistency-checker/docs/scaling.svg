@@ -1,0 +1,546 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache consistency checker at scale: sampling, blindness and proof">
+<title>Cache consistency checker at scale: sampling, blindness and proof</title>
+<rect x="0" y="0" width="1800" height="1220" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache consistency checker at scale: sampling, blindness and proof</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cache-consistency-checker/ (Python 3.12). Numbers from load_simulation, blind_checker and planted_bugs (golden files).</text>
+<rect x="20" y="140" width="1760" height="420" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. 70 minutes on a virtual clock, 42,000 writes: four checkers watch the same fleet</text>
+<text x="40" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">keys</text>
+<text x="130" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">time from planting a bug to its first report (number of findings)</text>
+<text x="130" y="225" font-size="14" fill="#4b5563" xml:space="preserve">delete lost</text>
+<text x="345" y="225" font-size="14" fill="#4b5563" xml:space="preserve">stale fill after delete</text>
+<text x="560" y="225" font-size="14" fill="#4b5563" xml:space="preserve">versions compared as text</text>
+<text x="775" y="225" font-size="14" fill="#4b5563" xml:space="preserve">new replica skipped</text>
+<text x="990" y="225" font-size="14" fill="#4b5563" xml:space="preserve">old value, new version</text>
+<text x="1230" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">cache</text>
+<text x="1230" y="222" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">reads/s</text>
+<text x="1330" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">database</text>
+<text x="1330" y="222" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">reads</text>
+<text x="1440" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">naive</text>
+<text x="1440" y="222" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">db reads</text>
+<text x="1550" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">nines</text>
+<text x="1550" y="222" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">1 min</text>
+<text x="1630" y="200" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">nines</text>
+<text x="1630" y="222" font-size="15" fill="#0d9488" font-weight="bold" xml:space="preserve">10 min</text>
+<text x="40" y="266" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">100%</text>
+<text x="130" y="265" font-size="16" fill="#1f2937" xml:space="preserve">60 s (215)</text>
+<text x="345" y="265" font-size="16" fill="#1f2937" xml:space="preserve">62 s (221)</text>
+<text x="560" y="265" font-size="16" fill="#1f2937" xml:space="preserve">61 s (295)</text>
+<text x="775" y="265" font-size="16" fill="#1f2937" xml:space="preserve">61 s (3,281)</text>
+<text x="990" y="265" font-size="16" fill="#1f2937" xml:space="preserve">62 s (714)</text>
+<text x="1230" y="265" font-size="16" fill="#1f2937" xml:space="preserve">46.09</text>
+<text x="1330" y="265" font-size="16" fill="#1f2937" xml:space="preserve">11,465</text>
+<text x="1440" y="265" font-size="16" fill="#1f2937" xml:space="preserve">42,000</text>
+<text x="1550" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.40</text>
+<text x="1630" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.77</text>
+<text x="40" y="320" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">25%</text>
+<text x="130" y="319" font-size="16" fill="#1f2937" xml:space="preserve">65 s (56)</text>
+<text x="345" y="319" font-size="16" fill="#1f2937" xml:space="preserve">62 s (63)</text>
+<text x="560" y="319" font-size="16" fill="#1f2937" xml:space="preserve">64 s (82)</text>
+<text x="775" y="319" font-size="16" fill="#1f2937" xml:space="preserve">63 s (820)</text>
+<text x="990" y="319" font-size="16" fill="#1f2937" xml:space="preserve">62 s (190)</text>
+<text x="1230" y="319" font-size="16" fill="#1f2937" xml:space="preserve">11.85</text>
+<text x="1330" y="319" font-size="16" fill="#1f2937" xml:space="preserve">2,927</text>
+<text x="1440" y="319" font-size="16" fill="#1f2937" xml:space="preserve">10,803</text>
+<text x="1550" y="319" font-size="16" fill="#1f2937" xml:space="preserve">1.40</text>
+<text x="1630" y="319" font-size="16" fill="#1f2937" xml:space="preserve">1.78</text>
+<text x="40" y="374" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5%</text>
+<text x="130" y="373" font-size="16" fill="#1f2937" xml:space="preserve">65 s (10)</text>
+<text x="345" y="373" font-size="16" fill="#1f2937" xml:space="preserve">62 s (12)</text>
+<text x="560" y="373" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">179 s (10)</text>
+<text x="775" y="373" font-size="16" fill="#1f2937" xml:space="preserve">69 s (176)</text>
+<text x="990" y="373" font-size="16" fill="#1f2937" xml:space="preserve">92 s (37)</text>
+<text x="1230" y="373" font-size="16" fill="#1f2937" xml:space="preserve">2.37</text>
+<text x="1330" y="373" font-size="16" fill="#1f2937" xml:space="preserve">614</text>
+<text x="1440" y="373" font-size="16" fill="#1f2937" xml:space="preserve">2,144</text>
+<text x="1550" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.39</text>
+<text x="1630" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.74</text>
+<text x="40" y="428" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1%</text>
+<text x="130" y="427" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">477 s (1)</text>
+<text x="345" y="427" font-size="16" fill="#1f2937" xml:space="preserve">62 s (2)</text>
+<text x="560" y="427" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">494 s (1)</text>
+<text x="775" y="427" font-size="16" fill="#1f2937" xml:space="preserve">82 s (55)</text>
+<text x="990" y="427" font-size="16" fill="#1f2937" xml:space="preserve">111 s (13)</text>
+<text x="1230" y="427" font-size="16" fill="#1f2937" xml:space="preserve">0.59</text>
+<text x="1330" y="427" font-size="16" fill="#1f2937" xml:space="preserve">174</text>
+<text x="1440" y="427" font-size="16" fill="#1f2937" xml:space="preserve">504</text>
+<text x="1550" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.30</text>
+<text x="1630" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.70</text>
+<text x="40" y="488" font-size="15" fill="#4b5563" xml:space="preserve">The 100% checker against the truth: 5,626 true findings, 0 false alarms, 0 missed. 900 late deletes from a slow replica were reported at 1 minute and gone at 5.</text>
+<text x="40" y="516" font-size="15" fill="#4b5563" xml:space="preserve">At 1% every bug is still found, for 78 times fewer cache reads, but the rare ones take minutes longer and rest on one or two findings.</text>
+<text x="40" y="544" font-size="15" fill="#4b5563" xml:space="preserve">Naive db reads: one per checked write, without waiting for a reporting age.</text>
+<rect x="20" y="580" width="1160" height="550" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. The checker in trouble: its state each minute</text>
+<text x="413.5" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<text x="521.5" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<text x="656.5" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<text x="791.5" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">15</text>
+<text x="926.5" y="638.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20</text>
+<text x="970" y="637" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">worst delay</text>
+<text x="1075" y="637" font-size="14" fill="#7c3aed" font-weight="bold" xml:space="preserve">never told</text>
+<text x="40" y="668" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">stream lost, minutes 4 to 10</text>
+<text x="40" y="689" font-size="14" fill="#4b5563" xml:space="preserve">events kept, read later</text>
+<text x="390" y="669" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
+<text x="390" y="697" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
+<rect x="400" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="508" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="520" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="508" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="520" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="535" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="547" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="535" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="547" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="562" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="574" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="562" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="574" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="589" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="601" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="589" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="601" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="616" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="628" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="616" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="628" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="643" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="655" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="643" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="655" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="670" y="654" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="682" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="670" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="682" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="697" y="654" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="709" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="697" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="709" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="724" y="654" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="736" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="724" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="736" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="751" y="654" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="763" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="751" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="763" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="778" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="790" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="805" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<text x="970" y="680" font-size="15" fill="#1f2937" xml:space="preserve">360 s</text>
+<text x="1075" y="680" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="750" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">stream lost and trimmed</text>
+<text x="40" y="771" font-size="14" fill="#4b5563" xml:space="preserve">events gone for good</text>
+<text x="390" y="751" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
+<text x="390" y="779" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
+<rect x="400" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="508" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="520" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="508" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="520" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="535" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="547" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="535" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="547" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="562" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="574" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="562" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="574" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="589" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="601" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="589" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="601" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="616" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="628" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="616" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="628" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="643" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="655" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="643" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="655" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="670" y="736" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="682" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="670" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="682" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="697" y="736" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="709" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="697" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="709" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="724" y="736" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="736" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="724" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="736" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="751" y="736" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="763" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="751" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="763" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="778" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="790" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="778" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="790" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
+<rect x="805" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<text x="970" y="762" font-size="15" fill="#1f2937" xml:space="preserve">360 s</text>
+<text x="1075" y="762" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">44</text>
+<text x="40" y="832" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ten times the writes, 2 min</text>
+<text x="40" y="853" font-size="14" fill="#4b5563" xml:space="preserve">checker too slow</text>
+<text x="390" y="833" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
+<text x="390" y="861" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
+<rect x="400" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="834.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="834.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="834.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="834.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="508" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="520" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="508" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="520" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="535" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="547" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="535" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="547" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="562" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="574" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="562" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="574" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="589" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="601" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="589" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="601" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="616" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="628" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="616" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="628" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="643" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="655" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="643" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="655" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="670" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="682" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="670" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="682" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="697" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="709" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="697" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="709" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="724" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="736" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="724" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="736" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="751" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="763" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="751" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="763" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="790" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="778" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="817" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="805" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="844" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="832" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="871" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="859" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="898" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="886" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="925" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="913" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<text x="970" y="844" font-size="15" fill="#1f2937" xml:space="preserve">476 s</text>
+<text x="1075" y="844" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="914" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">the same, with shedding</text>
+<text x="40" y="935" font-size="14" fill="#4b5563" xml:space="preserve">overdue samples closed unseen</text>
+<text x="390" y="915" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
+<text x="390" y="943" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
+<rect x="400" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="508" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="520" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="508" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="520" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="535" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="547" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="535" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="547" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="562" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="574" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="562" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="574" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="589" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="601" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="589" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="601" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="616" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="628" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="616" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="628" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="643" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="655" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="643" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="655" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="670" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="682" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="670" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="682" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="697" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="709" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="697" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="709" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="724" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="736" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="724" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="736" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="751" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="763" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="751" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="763" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<text x="970" y="926" font-size="15" fill="#1f2937" xml:space="preserve">61 s</text>
+<text x="1075" y="926" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="996" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">r2 silent, minutes 4 to 10</text>
+<text x="40" y="1017" font-size="14" fill="#4b5563" xml:space="preserve"></text>
+<text x="390" y="997" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
+<text x="390" y="1025" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
+<rect x="400" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="412" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="427" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="439" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="454" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="466" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="481" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="493" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="508" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="520" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="508" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="520" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="535" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="547" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="535" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="547" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="562" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="574" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="562" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="574" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="589" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="601" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="589" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="601" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="616" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="628" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="616" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="628" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="643" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="655" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="643" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="655" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="670" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="682" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="670" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="682" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="697" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="709" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="697" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="709" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="724" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="736" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="724" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="736" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="751" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="763" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="751" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="763" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="790" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="817" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="832" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="844" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="859" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="871" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="886" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="898" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="913" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<text x="970" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">0 s</text>
+<text x="1075" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="1084" font-size="15" fill="#4b5563" xml:space="preserve">Naive = green while no wrong answer is counted. A checker that reads nothing counts nothing.</text>
+<text x="40" y="1110" font-size="15" fill="#4b5563" xml:space="preserve">Never told: wrong entries at the end that no finding names. A bug was planted while the stream was lost.</text>
+<rect x="1200" y="580" width="580" height="550" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1218" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Clean samples a number of nines needs</text>
+<text x="1220" y="638" font-size="15" fill="#4b5563" xml:space="preserve">0 wrong of n shows at most 3/n wrong (95%)</text>
+<text x="1220" y="679" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 samples</text>
+<rect x="1220" y="690" width="110.9" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1340.9" y="705" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2.52</text>
+<text x="1220" y="751" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">30,000 samples</text>
+<rect x="1220" y="762" width="176" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1406" y="777" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4</text>
+<text x="1220" y="823" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000,000 samples</text>
+<rect x="1220" y="834" width="242.9" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1472.9" y="849" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">5.52</text>
+<text x="1220" y="895" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">30,000,000,000 samples</text>
+<rect x="1220" y="906" width="440" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1670" y="921" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10</text>
+<text x="1220" y="980" font-size="15" fill="#1f2937" xml:space="preserve">The run without a bug: 18,000 clean samples,</text>
+<text x="1220" y="1004" font-size="15" fill="#1f2937" xml:space="preserve">so "at least 3.77 nines", not 100%.</text>
+<text x="1220" y="1042" font-size="15" fill="#4b5563" xml:space="preserve">Ten nines need 30 billion samples: check</text>
+<text x="1220" y="1066" font-size="15" fill="#4b5563" xml:space="preserve">more writes, or report over a longer window.</text>
+<rect x="20" y="1156" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1186" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1169" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">ok</text>
+<rect x="233.9" y="1169" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="275.9" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">inconsistent</text>
+<rect x="415" y="1169" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="457" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">unknown</text>
+<rect x="568.8" y="1169" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="610.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">slow to find, proof</text>
+<rect x="802.8" y="1169" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="844.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">load simulation</text>
+<rect x="1012.8" y="1169" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1054.8" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">failure timeline</text>
+</svg>

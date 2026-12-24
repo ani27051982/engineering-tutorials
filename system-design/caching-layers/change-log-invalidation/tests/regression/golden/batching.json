@@ -1,0 +1,131 @@
+{
+  "setup" : "4 cache nodes, 10,000 items (Zipf 0.9), 200 categories, one round per millisecond, 2 s of writes, 2 keys per write",
+  "writesPerSecond1000" : [ {
+    "batchSize" : 1,
+    "flushDelayMs" : 0,
+    "keysToDelete" : 4000,
+    "deletesSent" : 4000,
+    "packets" : 4000,
+    "deletesPerPacket" : 1.0,
+    "meanDelayMs" : 1.0,
+    "longestDelayMs" : 1.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 1,
+    "keysToDelete" : 4000,
+    "deletesSent" : 3985,
+    "packets" : 2333,
+    "deletesPerPacket" : 1.71,
+    "meanDelayMs" : 1.69,
+    "longestDelayMs" : 2.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 5,
+    "keysToDelete" : 4000,
+    "deletesSent" : 3913,
+    "packets" : 1074,
+    "deletesPerPacket" : 3.64,
+    "meanDelayMs" : 3.93,
+    "longestDelayMs" : 6.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 20,
+    "keysToDelete" : 4000,
+    "deletesSent" : 3700,
+    "packets" : 361,
+    "deletesPerPacket" : 10.25,
+    "meanDelayMs" : 11.57,
+    "longestDelayMs" : 21.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 100,
+    "keysToDelete" : 4000,
+    "deletesSent" : 3121,
+    "packets" : 80,
+    "deletesPerPacket" : 39.01,
+    "meanDelayMs" : 51.22,
+    "longestDelayMs" : 101.0
+  }, {
+    "batchSize" : 500,
+    "flushDelayMs" : 100,
+    "keysToDelete" : 4000,
+    "deletesSent" : 3125,
+    "packets" : 80,
+    "deletesPerPacket" : 39.06,
+    "meanDelayMs" : 52.04,
+    "longestDelayMs" : 101.0
+  }, {
+    "batchSize" : 500,
+    "flushDelayMs" : 500,
+    "keysToDelete" : 4000,
+    "deletesSent" : 2094,
+    "packets" : 16,
+    "deletesPerPacket" : 130.88,
+    "meanDelayMs" : 253.37,
+    "longestDelayMs" : 501.0
+  } ],
+  "writesPerSecond10000" : [ {
+    "batchSize" : 1,
+    "flushDelayMs" : 0,
+    "keysToDelete" : 40000,
+    "deletesSent" : 38486,
+    "packets" : 38486,
+    "deletesPerPacket" : 1.0,
+    "meanDelayMs" : 1.0,
+    "longestDelayMs" : 1.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 1,
+    "keysToDelete" : 40000,
+    "deletesSent" : 37093,
+    "packets" : 3987,
+    "deletesPerPacket" : 9.3,
+    "meanDelayMs" : 1.51,
+    "longestDelayMs" : 2.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 5,
+    "keysToDelete" : 40000,
+    "deletesSent" : 33368,
+    "packets" : 1333,
+    "deletesPerPacket" : 25.03,
+    "meanDelayMs" : 3.5,
+    "longestDelayMs" : 6.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 20,
+    "keysToDelete" : 40000,
+    "deletesSent" : 29180,
+    "packets" : 586,
+    "deletesPerPacket" : 49.8,
+    "meanDelayMs" : 7.55,
+    "longestDelayMs" : 21.0
+  }, {
+    "batchSize" : 50,
+    "flushDelayMs" : 100,
+    "keysToDelete" : 40000,
+    "deletesSent" : 29157,
+    "packets" : 585,
+    "deletesPerPacket" : 49.84,
+    "meanDelayMs" : 7.82,
+    "longestDelayMs" : 101.0
+  }, {
+    "batchSize" : 500,
+    "flushDelayMs" : 100,
+    "keysToDelete" : 40000,
+    "deletesSent" : 16379,
+    "packets" : 80,
+    "deletesPerPacket" : 204.74,
+    "meanDelayMs" : 51.43,
+    "longestDelayMs" : 101.0
+  }, {
+    "batchSize" : 500,
+    "flushDelayMs" : 500,
+    "keysToDelete" : 40000,
+    "deletesSent" : 10769,
+    "packets" : 23,
+    "deletesPerPacket" : 468.22,
+    "meanDelayMs" : 206.9,
+    "longestDelayMs" : 501.0
+  } ]
+}

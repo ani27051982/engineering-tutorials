@@ -1,0 +1,233 @@
+{
+  "traces": [
+    {
+      "headroom": 0,
+      "steps": [
+        {
+          "write": "new product 13 at 25.00: goes into the page",
+          "keptRows": [
+            1,
+            13,
+            2
+          ],
+          "page": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ],
+          "pageFrom": "hit",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 2: back in stock, only the count moves",
+          "keptRows": [
+            1,
+            13,
+            2
+          ],
+          "page": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ],
+          "pageFrom": "hit",
+          "count": 7,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 1 deleted: one row short",
+          "keptRows": null,
+          "page": [
+            "13:2500",
+            "2:3500",
+            "3:4200"
+          ],
+          "pageFrom": "miss",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 13: price 25.00 -> 90.00, leaves the page",
+          "keptRows": null,
+          "page": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "pageFrom": "miss",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 2 deleted: short again",
+          "keptRows": null,
+          "page": [
+            "3:4200",
+            "4:5600",
+            "5:7000"
+          ],
+          "pageFrom": "miss",
+          "count": 5,
+          "countFrom": "hit",
+          "wrong": 0
+        }
+      ],
+      "dbQueries": 5,
+      "fallbacks": 3
+    },
+    {
+      "headroom": 2,
+      "steps": [
+        {
+          "write": "new product 13 at 25.00: goes into the page",
+          "keptRows": [
+            1,
+            13,
+            2,
+            3,
+            4
+          ],
+          "page": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ],
+          "pageFrom": "hit",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 2: back in stock, only the count moves",
+          "keptRows": [
+            1,
+            13,
+            2,
+            3,
+            4
+          ],
+          "page": [
+            "1:2000",
+            "13:2500",
+            "2:3500"
+          ],
+          "pageFrom": "hit",
+          "count": 7,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 1 deleted: one row short",
+          "keptRows": [
+            13,
+            2,
+            3,
+            4
+          ],
+          "page": [
+            "13:2500",
+            "2:3500",
+            "3:4200"
+          ],
+          "pageFrom": "hit",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 13: price 25.00 -> 90.00, leaves the page",
+          "keptRows": [
+            2,
+            3,
+            4
+          ],
+          "page": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "pageFrom": "hit",
+          "count": 6,
+          "countFrom": "hit",
+          "wrong": 0
+        },
+        {
+          "write": "product 2 deleted: short again",
+          "keptRows": null,
+          "page": [
+            "3:4200",
+            "4:5600",
+            "5:7000"
+          ],
+          "pageFrom": "miss",
+          "count": 5,
+          "countFrom": "hit",
+          "wrong": 0
+        }
+      ],
+      "dbQueries": 3,
+      "fallbacks": 1
+    }
+  ],
+  "headroomSweep": [
+    {
+      "headroom": 0,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 992,
+      "requeries": 274,
+      "rowsKept": 126,
+      "wrong": 0
+    },
+    {
+      "headroom": 1,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 1241,
+      "requeries": 95,
+      "rowsKept": 131,
+      "wrong": 0
+    },
+    {
+      "headroom": 2,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 1376,
+      "requeries": 58,
+      "rowsKept": 134,
+      "wrong": 0
+    },
+    {
+      "headroom": 5,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 1577,
+      "requeries": 23,
+      "rowsKept": 153,
+      "wrong": 0
+    },
+    {
+      "headroom": 10,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 1791,
+      "requeries": 9,
+      "rowsKept": 172,
+      "wrong": 0
+    },
+    {
+      "headroom": 20,
+      "writes": 1000,
+      "pages": 13,
+      "updatedInPlace": 2315,
+      "requeries": 0,
+      "rowsKept": 181,
+      "wrong": 0
+    }
+  ]
+}

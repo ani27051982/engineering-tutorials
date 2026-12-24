@@ -16,6 +16,7 @@ on:
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
       - "system-design/caching-layers/write-policies/**"
+      - "system-design/caching-layers/change-log-invalidation/**"
       - "system-design/databases/indexing-at-scale/**"
       - "system-design/architectures/microservices-vs-modular-monolith/**"
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
@@ -37,6 +38,7 @@ on:
       - "system-design/patterns/saga/**"
       - "system-design/patterns/transactional-outbox/**"
       - "system-design/caching-layers/write-policies/**"
+      - "system-design/caching-layers/change-log-invalidation/**"
       - "system-design/databases/indexing-at-scale/**"
       - "system-design/architectures/microservices-vs-modular-monolith/**"
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
@@ -78,6 +80,7 @@ jobs:
           - system-design/patterns/saga
           - system-design/patterns/transactional-outbox
           - system-design/caching-layers/write-policies
+          - system-design/caching-layers/change-log-invalidation
           - system-design/databases/indexing-at-scale
           - system-design/architectures/microservices-vs-modular-monolith
           - system-design/messaging/kafka-partitions-consumer-groups
@@ -85,6 +88,10 @@ jobs:
           - system-design/scalability/graceful-degradation
           - system-design/full-systems/parking-lot
           - system-design/full-systems/ticket-booking
+        # The line-coverage gate is 90% unless a project sets its own here.
+        include:
+          - project: system-design/caching-layers/change-log-invalidation
+            gate: 99
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -119,8 +126,8 @@ jobs:
           if grep -q '^load-test:' Makefile; then make load-test; else echo "no load test in this lesson yet"; fi
       # JaCoCo (pom.xml) wrote target/site/jacoco/jacoco.xml from all three test suites; below 90%
       # line coverage this step fails the job.
-      - name: Coverage gate (90%) and badge
-        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report target/site/jacoco/jacoco.xml --name "java--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Coverage gate (90% or the project's own) and badge
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report target/site/jacoco/jacoco.xml --name "java--${PROJECT//\//-}" --fail-under ${{ matrix.gate || 90 }} --out "$GITHUB_WORKSPACE/.coverage-badges"
         env:
           PROJECT: ${{ matrix.project }}
       - name: Publish coverage badge

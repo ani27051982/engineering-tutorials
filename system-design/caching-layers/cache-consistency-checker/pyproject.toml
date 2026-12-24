@@ -1,0 +1,13 @@
+# pytest configuration for the cache-consistency-checker lesson.
+# Author: Animesh Kumar Dubey
+# Only pytest configuration lives here: the tutorial has no install step and
+# no third-party runtime dependencies. Run `make test` from this folder.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "unit: one part of the checker or of the system under test in isolation",
+    "integration: several parts together over real localhost HTTP, and the failure test",
+    "regression: golden files, README numbers and named bug regressions",
+]

@@ -16,6 +16,7 @@ on:
       - "system-design/patterns/backend-for-frontend/**"
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
+      - "system-design/caching-layers/query-result-caching/**"
       - "system-design/architectures/event-driven/**"
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
@@ -36,6 +37,7 @@ on:
       - "system-design/patterns/backend-for-frontend/**"
       - "system-design/patterns/strangler-fig/**"
       - "system-design/caching-layers/cdn-edge-cache/**"
+      - "system-design/caching-layers/query-result-caching/**"
       - "system-design/architectures/event-driven/**"
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
@@ -67,12 +69,17 @@ jobs:
           - system-design/patterns/backend-for-frontend
           - system-design/patterns/strangler-fig
           - system-design/caching-layers/cdn-edge-cache
+          - system-design/caching-layers/query-result-caching
           - system-design/architectures/event-driven
           - system-design/architectures/serverless
           - system-design/messaging/dead-letter-queues
           - system-design/scalability/stateless-services
           - system-design/full-systems/ecommerce-checkout
           - system-design/full-systems/messaging-app
+        # The line-coverage gate is 90% unless a project sets its own here.
+        include:
+          - project: system-design/caching-layers/query-result-caching
+            gate: 99
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -88,10 +95,10 @@ jobs:
       - name: Regression tests
         run: make test-regression
       # The three suites again under c8; the badge script fails the job below 90% line coverage.
-      - name: Coverage (90% gate) and badge
+      - name: Coverage gate (90% or the project's own) and badge
         run: |
           make coverage
-          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name "nodejs--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage/lcov.info --name "nodejs--${PROJECT//\//-}" --fail-under ${{ matrix.gate || 90 }} --out "$GITHUB_WORKSPACE/.coverage-badges"
         env:
           PROJECT: ${{ matrix.project }}
       # Every lesson has a runnable main (or demo); run them all so a broken one fails CI.

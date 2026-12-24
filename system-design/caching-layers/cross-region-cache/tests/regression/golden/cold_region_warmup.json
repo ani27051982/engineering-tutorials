@@ -1,0 +1,80 @@
+{
+  "runs": [
+    {
+      "cached_version": 1,
+      "copy_from_eu_west": "stored",
+      "eu_west_delete_after_ms": 1000,
+      "hold_off_s": 0,
+      "name": "no guard",
+      "read_at_ms": 250,
+      "wrong_for_s": 60
+    },
+    {
+      "cached_version": 2,
+      "copy_from_eu_west": "held_off",
+      "eu_west_delete_after_ms": 1000,
+      "hold_off_s": 2,
+      "name": "hold-off 2 s",
+      "read_at_ms": 250,
+      "wrong_for_s": 0
+    },
+    {
+      "cached_version": 1,
+      "copy_from_eu_west": "stored",
+      "eu_west_delete_after_ms": 3000,
+      "hold_off_s": 2,
+      "name": "hold-off 2 s, slow delete",
+      "read_at_ms": 2500,
+      "wrong_for_s": 60
+    },
+    {
+      "cached_version": 2,
+      "copy_from_eu_west": "too_old",
+      "eu_west_delete_after_ms": 3000,
+      "hold_off_s": 0,
+      "name": "versions, slow delete",
+      "read_at_ms": 2500,
+      "wrong_for_s": 0
+    }
+  ],
+  "setup": "item-0 changes to version 2 at 0 ms, written from ap-south, whose own delete is done at 190 ms; eu-west still caches version 1 until its delete arrives; later a user in ap-south misses and ap-south copies from eu-west",
+  "sweep": [
+    {
+      "guard": "no guard",
+      "refused_good": 0,
+      "refused_old": 0,
+      "wrong_entries": 5215
+    },
+    {
+      "guard": "hold-off 500ms",
+      "refused_good": 3722,
+      "refused_old": 4181,
+      "wrong_entries": 1034
+    },
+    {
+      "guard": "hold-off 1s",
+      "refused_good": 7649,
+      "refused_old": 4885,
+      "wrong_entries": 330
+    },
+    {
+      "guard": "hold-off 2s",
+      "refused_good": 12136,
+      "refused_old": 5178,
+      "wrong_entries": 37
+    },
+    {
+      "guard": "hold-off 5s",
+      "refused_good": 14667,
+      "refused_old": 5215,
+      "wrong_entries": 0
+    },
+    {
+      "guard": "versions",
+      "refused_good": 0,
+      "refused_old": 5215,
+      "wrong_entries": 0
+    }
+  ],
+  "sweep_setup": "20,000 changed keys; the warm region's delete takes 0.2 s at the median with a long tail (log-normal, sigma 1.2); the next read in the cold region comes after 1 s on average"
+}

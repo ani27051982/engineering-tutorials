@@ -1,0 +1,373 @@
+{
+  "capacity_items": 5,
+  "newest_first": true,
+  "policies": [
+    {
+      "hits": 4,
+      "policy": "lru",
+      "steps": [
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "A"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "B A"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "C B A"
+          },
+          "read": "C"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "A C B"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "A C B"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "B A C"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "D B A C"
+          },
+          "read": "D"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "E D B A C"
+          },
+          "read": "E"
+        },
+        {
+          "evicted": "C",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "F E D B A"
+          },
+          "read": "F"
+        },
+        {
+          "evicted": "A",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "G F E D B"
+          },
+          "read": "G"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "B G F E D"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "D",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "A B G F E"
+          },
+          "read": "A"
+        }
+      ]
+    },
+    {
+      "hits": 5,
+      "policy": "sieve",
+      "steps": [
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "A0"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "B0 A0"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "C0 B0 A0"
+          },
+          "read": "C"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "C0 B0 A1"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "C0 B0 A1"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "queue": "C0 B1 A1"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "D0 C0 B1 A1"
+          },
+          "read": "D"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "queue": "E0 D0 C0 B1 A1"
+          },
+          "read": "E"
+        },
+        {
+          "evicted": "C",
+          "hand": "D",
+          "hit": false,
+          "queues": {
+            "queue": "F0 E0 D0 B0 A0"
+          },
+          "read": "F"
+        },
+        {
+          "evicted": "D",
+          "hand": "E",
+          "hit": false,
+          "queues": {
+            "queue": "G0 F0 E0 B0 A0"
+          },
+          "read": "G"
+        },
+        {
+          "evicted": "",
+          "hand": "E",
+          "hit": true,
+          "queues": {
+            "queue": "G0 F0 E0 B1 A0"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": "E",
+          "hit": true,
+          "queues": {
+            "queue": "G0 F0 E0 B1 A1"
+          },
+          "read": "A"
+        }
+      ]
+    },
+    {
+      "hits": 4,
+      "policy": "s3-fifo",
+      "steps": [
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "A0"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "B0 A0"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "C0 B0 A0"
+          },
+          "read": "C"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "C0 B0 A1"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "C0 B0 A2"
+          },
+          "read": "A"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "C0 B1 A2"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "D0 C0 B1 A2"
+          },
+          "read": "D"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "",
+            "main": "",
+            "small": "E0 D0 C0 B1 A2"
+          },
+          "read": "E"
+        },
+        {
+          "evicted": "B",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "B",
+            "main": "A0",
+            "small": "F0 E0 D0 C0"
+          },
+          "read": "F"
+        },
+        {
+          "evicted": "C",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "C B",
+            "main": "A0",
+            "small": "G0 F0 E0 D0"
+          },
+          "read": "G"
+        },
+        {
+          "evicted": "D",
+          "hand": null,
+          "hit": false,
+          "queues": {
+            "ghost": "D C",
+            "main": "B0 A0",
+            "small": "G0 F0 E0"
+          },
+          "read": "B"
+        },
+        {
+          "evicted": "",
+          "hand": null,
+          "hit": true,
+          "queues": {
+            "ghost": "D C",
+            "main": "B0 A1",
+            "small": "G0 F0 E0"
+          },
+          "read": "A"
+        }
+      ]
+    }
+  ],
+  "reads": "ABCAABDEFGBA"
+}

@@ -1,0 +1,63 @@
+# Author: Animesh Kumar Dubey
+
+[package]
+name = "cost_aware_eviction"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Teaching implementation of cache eviction beyond the hit ratio: LRU, W-TinyLFU, SIEVE, S3-FIFO and the cost- and size-aware GDSF behind one trait, a simulated flash tier with admission rules and a write budget, and a seeded comparison by object hits, byte hits, database time saved, flash bytes written and locks per hit"
+publish = false
+
+# A self-contained crate (no Cargo workspace). The library lives at the
+# folder root (not in src/), like the other Rust lessons, so the code sits
+# next to this lesson's README.
+[lib]
+name = "cost_aware_eviction"
+path = "lib.rs"
+
+# The cache service: `cargo run --bin eviction-service -- --addr 127.0.0.1:18154`.
+[[bin]]
+name = "eviction-service"
+path = "cmd/service/main.rs"
+
+# The golden-file generator (`make golden`). It is an example rather than a
+# binary so that it may use the serde_json dev-dependency.
+[[example]]
+name = "golden"
+path = "cmd/golden/main.rs"
+
+# Prints every worked example (`make run-all` runs it before the smoke check).
+[[example]]
+name = "scenarios"
+path = "cmd/scenarios/main.rs"
+
+# The load test (`make load-test`): the simulation tables and a real HTTP run.
+[[example]]
+name = "loadtest"
+path = "cmd/loadtest/main.rs"
+
+[[test]]
+name = "integration"
+path = "tests/integration/main.rs"
+
+[[test]]
+name = "regression"
+path = "tests/regression/main.rs"
+
+# Runs the server binary and the examples under cmd/ (tests/cmd/main.rs).
+[[test]]
+name = "cmd"
+path = "tests/cmd/main.rs"
+
+[dependencies]
+# None: the library and the service use only the standard library.
+
+[dev-dependencies]
+# Used only by the tests and the golden generator to read and write JSON.
+serde_json = "1"
+
+# The simulations replay a few million requests; optimisation keeps the
+# debug-built tests fast without changing any result (the numbers are
+# integers and exactly specified floating-point arithmetic).
+[profile.dev]
+opt-level = 2

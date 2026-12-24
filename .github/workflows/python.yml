@@ -16,6 +16,7 @@ on:
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
       - "system-design/caching-layers/hot-keys/**"
+      - "system-design/caching-layers/cache-consistency-checker/**"
       - "system-design/databases/sql-vs-nosql/**"
       - "system-design/databases/time-series-and-search/**"
       - "system-design/architectures/hexagonal/**"
@@ -39,6 +40,7 @@ on:
       - "system-design/search-autocomplete/**"
       - "system-design/patterns/idempotency-keys/**"
       - "system-design/caching-layers/hot-keys/**"
+      - "system-design/caching-layers/cache-consistency-checker/**"
       - "system-design/databases/sql-vs-nosql/**"
       - "system-design/databases/time-series-and-search/**"
       - "system-design/architectures/hexagonal/**"
@@ -73,6 +75,7 @@ jobs:
           - system-design/search-autocomplete
           - system-design/patterns/idempotency-keys
           - system-design/caching-layers/hot-keys
+          - system-design/caching-layers/cache-consistency-checker
           - system-design/databases/sql-vs-nosql
           - system-design/databases/time-series-and-search
           - system-design/architectures/hexagonal
@@ -82,6 +85,10 @@ jobs:
           - system-design/scalability/latency-percentiles-capacity-planning
           - system-design/full-systems/hotel-booking
           - system-design/full-systems/photo-feed
+        # The line-coverage gate is 90% unless a project sets its own here.
+        include:
+          - project: system-design/caching-layers/cache-consistency-checker
+            gate: 99
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -109,11 +116,11 @@ jobs:
         run: |
           if grep -q '^load-test:' Makefile; then make load-test; else echo "no load test in this lesson yet"; fi
       # Line coverage of the lesson code over every suite; the build fails below 90%.
-      - name: Coverage gate (90%) and badge
+      - name: Coverage gate (90% or the project's own) and badge
         run: |
           make coverage PYTHON=python
           python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report coverage.xml \
-            --name "python--${PROJECT//\//-}" --fail-under 90 --out "$GITHUB_WORKSPACE/.coverage-badges"
+            --name "python--${PROJECT//\//-}" --fail-under ${{ matrix.gate || 90 }} --out "$GITHUB_WORKSPACE/.coverage-badges"
         env:
           PROJECT: ${{ matrix.project }}
       - name: Publish coverage badge

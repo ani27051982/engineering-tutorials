@@ -23,7 +23,7 @@
 [![Redis](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/redis.yml)
 [![AI](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml/badge.svg?branch=main)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/ai.yml)
 
-<!-- Coverage: each badge shows the lowest line coverage among the projects of that workflow, written by CI to the badges branch on every push to main. Every project is gated at 90%. -->
+<!-- Coverage: each badge shows the lowest line coverage among the projects of that workflow, written by CI to the badges branch on every push to main. Every project is gated at 90% or more (99% for the newest system-design lessons). -->
 [![java coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java.yml)
 [![java-versions coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/java-versions.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/java-versions.yml)
 [![spring coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/spring.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/spring.yml)
@@ -82,7 +82,7 @@ Rust and compare.
 |---|---|---|
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
-| [`system-design/`](system-design/) | 70 advanced system-design lessons with diagrams, load tests and real-world examples: 21 core patterns and case studies plus 49 lessons in seven sections (patterns, caching layers, databases, architectures, messaging, scalability and 10 full systems) | lesson, or section then lesson (each uses the language that fits it) |
+| [`system-design/`](system-design/) | 75 advanced system-design lessons with diagrams, load tests and real-world examples: 21 core patterns and case studies plus 54 lessons in seven sections (patterns, caching layers, databases, architectures, messaging, scalability and 10 full systems) | lesson, or section then lesson (each uses the language that fits it) |
 | [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 (TypeORM on sql.js, PostgreSQL, MySQL, Oracle or SQL Server) | framework, then version |
 | [`java/`](java/) | What every Java release added, Java 8 to 26: one folder per version, one package per feature, previews marked | version (`java-8` … `java-26`) |
 | [`java/jdbc/`](java/jdbc/) | Plain-Java JDBC in ten lessons (DriverManager to HikariCP, transactions, batches, stored procedures, errors) on H2 by default and on PostgreSQL, MySQL, Oracle and SQL Server with `DB=` | lesson |
@@ -139,7 +139,7 @@ tutorials/
 │   ├── web-crawler/  (Go)           chat-app/  (Node.js)        file-storage/  (Node.js)
 │   ├── video-streaming/  (Node.js)  ride-sharing/  (Java)       payment-system/  (Java)
 │   ├── patterns/<lesson>/           10 lessons: saga, transactional-outbox, circuit-breaker, retry-backoff, ...
-│   ├── caching-layers/<lesson>/     5 lessons: cdn-edge-cache, write-policies, multi-level-cache, ...
+│   ├── caching-layers/<lesson>/     10 lessons: cdn-edge-cache, write-policies, multi-level-cache, ...
 │   ├── databases/<lesson>/          5 lessons: replication-read-replicas, sql-vs-nosql, ...
 │   ├── architectures/<lesson>/      5 lessons: event-driven, microservices-vs-modular-monolith, ...
 │   ├── messaging/<lesson>/          5 lessons: kafka-partitions-consumer-groups, rabbitmq-routing, ...

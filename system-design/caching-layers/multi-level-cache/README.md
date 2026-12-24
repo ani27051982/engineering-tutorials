@@ -823,6 +823,7 @@ service's clock, and the real load run checks counts, not speed.
 
 ## Further reading
 
+* Next lesson here: [Cost-aware eviction](../cost-aware-eviction/README.md), eviction that weighs cost and size, SIEVE and S3-FIFO.
 * Gil Einziger, Roy Friedman and Ben Manes, "TinyLFU: A Highly Efficient
   Cache Admission Policy" (ACM Transactions on Storage, 2017), and the
   [Caffeine wiki on its efficiency](https://github.com/ben-manes/caffeine/wiki/Efficiency).

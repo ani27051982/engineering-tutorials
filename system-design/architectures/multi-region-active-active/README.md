@@ -991,6 +991,7 @@ counts and outcomes, not speed.
 
 ## Further reading
 
+* Next lesson here: [Cross-region cache](../../caching-layers/cross-region-cache/README.md), the cache in front of each region's replica.
 * Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Key-value
   Store" (SOSP 2007).
 * James C. Corbett et al., "Spanner: Google's Globally-Distributed

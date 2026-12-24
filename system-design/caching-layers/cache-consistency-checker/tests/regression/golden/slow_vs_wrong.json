@@ -1,0 +1,228 @@
+{
+  "ages": [
+    {
+      "age_min": 1.0,
+      "bound": "measured",
+      "nines": 0.3,
+      "samples": 4,
+      "unknown": 0,
+      "wrong": 2
+    },
+    {
+      "age_min": 5.0,
+      "bound": "measured",
+      "nines": 0.6,
+      "samples": 4,
+      "unknown": 0,
+      "wrong": 1
+    },
+    {
+      "age_min": 10.0,
+      "bound": "measured",
+      "nines": 0.6,
+      "samples": 4,
+      "unknown": 0,
+      "wrong": 1
+    }
+  ],
+  "look_ages_s": [
+    5.0,
+    10.0,
+    20.0,
+    40.0,
+    60.0,
+    80.0,
+    160.0,
+    300.0,
+    320.0,
+    600.0
+  ],
+  "replicas": [
+    {
+      "cause": null,
+      "cleared_s": null,
+      "kind": null,
+      "looks": [
+        {
+          "age_s": 5.0,
+          "processed": true,
+          "state": "miss",
+          "version": null
+        }
+      ],
+      "replica": "healthy",
+      "wrong_at_min": []
+    },
+    {
+      "cause": null,
+      "cleared_s": null,
+      "kind": null,
+      "looks": [
+        {
+          "age_s": 5.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 10.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 20.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 40.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 60.0,
+          "processed": true,
+          "state": "miss",
+          "version": null
+        }
+      ],
+      "replica": "late-40s",
+      "wrong_at_min": []
+    },
+    {
+      "cause": "delivery_late",
+      "cleared_s": 300.0,
+      "kind": "late",
+      "looks": [
+        {
+          "age_s": 5.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 10.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 20.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 40.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 60.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 80.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 160.0,
+          "processed": false,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 300.0,
+          "processed": true,
+          "state": "miss",
+          "version": null
+        }
+      ],
+      "replica": "late-3min",
+      "wrong_at_min": [
+        1.0
+      ]
+    },
+    {
+      "cause": "lost_delete",
+      "cleared_s": null,
+      "kind": "lost",
+      "looks": [
+        {
+          "age_s": 5.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 10.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 20.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 40.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 60.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 80.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 160.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 300.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 320.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        },
+        {
+          "age_s": 600.0,
+          "processed": true,
+          "state": "hit",
+          "version": 3
+        }
+      ],
+      "replica": "lost",
+      "wrong_at_min": [
+        1.0,
+        5.0,
+        10.0
+      ]
+    }
+  ]
+}

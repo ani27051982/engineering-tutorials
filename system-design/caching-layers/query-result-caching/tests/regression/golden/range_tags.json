@@ -1,0 +1,221 @@
+{
+  "arrivals": {
+    "tags": {
+      "shoes, 3 cheapest": {
+        "answer": [
+          "1:2000",
+          "2:3500",
+          "3:4200"
+        ],
+        "rowIds": [
+          1,
+          2,
+          3
+        ],
+        "priceRange": [
+          0,
+          4200
+        ],
+        "boundary": 3
+      },
+      "shoes, 40.00 to 80.00": {
+        "answer": [
+          "3:4200",
+          "4:5600",
+          "5:7000"
+        ],
+        "rowIds": [
+          3,
+          4,
+          5
+        ],
+        "priceRange": [
+          4000,
+          8000
+        ],
+        "boundary": null
+      },
+      "shoes, count in stock": {
+        "answer": 5,
+        "rowIds": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "priceRange": [
+          0,
+          1048575
+        ],
+        "boundary": null
+      },
+      "bags, best rated 2": {
+        "answer": [
+          "8:4000",
+          "7:1500"
+        ],
+        "rowIds": [
+          8,
+          7
+        ],
+        "priceRange": [
+          0,
+          1048575
+        ],
+        "boundary": 7
+      }
+    },
+    "steps": [
+      {
+        "write": "new product 13: shoes, 25.00, in stock",
+        "cleared": [
+          "shoes, 3 cheapest",
+          "shoes, count in stock"
+        ],
+        "wrong": []
+      },
+      {
+        "write": "product 6: price 99.00 -> 60.00, enters 40.00 to 80.00",
+        "cleared": [
+          "shoes, 40.00 to 80.00"
+        ],
+        "wrong": []
+      },
+      {
+        "write": "product 7: rating 330 -> 495, enters the best rated bags",
+        "cleared": [
+          "bags, best rated 2"
+        ],
+        "wrong": []
+      },
+      {
+        "write": "product 10: moves from mugs to shoes",
+        "cleared": [
+          "shoes, 3 cheapest",
+          "shoes, count in stock"
+        ],
+        "wrong": []
+      }
+    ],
+    "dbQueries": 10
+  },
+  "leaving": {
+    "tags": {
+      "shoes, 3 cheapest": {
+        "answer": [
+          "1:2000",
+          "2:3500",
+          "3:4200"
+        ],
+        "rowIds": [
+          1,
+          2,
+          3
+        ],
+        "priceRange": [
+          0,
+          4200
+        ],
+        "boundary": 3
+      },
+      "shoes, 40.00 to 80.00": {
+        "answer": [
+          "3:4200",
+          "4:5600",
+          "5:7000"
+        ],
+        "rowIds": [
+          3,
+          4,
+          5
+        ],
+        "priceRange": [
+          4000,
+          8000
+        ],
+        "boundary": null
+      },
+      "shoes, count in stock": {
+        "answer": 5,
+        "rowIds": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "priceRange": [
+          0,
+          1048575
+        ],
+        "boundary": null
+      },
+      "bags, best rated 2": {
+        "answer": [
+          "8:4000",
+          "7:1500"
+        ],
+        "rowIds": [
+          8,
+          7
+        ],
+        "priceRange": [
+          0,
+          1048575
+        ],
+        "boundary": 7
+      }
+    },
+    "steps": [
+      {
+        "write": "product 4: price 56.00 -> 95.00, leaves 40.00 to 80.00",
+        "cleared": [
+          "shoes, 40.00 to 80.00"
+        ],
+        "wrong": []
+      },
+      {
+        "write": "product 1: deleted, the 4th cheapest moves up",
+        "cleared": [
+          "shoes, 3 cheapest",
+          "shoes, count in stock"
+        ],
+        "wrong": []
+      },
+      {
+        "write": "product 6: price 99.00 -> 98.00, after the boundary of the 3 cheapest",
+        "cleared": [],
+        "wrong": []
+      },
+      {
+        "write": "product 5: moves from shoes to bags",
+        "cleared": [
+          "shoes, 3 cheapest",
+          "shoes, 40.00 to 80.00",
+          "shoes, count in stock",
+          "bags, best rated 2"
+        ],
+        "wrong": []
+      }
+    ],
+    "dbQueries": 11
+  },
+  "halfBlind": [
+    {
+      "images": "new image only",
+      "writes": 200,
+      "wrongAnswers": 572
+    },
+    {
+      "images": "old image only",
+      "writes": 200,
+      "wrongAnswers": 491
+    },
+    {
+      "images": "both images",
+      "writes": 200,
+      "wrongAnswers": 0
+    }
+  ]
+}

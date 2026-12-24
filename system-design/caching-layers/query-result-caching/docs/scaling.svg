@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1275" viewBox="0 0 1800 1275" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Running a query cache at scale">
+<title>Running a query cache at scale</title>
+<rect x="0" y="0" width="1800" height="1275" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Running a query cache at scale</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">The strategies under load, a write burst, the cost of matching, several cache nodes, and the plan.</text>
+<rect x="20" y="130" width="1170" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">1. The same traffic against every strategy (load_test.json)</text>
+<text x="40" y="183" font-size="14" fill="#4b5563" xml:space="preserve">29,689 reads, 1,216 writes, 443 distinct queries, feed delay 20 ms, virtual clock; wrong = out of date for more than 100 ms</text>
+<text x="40" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">configuration</text>
+<text x="310" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hit %</text>
+<text x="400" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">wrong answers</text>
+<text x="550" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">worst age, ms</text>
+<text x="690" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">database queries</text>
+<text x="855" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">needless reloads</text>
+<text x="1015" y="215" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">tested per write</text>
+<rect x="40" y="229" width="79.4" height="27" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="79.7" y="247" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no cache</text>
+<text x="310" y="247" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="400" y="247" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="247" font-size="15" fill="#1f2937" xml:space="preserve">43.6</text>
+<text x="690" y="247" font-size="15" fill="#1f2937" xml:space="preserve">29,689</text>
+<text x="855" y="247" font-size="15" fill="#1f2937" xml:space="preserve">27,622</text>
+<text x="1015" y="247" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="260" width="113.2" height="27" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="96.6" y="278" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL only, 10 s</text>
+<text x="310" y="278" font-size="15" fill="#1f2937" xml:space="preserve">95.6</text>
+<text x="400" y="278" font-size="15" fill="#1f2937" xml:space="preserve">14,325</text>
+<text x="550" y="278" font-size="15" fill="#1f2937" xml:space="preserve">9,917.9</text>
+<text x="690" y="278" font-size="15" fill="#1f2937" xml:space="preserve">1,282</text>
+<text x="855" y="278" font-size="15" fill="#1f2937" xml:space="preserve">381</text>
+<text x="1015" y="278" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="291" width="104.3" height="27" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="92.1" y="309" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">TTL only, 1 s</text>
+<text x="310" y="309" font-size="15" fill="#1f2937" xml:space="preserve">76.3</text>
+<text x="400" y="309" font-size="15" fill="#1f2937" xml:space="preserve">2,750</text>
+<text x="550" y="309" font-size="15" fill="#1f2937" xml:space="preserve">1,027</text>
+<text x="690" y="309" font-size="15" fill="#1f2937" xml:space="preserve">6,907</text>
+<text x="855" y="309" font-size="15" fill="#1f2937" xml:space="preserve">5,232</text>
+<text x="1015" y="309" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="322" width="76.2" height="27" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="78.1" y="340" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">row tags</text>
+<text x="310" y="340" font-size="15" fill="#1f2937" xml:space="preserve">89</text>
+<text x="400" y="340" font-size="15" fill="#1f2937" xml:space="preserve">4,005</text>
+<text x="550" y="340" font-size="15" fill="#1f2937" xml:space="preserve">9,766</text>
+<text x="690" y="340" font-size="15" fill="#1f2937" xml:space="preserve">3,114</text>
+<text x="855" y="340" font-size="15" fill="#1f2937" xml:space="preserve">1,354</text>
+<text x="1015" y="340" font-size="15" fill="#1f2937" xml:space="preserve">1.8</text>
+<rect x="40" y="353" width="119.7" height="27" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="99.8" y="371" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">group versions</text>
+<text x="310" y="371" font-size="15" fill="#1f2937" xml:space="preserve">62.8</text>
+<text x="400" y="371" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="371" font-size="15" fill="#1f2937" xml:space="preserve">43.6</text>
+<text x="690" y="371" font-size="15" fill="#1f2937" xml:space="preserve">10,677</text>
+<text x="855" y="371" font-size="15" fill="#1f2937" xml:space="preserve">8,628</text>
+<text x="1015" y="371" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="384" width="132.8" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="106.4" y="402" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">range tags, scan</text>
+<text x="310" y="402" font-size="15" fill="#1f2937" xml:space="preserve">90.9</text>
+<text x="400" y="402" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="402" font-size="15" fill="#1f2937" xml:space="preserve">43.6</text>
+<text x="690" y="402" font-size="15" fill="#1f2937" xml:space="preserve">2,565</text>
+<text x="855" y="402" font-size="15" fill="#1f2937" xml:space="preserve">533</text>
+<text x="1015" y="402" font-size="15" fill="#1f2937" xml:space="preserve">249.6</text>
+<rect x="40" y="415" width="138.6" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="109.3" y="433" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">range tags, index</text>
+<text x="310" y="433" font-size="15" fill="#1f2937" xml:space="preserve">90.9</text>
+<text x="400" y="433" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="433" font-size="15" fill="#1f2937" xml:space="preserve">43.6</text>
+<text x="690" y="433" font-size="15" fill="#1f2937" xml:space="preserve">2,565</text>
+<text x="855" y="433" font-size="15" fill="#1f2937" xml:space="preserve">533</text>
+<text x="1015" y="433" font-size="15" fill="#1f2937" xml:space="preserve">5.6</text>
+<rect x="40" y="446" width="146.8" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="113.4" y="464" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">range tags, no TTL</text>
+<text x="310" y="464" font-size="15" fill="#1f2937" xml:space="preserve">92.6</text>
+<text x="400" y="464" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="464" font-size="15" fill="#1f2937" xml:space="preserve">43.6</text>
+<text x="690" y="464" font-size="15" fill="#1f2937" xml:space="preserve">2,089</text>
+<text x="855" y="464" font-size="15" fill="#1f2937" xml:space="preserve">57</text>
+<text x="1015" y="464" font-size="15" fill="#1f2937" xml:space="preserve">5.6</text>
+<rect x="40" y="477" width="203" height="27" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="141.5" y="495" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">range tags, no store check</text>
+<text x="310" y="495" font-size="15" fill="#1f2937" xml:space="preserve">91</text>
+<text x="400" y="495" font-size="15" fill="#1f2937" xml:space="preserve">9</text>
+<text x="550" y="495" font-size="15" fill="#1f2937" xml:space="preserve">227.9</text>
+<text x="690" y="495" font-size="15" fill="#1f2937" xml:space="preserve">2,554</text>
+<text x="855" y="495" font-size="15" fill="#1f2937" xml:space="preserve">533</text>
+<text x="1015" y="495" font-size="15" fill="#1f2937" xml:space="preserve">5.6</text>
+<rect x="40" y="508" width="164.3" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="122.2" y="526" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">in place, headroom 0</text>
+<text x="310" y="526" font-size="15" fill="#1f2937" xml:space="preserve">94.9</text>
+<text x="400" y="526" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="526" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="690" y="526" font-size="15" fill="#1f2937" xml:space="preserve">1,505</text>
+<text x="855" y="526" font-size="15" fill="#1f2937" xml:space="preserve">418</text>
+<text x="1015" y="526" font-size="15" fill="#1f2937" xml:space="preserve">6.3</text>
+<rect x="40" y="539" width="164.3" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="122.2" y="557" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">in place, headroom 5</text>
+<text x="310" y="557" font-size="15" fill="#1f2937" xml:space="preserve">95.2</text>
+<text x="400" y="557" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="550" y="557" font-size="15" fill="#1f2937" xml:space="preserve">20</text>
+<text x="690" y="557" font-size="15" fill="#1f2937" xml:space="preserve">1,399</text>
+<text x="855" y="557" font-size="15" fill="#1f2937" xml:space="preserve">396</text>
+<text x="1015" y="557" font-size="15" fill="#1f2937" xml:space="preserve">6.4</text>
+<text x="40" y="590" font-size="15" fill="#4b5563" xml:space="preserve">A needless reload returned the same answer as the load before it. In place needs about as few queries as a 10 s TTL.</text>
+<rect x="1210" y="130" width="570" height="480" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1228" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. A burst of writes (write_burst.json)</text>
+<text x="1230" y="183" font-size="14" fill="#4b5563" xml:space="preserve">400 writes and 2,000 reads a second on one category for 2 s; 8 database</text>
+<text x="1230" y="202" font-size="14" fill="#4b5563" xml:space="preserve">connections.</text>
+<text x="1230" y="230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">drop at once, every reader queries</text>
+<rect x="1230" y="241" width="330" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1568" y="256.5" font-size="14" fill="#4b5563" xml:space="preserve">1,489 queries</text>
+<text x="1230" y="283" font-size="14" fill="#4b5563" xml:space="preserve">queue 482, connections 8, p99 632 ms, oldest answer 11.8 ms</text>
+<text x="1230" y="328" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">drop at once, coalesced and capped</text>
+<rect x="1230" y="339" width="144.3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1382.3" y="354.5" font-size="14" fill="#4b5563" xml:space="preserve">651 queries</text>
+<text x="1230" y="381" font-size="14" fill="#4b5563" xml:space="preserve">queue 0, connections 4, p99 23.6 ms, oldest answer 11.8 ms</text>
+<text x="1230" y="426" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">serve stale 250 ms, coalesced and capped</text>
+<rect x="1230" y="437" width="72.7" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1310.7" y="452.5" font-size="14" fill="#4b5563" xml:space="preserve">328 queries</text>
+<text x="1230" y="479" font-size="14" fill="#4b5563" xml:space="preserve">queue 0, connections 4, p99 0 ms, oldest answer 238 ms</text>
+<text x="1230" y="527" font-size="14" fill="#4b5563" xml:space="preserve">One second after the burst all three had 0 wrong answers. The third trades</text>
+<text x="1230" y="546" font-size="14" fill="#4b5563" xml:space="preserve">a bounded delay for a calm database.</text>
+<rect x="20" y="630" width="870" height="330" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="658" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Finding the affected results (scaling.json)</text>
+<text x="40" y="688" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cached queries</text>
+<text x="210" y="688" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">index, per write</text>
+<text x="490" y="688" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">scan, per write</text>
+<text x="690" y="688" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">really affected</text>
+<rect x="40" y="709" width="42.7" height="27" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="61.4" y="727" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100</text>
+<text x="210" y="727" font-size="15" fill="#1f2937" xml:space="preserve">37.7 nodes + 0.1 entries</text>
+<text x="490" y="727" font-size="15" fill="#1f2937" xml:space="preserve">100 entries</text>
+<text x="690" y="727" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<rect x="40" y="747" width="56.1" height="27" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="68" y="765" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,000</text>
+<text x="210" y="765" font-size="15" fill="#1f2937" xml:space="preserve">37.7 nodes + 0.9 entries</text>
+<text x="490" y="765" font-size="15" fill="#1f2937" xml:space="preserve">1,000 entries</text>
+<text x="690" y="765" font-size="15" fill="#1f2937" xml:space="preserve">0.5</text>
+<rect x="40" y="785" width="65" height="27" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="72.5" y="803" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,000</text>
+<text x="210" y="803" font-size="15" fill="#1f2937" xml:space="preserve">37.7 nodes + 8.1 entries</text>
+<text x="490" y="803" font-size="15" fill="#1f2937" xml:space="preserve">10,000 entries</text>
+<text x="690" y="803" font-size="15" fill="#1f2937" xml:space="preserve">4.5</text>
+<rect x="40" y="823" width="65" height="27" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="72.5" y="841" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">50,000</text>
+<text x="210" y="841" font-size="15" fill="#1f2937" xml:space="preserve">37.7 nodes + 41.4 entries</text>
+<text x="490" y="841" font-size="15" fill="#1f2937" xml:space="preserve">50,000 entries</text>
+<text x="690" y="841" font-size="15" fill="#1f2937" xml:space="preserve">23.2</text>
+<text x="40" y="883" font-size="15" fill="#4b5563" xml:space="preserve">The index is a segment tree over prices, one per category. Its cost grows with the ranges that hold the price,</text>
+<text x="40" y="904" font-size="15" fill="#4b5563" xml:space="preserve">not with the size of the cache.</text>
+<rect x="910" y="630" width="870" height="330" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="658" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Results on 8 cache nodes (scaling.json)</text>
+<text x="930" y="686" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hash of the query: 8 feed messages per write</text>
+<rect x="930" y="729" width="60" height="21" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="960" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">17.5%</text>
+<rect x="1034" y="732" width="60" height="18" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1064" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15%</text>
+<rect x="1138" y="735.7" width="60" height="14.3" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1168" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">11.9%</text>
+<rect x="1242" y="740.3" width="60" height="9.7" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1272" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.1%</text>
+<rect x="1346" y="736" width="60" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1376" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">11.7%</text>
+<rect x="1450" y="736.9" width="60" height="13.1" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1480" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10.9%</text>
+<rect x="1554" y="736" width="60" height="14" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1584" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">11.7%</text>
+<rect x="1658" y="734.2" width="60" height="15.8" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1688" y="767" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">13.2%</text>
+<text x="930" y="802" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">hash of the category: 2 feed messages per write</text>
+<rect x="930" y="818.5" width="60" height="47.5" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="960" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">39.6%</text>
+<rect x="1034" y="861.9" width="60" height="4.1" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1064" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">3.4%</text>
+<rect x="1138" y="830" width="60" height="36" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1168" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30%</text>
+<rect x="1242" y="855.9" width="60" height="10.1" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1272" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.4%</text>
+<rect x="1346" y="862.2" width="60" height="3.8" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1376" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">3.2%</text>
+<rect x="1450" y="855.8" width="60" height="10.2" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1480" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">8.5%</text>
+<rect x="1554" y="866" width="60" height="0" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1584" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0%</text>
+<rect x="1658" y="857.7" width="60" height="8.3" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1688" y="883" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">6.9%</text>
+<text x="930" y="918" font-size="15" fill="#4b5563" xml:space="preserve">Reads per node. Placing by category lets a write reach only the owners of its old and new category and of the</text>
+<text x="930" y="938" font-size="15" fill="#4b5563" xml:space="preserve">front page. A popular category then makes a hot node.</text>
+<rect x="20" y="980" width="1760" height="210" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1008" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">5. Capacity (capacity.json)</text>
+<text x="40" y="1033" font-size="14" fill="#4b5563" xml:space="preserve">200 categories with 2,500 cached results each at 1x; 90.9% hit ratio and matching cost as measured; the shop grows by adding categories.</text>
+<text x="40" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">scale</text>
+<text x="150" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">reads/s</text>
+<text x="300" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">writes/s</text>
+<text x="430" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">cache nodes</text>
+<text x="560" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">memory</text>
+<text x="680" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">replicas: none / groups / ranges</text>
+<text x="980" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">matching cores</text>
+<text x="1150" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">messages/s, by query</text>
+<text x="1370" y="1065" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">messages/s, by category</text>
+<rect x="40" y="1080" width="33.2" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="56.6" y="1098" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1x</text>
+<text x="150" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">50,000</text>
+<text x="300" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">2,000</text>
+<text x="430" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="560" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">1 GB</text>
+<text x="680" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">10 / 4 / 1</text>
+<text x="980" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">0.1</text>
+<text x="1150" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">4,000</text>
+<text x="1370" y="1098" font-size="15" fill="#1f2937" xml:space="preserve">4,000</text>
+<rect x="40" y="1112" width="42.1" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="61" y="1130" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10x</text>
+<text x="150" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">500,000</text>
+<text x="300" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">20,000</text>
+<text x="430" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">13</text>
+<text x="560" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">10 GB</text>
+<text x="680" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">100 / 38 / 10</text>
+<text x="980" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">0.4</text>
+<text x="1150" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">260,000</text>
+<text x="1370" y="1130" font-size="15" fill="#1f2937" xml:space="preserve">60,000</text>
+<rect x="40" y="1144" width="51" height="27" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="65.5" y="1162" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100x</text>
+<text x="150" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">5,000,000</text>
+<text x="300" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">200,000</text>
+<text x="430" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">125</text>
+<text x="560" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">100 GB</text>
+<text x="680" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">1,000 / 372 / 91</text>
+<text x="980" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">3.2</text>
+<text x="1150" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">25,000,000</text>
+<text x="1370" y="1162" font-size="15" fill="#1f2937" xml:space="preserve">600,000</text>
+<rect x="20" y="1211" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1241" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1224" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">right and cheap</text>
+<rect x="354.9" y="1224" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="396.9" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">right, at a cost</text>
+<rect x="558.5" y="1224" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="600.5" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">wrong answers or overload</text>
+<rect x="874.7" y="1224" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="916.7" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">matching</text>
+<rect x="1031.5" y="1224" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1073.5" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">node share</text>
+<rect x="1204" y="1224" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1246" y="1241" font-size="18" fill="#4b5563" xml:space="preserve">simulation</text>
+</svg>

@@ -1,0 +1,1046 @@
+{
+  "results": [
+    {
+      "name": "no staleness limit",
+      "mode": "both",
+      "lag_ms": 200,
+      "reads": 61019,
+      "writes": 1321,
+      "stale_reads": 10936,
+      "stale_pct": 17.922,
+      "own_reads": 1274,
+      "own_stale_reads": 0,
+      "own_stale_pct": 0,
+      "own_stale_after_moving": 0,
+      "stuck_reads": 0,
+      "last_stuck_read_s": 0,
+      "hit_pct": 82.019,
+      "far_reads": 842,
+      "far_pct": 1.38,
+      "needless_far_reads": 48,
+      "waited_for_replica": 0,
+      "p50_ms": 1,
+      "p99_ms": 86,
+      "refused_reads": 0,
+      "refused_writes": 489,
+      "markers_peak": 10,
+      "markers_lost": 0,
+      "caught_up_s": 40.47,
+      "wrong_entries_at_end": 0,
+      "series": [
+        {
+          "stale": 12,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 16,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 27,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 34,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 34,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 45,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 38,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 41,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 31,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 7,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 26,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 21,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 19,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 33,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 42,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 46,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 33,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 31,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 100,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 18
+        },
+        {
+          "stale": 193,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 25
+        },
+        {
+          "stale": 216,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 22
+        },
+        {
+          "stale": 259,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 17
+        },
+        {
+          "stale": 230,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 12
+        },
+        {
+          "stale": 258,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 9
+        },
+        {
+          "stale": 257,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 9
+        },
+        {
+          "stale": 238,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 19
+        },
+        {
+          "stale": 320,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 15
+        },
+        {
+          "stale": 293,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 19
+        },
+        {
+          "stale": 286,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 11
+        },
+        {
+          "stale": 296,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 14
+        },
+        {
+          "stale": 308,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 14
+        },
+        {
+          "stale": 318,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 15
+        },
+        {
+          "stale": 303,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 13
+        },
+        {
+          "stale": 333,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 19
+        },
+        {
+          "stale": 328,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 16
+        },
+        {
+          "stale": 346,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 12
+        },
+        {
+          "stale": 380,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 13
+        },
+        {
+          "stale": 383,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 15
+        },
+        {
+          "stale": 437,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 18
+        },
+        {
+          "stale": 365,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 16
+        },
+        {
+          "stale": 386,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 10
+        },
+        {
+          "stale": 430,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 10
+        },
+        {
+          "stale": 447,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 21
+        },
+        {
+          "stale": 417,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 17
+        },
+        {
+          "stale": 473,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 16
+        },
+        {
+          "stale": 416,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 13
+        },
+        {
+          "stale": 438,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 17
+        },
+        {
+          "stale": 402,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 16
+        },
+        {
+          "stale": 218,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 26
+        },
+        {
+          "stale": 23,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 27,
+          "refused_reads": 0,
+          "refused_writes": 2
+        },
+        {
+          "stale": 62,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 38,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 30,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 21,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 49,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 29,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 9,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 10,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 25,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 33,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 7,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 19,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 25,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 37,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 54,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 21,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 40,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 38,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 23,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 14,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 38,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 29,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 27,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 18,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 30,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 26,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 11,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 24,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 26,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 16,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 30,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 23,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 48,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 56,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 36,
+          "refused_reads": 0,
+          "refused_writes": 0
+        }
+      ]
+    },
+    {
+      "name": "staleness limit 15 s",
+      "mode": "both",
+      "lag_ms": 200,
+      "reads": 45711,
+      "writes": 1324,
+      "stale_reads": 4805,
+      "stale_pct": 10.512,
+      "own_reads": 1316,
+      "own_stale_reads": 0,
+      "own_stale_pct": 0,
+      "own_stale_after_moving": 0,
+      "stuck_reads": 0,
+      "last_stuck_read_s": 0,
+      "hit_pct": 81.674,
+      "far_reads": 885,
+      "far_pct": 1.449,
+      "needless_far_reads": 53,
+      "waited_for_replica": 0,
+      "p50_ms": 1,
+      "p99_ms": 86,
+      "refused_reads": 15354,
+      "refused_writes": 486,
+      "markers_peak": 10,
+      "markers_lost": 0,
+      "caught_up_s": 40.47,
+      "wrong_entries_at_end": 0,
+      "series": [
+        {
+          "stale": 12,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 16,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 27,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 34,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 34,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 45,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 38,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 41,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 31,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 7,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 26,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 21,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 19,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 33,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 42,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 46,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 33,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 31,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 100,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 18
+        },
+        {
+          "stale": 193,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 25
+        },
+        {
+          "stale": 216,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 22
+        },
+        {
+          "stale": 259,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 17
+        },
+        {
+          "stale": 230,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 12
+        },
+        {
+          "stale": 258,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 9
+        },
+        {
+          "stale": 257,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 9
+        },
+        {
+          "stale": 238,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 19
+        },
+        {
+          "stale": 320,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 15
+        },
+        {
+          "stale": 293,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 19
+        },
+        {
+          "stale": 286,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 11
+        },
+        {
+          "stale": 296,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 14
+        },
+        {
+          "stale": 308,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 14
+        },
+        {
+          "stale": 318,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 0,
+          "refused_writes": 15
+        },
+        {
+          "stale": 242,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 190,
+          "refused_writes": 13
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 988,
+          "refused_writes": 19
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 992,
+          "refused_writes": 16
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 995,
+          "refused_writes": 12
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 972,
+          "refused_writes": 13
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 1008,
+          "refused_writes": 15
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 1051,
+          "refused_writes": 18
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 914,
+          "refused_writes": 16
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 931,
+          "refused_writes": 10
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 992,
+          "refused_writes": 10
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 1014,
+          "refused_writes": 21
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 992,
+          "refused_writes": 17
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 1006,
+          "refused_writes": 16
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 981,
+          "refused_writes": 13
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 1037,
+          "refused_writes": 17
+        },
+        {
+          "stale": 0,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 0,
+          "refused_reads": 920,
+          "refused_writes": 16
+        },
+        {
+          "stale": 57,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 2,
+          "refused_reads": 371,
+          "refused_writes": 25
+        },
+        {
+          "stale": 29,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 28,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 46,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 43,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 67,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 33,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 32,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 31,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 7,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 17,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 6,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 37,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 17,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 36,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 30,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 20,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 26,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 37,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 74,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 40,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 26,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 14,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 22,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 33,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 39,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 14,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 22,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 50,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 13,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 20,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 39,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 32,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 50,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 15,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 53,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 33,
+          "refused_reads": 0,
+          "refused_writes": 0
+        },
+        {
+          "stale": 48,
+          "own_stale": 0,
+          "stuck": 0,
+          "far_reads": 38,
+          "refused_reads": 0,
+          "refused_writes": 0
+        }
+      ]
+    }
+  ],
+  "timeline_s": {
+    "connected": 40,
+    "cut_off": 10,
+    "staleness_limit": 15
+  },
+  "workload": {
+    "cache_ms": 1,
+    "db_ms": 5,
+    "duration_s": 60,
+    "key_popularity": "Zipf s = 0.9",
+    "keys": 5000,
+    "reads_per_s_per_region": 1000,
+    "remote_regions": [
+      "eu-west"
+    ],
+    "rtt_ms": {
+      "eu-west": 80
+    },
+    "ttl_s": 20,
+    "users_per_region": 2000,
+    "writes_per_s": 30
+  }
+}

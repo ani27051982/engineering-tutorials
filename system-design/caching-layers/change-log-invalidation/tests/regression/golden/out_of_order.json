@@ -1,0 +1,52 @@
+{
+  "slowFill" : {
+    "versions" : {
+      "events" : [ "reader misses and reads v1 at version 2; the answer is slow", "a writer commits v2 at version 3", "the delete for version 3 arrives", "the reader's fill arrives: refused" ],
+      "nextRead" : "v2",
+      "from" : "DATABASE",
+      "staleKeys" : [ ]
+    },
+    "noVersions" : {
+      "events" : [ "reader misses and reads v1 at version 2; the answer is slow", "a writer commits v2 at version 3", "the delete for version 3 arrives", "the reader's fill arrives: accepted" ],
+      "nextRead" : "v1",
+      "from" : "CACHE",
+      "staleKeys" : [ "item:p1" ]
+    }
+  },
+  "twoLogPartitions" : {
+    "versions" : {
+      "partitions" : [ 0, 1 ],
+      "events" : [ "p1 changes at version 3", "a reader reads the list at version 3", "p3 changes at version 4", "the delete for version 4 arrives first, then the one for version 3", "the reader's fill arrives: refused" ],
+      "cached" : "null",
+      "database" : "p1=v2,p3=v2",
+      "staleKeys" : [ ]
+    },
+    "noVersions" : {
+      "partitions" : [ 0, 1 ],
+      "events" : [ "p1 changes at version 3", "a reader reads the list at version 3", "p3 changes at version 4", "the delete for version 4 arrives first, then the one for version 3", "the reader's fill arrives: accepted" ],
+      "cached" : "p1=v2,p3=v1",
+      "database" : "p1=v2,p3=v2",
+      "staleKeys" : [ "category:shoes" ]
+    }
+  },
+  "repeatedDelete" : {
+    "versions" : {
+      "secondDelete" : "KEPT_NEWER",
+      "nextReadFrom" : "CACHE",
+      "extraDatabaseReads" : 0
+    },
+    "noVersions" : {
+      "secondDelete" : "REMOVED",
+      "nextReadFrom" : "DATABASE",
+      "extraDatabaseReads" : 1
+    }
+  },
+  "fillAfterTheTombstoneIsGone" : {
+    "tombstoneTtlMs" : 10000,
+    "fillArrivesAfterMs" : 11000,
+    "tombstonesLeft" : 0,
+    "floor" : 3,
+    "fillVersion" : 2,
+    "accepted" : false
+  }
+}

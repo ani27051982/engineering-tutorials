@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1810" viewBox="0 0 1800 1810" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cross-region cache at scale: lag, a lost marker node, a region cut off">
+<title>Cross-region cache at scale: lag, a lost marker node, a region cut off</title>
+<rect x="0" y="0" width="1800" height="1810" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cross-region cache at scale: lag, a lost marker node, a region cut off</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Virtual-clock simulations that drive the real region code; numbers read from caching-layers/cross-region-cache/tests/regression/golden/.</text>
+<rect x="20" y="140" width="1760" height="660" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Every protection as the replication lag grows (lag_simulation.json)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">eu-west and ap-south, 1,000 reads/s each, 30 writes/s in all regions together, 5,000 keys (Zipf s = 0.9), TTL 20 s, 30 s. Far reads are answered by us-east.</text>
+<text x="230" y="227" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">stale reads</text>
+<text x="620" y="227" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">writer sees an old value</text>
+<text x="1010" y="227" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">far reads</text>
+<text x="1400" y="227" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 latency</text>
+<text x="40" y="307" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 50 ms</text>
+<text x="160" y="260" font-size="14" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="230" y="246" width="12.9" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="250.9" y="259" font-size="13" fill="#4b5563" xml:space="preserve">1.61%</text>
+<rect x="620" y="246" width="3" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="631" y="259" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="246" width="3" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021" y="259" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1400" y="246" width="7.2" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1415.2" y="259" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="284" font-size="14" fill="#1f2937" xml:space="preserve">marker</text>
+<rect x="230" y="270" width="11.8" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="249.8" y="283" font-size="13" fill="#4b5563" xml:space="preserve">1.47%</text>
+<rect x="620" y="270" width="3" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="631" y="283" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="270" width="3" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1021" y="283" font-size="13" fill="#4b5563" xml:space="preserve">0.497%</text>
+<rect x="1400" y="270" width="7.2" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1415.2" y="283" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="308" font-size="14" fill="#1f2937" xml:space="preserve">token</text>
+<rect x="230" y="294" width="12.9" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="250.9" y="307" font-size="13" fill="#4b5563" xml:space="preserve">1.61%</text>
+<rect x="620" y="294" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="631" y="307" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="294" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1021" y="307" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1400" y="294" width="7.2" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1415.2" y="307" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="332" font-size="14" fill="#1f2937" xml:space="preserve">both</text>
+<rect x="230" y="318" width="11.8" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="249.8" y="331" font-size="13" fill="#4b5563" xml:space="preserve">1.47%</text>
+<rect x="620" y="318" width="3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="631" y="331" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="318" width="3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1021" y="331" font-size="13" fill="#4b5563" xml:space="preserve">0.497%</text>
+<rect x="1400" y="318" width="7.2" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1415.2" y="331" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="356" font-size="14" fill="#1f2937" xml:space="preserve">main</text>
+<rect x="230" y="342" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="241" y="355" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="620" y="342" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="631" y="355" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="342" width="240" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1258" y="355" font-size="13" fill="#4b5563" xml:space="preserve">100%</text>
+<rect x="1400" y="342" width="235.2" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1643.2" y="355" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="40" y="441" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 200 ms</text>
+<text x="160" y="394" font-size="14" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="230" y="380" width="52.7" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="290.7" y="393" font-size="13" fill="#4b5563" xml:space="preserve">6.58%</text>
+<rect x="620" y="380" width="67.1" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="695.1" y="393" font-size="13" fill="#4b5563" xml:space="preserve">28%</text>
+<rect x="1010" y="380" width="3" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021" y="393" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1400" y="380" width="7.2" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1415.2" y="393" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="418" font-size="14" fill="#1f2937" xml:space="preserve">marker</text>
+<rect x="230" y="404" width="33.8" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="271.8" y="417" font-size="13" fill="#4b5563" xml:space="preserve">4.22%</text>
+<rect x="620" y="404" width="11.3" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="639.3" y="417" font-size="13" fill="#4b5563" xml:space="preserve">4.72%</text>
+<rect x="1010" y="404" width="4.6" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1022.6" y="417" font-size="13" fill="#4b5563" xml:space="preserve">1.9%</text>
+<rect x="1400" y="404" width="235.2" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1643.2" y="417" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="442" font-size="14" fill="#1f2937" xml:space="preserve">token</text>
+<rect x="230" y="428" width="45.5" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="283.5" y="441" font-size="13" fill="#4b5563" xml:space="preserve">5.69%</text>
+<rect x="620" y="428" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="631" y="441" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="428" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1021" y="441" font-size="13" fill="#4b5563" xml:space="preserve">0.889%</text>
+<rect x="1400" y="428" width="7.2" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1415.2" y="441" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="466" font-size="14" fill="#1f2937" xml:space="preserve">both</text>
+<rect x="230" y="452" width="32.5" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="270.5" y="465" font-size="13" fill="#4b5563" xml:space="preserve">4.07%</text>
+<rect x="620" y="452" width="3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="631" y="465" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="452" width="5.2" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1023.2" y="465" font-size="13" fill="#4b5563" xml:space="preserve">2.15%</text>
+<rect x="1400" y="452" width="235.2" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1643.2" y="465" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="490" font-size="14" fill="#1f2937" xml:space="preserve">main</text>
+<rect x="230" y="476" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="241" y="489" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="620" y="476" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="631" y="489" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="476" width="240" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1258" y="489" font-size="13" fill="#4b5563" xml:space="preserve">100%</text>
+<rect x="1400" y="476" width="235.2" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1643.2" y="489" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="40" y="575" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 1 s</text>
+<text x="160" y="528" font-size="14" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="230" y="514" width="152.2" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="390.2" y="527" font-size="13" fill="#4b5563" xml:space="preserve">19%</text>
+<rect x="620" y="514" width="160.6" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="788.6" y="527" font-size="13" fill="#4b5563" xml:space="preserve">66.9%</text>
+<rect x="1010" y="514" width="3" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021" y="527" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1400" y="514" width="7.2" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1415.2" y="527" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="552" font-size="14" fill="#1f2937" xml:space="preserve">marker</text>
+<rect x="230" y="538" width="89.7" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="327.7" y="551" font-size="13" fill="#4b5563" xml:space="preserve">11.2%</text>
+<rect x="620" y="538" width="29.3" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="657.3" y="551" font-size="13" fill="#4b5563" xml:space="preserve">12.2%</text>
+<rect x="1010" y="538" width="6.1" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1024.1" y="551" font-size="13" fill="#4b5563" xml:space="preserve">2.53%</text>
+<rect x="1400" y="538" width="235.2" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1643.2" y="551" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="576" font-size="14" fill="#1f2937" xml:space="preserve">token</text>
+<rect x="230" y="562" width="93.9" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="331.9" y="575" font-size="13" fill="#4b5563" xml:space="preserve">11.7%</text>
+<rect x="620" y="562" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="631" y="575" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="562" width="7.8" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1025.8" y="575" font-size="13" fill="#4b5563" xml:space="preserve">3.27%</text>
+<rect x="1400" y="562" width="235.2" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1643.2" y="575" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="600" font-size="14" fill="#1f2937" xml:space="preserve">both</text>
+<rect x="230" y="586" width="70.5" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="308.5" y="599" font-size="13" fill="#4b5563" xml:space="preserve">8.81%</text>
+<rect x="620" y="586" width="3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="631" y="599" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="586" width="13.7" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1031.7" y="599" font-size="13" fill="#4b5563" xml:space="preserve">5.69%</text>
+<rect x="1400" y="586" width="235.2" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1643.2" y="599" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="624" font-size="14" fill="#1f2937" xml:space="preserve">main</text>
+<rect x="230" y="610" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="241" y="623" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="620" y="610" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="631" y="623" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="610" width="240" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1258" y="623" font-size="13" fill="#4b5563" xml:space="preserve">100%</text>
+<rect x="1400" y="610" width="235.2" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1643.2" y="623" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="40" y="709" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lag 5 s</text>
+<text x="160" y="662" font-size="14" fill="#1f2937" xml:space="preserve">none</text>
+<rect x="230" y="648" width="268" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="506" y="661" font-size="13" fill="#4b5563" xml:space="preserve">33.5%</text>
+<rect x="620" y="648" width="236.1" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="864.1" y="661" font-size="13" fill="#4b5563" xml:space="preserve">98.4%</text>
+<rect x="1010" y="648" width="3" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1021" y="661" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1400" y="648" width="7.2" height="17" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1415.2" y="661" font-size="13" fill="#4b5563" xml:space="preserve">6 ms</text>
+<text x="160" y="686" font-size="14" fill="#1f2937" xml:space="preserve">marker</text>
+<rect x="230" y="672" width="163" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="401" y="685" font-size="13" fill="#4b5563" xml:space="preserve">20.4%</text>
+<rect x="620" y="672" width="41.9" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="669.9" y="685" font-size="13" fill="#4b5563" xml:space="preserve">17.5%</text>
+<rect x="1010" y="672" width="6.1" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1024.1" y="685" font-size="13" fill="#4b5563" xml:space="preserve">2.52%</text>
+<rect x="1400" y="672" width="235.2" height="17" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1643.2" y="685" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="710" font-size="14" fill="#1f2937" xml:space="preserve">token</text>
+<rect x="230" y="696" width="87" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="325" y="709" font-size="13" fill="#4b5563" xml:space="preserve">10.9%</text>
+<rect x="620" y="696" width="3" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="631" y="709" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="696" width="49.8" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1067.8" y="709" font-size="13" fill="#4b5563" xml:space="preserve">20.8%</text>
+<rect x="1400" y="696" width="235.2" height="17" rx="5" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1643.2" y="709" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="734" font-size="14" fill="#1f2937" xml:space="preserve">both</text>
+<rect x="230" y="720" width="75.4" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="313.4" y="733" font-size="13" fill="#4b5563" xml:space="preserve">9.43%</text>
+<rect x="620" y="720" width="3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="631" y="733" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="720" width="54.3" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1072.3" y="733" font-size="13" fill="#4b5563" xml:space="preserve">22.6%</text>
+<rect x="1400" y="720" width="235.2" height="17" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1643.2" y="733" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<text x="160" y="758" font-size="14" fill="#1f2937" xml:space="preserve">main</text>
+<rect x="230" y="744" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="241" y="757" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="620" y="744" width="3" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="631" y="757" font-size="13" fill="#4b5563" xml:space="preserve">0%</text>
+<rect x="1010" y="744" width="240" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1258" y="757" font-size="13" fill="#4b5563" xml:space="preserve">100%</text>
+<rect x="1400" y="744" width="235.2" height="17" rx="5" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1643.2" y="757" font-size="13" fill="#4b5563" xml:space="preserve">196 ms</text>
+<rect x="20" y="820" width="1760" height="470" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="848" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. The marker node dies during a replication stall (marker_loss_simulation.json)</text>
+<text x="40" y="870" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Stale reads per second in eu-west</text>
+<polyline points="100,1245 1130,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,890 100,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1244" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="100,1143.6 1130,1143.6" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1148.6" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="100,1042.1 1130,1042.1" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1047.1" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<polyline points="100,940.7 1130,940.7" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="945.7" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">300</text>
+<text x="100" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="306" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="512" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="718" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<text x="924" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="1130" y="1263.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<polyline points="306,890 306,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="305" y="890" width="118.5" height="21" rx="6" fill="#ffffff"/>
+<text x="311" y="905" font-size="13" fill="#4b5563" xml:space="preserve">replication stalls</text>
+<polyline points="409,890 409,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="408" y="912" width="92.7" height="21" rx="6" fill="#ffffff"/>
+<text x="414" y="927" font-size="13" fill="#4b5563" xml:space="preserve">markers lost</text>
+<polyline points="615,890 615,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="614" y="890" width="140.1" height="21" rx="6" fill="#ffffff"/>
+<text x="620" y="905" font-size="13" fill="#4b5563" xml:space="preserve">replication resumes</text>
+<polyline points="841.6,890 841.6,1245" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="840.6" y="912" width="153.8" height="21" rx="6" fill="#ffffff"/>
+<text x="846.6" y="927" font-size="13" fill="#4b5563" xml:space="preserve">TTL (10 s) has passed</text>
+<polyline points="110.3,1211.5 130.9,1208.5 151.5,1210.5 172.1,1220.7 192.7,1218.6 213.3,1235.9 233.9,1232.8 254.5,1231.8 275.1,1215.6 295.7,1194.3 316.3,1161.8 336.9,1165.9 357.5,1139.5 378.1,1111.1 398.7,1076.6 419.3,1109.1 439.9,1096.9 460.5,1070.5 481.1,1113.1 501.7,1039.1 522.3,1062.4 542.9,983.3 563.5,954.9 584.1,970.1 604.7,1040.1 625.3,1133.4 645.9,1233.8 666.5,1205.4 687.1,1231.8 707.7,1235.9 728.3,1203.4 748.9,1213.6 769.5,1215.6 790.1,1205.4 810.7,1207.5 831.3,1233.8 851.9,1217.6 872.5,1220.7 893.1,1219.6 913.7,1227.8 934.3,1215.6 954.9,1220.7 975.5,1234.9 996.1,1223.7 1016.7,1217.6 1037.3,1207.5 1057.9,1217.6 1078.5,1216.6 1099.1,1234.9 1119.7,1194.3" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.3,1211.5 130.9,1208.5 151.5,1210.5 172.1,1220.7 192.7,1218.6 213.3,1235.9 233.9,1232.8 254.5,1231.8 275.1,1215.6 295.7,1194.3 316.3,1161.8 336.9,1165.9 357.5,1139.5 378.1,1111.1 398.7,1076.6 419.3,965.1 439.9,1020.8 460.5,1025.9 481.1,1076.6 501.7,1013.7 522.3,1029 542.9,950.9 563.5,926.5 584.1,938.7 604.7,1010.7 625.3,1123.3 645.9,1233.8 666.5,1205.4 687.1,1231.8 707.7,1235.9 728.3,1203.4 748.9,1213.6 769.5,1215.6 790.1,1205.4 810.7,1207.5 831.3,1233.8 851.9,1217.6 872.5,1220.7 893.1,1219.6 913.7,1227.8 934.3,1215.6 954.9,1220.7 975.5,1234.9 996.1,1223.7 1016.7,1217.6 1037.3,1207.5 1057.9,1217.6 1078.5,1216.6 1099.1,1234.9 1119.7,1194.3" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.3,1211.5 130.9,1208.5 151.5,1210.5 172.1,1220.7 192.7,1218.6 213.3,1235.9 233.9,1232.8 254.5,1231.8 275.1,1215.6 295.7,1194.3 316.3,1161.8 336.9,1165.9 357.5,1139.5 378.1,1111.1 398.7,1076.6 419.3,965.1 439.9,1020.8 460.5,1025.9 481.1,1076.6 501.7,1013.7 522.3,1029 542.9,950.9 563.5,926.5 584.1,938.7 604.7,1010.7 625.3,1055.3 645.9,1067.5 666.5,1149.7 687.1,1185.2 707.7,1175 728.3,1177 748.9,1189.2 769.5,1197.3 790.1,1183.1 810.7,1193.3 831.3,1228.8 851.9,1217.6 872.5,1220.7 893.1,1219.6 913.7,1227.8 934.3,1215.6 954.9,1220.7 975.5,1234.9 996.1,1223.7 1016.7,1217.6 1037.3,1207.5 1057.9,1217.6 1078.5,1216.6 1099.1,1234.9 1119.7,1194.3" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.3,1211.5 130.9,1208.5 151.5,1210.5 172.1,1220.7 192.7,1218.6 213.3,1235.9 233.9,1232.8 254.5,1231.8 275.1,1215.6 295.7,1194.3 316.3,1163.9 336.9,1191.2 357.5,1181.1 378.1,1205.4 398.7,1176 419.3,1161.8 439.9,1175 460.5,1173 481.1,1208.5 501.7,1151.7 522.3,1154.7 542.9,1111.1 563.5,1180.1 584.1,1089.8 604.7,1136.5 625.3,1167.9 645.9,1233.8 666.5,1205.4 687.1,1231.8 707.7,1235.9 728.3,1209.5 748.9,1213.6 769.5,1215.6 790.1,1205.4 810.7,1207.5 831.3,1233.8 851.9,1217.6 872.5,1220.7 893.1,1219.6 913.7,1227.8 934.3,1215.6 954.9,1220.7 975.5,1234.9 996.1,1223.7 1016.7,1217.6 1037.3,1207.5 1057.9,1217.6 1078.5,1216.6 1099.1,1234.9 1119.7,1194.3" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1170,871 1210,871" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="874" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Markers kept</text>
+<text x="1220" y="894" font-size="13" fill="#4b5563" xml:space="preserve">3,536 stale, 0 to the writer</text>
+<polyline points="1170,921 1210,921" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="924" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Markers lost</text>
+<text x="1220" y="944" font-size="13" fill="#4b5563" xml:space="preserve">4,021 stale, 38 to the writer</text>
+<polyline points="1170,971 1210,971" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="974" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Markers and stream deletes lost</text>
+<text x="1220" y="994" font-size="13" fill="#4b5563" xml:space="preserve">4,522 stale, 38 to the writer; 516 behind the own replica, until 35.28 s</text>
+<polyline points="1170,1021 1210,1021" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="1024" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Markers lost, with tokens</text>
+<text x="1220" y="1044" font-size="13" fill="#4b5563" xml:space="preserve">2,150 stale, 0 to the writer</text>
+<polyline points="1170,1071 1210,1071" fill="none" stroke="#6b7280" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="1074" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Markers and stream deletes lost, with tokens</text>
+<text x="1220" y="1094" font-size="13" fill="#4b5563" xml:space="preserve">2,248 stale, 0 to the writer; 111 behind the own replica, until 30.04 s</text>
+<text x="1170" y="1131" font-size="14" fill="#4b5563" xml:space="preserve">62 markers were lost. Without them every miss asks the stuck replica. When the</text>
+<text x="1170" y="1150" font-size="14" fill="#4b5563" xml:space="preserve">deletes of the catch-up are lost too, only the TTL removes what was cached. A</text>
+<text x="1170" y="1169" font-size="14" fill="#4b5563" xml:space="preserve">token still sends its writer to us-east: no old value for them. (Until 25 s the second</text>
+<text x="1170" y="1188" font-size="14" fill="#4b5563" xml:space="preserve">line lies under the third; the fifth run is not drawn.)</text>
+<rect x="20" y="1310" width="1030" height="410" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="1338" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. eu-west cut off from us-east (region_cut_simulation.json)</text>
+<text x="40" y="1361" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Per second: stale answers without a limit (red), with the limit (blue), reads refused by the limit (gray)</text>
+<polyline points="100,1620 1030,1620" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,1385 100,1620" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1619" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="100,1529.6 1030,1529.6" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1534.6" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">500</text>
+<polyline points="100,1439.2 1030,1439.2" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1444.2" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000</text>
+<text x="100" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">0 s</text>
+<text x="255" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="410" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="565" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">30 s</text>
+<text x="720" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">40 s</text>
+<text x="875" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">50 s</text>
+<text x="1030" y="1638.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">60 s</text>
+<polyline points="255,1385 255,1620" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="254" y="1385" width="53.5" height="21" rx="6" fill="#ffffff"/>
+<text x="260" y="1400" font-size="13" fill="#4b5563" xml:space="preserve">cut off</text>
+<polyline points="487.5,1385 487.5,1620" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="486.5" y="1385" width="72.1" height="21" rx="6" fill="#ffffff"/>
+<text x="492.5" y="1400" font-size="13" fill="#4b5563" xml:space="preserve">15 s limit</text>
+<polyline points="720,1385 720,1620" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<rect x="719" y="1385" width="80" height="21" rx="6" fill="#ffffff"/>
+<text x="725" y="1400" font-size="13" fill="#4b5563" xml:space="preserve">connected</text>
+<polyline points="107.8,1620 123.2,1620 138.8,1620 154.2,1620 169.8,1620 185.2,1620 200.8,1620 216.2,1620 231.8,1620 247.2,1620 262.8,1620 278.2,1620 293.8,1620 309.2,1620 324.8,1620 340.2,1620 355.8,1620 371.2,1620 386.8,1620 402.2,1620 417.8,1620 433.2,1620 448.8,1620 464.2,1620 479.8,1585.7 495.2,1441.4 510.8,1440.7 526.2,1440.1 541.8,1444.3 557.2,1437.8 572.8,1430 588.2,1454.8 603.8,1451.7 619.2,1440.7 634.8,1436.7 650.2,1440.7 665.8,1438.1 681.2,1442.7 696.8,1432.5 712.2,1453.7 727.8,1552.9 743.2,1620 758.8,1620 774.2,1620 789.8,1620 805.2,1620 820.8,1620 836.2,1620 851.8,1620 867.2,1620 882.8,1620 898.2,1620 913.8,1620 929.2,1620 944.8,1620 960.2,1620 975.8,1620 991.2,1620 1006.8,1620 1022.2,1620" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="107.8,1617.8 123.2,1617.1 138.8,1613.9 154.2,1611.9 169.8,1612.6 185.2,1618.7 200.8,1616.2 216.2,1614 231.8,1611.7 247.2,1614 262.8,1601.9 278.2,1585.1 293.8,1581 309.2,1573.2 324.8,1578.4 340.2,1573.4 355.8,1573.5 371.2,1577 386.8,1562.2 402.2,1567 417.8,1568.3 433.2,1566.5 448.8,1564.3 464.2,1562.5 479.8,1565.2 495.2,1559.8 510.8,1560.7 526.2,1557.5 541.8,1551.3 557.2,1550.8 572.8,1541 588.2,1554 603.8,1550.2 619.2,1542.3 634.8,1539.2 650.2,1544.6 665.8,1534.5 681.2,1544.8 696.8,1540.8 712.2,1547.3 727.8,1580.6 743.2,1615.8 758.8,1608.8 774.2,1614.6 789.8,1611.1 805.2,1618.4 820.8,1615.5 836.2,1618.7 851.8,1615.5 867.2,1610.2 882.8,1612.8 898.2,1615.8 913.8,1613.1 929.2,1615.1 944.8,1614.6 960.2,1618 975.8,1615.3 991.2,1617.1 1006.8,1615.8 1022.2,1609.9" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="107.8,1617.8 123.2,1617.1 138.8,1613.9 154.2,1611.9 169.8,1612.6 185.2,1618.7 200.8,1616.2 216.2,1614 231.8,1611.7 247.2,1614 262.8,1601.9 278.2,1585.1 293.8,1581 309.2,1573.2 324.8,1578.4 340.2,1573.4 355.8,1573.5 371.2,1577 386.8,1562.2 402.2,1567 417.8,1568.3 433.2,1566.5 448.8,1564.3 464.2,1562.5 479.8,1576.3 495.2,1620 510.8,1620 526.2,1620 541.8,1620 557.2,1620 572.8,1620 588.2,1620 603.8,1620 619.2,1620 634.8,1620 650.2,1620 665.8,1620 681.2,1620 696.8,1620 712.2,1620 727.8,1609.7 743.2,1614.8 758.8,1611.7 774.2,1607.9 789.8,1614.2 805.2,1618.7 820.8,1618.9 836.2,1616.9 851.8,1614.6 867.2,1615.3 882.8,1606.6 898.2,1615.3 913.8,1616 929.2,1613 944.8,1616 960.2,1617.7 975.8,1613 991.2,1611 1006.8,1610.4 1022.2,1611.3" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="1661" font-size="14" fill="#4b5563" xml:space="preserve">No limit: 10,936 stale reads, none refused. Limit: 4,805 stale, 15,354 refused. Writes are refused either way (489 and 486). All caught up at</text>
+<text x="40" y="1680" font-size="14" fill="#4b5563" xml:space="preserve">40.47 s, 0 wrong entries left.</text>
+<rect x="1070" y="1310" width="710" height="410" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1088" y="1338" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Capacity of one remote region (capacity.json)</text>
+<text x="1090" y="1359" font-size="14" fill="#4b5563" xml:space="preserve">One remote region 190 ms away that starts a third of the writes; lag 1 s; 500 bytes per log</text>
+<text x="1090" y="1378" font-size="14" fill="#4b5563" xml:space="preserve">record, 200 per marker; a stream applies 2,000 records/s; a cut of 10 minutes.</text>
+<text x="1430" y="1411" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1x</text>
+<text x="1550" y="1411" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">10x</text>
+<text x="1680" y="1411" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">100x</text>
+<text x="1090" y="1440" font-size="15" fill="#1f2937" xml:space="preserve">reads/s, writes/s</text>
+<text x="1430" y="1439" font-size="14" fill="#4b5563" xml:space="preserve">1k, 30</text>
+<text x="1550" y="1439" font-size="14" fill="#4b5563" xml:space="preserve">10k, 300</text>
+<text x="1680" y="1439" font-size="14" fill="#4b5563" xml:space="preserve">100k, 3,000</text>
+<text x="1090" y="1469" font-size="15" fill="#1f2937" xml:space="preserve">markers alive</text>
+<text x="1430" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">12</text>
+<text x="1550" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">119</text>
+<text x="1680" y="1468" font-size="14" fill="#4b5563" xml:space="preserve">1,190</text>
+<text x="1090" y="1498" font-size="15" fill="#1f2937" xml:space="preserve">marker memory</text>
+<text x="1430" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">2.4 kB</text>
+<text x="1550" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">23.8 kB</text>
+<text x="1680" y="1497" font-size="14" fill="#4b5563" xml:space="preserve">238 kB</text>
+<text x="1090" y="1527" font-size="15" fill="#1f2937" xml:space="preserve">stream</text>
+<text x="1430" y="1526" font-size="14" fill="#4b5563" xml:space="preserve">0.12 Mbit/s</text>
+<text x="1550" y="1526" font-size="14" fill="#4b5563" xml:space="preserve">1.2 Mbit/s</text>
+<text x="1680" y="1526" font-size="14" fill="#4b5563" xml:space="preserve">12 Mbit/s</text>
+<text x="1090" y="1556" font-size="15" fill="#1f2937" xml:space="preserve">parallel streams</text>
+<text x="1430" y="1555" font-size="14" fill="#4b5563" xml:space="preserve">1</text>
+<text x="1550" y="1555" font-size="14" fill="#4b5563" xml:space="preserve">1</text>
+<text x="1680" y="1555" font-size="14" fill="#4b5563" xml:space="preserve">3</text>
+<text x="1090" y="1585" font-size="15" fill="#1f2937" xml:space="preserve">backlog after the cut</text>
+<text x="1430" y="1584" font-size="14" fill="#4b5563" xml:space="preserve">18,000</text>
+<text x="1550" y="1584" font-size="14" fill="#4b5563" xml:space="preserve">180,000</text>
+<text x="1680" y="1584" font-size="14" fill="#4b5563" xml:space="preserve">1,800,000</text>
+<text x="1090" y="1614" font-size="15" fill="#1f2937" xml:space="preserve">catch-up</text>
+<text x="1430" y="1613" font-size="14" fill="#4b5563" xml:space="preserve">9.1 s</text>
+<text x="1550" y="1613" font-size="14" fill="#4b5563" xml:space="preserve">105.9 s</text>
+<text x="1680" y="1613" font-size="14" fill="#4b5563" xml:space="preserve">600 s</text>
+<text x="1090" y="1643" font-size="15" fill="#1f2937" xml:space="preserve">in flight if always main</text>
+<text x="1430" y="1642" font-size="14" fill="#4b5563" xml:space="preserve">190</text>
+<text x="1550" y="1642" font-size="14" fill="#4b5563" xml:space="preserve">1,900</text>
+<text x="1680" y="1642" font-size="14" fill="#4b5563" xml:space="preserve">19,000</text>
+<rect x="20" y="1746" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1776" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1759" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">none / markers and deletes lost</text>
+<rect x="498" y="1759" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="540" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">marker / markers lost</text>
+<rect x="763.6" y="1759" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="805.6" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">token</text>
+<rect x="885.9" y="1759" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="927.9" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">both</text>
+<rect x="998.8" y="1759" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1040.8" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">always main / refused</text>
+<rect x="1268.5" y="1759" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1310.5" y="1776" font-size="18" fill="#4b5563" xml:space="preserve">markers kept</text>
+</svg>

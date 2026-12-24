@@ -1,0 +1,169 @@
+{
+  "runs": [
+    {
+      "name": "web server broadcasts the delete, it overtakes the row",
+      "steps": [
+        {
+          "at_ms": 40,
+          "where": "eu-west",
+          "action": "the delete arrives",
+          "result": "cache entry removed",
+          "stale": false
+        },
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (replica, stored)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "the row change arrives",
+          "result": "replica has version 2",
+          "stale": false
+        },
+        {
+          "at_ms": 1001,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (cache)",
+          "stale": true
+        },
+        {
+          "at_ms": 2000,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (cache)",
+          "stale": true
+        }
+      ],
+      "stale_until_ms": 60100
+    },
+    {
+      "name": "in the stream, but the delete is applied before the row",
+      "steps": [
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (replica, stored)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "the delete arrives",
+          "result": "cache entry removed",
+          "stale": false
+        },
+        {
+          "at_ms": 1001,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (replica, stored)",
+          "stale": true
+        },
+        {
+          "at_ms": 1002,
+          "where": "eu-west",
+          "action": "the row change arrives",
+          "result": "replica has version 2",
+          "stale": false
+        },
+        {
+          "at_ms": 2000,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (cache)",
+          "stale": true
+        }
+      ],
+      "stale_until_ms": 61001
+    },
+    {
+      "name": "in the stream, row first and then the delete",
+      "steps": [
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (replica, stored)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "the row change arrives",
+          "result": "replica has version 2",
+          "stale": false
+        },
+        {
+          "at_ms": 1001,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (cache)",
+          "stale": true
+        },
+        {
+          "at_ms": 1002,
+          "where": "eu-west",
+          "action": "the delete arrives",
+          "result": "cache entry removed",
+          "stale": false
+        },
+        {
+          "at_ms": 2000,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 2 (replica, stored)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 1001
+    },
+    {
+      "name": "early broadcast that carries the version",
+      "steps": [
+        {
+          "at_ms": 40,
+          "where": "eu-west",
+          "action": "the delete arrives",
+          "result": "cache entry removed",
+          "stale": false
+        },
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 1 (replica, too_old)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "the row change arrives",
+          "result": "replica has version 2",
+          "stale": false
+        },
+        {
+          "at_ms": 1001,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 2 (replica, stored)",
+          "stale": false
+        },
+        {
+          "at_ms": 2000,
+          "where": "eu-west",
+          "action": "a user reads item-0",
+          "result": "version 2 (cache)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 100
+    }
+  ],
+  "setup": "item-0 changes from version 1 to 2 in the main region at 0 ms; the row reaches eu-west's replica after 1 s; TTL 60 s"
+}

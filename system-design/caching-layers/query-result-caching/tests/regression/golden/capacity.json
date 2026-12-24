@@ -1,0 +1,95 @@
+{
+  "assumptions": {
+    "peakReadsPerSec": 50000,
+    "writesPerRead": 0.04,
+    "categories": 200,
+    "cachedQueriesPerCategory": 2500,
+    "bytesPerEntry": 2000,
+    "measured": {
+      "hitPct": 90.9,
+      "groupHitPct": 62.8,
+      "nodesPerWrite": 37.7,
+      "testedPerWrite": 41.4
+    },
+    "cacheNode": {
+      "readsPerSec": 40000,
+      "memoryGB": 16,
+      "stepsPerSec": 5000000
+    },
+    "dbReplicaQueriesPerSec": 5000
+  },
+  "at": [
+    {
+      "multiplier": 1,
+      "readsPerSec": 50000,
+      "writesPerSec": 2000,
+      "cachedQueries": 500000,
+      "memoryGB": 1,
+      "cacheNodes": 2,
+      "dbQueriesPerSec": {
+        "noCache": 50000,
+        "groupVersions": 18600,
+        "rangeTags": 4550
+      },
+      "dbReplicas": {
+        "noCache": 10,
+        "groupVersions": 4,
+        "rangeTags": 1
+      },
+      "matchingStepsPerSec": 158200,
+      "matchingCores": 0.1,
+      "feedMessagesPerSec": {
+        "byQuery": 4000,
+        "byCategory": 4000
+      }
+    },
+    {
+      "multiplier": 10,
+      "readsPerSec": 500000,
+      "writesPerSec": 20000,
+      "cachedQueries": 5000000,
+      "memoryGB": 10,
+      "cacheNodes": 13,
+      "dbQueriesPerSec": {
+        "noCache": 500000,
+        "groupVersions": 186000,
+        "rangeTags": 45500
+      },
+      "dbReplicas": {
+        "noCache": 100,
+        "groupVersions": 38,
+        "rangeTags": 10
+      },
+      "matchingStepsPerSec": 1582000,
+      "matchingCores": 0.4,
+      "feedMessagesPerSec": {
+        "byQuery": 260000,
+        "byCategory": 60000
+      }
+    },
+    {
+      "multiplier": 100,
+      "readsPerSec": 5000000,
+      "writesPerSec": 200000,
+      "cachedQueries": 50000000,
+      "memoryGB": 100,
+      "cacheNodes": 125,
+      "dbQueriesPerSec": {
+        "noCache": 5000000,
+        "groupVersions": 1860000,
+        "rangeTags": 455000
+      },
+      "dbReplicas": {
+        "noCache": 1000,
+        "groupVersions": 372,
+        "rangeTags": 91
+      },
+      "matchingStepsPerSec": 15820000,
+      "matchingCores": 3.2,
+      "feedMessagesPerSec": {
+        "byQuery": 25000000,
+        "byCategory": 600000
+      }
+    }
+  ]
+}

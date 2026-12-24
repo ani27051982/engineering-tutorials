@@ -1,0 +1,274 @@
+{
+  "proof": [
+    {
+      "nines": 2.52,
+      "samples": 1000
+    },
+    {
+      "nines": 4.0,
+      "samples": 30000
+    },
+    {
+      "nines": 5.52,
+      "samples": 1000000
+    },
+    {
+      "nines": 10.0,
+      "samples": 30000000000
+    }
+  ],
+  "runs": [
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "at least",
+          "nines": 3.77,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 0
+        },
+        {
+          "age_min": 5.0,
+          "bound": "at least",
+          "nines": 3.77,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 0
+        },
+        {
+          "age_min": 10.0,
+          "bound": "at least",
+          "nines": 3.77,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 0
+        }
+      ],
+      "bug": "none",
+      "false_alarms": 0,
+      "findings": 0,
+      "findings_by_version_only": 0,
+      "findings_when_looking_at_once": 0,
+      "first_bad_write_s": null,
+      "kinds": {
+        "late": 0,
+        "lost": 0
+      },
+      "missed": 0,
+      "reported_after_s": null,
+      "suspect_after_s": null,
+      "writes": 6000
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.91,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 221
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 2.03,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 165
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 2.07,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 150
+        }
+      ],
+      "bug": "lost_delete",
+      "false_alarms": 0,
+      "findings": 221,
+      "findings_by_version_only": 221,
+      "findings_when_looking_at_once": 220,
+      "first_bad_write_s": 0.2,
+      "kinds": {
+        "late": 0,
+        "lost": 221
+      },
+      "missed": 0,
+      "reported_after_s": 60.8,
+      "suspect_after_s": 5.8,
+      "writes": 6000
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.93,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 207
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 2.07,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 151
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 2.1,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 141
+        }
+      ],
+      "bug": "stale_fill",
+      "false_alarms": 0,
+      "findings": 207,
+      "findings_by_version_only": 207,
+      "findings_when_looking_at_once": 127,
+      "first_bad_write_s": 3.5,
+      "kinds": {
+        "late": 0,
+        "lost": 207
+      },
+      "missed": 0,
+      "reported_after_s": 60.5,
+      "suspect_after_s": 5.5,
+      "writes": 6000
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.72,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 336
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.72,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 336
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.72,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 336
+        }
+      ],
+      "bug": "wrong_compare",
+      "false_alarms": 0,
+      "findings": 336,
+      "findings_by_version_only": 336,
+      "findings_when_looking_at_once": 335,
+      "first_bad_write_s": 3.2,
+      "kinds": {
+        "late": 0,
+        "lost": 336
+      },
+      "missed": 0,
+      "reported_after_s": 60.8,
+      "suspect_after_s": 5.8,
+      "writes": 6000
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 0.86,
+          "samples": 23999,
+          "unknown": 0,
+          "wrong": 3287
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 0.86,
+          "samples": 23999,
+          "unknown": 0,
+          "wrong": 3287
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 0.86,
+          "samples": 23999,
+          "unknown": 0,
+          "wrong": 3287
+        }
+      ],
+      "bug": "skip_new_replica",
+      "false_alarms": 0,
+      "findings": 3287,
+      "findings_by_version_only": 3287,
+      "findings_when_looking_at_once": 3256,
+      "first_bad_write_s": 0.4,
+      "kinds": {
+        "late": 3287,
+        "lost": 0
+      },
+      "missed": 0,
+      "reported_after_s": 60.6,
+      "suspect_after_s": 5.6,
+      "writes": 6000
+    },
+    {
+      "ages": [
+        {
+          "age_min": 1.0,
+          "bound": "measured",
+          "nines": 1.49,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 572
+        },
+        {
+          "age_min": 5.0,
+          "bound": "measured",
+          "nines": 1.64,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 412
+        },
+        {
+          "age_min": 10.0,
+          "bound": "measured",
+          "nines": 1.68,
+          "samples": 18000,
+          "unknown": 0,
+          "wrong": 370
+        }
+      ],
+      "bug": "torn_fill",
+      "false_alarms": 0,
+      "findings": 572,
+      "findings_by_version_only": 9,
+      "findings_when_looking_at_once": 481,
+      "first_bad_write_s": 3.5,
+      "kinds": {
+        "late": 0,
+        "lost": 572
+      },
+      "missed": 0,
+      "reported_after_s": 60.5,
+      "suspect_after_s": 5.5,
+      "writes": 6000
+    }
+  ]
+}

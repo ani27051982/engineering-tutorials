@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1420" viewBox="0 0 1800 1420" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Change-log invalidation: crashes, order, replay, dead nodes">
+<title>Change-log invalidation: crashes, order, replay, dead nodes</title>
+<rect x="0" y="0" width="1800" height="1420" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Change-log invalidation: crashes, order, replay, dead nodes</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is from a worked example in caching-layers/change-log-invalidation/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="130" width="870" height="670" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. A crash at every step (crash_at_every_step.json)</text>
+<text x="40" y="186" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">One write makes 3 keys old. The app server dies after:</text>
+<text x="60" y="215" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">step</text>
+<text x="330" y="215" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">committed</text>
+<text x="460" y="215" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale: app deletes</text>
+<text x="660" y="215" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale: log deletes</text>
+<text x="60" y="242" font-size="15" fill="#1f2937" xml:space="preserve">request received</text>
+<text x="330" y="242" font-size="15" fill="#1f2937" xml:space="preserve">no</text>
+<text x="460" y="242" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="660" y="242" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="268" font-size="15" fill="#1f2937" xml:space="preserve">commit</text>
+<text x="330" y="268" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="460" y="268" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3</text>
+<text x="660" y="268" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="294" font-size="15" fill="#1f2937" xml:space="preserve">one more key deleted</text>
+<text x="330" y="294" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="460" y="294" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2</text>
+<text x="660" y="294" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="320" font-size="15" fill="#1f2937" xml:space="preserve">one more key deleted</text>
+<text x="330" y="320" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="460" y="320" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1</text>
+<text x="660" y="320" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="346" font-size="15" fill="#1f2937" xml:space="preserve">one more key deleted</text>
+<text x="330" y="346" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="460" y="346" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="660" y="346" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="60" y="372" font-size="15" fill="#1f2937" xml:space="preserve">before the answer</text>
+<text x="330" y="372" font-size="15" fill="#1f2937" xml:space="preserve">yes</text>
+<text x="460" y="372" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="660" y="372" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="412" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Two writes, 4 old keys. The invalidator dies after:</text>
+<text x="60" y="441" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">step</text>
+<text x="330" y="441" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale while dead</text>
+<text x="510" y="441" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">after the replay</text>
+<text x="690" y="441" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">deletes applied</text>
+<text x="60" y="468" font-size="15" fill="#1f2937" xml:space="preserve">1. record queued</text>
+<text x="330" y="468" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="510" y="468" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="468" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="60" y="494" font-size="15" fill="#1f2937" xml:space="preserve">2. record queued</text>
+<text x="330" y="494" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="510" y="494" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="494" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="60" y="520" font-size="15" fill="#1f2937" xml:space="preserve">3. packet built</text>
+<text x="330" y="520" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="510" y="520" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="520" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="60" y="546" font-size="15" fill="#1f2937" xml:space="preserve">4. packet built</text>
+<text x="330" y="546" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="510" y="546" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="546" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<text x="60" y="572" font-size="15" fill="#1f2937" xml:space="preserve">5. one more delete applied</text>
+<text x="330" y="572" font-size="15" fill="#1f2937" xml:space="preserve">3</text>
+<text x="510" y="572" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="572" font-size="15" fill="#1f2937" xml:space="preserve">5</text>
+<text x="60" y="598" font-size="15" fill="#1f2937" xml:space="preserve">6. one more delete applied</text>
+<text x="330" y="598" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="510" y="598" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="598" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="60" y="624" font-size="15" fill="#1f2937" xml:space="preserve">7. packet acknowledged</text>
+<text x="330" y="624" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
+<text x="510" y="624" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="624" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="60" y="650" font-size="15" fill="#1f2937" xml:space="preserve">8. one more delete applied</text>
+<text x="330" y="650" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
+<text x="510" y="650" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="650" font-size="15" fill="#1f2937" xml:space="preserve">7</text>
+<text x="60" y="676" font-size="15" fill="#1f2937" xml:space="preserve">9. one more delete applied</text>
+<text x="330" y="676" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="510" y="676" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="676" font-size="15" fill="#1f2937" xml:space="preserve">8</text>
+<text x="60" y="702" font-size="15" fill="#1f2937" xml:space="preserve">10. packet acknowledged</text>
+<text x="330" y="702" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="510" y="702" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="702" font-size="15" fill="#1f2937" xml:space="preserve">8</text>
+<text x="60" y="728" font-size="15" fill="#1f2937" xml:space="preserve">11. position saved</text>
+<text x="330" y="728" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="510" y="728" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="690" y="728" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
+<rect x="910" y="130" width="870" height="670" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">2. The version rule (out_of_order.json)</text>
+<text x="930" y="186" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">A fill arrives after the delete</text>
+<rect x="940" y="200" width="453.9" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1167" y="218.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. reader misses and reads v1 at version 2; the answer is slow</text>
+<rect x="940" y="234" width="261.7" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1070.8" y="252.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. a writer commits v2 at version 3</text>
+<rect x="940" y="268" width="250.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1065.2" y="286.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. the delete for version 3 arrives</text>
+<text x="950" y="318" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with versions</text>
+<text x="1090" y="318" font-size="15" fill="#059669" xml:space="preserve">the reader's fill arrives: refused, nothing old</text>
+<text x="950" y="344" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without</text>
+<text x="1090" y="344" font-size="15" fill="#dc2626" xml:space="preserve">the reader's fill arrives: accepted, an old value stays cached</text>
+<text x="930" y="384" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Deletes from two log partitions, in the wrong order</text>
+<rect x="940" y="398" width="202.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1041.2" y="416.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. p1 changes at version 3</text>
+<rect x="940" y="432" width="276" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1078" y="450.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. a reader reads the list at version 3</text>
+<rect x="940" y="466" width="202.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1041.2" y="484.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. p3 changes at version 4</text>
+<rect x="940" y="500" width="473.7" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1176.8" y="518.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. the delete for version 4 arrives first, then the one for version 3</text>
+<text x="950" y="550" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with versions</text>
+<text x="1090" y="550" font-size="15" fill="#059669" xml:space="preserve">the reader's fill arrives: refused, nothing old</text>
+<text x="950" y="576" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without</text>
+<text x="1090" y="576" font-size="15" fill="#dc2626" xml:space="preserve">the reader's fill arrives: accepted, an old value stays cached</text>
+<text x="930" y="616" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">The same delete again, after the key was filled</text>
+<text x="950" y="644" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with versions</text>
+<text x="1090" y="644" font-size="15" fill="#059669" xml:space="preserve">the entry stays, 0 extra database reads</text>
+<text x="950" y="670" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without</text>
+<text x="1090" y="670" font-size="15" fill="#dc2626" xml:space="preserve">the fresh entry is lost, 1 extra database read</text>
+<text x="930" y="710" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">The tombstone lives 10 s, the fill needs 11 s</text>
+<text x="930" y="732" font-size="15" fill="#1f2937" xml:space="preserve">The node keeps the highest version it has forgotten, the floor: 3. The fill was read at version 2, so it is</text>
+<text x="930" y="754" font-size="15" fill="#1f2937" xml:space="preserve">refused.</text>
+<rect x="20" y="820" width="870" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="848" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Downtime and replay (downtime_and_replay.json)</text>
+<text x="40" y="876" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 writes/s on 2,000 cached items while the invalidator is down:</text>
+<text x="60" y="905" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">down</text>
+<text x="140" y="905" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale keys</text>
+<text x="700" y="905" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">log records</text>
+<text x="60" y="934" font-size="15" fill="#1f2937" xml:space="preserve">1 s</text>
+<rect x="140" y="918" width="189.6" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="337.6" y="934" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">798</text>
+<text x="700" y="934" font-size="15" fill="#1f2937" xml:space="preserve">1,000</text>
+<text x="60" y="963" font-size="15" fill="#1f2937" xml:space="preserve">2 s</text>
+<rect x="140" y="947" width="303.4" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="451.4" y="963" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,277</text>
+<text x="700" y="963" font-size="15" fill="#1f2937" xml:space="preserve">2,000</text>
+<text x="60" y="992" font-size="15" fill="#1f2937" xml:space="preserve">3 s</text>
+<rect x="140" y="976" width="369.5" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="517.5" y="992" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,555</text>
+<text x="700" y="992" font-size="15" fill="#1f2937" xml:space="preserve">3,000</text>
+<text x="60" y="1021" font-size="15" fill="#1f2937" xml:space="preserve">4 s</text>
+<rect x="140" y="1005" width="410.1" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="558.1" y="1021" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,726</text>
+<text x="700" y="1021" font-size="15" fill="#1f2937" xml:space="preserve">4,000</text>
+<text x="60" y="1050" font-size="15" fill="#1f2937" xml:space="preserve">5 s</text>
+<rect x="140" y="1034" width="433.7" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="581.7" y="1050" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,825</text>
+<text x="700" y="1050" font-size="15" fill="#1f2937" xml:space="preserve">5,000</text>
+<text x="40" y="1083" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">Replay at 10,000 records/s: caught up after 561 ms, 0 stale keys. 11,122 deletes became 7,229 in</text>
+<text x="40" y="1105" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">372 packets.</text>
+<text x="40" y="1134" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">position saved</text>
+<text x="330" y="1134" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">crash positions tried</text>
+<text x="540" y="1134" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">runs with stale keys</text>
+<text x="740" y="1134" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">repeated</text>
+<text x="40" y="1161" font-size="15" fill="#1f2937" xml:space="preserve">before the deletes</text>
+<text x="330" y="1161" font-size="15" fill="#1f2937" xml:space="preserve">40</text>
+<text x="540" y="1161" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">26</text>
+<text x="740" y="1161" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="1187" font-size="15" fill="#1f2937" xml:space="preserve">after they are acknowledged</text>
+<text x="330" y="1187" font-size="15" fill="#1f2937" xml:space="preserve">40</text>
+<text x="540" y="1187" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="740" y="1187" font-size="15" fill="#1f2937" xml:space="preserve">203</text>
+<text x="40" y="1221" font-size="15" fill="#1f2937" xml:space="preserve">The log was cut while it was down: nobody knows what was missed, so all 3 nodes are flushed. Stale keys:</text>
+<text x="40" y="1243" font-size="15" fill="#1f2937" xml:space="preserve">103 before, 0 after.</text>
+<rect x="910" y="820" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="848" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. A cache node was cut off and comes back (node_down.json)</text>
+<text x="930" y="876" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-2 holds 473 entries and misses deletes for 152 of them.</text>
+<text x="930" y="898" font-size="15" fill="#1f2937" xml:space="preserve">The log is not held up: 0 records wait for the dead node.</text>
+<text x="930" y="935" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">what happens</text>
+<text x="1190" y="935" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">first read</text>
+<text x="1340" y="935" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">entries kept</text>
+<text x="1470" y="935" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale after</text>
+<text x="1600" y="935" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">reads to refill</text>
+<text x="930" y="962" font-size="15" fill="#1f2937" xml:space="preserve">hints fit</text>
+<text x="1190" y="962" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">from database</text>
+<text x="1340" y="962" font-size="15" fill="#1f2937" xml:space="preserve">321</text>
+<text x="1470" y="962" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1600" y="962" font-size="15" fill="#1f2937" xml:space="preserve">152</text>
+<text x="930" y="994" font-size="15" fill="#1f2937" xml:space="preserve">too many: flush the node</text>
+<text x="1190" y="994" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">from database</text>
+<text x="1340" y="994" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1470" y="994" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1600" y="994" font-size="15" fill="#1f2937" xml:space="preserve">473</text>
+<text x="930" y="1026" font-size="15" fill="#1f2937" xml:space="preserve">too many: wait for the TTL</text>
+<text x="1190" y="1026" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">from database</text>
+<text x="1340" y="1026" font-size="15" fill="#1f2937" xml:space="preserve">473</text>
+<text x="1470" y="1026" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">152</text>
+<text x="1600" y="1026" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="930" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">hints fit, no gate</text>
+<text x="1190" y="1058" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">old value</text>
+<text x="1340" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">321</text>
+<text x="1470" y="1058" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="1600" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">152</text>
+<text x="930" y="1104" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Hints</text>
+<text x="930" y="1129" font-size="15" fill="#1f2937" xml:space="preserve">Deletes for a dead node are saved with the position: at most a fixed number of keys, the highest version of</text>
+<text x="930" y="1151" font-size="15" fill="#1f2937" xml:space="preserve">each.</text>
+<text x="930" y="1176" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Gate</text>
+<text x="930" y="1201" font-size="15" fill="#1f2937" xml:space="preserve">A node that was away serves nothing until the invalidator opens it. Until then its keys are read from the</text>
+<text x="930" y="1223" font-size="15" fill="#1f2937" xml:space="preserve">database.</text>
+<text x="930" y="1248" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Flush</text>
+<text x="930" y="1273" font-size="15" fill="#1f2937" xml:space="preserve">Above the bound the list is dropped, and everything read before the last missed version goes. The other</text>
+<text x="930" y="1295" font-size="15" fill="#1f2937" xml:space="preserve">nodes keep their entries.</text>
+<rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1386" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1369" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">nothing stale</text>
+<rect x="330.5" y="1369" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="372.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">stale data</text>
+<rect x="492.3" y="1369" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="534.3" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">event</text>
+<rect x="615.5" y="1369" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="657.5" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="740.8" y="1369" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="782.8" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">invalidator</text>
+<rect x="908.9" y="1369" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="950.9" y="1386" font-size="18" fill="#4b5563" xml:space="preserve">dead node</text>
+</svg>

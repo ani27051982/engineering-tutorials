@@ -1,0 +1,191 @@
+{
+  "runs": [
+    {
+      "name": "only the writer's region deletes its cache entry",
+      "steps": [
+        {
+          "at_ms": 0,
+          "where": "eu-west",
+          "action": "anyone reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "Asha writes item-0",
+          "result": "version 3 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 200,
+          "where": "us-east",
+          "action": "anyone reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 205,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (cache, 0 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 3000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (cache, 0 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 30000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (cache, 0 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 61000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 60190
+    },
+    {
+      "name": "the replication stream also carries the delete",
+      "steps": [
+        {
+          "at_ms": 0,
+          "where": "eu-west",
+          "action": "anyone reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "Asha writes item-0",
+          "result": "version 3 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 200,
+          "where": "us-east",
+          "action": "anyone reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 205,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (cache, 0 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 3000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 30000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (cache, 0 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 61000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (cache, 0 ms)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 2130
+    },
+    {
+      "name": "deletes carry the write's version",
+      "steps": [
+        {
+          "at_ms": 0,
+          "where": "eu-west",
+          "action": "anyone reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 100,
+          "where": "eu-west",
+          "action": "Asha writes item-0",
+          "result": "version 3 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 200,
+          "where": "us-east",
+          "action": "anyone reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 205,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 1000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 1 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 3000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 30000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (cache, 0 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 61000,
+          "where": "eu-west",
+          "action": "Asha reads item-0",
+          "result": "version 3 (cache, 0 ms)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 2140
+    }
+  ],
+  "setup": "item-0 is cached in eu-west; replication lag 2 s, cache TTL 60 s; Asha writes from eu-west (80 ms from the main region) and reads again"
+}

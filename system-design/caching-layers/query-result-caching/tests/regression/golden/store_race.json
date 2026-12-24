@@ -1,0 +1,180 @@
+{
+  "runs": [
+    {
+      "name": "range tags, no store check",
+      "timeline": [
+        {
+          "atMs": 0,
+          "event": "read starts: miss, database snapshot taken",
+          "snapshot": 12
+        },
+        {
+          "atMs": 2,
+          "event": "product 1: price 20.00 -> 95.00, the change is applied to the cache",
+          "snapshot": 13
+        },
+        {
+          "atMs": 4,
+          "event": "the slow read arrives",
+          "answer": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "snapshot": 12
+        },
+        {
+          "atMs": 100,
+          "event": "next reader",
+          "answer": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "source": "hit",
+          "snapshot": 12
+        }
+      ],
+      "right": [
+        "2:3500",
+        "3:4200",
+        "4:5600"
+      ],
+      "nextReaderWrong": true,
+      "wrongAfter59s": true,
+      "storesRejected": 0
+    },
+    {
+      "name": "range tags, store check",
+      "timeline": [
+        {
+          "atMs": 0,
+          "event": "read starts: miss, database snapshot taken",
+          "snapshot": 12
+        },
+        {
+          "atMs": 2,
+          "event": "product 1: price 20.00 -> 95.00, the change is applied to the cache",
+          "snapshot": 13
+        },
+        {
+          "atMs": 4,
+          "event": "the slow read arrives",
+          "answer": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "snapshot": 12
+        },
+        {
+          "atMs": 100,
+          "event": "next reader",
+          "answer": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "source": "miss",
+          "snapshot": 13
+        }
+      ],
+      "right": [
+        "2:3500",
+        "3:4200",
+        "4:5600"
+      ],
+      "nextReaderWrong": false,
+      "wrongAfter59s": false,
+      "storesRejected": 1
+    },
+    {
+      "name": "in place, store check replays the change",
+      "timeline": [
+        {
+          "atMs": 0,
+          "event": "read starts: miss, database snapshot taken",
+          "snapshot": 12
+        },
+        {
+          "atMs": 2,
+          "event": "product 1: price 20.00 -> 95.00, the change is applied to the cache",
+          "snapshot": 13
+        },
+        {
+          "atMs": 4.1,
+          "event": "the slow read arrives",
+          "answer": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "snapshot": 13
+        },
+        {
+          "atMs": 100,
+          "event": "next reader",
+          "answer": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "source": "hit",
+          "snapshot": 13
+        }
+      ],
+      "right": [
+        "2:3500",
+        "3:4200",
+        "4:5600"
+      ],
+      "nextReaderWrong": false,
+      "wrongAfter59s": false,
+      "storesRejected": 0
+    },
+    {
+      "name": "group versions (key fixed before the read)",
+      "timeline": [
+        {
+          "atMs": 0,
+          "event": "read starts: miss, database snapshot taken",
+          "snapshot": 12
+        },
+        {
+          "atMs": 2,
+          "event": "product 1: price 20.00 -> 95.00, the change is applied to the cache",
+          "snapshot": 13
+        },
+        {
+          "atMs": 4,
+          "event": "the slow read arrives",
+          "answer": [
+            "1:2000",
+            "2:3500",
+            "3:4200"
+          ],
+          "snapshot": 12
+        },
+        {
+          "atMs": 100,
+          "event": "next reader",
+          "answer": [
+            "2:3500",
+            "3:4200",
+            "4:5600"
+          ],
+          "source": "miss",
+          "snapshot": 13
+        }
+      ],
+      "right": [
+        "2:3500",
+        "3:4200",
+        "4:5600"
+      ],
+      "nextReaderWrong": false,
+      "wrongAfter59s": false,
+      "storesRejected": 0
+    }
+  ]
+}

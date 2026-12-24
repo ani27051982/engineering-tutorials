@@ -1,0 +1,60 @@
+{
+  "by_hand": [
+    {
+      "cache": "keeps the cheap item",
+      "db_ms_spent": 20002,
+      "db_time_saved_pct": 0.09,
+      "hit_pct": 45.0,
+      "hits": 9,
+      "reads": 20
+    },
+    {
+      "cache": "keeps the slow item",
+      "db_ms_spent": 2020,
+      "db_time_saved_pct": 89.91,
+      "hit_pct": 45.0,
+      "hits": 9,
+      "reads": 20
+    }
+  ],
+  "db_minutes_without_cache": 755.2,
+  "memory_mb": 58,
+  "policies": [
+    {
+      "byte_hit_pct": 56.6,
+      "db_minutes_spent": 365.3,
+      "db_time_saved_pct": 51.62,
+      "hit_pct": 57.2,
+      "policy": "lru"
+    },
+    {
+      "byte_hit_pct": 64.47,
+      "db_minutes_spent": 284.6,
+      "db_time_saved_pct": 62.32,
+      "hit_pct": 67.07,
+      "policy": "w-tinylfu"
+    },
+    {
+      "byte_hit_pct": 63.52,
+      "db_minutes_spent": 310.9,
+      "db_time_saved_pct": 58.83,
+      "hit_pct": 64.03,
+      "policy": "sieve"
+    },
+    {
+      "byte_hit_pct": 63.87,
+      "db_minutes_spent": 312.7,
+      "db_time_saved_pct": 58.59,
+      "hit_pct": 63.91,
+      "policy": "s3-fifo"
+    },
+    {
+      "byte_hit_pct": 48.79,
+      "db_minutes_spent": 132.9,
+      "db_time_saved_pct": 82.4,
+      "hit_pct": 67.24,
+      "policy": "gdsf"
+    }
+  ],
+  "reads": 200000
+}

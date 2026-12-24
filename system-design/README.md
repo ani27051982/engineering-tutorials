@@ -1,10 +1,10 @@
 # System design
 
-Seventy system-design lessons, each built as a small, runnable, fully tested
+Seventy-five system-design lessons, each built as a small, runnable, fully tested
 service rather than only a whiteboard sketch: 21 core patterns and case studies
 plus seven deeper sections ([Patterns](#patterns), [Caching layers](#caching-layers),
 [Databases](#databases), [Architectures](#architectures), [Messaging](#messaging),
-[Scalability](#scalability) and [Full systems](#full-systems)) with 49 more lessons.
+[Scalability](#scalability) and [Full systems](#full-systems)) with 54 more lessons.
 All of them are written at an advanced level: how the data is partitioned, which
 consistency model is chosen and what anomaly the alternative allows, how failures
 are detected and handled, what a service exposes at `GET /metrics`, and a load
@@ -117,8 +117,9 @@ and load.
 
 ## [Caching layers](caching-layers/README.md)
 
-Five lessons on the cache tiers in front of a database: the edge, the write policy,
-several levels in one request path, stampedes and hot keys.
+Ten lessons on the cache tiers in front of a database: the edge, the write policy,
+several levels in one request path, stampedes, hot keys, invalidation from the change log,
+cached query results, caches across regions, a consistency checker and cost-aware eviction.
 
 | Lesson | Language | Examples inside | Architecture |
 |---|---|---|---|
@@ -127,6 +128,11 @@ several levels in one request path, stampedes and hot keys.
 | [Multi-level cache](caching-layers/multi-level-cache/README.md) | Rust | Read path through L1, L2 and the database; invalidation windows with a lost message bounded by the TTL; version races; LRU vs SLRU vs W-TinyLFU admission; Mattson hit-ratio sizing; TTL jitter and negative caching; L2 node failure with coalescing and replicas | [<img src="caching-layers/multi-level-cache/docs/architecture.png" width="280" alt="Multi-level cache architecture">](caching-layers/multi-level-cache/docs/architecture.png) |
 | [Stampede protection](caching-layers/stampede-protection/README.md) | Go | A stampede reproduced in 5 modes; a lease with crashed and paused holders and fencing; stale-while-revalidate and stale-if-error; XFetch beta; TTL jitter and hot keys; cold-cluster warm-up; 100 instances at 20,000 req/s simulation | [<img src="caching-layers/stampede-protection/docs/architecture.png" width="280" alt="Stampede-protection architecture">](caching-layers/stampede-protection/docs/architecture.png) |
 | [Hot keys](caching-layers/hot-keys/README.md) | Python 3.12 | Count-Min + Space-Saving detection; vnodes, bounded load and key copies against one celebrity key; adaptive re-splitting with hysteresis; freshness cost of near cache, copies and replicas; sharded like counters; rate limit per (client, key); 16-node load test | [<img src="caching-layers/hot-keys/docs/architecture.png" width="280" alt="Hot-keys architecture">](caching-layers/hot-keys/docs/architecture.png) |
+| [Change-log invalidation](caching-layers/change-log-invalidation/README.md) | Java 21 | App deletes vs log deletes with a crash at every step; batching per cache node against delay; downtime, replay and when to save the log position; slow fills, reordered and repeated deletes with versioned tombstones and a floor; a dead cache node with bounded hints, flush and a gate; 2,000 random fault histories; load simulation | [<img src="caching-layers/change-log-invalidation/docs/architecture.png" width="280" alt="Change-log invalidation architecture">](caching-layers/change-log-invalidation/docs/architecture.png) |
+| [Query-result caching](caching-layers/query-result-caching/README.md) | Node.js 22 | Row tags and the missing-row bug; range tags with page boundaries, matched on the old and new row; group versions and their hit-ratio cost; counts and top-N updated in place with a requery fallback; an old read stored after its invalidation; a write burst with coalesced, capped rebuilds; index vs scan matching; every answer checked by an oracle | [<img src="caching-layers/query-result-caching/docs/architecture.png" width="280" alt="Query-result caching architecture">](caching-layers/query-result-caching/docs/architecture.png) |
+| [Cross-region cache](caching-layers/cross-region-cache/README.md) | Go | The stale refill after a remote write; a delete before, or with, the row change; remote markers with two writers on one key; freshness tokens that follow a user to another region; warming a cold region with a hold-off or versions; replication-lag sweep, a lost marker node and a region cut off | [<img src="caching-layers/cross-region-cache/docs/architecture.png" width="280" alt="Cross-region cache architecture">](caching-layers/cross-region-cache/docs/architecture.png) |
+| [Cache consistency checker](caching-layers/cache-consistency-checker/README.md) | Python 3.12 | Client-side checks driven by the change stream; late against lost at 1, 5 and 10 minutes; database reads only at a reporting age; five planted bugs with nines at each age; a trace of the risky window that names the cause; sampling rates; a blind checker that reports "unknown" | [<img src="caching-layers/cache-consistency-checker/docs/architecture.png" width="280" alt="Cache consistency checker architecture">](caching-layers/cache-consistency-checker/docs/architecture.png) |
+| [Cost-aware eviction](caching-layers/cost-aware-eviction/README.md) | Rust | LRU, SIEVE and S3-FIFO step by step; items read only once; the same hit ratio with half the database time; GDSF with cost, size and the inflation value; a simulated flash tier with admission rules and a daily write budget; a scan that flushes LRU and one that defeats SIEVE | [<img src="caching-layers/cost-aware-eviction/docs/architecture.png" width="280" alt="Cost-aware eviction architecture">](caching-layers/cost-aware-eviction/docs/architecture.png) |
 
 | Lesson | Second image shows |
 |---|---|
@@ -135,6 +141,11 @@ several levels in one request path, stampedes and hot keys.
 | Multi-level cache | invalidation windows and races, the admission comparison, hit-ratio curves with the chosen sizes |
 | Stampede protection | the stampede per mode, the lease and fencing trace, the stale-while-revalidate timeline, XFetch probability and jitter |
 | Hot keys | detection, partitioning one hot key, re-splitting, freshness cost per mitigation |
+| Change-log invalidation | stale keys after a crash at every step, the version rule against late fills and reordered deletes, downtime and replay, a cache node that comes back |
+| Query-result caching | the row that row tags miss and the price range that catches it, which results each write clears, the store race and its fixes, in-place updates with the fallback, group versions against range tags |
+| Cross-region cache | how long a stale refill lasts with three kinds of delete, four orders of delete and row, a marker's life with two writers, a token that follows its user, what each warm-up hold-off lets through |
+| Cache consistency checker | the verdict for each answer and four replicas over ten minutes, database reads per checking method, five planted bugs with nines at each age, one stale fill traced line by line |
+| Cost-aware eviction | the same read with three different victims, the cache share held by one-hit items, hit ratio against database time saved, GDSF with and without the inflation value |
 
 ## [Databases](databases/README.md)
 
@@ -288,13 +299,13 @@ golden generator) on the first run:
 
 | Folder | Needs | Check with |
 |---|---|---|
-| `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler` | Go 1.22+ (standard library only) | `go version` |
-| `url-shortener`, `chat-app`, `file-storage`, `video-streaming`, `patterns/backend-for-frontend`, `patterns/strangler-fig`, `caching-layers/cdn-edge-cache`, `architectures/event-driven`, `architectures/serverless`, `messaging/dead-letter-queues`, `scalability/stateless-services`, `full-systems/ecommerce-checkout`, `full-systems/messaging-app` | Node.js 22+ (zero dependencies, `node:test`) | `node --version` |
-| `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
-| `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
-| `unique-id-generator`, `distributed-kv-store`, `patterns/bulkhead`, `patterns/sidecar`, `caching-layers/multi-level-cache`, `databases/cap-consistency-levels`, `architectures/multi-region-active-active`, `messaging/exactly-once`, `scalability/partitioning-rebalancing`, `full-systems/elevator-system` | Rust 1.82+ with Cargo (standard library only; `serde_json` is a test-only dependency) | `cargo --version` |
+| `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `caching-layers/cross-region-cache`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler` | Go 1.22+ (standard library only) | `go version` |
+| `url-shortener`, `chat-app`, `file-storage`, `video-streaming`, `patterns/backend-for-frontend`, `patterns/strangler-fig`, `caching-layers/cdn-edge-cache`, `caching-layers/query-result-caching`, `architectures/event-driven`, `architectures/serverless`, `messaging/dead-letter-queues`, `scalability/stateless-services`, `full-systems/ecommerce-checkout`, `full-systems/messaging-app` | Node.js 22+ (zero dependencies, `node:test`) | `node --version` |
+| `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `caching-layers/cache-consistency-checker`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
+| `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `caching-layers/change-log-invalidation`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
+| `unique-id-generator`, `distributed-kv-store`, `patterns/bulkhead`, `patterns/sidecar`, `caching-layers/multi-level-cache`, `caching-layers/cost-aware-eviction`, `databases/cap-consistency-levels`, `architectures/multi-region-active-active`, `messaging/exactly-once`, `scalability/partitioning-rebalancing`, `full-systems/elevator-system` | Rust 1.82+ with Cargo (standard library only; `serde_json` is a test-only dependency) | `cargo --version` |
 
-To run everything in this section (all 70 folders), from the repository root:
+To run everything in this section (all 75 folders), from the repository root:
 
 ```bash
 for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
@@ -302,12 +313,12 @@ for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
 done
 ```
 
-`make test-system-design` at the repository root runs the same 70 folders and
+`make test-system-design` at the repository root runs the same 75 folders and
 stops at the first failure.
 
 ## Regenerating the images
 
-All 210 images (three per folder: `architecture`, `algorithms` and `scaling`,
+All 225 images (three per folder: `architecture`, `algorithms` and `scaling`,
 each written as PNG and SVG) are produced by one script,
 [tools/render_diagrams.py](tools/render_diagrams.py).
 It needs Python 3 with Pillow and the DejaVu fonts (`fonts-dejavu-core` on Debian/Ubuntu; another
@@ -395,7 +406,8 @@ core lesson's "Going deeper" part on a second pass, then work through the sectio
 21. **[Patterns](patterns/README.md)**: the resilience and integration patterns the case
     studies lean on (retries, breakers, bulkheads, idempotency, sagas, the outbox).
 22. **[Caching layers](caching-layers/README.md)**: the edge, write policies, several
-    levels, stampedes and hot keys; builds on caching and the distributed cache.
+    levels, stampedes, hot keys, change-log invalidation, query results, regions, checking
+    and eviction by cost; builds on caching and the distributed cache.
 23. **[Databases](databases/README.md)**: replication, data models, consistency levels,
     indexes, time-series and search stores; builds on the key-value store and sharding.
 24. **[Messaging](messaging/README.md)**: Kafka and RabbitMQ internals, exactly-once,

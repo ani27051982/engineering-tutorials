@@ -914,6 +914,7 @@ machine; HTTP tests bind port 0.
 
 ## Further reading
 
+* Next lesson here: [Query-result caching](../query-result-caching/README.md), cached lists and counts that one write changes.
 * [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111), HTTP Caching (2022), and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) sections on conditional requests and `Vary`.
 * [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861), HTTP Cache-Control Extensions for Stale Content (`stale-while-revalidate`, `stale-if-error`).
 * Mark Nottingham, [Caching Tutorial for Web Authors and Webmasters](https://www.mnot.net/cache_docs/).

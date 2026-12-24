@@ -1,0 +1,43 @@
+{
+  "modes": [
+    {
+      "ask_database": "always",
+      "cache_reads": 31144,
+      "database_reads": 18777,
+      "findings": 227,
+      "per_1000_writes": 3129.5,
+      "suspects": 4307
+    },
+    {
+      "ask_database": "on_suspect",
+      "cache_reads": 31144,
+      "database_reads": 12943,
+      "findings": 227,
+      "per_1000_writes": 2157.2,
+      "suspects": 4307
+    },
+    {
+      "ask_database": "at_age",
+      "cache_reads": 31149,
+      "database_reads": 537,
+      "findings": 227,
+      "per_1000_writes": 89.5,
+      "suspects": 4307
+    }
+  ],
+  "not_found": {
+    "database_reads": 3,
+    "findings": [
+      {
+        "expected_version": 3,
+        "key": "back",
+        "replica": "r1",
+        "seen": "not found"
+      }
+    ],
+    "superseded": 1,
+    "suspects": 3
+  },
+  "writes": 6000,
+  "wrong_entries_at_the_end": 151
+}

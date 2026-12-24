@@ -1,0 +1,118 @@
+{
+  "event": {
+    "key": "x",
+    "version": 4
+  },
+  "fleet": [
+    {
+      "replicas": [
+        {
+          "processed": false,
+          "replica": "r1",
+          "state": "hit",
+          "verdict": "older",
+          "version": 3
+        },
+        {
+          "processed": false,
+          "replica": "r2",
+          "state": "hit",
+          "verdict": "older",
+          "version": 3
+        },
+        {
+          "processed": false,
+          "replica": "r3",
+          "state": "miss",
+          "verdict": "ok",
+          "version": null
+        }
+      ],
+      "when": "10 ms after the write"
+    },
+    {
+      "replicas": [
+        {
+          "processed": true,
+          "replica": "r1",
+          "state": "miss",
+          "verdict": "ok",
+          "version": null
+        },
+        {
+          "processed": true,
+          "replica": "r2",
+          "state": "hit",
+          "verdict": "older",
+          "version": 3
+        },
+        {
+          "processed": true,
+          "replica": "r3",
+          "state": "miss",
+          "verdict": "ok",
+          "version": null
+        }
+      ],
+      "when": "19 s after the write"
+    },
+    {
+      "replicas": [
+        {
+          "processed": true,
+          "replica": "r1",
+          "state": "hit",
+          "verdict": "ok",
+          "version": 5
+        },
+        {
+          "processed": true,
+          "replica": "r2",
+          "state": "hit",
+          "verdict": "older",
+          "version": 3
+        },
+        {
+          "processed": true,
+          "replica": "r3",
+          "state": "miss",
+          "verdict": "ok",
+          "version": null
+        }
+      ],
+      "when": "39 s after, r1 has loaded version 5"
+    }
+  ],
+  "verdicts": [
+    {
+      "answer": "version 4, same value",
+      "by_value": "ok",
+      "by_version_only": "ok"
+    },
+    {
+      "answer": "version 3",
+      "by_value": "older",
+      "by_version_only": "older"
+    },
+    {
+      "answer": "version 5",
+      "by_value": "ok",
+      "by_version_only": "ok"
+    },
+    {
+      "answer": "miss",
+      "by_value": "ok",
+      "by_version_only": "ok"
+    },
+    {
+      "answer": "version 4, another value",
+      "by_value": "mismatch",
+      "by_version_only": "ok"
+    },
+    {
+      "answer": "cached 'not found'",
+      "by_value": "not_found",
+      "by_version_only": "not_found"
+    }
+  ]
+}

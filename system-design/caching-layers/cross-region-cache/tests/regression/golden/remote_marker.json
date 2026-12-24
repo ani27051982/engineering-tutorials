@@ -1,0 +1,174 @@
+{
+  "setup": "mode marker; replication lag 2 s; eu-west is 80 ms from the main region",
+  "steps": [
+    {
+      "at_ms": 0,
+      "where": "eu-west",
+      "action": "anyone reads item-0",
+      "result": "version 1 (local, 5 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 100,
+      "where": "eu-west",
+      "action": "Asha writes item-0",
+      "result": "version 3 committed in us-east, answer after 80 ms",
+      "stale": false
+    },
+    {
+      "at_ms": 180,
+      "where": "eu-west",
+      "action": "after the write",
+      "result": "markers set: 1, replica has version 1",
+      "stale": false
+    },
+    {
+      "at_ms": 200,
+      "where": "eu-west",
+      "action": "Asha reads item-0",
+      "result": "version 3 (main, marker, 85 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 285,
+      "where": "eu-west",
+      "action": "Ben reads item-0",
+      "result": "version 3 (cache, 0 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 1000,
+      "where": "eu-west",
+      "action": "the cache node restarts",
+      "result": "entries gone, markers live elsewhere",
+      "stale": false
+    },
+    {
+      "at_ms": 1000,
+      "where": "eu-west",
+      "action": "Ben reads item-0",
+      "result": "version 3 (main, marker, 85 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 1200,
+      "where": "ap-south",
+      "action": "Chen reads item-0",
+      "result": "version 1 (local, 5 ms)",
+      "stale": true
+    },
+    {
+      "at_ms": 2200,
+      "where": "eu-west",
+      "action": "the row change has arrived",
+      "result": "markers set: 0, replica has version 3",
+      "stale": false
+    },
+    {
+      "at_ms": 2200,
+      "where": "eu-west",
+      "action": "Ben reads item-0",
+      "result": "version 3 (local, 5 ms)",
+      "stale": false
+    }
+  ],
+  "two_writers": [
+    {
+      "name": "any delete of the key clears the marker",
+      "steps": [
+        {
+          "at_ms": 0,
+          "where": "eu-west",
+          "action": "Asha writes item-0",
+          "result": "version 3 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 500,
+          "where": "eu-west",
+          "action": "Ben writes item-0",
+          "result": "version 4 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 900,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (main, marker, 85 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 1100,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 1400,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 3 (local, 5 ms)",
+          "stale": true
+        },
+        {
+          "at_ms": 1700,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (local, 5 ms)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 1405
+    },
+    {
+      "name": "only the awaited version clears the marker",
+      "steps": [
+        {
+          "at_ms": 0,
+          "where": "eu-west",
+          "action": "Asha writes item-0",
+          "result": "version 3 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 500,
+          "where": "eu-west",
+          "action": "Ben writes item-0",
+          "result": "version 4 committed in us-east, answer after 80 ms",
+          "stale": false
+        },
+        {
+          "at_ms": 900,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (main, marker, 85 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 1100,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (main, marker, 85 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 1400,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (main, marker, 85 ms)",
+          "stale": false
+        },
+        {
+          "at_ms": 1700,
+          "where": "eu-west",
+          "action": "Ben reads item-0",
+          "result": "version 4 (local, 5 ms)",
+          "stale": false
+        }
+      ],
+      "stale_until_ms": 0
+    }
+  ],
+  "two_writers_setup": "Asha and Ben write the same key from eu-west 500 ms apart; lag 1 s, so Asha's change arrives while Ben's is still on its way"
+}

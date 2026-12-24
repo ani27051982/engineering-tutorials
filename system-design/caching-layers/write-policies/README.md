@@ -544,6 +544,9 @@ Tests are deterministic: time is a `VirtualClock` everywhere except the real HTT
 
 ## Further reading
 
+- Next lesson here: [Change-log invalidation](../change-log-invalidation/README.md), clearing the cache from the database's own log.
+- Next lesson here: [Query-result caching](../query-result-caching/README.md), cached lists and counts that one write changes.
+- Next lesson here: [Cache consistency checker](../cache-consistency-checker/README.md), measuring how often a live cache is wrong.
 - Rajesh Nishtala et al., "Scaling Memcache at Facebook" (NSDI 2013): look-aside caching, leases, invalidation from the commit log, regions.
 - Martin Kleppmann, *Designing Data-Intensive Applications*, chapters 5 and 11 (replication lag, read-your-writes, change data capture for keeping caches in sync).
 - AWS whitepaper "Database Caching Strategies Using Redis": lazy loading (cache-aside) and write-through.

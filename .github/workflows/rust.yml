@@ -14,6 +14,7 @@ on:
       - "system-design/patterns/bulkhead/**"
       - "system-design/patterns/sidecar/**"
       - "system-design/caching-layers/multi-level-cache/**"
+      - "system-design/caching-layers/cost-aware-eviction/**"
       - "system-design/databases/cap-consistency-levels/**"
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
@@ -31,6 +32,7 @@ on:
       - "system-design/patterns/bulkhead/**"
       - "system-design/patterns/sidecar/**"
       - "system-design/caching-layers/multi-level-cache/**"
+      - "system-design/caching-layers/cost-aware-eviction/**"
       - "system-design/databases/cap-consistency-levels/**"
       - "system-design/architectures/multi-region-active-active/**"
       - "system-design/messaging/exactly-once/**"
@@ -59,11 +61,16 @@ jobs:
           - system-design/patterns/bulkhead
           - system-design/patterns/sidecar
           - system-design/caching-layers/multi-level-cache
+          - system-design/caching-layers/cost-aware-eviction
           - system-design/databases/cap-consistency-levels
           - system-design/architectures/multi-region-active-active
           - system-design/messaging/exactly-once
           - system-design/scalability/partitioning-rebalancing
           - system-design/full-systems/elevator-system
+        # The line-coverage gate is 90% unless a project sets its own here.
+        include:
+          - project: system-design/caching-layers/cost-aware-eviction
+            gate: 99
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -128,8 +135,8 @@ jobs:
           ET.ElementTree(root).write(dst, xml_declaration=True, encoding="utf-8")
           print(f"{len(hits)} files, {covered}/{valid} lines")
           EOF
-      - name: Coverage gate (90%) and badge
-        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report cobertura.xml --name "rust--${PROJECT//\//-}" --out "$GITHUB_WORKSPACE/.coverage-badges"
+      - name: Coverage gate (90% or the project's own) and badge
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_badge.py" --report cobertura.xml --name "rust--${PROJECT//\//-}" --fail-under ${{ matrix.gate || 90 }} --out "$GITHUB_WORKSPACE/.coverage-badges"
         env:
           PROJECT: ${{ matrix.project }}
       - name: Publish coverage badge

@@ -1,0 +1,89 @@
+{
+  "matching": [
+    {
+      "cachedQueries": 100,
+      "index": {
+        "nodesPerWrite": 37.7,
+        "testedPerWrite": 0.1,
+        "affectedPerWrite": 0
+      },
+      "scan": {
+        "nodesPerWrite": 0,
+        "testedPerWrite": 100,
+        "affectedPerWrite": 0
+      }
+    },
+    {
+      "cachedQueries": 1000,
+      "index": {
+        "nodesPerWrite": 37.7,
+        "testedPerWrite": 0.9,
+        "affectedPerWrite": 0.5
+      },
+      "scan": {
+        "nodesPerWrite": 0,
+        "testedPerWrite": 1000,
+        "affectedPerWrite": 0.5
+      }
+    },
+    {
+      "cachedQueries": 10000,
+      "index": {
+        "nodesPerWrite": 37.7,
+        "testedPerWrite": 8.1,
+        "affectedPerWrite": 4.5
+      },
+      "scan": {
+        "nodesPerWrite": 0,
+        "testedPerWrite": 10000,
+        "affectedPerWrite": 4.5
+      }
+    },
+    {
+      "cachedQueries": 50000,
+      "index": {
+        "nodesPerWrite": 37.7,
+        "testedPerWrite": 41.4,
+        "affectedPerWrite": 23.2
+      },
+      "scan": {
+        "nodesPerWrite": 0,
+        "testedPerWrite": 50000,
+        "affectedPerWrite": 23.2
+      }
+    }
+  ],
+  "nodes": 8,
+  "placement": [
+    {
+      "by": "query",
+      "readsPerNodePct": [
+        17.5,
+        15,
+        11.9,
+        8.1,
+        11.7,
+        10.9,
+        11.7,
+        13.2
+      ],
+      "busiestNodePct": 17.5,
+      "messagesPerWrite": 8
+    },
+    {
+      "by": "category",
+      "readsPerNodePct": [
+        39.6,
+        3.4,
+        30,
+        8.4,
+        3.2,
+        8.5,
+        0,
+        6.9
+      ],
+      "busiestNodePct": 39.6,
+      "messagesPerWrite": 2
+    }
+  ]
+}

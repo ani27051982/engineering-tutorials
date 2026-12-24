@@ -1,0 +1,47 @@
+{
+  "rows": [
+    {
+      "plan": {
+        "markers_live": 12,
+        "marker_kb": 2.4,
+        "stream_mbit_s": 0.12,
+        "streams": 1,
+        "backlog_records": 18000,
+        "catch_up_s": 9.1,
+        "always_main_in_flight": 190
+      },
+      "reads_per_s": 1000,
+      "scale": 1,
+      "writes_per_s": 30
+    },
+    {
+      "plan": {
+        "markers_live": 119,
+        "marker_kb": 23.8,
+        "stream_mbit_s": 1.2,
+        "streams": 1,
+        "backlog_records": 180000,
+        "catch_up_s": 105.9,
+        "always_main_in_flight": 1900
+      },
+      "reads_per_s": 10000,
+      "scale": 10,
+      "writes_per_s": 300
+    },
+    {
+      "plan": {
+        "markers_live": 1190,
+        "marker_kb": 238,
+        "stream_mbit_s": 12,
+        "streams": 3,
+        "backlog_records": 1800000,
+        "catch_up_s": 600,
+        "always_main_in_flight": 19000
+      },
+      "reads_per_s": 100000,
+      "scale": 100,
+      "writes_per_s": 3000
+    }
+  ],
+  "setup": "one remote region 190 ms away that starts a third of the writes; lag 1 s; 500 bytes per log record, 200 per marker; a stream applies 2,000 records/s; a cut of 10 minutes"
+}

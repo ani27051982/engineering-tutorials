@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1470" viewBox="0 0 1800 1470" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cross-region cache: stale refills, ordering, markers, tokens, warm-up">
+<title>Cross-region cache: stale refills, ordering, markers, tokens, warm-up</title>
+<rect x="0" y="0" width="1800" height="1470" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cross-region cache: stale refills, ordering, markers, tokens, warm-up</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every line is read from caching-layers/cross-region-cache/tests/regression/golden/ (manual clock). Red: an answer older than the main database.</text>
+<rect x="20" y="140" width="870" height="420" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. The stale refill (stale_refill.json)</text>
+<text x="40" y="190" font-size="15" fill="#4b5563" xml:space="preserve">item-0 is cached in eu-west; replication lag 2 s, cache TTL 60 s; Asha writes from eu-west (80 ms from the</text>
+<text x="40" y="210" font-size="15" fill="#4b5563" xml:space="preserve">main region) and reads again.</text>
+<text x="40" y="235" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 ms</text>
+<text x="140" y="235" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: anyone reads item-0: version 1 (local, 5 ms)</text>
+<text x="40" y="254" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">100 ms</text>
+<text x="140" y="254" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha writes item-0: version 3 committed in us-east, answer after 80 ms</text>
+<text x="40" y="273" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">200 ms</text>
+<text x="140" y="273" font-size="14" fill="#4b5563" xml:space="preserve">us-east: anyone reads item-0: version 3 (local, 5 ms)</text>
+<text x="40" y="292" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">205 ms</text>
+<text x="140" y="292" font-size="14" fill="#dc2626" xml:space="preserve">eu-west: Asha reads item-0: version 1 (local, 5 ms)</text>
+<text x="40" y="311" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,000 ms</text>
+<text x="140" y="311" font-size="14" fill="#dc2626" xml:space="preserve">eu-west: Asha reads item-0: version 1 (cache, 0 ms)</text>
+<text x="40" y="330" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3,000 ms</text>
+<text x="140" y="330" font-size="14" fill="#dc2626" xml:space="preserve">eu-west: Asha reads item-0: version 1 (cache, 0 ms)</text>
+<text x="40" y="349" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">30,000 ms</text>
+<text x="140" y="349" font-size="14" fill="#dc2626" xml:space="preserve">eu-west: Asha reads item-0: version 1 (cache, 0 ms)</text>
+<text x="40" y="368" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">61,000 ms</text>
+<text x="140" y="368" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha reads item-0: version 3 (local, 5 ms)</text>
+<text x="40" y="396" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Last old answer in eu-west:</text>
+<text x="40" y="419" font-size="14" fill="#1f2937" xml:space="preserve">only the writer's region deletes its cache entry</text>
+<rect x="40" y="427" width="600" height="18" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="648" y="440.5" font-size="14" fill="#4b5563" xml:space="preserve">60.19 s</text>
+<text x="40" y="464" font-size="14" fill="#1f2937" xml:space="preserve">the replication stream also carries the delete</text>
+<rect x="40" y="472" width="21.2" height="18" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="69.2" y="485.5" font-size="14" fill="#4b5563" xml:space="preserve">2.13 s</text>
+<text x="40" y="509" font-size="14" fill="#1f2937" xml:space="preserve">deletes carry the write's version</text>
+<rect x="40" y="517" width="21.3" height="18" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="69.3" y="530.5" font-size="14" fill="#4b5563" xml:space="preserve">2.14 s</text>
+<rect x="910" y="140" width="870" height="420" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. The delete must travel with the row (invalidation_order.json)</text>
+<text x="930" y="190" font-size="15" fill="#4b5563" xml:space="preserve">item-0 changes from version 1 to 2 in the main region at 0 ms; the row reaches eu-west's replica after 1 s;</text>
+<text x="930" y="210" font-size="15" fill="#4b5563" xml:space="preserve">TTL 60 s.</text>
+<text x="930" y="233" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Web server broadcasts the delete, it overtakes the row</text>
+<text x="1762" y="233" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">old until 60.10 s</text>
+<rect x="930" y="240" width="101.2" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="938" y="258" font-size="13" fill="#1f2937" xml:space="preserve">40 ms delete</text>
+<rect x="1039.2" y="240" width="117.8" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1047.2" y="258" font-size="13" fill="#1f2937" xml:space="preserve">100 ms read v1</text>
+<rect x="1165" y="240" width="104.5" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1173" y="258" font-size="13" fill="#1f2937" xml:space="preserve">1,000 ms row</text>
+<rect x="1277.5" y="240" width="130.2" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1285.5" y="258" font-size="13" fill="#1f2937" xml:space="preserve">1,001 ms read v1</text>
+<rect x="1415.7" y="240" width="130.2" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1423.7" y="258" font-size="13" fill="#1f2937" xml:space="preserve">2,000 ms read v1</text>
+<text x="930" y="291" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">In the stream, but the delete is applied before the row</text>
+<text x="1762" y="291" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="end" xml:space="preserve">old until 61.00 s</text>
+<rect x="930" y="298" width="117.8" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="938" y="316" font-size="13" fill="#1f2937" xml:space="preserve">100 ms read v1</text>
+<rect x="1055.8" y="298" width="121.8" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1063.8" y="316" font-size="13" fill="#1f2937" xml:space="preserve">1,000 ms delete</text>
+<rect x="1185.6" y="298" width="130.2" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1193.6" y="316" font-size="13" fill="#1f2937" xml:space="preserve">1,001 ms read v1</text>
+<rect x="1323.9" y="298" width="104.5" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1331.9" y="316" font-size="13" fill="#1f2937" xml:space="preserve">1,002 ms row</text>
+<rect x="1436.4" y="298" width="130.2" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1444.4" y="316" font-size="13" fill="#1f2937" xml:space="preserve">2,000 ms read v1</text>
+<text x="930" y="349" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">In the stream, row first and then the delete</text>
+<text x="1762" y="349" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">old until 1.00 s</text>
+<rect x="930" y="356" width="117.8" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="938" y="374" font-size="13" fill="#1f2937" xml:space="preserve">100 ms read v1</text>
+<rect x="1055.8" y="356" width="104.5" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1063.8" y="374" font-size="13" fill="#1f2937" xml:space="preserve">1,000 ms row</text>
+<rect x="1168.3" y="356" width="130.2" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1176.3" y="374" font-size="13" fill="#1f2937" xml:space="preserve">1,001 ms read v1</text>
+<rect x="1306.5" y="356" width="121.8" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1314.5" y="374" font-size="13" fill="#1f2937" xml:space="preserve">1,002 ms delete</text>
+<rect x="1436.4" y="356" width="130.2" height="26" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1444.4" y="374" font-size="13" fill="#1f2937" xml:space="preserve">2,000 ms read v2</text>
+<text x="930" y="407" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Early broadcast that carries the version</text>
+<text x="1762" y="407" font-size="14" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">old until 0.10 s</text>
+<rect x="930" y="414" width="101.2" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="938" y="432" font-size="13" fill="#1f2937" xml:space="preserve">40 ms delete</text>
+<rect x="1039.2" y="414" width="269.1" height="26" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1047.2" y="432" font-size="13" fill="#1f2937" xml:space="preserve">100 ms read v1 (refused by the cache)</text>
+<rect x="1316.3" y="414" width="104.5" height="26" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1324.3" y="432" font-size="13" fill="#1f2937" xml:space="preserve">1,000 ms row</text>
+<rect x="1428.8" y="414" width="130.2" height="26" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1436.8" y="432" font-size="13" fill="#1f2937" xml:space="preserve">1,001 ms read v2</text>
+<rect x="1567" y="414" width="130.2" height="26" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1575" y="432" font-size="13" fill="#1f2937" xml:space="preserve">2,000 ms read v2</text>
+<text x="930" y="466" font-size="15" fill="#4b5563" xml:space="preserve">A plain delete helps only when it comes after the row. In the replication stream, applied after the row, it</text>
+<text x="930" y="486" font-size="15" fill="#4b5563" xml:space="preserve">always does. With the write's version it may come early: the cache refuses what is older.</text>
+<rect x="20" y="580" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="608" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Remote markers (remote_marker.json)</text>
+<text x="40" y="630" font-size="15" fill="#4b5563" xml:space="preserve">Mode marker; replication lag 2 s; eu-west is 80 ms from the main region.</text>
+<text x="40" y="653" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 ms</text>
+<text x="140" y="653" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: anyone reads item-0: version 1 (local, 5 ms)</text>
+<text x="40" y="672" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">100 ms</text>
+<text x="140" y="672" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha writes item-0: version 3 committed in us-east, answer after 80 ms</text>
+<text x="40" y="691" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">180 ms</text>
+<text x="140" y="691" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: after the write: markers set: 1, replica has version 1</text>
+<text x="40" y="710" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">200 ms</text>
+<text x="140" y="710" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha reads item-0: version 3 (main, marker, 85 ms)</text>
+<text x="40" y="729" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">285 ms</text>
+<text x="140" y="729" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Ben reads item-0: version 3 (cache, 0 ms)</text>
+<text x="40" y="748" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,000 ms</text>
+<text x="140" y="748" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: the cache node restarts: entries gone, markers live elsewhere</text>
+<text x="40" y="767" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,000 ms</text>
+<text x="140" y="767" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Ben reads item-0: version 3 (main, marker, 85 ms)</text>
+<text x="40" y="786" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,200 ms</text>
+<text x="140" y="786" font-size="14" fill="#dc2626" xml:space="preserve">ap-south: Chen reads item-0: version 1 (local, 5 ms)</text>
+<text x="40" y="805" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,200 ms</text>
+<text x="140" y="805" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: the row change has arrived: markers set: 0, replica has version 3</text>
+<text x="40" y="824" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">2,200 ms</text>
+<text x="140" y="824" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Ben reads item-0: version 3 (local, 5 ms)</text>
+<text x="40" y="854" font-size="15" fill="#4b5563" xml:space="preserve">Asha and Ben write the same key from eu-west 500 ms apart; lag 1 s, so Asha's change arrives while Ben's is</text>
+<text x="40" y="874" font-size="15" fill="#4b5563" xml:space="preserve">still on its way.</text>
+<text x="40" y="897" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">Any delete of the key clears the marker:</text>
+<text x="40" y="917" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">900 ms</text>
+<text x="140" y="917" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (main, marker, 85 ms)</text>
+<text x="40" y="936" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,100 ms</text>
+<text x="140" y="936" font-size="14" fill="#dc2626" xml:space="preserve">Ben reads item-0: version 3 (local, 5 ms)</text>
+<text x="40" y="955" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,400 ms</text>
+<text x="140" y="955" font-size="14" fill="#dc2626" xml:space="preserve">Ben reads item-0: version 3 (local, 5 ms)</text>
+<text x="40" y="974" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,700 ms</text>
+<text x="140" y="974" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (local, 5 ms)</text>
+<text x="40" y="999" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">Only the awaited version clears the marker:</text>
+<text x="40" y="1019" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">900 ms</text>
+<text x="140" y="1019" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (main, marker, 85 ms)</text>
+<text x="40" y="1038" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,100 ms</text>
+<text x="140" y="1038" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (main, marker, 85 ms)</text>
+<text x="40" y="1057" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,400 ms</text>
+<text x="140" y="1057" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (main, marker, 85 ms)</text>
+<text x="40" y="1076" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,700 ms</text>
+<text x="140" y="1076" font-size="14" fill="#4b5563" xml:space="preserve">Ben reads item-0: version 4 (local, 5 ms)</text>
+<rect x="910" y="580" width="870" height="510" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="928" y="608" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Freshness tokens (freshness_token.json)</text>
+<text x="930" y="630" font-size="15" fill="#4b5563" xml:space="preserve">Asha writes in eu-west and continues in ap-south (190 ms from the main region); replication lag 2 s.</text>
+<text x="930" y="653" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 ms</text>
+<text x="1030" y="653" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: anyone reads item-0: version 1 (local, 5 ms)</text>
+<text x="930" y="672" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">5 ms</text>
+<text x="1030" y="672" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: anyone reads item-1: version 2 (local, 5 ms)</text>
+<text x="930" y="691" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">100 ms</text>
+<text x="1030" y="691" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha writes item-0: version 3 committed in us-east, answer after 80 ms</text>
+<text x="930" y="710" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">300 ms</text>
+<text x="1030" y="710" font-size="14" fill="#dc2626" xml:space="preserve">ap-south: Asha, with markers only, reads item-0: version 1 (cache, 0 ms)</text>
+<text x="930" y="729" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">300 ms</text>
+<text x="1030" y="729" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Asha, with token 3, reads item-0: version 3 (main, token, 195 ms)</text>
+<text x="930" y="748" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">495 ms</text>
+<text x="1030" y="748" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Asha, with token 3, reads item-0: version 3 (cache, 0 ms)</text>
+<text x="930" y="767" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">495 ms</text>
+<text x="1030" y="767" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Asha, with token 3, reads item-1: version 2 (main, token, 195 ms)</text>
+<text x="930" y="786" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">690 ms</text>
+<text x="1030" y="786" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Chen, without a token, reads item-0: version 3 (cache, 0 ms)</text>
+<text x="930" y="805" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3,000 ms</text>
+<text x="1030" y="805" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Asha, with token 3, reads item-1: version 2 (cache, 0 ms)</text>
+<text x="930" y="835" font-size="15" fill="#4b5563" xml:space="preserve">The same with a lag of 100 ms: shorter than the trip, so the read waits for the replica:</text>
+<text x="930" y="856" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0 ms</text>
+<text x="1030" y="856" font-size="14" fill="#4b5563" xml:space="preserve">eu-west: Asha writes item-0: version 3 committed in us-east, answer after 80 ms</text>
+<text x="930" y="875" font-size="14" fill="#4b5563" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">80 ms</text>
+<text x="1030" y="875" font-size="14" fill="#4b5563" xml:space="preserve">ap-south: Asha, with token 3, reads item-0: version 3 (local, token, 65 ms)</text>
+<text x="930" y="905" font-size="15" fill="#4b5563" xml:space="preserve">A token that cannot be right (999) comes back as 2, the main region's last commit, so the next read is local</text>
+<text x="930" y="925" font-size="15" fill="#4b5563" xml:space="preserve">again.</text>
+<text x="930" y="955" font-size="15" fill="#4b5563" xml:space="preserve">One number covers every key, so a read of item-1, which did not change, also goes far until the region has</text>
+<text x="930" y="975" font-size="15" fill="#4b5563" xml:space="preserve">applied position 3. After that the cache can prove its old entry: every delete up to position 3 has passed and</text>
+<text x="930" y="995" font-size="15" fill="#4b5563" xml:space="preserve">the entry is still there.</text>
+<rect x="20" y="1110" width="1760" height="280" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="1138" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">5. Warming a cold region from a warm one (cold_region_warmup.json)</text>
+<text x="40" y="1159" font-size="14" fill="#4b5563" xml:space="preserve">item-0 changes to version 2 at 0 ms, written from ap-south, whose own delete is done at 190 ms; eu-west still</text>
+<text x="40" y="1178" font-size="14" fill="#4b5563" xml:space="preserve">caches version 1 until its delete arrives; later a user in ap-south misses and ap-south copies from eu-west.</text>
+<text x="40" y="1205" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">no guard</text>
+<text x="270" y="1205" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 1,000 ms, read 250 ms: copy stored;</text>
+<text x="870" y="1205" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 60 s</text>
+<text x="40" y="1233" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hold-off 2 s</text>
+<text x="270" y="1233" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 1,000 ms, read 250 ms: copy held off;</text>
+<text x="870" y="1233" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">v2 cached, right</text>
+<text x="40" y="1261" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">hold-off 2 s, slow delete</text>
+<text x="270" y="1261" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 3,000 ms, read 2,500 ms: copy stored;</text>
+<text x="870" y="1261" font-size="14" fill="#dc2626" text-anchor="end" xml:space="preserve">v1 cached, wrong for 60 s</text>
+<text x="40" y="1289" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">versions, slow delete</text>
+<text x="270" y="1289" font-size="14" fill="#4b5563" xml:space="preserve">delete in eu-west 3,000 ms, read 2,500 ms: copy too old;</text>
+<text x="870" y="1289" font-size="14" fill="#059669" text-anchor="end" xml:space="preserve">v2 cached, right</text>
+<text x="930" y="1159" font-size="14" fill="#4b5563" xml:space="preserve">20,000 changed keys; the warm region's delete takes 0.2 s at the median with a long tail (log-normal, sigma 1.2); the</text>
+<text x="930" y="1178" font-size="14" fill="#4b5563" xml:space="preserve">next read in the cold region comes after 1 s on average.</text>
+<text x="1080" y="1205" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">old values cached</text>
+<text x="1430" y="1205" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">good copies refused</text>
+<text x="930" y="1231" font-size="14" fill="#1f2937" xml:space="preserve">no guard</text>
+<rect x="1080" y="1216" width="250" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1338" y="1230.5" font-size="14" fill="#4b5563" xml:space="preserve">5,215</text>
+<rect x="1430" y="1216" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1441" y="1230.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<text x="930" y="1259" font-size="14" fill="#1f2937" xml:space="preserve">hold-off 500ms</text>
+<rect x="1080" y="1244" width="49.6" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1137.6" y="1258.5" font-size="14" fill="#4b5563" xml:space="preserve">1,034</text>
+<rect x="1430" y="1244" width="63.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1501.4" y="1258.5" font-size="14" fill="#4b5563" xml:space="preserve">3,722</text>
+<text x="930" y="1287" font-size="14" fill="#1f2937" xml:space="preserve">hold-off 1s</text>
+<rect x="1080" y="1272" width="15.8" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1103.8" y="1286.5" font-size="14" fill="#4b5563" xml:space="preserve">330</text>
+<rect x="1430" y="1272" width="130.4" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1568.4" y="1286.5" font-size="14" fill="#4b5563" xml:space="preserve">7,649</text>
+<text x="930" y="1315" font-size="14" fill="#1f2937" xml:space="preserve">hold-off 2s</text>
+<rect x="1080" y="1300" width="3" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1091" y="1314.5" font-size="14" fill="#4b5563" xml:space="preserve">37</text>
+<rect x="1430" y="1300" width="206.9" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1644.9" y="1314.5" font-size="14" fill="#4b5563" xml:space="preserve">12,136</text>
+<text x="930" y="1343" font-size="14" fill="#1f2937" xml:space="preserve">hold-off 5s</text>
+<rect x="1080" y="1328" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1091" y="1342.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="1430" y="1328" width="250" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1688" y="1342.5" font-size="14" fill="#4b5563" xml:space="preserve">14,667</text>
+<text x="930" y="1371" font-size="14" fill="#1f2937" xml:space="preserve">versions</text>
+<rect x="1080" y="1356" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1091" y="1370.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="1430" y="1356" width="3" height="20" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1441" y="1370.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
+<rect x="20" y="1406" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1436" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1419" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">old value / stuck for a TTL</text>
+<rect x="445.1" y="1419" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="487.1" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">costs extra</text>
+<rect x="616.5" y="1419" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="658.5" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">right</text>
+<rect x="730.8" y="1419" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="772.8" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">stream arrival</text>
+<rect x="928.8" y="1419" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="970.8" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">markers</text>
+<rect x="1074.4" y="1419" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1116.4" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">tokens</text>
+<rect x="1206.1" y="1419" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1248.1" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">warm-up</text>
+</svg>

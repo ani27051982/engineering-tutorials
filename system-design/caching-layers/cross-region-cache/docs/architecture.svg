@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cross-region cache: one main region, regional caches, one ordered stream">
+<title>Cross-region cache: one main region, regional caches, one ordered stream</title>
+<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cross-region cache: one main region, regional caches, one ordered stream</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cross-region-cache/ (Go, standard library). Every write commits in us-east; one log carries rows and cache deletes to the regions.</text>
+<rect x="30" y="200" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="243.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">User in Europe</text>
+<text x="135" y="267.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET, PUT</text>
+<text x="135" y="290.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Freshness-Token</text>
+<rect x="30" y="740" width="210" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="783.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Same user, later</text>
+<text x="135" y="807.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">carries the token</text>
+<text x="135" y="830.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">to ap-south</text>
+<rect x="280" y="140" width="910" height="490" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="298" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">eu-west (80 ms from us-east)</text>
+<rect x="300" y="190" width="340" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="231" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Region app (region.go)</text>
+<text x="470" y="256" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 cache, 2 on a miss the marker,</text>
+<text x="470" y="280" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 replica if it is new enough,</text>
+<text x="470" y="304" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">otherwise the main region</text>
+<rect x="300" y="420" width="340" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="470" y="465" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Link to us-east (link.go)</text>
+<text x="470" y="490" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout and circuit breaker</text>
+<rect x="780" y="185" width="340" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="950" y="225" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Regional cache (cache.go)</text>
+<text x="950" y="249" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">value, version, as-of position</text>
+<rect x="780" y="300" width="340" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="950" y="340" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Remote markers (marker.go)</text>
+<text x="950" y="364" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">key: position to wait for</text>
+<rect x="780" y="415" width="340" height="80" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="950" y="450" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database replica</text>
+<text x="950" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the log applied up to a position</text>
+<rect x="780" y="530" width="340" height="80" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="950" y="565" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stream (stream.go)</text>
+<text x="950" y="589" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. row   2. delete   3. marker</text>
+<rect x="280" y="690" width="910" height="200" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="298" y="718" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">ap-south (190 ms from us-east)</text>
+<rect x="300" y="740" width="340" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="795" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Region app</text>
+<text x="470" y="820" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the same code</text>
+<rect x="780" y="740" width="340" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="950" y="783" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Cache, markers, replica</text>
+<text x="950" y="807" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">its own copies and stream;</text>
+<text x="950" y="830" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">eu-west's markers are not here</text>
+<rect x="1330" y="140" width="450" height="750" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1348" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">us-east (main region)</text>
+<rect x="1350" y="190" width="410" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1555" y="233" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Region app and cache</text>
+<text x="1555" y="258" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads the main database;</text>
+<text x="1555" y="282" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">its entry goes with the commit</text>
+<rect x="1350" y="370" width="410" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1555" y="408" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Main database (primary.go)</text>
+<text x="1555" y="433" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write commits here;</text>
+<text x="1555" y="457" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">version = log position</text>
+<rect x="1350" y="540" width="410" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1555" y="578" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Commit log</text>
+<text x="1555" y="603" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">each record: the row change</text>
+<text x="1555" y="627" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and the cache key to delete</text>
+<rect x="1350" y="750" width="410" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1555" y="788" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1555" y="813" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">age and backlog per region, markers,</text>
+<text x="1555" y="837" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">reads by source, far reads by reason</text>
+<polyline points="240,260 290,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,260 285.4,266.5 285.4,253.5" fill="#646e7d"/>
+<polyline points="240,800 290,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,800 285.4,806.5 285.4,793.5" fill="#646e7d"/>
+<polyline points="135,320 135,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="135,740 128.5,725.4 141.5,725.4" fill="#646e7d"/>
+<rect x="103.3" y="519" width="63.3" height="22" rx="6" fill="#ffffff"/>
+<text x="135" y="535" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">travels</text>
+<polyline points="650,230 770,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,230 765.4,236.5 765.4,223.5" fill="#646e7d"/>
+<polygon points="640,230 654.6,223.5 654.6,236.5" fill="#646e7d"/>
+<rect x="699.2" y="219" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="710" y="235" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="640,290 690,290 690,345 770,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,345 765.4,351.5 765.4,338.5" fill="#646e7d"/>
+<rect x="724.2" y="334" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="735" y="350" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="640,315 665,315 665,455 770,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,455 765.4,461.5 765.4,448.5" fill="#646e7d"/>
+<rect x="724.2" y="444" width="21.5" height="22" rx="6" fill="#ffffff"/>
+<text x="735" y="460" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="470,330 470,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,420 463.5,405.4 476.5,405.4" fill="#646e7d"/>
+<rect x="427.3" y="364" width="85.4" height="22" rx="6" fill="#ffffff"/>
+<text x="470" y="380" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">otherwise</text>
+<polyline points="470,520 470,660 1240,660 1240,225 1340,225" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,225 1335.4,231.5 1335.4,218.5" fill="#646e7d"/>
+<rect x="757.7" y="649" width="184.6" height="22" rx="6" fill="#ffffff"/>
+<text x="850" y="665" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">far reads and all writes</text>
+<polyline points="650,800 770,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="780,800 765.4,806.5 765.4,793.5" fill="#646e7d"/>
+<polygon points="640,800 654.6,793.5 654.6,806.5" fill="#646e7d"/>
+<polyline points="470,860 470,940 1270,940 1270,275 1340,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1350,275 1335.4,281.5 1335.4,268.5" fill="#646e7d"/>
+<rect x="757.7" y="929" width="184.6" height="22" rx="6" fill="#ffffff"/>
+<text x="850" y="945" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">far reads and all writes</text>
+<polyline points="1555,320 1555,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1555,370 1548.5,355.4 1561.5,355.4" fill="#646e7d"/>
+<polygon points="1555,310 1561.5,324.6 1548.5,324.6" fill="#646e7d"/>
+<polyline points="1555,480 1555,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1555,540 1548.5,525.4 1561.5,525.4" fill="#646e7d"/>
+<polyline points="1350,580 1130,580" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,580 1134.6,573.5 1134.6,586.5" fill="#dc2626"/>
+<rect x="1195.6" y="569" width="118.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1255" y="585" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">replication lag</text>
+<polyline points="1350,625 1305,625 1305,800 1130,800" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,800 1134.6,793.5 1134.6,806.5" fill="#dc2626"/>
+<polyline points="950,530 950,505" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="950,495 956.5,509.6 943.5,509.6" fill="#dc2626"/>
+<polyline points="1120,550 1155,550 1155,230 1130,230" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,230 1134.6,223.5 1134.6,236.5" fill="#dc2626"/>
+<polyline points="1155,345 1130,345" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1120,345 1134.6,338.5 1134.6,351.5" fill="#dc2626"/>
+<polyline points="950,630 950,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="950,740 943.5,725.4 956.5,725.4" fill="#646e7d"/>
+<rect x="964.3" y="701" width="131.3" height="22" rx="6" fill="#ffffff"/>
+<text x="1030" y="717" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">warm-up copies</text>
+<polyline points="1555,650 1555,740" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1555,750 1548.5,735.4 1561.5,735.4" fill="#646e7d"/>
+<rect x="1515.4" y="689" width="79.2" height="22" rx="6" fill="#ffffff"/>
+<text x="1555" y="705" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">positions</text>
+<rect x="20" y="976" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1006" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="989" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
+<rect x="327.5" y="989" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="369.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="452.8" y="989" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="494.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">markers</text>
+<rect x="598.5" y="989" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="640.5" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">database</text>
+<rect x="753.9" y="989" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="795.9" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">ordered stream</text>
+<rect x="964.8" y="989" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1006.8" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">long distance</text>
+<polyline points="1157.7,1000 1193.7,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1203.7,1000 1189.1,1006.5 1189.1,993.5" fill="#646e7d"/>
+<text x="1215.7" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1276.6,1000 1312.6,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1322.6,1000 1308,1006.5 1308,993.5" fill="#646e7d"/>
+<text x="1334.6" y="1006" font-size="18" fill="#4b5563" xml:space="preserve">background or user</text>
+</svg>

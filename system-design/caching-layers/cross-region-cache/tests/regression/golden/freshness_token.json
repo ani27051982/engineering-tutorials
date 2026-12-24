@@ -1,0 +1,100 @@
+{
+  "bogus_token": {
+    "steps": [
+      {
+        "at_ms": 0,
+        "where": "ap-south",
+        "action": "a client with token 999 reads item-0",
+        "result": "version 1 (main, token, 195 ms)",
+        "stale": false
+      }
+    ],
+    "token_returned": 2,
+    "token_sent": 999
+  },
+  "setup": "Asha writes in eu-west and continues in ap-south (190 ms from the main region); replication lag 2 s",
+  "short_lag": {
+    "setup": "the same with a lag of 100 ms: shorter than the trip, so the read waits for the replica",
+    "steps": [
+      {
+        "at_ms": 0,
+        "where": "eu-west",
+        "action": "Asha writes item-0",
+        "result": "version 3 committed in us-east, answer after 80 ms",
+        "stale": false
+      },
+      {
+        "at_ms": 80,
+        "where": "ap-south",
+        "action": "Asha, with token 3, reads item-0",
+        "result": "version 3 (local, token, 65 ms)",
+        "stale": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "at_ms": 0,
+      "where": "ap-south",
+      "action": "anyone reads item-0",
+      "result": "version 1 (local, 5 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 5,
+      "where": "ap-south",
+      "action": "anyone reads item-1",
+      "result": "version 2 (local, 5 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 100,
+      "where": "eu-west",
+      "action": "Asha writes item-0",
+      "result": "version 3 committed in us-east, answer after 80 ms",
+      "stale": false
+    },
+    {
+      "at_ms": 300,
+      "where": "ap-south",
+      "action": "Asha, with markers only, reads item-0",
+      "result": "version 1 (cache, 0 ms)",
+      "stale": true
+    },
+    {
+      "at_ms": 300,
+      "where": "ap-south",
+      "action": "Asha, with token 3, reads item-0",
+      "result": "version 3 (main, token, 195 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 495,
+      "where": "ap-south",
+      "action": "Asha, with token 3, reads item-0",
+      "result": "version 3 (cache, 0 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 495,
+      "where": "ap-south",
+      "action": "Asha, with token 3, reads item-1",
+      "result": "version 2 (main, token, 195 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 690,
+      "where": "ap-south",
+      "action": "Chen, without a token, reads item-0",
+      "result": "version 3 (cache, 0 ms)",
+      "stale": false
+    },
+    {
+      "at_ms": 3000,
+      "where": "ap-south",
+      "action": "Asha, with token 3, reads item-1",
+      "result": "version 2 (cache, 0 ms)",
+      "stale": false
+    }
+  ]
+}

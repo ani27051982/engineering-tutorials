@@ -539,6 +539,7 @@ Tests are deterministic: time is a `VirtualClock` everywhere except the real HTT
 
 ## Further reading
 
+- Next lesson here: [Change-log invalidation](../../caching-layers/change-log-invalidation/README.md), clearing the cache from the database's own log.
 - Chris Richardson, microservices.io: "Pattern: Transactional outbox", "Polling publisher" and "Transaction log tailing".
 - Gunnar Morling, "Reliable Microservices Data Exchange With the Outbox Pattern" (Debezium blog, 2019) and the Debezium documentation of the outbox event router.
 - PostgreSQL documentation: "The Locking Clause" (`FOR UPDATE SKIP LOCKED`) and "Logical Decoding" (replication slots).

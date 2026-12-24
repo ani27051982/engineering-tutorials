@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Change-log invalidation at scale: staleness, packets, database load">
+<title>Change-log invalidation at scale: staleness, packets, database load</title>
+<rect x="0" y="0" width="1800" height="1240" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Change-log invalidation at scale: staleness, packets, database load</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Numbers from the simulation and examples in caching-layers/change-log-invalidation/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="130" width="1760" height="496" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Load test on a virtual clock: 5,000 requests/s for 20 s, 5% writes, 1% of writes lose their app server (load_test.json)</text>
+<text x="40" y="191" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">The invalidator runs all the time</text>
+<text x="40" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">who deletes</text>
+<text x="320" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale reads</text>
+<text x="720" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">longest staleness</text>
+<text x="920" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">delete packets</text>
+<text x="1290" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">useful deletes</text>
+<text x="1450" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">DB reads/s</text>
+<text x="1580" y="217" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale keys left</text>
+<text x="40" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">app deletes</text>
+<rect x="320" y="228" width="67" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="395" y="244" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">894</text>
+<text x="720" y="244" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">17.3 s</text>
+<rect x="920" y="228" width="175.9" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1103.9" y="244" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">10,032</text>
+<text x="1290" y="244" font-size="15" fill="#1f2937" xml:space="preserve">74.4%</text>
+<text x="1450" y="244" font-size="15" fill="#1f2937" xml:space="preserve">830</text>
+<text x="1580" y="244" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">15</text>
+<text x="40" y="272" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, unbatched</text>
+<rect x="320" y="256" width="34.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="362.8" y="272" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">464</text>
+<text x="720" y="272" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2.9 ms</text>
+<rect x="920" y="256" width="177.5" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1105.5" y="272" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">10,128</text>
+<text x="1290" y="272" font-size="15" fill="#1f2937" xml:space="preserve">29.8%</text>
+<text x="1450" y="272" font-size="15" fill="#1f2937" xml:space="preserve">837</text>
+<text x="1580" y="272" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="300" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, batched</text>
+<rect x="320" y="284" width="76.4" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="404.4" y="300" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,019</text>
+<text x="720" y="300" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.8 ms</text>
+<rect x="920" y="284" width="92.5" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1020.5" y="300" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">5,274</text>
+<text x="1290" y="300" font-size="15" fill="#1f2937" xml:space="preserve">30.4%</text>
+<text x="1450" y="300" font-size="15" fill="#1f2937" xml:space="preserve">834</text>
+<text x="1580" y="300" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="328" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log batched, no versions</text>
+<rect x="320" y="312" width="77.6" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="405.6" y="328" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,036</text>
+<text x="720" y="328" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">99.4 ms</text>
+<rect x="920" y="312" width="92.1" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1020.1" y="328" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">5,255</text>
+<text x="1290" y="328" font-size="15" fill="#1f2937" xml:space="preserve">30.4%</text>
+<text x="1450" y="328" font-size="15" fill="#1f2937" xml:space="preserve">833</text>
+<text x="1580" y="328" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="356" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both</text>
+<rect x="320" y="340" width="27" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="355" y="356" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">360</text>
+<text x="720" y="356" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.2 ms</text>
+<rect x="920" y="340" width="270" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1198" y="356" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">15,402</text>
+<text x="1290" y="356" font-size="15" fill="#1f2937" xml:space="preserve">21.6%</text>
+<text x="1450" y="356" font-size="15" fill="#1f2937" xml:space="preserve">836</text>
+<text x="1580" y="356" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="384" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both, no versions</text>
+<rect x="320" y="368" width="23.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="351.8" y="384" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">318</text>
+<text x="720" y="384" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.7 ms</text>
+<rect x="920" y="368" width="262.2" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1190.2" y="384" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,957</text>
+<text x="1290" y="384" font-size="15" fill="#1f2937" xml:space="preserve">22.5%</text>
+<text x="1450" y="384" font-size="15" fill="#1f2937" xml:space="preserve">849</text>
+<text x="1580" y="384" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="425" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">The invalidator is down from second 8 to 10</text>
+<text x="40" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">who deletes</text>
+<text x="320" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale reads</text>
+<text x="720" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">longest staleness</text>
+<text x="920" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">delete packets</text>
+<text x="1290" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">useful deletes</text>
+<text x="1450" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">DB reads/s</text>
+<text x="1580" y="451" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">stale keys left</text>
+<text x="40" y="478" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, unbatched</text>
+<rect x="320" y="462" width="263.1" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="591.1" y="478" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3,510</text>
+<text x="720" y="478" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">2.0 s</text>
+<rect x="920" y="462" width="169.8" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1097.8" y="478" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">9,684</text>
+<text x="1290" y="478" font-size="15" fill="#1f2937" xml:space="preserve">28.7%</text>
+<text x="1450" y="478" font-size="15" fill="#1f2937" xml:space="preserve">813</text>
+<text x="1580" y="478" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="506" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, batched</text>
+<rect x="320" y="490" width="300" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="628" y="506" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4,003</text>
+<text x="720" y="506" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.9 s</text>
+<rect x="920" y="490" width="82.7" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1010.7" y="506" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">4,715</text>
+<text x="1290" y="506" font-size="15" fill="#1f2937" xml:space="preserve">29.2%</text>
+<text x="1450" y="506" font-size="15" fill="#1f2937" xml:space="preserve">808</text>
+<text x="1580" y="506" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="534" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log batched, no versions</text>
+<rect x="320" y="518" width="298.8" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="626.8" y="534" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">3,987</text>
+<text x="720" y="534" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">2.0 s</text>
+<rect x="920" y="518" width="83" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1011" y="534" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">4,734</text>
+<text x="1290" y="534" font-size="15" fill="#1f2937" xml:space="preserve">29.7%</text>
+<text x="1450" y="534" font-size="15" fill="#1f2937" xml:space="preserve">814</text>
+<text x="1580" y="534" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="562" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both</text>
+<rect x="320" y="546" width="26.4" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="354.4" y="562" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">352</text>
+<text x="720" y="562" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.6 s</text>
+<rect x="920" y="546" width="256" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1184" y="562" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,604</text>
+<text x="1290" y="562" font-size="15" fill="#1f2937" xml:space="preserve">21.9%</text>
+<text x="1450" y="562" font-size="15" fill="#1f2937" xml:space="preserve">834</text>
+<text x="1580" y="562" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<text x="40" y="590" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both, no versions</text>
+<rect x="320" y="574" width="28.4" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="356.4" y="590" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">379</text>
+<text x="720" y="590" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.8 s</text>
+<rect x="920" y="574" width="254.4" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1182.4" y="590" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,510</text>
+<text x="1290" y="590" font-size="15" fill="#1f2937" xml:space="preserve">23.5%</text>
+<text x="1450" y="590" font-size="15" fill="#1f2937" xml:space="preserve">860</text>
+<text x="1580" y="590" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
+<rect x="20" y="646" width="1060" height="504" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="674" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Batching: packets against delay (batching.json)</text>
+<text x="40" y="704" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1,000 writes/s, 2 keys each, 4 cache nodes</text>
+<text x="40" y="728" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">batch, delay</text>
+<text x="200" y="728" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">packets in 2 s</text>
+<text x="640" y="728" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">deletes per packet</text>
+<text x="820" y="728" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">mean delay</text>
+<text x="950" y="728" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">longest</text>
+<text x="40" y="752" font-size="14" fill="#1f2937" xml:space="preserve">1, 0 ms</text>
+<rect x="200" y="738" width="340" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="548" y="752" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">4,000</text>
+<text x="640" y="752" font-size="14" fill="#1f2937" xml:space="preserve">1</text>
+<text x="820" y="752" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="950" y="752" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="40" y="776" font-size="14" fill="#1f2937" xml:space="preserve">50, 1 ms</text>
+<rect x="200" y="762" width="198.3" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="406.3" y="776" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">2,333</text>
+<text x="640" y="776" font-size="14" fill="#1f2937" xml:space="preserve">1.71</text>
+<text x="820" y="776" font-size="14" fill="#1f2937" xml:space="preserve">1.69 ms</text>
+<text x="950" y="776" font-size="14" fill="#1f2937" xml:space="preserve">2 ms</text>
+<text x="40" y="800" font-size="14" fill="#1f2937" xml:space="preserve">50, 5 ms</text>
+<rect x="200" y="786" width="91.3" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="299.3" y="800" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">1,074</text>
+<text x="640" y="800" font-size="14" fill="#1f2937" xml:space="preserve">3.64</text>
+<text x="820" y="800" font-size="14" fill="#1f2937" xml:space="preserve">3.93 ms</text>
+<text x="950" y="800" font-size="14" fill="#1f2937" xml:space="preserve">6 ms</text>
+<text x="40" y="824" font-size="14" fill="#1f2937" xml:space="preserve">50, 20 ms</text>
+<rect x="200" y="810" width="30.7" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="238.7" y="824" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">361</text>
+<text x="640" y="824" font-size="14" fill="#1f2937" xml:space="preserve">10.25</text>
+<text x="820" y="824" font-size="14" fill="#1f2937" xml:space="preserve">11.57 ms</text>
+<text x="950" y="824" font-size="14" fill="#1f2937" xml:space="preserve">21 ms</text>
+<text x="40" y="848" font-size="14" fill="#1f2937" xml:space="preserve">50, 100 ms</text>
+<rect x="200" y="834" width="6.8" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="214.8" y="848" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">80</text>
+<text x="640" y="848" font-size="14" fill="#1f2937" xml:space="preserve">39.01</text>
+<text x="820" y="848" font-size="14" fill="#1f2937" xml:space="preserve">51.22 ms</text>
+<text x="950" y="848" font-size="14" fill="#1f2937" xml:space="preserve">101 ms</text>
+<text x="40" y="872" font-size="14" fill="#1f2937" xml:space="preserve">500, 100 ms</text>
+<rect x="200" y="858" width="6.8" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="214.8" y="872" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">80</text>
+<text x="640" y="872" font-size="14" fill="#1f2937" xml:space="preserve">39.06</text>
+<text x="820" y="872" font-size="14" fill="#1f2937" xml:space="preserve">52.04 ms</text>
+<text x="950" y="872" font-size="14" fill="#1f2937" xml:space="preserve">101 ms</text>
+<text x="40" y="896" font-size="14" fill="#1f2937" xml:space="preserve">500, 500 ms</text>
+<rect x="200" y="882" width="3" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="211" y="896" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">16</text>
+<text x="640" y="896" font-size="14" fill="#1f2937" xml:space="preserve">130.88</text>
+<text x="820" y="896" font-size="14" fill="#1f2937" xml:space="preserve">253.37 ms</text>
+<text x="950" y="896" font-size="14" fill="#1f2937" xml:space="preserve">501 ms</text>
+<text x="40" y="936" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">10,000 writes/s, 2 keys each, 4 cache nodes</text>
+<text x="40" y="960" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">batch, delay</text>
+<text x="200" y="960" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">packets in 2 s</text>
+<text x="640" y="960" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">deletes per packet</text>
+<text x="820" y="960" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">mean delay</text>
+<text x="950" y="960" font-size="14" fill="#4b5563" font-weight="bold" xml:space="preserve">longest</text>
+<text x="40" y="984" font-size="14" fill="#1f2937" xml:space="preserve">1, 0 ms</text>
+<rect x="200" y="970" width="340" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="548" y="984" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">38,486</text>
+<text x="640" y="984" font-size="14" fill="#1f2937" xml:space="preserve">1</text>
+<text x="820" y="984" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="950" y="984" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="40" y="1008" font-size="14" fill="#1f2937" xml:space="preserve">50, 1 ms</text>
+<rect x="200" y="994" width="35.2" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="243.2" y="1008" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">3,987</text>
+<text x="640" y="1008" font-size="14" fill="#1f2937" xml:space="preserve">9.3</text>
+<text x="820" y="1008" font-size="14" fill="#1f2937" xml:space="preserve">1.51 ms</text>
+<text x="950" y="1008" font-size="14" fill="#1f2937" xml:space="preserve">2 ms</text>
+<text x="40" y="1032" font-size="14" fill="#1f2937" xml:space="preserve">50, 5 ms</text>
+<rect x="200" y="1018" width="11.8" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="219.8" y="1032" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">1,333</text>
+<text x="640" y="1032" font-size="14" fill="#1f2937" xml:space="preserve">25.03</text>
+<text x="820" y="1032" font-size="14" fill="#1f2937" xml:space="preserve">3.5 ms</text>
+<text x="950" y="1032" font-size="14" fill="#1f2937" xml:space="preserve">6 ms</text>
+<text x="40" y="1056" font-size="14" fill="#1f2937" xml:space="preserve">50, 20 ms</text>
+<rect x="200" y="1042" width="5.2" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="213.2" y="1056" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">586</text>
+<text x="640" y="1056" font-size="14" fill="#1f2937" xml:space="preserve">49.8</text>
+<text x="820" y="1056" font-size="14" fill="#1f2937" xml:space="preserve">7.55 ms</text>
+<text x="950" y="1056" font-size="14" fill="#1f2937" xml:space="preserve">21 ms</text>
+<text x="40" y="1080" font-size="14" fill="#1f2937" xml:space="preserve">50, 100 ms</text>
+<rect x="200" y="1066" width="5.2" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="213.2" y="1080" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">585</text>
+<text x="640" y="1080" font-size="14" fill="#1f2937" xml:space="preserve">49.84</text>
+<text x="820" y="1080" font-size="14" fill="#1f2937" xml:space="preserve">7.82 ms</text>
+<text x="950" y="1080" font-size="14" fill="#1f2937" xml:space="preserve">101 ms</text>
+<text x="40" y="1104" font-size="14" fill="#1f2937" xml:space="preserve">500, 100 ms</text>
+<rect x="200" y="1090" width="3" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="211" y="1104" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">80</text>
+<text x="640" y="1104" font-size="14" fill="#1f2937" xml:space="preserve">204.74</text>
+<text x="820" y="1104" font-size="14" fill="#1f2937" xml:space="preserve">51.43 ms</text>
+<text x="950" y="1104" font-size="14" fill="#1f2937" xml:space="preserve">101 ms</text>
+<text x="40" y="1128" font-size="14" fill="#1f2937" xml:space="preserve">500, 500 ms</text>
+<rect x="200" y="1114" width="3" height="18" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
+<text x="211" y="1128" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">23</text>
+<text x="640" y="1128" font-size="14" fill="#1f2937" xml:space="preserve">468.22</text>
+<text x="820" y="1128" font-size="14" fill="#1f2937" xml:space="preserve">206.9 ms</text>
+<text x="950" y="1128" font-size="14" fill="#1f2937" xml:space="preserve">501 ms</text>
+<rect x="1100" y="646" width="680" height="504" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1118" y="674" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Stale reads per second around the stop</text>
+<polyline points="1130,980 1750,980" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1144" y="974.2" width="25" height="5.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1156.5" y="966.2" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">50</text>
+<rect x="1172" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1184.5" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">17</text>
+<text x="1172" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1210.7" y="974.2" width="25" height="5.8" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1223.2" y="966.2" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">50</text>
+<rect x="1238.7" y="977.5" width="25" height="2.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1251.2" y="969.5" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">22</text>
+<text x="1238.7" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="1277.3" y="975.3" width="25" height="4.7" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1289.8" y="967.3" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">41</text>
+<rect x="1305.3" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1317.8" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">14</text>
+<text x="1305.3" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="1344" y="847.1" width="25" height="132.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1356.5" y="839.1" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">1,156</text>
+<rect x="1372" y="976.9" width="25" height="3.1" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1384.5" y="968.9" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">27</text>
+<text x="1372" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1410.7" y="760" width="25" height="220" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1423.2" y="752" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">1,913</text>
+<rect x="1438.7" y="977.5" width="25" height="2.5" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1451.2" y="969.5" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">22</text>
+<text x="1438.7" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="1477.3" y="972.9" width="25" height="7.1" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1489.8" y="964.9" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">62</text>
+<rect x="1505.3" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1517.8" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">17</text>
+<text x="1505.3" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="1544" y="973.1" width="25" height="6.9" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1556.5" y="965.1" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">60</text>
+<rect x="1572" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1584.5" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">13</text>
+<text x="1572" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1610.7" y="976" width="25" height="4" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1623.2" y="968" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">35</text>
+<rect x="1638.7" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1651.2" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">17</text>
+<text x="1638.7" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">12</text>
+<rect x="1677.3" y="973.9" width="25" height="6.1" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="1689.8" y="965.9" font-size="11" fill="#dc2626" text-anchor="middle" xml:space="preserve">53</text>
+<rect x="1705.3" y="978" width="25" height="2" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="1717.8" y="970" font-size="11" fill="#059669" text-anchor="middle" xml:space="preserve">12</text>
+<text x="1705.3" y="999" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">13</text>
+<text x="1440" y="1021" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">second of the run</text>
+<rect x="1130" y="688" width="163.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1211.6" y="706.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">log deletes, batched</text>
+<rect x="1320" y="688" width="51.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1345.9" y="706.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">both</text>
+<text x="1120" y="1056" font-size="15" fill="#1f2937" xml:space="preserve">While the invalidator is down (seconds 8 and 9), every write leaves old keys if only</text>
+<text x="1120" y="1078" font-size="15" fill="#1f2937" xml:space="preserve">the log deletes them. With app deletes as well, only the keys of dead app servers</text>
+<text x="1120" y="1100" font-size="15" fill="#1f2937" xml:space="preserve">stay old, until the replay.</text>
+<rect x="20" y="1176" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1206" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1189" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="182.5" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">stale data</text>
+<rect x="302.3" y="1189" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="344.3" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">none, or short</text>
+<rect x="501" y="1189" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="543" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">packets</text>
+<rect x="642.7" y="1189" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="684.7" y="1206" font-size="18" fill="#4b5563" xml:space="preserve">batching</text>
+</svg>

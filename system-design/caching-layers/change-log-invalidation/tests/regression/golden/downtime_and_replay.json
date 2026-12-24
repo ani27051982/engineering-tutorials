@@ -1,0 +1,56 @@
+{
+  "fiveSecondsDown" : {
+    "writesPerSecond" : 1000,
+    "replayRecordsPerSecond" : 10000,
+    "timeline" : [ {
+      "downForMs" : 1000,
+      "logRecordsWaiting" : 1000,
+      "staleKeys" : 798
+    }, {
+      "downForMs" : 2000,
+      "logRecordsWaiting" : 2000,
+      "staleKeys" : 1277
+    }, {
+      "downForMs" : 3000,
+      "logRecordsWaiting" : 3000,
+      "staleKeys" : 1555
+    }, {
+      "downForMs" : 4000,
+      "logRecordsWaiting" : 4000,
+      "staleKeys" : 1726
+    }, {
+      "downForMs" : 5000,
+      "logRecordsWaiting" : 5000,
+      "staleKeys" : 1825
+    } ],
+    "backlog" : 5000,
+    "caughtUpAfterMs" : 561,
+    "recordsReplayed" : 5561,
+    "keysToDelete" : 11122,
+    "deletesSent" : 7229,
+    "packets" : 372,
+    "longestDelayMs" : 5006,
+    "staleKeysAfterCatchUp" : 0
+  },
+  "positionSaved" : {
+    "afterTheAcknowledgement" : {
+      "crashPositions" : 40,
+      "runsThatLeaveStaleKeys" : 0,
+      "mostStaleKeysInOneRun" : 0,
+      "deletesRepeatedOverAllRuns" : 203
+    },
+    "beforeTheDeletesAreSent" : {
+      "crashPositions" : 40,
+      "runsThatLeaveStaleKeys" : 26,
+      "mostStaleKeysInOneRun" : 15,
+      "deletesRepeatedOverAllRuns" : 0
+    }
+  },
+  "logRemovedDuringTheDowntime" : {
+    "cachedKeysBefore" : 303,
+    "staleKeysBefore" : 103,
+    "partitionsWithoutThePosition" : 2,
+    "nodesFlushed" : 3,
+    "staleKeysAfter" : 0
+  }
+}

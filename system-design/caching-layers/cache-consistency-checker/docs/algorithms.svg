@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1280" viewBox="0 0 1800 1280" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cache consistency checker: slow or wrong, how to check cheaply, which bug">
+<title>Cache consistency checker: slow or wrong, how to check cheaply, which bug</title>
+<rect x="0" y="0" width="1800" height="1280" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache consistency checker: slow or wrong, how to check cheaply, which bug</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is a worked example from caching-layers/cache-consistency-checker/tests/regression/golden/ (make golden).</text>
+<rect x="20" y="140" width="870" height="550" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">1. Ask every replica, and look again before reporting</text>
+<text x="40" y="196" font-size="15" fill="#4b5563" xml:space="preserve">The stream says: x is at version 4. A replica answers ...</text>
+<rect x="40" y="212" width="207.8" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="143.9" y="231.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version 4, same value: fine</text>
+<rect x="257.8" y="212" width="146" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="330.8" y="231.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version 3: suspect</text>
+<rect x="413.8" y="212" width="118.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="472.8" y="231.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version 5: fine</text>
+<rect x="541.9" y="212" width="85.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="584.7" y="231.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">miss: fine</text>
+<rect x="40" y="252" width="252.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="166.1" y="271.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version 4, another value: suspect</text>
+<rect x="302.3" y="252" width="211.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="407.9" y="271.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">cached 'not found': suspect</text>
+<text x="40" y="354" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Looks at four replicas after one write (log scale)</text>
+<polyline points="531.8,378 531.8,606" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="531.8" y="624.5" font-size="14" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">1 min</text>
+<polyline points="746.8,378 746.8,606" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="746.8" y="624.5" font-size="14" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">5 min</text>
+<polyline points="839.4,378 839.4,606" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="839.4" y="624.5" font-size="14" fill="#d97706" font-weight="bold" text-anchor="middle" xml:space="preserve">10 min</text>
+<text x="199.8" y="624.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5 s</text>
+<text x="292.4" y="624.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
+<text x="385" y="624.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
+<text x="40" y="410" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">healthy</text>
+<polyline points="164,406 860,406" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199.8" cy="406" r="8" fill="#059669"/>
+<text x="170" y="431" font-size="13" fill="#4b5563" xml:space="preserve">never reported</text>
+<text x="40" y="466" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">late-40s</text>
+<polyline points="164,462 860,462" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199.8" cy="462" r="8" fill="#dc2626"/>
+<circle cx="292.4" cy="462" r="8" fill="#dc2626"/>
+<circle cx="385" cy="462" r="8" fill="#dc2626"/>
+<circle cx="477.6" cy="462" r="8" fill="#dc2626"/>
+<circle cx="531.8" cy="462" r="8" fill="#059669"/>
+<text x="170" y="487" font-size="13" fill="#4b5563" xml:space="preserve">never reported</text>
+<text x="40" y="522" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">late-3min</text>
+<polyline points="164,518 860,518" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199.8" cy="518" r="8" fill="#dc2626"/>
+<circle cx="292.4" cy="518" r="8" fill="#dc2626"/>
+<circle cx="385" cy="518" r="8" fill="#dc2626"/>
+<circle cx="477.6" cy="518" r="8" fill="#dc2626"/>
+<circle cx="531.8" cy="518" r="8" fill="#dc2626"/>
+<circle cx="570.2" cy="518" r="8" fill="#dc2626"/>
+<circle cx="662.8" cy="518" r="8" fill="#dc2626"/>
+<circle cx="746.8" cy="518" r="8" fill="#059669"/>
+<text x="170" y="543" font-size="13" fill="#4b5563" xml:space="preserve">reported at minute 1, late</text>
+<text x="40" y="578" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<polyline points="164,574 860,574" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199.8" cy="574" r="8" fill="#dc2626"/>
+<circle cx="292.4" cy="574" r="8" fill="#dc2626"/>
+<circle cx="385" cy="574" r="8" fill="#dc2626"/>
+<circle cx="477.6" cy="574" r="8" fill="#dc2626"/>
+<circle cx="531.8" cy="574" r="8" fill="#dc2626"/>
+<circle cx="570.2" cy="574" r="8" fill="#dc2626"/>
+<circle cx="662.8" cy="574" r="8" fill="#dc2626"/>
+<circle cx="746.8" cy="574" r="8" fill="#dc2626"/>
+<circle cx="755.4" cy="574" r="8" fill="#dc2626"/>
+<circle cx="839.4" cy="574" r="8" fill="#dc2626"/>
+<text x="170" y="599" font-size="13" fill="#4b5563" xml:space="preserve">reported at minute 1, 5, 10, lost</text>
+<text x="40" y="663" font-size="14" fill="#4b5563" xml:space="preserve">Late replicas clear by themselves. The offset flag tells late from lost at every look.</text>
+<rect x="910" y="140" width="870" height="550" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Read the database only at a reporting age</text>
+<text x="930" y="196" font-size="15" fill="#4b5563" xml:space="preserve">6,000 writes, 3 replicas, one of them 15 s late, 1 delete in 50 lost</text>
+<text x="930" y="241" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">at every look: 18,777 database reads</text>
+<rect x="930" y="254" width="640" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1580" y="270" font-size="14" fill="#4b5563" xml:space="preserve">227 findings</text>
+<text x="930" y="325" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">for every suspect: 12,943 database reads</text>
+<rect x="930" y="338" width="441.2" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+<text x="1381.2" y="354" font-size="14" fill="#4b5563" xml:space="preserve">227 findings</text>
+<text x="930" y="409" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">at a reporting age: 537 database reads</text>
+<rect x="930" y="422" width="18.3" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="958.3" y="438" font-size="14" fill="#4b5563" xml:space="preserve">227 findings</text>
+<text x="930" y="498" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Same 227 findings with 35 times fewer database reads: most of the 4,307 suspects clear first.</text>
+<text x="930" y="544" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Why read the row at all? A cached "not found" carries no version:</text>
+<rect x="930" y="564" width="259.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1059.7" y="584.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">gone: deleted, "not found" is right</text>
+<rect x="1203.4" y="564" width="318.6" height="32" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1362.7" y="584.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">back: made again, r1 still says "not found"</text>
+<text x="930" y="630" font-size="15" fill="#4b5563" xml:space="preserve">3 suspects, 3 database reads, 1 finding, 1 superseded by a later write.</text>
+<text x="930" y="663" font-size="14" fill="#4b5563" xml:space="preserve">Both look the same from outside; only the row decides.</text>
+<rect x="20" y="710" width="1110" height="480" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="738" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Five planted bugs, ten minutes each</text>
+<text x="40" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">planted</text>
+<text x="300" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">findings</text>
+<text x="400" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">missed</text>
+<text x="480" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">false</text>
+<text x="556" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">report</text>
+<text x="650" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1 min</text>
+<text x="745" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">5 min</text>
+<text x="840" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">10 min</text>
+<text x="935" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">look at</text>
+<text x="1035" y="770" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">version</text>
+<text x="650" y="747" font-size="14" fill="#4b5563" xml:space="preserve">nines at</text>
+<text x="935" y="790" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">once</text>
+<text x="1035" y="790" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">only</text>
+<text x="40" y="822" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no bug</text>
+<text x="300" y="822" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="400" y="822" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="822" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="822" font-size="15" fill="#1f2937" xml:space="preserve">-</text>
+<text x="650" y="822" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">&gt;= 3.77</text>
+<text x="745" y="822" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">&gt;= 3.77</text>
+<text x="840" y="822" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">&gt;= 3.77</text>
+<text x="935" y="822" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="1035" y="822" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="40" y="864" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">delete lost</text>
+<text x="300" y="864" font-size="15" fill="#1f2937" xml:space="preserve">221</text>
+<text x="400" y="864" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="864" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="864" font-size="15" fill="#1f2937" xml:space="preserve">60.8 s</text>
+<text x="650" y="864" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.91</text>
+<text x="745" y="864" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2.03</text>
+<text x="840" y="864" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2.07</text>
+<text x="935" y="864" font-size="15" fill="#1f2937" xml:space="preserve">220</text>
+<text x="1035" y="864" font-size="15" fill="#1f2937" xml:space="preserve">221</text>
+<text x="40" y="906" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">stale fill after delete</text>
+<text x="300" y="906" font-size="15" fill="#1f2937" xml:space="preserve">207</text>
+<text x="400" y="906" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="906" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="906" font-size="15" fill="#1f2937" xml:space="preserve">60.5 s</text>
+<text x="650" y="906" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.93</text>
+<text x="745" y="906" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2.07</text>
+<text x="840" y="906" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">2.10</text>
+<text x="935" y="906" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">127</text>
+<text x="1035" y="906" font-size="15" fill="#1f2937" xml:space="preserve">207</text>
+<text x="40" y="948" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">versions compared as text</text>
+<text x="300" y="948" font-size="15" fill="#1f2937" xml:space="preserve">336</text>
+<text x="400" y="948" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="948" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="948" font-size="15" fill="#1f2937" xml:space="preserve">60.8 s</text>
+<text x="650" y="948" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.72</text>
+<text x="745" y="948" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.72</text>
+<text x="840" y="948" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.72</text>
+<text x="935" y="948" font-size="15" fill="#1f2937" xml:space="preserve">335</text>
+<text x="1035" y="948" font-size="15" fill="#1f2937" xml:space="preserve">336</text>
+<text x="40" y="990" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">new replica skipped</text>
+<text x="300" y="990" font-size="15" fill="#1f2937" xml:space="preserve">3,287</text>
+<text x="400" y="990" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="990" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="990" font-size="15" fill="#1f2937" xml:space="preserve">60.6 s</text>
+<text x="650" y="990" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">0.86</text>
+<text x="745" y="990" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">0.86</text>
+<text x="840" y="990" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">0.86</text>
+<text x="935" y="990" font-size="15" fill="#1f2937" xml:space="preserve">3,256</text>
+<text x="1035" y="990" font-size="15" fill="#1f2937" xml:space="preserve">3,287</text>
+<text x="40" y="1032" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">old value, new version</text>
+<text x="300" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">572</text>
+<text x="400" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="480" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
+<text x="556" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">60.5 s</text>
+<text x="650" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.49</text>
+<text x="745" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.64</text>
+<text x="840" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1.68</text>
+<text x="935" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">481</text>
+<text x="1035" y="1032" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">9</text>
+<text x="40" y="1085" font-size="14" fill="#4b5563" xml:space="preserve">6,000 writes per run on 3 replicas (4 after the resize). "Missed" and "false" are measured against the truth inside the fleet.</text>
+<text x="40" y="1113" font-size="14" fill="#4b5563" xml:space="preserve">Look at once: a first look without the 5 s wait closes the sample before a slow stale fill lands.</text>
+<text x="40" y="1141" font-size="14" fill="#4b5563" xml:space="preserve">Version only: without the digest, an old value under the new version number looks right.</text>
+<text x="40" y="1169" font-size="14" fill="#4b5563" xml:space="preserve">Later ages can improve because a later write replaced some of the wrong entries.</text>
+<rect x="1150" y="710" width="630" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1168" y="738" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. The trace names the cause</text>
+<text x="1170" y="766" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">item-03862 on r2: version 67 instead of version 68</text>
+<polyline points="1270,800 1270,920" fill="none" stroke="#cbd0d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1256" y="803" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">+0 ms</text>
+<circle cx="1270" cy="800" r="7" fill="#7c3aed"/>
+<text x="1288" y="804" font-size="15" fill="#1f2937" xml:space="preserve">database commits, version 68</text>
+<text x="1256" y="843" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">+0 ms</text>
+<circle cx="1270" cy="840" r="7" fill="#7c3aed"/>
+<text x="1288" y="844" font-size="15" fill="#1f2937" xml:space="preserve">relay sends the delete, version 68</text>
+<text x="1256" y="883" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">+136.1 ms</text>
+<circle cx="1270" cy="880" r="7" fill="#7c3aed"/>
+<text x="1288" y="884" font-size="15" fill="#1f2937" xml:space="preserve">replica gets the delete, version 68</text>
+<text x="1256" y="923" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">+147.6 ms</text>
+<circle cx="1270" cy="920" r="7" fill="#dc2626"/>
+<text x="1288" y="924" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">a fill stores, version 67</text>
+<text x="1170" y="972" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">Verdict: a stale fill landed after the delete.</text>
+<text x="1170" y="1012" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Log size at 450 reads per write:</text>
+<rect x="1170" y="1028" width="250" height="22" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1430" y="1043" font-size="14" fill="#1f2937" xml:space="preserve">78,417  log everything</text>
+<rect x="1170" y="1062" width="6.5" height="22" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="1186.5" y="1077" font-size="14" fill="#1f2937" xml:space="preserve">2,026  10 s after a write</text>
+<text x="1170" y="1117" font-size="14" fill="#4b5563" xml:space="preserve">With a 300 ms window 18 of 91 stale fills get the wrong name.</text>
+<rect x="20" y="1216" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1246" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1229" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">right</text>
+<rect x="254.8" y="1229" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="296.8" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">wrong or suspect</text>
+<rect x="481.8" y="1229" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="523.8" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">database read, reporting age</text>
+<rect x="817" y="1229" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="859" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
+<rect x="952.3" y="1229" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="994.3" y="1246" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
+</svg>

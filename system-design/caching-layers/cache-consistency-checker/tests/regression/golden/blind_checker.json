@@ -1,0 +1,1200 @@
+{
+  "overload": {
+    "breaker_skips": 0,
+    "events_missed": 0,
+    "findings": 0,
+    "minutes": [
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 1,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.11,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 2,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.36,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 3,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.53,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 4,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.67,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 44.7,
+        "doubts": [
+          "behind"
+        ],
+        "minute": 5,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 91.3,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 6,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 477,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 140.0,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 7,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 1197,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 187.4,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 8,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 1917,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 235.7,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 9,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 2637,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 283.5,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 10,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3357,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 332.0,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 11,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 380.3,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 12,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 426.8,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 13,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 475.6,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 14,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 420.8,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 15,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 361.7,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 16,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 301.0,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 17,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 243.2,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 18,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 177.0,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 19,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 124.4,
+        "doubts": [
+          "behind",
+          "unknown_samples",
+          "no_samples"
+        ],
+        "minute": 20,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 3372,
+        "wrong_at_1_min": 0
+      }
+    ],
+    "never_reported": 0,
+    "samples_shed": 0,
+    "wrong_entries_at_the_end": 0
+  },
+  "overload_shedding": {
+    "breaker_skips": 0,
+    "events_missed": 0,
+    "findings": 0,
+    "minutes": [
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 1,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.11,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 2,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.36,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 3,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.53,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 4,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.67,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 44.7,
+        "doubts": [
+          "behind"
+        ],
+        "minute": 5,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 60.6,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 6,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 1851,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 60.8,
+        "doubts": [
+          "behind",
+          "unknown_samples"
+        ],
+        "minute": 7,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 4752,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.8,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 8,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 5040,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 9,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 5040,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 10,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 5040,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 11,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 2247,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 12,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.81,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 13,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.73,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 14,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.75,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.1,
+        "doubts": [],
+        "minute": 15,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.75,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 16,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.74,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 17,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.75,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 18,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.76,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 19,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.75,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 20,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.74,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      }
+    ],
+    "never_reported": 0,
+    "samples_shed": 5040,
+    "wrong_entries_at_the_end": 0
+  },
+  "replica_silent": {
+    "breaker_skips": 4176,
+    "events_missed": 0,
+    "findings": 0,
+    "minutes": [
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 1,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.11,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 2,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.36,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 3,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.53,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 4,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.67,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2"
+        ],
+        "minute": 5,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 5,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2",
+          "unknown_samples"
+        ],
+        "minute": 6,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 120,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2",
+          "unknown_samples"
+        ],
+        "minute": 7,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 246,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2",
+          "unknown_samples"
+        ],
+        "minute": 8,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 349,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2",
+          "unknown_samples"
+        ],
+        "minute": 9,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 479,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "replica_silent:r2",
+          "unknown_samples"
+        ],
+        "minute": 10,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 564,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 11,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 445,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 12,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 331,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 13,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 219,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 14,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 84,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 15,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.77,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 16,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.77,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 17,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.76,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 18,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.74,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 19,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.72,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 20,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.71,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      }
+    ],
+    "never_reported": 0,
+    "samples_shed": 0,
+    "wrong_entries_at_the_end": 0
+  },
+  "stream_lost": {
+    "breaker_skips": 0,
+    "events_missed": 0,
+    "findings": 129,
+    "minutes": [
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 1,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.11,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 2,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.36,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 3,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.53,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 4,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.67,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 60.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 5,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 120.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 6,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 180.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 7,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 240.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 8,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 300.0,
+        "doubts": [
+          "stream_lost",
+          "no_samples"
+        ],
+        "minute": 9,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 360.0,
+        "doubts": [
+          "stream_lost",
+          "no_samples"
+        ],
+        "minute": 10,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 11,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 1776,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 12,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 1776,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 13,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 1776,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "unknown_samples"
+        ],
+        "minute": 14,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 1776,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 15,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": 2.14,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 13
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 16,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.77,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 17,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.76,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 18,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.74,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 19,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.72,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 20,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.71,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      }
+    ],
+    "never_reported": 0,
+    "samples_shed": 0,
+    "wrong_entries_at_the_end": 87
+  },
+  "stream_trimmed": {
+    "breaker_skips": 0,
+    "events_missed": 439,
+    "findings": 72,
+    "minutes": [
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 1,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.11,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 2,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.36,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 3,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.53,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 4,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.67,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 60.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 5,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 120.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 6,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 180.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 7,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 240.0,
+        "doubts": [
+          "stream_lost"
+        ],
+        "minute": 8,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 300.0,
+        "doubts": [
+          "stream_lost",
+          "no_samples"
+        ],
+        "minute": 9,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 360.0,
+        "doubts": [
+          "stream_lost",
+          "no_samples"
+        ],
+        "minute": 10,
+        "naive_state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "events_missed",
+          "unknown_samples"
+        ],
+        "minute": 11,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 900,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "events_missed",
+          "unknown_samples"
+        ],
+        "minute": 12,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 900,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "events_missed",
+          "unknown_samples"
+        ],
+        "minute": 13,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 900,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "events_missed",
+          "unknown_samples"
+        ],
+        "minute": 14,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "inconsistent",
+        "unknown_at_1_min": 900,
+        "wrong_at_1_min": 26
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [
+          "events_missed"
+        ],
+        "minute": 15,
+        "naive_state": "inconsistent",
+        "nines_at_1_min": null,
+        "state": "unknown",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 13
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 16,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.77,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 17,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.76,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 18,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.74,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 19,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.72,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      },
+      {
+        "delay_s": 0.0,
+        "doubts": [],
+        "minute": 20,
+        "naive_state": "ok",
+        "nines_at_1_min": 2.71,
+        "state": "ok",
+        "unknown_at_1_min": 0,
+        "wrong_at_1_min": 0
+      }
+    ],
+    "never_reported": 44,
+    "samples_shed": 0,
+    "wrong_entries_at_the_end": 87
+  }
+}

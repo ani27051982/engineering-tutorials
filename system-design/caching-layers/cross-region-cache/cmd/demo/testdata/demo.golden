@@ -1,0 +1,139 @@
+== 1. The stale refill
+item-0 is cached in eu-west; replication lag 2 s, cache TTL 60 s; Asha writes from eu-west (80 ms from the main region) and reads again
+ only the writer's region deletes its cache entry: last old answer at 60190 ms
+  t=     0 ms eu-west  anyone reads item-0                            version 1 (local, 5 ms)
+  t=   100 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   200 ms us-east  anyone reads item-0                            version 3 (local, 5 ms)
+  t=   205 ms eu-west  Asha reads item-0                              version 1 (local, 5 ms)   <- old value
+  t=  1000 ms eu-west  Asha reads item-0                              version 1 (cache, 0 ms)   <- old value
+  t=  3000 ms eu-west  Asha reads item-0                              version 1 (cache, 0 ms)   <- old value
+  t= 30000 ms eu-west  Asha reads item-0                              version 1 (cache, 0 ms)   <- old value
+  t= 61000 ms eu-west  Asha reads item-0                              version 3 (local, 5 ms)
+ the replication stream also carries the delete: last old answer at 2130 ms
+  t=     0 ms eu-west  anyone reads item-0                            version 1 (local, 5 ms)
+  t=   100 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   200 ms us-east  anyone reads item-0                            version 3 (local, 5 ms)
+  t=   205 ms eu-west  Asha reads item-0                              version 1 (local, 5 ms)   <- old value
+  t=  1000 ms eu-west  Asha reads item-0                              version 1 (cache, 0 ms)   <- old value
+  t=  3000 ms eu-west  Asha reads item-0                              version 3 (local, 5 ms)
+  t= 30000 ms eu-west  Asha reads item-0                              version 3 (cache, 0 ms)
+  t= 61000 ms eu-west  Asha reads item-0                              version 3 (cache, 0 ms)
+ deletes carry the write's version: last old answer at 2140 ms
+  t=     0 ms eu-west  anyone reads item-0                            version 1 (local, 5 ms)
+  t=   100 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   200 ms us-east  anyone reads item-0                            version 3 (local, 5 ms)
+  t=   205 ms eu-west  Asha reads item-0                              version 1 (local, 5 ms)   <- old value
+  t=  1000 ms eu-west  Asha reads item-0                              version 1 (local, 5 ms)   <- old value
+  t=  3000 ms eu-west  Asha reads item-0                              version 3 (local, 5 ms)
+  t= 30000 ms eu-west  Asha reads item-0                              version 3 (cache, 0 ms)
+  t= 61000 ms eu-west  Asha reads item-0                              version 3 (cache, 0 ms)
+== 2. The delete before, or with, the row change
+item-0 changes from version 1 to 2 in the main region at 0 ms; the row reaches eu-west's replica after 1 s; TTL 60 s
+ web server broadcasts the delete, it overtakes the row: last old answer at 60100 ms
+  t=    40 ms eu-west  the delete arrives                             cache entry removed
+  t=   100 ms eu-west  a user reads item-0                            version 1 (replica, stored)   <- old value
+  t=  1000 ms eu-west  the row change arrives                         replica has version 2
+  t=  1001 ms eu-west  a user reads item-0                            version 1 (cache)   <- old value
+  t=  2000 ms eu-west  a user reads item-0                            version 1 (cache)   <- old value
+ in the stream, but the delete is applied before the row: last old answer at 61001 ms
+  t=   100 ms eu-west  a user reads item-0                            version 1 (replica, stored)   <- old value
+  t=  1000 ms eu-west  the delete arrives                             cache entry removed
+  t=  1001 ms eu-west  a user reads item-0                            version 1 (replica, stored)   <- old value
+  t=  1002 ms eu-west  the row change arrives                         replica has version 2
+  t=  2000 ms eu-west  a user reads item-0                            version 1 (cache)   <- old value
+ in the stream, row first and then the delete: last old answer at 1001 ms
+  t=   100 ms eu-west  a user reads item-0                            version 1 (replica, stored)   <- old value
+  t=  1000 ms eu-west  the row change arrives                         replica has version 2
+  t=  1001 ms eu-west  a user reads item-0                            version 1 (cache)   <- old value
+  t=  1002 ms eu-west  the delete arrives                             cache entry removed
+  t=  2000 ms eu-west  a user reads item-0                            version 2 (replica, stored)
+ early broadcast that carries the version: last old answer at 100 ms
+  t=    40 ms eu-west  the delete arrives                             cache entry removed
+  t=   100 ms eu-west  a user reads item-0                            version 1 (replica, too_old)   <- old value
+  t=  1000 ms eu-west  the row change arrives                         replica has version 2
+  t=  1001 ms eu-west  a user reads item-0                            version 2 (replica, stored)
+  t=  2000 ms eu-west  a user reads item-0                            version 2 (cache)
+== 3. Remote markers
+mode marker; replication lag 2 s; eu-west is 80 ms from the main region
+  t=     0 ms eu-west  anyone reads item-0                            version 1 (local, 5 ms)
+  t=   100 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   180 ms eu-west  after the write                                markers set: 1, replica has version 1
+  t=   200 ms eu-west  Asha reads item-0                              version 3 (main, marker, 85 ms)
+  t=   285 ms eu-west  Ben reads item-0                               version 3 (cache, 0 ms)
+  t=  1000 ms eu-west  the cache node restarts                        entries gone, markers live elsewhere
+  t=  1000 ms eu-west  Ben reads item-0                               version 3 (main, marker, 85 ms)
+  t=  1200 ms ap-south Chen reads item-0                              version 1 (local, 5 ms)   <- old value
+  t=  2200 ms eu-west  the row change has arrived                     markers set: 0, replica has version 3
+  t=  2200 ms eu-west  Ben reads item-0                               version 3 (local, 5 ms)
+Asha and Ben write the same key from eu-west 500 ms apart; lag 1 s, so Asha's change arrives while Ben's is still on its way
+ any delete of the key clears the marker: last old answer at 1405 ms
+  t=     0 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   500 ms eu-west  Ben writes item-0                              version 4 committed in us-east, answer after 80 ms
+  t=   900 ms eu-west  Ben reads item-0                               version 4 (main, marker, 85 ms)
+  t=  1100 ms eu-west  Ben reads item-0                               version 3 (local, 5 ms)   <- old value
+  t=  1400 ms eu-west  Ben reads item-0                               version 3 (local, 5 ms)   <- old value
+  t=  1700 ms eu-west  Ben reads item-0                               version 4 (local, 5 ms)
+ only the awaited version clears the marker: last old answer at 0 ms
+  t=     0 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   500 ms eu-west  Ben writes item-0                              version 4 committed in us-east, answer after 80 ms
+  t=   900 ms eu-west  Ben reads item-0                               version 4 (main, marker, 85 ms)
+  t=  1100 ms eu-west  Ben reads item-0                               version 4 (main, marker, 85 ms)
+  t=  1400 ms eu-west  Ben reads item-0                               version 4 (main, marker, 85 ms)
+  t=  1700 ms eu-west  Ben reads item-0                               version 4 (local, 5 ms)
+== 4. Freshness tokens
+Asha writes in eu-west and continues in ap-south (190 ms from the main region); replication lag 2 s
+  t=     0 ms ap-south anyone reads item-0                            version 1 (local, 5 ms)
+  t=     5 ms ap-south anyone reads item-1                            version 2 (local, 5 ms)
+  t=   100 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=   300 ms ap-south Asha, with markers only, reads item-0          version 1 (cache, 0 ms)   <- old value
+  t=   300 ms ap-south Asha, with token 3, reads item-0               version 3 (main, token, 195 ms)
+  t=   495 ms ap-south Asha, with token 3, reads item-0               version 3 (cache, 0 ms)
+  t=   495 ms ap-south Asha, with token 3, reads item-1               version 2 (main, token, 195 ms)
+  t=   690 ms ap-south Chen, without a token, reads item-0            version 3 (cache, 0 ms)
+  t=  3000 ms ap-south Asha, with token 3, reads item-1               version 2 (cache, 0 ms)
+the same with a lag of 100 ms: shorter than the trip, so the read waits for the replica
+  t=     0 ms eu-west  Asha writes item-0                             version 3 committed in us-east, answer after 80 ms
+  t=    80 ms ap-south Asha, with token 3, reads item-0               version 3 (local, token, 65 ms)
+  t=     0 ms ap-south a client with token 999 reads item-0           version 1 (main, token, 195 ms)
+  token sent 999, token returned 2
+== 5. Warming a cold region from a warm one
+item-0 changes to version 2 at 0 ms, written from ap-south, whose own delete is done at 190 ms; eu-west still caches version 1 until its delete arrives; later a user in ap-south misses and ap-south copies from eu-west
+  no guard                 eu-west's delete after 1000 ms, read at  250 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  hold-off 2 s             eu-west's delete after 1000 ms, read at  250 ms: copy held_off, ap-south caches version 2, wrong for 0 s
+  hold-off 2 s, slow delete eu-west's delete after 3000 ms, read at 2500 ms: copy stored, ap-south caches version 1, wrong for 60 s
+  versions, slow delete    eu-west's delete after 3000 ms, read at 2500 ms: copy too_old, ap-south caches version 2, wrong for 0 s
+20,000 changed keys; the warm region's delete takes 0.2 s at the median with a long tail (log-normal, sigma 1.2); the next read in the cold region comes after 1 s on average
+  no guard        wrong entries  5215, old copies refused     0, good copies refused     0
+  hold-off 500ms  wrong entries  1034, old copies refused  4181, good copies refused  3722
+  hold-off 1s     wrong entries   330, old copies refused  4885, good copies refused  7649
+  hold-off 2s     wrong entries    37, old copies refused  5178, good copies refused 12136
+  hold-off 5s     wrong entries     0, old copies refused  5215, good copies refused 14667
+  versions        wrong entries     0, old copies refused  5215, good copies refused     0
+== 6. The same over HTTP
+  GET  /regions/ap-south/items/item-1           -> version 2 from local
+       ap-south caches the old value
+  PUT  /regions/eu-west/items/item-1            -> version 3 from main
+       a user writes from eu-west and gets token 3
+  GET  /regions/eu-west/items/item-1            -> version 3 from main
+       a read in eu-west without the token: the marker sends it to us-east
+  GET  /regions/ap-south/items/item-1           -> version 2 from cache
+       a read in ap-south without the token: old value, no marker there
+  GET  /regions/ap-south/items/item-1           -> version 3 from main
+       the writer in ap-south: the token sends the read to us-east
+  POST /admin/lose-markers?region=eu-west       -> eu-west lost 1 markers
+       the marker node of eu-west dies
+  POST /admin/flush?region=eu-west              -> eu-west flushed 1 entries
+       and its cache entries with it
+  GET  /regions/eu-west/items/item-1            -> version 2 from local
+       eu-west without a marker: the old value from the replica
+  GET  /regions/eu-west/items/item-1            -> version 3 from main
+       the writer's token still gets the new one
+  3 s pass: the change has reached every region
+  GET  /regions/eu-west/items/item-1            -> version 3 from cache
+       eu-west still caches what it read from us-east: the delete was not newer
+  POST /admin/link?region=eu-west&down=true     -> link of eu-west updated
+       eu-west loses its link to us-east
+  PUT  /regions/eu-west/items/item-1            -> {"error":"the main region cannot be reached"}
+       a write is refused
+  GET  /regions/eu-west/items/item-1            -> version 3 from cache
+       reads go on from the cache

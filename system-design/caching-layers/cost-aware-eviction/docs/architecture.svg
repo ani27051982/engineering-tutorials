@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1130" viewBox="0 0 1800 1130" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cost-aware eviction: one cache, five policies, a flash tier behind it">
+<title>Cost-aware eviction: one cache, five policies, a flash tier behind it</title>
+<rect x="0" y="0" width="1800" height="1130" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cost-aware eviction: one cache, five policies, a flash tier behind it</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cost-aware-eviction/ (Rust, standard library). The policy decides what stays in memory; the admission rule decides what is worth a flash write.</text>
+<rect x="40" y="320" width="160" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="365" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="120" y="389" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET, PUT</text>
+<rect x="270" y="290" width="270" height="160" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="405" y="342" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
+<text x="405" y="366" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">server.rs, http.rs</text>
+<text x="405" y="389" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">request id, JSON log</text>
+<text x="405" y="412" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Cache-Source</text>
+<rect x="40" y="570" width="330" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="205" y="617.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics (metrics.rs)</text>
+<text x="205" y="641.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">database time spent and saved,</text>
+<text x="205" y="664.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">locks per hit, flash bytes written</text>
+<rect x="670" y="170" width="560" height="620" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="688" y="198" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Memory tier (tier.rs)</text>
+<rect x="700" y="215" width="500" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="242.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Read-write lock</text>
+<text x="950" y="266.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">shared side: every hit</text>
+<text x="950" y="289.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">exclusive side: reorder, fill, evict</text>
+<rect x="700" y="345" width="500" height="425" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="718" y="370" font-size="16" fill="#6b7280" font-weight="bold" xml:space="preserve">one of five policies (policy.rs)</text>
+<rect x="720" y="382" width="460" height="66" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="950" y="409.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LRU (lru.rs)</text>
+<text x="950" y="431.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">a hit moves the item to the head: exclusive</text>
+<rect x="720" y="458" width="460" height="66" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="950" y="485.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">W-TinyLFU (tinylfu.rs)</text>
+<text x="950" y="507.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a hit moves and counts: exclusive</text>
+<rect x="720" y="534" width="460" height="66" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="950" y="561.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">SIEVE (sieve.rs)</text>
+<text x="950" y="583.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a hit sets one bit: shared</text>
+<rect x="720" y="610" width="460" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="950" y="637.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">S3-FIFO (s3fifo.rs)</text>
+<text x="950" y="659.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a hit adds to a counter, at most 3: shared</text>
+<rect x="720" y="686" width="460" height="66" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="950" y="713.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GDSF (gdsf.rs)</text>
+<text x="950" y="735.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">priority = L + reads x cost / size: exclusive</text>
+<rect x="1370" y="170" width="400" height="620" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1388" y="198" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Flash tier, simulated (flash.rs)</text>
+<rect x="1400" y="230" width="340" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1570" y="271.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admission rule</text>
+<text x="1570" y="295.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">all, random, reject-first,</text>
+<text x="1570" y="318.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">or only items read again</text>
+<text x="1570" y="341.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">while in memory</text>
+<rect x="1400" y="420" width="340" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1570" y="463" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write budget</text>
+<text x="1570" y="487" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">bytes per day, token bucket</text>
+<text x="1570" y="510" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">holds one hour at most</text>
+<rect x="1400" y="590" width="340" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1570" y="636.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Flash log</text>
+<text x="1570" y="660.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">first in, first out</text>
+<text x="1570" y="683.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write wears the device</text>
+<text x="1570" y="706.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">can fail and return empty</text>
+<rect x="670" y="880" width="560" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="950" y="928.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database, simulated (db.rs)</text>
+<text x="950" y="952.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">rows of 200 B to 200 KB with a version</text>
+<text x="950" y="975.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 ms to 2 s of database time to rebuild one</text>
+<rect x="1370" y="880" width="400" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1570" y="916.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Simulation</text>
+<text x="1570" y="940.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">trace.rs, sim.rs, recovery.rs</text>
+<text x="1570" y="963.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the same seeded reads for</text>
+<text x="1570" y="986.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">every policy, virtual clock</text>
+<polyline points="200,370 260,370" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="270,370 255.4,376.5 255.4,363.5" fill="#646e7d"/>
+<polyline points="540,330 610,330 610,260 690,260" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,260 685.4,266.5 685.4,253.5" fill="#646e7d"/>
+<rect x="598.3" y="283" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="610" y="302" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
+<polyline points="950,305 950,335" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="950,345 943.5,330.4 956.5,330.4" fill="#646e7d"/>
+<polyline points="1230,260 1300,260 1300,300 1390,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400,300 1385.4,306.5 1385.4,293.5" fill="#646e7d"/>
+<rect x="1288.3" y="269" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1300" y="288" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="1570,370 1570,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1570,420 1563.5,405.4 1576.5,405.4" fill="#646e7d"/>
+<text x="1584" y="398" font-size="15" fill="#4b5563" xml:space="preserve">worth a write</text>
+<polyline points="1570,540 1570,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1570,590 1563.5,575.4 1576.5,575.4" fill="#646e7d"/>
+<text x="1584" y="568" font-size="15" fill="#4b5563" xml:space="preserve">within the budget</text>
+<polyline points="1400,665 1240,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1230,665 1244.6,658.5 1244.6,671.5" fill="#646e7d"/>
+<rect x="1288.3" y="652" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1300" y="671" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
+<polyline points="850,790 850,870" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="850,880 843.5,865.4 856.5,865.4" fill="#646e7d"/>
+<rect x="838.3" y="819" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="850" y="838" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="1060,880 1060,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1060,790 1066.5,804.6 1053.5,804.6" fill="#646e7d"/>
+<rect x="1048.3" y="819" width="23.5" height="26" rx="6" fill="#ffffff"/>
+<text x="1060" y="838" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<polyline points="1570,880 1570,838 1190,838 1190,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1190,790 1196.5,804.6 1183.5,804.6" fill="#646e7d"/>
+<rect x="1431.2" y="825" width="77.6" height="26" rx="6" fill="#ffffff"/>
+<text x="1470" y="844" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">replays</text>
+<polyline points="480,450 480,945 660,945" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="670,945 655.4,951.5 655.4,938.5" fill="#646e7d"/>
+<rect x="429" y="767" width="102.1" height="26" rx="6" fill="#ffffff"/>
+<text x="480" y="786" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT: write</text>
+<polyline points="540,415 660,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="670,415 655.4,421.5 655.4,408.5" fill="#646e7d"/>
+<rect x="563.5" y="381" width="84.9" height="22" rx="6" fill="#ffffff"/>
+<text x="606" y="397" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">then drop</text>
+<polyline points="320,570 320,460" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,450 326.5,464.6 313.5,464.6" fill="#646e7d"/>
+<rect x="283.9" y="499" width="72.2" height="26" rx="6" fill="#ffffff"/>
+<text x="320" y="518" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">scrape</text>
+<text x="40" y="774" font-size="15" fill="#4b5563" xml:space="preserve">1  look in memory</text>
+<text x="40" y="797" font-size="15" fill="#4b5563" xml:space="preserve">2  what leaves memory is offered to flash</text>
+<text x="40" y="820" font-size="15" fill="#4b5563" xml:space="preserve">3  a flash hit goes back into memory</text>
+<text x="40" y="843" font-size="15" fill="#4b5563" xml:space="preserve">4  in neither tier: ask the database</text>
+<text x="40" y="866" font-size="15" fill="#4b5563" xml:space="preserve">5  store the row, if it is still current</text>
+<text x="40" y="899" font-size="15" fill="#4b5563" xml:space="preserve">A write changes the database, then drops the</text>
+<text x="40" y="920" font-size="15" fill="#4b5563" xml:space="preserve">item from memory and from flash.</text>
+<rect x="20" y="1066" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1096" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1079" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">service, simulation</text>
+<rect x="382.2" y="1079" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="424.2" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">flash</text>
+<rect x="497.4" y="1079" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="539.4" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">costs database time or flash wear</text>
+<rect x="874.6" y="1079" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="916.6" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">shared parts</text>
+<polyline points="1060,1090 1096,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1106,1090 1091.4,1096.5 1091.4,1083.5" fill="#646e7d"/>
+<text x="1118" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1178.9,1090 1214.9,1090" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1224.9,1090 1210.3,1096.5 1210.3,1083.5" fill="#646e7d"/>
+<text x="1236.9" y="1096" font-size="18" fill="#4b5563" xml:space="preserve">copy or removal</text>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "best_possible_hit_pct": 57.82,
+  "cache_items": 2000,
+  "one_off_reads_pct": 50.09,
+  "policies": [
+    {
+      "cache_held_by_one_offs_pct": 60.7,
+      "hit_pct": 22.21,
+      "mean_stay_reads": 2429,
+      "policy": "lru"
+    },
+    {
+      "cache_held_by_one_offs_pct": 18.1,
+      "hit_pct": 30.5,
+      "mean_stay_reads": 724,
+      "policy": "w-tinylfu"
+    },
+    {
+      "cache_held_by_one_offs_pct": 27.7,
+      "hit_pct": 29.13,
+      "mean_stay_reads": 1106,
+      "policy": "sieve"
+    },
+    {
+      "cache_held_by_one_offs_pct": 19.8,
+      "hit_pct": 29.9,
+      "mean_stay_reads": 792,
+      "policy": "s3-fifo"
+    },
+    {
+      "cache_held_by_one_offs_pct": 56.0,
+      "hit_pct": 25.29,
+      "mean_stay_reads": 2241,
+      "policy": "gdsf"
+    }
+  ],
+  "reads": 200000
+}

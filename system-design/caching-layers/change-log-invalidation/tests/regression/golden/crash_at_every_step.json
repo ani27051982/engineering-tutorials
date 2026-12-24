@@ -1,0 +1,115 @@
+{
+  "write" : "item p1 moves from category shoes to bags and gets a new value: 3 cache keys are old",
+  "appServerDies" : {
+    "deleteFromTheApp" : [ {
+      "diesAfter" : "REQUEST_RECEIVED",
+      "committed" : false,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "COMMITTED",
+      "committed" : true,
+      "staleKeys" : [ "category:bags", "category:shoes", "item:p1" ]
+    }, {
+      "diesAfter" : "KEY_DELETED",
+      "committed" : true,
+      "staleKeys" : [ "category:bags", "category:shoes" ]
+    }, {
+      "diesAfter" : "KEY_DELETED",
+      "committed" : true,
+      "staleKeys" : [ "category:bags" ]
+    }, {
+      "diesAfter" : "KEY_DELETED",
+      "committed" : true,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "BEFORE_ANSWER",
+      "committed" : true,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "no crash",
+      "committed" : true,
+      "staleKeys" : [ ]
+    } ],
+    "deleteFromTheLog" : [ {
+      "diesAfter" : "REQUEST_RECEIVED",
+      "committed" : false,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "COMMITTED",
+      "committed" : true,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "BEFORE_ANSWER",
+      "committed" : true,
+      "staleKeys" : [ ]
+    }, {
+      "diesAfter" : "no crash",
+      "committed" : true,
+      "staleKeys" : [ ]
+    } ]
+  },
+  "invalidatorDies" : {
+    "deletesNeeded" : 4,
+    "runs" : [ {
+      "diesAfter" : "RECORD_QUEUED",
+      "staleWhileDead" : 4,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    }, {
+      "diesAfter" : "RECORD_QUEUED",
+      "staleWhileDead" : 4,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    }, {
+      "diesAfter" : "PACKET_BUILT",
+      "staleWhileDead" : 4,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    }, {
+      "diesAfter" : "PACKET_BUILT",
+      "staleWhileDead" : 4,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    }, {
+      "diesAfter" : "DELETE_APPLIED",
+      "staleWhileDead" : 3,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 5
+    }, {
+      "diesAfter" : "DELETE_APPLIED",
+      "staleWhileDead" : 2,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 6
+    }, {
+      "diesAfter" : "PACKET_ACKED",
+      "staleWhileDead" : 2,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 6
+    }, {
+      "diesAfter" : "DELETE_APPLIED",
+      "staleWhileDead" : 1,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 7
+    }, {
+      "diesAfter" : "DELETE_APPLIED",
+      "staleWhileDead" : 0,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 8
+    }, {
+      "diesAfter" : "PACKET_ACKED",
+      "staleWhileDead" : 0,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 8
+    }, {
+      "diesAfter" : "POSITION_SAVED",
+      "staleWhileDead" : 0,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    }, {
+      "diesAfter" : "no crash",
+      "staleWhileDead" : 0,
+      "staleAfterReplay" : 0,
+      "deletesApplied" : 4
+    } ]
+  }
+}

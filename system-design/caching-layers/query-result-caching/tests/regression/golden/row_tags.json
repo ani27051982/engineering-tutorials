@@ -1,0 +1,112 @@
+{
+  "tags": {
+    "shoes, 3 cheapest": {
+      "answer": [
+        "1:2000",
+        "2:3500",
+        "3:4200"
+      ],
+      "rowIds": [
+        1,
+        2,
+        3
+      ],
+      "priceRange": [
+        0,
+        4200
+      ],
+      "boundary": 3
+    },
+    "shoes, 40.00 to 80.00": {
+      "answer": [
+        "3:4200",
+        "4:5600",
+        "5:7000"
+      ],
+      "rowIds": [
+        3,
+        4,
+        5
+      ],
+      "priceRange": [
+        4000,
+        8000
+      ],
+      "boundary": null
+    },
+    "shoes, count in stock": {
+      "answer": 5,
+      "rowIds": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "priceRange": [
+        0,
+        1048575
+      ],
+      "boundary": null
+    },
+    "bags, best rated 2": {
+      "answer": [
+        "8:4000",
+        "7:1500"
+      ],
+      "rowIds": [
+        8,
+        7
+      ],
+      "priceRange": [
+        0,
+        1048575
+      ],
+      "boundary": 7
+    }
+  },
+  "steps": [
+    {
+      "write": "product 1: price 20.00 -> 21.00",
+      "cleared": [
+        "shoes, 3 cheapest",
+        "shoes, count in stock"
+      ],
+      "wrong": []
+    },
+    {
+      "write": "product 4: rating 300 -> 310",
+      "cleared": [
+        "shoes, 40.00 to 80.00",
+        "shoes, count in stock"
+      ],
+      "wrong": []
+    },
+    {
+      "write": "product 8: rating 470 -> 480",
+      "cleared": [
+        "bags, best rated 2"
+      ],
+      "wrong": []
+    },
+    {
+      "write": "product 5: deleted",
+      "cleared": [
+        "shoes, 40.00 to 80.00",
+        "shoes, count in stock"
+      ],
+      "wrong": []
+    },
+    {
+      "write": "product 3: stock 9 -> 8 (no result shows it)",
+      "cleared": [],
+      "wrong": []
+    },
+    {
+      "write": "product 12 (mugs, nobody cached it): price 12.00 -> 13.00",
+      "cleared": [],
+      "wrong": []
+    }
+  ],
+  "dbQueries": 11
+}
