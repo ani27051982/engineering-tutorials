@@ -575,6 +575,7 @@ Tests use a virtual clock or wait for a state, never for a time. HTTP tests use 
 
 ## Further reading
 
+- A full system built on this: [Permission service](../../full-systems/permission-service/README.md), where the log feeds an index and cached answers carry a version, so nothing is deleted.
 - Rajesh Nishtala et al., [Scaling Memcache at Facebook](https://pdos.csail.mit.edu/6.824/papers/memcache-fb.pdf) (NSDI 2013): section 4.1 for invalidation from the commit log, 3.2.1 for leases, 5 for regions.
 - Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/) (2022).
 - Debezium: [FAQ](https://debezium.io/documentation/faq/), [MySQL connector](https://debezium.io/documentation/reference/stable/connectors/mysql.html), and [Automating cache invalidation with change data capture](https://debezium.io/blog/2018/12/05/automating-cache-invalidation-with-change-data-capture/).

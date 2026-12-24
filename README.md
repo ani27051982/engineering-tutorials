@@ -82,7 +82,7 @@ Rust and compare.
 |---|---|---|
 | [`dsa/`](dsa/) | 15 data structures and 74 algorithms in 15 categories | language, then `datastructures/<topic>/` or `algorithms/<category>/<algorithm>/` |
 | [`designpatterns/`](designpatterns/) | 23 GoF patterns and 27 microservices patterns | language, then category, then pattern |
-| [`system-design/`](system-design/) | 75 advanced system-design lessons with diagrams, load tests and real-world examples: 21 core patterns and case studies plus 54 lessons in seven sections (patterns, caching layers, databases, architectures, messaging, scalability and 10 full systems) | lesson, or section then lesson (each uses the language that fits it) |
+| [`system-design/`](system-design/) | 76 advanced system-design lessons with diagrams, load tests and real-world examples: 21 core patterns and case studies plus 55 lessons in seven sections (patterns, caching layers, databases, architectures, messaging, scalability and 10 full systems) | lesson, or section then lesson (each uses the language that fits it) |
 | [`frontend/`](frontend/) | The same five-screen app in Angular 12 to 19, React 15 to 19 and Next.js 12 to 15, plus its API in NestJS 10 and 11 (TypeORM on sql.js, PostgreSQL, MySQL, Oracle or SQL Server) | framework, then version |
 | [`java/`](java/) | What every Java release added, Java 8 to 26: one folder per version, one package per feature, previews marked | version (`java-8` … `java-26`) |
 | [`java/jdbc/`](java/jdbc/) | Plain-Java JDBC in ten lessons (DriverManager to HikariCP, transactions, batches, stored procedures, errors) on H2 by default and on PostgreSQL, MySQL, Oracle and SQL Server with `DB=` | lesson |
@@ -144,7 +144,7 @@ tutorials/
 │   ├── architectures/<lesson>/      5 lessons: event-driven, microservices-vs-modular-monolith, ...
 │   ├── messaging/<lesson>/          5 lessons: kafka-partitions-consumer-groups, rabbitmq-routing, ...
 │   ├── scalability/<lesson>/        9 lessons: vertical-vs-horizontal, stateless-services, ...
-│   ├── full-systems/<lesson>/       10 lessons: parking-lot, ticket-booking, photo-feed, messaging-app, ...
+│   ├── full-systems/<lesson>/       11 lessons: parking-lot, ticket-booking, photo-feed, messaging-app, ...
 │   │                                (each section has a README.md; each lesson picks its own language)
 │   └── tools/render_diagrams.py      regenerates every diagram image (+ tools/diagrams/ modules)
 ├── frontend/

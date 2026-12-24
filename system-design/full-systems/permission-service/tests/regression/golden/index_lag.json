@@ -1,0 +1,155 @@
+{
+  "setup": "every half second one person joins or leaves a group and 20 checks run at the newest version; the index stops at 2 s, starts at 4 s, stops at 6 s, and the log is lost before it starts again at 8 s",
+  "rows": [
+    {
+      "t_s": 1,
+      "newest_version": 2,
+      "index_version": 2,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 1.5,
+      "newest_version": 3,
+      "index_version": 3,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 2,
+      "event": "index stops",
+      "newest_version": 4,
+      "index_version": 3,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 2.5,
+      "newest_version": 5,
+      "index_version": 3,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 3,
+      "newest_version": 6,
+      "index_version": 3,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 3.5,
+      "newest_version": 7,
+      "index_version": 3,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 4,
+      "event": "index starts",
+      "newest_version": 8,
+      "index_version": 8,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 4.5,
+      "newest_version": 9,
+      "index_version": 9,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 5,
+      "newest_version": 10,
+      "index_version": 10,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 5.5,
+      "newest_version": 11,
+      "index_version": 11,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 6,
+      "event": "index stops",
+      "newest_version": 12,
+      "index_version": 11,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 6.5,
+      "newest_version": 13,
+      "index_version": 11,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 7,
+      "newest_version": 14,
+      "index_version": 11,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 7.5,
+      "newest_version": 15,
+      "index_version": 11,
+      "answered_by_index": 0,
+      "answered_by_walk": 20,
+      "wrong": 0
+    },
+    {
+      "t_s": 8,
+      "event": "log lost, index starts",
+      "newest_version": 16,
+      "index_version": 16,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 8.5,
+      "newest_version": 17,
+      "index_version": 17,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 9,
+      "newest_version": 18,
+      "index_version": 18,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    },
+    {
+      "t_s": 9.5,
+      "newest_version": 19,
+      "index_version": 19,
+      "answered_by_index": 20,
+      "answered_by_walk": 0,
+      "wrong": 0
+    }
+  ],
+  "rebuilds": 2,
+  "wrong_if_the_index_ignores_versions": 20
+}

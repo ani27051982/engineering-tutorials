@@ -1,0 +1,161 @@
+{
+  "setup": "main region only, 40 checks/s; half of them for 20 documents that everybody opens, half for documents nobody has opened lately; the store stops answering from second 3 to second 11; breaker: 5 failures, 2 s open, 200 ms read timeout",
+  "rows": [
+    {
+      "second": 1,
+      "breaker": "closed",
+      "store_calls": 36,
+      "answered_with_the_store": 36,
+      "answered_from_cache": 4,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 2,
+      "breaker": "closed",
+      "store_calls": 37,
+      "answered_with_the_store": 37,
+      "answered_from_cache": 3,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 3,
+      "event": "store hangs",
+      "breaker": "open",
+      "store_calls": 10,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 11,
+      "refused": 29,
+      "wrong": 0,
+      "slowest_ms": 400
+    },
+    {
+      "second": 4,
+      "breaker": "open",
+      "store_calls": 0,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 8,
+      "refused": 32,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 5,
+      "breaker": "open",
+      "store_calls": 2,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 7,
+      "refused": 33,
+      "wrong": 0,
+      "slowest_ms": 400
+    },
+    {
+      "second": 6,
+      "breaker": "open",
+      "store_calls": 0,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 5,
+      "refused": 35,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 7,
+      "breaker": "open",
+      "store_calls": 2,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 6,
+      "refused": 34,
+      "wrong": 0,
+      "slowest_ms": 400
+    },
+    {
+      "second": 8,
+      "breaker": "open",
+      "store_calls": 0,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 5,
+      "refused": 35,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 9,
+      "breaker": "open",
+      "store_calls": 2,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 6,
+      "refused": 34,
+      "wrong": 0,
+      "slowest_ms": 400
+    },
+    {
+      "second": 10,
+      "breaker": "open",
+      "store_calls": 0,
+      "answered_with_the_store": 0,
+      "answered_from_cache": 6,
+      "refused": 34,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 11,
+      "event": "store works again",
+      "breaker": "closed",
+      "store_calls": 29,
+      "answered_with_the_store": 29,
+      "answered_from_cache": 4,
+      "refused": 7,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 12,
+      "breaker": "closed",
+      "store_calls": 30,
+      "answered_with_the_store": 30,
+      "answered_from_cache": 10,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 13,
+      "breaker": "closed",
+      "store_calls": 34,
+      "answered_with_the_store": 34,
+      "answered_from_cache": 6,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 14,
+      "breaker": "closed",
+      "store_calls": 28,
+      "answered_with_the_store": 28,
+      "answered_from_cache": 12,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    },
+    {
+      "second": 15,
+      "breaker": "closed",
+      "store_calls": 25,
+      "answered_with_the_store": 25,
+      "answered_from_cache": 15,
+      "refused": 0,
+      "wrong": 0,
+      "slowest_ms": 0
+    }
+  ],
+  "refused_because": {
+    "breaker_open": 265,
+    "store_timeout": 8
+  }
+}

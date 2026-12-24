@@ -914,6 +914,7 @@ The category has 201 shoes, and this page depends only on prices up to 5.01.
 
 ## Further reading
 
+* A full system built on this: [Permission service](../../full-systems/permission-service/README.md), which caches answers computed from many rows by version.
 * Jon Gjengset et al., [Noria: dynamic, partially-stateful data-flow for high-performance web
   applications](https://www.usenix.org/conference/osdi18/presentation/gjengset), OSDI 2018.
 * Nathan Bronson et al., [TAO: Facebook's Distributed Data Store for the Social

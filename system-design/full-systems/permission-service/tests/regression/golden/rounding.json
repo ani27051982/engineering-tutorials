@@ -1,0 +1,49 @@
+{
+  "workload": "one region with a replication lag of 1 s, 200 checks/s for 60 s by 20 people on 50 documents (Zipf), three writes per second somewhere else",
+  "rows": [
+    {
+      "rounding_s": 0,
+      "hit_pct": 14.7,
+      "store_reads": 91605,
+      "store_reads_per_check": 7.63,
+      "mean_delay_s": 1,
+      "max_delay_s": 1,
+      "let_in_right_after_with_token": 0,
+      "let_in_right_after_without_token": 40,
+      "people_removed": 40
+    },
+    {
+      "rounding_s": 1,
+      "hit_pct": 30.4,
+      "store_reads": 64493,
+      "store_reads_per_check": 5.37,
+      "mean_delay_s": 1.47,
+      "max_delay_s": 1.95,
+      "let_in_right_after_with_token": 0,
+      "let_in_right_after_without_token": 40,
+      "people_removed": 40
+    },
+    {
+      "rounding_s": 5,
+      "hit_pct": 59.5,
+      "store_reads": 29091,
+      "store_reads_per_check": 2.42,
+      "mean_delay_s": 3.52,
+      "max_delay_s": 5.95,
+      "let_in_right_after_with_token": 0,
+      "let_in_right_after_without_token": 40,
+      "people_removed": 40
+    },
+    {
+      "rounding_s": 10,
+      "hit_pct": 68.8,
+      "store_reads": 20725,
+      "store_reads_per_check": 1.73,
+      "mean_delay_s": 6.65,
+      "max_delay_s": 10.95,
+      "let_in_right_after_with_token": 0,
+      "let_in_right_after_without_token": 40,
+      "people_removed": 40
+    }
+  ]
+}

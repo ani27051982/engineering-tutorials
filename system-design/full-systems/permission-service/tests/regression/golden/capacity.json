@@ -1,0 +1,50 @@
+{
+  "assumptions": [
+    "5.4 tuple queries per check and 42% cache hits, as the load simulation measures them for cache + index",
+    "three regions with a third of the traffic each",
+    "3,000 checks/s per check server at 60% load, 50,000 tuple queries/s per replica, and one more of each than needed, so that one may fail",
+    "250 bytes per stored tuple, 300 per cached answer, 60 per index entry with one entry for every two tuples, 400 per commit in the log",
+    "answers of the current and the previous 5 s window are worth keeping; the log is kept for 5 minutes"
+  ],
+  "rows": [
+    {
+      "name": "1x",
+      "peak_checks_per_second": 10000,
+      "tuples": 50000000,
+      "writes_per_second": 100,
+      "tuple_queries_per_second": 54000,
+      "check_servers": 9,
+      "replicas_per_region": 2,
+      "gb_per_copy": 12.5,
+      "answer_cache_gb_per_region": 0.01,
+      "index_gb_per_region": 1.5,
+      "log_mb": 12
+    },
+    {
+      "name": "10x",
+      "peak_checks_per_second": 100000,
+      "tuples": 500000000,
+      "writes_per_second": 1000,
+      "tuple_queries_per_second": 540000,
+      "check_servers": 39,
+      "replicas_per_region": 5,
+      "gb_per_copy": 125,
+      "answer_cache_gb_per_region": 0.06,
+      "index_gb_per_region": 15,
+      "log_mb": 120
+    },
+    {
+      "name": "100x",
+      "peak_checks_per_second": 1000000,
+      "tuples": 5000000000,
+      "writes_per_second": 10000,
+      "tuple_queries_per_second": 5400000,
+      "check_servers": 339,
+      "replicas_per_region": 37,
+      "gb_per_copy": 1250,
+      "answer_cache_gb_per_region": 0.58,
+      "index_gb_per_region": 150,
+      "log_mb": 1200
+    }
+  ]
+}

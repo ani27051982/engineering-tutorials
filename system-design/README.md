@@ -1,10 +1,10 @@
 # System design
 
-Seventy-five system-design lessons, each built as a small, runnable, fully tested
+Seventy-six system-design lessons, each built as a small, runnable, fully tested
 service rather than only a whiteboard sketch: 21 core patterns and case studies
 plus seven deeper sections ([Patterns](#patterns), [Caching layers](#caching-layers),
 [Databases](#databases), [Architectures](#architectures), [Messaging](#messaging),
-[Scalability](#scalability) and [Full systems](#full-systems)) with 54 more lessons.
+[Scalability](#scalability) and [Full systems](#full-systems)) with 55 more lessons.
 All of them are written at an advanced level: how the data is partitioned, which
 consistency model is chosen and what anomaly the alternative allows, how failures
 are detected and handled, what a service exposes at `GET /metrics`, and a load
@@ -241,7 +241,7 @@ pooling, partitioning, measuring the tail and staying up when load is too high.
 
 ## [Full systems](full-systems/README.md)
 
-Ten complete "design X" systems, each built end to end with its own load test and
+Eleven complete "design X" systems, each built end to end with its own load test and
 capacity plan. Three more full systems are the deepened core lessons: the **Uber**
 design is [Ride sharing](ride-sharing/README.md), the **YouTube** design is
 [Video streaming](video-streaming/README.md) and the **Google Drive** design is
@@ -261,6 +261,7 @@ builds on [Chat app](chat-app/README.md).
 | [Messaging app (WhatsApp style)](full-systems/messaging-app/README.md) | Node.js 22 | End-to-end encryption with X3DH, the double ratchet and safety numbers; multi-device; groups by pairwise sessions vs sender keys; store-and-forward with dedupe, receipts, server order, disappearing messages; gateway fencing and reconnect storms with jitter; shard rebalancing; capacity at 20M, 200M and 2B users | [<img src="full-systems/messaging-app/docs/architecture.png" width="280" alt="Messaging-app architecture">](full-systems/messaging-app/docs/architecture.png) |
 | [Collaborative editing (Google Docs style)](full-systems/collaborative-editing/README.md) | Go | OT transform and the TP1 bug; an RGA CRDT with tombstone GC; sessions (presence, offline rebase, per-user undo, permissions); an op log with snapshots, history and restore; failover with fencing; viral-document fan-out and partitioning | [<img src="full-systems/collaborative-editing/docs/architecture.png" width="280" alt="Collaborative-editing architecture">](full-systems/collaborative-editing/docs/architecture.png) |
 | [Distributed job scheduler](full-systems/job-scheduler/README.md) | Go | Cron with DST; fencing against a double fire; retries and exactly-once effects; misfire handling and catch-up smear; tenant fairness and the midnight herd; DAG workflows; partitioning; a due index | [<img src="full-systems/job-scheduler/docs/architecture.png" width="280" alt="Job-scheduler architecture">](full-systems/job-scheduler/docs/architecture.png) |
+| [Permission service (Google Zanzibar style)](full-systems/permission-service/README.md) | Go | One check through folders and nested groups; both forms of the new enemy with and without tokens; rounded versions; walking groups against an index; an index that falls behind; 1,000 checks at once on one group; a store outage that fails closed; hedged reads; a load simulation against an oracle | [<img src="full-systems/permission-service/docs/architecture.png" width="280" alt="Permission service architecture">](full-systems/permission-service/docs/architecture.png) |
 
 | Lesson | Second image shows |
 |---|---|
@@ -274,6 +275,7 @@ builds on [Chat app](chat-app/README.md).
 | Messaging app | what a session thief can read, sender-key rotation, delivery and receipts, the reconnect storm and fencing |
 | Collaborative editing | OT ties and TP1, the client state machine, RGA and safe vs naive GC, the op log |
 | Distributed job scheduler | DST days, the fencing timeline, retry timelines, due-index cost |
+| Permission service | who gets in after a removal with and without a token, which version a check uses, walking groups against the index, the lock table on a busy group |
 
 ## Running the tests
 
@@ -299,13 +301,13 @@ golden generator) on the first run:
 
 | Folder | Needs | Check with |
 |---|---|---|
-| `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `caching-layers/cross-region-cache`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler` | Go 1.22+ (standard library only) | `go version` |
+| `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `caching-layers/cross-region-cache`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler`, `full-systems/permission-service` | Go 1.22+ (standard library only) | `go version` |
 | `url-shortener`, `chat-app`, `file-storage`, `video-streaming`, `patterns/backend-for-frontend`, `patterns/strangler-fig`, `caching-layers/cdn-edge-cache`, `caching-layers/query-result-caching`, `architectures/event-driven`, `architectures/serverless`, `messaging/dead-letter-queues`, `scalability/stateless-services`, `full-systems/ecommerce-checkout`, `full-systems/messaging-app` | Node.js 22+ (zero dependencies, `node:test`) | `node --version` |
 | `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `caching-layers/cache-consistency-checker`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
 | `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `caching-layers/change-log-invalidation`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
 | `unique-id-generator`, `distributed-kv-store`, `patterns/bulkhead`, `patterns/sidecar`, `caching-layers/multi-level-cache`, `caching-layers/cost-aware-eviction`, `databases/cap-consistency-levels`, `architectures/multi-region-active-active`, `messaging/exactly-once`, `scalability/partitioning-rebalancing`, `full-systems/elevator-system` | Rust 1.82+ with Cargo (standard library only; `serde_json` is a test-only dependency) | `cargo --version` |
 
-To run everything in this section (all 75 folders), from the repository root:
+To run everything in this section (all 76 folders), from the repository root:
 
 ```bash
 for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
@@ -313,12 +315,12 @@ for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
 done
 ```
 
-`make test-system-design` at the repository root runs the same 75 folders and
+`make test-system-design` at the repository root runs the same 76 folders and
 stops at the first failure.
 
 ## Regenerating the images
 
-All 225 images (three per folder: `architecture`, `algorithms` and `scaling`,
+All 228 images (three per folder: `architecture`, `algorithms` and `scaling`,
 each written as PNG and SVG) are produced by one script,
 [tools/render_diagrams.py](tools/render_diagrams.py).
 It needs Python 3 with Pillow and the DejaVu fonts (`fonts-dejavu-core` on Debian/Ubuntu; another
@@ -416,5 +418,5 @@ core lesson's "Going deeper" part on a second pass, then work through the sectio
     hexagonal, serverless and multi-region; uses the patterns and messaging sections.
 26. **[Scalability](scalability/README.md)**: scaling out, stateless servers, pools,
     partitioning, percentiles, load shedding and degradation.
-27. **[Full systems](full-systems/README.md)**: ten complete designs that combine
+27. **[Full systems](full-systems/README.md)**: eleven complete designs that combine
     everything above.

@@ -2,7 +2,7 @@
 
 Author: Animesh Kumar Dubey
 
-Ten complete "design X" systems, each built end to end as a running service with
+Eleven complete "design X" systems, each built end to end as a running service with
 its requirements, architecture, data model, the hard parts in code, failure drills,
 a load test and a capacity plan. They are where the rest of the section comes
 together: each one uses several core lessons and patterns, and its README links to
@@ -31,6 +31,7 @@ Back to [the system-design index](../README.md).
 | [Messaging app (WhatsApp style)](messaging-app/README.md) | Node.js 22 | End-to-end encryption, multi-device and group keys, store-and-forward delivery, reconnect storms and capacity to 2B users |
 | [Collaborative editing (Google Docs style)](collaborative-editing/README.md) | Go | OT and a CRDT for concurrent edits, sessions with presence and undo, an op log with history, and failover |
 | [Distributed job scheduler](job-scheduler/README.md) | Go | Cron with daylight saving, fencing against double fires, retries, misfires, tenant fairness and DAG workflows |
+| [Permission service (Google Zanzibar style)](permission-service/README.md) | Go | "Can this user open this?" with nested groups: freshness tokens, versioned answers, a group index, a lock table, a fail-closed breaker and three regions |
 
 Every lesson has the same three images in `docs/` (`architecture.png`,
 `algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`.
@@ -48,6 +49,8 @@ Every lesson has the same three images in `docs/` (`architecture.png`,
 7. **Messaging app**: a real-time system on top of the chat app, with end-to-end encryption.
 8. **Collaborative editing**: concurrent edits to one document, the hardest consistency
    problem in this section.
+9. **Permission service**: the caching lessons put together, where a stale answer lets the
+   wrong person in.
 
 Read [Ride sharing](../ride-sharing/README.md), [Video streaming](../video-streaming/README.md)
 and [File storage and sync](../file-storage/README.md) alongside these for the Uber,
@@ -78,5 +81,7 @@ Each lesson's README has a **How to run** section with its own commands, and
 * [Leader election](../leader-election/README.md) and
   [Unique ID generator](../unique-id-generator/README.md): fencing tokens and IDs used
   across these systems.
+* The [Caching layers](../caching-layers/README.md) section: the change log, freshness tokens
+  and shared reads that the permission service is built from.
 * The [Patterns](../patterns/README.md) section: sagas, the outbox, idempotency keys and
   retries.

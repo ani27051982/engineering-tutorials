@@ -1,0 +1,378 @@
+{
+  "schema": "// Users have no relations of their own.\ntype user\n\ntype group {\n  member: user | group#member\n}\n\ntype folder {\n  parent: folder\n  owner:  user\n  editor: user | group#member = this | owner | parent-\u003eeditor\n  viewer: user | group#member = this | parent-\u003eviewer | editor\n}\n\ntype doc {\n  parent: folder\n  owner:  user\n  editor: user | group#member = this | owner | parent-\u003eeditor\n  banned: user | group#member\n  viewer: user | group#member = (this | parent-\u003eviewer | editor) - banned\n}\n",
+  "tuples": [
+    "group:eng#member@group:backend#member",
+    "group:backend#member@user:bob",
+    "group:backend#member@user:carol",
+    "folder:company#viewer@group:eng#member",
+    "folder:plans#parent@folder:company",
+    "doc:roadmap#parent@folder:plans",
+    "doc:roadmap#owner@user:alice",
+    "doc:roadmap#banned@user:carol"
+  ],
+  "checks": [
+    {
+      "question": "doc:roadmap#viewer@user:alice",
+      "note": "the owner",
+      "allowed": true,
+      "source": "index",
+      "version": 1,
+      "why": [
+        "doc:roadmap#viewer: everybody with doc:roadmap#editor",
+        "doc:roadmap#editor: everybody with doc:roadmap#owner",
+        "doc:roadmap#owner: stored for user:alice"
+      ],
+      "work": {
+        "questions": 10,
+        "cached": 1,
+        "reads": 23,
+        "trips": 3,
+        "index": 1,
+        "walked": 0,
+        "index_miss": 0
+      }
+    },
+    {
+      "question": "doc:roadmap#viewer@user:bob",
+      "note": "through two folders and two groups",
+      "allowed": true,
+      "source": "index",
+      "version": 1,
+      "why": [
+        "doc:roadmap#viewer: through parent folder:plans",
+        "folder:plans#viewer: through parent folder:company",
+        "folder:company#viewer: stored for a group:",
+        "group:eng#member: group index, member of group:backend#member"
+      ],
+      "work": {
+        "questions": 4,
+        "cached": 0,
+        "reads": 23,
+        "trips": 3,
+        "index": 1,
+        "walked": 0,
+        "index_miss": 0
+      }
+    },
+    {
+      "question": "doc:roadmap#viewer@user:bob",
+      "note": "the same question again",
+      "allowed": true,
+      "source": "cache",
+      "version": 1,
+      "why": [
+        "doc:roadmap#viewer: through parent folder:plans",
+        "folder:plans#viewer: through parent folder:company",
+        "folder:company#viewer: stored for a group:",
+        "group:eng#member: group index, member of group:backend#member"
+      ],
+      "work": {
+        "questions": 0,
+        "cached": 0,
+        "reads": 0,
+        "trips": 0,
+        "index": 0,
+        "walked": 0,
+        "index_miss": 0
+      }
+    },
+    {
+      "question": "doc:roadmap#viewer@user:carol",
+      "note": "in the same group, but banned from this document",
+      "allowed": false,
+      "source": "index",
+      "version": 1,
+      "why": [
+        "doc:roadmap#viewer: taken out by banned",
+        "doc:roadmap#viewer: everybody with doc:roadmap#banned",
+        "doc:roadmap#banned: stored for user:carol"
+      ],
+      "work": {
+        "questions": 4,
+        "cached": 0,
+        "reads": 23,
+        "trips": 3,
+        "index": 1,
+        "walked": 0,
+        "index_miss": 0
+      }
+    },
+    {
+      "question": "folder:plans#viewer@user:carol",
+      "note": "the ban is on the document, not on the folder",
+      "allowed": true,
+      "source": "index",
+      "version": 1,
+      "why": [
+        "folder:plans#viewer: through parent folder:company",
+        "folder:company#viewer: stored for a group:",
+        "group:eng#member: group index, member of group:backend#member"
+      ],
+      "work": {
+        "questions": 2,
+        "cached": 0,
+        "reads": 14,
+        "trips": 2,
+        "index": 1,
+        "walked": 0,
+        "index_miss": 0
+      }
+    },
+    {
+      "question": "doc:roadmap#viewer@user:dave",
+      "note": "nobody has given Dave anything",
+      "allowed": false,
+      "source": "index",
+      "version": 1,
+      "why": null,
+      "work": {
+        "questions": 9,
+        "cached": 2,
+        "reads": 23,
+        "trips": 3,
+        "index": 1,
+        "walked": 0,
+        "index_miss": 0
+      }
+    }
+  ],
+  "expand": {
+    "set": "doc:roadmap#viewer",
+    "rule": "exclusion",
+    "children": [
+      {
+        "set": "doc:roadmap#viewer",
+        "rule": "union",
+        "children": [
+          {
+            "set": "doc:roadmap#viewer",
+            "rule": "this"
+          },
+          {
+            "set": "doc:roadmap#viewer",
+            "rule": "parent-\u003eviewer",
+            "children": [
+              {
+                "set": "folder:plans#viewer",
+                "rule": "union",
+                "children": [
+                  {
+                    "set": "folder:plans#viewer",
+                    "rule": "this"
+                  },
+                  {
+                    "set": "folder:plans#viewer",
+                    "rule": "parent-\u003eviewer",
+                    "children": [
+                      {
+                        "set": "folder:company#viewer",
+                        "rule": "union",
+                        "children": [
+                          {
+                            "set": "folder:company#viewer",
+                            "rule": "this",
+                            "subjects": [
+                              "group:eng#member"
+                            ]
+                          },
+                          {
+                            "set": "folder:company#viewer",
+                            "rule": "parent-\u003eviewer"
+                          },
+                          {
+                            "set": "folder:company#viewer",
+                            "rule": "editor",
+                            "children": [
+                              {
+                                "set": "folder:company#editor",
+                                "rule": "union",
+                                "children": [
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "this"
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "owner",
+                                    "children": [
+                                      {
+                                        "set": "folder:company#owner",
+                                        "rule": "this"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "parent-\u003eeditor"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "set": "folder:plans#viewer",
+                    "rule": "editor",
+                    "children": [
+                      {
+                        "set": "folder:plans#editor",
+                        "rule": "union",
+                        "children": [
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "this"
+                          },
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "owner",
+                            "children": [
+                              {
+                                "set": "folder:plans#owner",
+                                "rule": "this"
+                              }
+                            ]
+                          },
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "parent-\u003eeditor",
+                            "children": [
+                              {
+                                "set": "folder:company#editor",
+                                "rule": "union",
+                                "children": [
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "this"
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "owner",
+                                    "children": [
+                                      {
+                                        "set": "folder:company#owner",
+                                        "rule": "this"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "parent-\u003eeditor"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "set": "doc:roadmap#viewer",
+            "rule": "editor",
+            "children": [
+              {
+                "set": "doc:roadmap#editor",
+                "rule": "union",
+                "children": [
+                  {
+                    "set": "doc:roadmap#editor",
+                    "rule": "this"
+                  },
+                  {
+                    "set": "doc:roadmap#editor",
+                    "rule": "owner",
+                    "children": [
+                      {
+                        "set": "doc:roadmap#owner",
+                        "rule": "this",
+                        "subjects": [
+                          "user:alice"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "set": "doc:roadmap#editor",
+                    "rule": "parent-\u003eeditor",
+                    "children": [
+                      {
+                        "set": "folder:plans#editor",
+                        "rule": "union",
+                        "children": [
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "this"
+                          },
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "owner",
+                            "children": [
+                              {
+                                "set": "folder:plans#owner",
+                                "rule": "this"
+                              }
+                            ]
+                          },
+                          {
+                            "set": "folder:plans#editor",
+                            "rule": "parent-\u003eeditor",
+                            "children": [
+                              {
+                                "set": "folder:company#editor",
+                                "rule": "union",
+                                "children": [
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "this"
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "owner",
+                                    "children": [
+                                      {
+                                        "set": "folder:company#owner",
+                                        "rule": "this"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "set": "folder:company#editor",
+                                    "rule": "parent-\u003eeditor"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "set": "doc:roadmap#viewer",
+        "rule": "banned",
+        "children": [
+          {
+            "set": "doc:roadmap#banned",
+            "rule": "this",
+            "subjects": [
+              "user:carol"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

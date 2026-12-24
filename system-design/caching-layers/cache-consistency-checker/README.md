@@ -619,6 +619,7 @@ Tests are deterministic: clocks are injected, every random choice has a seed, ha
 
 ## Further reading
 
+- A full system built on this: [Permission service](../../full-systems/permission-service/README.md), where a wrong cached answer lets the wrong person in.
 - Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/) (2022): Polaris, consistency tracing and one bug from start to end.
 - Rajesh Nishtala et al., [Scaling Memcache at Facebook](https://pdos.csail.mit.edu/6.824/papers/memcache-fb.pdf) (NSDI 2013): leases against stale sets, invalidation from the commit log, and the measured delay of deletes.
 - Haonan Lu et al., [Existential Consistency: Measuring and Understanding Consistency at Facebook](https://www.cs.princeton.edu/~wlloyd/papers/existential-sosp15.pdf) (SOSP 2015): offline checking of sampled objects, and a live signal from comparing replicas.

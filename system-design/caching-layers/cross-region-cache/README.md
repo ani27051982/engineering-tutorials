@@ -935,6 +935,7 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 
 ## Further reading
 
+* A full system built on this: [Permission service](../../full-systems/permission-service/README.md), where a freshness token protects an answer made of many facts.
 * Rajesh Nishtala et al., ["Scaling Memcache at Facebook"](https://pdos.csail.mit.edu/6.824/papers/memcache-fb.pdf),
   NSDI 2013: sections 4.3 (cold cluster warmup) and 5 (across regions).
 * Amazon ElastiCache, ["Replication across AWS Regions using global datastores"](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html).

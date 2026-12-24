@@ -1,0 +1,71 @@
+{
+  "setup": "a check that ends in a no, so that every group has to be ruled out; a round trip to the store takes 3 ms, a question to the index 0.5 ms",
+  "rows": [
+    {
+      "shape": "1 group",
+      "groups": 1,
+      "walk_reads": 2,
+      "walk_trips": 1,
+      "walk_ms": 3,
+      "index_ms": 0.5,
+      "index_group_entries": 0,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 1
+    },
+    {
+      "shape": "chain, 5 deep",
+      "groups": 5,
+      "walk_reads": 10,
+      "walk_trips": 5,
+      "walk_ms": 15,
+      "index_ms": 0.5,
+      "index_group_entries": 10,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 5
+    },
+    {
+      "shape": "chain, 20 deep",
+      "groups": 20,
+      "walk_reads": 40,
+      "walk_trips": 20,
+      "walk_ms": 60,
+      "index_ms": 0.5,
+      "index_group_entries": 190,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 20
+    },
+    {
+      "shape": "flat, 100 wide",
+      "groups": 100,
+      "walk_reads": 200,
+      "walk_trips": 2,
+      "walk_ms": 6,
+      "index_ms": 0.5,
+      "index_group_entries": 99,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 100
+    },
+    {
+      "shape": "flat, 1,000 wide",
+      "groups": 1000,
+      "walk_reads": 2000,
+      "walk_trips": 11,
+      "walk_ms": 33,
+      "index_ms": 0.5,
+      "index_group_entries": 999,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 1000
+    },
+    {
+      "shape": "tree, 1,000 groups, 10 each",
+      "groups": 1000,
+      "walk_reads": 2000,
+      "walk_trips": 12,
+      "walk_ms": 36,
+      "index_ms": 0.5,
+      "index_group_entries": 2877,
+      "entries_touched_by_adding_a_person": 1,
+      "entries_touched_by_attaching_the_top_group": 1000
+    }
+  ]
+}

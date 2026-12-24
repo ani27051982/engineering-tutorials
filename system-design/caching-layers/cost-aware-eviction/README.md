@@ -894,6 +894,7 @@ time checks that a hit does not wait for a query of 1.5 s.
 
 ## Further reading
 
+* A full system built on this: [Permission service](../../full-systems/permission-service/README.md), a cache whose answers differ widely in cost.
 * Yazhuo Zhang et al.,
   [SIEVE is Simpler than LRU](https://www.pdl.cmu.edu/PDL-FTP/Storage/nsdi24-SIEVE.pdf)
   (NSDI 2024).

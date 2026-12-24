@@ -963,6 +963,7 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 
 ## Further reading
 
+* A full system built on this: [Permission service](../../full-systems/permission-service/README.md), with a gateway that signs every call it forwards.
 * Chris Richardson, "Pattern: API Gateway / Backends for Frontends"
   (microservices.io).
 * Sam Newman, *Building Microservices* (2nd edition), chapters on

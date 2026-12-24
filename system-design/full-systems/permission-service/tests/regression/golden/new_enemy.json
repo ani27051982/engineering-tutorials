@@ -1,0 +1,438 @@
+{
+  "a_removed_from_the_document": {
+    "story": [
+      "Bob can view doc:launch, and opens it in every region",
+      "11.0 s: Alice removes Bob from doc:launch",
+      "11.1 s: new text is saved; its content check returns a token",
+      "Bob opens the document again"
+    ],
+    "removed_at_version": 2,
+    "content_needs_version": 2,
+    "tries": [
+      {
+        "region": "us-east",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 0.2,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 1,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 0.2,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 0.2,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 0.2,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 2,
+        "source": "cache",
+        "wrong": false
+      }
+    ],
+    "variants_that_let_bob_in": [
+      "cache with a 30 s lifetime, no versions",
+      "versions rounded to 5 s, no token"
+    ]
+  },
+  "b_removed_from_the_folder": {
+    "story": [
+      "Bob can view folder:projects, and opens doc:old from it in every region",
+      "11.0 s: Alice removes Bob from folder:projects",
+      "11.1 s: doc:salaries is moved into the folder; a content check returns a token",
+      "Bob opens doc:salaries"
+    ],
+    "removed_at_version": 2,
+    "content_needs_version": 3,
+    "tries": [
+      {
+        "region": "us-east",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 3,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "eu-west",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "ap-south",
+        "variant": "cache with a 30 s lifetime, no versions",
+        "seconds_after_removal": 8,
+        "let_in": true,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": true
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 1,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 1,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 1,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, no token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 3,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "store",
+        "wrong": false
+      },
+      {
+        "region": "us-east",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "eu-west",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": false
+      },
+      {
+        "region": "ap-south",
+        "variant": "versions rounded to 5 s, token",
+        "seconds_after_removal": 8,
+        "let_in": false,
+        "evaluated_at_version": 3,
+        "source": "cache",
+        "wrong": false
+      }
+    ],
+    "variants_that_let_bob_in": [
+      "cache with a 30 s lifetime, no versions"
+    ]
+  }
+}

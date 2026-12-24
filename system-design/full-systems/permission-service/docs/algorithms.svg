@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1310" viewBox="0 0 1800 1310" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Permission service: versions, groups and busy moments">
+<title>Permission service: versions, groups and busy moments</title>
+<rect x="0" y="0" width="1800" height="1310" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Permission service: versions, groups and busy moments</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from full-systems/permission-service/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. The new enemy: Bob is removed, new content arrives (new_enemy.json)</text>
+<text x="40" y="200" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">a) removed from the document, then new text is saved</text>
+<text x="525" y="229" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">after 0.2 s</text>
+<text x="660" y="229" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">after 3 s</text>
+<text x="795" y="229" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">after 8 s</text>
+<text x="40" y="261" font-size="16" fill="#1f2937" xml:space="preserve">cache with a 30 s lifetime, no versions</text>
+<rect x="483.7" y="242" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="525" y="261" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<rect x="618.7" y="242" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="660" y="261" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<rect x="753.7" y="242" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="795" y="261" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<text x="40" y="301" font-size="16" fill="#1f2937" xml:space="preserve">versions rounded to 5 s, no token</text>
+<rect x="483.7" y="282" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="525" y="301" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<rect x="618.7" y="282" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="660" y="301" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<rect x="756" y="282" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="795" y="301" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<text x="40" y="341" font-size="16" fill="#1f2937" xml:space="preserve">versions rounded to 5 s, token</text>
+<rect x="486" y="322" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="525" y="341" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<rect x="621" y="322" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="660" y="341" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<rect x="756" y="322" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="795" y="341" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<text x="40" y="394" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">b) removed from the folder, then a document is moved in</text>
+<text x="525" y="423" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">after 3 s</text>
+<text x="660" y="423" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">after 8 s</text>
+<text x="40" y="455" font-size="16" fill="#1f2937" xml:space="preserve">cache with a 30 s lifetime, no versions</text>
+<rect x="483.7" y="436" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="525" y="455" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<rect x="618.7" y="436" width="82.6" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="660" y="455" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">in: 3 of 3</text>
+<text x="40" y="495" font-size="16" fill="#1f2937" xml:space="preserve">versions rounded to 5 s, no token</text>
+<rect x="486" y="476" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="525" y="495" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<rect x="621" y="476" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="660" y="495" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<text x="40" y="535" font-size="16" fill="#1f2937" xml:space="preserve">versions rounded to 5 s, token</text>
+<rect x="486" y="516" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="525" y="535" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<rect x="621" y="516" width="78.1" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="660" y="535" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kept out</text>
+<text x="40" y="591" font-size="16" fill="#4b5563" xml:space="preserve">Regions that let Bob in, out of three. Form b needs one version for the whole check. Form a needs the</text>
+<text x="40" y="613" font-size="16" fill="#4b5563" xml:space="preserve">token as well: it says how new that version must be.</text>
+<rect x="910" y="140" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. Which version does a check use? (CheckServer.snapshot)</text>
+<polyline points="960,312 1730,312" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="940" y="204" font-size="15" fill="#4b5563" xml:space="preserve">versions of the main store, one per commit</text>
+<circle cx="1000" cy="312" r="7" fill="#d97706"/>
+<text x="1000" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v11</text>
+<circle cx="1078" cy="312" r="7" fill="#d97706"/>
+<text x="1078" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v12</text>
+<circle cx="1156" cy="312" r="7" fill="#d97706"/>
+<text x="1156" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v13</text>
+<circle cx="1234" cy="312" r="7" fill="#d97706"/>
+<text x="1234" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v14</text>
+<circle cx="1312" cy="312" r="7" fill="#d97706"/>
+<text x="1312" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v15</text>
+<circle cx="1390" cy="312" r="7" fill="#d97706"/>
+<text x="1390" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v16</text>
+<circle cx="1468" cy="312" r="7" fill="#d97706"/>
+<text x="1468" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v17</text>
+<circle cx="1546" cy="312" r="7" fill="#d97706"/>
+<text x="1546" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v18</text>
+<circle cx="1624" cy="312" r="7" fill="#d97706"/>
+<text x="1624" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v19</text>
+<circle cx="1702" cy="312" r="7" fill="#d97706"/>
+<text x="1702" y="340" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">v20</text>
+<polyline points="1312,256 1312,292" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1312,302 1305.5,287.4 1318.5,287.4" fill="#646e7d"/>
+<text x="1312" y="247" font-size="16" fill="#7c3aed" font-weight="bold" text-anchor="middle" xml:space="preserve">rounded: v15</text>
+<polyline points="1546,256 1546,292" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1546,302 1539.5,287.4 1552.5,287.4" fill="#646e7d"/>
+<text x="1546" y="247" font-size="16" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">in the region: v18</text>
+<text x="940" y="395" font-size="16" fill="#1f2937" xml:space="preserve">no token</text>
+<rect x="1120" y="376" width="52.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1146.4" y="396.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v15</text>
+<text x="1200" y="395" font-size="16" fill="#4b5563" xml:space="preserve">the rounded version, shared by all checks of these 5 s</text>
+<text x="940" y="437" font-size="16" fill="#1f2937" xml:space="preserve">token v13</text>
+<rect x="1120" y="418" width="52.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1146.4" y="438.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v15</text>
+<text x="1200" y="437" font-size="16" fill="#4b5563" xml:space="preserve">the rounded version is new enough</text>
+<text x="940" y="479" font-size="16" fill="#1f2937" xml:space="preserve">token v17</text>
+<rect x="1120" y="460" width="52.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1146.4" y="480.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v17</text>
+<text x="1200" y="479" font-size="16" fill="#4b5563" xml:space="preserve">the token's own version: all who open this content share it</text>
+<text x="940" y="521" font-size="16" fill="#1f2937" xml:space="preserve">token v20</text>
+<rect x="1120" y="502" width="52.7" height="30" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1146.4" y="522.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">v20</text>
+<text x="1200" y="521" font-size="16" fill="#4b5563" xml:space="preserve">not in this region yet: the main region answers</text>
+<text x="940" y="563" font-size="16" fill="#1f2937" xml:space="preserve">token v20, link cut</text>
+<rect x="1120" y="544" width="53.4" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1146.7" y="564.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">503</text>
+<text x="1200" y="563" font-size="16" fill="#4b5563" xml:space="preserve">refused: nothing here is new enough</text>
+<text x="940" y="611" font-size="16" fill="#4b5563" xml:space="preserve">Rounding only chooses among versions that are new enough. That is why it can never break the rule</text>
+<text x="940" y="633" font-size="16" fill="#4b5563" xml:space="preserve">of the token.</text>
+<rect x="20" y="680" width="870" height="550" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="708" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Nested groups: walk or index (groups.json)</text>
+<text x="40" y="733" font-size="16" fill="#4b5563" xml:space="preserve">Is a stranger in the top group? Time to be sure that the answer is no:</text>
+<text x="40" y="775" font-size="16" fill="#1f2937" xml:space="preserve">1 group</text>
+<rect x="330" y="758" width="16.5" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="354.5" y="770" font-size="14" fill="#4b5563" xml:space="preserve">walk 3 ms, 2 queries</text>
+<rect x="330" y="779" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="791" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="829" font-size="16" fill="#1f2937" xml:space="preserve">chain, 5 deep</text>
+<rect x="330" y="812" width="82.5" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="420.5" y="824" font-size="14" fill="#4b5563" xml:space="preserve">walk 15 ms, 10 queries</text>
+<rect x="330" y="833" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="845" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="883" font-size="16" fill="#1f2937" xml:space="preserve">chain, 20 deep</text>
+<rect x="330" y="866" width="330" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="668" y="878" font-size="14" fill="#4b5563" xml:space="preserve">walk 60 ms, 40 queries</text>
+<rect x="330" y="887" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="899" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="937" font-size="16" fill="#1f2937" xml:space="preserve">flat, 100 wide</text>
+<rect x="330" y="920" width="33" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="371" y="932" font-size="14" fill="#4b5563" xml:space="preserve">walk 6 ms, 200 queries</text>
+<rect x="330" y="941" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="953" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="991" font-size="16" fill="#1f2937" xml:space="preserve">flat, 1,000 wide</text>
+<rect x="330" y="974" width="181.5" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="519.5" y="986" font-size="14" fill="#4b5563" xml:space="preserve">walk 33 ms, 2,000 queries</text>
+<rect x="330" y="995" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="1007" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="1045" font-size="16" fill="#1f2937" xml:space="preserve">tree, 1,000 groups, 10 each</text>
+<rect x="330" y="1028" width="198" height="15" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="536" y="1040" font-size="14" fill="#4b5563" xml:space="preserve">walk 36 ms, 2,000 queries</text>
+<rect x="330" y="1049" width="3" height="15" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="341" y="1061" font-size="14" fill="#4b5563" xml:space="preserve">index 0.5 ms</text>
+<text x="40" y="1111" font-size="16" fill="#4b5563" xml:space="preserve">The price is paid by writes. One person more in the tree touches 1 entry, but putting the whole tree</text>
+<text x="40" y="1133" font-size="16" fill="#4b5563" xml:space="preserve">into another group touches 1,000. The index says which version it has; if it does not have the version</text>
+<text x="40" y="1155" font-size="16" fill="#4b5563" xml:space="preserve">of the check, the groups are walked.</text>
+<rect x="910" y="680" width="870" height="550" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="928" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. 1,000 checks for one group at the same moment (hot_group.json)</text>
+<text x="930" y="751" font-size="16" fill="#1f2937" xml:space="preserve">one person: no lock table</text>
+<rect x="930" y="762" width="560" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1498" y="779.5" font-size="16" fill="#4b5563" xml:space="preserve">2,000 store reads</text>
+<text x="930" y="829" font-size="16" fill="#1f2937" xml:space="preserve">one person: lock table</text>
+<rect x="930" y="840" width="3" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="941" y="857.5" font-size="16" fill="#4b5563" xml:space="preserve">2 store reads</text>
+<text x="930" y="907" font-size="16" fill="#1f2937" xml:space="preserve">1,000 people: no lock table</text>
+<rect x="930" y="918" width="560" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1498" y="935.5" font-size="16" fill="#4b5563" xml:space="preserve">2,000 store reads</text>
+<text x="930" y="985" font-size="16" fill="#1f2937" xml:space="preserve">1,000 people: lock table, one read per person</text>
+<rect x="930" y="996" width="280.3" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1218.3" y="1013.5" font-size="16" fill="#4b5563" xml:space="preserve">1,001 store reads</text>
+<text x="930" y="1063" font-size="16" fill="#1f2937" xml:space="preserve">1,000 people: lock table, hot group read whole</text>
+<rect x="930" y="1074" width="5" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="943" y="1091.5" font-size="16" fill="#4b5563" xml:space="preserve">18 store reads</text>
+<text x="930" y="1151" font-size="16" fill="#4b5563" xml:space="preserve">Only the first request reads; the others wait for its result, even if the first caller gives up. When many</text>
+<text x="930" y="1173" font-size="16" fill="#4b5563" xml:space="preserve">people are looked up in one group at once, the group is read whole: 18 reads instead of 2,000, and the</text>
+<text x="930" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">same 500 yes answers.</text>
+<rect x="20" y="1246" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1276" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1259" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">right / cheap</text>
+<rect x="327.1" y="1259" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="369.1" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">wrong / refused / expensive</text>
+<rect x="648.8" y="1259" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="690.8" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">store reads, far away</text>
+<rect x="911.4" y="1259" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="953.4" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">index</text>
+<rect x="1032.6" y="1259" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1074.6" y="1276" font-size="18" fill="#4b5563" xml:space="preserve">check server</text>
+</svg>

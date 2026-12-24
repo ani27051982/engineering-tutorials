@@ -1,0 +1,50 @@
+{
+  "setup": "1,000 checks for one group of 500 people at the same moment, index off, nothing cached yet",
+  "rows": [
+    {
+      "users": "one person",
+      "mode": "no lock table",
+      "checks": 1000,
+      "store_reads": 2000,
+      "waited_for_another_read": 0,
+      "whole_set_reads": 0,
+      "allowed": 1000
+    },
+    {
+      "users": "one person",
+      "mode": "lock table",
+      "checks": 1000,
+      "store_reads": 2,
+      "waited_for_another_read": 1998,
+      "whole_set_reads": 0,
+      "allowed": 1000
+    },
+    {
+      "users": "1,000 people",
+      "mode": "no lock table",
+      "checks": 1000,
+      "store_reads": 2000,
+      "waited_for_another_read": 0,
+      "whole_set_reads": 0,
+      "allowed": 500
+    },
+    {
+      "users": "1,000 people",
+      "mode": "lock table, one read per person",
+      "checks": 1000,
+      "store_reads": 1001,
+      "waited_for_another_read": 999,
+      "whole_set_reads": 0,
+      "allowed": 500
+    },
+    {
+      "users": "1,000 people",
+      "mode": "lock table, hot group read whole",
+      "checks": 1000,
+      "store_reads": 18,
+      "waited_for_another_read": 1982,
+      "whole_set_reads": 1,
+      "allowed": 500
+    }
+  ]
+}

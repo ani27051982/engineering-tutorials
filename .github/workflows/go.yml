@@ -27,6 +27,7 @@ on:
       - "system-design/full-systems/food-delivery/**"
       - "system-design/full-systems/collaborative-editing/**"
       - "system-design/full-systems/job-scheduler/**"
+      - "system-design/full-systems/permission-service/**"
   pull_request:
     paths:
       - "dsa/go/**"
@@ -52,6 +53,7 @@ on:
       - "system-design/full-systems/food-delivery/**"
       - "system-design/full-systems/collaborative-editing/**"
       - "system-design/full-systems/job-scheduler/**"
+      - "system-design/full-systems/permission-service/**"
   workflow_dispatch:
 
 permissions:
@@ -88,9 +90,12 @@ jobs:
           - system-design/full-systems/food-delivery
           - system-design/full-systems/collaborative-editing
           - system-design/full-systems/job-scheduler
+          - system-design/full-systems/permission-service
         # The line-coverage gate is 90% unless a project sets its own here.
         include:
           - project: system-design/caching-layers/cross-region-cache
+            gate: 99
+          - project: system-design/full-systems/permission-service
             gate: 99
     defaults:
       run:

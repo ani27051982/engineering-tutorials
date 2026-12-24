@@ -1,0 +1,26 @@
+{
+  "setup": "20,000 reads from a replica; 1 in 100 takes 30 to 60 ms, the others 1.5 ms and up; the second request goes out after the 95th percentile of recent reads, or after a fixed time",
+  "rows": [
+    {
+      "policy": "no second request",
+      "p50_ms": 2.21,
+      "p99_ms": 32.31,
+      "p999_ms": 56.56,
+      "extra_reads_pct": 0
+    },
+    {
+      "policy": "after the 95th percentile",
+      "p50_ms": 2.21,
+      "p99_ms": 6.79,
+      "p999_ms": 8.99,
+      "extra_reads_pct": 5.49
+    },
+    {
+      "policy": "after 20 ms",
+      "p50_ms": 2.21,
+      "p99_ms": 21.58,
+      "p999_ms": 24.31,
+      "extra_reads_pct": 1.08
+    }
+  ]
+}
