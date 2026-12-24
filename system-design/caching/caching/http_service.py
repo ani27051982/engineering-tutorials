@@ -173,7 +173,6 @@ def _make_handler(service: ProductCatalogService) -> type[BaseHTTPRequestHandler
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("X-Request-ID", self._request_id)
             self.end_headers()
-            self.wfile.write(payload)
             duration = time.perf_counter() - self._started
             service.m_requests.inc(method=self.command, route=route, status=str(int(status)))
             service.m_latency.observe(duration)
@@ -182,6 +181,8 @@ def _make_handler(service: ProductCatalogService) -> type[BaseHTTPRequestHandler
             if self._cache_result is not None:
                 fields["cache"] = self._cache_result
             log_event(LOGGER, "http_request", self._request_id, **fields)
+            # The body goes out last: whoever has the answer finds it counted and logged.
+            self.wfile.write(payload)
 
         def _send_json(self, status: HTTPStatus, body: Any, route: str) -> None:
             self._send(status, json.dumps(body, sort_keys=True).encode(), "application/json", route)
