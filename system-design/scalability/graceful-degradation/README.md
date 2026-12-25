@@ -779,6 +779,7 @@ which bind port 0 and assert correctness only, never timings.
 
 ## Further reading
 
+* Next lesson here: [Control plane and data plane](../control-plane-data-plane/README.md), taking a dependency out of the request, so that nothing has to degrade.
 * Jacob Gabrielson, "Avoiding fallback in distributed systems", Amazon Builders'
   Library.
 * Becky Weiss and Mike Furr, "Static stability using Availability Zones", Amazon

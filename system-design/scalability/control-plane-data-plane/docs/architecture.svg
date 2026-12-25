@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1330" viewBox="0 0 1800 1330" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Control plane and data plane: the admin system may be down">
+<title>Control plane and data plane: the admin system may be down</title>
+<rect x="0" y="0" width="1800" height="1330" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Control plane and data plane: the admin system may be down</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/control-plane-data-plane/ (Java 21, JDK only). No request ever waits for anything above the lowest row.</text>
+<rect x="300" y="140" width="1100" height="340" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="318" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Control plane: changes things; allowed to be down</text>
+<rect x="40" y="200" width="200" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="248.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="140" y="274.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">viewer, editor,</text>
+<text x="140" y="298.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">publisher</text>
+<rect x="320" y="200" width="240" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="440" y="248" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin gateway</text>
+<text x="440" y="273" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own login, roles,</text>
+<text x="440" y="297" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rate limit, audit log</text>
+<rect x="610" y="200" width="240" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="730" y="248" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Settings service</text>
+<text x="730" y="273" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">draft, check, publish;</text>
+<text x="730" y="297" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rollback = new version</text>
+<rect x="900" y="200" width="220" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1010" y="248" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="1010" y="273" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">versions, by</text>
+<text x="1010" y="297" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">compare-and-set; lease</text>
+<rect x="1170" y="200" width="210" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1275" y="248" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Publisher (2)</text>
+<text x="1275" y="273" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one works; signs a</text>
+<text x="1275" y="297" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">full file each round</text>
+<rect x="740" y="390" width="340" height="70" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="910" y="420" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rollout controller</text>
+<text x="910" y="444" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">first group, then all, or back</text>
+<rect x="1440" y="140" width="340" height="340" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1458" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">Emergency door</text>
+<rect x="1470" y="190" width="280" height="60" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1610" y="226" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On call, own login</text>
+<rect x="1470" y="320" width="280" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1610" y="363" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stop list tool</text>
+<text x="1610" y="388" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own signing key;</text>
+<text x="1610" y="412" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">needs only the store</text>
+<rect x="300" y="580" width="1480" height="160" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="318" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Object store: the only thing that both planes share</text>
+<rect x="680" y="620" width="280" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="820" y="652.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Reports</text>
+<text x="820" y="677.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one small object</text>
+<text x="820" y="701.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per data server</text>
+<rect x="1060" y="620" width="330" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1225" y="652.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Pointer -&gt; settings file</text>
+<text x="1225" y="677.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">always the same size; signed</text>
+<text x="1225" y="701.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one pair per group</text>
+<rect x="1470" y="620" width="280" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1610" y="664.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Stop list</text>
+<text x="1610" y="689.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">always 32 KB; signed</text>
+<rect x="20" y="830" width="1760" height="410" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="38" y="858" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Data plane: serves the customers from its own memory</text>
+<rect x="40" y="930" width="170" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="125" y="973" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customers</text>
+<text x="125" y="998" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">key per</text>
+<text x="125" y="1022" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">customer</text>
+<rect x="260" y="930" width="170" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="345" y="973" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Balancer</text>
+<text x="345" y="998" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">only servers</text>
+<text x="345" y="1022" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">that are ready</text>
+<rect x="480" y="880" width="900" height="320" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="498" y="906" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">Each of many data servers</text>
+<rect x="500" y="930" width="300" height="220" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="650" y="987.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Data gateway</text>
+<text x="650" y="1013.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key -&gt; customer, stop list</text>
+<text x="650" y="1037.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">limit per customer</text>
+<text x="650" y="1061.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">route, feature switches</text>
+<text x="650" y="1085.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">breaker per backend server</text>
+<text x="650" y="1109.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">signs the call</text>
+<rect x="900" y="930" width="460" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1130" y="969.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Agent (next to the requests)</text>
+<text x="1130" y="994.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reads, checks, saves, swaps; never older</text>
+<rect x="900" y="1090" width="140" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="970" y="1118" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Memory</text>
+<text x="970" y="1142" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one version</text>
+<text x="970" y="1165" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">per request</text>
+<rect x="1070" y="1090" width="130" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1135" y="1118" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Disk</text>
+<text x="1135" y="1142" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">last good</text>
+<text x="1135" y="1165" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">file</text>
+<rect x="1230" y="1090" width="130" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1295" y="1118" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Image</text>
+<text x="1295" y="1142" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">file of the</text>
+<text x="1295" y="1165" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">release</text>
+<rect x="1470" y="880" width="290" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1615" y="909.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Catalog servers</text>
+<text x="1615" y="933.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">accepts signed calls only</text>
+<rect x="1470" y="980" width="290" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1615" y="1009.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Orders servers</text>
+<text x="1615" y="1033.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">accepts signed calls only</text>
+<rect x="1470" y="1080" width="290" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1615" y="1109.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payments servers</text>
+<text x="1615" y="1133.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">accepts signed calls only</text>
+<polyline points="240,265 310,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,265 305.4,271.5 305.4,258.5" fill="#646e7d"/>
+<polyline points="560,265 600,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,265 595.4,271.5 595.4,258.5" fill="#646e7d"/>
+<polyline points="860,265 890,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,265 885.4,271.5 885.4,258.5" fill="#646e7d"/>
+<polygon points="850,265 864.6,258.5 864.6,271.5" fill="#646e7d"/>
+<polyline points="1120,265 1160,265" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1170,265 1155.4,271.5 1155.4,258.5" fill="#646e7d"/>
+<polyline points="990,380 990,340" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,330 996.5,344.6 983.5,344.6" fill="#646e7d"/>
+<polygon points="990,390 983.5,375.4 996.5,375.4" fill="#646e7d"/>
+<polyline points="1610,250 1610,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1610,320 1603.5,305.4 1616.5,305.4" fill="#646e7d"/>
+<polyline points="1275,330 1275,610" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1275,620 1268.5,605.4 1281.5,605.4" fill="#646e7d"/>
+<rect x="1138.8" y="524" width="272.5" height="22" rx="6" fill="#ffffff"/>
+<text x="1275" y="540" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">write aside, then move the pointer</text>
+<polyline points="1610,440 1610,610" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1610,620 1603.5,605.4 1616.5,605.4" fill="#646e7d"/>
+<rect x="1540.1" y="524" width="139.8" height="22" rx="6" fill="#ffffff"/>
+<text x="1610" y="540" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">compare-and-set</text>
+<polyline points="920,620 920,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="920,460 926.5,474.6 913.5,474.6" fill="#646e7d"/>
+<rect x="822.3" y="524" width="195.4" height="22" rx="6" fill="#ffffff"/>
+<text x="920" y="540" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">versions, failed requests</text>
+<polyline points="1225,720 1225,920" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1225,930 1218.5,915.4 1231.5,915.4" fill="#646e7d"/>
+<rect x="1122.5" y="774" width="204.9" height="22" rx="6" fill="#ffffff"/>
+<text x="1225" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">every 5 s, changed or not</text>
+<polyline points="1610,720 1610,785 1425,785 1425,975 1370,975" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1360,975 1374.6,968.5 1374.6,981.5" fill="#646e7d"/>
+<rect x="1483.7" y="774" width="112.6" height="22" rx="6" fill="#ffffff"/>
+<text x="1540" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">every second</text>
+<polyline points="940,930 940,785 820,785 820,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="820,720 826.5,734.6 813.5,734.6" fill="#646e7d"/>
+<rect x="821.9" y="774" width="116.1" height="22" rx="6" fill="#ffffff"/>
+<text x="880" y="790" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">its own report</text>
+<polyline points="1135,1030 1135,1080" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1135,1090 1128.5,1075.4 1141.5,1075.4" fill="#646e7d"/>
+<polygon points="1135,1020 1141.5,1034.6 1128.5,1034.6" fill="#646e7d"/>
+<rect x="1101.9" y="1044" width="66.2" height="22" rx="6" fill="#ffffff"/>
+<text x="1135" y="1060" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">1. save</text>
+<polyline points="970,1020 970,1080" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="970,1090 963.5,1075.4 976.5,1075.4" fill="#646e7d"/>
+<rect x="941.2" y="1044" width="57.6" height="22" rx="6" fill="#ffffff"/>
+<text x="970" y="1060" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">2. use</text>
+<polyline points="1295,1090 1295,1030" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1295,1020 1301.5,1034.6 1288.5,1034.6" fill="#646e7d"/>
+<rect x="1253.6" y="1044" width="82.8" height="22" rx="6" fill="#ffffff"/>
+<text x="1295" y="1060" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">cold start</text>
+<polyline points="210,990 250,990" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="260,990 245.4,996.5 245.4,983.5" fill="#646e7d"/>
+<polyline points="430,990 490,990" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="500,990 485.4,996.5 485.4,983.5" fill="#646e7d"/>
+<polyline points="900,1135 810,1135" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="800,1135 814.6,1128.5 814.6,1141.5" fill="#646e7d"/>
+<rect x="806.6" y="1097" width="86.7" height="22" rx="6" fill="#ffffff"/>
+<text x="850" y="1113" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">read once</text>
+<polyline points="650,1150 650,1220 1448,1220 1448,915 1460,915" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,915 1455.4,921.5 1455.4,908.5" fill="#646e7d"/>
+<polyline points="650,1150 650,1220 1448,1220 1448,1015 1460,1015" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,1015 1455.4,1021.5 1455.4,1008.5" fill="#646e7d"/>
+<polyline points="650,1150 650,1220 1448,1220 1448,1115 1460,1115" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1470,1115 1455.4,1121.5 1455.4,1108.5" fill="#646e7d"/>
+<rect x="1193.9" y="1209" width="92.3" height="22" rx="6" fill="#ffffff"/>
+<text x="1240" y="1225" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">signed call</text>
+<rect x="20" y="1266" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1296" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1279" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
+<rect x="262.7" y="1279" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="304.7" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">settings</text>
+<rect x="406.5" y="1279" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="448.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">publish</text>
+<rect x="543.5" y="1279" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="585.5" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">emergency</text>
+<rect x="716.8" y="1279" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="758.8" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">shared</text>
+<rect x="850.1" y="1279" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="892.1" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">serves requests</text>
+<polyline points="1064.6,1290 1100.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1110.6,1290 1096,1296.5 1096,1283.5" fill="#646e7d"/>
+<text x="1122.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">call or write</text>
+<polyline points="1258.6,1290 1294.6,1290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1304.6,1290 1290,1296.5 1290,1283.5" fill="#646e7d"/>
+<text x="1316.6" y="1296" font-size="18" fill="#4b5563" xml:space="preserve">polled</text>
+</svg>

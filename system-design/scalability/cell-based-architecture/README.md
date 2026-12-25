@@ -885,6 +885,7 @@ the databases afterwards, and shares no logic with the code. A property test can
 
 ## Further reading
 
+* Next lesson here: [Control plane and data plane](../control-plane-data-plane/README.md), how a file like the cell map is written, checked and kept, down to a cold start without its store.
 * AWS Well-Architected, *Reducing the scope of impact with cell-based architecture*, also on [the
   why](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/why-to-use-a-cell-based-architecture.html),
   [the partition

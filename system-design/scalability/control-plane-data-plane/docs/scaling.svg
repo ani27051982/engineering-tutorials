@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1415" viewBox="0 0 1800 1415" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Control plane and data plane: what constant work costs, and what waits">
+<title>Control plane and data plane: what constant work costs, and what waits</title>
+<rect x="0" y="0" width="1800" height="1415" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Control plane and data plane: what constant work costs, and what waits</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/control-plane-data-plane/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="1760" height="400" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. One day of 200 data servers (day.json, a model)</text>
+<text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">2,000 requests/s, a storm of 10,000 changes in 10 s, 60 minutes without control plane with a restart of all servers inside, and one broken entry for 10 minutes.</text>
+<text x="40" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">design</text>
+<text x="380" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">failed requests</text>
+<text x="720" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">work, mean</text>
+<text x="870" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">busiest second, entries</text>
+<text x="1240" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">sent a day</text>
+<text x="1390" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">change everywhere</text>
+<text x="1580" y="239" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">worst in the storm</text>
+<text x="40" y="281" font-size="16" fill="#1f2937" xml:space="preserve">ask on every request</text>
+<rect x="380" y="262" width="200" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="588" y="281.5" font-size="16" fill="#4b5563" xml:space="preserve">7,559,600</text>
+<text x="720" y="281" font-size="16" fill="#1f2937" xml:space="preserve">5,750/s</text>
+<rect x="870" y="262" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="881" y="281.5" font-size="16" fill="#4b5563" xml:space="preserve">7,001</text>
+<text x="1240" y="281" font-size="16" fill="#1f2937" xml:space="preserve">63.6 GB</text>
+<text x="1390" y="281" font-size="16" fill="#1f2937" xml:space="preserve">0 s</text>
+<text x="1580" y="281" font-size="16" fill="#1f2937" xml:space="preserve">0 s</text>
+<text x="40" y="325" font-size="16" fill="#1f2937" xml:space="preserve">push changes, memory only</text>
+<rect x="380" y="306" width="95.9" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="483.9" y="325.5" font-size="16" fill="#4b5563" xml:space="preserve">3,625,200</text>
+<text x="720" y="325" font-size="16" fill="#1f2937" xml:space="preserve">66/s</text>
+<rect x="870" y="306" width="240" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1118" y="325.5" font-size="16" fill="#4b5563" xml:space="preserve">2,173,800</text>
+<text x="1240" y="325" font-size="16" fill="#1f2937" xml:space="preserve">0.7 GB</text>
+<text x="1390" y="325" font-size="16" fill="#1f2937" xml:space="preserve">4.36 s</text>
+<text x="1580" y="325" font-size="16" fill="#1f2937" xml:space="preserve">13.54 s</text>
+<text x="40" y="369" font-size="16" fill="#1f2937" xml:space="preserve">push changes, copy on disk</text>
+<rect x="380" y="350" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="391" y="369.5" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="720" y="369" font-size="16" fill="#1f2937" xml:space="preserve">42/s</text>
+<rect x="870" y="350" width="26.6" height="28" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="904.6" y="369.5" font-size="16" fill="#4b5563" xml:space="preserve">241,024</text>
+<text x="1240" y="369" font-size="16" fill="#1f2937" xml:space="preserve">0.5 GB</text>
+<text x="1390" y="369" font-size="16" fill="#1f2937" xml:space="preserve">3.15 s</text>
+<text x="1580" y="369" font-size="16" fill="#1f2937" xml:space="preserve">13.54 s</text>
+<text x="40" y="413" font-size="16" fill="#1f2937" xml:space="preserve">full file every 5 s, copy on disk</text>
+<rect x="380" y="394" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="391" y="413.5" font-size="16" fill="#4b5563" xml:space="preserve">0</text>
+<text x="720" y="413" font-size="16" fill="#1f2937" xml:space="preserve">3,931/s</text>
+<rect x="870" y="394" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="881" y="413.5" font-size="16" fill="#4b5563" xml:space="preserve">20,512</text>
+<text x="1240" y="413" font-size="16" fill="#1f2937" xml:space="preserve">4,523.5 GB</text>
+<text x="1390" y="413" font-size="16" fill="#1f2937" xml:space="preserve">7.84 s</text>
+<text x="1580" y="413" font-size="16" fill="#1f2937" xml:space="preserve">10.06 s</text>
+<text x="40" y="467" font-size="16" fill="#4b5563" xml:space="preserve">The copy on disk saves the outage, with either way of sending. The full file saves the control plane: 20,512 entries in every busy second instead of up to 2,173,800; it can do 100,000. The price: 4.5 TB a day</text>
+<text x="40" y="489" font-size="16" fill="#4b5563" xml:space="preserve">instead of 0.47 GB, and one broken entry holds up every other change (602 s).</text>
+<rect x="20" y="560" width="870" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="588" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. One minute of work for the control plane (constant_work.json)</text>
+<text x="40" y="625" font-size="16" fill="#1f2937" xml:space="preserve">changes only: a quiet minute, 1 change</text>
+<rect x="40" y="634" width="3" height="26" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="51" y="652.5" font-size="16" fill="#4b5563" xml:space="preserve">200 entries; 25.6 KB sent</text>
+<text x="40" y="691" font-size="16" fill="#1f2937" xml:space="preserve">changes only: a storm of 10,000 changes</text>
+<rect x="40" y="700" width="429.7" height="26" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="477.7" y="718.5" font-size="16" fill="#4b5563" xml:space="preserve">2,000,000 entries; 256 MB sent</text>
+<text x="40" y="757" font-size="16" fill="#1f2937" xml:space="preserve">changes only: all servers come back at once</text>
+<rect x="40" y="766" width="430" height="26" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="478" y="784.5" font-size="16" fill="#4b5563" xml:space="preserve">2,001,600 entries; 256 MB sent</text>
+<text x="40" y="823" font-size="16" fill="#1f2937" xml:space="preserve">full file: every minute, whatever happens</text>
+<rect x="40" y="832" width="52.9" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="100.9" y="850.5" font-size="16" fill="#4b5563" xml:space="preserve">246,144 entries; 3,141 MB sent</text>
+<text x="40" y="893" font-size="16" fill="#4b5563" xml:space="preserve">On a quiet day the full file is a waste. In bytes it pays only above 122,709 changes a minute. What it</text>
+<text x="40" y="915" font-size="16" fill="#4b5563" xml:space="preserve">buys is that there is no other kind of minute.</text>
+<rect x="910" y="560" width="870" height="400" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="928" y="588" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. A key leaks while the control plane is away (what_waits.json)</text>
+<text x="930" y="619" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">remedy</text>
+<text x="1190" y="619" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">leaked key works for</text>
+<text x="1490" y="619" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">good customers out for</text>
+<text x="930" y="659" font-size="16" fill="#1f2937" xml:space="preserve">nothing special</text>
+<rect x="1190" y="640" width="133.6" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1331.6" y="659.5" font-size="16" fill="#4b5563" xml:space="preserve">50.1 min</text>
+<rect x="1490" y="640" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1501" y="659.5" font-size="16" fill="#4b5563" xml:space="preserve">0 min</text>
+<text x="930" y="703" font-size="16" fill="#1f2937" xml:space="preserve">keys that live 15 minutes</text>
+<rect x="1190" y="684" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1201" y="703.5" font-size="16" fill="#4b5563" xml:space="preserve">0 min</text>
+<rect x="1490" y="684" width="140.3" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1638.3" y="703.5" font-size="16" fill="#4b5563" xml:space="preserve">52.6 min</text>
+<text x="930" y="747" font-size="16" fill="#1f2937" xml:space="preserve">keys that live 1 hour</text>
+<rect x="1190" y="728" width="53.3" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1251.3" y="747.5" font-size="16" fill="#4b5563" xml:space="preserve">20 min</text>
+<rect x="1490" y="728" width="80.3" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1578.3" y="747.5" font-size="16" fill="#4b5563" xml:space="preserve">30.1 min</text>
+<text x="930" y="791" font-size="16" fill="#1f2937" xml:space="preserve">keys that live 4 hours</text>
+<rect x="1190" y="772" width="133.6" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1331.6" y="791.5" font-size="16" fill="#4b5563" xml:space="preserve">50.1 min</text>
+<rect x="1490" y="772" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1501" y="791.5" font-size="16" fill="#4b5563" xml:space="preserve">0 min</text>
+<text x="930" y="835" font-size="16" fill="#1f2937" xml:space="preserve">a stop list</text>
+<rect x="1190" y="816" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1201" y="835.5" font-size="16" fill="#4b5563" xml:space="preserve">0 min</text>
+<rect x="1490" y="816" width="3" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1501" y="835.5" font-size="16" fill="#4b5563" xml:space="preserve">0 min</text>
+<text x="930" y="887" font-size="16" fill="#4b5563" xml:space="preserve">Short-lived keys need the control plane to renew them, so they bring the dependency back. A stop list</text>
+<text x="930" y="909" font-size="16" fill="#4b5563" xml:space="preserve">with a writer of its own does not. Everything else waits: a new customer 50.1 minutes, and nobody</text>
+<text x="930" y="931" font-size="16" fill="#4b5563" xml:space="preserve">else notices.</text>
+<rect x="20" y="980" width="1760" height="350" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1008" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Capacity plan (capacity.json)</text>
+<text x="500" y="1035" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">1x</text>
+<text x="690" y="1035" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">10x</text>
+<text x="880" y="1035" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">100x</text>
+<text x="40" y="1066" font-size="17" fill="#1f2937" xml:space="preserve">Customers</text>
+<text x="500" y="1066" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">10,000</text>
+<text x="690" y="1066" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">100,000</text>
+<text x="880" y="1066" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">1,000,000</text>
+<text x="40" y="1102" font-size="17" fill="#1f2937" xml:space="preserve">Data servers</text>
+<text x="500" y="1102" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">200</text>
+<text x="690" y="1102" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">2,000</text>
+<text x="880" y="1102" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">20,000</text>
+<text x="40" y="1138" font-size="17" fill="#1f2937" xml:space="preserve">Settings file</text>
+<text x="500" y="1138" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">1.31 MB</text>
+<text x="690" y="1138" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">12.83 MB</text>
+<text x="880" y="1138" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">128.03 MB</text>
+<text x="40" y="1174" font-size="17" fill="#1f2937" xml:space="preserve">Per server</text>
+<text x="500" y="1174" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">2.09 Mbit/s</text>
+<text x="690" y="1174" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">20.53 Mbit/s</text>
+<text x="880" y="1174" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">204.85 Mbit/s</text>
+<text x="40" y="1210" font-size="17" fill="#1f2937" xml:space="preserve">From the store</text>
+<text x="500" y="1210" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">0.42 Gbit/s</text>
+<text x="690" y="1210" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">41.05 Gbit/s</text>
+<text x="880" y="1210" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">4,096.92 Gbit/s</text>
+<text x="40" y="1246" font-size="17" fill="#1f2937" xml:space="preserve">The same in cells of size 1x</text>
+<text x="500" y="1246" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">0.42 Gbit/s</text>
+<text x="690" y="1246" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">4.19 Gbit/s</text>
+<text x="880" y="1246" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">41.88 Gbit/s</text>
+<text x="40" y="1282" font-size="17" fill="#1f2937" xml:space="preserve">Relays at 3 Gbit/s</text>
+<text x="500" y="1282" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">1</text>
+<text x="690" y="1282" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">14</text>
+<text x="880" y="1282" font-size="17" fill="#1f2937" text-anchor="end" xml:space="preserve">1,366</text>
+<rect x="960" y="1030" width="58.6" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="989.3" y="1051.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10x</text>
+<text x="1044" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">Ten times the servers read a file of ten times the size: a hundred times the bytes. Put</text>
+<text x="1044" y="1069" font-size="16" fill="#4b5563" xml:space="preserve">a layer of relays between store and servers, or read every 10 seconds.</text>
+<rect x="960" y="1094" width="70.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="995.2" y="1115.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100x</text>
+<text x="1044" y="1111" font-size="16" fill="#4b5563" xml:space="preserve">One file for a million customers is over. Split servers and customers into cells of size</text>
+<text x="1044" y="1133" font-size="16" fill="#4b5563" xml:space="preserve">1x, each with a file of its own: bytes grow with the customers again, and no longer</text>
+<text x="1044" y="1155" font-size="16" fill="#4b5563" xml:space="preserve">with their square.</text>
+<text x="960" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">One file for everybody makes sense up to about 6.25 MB, if a server may spend 1% of a 1</text>
+<text x="960" y="1217" font-size="16" fill="#4b5563" xml:space="preserve">Gbit/s link on it.</text>
+<rect x="20" y="1351" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1381" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1364" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">constant / nothing fails</text>
+<rect x="419.4" y="1364" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="461.4" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">grows with the changes</text>
+<rect x="705.5" y="1364" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="747.5" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">fails / still works for a thief</text>
+<rect x="1015.6" y="1364" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1057.6" y="1381" font-size="18" fill="#4b5563" xml:space="preserve">plan</text>
+</svg>

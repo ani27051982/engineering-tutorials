@@ -1,0 +1,94 @@
+{
+  "servers" : 200,
+  "round_ms" : 5000,
+  "slots" : 10256,
+  "file_bytes_10_customers" : 1308896,
+  "file_bytes_10000_customers" : 1308896,
+  "minutes" : [ {
+    "design" : "changes only",
+    "when" : "a quiet minute, 1 change",
+    "entries_of_the_control_plane" : 200,
+    "seconds_of_work_for_the_control_plane" : 0.0,
+    "bytes_to_the_servers" : 25600,
+    "sent_by" : "control plane",
+    "entries_per_server" : 1,
+    "cpu_units_control_plane" : 225,
+    "cpu_units_per_server" : 1
+  }, {
+    "design" : "changes only",
+    "when" : "a storm of 10,000 changes",
+    "entries_of_the_control_plane" : 2000000,
+    "seconds_of_work_for_the_control_plane" : 20.0,
+    "bytes_to_the_servers" : 256000000,
+    "sent_by" : "control plane",
+    "entries_per_server" : 10000,
+    "cpu_units_control_plane" : 2250000,
+    "cpu_units_per_server" : 11250
+  }, {
+    "design" : "changes only",
+    "when" : "all servers come back at once",
+    "entries_of_the_control_plane" : 2001600,
+    "seconds_of_work_for_the_control_plane" : 20.02,
+    "bytes_to_the_servers" : 256204800,
+    "sent_by" : "control plane",
+    "entries_per_server" : 10008,
+    "cpu_units_control_plane" : 2251800,
+    "cpu_units_per_server" : 11259
+  }, {
+    "design" : "full file",
+    "when" : "every minute, whatever happens",
+    "entries_of_the_control_plane" : 246144,
+    "seconds_of_work_for_the_control_plane" : 2.46,
+    "bytes_to_the_servers" : 3141350400,
+    "sent_by" : "object store",
+    "entries_per_server" : 123072,
+    "cpu_units_control_plane" : 276821,
+    "cpu_units_per_server" : 138410
+  } ],
+  "changes_a_minute_with_the_same_bytes" : 122709,
+  "lost" : [ {
+    "design" : "changes only",
+    "messages" : 2012000,
+    "lost" : 18,
+    "servers_wrong_after_the_storm" : 10,
+    "servers_wrong_an_hour_later" : 10,
+    "full_copies_on_request" : 0
+  }, {
+    "design" : "changes only, messages numbered",
+    "messages" : 2012000,
+    "lost" : 18,
+    "servers_wrong_after_the_storm" : 0,
+    "servers_wrong_an_hour_later" : 0,
+    "full_copies_on_request" : 18
+  }, {
+    "design" : "full file, one round lost by every server",
+    "messages" : 400,
+    "lost" : 200,
+    "servers_wrong_after_the_storm" : 200,
+    "servers_wrong_an_hour_later" : 0,
+    "full_copies_on_request" : 0
+  } ],
+  "sizes" : [ {
+    "customers" : 10000,
+    "file_bytes" : 1308896,
+    "mbit_per_second_per_server" : 2.1,
+    "gbit_per_second_for_200_servers" : 0.42,
+    "share_of_a_1_gbit_link_pct" : 0.2,
+    "gigabytes_a_day_to_each_disk" : 22.6
+  }, {
+    "customers" : 100000,
+    "file_bytes" : 12828896,
+    "mbit_per_second_per_server" : 20.5,
+    "gbit_per_second_for_200_servers" : 4.11,
+    "share_of_a_1_gbit_link_pct" : 2.1,
+    "gigabytes_a_day_to_each_disk" : 221.7
+  }, {
+    "customers" : 1000000,
+    "file_bytes" : 128028896,
+    "mbit_per_second_per_server" : 204.8,
+    "gbit_per_second_for_200_servers" : 40.97,
+    "share_of_a_1_gbit_link_pct" : 20.5,
+    "gigabytes_a_day_to_each_disk" : 2212.3
+  } ],
+  "largest_file_for_1_pct_of_1_gbit_bytes" : 6250000
+}

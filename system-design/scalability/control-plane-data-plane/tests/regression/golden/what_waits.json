@@ -1,0 +1,44 @@
+{
+  "outage_minutes" : 60,
+  "wish_in_minute" : 10,
+  "waits" : [ {
+    "what" : "a new customer",
+    "works_after_minutes" : 50.1,
+    "failed_requests_of_others" : 0
+  }, {
+    "what" : "a server in place of a dead backend server",
+    "works_after_minutes" : 50.1,
+    "failed_requests_of_others" : 0
+  } ],
+  "revoked_key" : [ {
+    "remedy" : "nothing special",
+    "leaked_key_works_for_minutes" : 50.1,
+    "refused_requests_of_good_customers_pct" : 0.0,
+    "good_customers_out_for_minutes" : 0.0,
+    "renewals_a_day_for_10000_customers" : 0
+  }, {
+    "remedy" : "keys that live 15 minutes",
+    "leaked_key_works_for_minutes" : 0.0,
+    "refused_requests_of_good_customers_pct" : 75.1,
+    "good_customers_out_for_minutes" : 52.6,
+    "renewals_a_day_for_10000_customers" : 1920000
+  }, {
+    "remedy" : "keys that live 1 hour",
+    "leaked_key_works_for_minutes" : 20.0,
+    "refused_requests_of_good_customers_pct" : 42.9,
+    "good_customers_out_for_minutes" : 30.1,
+    "renewals_a_day_for_10000_customers" : 480000
+  }, {
+    "remedy" : "keys that live 4 hours",
+    "leaked_key_works_for_minutes" : 50.1,
+    "refused_requests_of_good_customers_pct" : 0.0,
+    "good_customers_out_for_minutes" : 0.0,
+    "renewals_a_day_for_10000_customers" : 120000
+  }, {
+    "remedy" : "a stop list",
+    "leaked_key_works_for_minutes" : 0.0,
+    "refused_requests_of_good_customers_pct" : 0.0,
+    "good_customers_out_for_minutes" : 0.0,
+    "renewals_a_day_for_10000_customers" : 0
+  } ]
+}

@@ -1,0 +1,42 @@
+{
+  "interval_s" : 5.0,
+  "requests_per_second_per_server" : 1000,
+  "relay_gbit" : 3.0,
+  "plans" : [ {
+    "level" : "1x",
+    "customers" : 10000,
+    "peak_requests_per_second" : 200000,
+    "servers" : 200,
+    "file_megabytes" : 1.31,
+    "mbit_per_second_per_server" : 2.09,
+    "gbit_per_second_from_the_store" : 0.42,
+    "gbit_per_second_in_cells_of_1x" : 0.42,
+    "publisher_megabytes_per_second" : 0.52,
+    "relays" : 1,
+    "gigabytes_kept_in_the_store" : 0.01
+  }, {
+    "level" : "10x",
+    "customers" : 100000,
+    "peak_requests_per_second" : 2000000,
+    "servers" : 2000,
+    "file_megabytes" : 12.83,
+    "mbit_per_second_per_server" : 20.53,
+    "gbit_per_second_from_the_store" : 41.05,
+    "gbit_per_second_in_cells_of_1x" : 4.19,
+    "publisher_megabytes_per_second" : 5.13,
+    "relays" : 14,
+    "gigabytes_kept_in_the_store" : 0.13
+  }, {
+    "level" : "100x",
+    "customers" : 1000000,
+    "peak_requests_per_second" : 20000000,
+    "servers" : 20000,
+    "file_megabytes" : 128.03,
+    "mbit_per_second_per_server" : 204.85,
+    "gbit_per_second_from_the_store" : 4096.92,
+    "gbit_per_second_in_cells_of_1x" : 41.88,
+    "publisher_megabytes_per_second" : 51.21,
+    "relays" : 1366,
+    "gigabytes_kept_in_the_store" : 1.28
+  } ]
+}

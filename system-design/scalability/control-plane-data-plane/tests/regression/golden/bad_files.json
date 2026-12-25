@@ -1,0 +1,145 @@
+{
+  "customers" : 40,
+  "files" : [ {
+    "file" : "cut short after 5,000 bytes",
+    "refused_by" : "format",
+    "says" : "5000 bytes instead of 29408",
+    "without_this_check" : "refused by checksum",
+    "without_any_check" : "65.0% of the requests fail"
+  }, {
+    "file" : "one bit flipped",
+    "refused_by" : "checksum",
+    "says" : "the content does not match its SHA-256",
+    "without_this_check" : "refused by signature",
+    "without_any_check" : "2.5% of the requests fail"
+  }, {
+    "file" : "signed with another key",
+    "refused_by" : "signature",
+    "says" : "not signed by a key that this server trusts (key ...)",
+    "without_this_check" : "mallory gets in",
+    "without_any_check" : "mallory gets in"
+  }, {
+    "file" : "meant for the first group",
+    "refused_by" : "group",
+    "says" : "written for the group first, not for rest",
+    "without_this_check" : "2.5% of the requests fail",
+    "without_any_check" : "2.5% of the requests fail"
+  }, {
+    "file" : "an older version, sent again",
+    "refused_by" : "version",
+    "says" : "version 4 is older than 5",
+    "without_this_check" : "exco gets in",
+    "without_any_check" : "exco gets in"
+  }, {
+    "file" : "a customer without a key",
+    "refused_by" : "schema",
+    "says" : "customer c-1: no key, or one that somebody else has",
+    "without_this_check" : "2.5% of the requests fail",
+    "without_any_check" : "2.5% of the requests fail"
+  }, {
+    "file" : "a route to an unknown backend",
+    "refused_by" : "references",
+    "says" : "route /orders leads to the unknown backend ordres",
+    "without_this_check" : "33.3% of the requests fail",
+    "without_any_check" : "33.3% of the requests fail"
+  }, {
+    "file" : "nearly empty: 1 customer of 40",
+    "refused_by" : "shrunk",
+    "says" : "only 1 of 40 customers are left",
+    "without_this_check" : "97.5% of the requests fail",
+    "without_any_check" : "97.5% of the requests fail"
+  } ],
+  "publisher_dies" : [ {
+    "dies_after" : "the lease is checked",
+    "group" : "first",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the pointer is read",
+    "group" : "first",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "half of the object is there",
+    "group" : "first",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the file is written aside",
+    "group" : "first",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the pointer is moved",
+    "group" : "first",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "old files are removed",
+    "group" : "rest",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the pointer is read",
+    "group" : "rest",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "half of the object is there",
+    "group" : "rest",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the file is written aside",
+    "group" : "rest",
+    "servers_then_have" : 5,
+    "new_server_has" : 5,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "the pointer is moved",
+    "group" : "rest",
+    "servers_then_have" : 6,
+    "new_server_has" : 6,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  }, {
+    "dies_after" : "old files are removed",
+    "group" : "rest",
+    "servers_then_have" : 6,
+    "new_server_has" : 6,
+    "next_publisher" : "published",
+    "servers_later_have" : 6
+  } ],
+  "two_publishers" : [ {
+    "pointer" : "compare-and-set",
+    "sleeper_ends_with" : "overtaken",
+    "running_server_had" : 6,
+    "its_next_round" : "in use",
+    "running_server_has" : 6,
+    "new_server_has" : 6
+  }, {
+    "pointer" : "just written",
+    "sleeper_ends_with" : "published",
+    "running_server_had" : 6,
+    "its_next_round" : "refused by version",
+    "running_server_has" : 6,
+    "new_server_has" : 5
+  } ]
+}

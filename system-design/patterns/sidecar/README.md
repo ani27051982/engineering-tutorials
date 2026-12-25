@@ -948,6 +948,7 @@ never for a fixed time, and the real load run checks counts, not speed.
 
 ## Further reading
 
+* Next lesson here: [Control plane and data plane](../../scalability/control-plane-data-plane/README.md), starting without a control plane, and sending the full settings every time instead of the changes.
 * Brendan Burns and David Oppenheimer, [Design patterns for container-based distributed systems](https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns) (HotCloud 2016): the sidecar, ambassador and adapter patterns.
 * Envoy documentation: [xDS protocol](https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol) (ACK, NACK, delta xDS), [outlier detection](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier), [retries](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/http/http_routing#retry-semantics) and [access log response flags](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage).
 * Istio documentation: [architecture](https://istio.io/latest/docs/ops/deployment/architecture/), the [Sidecar resource](https://istio.io/latest/docs/reference/config/networking/sidecar/) and [ambient mode](https://istio.io/latest/docs/ambient/overview/).

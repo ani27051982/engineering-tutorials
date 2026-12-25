@@ -1,0 +1,122 @@
+{
+  "store_call_ms" : 40,
+  "store_timeout_ms" : 1000,
+  "disk_ms" : 5,
+  "starts" : [ {
+    "disk" : "good",
+    "store" : "there",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 7,
+    "from" : "store",
+    "age_minutes" : 60,
+    "start_took_ms" : 135,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "old",
+    "store" : "there",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 7,
+    "from" : "store",
+    "age_minutes" : 60,
+    "start_took_ms" : 135,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "damaged",
+    "store" : "there",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 7,
+    "from" : "store",
+    "age_minutes" : 60,
+    "start_took_ms" : 140,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "empty",
+    "store" : "there",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 7,
+    "from" : "store",
+    "age_minutes" : 60,
+    "start_took_ms" : 140,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "good",
+    "store" : "away",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 7,
+    "from" : "disk",
+    "age_minutes" : 60,
+    "start_took_ms" : 2010,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "old",
+    "store" : "away",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 5,
+    "from" : "disk",
+    "age_minutes" : 4380,
+    "start_took_ms" : 2010,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "damaged",
+    "store" : "away",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 3,
+    "from" : "image",
+    "age_minutes" : 13020,
+    "start_took_ms" : 2015,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "empty",
+    "store" : "away",
+    "image" : "version 3",
+    "ready" : true,
+    "version" : 3,
+    "from" : "image",
+    "age_minutes" : 13020,
+    "start_took_ms" : 2015,
+    "status_of_a_request" : 200
+  }, {
+    "disk" : "empty",
+    "store" : "away",
+    "image" : "none",
+    "ready" : false,
+    "version" : 0,
+    "from" : "",
+    "age_minutes" : 0,
+    "start_took_ms" : 2010,
+    "status_of_a_request" : 503
+  } ],
+  "nothing_at_all" : {
+    "store_back_after_minutes" : 10,
+    "ready_ms_after_that" : 5565,
+    "version" : 7
+  },
+  "fleet" : [ {
+    "store" : "there",
+    "servers" : 200,
+    "new_servers" : 8,
+    "damaged_disks" : 12,
+    "from_disk" : 0,
+    "from_store" : 200,
+    "from_image" : 0,
+    "failed_requests" : 0,
+    "slowest_start_ms" : 140
+  }, {
+    "store" : "away",
+    "servers" : 200,
+    "new_servers" : 8,
+    "damaged_disks" : 12,
+    "from_disk" : 180,
+    "from_store" : 0,
+    "from_image" : 20,
+    "failed_requests" : 0,
+    "slowest_start_ms" : 2015
+  } ]
+}

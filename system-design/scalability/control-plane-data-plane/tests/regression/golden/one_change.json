@@ -1,0 +1,194 @@
+{
+  "change" : [ {
+    "at_s" : 0.0,
+    "who" : "",
+    "what" : "before",
+    "result" : "",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 0.0,
+    "who" : "eddie, editor",
+    "what" : "starts a draft",
+    "result" : "{\"draft\":1,\"madeFrom\":1}",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 0.0,
+    "who" : "eddie, editor",
+    "what" : "switches gift-cards on in it",
+    "result" : "{\"changed\":true}",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 0.0,
+    "who" : "eddie, editor",
+    "what" : "lets it be checked",
+    "result" : "{\"valid\":true,\"problems\":[]}",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 0.0,
+    "who" : "pat, publisher",
+    "what" : "publishes it",
+    "result" : "{\"version\":2,\"goesTo\":\"the first group\"}",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 3.0,
+    "who" : "publisher-1",
+    "what" : "writes the next pair of files",
+    "result" : "published",
+    "first_group" : "off",
+    "first_group_version" : 1,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 7.0,
+    "who" : "both agents",
+    "what" : "read their files",
+    "result" : "in use",
+    "first_group" : "on",
+    "first_group_version" : 2,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 127.0,
+    "who" : "rollout",
+    "what" : "looks at the first group",
+    "result" : "version 2 for all servers",
+    "first_group" : "on",
+    "first_group_version" : 2,
+    "others" : "off",
+    "others_version" : 1
+  }, {
+    "at_s" : 135.0,
+    "who" : "both agents",
+    "what" : "read their files",
+    "result" : "in use",
+    "first_group" : "on",
+    "first_group_version" : 2,
+    "others" : "on",
+    "others_version" : 2
+  } ],
+  "requests" : [ {
+    "what" : "an order",
+    "status" : 201,
+    "answer" : "orders-2",
+    "backend_saw" : "acme, POST /orders"
+  }, {
+    "what" : "a header that claims to be globex",
+    "status" : 200,
+    "answer" : "orders-1",
+    "backend_saw" : "acme, GET /orders"
+  }, {
+    "what" : "a path that nobody serves",
+    "status" : 404,
+    "answer" : "no_route",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "no key",
+    "status" : 401,
+    "answer" : "key",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "a key that has ended",
+    "status" : 401,
+    "answer" : "key_expired",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "a key on the stop list",
+    "status" : 401,
+    "answer" : "key_stopped",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "an operator's login",
+    "status" : 401,
+    "answer" : "key",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "straight to a backend, without a gateway",
+    "status" : 401,
+    "answer" : "unsigned",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "the order again, recorded on its way to orders-2",
+    "status" : 401,
+    "answer" : "unsigned",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "the recorded order, sent to orders-1",
+    "status" : 401,
+    "answer" : "unsigned",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "the recorded order, sent to another service",
+    "status" : 401,
+    "answer" : "unsigned",
+    "backend_saw" : "nothing"
+  }, {
+    "what" : "calls to the control plane or the object store for all of these",
+    "status" : 0,
+    "answer" : "0",
+    "backend_saw" : ""
+  } ],
+  "refused_by_the_admin_gateway" : [ {
+    "who" : "acme",
+    "what" : "their customer key at the admin gateway",
+    "status" : 401,
+    "reason" : "login",
+    "error" : "an operator's login token is needed"
+  }, {
+    "who" : "somebody",
+    "what" : "no login at all",
+    "status" : 401,
+    "reason" : "login",
+    "error" : "an operator's login token is needed"
+  }, {
+    "who" : "pat, publisher",
+    "what" : "a login that has ended",
+    "status" : 401,
+    "reason" : "login_expired",
+    "error" : "the login has ended, sign in again"
+  }, {
+    "who" : "eddie, editor",
+    "what" : "publishes",
+    "status" : 403,
+    "reason" : "role",
+    "error" : "this needs the role publisher, eddie is editor"
+  }, {
+    "who" : "pat, publisher",
+    "what" : "a route to a backend that does not exist",
+    "status" : 422,
+    "reason" : "invalid",
+    "error" : "route /search leads to the unknown backend search"
+  }, {
+    "who" : "pat, publisher",
+    "what" : "a draft from before somebody else's change",
+    "status" : 409,
+    "reason" : "stale",
+    "error" : "the newest version is 3, this change was made for 2"
+  }, {
+    "who" : "eddie, editor",
+    "what" : "one customer more than the file has slots",
+    "status" : 422,
+    "reason" : "full",
+    "error" : "201 customers, the settings file has room for 200"
+  }, {
+    "who" : "",
+    "what" : "lines in the audit log about refused calls",
+    "status" : 0,
+    "reason" : "4",
+    "error" : ""
+  } ]
+}

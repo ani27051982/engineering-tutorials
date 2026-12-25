@@ -22,6 +22,7 @@ on:
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
       - "system-design/scalability/connection-pooling/**"
       - "system-design/scalability/graceful-degradation/**"
+      - "system-design/scalability/control-plane-data-plane/**"
       - "system-design/full-systems/parking-lot/**"
       - "system-design/full-systems/ticket-booking/**"
   pull_request:
@@ -44,6 +45,7 @@ on:
       - "system-design/messaging/kafka-partitions-consumer-groups/**"
       - "system-design/scalability/connection-pooling/**"
       - "system-design/scalability/graceful-degradation/**"
+      - "system-design/scalability/control-plane-data-plane/**"
       - "system-design/full-systems/parking-lot/**"
       - "system-design/full-systems/ticket-booking/**"
   workflow_dispatch:
@@ -86,11 +88,14 @@ jobs:
           - system-design/messaging/kafka-partitions-consumer-groups
           - system-design/scalability/connection-pooling
           - system-design/scalability/graceful-degradation
+          - system-design/scalability/control-plane-data-plane
           - system-design/full-systems/parking-lot
           - system-design/full-systems/ticket-booking
         # The line-coverage gate is 90% unless a project sets its own here.
         include:
           - project: system-design/caching-layers/change-log-invalidation
+            gate: 99
+          - project: system-design/scalability/control-plane-data-plane
             gate: 99
     defaults:
       run:

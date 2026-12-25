@@ -1,0 +1,48 @@
+{
+  "servers" : 20,
+  "first_group" : 2,
+  "requests_per_second" : 20,
+  "share_of_orders_pct" : 30,
+  "a_person_notices_after_s" : 600,
+  "rows" : [ {
+    "change" : "orders go to the catalog",
+    "how" : "all servers at once",
+    "requests" : 13200,
+    "failed" : 3598,
+    "failed_pct" : 27.26,
+    "servers_hit" : 20,
+    "everywhere_after_s" : 6,
+    "back_after_s" : 606,
+    "decided_by" : "a person"
+  }, {
+    "change" : "orders go to the catalog",
+    "how" : "first group first",
+    "requests" : 13200,
+    "failed" : 12,
+    "failed_pct" : 0.09,
+    "servers_hit" : 2,
+    "everywhere_after_s" : 0,
+    "back_after_s" : 26,
+    "decided_by" : "rollback of version 2: version 3, because 5 of 17 requests failed"
+  }, {
+    "change" : "a good change",
+    "how" : "all servers at once",
+    "requests" : 13200,
+    "failed" : 0,
+    "failed_pct" : 0.0,
+    "servers_hit" : 0,
+    "everywhere_after_s" : 6,
+    "back_after_s" : 0,
+    "decided_by" : "a person"
+  }, {
+    "change" : "a good change",
+    "how" : "first group first",
+    "requests" : 13200,
+    "failed" : 0,
+    "failed_pct" : 0.0,
+    "servers_hit" : 0,
+    "everywhere_after_s" : 131,
+    "back_after_s" : 0,
+    "decided_by" : "version 2 for all servers: ok"
+  } ]
+}

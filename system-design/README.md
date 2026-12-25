@@ -1,10 +1,10 @@
 # System design
 
-Seventy-seven system-design lessons, each built as a small, runnable, fully tested
+Seventy-eight system-design lessons, each built as a small, runnable, fully tested
 service rather than only a whiteboard sketch: 21 core patterns and case studies
 plus seven deeper sections ([Patterns](#patterns), [Caching layers](#caching-layers),
 [Databases](#databases), [Architectures](#architectures), [Messaging](#messaging),
-[Scalability](#scalability) and [Full systems](#full-systems)) with 56 more lessons.
+[Scalability](#scalability) and [Full systems](#full-systems)) with 57 more lessons.
 All of them are written at an advanced level: how the data is partitioned, which
 consistency model is chosen and what anomaly the alternative allows, how failures
 are detected and handled, what a service exposes at `GET /metrics`, and a load
@@ -212,9 +212,9 @@ replicate, what exactly-once really means, and what to do with failures and over
 
 ## [Scalability](scalability/README.md)
 
-Ten lessons on growing a service: scaling up or out, keeping servers stateless,
-pooling, partitioning, measuring the tail, staying up when load is too high and
-splitting the product into cells.
+Eleven lessons on growing a service: scaling up or out, keeping servers stateless,
+pooling, partitioning, measuring the tail, staying up when load is too high,
+splitting the product into cells, and serving on while the admin system is down.
 
 | Lesson | Language | Examples inside | Architecture |
 |---|---|---|---|
@@ -228,6 +228,7 @@ splitting the product into cells.
 | [Load shedding](scalability/load-shedding/README.md) | Go | Congestive collapse at 2x; admission by class, budgets, deadlines, CoDel and adaptive LIFO; a client adaptive throttle and retry budget; tenant and cost shedding; health vs readiness; shedding before side effects; results at 1.5x, 2x and 5x | [<img src="scalability/load-shedding/docs/architecture.png" width="280" alt="Load-shedding architecture">](scalability/load-shedding/docs/architecture.png) |
 | [Graceful degradation](scalability/graceful-degradation/README.md) | Java 21 | A product page with 8 dependencies: a fallback per dependency, a deadline budget, breakers, brownout levels with hysteresis, the expensive-fallback trap, stale price and oversell checks, per-region scope, a chaos load test | [<img src="scalability/graceful-degradation/docs/architecture.png" width="280" alt="Graceful-degradation architecture">](scalability/graceful-degradation/docs/architecture.png) |
 | [Cell-based architecture](scalability/cell-based-architecture/README.md) | Go | One request through the router; the blast radius of a crashing request and a flood with 1, 4 and 10 cells; how big a cell may be; moving a busy customer in four steps and four shortcuts that lose or double orders; a mover that dies after every call; three bad releases all at once and cell by cell; an hour without the map store; one day with incidents | [<img src="scalability/cell-based-architecture/docs/architecture.png" width="280" alt="Cell-based architecture">](scalability/cell-based-architecture/docs/architecture.png) |
+| [Control plane and data plane](scalability/control-plane-data-plane/README.md) | Java 21 | One settings change from draft to request; an hour without the admin system for five designs, with and without a restart; cold starts from disk, store and release image; changes only against one full file on a quiet day, in a storm and after an outage; eight bad files and the check that stops each; a wrong but valid change; a key that leaks during the outage; one simulated day | [<img src="scalability/control-plane-data-plane/docs/architecture.png" width="280" alt="Control plane and data plane">](scalability/control-plane-data-plane/docs/architecture.png) |
 
 | Lesson | Second image shows |
 |---|---|
@@ -241,6 +242,7 @@ splitting the product into cells.
 | Load shedding | the collapse timeline, an admission trace, the client throttle over time, the checkout leak and its fix |
 | Graceful degradation | the deadline timeline, fallbacks per dependency, brownout levels by second, the expensive fallback collapse |
 | Cell-based architecture | the timeline of a move and what its shortcuts break, what the next mover does after a crash, the load curve of one cell, customers hit by three bad releases |
+| Control plane and data plane | the file that has the same size for 10 and 10,000 customers, what a server serves after a cold start, eight refused files, failed requests of five designs in an hour without a control plane |
 
 ## [Full systems](full-systems/README.md)
 
@@ -307,10 +309,10 @@ golden generator) on the first run:
 | `load-balancing`, `rate-limiting`, `consistent-hashing`, `distributed-cache`, `leader-election`, `web-crawler`, `patterns/circuit-breaker`, `patterns/retry-backoff`, `patterns/api-gateway`, `caching-layers/stampede-protection`, `caching-layers/cross-region-cache`, `databases/replication-read-replicas`, `messaging/back-pressure`, `scalability/sticky-sessions`, `scalability/load-shedding`, `scalability/cell-based-architecture`, `full-systems/food-delivery`, `full-systems/collaborative-editing`, `full-systems/job-scheduler`, `full-systems/permission-service` | Go 1.22+ (standard library only) | `go version` |
 | `url-shortener`, `chat-app`, `file-storage`, `video-streaming`, `patterns/backend-for-frontend`, `patterns/strangler-fig`, `caching-layers/cdn-edge-cache`, `caching-layers/query-result-caching`, `architectures/event-driven`, `architectures/serverless`, `messaging/dead-letter-queues`, `scalability/stateless-services`, `full-systems/ecommerce-checkout`, `full-systems/messaging-app` | Node.js 22+ (zero dependencies, `node:test`) | `node --version` |
 | `caching`, `sharding`, `notification-service`, `news-feed`, `search-autocomplete`, `patterns/idempotency-keys`, `caching-layers/hot-keys`, `caching-layers/cache-consistency-checker`, `databases/sql-vs-nosql`, `databases/time-series-and-search`, `architectures/hexagonal`, `messaging/rabbitmq-routing`, `scalability/vertical-vs-horizontal`, `scalability/auto-scaling`, `scalability/latency-percentiles-capacity-planning`, `full-systems/hotel-booking`, `full-systems/photo-feed` | Python 3.12+ and pytest | `python3 -m pytest --version` |
-| `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `caching-layers/change-log-invalidation`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
+| `event-sourcing-cqrs`, `message-queue`, `ride-sharing`, `payment-system`, `patterns/saga`, `patterns/transactional-outbox`, `caching-layers/write-policies`, `caching-layers/change-log-invalidation`, `databases/indexing-at-scale`, `architectures/microservices-vs-modular-monolith`, `messaging/kafka-partitions-consumer-groups`, `scalability/connection-pooling`, `scalability/graceful-degradation`, `scalability/control-plane-data-plane`, `full-systems/parking-lot`, `full-systems/ticket-booking` | JDK 21+ and Maven 3 (tested with 3.9) | `java -version`, `mvn -v` |
 | `unique-id-generator`, `distributed-kv-store`, `patterns/bulkhead`, `patterns/sidecar`, `caching-layers/multi-level-cache`, `caching-layers/cost-aware-eviction`, `databases/cap-consistency-levels`, `architectures/multi-region-active-active`, `messaging/exactly-once`, `scalability/partitioning-rebalancing`, `full-systems/elevator-system` | Rust 1.82+ with Cargo (standard library only; `serde_json` is a test-only dependency) | `cargo --version` |
 
-To run everything in this section (all 77 folders), from the repository root:
+To run everything in this section (all 78 folders), from the repository root:
 
 ```bash
 for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
@@ -318,12 +320,12 @@ for d in $(dirname system-design/*/Makefile system-design/*/*/Makefile); do
 done
 ```
 
-`make test-system-design` at the repository root runs the same 77 folders and
+`make test-system-design` at the repository root runs the same 78 folders and
 stops at the first failure.
 
 ## Regenerating the images
 
-All 231 images (three per folder: `architecture`, `algorithms` and `scaling`,
+All 234 images (three per folder: `architecture`, `algorithms` and `scaling`,
 each written as PNG and SVG) are produced by one script,
 [tools/render_diagrams.py](tools/render_diagrams.py).
 It needs Python 3 with Pillow and the DejaVu fonts (`fonts-dejavu-core` on Debian/Ubuntu; another

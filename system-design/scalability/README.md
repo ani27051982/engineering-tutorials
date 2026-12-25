@@ -2,14 +2,14 @@
 
 Author: Animesh Kumar Dubey
 
-Ten lessons on growing a service and keeping it up under load. They cover the
+Eleven lessons on growing a service and keeping it up under load. They cover the
 choices made before the traffic arrives (scale up or out, keep servers stateless or
 pin users to them, size the connection pools, split the data), the ones made while
 it grows (auto-scaling, rebalancing partitions) and the ones that matter when it is
-too much (measuring the tail, shedding load, degrading gracefully). The last one splits
-the whole product into cells, so that one failure reaches only some of the customers. Each lesson
-measures the effect in a load test, so the answer to "how many servers?" comes with
-the arithmetic behind it.
+too much (measuring the tail, shedding load, degrading gracefully). The last two
+limit what one failure can reach: cells split the whole product, and a separate control
+plane may fail while the customers are served. Each lesson measures the effect in a load
+test, so the answer to "how many servers?" comes with the arithmetic behind it.
 
 Back to [the system-design index](../README.md).
 
@@ -27,6 +27,7 @@ Back to [the system-design index](../README.md).
 | [Load shedding](load-shedding/README.md) | Go | Refusing work early and fairly when overloaded, so the requests that are accepted still succeed |
 | [Graceful degradation](graceful-degradation/README.md) | Java 21 | Serving a useful page when dependencies fail: fallbacks, deadline budgets, breakers and brownout levels |
 | [Cell-based architecture](cell-based-architecture/README.md) | Go | A complete copy of the product per group of customers: a thin router with a map that may be old, live moves with a fence and a journal, a tested cell size, and releases cell by cell |
+| [Control plane and data plane](control-plane-data-plane/README.md) | Java 21 | Serving customers while the admin system is down: one signed settings file of fixed size, written in full every few seconds, agents that check it and save it before they use it, cold starts without a control plane, and what constant work costs |
 
 Every lesson has the same three images in `docs/` (`architecture.png`,
 `algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`.
@@ -43,6 +44,7 @@ Every lesson has the same three images in `docs/` (`architecture.png`,
 8. **Load shedding**: staying up when the load is more than the capacity.
 9. **Graceful degradation**: staying useful when parts of the system are down.
 10. **Cell-based architecture**: making sure that a failure reaches only a few customers.
+11. **Control plane and data plane**: letting the system that changes things fail without the one that serves.
 
 ## How to run
 

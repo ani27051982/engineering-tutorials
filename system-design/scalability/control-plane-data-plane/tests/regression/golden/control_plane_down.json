@@ -1,0 +1,76 @@
+{
+  "servers" : 2,
+  "outage_minutes" : 60,
+  "restart_after_minutes" : 30,
+  "rows" : [ {
+    "way" : "ask on every request",
+    "all_servers_restarted" : false,
+    "requests" : 9600,
+    "failed" : 7200,
+    "failed_pct_per_10_minutes" : [ 0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0 ],
+    "questions_to_the_control_plane" : 9600
+  }, {
+    "way" : "keep answers for 60 seconds",
+    "all_servers_restarted" : false,
+    "requests" : 9600,
+    "failed" : 7160,
+    "failed_pct_per_10_minutes" : [ 0.0, 96.7, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0 ],
+    "questions_to_the_control_plane" : 7202
+  }, {
+    "way" : "keep the last good answer in memory",
+    "all_servers_restarted" : false,
+    "requests" : 9600,
+    "failed" : 0,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+    "questions_to_the_control_plane" : 1920
+  }, {
+    "way" : "run from the last good file",
+    "all_servers_restarted" : false,
+    "requests" : 9600,
+    "failed" : 0,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+    "questions_to_the_control_plane" : 0
+  }, {
+    "way" : "the same, object store away too",
+    "all_servers_restarted" : false,
+    "requests" : 9600,
+    "failed" : 0,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+    "questions_to_the_control_plane" : 0
+  }, {
+    "way" : "ask on every request",
+    "all_servers_restarted" : true,
+    "requests" : 9600,
+    "failed" : 7200,
+    "failed_pct_per_10_minutes" : [ 0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0 ],
+    "questions_to_the_control_plane" : 9600
+  }, {
+    "way" : "keep answers for 60 seconds",
+    "all_servers_restarted" : true,
+    "requests" : 9600,
+    "failed" : 7160,
+    "failed_pct_per_10_minutes" : [ 0.0, 96.7, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0 ],
+    "questions_to_the_control_plane" : 7202
+  }, {
+    "way" : "keep the last good answer in memory",
+    "all_servers_restarted" : true,
+    "requests" : 9600,
+    "failed" : 3600,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 0.0 ],
+    "questions_to_the_control_plane" : 4800
+  }, {
+    "way" : "run from the last good file",
+    "all_servers_restarted" : true,
+    "requests" : 9600,
+    "failed" : 0,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+    "questions_to_the_control_plane" : 0
+  }, {
+    "way" : "the same, object store away too",
+    "all_servers_restarted" : true,
+    "requests" : 9600,
+    "failed" : 0,
+    "failed_pct_per_10_minutes" : [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+    "questions_to_the_control_plane" : 0
+  } ]
+}
