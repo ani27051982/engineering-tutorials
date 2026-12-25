@@ -433,6 +433,13 @@ func (p *Proxy) send(r *http.Request, d Decision, sid, rid string, prev Stick, b
 	out.Host = target.Host
 	out.Body = io.NopCloser(strings.NewReader(string(body)))
 	out.ContentLength = int64(len(body))
+	if len(body) == 0 {
+		// A backend that crashes also breaks the idle connections that the
+		// transport keeps to it. Without a body the transport can see that a
+		// GET is safe to send again on a new connection, and does so. A write
+		// is never sent twice: the backend may have carried it out.
+		out.Body = http.NoBody
+	}
 	for _, h := range hopHeaders {
 		out.Header.Del(h)
 	}
@@ -447,6 +454,14 @@ func (p *Proxy) send(r *http.Request, d Decision, sid, rid string, prev Stick, b
 	p.pool.Acquire(d.Node)
 	defer p.pool.Release(d.Node)
 	return p.transport.RoundTrip(out)
+}
+
+// CloseIdle drops the kept connections, so the next request to every backend
+// opens a new one.
+func (p *Proxy) CloseIdle() {
+	if t, ok := p.transport.(interface{ CloseIdleConnections() }); ok {
+		t.CloseIdleConnections()
+	}
 }
 
 func (p *Proxy) reply(w http.ResponseWriter, resp *http.Response, d Decision) {

@@ -129,6 +129,10 @@ func (c *Cluster) Kill(id string) error {
 	cb.srv.CloseClientConnections()
 	cb.b.Close()
 	cb.srv.Close()
+	// The proxy would notice the broken connections a moment later. Waiting for
+	// that here makes the next request see a refused connection every time,
+	// and not sometimes a broken one.
+	c.Proxy.CloseIdle()
 	return nil
 }
 

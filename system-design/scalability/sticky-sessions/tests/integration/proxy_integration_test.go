@@ -290,6 +290,44 @@ func TestAsyncReplicaCanBeStale(t *testing.T) {
 	}
 }
 
+// A crashed backend also breaks the connections that the proxy keeps to it.
+// A read that runs into one is sent again on a new connection. A write is
+// not, because the backend may have carried it out before it died.
+func TestBrokenKeptConnectionRepeatsReadsOnly(t *testing.T) {
+	e := newEnv(t, sticky.ClusterConfig{Method: "cookie", Backends: 1})
+	var mu sync.Mutex
+	calls := map[string]int{} // per method, how many requests arrived
+	seen := map[string]bool{} // connections that have answered once
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		calls[r.Method]++
+		used := seen[r.RemoteAddr]
+		seen[r.RemoteAddr] = true
+		mu.Unlock()
+		if used {
+			panic(http.ErrAbortHandler) // the connection breaks without an answer
+		}
+		fmt.Fprint(w, "{}")
+	}))
+	defer backend.Close()
+	e.c.Pool.Add("b1", backend.URL)
+	b := e.browser(t)
+	if r := b.do("GET", "/session"); r.code != http.StatusOK { // opens the connection
+		t.Fatalf("first read: %d", r.code)
+	}
+	if r := b.do("GET", "/session"); r.code != http.StatusOK {
+		t.Errorf("a read on a broken connection: %d", r.code)
+	}
+	if r := b.do("POST", "/session/items?item=a"); r.code != http.StatusBadGateway {
+		t.Errorf("a write on a broken connection: %d", r.code)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if calls["GET"] != 3 || calls["POST"] != 1 {
+		t.Errorf("requests at the backend: %v, want 3 reads and 1 write", calls)
+	}
+}
+
 // Ring affinity: after a crash the session fails over to its replica; when
 // the node comes back (empty) the session goes home and is pulled back.
 func TestSwitchBackAfterRestartPullsTheSession(t *testing.T) {

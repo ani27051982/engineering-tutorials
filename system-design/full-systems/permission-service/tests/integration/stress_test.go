@@ -59,6 +59,7 @@ func TestConcurrentChecksMatchTheOracle(t *testing.T) {
 	var token atomic.Value
 	token.Store("")
 	var done atomic.Bool
+	var followed atomic.Int64 // the newest version that the oracle has
 	var writers, checkers sync.WaitGroup
 	for w := 0; w < 2; w++ {
 		writers.Add(1)
@@ -78,7 +79,12 @@ func TestConcurrentChecksMatchTheOracle(t *testing.T) {
 					x.Start()
 				}
 				if i == 700 && w == 0 {
-					c.Main.TrimLog(snap.Version - 5)
+					// The oracle reads the same log. It must have the part that is cut.
+					cut := snap.Version - 5
+					for ps.Version(followed.Load()) < cut && !t.Failed() {
+						time.Sleep(100 * time.Microsecond)
+					}
+					c.Main.TrimLog(cut)
 				}
 				time.Sleep(200 * time.Microsecond)
 			}
@@ -130,6 +136,7 @@ func TestConcurrentChecksMatchTheOracle(t *testing.T) {
 		if err := o.Sync(c.Main); err != nil {
 			t.Fatal(err)
 		}
+		followed.Store(int64(o.Head()))
 	}
 	done.Store(true)
 	checkers.Wait()
