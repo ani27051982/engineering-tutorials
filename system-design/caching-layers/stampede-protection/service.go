@@ -362,6 +362,10 @@ func (s *Service) lead(ctx context.Context, in *Instance, f *Flight, act Action)
 			} else {
 				d = in.OnLeaseReply(f, r, s.clock.Now())
 			}
+			if d.Action == ActHit { // the previous holder stored the value just before our grant
+				s.lock.Release(f.Key, d.Token)
+				return d.Entry, nil
+			}
 			act = d.Action
 		case ActRetry:
 			if !polling && !f.Background { // a request now waits for another instance's recompute

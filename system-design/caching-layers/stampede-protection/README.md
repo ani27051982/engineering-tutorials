@@ -212,10 +212,15 @@ recomputes and stores the value with the lease's token, then releases the
 lease. Busy: it polls every 20 ms, first the cache (has the holder stored
 the value yet?), then the lease (has the holder's lease expired?). If the
 holder crashed, its lease expires after the lease TTL (1 s) and the next
-poll is granted. If the lock service does not answer within the lock
-timeout, or the poller has waited longer than `LeaseMaxWait` (2 s), the
-instance recomputes without the lease (fail open), because answering late
-is better than not answering; `cache_fail_open_total` counts it.
+poll is granted. A granted instance looks at the cache once more before it
+reads the database, because the last holder may have stored the value and
+released the lease between the instance's miss and its grant
+(`TestRegression_LeaseGrantedAfterTheHolderFinishedDoesNotRecomputeTwice`, a
+real bug that showed up on a busy machine). If the lock service does not
+answer within the lock timeout, or the poller has waited longer than
+`LeaseMaxWait` (2 s), the instance recomputes without the lease (fail open),
+because answering late is better than not answering; `cache_fail_open_total`
+counts it.
 
 **Fencing.** A lease is a timeout, not a guarantee. A holder that pauses
 (garbage collection, a slow network) past its lease TTL wakes up and
@@ -527,6 +532,7 @@ versions, so check the sources before relying on them.
 | Hot key expires under load | `cache_recomputes_total` per expiry, `cache_waiters` | Singleflight per instance, lease per fleet | `TestStampedeCountsPerMode` (integration), `TestModeComparisonClaims` (sim) |
 | Many keys expire together | Database queries over time, `db_inflight` | TTL jitter, XFetch, refresh-ahead | `TestJitteredTTLStaysWithinBounds`, `TestRegression_JitterNeverExtendsTTL`, `TestModeComparisonClaims` |
 | Lease holder crashes | Lease busy for its full TTL, then `expired` takeover | Lease TTL 1 s (5 x recompute), poll the cache | `TestLeaseExpiresAndIsTakenOverWithLargerToken`, `TestGoldenFiles/lease_fencing` |
+| Lease granted just after the last holder finished | The cache already has a newer fresh value | Look at the cache once more after the grant, release the lease | `TestRegression_LeaseGrantedAfterTheHolderFinishedDoesNotRecomputeTwice` |
 | Lease holder pauses past its lease | `cache_store_writes_total{result="fenced"}` | Fencing token and version floor in the cache | `TestRegression_PausedLeaseHolderCannotOverwriteNewerValue`, `TestStoreRejectsLowerFencingToken` |
 | Write while a recompute runs | `cache_store_writes_total{result="fenced"}` | Invalidation raises the fence and drops the lease | `TestWriteDuringRecomputeIsFenced`, `TestRegression_RecomputeFromBeforeInvalidationIsFenced` |
 | Lock service slow | `lease_requests_total{result="client_timeout"}`, p99 | Lock timeout, then fail open | `TestSlowLockServiceWithTimeoutFailsOpen` (integration), `TestSingleflightLetsOneRecomputePerInstanceThrough` (sim) |
@@ -776,7 +782,7 @@ case sp.ActHit, sp.ActStale: // d.Entry; if d.Refresh != nil, refresh in the bac
 case sp.ActJoin: // <-d.Flight.Done(); d.Flight.Result()
 case sp.ActLease:
     r := leases.Acquire("item-1", in.ID, p.LeaseTTL, now)
-    d = in.OnLeaseReply(d.Flight, r, now) // ActLoad if granted, ActRetry if busy
+    d = in.OnLeaseReply(d.Flight, r, now) // ActLoad if granted, ActRetry if busy, ActHit if already stored
 }
 // after a database read:
 res := in.Finish(d.Flight, value, version, now) // stores with the lease token; res.Write is stored or fenced
@@ -868,7 +874,9 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   build tag `regression`): the six examples, the partitioning numbers and
   the three simulations compared with [golden/](tests/regression/golden),
   plus named bugs: a miss racing a finishing flight recomputing twice (a
-  real bug found while writing this lesson), a paused lease holder
+  real bug found while writing this lesson), a lease granted just after
+  the last holder finished recomputing twice (also a real bug), a paused
+  lease holder
   overwriting a newer value, a recompute from before an invalidation being
   stored, a late lease grant left held, a stale refresh started per
   request instead of per key, XFetch with a zero random number, jitter

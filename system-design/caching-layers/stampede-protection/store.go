@@ -30,6 +30,11 @@ type Entry struct {
 // Fresh reports whether the entry is within its soft TTL at now.
 func (e Entry) Fresh(now time.Time) bool { return now.Before(e.FreshUntil) }
 
+// sameWrite reports whether e and o come from the same write to the store.
+func (e Entry) sameWrite(o Entry) bool {
+	return e.Token == o.Token && e.Version == o.Version && e.WrittenAt.Equal(o.WrittenAt)
+}
+
 // WriteResult says what Put did.
 type WriteResult string
 

@@ -360,11 +360,6 @@ func (r *runner) handle(e *event) {
 			r.lockCalls++
 			r.push(&event{at: r.now + r.cfg.LockRTT/2, kind: evRelease, key: e.f.Key, token: res.Release})
 		}
-		if r.warmed[e.f] {
-			delete(r.warmed, e.f)
-			r.warmer.Done()
-			r.push(&event{at: r.now, kind: evWarmTick})
-		}
 		r.flightDone(e.f, "recomputed")
 		if len(r.dbQueue) > 0 {
 			j := r.dbQueue[0]
@@ -418,7 +413,11 @@ func (r *runner) decide(in int, d sp.Decision, req *request) {
 	case sp.ActHit:
 		if req != nil {
 			r.answer(req, "hit")
-		} else if d.Flight != nil { // a poller found the holder's value
+		} else if d.Flight != nil { // the holder's value, found by a poll or just after a grant
+			if d.Token > 0 {
+				r.lockCalls++
+				r.push(&event{at: r.now + r.cfg.LockRTT/2, kind: evRelease, key: d.Flight.Key, token: d.Token})
+			}
 			r.flightDone(d.Flight, "lease_waited")
 		}
 	case sp.ActStale:
@@ -490,6 +489,11 @@ func (r *runner) startDB(j dbJob) {
 // flightDone answers every request waiting on f. The first request (the
 // leader) is answered with how the flight ended, the others as joined.
 func (r *runner) flightDone(f *sp.Flight, how string) {
+	if r.warmed[f] {
+		delete(r.warmed, f)
+		r.warmer.Done()
+		r.push(&event{at: r.now, kind: evWarmTick})
+	}
 	ws := r.waiters[f]
 	delete(r.waiters, f)
 	delete(r.polled, f)

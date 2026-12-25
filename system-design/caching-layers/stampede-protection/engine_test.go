@@ -316,3 +316,20 @@ func TestConcurrentLookupsLoadOncePerInstance(t *testing.T) {
 		t.Fatalf("loads %d waiting %d flights %d", loads, in.Waiting(), in.Flights())
 	}
 }
+
+// An early refresh starts while the value is still fresh. The value that it
+// means to replace must not stop it after the lease is granted.
+func TestGrantedLeaseStillReplacesAValueThatWasFreshBefore(t *testing.T) {
+	store, leases := NewStore(1), NewLeaseService()
+	p := MustPolicy(ModeLease, 10*time.Second)
+	in := NewInstance("app-0", store, 1)
+	in.Seed(&p, "k", "v1", 1, time.Millisecond, Epoch)
+	d := in.StartRefresh(&p, "k", "refresh_ahead", at(time.Second))
+	if d.Action != ActLease {
+		t.Fatalf("refresh starts with %v", d.Action)
+	}
+	r := in.OnLeaseReply(d.Flight, leases.Acquire("k", in.ID, p.LeaseTTL, at(time.Second)), at(time.Second))
+	if r.Action != ActLoad {
+		t.Fatalf("after the grant: %v, want a load", r.Action)
+	}
+}

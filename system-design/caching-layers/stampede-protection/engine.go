@@ -154,7 +154,7 @@ type Decision struct {
 	// for this key; the caller runs it starting with Action Next.
 	Refresh *Flight
 	Next    Action
-	Token   uint64
+	Token   uint64 // a lease the caller must release (ActRelease, or ActHit from OnLeaseReply)
 }
 
 type flightState int
@@ -182,9 +182,10 @@ type Flight struct {
 	Token      uint64 // lease token when the lease was granted
 	FailOpen   bool   // loaded without a lease (lock timeout or lease wait exhausted)
 	Polled     bool   // the lease was busy at least once
-	Loaded     bool   // the flight ended with a database load (not a value found while polling)
+	Loaded     bool   // the flight ended with a database load (not with a value another instance stored)
 
 	inst       *Instance
+	seen       Entry // what the store held when the flight started (zero: nothing)
 	state      flightState
 	waitFrom   time.Time
 	waiters    int
@@ -247,8 +248,9 @@ func (in *Instance) Waiting() int {
 }
 
 func (in *Instance) newFlight(p *Policy, key, reason string, background bool, now time.Time) *Flight {
+	seen, _ := in.store.Peek(key)
 	f := &Flight{Key: key, Policy: p, Reason: reason, Background: background, Started: now, inst: in,
-		done: make(chan struct{})}
+		seen: seen, done: make(chan struct{})}
 	if p.SingleFlight || background {
 		in.flights[key] = f
 		f.registered = true
@@ -334,6 +336,16 @@ func (in *Instance) OnLeaseReply(f *Flight, r LeaseReply, now time.Time) Decisio
 		return Decision{}
 	}
 	if r.Granted {
+		// Look at the store once more. Another instance may have taken the
+		// lease, stored the value and released the lease between our look
+		// at the store and this grant; loading now would be a second
+		// recompute (TestRegression_LeaseGrantedAfterTheHolderFinishedDoesNotRecomputeTwice).
+		// A fresh value that was there when the flight started does not
+		// count, because an early refresh means to replace it.
+		if e, ok := in.store.Peek(f.Key); ok && e.Fresh(now) && !e.sameWrite(f.seen) {
+			in.complete(f, e, nil)
+			return Decision{Action: ActHit, Entry: e, Flight: f, Token: r.Token}
+		}
 		f.Token, f.state, f.LoadStart = r.Token, stateLoading, now
 		return Decision{Action: ActLoad, Flight: f}
 	}

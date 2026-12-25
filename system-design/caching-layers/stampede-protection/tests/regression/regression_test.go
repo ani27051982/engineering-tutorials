@@ -86,6 +86,32 @@ func TestRegression_MissRacingAFinishingFlightDoesNotRecomputeTwice(t *testing.T
 	}
 }
 
+// Bug: an instance missed, and before its lease request arrived another
+// instance took the lease, stored the value and released the lease. The
+// late request was granted a lease as well and read the database a second
+// time. A grant must be followed by one more look at the store.
+func TestRegression_LeaseGrantedAfterTheHolderFinishedDoesNotRecomputeTwice(t *testing.T) {
+	store, leases := sp.NewStore(1), sp.NewLeaseService()
+	p := sp.MustPolicy(sp.ModeLease, 10*time.Second)
+	a, b := sp.NewInstance("app-0", store, 1), sp.NewInstance("app-1", store, 2)
+	da, db := a.Lookup(&p, "k", sp.Epoch), b.Lookup(&p, "k", sp.Epoch) // both miss
+	a.OnLeaseReply(da.Flight, leases.Acquire("k", a.ID, p.LeaseTTL, sp.Epoch), sp.Epoch)
+	done := at(200 * time.Millisecond)
+	leases.Release("k", a.Finish(da.Flight, "v1", 1, done).Release, done)
+
+	r := leases.Acquire("k", b.ID, p.LeaseTTL, done)
+	d := b.OnLeaseReply(db.Flight, r, done)
+	if !r.Granted || d.Action != sp.ActHit || d.Entry.Value != "v1" || db.Flight.Loaded {
+		t.Fatalf("granted %v, then %v %+v", r.Granted, d.Action, d.Entry)
+	}
+	if e, err := db.Flight.Result(); err != nil || e.Value != "v1" || b.Flights() != 0 {
+		t.Fatalf("waiters got %+v %v, %d flights left", e, err, b.Flights())
+	}
+	if d.Token != r.Token || !leases.Release("k", d.Token, done) {
+		t.Fatalf("the unused lease %d was not handed back for release (%d)", r.Token, d.Token)
+	}
+}
+
 // Bug: a lease holder that paused (GC, network) past its lease TTL woke
 // up and wrote its old value over the newer one the next holder had
 // written. The fencing token stops it.
