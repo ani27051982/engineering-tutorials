@@ -1,0 +1,205 @@
+{
+  "lease_ms": 1000,
+  "rows": [
+    {
+      "journal": "copying",
+      "died_after": "snapshot in cell-1",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 20,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "copying",
+      "died_after": "stage in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "copying",
+      "died_after": "import in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "copying",
+      "died_after": "snapshot in cell-1",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "copying",
+      "died_after": "import in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "following",
+      "died_after": "advance in the map store",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "following",
+      "died_after": "status in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "following",
+      "died_after": "changes in cell-1",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 20,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "following",
+      "died_after": "import in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "advance in the map store",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 4,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "fence in cell-1",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1030,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "status in cell-2",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1030,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "changes in cell-1",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1030,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "import in cell-2",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1040,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "status in cell-1",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1041,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switching",
+      "died_after": "status in cell-2",
+      "outcome": "called off",
+      "customer_is_in": "cell-1",
+      "pause_ms": 1041,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switched",
+      "died_after": "switch in the map store",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 1041,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switched",
+      "died_after": "activate in cell-2",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "switched",
+      "died_after": "leave in cell-1",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    },
+    {
+      "journal": "cleaning",
+      "died_after": "advance in the map store",
+      "outcome": "went on",
+      "customer_is_in": "cell-2",
+      "pause_ms": 19,
+      "lost": 0,
+      "doubled": 0,
+      "refused": 0
+    }
+  ]
+}

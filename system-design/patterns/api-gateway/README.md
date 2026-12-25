@@ -963,6 +963,7 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 
 ## Further reading
 
+* Next lesson here: [Cell-based architecture](../../scalability/cell-based-architecture/README.md), a gateway kept thin because all cells share it, with a breaker per cell and a map that may be old.
 * A full system built on this: [Permission service](../../full-systems/permission-service/README.md), with a gateway that signs every call it forwards.
 * Chris Richardson, "Pattern: API Gateway / Backends for Frontends"
   (microservices.io).

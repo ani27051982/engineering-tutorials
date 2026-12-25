@@ -1,0 +1,121 @@
+{
+  "rows": [
+    {
+      "incident": "a request that crashes its server, sent again twice a second",
+      "cells": 1,
+      "servers_per_cell": 40,
+      "customers_hit": 998,
+      "customers_hit_pct": 99.8,
+      "failed_requests": 18062,
+      "requests": 120400,
+      "server_crashes": 174,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2210,
+      "p99_ms_elsewhere": 0
+    },
+    {
+      "incident": "a request that crashes its server, sent again twice a second",
+      "cells": 4,
+      "servers_per_cell": 10,
+      "customers_hit": 250,
+      "customers_hit_pct": 25,
+      "failed_requests": 10756,
+      "requests": 120400,
+      "server_crashes": 63,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2130,
+      "p99_ms_elsewhere": 232
+    },
+    {
+      "incident": "a request that crashes its server, sent again twice a second",
+      "cells": 10,
+      "servers_per_cell": 4,
+      "customers_hit": 97,
+      "customers_hit_pct": 9.7,
+      "failed_requests": 5051,
+      "requests": 120400,
+      "server_crashes": 28,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2090,
+      "p99_ms_elsewhere": 236
+    },
+    {
+      "incident": "a customer sends 1,500 requests/s, no limit",
+      "cells": 1,
+      "servers_per_cell": 40,
+      "customers_hit": 999,
+      "customers_hit_pct": 99.9,
+      "failed_requests": 27461,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2170,
+      "p99_ms_elsewhere": 0
+    },
+    {
+      "incident": "a customer sends 1,500 requests/s, no limit",
+      "cells": 4,
+      "servers_per_cell": 10,
+      "customers_hit": 250,
+      "customers_hit_pct": 25,
+      "failed_requests": 10258,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2130,
+      "p99_ms_elsewhere": 236
+    },
+    {
+      "incident": "a customer sends 1,500 requests/s, no limit",
+      "cells": 10,
+      "servers_per_cell": 4,
+      "customers_hit": 97,
+      "customers_hit_pct": 9.7,
+      "failed_requests": 4421,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 1,
+      "p99_ms_in_the_cell": 2090,
+      "p99_ms_elsewhere": 241
+    },
+    {
+      "incident": "the same, and the router lets 20/s through",
+      "cells": 1,
+      "servers_per_cell": 40,
+      "customers_hit": 0,
+      "customers_hit_pct": 0,
+      "failed_requests": 0,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 0,
+      "p99_ms_in_the_cell": 232,
+      "p99_ms_elsewhere": 0
+    },
+    {
+      "incident": "the same, and the router lets 20/s through",
+      "cells": 4,
+      "servers_per_cell": 10,
+      "customers_hit": 0,
+      "customers_hit_pct": 0,
+      "failed_requests": 0,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 0,
+      "p99_ms_in_the_cell": 236,
+      "p99_ms_elsewhere": 232
+    },
+    {
+      "incident": "the same, and the router lets 20/s through",
+      "cells": 10,
+      "servers_per_cell": 4,
+      "customers_hit": 0,
+      "customers_hit_pct": 0,
+      "failed_requests": 0,
+      "requests": 120400,
+      "server_crashes": 0,
+      "cells_hit": 0,
+      "p99_ms_in_the_cell": 299,
+      "p99_ms_elsewhere": 241
+    }
+  ]
+}

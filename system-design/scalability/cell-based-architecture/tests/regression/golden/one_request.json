@@ -1,0 +1,104 @@
+{
+  "map": {
+    "acme": {
+      "cell": "cell-1",
+      "epoch": 1
+    },
+    "globex": {
+      "cell": "cell-2",
+      "epoch": 1
+    }
+  },
+  "calls": [
+    {
+      "what": "an order",
+      "status": 201,
+      "answer": "{\"id\":\"acme-1\",\"item\":\"paper\",\"cents\":1200,\"confirmed\":false}",
+      "reached": [
+        {
+          "cell": "cell-1",
+          "customer": "acme",
+          "epoch": "1"
+        }
+      ]
+    },
+    {
+      "what": "the same order again, same key",
+      "status": 200,
+      "answer": "{\"id\":\"acme-1\",\"item\":\"paper\",\"cents\":1200,\"confirmed\":false}",
+      "reached": [
+        {
+          "cell": "cell-1",
+          "customer": "acme",
+          "epoch": "1"
+        }
+      ]
+    },
+    {
+      "what": "another order with that key",
+      "status": 422,
+      "answer": "key_reused",
+      "reached": [
+        {
+          "cell": "cell-1",
+          "customer": "acme",
+          "epoch": "1"
+        }
+      ]
+    },
+    {
+      "what": "a header that claims to be globex",
+      "status": 200,
+      "answer": "{\"orders\":1,\"cents\":1200,\"waiting\":1}",
+      "reached": [
+        {
+          "cell": "cell-1",
+          "customer": "acme",
+          "epoch": "1"
+        }
+      ]
+    },
+    {
+      "what": "a body that claims to be globex",
+      "status": 400,
+      "answer": "bad_request",
+      "reached": [
+        {
+          "cell": "cell-1",
+          "customer": "acme",
+          "epoch": "1"
+        }
+      ]
+    },
+    {
+      "what": "a login that has expired",
+      "status": 401,
+      "answer": "login",
+      "reached": []
+    },
+    {
+      "what": "a login with a changed name",
+      "status": 401,
+      "answer": "login",
+      "reached": []
+    },
+    {
+      "what": "a customer that is not in the map",
+      "status": 404,
+      "answer": "unknown_customer",
+      "reached": []
+    },
+    {
+      "what": "straight to a cell, without a router",
+      "status": 401,
+      "answer": "unsigned",
+      "reached": []
+    },
+    {
+      "what": "a recorded call, sent to the other cell",
+      "status": 401,
+      "answer": "unsigned",
+      "reached": []
+    }
+  ]
+}

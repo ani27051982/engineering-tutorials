@@ -1007,6 +1007,7 @@ time), and the real load run checks counts, not speed.
 
 ## Further reading
 
+* Next lesson here: [Cell-based architecture](../cell-based-architecture/README.md), moves a customer between two whole products behind a router, with a journal and one point of no return.
 * Martin Kleppmann, *Designing Data-Intensive Applications* (2017),
   chapter 6, "Partitioning", and chapter 8 on leases and fencing tokens.
 * DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) (SOSP 2007), section 6.2 on partitioning strategies.

@@ -854,6 +854,7 @@ not speed.
 
 ## Further reading
 
+* Next lesson here: [Cell-based architecture](../../scalability/cell-based-architecture/README.md), bulkheads taken further, with the whole product in each cell, a tested size, live moves and releases cell by cell.
 * Michael T. Nygard, *Release It!* (2nd edition, 2018): the chapters on
   stability patterns, where bulkheads and circuit breakers come from.
 * Netflix, [Hystrix wiki: How it works](https://github.com/Netflix/Hystrix/wiki/How-it-Works) (thread-pool and semaphore isolation).

@@ -1,0 +1,41 @@
+{
+  "cell_requests_per_second": 600,
+  "plans": [
+    {
+      "level": "1x",
+      "customers": 10000,
+      "peak_requests_per_second": 2400,
+      "cells": 4,
+      "servers_in_cells": 16,
+      "other_machines_in_cells": 12,
+      "routers": 3,
+      "map_mb": 0.6,
+      "customers_hit_by_one_cell_pct": 25,
+      "hours_for_a_release": 1.5
+    },
+    {
+      "level": "10x",
+      "customers": 100000,
+      "peak_requests_per_second": 24000,
+      "cells": 40,
+      "servers_in_cells": 160,
+      "other_machines_in_cells": 120,
+      "routers": 7,
+      "map_mb": 6,
+      "customers_hit_by_one_cell_pct": 2.5,
+      "hours_for_a_release": 3.5
+    },
+    {
+      "level": "100x",
+      "customers": 1000000,
+      "peak_requests_per_second": 240000,
+      "cells": 400,
+      "servers_in_cells": 1600,
+      "other_machines_in_cells": 1200,
+      "routers": 50,
+      "map_mb": 60,
+      "customers_hit_by_one_cell_pct": 0.25,
+      "hours_for_a_release": 5
+    }
+  ]
+}

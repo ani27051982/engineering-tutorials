@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1650" viewBox="0 0 1800 1650" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cell-based architecture: moves, sizes and releases">
+<title>Cell-based architecture: moves, sizes and releases</title>
+<rect x="0" y="0" width="1800" height="1650" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cell-based architecture: moves, sizes and releases</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/cell-based-architecture/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="140" width="1760" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">1. A busy customer moves to another cell while ordering (move.json)</text>
+<rect x="60" y="222" width="815.8" height="40" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="467.9" y="247.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. copy 10,000 orders and what comes in</text>
+<rect x="875.8" y="222" width="84.2" height="40" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="917.9" y="210" font-size="15" fill="#7c3aed" text-anchor="middle" xml:space="preserve">2. follow the log</text>
+<rect x="960" y="222" width="682.5" height="40" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1301.2" y="247.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. switch: 14 ms</text>
+<rect x="1642.5" y="222" width="97.5" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1691.2" y="247.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. clean</text>
+<polyline points="60,262 60,272" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="290" font-size="15" fill="#4b5563" xml:space="preserve">0 ms</text>
+<polyline points="875.8,262 875.8,272" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="879.8" y="290" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">141.4 ms</text>
+<polyline points="960,262 960,272" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="960" y="290" font-size="15" fill="#4b5563" xml:space="preserve">156: fenced</text>
+<polyline points="1545,262 1545,272" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1545" y="290" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">168: the map changes</text>
+<polyline points="1642.5,262 1642.5,272" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1642.5" y="290" font-size="15" fill="#4b5563" xml:space="preserve">170: open</text>
+<text x="60" y="316" font-size="15" fill="#4b5563" xml:space="preserve">The scale of the switch is stretched. In the red part the routers hold the customer's requests; before and after it, orders go through.</text>
+<text x="60" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">way to move</text>
+<text x="330" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">lost</text>
+<text x="490" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">doubled</text>
+<text x="650" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">never confirmed</text>
+<text x="860" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">two owners</text>
+<text x="1010" y="363" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">why</text>
+<text x="60" y="404" font-size="17" fill="#1f2937" xml:space="preserve">four steps</text>
+<rect x="330" y="384" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="347.6" y="404.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="490" y="384" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="507.6" y="404.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="650" y="384" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="667.6" y="404.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="860" y="384" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="877.6" y="404.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1010" y="403" font-size="16" fill="#4b5563" xml:space="preserve">fence, copy the rest, compare, change the map, open</text>
+<text x="60" y="446" font-size="17" fill="#1f2937" xml:space="preserve">copy, then switch</text>
+<rect x="330" y="426" width="46.3" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="353.1" y="446.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">83</text>
+<rect x="490" y="426" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="507.6" y="446.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="650" y="426" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="667.6" y="446.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="860" y="426" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="877.6" y="446.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1010" y="445" font-size="16" fill="#4b5563" xml:space="preserve">what was ordered after the backup is gone</text>
+<text x="60" y="488" font-size="17" fill="#1f2937" xml:space="preserve">no fence</text>
+<rect x="330" y="468" width="57.4" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="358.7" y="488.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">455</text>
+<rect x="490" y="468" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="507.6" y="488.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="650" y="468" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="667.6" y="488.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="860" y="468" width="35.1" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="877.6" y="488.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<text x="1010" y="487" font-size="16" fill="#4b5563" xml:space="preserve">both cells take orders for a second</text>
+<text x="60" y="530" font-size="17" fill="#1f2937" xml:space="preserve">keys left behind</text>
+<rect x="330" y="510" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="347.6" y="530.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="490" y="510" width="35.1" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="507.6" y="530.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="650" y="510" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="667.6" y="530.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="860" y="510" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="877.6" y="530.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1010" y="529" font-size="16" fill="#4b5563" xml:space="preserve">an order whose answer got lost is sent again</text>
+<text x="60" y="572" font-size="17" fill="#1f2937" xml:space="preserve">queue left behind</text>
+<rect x="330" y="552" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="347.6" y="572.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="490" y="552" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="507.6" y="572.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="650" y="552" width="35.1" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="667.6" y="572.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="860" y="552" width="35.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="877.6" y="572.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="1010" y="571" font-size="16" fill="#4b5563" xml:space="preserve">the jobs stay in the old cell</text>
+<text x="60" y="617" font-size="16" fill="#4b5563" xml:space="preserve">Slowest order of the customer: 8 ms before, 20 ms during the move. Slowest order of a neighbour in the same cell: 8 ms. Refused: 0.</text>
+<rect x="20" y="660" width="870" height="530" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. The mover dies: what the next one does (mover_crash.json)</text>
+<text x="50" y="726" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">journal says</text>
+<text x="235" y="726" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">died</text>
+<text x="330" y="726" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">next mover</text>
+<text x="505" y="726" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">customer in</text>
+<text x="650" y="726" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">longest wait of an order</text>
+<rect x="50" y="746" width="103.1" height="36" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="101.6" y="769.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">copying</text>
+<text x="235" y="768" font-size="16" fill="#1f2937" xml:space="preserve">5 times</text>
+<rect x="330" y="746" width="88.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="374.2" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">went on</text>
+<text x="505" y="769" font-size="17" fill="#1f2937" xml:space="preserve">cell 2</text>
+<rect x="650" y="750" width="3" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="661" y="767" font-size="15" fill="#4b5563" xml:space="preserve">20 ms</text>
+<rect x="50" y="810" width="116.2" height="36" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="108.1" y="833.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">following</text>
+<polyline points="70,782 70,800" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="70,810 63.5,795.4 76.5,795.4" fill="#646e7d"/>
+<text x="235" y="832" font-size="16" fill="#1f2937" xml:space="preserve">4 times</text>
+<rect x="330" y="810" width="88.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="374.2" y="831.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">went on</text>
+<text x="505" y="833" font-size="17" fill="#1f2937" xml:space="preserve">cell 2</text>
+<rect x="650" y="814" width="3" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="661" y="831" font-size="15" fill="#4b5563" xml:space="preserve">20 ms</text>
+<rect x="50" y="874" width="120.1" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="110" y="897.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">switching</text>
+<polyline points="70,846 70,864" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="70,874 63.5,859.4 76.5,859.4" fill="#646e7d"/>
+<text x="235" y="896" font-size="16" fill="#1f2937" xml:space="preserve">7 times</text>
+<rect x="330" y="874" width="97.4" height="32" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="378.7" y="895.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">called off</text>
+<text x="505" y="897" font-size="17" fill="#1f2937" xml:space="preserve">cell 1</text>
+<rect x="650" y="878" width="110" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="768" y="895" font-size="15" fill="#4b5563" xml:space="preserve">1,041 ms</text>
+<polyline points="40,930 870,930" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="455" y="955" font-size="16" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">the map changes here: the only point of no return</text>
+<rect x="50" y="978" width="113.7" height="36" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="106.8" y="1001.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">switched</text>
+<text x="235" y="1000" font-size="16" fill="#1f2937" xml:space="preserve">3 times</text>
+<rect x="330" y="978" width="88.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="374.2" y="999.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">went on</text>
+<text x="505" y="1001" font-size="17" fill="#1f2937" xml:space="preserve">cell 2</text>
+<rect x="650" y="982" width="110" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="768" y="999" font-size="15" fill="#4b5563" xml:space="preserve">1,041 ms</text>
+<rect x="50" y="1042" width="109.1" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="104.6" y="1065.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cleaning</text>
+<polyline points="70,1014 70,1032" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="70,1042 63.5,1027.4 76.5,1027.4" fill="#646e7d"/>
+<text x="235" y="1064" font-size="16" fill="#1f2937" xml:space="preserve">once</text>
+<rect x="330" y="1042" width="88.4" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="374.2" y="1063.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">went on</text>
+<text x="505" y="1065" font-size="17" fill="#1f2937" xml:space="preserve">cell 2</text>
+<rect x="650" y="1046" width="3" height="24" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="661" y="1063" font-size="15" fill="#4b5563" xml:space="preserve">19 ms</text>
+<text x="40" y="1125" font-size="16" fill="#4b5563" xml:space="preserve">20 deaths, one after each call of a move. Orders lost, doubled or refused: 0. The long waits are the</text>
+<text x="40" y="1147" font-size="16" fill="#4b5563" xml:space="preserve">lease of 1,000 ms: nobody may take over earlier. While the customer is fenced, going back is quicker</text>
+<text x="40" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">than going on.</text>
+<rect x="910" y="660" width="870" height="530" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. How big may a cell be? (cell_size.json)</text>
+<polyline points="990,1040 1740,1040" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="1043" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="990,965 1740,965" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="968" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">200</text>
+<polyline points="990,890 1740,890" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="893" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">400</text>
+<polyline points="990,815 1740,815" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="818" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">600</text>
+<polyline points="990,740 1740,740" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="982" y="743" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">800</text>
+<text x="1140" y="1061" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">200</text>
+<text x="1290" y="1061" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">400</text>
+<text x="1440" y="1061" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">600</text>
+<text x="1590" y="1061" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">800</text>
+<text x="1740" y="1061" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1,000</text>
+<text x="990" y="1083" font-size="14" fill="#4b5563" xml:space="preserve">requests per second sent to one cell</text>
+<text x="990" y="723" font-size="14" fill="#4b5563" xml:space="preserve">answered in time, per second</text>
+<polyline points="1477.5,740 1477.5,1040" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1469.5" y="998" font-size="15" fill="#059669" font-weight="bold" text-anchor="end" xml:space="preserve">maximum 650</text>
+<polyline points="1567.5,740 1567.5,1040" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="1575.5" y="1024" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">p99 goal 770</text>
+<polyline points="990,1040 1140,964.2 1290,889.2 1440,817.6 1515,779.4 1590,740.8 1665,851.8 1740,975.9" fill="none" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1140" cy="964.2" r="6" fill="#0d9488"/>
+<circle cx="1290" cy="889.2" r="6" fill="#0d9488"/>
+<circle cx="1440" cy="817.6" r="6" fill="#0d9488"/>
+<circle cx="1515" cy="779.4" r="6" fill="#0d9488"/>
+<circle cx="1590" cy="740.8" r="6" fill="#0d9488"/>
+<circle cx="1665" cy="851.8" r="6" fill="#dc2626"/>
+<text x="1653" y="859.8" font-size="15" fill="#dc2626" text-anchor="end" xml:space="preserve">43.8% fail</text>
+<circle cx="1740" cy="975.9" r="6" fill="#dc2626"/>
+<text x="1728" y="983.9" font-size="15" fill="#dc2626" text-anchor="end" xml:space="preserve">82.8% fail</text>
+<text x="930" y="1121" font-size="16" fill="#4b5563" xml:space="preserve">The largest load with a p99 of 150 ms or less is 770/s. With one server down it is 660/s, with a</text>
+<text x="930" y="1143" font-size="16" fill="#4b5563" xml:space="preserve">customer being copied out 700/s, with both 650/s. That last one is the size of the cell. Beyond the</text>
+<text x="930" y="1165" font-size="16" fill="#4b5563" xml:space="preserve">edge a cell does not slow down, it collapses.</text>
+<rect x="20" y="1210" width="1760" height="355" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="38" y="1238" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Three bad releases: share of the customers hit (release.json)</text>
+<text x="40" y="1274" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">fails at once</text>
+<text x="40" y="1306" font-size="15" fill="#1f2937" xml:space="preserve">one deployment</text>
+<rect x="230" y="1290" width="215.8" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="453.8" y="1307" font-size="15" fill="#4b5563" xml:space="preserve">89.9%</text>
+<text x="40" y="1344" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, all at once</text>
+<rect x="230" y="1328" width="211.2" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="449.2" y="1345" font-size="15" fill="#4b5563" xml:space="preserve">88%</text>
+<text x="40" y="1382" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, cell by cell</text>
+<rect x="230" y="1366" width="51.4" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="289.4" y="1383" font-size="15" fill="#4b5563" xml:space="preserve">21.4%</text>
+<text x="40" y="1420" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, all at once</text>
+<rect x="230" y="1404" width="216.5" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="454.5" y="1421" font-size="15" fill="#4b5563" xml:space="preserve">90.2%</text>
+<text x="40" y="1458" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, cell by cell</text>
+<rect x="230" y="1442" width="16.8" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="254.8" y="1459" font-size="15" fill="#4b5563" xml:space="preserve">7%</text>
+<text x="620" y="1274" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">fails after 20 minutes</text>
+<text x="620" y="1306" font-size="15" fill="#1f2937" xml:space="preserve">one deployment</text>
+<rect x="810" y="1290" width="215.5" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1033.5" y="1307" font-size="15" fill="#4b5563" xml:space="preserve">89.8%</text>
+<text x="620" y="1344" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, all at once</text>
+<rect x="810" y="1328" width="217" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1035" y="1345" font-size="15" fill="#4b5563" xml:space="preserve">90.4%</text>
+<text x="620" y="1382" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, cell by cell</text>
+<rect x="810" y="1366" width="54.2" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="872.2" y="1383" font-size="15" fill="#4b5563" xml:space="preserve">22.6%</text>
+<text x="620" y="1420" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, all at once</text>
+<rect x="810" y="1404" width="212.2" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1030.2" y="1421" font-size="15" fill="#4b5563" xml:space="preserve">88.4%</text>
+<text x="620" y="1458" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, cell by cell</text>
+<rect x="810" y="1442" width="18" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="836" y="1459" font-size="15" fill="#4b5563" xml:space="preserve">7.5%</text>
+<text x="1200" y="1274" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">fails for 5 customers</text>
+<text x="1200" y="1306" font-size="15" fill="#1f2937" xml:space="preserve">one deployment</text>
+<rect x="1390" y="1290" width="3" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1401" y="1307" font-size="15" fill="#4b5563" xml:space="preserve">0.5%</text>
+<text x="1200" y="1344" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, all at once</text>
+<rect x="1390" y="1328" width="3" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1401" y="1345" font-size="15" fill="#4b5563" xml:space="preserve">0.5%</text>
+<text x="1200" y="1382" font-size="15" fill="#1f2937" xml:space="preserve">4 cells, cell by cell</text>
+<rect x="1390" y="1366" width="3" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1401" y="1383" font-size="15" fill="#4b5563" xml:space="preserve">0.2%</text>
+<text x="1200" y="1420" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, all at once</text>
+<rect x="1390" y="1404" width="3" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1401" y="1421" font-size="15" fill="#4b5563" xml:space="preserve">0.5%</text>
+<text x="1200" y="1458" font-size="15" fill="#1f2937" xml:space="preserve">10 cells, cell by cell</text>
+<rect x="1390" y="1442" width="3" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1401" y="1459" font-size="15" fill="#4b5563" xml:space="preserve">0.1%</text>
+<text x="40" y="1509" font-size="16" fill="#4b5563" xml:space="preserve">All at once, ten cells are no better than one. A bug that waits for a fixed time hits every cell that has the release by then: with 10 cells and 10 minutes per wave 34.3% of the customers, with 30 minutes 7%. A</text>
+<text x="40" y="1531" font-size="16" fill="#4b5563" xml:space="preserve">good release then takes 2.5 hours instead of 0.83.</text>
+<rect x="20" y="1586" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1616" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1599" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">right / cell by cell</text>
+<rect x="367.7" y="1599" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="409.7" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">wrong / fenced / all at once</text>
+<rect x="685.5" y="1599" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="727.5" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">waiting, called off</text>
+<rect x="917.1" y="1599" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="959.1" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">copy</text>
+<rect x="1032.1" y="1599" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1074.1" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">follow</text>
+<rect x="1157.2" y="1599" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1199.2" y="1616" font-size="18" fill="#4b5563" xml:space="preserve">cell</text>
+</svg>

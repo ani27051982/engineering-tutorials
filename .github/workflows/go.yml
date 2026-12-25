@@ -24,6 +24,7 @@ on:
       - "system-design/messaging/back-pressure/**"
       - "system-design/scalability/sticky-sessions/**"
       - "system-design/scalability/load-shedding/**"
+      - "system-design/scalability/cell-based-architecture/**"
       - "system-design/full-systems/food-delivery/**"
       - "system-design/full-systems/collaborative-editing/**"
       - "system-design/full-systems/job-scheduler/**"
@@ -50,6 +51,7 @@ on:
       - "system-design/messaging/back-pressure/**"
       - "system-design/scalability/sticky-sessions/**"
       - "system-design/scalability/load-shedding/**"
+      - "system-design/scalability/cell-based-architecture/**"
       - "system-design/full-systems/food-delivery/**"
       - "system-design/full-systems/collaborative-editing/**"
       - "system-design/full-systems/job-scheduler/**"
@@ -87,6 +89,7 @@ jobs:
           - system-design/messaging/back-pressure
           - system-design/scalability/sticky-sessions
           - system-design/scalability/load-shedding
+          - system-design/scalability/cell-based-architecture
           - system-design/full-systems/food-delivery
           - system-design/full-systems/collaborative-editing
           - system-design/full-systems/job-scheduler
@@ -96,6 +99,8 @@ jobs:
           - project: system-design/caching-layers/cross-region-cache
             gate: 99
           - project: system-design/full-systems/permission-service
+            gate: 99
+          - project: system-design/scalability/cell-based-architecture
             gate: 99
     defaults:
       run:

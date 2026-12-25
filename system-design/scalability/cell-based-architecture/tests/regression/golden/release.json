@@ -1,0 +1,229 @@
+{
+  "rows": [
+    {
+      "release": "fails at once",
+      "cells": 1,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 899,
+      "customers_hit_pct": 89.9,
+      "customer_minutes_of_errors": 899,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 20.2% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails at once",
+      "cells": 4,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 880,
+      "customers_hit_pct": 88,
+      "customer_minutes_of_errors": 880,
+      "cells_that_got_it": 4,
+      "found_after_minutes": 1,
+      "why": "cell-01: 19.3% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails at once",
+      "cells": 4,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 214,
+      "customers_hit_pct": 21.4,
+      "customer_minutes_of_errors": 214,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 19.7% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails at once",
+      "cells": 10,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 902,
+      "customers_hit_pct": 90.2,
+      "customer_minutes_of_errors": 902,
+      "cells_that_got_it": 10,
+      "found_after_minutes": 1,
+      "why": "cell-01: 20.7% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails at once",
+      "cells": 10,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 70,
+      "customers_hit_pct": 7,
+      "customer_minutes_of_errors": 70,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 20.4% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails after 20 minutes",
+      "cells": 1,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 898,
+      "customers_hit_pct": 89.8,
+      "customer_minutes_of_errors": 898,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 21,
+      "why": "cell-01: 1.1% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails after 20 minutes",
+      "cells": 4,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 904,
+      "customers_hit_pct": 90.4,
+      "customer_minutes_of_errors": 904,
+      "cells_that_got_it": 4,
+      "found_after_minutes": 21,
+      "why": "cell-01: 1.1% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails after 20 minutes",
+      "cells": 4,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 226,
+      "customers_hit_pct": 22.6,
+      "customer_minutes_of_errors": 226,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 21,
+      "why": "cell-01: 1.1% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails after 20 minutes",
+      "cells": 10,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 884,
+      "customers_hit_pct": 88.4,
+      "customer_minutes_of_errors": 884,
+      "cells_that_got_it": 10,
+      "found_after_minutes": 21,
+      "why": "cell-01: 1.1% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails after 20 minutes",
+      "cells": 10,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 75,
+      "customers_hit_pct": 7.5,
+      "customer_minutes_of_errors": 75,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 21,
+      "why": "cell-01: 1.1% of requests fail, usual are 0.1%",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails for 5 customers",
+      "cells": 1,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 5,
+      "customers_hit_pct": 0.5,
+      "customer_minutes_of_errors": 5,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 5 of 1000 customers are cut off",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails for 5 customers",
+      "cells": 4,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 5,
+      "customers_hit_pct": 0.5,
+      "customer_minutes_of_errors": 5,
+      "cells_that_got_it": 4,
+      "found_after_minutes": 1,
+      "why": "cell-01: 2 of 248 customers are cut off",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails for 5 customers",
+      "cells": 4,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 2,
+      "customers_hit_pct": 0.2,
+      "customer_minutes_of_errors": 2,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 2 of 248 customers are cut off",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails for 5 customers",
+      "cells": 10,
+      "how": "all at once",
+      "bake_minutes": 30,
+      "customers_hit": 5,
+      "customers_hit_pct": 0.5,
+      "customer_minutes_of_errors": 5,
+      "cells_that_got_it": 10,
+      "found_after_minutes": 1,
+      "why": "cell-01: 1 of 81 customers are cut off",
+      "hours_until_everywhere": 0
+    },
+    {
+      "release": "fails for 5 customers",
+      "cells": 10,
+      "how": "cell by cell",
+      "bake_minutes": 30,
+      "customers_hit": 1,
+      "customers_hit_pct": 0.1,
+      "customer_minutes_of_errors": 1,
+      "cells_that_got_it": 1,
+      "found_after_minutes": 1,
+      "why": "cell-01: 1 of 81 customers are cut off",
+      "hours_until_everywhere": 0
+    }
+  ],
+  "bake_times_10_cells": [
+    {
+      "bake_minutes": 5,
+      "good_release_hours": 0.42,
+      "late_failure_customers_hit_pct": 7.5,
+      "clock_failure_cells_that_have_it": 10,
+      "clock_failure_customers_hit_pct": 90.8
+    },
+    {
+      "bake_minutes": 10,
+      "good_release_hours": 0.83,
+      "late_failure_customers_hit_pct": 7.5,
+      "clock_failure_cells_that_have_it": 4,
+      "clock_failure_customers_hit_pct": 34.3
+    },
+    {
+      "bake_minutes": 30,
+      "good_release_hours": 2.5,
+      "late_failure_customers_hit_pct": 7.5,
+      "clock_failure_cells_that_have_it": 1,
+      "clock_failure_customers_hit_pct": 7
+    },
+    {
+      "bake_minutes": 60,
+      "good_release_hours": 5,
+      "late_failure_customers_hit_pct": 7.5,
+      "clock_failure_cells_that_have_it": 1,
+      "clock_failure_customers_hit_pct": 7
+    }
+  ]
+}

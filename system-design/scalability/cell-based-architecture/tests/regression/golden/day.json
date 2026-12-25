@@ -1,0 +1,64 @@
+{
+  "config": {
+    "customers": 1000,
+    "mean_requests_per_second": 30,
+    "service_ms": 100,
+    "planned_busy_pct": 60,
+    "moves": 20,
+    "move_pause_ms": 50,
+    "seed": 11
+  },
+  "rows": [
+    {
+      "cells": 1,
+      "servers": 9,
+      "requests": 2590519,
+      "failed": 69213,
+      "failed_pct": 2.672,
+      "customers_with_a_failure": 1000,
+      "customers_with_a_failure_pct": 100,
+      "hit_by_the_release": 239,
+      "hit_by_the_crashing_request": 1000,
+      "hit_by_the_database_failure": 1000,
+      "release_taken_back_after_minutes": 1,
+      "requests_that_waited_for_a_move": 0,
+      "p50_ms": 70.6,
+      "p95_ms": 299,
+      "p99_ms": 463
+    },
+    {
+      "cells": 4,
+      "servers": 14,
+      "requests": 2590540,
+      "failed": 17558,
+      "failed_pct": 0.678,
+      "customers_with_a_failure": 499,
+      "customers_with_a_failure_pct": 49.9,
+      "hit_by_the_release": 49,
+      "hit_by_the_crashing_request": 251,
+      "hit_by_the_database_failure": 248,
+      "release_taken_back_after_minutes": 1,
+      "requests_that_waited_for_a_move": 0,
+      "p50_ms": 72,
+      "p95_ms": 305,
+      "p99_ms": 463
+    },
+    {
+      "cells": 10,
+      "servers": 20,
+      "requests": 2590295,
+      "failed": 6813,
+      "failed_pct": 0.263,
+      "customers_with_a_failure": 179,
+      "customers_with_a_failure_pct": 17.9,
+      "hit_by_the_release": 14,
+      "hit_by_the_crashing_request": 98,
+      "hit_by_the_database_failure": 81,
+      "release_taken_back_after_minutes": 1,
+      "requests_that_waited_for_a_move": 0,
+      "p50_ms": 73.4,
+      "p95_ms": 305,
+      "p99_ms": 472
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "config": {
+    "servers": 4,
+    "requests_at_once_per_server": 8,
+    "app_ms": 25,
+    "db_cores": 8,
+    "db_ms": 6,
+    "contention": 0.05,
+    "log_ms": 0.8,
+    "moves_pages": 0,
+    "move_page_ms": 20,
+    "seconds": 30,
+    "patience_ms": 1000,
+    "seed": 5
+  },
+  "goal_p99_ms": 150,
+  "points": [
+    {
+      "requests_per_second": 200,
+      "answered_per_second": 202,
+      "p50_ms": 25.2,
+      "p99_ms": 123,
+      "failed_pct": 0,
+      "db_busy_pct": 16
+    },
+    {
+      "requests_per_second": 400,
+      "answered_per_second": 402,
+      "p50_ms": 26.2,
+      "p99_ms": 120,
+      "failed_pct": 0,
+      "db_busy_pct": 34
+    },
+    {
+      "requests_per_second": 600,
+      "answered_per_second": 593,
+      "p50_ms": 26.7,
+      "p99_ms": 125,
+      "failed_pct": 0,
+      "db_busy_pct": 54
+    },
+    {
+      "requests_per_second": 700,
+      "answered_per_second": 695,
+      "p50_ms": 28.4,
+      "p99_ms": 125,
+      "failed_pct": 0,
+      "db_busy_pct": 67
+    },
+    {
+      "requests_per_second": 800,
+      "answered_per_second": 798,
+      "p50_ms": 46.6,
+      "p99_ms": 169,
+      "failed_pct": 0,
+      "db_busy_pct": 82
+    },
+    {
+      "requests_per_second": 900,
+      "answered_per_second": 502,
+      "p50_ms": 963,
+      "p99_ms": 1110,
+      "failed_pct": 43.8,
+      "db_busy_pct": 93
+    },
+    {
+      "requests_per_second": 1000,
+      "answered_per_second": 171,
+      "p50_ms": 1020,
+      "p99_ms": 1130,
+      "failed_pct": 82.8,
+      "db_busy_pct": 91
+    }
+  ],
+  "limits": [
+    {
+      "situation": "all is well",
+      "largest_rate": 770
+    },
+    {
+      "situation": "one of the 4 servers is down",
+      "largest_rate": 660
+    },
+    {
+      "situation": "a customer is being copied out",
+      "largest_rate": 700
+    },
+    {
+      "situation": "both",
+      "largest_rate": 650
+    }
+  ],
+  "maximum": 650,
+  "plan_for_requests_per_second": 6000,
+  "plans": [
+    {
+      "requests_per_second_per_cell": 650,
+      "cells": 10,
+      "servers": 40,
+      "machines": 30,
+      "machines_total": 70,
+      "customers_hit_by_one_cell_pct": 10,
+      "more_machines_than_the_largest_pct": 0
+    },
+    {
+      "requests_per_second_per_cell": 325,
+      "cells": 19,
+      "servers": 57,
+      "machines": 57,
+      "machines_total": 114,
+      "customers_hit_by_one_cell_pct": 5.3,
+      "more_machines_than_the_largest_pct": 63
+    },
+    {
+      "requests_per_second_per_cell": 163,
+      "cells": 37,
+      "servers": 74,
+      "machines": 111,
+      "machines_total": 185,
+      "customers_hit_by_one_cell_pct": 2.7,
+      "more_machines_than_the_largest_pct": 164
+    },
+    {
+      "requests_per_second_per_cell": 81,
+      "cells": 74,
+      "servers": 148,
+      "machines": 222,
+      "machines_total": 370,
+      "customers_hit_by_one_cell_pct": 1.4,
+      "more_machines_than_the_largest_pct": 429
+    }
+  ]
+}

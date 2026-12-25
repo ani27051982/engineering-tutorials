@@ -1,0 +1,119 @@
+{
+  "orders_before": 10000,
+  "orders_per_second": 676,
+  "timeline": [
+    {
+      "at_ms": 9,
+      "what": "1. copy: the target is ready",
+      "orders_acknowledged": 5,
+      "rows_copied": 0,
+      "gap": 0
+    },
+    {
+      "at_ms": 141.4,
+      "what": "2. follow: the snapshot is there",
+      "orders_acknowledged": 87,
+      "rows_copied": 10767,
+      "gap": 0
+    },
+    {
+      "at_ms": 145.7,
+      "what": "2. follow: next piece of the log",
+      "orders_acknowledged": 89,
+      "rows_copied": 10767,
+      "gap": 0
+    },
+    {
+      "at_ms": 150,
+      "what": "2. follow: next piece of the log",
+      "orders_acknowledged": 92,
+      "rows_copied": 10937,
+      "gap": 170
+    },
+    {
+      "at_ms": 156,
+      "what": "3. switch: the source is fenced",
+      "orders_acknowledged": 94,
+      "rows_copied": 10939,
+      "gap": 2
+    },
+    {
+      "at_ms": 168,
+      "what": "3. switch: the map has changed",
+      "orders_acknowledged": 95,
+      "rows_copied": 10942,
+      "gap": 3
+    },
+    {
+      "at_ms": 170,
+      "what": "3. switch: the target is open",
+      "orders_acknowledged": 95,
+      "rows_copied": 10942,
+      "gap": 3
+    },
+    {
+      "at_ms": 172,
+      "what": "4. clean: the source forwards",
+      "orders_acknowledged": 96,
+      "rows_copied": 10942,
+      "gap": 3
+    }
+  ],
+  "pause_ms": 14,
+  "slowest_order_before_ms": 8,
+  "slowest_order_during_ms": 20,
+  "slowest_order_of_the_neighbour_ms": 8,
+  "refused": 0,
+  "ways": [
+    {
+      "way": "four steps",
+      "pause_ms": 14,
+      "acknowledged": 12778,
+      "lost": 0,
+      "doubled": 0,
+      "never_confirmed": 0,
+      "confirmed_twice": 0,
+      "two_owners": 0
+    },
+    {
+      "way": "copy, then switch",
+      "pause_ms": 6,
+      "acknowledged": 12855,
+      "lost": 83,
+      "doubled": 0,
+      "never_confirmed": 0,
+      "confirmed_twice": 4,
+      "two_owners": 0
+    },
+    {
+      "way": "no fence",
+      "pause_ms": 0,
+      "acknowledged": 13354,
+      "lost": 455,
+      "doubled": 0,
+      "never_confirmed": 0,
+      "confirmed_twice": 14,
+      "two_owners": 1
+    },
+    {
+      "way": "keys left behind",
+      "pause_ms": 10,
+      "acknowledged": 12748,
+      "lost": 0,
+      "doubled": 7,
+      "never_confirmed": 0,
+      "confirmed_twice": 0,
+      "two_owners": 0
+    },
+    {
+      "way": "queue left behind",
+      "pause_ms": 10,
+      "acknowledged": 12773,
+      "lost": 0,
+      "doubled": 0,
+      "never_confirmed": 8,
+      "confirmed_twice": 0,
+      "two_owners": 0
+    }
+  ]
+}

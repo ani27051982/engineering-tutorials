@@ -1,0 +1,85 @@
+{
+  "rows": [
+    {
+      "minute": 10,
+      "event": "all is well",
+      "orders_ok": 6000,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "map store",
+      "result": ""
+    },
+    {
+      "minute": 30,
+      "event": "the map store has been away for 20 minutes",
+      "orders_ok": 11980,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "map store",
+      "result": ""
+    },
+    {
+      "minute": 30,
+      "event": "a new customer signs up",
+      "orders_ok": 0,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "map store",
+      "result": "waits: unreachable"
+    },
+    {
+      "minute": 30,
+      "event": "a customer is to be moved",
+      "orders_ok": 0,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "map store",
+      "result": "waits: unreachable"
+    },
+    {
+      "minute": 70,
+      "event": "router 1 was restarted, 40 minutes more",
+      "orders_ok": 23940,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "disk",
+      "result": "serves from its copy on disk"
+    },
+    {
+      "minute": 70,
+      "event": "the map store is back; the sign-up again",
+      "orders_ok": 100,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "disk",
+      "result": "works"
+    },
+    {
+      "minute": 70,
+      "event": "the move again",
+      "orders_ok": 0,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "disk",
+      "result": "works"
+    },
+    {
+      "minute": 70,
+      "event": "store away again; a router asks with a map from before the move",
+      "orders_ok": 0,
+      "refused": 0,
+      "map_version_of_router_1": 22,
+      "map_came_from": "disk",
+      "result": "status 200, the old cell said where"
+    },
+    {
+      "minute": 81,
+      "event": "ten minutes later",
+      "orders_ok": 6000,
+      "refused": 0,
+      "map_version_of_router_1": 24,
+      "map_came_from": "map store",
+      "result": "0 orders lost, 0 doubled"
+    }
+  ]
+}

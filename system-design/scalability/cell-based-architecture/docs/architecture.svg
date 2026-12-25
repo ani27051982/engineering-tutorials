@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1225" viewBox="0 0 1800 1225" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Cell-based architecture: a complete copy of the product for each group of customers">
+<title>Cell-based architecture: a complete copy of the product for each group of customers</title>
+<rect x="0" y="0" width="1800" height="1225" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cell-based architecture: a complete copy of the product for each group of customers</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/cell-based-architecture/ (Go, standard library). A failure hits the customers of one cell; a call with an old map is refused, never served.</text>
+<rect x="20" y="140" width="230" height="570" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="38" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
+<rect x="40" y="230" width="190" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="270.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">acme</text>
+<text x="135" y="296.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">key per order</text>
+<rect x="40" y="380" width="190" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="420.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">globex</text>
+<text x="135" y="446.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">key per order</text>
+<rect x="40" y="530" width="190" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="570.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">many more</text>
+<text x="135" y="596.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">key per order</text>
+<rect x="300" y="140" width="340" height="570" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="318" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Cell routers (any number)</text>
+<rect x="320" y="200" width="300" height="260" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="470" y="259.5" font-size="21" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router = API gateway</text>
+<text x="470" y="285.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">login token (HMAC, expiry)</text>
+<text x="470" y="311.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">customer from the token</text>
+<text x="470" y="337.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">rate limit per customer</text>
+<text x="470" y="363.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cell and epoch from the map</text>
+<text x="470" y="389.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">circuit breaker per cell</text>
+<text x="470" y="415.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">signs the call; no failover</text>
+<rect x="320" y="560" width="300" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="470" y="598" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Its own map</text>
+<text x="470" y="623" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in memory and on disk;</text>
+<text x="470" y="647" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bad or old maps are refused</text>
+<rect x="700" y="140" width="1080" height="570" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="718" y="168" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Cells: servers, worker and database each; no cell calls another one</text>
+<rect x="720" y="236" width="330" height="454" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="738" y="263" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Cell 1</text>
+<text x="738" y="282" font-size="15" fill="#4b5563" xml:space="preserve">acme and others</text>
+<rect x="740" y="310" width="290" height="80" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="885" y="345" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Servers</text>
+<text x="885" y="370" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">accept signed calls only</text>
+<rect x="740" y="450" width="290" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="885" y="486" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="885" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">owner + epoch, orders,</text>
+<text x="885" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency keys, queue;</text>
+<text x="885" y="559" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one commit log</text>
+<rect x="740" y="620" width="290" height="56" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="885" y="654" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker</text>
+<polyline points="885,400 885,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="885,450 878.5,435.4 891.5,435.4" fill="#646e7d"/>
+<polygon points="885,390 891.5,404.6 878.5,404.6" fill="#646e7d"/>
+<polyline points="885,610 885,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="885,580 891.5,594.6 878.5,594.6" fill="#646e7d"/>
+<polygon points="885,620 878.5,605.4 891.5,605.4" fill="#646e7d"/>
+<rect x="1075" y="236" width="330" height="454" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1093" y="263" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Cell 2</text>
+<text x="1093" y="282" font-size="15" fill="#4b5563" xml:space="preserve">globex and others</text>
+<rect x="1095" y="310" width="290" height="80" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1240" y="345" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Servers</text>
+<text x="1240" y="370" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">accept signed calls only</text>
+<rect x="1095" y="450" width="290" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1240" y="486" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="1240" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">owner + epoch, orders,</text>
+<text x="1240" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency keys, queue;</text>
+<text x="1240" y="559" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one commit log</text>
+<rect x="1095" y="620" width="290" height="56" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1240" y="654" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker</text>
+<polyline points="1240,400 1240,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,450 1233.5,435.4 1246.5,435.4" fill="#646e7d"/>
+<polygon points="1240,390 1246.5,404.6 1233.5,404.6" fill="#646e7d"/>
+<polyline points="1240,610 1240,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,580 1246.5,594.6 1233.5,594.6" fill="#646e7d"/>
+<polygon points="1240,620 1233.5,605.4 1246.5,605.4" fill="#646e7d"/>
+<rect x="1430" y="236" width="330" height="454" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1448" y="263" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">Cell n</text>
+<text x="1448" y="282" font-size="15" fill="#4b5563" xml:space="preserve">up to the tested size, no more</text>
+<rect x="1450" y="310" width="290" height="80" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1595" y="345" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Servers</text>
+<text x="1595" y="370" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">accept signed calls only</text>
+<rect x="1450" y="450" width="290" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1595" y="486" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
+<text x="1595" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">owner + epoch, orders,</text>
+<text x="1595" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency keys, queue;</text>
+<text x="1595" y="559" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one commit log</text>
+<rect x="1450" y="620" width="290" height="56" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1595" y="654" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Worker</text>
+<polyline points="1595,400 1595,440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1595,450 1588.5,435.4 1601.5,435.4" fill="#646e7d"/>
+<polygon points="1595,390 1601.5,404.6 1588.5,404.6" fill="#646e7d"/>
+<polyline points="1595,610 1595,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1595,580 1601.5,594.6 1588.5,594.6" fill="#646e7d"/>
+<polygon points="1595,620 1588.5,605.4 1601.5,605.4" fill="#646e7d"/>
+<rect x="300" y="790" width="1480" height="350" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="318" y="818" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve"></text>
+<text x="318" y="1120" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Control plane: changes things; customers who have a cell do not need it</text>
+<rect x="320" y="850" width="300" height="160" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="470" y="898.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Map store</text>
+<text x="470" y="925.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">customer -&gt; cell, epoch</text>
+<text x="470" y="951.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">journal of the moves;</text>
+<text x="470" y="977.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">both change in one commit</text>
+<rect x="720" y="850" width="290" height="160" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="865" y="898.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Placement</text>
+<text x="865" y="925.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">new customers: the cell</text>
+<text x="865" y="951.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">with the most room;</text>
+<text x="865" y="977.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">all full: a new cell</text>
+<rect x="1090" y="850" width="300" height="160" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1240" y="898.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Mover</text>
+<text x="1240" y="925.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">copy, follow, switch, clean;</text>
+<text x="1240" y="951.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">every command numbered;</text>
+<text x="1240" y="977.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">may die at any point</text>
+<rect x="1470" y="850" width="290" height="160" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1615" y="911" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Release controller</text>
+<text x="1615" y="937" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 cell, 1 more, 2, 4 ...;</text>
+<text x="1615" y="963" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">compares and takes back</text>
+<rect x="40" y="870" width="190" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="135" y="913.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator</text>
+<text x="135" y="939.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">signs up, moves,</text>
+<text x="135" y="963.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">releases</text>
+<polyline points="230,275 310,275" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,275 305.4,281.5 305.4,268.5" fill="#646e7d"/>
+<polyline points="230,425 264,425 264,330 310,330" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,330 305.4,336.5 305.4,323.5" fill="#646e7d"/>
+<polyline points="230,575 280,575 280,385 310,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="320,385 305.4,391.5 305.4,378.5" fill="#646e7d"/>
+<polyline points="470,470 470,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,560 463.5,545.4 476.5,545.4" fill="#646e7d"/>
+<polygon points="470,460 476.5,474.6 463.5,474.6" fill="#646e7d"/>
+<rect x="399.6" y="499" width="140.8" height="22" rx="6" fill="#ffffff"/>
+<text x="470" y="515" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">who lives where?</text>
+<polyline points="620,330 670,330 670,204 990,204 990,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,310 983.5,295.4 996.5,295.4" fill="#646e7d"/>
+<polyline points="620,330 670,330 670,204 1345,204 1345,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1345,310 1338.5,295.4 1351.5,295.4" fill="#646e7d"/>
+<polyline points="620,330 670,330 670,204 1700,204 1700,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1700,310 1693.5,295.4 1706.5,295.4" fill="#646e7d"/>
+<rect x="830.4" y="193" width="359.2" height="22" rx="6" fill="#ffffff"/>
+<text x="1010" y="209" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">signed call: customer, epoch, name of the cell</text>
+<polyline points="470,850 470,680" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="470,670 476.5,684.6 463.5,684.6" fill="#646e7d"/>
+<rect x="340.9" y="739" width="258.2" height="22" rx="6" fill="#ffffff"/>
+<text x="470" y="755" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">new map, signed, once a second</text>
+<polyline points="230,930 290,930" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="300,930 285.4,936.5 285.4,923.5" fill="#646e7d"/>
+<polyline points="710,930 630,930" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620,930 634.6,923.5 634.6,936.5" fill="#646e7d"/>
+<polygon points="720,930 705.4,936.5 705.4,923.5" fill="#646e7d"/>
+<rect x="639.9" y="894" width="60.2" height="22" rx="6" fill="#ffffff"/>
+<text x="670" y="910" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">places</text>
+<polyline points="790,850 790,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="790,690 796.5,704.6 783.5,704.6" fill="#646e7d"/>
+<rect x="761.4" y="739" width="57.2" height="22" rx="6" fill="#ffffff"/>
+<text x="790" y="755" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">opens</text>
+<polyline points="1150,840 1150,770 970,770 970,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="970,690 976.5,704.6 963.5,704.6" fill="#646e7d"/>
+<polygon points="1150,850 1143.5,835.4 1156.5,835.4" fill="#646e7d"/>
+<polyline points="1250,840 1250,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1250,690 1256.5,704.6 1243.5,704.6" fill="#646e7d"/>
+<polygon points="1250,850 1243.5,835.4 1256.5,835.4" fill="#646e7d"/>
+<rect x="1000.5" y="739" width="119" height="22" rx="6" fill="#ffffff"/>
+<text x="1060" y="755" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">copies, fences</text>
+<rect x="1191.9" y="739" width="116.2" height="22" rx="6" fill="#ffffff"/>
+<text x="1250" y="755" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">stages, opens</text>
+<polyline points="1240,1020 1240,1070 470,1070 470,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="470,1010 476.5,1024.6 463.5,1024.6" fill="#646e7d"/>
+<polygon points="1240,1010 1246.5,1024.6 1233.5,1024.6" fill="#646e7d"/>
+<rect x="560.8" y="1059" width="618.4" height="22" rx="6" fill="#ffffff"/>
+<text x="870" y="1075" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">writes each step into the journal; the change of the map is the point of no return</text>
+<polyline points="1600,840 1600,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1600,690 1606.5,704.6 1593.5,704.6" fill="#646e7d"/>
+<polygon points="1600,850 1593.5,835.4 1606.5,835.4" fill="#646e7d"/>
+<rect x="1513.2" y="739" width="173.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1600" y="755" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">deploys, reads health</text>
+<rect x="20" y="1161" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1191" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1174" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">edge</text>
+<rect x="257.5" y="1174" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="299.5" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">a cell</text>
+<rect x="377.2" y="1174" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="419.2" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">its data</text>
+<rect x="516.9" y="1174" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="558.9" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">who lives where</text>
+<rect x="733.9" y="1174" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="775.9" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">moves</text>
+<rect x="865.5" y="1174" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="907.5" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">placement, releases</text>
+<polyline points="1119.5,1185 1155.5,1185" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1165.5,1185 1150.9,1191.5 1150.9,1178.5" fill="#646e7d"/>
+<text x="1177.5" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1238.4,1185 1274.4,1185" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1284.4,1185 1269.8,1191.5 1269.8,1178.5" fill="#646e7d"/>
+<text x="1296.4" y="1191" font-size="18" fill="#4b5563" xml:space="preserve">polled</text>
+</svg>
