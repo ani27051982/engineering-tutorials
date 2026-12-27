@@ -172,16 +172,20 @@ def test_budget_does_not_charge_cache_hits() -> None:
     assert budget.spent_usd == spent and budget.calls == 1
 
 
-def test_budget_releases_the_reservation_of_a_failed_call() -> None:
+class Refused(Exception):
+    status_code = 400  # the attribute that the OpenAI and Anthropic SDK errors carry
+
+
+def test_budget_releases_the_reservation_of_a_refused_call() -> None:
     budget = CostBudget(limit_usd=0.11, prices={"m": Price(1.0, 1.0)}, max_output_tokens=100)
 
     def responder(messages, kwargs):  # type: ignore[no-untyped-def]
         if messages[-1].text == "bad":
-            raise ValueError("400")
+            raise Refused("bad request")
         return "ok"
 
     model = RuleChatModel(responder=responder, model_name="m", callbacks=[budget])
-    with pytest.raises(ValueError):
+    with pytest.raises(Refused):
         model.invoke("bad")
     assert model.invoke("good").text == "ok"
 

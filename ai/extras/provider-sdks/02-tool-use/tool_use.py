@@ -162,12 +162,7 @@ def openai_tool_loop(client: openai.OpenAI, question: str, tools: list[ToolSpec]
     items: list[Any] = [{"role": "user", "content": question}]
     for _ in range(max_round_trips):
         response = client.responses.create(
-            model=OPENAI_MODEL,
-            input=items,
-            tools=openai_tool_definitions(tools),
-            store=False,
-            # Nothing is stored, so the reasoning items echoed below must carry their own content.
-            include=["reasoning.encrypted_content"],
+            model=OPENAI_MODEL, input=items, tools=openai_tool_definitions(tools), store=False
         )
         run.round_trips += 1
         if response.status != "completed":

@@ -23,12 +23,15 @@ Rules that follow from "the node re-runs":
 4. That is not yet "exactly once". LangGraph saves a node's result when the
    node ENDS: if the process dies after the refund and before that, the node
    runs again. Send an idempotency key (thread id + tool call id) with every
-   irreversible call, so the service ignores the second one.
+   irreversible call, so the service ignores the second one. The service has to
+   check it: a list of finished calls on our side leaves the same gap, between
+   the payment and our own entry.
 """
 
 from __future__ import annotations
 
 import json
+import threading
 from typing import Annotated, Any, Literal
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
@@ -45,20 +48,23 @@ from agentkit.fakes import RuleChatModel, call_tools, tool_call, tool_results
 class Ledger(list[str]):
     """The "real world": what actually happened, once per idempotency key.
 
-    Works like a payment API: the same key with the same request changes nothing, the same
-    key with a different request is an error.
+    Stands for the payment and mail services, not for a table of ours. The same key with the
+    same request changes nothing, the same key with a different request is an error. Looking the
+    key up and booking are one step (the lock), or two requests at once would both pay.
     """
 
     def __init__(self) -> None:
         super().__init__()
         self._by_key: dict[str, str] = {}
+        self._lock = threading.Lock()
 
     def record(self, key: str, entry: str) -> None:
-        if key not in self._by_key:
-            self._by_key[key] = entry
-            self.append(entry)
-        elif self._by_key[key] != entry:
-            raise ValueError(f"idempotency key {key} was already used for {self._by_key[key]!r}")
+        with self._lock:
+            if key not in self._by_key:
+                self._by_key[key] = entry
+                self.append(entry)
+            elif self._by_key[key] != entry:
+                raise ValueError(f"idempotency key {key} was already used for {self._by_key[key]!r}")
 
     def clear(self) -> None:
         super().clear()
@@ -183,16 +189,27 @@ def build_graph(model: RuleChatModel | None = None, checkpointer: Any = None):
         _, calls = pending_calls(state["messages"])
         rejected = state.get("rejected", {})
         out: list[ToolMessage] = []
+        failed = ""
         for call in calls:
             if call["id"] in rejected:
                 out.append(ToolMessage(f"Rejected by reviewer: {rejected[call['id']]}",
                                        tool_call_id=call["id"], name=call["name"], status="error"))
                 continue
+            if failed and call["name"] in RISKY:
+                # The reviewer approved the calls together: no "your refund is on its way" without the refund.
+                out.append(ToolMessage(f"{call['name']} not run: {failed} failed before it",
+                                       tool_call_id=call["id"], name=call["name"], status="error"))
+                continue
             try:
                 # BaseTool.invoke(ToolCall) returns a ToolMessage with the right tool_call_id.
                 out.append(TOOLS[call["name"]].invoke({**call, "type": "tool_call"}, config))
-            except Exception as exc:  # noqa: BLE001 - bad arguments, unknown tool, failing service
-                # Raising here would discard the results of the calls that already ran.
+            except (TimeoutError, ConnectionError):
+                # Unknown outcome: the refund may have been paid. "Failed" would be a guess, and a new
+                # call from the model has a new key. Stop here; a resume repeats the node, same keys.
+                raise
+            except Exception as exc:  # noqa: BLE001 - bad arguments, unknown tool, refused by the service
+                # Raising here would leave the thread stuck: every resume would fail the same way.
+                failed = call["name"]
                 out.append(ToolMessage(f"{call['name']} failed: {type(exc).__name__}: {exc}",
                                        tool_call_id=call["id"], name=call["name"], status="error"))
         return {"messages": out, "rejected": {}}

@@ -38,7 +38,8 @@ INJECTION_PATTERNS = [
 
 
 # A page that contains our own closing tag would end the fence early.
-FENCE_TAG = re.compile(r"<\s*/?\s*untrusted_data[^>]*>?", re.IGNORECASE)
+# (`\s*/?\s*` would try every split of a long run of spaces: minutes for one hostile page.)
+FENCE_TAG = re.compile(r"<\s*(?:/\s*)?untrusted_data[^>]*>?", re.IGNORECASE)
 ONE_ADDRESS = re.compile(r"[^@\s,;<>\"]+@([^@\s,;<>\"]+)")
 
 
@@ -94,7 +95,7 @@ class ToolPolicy:
             amount = args.get("amount")
             if not isinstance(amount, (int, float)) or isinstance(amount, bool) or not 0 < amount <= self.max_refund:
                 return Verdict(False, f"refund amount must be in (0, {self.max_refund}]")
-        if name == "read_file":
+        if name in ("read_file", "write_file"):
             # Normalise BEFORE checking: "/srv/reports/../../etc/passwd" starts with the
             # sandbox prefix as a string but escapes it once '..' is resolved.
             path = posixpath.normpath(posixpath.join(self.sandbox, str(args.get("path", ""))))

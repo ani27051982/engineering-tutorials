@@ -31,17 +31,17 @@ you ask for it (`GOLDEN_UPDATE=1`, `-Dgolden.update=true` or `make golden`).
 
 | Project | Unit | Integration | Regression |
 |---|---|---|---|
-| agents | 114 | 10 | 34 |
+| agents | 114 | 10 | 40 |
 | mcp/python | 110 | 22 | 24 |
-| mcp/typescript | 60 | 19 | 23 |
-| mcp/java/mcp-sdk | 29 | 10 | 31 |
+| mcp/typescript | 60 | 19 | 25 |
+| mcp/java/mcp-sdk | 29 | 10 | 32 |
 | mcp/java/spring-ai-mcp | 8 | 6 | 5 |
-| langchain | 146 | 20 | 40 |
-| langchain4j | 84 | 28 | 46 |
+| langchain | 146 | 20 | 41 |
+| langchain4j | 85 | 28 | 46 |
 | extras/llamaindex | 56 | 19 | 15 |
 | extras/pydantic-ai | 48 | 11 | 18 |
-| extras/provider-sdks | 53 | 9 | 23 |
-| **Total** | **708** | **154** | **259** |
+| extras/provider-sdks | 53 | 9 | 24 |
+| **Total** | **709** | **154** | **270** |
 
 The [AI workflow](../.github/workflows/ai.yml) runs all of them on every change under `ai/`, with
 a `pgvector/pgvector:pg16` service for the pgvector tests. Locally those tests skip unless

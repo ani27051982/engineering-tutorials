@@ -27,7 +27,7 @@ Everything runs offline: no API keys, no model provider. Models are deterministi
 | [06-mcp-with-agent](mcp-sdk/src/main/java/com/tutorials/mcp/lesson06_mcpwithagent/README.md) | A minimal agent loop over MCP tools: errors as observations, approval of writes, step budget | `AgentLoopTest`, `StdioTransportTest`, `DemoOutputGoldenTest` |
 | [spring-ai-mcp](spring-ai-mcp/README.md) | The catalogue with Spring AI 2.1: annotated server, MCP client tools in `ChatClient`, read-only tool filter, framework gotchas | `CatalogueMcpToolsTest`, `FakeLibrarianChatModelTest`, `SpringMcpEndToEndTest`, `SpringContractGoldenTest`, `SpringDemoGoldenTest` |
 
-Test counts: `mcp-sdk` 29 unit, 10 integration, 31 regression (7 of them in `NamedBugsTest`, one per
+Test counts: `mcp-sdk` 29 unit, 10 integration, 32 regression (8 of them in `NamedBugsTest`, one per
 mistake these lessons once had); `spring-ai-mcp` 8 unit, 6 integration, 5 regression.
 
 ## Versions

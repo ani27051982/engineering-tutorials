@@ -145,6 +145,10 @@ async def test_the_verifier_never_raises_whatever_the_token_holds() -> None:
     for bad in (raw.split(".")[0] + ".\u00e9", _signed(idp, no_client), _signed(idp, good | {"aud": ["a", "b"]})):
         assert await verifier.verify_token(bad) is None
     assert verifier.rejected == ["bad signature", "bad claims", "bad claims"]
+    # Claims of the wrong type raised too: the expiry was read outside the try block, and a list has no split().
+    for bad in ([1], good | {"exp": "soon"}, good | {"exp": None}, good | {"exp": float("inf")}, good | {"scope": [READ]}):
+        assert await verifier.verify_token(_signed(idp, bad)) is None
+    assert verifier.rejected[3:] == ["bad claims"] * 5
 
 
 @pytest.mark.anyio

@@ -12,7 +12,9 @@ Post-hoc dashboards tell you what you spent yesterday. A budget handler stops a 
   reply can still cost more than was reserved.
 * ``on_llm_end`` replaces the reservation by the real cost from ``usage_metadata`` (cache hits
   cost nothing). A reply without usage is booked at the reserved amount: unknown is not free.
-* ``on_llm_error`` gives the reservation back.
+* ``on_llm_error`` gives the reservation back only when the provider refused the request (a 4xx
+  ``status_code``). After a timeout or a broken stream the reply may exist and be billed, so the
+  reservation is booked. Given back, a loop of timeouts would never reach the limit.
 * ``raise_error = True`` is essential. By default LangChain logs and *swallows* exceptions
   raised inside callbacks, so a budget handler without it never stops anything.
 
@@ -101,4 +103,6 @@ class CostBudget(BaseCallbackHandler):
 
     def on_llm_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
         with self._lock:
-            self._reserved.pop(run_id, None)
+            cost, _ = self._reserved.pop(run_id, (0.0, None))
+            if not 400 <= (getattr(error, "status_code", None) or 0) < 500:
+                self.spent_usd += cost

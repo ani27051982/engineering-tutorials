@@ -172,6 +172,18 @@ def test_openai_batch_that_ran_out_of_time_threw_away_paid_results(router, opena
     assert outcome.succeeded == {"ticket-0001": "billing", "ticket-0002": "outage"} and set(outcome.errored) == {"ticket-0003"}
 
 
+def test_unicode_line_separator_in_an_answer_broke_the_whole_batch(router, openai_client):
+    """JSON allows a raw U+2028 inside a string, and ``str.splitlines()`` splits there. One such
+    answer raised JSONDecodeError and no result of the batch was returned."""
+    lines = [json.loads(x) for x in recording_jsonl("openai_batch_output").splitlines()]
+    body = next(x for x in lines if x["custom_id"] == "ticket-0001")["response"]["body"]
+    next(i for i in body["output"] if i["type"] == "message")["content"][0]["text"] = "bill\u2028ing"
+    output = "\n".join(json.dumps(x, ensure_ascii=False) for x in lines).encode()
+    _openai_batch(router, recording("openai_batch_completed"), output)
+    outcome = batches_retries.openai_run_batch(openai_client, batches_retries.openai_batch_jsonl(TICKETS))
+    assert outcome.succeeded == {"ticket-0001": "bill\u2028ing", "ticket-0002": "outage"}
+
+
 def test_openai_request_without_a_line_in_either_file_is_reported(router, openai_client):
     """A cancelled batch can end with no files at all; its tickets must not just disappear."""
     final = recording("openai_batch_completed") | {"status": "cancelled", "output_file_id": None, "error_file_id": None}
@@ -205,13 +217,17 @@ def test_reordered_schema_keys_looked_like_the_same_cache_prefix():
     assert prompt_caching.cacheable_prefix_fingerprint(a, "anthropic") != prompt_caching.cacheable_prefix_fingerprint(b, "anthropic")
 
 
-def test_stateless_openai_loop_did_not_ask_for_reusable_reasoning(router, openai_client):
-    """With ``store=False`` the reasoning items the loop echoes back only work if the first
-    request asked for their encrypted content."""
+def test_reasoning_items_go_back_with_their_encrypted_content(router, openai_client):
+    """With ``store=False`` nothing is kept on the server. The API puts ``encrypted_content`` in every
+    reasoning item by default; a loop that echoes only the function calls loses the reasoning."""
+    reasoning = {"type": "reasoning", "id": "rs_1", "summary": [], "encrypted_content": "gAAAA-opaque"}
+    first = recording("openai_tool_call_turn1")
+    first["output"].insert(0, reasoning)
     route = router.post(f"{OPENAI_BASE_URL}/responses")
-    route.side_effect = [respx.MockResponse(200, json=recording(f"openai_tool_call_turn{i}")) for i in (1, 2)]
+    route.side_effect = [respx.MockResponse(200, json=r) for r in (first, recording("openai_tool_call_turn2"))]
     tool_use.openai_tool_loop(openai_client, "q", [tool_use.WEATHER_TOOL])
-    assert [json.loads(c.request.content)["include"] for c in route.calls] == [["reasoning.encrypted_content"]] * 2
+    echoed = json.loads(route.calls[1].request.content)["input"][1]
+    assert {k: echoed[k] for k in reasoning} == reasoning
 
 
 @pytest.mark.parametrize(("seconds", "anthropic_waits", "openai_calls"), [("120", [120.0], 2), ("121", [121.0], 1)])

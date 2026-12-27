@@ -111,9 +111,6 @@
   ],
   "openai": [
     {
-      "include": [
-        "reasoning.encrypted_content"
-      ],
       "input": [
         {
           "content": "Weather in Paris and Atlantis?",
@@ -145,9 +142,6 @@
       ]
     },
     {
-      "include": [
-        "reasoning.encrypted_content"
-      ],
       "input": [
         {
           "content": "Weather in Paris and Atlantis?",

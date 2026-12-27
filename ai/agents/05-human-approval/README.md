@@ -31,7 +31,8 @@ decision, and it doubles as an audit trail.
   the transcript shows what actually ran); `reject` (the tool is skipped and the
   model receives an error tool message with the reason).
 - `run_tools` does the irreversible work, after every decision is in. Each call sends an
-  idempotency key (thread id plus tool call id), and a failing tool becomes an error result.
+  idempotency key (thread id plus tool call id). A failing tool becomes an error result, and the
+  risky calls after it in the same turn are not run: no "your refund is on its way" without a refund.
 - `RISKY` is every tool that is not listed in `READ_ONLY`, so a new tool asks first until
   somebody decides that it is harmless.
 - `prebuilt.py` shows the same gate with `HumanInTheLoopMiddleware` on a
@@ -46,7 +47,13 @@ decision, and it doubles as an audit trail.
 - **A later node is not "exactly once".** LangGraph saves a node's result when the node
   ends. If the process dies after the refund and before the email, resuming runs the node
   again, and so does replaying an older checkpoint (lesson 04). The idempotency key makes
-  the second refund a no-op (`test_bug_05_a_crash_between_two_tools_refunded_twice`).
+  the second refund a no-op (`test_bug_05_a_crash_between_two_tools_refunded_twice`). The service
+  that pays must check the key, as payment APIs do. A list of finished refunds in your own
+  database leaves the same gap: the process can die between the payment and your entry.
+- **A timeout is not a failure.** The refund may have been paid. If the model were told "failed", it
+  would ask again with a new tool call id, so a new key, and the customer could be paid twice.
+  `run_tools` lets a `TimeoutError` or `ConnectionError` out instead: `graph.invoke(None, same_config)`
+  repeats the node with the same keys.
 - **Several interrupts in one node are matched by order.** Do not make their number
   or order depend on time, randomness or a fresh API read.
 - **Interrupts need a checkpointer** and the same `thread_id` to resume.

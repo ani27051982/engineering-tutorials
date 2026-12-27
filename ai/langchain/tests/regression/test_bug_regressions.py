@@ -259,6 +259,26 @@ def test_bug_parallel_calls_all_fitted_into_the_same_budget() -> None:
     assert budget.spent_usd <= budget.limit_usd
 
 
+def test_bug_timeouts_and_broken_streams_were_free() -> None:
+    # The reservation was given back after every error. A timeout does not say that nothing was
+    # written or billed, and a loop of timeouts never reached the limit.
+    logging.getLogger("langchain_core.callbacks.manager").setLevel(logging.CRITICAL)
+
+    def times_out(messages: Any, kwargs: Any) -> str:
+        raise TimeoutError("read timed out")
+
+    budget = CostBudget(limit_usd=0.25, prices={"m": Price(1.0, 1.0)}, max_output_tokens=100)
+    model = RuleChatModel(responder=times_out, model_name="m", callbacks=[budget])
+    results = model.batch(["q"] * 5, return_exceptions=True)
+    assert [type(r) for r in results].count(BudgetExceeded) == 3 and model.calls == 2
+
+    budget = CostBudget(limit_usd=1.0, prices={"m": Price(1.0, 1.0)}, max_output_tokens=100)
+    stream = RuleChatModel(responder=lambda m, k: "one two three", model_name="m", callbacks=[budget]).stream("q")
+    next(stream)
+    stream.close()  # type: ignore[attr-defined]
+    assert budget.spent_usd == pytest.approx(0.101)
+
+
 def test_bug_reply_without_usage_was_free() -> None:
     # Some providers send no usage with a streamed reply. Unknown cost was booked as zero.
     budget = CostBudget(limit_usd=1.0, prices={"m": Price(1.0, 1.0)}, max_output_tokens=100)

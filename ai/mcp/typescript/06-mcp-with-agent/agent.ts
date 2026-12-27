@@ -7,6 +7,7 @@
 // Author: Animesh Kumar Dubey
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { McpError, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js';
+import { classifyFailure } from '../02-client/library-client.js';
 import type { ChatMessage, ChatModel, ToolSpec } from './fake-model.js';
 
 export interface AgentStep {
@@ -41,9 +42,9 @@ export async function discoverTools(client: Client, maxPages = 20): Promise<Tool
     const result = await client.listTools(cursor ? { cursor } : undefined);
     tools.push(...result.tools);
     cursor = result.nextCursor;
-    if (!cursor) break;
+    if (!cursor) return tools;
   }
-  return tools;
+  throw new Error(`tools/list did not finish after ${maxPages} pages`);
 }
 
 export function toToolSpec(tool: Tool): ToolSpec {
@@ -87,6 +88,10 @@ export async function runAgent(options: AgentOptions): Promise<AgentRun> {
       } catch (err) {
         // Protocol errors and timeouts go back to the model too; the loop decides, not an exception.
         content = err instanceof McpError ? `MCP error ${err.code}: ${err.message}` : String(err);
+        // No answer is not a failure: the server may have reserved the book before the timeout.
+        if (['timeout', 'transport'].includes(classifyFailure(err))) {
+          content += ' The tool may still have run: check before you call it again.';
+        }
       }
     }
     steps.push({ tool: turn.name, arguments: turn.arguments, isError, result: content });

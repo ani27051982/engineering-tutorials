@@ -1,6 +1,7 @@
 package mcpserver;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -38,15 +40,28 @@ public final class TinyMcpServer {
     }
 
     public static void main(String[] args) throws Exception {
-        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        serve(new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)),
+                new PrintStream(System.out, true, StandardCharsets.UTF_8));
+    }
+
+    /** Answers one message per line until the input ends. A broken line is answered, not fatal. */
+    static void serve(BufferedReader in, PrintStream out) throws IOException {
         System.err.println("tiny-shop-mcp: started");
         String line;
         while ((line = in.readLine()) != null) {
             if (line.isBlank()) {
                 continue;
             }
-            JsonNode message = JSON.readTree(line);
+            JsonNode message;
+            try {
+                message = JSON.readTree(line);
+            } catch (JsonProcessingException e) {
+                // JSON-RPC 2.0: a parse error has id null, because the id could not be read.
+                ObjectNode response = JSON.createObjectNode().put("jsonrpc", "2.0").putNull("id");
+                error(response, -32700, "Parse error");
+                out.println(JSON.writeValueAsString(response));
+                continue;
+            }
             if (!message.has("id") || message.get("id").isNull()) {
                 continue; // a notification, such as notifications/initialized: no answer
             }

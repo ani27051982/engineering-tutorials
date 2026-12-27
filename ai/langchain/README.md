@@ -34,8 +34,8 @@ live in [`../agents`](../agents). This section stays on LangChain itself.
 | [08-testing-chains](08-testing-chains/README.md) | Choosing a fake model, asserting run trees through callbacks, golden files with an explicit update flag, prompt snapshots, a small offline evaluation with a quality floor | `unit/test_08_testing_chains.py` (15) / `integration/test_pipeline.py` / golden demo + evaluation report |
 
 Test counts: **146 unit**, **20 integration** (9 lesson-chaining tests in `test_pipeline.py`,
-11 Postgres tests in `test_pgvector.py`), **40 regression** (8 golden demo outputs, golden
-prompts, golden evaluation report, a determinism check, 29 named bug regressions).
+11 Postgres tests in `test_pgvector.py`), **41 regression** (8 golden demo outputs, golden
+prompts, golden evaluation report, a determinism check, 30 named bug regressions).
 
 ## Versions
 

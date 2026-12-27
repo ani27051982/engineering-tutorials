@@ -52,7 +52,8 @@ runaway:    Order A-1002 is PACKING, total 42.00 USD. (after 3 invocations, cap 
 `DefaultMcpClient` pins `protocolVersion("2025-11-25")` and disables the background health check;
 `McpToolProvider` exposes `stock_level` and `shipping_quote` (optionally filtered by name).
 `TinyMcpServer` answers `initialize`, `ping`, `tools/list` and `tools/call` with newline-delimited
-JSON-RPC and logs only to stderr. The integration test also puts MCP tools inside an agentic
+JSON-RPC and logs only to stderr. A line that is not JSON gets a parse error (`-32700`, `id` null)
+and the server goes on: one broken message must not end the process for its client. The integration test also puts MCP tools inside an agentic
 sequence (`McpStdioIntegrationTest.mcpToolsInsideAnAgenticSequence`).
 
 ## Gotchas

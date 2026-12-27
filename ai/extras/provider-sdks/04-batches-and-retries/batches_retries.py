@@ -166,7 +166,8 @@ def openai_run_batch(
     for file_id in (batch.output_file_id, batch.error_file_id):
         if not file_id:
             continue
-        for raw in client.files.content(file_id).text.splitlines():
+        # Bytes, not text: str.splitlines() also splits at U+2028, which JSON allows inside a string.
+        for raw in client.files.content(file_id).content.splitlines():
             line = json.loads(raw)
             response = line.get("response") or {}
             body = response.get("body") or {}

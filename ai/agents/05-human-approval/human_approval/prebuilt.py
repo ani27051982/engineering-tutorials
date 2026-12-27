@@ -18,13 +18,13 @@ from langchain.agents.middleware import HumanInTheLoopMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agentkit.fakes import RuleChatModel
-from human_approval.approval import TOOLS, support_policy
+from human_approval.approval import RISKY, TOOLS, support_policy
 
 
 def build_prebuilt_agent(model: RuleChatModel | None = None):
     return create_agent(
         model or RuleChatModel(policy=support_policy, name_tag="support"),
         list(TOOLS.values()),
-        middleware=[HumanInTheLoopMiddleware(interrupt_on={"issue_refund": True, "send_email": True})],
+        middleware=[HumanInTheLoopMiddleware(interrupt_on=dict.fromkeys(RISKY, True))],
         checkpointer=InMemorySaver(),  # interrupts need a checkpointer
     )

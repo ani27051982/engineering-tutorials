@@ -63,7 +63,7 @@ Suites are selected by **tag**, not by folder: every top-level `describe` starts
 `--test-name-pattern`. A suite that does not match is skipped together with its hooks, so no
 server or child process starts for it. (The runner also counts each skipped file as one passing
 entry, so its totals are a little higher than the real number of tests: 60 unit, 19 integration,
-23 regression.)
+25 regression.)
 
 CI needs only Node 22: `npm ci`, then `make typecheck test run-all` in this folder. No services,
 no environment variables, no apt packages.

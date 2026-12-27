@@ -36,7 +36,8 @@ block to a `tool_call` turn. The loop does not change.
 
 - **Least privilege beats prompting.** With a reader token (lesson 05) the agent cannot reserve,
   because the tool is never offered. A system prompt saying "do not reserve" would not hold.
-- **Always bound the loop** (`maxSteps`) and each tool call (`toolTimeoutMs`).
+- **Always bound the loop** (`maxSteps`) and each tool call (`toolTimeoutMs`). A timeout does not say
+  that the tool failed: the text tells the model to check before it repeats a write.
 - **Feed errors back, do not throw.** A model that sees "ALREADY_RESERVED" can choose another book.
 - **Tool results are untrusted input to the model.** A poisoned result can carry instructions
   (lesson 05); keep side-effecting tools behind a policy or a human.

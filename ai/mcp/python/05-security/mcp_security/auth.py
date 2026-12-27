@@ -87,13 +87,10 @@ class HmacTokenVerifier(TokenVerifier):
             return self._reject("bad signature")
         try:
             claims = json.loads(_unb64(body))
-        except ValueError:
-            return self._reject("bad claims")
-        if claims.get("iss") != self.issuer.issuer:
-            return self._reject("wrong issuer")
-        if int(claims.get("exp", 0)) + self.leeway_seconds < self.clock():
-            return self._reject("expired")
-        try:
+            if claims.get("iss") != self.issuer.issuer:
+                return self._reject("wrong issuer")
+            if int(claims.get("exp", 0)) + self.leeway_seconds < self.clock():
+                return self._reject("expired")
             return AccessToken(
                 token=token,
                 client_id=claims["client_id"],
@@ -106,7 +103,7 @@ class HmacTokenVerifier(TokenVerifier):
                 subject=claims.get("sub"),
                 claims={"iss": claims["iss"]},
             )
-        except (KeyError, ValueError):  # signed, but not the claims we expect
+        except (KeyError, ValueError, TypeError, AttributeError, OverflowError):  # signed, but not the claims we expect
             return self._reject("bad claims")
 
     def _reject(self, reason: str) -> None:

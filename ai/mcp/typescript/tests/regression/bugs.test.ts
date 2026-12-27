@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
 import {
   ElicitRequestSchema,
@@ -30,6 +31,8 @@ import { DEMO_TOKENS, FakeTokenVerifier } from '../../05-security/auth.js';
 import { rawInitialize } from '../../05-security/demo.js';
 import { startSecureHttpServer } from '../../05-security/secure-http.js';
 import { fingerprint, scanTool } from '../../05-security/tool-poisoning.js';
+import { discoverTools, runAgent } from '../../06-mcp-with-agent/agent.js';
+import type { ChatModel } from '../../06-mcp-with-agent/fake-model.js';
 import { createBatchingPair } from '../support/batching-transport.js';
 
 const NOISY = fileURLToPath(new URL('../support/noisy-stdio-server.ts', import.meta.url));
@@ -204,6 +207,38 @@ describe('[regression] named bugs', () => {
     } finally {
       await close();
     }
+  });
+
+  it('the agent does not present a timed-out write as a tool that failed', async () => {
+    // The model read "MCP error -32001: Request timed out" and nothing else, so repeating the write
+    // looked safe. The server here reserves first and then never answers.
+    let reserved = 0;
+    const server = new McpServer({ name: 'slow', version: '1' });
+    server.registerTool('reserve_book', { inputSchema: {} }, async () => {
+      reserved += 1;
+      return new Promise<never>(() => {});
+    });
+    const { client, close } = await linkInMemory(server);
+    const model: ChatModel = {
+      next: async (messages) =>
+        messages.length === 1
+          ? { type: 'tool_call', id: 'c1', name: 'reserve_book', arguments: {} }
+          : { type: 'final', text: 'done' }
+    };
+    try {
+      const run = await runAgent({ client, model, task: 'reserve it', toolTimeoutMs: 200 });
+      assert.equal(reserved, 1);
+      assert.equal(run.steps[0]?.isError, true);
+      assert.match(run.steps[0]?.result ?? '', /timed out.*may still have run: check before you call it again/);
+    } finally {
+      await close();
+    }
+  });
+
+  it('the agent reports an endless tool list instead of working with part of it', async () => {
+    // discoverTools() stopped after maxPages and returned what it had, without a word.
+    const endless = { listTools: async () => ({ tools: [], nextCursor: 'again' }) } as unknown as Client;
+    await assert.rejects(discoverTools(endless), /tools\/list did not finish after 20 pages/);
   });
 
   it('the scanner reads every text of a tool definition, and pins cover the title', () => {

@@ -69,11 +69,16 @@ public final class ToolPoisoningScanner {
             }
             check(tool.name(), "description", tool.description(), findings);
             check(tool.name(), "title", tool.title(), findings);
+            if (tool.annotations() != null) {
+                check(tool.name(), "annotations title", tool.annotations().title(), findings);
+            }
             if (tool.inputSchema() != null) {
                 tool.inputSchema().forEach((key, value) -> {
                     if (key.equals("properties") && value instanceof Map<?, ?> props) {
-                        props.forEach((param, schema) -> checkAll(tool.name(), "parameter '" + param + "'",
-                                Map.of(param, schema), findings));
+                        props.forEach((param, schema) -> {
+                            check(tool.name(), "parameter '" + param + "'", String.valueOf(param), findings);
+                            checkAll(tool.name(), "parameter '" + param + "'", schema, findings);
+                        });
                     } else {
                         checkAll(tool.name(), "input schema", value, findings);
                     }

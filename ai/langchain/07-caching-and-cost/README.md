@@ -40,8 +40,10 @@ second) without sleeping. This is a test technique only.
 `CostBudget.on_chat_model_start` prices the input plus `max_output_tokens` of output for the
 model named in the invocation params, and reserves that amount or raises `BudgetExceeded`.
 `on_llm_end` replaces the reservation by the real cost from `usage_metadata` and skips cache
-hits; `on_llm_error` gives it back. An unknown model name fails closed, and a reply without
-usage costs what was reserved.
+hits. `on_llm_error` gives it back when the provider refused the request (a 4xx `status_code`)
+and books it otherwise: after a timeout or a broken stream the provider may have written the reply
+and may bill it. An unknown model name fails closed, and a reply without usage costs what was
+reserved.
 
 ## Gotchas
 
