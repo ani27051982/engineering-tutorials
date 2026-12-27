@@ -9,7 +9,7 @@ idempotency keys and the virtual-clock load test).
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import (EDGE, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone)
+from render_diagrams import (PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone)
 
 PATTERN = "messaging/exactly-once"
 
@@ -38,58 +38,87 @@ def _bar(c: Canvas, x, y, w, h, kind, label=None, size=13):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1090, "Exactly-once processing: a payment's path and the four places a duplicate is stopped",
+    red, blue, teal = (PAL[k][0] for k in ("red", "blue", "teal"))
+    c = Canvas(1190, "Exactly-once processing: a payment's path and the four places a duplicate is stopped",
                "messaging/exactly-once/ (Rust, standard library). Delivery is at least once everywhere; each "
                "numbered check turns a redelivery into a no-op.")
-    cl = box(c, 30, 200, 250, 340, "Clients", ["retry on timeout,", "resubmit from", "another device"], "gray",
-             title_size=20, line_size=16)
-    api = box(c, 290, 180, 620, 360, "HTTP API", ["server.rs, pipeline.rs", "(1) Idempotency-Key:", "same key -> stored answer,",
-                                                  "other body -> 409"], "blue", title_size=20, line_size=16)
-    zone(c, 660, 140, 1170, 650, "Log broker (broker.rs), acks=all", "teal")
-    pay = box(c, 690, 190, 1140, 330, "topic payments, 4 partitions",
-              ["(2) per partition: pid -> epoch,", "next sequence, last 5 batches:", "dup = no-op, gap = refused"],
-              "teal", title_size=18, line_size=16)
-    ent = box(c, 690, 370, 1140, 500, "topic entries",
+    cl = box(c, 30, 190, 260, 330, "Clients", ["retry on timeout,", "resubmit from", "another device"], "gray",
+             title_size=20, line_size=17)
+    api = box(c, 350, 190, 640, 390, "HTTP API", ["server.rs, pipeline.rs", "(1) Idempotency-Key:", "same key: stored answer,",
+                                                  "other body: 409"], "blue", title_size=20, line_size=17)
+    mt = box(c, 350, 480, 640, 620, "/metrics, JSON logs", ["duplicates caught per layer,", "ledger minus card = 0, lag,",
+                                                            "request_id on each line"], "gray", title_size=19, line_size=17)
+    c.rect(30, 440, 260, 1040, 14, PAL["red"][1], red, 2.5)
+    c.text_c(145, 470, "A NEW message", 19, bold=True)
+    for y, texts in ((504, ("No broker feature", "covers a client that", "resubmits a payment", "as a new message:",
+                            "it gets a new", "sequence number.")),
+                     (714, ("(1) stops it if the", "Idempotency-Key", "is the same.")),
+                     (892, ("(3) stops it under", "any key. Both use the", "payment id, not a", "producer sequence."))):
+        for i, t in enumerate(texts):
+            c.text_c(145, y + i * 26, t, 17)
+    zone(c, 750, 140, 1190, 640, "Log broker (broker.rs), acks=all", "teal")
+    pay = box(c, 775, 184, 1165, 384, "topic payments, 4 partitions",
+              ["(2) per partition: pid to epoch,", "next sequence, last 5 batches:", "dup = no-op, gap = refused.",
+               "Failover: the new leader rebuilds", "this table from its log"],
+              "teal", title_size=19, line_size=17)
+    ent = box(c, 860, 464, 1165, 616, "topic entries",
               ["commit / abort markers,", "last stable offset (LSO),", "aborted-transaction index"], "teal",
-              title_size=18, line_size=16)
-    box(c, 690, 540, 1140, 620, "failover: the new leader rebuilds", ["the producer table from its log"], "gray", title_size=16, line_size=15)
-    co = box(c, 660, 700, 1170, 860, "Transaction coordinator (txn.rs)",
-             ["InitProducerId: epoch + 1 fences the zombie", "PrepareCommit (decision logged)", "-> markers -> CompleteCommit"],
-             "purple", title_size=19, line_size=16)
-    pr = box(c, 1220, 180, 1770, 340, "Processor (read-process-write)",
-             ["reads payments (read_committed), writes entries", "and its input offset in ONE transaction",
-              "(the simulation, sim.rs)"], "purple", title_size=19, line_size=16)
-    zone(c, 1220, 390, 1770, 860, "Ledger sink group (group.rs, ledger.rs)", "green")
-    s0 = box(c, 1250, 440, 1490, 540, "sink-0", ["partitions 0, 1"], "green", title_size=18, line_size=16)
-    s1 = box(c, 1510, 440, 1740, 540, "sink-1", ["partitions 2, 3"], "green", title_size=18, line_size=16)
-    db = box(c, 1250, 590, 1740, 760, "Ledger DB, one shard per partition",
-             ["(3) inbox row + ledger entry", "in one local transaction;", "the shard moves with its partition"],
-             "green", title_size=18, line_size=16)
-    c.text(1310, 785, "reads read_committed: aborted data", 15, color=QUIET)
-    c.text(1310, 807, "is never applied", 15, color=QUIET)
-    card = box(c, 290, 700, 620, 860, "Card API (external.rs)",
-               ["(4) idempotency key =", "payment id: a retried", "charge is replayed"], "amber", title_size=19, line_size=16)
-    mt = box(c, 30, 900, 620, 1000, "GET /metrics, JSON logs with request_id",
-             ["duplicates caught per layer, ledger minus card = 0, lag"], "gray", title_size=17, line_size=15)
-    box(c, 660, 900, 1770, 1000, "Not covered by any broker feature: a client that resubmits a payment as a NEW message",
-        ["only (1) and (3) catch it, because they are keyed by the payment id, not by a producer sequence"], "red",
-        title_size=17, line_size=15)
+              title_size=19, line_size=17)
+    pr = box(c, 1330, 184, 1770, 344, "Processor (read-process-write)",
+             ["reads payments (read_committed), writes", "entries and its input offset in ONE", "transaction (the simulation, sim.rs)"],
+             "purple", title_size=19, line_size=17)
+    co = box(c, 1330, 464, 1770, 616, "Transaction coordinator (txn.rs)",
+             ["InitProducerId: epoch + 1 fences a zombie", "PrepareCommit (decision logged),", "then markers, then CompleteCommit"],
+             "purple", title_size=19, line_size=17)
+    zone(c, 750, 720, 1190, 1070, "Ledger sink group (group.rs, ledger.rs)", "green", size=18)
+    s0 = box(c, 775, 770, 955, 860, "sink-0", ["partitions 0, 1"], "green", title_size=19, line_size=17)
+    s1 = box(c, 985, 770, 1165, 860, "sink-1", ["partitions 2, 3"], "green", title_size=19, line_size=17)
+    db = box(c, 775, 920, 1165, 1045, "Ledger DB, a shard per partition",
+             ["(3) inbox row + ledger entry in one", "local transaction; the shard moves", "with its partition"],
+             "green", title_size=19, line_size=17)
+    card = box(c, 350, 730, 640, 890, "Card API (external.rs)",
+               ["(4) idempotency key =", "payment id: a retried", "charge is replayed"], "amber", title_size=19, line_size=17)
 
-    c.arrow([(cl.x1, cl.cy), (api.x0, cl.cy)])
-    c.arrow([(api.x1, 260), (pay.x0, 260)], "pid, seq", at=(640, 230), label_size=15)
-    c.arrow([(pay.x1, 260), (pr.x0, 260)])
-    c.arrow([(pr.cx, pr.y1), (pr.cx, 365), (1150, 365), (1150, 435), (ent.x1, 435)])
-    c.arrow([(pr.x0 + 40, pr.y1), (pr.x0 + 40, 380), (1200, 380), (1200, 780), (co.x1, 780)], dash=True)
-    c.arrow([(co.cx, co.y0), (co.cx, 640)], dash=True)
-    c.text(co.cx + 12, 660, "markers", 15, color=QUIET)
-    c.arrow([(ent.x1, 470), (1190, 470), (1190, 560), (1235, 560), (1235, s0.cy), (s0.x0, s0.cy)])
+    c.arrow([(cl.x1, 260), (api.x0, 260)])
+    c.text_c(305, 242, "pay", 17, color=QUIET)
+    c.arrow([(api.x1, 260), (pay.x0, 260)])
+    c.text_c(695, 242, "pid, seq", 17, color=QUIET)
+    c.arrow([(api.cx, api.y1), (api.cx, mt.y0)], color=teal, dash=True)
+    c.text(api.cx + 12, 425, "exposes, logs", 17, color=teal)
+    c.arrow([(pay.x1, 240), (pr.x0, 240)])
+    c.text_c(1260, 222, "read", 17, color=QUIET)
+    c.arrow([(pr.x0, 310), (1240, 310), (1240, 490), (ent.x1, 490)])
+    c.text(1252, 384, "entries + input offset, one txn", 17, color=QUIET)
+    c.arrow([(1660, pr.y1), (1660, co.y0)], dash=True)
+    c.text(1672, 394, "begin, end", 17, color=QUIET)
+    c.arrow([(co.x0, 560), (ent.x1, 560)], dash=True)
+    c.text_c(1260, 542, "markers", 17, color=QUIET)
+    c.arrow([(1012, ent.y1), (1012, 720)])
+    c.text(1024, 670, "read_committed", 17, color=QUIET)
+    c.arrow([(815, pay.y1), (815, 720)], color=blue)
     c.arrow([(s0.cx, s0.y1), (s0.cx, db.y0)])
     c.arrow([(s1.cx, s1.y1), (s1.cx, db.y0)])
-    c.arrow([(1280, db.y1), (1280, 880), (640, 880), (640, card.cy), (card.x1, card.cy)])
-    _para(c, 300, 420, "The HTTP service runs API -> payments -> ledger sink -> card in one process (port "
-                       "18128). The simulation adds the transactional processor and the entries topic.", 320, 15)
-    legend(c, [("blue", "API"), ("teal", "broker"), ("purple", "transactions"), ("green", "consumer + state"),
-               ("amber", "side effect"), ("arrow", "data"), ("dash", "control")])
+    c.text_c(970, 890, "apply once", 17, color=QUIET)
+    c.arrow([(750, 815), (card.x1, 815)])
+    c.text_c(695, 797, "charge", 17, color=QUIET)
+    c.arrow([(cl.cx, cl.y1), (cl.cx, 440)], color=red, dash=True)
+    c.text(cl.cx + 12, 376, "resubmit", 17, color=red)
+    c.arrow([(260, 740), (305, 740), (305, 350), (api.x0, 350)], color=red, dash=True)
+    c.arrow([(260, 980), (db.x0, 980)], color=red, dash=True)
+    c.text_c(500, 962, "same payment id: skipped", 17, color=red)
+
+    y = 726
+    for title, text in (("The HTTP service (blue line)", "runs API, payments, ledger sink and card in one process on port 18128. The "
+                         "sink reads payments directly."),
+                        ("The simulation (sim.rs)", "adds the transactional processor and the entries topic between payments and the "
+                         "sink."),
+                        ("In both", "the sink reads with read_committed, so aborted data is never applied. It charges the card, then "
+                         "commits the inbox row and the ledger entry, then its offset.")):
+        c.text(1250, y, title, 18, bold=True)
+        y = _para(c, 1250, y + 28, text, 510, 17) + 18
+    legend(c, [("gray", "client, metrics"), ("blue", "API"), ("teal", "broker"), ("purple", "transactions"), ("green", "consumer + state"),
+               ("amber", "side effect"), ("red", "what no broker stops"), ("arrow", "data"), ("arrow-blue", "HTTP service: no processor"), ("dash", "control"),
+               ("dash-teal", "metrics and logs"), ("dash-red", "resubmitted payment")])
     return c
 
 

@@ -12,7 +12,7 @@ Author: Animesh Kumar Dubey
 
 import math
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "full-systems/collaborative-editing"
 
@@ -51,72 +51,95 @@ def _count(x):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1110, "Collaborative editing: one owner per document, an op log, a relay for viewers",
+    c = Canvas(1430, "Collaborative editing: one owner per document, an op log, a relay for viewers",
                "full-systems/collaborative-editing/ (Go, standard library). Editors send operations to the document's "
                "owner, which orders them; viewers read a cached view.")
-    zone(c, 20, 130, 330, 820, "Clients", "gray")
-    ed = box(c, 40, 180, 310, 400, "Editor (OT client)", ["applies own edit at once", "1 op in flight, rest buffered",
+    zone(c, 20, 130, 330, 1080, "Clients", "gray")
+    vw = box(c, 40, 180, 310, 340, "Viewer", ["read-only role", "long-polls the view", "one text per tick,",
+                                              "never each op"], "green", title_size=20, line_size=17)
+    ed = box(c, 40, 410, 310, 660, "Editor (OT client)", ["applies own edit at once", "1 op in flight, rest buffered",
                                                           "transforms remote ops", "undo stack per user",
-                                                          "cursor: 100 ms throttle"], "blue", title_size=19, line_size=15)
-    cr = box(c, 40, 430, 310, 580, "Editor (CRDT mode)", ["RGA replica, unique IDs", "no central order needed",
-                                                          "works peer to peer"], "teal", title_size=19, line_size=15)
-    vw = box(c, 40, 610, 310, 790, "Viewer", ["read-only role", "long-polls the view", "one text per tick,",
-                                              "never each op"], "gray", title_size=19, line_size=15)
+                                                          "cursor: 100 ms throttle"], "blue", title_size=20, line_size=17)
+    cr = box(c, 40, 830, 310, 1060, "Editor (CRDT mode)", ["RGA replica, unique IDs", "no central order needed",
+                                                          "works peer to peer"], "teal", title_size=20, line_size=17)
 
-    gw = box(c, 380, 180, 640, 580, "API / router", ["X-User, X-Request-Id", "route by document id:", "lease holder, else",
-                                                     "rendezvous hash", "+ pins (rebalance)", "503 + Retry-After", "during failover",
-                                                     "JSON log per request"], "amber", title_size=19, line_size=15)
-    zone(c, 690, 130, 1240, 600, "Document servers (node.go, document.go)", "blue")
-    n1 = box(c, 715, 180, 1215, 400, "n1: owner of 'welcome' (lease epoch 3)",
-             ["role check on EVERY op (viewer, commenter, editor)", "dedupe (client, seq), transform past newer revisions",
-              "append to the log, THEN acknowledge", "broadcast batch every 50 ms (ops + cursors)",
-              "snapshot every N revs, compact the log"], "blue", title_size=18, line_size=15)
-    box(c, 715, 430, 950, 580, "n2", ["owns other docs", "takes over 'welcome'", "when its lease expires"], "blue",
-        title_size=18, line_size=15)
-    box(c, 980, 430, 1215, 580, "n3", ["owns other docs", "hot doc: alone here", "after rebalancing"], "blue",
-        title_size=18, line_size=15)
+    rl = box(c, 640, 180, 1270, 310, "Relay tier (viewer cache)", ["owner publishes the text once per tick",
+                                                                   "10,000 viewers read here, not the owner",
+                                                                   "keeps serving during failover"], "green",
+             title_size=20, line_size=17)
 
-    zone(c, 1290, 130, 1780, 820, "Durable state (store.go, lease.go)", "purple")
-    lg = box(c, 1310, 180, 1760, 340, "Op log + snapshots", ["append only if rev = last + 1", "and lease epoch >= newest seen",
-                                                           "(fencing: a paused old owner is refused)",
-                                                           "load = newest snapshot + tail"], "purple", title_size=19,
-             line_size=15)
-    ls = box(c, 1310, 370, 1760, 490, "Lease table", ["one owner per document, 2 s TTL", "renewed every tick; new owner",
-                                                       "only after expiry, epoch + 1"], "purple", title_size=19,
-             line_size=15)
-    acl = box(c, 1310, 520, 1760, 620, "ACL store", ["roles per document; owner shares", "change invalidates role caches"],
-              "purple", title_size=19, line_size=15)
-    rl = box(c, 1310, 650, 1760, 790, "Relay tier (viewer cache)", ["owner publishes the text once per tick",
-                                                                    "10,000 viewers read here, not the owner",
-                                                                    "keeps serving during failover"], "green",
-             title_size=19, line_size=15)
+    gw = box(c, 490, 420, 740, 1080, "API / router", ["X-User, X-Request-Id", "", "routes an op by", "document id:",
+                                                      "lease holder, else", "rendezvous hash", "+ pins (rebalance)", "",
+                                                      "relays CRDT ops", "without ordering them", "",
+                                                      "503 + Retry-After", "during failover", "", "JSON log per request"],
+             "amber", title_size=20, line_size=17)
+    zone(c, 840, 390, 1290, 1080, "Document servers (node.go, document.go)", "blue", size=17)
+    n1 = box(c, 865, 435, 1265, 720, "n1: owns 'welcome' (lease epoch 3)",
+             ["role check on EVERY op", "(viewer, commenter, editor)", "dedupe (client, seq),", "transform past newer revisions",
+              "append to the log, THEN acknowledge", "broadcast batch every 50 ms", "(ops + cursors)",
+              "snapshot every N revs, compact the log"], "blue", title_size=18, line_size=17)
+    n2 = box(c, 865, 785, 1265, 905, "n2", ["owns other docs", "takes over 'welcome'", "when its lease expires"], "blue",
+             title_size=20, line_size=17)
+    n3 = box(c, 865, 940, 1265, 1060, "n3", ["owns other docs", "hot doc: alone here", "after rebalancing"], "blue",
+             title_size=20, line_size=17)
 
-    c.arrow([(ed.x1, 250), (gw.x0, 250)], "POST ops", at=(345, 228), label_size=14)
-    c.arrow([(gw.x0, 330), (ed.x1, 330)], "SSE / long-poll", at=(345, 352), label_size=14)
-    c.arrow([(cr.x1, 505), (gw.x0, 505)], "/crdt relay", at=(345, 483), label_size=14)
-    c.arrow([(gw.x1, 290), (n1.x0, 290)])
-    c.arrow([(n1.x1, 250), (lg.x0, 250)], "append", at=(1252, 228), label_size=14)
-    c.arrow([(n1.x1, 330), (1250, 330), (1250, 430), (ls.x0, 430)], "renew", at=(1250, 395), label_size=14)
-    c.arrow([(n1.x1, 380), (1275, 380), (1275, 570), (acl.x0, 570)], dash=True)
-    c.text(1150, 612, "owners", 14, color=QUIET)
-    c.arrow([(1140, 600), (1140, 720), (rl.x0, 720)], "publish view", at=(1215, 700), label_size=14)
-    c.arrow([(rl.x0, 760), (vw.x1, 760)], "GET /view (long-poll)", at=(800, 760), label_size=14)
-    c.arrow([(832, n1.y1), (832, 430)], dash=True)
-    c.text(845, 405, "takeover", 14, color=QUIET, bg=WHITE)
+    zone(c, 1410, 130, 1780, 1080, "Durable state (store.go, lease.go)", "purple", size=17)
+    lg = box(c, 1430, 180, 1760, 450, "Op log + snapshots", ["append only if rev = last + 1", "and lease epoch >= newest",
+                                                             "seen (fencing: a paused", "old owner is refused)", "",
+                                                             "load = newest snapshot", "+ tail"], "purple",
+             title_size=20, line_size=17)
+    ls = box(c, 1430, 500, 1760, 740, "Lease table", ["one owner per document,", "2 s TTL, renewed every tick",
+                                                      "new owner only after", "expiry, epoch + 1"], "purple",
+             title_size=20, line_size=17)
+    acl = box(c, 1430, 790, 1760, 1060, "ACL store", ["roles per document", "set by the document's owner", "a change invalidates",
+                                                     "the role caches"], "purple", title_size=20, line_size=17)
 
-    zone(c, 20, 850, 900, 1030, "Observability", "green")
-    box(c, 40, 895, 470, 1015, "GET /metrics", ["ops by outcome, op latency,", "failovers, presence coalesced,",
-                                                "docs open per node, node up"], "green", title_size=18, line_size=15)
-    box(c, 490, 895, 880, 1015, "JSON request log", ["request id, route, doc,", "user, node, status, ms"], "green",
-        title_size=18, line_size=15)
-    zone(c, 930, 850, 1780, 1030, "Admin (drives the failure drills)", "red")
-    box(c, 950, 895, 1360, 1015, "POST /admin/crash, /restart", ["memory lost; lease left", "to expire, then failover"],
-        "red", title_size=17, line_size=15)
-    box(c, 1380, 895, 1760, 1015, "POST /admin/move", ["planned handover: flush,", "snapshot, release lease"], "red",
-        title_size=17, line_size=15)
-    legend(c, [("blue", "OT path"), ("teal", "CRDT path"), ("amber", "router"), ("purple", "durable state"),
-               ("green", "viewers / observability"), ("red", "failure drills"), ("arrow", "request / data"),
-               ("dash", "control")])
+    c.arrow([(vw.x1, 245), (rl.x0, 245)], "GET /view (long-poll)", at=(475, 245))
+    c.arrow([(ed.x1, 500), (gw.x0, 500)])
+    c.text_c(410, 480, "POST ops", 18, color=QUIET)
+    c.arrow([(gw.x0, 560), (ed.x1, 560)])
+    c.text_c(410, 580, "SSE / long-poll", 18, color=QUIET)
+    c.arrow([(cr.x1, 945), (gw.x0, 945)], both=True)
+    c.text_c(410, 925, "/crdt relay", 18, color=QUIET)
+    c.arrow([(gw.x1, 580), (n1.x0, 580)])
+    c.text_c(790, 560, "by doc", 18, color=QUIET)
+    c.arrow([(gw.x1, n2.cy), (n2.x0, n2.cy)])
+    c.arrow([(gw.x1, n3.cy), (n3.x0, n3.cy)])
+    c.arrow([(1100, 390), (1100, rl.y1)])
+    c.text(1112, 340, "publish view", 18, color=QUIET)
+    c.arrow([(990, n1.y1), (990, n2.y0)], dash=True)
+    c.text(1006, 741, "takeover, epoch + 1", 18, color=QUIET)
+    c.arrow([(n1.x1, 510), (1312, 510), (1312, 370), (lg.x0, 370)])
+    c.text_c(1358, 350, "append", 17, color=QUIET)
+    c.arrow([(n1.x1, 600), (ls.x0, 600)])
+    c.text_c(1350, 580, "renew", 17, color=QUIET)
+    c.arrow([(n1.x1, 690), (1340, 690), (1340, 920), (acl.x0, 920)], dash=True)
+    c.text_c(1376, 940, "role?", 17, color=QUIET)
+
+    zone(c, 20, 1140, 820, 1310, "Observability", "amber")
+    mt = box(c, 40, 1185, 545, 1290, "GET /metrics", ["ops by outcome, op latency, failovers, presence",
+                                                      "coalesced, docs open per node, node up"], "amber",
+             title_size=20, line_size=17)
+    jl = box(c, 565, 1185, 800, 1290, "JSON request log", ["request id, route, doc,", "user, node, status, ms"], "amber",
+             title_size=20, line_size=17)
+    c.arrow([(525, gw.y1), (525, mt.y0)])
+    c.text(538, 1100, "exposes", 18, color=QUIET)
+    c.arrow([(690, gw.y1), (690, jl.y0)])
+    c.text(703, 1100, "logs", 18, color=QUIET)
+    red = PAL["red"][0]
+    zone(c, 850, 1140, 1780, 1310, "Admin (failure drills)", "red")
+    cs = box(c, 870, 1185, 1200, 1290, "POST /admin/crash, /restart", ["memory lost; lease left", "to expire, then failover"],
+             "red", title_size=18, line_size=17)
+    mv = box(c, 1220, 1185, 1760, 1290, "POST /admin/move", ["planned handover: flush, snapshot, release lease;",
+                                                             "the new owner loads snapshot + tail"], "red",
+             title_size=18, line_size=17)
+    c.arrow([(1125, cs.y0), (1125, 1080)], color=red)
+    c.text(1112, 1100, "stop / start a node", 18, color=QUIET, anchor="r")
+    c.arrow([(1255, mv.y0), (1255, 1080)], color=red)
+    c.text(1268, 1100, "hand a document over", 18, color=QUIET)
+    legend(c, [("gray", "clients"), ("blue", "OT path"), ("teal", "CRDT path"), ("green", "viewer path"),
+               ("amber", "router, its metrics and logs"), ("purple", "durable state"), ("red", "failure drills"),
+               ("arrow", "request / data"), ("dash", "control"), ("arrow-red", "admin action")])
     return c
 
 

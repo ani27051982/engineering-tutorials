@@ -167,9 +167,11 @@ flowchart LR
   G --> API
   U --> API
   API --> WR
+  WR -- admitted --> O
   API --> O
   API --> C
-  API --> R
+  API --> DG
+  DG --> R
   O --> SL
   O --> C
   O --> P
@@ -178,12 +180,13 @@ flowchart LR
   O --> PG
   O --> OR
   C --> CK
+  C -- CartAbandoned --> BUS
   PG --> PA
   PG -.fallback.-> PB
   OR -- relay --> BUS
   BUS --> F
   BUS --> IX
-  F --> PG
+  F -- capture --> PG
 ```
 
 ### High-level design

@@ -87,7 +87,7 @@ flowchart LR
     FL["Flusher<br/>(batches, one per key in flight)"] --> DB
     N1 & N2 & N3 -->|"dirty records"| FL
     REP["Repairer<br/>(invalidation retry queue)"] --> N1 & N2 & N3
-    SYS --> CHK["Consistency checker<br/>stale reads, lost writes"]
+    API --> CHK["Consistency checker<br/>stale reads, lost writes"]
     API --> MET["/metrics"]
 ```
 

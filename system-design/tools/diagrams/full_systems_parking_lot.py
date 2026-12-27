@@ -55,107 +55,124 @@ def _hbar(c, x, y, w, frac, kind, h=22):
 def architecture() -> Canvas:
     load = golden(PATTERN, "load_test.json")
     search = golden(PATTERN, "multi_site_search.json")
-    c = Canvas(1330, "Smart parking: many sites, many gates, one spot per car, one charge per exit",
+    c = Canvas(1530, "Smart parking: many sites, many gates, one spot per car, one charge per exit",
                "full-systems/parking-lot/ (Java 21). One partition owns each site; gates call it with idempotency "
                "keys; drivers search a central index that lags.")
 
     # clients
-    eg = box(c, 30, 130, 300, 260, "Entry lanes", ["plate camera, ticket,", "a key per car"],
-             "gray", title_size=19, line_size=15)
-    xg = box(c, 320, 130, 590, 260, "Exit lanes", ["ticket or plate, card", "reader, barrier"], "gray",
-             title_size=19, line_size=15)
-    ps = box(c, 610, 130, 860, 260, "Pay stations", ["pay early, 15 min", "to walk to the car"], "gray",
-             title_size=19, line_size=15)
-    sn = box(c, 880, 130, 1130, 260, "Bay sensors", ["one reading per", "bay every 30 s"], "gray",
-             title_size=19, line_size=15)
-    box(c, 1160, 130, 1420, 260, "GET /metrics, logs", ["p50/95/99 per gate op;", "JSON with requestId"],
-        "purple", title_size=19, line_size=15)
-    app = box(c, 1450, 130, 1770, 260, "Driver app", ["search nearby, book", "a bay type"], "gray",
-              title_size=19, line_size=15)
+    zone(c, 70, 130, 605, 280, "Gates", "gray", size=18)
+    eg = box(c, 90, 166, 330, 266, "Entry lanes", ["plate camera, ticket,", "a key per car"],
+             "gray", title_size=19, line_size=17)
+    xg = box(c, 350, 166, 585, 266, "Exit lanes", ["ticket or plate, card", "reader, barrier"], "gray",
+             title_size=19, line_size=17)
+    ps = box(c, 645, 166, 965, 266, "Pay stations", ["pay early, 15 min", "to walk to the car"], "gray",
+             title_size=19, line_size=17)
+    sn = box(c, 1005, 166, 1325, 266, "Bay sensors", ["one reading per", "bay every 30 s"], "gray",
+             title_size=19, line_size=17)
+    app = box(c, 1440, 166, 1770, 266, "Driver app", ["search nearby, book", "a bay type"], "gray",
+              title_size=19, line_size=17)
 
-    zone(c, 30, 300, 1130, 1015, "", "blue")
-    c.text(478, 310, "Site service, one per site", 19, bold=True, color=PAL["blue"][0])
-    api = box(c, 55, 345, 1105, 430, "HTTP API and idempotency store", [
+    zone(c, 70, 325, 1370, 1050, "", "blue")
+    c.text(502, 336, "Site service, one per site", 19, bold=True, color=PAL["blue"][0])
+    api = box(c, 95, 372, 1345, 457, "HTTP API and idempotency store", [
         "entries, exits and payments carry an Idempotency-Key; a resend gets the stored answer"],
-        "blue", title_size=19, line_size=15)
-    for b in (eg, xg, ps, sn):
-        c.arrow([(b.cx, b.y1), (b.cx, api.y0)])
-    al = box(c, 55, 460, 395, 640, "Allocator", ["strategy: nearest, fill-floor,", "ev-first, spread;",
-                                                 "commit: compare-and-set", "on (state, version)"],
-             "teal", title_size=19, line_size=15)
-    tk = box(c, 420, 460, 760, 640, "Ticket state machine", ["ISSUED, PAYING, PAID,", "LOST, EXITED;",
-                                                             "one CAS per transition,", "one exit per ticket"],
-             "amber", title_size=19, line_size=15)
-    pay = box(c, 785, 460, 1105, 640, "Payments", ["provider key = ticket id", "+ payment number;",
-                                                   "3 tries, full jitter;", "HOLD or DEFER on outage"],
-              "red", title_size=19, line_size=15)
-    rs = box(c, 55, 670, 395, 830, "Reservations", ["quota 30% per type; hold", "15 min before, release",
-                                                    "15 min after (no-show)"], "purple", title_size=19,
-             line_size=15)
-    pr = box(c, 420, 670, 760, 830, "Pricing pipeline", ["grace, tiers, daily cap,", "night, lost, EV kWh,",
-                                                         "surge locked at entry"], "amber", title_size=19,
-             line_size=15)
-    sd = box(c, 785, 670, 1105, 830, "Sensor debounce", ["3 readings in a row;", "a ticket outranks a",
-                                                         "sensor: alert, never free"], "purple", title_size=19,
-             line_size=15)
-    st = box(c, 55, 860, 500, 980, "Spot table", ["slot = (state, holder, version)", "per bay, per floor"],
-             "teal", title_size=19, line_size=15)
-    ev = box(c, 525, 860, 800, 980, "Event bus", ["free count per floor", "and type, with seq"], "green",
-             title_size=19, line_size=15)
-    bd = box(c, 825, 860, 1105, 980, "Floor boards", ["apply a count only", "if its seq is newer"], "green",
-             title_size=19, line_size=15)
-    c.arrow([(al.cx, api.y1), (al.cx, al.y0)])
-    c.arrow([(tk.cx, api.y1), (tk.cx, tk.y0)])
-    c.arrow([(tk.x1, tk.cy), (pay.x0, pay.cy)])
-    c.arrow([(tk.cx, tk.y1), (tk.cx, pr.y0)])
-    c.arrow([(al.x0, al.cy), (42, al.cy), (42, st.cy), (st.x0, st.cy)])
-    c.arrow([(rs.cx, rs.y1), (rs.cx, st.y0)])
-    c.arrow([(sd.x0 + 30, sd.y1), (sd.x0 + 30, 845), (st.x1 - 30, 845), (st.x1 - 30, st.y0)])
-    c.arrow([(st.x1, st.cy), (ev.x0, ev.cy)])
-    c.arrow([(ev.x1, ev.cy), (bd.x0, bd.cy)])
+        "blue", title_size=20, line_size=17)
+    for x, b in ((270, eg), (xg.cx, xg), (ps.cx, ps), (sn.cx, sn)):
+        c.arrow([(x, b.y1), (x, api.y0)])
+    c.arrow([(1500, app.y1), (1500, 392), (api.x1, 392)])
+    c.text(1490, 366, "book", 17, color=QUIET, anchor="r")
 
-    pv = box(c, 1160, 460, 1440, 640, "Payment provider", ["charges once per key;", "may time out after",
+    sd = box(c, 95, 505, 310, 675, "Sensor debounce", ["3 readings in a row;", "a ticket outranks", "a sensor: alert,",
+                                                       "never free"], "purple", title_size=19, line_size=17)
+    rs = box(c, 335, 505, 555, 675, "Reservations", ["quota 30% per type;", "hold 15 min before,", "release 15 min after",
+                                                     "(no-show)"], "purple", title_size=19, line_size=17)
+    al = box(c, 580, 505, 800, 675, "Allocator", ["strategy: nearest,", "fill-floor, ev-first,", "spread; commit: CAS",
+                                                  "on (state, version)"], "teal", title_size=19, line_size=17)
+    tk = box(c, 825, 505, 1065, 675, "Ticket state machine", ["ISSUED, PAYING, PAID,", "LOST, EXITED;",
+                                                              "one CAS per transition,", "one exit per ticket"],
+             "amber", title_size=18, line_size=17)
+    pr = box(c, 1125, 505, 1345, 675, "Pricing pipeline", ["grace, tiers, daily", "cap, night, lost, EV", "kWh, surge locked",
+                                                           "at entry"], "amber", title_size=19, line_size=17)
+    for b in (sd, rs, al, tk):
+        c.arrow([(b.cx, api.y1), (b.cx, b.y0)])
+    c.arrow([(tk.x1, tk.cy), (pr.x0, pr.cy)])
+    st = box(c, 95, 745, 1000, 845, "Spot table", ["slot = (state, holder, version)", "per bay, per floor"],
+             "teal", title_size=20, line_size=17)
+    for b, s in ((sd, "block, unblock"), (rs, "hold"), (al, "claim")):
+        c.arrow([(b.cx, b.y1), (b.cx, st.y0)])
+        c.text(b.cx + 12, 698, s, 17, color=QUIET)
+    c.arrow([(880, tk.y1), (880, st.y0)])
+    c.text(868, 698, "exit frees", 17, color=QUIET, anchor="r")
+    pay = box(c, 1105, 745, 1345, 915, "Payments", ["provider key = ticket id", "+ payment number;",
+                                                    "3 tries, full jitter;", "outage: HOLD or DEFER"],
+              "red", title_size=19, line_size=17)
+    c.arrow([(1030, tk.y1), (1030, 710), (pay.cx, 710), (pay.cx, pay.y0)])
+    c.text(1042, 681, "amount due", 17, color=QUIET)
+    bd = box(c, 95, 925, 480, 1025, "Floor boards", ["apply a count only", "if its seq is newer"], "green",
+             title_size=20, line_size=17)
+    ev = box(c, 600, 925, 1000, 1025, "Event bus", ["free count per floor", "and type, with seq"], "green",
+             title_size=20, line_size=17)
+    c.arrow([(ev.cx, st.y1), (ev.cx, ev.y0)])
+    c.text(ev.cx + 12, 872, "every bay change", 17, color=QUIET)
+    c.arrow([(ev.x0, ev.cy), (bd.x1, ev.cy)])
+
+    mt = box(c, 1440, 415, 1715, 590, "GET /metrics, logs", ["p50/95/99 per gate op;", "one JSON line per", "request: requestId,",
+                                                              "route, status, latency"],
+             "blue", title_size=19, line_size=17)
+    c.arrow([(api.x1, 435), (mt.x0, 435)])
+    c.text_c(1405, 455, "serves", 17, color=QUIET)
+    pv = box(c, 1440, 745, 1715, 895, "Payment provider", ["charges once per key;", "may time out after",
                                                            "it has charged"], "red", title_size=19,
-             line_size=15)
-    c.arrow([(pay.x1, pay.cy), (pv.x0, pv.cy)])
-    zone(c, 1160, 670, 1770, 1015, "Central search (all sites)", "green")
-    idx = box(c, 1185, 715, 1745, 835, "Search index", [
-        "free counts per site and type; lags the sites by the feed delay;",
-        "a margin hides the last few bays; a search may place a hold"], "green", title_size=19, line_size=15)
-    box(c, 1185, 860, 1745, 980, "Partition map", ["hash ring, 64 virtual nodes;",
-                                                   "big sites split into zones and placed by weight"],
-        "teal", title_size=19, line_size=15)
-    c.arrow([(ev.cx, ev.y1), (ev.cx, 997), (1145, 997), (1145, 775), (idx.x0, 775)])
-    c.text(1150, 1022, "feed (async)", 14, color=QUIET)
-    c.arrow([(app.cx, app.y1), (app.cx, idx.y0)], "GET /search", at=(app.cx, 330), label_size=14)
+             line_size=17)
+    c.arrow([(pay.x1, pay.cy), (pv.x0, pay.cy)])
+    c.text_c(1405, 810, "charge", 17, color=QUIET)
+    zone(c, 1420, 925, 1780, 1265, "Central (all sites)", "green")
+    idx = box(c, 1440, 962, 1762, 1105, "Search index", [
+        "free counts per site and type;", "lags the sites by the feed delay;", "a margin hides the last few bays;",
+        "a search may place a hold"], "green", title_size=19, line_size=17)
+    pm = box(c, 1440, 1130, 1762, 1245, "Partition map", ["hash ring, 64 virtual nodes;", "big sites split into zones",
+                                                          "and placed by weight"], "green", title_size=19, line_size=17)
+    c.arrow([(ev.x1, ev.cy + 10), (idx.x0, ev.cy + 10)], "feed (async)", at=(1190, ev.cy + 10), dash=True)
+    c.arrow([(1744, app.y1), (1744, idx.y0)])
+    c.text(1732, 300, "GET /search", 17, color=QUIET, anchor="r")
+    c.arrow([(pm.x0, 1187), (1240, 1187), (1240, 1050)], dash=True)
+    c.text_c(1330, 1207, "which node", 17, color=QUIET)
+    c.text_c(1330, 1229, "owns a site", 17, color=QUIET)
 
-    zone(c, 30, 1050, 1130, 1250, "When the link to the site service is down", "amber")
-    off = box(c, 55, 1092, 560, 1232, "Offline gate", ["keeps a lease of HELD bays; prints its own",
+    zone(c, 70, 1120, 1130, 1300, "When the link to the site service is down", "gray")
+    off = box(c, 95, 1164, 570, 1282, "Offline gate", ["keeps a lease of HELD bays; prints its own",
                                                        "tickets; opens on a signed paid token;",
-                                                       "journals every car"], "amber", title_size=19,
-              line_size=15)
-    rc = box(c, 600, 1092, 1105, 1232, "Reconciler", ["replays the journal by idempotency key:",
+                                                       "journals every car"], "gray", title_size=19,
+              line_size=17)
+    rc = box(c, 670, 1164, 1105, 1282, "Reconciler", ["replays the journal by idempotency key:",
                                                       "duplicate, accepted, reassigned, bound;",
-                                                      "unpaid exits charged later"], "amber", title_size=19,
-             line_size=15)
+                                                      "unpaid exits charged later"], "gray", title_size=19,
+             line_size=17)
     c.arrow([(off.x1, off.cy), (rc.x0, off.cy)])
+    c.text_c(620, off.cy - 20, "journal", 17, color=QUIET)
+    c.arrow([(70, 215), (40, 215), (40, off.cy), (off.x0, off.cy)], dash=True)
+    c.text(52, 294, "when the link is down", 17, color=QUIET)
+    c.arrow([(550, off.y0), (550, 1050)])
+    c.text(538, 1074, "leases bays while the link is up", 17, color=QUIET, anchor="r")
+    c.arrow([(rc.cx, rc.y0), (rc.cx, 1050)])
+    c.text(rc.cx + 12, 1074, "merges when the link is back", 17, color=QUIET)
 
     rush = {r["config"]: r for r in load["results"]}
     cas = rush["cas spread, event rush"]
     naive = rush["naive, event rush"]
-    _lines(c, 1160, 1058, [
+    _lines(c, 74, 1320, [
         (f"Morning rush, {load['workload']['sites']} sites, {load['workload']['spots']:,} bays, 20 lanes:",
          INK, True),
         f"entry p50 {cas['entryP50Ms']} ms, p99 {cas['entryP99Ms']} ms with the allocator in the service "
         f"(gate-side check-then-set: p50 {naive['entryP50Ms']} ms and {naive['doubleAssignedSpots']} "
-        "spot given twice);",
-        f"exit p99 {cas['exitP99Ms'] / 1000:.1f} s with {cas['paymentTimeouts']} payment timeouts, "
+        f"spot given twice); exit p99 {cas['exitP99Ms'] / 1000:.1f} s with {cas['paymentTimeouts']} payment timeouts, "
         f"{cas['doubleCharges']} double charges.",
         f"Search staleness: {search['staleness'][4]['arrivedToFullPct']}% of drivers found the garage full "
-        f"at 10 min lag, 0% with a hold at search time."], size=15, step=22, width=600)
-    legend(c, [("gray", "outside"), ("blue", "API"), ("teal", "spots, routing"), ("amber", "tickets, offline"),
-               ("red", "money"), ("purple", "reservations, signals"), ("green", "events, search"),
-               ("arrow", "call or event")])
+        f"at 10 min lag, 0% with a hold at search time."], size=17, step=25, width=1690)
+    legend(c, [("gray", "gates (online, offline), devices, drivers"), ("blue", "API, its metrics and logs"), ("teal", "bays"),
+               ("amber", "tickets, prices"), ("red", "money"), ("purple", "reservations, sensors"),
+               ("green", "events, central data"), ("arrow", "call or event"),
+               ("dash", "async feed, offline mode, placement")])
     return c
 
 

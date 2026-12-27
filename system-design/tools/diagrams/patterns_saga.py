@@ -53,89 +53,108 @@ def architecture() -> Canvas:
     basics = golden(PATTERN, "orchestration_basics.json")
     crash = golden(PATTERN, "crash_and_rebalance.json")
     load = golden(PATTERN, "load_test.json")
-    c = Canvas(1180, "Saga at scale: partitioned orchestrators, a durable log, idempotent participants",
+    c = Canvas(1395, "Saga at scale: partitioned orchestrators, a durable log, idempotent participants",
                "patterns/saga/ (Java 21). POST /orders starts an order saga: reserve inventory, charge payment "
                "(the pivot), book shipping, commit.")
-    cl = box(c, 30, 140, 290, 290, "Client", ["POST /orders", "orderId makes the", "request idempotent"], "gray",
-             title_size=20, line_size=16)
-    api = box(c, 340, 140, 680, 290, "HTTP API", ["POST /orders, GET /sagas/{id}", "cancel, crash, restart",
-                                                   "X-Request-Id, JSON logs"], "blue", title_size=20, line_size=16)
-    osv = box(c, 730, 140, 1090, 290, "Order service", ["order PENDING until the saga", "ends: APPROVED or REJECTED",
-                                                         "tracks choreographed sagas"], "blue", title_size=20,
-              line_size=16)
-    box(c, 1140, 140, 1450, 290, "GET /metrics", ["started, ended, in flight", "stuck, inconsistent",
-                                                   "partitions owned, p99"], "purple", title_size=20, line_size=16)
-    box(c, 1500, 140, 1770, 290, "Stuck sweeper", ["every 5 s per instance:", "no progress for 30 s",
-                                                         "means flag and alert"], "amber", title_size=20,
-             line_size=16)
-    c.arrow([(cl.x1, 215), (api.x0, 215)])
-    c.arrow([(api.x1, 215), (osv.x0, 215)])
+    purple = PAL["purple"][0]
+    cl = box(c, 20, 135, 260, 230, "Client", ["orderId makes the", "request idempotent"], "gray",
+             title_size=20, line_size=17)
+    mt = box(c, 20, 252, 260, 370, "GET /metrics", ["started, ended, in flight,", "stuck, inconsistent,",
+                                                      "partitions owned, p99"], "gray", title_size=20, line_size=16)
+    api = box(c, 345, 135, 560, 370, "HTTP API", ["POST /orders", "GET /sagas/{id}", "cancel, crash, restart",
+                                                  "X-Request-Id,", "JSON logs"], "blue", title_size=20, line_size=17)
+    osv = box(c, 620, 135, 870, 370, "Order service", ["order PENDING until", "the saga ends:", "APPROVED or",
+                                                       "REJECTED; tracks", "choreographed sagas"], "blue",
+              title_size=20, line_size=17)
+    c.arrow([(cl.x1, cl.cy), (api.x0, cl.cy)])
+    c.arrow([(api.x0, mt.cy), (mt.x1, mt.cy)])
+    c.text_c(303, mt.cy - 18, "serves", 16, color=QUIET)
+    c.arrow([(api.x1, osv.cy), (osv.x0, osv.cy)])
 
-    zone(c, 30, 330, 860, 900, "Orchestrators: partitions of order ids, one owner each by lease", "blue")
-    before = crash["ownershipBefore"]
-    x = 55
-    for inst, parts in before.items():
-        box(c, x, 380, x + 185, 520, inst, ["partitions", ", ".join(str(p) for p in parts), "token 1"],
-            OWNER_KIND[inst], title_size=19, line_size=15)
-        x += 198
-    lt = box(c, 55, 560, 430, 740, "Lease table", ["partition: owner session,", "fencing token, expiry",
-                                                     "heartbeat and renew every", "667 ms; a lease lasts 2 s"],
-             "teal", title_size=19, line_size=15)
-    lg = box(c, 470, 560, 835, 740, "Saga log (durable)", ["one row per saga: state,", "attempt, command id, token",
-                                                            "written before each send;", "older tokens refused"],
-             "green", title_size=19, line_size=15)
-    c.arrow([(240, 520), (240, lt.y0)], "acquire, renew", at=(240, 540), label_size=15)
-    c.arrow([(650, 520), (650, lg.y0)], "fenced write", at=(650, 540), label_size=15)
-    c.arrow([(osv.cx, osv.y1), (osv.cx, 312), (790, 312), (790, 380)], "start saga", at=(850, 312),
-            label_size=15)
-    _lines(c, 55, 760, [
+    Z = 465
+    zone(c, 20, Z, 870, 1030, "Orchestrators: partitions of order ids, one owner each by lease", "blue")
+    c.arrow([(670, osv.y1), (670, Z)])
+    c.text(658, 406, "start saga", 17, color=QUIET, anchor="r")
+    c.arrow([(820, Z), (820, osv.y1)])
+    c.text(808, 406, "end order", 17, color=QUIET, anchor="r")
+    x, rail = 45, Z + 210
+    for inst, parts in crash["ownershipBefore"].items():
+        o = box(c, x, Z + 48, x + 185, Z + 180, inst, ["partitions", ", ".join(str(p) for p in parts), "token 1"],
+                "blue", title_size=19, line_size=17)
+        c.line([(o.cx, o.y1), (o.cx, rail)])
+        x += 205
+    lt = box(c, 45, Z + 260, 290, Z + 420, "Lease table", ["partition: owner session,", "fencing token, expiry",
+                                                            "heartbeat and renew every", "667 ms; a lease lasts 2 s"],
+             "teal", title_size=19, line_size=16)
+    lg = box(c, 320, Z + 260, 575, Z + 420, "Saga log (durable)", ["one row per saga: state,",
+                                                                   "attempt, command id, token",
+                                                                   "written before each send;",
+                                                                   "older tokens refused"], "teal", title_size=19,
+             line_size=16)
+    sw = box(c, 645, Z + 260, 845, Z + 420, "Stuck sweeper", ["every 5 s in each", "instance: no progress",
+                                                              "for 30 s means", "flag and alert"], "amber",
+             title_size=19, line_size=16)
+    c.line([(o.cx - 615, rail), (o.cx, rail)])
+    for x, label in ((lt.cx, "acquire, renew"), (lg.cx, "fenced write"), (o.cx, "runs")):
+        c.arrow([(x, rail), (x, lt.y0)])
+        c.text(x + 12, rail + 11, label, 17, color=QUIET)
+    c.arrow([(sw.x0, sw.cy), (lg.x1, sw.cy)], both=True)
+    c.text_c((sw.x0 + lg.x1) / 2, sw.cy - 18, "scan", 16, color=QUIET)
+    _lines(c, 45, Z + 432, [
         "Partition = hash(orderId) mod P. The owner of a partition runs all its sagas.",
         "A crash: leases expire, live instances take the partitions with a higher token and",
         "resume every open saga from the log by resending its current step (same command id).",
-    ], size=15, step=21, width=790)
-    c.text(55, 836, f"Load test: orch-2 crashes, its partitions are owned again after "
-                    f"{load['results'][0]['takeoverMs'] / 1000:.2f} s, {_num(load['results'][0]['resumed'])} "
-                    f"sagas resume.", 15, bold=True, color=INK)
-    c.text(55, 862, "A zombie owner that wakes up later is refused by the log (fencing).", 15, bold=True,
+    ], size=16, step=22, width=800)
+    c.text(45, Z + 504, f"Load test: orch-2 crashes, its partitions have a new owner in "
+                        f"{load['results'][0]['takeoverMs'] / 1000:.2f} s, {_num(load['results'][0]['resumed'])} "
+                        f"sagas resume.", 16, bold=True, color=INK)
+    c.text(45, Z + 530, "A zombie owner that wakes up later is refused by the log (fencing).", 16, bold=True,
            color=INK)
 
-    bus = box(c, 900, 380, 1150, 850, "Message bus", ["commands and", "replies, or", "events", "", "drops",
-                                                      "duplicates", "delays and", "reorders"], "gray",
-              title_size=20, line_size=16)
-    c.arrow([(860, 450), (bus.x0, 450)], "command", at=(880, 430), label_size=15)
-    c.arrow([(bus.x0, 640), (860, 640)], "reply", at=(880, 620), label_size=15)
+    bus = box(c, 995, 135, 1185, 1030, "Message bus", ["commands and", "replies, or", "events", "", "faulty on",
+                                                       "purpose:", "drops,", "duplicates,", "delays and",
+                                                       "reorders"], "gray", title_size=20, line_size=17)
+    c.arrow([(osv.x1, osv.cy), (bus.x0, osv.cy)], both=True, dash=True)
+    c.text_c(932, osv.cy - 18, "events", 17, color=QUIET)
+    c.arrow([(870, 580), (bus.x0, 580)])
+    c.text_c(932, 562, "command", 17, color=QUIET)
+    c.arrow([(bus.x0, 760), (870, 760)])
+    c.text_c(932, 742, "reply", 17, color=QUIET)
 
-    zone(c, 1190, 330, 1770, 900, "Participants: each a local transaction plus an inbox", "green")
-    inv = box(c, 1215, 380, 1745, 530, "Inventory", ["reserve: PENDING (the semantic lock), only if in stock",
-                                                     "commit: sold; release: back on the shelf", "release first: "
-                                                     "tombstone refuses the late reserve"], "green", title_size=19,
-              line_size=15)
-    pay = box(c, 1215, 560, 1745, 690, "Payment: the pivot", ["charge or decline, one charge per saga",
+    zone(c, 1280, 135, 1780, 1030, "Participants: a transaction and an inbox", "green")
+    inv = box(c, 1305, 185, 1755, 425, "Inventory", ["reserve: PENDING (the semantic lock),", "only if in stock",
+                                                     "commit: sold", "release: back on the shelf",
+                                                     "release first: a tombstone refuses", "the late reserve"],
+              "green", title_size=20, line_size=17)
+    pay = box(c, 1305, 465, 1755, 665, "Payment: the pivot", ["charge or decline,", "one charge per saga",
                                                               "after it the saga only goes forward"], "red",
-              title_size=19, line_size=15)
-    shp = box(c, 1215, 720, 1745, 850, "Shipping: retriable", ["book a shipment; retried with back-off",
-                                                               "until it works (or a sweeper flags it)"],
-              "amber", title_size=19, line_size=15)
+              title_size=20, line_size=17)
+    shp = box(c, 1305, 705, 1755, 905, "Shipping: retriable", ["book a shipment; retried with back-off",
+                                                               "until it works",
+                                                               "(or a sweeper flags the saga)"],
+              "green", title_size=20, line_size=17)
     for b in (inv, pay, shp):
         c.arrow([(bus.x1, b.cy), (b.x0, b.cy)], both=True)
-    c.text(1215, 862, "Inbox: a copy of a command is answered again, not run again.", 15,
-           color=INK)
+    _lines(c, 1305, 935, ["Each step is one local transaction. The inbox answers a copy of a command again and "
+                          "does not run it again."], size=17, step=24, color=INK, width=450)
 
-    zone(c, 30, 930, 1770, 1100, "One order end to end (orchestration_basics.json, quiet bus, 1.3 ms per hop)",
+    T = 1105
+    c.arrow([(bus.cx, bus.y1), (bus.cx, T)], dash=True, color=purple)
+    c.text(bus.cx + 12, 1057, "the messages of one saga on this bus", 17, color=purple)
+    zone(c, 20, T, 1780, T + 176, "One order end to end (orchestration_basics.json, quiet bus, 1.3 ms per hop)",
          "gray")
     o1 = _saga(basics["sagas"], "o-1")
-    y = 972
     trail = basics["messageTrailOfO1"]
     indent = min(len(t) - len(t.lstrip()) for t in trail)
     for i, line in enumerate(trail):
-        col = 40 if i < 4 else 900
-        c.text(col, y + (i % 4) * 24, line[indent:], 15, mono=True, color=INK)
-    c.text(40, 1070, f"o-1: {o1['state']} in {o1['durationMs']} ms with {o1['messages']} messages; "
-                         f"o-2 (declined card) and o-3 (out of stock) are compensated.", 15, bold=True,
+        col = 40 if i < 4 else 930
+        c.text(col, T + 42 + (i % 4) * 25, line[indent:], 16, mono=True, color=INK)
+    c.text(40, T + 145, f"o-1: {o1['state']} in {o1['durationMs']} ms with {o1['messages']} messages; "
+                        f"o-2 (declined card) and o-3 (out of stock) are compensated.", 16, bold=True,
            color=PAL["green"][0])
-    legend(c, [("blue", "service, orchestrator"), ("green", "log, participant"), ("teal", "leases"),
-               ("red", "pivot"), ("amber", "retriable, background"), ("purple", "metrics"),
-               ("gray", "outside"), ("arrow", "message, call")])
+    legend(c, [("blue", "service, orchestrator"), ("teal", "durable state"), ("amber", "background check"),
+               ("green", "participant"), ("red", "pivot"), ("gray", "client, bus, metrics"),
+               ("arrow", "call, command, reply"), ("dash", "choreography events"), ("dash-purple", "example of")])
     return c
 
 

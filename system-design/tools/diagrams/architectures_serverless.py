@@ -49,79 +49,108 @@ def architecture() -> Canvas:
     first = cs["timeline"][0]
     warm = next(t for t in cs["timeline"] if not t["coldStart"] and t["what"].startswith("burst"))
     cc = _g("concurrency")
-    c = Canvas(1050, "Serverless: a local function-as-a-service runtime behind an HTTP front door",
+    c = Canvas(1274, "Serverless: a local function-as-a-service runtime behind an HTTP front door",
                f"architectures/serverless/ (Node.js 22, standard library). First request {first['latencyMs']:g} ms "
                f"(init {first['initMs']:g} + handler {first['durationMs']:g}); warm {warm['latencyMs']:g} ms "
                f"(cold_start.json).")
+    purple, red = PAL["purple"][0], PAL["red"][0]
+    small = {"title_size": 19, "line_size": 16}
 
-    zone(c, 20, 130, 300, 720, "Callers", "gray")
-    shop = box(c, 40, 180, 280, 330, "Shop app", ["GET /api/products/{id}", "POST /api/orders", "POST /api/checkout"],
-               "gray", title_size=19, line_size=14)
-    box(c, 40, 360, 280, 500, "Producers", ["POST /functions/{f}/", "invocations with", "X-Invocation-Type: Event"],
-        "gray", title_size=19, line_size=14)
-    box(c, 40, 530, 280, 690, "On call", ["GET /metrics, /health", "GET /logs/{requestId}", "PUT .../concurrency",
-                                           "PUT .../fault"], "gray", title_size=19, line_size=14)
+    zone(c, 20, 130, 290, 858, "Callers", "gray")
+    prod = box(c, 35, 180, 275, 315, "Producers", ["POST /functions/{f}/", "invocations with", "X-Invocation-Type: Event"],
+               "gray", **small)
+    ops = box(c, 35, 350, 275, 505, "On call", ["GET /metrics, /health", "GET /logs/{requestId}", "PUT .../concurrency",
+                                                "PUT .../fault"], "gray", **small)
+    shop = box(c, 35, 600, 275, 780, "Shop app", ["GET /api/products/{id}", "POST /api/orders", "POST /api/checkout"],
+               "gray", **small)
 
-    zone(c, 320, 130, 620, 720, "HTTP front door", "amber")
-    gw = box(c, 340, 180, 600, 400, "API gateway", ["route to a function", "sync: wait for it", "ok -> its statusCode",
-                                                     "throttled -> 429,", "Retry-After: 1", "timeout -> 504, error -> 502"],
-             "amber", title_size=19, line_size=14)
-    box(c, 340, 430, 600, 580, "Every answer", ["X-Request-Id", "X-Cold-Start", "X-Init-Duration-Ms",
-                                                "X-Billed-Duration-Ms"], "amber", title_size=18, line_size=14)
-    box(c, 340, 610, 600, 700, "Async invoke", ["202 at once, runs later"], "amber", title_size=18, line_size=14)
-    c.arrow([(shop.x1, 250), (gw.x0, 250)])
+    zone(c, 350, 130, 640, 858, "HTTP front door", "amber")
+    api = box(c, 365, 180, 625, 330, "Platform API", ["async invoke: 202 at once,", "runs later; metrics, logs,",
+                                                      "concurrency, faults"], "amber", **small)
+    ans = box(c, 365, 376, 625, 512, "Every answer", ["X-Request-Id", "X-Cold-Start", "X-Init-Duration-Ms",
+                                                      "X-Billed-Duration-Ms"], "amber", **small)
+    gw = box(c, 365, 552, 625, 838, "API gateway", ["route to a function", "sync: wait for it", "ok -> its statusCode",
+                                                    "throttled -> 429,", "Retry-After: 1", "timeout -> 504",
+                                                    "error -> 502"], "amber", **small)
 
-    zone(c, 640, 130, 1180, 720, "Scheduler (the platform)", "blue")
-    lim = box(c, 660, 180, 1160, 330, "1. Is there a concurrency unit?",
-              ["account limit 1,000 (min 100 unreserved)", "reserved: a cap and a guarantee",
-               "provisioned: ready instances, always counted", "no unit -> throttle (function, account, burst)"],
-              "blue", title_size=18, line_size=14)
-    box(c, 660, 350, 900, 500, "2a. Warm start", ["reuse an idle instance", "(most recent first);", "module state kept"],
-        "green", title_size=17, line_size=14)
-    box(c, 920, 350, 1160, 500, "2b. Cold start", ["new instance: init phase", "(runtime, imports, db)", "then the handler"],
-        "amber", title_size=17, line_size=14)
-    box(c, 660, 520, 900, 700, "3. Limits", ["timeout kills the instance", "memory over the limit:", "OOM, instance dies",
-                                              "CPU grows with memory"], "red", title_size=17, line_size=14)
-    box(c, 920, 520, 1160, 700, "4. Idle reaper", ["no call for 5 min:", "scale to zero", "billed: init + handler,",
-                                                   "whole ms x GB"], "gray", title_size=17, line_size=14)
-    c.arrow([(gw.x1, 250), (lim.x0, 250)], "invoke", at=(630, 228), label_size=14)
+    # The platform: whoever invokes, step 1 decides, then a warm or a cold instance runs the function.
+    zone(c, 700, 130, 1250, 858, "Function platform (scheduler)", "blue")
+    inv = box(c, 715, 180, 965, 335, "Async invoker", ["retries 2 (1 min, 2 min)", "throttles wait, not counted",
+                                                       "max event age 6 h", "then the DLQ, with reason"],
+              "purple", **small)
+    lim = box(c, 715, 395, 965, 622, "1. Concurrency unit?", ["account limit 1,000", "(min 100 unreserved);",
+                                                         "reserved: cap, guarantee;", "provisioned: ready,",
+                                                         "always counted; no unit:", "throttle (function,",
+                                                         "account, burst)"], "blue", **small)
+    noisy, guard = cc["rows"][2], cc["rows"][3]
+    nn = box(c, 715, 684, 965, 842, "Noisy neighbour",
+             [f"a batch job holds all {noisy['peakAccount']}:", f"{noisy['api']['throttled']} of 20 API calls get 429",
+              f"API reserved 30: {guard['api']['ok']} of", f"20 ok, batch keeps {guard['batch']['ok']}",
+              "(concurrency.json)"], "red", **small)
+    cold = box(c, 1014, 180, 1238, 320, "2a. Cold start", ["new instance: init phase", "(runtime, imports, db)",
+                                                           "then the handler"], "blue", **small)
+    pool = box(c, 1014, 346, 1238, 486, "2b. Warm start", ["reuse an idle instance", "(most recent first);",
+                                                           "module state kept"], "blue", **small)
+    reap = box(c, 1014, 536, 1238, 676, "3. Idle reaper", ["no call for 5 min:", "scale to zero; billed:",
+                                                           "init + handler,", "whole ms x GB"], "blue", **small)
+    kill = box(c, 1014, 702, 1238, 842, "4. Limits", ["timeout or memory", "over the limit (OOM):", "the instance dies;",
+                                                      "CPU grows with memory"], "red", **small)
 
-    zone(c, 1200, 130, 1780, 720, "Functions (one request per instance)", "teal")
+    zone(c, 1320, 130, 1780, 858, "Functions (one request per instance)", "teal")
     fns = [("get-product", "512 MB, reads the database"), ("create-order", "512 MB, sends to the payments queue"),
-           ("charge", "256 MB, batches of 10, idempotent"), ("validate / reserve / release", "the workflow's steps"),
-           ("notify", "256 MB, async"), ("report", "1,024 MB, async, 15 s timeout")]
-    y = 180
-    for name, what in fns:
-        chip(c, 1220, y, name, "teal", size=15, h=30, pad=10, bold=True)
-        c.text(1500, y + 6, what, 13, color=QUIET)
-        y += 44
-    box(c, 1220, 455, 1490, 700, "Async invoker", ["retries 2 (1 min, 2 min)", "throttles wait, not counted",
-                                                    "max event age 6 h", "then the DLQ, with reason"],
-        "purple", title_size=17, line_size=14)
-    box(c, 1510, 455, 1760, 700, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10",
-                                                     "visibility 30 s", "partial batch failures",
-                                                     "5 receives -> DLQ"], "purple", title_size=17, line_size=14)
-    c.arrow([(1160, 425), (1210, 425)])
+           ("charge", "256 MB, batches of 10, idempotent"),
+           ("validate / reserve / release", "256 MB, the workflow's steps"),
+           ("notify", "256 MB, the workflow's last step"), ("report", "1,024 MB, async, 15 s timeout")]
+    fb = [box(c, 1360, 180 + i * 112, 1695, 262 + i * 112, name, [what], "teal", **small)
+          for i, (name, what) in enumerate(fns)]
 
-    zone(c, 20, 740, 1780, 975, "State, workflow and what it costs", "green")
-    box(c, 40, 782, 380, 955, "Database behind a proxy", ["100 connections allowed;", "the proxy holds 20 and lends",
-                                                             "one per invocation; a pool per", "instance would need 10 each"],
-        "green", title_size=17, line_size=14)
-    box(c, 400, 782, 760, 955, "Charging once", ["a delivery claims the order", "(conditional write, lease),",
-                                                    "the card call carries an", "idempotency key, the result", "is stored for 24 h"],
-        "green", title_size=17, line_size=14)
-    box(c, 780, 782, 1200, 955, "Checkout workflow", ["Validate -> Reserve (map, at most", "10 at once) -> Charge -> Notify;",
-                                                        "a failure releases what was", "reserved; retries per state;",
-                                                        "billed per state transition"], "green", title_size=17, line_size=14)
-    rows = cc["rows"]
-    noisy = rows[2]
-    guard = rows[3]
-    box(c, 1220, 782, 1760, 955, "Noisy neighbour (concurrency.json)",
-        [f"a batch job holds all {noisy['peakAccount']} units:", f"{noisy['api']['throttled']} of 20 API calls get 429",
-         f"API reserved 30: {guard['api']['ok']} of 20 ok,", f"the batch job keeps {guard['batch']['ok']}"],
-        "red", title_size=17, line_size=14)
-    legend(c, [("amber", "front door, cold start"), ("blue", "scheduler"), ("green", "warm, state that keeps it right"),
-               ("teal", "functions"), ("purple", "async and queues"), ("red", "limits, failure"), ("arrow", "call")])
+    zone(c, 20, 920, 1100, 1144, "Workflow and queue: they invoke functions too", "purple")
+    wf = box(c, 35, 965, 625, 1129, "Checkout workflow",
+             ["Validate -> Reserve (map, at most 10 at once) -> Charge -> Notify;",
+              "a failure releases what was reserved; retries per state;", "billed per state transition"],
+             "purple", **small)
+    q = box(c, 720, 965, 1085, 1129, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10", "visibility 30 s",
+                                                        "partial batch failures", "5 receives -> DLQ"],
+            "purple", **small)
+    zone(c, 1150, 920, 1780, 1144, "State", "green")
+    once = box(c, 1165, 965, 1448, 1129, "Charging once", ["a delivery claims the order", "(conditional write, lease),", "the card call carries an",
+                                                           "idempotency key, the result", "is stored for 24 h"], "green", **small)
+    db = box(c, 1467, 965, 1765, 1129, "Database behind a proxy", ["100 connections allowed;", "the proxy holds 20 and lends",
+                                                                   "one per invocation; a pool per", "instance would need 10 each"], "green", **small)
+
+    # Requests.
+    c.arrow([(prod.x1, 235), (api.x0, 235)])
+    c.arrow([(ops.x1, 420), (320, 420), (320, 290), (api.x0, 290)])
+    c.arrow([(shop.x1, shop.cy), (gw.x0, shop.cy)])
+    c.arrow([(ans.cx, api.y1), (ans.cx, ans.y0)])
+    c.arrow([(ans.cx, gw.y0), (ans.cx, ans.y1)])
+    c.arrow([(gw.x1, 580), (lim.x0, 580)])
+    c.arrow([(lim.x1, 410), (990, 410), (990, cold.cy), (cold.x0, cold.cy)])
+    c.arrow([(lim.x1, 440), (pool.x0, 440)])
+    c.arrow([(reap.cx, reap.y0), (reap.cx, pool.y1)])
+    c.arrow([(cold.x1, cold.cy), (1320, cold.cy)])
+    c.arrow([(pool.x1, pool.cy), (1320, pool.cy)])
+    c.arrow([(fb[0].x1, fb[0].cy), (1744, fb[0].cy), (1744, db.y0)])
+    c.arrow([(fb[1].x1, fb[1].cy), (1744, fb[1].cy), (1744, db.y0)])
+    c.arrow([(fb[2].x1, fb[2].cy), (1716, fb[2].cy), (1716, 888), (1400, 888), (1400, once.y0)])
+
+    # Asynchronous events, messages and workflow steps.
+    c.arrow([(api.x1, 255), (inv.x0, 255)], color=purple)
+    c.arrow([(inv.cx, inv.y1), (inv.cx, lim.y0)], color=purple)
+    c.arrow([(590, gw.y1), (590, wf.y0)], color=purple)
+    c.text(578, 878, "POST /api/checkout", 17, color=QUIET, anchor="r")
+    c.arrow([(wf.x1, 1047), (670, 1047), (670, 606), (lim.x0, 606)], color=purple)
+    c.arrow([(q.x0, 1047), (670, 1047), (670, 606), (lim.x0, 606)], color=purple)
+    c.arrow([(fb[1].x0, fb[1].cy), (1342, fb[1].cy), (1342, 888), (902, 888), (902, q.y0)], "payment message", at=(1122, 888),
+            color=purple, label_size=17)
+
+    # What the limits do and what the measured case shows.
+    c.arrow([(kill.x1, kill.cy), (1320, kill.cy)], color=red)
+    c.arrow([(nn.cx, nn.y0), (nn.cx, lim.y1)], dash=True)
+    legend(c, [("gray", "caller"), ("amber", "front door"), ("blue", "scheduler"), ("teal", "function"),
+               ("purple", "async, queue, workflow"), ("green", "state"), ("red", "limits, failure"),
+               ("arrow", "call"), ("arrow-purple", "event or step"), ("arrow-red", "kills the instance"),
+               ("dash", "measured case of")])
     return c
 
 

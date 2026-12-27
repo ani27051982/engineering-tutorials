@@ -82,86 +82,107 @@ UNDO = {"reserve_stock": "release_stock", "hold_promos": "release_promo", "autho
 
 
 def architecture() -> Canvas:
-    parts = _g("partitioning")
-    k = parts["keys"]
-    c = Canvas(1150, "E-commerce checkout: carts, a checkout saga, payments and a flash sale",
+    k = _g("partitioning")["keys"]
+    green, teal, red = PAL["green"][0], PAL["teal"][0], PAL["red"][0]
+    c = Canvas(1490, "E-commerce checkout: carts, a checkout saga, payments and a flash sale",
                "full-systems/ecommerce-checkout/ (Node.js 22, standard library). Stateless services in front, "
                "partitioned stores behind, one orchestrated saga per checkout.")
 
-    zone(c, 20, 130, 250, 720, "Clients", "gray")
-    guest = box(c, 36, 180, 234, 290, "Guest", ["X-Guest-Id", "cart only"], "gray", 19, 15)
-    user = box(c, 36, 310, 234, 440, "Signed in", ["X-User-Id", "Idempotency-Key", "X-Last-Order-Id"], "gray", 19, 15)
-    bots = box(c, 36, 460, 234, 570, "Bots", ["many accounts,", "first 200 ms"], "red", 19, 15)
-    box(c, 36, 590, 234, 700, "Admin", ["prices, faults,", "ship, audit"], "gray", 19, 15)
+    zone(c, 20, 130, 216, 1050, "Clients", "gray")
+    guest = box(c, 32, 190, 204, 310, "Guest", ["X-Guest-Id", "cart only"], "gray", 19, 16)
+    user = box(c, 32, 400, 204, 540, "Signed in", ["X-User-Id", "Idempotency-Key", "X-Last-Order-Id"], "gray", 19, 16)
+    bots = box(c, 32, 570, 204, 680, "Bots", ["many accounts,", "first 200 ms"], "gray", 19, 16)
+    admin = box(c, 32, 790, 204, 930, "Admin", ["prices, faults,", "ship, degrade,", "audit"], "gray", 19, 16)
 
-    zone(c, 270, 130, 560, 720, "Edge", "blue")
-    api = box(c, 290, 180, 540, 400, "HTTP API", ["X-Request-Id", "JSON logs", "GET /metrics",
-                                                  "1 s availability cache", "checkout slots (503)"], "blue", 19, 15)
-    room = box(c, 290, 420, 540, 560, "Waiting room", ["flash sale only", "lottery for 10 s,", "1 place per device"], "amber", 19, 15)
-    deg = box(c, 290, 580, 540, 700, "Degrader", ["slots > 70%: recs off", "< 50% for 10 s: on"], "amber", 19, 15)
+    zone(c, 270, 130, 530, 1050, "Edge", "blue")
+    deg = box(c, 284, 180, 516, 300, "Degrader", ["slots > 70%: recs off", "< 50% for 10 s: on"], "amber", 19, 16)
+    api = box(c, 284, 350, 516, 690, "HTTP API", ["X-Request-Id", "JSON logs", "GET /metrics", "1 s availability cache",
+                                                  "checkout slots (503)"], "blue", 21, 16)
+    room = box(c, 284, 750, 516, 930, "Waiting room", ["flash sale only", "lottery for 10 s,", "1 place per device;",
+                                                       "admits while sold +", "active < units"], "amber", 19, 16)
 
-    zone(c, 580, 130, 1060, 720, "Stateless services (any instance)", "teal")
-    orch = box(c, 600, 180, 1040, 370, "Checkout orchestrator", ["saga per (user, Idempotency-Key)", "start: price, hold stock (TTL)",
+    zone(c, 600, 130, 1020, 1050, "Stateless services (any instance)", "teal")
+    recs = box(c, 614, 200, 1006, 280, "Recommendations", ["switched off first"], "teal", 19, 16)
+    cartsvc = box(c, 614, 320, 1006, 420, "Carts", ["merge on login, versioned writes,", "sweep for abandoned carts"], "teal", 19, 16)
+    orch = box(c, 614, 470, 1006, 820, "Checkout orchestrator", ["saga per (user, Idempotency-Key)", "start: price, hold stock (TTL)",
                                                                  "pay: authorize, commit, order", "compensates in reverse; recover()"],
-               "teal", 20, 15)
-    cartsvc = box(c, 600, 390, 810, 500, "Carts", ["merge on login", "versioned writes"], "teal", 19, 15)
-    pricing = box(c, 830, 390, 1040, 500, "Pricing", ["promotions: best", "combination; tax"], "teal", 19, 15)
-    pay = box(c, 600, 520, 1040, 610, "Payment gateway", ["status query before retry, fence, breaker, B fallback"], "teal", 19, 15)
-    recs = box(c, 600, 630, 1040, 700, "Recommendations (switched off first)", [], "gray", 18, 15)
+               "teal", 21, 17)
+    pricing = box(c, 614, 870, 778, 1000, "Pricing", ["promotions: best", "combination;", "tax"], "teal", 19, 16)
+    pay = box(c, 796, 870, 1006, 1000, "Payment gateway", ["status query before", "retry, fence, breaker,", "B fallback"], "teal", 18, 16)
 
-    zone(c, 1080, 130, 1780, 720, "Partitioned stores and outside services", "purple")
-    cartkv = box(c, 1100, 180, 1430, 270, "Cart KV", [k["carts"]], "purple", 19, 14)
-    saga = box(c, 1450, 180, 1760, 270, "Saga log", [k["sagas"]], "purple", 19, 14)
-    inv = box(c, 1100, 290, 1430, 400, "Inventory", [k["inventory"], "holds with TTL, 16 buckets"], "purple", 19, 14)
-    orders = box(c, 1450, 290, 1760, 400, "Orders + outbox", [k["orders"], "one atomic write"], "purple", 19, 14)
-    pa = box(c, 1100, 420, 1260, 510, "Processor A", ["primary"], "gray", 18, 14)
-    pb = box(c, 1270, 420, 1430, 510, "Processor B", ["fallback"], "gray", 18, 14)
-    bus = box(c, 1450, 420, 1760, 510, "Relay + event bus", ["at least once"], "green", 19, 14)
-    ful = box(c, 1100, 530, 1430, 700, "Fulfilment", ["inbox dedupe", "ship per warehouse", "capture per shipment"], "green", 19, 15)
-    idx = box(c, 1450, 530, 1760, 610, "Order index", [k["index"]], "green", 18, 14)
-    box(c, 1450, 625, 1760, 700, "Email, analytics", ["CartAbandoned too"], "green", 18, 14)
+    zone(c, 1130, 130, 1470, 830, "Partitioned stores", "purple")
+    cartkv = box(c, 1138, 210, 1462, 370, "Cart KV", [k["carts"], "cart:g:{guestId}"], "purple", 19, 16)
+    saga = box(c, 1138, 430, 1462, 510, "Saga log", [k["sagas"]], "purple", 19, 16)
+    inv = box(c, 1138, 530, 1462, 640, "Inventory", [k["inventory"], "holds with TTL, 16 buckets"], "purple", 19, 16)
+    promo = box(c, 1138, 660, 1462, 725, "Promo uses", ["promo:{code}:{userId}"], "purple", 19, 16)
+    orders = box(c, 1138, 741, 1462, 818, "Orders + outbox", [k["orders"] + ", one atomic write"], "purple", 19, 16)
 
-    for b in (guest, user, bots):
-        c.arrow([(b.x1, b.cy), (api.x0, min(max(b.cy, api.y0 + 20), api.y1 - 20))])
-    c.arrow([(api.cx - 40, api.y1), (api.cx - 40, room.y0)])
-    c.arrow([(api.x1, 275), (orch.x0, 275)])
-    c.arrow([(orch.x1, 225), (cartkv.x0, 225)])
-    c.arrow([(orch.x1, 250), (1070, 250), (1070, 280), (1440, 280), (1440, 225), (saga.x0, 225)])
-    c.arrow([(orch.x1, 320), (inv.x0, 320)])
-    c.arrow([(orch.x1, 355), (1070, 355), (1070, 412), (1440, 412), (1440, 345), (orders.x0, 345)])
-    c.arrow([(pay.x1, 565), (1080, 565), (1080, 465), (pa.x0, 465)])
-    c.arrow([(pa.x1, 440), (pb.x0, 440)], dash=True)
-    c.arrow([(orders.cx, orders.y1), (orders.cx, bus.y0)])
-    c.arrow([(bus.x0, 495), (1445, 495), (1445, 600), (ful.x1, 600)])
-    c.arrow([(bus.cx, bus.y1), (bus.cx, idx.y0)])
-    c.arrow([(pa.cx, ful.y0), (pa.cx, pa.y1)], dash=True)
+    zone(c, 1130, 850, 1470, 1005, "Card processors", "gray")
+    pa = box(c, 1138, 888, 1462, 936, "Processor A: primary", [], "gray", 18)
+    pb = box(c, 1138, 948, 1462, 996, "Processor B: fallback", [], "gray", 18)
 
-    zone(c, 20, 745, 1780, 1075, "The saga: start holds stock, pay commits; a failure before the order undoes the steps in reverse "
-                                 "(each step and each undo carries an idempotency key)", "teal")
-    x, y = 40, 800
+    zone(c, 1540, 130, 1780, 1050, "After the order", "green")
+    mail = box(c, 1554, 180, 1766, 290, "Email, analytics", ["CartAbandoned too", "(design, not coded)"], "green", 19, 16)
+    idx = box(c, 1590, 330, 1766, 420, "Order index", [k["index"]], "green", 19, 16)
+    bus = box(c, 1554, 480, 1766, 610, "Relay + event bus", ["at least once"], "green", 18, 16)
+    ful = box(c, 1554, 720, 1766, 900, "Fulfilment", ["inbox dedupe", "ship per warehouse", "capture per shipment"], "green", 19, 16)
+
+    c.arrow([(guest.x1, guest.cy), (243, guest.cy), (243, 400), (api.x0, 400)])
+    c.arrow([(user.x1, user.cy), (api.x0, user.cy)])
+    c.arrow([(bots.x1, 610), (api.x0, 610)])
+    c.arrow([(admin.x1, admin.cy), (243, admin.cy), (243, 660), (api.x0, 660)])
+    c.arrow([(api.cx, api.y0), (api.cx, deg.y1)])
+    c.arrow([(api.cx, api.y1), (api.cx, room.y0)])
+    c.arrow([(deg.x1, 240), (recs.x0, 240)])
+    c.arrow([(api.x1, 385), (cartsvc.x0, 385)])
+    c.arrow([(api.x1, 580), (orch.x0, 580)])
+    c.arrow([(room.x1, 780), (orch.x0, 780)])
+    c.arrow([(orch.cx, orch.y0), (orch.cx, cartsvc.y1)])
+    c.arrow([(pricing.cx, orch.y1), (pricing.cx, pricing.y0)])
+    c.arrow([(pay.cx, orch.y1), (pay.cx, pay.y0)])
+    c.arrow([(cartsvc.x1, 345), (cartkv.x0, 345)])
+    for y in (490, inv.cy, promo.cy, orders.cy):
+        c.arrow([(orch.x1, y), (saga.x0, y)])
+    c.arrow([(pay.x1, pa.cy), (pa.x0, pa.cy)])
+    c.arrow([(pay.x1, pb.cy), (pb.x0, pb.cy)], dash=True)
+    c.arrow([(cartsvc.x1, 400), (1505, 400), (1505, 520), (bus.x0, 520)], "CartAbandoned", at=(1300, 400), color=green)
+    c.arrow([(orders.x1, 765), (1505, 765), (1505, 570), (bus.x0, 570)], color=green)
+    c.arrow([(idx.cx, bus.y0), (idx.cx, idx.y1)], color=green)
+    c.arrow([(1572, bus.y0), (1572, mail.y1)], color=green)
+    c.arrow([(bus.cx, bus.y1), (bus.cx, ful.y0)], color=green)
+    c.arrow([(ful.x0, 798), (orders.x1, 798)])
+    c.arrow([(ful.cx, ful.y1), (ful.cx, 1028), (pay.cx, 1028), (pay.cx, pay.y1)], "capture, one per shipment", at=(1300, 1028))
+    c.arrow([(orch.x0, 805), (565, 805), (565, 1080)], color=teal, dash=True)
+
+    zone(c, 20, 1080, 1780, 1376, "The saga: start holds stock, pay commits; a failure before the order undoes the steps in reverse "
+                                  "(each step and each undo carries an idempotency key)", "teal", 18)
+    x, y = 40, 1130
     boxes = {}
     for s in STEPS:
-        kind = "amber" if s == "create_order" else "teal"
-        b = chip(c, x, y, s, kind, size=15, h=34, pad=9, bold=s == "create_order")
+        b = chip(c, x, y, s, "teal", size=17, h=38, pad=11, bold=s == "create_order")
         boxes[s] = b
         if s != STEPS[-1]:
-            c.arrow([(b.x1 + 2, y + 17), (b.x1 + 26, y + 17)])
-        x = b.x1 + 28
+            c.arrow([(b.x1, y + 19), (b.x1 + 44, y + 19)])
+        x = b.x1 + 44
     for s, u in UNDO.items():
         b = boxes[s]
-        ub = chip(c, b.x0, 880, u, "red", size=14, h=30, pad=8)
-        c.arrow([(b.cx, b.y1 + 2), (b.cx, ub.y0)], dash=True)
-    c.text(40, 940, "POST /checkout runs load_cart to reserve_stock (soft hold, TTL 15 min). POST /checkout/{id}/pay runs the rest.",
-           15, color=QUIET)
-    c.text(40, 966, "create_order is the pivot: before it, a failure compensates; after it, the saga only moves forward (retries).",
-           15, color=QUIET)
-    c.text(40, 992, "The order row and its OrderCreated event are one write; the relay publishes it; fulfilment captures per shipment.",
-           15, color=QUIET)
-    c.text(40, 1018, "Same Idempotency-Key again: the saga log answers with the first result (or IN_PROGRESS), never a second order.",
-           15, color=QUIET)
-    legend(c, [("gray", "outside"), ("blue", "edge"), ("amber", "guard / pivot"), ("teal", "stateless"),
-               ("purple", "store"), ("green", "after the order"), ("red", "undo or bot"),
-               ("arrow", "call"), ("dash", "fallback / undo")])
+        ub = chip(c, b.x0, 1208, u, "red", size=16, h=34, pad=8)
+        c.arrow([(b.cx, b.y1), (b.cx, ub.y0)], color=red, dash=True)
+    c.text_c(boxes["create_order"].cx, 1192, "the pivot: no undo", 16, color=QUIET)
+    for x, y, s in (
+            (40, 1266, "POST /checkout runs load_cart to reserve_stock (soft hold, TTL 15 min)."),
+            (40, 1290, "POST /checkout/{id}/pay runs the rest."),
+            (40, 1318, "create_order is the pivot: before it, a failure compensates;"),
+            (40, 1342, "after it, the saga only moves forward (retries)."),
+            (940, 1266, "The order row and its OrderCreated event are one write;"),
+            (940, 1290, "the relay publishes it; fulfilment captures per shipment."),
+            (940, 1318, "Same Idempotency-Key again: the saga log answers with the first result"),
+            (940, 1342, "(or IN_PROGRESS), never a second order.")):
+        c.text(x, y, s, 16, color=QUIET)
+    legend(c, [("gray", "outside"), ("blue", "edge"), ("amber", "guard"), ("teal", "stateless service, saga step"),
+               ("purple", "store"), ("green", "after the order"), ("red", "undo"),
+               ("arrow", "call"), ("arrow-green", "event"), ("dash", "fallback"), ("dash-red", "undo of"),
+               ("dash-teal", "detail of")])
     return c
 
 

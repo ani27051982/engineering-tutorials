@@ -54,79 +54,87 @@ def _axis(c: Canvas, x0, x1, base, top, vmax, ticks, unit=""):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1190, "Food delivery: the platform end to end",
+    purple = PAL["purple"][0]
+    c = Canvas(1298, "Food delivery: the platform end to end",
                "full-systems/food-delivery/ (Go). Three apps, a stateless API tier, services partitioned by city, "
                "and an outbox between the order and what follows it.")
-    zone(c, 20, 140, 300, 900, "Apps", "gray")
-    cu = box(c, 40, 190, 280, 400, "Customer app", ["search, menu", "quote, order", "pay, track", "(long-poll)"], "gray",
-             line_size=17)
-    tb = box(c, 40, 440, 280, 620, "Restaurant tablet", ["accept or reject", "mark ready"], "gray", title_size=20,
-             line_size=17)
-    rd = box(c, 40, 660, 280, 860, "Rider app", ["ping every 5 s", "pick up, deliver"], "gray", line_size=17)
+    zone(c, 20, 140, 256, 980, "Apps", "gray")
+    cu = box(c, 34, 200, 242, 380, "Customer app", ["search, menu", "quote, order", "pay, track", "(long-poll)"], "gray",
+             title_size=20, line_size=17)
+    tb = box(c, 34, 440, 242, 570, "Restaurant tablet", ["accept or reject", "mark ready"], "gray", title_size=18, line_size=17)
+    rd = box(c, 34, 700, 242, 830, "Rider app", ["ping every 5 s", "pick up, deliver"], "gray", title_size=20, line_size=17)
 
-    zone(c, 320, 140, 620, 900, "API tier (service.go)", "blue")
-    api = box(c, 340, 190, 600, 560, "API nodes", ["stateless, N of them", "request id, JSON logs", "",
+    zone(c, 316, 140, 566, 980, "API tier (service.go)", "blue")
+    mt = box(c, 330, 185, 552, 305, "GET /metrics", ["orders/min, assign", "latency, utilisation,", "ETA error"],
+             "blue", title_size=20, line_size=16)
+    api = box(c, 330, 350, 552, 640, "API nodes", ["stateless, N of them", "request id, JSON logs", "",
                                                    "priority shedding:", "orders > search >", "recommendations", "",
                                                    "tracking: 1 poll/s", "per customer"], "blue", line_size=16)
-    rt = box(c, 340, 600, 600, 860, "City router", ["id prefix -> city", "routing table:", "city -> region",
+    rt = box(c, 330, 690, 552, 900, "City router", ["id prefix -> city", "routing table:", "city -> region",
                                                     "(not hash mod N)"], "purple", line_size=16)
 
-    zone(c, 640, 140, 1430, 900, "City partition, one per city (engine.go and friends)", "teal")
-    se = box(c, 660, 190, 900, 330, "Search", ["geohash cells", "radius, open hours"], "teal", line_size=16)
-    mc = box(c, 920, 190, 1160, 330, "Menu cache", ["L2: TTL + stale", "L1: hot keys"], "teal", line_size=16)
-    pr = box(c, 1180, 190, 1410, 330, "Pricing", ["tax, distance fee", "surge, coupons"], "teal", line_size=16)
-    od = box(c, 660, 380, 1040, 560, "Order service", ["state machine + saga", "Idempotency-Key per customer",
+    zone(c, 650, 140, 1370, 980, "City partition, one per city (engine.go and friends)", "teal")
+    mc = box(c, 664, 185, 1356, 275, "Menu cache", ["L2: TTL + stale, L1: hot keys"], "teal", line_size=17)
+    se = box(c, 664, 330, 850, 435, "Search", ["geohash cells", "radius, open hours"], "teal", line_size=16)
+    et = box(c, 910, 330, 1050, 435, "ETA model", ["learned prep", "+ bias"], "teal", title_size=19, line_size=16)
+    pr = box(c, 1100, 330, 1356, 435, "Pricing", ["tax, distance fee", "surge, coupons"], "teal", line_size=16)
+    od = box(c, 664, 485, 1140, 775, "Order service", ["state machine + saga", "Idempotency-Key per customer",
                                                        "compensations: refund,", "release stock and coupon"],
+             "blue", title_size=24, line_size=18)
+    iv = box(c, 1196, 530, 1356, 635, "Inventory", ["atomic reserve,", "all or nothing"], "amber", line_size=16)
+    cp = box(c, 1196, 650, 1356, 735, "Coupons", ["atomic limit", "and per user"], "amber", title_size=20, line_size=16)
+    ri = box(c, 664, 830, 850, 960, "Rider index", ["by 5 km block,", "hot cells moved,", "late pings dropped"], "teal", line_size=16)
+    dp = box(c, 910, 830, 1140, 960, "Dispatch", ["every 30 s: min-cost", "match (Hungarian),", "stack 2 orders"],
              "blue", line_size=16)
-    iv = box(c, 1060, 380, 1230, 560, "Inventory", ["atomic", "reserve,", "all or", "nothing"], "amber", line_size=16)
-    cp = box(c, 1250, 380, 1410, 560, "Coupons", ["atomic", "limit and", "per user"], "amber", line_size=16)
-    ri = box(c, 660, 600, 900, 860, "Rider index", ["by 5 km block,", "hot cells moved,", "late pings", "dropped"],
-             "teal", line_size=16)
-    dp = box(c, 920, 600, 1160, 860, "Dispatch", ["every 30 s:", "min-cost match", "(Hungarian),", "stack 2 orders"],
-             "blue", line_size=16)
-    et = box(c, 1180, 600, 1410, 710, "ETA model", ["learned prep + bias"], "teal", line_size=16)
-    ob = box(c, 1180, 750, 1410, 860, "Outbox", ["same write as order"], "amber", line_size=16)
+    ob = box(c, 1196, 830, 1356, 960, "Outbox", ["same write", "as the order"], "green", line_size=16)
 
-    zone(c, 1450, 140, 1780, 900, "Around the partition", "gray")
-    gw = box(c, 1470, 190, 1760, 380, "Payment gateway", ["key = order:charge", "client timeout 2 s",
-                                                          "breaker: 5 fails, 30 s"], "amber", title_size=20,
-             line_size=16)
-    rl = box(c, 1470, 440, 1760, 540, "Outbox relay", ["at least once"], "amber", line_size=16)
-    nt = box(c, 1470, 600, 1605, 710, "Push", ["inbox", "dedupe"], "green", title_size=18, line_size=15)
-    ci = box(c, 1625, 600, 1760, 710, "Invalidate", ["menu cache", "on sold out"], "green", title_size=18, line_size=15)
-    mt = box(c, 1470, 750, 1760, 860, "GET /metrics", ["orders/min, assign latency,", "utilisation, ETA error"],
-             "green", title_size=20, line_size=15)
+    zone(c, 1450, 140, 1780, 980, "Around the partition", "gray")
+    ci = box(c, 1464, 185, 1766, 275, "Invalidate", ["menu cache on sold out"], "green", title_size=20, line_size=16)
+    gw = box(c, 1464, 420, 1700, 600, "Payment gateway", ["key = order:charge", "client timeout 2 s",
+                                                          "breaker: 5 fails, 30 s"], "amber", title_size=20, line_size=16)
+    nt = box(c, 1464, 670, 1700, 760, "Push", ["inbox dedupe"], "green", title_size=20, line_size=16)
+    rl = box(c, 1464, 830, 1766, 960, "Outbox relay", ["at least once"], "green", line_size=16)
 
-    c.arrow([(cu.x1, 290), (api.x0, 290)])
-    c.arrow([(tb.x1, 500), (api.x0, 500)])
-    c.arrow([(rd.x1, 760), (rt.x0, 760)])
-    c.arrow([(470, api.y1), (470, rt.y0)])
-    c.arrow([(api.x1, 260), (se.x0, 260)])
-    c.arrow([(rt.x1, 650), (630, 650), (630, 470), (od.x0, 470)])
-    c.arrow([(rt.x1, 800), (ri.x0, 800)])
-    c.arrow([(ri.x1, 730), (dp.x0, 730)])
-    c.arrow([(990, dp.y0), (990, od.y1)], both=True)
-    c.arrow([(od.x1, 470), (iv.x0, 470)])
-    c.arrow([(1000, od.y0), (1000, 355), (1440, 355), (1440, 285), (gw.x0, 285)])
-    c.text_c(1215, 355, "charge, refund (same key on retry)", 14, color=QUIET, bg=WHITE)
-    c.arrow([(ob.x1, 805), (1440, 805), (1440, 490), (rl.x0, 490)], dash=True)
-    c.arrow([(1537, rl.y1), (1537, nt.y0)], dash=True)
-    c.arrow([(1692, rl.y1), (1692, ci.y0)], dash=True)
+    c.arrow([(cu.x1, 290), (288, 290), (288, 390), (api.x0, 390)])
+    c.arrow([(tb.x1, 505), (api.x0, 505)])
+    c.arrow([(rd.x1, rd.cy), (288, rd.cy), (288, 600), (api.x0, 600)])
+    c.arrow([(api.cx, api.y0), (api.cx, mt.y1)])
+    c.arrow([(api.cx, api.y1), (api.cx, rt.y0)])
+    c.arrow([(api.x1, 370), (608, 370), (608, 230), (mc.x0, 230)])
+    c.arrow([(rt.x1, 710), (608, 710), (608, 400), (se.x0, 400)])
+    c.arrow([(rt.x1, 740), (od.x0, 740)])
+    c.arrow([(rt.x1, 870), (ri.x0, 870)])
+    c.arrow([(se.x1, 383), (et.x0, 383)])
+    c.arrow([(et.cx, od.y0), (et.cx, et.y1)])
+    c.arrow([(1120, od.y0), (1120, pr.y1)])
+    c.arrow([(od.x1, 508), (gw.x0, 508)])
+    c.text(1156, 447, "charge, refund", 16, color=QUIET)
+    c.text(1156, 469, "(same key on retry)", 16, color=QUIET)
+    c.arrow([(od.x1, iv.cy), (iv.x0, iv.cy)])
+    c.arrow([(od.x1, cp.cy), (cp.x0, cp.cy)])
+    c.arrow([(od.x1, 756), (ob.cx, 756), (ob.cx, ob.y0)])
+    c.arrow([(dp.cx, dp.y0), (dp.cx, od.y1)], both=True)
+    c.arrow([(dp.x0, dp.cy), (ri.x1, dp.cy)])
+    c.arrow([(ob.x1, ob.cy), (rl.x0, ob.cy)], dash=True)
+    c.arrow([(nt.cx, rl.y0), (nt.cx, nt.y1)], dash=True)
+    c.arrow([(1734, rl.y0), (1734, ci.y1)], dash=True)
+    c.arrow([(ci.x0, 230), (mc.x1, 230)])
+    c.arrow([(rt.cx, rt.y1), (rt.cx, 1010)], color=purple, dash=True)
 
-    zone(c, 20, 930, 1780, 1110, "Partitions: a city lives in one region, with a standby in another", "purple")
+    zone(c, 20, 1010, 1780, 1178, "Partitions: a city lives in one region, with a standby in another", "purple")
     parts = _g("failure_drills")["region_outage"]["partitions_after"]
     x = 50
     for p in parts:
-        x = chip(c, x, 978, f"{p['city']}: home {p['home_region']}, standby {p['standby_region']}", "purple",
+        x = chip(c, x, 1058, f"{p['city']}: home {p['home_region']}, standby {p['standby_region']}", "purple",
                  size=16).x1 + 20
-    chip(c, x, 978, "Pune launched as a new partition", "green", size=16)
-    _para(c, 50, 1032, "Orders, payments and stock replicate synchronously to the standby (RPO 0). Rider positions do "
+    chip(c, x, 1058, "Pune launched as a new partition", "purple", size=16)
+    _para(c, 50, 1112, "Orders, payments and stock replicate synchronously to the standby (RPO 0). Rider positions do "
                        "not: after a failover they come back with the next ping (5 s), and riders get the full "
                        "silence threshold again before their orders move. Search and menus read local replicas.",
           1700, 16, step=23)
-    legend(c, [("gray", "apps"), ("blue", "request and saga path"), ("teal", "read paths / location"),
-               ("amber", "money and stock"), ("green", "consumers / metrics"), ("purple", "routing / regions"),
-               ("arrow", "call"), ("dash", "event")])
+    legend(c, [("gray", "apps, outside"), ("blue", "request and saga path"), ("teal", "read paths, location"),
+               ("amber", "money and stock"), ("green", "events and consumers"), ("purple", "routing, regions"),
+               ("arrow", "call"), ("dash", "event"), ("dash-purple", "detail of")])
     return c
 
 

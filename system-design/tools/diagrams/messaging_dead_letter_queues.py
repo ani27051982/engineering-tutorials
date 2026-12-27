@@ -16,7 +16,7 @@ Every number drawn is read from messaging/dead-letter-queues/tests/regression/go
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, wrap, zone
+from render_diagrams import PAL, QUIET, WHITE, ZONE_FILL, Canvas, box, chip, golden, legend, wrap, zone
 
 PATTERN = "messaging/dead-letter-queues"
 
@@ -56,80 +56,139 @@ def _sec(ms):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1180, "Dead-letter queues: an order pipeline that survives production",
+    red, purple, green = (PAL[k][0] for k in ("red", "purple", "green"))
+    c = Canvas(1480, "Dead-letter queues: an order pipeline that survives production",
                "messaging/dead-letter-queues/ (Node.js 22, standard library). Classify every failure, route each kind "
                "its own way, keep per-key order, replay safely.")
-    pr = box(c, 30, 170, 300, 300, "Producers", ["order service,", "POST /orders"], "gray", title_size=20, line_size=16)
-    zone(c, 330, 140, 700, 520, "orders topic (key = order id)", "blue", size=17)
+    # left: who writes and who operates
+    pr = box(c, 30, 200, 260, 310, "Producers", ["order service"], "gray", title_size=20, line_size=17)
+    c.rect(30, 420, 260, 1330, 14, PAL["gray"][1], PAL["gray"][0], 2.5)
+    for y, t in ((430, "HTTP API"), (612, "Operator calls"), (800, "Observe"), (1168, "Dead letters")):
+        c.text_c(145, y + 12, t, 20 if y == 430 else 17, bold=True)
+    for y, t in ((470, "POST /orders"), (496, "GET /orders/{id}"), (650, "/admin/consumers/"), (674, "pause, resume"),
+                 (724, "all of /admin needs"), (748, "X-Admin-Token"), (840, "GET /health"), (866, "GET /metrics"),
+                 (892, "one JSON log line"), (916, "per request"), (1210, "POST /admin/redrive"), (1234, "filter, fix, rate"),
+                 (1284, "GET /dlq, /summary"), (1308, "/{id}, .../discard")):
+        c.text_c(145, y, t, 16, color=QUIET)
+    c.arrow([(pr.cx, pr.y1), (pr.cx, 420)])
+    c.text(pr.cx + 12, 354, "POST /orders", 17, color=QUIET)
+
+    zone(c, 345, 140, 600, 640, "orders topic", "blue", size=18)
+    c.text(363, 176, "key = order id", 16, color=QUIET)
     for i in range(4):
-        y0 = 185 + i * 62
-        box(c, 355, y0, 675, y0 + 50, f"partition {i}" if i < 3 else "... partition 7", [], "blue", title_size=16)
-    c.text(355, 440, "one worker per partition,", 15, color=QUIET)
-    c.text(355, 463, "one record at a time, in order", 15, color=QUIET)
+        y0 = 214 + i * 72
+        box(c, 365, y0, 580, y0 + 54, f"partition {i}" if i < 3 else "... partition 7", [], "blue", title_size=17)
+    _lines(c, 365, 520, ["one worker per partition,", "one record at a time,", "in order"], 16, step=25, width=230)
 
-    zone(c, 730, 140, 1290, 520, "Processor (pipeline.js)", "purple", size=17)
-    pc = box(c, 755, 185, 1265, 300, "validate, call, classify the error", ["SchemaError: poison  |  503, timeout: transient",
-                                                                          "OUT_OF_STOCK: semantic  |  TypeError: unknown"],
-             "purple", title_size=18, line_size=15)
-    ht = box(c, 755, 320, 1265, 420, "Hold table + parking lot (in the broker)",
-             ["key held while its head retries or is dead-lettered;", "later events of that key wait, released in order"],
-             "amber", title_size=17, line_size=15)
-    gt = box(c, 755, 440, 1265, 505, "Gate: admin pause, storm breaker, downstream breaker", [], "red", title_size=15)
+    # the processor: the gate, the hold table and the classifier
+    zone(c, 690, 140, 1405, 640, "Processor (pipeline.js)", "purple", size=18)
+    ht = box(c, 712, 184, 985, 344, "Hold table, parking lot", ["in the broker: a key is held", "while its head retries or is",
+                                                                 "dead-lettered; its later", "events wait, in order"],
+             "amber", title_size=18, line_size=16)
+    gt = box(c, 712, 384, 985, 620, "Gate before each record", ["admin pause", "storm breaker: bugs and",
+                                                                  "transient dead letters only,", "a burst of poison never",
+                                                                  "stops good data", "downstream breaker:",
+                                                                  "half the calls fail"],
+             "red", title_size=18, line_size=16)
+    pc = box(c, 1125, 184, 1385, 620, "Validate, call, classify", ["", "SchemaError:", "poison", "", "503, timeout:",
+                                                                    "transient", "", "OUT_OF_STOCK:", "semantic", "",
+                                                                    "TypeError:", "unknown (a bug)"],
+             "purple", title_size=18, line_size=16)
+    c.arrow([(260, 470), (345, 470)])
+    c.text_c(302, 452, "publish", 17, color=QUIET)
+    c.arrow([(600, 450), (gt.x0, 450)])
+    c.text_c(645, 432, "read", 17, color=QUIET)
+    c.arrow([(gt.x1, 430), (pc.x0, 430)])
+    c.text_c(1055, 412, "if open", 17, color=QUIET)
+    c.arrow([(pc.x0, 560), (gt.x1, 560)], color=purple, dash=True)
+    c.text_c(1055, 542, "outcomes", 17, color=purple)
+    c.arrow([(pc.x0, 230), (ht.x1, 230)], dash=True)
+    c.text_c(1055, 212, "hold, park", 17, color=QUIET)
+    c.arrow([(ht.x1, 310), (pc.x0, 310)])
+    c.text_c(1055, 292, "release", 17, color=QUIET)
 
-    ds = box(c, 1330, 170, 1770, 300, "Fulfilment service (fake)", ["idempotent by idempotency key;", "503 / slow / out of stock"],
-             "green", title_size=18, line_size=15)
-    rj = box(c, 1330, 330, 1770, 430, "orders.rejected", ["business outcome: no retry,", "the order service is told"],
-             "teal", title_size=18, line_size=15)
-    mt = box(c, 1330, 450, 1770, 540, "GET /metrics, JSON logs", ["DLQ depth, oldest age, redrive rate"], "green",
-             title_size=17, line_size=15)
+    # right: what the processor calls, writes and exposes
+    ds = box(c, 1510, 184, 1770, 314, "Fulfilment service", ["a fake: 503, slow, no stock;", "idempotent by", "idempotency key"],
+             "green", title_size=18, line_size=16)
+    rj = box(c, 1510, 346, 1770, 470, "orders.rejected", ["business outcome:", "no retry, the order", "service is told"],
+             "teal", title_size=18, line_size=16)
+    mt = box(c, 1510, 502, 1770, 620, "/metrics, JSON logs", ["DLQ depth, oldest age,", "redrive rate"], "gray",
+             title_size=18, line_size=16)
+    c.arrow([(pc.x1, 250), (ds.x0, 250)])
+    c.text_c(1457, 232, "call", 17, color=QUIET)
+    c.arrow([(pc.x1, 410), (rj.x0, 410)], dash=True)
+    c.text_c(1457, 392, "semantic", 17, color=QUIET)
+    c.arrow([(pc.x1, 560), (mt.x0, 560)], color=green, dash=True)
+    c.text_c(1457, 542, "counts", 17, color=green)
 
-    zone(c, 30, 560, 1290, 760, "Retry tiers: separate topics, consumed after not-before (5 s, 1 m, 10 m)", "amber", size=17)
+    # retry tiers
+    zone(c, 430, 740, 1405, 950, "Retry tiers: separate topics, read after not-before (5 s, 1 m, 10 m)", "amber", size=18)
     tiers = []
-    for i, (name, delay) in enumerate([("orders.retry.5s", "+5 s"), ("orders.retry.1m", "+60 s"), ("orders.retry.10m", "+600 s")]):
-        x0 = 60 + i * 300
-        tiers.append(box(c, x0, 610, x0 + 260, 720, name, [delay, "same key, same partition"], "amber", title_size=17, line_size=15))
-    c.text(975, 606, "A failed record moves out at once:", 15, color=QUIET)
-    c.text(975, 628, "the partition is never blocked.", 15, color=QUIET)
-    c.text(975, 656, "Its later events park behind it,", 15, color=QUIET)
-    c.text(975, 678, "so per-key order holds. Each tier", 15, color=QUIET)
-    c.text(975, 700, "is read by the same processor.", 15, color=QUIET)
-
-    zone(c, 30, 790, 1290, 1090, "orders.dlq (keyed like the source)", "red", size=17)
-    en = box(c, 60, 840, 640, 1060, "DLQ envelope", ["payload, headers (request id, idempotency key)",
-                                                    "error kind, class, message, stack hash",
-                                                    "attempt history: where, when, what",
-                                                    "first / last failure, source partition + offset",
-                                                    "status: open, replaying, replayed, discarded"],
-             "red", title_size=18, line_size=15)
-    rd = box(c, 680, 840, 1260, 960, "Redrive job (consumer group over orders.dlq)",
-             ["filter (kind, class, stack hash, key), named fix,", "dry run, token bucket rate, dedupe by key"],
-             "purple", title_size=16, line_size=15)
-    rt = box(c, 680, 985, 1260, 1060, "orders.redrive -> processor (same headers)", [], "purple", title_size=16)
-    zone(c, 1330, 570, 1770, 900, "Limits and alarms", "gray", size=17)
-    _lines(c, 1355, 615, ["Retention: 14 days, then expired (counted).", "Size limit: oldest open entry evicted (data "
-                          "loss: alert on any eviction).", "Storm alert: DLQ ratio over 10 s above max(1%, 10x the learned "
-                          "baseline).", "Storm breaker: counts bugs and transient dead letters only, so a burst of poison "
-                          "never stops good data. Paused messages wait in the log.", "Downstream breaker: pauses when half "
-                          "the calls fail."], 15, step=22, width=390)
-    box(c, 1330, 930, 1770, 1090, "Admin API (X-Admin-Token)", ["GET /dlq, /dlq/summary, /dlq/{id}", "POST /admin/redrive, .../discard",
-                                                             "POST /admin/consumers/pause"], "gray", title_size=17, line_size=15)
-
-    c.arrow([(pr.x1, 235), (355, 235)], "publish", at=(320, 214), label_size=15)
-    c.arrow([(675, 210), (pc.x0, 210)])
-    c.arrow([(pc.x1, 235), (ds.x0, 235)], "call", at=(1298, 214), label_size=15)
-    c.arrow([(pc.x1, 280), (1300, 280), (1300, 380), (rj.x0, 380)], dash=True)
-    c.arrow([(745, 520), (745, 540), (40, 540), (40, 665), (tiers[0].x0, 665)], dash=True)
-    c.text_c(420, 540, "transient: next tier", 15, color=PAL["amber"][0], bg=WHITE)
+    for i, (name, delay) in enumerate([("orders.retry.5s", "+5 s"), ("orders.retry.1m", "+60 s"),
+                                       ("orders.retry.10m", "+600 s")]):
+        x0 = 450 + i * 340
+        tiers.append(box(c, x0, 782, x0 + 255, 878, name, [delay, "same key, same partition"], "amber", title_size=18,
+                         line_size=16))
     for a, b in zip(tiers, tiers[1:]):
-        c.arrow([(a.x1, 665), (b.x0, 665)])
-    c.arrow([(tiers[2].cx, tiers[2].y1), (tiers[2].cx, 775), (500, 775), (500, en.y0)], dash=True)
-    c.text_c(645, 775, "tiers exhausted: DLQ", 15, color=PAL["red"][0], bg=WHITE)
-    c.text(520, 809, "poison and bugs come here at once, without a retry", 15, color=PAL["red"][0])
-    c.arrow([(en.x1, 900), (rd.x0, 900)])
-    c.arrow([(rd.cx, rd.y1), (rd.cx, rt.y0)])
-    c.arrow([(rt.x1, 1022), (1300, 1022), (1300, 470), (gt.x1, 470)])
-    legend(c, [("blue", "log"), ("purple", "processing / redrive"), ("amber", "retry, parking"), ("red", "DLQ, breakers"),
-               ("teal", "business outcome"), ("green", "downstream, metrics"), ("arrow", "flow"), ("dash", "on failure")])
+        c.arrow([(a.x1, 838), (b.x0, 838)], dash=True)
+        c.text_c((a.x1 + b.x0) / 2, 820, "fails", 17, color=QUIET)
+    c.text(450, 896, "A failed record moves out at once, so the partition is never blocked; later events of its key", 16,
+           color=QUIET)
+    c.text(450, 920, "park behind it, so per-key order holds. The same processor reads each tier.", 16, color=QUIET)
+    c.arrow([(1200, pc.y1), (1200, 740)], dash=True)
+    c.text(1188, 680, "transient: next tier", 17, color=QUIET, anchor="r")
+    c.arrow([(930, 740), (930, gt.y1)])
+    c.text(918, 700, "retry", 17, color=QUIET, anchor="r")
+
+    # the DLQ and the redrive
+    c.rect(345, 1040, 1405, 1330, 18, ZONE_FILL, red, 1.6)
+    c.text(405, 1050, "orders.dlq (keyed like the source)", 18, bold=True, color=red)
+    en = box(c, 965, 1080, 1385, 1310, "DLQ envelope", ["payload, headers", "(request id, idempotency key)",
+                                                        "error kind, class, message, stack hash",
+                                                        "attempt history: where, when, what",
+                                                        "first / last failure",
+                                                        "source partition + offset",
+                                                        "status: open, replaying, replayed, discarded"],
+             "red", title_size=18, line_size=16)
+    rt = box(c, 365, 1080, 850, 1130, "orders.redrive (same headers)", [], "blue", title_size=18)
+    rd = box(c, 365, 1175, 850, 1270, "Redrive job (group over orders.dlq)",
+             ["filter (kind, class, stack hash, key), named fix,", "dry run, token bucket rate, dedupe by key"],
+             "purple", title_size=18, line_size=16)
+    c.arrow([(tiers[2].x1 - 65, tiers[2].y1), (tiers[2].x1 - 65, en.y0)], dash=True)
+    c.text(tiers[2].x1 - 77, 988, "all tiers failed", 17, color=QUIET, anchor="r")
+    c.arrow([(1345, pc.y1), (1345, 690), (1457, 690), (1457, 1190), (en.x1, 1190)], dash=True)
+    c.text(1445, 976, "poison, bug:", 17, color=QUIET, anchor="r")
+    c.text(1445, 1000, "at once", 17, color=QUIET, anchor="r")
+    c.arrow([(en.x0, 1222), (rd.x1, 1222)])
+    c.text_c(907, 1204, "entries", 17, color=QUIET)
+    c.arrow([(607, rd.y0), (607, rt.y1)])
+    c.text(619, 1142, "replay", 17, color=QUIET)
+    c.arrow([(387, rt.y0), (387, 690), (800, 690), (800, gt.y1)])
+    c.text_c(590, 708, "redriven records", 17, color=QUIET)
+
+    # the operator's calls
+    c.arrow([(260, 662), (740, 662), (740, gt.y1)], color=purple)
+    c.text_c(302, 644, "pause", 17, color=purple)
+    c.arrow([(260, 1222), (rd.x0, 1222)], color=purple)
+    c.text_c(302, 1204, "start", 17, color=purple)
+    c.arrow([(260, 1296), (en.x0, 1296)], color=purple)
+    c.text_c(620, 1296, "inspect, discard", 17, color=purple, bg=WHITE)
+
+    zone(c, 1510, 740, 1770, 1330, "Limits and alarms", "gray", size=18)
+    c.arrow([(1640, mt.y1), (1640, 740)], color=green, dash=True)
+    c.text(1652, 670, "alert on", 17, color=green)
+    y = 790
+    for title, *text in (("Storm alert", "DLQ ratio over 10 s above", "max(1%, 10x the learned", "baseline)."),
+                         ("While paused", "messages wait in the log,", "not in the DLQ."),
+                         ("Retention", "14 days, then expired", "(counted)."),
+                         ("Size limit", "oldest open entry evicted:", "data loss, so alert on any", "eviction.")):
+        y = _lines(c, 1526, y, [(title, QUIET, True), *text], 16, step=26, width=234) + 26
+    c.arrow([(1510, 1270), (en.x1, 1270)], color=purple, dash=True)
+    c.text_c(1457, 1252, "applies to", 17, color=purple)
+    legend(c, [("blue", "topic"), ("purple", "processing, redrive"), ("amber", "retry, parking"), ("red", "DLQ, breakers"),
+               ("teal", "business outcome"), ("green", "downstream"), ("gray", "producer, API, metrics"),
+               ("arrow", "records"), ("dash", "on failure"), ("arrow-purple", "operator call"),
+               ("dash-purple", "rule or signal"), ("dash-green", "counters and alerts")])
     return c
 
 

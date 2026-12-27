@@ -46,80 +46,112 @@ def architecture() -> Canvas:
     dw = golden(PATTERN, "dual_write.json")
     pc = golden(PATTERN, "partitions_and_cleanup.json")
     lt = golden(PATTERN, "load_test.json")
-    c = Canvas(1160, "Transactional outbox: the event commits with the order, a relay publishes it",
+    c = Canvas(1475, "Transactional outbox: the event commits with the order, a relay publishes it",
                "patterns/transactional-outbox/ (Java 21). POST /orders writes the order row and the outbox row in "
                "one transaction; relays publish; the consumer dedupes.")
-    cl = box(c, 30, 150, 270, 300, "Client", ["POST /orders", "orderId is the", "idempotency key"], "gray",
+    red = PAL["red"][0]
+    cl = box(c, 20, 135, 290, 220, "Client", ["orderId: idempotency key"], "gray", title_size=20, line_size=17)
+    mt = box(c, 20, 245, 290, 350, "GET /metrics", ["pending per partition, oldest", "pending age, publish lag"], "gray",
              title_size=20, line_size=16)
-    api = box(c, 340, 150, 640, 300, "HTTP API", ["POST /orders, /status", "GET /outbox/stats",
-                                                  "X-Request-Id, JSON logs"], "blue", title_size=20, line_size=16)
-    svc = box(c, 710, 150, 1010, 300, "Order service", ["validate, replay or 409", "back-pressure: 503",
-                                                        "with Retry-After"], "blue", title_size=20, line_size=16)
-    box(c, 1090, 150, 1380, 300, "GET /metrics", ["pending per partition", "oldest pending age",
-                                                  "publish lag histogram"], "purple", title_size=20, line_size=16)
-    cj = box(c, 1450, 150, 1770, 300, "Cleanup job", ["every 1 s: delete sent", "rows past retention;",
-                                                      "checkpoint trims the log"], "amber", title_size=20,
+    api = box(c, 380, 135, 690, 350, "HTTP API", ["POST /orders, /status", "GET /outbox/stats",
+                                                  "X-Request-Id, JSON logs"], "blue", title_size=20, line_size=17)
+    svc = box(c, 770, 135, 1080, 350, "Order service", ["validate, replay or 409", "back-pressure: 503",
+                                                        "with Retry-After"], "blue", title_size=20, line_size=17)
+    cj = box(c, 1310, 205, 1780, 350, "Cleanup job", ["every 1 s: delete sent rows past retention;",
+                                                      "every 10th run a checkpoint trims the log"], "amber",
+             title_size=20, line_size=17)
+    c.arrow([(cl.x1, cl.cy), (api.x0, cl.cy)])
+    c.arrow([(api.x0, mt.cy), (mt.x1, mt.cy)])
+    c.text_c(335, mt.cy - 18, "serves", 16, color=QUIET)
+    c.arrow([(api.x1, svc.cy), (svc.x0, svc.cy)])
+
+    zone(c, 20, 425, 1010, 940, "Outbox database", "green")
+    od = box(c, 45, 470, 420, 590, "orders", ["status, amount, version"], "green", title_size=20, line_size=17)
+    ob = box(c, 640, 470, 985, 590, "outbox", ["id, partition, aggregate, seq", "PENDING or SENT,",
+                                               "claim token + lease"], "green", title_size=20, line_size=17)
+    rp = box(c, 640, 615, 985, 710, "relay_partitions", ["owner, lease, epoch", "relay_members: heartbeat every 1 s"], "green",
+             title_size=19, line_size=16)
+    dl = box(c, 640, 735, 985, 805, "outbox_dlq", ["a marker event keeps the order"], "red", title_size=19,
              line_size=16)
-    c.arrow([(cl.x1, 225), (api.x0, 225)])
-    c.arrow([(api.x1, 225), (svc.x0, 225)])
-    c.arrow([(svc.cx, svc.y1), (svc.cx, 360)], "one transaction", at=(svc.cx - 10, 332))
-    c.arrow([(cj.cx, cj.y1), (cj.cx, 336), (990, 336), (990, 360)], dash=True)
-
-    zone(c, 30, 360, 1010, 740, "Outbox database: business row and event commit together", "green")
-    box(c, 60, 410, 330, 530, "orders", ["status, amount,", "version"], "green", title_size=19, line_size=15)
-    box(c, 360, 410, 680, 530, "outbox", ["id, partition, aggregate, seq", "PENDING or SENT,",
-                                          "claim token + lease"], "green", title_size=19, line_size=15)
-    box(c, 710, 410, 980, 530, "outbox_dlq", ["refused by the broker;", "a marker keeps order"], "red",
-        title_size=19, line_size=15)
     log = dw["outboxCrashAfterCommitRecord"]["log"]
-    box(c, 60, 555, 680, 715, "Write-ahead log (one POST /orders)", log, "teal", title_size=18, line_size=15,
-        mono=True)
-    box(c, 710, 555, 980, 715, "relay_partitions", ["owner, lease, epoch", "relay_members:",
-                                                    "heartbeat every 1 s"], "green", title_size=18,
-        line_size=15)
+    wal = box(c, 45, 675, 560, 915, "Write-ahead log (one POST /orders)", log, "teal", title_size=19, line_size=17,
+              mono=True)
+    c.arrow([(850, svc.y1), (850, ob.y0)])
+    c.arrow([(850, 388), (330, 388), (330, od.y0)])
+    c.text(342, 396, "one transaction writes the order row and the event", 17, color=QUIET)
+    c.arrow([(cj.x0 + 60, cj.y1), (cj.x0 + 60, 388), (950, 388), (950, ob.y0)], dash=True)
+    c.arrow([(230, od.y1), (230, wal.y0)])
+    c.text(242, 622, "commit", 17, color=QUIET)
+    c.arrow([(ob.x0, 560), (500, 560), (500, wal.y0)])
+    c.text(488, 622, "commit", 17, color=QUIET, anchor="r")
 
-    zone(c, 1060, 360, 1770, 740, "Relays: polling or log tailing (one mode at a time)", "blue")
+    zone(c, 1115, 425, 1440, 940, "Relays: one mode at a time", "blue")
     three = pc["threeRelays"]
     rl = [f"{r}: {v[0]}-{v[-1]}" for r, v in three.items()]
-    pr = box(c, 1090, 410, 1420, 580, "Polling relays", ["partitions owned:", *rl, "claim with SKIP LOCKED"],
-             "blue", title_size=19, line_size=15)
-    cdc = box(c, 1450, 410, 1750, 580, "Log-tailing relay", ["reads the log in", "commit order; the slot",
-                                                             "stores its position;", "no table scans"], "teal",
-              title_size=19, line_size=15)
-    c.arrow([(1010, 470), (pr.x0, 470)], "claim", at=(1048, 450), label_size=15)
-    c.arrow([(1010, 690), (1500, 690), (1500, cdc.y1)], "tail the log", at=(1300, 690), label_size=15)
-    c.text(1090, 600, "Key = aggregate id: one order's", 15, color=QUIET)
-    c.text(1090, 622, "events stay in order.", 15, color=QUIET)
+    pr = box(c, 1135, 470, 1420, 805, "Polling relays", ["each owns partitions:", *rl, "",
+                                                         "claim with SKIP LOCKED,", "publish, then mark SENT"],
+             "blue", title_size=20, line_size=17)
+    cdc = box(c, 1135, 830, 1420, 925, "Log-tailing relay", ["commit order, no table scans;", "a slot stores its position"],
+              "teal", title_size=19, line_size=16)
+    c.arrow([(pr.x0, ob.cy), (ob.x1, ob.cy)], both=True)
+    c.text_c(1062, ob.cy - 18, "claim", 17, color=QUIET)
+    c.text_c(1062, ob.cy + 18, "mark SENT", 16, color=QUIET)
+    c.arrow([(pr.x0, rp.cy), (rp.x1, rp.cy)], dash=True)
+    c.text_c(1062, rp.cy - 18, "heartbeat", 17, color=QUIET)
+    c.arrow([(pr.x0, 762), (dl.x1, 762)], color=red)
+    c.text_c(1062, 744, "refused", 17, color=red)
+    c.arrow([(cdc.x0, 848), (900, 848), (900, dl.y1)], color=red)
+    c.arrow([(wal.x1, 890), (cdc.x0, 890)])
+    c.text_c(780, 872, "tail the log", 17, color=QUIET)
 
-    zone(c, 30, 770, 1010, 1040, "Consumer (shipping): the inbox makes the effect exactly once", "purple")
-    box(c, 60, 820, 280, 940, "inbox", ["event id,", "seen at"], "purple", title_size=18, line_size=15)
-    box(c, 300, 820, 540, 940, "positions", ["last applied seq", "per aggregate"], "purple", title_size=18,
-        line_size=15)
-    box(c, 560, 820, 780, 940, "parked", ["arrived early,", "waits for seq - 1"], "amber", title_size=18,
-        line_size=15)
-    box(c, 800, 820, 980, 940, "order_view", ["the effect;", "consumer_dlq"], "purple", title_size=18,
-        line_size=15)
-    c.text(60, 960, "Effect, inbox row and position commit in one transaction of the consumer's own database.",
-           15, color=INK)
-    c.text(60, 986, "Offsets commit after the batch: a crash replays it and the inbox skips what was applied.", 15,
-           color=QUIET)
+    br = box(c, 1545, 425, 1780, 940, "Broker", ["16 partitions", "", "key = aggregate id:", "the events of one",
+                                                 "order stay in order", "", "at-least-once:", "a lost ack means",
+                                                 "a duplicate", "", "too large: refused"], "gray", title_size=20,
+             line_size=17)
+    for r in (pr, cdc):
+        c.arrow([(r.x1, r.cy), (br.x0, r.cy)])
+        c.text_c(1493, r.cy - 18, "publish", 17, color=QUIET)
 
-    br = box(c, 1090, 800, 1420, 990, "Broker", ["16 partitions", "at-least-once: a lost ack", "means a duplicate",
-                                                 "too large: refused"], "gray", title_size=20, line_size=15)
-    c.arrow([(1380, pr.y1), (1380, br.y0)], "publish", at=(1380, 760), label_size=15)
-    c.arrow([(1700, cdc.y1), (1700, 895), (br.x1, 895)], "publish", at=(1700, 760), label_size=15)
-    c.arrow([(br.x0, 895), (1010, 895)], "poll", at=(1050, 875), label_size=15)
+    Y = 1015
+    zone(c, 20, Y, 1780, Y + 300, "Consumer (shipping): the inbox makes the effect exactly once", "purple")
+    ib = box(c, 1490, Y + 50, 1755, Y + 150, "1. inbox", ["event id, seen at", "seen before: skip it"], "purple",
+             title_size=19, line_size=17)
+    ps = box(c, 1090, Y + 50, 1380, Y + 150, "2. positions", ["last applied seq per", "aggregate; is this the next?"],
+             "purple", title_size=19, line_size=17)
+    ov = box(c, 660, Y + 50, 950, Y + 150, "3. order_view", ["the effect: one row", "per order"], "purple",
+             title_size=19, line_size=17)
+    pk = box(c, 1090, Y + 205, 1380, Y + 280, "parked", ["arrived early, waits for seq - 1"], "purple", title_size=19,
+             line_size=16)
+    cd = box(c, 660, Y + 205, 950, Y + 280, "consumer_dlq", ["messages it cannot apply"], "red", title_size=19,
+             line_size=16)
+    c.arrow([(1640, br.y1), (1640, ib.y0)])
+    c.text(1628, 968, "poll", 17, color=QUIET, anchor="r")
+    c.arrow([(ib.x0, ib.cy), (ps.x1, ib.cy)])
+    c.text_c(1435, ib.cy - 18, "new", 17, color=QUIET)
+    c.arrow([(ps.x0, Y + 85), (ov.x1, Y + 85)])
+    c.text_c(1020, Y + 67, "next seq", 17, color=QUIET)
+    c.arrow([(ps.cx, ps.y1), (ps.cx, pk.y0)])
+    c.text(ps.cx + 12, Y + 167, "too early", 17, color=QUIET)
+    c.arrow([(pk.x0, pk.cy), (1020, pk.cy), (1020, Y + 125), (ov.x1, Y + 125)])
+    c.text_c(1019, Y + 262, "gap filled", 17, color=QUIET)
+    c.arrow([(ov.cx, ov.y1), (ov.cx, cd.y0)], color=red)
+    c.text(ov.cx + 12, Y + 167, "3 failed tries", 17, color=red)
+    y = _lines(c, 45, Y + 60, [("Effect, inbox row and position commit in one transaction of the consumer's own "
+                                "database.", INK, False)], size=17, step=25, width=560)
+    _lines(c, 45, y + 14, ["Offsets commit after the batch: a crash replays it and the inbox skips what was applied."],
+           size=17, step=25, width=560)
 
     worst = lt["results"]
     lost = sum(r["lostEvents"] for r in worst)
     dup = sum(r["duplicatesApplied"] for r in worst)
     ooo = sum(r["outOfOrder"] for r in worst)
     pubdup = sum(r["duplicatesPublished"] for r in worst)
-    c.text(40, 1060, f"Load test, all {len(worst)} configurations: {pubdup} duplicates published, {dup} applied "
-                     f"twice, {lost} lost, {ooo} out of order per key.", 17, bold=True, color=INK)
+    c.text(40, Y + 318, f"Load test, all {len(worst)} configurations: {pubdup} duplicates published, {dup} applied "
+                        f"twice, {lost} lost, {ooo} out of order per key.", 18, bold=True, color=INK)
     legend(c, [("blue", "service, relay"), ("green", "database"), ("teal", "log, CDC"),
-               ("purple", "consumer"), ("amber", "background"), ("red", "dead letters"),
-               ("gray", "outside"), ("arrow", "call"), ("dash", "periodic")])
+               ("purple", "consumer"), ("amber", "background job"), ("red", "dead letters"),
+               ("gray", "client, broker, metrics"), ("arrow", "call, event"), ("dash", "periodic"),
+               ("arrow-red", "given up")])
     return c
 
 

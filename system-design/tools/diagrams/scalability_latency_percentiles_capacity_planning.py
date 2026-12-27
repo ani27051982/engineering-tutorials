@@ -64,88 +64,96 @@ def architecture() -> Canvas:
     cap = _g("capacity_plan")["plan"]
     meas = _g("measuring")
     h2 = next(s for s in meas["structures"] if s["structure"].startswith("log-linear histogram, 2"))
-    c = Canvas(1110, "Latency percentiles: a service that measures, merges and sizes",
-               "scalability/latency-percentiles-capacity-planning/ (Python 3.12, standard library). "
-               "Histograms are merged, never averaged; capacity comes from a queueing model.")
-
-    agents = box(c, 30, 160, 330, 330, "Agents on each host", ["POST /samples: a batch", "of latencies (ms), batch_id,",
-                                                                "timestamp, interval"], "gray", title_size=19,
-                 line_size=16)
-    users = box(c, 30, 370, 330, 500, "Dashboards, alerts", ["GET /percentiles, /slo", "per_host=1 to compare"],
-                "gray", title_size=19, line_size=16)
-    planners = box(c, 30, 540, 330, 670, "Capacity planners", ["POST /plan (forecast)", "GET /queueing (M/M/c)"],
-                   "gray", title_size=19, line_size=16)
-
-    zone(c, 360, 130, 1440, 860, "Latency service on :18137 (ThreadingHTTPServer, TCP_NODELAY)", "blue")
-    api = box(c, 390, 175, 640, 300, "HTTP API", ["X-Request-ID echoed,", "one JSON log line"], "blue",
-              title_size=19, line_size=15)
-    val = box(c, 670, 175, 960, 300, "Validate", ["5 s future limit, 10,000", "samples, series and host caps"],
-              "red", title_size=19, line_size=15)
-    dedupe = box(c, 990, 175, 1240, 300, "Batch-id dedupe", ["10 min TTL, retry = no-op,", "other samples = 409"],
-                 "amber", title_size=19, line_size=15)
-    smap = box(c, 1270, 175, 1420, 300, "Shard map", ["BLAKE2b", "+ overrides"], "purple", title_size=18,
-               line_size=15)
-    c.arrow([(agents.x1, 220), (api.x0, 220)])
-    c.arrow([(api.x1, 237), (val.x0, 237)])
-    c.arrow([(val.x1, 237), (dedupe.x0, 237)])
-    c.arrow([(dedupe.x1, 237), (smap.x0, 237)])
-
-    c.text(390, 330, "8 shards, one lock each; a series lives on one shard", 17, bold=True, color=PAL["green"][0])
-    xs = [390 + i * 130 for i in range(8)]
-    for i, x in enumerate(xs):
-        box(c, x, 365, x + 120, 450, f"shard {i}", ["series"], "green", title_size=16, line_size=14)
-    c.arrow([(smap.cx, smap.y1), (smap.cx, 345), (xs[7] + 60, 345), (xs[7] + 60, 365)])
-    one = box(c, 390, 480, 1420, 600, "One series = one histogram per host, each a ring of 60 aligned 10 s slots",
-              [f"log-linear, 2 significant digits: {meas['layout']['buckets_by_digits']['2']:,} counters, "
-               f"{h2['memory_bytes']:,} bytes, error at most {meas['layout']['relative_error_bound']:.2%}, "
-               "same size for 1 sample or 1 billion",
-               "late samples (older than the ring) count since start only; slots cut on event time, "
-               "so hosts merge"], "teal", title_size=18, line_size=15)
-    q = box(c, 390, 640, 880, 830, "Query path", ["merge histograms across hosts", "and slots in the window,",
-                                                  "then read the nearest rank", "(per_host=1 adds the wrong",
-                                                  "average, as a warning)"], "teal", title_size=19, line_size=15)
-    ends = box(c, 910, 640, 1420, 830, "Model endpoints", ["/slo: good / total from the histogram,",
-                                                           "burn rate against the budget",
-                                                           "/plan: growth, safety, regions, N+1",
-                                                           "/queueing: Erlang C, p99 of M/M/c",
-                                                           "/rebalance: move series off hot shards"],
-               "purple", title_size=19, line_size=15)
-    c.arrow([(users.x1, 430), (360, 430), (360, 735), (q.x0, 735)])
-    c.arrow([(planners.x1, 640), (345, 640), (345, 860), (1165, 860), (1165, ends.y1)], "POST /plan",
-            at=(700, 860), label_size=14)
-    c.arrow([(q.cx, one.y1), (q.cx, q.y0)], dash=True)
-
-    met = box(c, 1480, 160, 1770, 330, "GET /metrics", ["Prometheus text 0.0.4,", "per series histogram",
-                                                         "buckets (le, seconds)"], "purple", title_size=19,
-              line_size=16)
-    box(c, 1480, 370, 1770, 520, "Counters", ["samples accepted, late,", "clamped, duplicate,",
-                                               "batches by result"], "purple", title_size=19, line_size=16)
-    box(c, 1480, 560, 1770, 700, "Scrapers", ["merge buckets, never", "average quantiles"], "gray",
-        title_size=19, line_size=16)
-    c.arrow([(1440, 245), (met.x0, 245)])
-    c.arrow([(1625, 520), (1625, 560)], dash=True)
-
-    zone(c, 30, 890, 1770, 1030, "What the worked examples show (golden files)", "gray")
     hosts = agg["hosts"][0]
     stall = {r["name"]: r for r in co["stall"]}
     naive = stall["closed loop, waits then continues, measured from send"]
     honest = stall["closed loop keeping its schedule, measured from intended start"]
-    facts = [
-        (f"p99 of 4 hosts: average {hosts['average_of_host_p99_ms']:.0f} ms, merged "
-         f"{hosts['merged_histogram_p99_ms']:.0f} ms, exact {hosts['exact_pooled_p99_ms']:.0f} ms", "red"),
-        (f"2 s stall: naive p99 {naive['p99_ms']:.1f} ms, from intended start {honest['p99_ms']:,.0f} ms", "amber"),
-        (f"Plan: {cap['instances_total']} instances at {cap['normal_peak']['utilisation']:.0%}; naive "
-         f"{cap['naive_plan']['instances_total']} gives p99 {cap['naive_plan']['p_latency_ms'] / 1000:.0f} s",
-         "purple"),
-        (f"Hottest shard: {agg['shards']['before']['hottest_share_of_slowest_1_percent']:.0%} of the global tail; "
-         f"after rebalancing global p99 {agg['shards']['before']['global_p99_ms']:.1f} to "
-         f"{agg['shards']['after']['global_p99_ms']:.1f} ms", "green"),
-    ]
-    for i, (s, kind) in enumerate(facts):
-        chip(c, 50 + (i % 2) * 860, 925 + (i // 2) * 50, s, kind, size=16, h=40, pad=12)
-    legend(c, [("blue", "request path"), ("red", "refuse"), ("amber", "idempotency"), ("green", "shard"),
-               ("teal", "histograms"), ("purple", "models and metrics"), ("gray", "outside"),
-               ("arrow", "request"), ("dash", "read")])
+    before, after = agg["shards"]["before"], agg["shards"]["after"]
+    purple = PAL["purple"][0]
+    c = Canvas(1384, "Latency percentiles: a service that measures, merges and sizes",
+               "scalability/latency-percentiles-capacity-planning/ (Python 3.12, standard library). "
+               "Histograms are merged, never averaged; capacity comes from a queueing model.")
+
+    def part(x0, y0, x1, y1, title, lines, kind, result=()):
+        """A box whose last lines, bold, are the result of a worked example."""
+        c.rect(x0, y0, x1, y1, 14, PAL[kind][1], PAL[kind][0], 2.5)
+        y = (y0 + y1) / 2 - (24 * (len(lines) + len(result)) + (9 if result else 3)) / 2
+        c.text_c((x0 + x1) / 2, y, title, 19, bold=True)
+        for i, s in enumerate(lines):
+            c.text_c((x0 + x1) / 2, y + 27 + i * 24, s, 16)
+        for i, s in enumerate(result):
+            c.text_c((x0 + x1) / 2, y + 33 + (len(lines) + i) * 24, s, 16, bold=True, color=PAL["blue"][0])
+
+    zone(c, 370, 130, 1775, 1232, "Latency service on :18137 (ThreadingHTTPServer, TCP_NODELAY)", "blue")
+    part(395, 175, 570, 1210, "HTTP API", ["http_api.py", "", "X-Request-ID", "echoed on every", "response,", "",
+                                           "one JSON log line", "per request"], "blue")
+
+    # who calls, each at the height of what it uses
+    part(30, 175, 305, 385, "Agents on each host", ["POST /samples: a batch", "of latencies (ms), batch_id,",
+                                                    "timestamp, interval"], "gray",
+         ("2 s stall: p99 " + f"{naive['p99_ms']:.1f} ms naive,", f"{honest['p99_ms']:,.0f} ms from the", "intended start"))
+    part(30, 762, 305, 868, "Dashboards, alerts", ["GET /percentiles, /slo", "per_host=1 to compare"], "gray")
+    part(30, 910, 305, 1006, "Scrapers", ["merge buckets, never", "average quantiles"], "gray")
+    part(30, 1022, 305, 1090, "Operator", ["POST /rebalance"], "gray")
+    part(30, 1106, 305, 1208, "Capacity planners", ["POST /plan (forecast)", "GET /queueing (M/M/c)"], "gray")
+    for y in (245, 815, 962, 1057, 1157):
+        c.arrow([(305, y), (395, y)])
+
+    # ingest
+    part(645, 185, 945, 305, "Validate", ["5 s future limit, 10,000", "samples, series and host caps"], "red")
+    part(1040, 185, 1300, 305, "Shard map", ["BLAKE2b % 8", "+ overrides"], "purple")
+    c.arrow([(570, 245), (645, 245)])
+    c.arrow([(945, 245), (1040, 245)])
+    zone(c, 645, 375, 1715, 490, "8 shards, one lock each; a series lives on one shard", "green", size=18)
+    for i in range(8):
+        x = 665 + i * 130.7
+        box(c, x, 416, x + 115, 472, f"shard {i}", [], "green", title_size=17)
+    c.arrow([(1170, 305), (1170, 375)])
+    c.text(1182, 330, "the shard that owns the series", 17, color=QUIET)
+    part(645, 560, 925, 690, "Batch-id dedupe", ["under the shard's lock:", "10 min TTL, retry = no-op,", "other samples = 409"],
+         "amber")
+    c.arrow([(785, 490), (785, 560)])
+    c.text(797, 514, "batch", 17, color=QUIET)
+    part(1000, 560, 1715, 690, "Series: a histogram per host, each a ring of 60 aligned 10 s slots",
+         [f"log-linear, 2 significant digits: {meas['layout']['buckets_by_digits']['2']:,} counters, "
+          f"{h2['memory_bytes']:,} bytes, error at most {meas['layout']['relative_error_bound']:.2%},",
+          "same size for 1 sample or 1 billion. Late samples (older than the ring) count since",
+          "start only; slots are cut on event time, so hosts merge"], "teal")
+    c.arrow([(925, 625), (1000, 625)])
+    c.text_c(962, 606, "new", 17, color=QUIET)
+
+    # what reads the histograms
+    part(645, 755, 1055, 927, "Query path, /percentiles and /slo",
+         ["merge hosts and slots, read the nearest rank", "per_host=1 adds the wrong average, to warn",
+          "/slo: good / total, burn rate for the budget"], "teal",
+         (f"4 hosts, p99: average {hosts['average_of_host_p99_ms']:.0f} ms,",
+          f"merged {hosts['merged_histogram_p99_ms']:.0f} ms, exact {hosts['exact_pooled_p99_ms']:.0f} ms"))
+    part(1095, 755, 1385, 927, "GET /metrics", ["Prometheus text 0.0.4, buckets", "(le, seconds) per series;", "samples accepted, late,",
+                                                 "clamped, duplicate;", "batches by result"], "purple")
+    part(1425, 755, 1715, 927, "/rebalance", ["move series off hot shards"], "purple",
+         (f"hottest shard: {before['hottest_share_of_slowest_1_percent']:.0%} of the", "global tail; global p99",
+          f"{before['global_p99_ms']:.1f} to {after['global_p99_ms']:.1f} ms after"))
+    c.arrow([(570, 815), (645, 815)])
+    for x, s in ((1027, "merge"), (1240, "buckets"), (1570, "rates")):
+        c.arrow([(x, 690), (x, 755)], dash=True)
+        c.text(x + 12, 712, s, 17, color=QUIET)
+    c.arrow([(570, 962), (1240, 962), (1240, 927)])
+    c.text(660, 970, "GET /metrics, counters", 17, color=QUIET)
+    c.arrow([(570, 1057), (1570, 1057), (1570, 927)])
+    c.text(660, 1030, "POST /rebalance", 17, color=QUIET)
+    c.arrow([(1715, 830), (1745, 830), (1745, 245), (1300, 245)], color=purple)
+    c.text(1330, 218, "write the moved series' overrides", 17, color=purple)
+    part(645, 1104, 1715, 1210, "Plan and queueing models (capacity.py, queueing.py)",
+         ["/plan: growth, safety, regions, N+1        /queueing: Erlang C, p99 of M/M/c"], "purple",
+         (f"plan: {cap['instances_total']} instances at {cap['normal_peak']['utilisation']:.0%}; naive "
+          f"{cap['naive_plan']['instances_total']} gives p99 {cap['naive_plan']['p_latency_ms'] / 1000:.0f} s",))
+    c.arrow([(570, 1157), (645, 1157)])
+
+    c.text(40, 1246, "Bold blue lines are what the worked examples show, read from the golden files.", 17, bold=True,
+           color=PAL["blue"][0])
+    legend(c, [("blue", "service, HTTP"), ("red", "refuse"), ("amber", "idempotency"), ("green", "shard"),
+               ("teal", "histograms"), ("purple", "routing, models, metrics"), ("gray", "caller"),
+               ("arrow", "request"), ("dash", "read"), ("arrow-purple", "changes the shard map")])
     return c
 
 

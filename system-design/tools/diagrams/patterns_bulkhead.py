@@ -60,52 +60,58 @@ def _chart(c: Canvas, x0, y0, x1, y1, xmax, ymax, xticks, yticks, xfmt, yfmt, sh
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1000, "Bulkhead: one gateway worker and the pools that keep its dependencies apart",
+    c = Canvas(1062, "Bulkhead: one gateway worker and the pools that keep its dependencies apart",
                "patterns/bulkhead/ (Rust, standard library). Each tenant is routed to a shard of workers; inside a "
                "worker every dependency has its own bounded pool.")
-    tn = box(c, 30, 200, 270, 330, "Tenants", ["100 tenants,", "tenant 0 is noisy"], "gray")
-    rt = box(c, 30, 430, 270, 610, "Router (shard.rs)", ["shuffle shard:", "2 of 8 workers,", "or a cell from", "a directory"],
-             "purple", title_size=19, line_size=16)
-    zone(c, 310, 140, 1330, 900, "Gateway worker (server.rs), one of 8", "blue")
-    hd = box(c, 340, 190, 780, 290, "HTTP handler", ["request id, one JSON log line", "GET /call/{dep}?tenant=..."], "blue",
-             title_size=20, line_size=16)
-    tc = box(c, 830, 190, 1300, 290, "Tenant cap (bulkhead.rs)", ["one tenant holds at most a share", "of a pool, else 429"],
-             "purple", title_size=20, line_size=16)
-    zone(c, 340, 335, 1300, 620, "Semaphore per dependency (semaphore.rs)", "teal", size=17)
-    pools = [("pool a", "limit 16, wait 4: 6 in flight, nobody waiting", "green"),
-             ("pool b", "limit 16, wait 4: 5 in flight, nobody waiting", "green"),
-             ("pool c", "limit 8, wait 4: full, 4 waiting, the next call gets 503 at once", "red")]
-    pb = []
-    for i, (name, line, kind) in enumerate(pools):
-        y0 = 378 + i * 80
-        pb.append(box(c, 365, y0, 1280, y0 + 66, name, [line], kind, title_size=18, line_size=16))
-    lm = box(c, 340, 660, 800, 780, "Limit (limit.rs)", ["fixed: Little's law + Erlang B", "or adaptive: gradient, AIMD"],
-             "amber", title_size=19, line_size=16)
-    mt = box(c, 840, 660, 1300, 780, "GET /metrics, GET /pools", ["in flight, limit, waiting, utilization,", "rejections by reason"],
-             "green", title_size=19, line_size=16)
-    box(c, 340, 810, 1300, 880, "Thread-pool bulkhead (threadpool.rs): N threads + bounded queue, for blocking clients",
-        [], "gray", title_size=17)
-    zone(c, 1370, 140, 1780, 900, "Dependencies", "gray")
-    deps = [("A", "healthy, 20 ms", "blue"), ("B", "healthy, 30 ms", "blue"), ("C", "slow: 2,000 ms", "red")]
-    db = []
-    for i, (name, note, kind) in enumerate(deps):
-        y0 = 210 + i * 170
-        db.append(box(c, 1420, y0, 1730, y0 + 110, f"dependency {name}", [note], kind, title_size=19, line_size=16))
-    c.text(1395, 735, "C is the slow one. Its pool", 16, color=QUIET)
-    c.text(1395, 758, "fills, A and B keep their", 16, color=QUIET)
-    c.text(1395, 781, "own permits and answer.", 16, color=QUIET)
+    amber, teal = PAL["amber"][0], PAL["teal"][0]
+    tn = box(c, 20, 185, 250, 300, "Tenants", ["100 tenants,", "tenant 0 is noisy"], "gray")
+    rt = box(c, 20, 400, 250, 610, "Router (shard.rs)", ["shuffle shard:", "2 of 8 workers,", "or a cell from",
+                                                       "a directory", "(GET /route shows it)"],
+             "purple", title_size=19, line_size=17)
+    zone(c, 320, 130, 1340, 932, "Gateway worker (server.rs), one of 8", "blue")
+    hd = box(c, 345, 185, 775, 300, "HTTP handler", ["GET /call/{dep}?tenant=...", "request id, one JSON log line"], "blue",
+             title_size=20, line_size=17)
+    tc = box(c, 865, 185, 1315, 300, "Tenant cap (bulkhead.rs)", ["one tenant holds at most a share", "of a pool, else 429"],
+             "purple", title_size=20, line_size=17)
+    zone(c, 345, 360, 1315, 685, "Semaphore per dependency (semaphore.rs)", "teal")
+    zone(c, 1410, 360, 1780, 785, "Dependencies", "gray")
+    rows = [("pool a", "limit 16, wait 4: 6 in flight, nobody waiting", "green", "dependency A", "healthy, 20 ms"),
+            ("pool b", "limit 16, wait 4: 5 in flight, nobody waiting", "green", "dependency B", "healthy, 30 ms"),
+            ("pool c", "limit 8, wait 4: full, 4 waiting, the next call gets 503 at once", "red", "dependency C",
+             "slow: 2,000 ms")]
+    for i, (name, line, kind, dep, note) in enumerate(rows):
+        y0 = 405 + i * 88
+        p = box(c, 370, y0, 1290, y0 + 72, name, [line], kind, title_size=19, line_size=17)
+        d = box(c, 1440, y0, 1750, y0 + 72, dep, [note], kind, title_size=19, line_size=17)
+        c.arrow([(p.x1, p.cy), (d.x0, d.cy)])
+    c.text(1440, 678, "C is the slow one. Its pool", 17, color=QUIET)
+    c.text(1440, 702, "fills, A and B keep their", 17, color=QUIET)
+    c.text(1440, 726, "own permits and answer.", 17, color=QUIET)
+    lm = box(c, 345, 785, 655, 907, "Limit (limit.rs)", ["fixed: Little's law, Erlang B", "or adaptive: gradient, AIMD"],
+             "amber", title_size=19, line_size=17)
+    mt = box(c, 690, 785, 980, 907, "GET /metrics, /pools", ["in flight, limit, waiting,", "utilization, rejections", "by reason"],
+             "gray", title_size=19, line_size=17)
+    tp = box(c, 1015, 785, 1315, 907, "Thread-pool bulkhead", ["threadpool.rs: N threads", "and a bounded queue"],
+             "teal", title_size=19, line_size=17)
 
-    c.arrow([(tn.cx, tn.y1), (tn.cx, rt.y0)], "GET /route", at=(tn.cx, 380))
-    c.arrow([(rt.x1, 520), (290, 520), (290, 240), (hd.x0, 240)])
-    c.arrow([(hd.x1, 240), (tc.x0, 240)])
-    c.arrow([(tc.cx, tc.y1), (tc.cx, 335)])
-    for p, d in zip(pb, db):
-        c.arrow([(p.x1, p.cy), (1350, p.cy), (1350, d.cy), (d.x0, d.cy)])
-    c.arrow([(lm.cx, lm.y0), (lm.cx, 620)], dash=True)
-    c.text(lm.cx + 14, 630, "RTT and timeouts in, limit out", 15, color=QUIET)
-    c.arrow([(mt.cx, 620), (mt.cx, mt.y0)], dash=True)
-    legend(c, [("blue", "request path"), ("purple", "tenant isolation"), ("teal", "pools"), ("amber", "limit"),
-               ("red", "slow or full"), ("arrow", "call"), ("dash", "samples and gauges")])
+    c.arrow([(tn.cx, tn.y1), (tn.cx, rt.y0)])
+    c.text(tn.cx + 12, 339, "requests", 18, color=QUIET)
+    c.arrow([(rt.x1, rt.cy), (285, rt.cy), (285, hd.cy), (hd.x0, hd.cy)])
+    c.arrow([(hd.x1, hd.cy), (tc.x0, tc.cy)])
+    c.arrow([(tc.cx, tc.y1), (tc.cx, 360)])
+    c.arrow([(420, lm.y0), (420, 685)], color=amber)
+    c.text(408, 724, "size", 17, color=amber, anchor="r")
+    c.arrow([(490, 685), (490, lm.y0)], dash=True)
+    c.text(502, 724, "RTT, timeouts", 17, color=QUIET)
+    c.arrow([(mt.cx, 685), (mt.cx, mt.y0)], dash=True)
+    c.text(mt.cx + 12, 724, "gauges", 17, color=QUIET)
+    c.arrow([(tp.cx - 50, 685), (tp.cx - 50, tp.y0)], dash=True, color=teal)
+    c.text(tp.cx - 38, 713, "for clients that", 17, color=teal)
+    c.text(tp.cx - 38, 735, "block a thread", 17, color=teal)
+    legend(c, [("blue", "request path"), ("purple", "tenant isolation"), ("teal", "pool type"),
+               ("green", "healthy, has room"), ("red", "slow or full"), ("amber", "pool size"),
+               ("gray", "tenants, metrics"), ("arrow", "call"), ("arrow-amber", "sets the limit"),
+               ("dash", "samples and gauges"), ("dash-teal", "alternative to a semaphore")])
     return c
 
 

@@ -51,26 +51,30 @@ def architecture() -> Canvas:
     sc = golden(PATTERN, "scaling.json")
     ds = ap["dataset"]
     order = _case(ap, "place an order (2 lines)")["models"]
-    c = Canvas(1210, "SQL vs NoSQL: one shop, four data models, one API",
+    red, green = PAL["red"][0], PAL["green"][0]
+    c = Canvas(1590, "SQL vs NoSQL: one shop, four data models, one API",
                "databases/sql-vs-nosql/ (Python 3.12, standard library and sqlite3). The access patterns stay the "
                "same; only the storage layout, and so the cost, changes.")
-    cl = box(c, 30, 140, 330, 300, "Clients", ["order history, product page,", "top sellers, also bought,",
-                                               "orders, reviews, reports"], "gray", title_size=20, line_size=16)
-    api = box(c, 420, 140, 1000, 300, "HTTP API (ShopService)", [
+    cl = box(c, 30, 140, 330, 340, "Clients", ["order history, product page,", "top sellers, also bought,",
+                                               "orders, reviews, reports"], "gray", title_size=20, line_size=17)
+    api = box(c, 430, 140, 1010, 340, "HTTP API (ShopService)", [
         "?model=sql | document | wide | graph (reads: all)",
         "same JSON answer from every model, plus its cost:",
-        "round trips, items read and written, latency"], "blue", title_size=20, line_size=16)
-    met = box(c, 1090, 140, 1400, 300, "GET /metrics", ["db_operations_total,", "items read per model,",
-                                                          "latency histograms"], "purple", title_size=20,
-              line_size=16)
-    dsb = box(c, 1470, 140, 1770, 300, "Seeded dataset", [f"{ds['users']} users, {ds['products']} products",
-                                                         f"{ds['orders']:,} orders, {ds['order_lines']:,} lines",
-                                                         f"{ds['reviews']} reviews, {ds['days']} days",
-                                                         "loaded into all four"], "gray", title_size=20, line_size=15)
-    c.arrow([(cl.x1, cl.cy), (api.x0, api.cy)], "JSON", at=(375, 196), label_size=15)
-    c.arrow([(api.x1, api.cy), (met.x0, met.cy)])
+        "round trips, items read and written, latency",
+        "optional Idempotency-Key on every order"], "gray", title_size=20, line_size=17)
+    met = box(c, 1115, 140, 1770, 230, "GET /metrics", ["db_operations_total, items read per model, latency "
+                                                        "histograms"], "gray", title_size=20, line_size=17)
+    dsb = box(c, 1115, 250, 1770, 340, "Seeded dataset", [
+        f"{ds['users']} users, {ds['products']} products, {ds['orders']:,} orders, {ds['order_lines']:,} lines, "
+        f"{ds['reviews']} reviews, {ds['days']} days"], "gray", title_size=20, line_size=17)
+    c.arrow([(cl.x1, cl.cy), (api.x0, api.cy)])
+    c.text_c(380, cl.cy - 18, "JSON", 17, color=QUIET)
+    c.arrow([(api.x1, met.cy), (met.x0, met.cy)])
+    c.text_c(1062, met.cy - 18, "counts", 17, color=QUIET)
+    c.arrow([(dsb.x0, dsb.cy), (api.x1, dsb.cy)], dash=True)
+    c.text_c(1062, dsb.cy - 18, "fills all four", 16, color=QUIET)
 
-    xs = [(30, 460), (470, 900), (910, 1340), (1350, 1770)]
+    xs = [(30, 450), (470, 890), (910, 1330), (1350, 1770)]
     titles = {"sql": "Relational (sqlite3)", "document": "Document store", "wide": "Wide column, one table",
               "graph": "Property graph"}
     bodies = {
@@ -92,52 +96,69 @@ def architecture() -> Canvas:
         "wide": ["one key layout per page,", "no joins, no ad-hoc filters"],
         "graph": ["traversals are cheap,", "aggregations walk everything"],
     }
-    for (x0, x1), m in zip(xs, MODELS):
+    bus = 390
+    mids = [(x0 + x1) / 2 for x0, x1 in xs]
+    c.line([(api.cx, api.y1), (api.cx, bus)])
+    c.line([(mids[0], bus), (mids[-1], bus)])
+    for (x0, x1), m, mid in zip(xs, MODELS, mids):
         k = KIND[m]
-        zone(c, x0, 340, x1, 820, titles[m], k)
-        y = 390
+        c.arrow([(mid, bus), (mid, 440)])
+        zone(c, x0, 440, x1, 915, titles[m], k)
+        y = 488
         for name, desc in bodies[m]:
             if name:
-                c.text(x0 + 20, y, name, 15, bold=True, mono=True, color=PAL[k][0])
-            c.text(x0 + 20 + (150 if m != "wide" else 170), y, desc, 14, color=INK)
+                c.text(x0 + 20, y, name, 16, bold=True, mono=True, color=PAL[k][0])
+            c.text(x0 + 20 + (142 if m != "wide" else 168), y, desc, 16, color=INK)
             y += 34
-        y = _lines(c, x0 + 20, 610, [(n, QUIET, False) for n in notes[m]], size=15, step=22, width=400)
+        _lines(c, x0 + 20, 702, [(n, QUIET, False) for n in notes[m]], size=17, step=25, width=400)
         o = order[m]
         mark = ", 2x write cost" if o["two_phase_write"] else ""
-        chip(c, x0 + 20, 676, f"2-line order: {_n(o['round_trips'], 'trip')}, {o['writes']} writes{mark}", k,
-             size=14, h=30, pad=8)
+        chip(c, x0 + 20, 768, f"2-line order: {_n(o['round_trips'], 'trip')}, {o['writes']} writes{mark}", k,
+             size=16, h=34, pad=8)
         oh = _case(ap, "order history, heavy user")["models"][m]
-        chip(c, x0 + 20, 720, f"heavy user's history: {oh['reads']} items read", k, size=14, h=30, pad=8)
+        chip(c, x0 + 20, 814, f"heavy user's history: {oh['reads']} items read", k, size=16, h=34, pad=8)
         pp = _case(ap, "product page, best seller")["models"][m]
-        chip(c, x0 + 20, 764, f"best seller page: {_n(pp['round_trips'], 'trip')}, {_n(pp['reads'], 'item')}", k,
-             size=14, h=30, pad=8)
-    c.arrow([(api.cx, api.y1), (api.cx, 325), (245, 325), (245, 340)])
-    for x in (685, 1125, 1560):
-        c.arrow([(x, 325), (x, 340)])
-    c.line([(245, 325), (1560, 325)])
+        chip(c, x0 + 20, 860, f"best seller page: {_n(pp['round_trips'], 'trip')}, {_n(pp['reads'], 'item')}", k,
+             size=16, h=34, pad=8)
+        c.arrow([(mid, 915), (mid, 1005)], color=green)
+    c.text(mids[1] + 14, 950, "the cost of each operation, by routing key", 17, color=green)
 
+    # Scaling out: keys, the ring, and what an operation then needs.
     sh = sc["sharded_sql"][1]
-    zone(c, 30, 850, 1770, 1130, "Scaling out: the same routing for every model", "green")
-    r = box(c, 60, 900, 440, 1040, "Hash ring", ["16 nodes x 64 virtual nodes,", "BLAKE2b (stable across",
-                                                  "processes)"], "green", title_size=19, line_size=15)
-    k1 = box(c, 500, 900, 900, 1040, "Routing keys", ["u:<user> orders and lines", "pr:<product> stock, page",
-                                                       "PK itself in the wide model"], "green", title_size=19,
-             line_size=15)
-    sg = box(c, 960, 900, 1340, 1040, "Scatter-gather", ["no partition key: ask every", "node, merge partial sums",
-                                                          f"top sellers: {sh['top_sellers_round_trips']} trips"],
-             "red", title_size=19, line_size=15)
-    tp = box(c, 1400, 900, 1740, 1040, "Two-phase commit", ["order on user's shard,", "stock on product's shard",
-                                                             f"{sh['two_phase_commit_share']:.0%} of orders (16)"],
-             "red", title_size=19, line_size=15)
-    c.arrow([(r.x1, r.cy), (k1.x0, k1.cy)])
-    c.arrow([(k1.x1, k1.cy), (sg.x0, sg.cy)])
-    c.arrow([(sg.x1, sg.cy), (tp.x0, tp.cy)])
-    _lines(c, 60, 1080, [
-        "Timeouts (50 ms), two jittered retries and a circuit breaker per shard; Idempotency-Key on every order; "
-        "the wide model throttles a partition above 1,000 writes/s, so keys are write-sharded (#0..7, #0..3).",
-    ], size=15, step=22, width=1680)
-    legend(c, [("blue", "relational"), ("teal", "document"), ("amber", "wide column"), ("purple", "graph"),
-               ("green", "partitioning"), ("red", "cross-node work"), ("gray", "outside"), ("arrow", "request")])
+    zone(c, 30, 1005, 1770, 1465, "Scaling out (simulated): the same routing for every model", "green")
+    ws = box(c, 60, 1055, 480, 1205, "Write sharding", ["the wide model throttles a", "partition above 1,000 writes/s, so",
+                                                        "its keys get a suffix (#0..7, #0..3)"], "green",
+             title_size=20, line_size=17)
+    k1 = box(c, 590, 1055, 1010, 1205, "Routing keys", ["u:<user> orders and lines", "pr:<product> stock, page",
+                                                        "PK itself in the wide model", "n:<node> in the graph"], "green",
+             title_size=20, line_size=17)
+    r = box(c, 1120, 1055, 1740, 1205, "Hash ring and Router (partitioning.py)",
+            ["16 nodes x 64 virtual nodes,", "BLAKE2b (stable across processes);",
+             "splits the work of an operation over the nodes"], "green", title_size=20, line_size=17)
+    c.arrow([(ws.x1, ws.cy), (k1.x0, k1.cy)], dash=True)
+    c.arrow([(k1.x1, k1.cy), (r.x0, r.cy)], color=green)
+    guard = box(c, 60, 1310, 420, 1445, "Guarded shard calls", ["50 ms timeout, two jittered", "retries and a circuit",
+                                                                "breaker per shard"], "red", title_size=20,
+                line_size=17)
+    sg = box(c, 500, 1310, 860, 1445, "Scatter-gather", ["ask every node,", "merge partial sums",
+                                                         f"top sellers: {sh['top_sellers_round_trips']} trips"],
+             "red", title_size=20, line_size=17)
+    one = box(c, 930, 1310, 1310, 1445, "One node, or a few", ["document and wide: a user's",
+                                                               "history is on one node;", "SQL and graph fan out"],
+              "green", title_size=20, line_size=17)
+    tp = box(c, 1380, 1310, 1740, 1445, "Two-phase commit", ["order on user's shard,", "stock on product's shard",
+                                                             f"{sh['two_phase_commit_share']:.0%} of orders on 16 shards"],
+             "red", title_size=20, line_size=17)
+    c.line([(r.cx, r.y1), (r.cx, 1245)], color=green)
+    c.line([(sg.cx, 1245), (tp.cx, 1245)], color=green)
+    for b, when in [(sg, "no partition key"), (one, "reads by key"), (tp, "writes on 2+ nodes")]:
+        c.arrow([(b.cx, 1245), (b.cx, b.y0)], color=green)
+        c.text(b.cx + 14, 1264, when, 17, color=green)
+    c.arrow([(sg.x0, sg.cy), (guard.x1, guard.cy)], color=red)
+    legend(c, [("gray", "clients, API, data"), ("blue", "relational"), ("teal", "document"), ("amber", "wide column"),
+               ("purple", "graph"), ("green", "partitioning"), ("red", "cross-node work"), ("arrow", "request"),
+               ("arrow-green", "routing in the simulation"), ("arrow-red", "call to each shard"),
+               ("dash", "loads the data, shapes keys")])
     return c
 
 

@@ -1,166 +1,201 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Multi-region active-active: every region takes reads and writes">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1418" viewBox="0 0 1800 1418" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Multi-region active-active: every region takes reads and writes">
 <title>Multi-region active-active: every region takes reads and writes</title>
-<rect x="0" y="0" width="1800" height="1220" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1418" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Multi-region active-active: every region takes reads and writes</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">architectures/multi-region-active-active/ (Rust, standard library). Writes are acknowledged locally and replicated asynchronously.</text>
-<rect x="60" y="130" width="440" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="280" y="170" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in india</text>
-<text x="280" y="193" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 8 / eu-west 124 / us-east 196 ms RTT</text>
-<rect x="680" y="130" width="440" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="900" y="170" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in europe</text>
-<text x="900" y="193" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 124 / eu-west 10 / us-east 84 ms RTT</text>
-<rect x="1300" y="130" width="440" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1520" y="170" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in us</text>
-<text x="1520" y="193" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 196 / eu-west 84 / us-east 8 ms RTT</text>
-<rect x="20" y="255" width="1760" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="900" y="295" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Geo router: one DNS answer per client (router.rs)</text>
-<text x="900" y="318" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">policy latency (nearest healthy region) or failover (fixed primary); health probe every 1 s, 3 failures mark a region down, 2 successes mark it up; DNS TTL 5 s; drain; readiness gate after catch-up</text>
-<polyline points="280,220 280,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="280,255 273.5,240.4 286.5,240.4" fill="#646e7d"/>
-<polyline points="280,345 280,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="280,400 273.5,385.4 286.5,385.4" fill="#646e7d"/>
-<rect x="210.8" y="361.5" width="138.4" height="21" rx="6" fill="#ffffff"/>
-<text x="280" y="376.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 8 ms RTT</text>
-<polyline points="900,220 900,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="900,255 893.5,240.4 906.5,240.4" fill="#646e7d"/>
-<polyline points="900,345 900,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="900,400 893.5,385.4 906.5,385.4" fill="#646e7d"/>
-<rect x="826.4" y="361.5" width="147.3" height="21" rx="6" fill="#ffffff"/>
-<text x="900" y="376.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 10 ms RTT</text>
-<polyline points="1520,220 1520,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1520,255 1513.5,240.4 1526.5,240.4" fill="#646e7d"/>
-<polyline points="1520,345 1520,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1520,400 1513.5,385.4 1526.5,385.4" fill="#646e7d"/>
-<rect x="1450.8" y="361.5" width="138.4" height="21" rx="6" fill="#ffffff"/>
-<text x="1520" y="376.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 8 ms RTT</text>
-<rect x="20" y="400" width="520" height="380" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="38" y="427" font-size="18" fill="#d97706" font-weight="bold" xml:space="preserve">ap-south: reads and writes served here</text>
-<rect x="40" y="445" width="230" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="155" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
-<text x="155" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets,</text>
-<text x="155" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/usernames, /metrics</text>
-<text x="155" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
-<rect x="290" y="445" width="230" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="405" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
-<text x="405" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
-<text x="405" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
-<text x="405" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
-<rect x="40" y="610" width="230" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="155" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
-<text x="155" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs</text>
-<text x="155" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 ms batches, window</text>
-<text x="155" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
-<rect x="290" y="610" width="230" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="405" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
-<text x="405" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="405" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when a</text>
-<text x="405" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">log was truncated</text>
-<rect x="640" y="400" width="520" height="380" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
-<text x="658" y="427" font-size="18" fill="#0d9488" font-weight="bold" xml:space="preserve">eu-west: reads and writes served here</text>
-<rect x="660" y="445" width="230" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="775" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
-<text x="775" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets,</text>
-<text x="775" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/usernames, /metrics</text>
-<text x="775" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
-<rect x="910" y="445" width="230" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1025" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
-<text x="1025" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
-<text x="1025" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
-<text x="1025" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
-<rect x="660" y="610" width="230" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="775" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
-<text x="775" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs</text>
-<text x="775" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 ms batches, window</text>
-<text x="775" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
-<rect x="910" y="610" width="230" height="150" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1025" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
-<text x="1025" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="1025" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when a</text>
-<text x="1025" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">log was truncated</text>
-<rect x="1260" y="400" width="520" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="1278" y="427" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">us-east: reads and writes served here</text>
-<rect x="1280" y="445" width="230" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1395" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
-<text x="1395" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets,</text>
-<text x="1395" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">/usernames, /metrics</text>
-<text x="1395" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
-<rect x="1530" y="445" width="230" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1645" y="492.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
-<text x="1645" y="515.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
-<text x="1645" y="537.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
-<text x="1645" y="559.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
-<rect x="1280" y="610" width="230" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1395" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
-<text x="1395" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs</text>
-<text x="1395" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 ms batches, window</text>
-<text x="1395" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
-<rect x="1530" y="610" width="230" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1645" y="657.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
-<text x="1645" y="680.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
-<text x="1645" y="702.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when a</text>
-<text x="1645" y="724.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">log was truncated</text>
-<polyline points="552,560 628,560" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="638,560 623.4,566.5 623.4,553.5" fill="#646e7d"/>
-<polygon points="542,560 556.6,553.5 556.6,566.5" fill="#646e7d"/>
-<text x="590" y="603" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">RTT</text>
-<text x="590" y="623" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">120 ms</text>
-<polyline points="1172,560 1248,560" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1258,560 1243.4,566.5 1243.4,553.5" fill="#646e7d"/>
-<polygon points="1162,560 1176.6,553.5 1176.6,566.5" fill="#646e7d"/>
-<text x="1210" y="603" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">RTT</text>
-<text x="1210" y="623" font-size="14" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">80 ms</text>
-<polyline points="280,790 280,815 1520,815 1520,790" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1520,780 1526.5,794.6 1513.5,794.6" fill="#646e7d"/>
-<polygon points="280,780 286.5,794.6 273.5,794.6" fill="#646e7d"/>
-<rect x="524.1" y="803" width="751.7" height="21" rx="6" fill="#ffffff"/>
-<text x="900" y="818" font-size="14" fill="#dc2626" text-anchor="middle" xml:space="preserve">ap-south to us-east: 190 ms RTT, async log shipping (FIFO links, configurable latency, loss and partitions)</text>
-<rect x="20" y="850" width="1760" height="290" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="38" y="877" font-size="18" fill="#6b7280" font-weight="bold" xml:space="preserve">What keeps answers right when every region writes (geo.rs, session.rs, directory.rs)</text>
-<rect x="45" y="895" width="320" height="185" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="205" y="949.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Conflicts</text>
-<text x="205" y="972.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW on a hybrid logical</text>
-<text x="205" y="994.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">clock, or CRDT counters</text>
-<text x="205" y="1016.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">and OR-sets, or a home</text>
-<text x="205" y="1038.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">region per key</text>
-<rect x="390" y="895" width="320" height="185" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="550" y="949.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Session token</text>
-<text x="550" y="972.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">a version vector the</text>
-<text x="550" y="994.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">client sends back; a read</text>
-<text x="550" y="1016.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">waits up to 250 ms,</text>
-<text x="550" y="1038.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">then forwards</text>
-<rect x="735" y="895" width="320" height="185" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="895" y="949.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Home directory</text>
-<text x="895" y="972.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">groups user:, uname:,</text>
-<text x="895" y="994.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shard:; safe move =</text>
-<text x="895" y="1016.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence, drain, flip;</text>
-<text x="895" y="1038.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">range fences</text>
-<rect x="1080" y="895" width="320" height="185" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1240" y="949.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Usernames</text>
-<text x="1240" y="972.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">local claim, a single</text>
-<text x="1240" y="994.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">home, or a majority of</text>
-<text x="1240" y="1016.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">the 3 regions</text>
-<text x="1240" y="1038.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(no double owners)</text>
-<rect x="1425" y="895" width="320" height="185" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1585" y="949.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Failure handling</text>
-<text x="1585" y="972.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">evacuate and fail back;</text>
-<text x="1585" y="994.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash, partition, split</text>
-<text x="1585" y="1016.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">brain; backlog and</text>
-<text x="1585" y="1038.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">catch-up</text>
-<text x="45" y="1110" font-size="15" fill="#4b5563" xml:space="preserve">Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay exactly; the HTTP service drives the same engine.</text>
-<rect x="20" y="1156" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1186" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1169" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="182.5" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">ap-south</text>
-<rect x="291.7" y="1169" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="333.7" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">eu-west</text>
-<rect x="434.9" y="1169" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="476.9" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">us-east</text>
-<rect x="572.7" y="1169" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="614.7" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">routing / home</text>
-<polyline points="777.6,1180 813.6,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="823.6,1180 809,1186.5 809,1173.5" fill="#646e7d"/>
-<text x="835.6" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">client request</text>
-<polyline points="989.2,1180 1025.2,1180" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1035.2,1180 1020.6,1186.5 1020.6,1173.5" fill="#646e7d"/>
-<text x="1047.2" y="1186" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<rect x="20" y="265" width="1760" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="900" y="306" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Geo router: one DNS answer per client (router.rs)</text>
+<text x="900" y="332" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">policy latency (nearest healthy region) or failover (fixed primary); drain; readiness gate after catch-up</text>
+<text x="900" y="358" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">health probe every 1 s, 3 failures mark a region down, 2 successes mark it up; DNS TTL 5 s</text>
+<rect x="60" y="130" width="440" height="85" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="280" y="167" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in india</text>
+<text x="280" y="192" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 8 / eu-west 124 / us-east 196 ms RTT</text>
+<polyline points="280,215 280,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="280,265 273.5,250.4 286.5,250.4" fill="#646e7d"/>
+<rect x="680" y="130" width="440" height="85" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="900" y="167" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in europe</text>
+<text x="900" y="192" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 124 / eu-west 10 / us-east 84 ms RTT</text>
+<polyline points="900,215 900,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,265 893.5,250.4 906.5,250.4" fill="#646e7d"/>
+<rect x="1300" y="130" width="440" height="85" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1520" y="167" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">clients in us</text>
+<text x="1520" y="192" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south 196 / eu-west 84 / us-east 8 ms RTT</text>
+<polyline points="1520,215 1520,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1520,265 1513.5,250.4 1526.5,250.4" fill="#646e7d"/>
+<rect x="20" y="470" width="520" height="502" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="38" y="498" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">ap-south: reads and writes</text>
+<rect x="40" y="515" width="480" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="280" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
+<text x="280" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
+<text x="280" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<rect x="40" y="685" width="215" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="147.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
+<text x="147.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
+<text x="147.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
+<text x="147.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
+<rect x="335" y="685" width="185" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="427.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<text x="427.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
+<text x="427.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
+<text x="427.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<rect x="40" y="865" width="480" height="87" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="280" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
+<text x="280" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
+<text x="280" y="940" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
+<polyline points="420,385 420,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="420,515 413.5,500.4 426.5,500.4" fill="#646e7d"/>
+<rect x="337.2" y="414.5" width="165.5" height="25" rx="6" fill="#ffffff"/>
+<text x="420" y="432.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 8 ms RTT</text>
+<polyline points="147.5,625 147.5,675" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="147.5,685 141,670.4 154,670.4" fill="#646e7d"/>
+<polyline points="255,745 325,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="335,745 320.4,751.5 320.4,738.5" fill="#646e7d"/>
+<text x="295" y="732.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">hash</text>
+<polyline points="147.5,815 147.5,855" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="147.5,865 141,850.4 154,850.4" fill="#646e7d"/>
+<polygon points="147.5,805 154,819.6 141,819.6" fill="#646e7d"/>
+<text x="163.5" y="841" font-size="17" fill="#4b5563" xml:space="preserve">append own writes, apply peers' writes</text>
+<rect x="640" y="470" width="520" height="502" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="658" y="498" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">eu-west: reads and writes</text>
+<rect x="660" y="515" width="480" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="900" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
+<text x="900" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
+<text x="900" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<rect x="660" y="685" width="215" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="767.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
+<text x="767.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
+<text x="767.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
+<text x="767.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
+<rect x="955" y="685" width="185" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1047.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<text x="1047.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
+<text x="1047.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
+<text x="1047.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<rect x="660" y="865" width="480" height="87" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="900" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
+<text x="900" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
+<text x="900" y="940" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
+<polyline points="1040,385 1040,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1040,515 1033.5,500.4 1046.5,500.4" fill="#646e7d"/>
+<rect x="951.8" y="414.5" width="176.3" height="25" rx="6" fill="#ffffff"/>
+<text x="1040" y="432.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 10 ms RTT</text>
+<polyline points="767.5,625 767.5,675" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="767.5,685 761,670.4 774,670.4" fill="#646e7d"/>
+<polyline points="875,745 945,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="955,745 940.4,751.5 940.4,738.5" fill="#646e7d"/>
+<text x="915" y="732.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">hash</text>
+<polyline points="767.5,815 767.5,855" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="767.5,865 761,850.4 774,850.4" fill="#646e7d"/>
+<polygon points="767.5,805 774,819.6 761,819.6" fill="#646e7d"/>
+<text x="783.5" y="841" font-size="17" fill="#4b5563" xml:space="preserve">append own writes, apply peers' writes</text>
+<rect x="1260" y="470" width="520" height="502" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1278" y="498" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">us-east: reads and writes</text>
+<rect x="1280" y="515" width="480" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1520" y="552.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP service</text>
+<text x="1520" y="577.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/kv, /counters, /sets, /usernames, /metrics</text>
+<text x="1520" y="601.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">worker queue, shedding</text>
+<rect x="1280" y="685" width="215" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1387.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Store</text>
+<text x="1387.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW register on HLC</text>
+<text x="1387.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">PN-counter, OR-set</text>
+<text x="1387.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">version vector applied</text>
+<rect x="1575" y="685" width="185" height="120" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1667.5" y="715.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Merkle tree</text>
+<text x="1667.5" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,024 leaf buckets</text>
+<text x="1667.5" y="764.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">anti-entropy when</text>
+<text x="1667.5" y="788.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a log was truncated</text>
+<rect x="1280" y="865" width="480" height="87" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1520" y="891" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replication log</text>
+<text x="1520" y="916" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one log per origin, seqs; 5 ms batches, window,</text>
+<text x="1520" y="940" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">go-back-N retransmit</text>
+<polyline points="1660,385 1660,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1660,515 1653.5,500.4 1666.5,500.4" fill="#646e7d"/>
+<rect x="1577.2" y="414.5" width="165.5" height="25" rx="6" fill="#ffffff"/>
+<text x="1660" y="432.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">nearest: 8 ms RTT</text>
+<polyline points="1387.5,625 1387.5,675" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1387.5,685 1381,670.4 1394,670.4" fill="#646e7d"/>
+<polyline points="1495,745 1565,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1575,745 1560.4,751.5 1560.4,738.5" fill="#646e7d"/>
+<text x="1535" y="732.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">hash</text>
+<polyline points="1387.5,815 1387.5,855" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1387.5,865 1381,850.4 1394,850.4" fill="#646e7d"/>
+<polygon points="1387.5,805 1394,819.6 1381,819.6" fill="#646e7d"/>
+<text x="1403.5" y="841" font-size="17" fill="#4b5563" xml:space="preserve">append own writes, apply peers' writes</text>
+<rect x="85" y="1035" width="1630" height="235" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="103" y="1063" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">What keeps answers right when every region writes (geo.rs, session.rs, directory.rs)</text>
+<rect x="105" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="256" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Conflicts</text>
+<text x="256" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LWW on a hybrid logical</text>
+<text x="256" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">clock, or CRDT counters</text>
+<text x="256" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and OR-sets, or a home</text>
+<text x="256" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">region per key</text>
+<rect x="427" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="578" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Session token</text>
+<text x="578" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a version vector the</text>
+<text x="578" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">client sends back; a read</text>
+<text x="578" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">waits up to 250 ms,</text>
+<text x="578" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then forwards</text>
+<rect x="749" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="900" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Home directory</text>
+<text x="900" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">groups user:, uname:,</text>
+<text x="900" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shard:; safe move =</text>
+<text x="900" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence, drain, flip;</text>
+<text x="900" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">range fences</text>
+<rect x="1071" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1222" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Usernames</text>
+<text x="1222" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local claim, a single</text>
+<text x="1222" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">home, or a majority of</text>
+<text x="1222" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the 3 regions</text>
+<text x="1222" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(no double owners)</text>
+<rect x="1393" y="1080" width="302" height="145" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1544" y="1111" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Failure handling</text>
+<text x="1544" y="1136" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">evacuate and fail back;</text>
+<text x="1544" y="1160" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash, partition, split</text>
+<text x="1544" y="1184" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">brain; backlog and</text>
+<text x="1544" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">catch-up</text>
+<text x="105" y="1251" font-size="16" fill="#4b5563" xml:space="preserve">Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay exactly; the HTTP service drives the same engine.</text>
+<polyline points="280,1035 280,982" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="280,972 286.5,986.6 273.5,986.6" fill="#059669"/>
+<polyline points="900,1035 900,982" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="900,972 906.5,986.6 893.5,986.6" fill="#059669"/>
+<polyline points="1520,1035 1520,982" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1520,972 1526.5,986.6 1513.5,986.6" fill="#059669"/>
+<polyline points="530,908 650,908" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="660,908 645.4,914.5 645.4,901.5" fill="#646e7d"/>
+<polygon points="520,908 534.6,901.5 534.6,914.5" fill="#646e7d"/>
+<text x="590" y="863.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">RTT</text>
+<text x="590" y="886.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">120 ms</text>
+<polyline points="1150,908 1270,908" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1280,908 1265.4,914.5 1265.4,901.5" fill="#646e7d"/>
+<polygon points="1140,908 1154.6,901.5 1154.6,914.5" fill="#646e7d"/>
+<text x="1210" y="863.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">RTT</text>
+<text x="1210" y="886.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">80 ms</text>
+<polyline points="56,962 56,1303 1744,1303 1744,962" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1744,952 1750.5,966.6 1737.5,966.6" fill="#646e7d"/>
+<polygon points="56,952 62.5,966.6 49.5,966.6" fill="#646e7d"/>
+<rect x="444.8" y="1290.5" width="910.4" height="25" rx="6" fill="#ffffff"/>
+<text x="900" y="1308.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">ap-south to us-east: 190 ms RTT, async log shipping (FIFO links, configurable latency, loss and partitions)</text>
+<rect x="20" y="1354" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1384" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1367" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="182.5" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">ap-south</text>
+<rect x="291.7" y="1367" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="333.7" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">eu-west</text>
+<rect x="434.9" y="1367" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="476.9" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">us-east</text>
+<rect x="572.7" y="1367" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="614.7" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">geo router</text>
+<rect x="739" y="1367" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="781" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">rule in every region</text>
+<rect x="987.2" y="1367" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1029.2" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">client</text>
+<polyline points="1108.7,1378 1144.7,1378" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1154.7,1378 1140,1384.5 1140,1371.5" fill="#646e7d"/>
+<text x="1166.7" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">request or call</text>
+<polyline points="1325.9,1378 1361.9,1378" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1371.9,1378 1357.3,1384.5 1357.3,1371.5" fill="#646e7d"/>
+<text x="1383.9" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">replication</text>
+<polyline points="1508.8,1378 1544.8,1378" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1554.8,1378 1540.2,1384.5 1540.2,1371.5" fill="#059669"/>
+<text x="1566.8" y="1384" font-size="18" fill="#4b5563" xml:space="preserve">applies to</text>
 </svg>

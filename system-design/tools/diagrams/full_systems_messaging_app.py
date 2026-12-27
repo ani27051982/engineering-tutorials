@@ -17,7 +17,7 @@ Every number drawn is read from full-systems/messaging-app/tests/regression/gold
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import INK, PAL, QUIET, Canvas, box, chip, golden, legend, wrap, zone
+from render_diagrams import EDGE, INK, PAL, QUIET, Canvas, box, chip, golden, legend, wrap, zone
 
 PATTERN = "full-systems/messaging-app"
 
@@ -40,7 +40,7 @@ def _lines(c, x, y, texts, size=16, step=24, color=QUIET, width=800):
 
 def _num(c, x, y, n):
     """A numbered step marker on an arrow."""
-    c.circle(x, y, 15, PAL["blue"][0])
+    c.rect(x - 13.5, y - 13.5, x + 13.5, y + 13.5, 13.5, PAL["blue"][0])
     c.text_c(x, y, str(n), 17, bold=True, color=(255, 255, 255))
 
 
@@ -70,74 +70,93 @@ def architecture() -> Canvas:
     e = _g("e2ee")
     md = _g("multidevice")
     dl = _g("delivery")
-    c = Canvas(1070, "Messenger: the whole system, from one encrypted message to every device",
+    c = Canvas(1190, "Messenger: the whole system, from one encrypted message to every device",
                "full-systems/messaging-app/ (Node.js 22, standard library). The server routes and stores "
                "ciphertext only; keys live on the devices.")
 
-    alice = box(c, 30, 190, 260, 300, "Alice's phone", ["identity key, sessions,", "encrypts per device"],
-                "gray", title_size=20, line_size=15)
-    bob = box(c, 30, 340, 260, 450, "Bob's phone", ["online: decrypts,", "acks, sends receipts"], "gray",
-              title_size=20, line_size=15)
-    laptop = box(c, 30, 470, 260, 560, "Bob's laptop", ["linked, own keys,", "offline right now"], "gray",
-                 title_size=20, line_size=15)
-    apns = box(c, 30, 600, 260, 710, "APNs / FCM", ["wake-up only:", "no sender, no text"], "teal",
-               title_size=19, line_size=15)
+    # Five rows: a request row holds one gateway, one service and its storage where it can.
+    rows = [258, 382, 506, 630, 786]
+    h = 48
 
-    zone(c, 320, 150, 640, 740, "Gateways", "amber")
-    gws = []
-    for i in range(3):
-        gws.append(box(c, 345, 195 + i * 105, 615, 280 + i * 105, f"gw-{i}",
-                       ["long-lived connections", "wake on new entry"], "amber", title_size=18, line_size=14))
-    box(c, 345, 520, 615, 710, "Connection registry", ["device -> gateway + epoch;", "fenced unregister;",
-                                                        "a lease drops a dead", "gateway's devices"],
-        "amber", title_size=18, line_size=15)
+    alice = box(c, 30, rows[0] - h, 250, rows[0] + h, "Alice's phone", ["identity key, sessions,", "encrypts per device"],
+                "gray", title_size=20, line_size=16)
+    bob = box(c, 30, rows[2] - h, 250, rows[2] + h, "Bob's phone", ["online: decrypts,", "acks, sends receipts"], "gray",
+              title_size=20, line_size=16)
+    laptop = box(c, 30, rows[3] - h, 250, rows[3] + h, "Bob's laptop", ["linked, own keys,", "offline right now"], "gray",
+                 title_size=20, line_size=16)
+    apns = box(c, 30, rows[4] - h, 250, rows[4] + h, "APNs / FCM", ["wake-up only:", "no sender, no text"], "teal",
+               title_size=20, line_size=16)
 
-    zone(c, 680, 150, 1290, 740, "Services (stateless, port 18147)", "blue")
-    dirx = box(c, 705, 195, 980, 305, "Directory + keys", ["signed device lists,", "pre-key bundles (pop one)"],
-               "blue", title_size=18, line_size=15)
-    sendb = box(c, 1000, 195, 1270, 305, "Send + sequencer", ["seq per conversation,", "dedupe by client id, 409"],
-                "green", title_size=18, line_size=15)
-    box(c, 705, 325, 980, 435, "Groups", ["members, admin,", "system entries in order"], "blue",
-        title_size=18, line_size=15)
-    box(c, 1000, 325, 1270, 435, "Receipts", ["delivered on first ack,", "read when read"], "blue",
-        title_size=18, line_size=15)
-    box(c, 705, 455, 980, 565, "Presence", ["last seen to the minute,", "privacy + reciprocity"], "blue",
-        title_size=18, line_size=15)
-    push = box(c, 1000, 455, 1270, 565, "Push", ["one pending wake", "per device (coalesced)"], "teal",
-               title_size=18, line_size=15)
-    box(c, 705, 590, 1270, 710, "Fan-out on write, per recipient device",
-        ["1:1: one ciphertext per recipient device", "groups: one shared body, a pointer per device",
-         "sender keys: one encryption per message"], "green", title_size=17, line_size=15)
+    zone(c, 310, 165, 600, 856, "Gateways", "amber")
+    gws = [box(c, 330, y - 45, 580, y + 45, f"gw-{i}", ["long-lived connections,", "wake on new entry"], "amber",
+               title_size=19, line_size=16) for i, y in enumerate(rows[:3])]
+    reg = box(c, 330, 622, 580, 834, "Connection registry", ["device -> gateway, epoch;", "fenced unregister;",
+                                                             "a lease drops a dead", "gateway's devices"],
+              "amber", title_size=19, line_size=16)
 
-    zone(c, 1330, 150, 1775, 740, "Storage", "purple")
-    inbox = box(c, 1350, 195, 1755, 405, "Per-device inboxes", ["sharded by user id (hash ring),",
-                                                                "entry = seq, prev, ciphertext;",
-                                                                "deleted on ack, TTL 30 days,",
-                                                                "shared bodies refcounted"],
-                "purple", title_size=19, line_size=15)
-    box(c, 1350, 425, 1755, 550, "Directory DB", ["users, devices, device lists,", "one-time pre-keys, dedupe (7 days)"],
-        "purple", title_size=19, line_size=15)
-    box(c, 1350, 570, 1755, 710, "Media blobs", ["AES-GCM ciphertext, random id;", "the key travels in the message"],
-        "purple", title_size=19, line_size=15)
+    zone(c, 735, 165, 1340, 856, "Services (stateless, port 18147)", "blue")
+    left = [("Directory + keys", ["signed device lists,", "pre-key bundles (pop one)"], "blue"),
+            ("Fetch, acks, receipts", ["delivered on first ack,", "read when read"], "blue"),
+            ("Send + sequencer", ["seq per conversation, 409,", "dedupe by client id (7 days)"], "green"),
+            ("Groups", ["members, admin,", "system entries in order"], "blue"),
+            ("Presence", ["last seen to the minute,", "privacy + reciprocity"], "blue")]
+    dirx, rcpt, sendb, groups, pres = [
+        box(c, 755, y - h, 1015, y + h, t, ls, k, title_size=19, line_size=16) for y, (t, ls, k) in zip(rows, left)]
+    fan = box(c, 1085, sendb.y0, 1320, groups.y1, "Fan-out on write",
+              ["per recipient device", "1:1: one ciphertext each", "groups: one shared body,", "a pointer per device",
+               "sender keys: one", "encryption per message"], "green", title_size=19, line_size=16)
+    push = box(c, 1085, pres.y0, 1320, pres.y1, "Push", ["one pending wake", "per device (coalesced)"], "teal",
+               title_size=19, line_size=16)
 
-    g0, g2 = gws[0], gws[2]
-    c.arrow([(alice.x1, 240), (g0.x0, 240)], both=True)
-    c.arrow([(g0.x1, 215), (dirx.x0, 215)])
-    _num(c, 660, 215, 1)
-    c.arrow([(g0.x1, 260), (655, 260), (655, 132), (sendb.cx, 132), (sendb.cx, sendb.y0)])
-    _num(c, 1060, 132, 2)
-    c.arrow([(sendb.x1, 250), (inbox.x0, 250)])
-    _num(c, 1310, 250, 3)
-    c.arrow([(inbox.x0, 330), (1300, 330), (1300, 445), (g2.x1, 445)], dash=True)
-    _num(c, 660, 445, 4)
-    c.arrow([(inbox.x0, 380), (1315, 380), (1315, 500), (push.x1, 500)], dash=True)
-    c.arrow([(push.x1, 540), (1285, 540), (1285, 725), (300, 725), (300, 655), (apns.x1, 655)], dash=True)
-    _num(c, 660, 725, 5)
+    zone(c, 1400, 165, 1755, 856, "Storage", "purple")
+    ddb = box(c, 1420, dirx.y0, 1735, dirx.y1, "Directory DB", ["users, devices, device lists,", "one-time pre-keys"],
+              "purple", title_size=19, line_size=16)
+    inbox = box(c, 1420, rcpt.y0, 1735, groups.y1, "Per-device inboxes", ["sharded by user id (hash ring),",
+                                                                         "entry = seq, prev, ciphertext;",
+                                                                         "deleted on ack, TTL 30 days,",
+                                                                         "shared bodies refcounted"],
+                "purple", title_size=19, line_size=16)
+    media = box(c, 1420, pres.y0, 1735, pres.y1, "Media blobs", ["AES-GCM ciphertext, random id;",
+                                                                 "the key travels in the message"],
+                "purple", title_size=19, line_size=16)
+
+    c.arrow([(alice.x1, alice.cy), (gws[0].x0, alice.cy)], both=True)
+    c.arrow([(bob.x1, bob.cy), (gws[2].x0, bob.cy)], both=True)
+    _num(c, 280, bob.cy, 6)
+    c.arrow([(alice.cx, alice.y0), (alice.cx, 134), (1778, 134), (1778, media.cy), (media.x1, media.cy)],
+            label="photo, encrypted once on the phone: POST /v1/media", at=(900, 134))
+
+    bus, pres_in = 660, pres.y0 + 26
+    for g in gws:
+        c.line([(g.x1, g.cy), (bus, g.cy)])
+        c.circle(bus, g.cy, 6, EDGE)
+    c.line([(bus, gws[0].cy), (bus, pres_in)])
+    for b, y in ((dirx, dirx.cy), (rcpt, rcpt.cy), (sendb, sendb.cy), (groups, groups.cy), (pres, pres_in)):
+        c.arrow([(bus, y), (b.x0, y)])
+    _num(c, 698, dirx.cy, 1)
+    _num(c, 698, rcpt.cy, 6)
+    _num(c, 698, sendb.cy, 2)
+
+    c.arrow([(dirx.x1, dirx.cy), (ddb.x0, dirx.cy)], label="keys, device lists", at=(1202, dirx.cy))
+    c.arrow([(rcpt.x1, rcpt.cy), (inbox.x0, rcpt.cy)], both=True, label="read, delete, add receipts", at=(1202, rcpt.cy))
+    c.arrow([(sendb.x1, sendb.cy), (fan.x0, sendb.cy)])
+    c.arrow([(groups.x1, groups.cy), (fan.x0, groups.cy)])
+    c.arrow([(fan.x1, fan.cy), (inbox.x0, fan.cy)])
+    _num(c, 1370, fan.cy, 3)
+
+    ask = (groups.y1 + pres.y0) / 2
+    c.arrow([(1110, fan.y1), (1110, ask), (reg.x1, ask)], label="which gateway holds it?", at=(885, ask))
+    c.arrow([(reg.cx, reg.y0), (reg.cx, gws[2].y1)], dash=True)
+    _num(c, reg.cx, 588, 4)
+    c.arrow([(pres.x0, pres.y1 - 20), (reg.x1, pres.y1 - 20)])
+    c.text_c(668, pres.y1 - 6, "online?", 17, color=QUIET)
+    c.arrow([(1175, fan.y1), (1175, push.y0)], dash=True)
+    c.text(1190, ask - 10, "not connected", 17, color=QUIET)
+    c.arrow([(push.cx, push.y1), (push.cx, 880), (apns.cx, 880), (apns.cx, apns.y1)], dash=True)
+    _num(c, 660, 880, 5)
     c.arrow([(apns.cx, apns.y0), (apns.cx, laptop.y1)], dash=True)
-    c.arrow([(g2.x0, 420), (bob.x1, 420)], both=True)
-    _num(c, 290, 420, 6)
 
-    y = 785
+    y = 915
     c.text(40, y, "One message, step by step", 20, bold=True)
     sizes = e["serverView"]["ciphertextBytes"]
     left = [
@@ -150,8 +169,8 @@ def architecture() -> Canvas:
         "the previous entry that device got (prev). A stale device list is refused with 409.",
     ]
     right = [
-        "(4) The registry names the gateway holding each recipient device; that gateway wakes the "
-        "connection, which fetches its inbox.",
+        "(4) After each entry the server asks the registry which gateway holds the device; that gateway wakes "
+        "the connection, which fetches its inbox.",
         f"(5) Offline devices get one content-free push ({dl['offline']['wakesSent']} for "
         f"{dl['offline']['inboxDepth']} waiting messages, payload: type and collapse key only).",
         "(6) The device decrypts, delivers in seq order and acks; the ack deletes the entry and the first ack "
@@ -161,7 +180,7 @@ def architecture() -> Canvas:
     _lines(c, 920, y + 34, right, size=16, step=23, color=INK, width=840)
     legend(c, [("gray", "devices (hold keys)"), ("amber", "connections"), ("blue", "services"),
                ("green", "send path"), ("teal", "push"), ("purple", "storage"), ("arrow", "call"),
-               ("dash", "notify")])
+               ("dash", "wake-up")])
     return c
 
 

@@ -56,86 +56,117 @@ def architecture() -> Canvas:
     part = golden(PATTERN, "partitioning.json")
     load = golden(PATTERN, "load_test.json")
     w = load["workload"]
-    c = Canvas(1230, "Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline",
+    amber = PAL["amber"][0]
+    c = Canvas(1476, "Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline",
                "full-systems/ticket-booking/ (Java 21). A seat is decided by one hold node and one conditional "
                "write; everything a buyer only looks at may be a second old.")
 
-    zone(c, 20, 130, 330, 860, "Clients", "gray")
-    buyers = box(c, 40, 180, 310, 300, "Buyers", ["web and app: browse,", "pick seats, pay"], "gray",
-                 title_size=19, line_size=15)
-    bots = box(c, 40, 330, 310, 450, "Bots and scalpers", ["many accounts,", "few IP addresses"], "red",
-               title_size=18, line_size=15)
-    gates = box(c, 40, 640, 310, 820, "Gate scanners", ["verify the signed QR", "offline (Ed25519 key);",
+    zone(c, 20, 130, 260, 1100, "Clients", "gray")
+    buyers = box(c, 34, 180, 246, 320, "Buyers", ["web and app: browse,", "pick seats, pay"], "gray",
+                 title_size=19, line_size=16)
+    gates = box(c, 34, 520, 246, 700, "Gate scanners", ["verify the signed QR", "offline (Ed25519 key);",
                                                         "sync revocations", "and scans later"], "teal",
-                title_size=18, line_size=15)
+                title_size=18, line_size=16)
+    bots = box(c, 34, 860, 246, 980, "Bots and scalpers", ["many accounts,", "few IP addresses"], "red",
+               title_size=18, line_size=16)
 
-    zone(c, 350, 130, 760, 860, "Edge", "blue")
-    room = box(c, 375, 180, 735, 330, "Waiting room (hot shows)", [f"admit {w['admitPerSec']:,.0f} per second,",
+    zone(c, 360, 130, 760, 1100, "Edge", "blue")
+    room = box(c, 374, 180, 746, 320, "Waiting room (hot shows)", [f"admit {w['admitPerSec']:,.0f} per second,",
                                                                     f"at most {_n(w['maxActive'])} shopping;",
                                                                     "HMAC admission token per user"],
-               "purple", title_size=18, line_size=15)
-    api = box(c, 375, 370, 735, 560, "HTTP API (port 18143)", ["per-user token bucket (429)",
-                                                                "priority shedding: browse first,",
-                                                                "then queue, checkout last (503)",
-                                                                "X-Request-Id, JSON logs, /metrics"],
-              "blue", title_size=19, line_size=15)
-    cache = box(c, 375, 600, 735, 760, "Seat map cache", ["snapshot per show, TTL 1 s;",
-                                                           "change feed: GET ...?since=V",
-                                                           "(410 when too far behind)"],
-                "purple", title_size=18, line_size=15)
-    c.arrow([(buyers.x1, 240), (api.x0, 410)])
-    c.arrow([(bots.x1, 390), (api.x0, 470)])
-    c.arrow([(buyers.x1, 200), (room.x0, 220)], "hot show", at=(343, 178), label_size=13)
-    c.arrow([(room.cx, room.y1), (room.cx, api.y0)], "token", at=(620, 350), label_size=13)
-    c.arrow([(api.cx, api.y1), (api.cx, cache.y0)], "browse", at=(620, 580), label_size=13)
+               "purple", title_size=19, line_size=16)
+    api = box(c, 374, 390, 746, 1080, "HTTP API (port 18143)", [
+        "per-user token bucket (429)", "priority shedding: browse first,", "then queue, checkout last (503)",
+        "X-Request-Id, JSON logs", "", "GET /cities, /shows?city=, /shows/{id}", "GET /shows/{id}/seats[?since=V]", "",
+        "POST /waiting-room/{id}/join", "GET /waiting-room/{id}/status", "", "POST /holds: 201, 409 taken,",
+        "422 orphan, 429, 403 no token, 503", "DELETE /holds/{token}", "", "POST /bookings with Idempotency-Key:",
+        "201, 402, 409 refunded, 502", "GET /bookings/{id}", "POST /bookings/{id}/cancel", "",
+        "POST /gate/verify, /gate/sync", "GET /audit, /health, /metrics"],
+        "blue", title_size=20, line_size=16)
 
-    zone(c, 780, 130, 1290, 860, "Services", "green")
-    catalogue = box(c, 805, 180, 1265, 290, "Catalogue",
+    zone(c, 850, 130, 1270, 1100, "Services", "green")
+    catalogue = box(c, 864, 180, 1256, 280, "Catalogue",
                     [f"{len(cat['catalog']['cities'])} cities, {cat['catalog']['venues']} venues, "
                      f"{cat['catalog']['shows']} shows", "read-mostly, cached everywhere"],
-                    "gray", title_size=18, line_size=15)
-    holds = box(c, 805, 320, 1265, 520, "Hold service", [f"show -> {part['placement']['partitions']} partitions "
+                    "purple", title_size=19, line_size=16)
+    cache = box(c, 864, 340, 1256, 460, "Seat map cache", ["snapshot per show, TTL 1 s; change",
+                                                           "feed: GET ...?since=V (410 when too",
+                                                           "far behind)"], "purple", title_size=19, line_size=16)
+    holds = box(c, 864, 530, 1256, 710, "Hold service", [f"show -> {part['placement']['partitions']} partitions "
                                                          "-> hold nodes",
                                                          "SET seat NX PX 10 min: one owner per seat",
                                                          "orphan rule, 6 seats per person",
                                                          "reaper publishes expiries; replica optional",
                                                          "hot show: own nodes, split by section"],
-                  "green", title_size=19, line_size=15)
-    saga = box(c, 805, 560, 1265, 740, "Booking saga", ["1 extend the hold for the payment window",
+                  "green", title_size=20, line_size=16)
+    saga = box(c, 864, 780, 1256, 950, "Booking saga", ["1 extend the hold for the payment window",
                                                         "2 pay with an idempotency key",
                                                         "3 confirm only if the token still owns",
-                                                        "   the seats, else refund",
+                                                        "the seats, else refund",
                                                         "4 issue one signed ticket per seat"],
-               "blue", title_size=19, line_size=15)
-    signer = box(c, 805, 770, 1265, 845, "Ticket signer", ["Ed25519 over the ticket payload"], "teal",
-                 title_size=16, line_size=14)
-    c.arrow([(api.x1, 420), (holds.x0, 420)], "hold", at=(758, 400), label_size=13)
-    c.arrow([(api.x1, 520), (790, 520), (790, 640), (saga.x0, 640)], "book", at=(758, 540), label_size=13)
-    c.arrow([(holds.x0 + 30, holds.y1), (holds.x0 + 30, saga.y0)], both=True)
-    c.arrow([(holds.x0, 470), (770, 470), (770, 680), (cache.x1, 680)], "deltas", at=(770, 610),
-            label_size=13, dash=True)
-    c.arrow([(signer.x0, 808), (gates.x1, 730)], "QR in the app", at=(560, 800), label_size=13)
+               "blue", title_size=20, line_size=16)
+    signer = box(c, 864, 1010, 1256, 1080, "Ticket signer", ["Ed25519 over the ticket payload"], "teal",
+                 title_size=18, line_size=16)
 
-    zone(c, 1310, 130, 1780, 860, "Source of truth and money", "amber")
+    zone(c, 1420, 130, 1780, 650, "Source of truth", "amber")
     shards = part["placement"]["bookingShardByCity"]
     names = sorted(set(shards.values()))
+    dbs = []
     for i, s in enumerate(names):
         cities = ", ".join(k for k, v in shards.items() if v == s)
-        box(c, 1335, 180 + i * 110, 1755, 270 + i * 110, f"Inventory DB: {s}", [f"cities {cities}; sold seats,",
-                                                                               "bookings, tickets, payments"],
-            "amber", title_size=16, line_size=14)
-    db_y = 180 + len(names) * 110
-    c.text(1335, db_y + 4, "conditional write: mark SOLD only WHERE status = 'FREE'", 14, bold=True,
-           color=PAL["amber"][0])
-    c.text(1335, db_y + 30, "UNIQUE (show_id, seat_id) on tickets", 14, color=QUIET)
-    c.text(1335, db_y + 54, "synchronous replica: a failover loses no sale", 14, color=QUIET)
-    pay = box(c, 1335, 660, 1755, 800, "Payment provider", ["charge by idempotency key,",
-                                                            "status by key after a timeout,", "refund"],
-              "amber", title_size=18, line_size=15)
-    c.arrow([(saga.x1, 600), (1300, 600), (1300, 300), (1335, 300)], "sold", at=(1300, 450), label_size=13)
-    c.arrow([(saga.x1, 720), (pay.x0, 720)], "pay, refund", at=(1300, 700), label_size=13)
+        dbs.append(box(c, 1434, 180 + i * 115, 1766, 280 + i * 115, f"Inventory DB: {s}",
+                       [f"cities {cities}; sold seats,", "bookings, tickets, payments"], "amber",
+                       title_size=17, line_size=16))
+    y = dbs[-1].y1 + 10
+    c.text(1434, y, "mark SOLD only", 16, bold=True, color=amber)
+    c.text(1434, y + 22, "WHERE status = 'FREE'", 16, bold=True, color=amber)
+    c.text(1434, y + 48, "UNIQUE (show_id, seat_id) on tickets", 16, color=QUIET)
+    c.text(1434, y + 74, "synchronous replica: a failover", 16, color=QUIET)
+    c.text(1434, y + 96, "loses no sale", 16, color=QUIET)
 
-    zone(c, 20, 880, 1780, 1150, "Data model (one database per region, keyed by show) and API", "gray")
+    zone(c, 1420, 760, 1736, 1000, "Money", "amber")
+    pay = box(c, 1434, 810, 1722, 980, "Payment provider", ["charge by idempotency key,",
+                                                            "status by key after a timeout,", "refund"],
+              "amber", title_size=19, line_size=16)
+
+    def above(x, y, s):
+        c.text_c(x, y - 15, s, 16, color=QUIET)
+
+    c.arrow([(buyers.x1, 235), (room.x0, 235)])
+    above(310, 235, "hot show")
+    c.arrow([(buyers.x1, 295), (310, 295), (310, 430), (api.x0, 430)])
+    c.arrow([(buyers.cx, buyers.y1), (buyers.cx, gates.y0)], "QR in the app", label_size=16)
+    c.arrow([(gates.x1, gates.cy), (api.x0, gates.cy)])
+    above(310, gates.cy, "sync later")
+    c.arrow([(bots.x1, bots.cy), (api.x0, bots.cy)])
+    c.arrow([(room.cx, room.y1), (room.cx, api.y0)])
+    c.text(room.cx + 12, 344, "token", 16, color=QUIET)
+    c.arrow([(api.x1, 410), (805, 410), (805, 230), (catalogue.x0, 230)])
+    c.arrow([(api.x1, 440), (cache.x0, 440)])
+    c.text_c(806, 456, "browse", 16, color=QUIET)
+    c.arrow([(api.x1, holds.cy), (holds.x0, holds.cy)])
+    above(805, holds.cy, "hold")
+    c.arrow([(api.x1, saga.cy), (saga.x0, saga.cy)])
+    above(805, saga.cy, "book")
+    c.arrow([(960, cache.y1), (960, holds.y0)])
+    c.text(972, 484, "rebuild", 16, color=QUIET)
+    c.arrow([(1110, holds.y0), (1110, cache.y1)], dash=True)
+    c.text(1122, 484, "seat changes", 16, color=QUIET)
+    c.arrow([(1010, saga.y0), (1010, holds.y1)])
+    c.text(1022, 735, "extend, confirm, release", 16, color=QUIET)
+    c.arrow([(saga.cx, saga.y1), (saga.cx, signer.y0)])
+    c.text(saga.cx + 12, 968, "sign", 16, color=QUIET)
+    c.line([(holds.x1, 600), (1390, 600)])
+    above(1328, 600, "mark SOLD")
+    c.line([(saga.x1, 810), (1390, 810), (1390, dbs[0].cy)])
+    above(1328, 810, "tickets")
+    for d in dbs:
+        c.arrow([(1390, d.cy), (d.x0, d.cy)])
+    c.arrow([(saga.x1, 895), (pay.x0, 895)])
+    above(1345, 895, "pay, refund")
+    c.arrow([(1758, 650), (1758, 1140)], color=amber, dash=True)
+
+    zone(c, 20, 1140, 1780, 1360, "Data model (one database per region, keyed by show)", "amber")
     tables = [
         ("shows", "key (show_id)", "event_id, venue_id, screen_id, city, starts_at, hot; index (city, starts_at)"),
         ("show_seats", "key (show_id, seat_id)", "status FREE|SOLD, booking_id, version; held seats live "
@@ -146,22 +177,15 @@ def architecture() -> Canvas:
         ("tickets", "key (ticket_id)", "booking_id, show_id, seat_id, signed payload, revoked; "
                                        "UNIQUE (show_id, seat_id)"),
     ]
-    y = 925
+    y = 1184
     for name, key, cols in tables:
-        c.text(45, y, name, 16, bold=True, color=PAL["green"][0])
-        c.text(190, y, key, 15, bold=True)
-        y = _lines(c, 450, y, [cols], size=14, step=20, width=560) + 10
-    c.text(1060, 925, "API", 16, bold=True, color=PAL["blue"][0])
-    _lines(c, 1060, 953, [
-        "GET /cities, /shows?city=, /shows/{id}, /shows/{id}/seats[?since=V]",
-        "POST /waiting-room/{id}/join, GET /waiting-room/{id}/status",
-        "POST /holds (201, 409 taken, 422 orphan, 429, 403 no token, 503), DELETE /holds/{token}",
-        "POST /bookings with Idempotency-Key (201, 402, 409 refunded, 502), GET /bookings/{id}, "
-        "POST /bookings/{id}/cancel",
-        "POST /gate/verify, /gate/sync; GET /audit, /health, /metrics",
-    ], size=14, step=21, width=690)
-    legend(c, [("blue", "API and saga"), ("green", "holds (strong)"), ("purple", "eventual or queued"),
-               ("amber", "truth and money"), ("teal", "signed tickets"), ("red", "abuse"), ("arrow", "call"), ("dash", "event")])
+        c.text(45, y, name, 17, bold=True, color=amber)
+        c.text(190, y, key, 16, bold=True)
+        c.text(450, y, cols, 16, color=QUIET)
+        y += 34
+    legend(c, [("gray", "clients"), ("blue", "API and saga"), ("green", "holds (strong)"),
+               ("purple", "cached or queued"), ("amber", "truth and money"), ("teal", "signed tickets"), ("red", "abuse"),
+               ("arrow", "call"), ("dash", "event"), ("dash-amber", "detail of")])
     return c
 
 

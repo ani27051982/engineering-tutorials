@@ -36,63 +36,75 @@ def cell(c, x, y, top, bottom, kind, w=96, h=62):
 
 
 def architecture() -> Canvas:
-    c = Canvas(1010, "Message queue: a partitioned log and a visibility-timeout queue",
+    c = Canvas(1080, "Message queue: a partitioned log and a visibility-timeout queue",
                "message-queue/ (Java 21). Producers append to partitions chosen by key; a consumer group splits the "
                "partitions; workers lease queue messages.")
     part = golden(PATTERN, "partitioning.json")["partitions_3"]
     vq = golden(PATTERN, "visibility_queue.json")
 
-    prod = box(c, 30, 230, 220, 350, "Producers", ["key + value"], "gray")
-    http = box(c, 270, 180, 520, 290, "HTTP server", ["POST /topics/t/records"], "blue", line_size=16)
-    pt = box(c, 270, 330, 520, 440, "Partitioner", ["murmur2(key) % 3"], "blue", line_size=17)
-    c.arrow([(prod.x1, 260), (http.x0, 260)])
-    c.arrow([(395, http.y1), (395, pt.y0)])
+    prod = box(c, 30, 185, 200, 305, "Producers", ["key + value"], "gray")
+    http = box(c, 270, 185, 560, 305, "HTTP server", ["POST /topics/t/records", "POST /queues/q/messages"], "blue",
+               line_size=17)
+    pt = box(c, 365, 390, 560, 510, "Partitioner", ["murmur2(key)", "% 3"], "blue", line_size=17)
+    c.arrow([(prod.x1, http.cy), (http.x0, http.cy)])
+    c.arrow([(pt.cx, http.y1), (pt.cx, pt.y0)])
+    c.text(pt.cx + 12, 337, "keyed", 17, color=QUIET)
 
-    zone(c, 570, 140, 1290, 560, "Topic orders: 3 partitions, append-only", "green")
+    zone(c, 625, 140, 1315, 590, "Topic orders: 3 partitions, append-only", "green")
     rows = {p: [k for k, v in part.items() if v == p] for p in range(3)}
+    lanes = []
     for p in range(3):
-        y = 190 + p * 100
-        c.text(600, y + 20, f"orders-{p}", 19, bold=True, color=PAL["green"][0])
+        y = 190 + p * 110
+        c.rect(645, y, 1295, y + 78, 12, WHITE, PAL["green"][0], 1.6)
+        lanes.append(y + 39)
+        c.text(657, y + 28, f"orders-{p}", 18, bold=True, color=PAL["green"][0])
         for i, key in enumerate(rows[p]):
-            cell(c, 710 + i * 104, y, str(i), key, "green")
-        if p < 2:
-            c.line([(600, y + 81), (1260, y + 81)], (203, 208, 216), 1.5, dash=True)
-    c.arrow([(pt.x1, 385), (570, 385)])
-    c.text(600, 500, "Keys user-1..user-8 placed as partitioning.json (partitions_3) maps them. Same key,", 16,
-           color=QUIET)
-    c.text(600, 524, "same partition, so per-key order holds; there is no order across partitions.", 16, color=QUIET)
+            cell(c, 765 + i * 104, y + 8, str(i), key, "green")
+        c.arrow([(pt.x1, 449), (592, 449), (592, lanes[p]), (645, lanes[p])] if p < 2 else [(pt.x1, 449), (645, 449)])
+    c.text(645, 516, "Keys user-1..user-8 placed as partitioning.json (partitions_3) maps them.", 17, color=QUIET)
+    c.text(645, 542, "Same key, same partition, so per-key order holds; no order across partitions.", 17, color=QUIET)
 
-    zone(c, 1340, 140, 1780, 560, "Consumer group billing (range)", "teal")
-    coord = box(c, 1370, 190, 1750, 290, "ConsumerGroup", ["generation, assignment, commits"], "amber",
-                line_size=16)
+    zone(c, 1390, 140, 1780, 590, "Consumer group billing (range)", "teal")
     assign = range_assign(["c1", "c2"], 3)
-    for i, (m, ps) in enumerate(sorted(assign.items())):
-        y = 330 + i * 110
-        box(c, 1370, y, 1750, y + 90, m, ["owns " + ", ".join(f"orders-{p}" for p in ps)], "teal", line_size=16)
-    c.arrow([(1560, coord.y1), (1560, 330)], "assign", at=(1660, 310))
-    c.arrow([(1270, 385), (1340, 385)], "poll", at=(1315, 362))
+    assert assign == {"c1": [0, 1], "c2": [2]}  # the poll arrows below follow it
+    c1, c2 = (box(c, 1410, y, 1760, y + 90, m, ["owns " + ", ".join(f"orders-{p}" for p in assign[m])], "teal",
+                  line_size=17) for m, y in (("c1", 190), ("c2", 480)))
+    coord = box(c, 1410, 335, 1760, 425, "ConsumerGroup", ["generation, assignment, commits"], "amber", line_size=17)
+    c.arrow([(coord.cx, coord.y0), (coord.cx, c1.y1)], both=True)
+    c.arrow([(coord.cx, coord.y1), (coord.cx, c2.y0)], both=True)
+    c.text(coord.cx + 14, 297, "assign, commit", 17, color=QUIET)
+    c.text(coord.cx + 14, 442, "assign, commit", 17, color=QUIET)
+    c.arrow([(1295, lanes[0]), (c1.x0, lanes[0])])
+    c.arrow([(1295, lanes[1]), (1352, lanes[1]), (1352, 260), (c1.x0, 260)])
+    c.arrow([(1295, lanes[2]), (1352, lanes[2]), (1352, 525), (c2.x0, 525)])
+    c.text_c(1352, 209, "poll", 17, color=QUIET)
 
-    zone(c, 30, 600, 1780, 930, "SQS-style queue thumbnails: visibility timeout 30 s, max 3 receives, then DLQ",
-         "purple")
-    q = box(c, 270, 660, 560, 780, "VisibilityQueue", ["receive = lease + receipt", "delete with latest receipt"],
-            "purple", line_size=16)
-    dlq = box(c, 270, 810, 560, 905, "thumbnails-dlq", ["poison messages"], "red", line_size=16)
-    w = box(c, 30, 660, 220, 780, "Workers", ["receive, work,", "delete"], "gray", line_size=16)
-    c.arrow([(w.x1, 720), (q.x0, 720)], both=True)
-    c.arrow([(415, q.y1), (415, dlq.y0)])
+    purple = PAL["purple"][0]
+    zone(c, 30, 640, 1780, 990, "", "purple")
+    c.text(340, 650, "SQS-style queue thumbnails: visibility timeout 30 s, max 3 receives, then DLQ", 19, bold=True,
+           color=purple)
+    q = box(c, 300, 700, 580, 820, "VisibilityQueue", ["receive = lease + receipt", "delete with latest receipt"],
+            "purple", line_size=17)
+    dlq = box(c, 300, 880, 580, 970, "thumbnails-dlq", ["poison messages"], "red", line_size=17)
+    w = box(c, 50, 700, 210, 820, "Workers", ["receive, work,", "delete"], "gray", line_size=17)
+    c.arrow([(318, http.y1), (318, q.y0)])
+    c.text(330, 595, "queue messages", 17, color=QUIET)
+    c.arrow([(w.x1, q.cy), (q.x0, q.cy)], both=True)
+    c.arrow([(q.cx, q.y1), (q.cx, dlq.y0)])
+    c.text(q.cx + 12, 838, "after 3 receives", 17, color=QUIET)
     # The golden timeline, one row per event.
-    c.text(620, 650, "Golden timeline (visibility_queue.json)", 18, bold=True, color=PAL["purple"][0])
+    c.text(650, 692, "Golden timeline (visibility_queue.json)", 18, bold=True, color=purple)
     for i, ev in enumerate(vq):
-        y = 684 + i * 29
+        y = 728 + i * 30
         what = ev["action"]
         if "received" in ev:
             what += ": " + (", ".join(r.split(" (")[0] + " #" + r.split("receive ")[1].split(",")[0]
                                       for r in ev["received"]) or "nothing visible")
         else:
             what += f" with {ev['receiptHandle']} -> {'deleted' if ev['deleted'] else 'refused (stale)'}"
-        c.text(620, y, f"t={ev['t']:>3}s", 16, mono=True, color=QUIET)
-        c.text(720, y, what, 16)
-        c.text(1420, y, f"in flight {ev['inFlight']}, DLQ {ev['movedToDeadLetter']}", 16, mono=True, color=QUIET)
+        c.text(650, y, f"t={ev['t']:>3}s", 17, mono=True, color=QUIET)
+        c.text(750, y, what, 17)
+        c.text(1420, y, f"in flight {ev['inFlight']}, DLQ {ev['movedToDeadLetter']}", 17, mono=True, color=QUIET)
 
     legend(c, [("gray", "clients"), ("blue", "broker front"), ("green", "log (offsets)"),
                ("amber", "coordinator"), ("teal", "consumers"), ("purple", "queue"), ("red", "dead letters"),

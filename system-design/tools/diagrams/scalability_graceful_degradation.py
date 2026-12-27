@@ -52,88 +52,123 @@ def _pct(v) -> str:
 def architecture() -> Canvas:
     fm = golden(PATTERN, "fallback_matrix.json")
     load = golden(PATTERN, "load_test.json")
-    c = Canvas(1240, "Graceful degradation: a product page that bends instead of breaking",
+    c = Canvas(1438, "Graceful degradation: a product page that bends instead of breaking",
                "scalability/graceful-degradation/ (Java 21). GET /products/{sku} calls eight services under one "
                f"{fm['budgetMs']:.0f} ms budget and serves whatever came back in time.")
-    cl = box(c, 30, 140, 260, 290, "Client", ["home region", "user id picks the", "route (sticky)"], "gray",
+    teal, green, purple = PAL["teal"][0], PAL["green"][0], PAL["purple"][0]
+    cl = box(c, 30, 170, 260, 290, "Client", ["home region", "user id picks the", "route (sticky)"], "gray",
              title_size=20, line_size=16)
-    rt = box(c, 300, 140, 560, 290, "Router", ["region weights;", "evacuate a region", "(static stability)"],
+    rt = box(c, 460, 170, 760, 290, "Region router", ["region weights;", "evacuate a region", "(static stability)"],
              "teal", title_size=20, line_size=16)
-    c.arrow([(cl.x1, 215), (rt.x0, 215)])
-    box(c, 1240, 140, 1500, 290, "GET /metrics", ["pages by status", "revenue-weighted", "availability, level"],
-        "purple", title_size=20, line_size=16)
-    box(c, 1530, 140, 1770, 290, "JSON logs", ["requestId, region,", "brownoutLevel,", "degraded parts"],
-        "purple", title_size=20, line_size=16)
-    box(c, 600, 140, 1200, 290, "Response headers", ["X-Degradation-Level: 1", "X-Degraded: price=stale-42s,"
-                                                      "recommendations=static", "X-Stale-Max-Age, X-Read-Only,"
-                                                      " Retry-After on 503"], "gray", title_size=20,
-        line_size=15)
+    ck = box(c, 1060, 170, 1400, 290, "Checkout", ["re-reads the live price;", "conditional stock decrement;",
+                                                   "never trusts the page"], "purple", title_size=20, line_size=16)
+    db = box(c, 1470, 170, 1780, 290, "Product database", ["4 shards per region;", "catalogue and inventory",
+                                                           "read 1 unit each"], "green", title_size=20, line_size=16)
 
-    zone(c, 30, 320, 1010, 850, "", "blue")
-    c.text(990, 330, "Page service, one per region (eu, us, ap)", 19, bold=True, color=PAL["blue"][0], anchor="r")
-    ad = box(c, 55, 370, 335, 520, "Admission", ["CPU backlog longer", "than the budget left:", "fail fast (shed)"],
-             "blue", title_size=19, line_size=15)
-    bo = box(c, 360, 370, 680, 520, "Brownout controller", ["levels 0 to 3 from error", "rate and p95, per region;",
-                                                             "fast up, slow down"], "amber", title_size=19,
-             line_size=15)
-    ks = box(c, 705, 370, 985, 520, "Kill switches", ["one widget off, one", "region or all; wins", "over the level"],
-             "amber", title_size=19, line_size=15)
-    c.arrow([(rt.cx, rt.y1), (rt.cx, 340), (ad.cx, 340), (ad.cx, ad.y0)])
-    fan = box(c, 55, 550, 680, 700, "Deadline and fan-out", [
+    # the page service
+    zone(c, 70, 340, 960, 924, "", "teal")
+    c.text(942, 350, "Page service, one per region (eu, us, ap)", 19, bold=True, color=teal, anchor="r")
+    ad = box(c, 95, 386, 355, 516, "Admission", ["CPU backlog longer", "than the budget left:", "fail fast (shed)"],
+             "teal", title_size=20, line_size=16)
+    bo = box(c, 385, 386, 655, 516, "Brownout controller", ["levels 0 to 3 from error", "rate and p95, per region;",
+                                                             "fast up, slow down"], "teal", title_size=20,
+             line_size=16)
+    ks = box(c, 685, 386, 935, 516, "Kill switches", ["one widget off, one", "region or all; wins", "over the level"],
+             "teal", title_size=20, line_size=16)
+    fan = box(c, 95, 580, 935, 706, "Deadline and fan-out", [
         f"deadline = arrival + {fm['budgetMs']:.0f} ms minus a 5 ms reserve",
-        "every call in parallel, each with its own timeout,",
-        "capped by the deadline; breaker per dependency,",
-        "per region and per database shard"], "blue", title_size=19, line_size=15)
-    sc = box(c, 705, 550, 985, 700, "Stale cache", ["last good value per", "SKU with its age; LRU,",
-                                                    "bounded per dependency"], "green", title_size=19, line_size=15)
-    asm = box(c, 55, 730, 985, 830, "Assemble: live, else fallback, within the deadline", [
-        "catalogue missing means 503; anything else is a 200 with the gaps named in X-Degraded"],
-        "green", title_size=19, line_size=15)
+        "every call in parallel, each with its own timeout, capped by the deadline;",
+        "breaker per dependency, per region and per database shard"], "teal", title_size=20, line_size=16)
+    sc = box(c, 95, 770, 355, 900, "Stale cache", ["last good value per", "SKU with its age; LRU,",
+                                                   "bounded per dependency"], "green", title_size=20, line_size=16)
+    asm = box(c, 480, 770, 935, 900, "Assemble the page", [
+        "live, else fallback, within the deadline", "catalogue missing means 503; anything",
+        "else is a 200, the gaps in X-Degraded"], "teal", title_size=20, line_size=16)
+
+    # what the page calls, one box per dependency
+    zone(c, 1060, 340, 1780, 1010, "Dependencies by class, timeout and fallback", "gray")
+    dep = {}
+    for i, d in enumerate(fm["dependencies"]):
+        y = 382 + i * 68
+        stroke, fill = PAL[CLASS_KIND[d["criticality"]]]
+        c.rect(1086, y, 1736, y + 58, 12, fill, stroke, 2.5)
+        c.text(1100, y + 8, d["dependency"], 17, bold=True)
+        c.text(1100, y + 32, f"{d['criticality']}, {d['timeoutMs']:.0f} ms", 16, color=INK)
+        parts = wrap(d["fallback"], 16, 440)
+        if len(parts) > 2:
+            c.problems.append(f"fallback of {d['dependency']} needs {len(parts)} lines")
+        for k, p in enumerate(parts):
+            c.text(1284, y + (20 if len(parts) == 1 else 8 + 23 * k), p, 16, color=QUIET)
+        dep[d["dependency"]] = y + 29
+
+    # what leaves the page service
+    rh = box(c, 70, 1010, 560, 1140, "Response headers", ["X-Degradation-Level: 1, X-Read-Only,",
+                                                          "X-Degraded: price=stale-42s,recommendations=static",
+                                                          "X-Stale-Max-Age, Retry-After on 503"], "gray",
+             title_size=20, line_size=16)
+    mt = box(c, 590, 1010, 768, 1140, "GET /metrics", ["pages by status", "revenue-weighted", "availability, level"],
+             "gray", title_size=20, line_size=16)
+    lg = box(c, 798, 1010, 976, 1140, "JSON logs", ["requestId, region,", "brownoutLevel,", "degraded parts"],
+             "gray", title_size=20, line_size=16)
+    wp = box(c, 1086, 1070, 1736, 1160, "Write-path monitor", [
+        "probes the cart each second: 2 fails = read-only, 3 passes = back"], "purple", title_size=20, line_size=17)
+
+    c.arrow([(cl.x1, 230), (rt.x0, 230)])
+    c.text_c(360, 212, "GET /products/{sku}", 17, color=QUIET)
+    c.arrow([(150, cl.y0), (150, 138), (1230, 138), (1230, ck.y0)], "POST /checkout with the price the page showed",
+            color=purple, label_size=17, label_color=purple)
+    c.arrow([(rt.cx, rt.y1), (rt.cx, 316), (ad.cx, 316), (ad.cx, ad.y0)])
     c.arrow([(ad.cx, ad.y1), (ad.cx, fan.y0)])
-    c.arrow([(bo.cx, bo.y1), (bo.cx, fan.y0)], "which calls", at=(bo.cx, 535), label_size=15)
-    c.arrow([(sc.cx, sc.y1), (sc.cx, asm.y0)], "fallback", at=(sc.cx, 715), label_size=15)
-    c.arrow([(fan.cx, fan.y1), (fan.cx, asm.y0)])
+    c.text(ad.cx + 12, 538, "in budget", 17, color=QUIET)
+    c.arrow([(bo.cx, bo.y1), (bo.cx, fan.y0)], dash=True)
+    c.text(bo.cx + 12, 538, "which calls", 17, color=QUIET)
+    c.arrow([(ks.cx, ks.y1), (ks.cx, fan.y0)], dash=True)
+    c.text(ks.cx + 12, 538, "which are off", 17, color=QUIET)
+    c.arrow([(fan.x1, 643), (1060, 643)])
+    c.text_c(1010, 625, "8 calls", 17, color=QUIET)
+    c.arrow([(sc.cx, fan.y1), (sc.cx, sc.y0)], color=green)
+    c.text(sc.cx + 12, 728, "store live answers", 17, color=green)
+    c.arrow([(sc.x1, sc.cy), (asm.x0, sc.cy)], color=green)
+    c.text_c(417, sc.cy - 18, "fallback", 17, color=green)
+    c.arrow([(asm.cx, fan.y1), (asm.cx, asm.y0)])
+    c.text(asm.cx + 12, 728, "live answers", 17, color=QUIET)
+    c.arrow([(520, asm.y1), (520, rh.y0)])
+    c.text(508, 958, "the answer", 17, color=QUIET, anchor="r")
+    c.arrow([(mt.cx, asm.y1), (mt.cx, mt.y0)], dash=True)
+    c.text(mt.cx + 12, 958, "counts", 17, color=QUIET)
+    c.arrow([(lg.cx, asm.y1), (lg.cx, lg.y0)], dash=True)
+    c.text(lg.cx + 12, 958, "one line", 17, color=QUIET)
+    c.arrow([(rh.x0, rh.cy), (45, rh.cy), (45, cl.y1)])
+    c.text(56, 303, "200 or 503", 17, color=QUIET)
+    # checkout and the database reach two rows each
+    c.arrow([(ck.x0, 230), (1032, 230), (1032, dep["price"]), (1086, dep["price"])], color=purple)
+    c.arrow([(1032, dep["price"]), (1032, dep["inventory"]), (1086, dep["inventory"])], color=purple)
+    c.arrow([(1736, dep["inventory"]), (1758, dep["inventory"]), (1758, db.y1)], color=green)
+    c.line([(1736, dep["catalogue"]), (1758, dep["catalogue"])], green, 3)
+    c.text(1746, 304, "2 services read it", 17, color=green, anchor="r")
+    c.arrow([(1411, wp.y0), (1411, dep["cart"] + 29)], color=purple, dash=True)
+    c.text(1423, 1030, "probe", 17, color=purple)
+    c.arrow([(wp.x0, wp.cy), (1010, wp.cy), (1010, asm.cy), (asm.x1, asm.cy)], color=purple, dash=True)
+    c.text(1022, 1030, "read-only", 17, color=purple)
 
-    zone(c, 1040, 320, 1770, 990, "Dependencies by class, timeout and fallback", "gray")
-    y = 365
-    rows = [d for d in fm["dependencies"]]
-    for d in rows:
-        kind = CLASS_KIND[d["criticality"]]
-        ch = chip(c, 1060, y, d["dependency"], kind, size=15, h=30, pad=8, bold=True)
-        c.text(1240, y + 5, f"{d['criticality']}, {d['timeoutMs']:.0f} ms", 14, color=INK)
-        text = d["fallback"].replace("\"", "")
-        parts = wrap(text, 13, 390)
-        for i, p in enumerate(parts[:2]):
-            c.text(1370, y + (2 if len(parts) > 1 else 7) + i * 17, p, 13, color=QUIET)
-        y += 62
-    c.text(1060, y + 4, "Revenue shares: price 40%, inventory 30%, recommendations 12%,", 14, color=INK)
-    c.text(1060, y + 26, "reviews, personalisation, ads 5% each, shipping 3%.", 14, color=INK)
-    c.arrow([(640, 550), (640, 536), (1040, 536)])
-
-    zone(c, 30, 880, 1010, 1160, "Behind the page", "gray")
-    db = box(c, 55, 925, 365, 1060, "Product database", ["4 shards per region;", "catalogue and inventory",
-                                                          "read 1 unit each"], "teal", title_size=19, line_size=15)
-    ck = box(c, 390, 925, 700, 1060, "Checkout", ["re-reads the live price;", "conditional stock decrement;",
-                                                   "never trusts the page"], "red", title_size=19, line_size=15)
-    wp = box(c, 725, 925, 985, 1060, "Write-path monitor", ["probes the cart each", "second: 2 fails = read-only,",
-                                                            "3 passes = back"], "purple", title_size=19,
-             line_size=15)
     design = next(r for r in load["results"] if r["configuration"] == "full design")
-    c.text(55, 1078, f"Under the chaos load test the design served {_pct(design['successPct'])} of "
-                     f"{_num(design['pages'])} pages ({design['fullPct']:.1f}% full,", 15, bold=True, color=INK)
-    c.text(55, 1100, f"{design['degradedPct']:.1f}% degraded) and kept {design['revenuePct']:.1f}% of the "
-                     f"revenue-weighted value; p99 {design['p99Ms']:.0f} ms.", 15, bold=True, color=INK)
-    c.text(55, 1126, "Without the degradation layer the same faults served "
-                     f"{_pct(load['results'][0]['successPct'])}.", 15, color=PAL["red"][0], bold=True)
-    c.text(1060, 1010, "Brownout levels: 0 full page; 1 drop ads and live recommendations;", 14,
-           color=INK)
-    c.text(1060, 1032, "2 also drop reviews and personalisation; 3 no calls at all, serve", 14, color=INK)
-    c.text(1060, 1054, "cache and defaults. A level is chosen per region, never globally.", 14, color=INK)
-    c.text(1060, 1086, "A brownout cuts the CPU per page from 4.8 units to 2.8 (L1), 1.6 (L2), 1.0 (L3).",
-           14, color=QUIET)
-    legend(c, [("red", "critical, money"), ("amber", "purchase, brownout"), ("blue", "optional, page"),
-               ("purple", "write, signals"), ("green", "cache"), ("teal", "routing, data"),
-               ("gray", "outside"), ("arrow", "call")])
+    c.text(40, 1186, f"Under the chaos load test the design served {_pct(design['successPct'])} of "
+                     f"{_num(design['pages'])} pages ({design['fullPct']:.1f}% full,", 17, bold=True, color=INK)
+    c.text(40, 1212, f"{design['degradedPct']:.1f}% degraded) and kept {design['revenuePct']:.1f}% of the "
+                     f"revenue-weighted value; p99 {design['p99Ms']:.0f} ms.", 17, bold=True, color=INK)
+    c.text(40, 1240, "Without the degradation layer the same faults served "
+                     f"{_pct(load['results'][0]['successPct'])}.", 17, color=PAL["red"][0], bold=True)
+    c.text(40, 1272, "Revenue shares: price 40%, inventory 30%, recommendations 12%, reviews,", 17, color=INK)
+    c.text(40, 1298, "personalisation, ads 5% each, shipping 3%.", 17, color=INK)
+    c.text(1010, 1186, "Brownout levels: 0 full page; 1 drop ads and live recommendations;", 17, color=INK)
+    c.text(1010, 1212, "2 also drop reviews and personalisation; 3 no calls at all, serve", 17, color=INK)
+    c.text(1010, 1238, "cache and defaults. A level is chosen per region, never globally.", 17, color=INK)
+    c.text(1010, 1272, "A brownout cuts the CPU per page from 4.8 units to 2.8 (L1),", 17, color=QUIET)
+    c.text(1010, 1298, "1.6 (L2), 1.0 (L3).", 17, color=QUIET)
+    legend(c, [("teal", "router, page service"), ("red", "critical"), ("amber", "purchase"), ("blue", "optional"),
+               ("purple", "write path"), ("green", "cache, database"), ("gray", "client, signals out"),
+               ("arrow", "request, call, answer"), ("arrow-green", "stored data"), ("arrow-purple", "checkout"),
+               ("dash", "control or signal"), ("dash-purple", "probe, read-only flag")])
     return c
 
 

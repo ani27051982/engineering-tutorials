@@ -48,92 +48,104 @@ def _hexagon(cx, cy, rx, ry):
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
     pa = golden(PATTERN, "ports_and_adapters.json")
-    c = Canvas(1290, "Hexagonal architecture: one bank core, ports on its edge, adapters outside",
+    c = Canvas(1446, "Hexagonal architecture: one bank core, ports on its edge, adapters outside",
                "architectures/hexagonal/ (Python 3.12, standard library). The core imports no adapter; "
                "the composition root plugs adapters into ports at startup.")
+    purple = PAL["purple"][0]
 
     # driving side
-    zone(c, 20, 130, 420, 760, "Driving adapters (call the core)", "teal")
-    cl = box(c, 50, 180, 390, 270, "Apps, curl, other services", ["JSON over HTTP, Idempotency-Key"], "gray",
-             title_size=18, line_size=15)
-    http = box(c, 50, 300, 390, 440, "HTTP adapter", ["http_api.py on port 18123", "JSON in, status code out",
-                                                      "X-Request-ID, JSON logs"], "teal", title_size=19, line_size=15)
-    batch = box(c, 50, 500, 390, 590, "Partner batch file", ["examples/batch.csv"], "gray", title_size=18,
-                line_size=15)
-    cli = box(c, 50, 620, 390, 740, "CLI / batch adapter", ["cli.py: one JSON line per", "CSV line, same commands"],
-              "teal", title_size=19, line_size=15)
+    zone(c, 20, 130, 380, 770, "Driving adapters (call the core)", "teal", size=18)
+    cl = box(c, 40, 180, 360, 270, "Apps, curl, other services", ["JSON over HTTP, Idempotency-Key"], "gray",
+             title_size=19, line_size=16)
+    http = box(c, 40, 320, 360, 460, "HTTP adapter", ["http_api.py on port 18123", "JSON in, status code out",
+                                                      "X-Request-ID, JSON logs"], "teal", title_size=19, line_size=16)
+    batch = box(c, 40, 515, 360, 595, "Partner batch file", ["examples/batch.csv"], "gray", title_size=19,
+                line_size=16)
+    cli = box(c, 40, 645, 360, 755, "CLI / batch adapter", ["cli.py: one JSON line per", "CSV line, same commands"],
+              "teal", title_size=19, line_size=16)
     c.arrow([(cl.cx, cl.y1), (cl.cx, http.y0)])
     c.arrow([(batch.cx, batch.y1), (batch.cx, cli.y0)])
 
-    # the hexagon
-    cx, cy, rx, ry = 790, 445, 330, 300
+    # the hexagon, with a port on its edge for every way in and out
+    cx, cy, rx, ry = 800, 450, 370, 310
     c.poly(_hexagon(cx, cy, rx, ry), PAL["blue"][1], PAL["blue"][0])
-    c.text_c(cx, 190, "Core: bank/domain", 24, bold=True, color=PAL["blue"][0])
-    c.text_c(cx, 222, "pure Python, no I/O, no clock, no threads", 16, color=QUIET)
-    uc = box(c, 590, 255, 990, 420, "Use cases (BankService)", ["open_account, transfer, payout",
+    c.text_c(cx, 180, "Core: bank/domain", 24, bold=True, color=PAL["blue"][0])
+    c.text_c(cx, 212, "pure Python, no I/O, no clock, no threads", 16, color=QUIET)
+    uc = box(c, 604, 248, 948, 420, "Use cases (BankService)", ["open_account, transfer, payout",
                                                                 "resume_payouts, dispatch_notifications",
                                                                 "retry on version conflict (8 tries)",
                                                                 "replay by idempotency key"],
-             "blue", title_size=19, line_size=15)
-    mdl = box(c, 590, 440, 990, 560, "Model", ["Account(balance, version), Entry", "Payout, CommandRecord, Event",
+             "blue", title_size=19, line_size=16)
+    mdl = box(c, 604, 462, 948, 586, "Model", ["Account(balance, version), Entry", "Payout, CommandRecord, Event",
                                                "commands with SHA-256 fingerprints"], "blue", title_size=19,
-              line_size=15)
-    imp = ", ".join(i for i in pa["boundary"]["imports"] if i != "__future__")
-    c.text_c(cx, 580, f"imports only: {imp}", 14, color=QUIET)
-    c.text_c(cx, 604, f"AST check: {pa['boundary']['files']} files, {pa['boundary']['violations']} violations", 14,
-             bold=True, color=PAL["green"][0])
-    c.text_c(cx, 680, "Driven ports (Protocols): UnitOfWork, PaymentGateway,", 15, color=INK)
-    c.text_c(cx, 702, "Notifier, Clock, IdGenerator", 15, color=INK)
-    drv = chip(c, 452, 340, "driving port", "teal", size=14, h=30, pad=8)
-    c.arrow([(http.x1, 370), (drv.x0, 370)], "commands", at=(425, 330), label_size=13)
-    c.arrow([(cli.x1, 680), (520, 680), (520, drv.y1)], "same commands", at=(450, 700), label_size=13)
-    c.arrow([(drv.x1, 355), (uc.x0, 355)])
+              line_size=16)
+    imp = [i for i in pa["boundary"]["imports"] if i != "__future__"]
+    c.text(680, 598, f"imports only: {imp[0]},", 16, color=QUIET)
+    c.text(680, 621, ", ".join(imp[1:]), 16, color=QUIET)
+    c.text(680, 644, f"AST check: {pa['boundary']['files']} files, {pa['boundary']['violations']} violations", 16,
+           bold=True, color=PAL["green"][0])
+    drv = chip(c, 432, 345, "driving port", "blue", size=16, h=34, pad=9)
+    c.arrow([(http.x1, 362), (drv.x0, 362)])
+    c.arrow([(cli.x1, 700), (402, 700), (402, 362), (drv.x0, 362)])
+    c.arrow([(drv.x1, 362), (uc.x0, 362)])
+    c.arrow([(uc.cx, uc.y1), (uc.cx, mdl.y0)])
 
     # driven side
-    zone(c, 1160, 130, 1780, 760, "Driven adapters (the core calls them through ports)", "green")
-    ports = [
-        ("UnitOfWork port", "Store: memory or sqlite3", ["1 or N shards, CRC-32 slot router", "version checks, 2PC "
-                                                         "across shards"], 170),
-        ("PaymentGateway port", "Anti-corruption layer", ["translate, 1 s timeout, breaker,", "STAT before a "
-                                                          "resumed PAY; or a fake"], 330),
-        ("Notifier port", "Notifiers", ["in-memory inbox or JSON lines,", "dedupe by event id"], 490),
-        ("Clock, IdGenerator", "System or fake clock", ["run-prefixed ids (no reuse", "after a restart)"], 630),
+    zone(c, 1250, 130, 1780, 770, "Driven adapters (called through ports)", "green")
+    rows = [
+        ("UnitOfWork port", "Store: memory or sqlite3", ["1 or N shards, CRC-32", "slot router, version checks,",
+                                                         "2PC across shards"], 190, 962),
+        ("PaymentGateway port", "Anti-corruption layer", ["translate, 1 s timeout,", "breaker, STAT before a",
+                                                          "resumed PAY; or a fake"], 340, 1036),
+        ("Notifier port", "Notifiers", ["in-memory inbox or", "JSON lines,", "dedupe by event id"], 490, 1062),
+        ("Clock, IdGenerator", "System or fake clock", ["run-prefixed ids (no", "reuse after a restart)"], 630, 962),
     ]
-    for port, title, lines, y in ports:
-        b = box(c, 1300, y, 1600, y + 120, title, lines, "green", title_size=18, line_size=14)
-        p = chip(c, 1170, y + 4, port, "blue", size=13, h=28, pad=6)
-        ya = y + 60
-        edge = cx + rx / 2 + (rx / 2) * (1 - abs(ya - cy) / ry)  # the hexagon's right edge at this height
-        c.arrow([(edge, ya), (b.x0, ya)])
+    ports = []
+    for port, title, lines, y, x in rows:
+        b = box(c, 1275, y, 1570, y + 120, title, lines, "green", title_size=19, line_size=16)
+        p = chip(c, x, b.cy - 17, port, "blue", size=16, h=34, pad=9)
+        c.arrow([(p.x1, b.cy), (b.x0, b.cy)])
+        ports.append(p)
         if title == "Anti-corruption layer":
-            lg = box(c, 1630, y, 1765, y + 120, "Legacy", ["switch", "pipe text,", "major units,", "no dedupe"], "gray",
-                     title_size=16, line_size=13)
-            c.arrow([(b.x1, y + 60), (lg.x0, y + 60)])
-        _ = p
+            lg = box(c, 1630, y - 12, 1765, y + 132, "Legacy", ["switch:", "pipe text,", "major units,", "no dedupe"],
+                     "gray", title_size=18, line_size=16)
+            c.arrow([(b.x1, b.cy), (lg.x0, b.cy)])
+    bus = 984
+    c.arrow([(uc.x1, 400), (ports[1].x0, 400)])
+    c.arrow([(bus, 400), (bus, ports[0].y1)])
+    c.arrow([(bus, 400), (bus, 550), (ports[2].x0, 550)])
+    c.arrow([(bus, 550), (bus, ports[3].y0)])
 
     # composition root and observability
-    zone(c, 20, 780, 1780, 1000, "Composition root and observability (outside the core)", "purple")
-    root = box(c, 50, 830, 640, 970, "bootstrap.build(Config)", ["Config.from_env: BANK_STORE, BANK_SHARDS,",
-                                                                "BANK_PAYMENTS, BANK_NOTIFIER ...",
-                                                                "the only module that imports every adapter"],
-               "purple", title_size=19, line_size=15)
-    obs = box(c, 700, 830, 1240, 970, "PortObserver wraps every driven port",
+    zone(c, 20, 840, 1780, 1040, "Outside the core", "purple")
+    chk = box(c, 40, 885, 460, 1025, "python -m bank.boundary", ["parses bank/domain with ast,", "allowlist, not denylist;",
+                                                                 "a violation fails the unit tests"],
+              "purple", title_size=19, line_size=16)
+    root = box(c, 580, 885, 1060, 1025, "Composition root: bootstrap.build(Config)", ["Config.from_env: BANK_STORE, BANK_SHARDS,",
+                                                                    "BANK_PAYMENTS, BANK_NOTIFIER ...;",
+                                                                    "the only module that imports every adapter"],
+               "purple", title_size=19, line_size=16)
+    obs = box(c, 1180, 885, 1760, 1025, "PortObserver wraps store, payments and notifier",
               ["port_call_duration_seconds{port, adapter}", "p50 / p95 / p99 on GET /metrics",
-               "slow_port_call log line with request id"], "purple", title_size=18, line_size=15)
-    chk = box(c, 1300, 830, 1750, 970, "python -m bank.boundary", ["parses bank/domain with ast",
-                                                                   "allowlist, not denylist", "fails the unit tests"],
-              "purple", title_size=18, line_size=15)
-    c.arrow([(root.x1, 900), (obs.x0, 900)], "wraps", at=(670, 880), label_size=13)
+               "slow_port_call log line with request id"], "purple", title_size=19, line_size=16)
+    c.arrow([(250, chk.y0), (250, 805), (648, 805), (648, mdl.y1)], "parses every file of the core",
+            at=(449, 805),
+            color=purple, label_size=17)
+    c.arrow([(900, root.y0), (900, 805), (1330, 805), (1330, 770)], "creates and plugs in", at=(1115, 805),
+            color=purple, dash=True, label_size=17)
+    c.arrow([(root.x1, obs.cy), (obs.x0, obs.cy)], color=purple, dash=True)
+    c.arrow([(1600, obs.y0), (1600, 770)], "times each call", at=(1600, 822), color=purple, label_size=17)
 
     # example 1
-    zone(c, 20, 1020, 1780, 1210, "Example 1: one 13-command script through the CLI adapter on five adapter sets "
-                                  "(chosen at startup)", "blue")
+    zone(c, 20, 1130, 1780, 1332, "Example 1: one 13-command script through the CLI adapter on five adapter sets "
+                                  "(chosen at startup)", "gray")
+    c.arrow([(820, 1130), (820, root.y1)], "five configs", dash=True, label_size=17)
     xs = [40, 560, 860, 1100, 1300, 1500]
     for x, h in zip(xs, ["adapters", "answers", "balances alice / bob", "port calls", "SQL statements",
                          "notifications"]):
-        c.text(x, 1060, h, 15, bold=True, color=PAL["blue"][0])
+        c.text(x, 1170, h, 16, bold=True, color=QUIET)
     for i, r in enumerate(pa["runs"]):
-        y = 1088 + i * 22
+        y = 1198 + i * 25
         same = r["same_outcomes_as_first"] and r["same_balances_as_first"]
         calls = r["port_calls"]
         cells = [r["adapters"], "same as the first" if same else "DIFFERENT",
@@ -141,9 +153,10 @@ def architecture() -> Canvas:
                  f"{calls['repository']} + {calls['payments']} + {calls['notifier']}", str(r["sql_statements"]),
                  str(r["notifications"])]
         for x, v in zip(xs, cells):
-            c.text(x, y, v, 14, color=PAL["green"][0] if v == "same as the first" else INK)
-    legend(c, [("blue", "core and ports"), ("teal", "driving adapter"), ("green", "driven adapter"),
-               ("gray", "outside the system"), ("purple", "wiring and observability"), ("arrow", "call")])
+            c.text(x, y, v, 16, color=PAL["green"][0] if v == "same as the first" else INK)
+    legend(c, [("blue", "core and its ports"), ("teal", "driving adapter"), ("green", "driven adapter"),
+               ("gray", "outside, example run"), ("purple", "wiring, checks, metrics"), ("arrow", "call"),
+               ("arrow-purple", "parses or times"), ("dash-purple", "wires at startup"), ("dash", "runs on")])
     return c
 
 

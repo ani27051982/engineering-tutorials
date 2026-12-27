@@ -47,90 +47,112 @@ def architecture() -> Canvas:
     cg = golden(PATTERN, "consumer_groups_and_rebalancing.json")
     load = golden(PATTERN, "load_test.json")
     snap = rep["acksThroughFailover"]["beforeCrash"]
-    c = Canvas(1160, "A Kafka-like log in one process: partitions, replicas, consumer groups",
+    amber, green, purple = (PAL[k][0] for k in ("amber", "green", "purple"))
+    c = Canvas(1334, "A Kafka-like log in one process: partitions, replicas, consumer groups",
                "messaging/kafka-partitions-consumer-groups/ (Java 21). Producers append to partition leaders; "
                "followers copy; consumers in a group split the partitions.")
 
     # producers
-    zone(c, 30, 130, 520, 560, "Producers (idempotent, acks=all)", "blue")
-    box(c, 55, 180, 495, 300, "Partitioner", ["key: murmur2(key) % partitions", "no key: sticky until the batch fills"],
-        "blue", title_size=20, line_size=16)
-    box(c, 55, 320, 495, 440, "Record accumulator", ["one batch per partition", "linger.ms 5, batch.size 16 KB, LZ"],
-        "blue", title_size=20, line_size=16)
-    box(c, 55, 460, 495, 540, "Sender", ["max.in.flight 5, retries with sequence numbers"], "blue", title_size=20,
-        line_size=16)
+    zone(c, 30, 130, 470, 610, "Producers (idempotent, acks=all)", "blue")
+    pa = box(c, 55, 180, 445, 290, "Partitioner", ["key: murmur2(key) % partitions", "no key: sticky until the batch fills"],
+             "blue", title_size=20, line_size=17)
+    ac = box(c, 55, 340, 445, 450, "Record accumulator", ["one batch per partition", "linger.ms 5, batch.size 16 KB, LZ"],
+             "blue", title_size=20, line_size=17)
+    se = box(c, 55, 494, 445, 596, "Sender", ["max.in.flight 5,", "retries with sequence numbers"], "blue", title_size=20,
+             line_size=17)
+    c.arrow([(pa.cx, pa.y1), (pa.cx, ac.y0)])
+    c.text(pa.cx + 12, 304, "record", 17, color=QUIET)
+    c.arrow([(ac.cx, ac.y1), (ac.cx, se.y0)])
+    c.text(ac.cx + 12, 464, "full or 5 ms old", 17, color=QUIET)
 
     # brokers
-    zone(c, 560, 130, 1250, 560, "Brokers: topic events, 12 partitions, replication factor 3", "teal")
+    zone(c, 590, 130, 1290, 610, "Brokers: topic events, 12 partitions, replication factor 3", "teal")
     leaders = {1: "p0 p3 p6 p9", 2: "p1 p4 p7 p10", 3: "p2 p5 p8 p11"}
-    x = 585
-    for b in (1, 2, 3):
-        box(c, x, 180, x + 205, 330, f"Broker {b}", ["leads", leaders[b], "follows 8 more"], "teal",
-            title_size=20, line_size=16)
-        x += 220
-    c.text(585, 352, "One partition's replicas, just before the leader crashes (replication example):", 16,
-           bold=True)
-    y = 384
+    brokers = []
+    for i in range(3):
+        x = 610 + i * 242
+        brokers.append(box(c, x, 180, x + 176, 320, f"Broker {i + 1}", ["leads", leaders[i + 1], "follows 8 more"], "teal",
+                           title_size=20, line_size=17))
+    for a, b in zip(brokers, brokers[1:]):
+        c.arrow([(a.x1, 250), (b.x0, 250)], both=True)
+        c.text_c((a.x1 + b.x0) / 2, 228, "fetch", 17, color=QUIET)
+    c.arrow([(se.x1, 545), (500, 545), (500, 250), (590, 250)])
+    c.text_c(546, 232, "produce", 17, color=QUIET)
+    c.rect(610, 372, 1270, 594, 14, PAL["gray"][1], PAL["gray"][0], 2.5)
+    c.arrow([(brokers[0].cx, 320), (brokers[0].cx, 372)], color=purple, dash=True)
+    c.text(1270, 334, "each broker fetches from the other two", 17, color=QUIET, anchor="r")
+    c.text(brokers[0].cx + 12, 334, "one partition in detail", 17, color=purple)
+    c.text(626, 384, "Its replicas, just before the leader crashes (replication example)", 17, bold=True)
+    y = 422
     for label, leo in (("leader b1", snap["leaderLogEnd"]), ("follower b2", snap["follower2LogEnd"]),
                        ("follower b3", snap["follower3LogEnd"])):
-        c.text(585, y + 4, label, 16)
+        c.text(626, y + 3, label, 17)
         width = 400 * leo / snap["leaderLogEnd"]
-        c.rect(720, y, 720 + width, y + 26, 6, PAL["teal"][1], PAL["teal"][0], 2)
-        c.text(720 + width + 10, y + 4, f"LEO {leo}", 15, color=QUIET)
-        y += 38
-    hw_x = 720 + 400 * snap["highWatermark"] / snap["leaderLogEnd"]
-    c.line([(hw_x, 376), (hw_x, 494)], PAL["amber"][0], 3, dash=True)
-    c.text(hw_x - 8, 500, f"high watermark {snap['highWatermark']}: consumers read below it", 15,
-           color=PAL["amber"][0], anchor="m")
+        c.rect(745, y, 745 + width, y + 26, 6, PAL["teal"][1], PAL["teal"][0], 2)
+        c.text(745 + width + 12, y + 3, f"LEO {leo}", 17, color=QUIET)
+        y += 42
+    hw_x = 745 + 400 * snap["highWatermark"] / snap["leaderLogEnd"]
+    for i in range(10):
+        c.rect(hw_x - 1.5, 414 + i * 14, hw_x + 1.5, 423 + i * 14, 0, amber)
+    c.text(hw_x, 560, f"high watermark {snap['highWatermark']}: consumers read below it", 17, color=amber, anchor="m")
 
     # coordinator and offsets
-    zone(c, 1290, 130, 1770, 560, "Group coordinator", "purple")
-    box(c, 1315, 180, 1745, 320, "Membership", ["join, heartbeat, session timeout", "range, round robin,",
-                                                 "cooperative sticky; generations"], "purple", title_size=20,
-        line_size=16)
-    box(c, 1315, 340, 1745, 470, "Offsets log (compacted)", ["key group/topic-partition", "value: next offset",
-                                                            "zombie commits refused"], "purple", title_size=20,
-        line_size=16)
-    c.text(1330, 495, "lag = high watermark - committed offset", 16, bold=True, color=PAL["purple"][0])
+    zone(c, 1400, 130, 1770, 610, "Group coordinator", "purple")
+    me = box(c, 1420, 180, 1750, 330, "Membership", ["join, heartbeat, session timeout", "range, round robin,",
+                                                      "cooperative sticky; generations"], "purple", title_size=20,
+             line_size=17)
+    of = box(c, 1420, 400, 1750, 530, "Offsets log (compacted)", ["key group/topic-partition", "value: next offset",
+                                                                   "zombie commits refused"], "purple", title_size=20,
+             line_size=17)
+    c.arrow([(me.cx, me.y1), (me.cx, of.y0)])
+    c.text(me.cx + 12, 354, "owner's commits", 17, color=QUIET)
+    c.text_c(1585, 554, "lag = high watermark", 17, bold=True, color=purple)
+    c.text_c(1585, 578, "- committed offset", 17, bold=True, color=purple)
+
+    # metrics
+    mt = box(c, 1010, 684, 1600, 806, "GET /metrics", ["kafka_consumer_lag, kafka_partition_isr_size,",
+                                                      "under-replicated, offline, rebalances, refused commits,",
+                                                      "produce and end-to-end latency"],
+             "gray", title_size=20, line_size=17)
+    c.arrow([(1150, 610), (1150, mt.y0)], color=green, dash=True)
+    c.text(1162, 640, "ISR, latency", 17, color=green)
+    c.arrow([(1480, 610), (1480, mt.y0)], color=green, dash=True)
+    c.text(1468, 640, "lag, rebalances", 17, color=green, anchor="r")
+    base = _row(load["results"], "config", "linger 5 ms")
+    _lines(c, 40, 680, [
+        ("Load test (virtual clock, linger 5 ms)", green, True),
+        (_num(base["acked"]) + " records acknowledged in 15 s, "
+         f"lost {base['lost']}, written twice {base['writtenTwice']}, produce p99 {base['produceP99Ms']} ms, "
+         f"end to end p99 {base['e2eP99Ms']} ms, through a broker crash and a consumer crash.", green, False),
+    ], size=18, step=28, width=700)
 
     # consumers
-    zone(c, 30, 610, 1250, 900, "Consumer group analytics: each partition has exactly one owner", "green")
+    zone(c, 30, 880, 1770, 1104, "Consumer group analytics: each partition has exactly one owner", "green")
     owners = cg["assignors"]["cooperative-sticky"]["twelvePartitionsSixMembers"]
     x = 55
     for member, parts in owners.items():
-        box(c, x, 660, x + 185, 790, member, [parts.replace("events-", "p").split(" ")[0] + ", "
-                                              + parts.replace("events-", "p").split(" ")[1], "poll, process,",
-                                              "then commit"], "green", title_size=19, line_size=15)
-        x += 198
-    _lines(c, 55, 815, ["12 partitions over 6 consumers: a 13th consumer would sit idle. Records of one key stay "
-                        "in one partition, so one consumer sees them in order."], size=16, width=1160)
+        box(c, x, 924, x + 265, 1044, member, [parts.replace("events-", "p").split(" ")[0] + ", "
+                                               + parts.replace("events-", "p").split(" ")[1], "poll, process,",
+                                               "then commit"], "green", title_size=20, line_size=17)
+        x += 285
+    c.text(55, 1062, "12 partitions over 6 consumers: a 13th consumer would sit idle. Records of one key stay in one partition, "
+                     "so one consumer sees them in order.", 18, color=QUIET)
+    c.arrow([(860, 610), (860, 880)])
+    c.text(872, 836, "records up to the high watermark", 17, color=QUIET)
+    c.arrow([(1690, 880), (1690, 610)], dash=True)
+    c.text(1678, 836, "join, heartbeat, commit", 17, color=QUIET, anchor="r")
 
-    box(c, 1290, 610, 1770, 900, "GET /metrics", ["kafka_consumer_lag per partition", "kafka_partition_isr_size",
-                                                  "under-replicated, offline", "produce and end-to-end latency",
-                                                  "rebalances, refused commits"], "amber", title_size=20,
-        line_size=16)
-
-    # arrows
-    c.arrow([(495, 500), (540, 500), (540, 290), (585, 290)], label="produce", at=(540, 400), label_size=15)
-    c.arrow([(860, 560), (860, 660)], label="fetch up to HW", at=(860, 600), label_size=15)
-    c.arrow([(1215, 690), (1315, 420)], label="commit", at=(1268, 540), label_size=15)
-    c.arrow([(1250, 255), (1315, 255)], dash=True)
-
-    base = _row(load["results"], "config", "linger 5 ms")
-    _lines(c, 40, 935, [
-        ("Load test (virtual clock, linger 5 ms): " + _num(base["acked"]) + " records acknowledged in 15 s, "
-         f"lost {base['lost']}, written twice {base['writtenTwice']}, produce p99 {base['produceP99Ms']} ms, "
-         f"end to end p99 {base['e2eP99Ms']} ms, through a broker crash and a consumer crash.", PAL["green"][0],
-         True),
+    _lines(c, 40, 1124, [
         "Replication is pull based: followers fetch from the leader like consumers. The leader learns how far "
         "each follower got from the offset in its next fetch, and the high watermark is the smallest log end "
         "offset in the in-sync replica set (ISR).",
         "A follower that has not caught up for replica.lag.time.max.ms leaves the ISR. acks=all waits for the "
         "ISR, and min.insync.replicas refuses writes when the ISR is too small.",
-    ], size=17, step=26, width=1700)
+    ], size=17, step=28, width=1700)
     legend(c, [("blue", "producer"), ("teal", "broker, replica"), ("purple", "coordinator"),
-               ("green", "consumers, safe"), ("amber", "high watermark, metrics"), ("arrow", "request"),
-               ("dash", "group requests")])
+               ("green", "consumer"), ("gray", "detail, metrics"), ("arrow", "records and offsets"),
+               ("dash", "group requests"), ("dash-green", "read for metrics"), ("dash-purple", "detail of"),
+               ("dash-amber", "high watermark")])
     return c
 
 

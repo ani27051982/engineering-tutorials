@@ -51,63 +51,81 @@ def _cap(s):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1060, "Replication and read replicas: one primary, WAL shipping, a lag-aware router, failover",
+    teal, amber = PAL["teal"][0], PAL["amber"][0]
+    c = Canvas(1262, "Replication and read replicas: one primary, WAL shipping, a lag-aware router, failover",
                "databases/replication-read-replicas/ (Go, standard library). Simulated network and disks; the same "
                "code runs on a virtual clock (tests) or the wall clock (HTTP).")
-    cl = box(c, 30, 170, 270, 330, "Clients", ["PUT /kv/{key}?mode=", "GET ?consistency=", "X-Session-LSN token"],
-             "gray", title_size=20, line_size=16)
-    hd = box(c, 330, 150, 900, 250, "HTTP service (service.go)",
-             ["request id, one JSON log line, /metrics, /replicas, /admin/*"], "blue", title_size=20, line_size=16)
-    rt = box(c, 420, 290, 865, 470, "Router (router.go)",
+    cl = box(c, 20, 140, 260, 274, "Clients", ["PUT /kv/{key}?mode=", "GET ?consistency=", "X-Session-LSN token"],
+             "gray", title_size=20, line_size=17)
+    hd = box(c, 350, 140, 930, 274, "HTTP service (service.go)",
+             ["request id, one JSON log line per request", "GET /metrics, GET /replicas, POST /admin/*"], "blue",
+             title_size=20, line_size=17)
+    rt = box(c, 470, 324, 930, 486, "Router (router.go)",
              ["strong: primary only", "session: replica applied >= the session's LSN",
               "any: lag-aware, skip replicas behind > 1 s", "else fall back to the primary"],
-             "blue", title_size=20, line_size=16)
-    co = box(c, 1000, 150, 1760, 290, "Coordinator (failover.go)",
-             ["lease 2 s, renewed every 667 ms; the primary stops 200 ms early",
-              "lease lost: promote the reachable replica with most WAL, epoch + 1"],
-             "purple", title_size=20, line_size=16)
-    zone(c, 30, 520, 900, 930, "us-east-1a", "amber")
-    pr = box(c, 60, 560, 870, 760, "Primary (cluster.go, wal.go)",
-             ["append record: LSN = byte offset, epoch, before image",
-              "group commit: one fsync (0.5 ms) for every waiting write",
-              "async: ack now; semisync: 1 replica ack; quorum: (n+1)/2 acks",
-              "refuses writes past its lease (fenced)"],
-             "amber", title_size=20, line_size=16)
-    box(c, 60, 790, 450, 900, "WAL (retained 4 MB)", ["or a replication slot", "per replica"], "gray",
-        title_size=18, line_size=15)
-    box(c, 480, 790, 870, 900, "Engine (in memory)", ["key -> value, LSN, epoch", "snapshot for catch-up"], "gray",
-        title_size=18, line_size=15)
-    zone(c, 1000, 330, 1760, 700, "Replicas: one per zone of us-east-1", "teal")
-    for i, (name, z) in enumerate([("replica-1", "us-east-1a"), ("replica-2", "us-east-1b"),
-                                   ("replica-3", "us-east-1c")]):
-        x0 = 1025 + i * 245
-        box(c, x0, 380, x0 + 225, 560, name, [z, "fsync 0.2 ms, ack", "apply in order", "lag: bytes, seconds"],
-            "teal", title_size=18, line_size=15)
-    _para(c, 1025, 585, "A replica refuses WAL from an older epoch, rewinds a forked tail with before images, and "
-                        "catches up from WAL or, when the WAL is gone, from a snapshot plus WAL.", 715, 15, step=21)
-    zone(c, 1000, 730, 1760, 930, "eu-west-1 (35 ms one way): cascading", "gray")
-    eu1 = box(c, 1025, 780, 1300, 900, "eu-1 (relay)", ["streams from primary", "re-ships to eu-2, eu-3"], "teal",
-              title_size=18, line_size=15)
-    eu2 = box(c, 1440, 780, 1735, 900, "eu-2, eu-3", ["stream from eu-1:", "1 copy crosses the ocean"], "teal",
-              title_size=18, line_size=15)
+             "blue", title_size=20, line_size=17)
 
-    c.arrow([(cl.x1, 200), (hd.x0, 200)], "HTTP", at=(300, 178), label_size=15)
-    c.arrow([(640, hd.y1), (640, rt.y0)])
-    c.arrow([(370, hd.y1), (370, pr.y0)], "writes", at=(370, 420), label_size=15)
-    c.arrow([(800, rt.y1), (800, pr.y0)], "reads (strong, fallback)", at=(800, 497), label_size=15)
-    c.arrow([(rt.x1, 400), (1000, 400)], "reads", at=(960, 400), label_size=15)
-    c.arrow([(co.x0, 220), (912, 220), (912, 585), (pr.x1, 585)], dash=True)
-    c.text_c(912, 300, "lease", 14, color=QUIET, bg=WHITE)
-    c.arrow([(1000, 615), (pr.x1, 615)], dash=True)
-    c.text_c(950, 615, "acks", 14, color=QUIET, bg=WHITE)
-    c.arrow([(pr.x1, 660), (1000, 660)])
-    c.text_c(935, 660, "WAL stream", 14, color=QUIET, bg=WHITE)
-    c.arrow([(pr.x1, 720), (975, 720), (975, 840), (eu1.x0, 840)])
-    c.text_c(975, 790, "WAL", 14, color=QUIET, bg=WHITE)
-    c.arrow([(eu1.x1, 840), (eu2.x0, 840)], "WAL", at=(1370, 822), label_size=14)
-    c.arrow([(1380, co.y1), (1380, 330)], "promote, epoch", at=(1380, 310), label_size=14, dash=True)
+    zone(c, 1060, 140, 1780, 770, "Replicas: one per zone of us-east-1", "teal")
+    for i, z in enumerate(("us-east-1a", "us-east-1b", "us-east-1c")):
+        y0 = 185 + i * 160
+        box(c, 1085, y0, 1755, y0 + 140, f"replica-{i + 1}",
+            [z, "own WAL (fsync 0.2 ms, then ack), own engine (apply in order)",
+             "serves reads; lag in bytes and in seconds"], "teal", title_size=19, line_size=17)
+    _para(c, 1085, 672, "A replica refuses WAL from an older epoch, rewinds a forked tail with before images, and "
+                        "catches up from WAL or, when the WAL is gone, from a snapshot plus WAL.", 670, 17, step=26)
+
+    zone(c, 20, 540, 930, 900, "us-east-1a", "amber")
+    pr = box(c, 45, 585, 560, 875, "Primary (cluster.go, wal.go)",
+             ["append record: LSN = byte offset, epoch, before image", "group commit: one fsync (0.5 ms)",
+              "for every waiting write", "async: ack now; semisync: 1 replica ack;", "quorum: (n+1)/2 replica acks",
+              "refuses writes past its lease (fenced)"],
+             "amber", title_size=20, line_size=17)
+    eng = box(c, 660, 645, 905, 745, "Engine (in memory)", ["key -> value, LSN, epoch", "serves the reads"], "gray",
+              title_size=18, line_size=16)
+    wal = box(c, 660, 770, 905, 875, "WAL", ["4 MB kept in the example,", "or a slot per replica"], "gray",
+              title_size=18, line_size=16)
+    zone(c, 1060, 810, 1715, 970, "eu-west-1 (35 ms one way): cascading", "gray")
+    eu1 = box(c, 1085, 855, 1345, 950, "eu-1 (relay)", ["streams from primary,", "re-ships to eu-2, eu-3"], "teal",
+              title_size=18, line_size=16)
+    eu2 = box(c, 1440, 855, 1690, 950, "eu-2, eu-3", ["stream from eu-1: one", "copy crosses the ocean"], "teal",
+              title_size=18, line_size=16)
+    co = box(c, 20, 1035, 1780, 1145, "Coordinator (failover.go)",
+             ["lease 2 s, renewed by the primary every 667 ms; the primary stops writing 200 ms early",
+              "lease lost: promote the reachable replica with most WAL, epoch + 1"],
+             "purple", title_size=20, line_size=17)
+
+    c.arrow([(cl.x1, 207), (hd.x0, 207)])
+    c.text_c(305, 189, "HTTP", 17, color=QUIET)
+    c.arrow([(700, hd.y1), (700, rt.y0)])
+    c.text(714, 286, "GET", 17, color=QUIET)
+    c.arrow([(400, hd.y1), (400, pr.y0)])
+    c.text(388, 380, "PUT: writes", 17, color=QUIET, anchor="r")
+    c.arrow([(520, rt.y1), (520, pr.y0)])
+    c.text(534, 501, "reads (strong, fallback)", 17, color=QUIET)
+    c.arrow([(rt.x1, 395), (1060, 395)])
+    c.text_c(993, 377, "reads", 17, color=QUIET)
+    c.arrow([(1060, 612), (pr.x1, 612)], color=teal, dash=True)
+    c.text_c(995, 594, "acks", 17, color=QUIET)
+    c.arrow([(pr.x1, 695), (eng.x0, 695)])
+    c.text_c(608, 677, "apply", 17, color=QUIET)
+    c.arrow([(pr.x1, 825), (wal.x0, 825)])
+    c.text_c(608, 807, "append", 17, color=QUIET)
+    c.arrow([(eng.x1, 695), (1060, 695)], color=amber, dash=True)
+    c.text_c(995, 677, "snapshot", 17, color=QUIET)
+    c.arrow([(wal.x1, 785), (1010, 785), (1010, 750), (1060, 750)], color=amber)
+    c.text_c(970, 767, "WAL", 17, color=QUIET)
+    c.arrow([(wal.x1, 850), (1010, 850), (1010, 905), (eu1.x0, 905)], color=amber)
+    c.text_c(970, 832, "WAL", 17, color=QUIET)
+    c.arrow([(eu1.x1, 905), (eu2.x0, 905)], color=amber)
+    c.text_c(1390, 887, "WAL", 17, color=QUIET)
+    c.arrow([(300, co.y0), (300, pr.y1)], color=PAL["purple"][0], dash=True, both=True)
+    c.text(314, 955, "lease: renew, grant or refuse", 17, color=QUIET)
+    c.arrow([(1748, co.y0), (1748, 770)], color=PAL["purple"][0], dash=True)
+    c.text(1734, 992, "promote, epoch + 1", 17, color=QUIET, anchor="r")
     legend(c, [("amber", "primary"), ("teal", "replica"), ("purple", "coordinator"), ("blue", "request path"),
-               ("gray", "storage / remote region"), ("arrow", "request or WAL"), ("dash", "ack, lease, promotion")])
+               ("gray", "client, storage, region"), ("arrow", "request, read or write"), ("arrow-amber", "WAL stream"),
+               ("dash-amber", "snapshot, when the WAL is gone"), ("dash-teal", "flush ack"),
+               ("dash-purple", "lease, promotion")])
     return c
 
 

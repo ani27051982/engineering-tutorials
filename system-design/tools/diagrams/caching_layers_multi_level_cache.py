@@ -69,69 +69,96 @@ def _n(v):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1130, "Multi-level cache: L1 in every instance, a shared L2 cluster, the database",
+    c = Canvas(1236, "Multi-level cache: L1 in every instance, a shared L2 cluster, the database",
                "caching-layers/multi-level-cache/ (Rust, standard library). Reads stop at the first level that has "
                "the key; writes go to the database and L2, then invalidate every L1.")
-    zone(c, 20, 190, 640, 1000, "50 app instances (fleet.rs, server.rs)", "blue")
-    inst = []
-    for i, (name, note) in enumerate([("instance 0", "the writer"), ("instance 1", ""), ("instance 49", "")]):
-        y0 = 235 + i * 250
-        zone(c, 40, y0, 620, y0 + 225, name + (f" ({note})" if note else ""), "gray", size=16)
-        h = box(c, 60, y0 + 40, 240, y0 + 205, "HTTP", ["GET, PUT", "/items/{id}", "request id"], "blue",
-                title_size=18, line_size=15)
-        l1 = box(c, 265, y0 + 40, 600, y0 + 130, "L1 near cache (l1.rs)",
-                 ["W-TinyLFU, 1,000 entries", "TTL 10 s +-10%, versions"], "teal", title_size=17, line_size=15)
-        sf = box(c, 265, y0 + 145, 600, y0 + 205, "single-flight (coalesce.rs)", [], "purple", title_size=16)
-        inst.append((h, l1, sf))
-        c.arrow([(h.x1, l1.cy), (l1.x0, l1.cy)])
-        c.arrow([(l1.cx, l1.y1), (l1.cx, sf.y0)], dash=True)
-    c.text(330, 968, "... 47 more, each with its own L1", 15, color=QUIET, anchor="m")
+    blue = PAL["blue"][0]
 
-    zone(c, 690, 190, 1290, 700, "L2: shared cluster (l2.rs)", "green")
-    _para(c, 710, 228, "Consistent hashing, 128 virtual nodes each, every key on 2 distinct nodes. Writes and "
-                       "fills are set-if-newer.", 560, 15, step=20)
+    def instance(y0, name):
+        zone(c, 40, y0, 700, y0 + 165, name, "blue", size=17)
+        h = box(c, 56, y0 + 38, 186, y0 + 150, "HTTP", ["GET, PUT", "/items/{id}", "request id"], "blue",
+                title_size=18, line_size=16)
+        l1 = box(c, 238, y0 + 38, 484, y0 + 150, "L1 near cache (l1.rs)",
+                 ["W-TinyLFU, 1,000 entries", "TTL 10 s +-10%, versions"], "teal", title_size=18, line_size=16)
+        sf = box(c, 536, y0 + 38, 684, y0 + 150, "single-flight", ["coalesce.rs:", "one fetch", "per key"], "purple",
+                 title_size=17, line_size=16)
+        c.arrow([(h.x1, l1.cy), (l1.x0, l1.cy)])
+        c.arrow([(l1.x1, l1.cy - 20), (sf.x0, l1.cy - 20)])
+        c.arrow([(sf.x0, l1.cy + 24), (l1.x1, l1.cy + 24)], dash=True)
+        return h, l1, sf
+
+    zone(c, 20, 190, 720, 632, "Instances 1 to 49, all alike (fleet.rs, server.rs)", "blue")
+    _, l1a, sfa = instance(232, "instance 1")
+    _, _, sfb = instance(417, "instance 49")
+    c.text(370, 596, "... 47 more, each with its own L1", 16, color=QUIET, anchor="m")
+    c.text_c(212, l1a.cy - 16, "1", 17, color=blue, bold=True)
+    c.text_c(510, l1a.cy - 36, "miss", 16, color=QUIET)
+    c.text_c(510, l1a.cy + 40, "4", 17, color=blue, bold=True)
+
+    bus = box(c, 20, 712, 720, 802, "Invalidation bus (bus.rs)",
+              ["(key, version) to every instance but the writer", "1 ms + exp(4 ms); a message can be lost"], "purple",
+              title_size=19, line_size=16)
+    hw, l1w, _ = instance(872, "instance 0, the writer")
+    c.text_c(212, l1w.cy - 16, "C", 17, color=blue, bold=True)
+
+    zone(c, 830, 190, 1370, 690, "L2: shared cluster (l2.rs)", "green")
+    _para(c, 848, 228, "Consistent hashing, 128 virtual nodes each, every key on 2 distinct nodes. Writes and "
+                       "fills are set-if-newer.", 505, 16, step=22)
     for k in range(6):
         col, row = k % 3, k // 3
-        x0, y0 = 715 + col * 190, 300 + row * 120
+        x0, y0 = 850 + col * 170, 310 + row * 115
         hot = k == 5
-        box(c, x0, y0, x0 + 170, y0 + 95, f"node {k}", ["15,000 entries"] + (["holds key 1"] if hot else []),
-            "red" if hot else "green", title_size=17, line_size=14)
-    _para(c, 710, 548, "Failure detector: a dead node costs one timeout per request for 0.5 s, then the client "
-                       "skips it and reads the other copy. It rejoins empty.", 560, 15, step=20)
-    box(c, 715, 620, 1265, 685, "TTL 5 min +-10%, negative entries 30 s", [], "gray", title_size=16)
+        box(c, x0, y0, x0 + 160, y0 + 95, f"node {k}", ["15,000 entries"] + (["holds key 1"] if hot else []),
+            "red" if hot else "green", title_size=17, line_size=16)
+    _para(c, 848, 548, "Failure detector: a dead node costs one timeout per request for 0.5 s, then the client "
+                       "skips it and reads the other copy. It rejoins empty.", 505, 16, step=22)
+    c.text(848, 636, "TTL 5 min +-10%, negative entries 30 s", 17, bold=True, color=PAL["green"][0])
 
-    db = box(c, 1350, 260, 1770, 440, "Database (db.rs)",
-             ["rows with a version each", "24 connections, 1.5 to 2.5 ms", "write = new version"], "amber",
-             title_size=19, line_size=15)
-    box(c, 1350, 500, 1770, 680, "Simulation (sim.rs)",
-        ["virtual clock, 50 instances,", "Zipf keys, stale-read check,", "Mattson curves (mattson.rs)"], "blue",
-        title_size=19, line_size=15)
-    bus = box(c, 690, 760, 1290, 860, "Invalidation bus (bus.rs)",
-              ["(key, version) to every instance but the writer", "1 ms + exp(4 ms); a message can be lost"], "purple",
-              title_size=19, line_size=15)
-    box(c, 1350, 760, 1770, 900, "GET /metrics (metrics.rs)",
-        ["reads by level, lookups, DB queries,", "L2 requests per node, invalidations,", "stale fills refused"],
-        "gray", title_size=18, line_size=15)
+    db = box(c, 1450, 250, 1770, 450, "Database (db.rs)",
+             ["rows with a version each", "24 connections,", "1.5 ms + exp(1 ms) a query", "write = new version"],
+             "amber", title_size=19, line_size=17)
+    sim = box(c, 1450, 526, 1712, 694, "Simulation (sim.rs)",
+              ["virtual clock, 50 instances,", "Zipf keys, stale-read check;", "real L1, L2, bus, database;",
+               "Mattson hit-ratio curves", "(mattson.rs) size L1 and L2"], "gray", title_size=18, line_size=16)
 
-    _, (_, l11, _), (_, l12, _) = inst
-    # Write path of instance 0: database, L2, then the bus.
-    c.arrow([(620, 300), (650, 300), (650, 155), (1560, 155), (1560, db.y0)],
-            "PUT: database write, version + 1, then set in L2", at=(1110, 155))
-    c.arrow([(db.x0, 420), (1320, 420), (1320, 790), (bus.x1, 790)], "publish", at=(1320, 720))
-    # Read path of instance 1: L1 miss, one fetch, L2, then the database.
-    c.text(l11.x0 + 4, l11.y0 - 24, "1", 15, bold=True, color=PAL["blue"][0])
-    c.arrow([(l11.x1, 545), (668, 545), (668, 347), (715, 347)], "2", at=(668, 450))
-    c.arrow([(1290, 300), (db.x0, 300)], "3", at=(1320, 300))
-    c.arrow([(db.x0, 380), (1290, 380)], "4", at=(1320, 380), dash=True)
-    # Invalidations to every other instance.
-    c.arrow([(bus.x0, 820), (l12.x1, 820)], dash=True)
-    c.arrow([(bus.x0, 780), (648, 780), (648, 595), (l11.x1, 595)], dash=True)
-    _para(c, 700, 880, "Read: 1 L1 lookup; 2 one fetch per key per instance goes to L2; 3 on an L2 miss, the "
-                       "database; 4 fill L2 (only if newer), then L1. Write: database, L2, then the bus; each L1 "
-                       "drops older versions and keeps a floor.", 590, 15, step=21)
+    # Read path of instances 1 and 49: L2, then the database, then the fills.
+    c.arrow([(sfa.x1, 300), (830, 300)])
+    c.text_c(775, 284, "2 get", 17, color=blue, bold=True)
+    c.arrow([(sfa.x1, 356), (830, 356)], dash=True)
+    c.text_c(775, 340, "4 fill", 17, color=blue, bold=True)
+    c.arrow([(sfb.x1, sfb.cy), (830, sfb.cy)])
+    c.text_c(775, sfb.cy - 16, "2 get", 17, color=blue, bold=True)
+    c.arrow([(sfa.cx, sfa.y0), (sfa.cx, 158), (1610, 158), (1610, db.y0)], "3 on an L2 miss: one database query",
+            at=(1110, 158), label_color=blue)
+    # Write path of instance 0: database, L2, its own L1, then the bus.
+    c.arrow([(700, 990), (1735, 990), (1735, db.y1)], "A write the row, version + 1", at=(1240, 990),
+            label_color=blue)
+    c.arrow([(700, 930), (870, 930), (870, 690)])
+    c.text(884, 905, "B set in L2, only if newer", 17, color=blue)
+    c.arrow([(361, 872), (361, bus.y1)])
+    c.text(375, 828, "D publish (key, version)", 17, color=blue)
+    c.arrow([(361, bus.y0), (361, 632)], dash=True)
+    c.text(375, 662, "each L1 drops an older version, keeps a floor", 17, color=QUIET)
+    # The load test drives the same levels without HTTP.
+    c.arrow([(sim.x0, sim.cy), (1370, sim.cy)], color=blue, dash=True)
+    c.arrow([(1570, sim.y0), (1570, db.y1)], color=blue, dash=True)
+
+    for x, title, steps in ((900, "Read", ["1  look in the instance's own L1", "2  one fetch per key goes to L2",
+                                           "3  on an L2 miss, ask the database", "4  fill L2 (only if newer), "
+                                                                                 "then L1"]),
+                            (1310, "Write", ["A  the database makes version + 1", "B  set in L2, if newer",
+                                             "C  put in the writer's own L1", "D  tell every other L1 on the bus"])):
+        c.text(x, 725, title, 18, bold=True, color=blue)
+        for i, s in enumerate(steps):
+            c.text(x, 755 + i * 28, s, 17, color=QUIET)
+
+    met = box(c, 830, 1022, 1770, 1110, "GET /metrics (metrics.rs)",
+              ["reads by level, lookups, DB queries, L2 requests per node, invalidations, stale fills refused"],
+              "gray", title_size=18, line_size=17)
+    c.arrow([(hw.cx, hw.y1), (hw.cx, 1070), (met.x0, 1070)], "exposes", at=(420, 1070), label_size=17)
     legend(c, [("blue", "request path"), ("teal", "L1"), ("green", "L2"), ("amber", "database"),
-               ("purple", "coalescing and invalidation"), ("red", "the node that fails"), ("arrow", "call"),
-               ("dash", "fill or message")])
+               ("purple", "coalescing and invalidation"), ("red", "the node that fails"), ("gray", "metrics, load test"),
+               ("arrow", "call"), ("dash", "fill or message"), ("dash-blue", "drives in the load test")])
     return c
 
 

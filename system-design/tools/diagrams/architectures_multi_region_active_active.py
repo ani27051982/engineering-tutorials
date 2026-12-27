@@ -71,73 +71,84 @@ def architecture() -> Canvas:
     r = _g("routing")
     rtt = {(x["a"], x["b"]): x["rtt_ms"] for x in r["region_rtt"]}
     crash = r["us_east_crash_seen_from_us"]
-    c = Canvas(1220, "Multi-region active-active: every region takes reads and writes",
+    c = Canvas(1418, "Multi-region active-active: every region takes reads and writes",
                "architectures/multi-region-active-active/ (Rust, standard library). Writes are acknowledged "
                "locally and replicated asynchronously.")
     zx = [20, 640, 1260]
     zw = 520
-    # Clients.
+    # Clients and the router strip.
+    router = box(c, 20, 265, 1780, 385, "Geo router: one DNS answer per client (router.rs)",
+                 ["policy latency (nearest healthy region) or failover (fixed primary); drain; readiness gate after "
+                  "catch-up",
+                  f"health probe every {crash['probe_interval_ms'] // 1000} s, {crash['fail_after_probes']} failures "
+                  f"mark a region down, {crash['ok_after_probes']} successes mark it up; "
+                  f"DNS TTL {crash['dns_ttl_ms'] / 1000:g} s"], "purple", title_size=20, line_size=17)
     for i, loc in enumerate(LOCATIONS):
         cr = r["client_rtt"][i]["rtt_ms"]
-        box(c, zx[i] + 40, 130, zx[i] + zw - 40, 220, f"clients in {loc}",
-            [" / ".join(f"{reg} {cr[reg]:g}" for reg in REGIONS) + " ms RTT"], "gray", title_size=18,
-            line_size=14)
-    # The router strip.
-    box(c, 20, 255, 1780, 345, "Geo router: one DNS answer per client (router.rs)",
-        [f"policy latency (nearest healthy region) or failover (fixed primary); health probe every "
-         f"{crash['probe_interval_ms'] // 1000} s, {crash['fail_after_probes']} failures mark a region down, "
-         f"{crash['ok_after_probes']} successes mark it up; DNS TTL {crash['dns_ttl_ms'] / 1000:g} s; drain; "
-         f"readiness gate after catch-up"], "purple", title_size=18, line_size=14)
-    for i, loc in enumerate(LOCATIONS):
-        cx = zx[i] + zw / 2
-        c.arrow([(cx, 220), (cx, 255)])
-        near = r["client_rtt"][i]["rtt_ms"][REGIONS[i]]
-        c.arrow([(cx, 345), (cx, 400)], f"nearest: {near:g} ms RTT", at=(cx, 372), label_size=14)
+        b = box(c, zx[i] + 40, 130, zx[i] + zw - 40, 215, f"clients in {loc}",
+                [" / ".join(f"{reg} {cr[reg]:g}" for reg in REGIONS) + " ms RTT"], "gray", title_size=19,
+                line_size=16)
+        c.arrow([(b.cx, b.y1), (b.cx, router.y0)])
 
-    # Regions.
-    parts = [("HTTP service", ["/kv, /counters, /sets,", "/usernames, /metrics", "worker queue, shedding"]),
-             ("Store", ["LWW register on HLC", "PN-counter, OR-set", "version vector applied"]),
-             ("Replication log", ["one log per origin, seqs", "5 ms batches, window", "go-back-N retransmit"]),
-             ("Merkle tree", ["1,024 leaf buckets", "anti-entropy when a", "log was truncated"])]
+    # Regions: a request goes down the column, the log ships sideways.
+    logs = []
     for i, reg in enumerate(REGIONS):
-        kind = REGION_KIND[reg]
-        zone(c, zx[i], 400, zx[i] + zw, 780, f"{reg}: reads and writes served here", kind, size=18)
-        for j, (title, lines) in enumerate(parts):
-            x0 = zx[i] + 20 + (j % 2) * 250
-            y0 = 445 + (j // 2) * 165
-            box(c, x0, y0, x0 + 230, y0 + 150, title, lines, kind, title_size=17, line_size=14)
-    # Replication links.
-    for a, b, x in [(0, 1, 590), (1, 2, 1210)]:
-        c.arrow([(x - 48, 560), (x + 48, 560)], dash=True, both=True)
-        c.text(x, 590, "RTT", 14, color=QUIET, anchor="m")
-        c.text(x, 610, _ms(rtt[(REGIONS[a], REGIONS[b])]), 14, bold=True, color=PAL["red"][0], anchor="m")
-    c.arrow([(280, 780), (280, 815), (1520, 815), (1520, 780)], dash=True, both=True)
-    c.text(900, 805, f"ap-south to us-east: {_ms(rtt[('ap-south', 'us-east')])} RTT, async log shipping "
-                     "(FIFO links, configurable latency, loss and partitions)", 14, color=PAL["red"][0],
-           anchor="m", bg=(255, 255, 255))
+        kind, x0, x1 = REGION_KIND[reg], zx[i] + 20, zx[i] + zw - 20
+        zone(c, zx[i], 470, zx[i] + zw, 972, f"{reg}: reads and writes", kind, size=19)
+        http = box(c, x0, 515, x1, 625, "HTTP service", ["/kv, /counters, /sets, /usernames, /metrics",
+                                                         "worker queue, shedding"], kind, title_size=19, line_size=16)
+        store = box(c, x0, 685, x0 + 215, 805, "Store", ["LWW register on HLC", "PN-counter, OR-set",
+                                                         "version vector applied"], kind, title_size=19, line_size=16)
+        tree = box(c, x1 - 185, 685, x1, 805, "Merkle tree", ["1,024 leaf buckets", "anti-entropy when",
+                                                              "a log was truncated"], kind, title_size=19,
+                   line_size=16)
+        log = box(c, x0, 865, x1, 952, "Replication log", ["one log per origin, seqs; 5 ms batches, window,",
+                                                           "go-back-N retransmit"], kind, title_size=19, line_size=16)
+        near = r["client_rtt"][i]["rtt_ms"][reg]
+        c.arrow([(zx[i] + 400, router.y1), (zx[i] + 400, http.y0)], f"nearest: {near:g} ms RTT",
+                at=(zx[i] + 400, 427), label_size=17)
+        c.arrow([(store.cx, http.y1), (store.cx, store.y0)])
+        c.arrow([(store.x1, store.cy), (tree.x0, store.cy)])
+        c.text_c((store.x1 + tree.x0) / 2, store.cy - 18, "hash", 17, color=QUIET)
+        c.arrow([(store.cx, store.y1), (store.cx, log.y0)], both=True)
+        c.text(store.cx + 16, 825, "append own writes, apply peers' writes", 17, color=QUIET)
+        logs.append(log)
 
-    # Correctness layer.
-    zone(c, 20, 850, 1780, 1140, "What keeps answers right when every region writes (geo.rs, session.rs, "
-                                 "directory.rs)", "gray", size=18)
+    # The rules that run in every region.
+    zone(c, 85, 1035, 1715, 1270, "What keeps answers right when every region writes (geo.rs, session.rs, "
+                                  "directory.rs)", "green", size=19)
     mech = [
-        ("Conflicts", ["LWW on a hybrid logical", "clock, or CRDT counters", "and OR-sets, or a home", "region per key"],
-         "red"),
-        ("Session token", ["a version vector the", "client sends back; a read", "waits up to 250 ms,", "then forwards"],
-         "green"),
-        ("Home directory", ["groups user:, uname:,", "shard:; safe move =", "fence, drain, flip;", "range fences"],
-         "purple"),
-        ("Usernames", ["local claim, a single", "home, or a majority of", "the 3 regions", "(no double owners)"],
-         "amber"),
-        ("Failure handling", ["evacuate and fail back;", "crash, partition, split", "brain; backlog and", "catch-up"],
-         "blue"),
+        ("Conflicts", ["LWW on a hybrid logical", "clock, or CRDT counters", "and OR-sets, or a home",
+                       "region per key"]),
+        ("Session token", ["a version vector the", "client sends back; a read", "waits up to 250 ms,",
+                           "then forwards"]),
+        ("Home directory", ["groups user:, uname:,", "shard:; safe move =", "fence, drain, flip;", "range fences"]),
+        ("Usernames", ["local claim, a single", "home, or a majority of", "the 3 regions", "(no double owners)"]),
+        ("Failure handling", ["evacuate and fail back;", "crash, partition, split", "brain; backlog and",
+                              "catch-up"]),
     ]
-    for i, (title, lines, kind) in enumerate(mech):
-        x0 = 45 + i * 345
-        box(c, x0, 895, x0 + 320, 1080, title, lines, kind, title_size=18, line_size=14)
-    c.text(45, 1096, "Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay "
-                     "exactly; the HTTP service drives the same engine.", 15, color=QUIET)
-    legend(c, [("amber", "ap-south"), ("teal", "eu-west"), ("blue", "us-east"), ("purple", "routing / home"),
-               ("arrow", "client request"), ("dash", "replication")])
+    for i, (title, lines) in enumerate(mech):
+        x0 = 105 + i * 322
+        box(c, x0, 1080, x0 + 302, 1225, title, lines, "green", title_size=19, line_size=16)
+    c.text(105, 1236, "Virtual clock and seeded RNG (sim.rs, rng.rs): every scenario and the load test replay "
+                      "exactly; the HTTP service drives the same engine.", 16, color=QUIET)
+    for i in range(3):
+        cx = zx[i] + zw / 2
+        c.arrow([(cx, 1035), (cx, 972)], color=PAL["green"][0], dash=True)
+
+    # Replication links, log to log.
+    for a, b in [(0, 1), (1, 2)]:
+        x = (logs[a].x1 + logs[b].x0) / 2
+        c.arrow([(logs[a].x1, 908), (logs[b].x0, 908)], dash=True, both=True)
+        c.text_c(x, 858, "RTT", 17, color=QUIET)
+        c.text_c(x, 881, _ms(rtt[(REGIONS[a], REGIONS[b])]), 17, bold=True)
+    c.arrow([(56, logs[0].y1), (56, 1303), (1744, 1303), (1744, logs[2].y1)],
+            f"ap-south to us-east: {_ms(rtt[('ap-south', 'us-east')])} RTT, async log shipping "
+            "(FIFO links, configurable latency, loss and partitions)", at=(900, 1303), dash=True, both=True,
+            label_size=17)
+    legend(c, [("amber", "ap-south"), ("teal", "eu-west"), ("blue", "us-east"), ("purple", "geo router"),
+               ("green", "rule in every region"), ("gray", "client"), ("arrow", "request or call"),
+               ("dash", "replication"), ("dash-green", "applies to")])
     return c
 
 

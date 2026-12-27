@@ -43,100 +43,125 @@ def architecture() -> Canvas:
     one = golden(PATTERN, "one_checkout.json")
     dep = golden(PATTERN, "deployment_and_ownership.json")
     cost = {r["architecture"]: r for r in dep["operational_cost_at_baseline"]}
-    c = Canvas(1260, "One shop, two architectures: modular monolith and microservices",
+    blue, purple, teal, amber = (PAL[k][0] for k in ("blue", "purple", "teal", "amber"))
+    c = Canvas(1534, "One shop, two architectures: modular monolith and microservices",
                "architectures/microservices-vs-modular-monolith/ (Java 21). The same order domain and the same "
                "HTTP API; only the deployment and the checkout protocol differ.")
-    cl = box(c, 40, 140, 380, 270, "Client", ["GET /products", "POST /cart/{user}/items", "POST /checkout"],
-             "gray", title_size=20, line_size=16)
-    api = box(c, 560, 140, 1240, 270, "Shop HTTP API, port 18121",
+    cl = box(c, 20, 140, 330, 250, "Client", ["GET /products, POST /checkout", "POST /cart/{user}/items"],
+             "gray", title_size=20, line_size=17)
+    api = box(c, 430, 140, 1780, 250, "Shop HTTP API, port 18121",
               ["?mode=monolith | microservices (or --mode= at startup)",
-               "X-Request-Id, JSON logs, GET /metrics (Prometheus)"], "blue", title_size=20, line_size=16)
-    box(c, 1420, 140, 1760, 270, "Payment provider", ["outside; called only by payments", "charge, void, refund", "by idempotency key"],
-              "gray", title_size=20, line_size=16)
-    c.arrow([(cl.x1, 205), (api.x0, 205)])
+               "X-Request-Id, JSON logs, GET /metrics (Prometheus)"], "blue", title_size=20, line_size=17)
+    c.arrow([(cl.x1, 195), (api.x0, 195)])
+    psp = box(c, 800, 700, 1000, 880, "Payment provider",
+              ["outside; called", "only by payments:", "charge, void, refund", "by idempotency key"],
+              "gray", title_size=17, line_size=16)
 
     # -- modular monolith -------------------------------------------------------------
-    zone(c, 30, 310, 880, 930, "Modular monolith: one deployable, N identical replicas", "blue")
-    c.arrow([(api.x0 + 120, api.y1), (api.x0 + 120, 360)])
-    c.text(api.x0 + 134, 282, "in process", 15, color=QUIET)
-    proc = (60, 360, 850, 640)
-    c.rect(*proc, 14, None, PAL["blue"][0], 2.0)
-    c.text(80, 372, "one JVM process: modules call each other through public interfaces", 15, bold=True,
-           color=PAL["blue"][0])
-    xs = [75, 230, 385, 540, 695]
-    for x, m in zip(xs, MODULES):
-        box(c, x, 410, x + 140, 520, m, ["public API", "internal/ hidden"], "teal" if m == "orders" else "blue",
-            title_size=17, line_size=14)
-    _lines(c, 80, 540, [
+    zone(c, 20, 310, 750, 1140, "Modular monolith: one deployable, N identical replicas", "blue")
+    c.arrow([(690, api.y1), (690, 360)])
+    c.text(704, 270, "in process", 17, color=QUIET)
+    c.rect(35, 360, 735, 850, 14, None, blue, 2.0)
+    c.text(50, 372, "one JVM process: modules call each other through public interfaces", 16, bold=True,
+           color=blue)
+    _lines(c, 50, 408, [
         ("orders calls cart, catalog, inventory, payments; cart calls catalog. No cycles.", INK, False),
         (f"Boundary checker (a unit test): {dep['module_boundary_check']['module files checked']} module files, "
          f"{dep['module_boundary_check'][VIOLATIONS]} "
          "violations; it rejects internal imports, undeclared dependencies and raw DB handles.", QUIET, False),
-    ], size=15, step=22, width=750)
-    db = box(c, 60, 680, 850, 800, "shop-db: one database, one schema per module",
-             ["catalog | cart | inventory | payments | orders  (each schema writable by its owner only)",
-              "no cross-schema joins; checkout is one local ACID transaction"], "green",
-             title_size=18, line_size=15)
-    c.arrow([(455, 640), (455, db.y0)], "own schema only", at=(590, 660), label_size=15)
+    ], size=16, step=24, width=670, gap=4)
+    orders = box(c, 50, 540, 720, 650, "orders",
+                 ["public API, hides internal/", "checkout is one local ACID transaction"], "teal",
+                 title_size=19, line_size=16)
+    mods = {}
+    for x, mname in zip([50, 256, 420, 580], ["cart", "catalog", "inventory", "payments"]):
+        mods[mname] = box(c, x, 740, x + 140, 830, mname, ["public API", "hides internal/"], "blue",
+                          title_size=18, line_size=16)
+        c.arrow([(x + 70, orders.y1), (x + 70, 740)], color=teal)
+    c.arrow([(mods["cart"].x1, 785), (mods["catalog"].x0, 785)])
+    c.arrow([(mods["payments"].x1, 785), (psp.x0, 785)])
+    db = box(c, 35, 915, 735, 1015, "shop-db: one database, one schema per module",
+             ["catalog | cart | inventory | payments | orders", "each schema writable by its owner only, no cross-schema joins"],
+             "green", title_size=18, line_size=16)
+    c.arrow([(385, 850), (385, db.y0)])
+    c.text(399, 872, "own schema only", 17, color=QUIET)
     m = cost["monolith"]
-    _lines(c, 60, 820, [
+    _lines(c, 35, 1034, [
         (f"Baseline: {m['deployables']} deployable, {m['app processes at minimum size']} processes, "
-         f"{m['app cores']} app cores, {m['databases']} database, {m['database connections']} DB connections.",
-         INK, True),
+         f"{m['app cores']} app cores,", INK, True),
+        (f"{m['databases']} database, {m['database connections']} DB connections.", INK, True),
         (f"One checkout: {one['monolith']['network_hops']} network hops, "
          f"{one['monolith']['transactions_committed']} commits, "
          f"{one['monolith']['unloaded_latency_ms']['total']:g} ms unloaded "
          f"({one['monolith']['unloaded_latency_ms']['total_without_provider']:g} ms without the provider).",
          QUIET, False),
-    ], size=15, step=22, width=790, gap=4)
+    ], size=16, step=24, width=705, gap=2)
 
     # -- microservices --------------------------------------------------------------------
-    zone(c, 920, 310, 1770, 930, "Microservices: six deployables, a database per service", "purple")
-    c.arrow([(api.x1 - 120, api.y1), (api.x1 - 120, 290), (1550, 290), (1550, 360)], "HTTP",
-            at=(1400, 290), label_size=15)
-    gw = box(c, 950, 360, 1740, 450, "Gateway (edge): routes, deadlines, X-Request-Id, traceparent",
-             ["RpcClient: round robin, per-call timeout, retry only 'unavailable' with jittered backoff"],
-             "purple", title_size=17, line_size=14)
-    reg = box(c, 950, 470, 1180, 540, "Service registry", ["heartbeats, TTL"], "teal", title_size=16,
-              line_size=14)
-    xs = [950, 1110, 1270, 1430, 1590]
-    for x, mname in zip(xs, MODULES):
-        box(c, x, 570, x + 150, 650, f"{mname} svc", ["port 0, 127.0.0.1"], "purple" if mname != "orders"
-            else "teal", title_size=16, line_size=13)
-        box(c, x, 690, x + 150, 750, f"{mname}-db", [], "green", title_size=15)
-        c.arrow([(x + 75, 650), (x + 75, 690)])
-    c.arrow([(1500, 450), (1500, 570)], dash=True)
-    c.arrow([(1488, 505), (reg.x1, 505)], "lookup", at=(1330, 505), label_size=14)
-    _lines(c, 950, 770, [
-        ("orders runs the checkout saga and writes a durable saga log in orders-db before every step.", INK,
-         False),
-    ], size=15, step=22, width=800)
+    zone(c, 1050, 310, 1780, 1140, "Microservices: a database per service", "purple")
+    c.arrow([(1490, api.y1), (1490, 360)])
+    c.text(1504, 270, "HTTP", 17, color=QUIET)
+    gw = box(c, 1065, 360, 1520, 490, "Gateway (edge)",
+             ["routes, deadlines, X-Request-Id, traceparent", "RpcClient: round robin, timeout per call,",
+              "retry only 'unavailable' with jittered backoff"],
+             "purple", title_size=19, line_size=16)
+    reg = box(c, 1590, 360, 1765, 430, "Service registry", ["heartbeats, TTL"], "amber", title_size=16,
+              line_size=16)
+    c.arrow([(gw.x1, 395), (reg.x0, 395)], color=amber)
+    c.text_c(1555, 377, "lookup", 17, color=QUIET)
+    c.rect(1065, 520, 1765, 960, 14, None, purple, 2.0)
+    c.text(1500, 556, "five services, each", 16, bold=True, color=purple)
+    c.text(1500, 580, "on a free port", 16, color=QUIET)
+    c.text(1500, 604, "(port 0, 127.0.0.1)", 16, color=QUIET)
+    c.arrow([(1750, 520), (1750, reg.y1)], color=amber)
+    so = box(c, 1080, 560, 1250, 650, "orders", ["runs the", "checkout saga"], "teal", title_size=19, line_size=16)
+    odb = box(c, 1310, 560, 1450, 650, "orders-db", ["orders and", "saga log"], "green", title_size=17,
+              line_size=16)
+    c.arrow([(so.x1, 605), (odb.x0, 605)])
+    svc = {}
+    for x, mname in zip([1076, 1232, 1400, 1610], ["payments", "inventory", "catalog", "cart"]):
+        svc[mname] = box(c, x, 740, x + 144, 830, mname, [], "purple", title_size=18)
+        d = box(c, x, 880, x + 144, 930, f"{mname}-db", [], "green", title_size=16)
+        c.arrow([(x + 72, 830), (x + 72, d.y0)])
+    c.arrow([(1160, gw.y1), (1160, so.y0)])
+    c.arrow([(1480, gw.y1), (1480, 740)])
+    c.arrow([(1480, gw.y1), (1480, 680), (1345, 680), (1345, 740)])
+    c.arrow([(gw.x1, 470), (1720, 470), (1720, 740)])
+    c.arrow([(1150, so.y1), (1150, 740)], color=teal)
+    for x in (1290, 1430, 1650):
+        c.arrow([(1150, so.y1), (1150, 706), (x, 706), (x, 740)], color=teal)
+    c.arrow([(svc["cart"].x0, 785), (svc["catalog"].x1, 785)])
+    c.arrow([(svc["payments"].x0, 785), (psp.x1, 785)])
     s = cost["microservices"]
-    _lines(c, 950, 820, [
+    _lines(c, 1065, 974, [
+        ("orders writes a durable saga log in orders-db before every step.", INK, False),
         (f"Baseline: {s['deployables']} deployables, {s['app processes at minimum size']} processes, "
-         f"{s['app cores']} app cores, {s['databases']} databases, {s['database connections']} DB connections.",
-         INK, True),
+         f"{s['app cores']} app cores,", INK, True),
+        (f"{s['databases']} databases, {s['database connections']} DB connections.", INK, True),
         (f"One checkout: {one['microservices']['network_hops']} network hops, "
          f"{sum(one['microservices']['transactions_committed'].values())} commits in "
          f"{one['microservices']['databases']} databases, {one['microservices']['unloaded_latency_ms']['total']:g} ms "
          f"unloaded ({one['microservices']['unloaded_latency_ms']['total_without_provider']:g} ms without the "
          "provider).", QUIET, False),
-    ], size=15, step=22, width=790, gap=4)
+    ], size=16, step=24, width=705, gap=2)
 
-    zone(c, 30, 960, 1770, 1180, "What a change costs (deployment_and_ownership.json)", "gray")
-    rows = dep["what_a_change_redeploys"][:3]
-    c.text(50, 1000, "change", 15, bold=True, color=PAL["blue"][0])
-    c.text(500, 1000, "monolith redeploys", 15, bold=True, color=PAL["blue"][0])
-    c.text(1200, 1000, "microservices redeploy", 15, bold=True, color=PAL["purple"][0])
-    for i, r in enumerate(rows):
-        y = 1032 + i * 30
-        c.text(50, y, r["change"], 15, bold=True)
-        c.text(500, y, r["monolith redeploys"], 15, color=INK)
-        c.text(1200, y, r["microservices redeploys"], 15, color=INK)
-    c.text(50, 1132, dep["ownership"]["monolith"], 14, color=QUIET)
-    c.text(50, 1154, dep["ownership"]["microservices"], 14, color=QUIET)
-    legend(c, [("blue", "monolith, edge"), ("purple", "service"), ("teal", "orders (checkout owner)"),
-               ("green", "database"), ("gray", "outside"), ("arrow", "call"), ("dash", "fan-out")])
+    # -- what a change costs ----------------------------------------------------------------
+    zone(c, 20, 1210, 1780, 1416, "What a change costs (deployment_and_ownership.json)", "gray")
+    c.arrow([(600, 1210), (600, 1140)], dash=True)
+    c.arrow([(1290, 1210), (1290, 1140)], dash=True)
+    c.text(40, 1248, "change", 16, bold=True, color=QUIET)
+    c.text(500, 1248, "monolith redeploys", 16, bold=True, color=blue)
+    c.text(1200, 1248, "microservices redeploy", 16, bold=True, color=purple)
+    for i, r in enumerate(dep["what_a_change_redeploys"][:3]):
+        y = 1276 + i * 27
+        c.text(40, y, r["change"], 16, bold=True)
+        c.text(500, y, r["monolith redeploys"], 16, color=INK)
+        c.text(1200, y, r["microservices redeploys"], 16, color=INK)
+    c.text(40, 1360, dep["ownership"]["monolith"], 16, color=QUIET)
+    c.text(40, 1384, dep["ownership"]["microservices"], 16, color=QUIET)
+    legend(c, [("blue", "shop API, monolith"), ("purple", "microservice"), ("teal", "orders (owns checkout)"),
+               ("green", "database"), ("amber", "registry"), ("gray", "outside"), ("arrow", "call, read, write"),
+               ("arrow-teal", "call by orders"), ("arrow-amber", "register, heartbeat, lookup"), ("dash", "detail of")])
     return c
 
 

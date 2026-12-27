@@ -1,138 +1,178 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="API gateway: one edge in front of many services">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1165" viewBox="0 0 1800 1165" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="API gateway: one edge in front of many services">
 <title>API gateway: one edge in front of many services</title>
-<rect x="0" y="0" width="1800" height="1000" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1165" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">API gateway: one edge in front of many services</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/api-gateway/ (Go, standard library). Stateless instances behind an L4 load balancer; every request runs the same middleware chain.</text>
-<rect x="30" y="190" width="220" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="140" y="230.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
-<text x="140" y="258.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">web, mobile,</text>
-<text x="140" y="285.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">partners</text>
-<rect x="30" y="420" width="220" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="140" y="461" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">L4 load balancer</text>
-<text x="140" y="486" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">TCP only, no TLS</text>
-<text x="140" y="510" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">or HTTP parsing;</text>
-<text x="140" y="534" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">N gateway instances</text>
-<rect x="280" y="140" width="1060" height="750" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="298" y="168" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Gateway instance (gateway.go), one of N, no shared state on the request path</text>
-<rect x="305" y="200" width="235" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="422.5" y="238.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Request id</text>
-<text x="422.5" y="262.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id: keep</text>
-<text x="422.5" y="285.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a safe one or make one</text>
-<rect x="560" y="200" width="235" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="677.5" y="238.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Route match</text>
-<text x="677.5" y="262.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">host, then longest</text>
-<text x="677.5" y="285.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">path prefix (routes.go)</text>
-<rect x="815" y="200" width="235" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="932.5" y="238.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Auth</text>
-<text x="932.5" y="262.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC token checked</text>
-<text x="932.5" y="285.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">locally (auth.go)</text>
-<rect x="1070" y="200" width="235" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1187.5" y="238.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Rate limit</text>
-<text x="1187.5" y="262.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">token bucket per</text>
-<text x="1187.5" y="285.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">client (ratelimit.go)</text>
-<rect x="1070" y="370" width="235" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1187.5" y="408.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5. Body limit</text>
-<text x="1187.5" y="432.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">413 above the</text>
-<text x="1187.5" y="455.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">route's max bytes</text>
-<rect x="815" y="370" width="235" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="932.5" y="408.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6. Cache</text>
-<text x="932.5" y="432.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET only, TTL from</text>
-<text x="932.5" y="455.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">route + Cache-Control</text>
-<rect x="560" y="370" width="235" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="677.5" y="408.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7. Timeout + retry</text>
-<text x="677.5" y="432.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">route budget, per try</text>
-<text x="677.5" y="455.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">timeout, idempotent only</text>
-<rect x="305" y="370" width="235" height="110" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="422.5" y="408.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8. Breaker</text>
-<text x="422.5" y="432.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ bulkhead per</text>
-<text x="422.5" y="455.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">upstream (breaker.go)</text>
-<rect x="305" y="540" width="1000" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="805" y="578.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Forward (upstream.go, aggregate.go)</text>
-<text x="805" y="602.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">httputil.ReverseProxy over a pooled http.Transport (keep-alive connections),</text>
-<text x="805" y="625.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">or the aggregator: fan out to users + orders with one deadline, return partial results</text>
-<rect x="305" y="740" width="235" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="422.5" y="778.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router</text>
-<text x="422.5" y="802.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">atomic snapshot of the</text>
-<text x="422.5" y="825.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">route table, hot reload</text>
-<rect x="560" y="740" width="235" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="677.5" y="778.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KeyRing</text>
-<text x="677.5" y="802.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">active key signs,</text>
-<text x="677.5" y="825.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">old keys verify (grace)</text>
-<rect x="815" y="740" width="235" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="932.5" y="778.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
-<text x="932.5" y="802.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">per route: count, code,</text>
-<text x="932.5" y="825.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">latency, overhead</text>
-<rect x="1070" y="740" width="235" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1187.5" y="778.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API</text>
-<text x="1187.5" y="802.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /admin/routes,</text>
-<text x="1187.5" y="825.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/keys/rotate</text>
-<text x="305" y="715" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">Shared by every request on this instance (read without locks):</text>
-<rect x="1380" y="140" width="400" height="750" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="1398" y="168" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Behind the gateway</text>
-<rect x="1405" y="190" width="350" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1580" y="228.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rate-limit store</text>
-<text x="1580" y="252.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">instances swap counts</text>
-<text x="1580" y="275.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 100 ms (synced mode)</text>
-<rect x="1420" y="400" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1580" y="450.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">users</text>
-<text x="1580" y="473.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET/PUT /users/{id}, /v2/users</text>
-<rect x="1420" y="550" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1580" y="600.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders</text>
-<text x="1580" y="623.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET/POST /orders (Idempotency-Key)</text>
-<rect x="1420" y="700" width="320" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1580" y="750.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">catalog</text>
-<text x="1580" y="773.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /items/{id}, public</text>
-<text x="1405" y="859" font-size="15" fill="#4b5563" xml:space="preserve">Fake services in-process; tests bind port 0.</text>
-<polyline points="140,310 140,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="140,420 133.5,405.4 146.5,405.4" fill="#646e7d"/>
-<rect x="111" y="352" width="58.1" height="26" rx="6" fill="#ffffff"/>
-<text x="140" y="371" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">HTTP</text>
-<polyline points="250,490 266,490 266,255 295,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="305,255 290.4,261.5 290.4,248.5" fill="#646e7d"/>
-<polyline points="540,255 550,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="560,255 545.4,261.5 545.4,248.5" fill="#646e7d"/>
-<polyline points="795,255 805,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="815,255 800.4,261.5 800.4,248.5" fill="#646e7d"/>
-<polyline points="1050,255 1060,255" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1070,255 1055.4,261.5 1055.4,248.5" fill="#646e7d"/>
-<polyline points="1187.5,310 1187.5,360" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1187.5,370 1181,355.4 1194,355.4" fill="#646e7d"/>
-<polyline points="1070,425 1060,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1050,425 1064.6,418.5 1064.6,431.5" fill="#646e7d"/>
-<polyline points="815,425 805,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="795,425 809.6,418.5 809.6,431.5" fill="#646e7d"/>
-<polyline points="560,425 550,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="540,425 554.6,418.5 554.6,431.5" fill="#646e7d"/>
-<polyline points="422.5,480 422.5,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="422.5,540 416,525.4 429,525.4" fill="#646e7d"/>
-<polyline points="1305,245 1395,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1405,245 1390.4,251.5 1390.4,238.5" fill="#646e7d"/>
-<polyline points="1305,595 1370,595 1370,455 1410,455" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1420,455 1405.4,461.5 1405.4,448.5" fill="#646e7d"/>
-<polyline points="1305,595 1370,595 1370,605 1410,605" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1420,605 1405.4,611.5 1405.4,598.5" fill="#646e7d"/>
-<polyline points="1305,595 1370,595 1370,755 1410,755" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1420,755 1405.4,761.5 1405.4,748.5" fill="#646e7d"/>
-<rect x="517.8" y="504" width="584.3" height="22" rx="6" fill="#ffffff"/>
-<text x="810" y="520" font-size="15" fill="#dc2626" text-anchor="middle" xml:space="preserve">a step can answer at the edge: 401, 404, 405, 413, 429, 499, 502, 503, 504</text>
-<rect x="20" y="936" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="966" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="949" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">routing / proxy step</text>
-<rect x="389.2" y="949" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="431.2" y="966" font-size="18" fill="#4b5563" xml:space="preserve">auth / retries</text>
-<rect x="577.6" y="949" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="619.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">rate limit</text>
-<rect x="731.5" y="949" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="773.5" y="966" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
-<rect x="856.8" y="949" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="898.8" y="966" font-size="18" fill="#4b5563" xml:space="preserve">breaker</text>
-<rect x="997.6" y="949" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="1039.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">forward</text>
-<polyline points="1138.6,960 1174.6,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1184.6,960 1170,966.5 1170,953.5" fill="#646e7d"/>
-<text x="1196.6" y="966" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1295.1,960 1331.1,960" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1341.1,960 1326.5,966.5 1326.5,953.5" fill="#646e7d"/>
-<text x="1353.1" y="966" font-size="18" fill="#4b5563" xml:space="preserve">count sync</text>
+<rect x="250" y="130" width="1095" height="894" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="268" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Gateway instance (gateway.go), one of N, no shared state on the request path</text>
+<rect x="268" y="412" width="1059" height="594" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="286" y="440" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Middleware chain, in this order</text>
+<rect x="1395" y="412" width="385" height="594" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1413" y="440" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Behind the gateway</text>
+<rect x="20" y="230" width="190" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="115" y="270.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Clients</text>
+<text x="115" y="298.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">web, mobile,</text>
+<text x="115" y="325.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">partners</text>
+<rect x="20" y="454" width="190" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="115" y="495" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">L4 balancer</text>
+<text x="115" y="520" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">TCP only, no TLS</text>
+<text x="115" y="544" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">or HTTP parsing;</text>
+<text x="115" y="568" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">N gateways</text>
+<rect x="286" y="204" width="216" height="122" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="394" y="235.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="394" y="260.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">per route: count,</text>
+<text x="394" y="284.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">code, latency,</text>
+<text x="394" y="308.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">overhead</text>
+<rect x="555" y="204" width="216" height="122" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="663" y="235.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Router</text>
+<text x="663" y="260.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">route table snapshot,</text>
+<text x="663" y="284.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">swapped atomically</text>
+<text x="663" y="308.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(hot reload, no lock)</text>
+<rect x="824" y="204" width="216" height="122" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="932" y="235.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">KeyRing</text>
+<text x="932" y="260.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">active key signs,</text>
+<text x="932" y="284.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">old keys verify</text>
+<text x="932" y="308.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">until the grace ends</text>
+<rect x="1093" y="204" width="216" height="122" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1201" y="235.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API</text>
+<text x="1201" y="260.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /admin/routes</text>
+<text x="1201" y="284.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/keys/</text>
+<text x="1201" y="308.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">rotate</text>
+<rect x="286" y="462" width="216" height="124" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="394" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Request id</text>
+<text x="394" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-Id: keep</text>
+<text x="394" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a safe one or</text>
+<text x="394" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">make one</text>
+<rect x="555" y="462" width="216" height="124" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="663" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Route match</text>
+<text x="663" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">host, then longest</text>
+<text x="663" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">path prefix</text>
+<text x="663" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(routes.go)</text>
+<rect x="824" y="462" width="216" height="124" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="932" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Auth</text>
+<text x="932" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC token</text>
+<text x="932" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">checked locally</text>
+<text x="932" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(auth.go)</text>
+<rect x="1093" y="462" width="216" height="124" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1201" y="494.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Rate limit</text>
+<text x="1201" y="519.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">token bucket</text>
+<text x="1201" y="543.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per client</text>
+<text x="1201" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(ratelimit.go)</text>
+<rect x="1093" y="650" width="216" height="124" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1201" y="694.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5. Body limit</text>
+<text x="1201" y="719.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">413 above the</text>
+<text x="1201" y="743.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">route's max bytes</text>
+<rect x="824" y="650" width="216" height="124" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="932" y="682.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6. Cache</text>
+<text x="932" y="707.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET only, TTL from</text>
+<text x="932" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the route and</text>
+<text x="932" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Cache-Control</text>
+<rect x="555" y="650" width="216" height="124" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="663" y="682.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7. Timeout, retry</text>
+<text x="663" y="707.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">route budget, per</text>
+<text x="663" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">try timeout, only</text>
+<text x="663" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent calls</text>
+<rect x="286" y="650" width="216" height="124" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="394" y="682.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8. Breaker</text>
+<text x="394" y="707.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and a bulkhead,</text>
+<text x="394" y="731.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per upstream</text>
+<text x="394" y="755.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(breaker.go)</text>
+<rect x="286" y="868" width="1023" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="797.5" y="904" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Forward (upstream.go, aggregate.go)</text>
+<text x="797.5" y="930" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">httputil.ReverseProxy over a pooled http.Transport (keep-alive connections),</text>
+<text x="797.5" y="956" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">or the aggregator: fan out to users + orders with one deadline, return partial results</text>
+<rect x="1460" y="462" width="300" height="124" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1610" y="506.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rate-limit store</text>
+<text x="1610" y="531.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">instances swap counts</text>
+<text x="1610" y="555.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 100 ms (synced mode)</text>
+<rect x="1460" y="640" width="300" height="88" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1610" y="678.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">users</text>
+<text x="1610" y="703.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET/PUT /users/{id}, /v2/users</text>
+<rect x="1460" y="748" width="300" height="88" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1610" y="774.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders</text>
+<text x="1610" y="799.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET/POST /orders</text>
+<text x="1610" y="823.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(Idempotency-Key)</text>
+<rect x="1460" y="856" width="300" height="88" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1610" y="894.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">catalog</text>
+<text x="1610" y="919.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /items/{id}, public</text>
+<text x="1413" y="971" font-size="16" fill="#4b5563" xml:space="preserve">Fake services in-process;</text>
+<text x="1413" y="993" font-size="16" fill="#4b5563" xml:space="preserve">tests bind port 0.</text>
+<polyline points="115,350 115,444" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="115,454 108.5,439.4 121.5,439.4" fill="#646e7d"/>
+<text x="127" y="407" font-size="18" fill="#4b5563" xml:space="preserve">HTTP</text>
+<polyline points="210,524 276,524" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="286,524 271.4,530.5 271.4,517.5" fill="#646e7d"/>
+<polyline points="502,524 545,524" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="555,524 540.4,530.5 540.4,517.5" fill="#646e7d"/>
+<polyline points="771,524 814,524" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="824,524 809.4,530.5 809.4,517.5" fill="#646e7d"/>
+<polyline points="1040,524 1083,524" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1093,524 1078.4,530.5 1078.4,517.5" fill="#646e7d"/>
+<polyline points="1201,586 1201,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1201,650 1194.5,635.4 1207.5,635.4" fill="#646e7d"/>
+<polyline points="1093,712 1050,712" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1040,712 1054.6,705.5 1054.6,718.5" fill="#646e7d"/>
+<polyline points="824,712 781,712" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="771,712 785.6,705.5 785.6,718.5" fill="#646e7d"/>
+<polyline points="555,712 512,712" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="502,712 516.6,705.5 516.6,718.5" fill="#646e7d"/>
+<polyline points="394,774 394,858" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="394,868 387.5,853.4 400.5,853.4" fill="#646e7d"/>
+<polyline points="1309,923 1430,923 1430,684 1450,684" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1460,684 1445.4,690.5 1445.4,677.5" fill="#646e7d"/>
+<polyline points="1309,923 1430,923 1430,792 1450,792" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1460,792 1445.4,798.5 1445.4,785.5" fill="#646e7d"/>
+<polyline points="1309,923 1430,923 1430,900 1450,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1460,900 1445.4,906.5 1445.4,893.5" fill="#646e7d"/>
+<polyline points="1319,524 1450,524" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1460,524 1445.4,530.5 1445.4,517.5" fill="#d97706"/>
+<polygon points="1309,524 1323.6,517.5 1323.6,530.5" fill="#d97706"/>
+<polyline points="663,462 663,336" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="663,326 669.5,340.6 656.5,340.6" fill="#2563eb"/>
+<text x="675" y="368" font-size="17" fill="#2563eb" xml:space="preserve">reads one</text>
+<text x="675" y="389" font-size="17" fill="#2563eb" xml:space="preserve">snapshot</text>
+<polyline points="932,462 932,336" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="932,326 938.5,340.6 925.5,340.6" fill="#2563eb"/>
+<text x="944" y="378" font-size="17" fill="#2563eb" xml:space="preserve">Verify(token)</text>
+<polyline points="394,412 394,336" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="394,326 400.5,340.6 387.5,340.6" fill="#646e7d"/>
+<text x="406" y="368" font-size="17" fill="#4b5563" xml:space="preserve">every step</text>
+<text x="406" y="389" font-size="17" fill="#4b5563" xml:space="preserve">counts</text>
+<polyline points="1093,265 1050,265" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1040,265 1054.6,258.5 1054.6,271.5" fill="#7c3aed"/>
+<polyline points="1201,204 1201,178 663,178 663,194" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="663,204 656.5,189.4 669.5,189.4" fill="#7c3aed"/>
+<text x="801" y="806" font-size="17" fill="#dc2626" xml:space="preserve">A step can also answer at the edge: a cache hit, or</text>
+<text x="801" y="828" font-size="17" fill="#dc2626" xml:space="preserve">401, 404, 405, 413, 429, 499, 502, 503, 504</text>
+<rect x="20" y="1067" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1097" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1080" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">routing, body limit</text>
+<rect x="378.1" y="1080" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="420.1" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">auth</text>
+<rect x="491" y="1080" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="533" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">rate limit</text>
+<rect x="644.9" y="1080" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="686.9" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="770.2" y="1080" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="812.2" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">failure handling</text>
+<rect x="982.8" y="1080" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1024.8" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">forward, services</text>
+<rect x="1209.2" y="1080" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1251.2" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">client, admin, metrics</text>
+<polyline points="1477.2,1091 1513.2,1091" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1523.2,1091 1508.6,1097.5 1508.6,1084.5" fill="#646e7d"/>
+<text x="1535.2" y="1097" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="140.5,1125 176.5,1125" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1125 171.9,1131.5 171.9,1118.5" fill="#2563eb"/>
+<text x="198.5" y="1131" font-size="18" fill="#4b5563" xml:space="preserve">read per request</text>
+<polyline points="378.8,1125 414.8,1125" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="424.8,1125 410.2,1131.5 410.2,1118.5" fill="#7c3aed"/>
+<text x="436.8" y="1131" font-size="18" fill="#4b5563" xml:space="preserve">admin change</text>
+<polyline points="595.1,1125 631.1,1125" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="641.1,1125 626.5,1131.5 626.5,1118.5" fill="#d97706"/>
+<text x="653.1" y="1131" font-size="18" fill="#4b5563" xml:space="preserve">count sync</text>
+<polyline points="781,1125 817,1125" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="827,1125 812.4,1131.5 812.4,1118.5" fill="#646e7d"/>
+<text x="839" y="1131" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
 </svg>

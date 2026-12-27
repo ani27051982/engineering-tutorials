@@ -58,72 +58,105 @@ def _nodes(m):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1000, "Sticky sessions: a proxy that sends each user back to the backend holding their state",
+    c = Canvas(1256, "Sticky sessions: a proxy that sends each user back to the backend holding their state",
                "scalability/sticky-sessions/ (Go, standard library). The proxy picks a backend per session; the "
                "backend keeps the session in memory and replicates it to a secondary.")
-    zone(c, 20, 130, 330, 720, "Clients", "gray")
-    box(c, 40, 180, 310, 320, "Browser", ["cookies: sid (session id)", "and lb (signed pin:", "primary, secondary)"],
-        "gray", title_size=19, line_size=15)
-    box(c, 40, 345, 310, 485, "Office behind NAT", ["30% of users share one", "source address: one", "backend for all of them"],
-        "red", title_size=19, line_size=15)
-    box(c, 40, 510, 310, 640, "Chat tab", ["long-lived connection", "(Upgrade), server", "pushes to it"], "purple",
-        title_size=19, line_size=15)
+    blue, purple, amber, teal, green = (PAL[k][0] for k in ("blue", "purple", "amber", "teal", "green"))
+    zone(c, 20, 130, 300, 876, "Clients", "gray")
+    br = box(c, 36, 185, 284, 325, "Browser", ["cookies: sid (session id)", "and lb (signed pin:", "primary, secondary)"],
+             "gray", title_size=20, line_size=16)
+    nat = box(c, 36, 435, 284, 575, "Office behind NAT", ["30% of users share one", "source address: one",
+                                                          "backend for all of them"], "red", title_size=20,
+              line_size=16)
+    tab = box(c, 36, 700, 284, 840, "Chat tab", ["long-lived connection", "(Upgrade), server", "pushes to it"], "purple",
+              title_size=20, line_size=16)
 
-    zone(c, 370, 130, 960, 720, "Sticky proxy (proxy.go) on 127.0.0.1:18133", "blue")
-    box(c, 390, 175, 940, 300, "Affinity method (affinity.go)", ["round robin | source IP hash | HMAC cookie |",
-                                                                "session id mod N | consistent hash (ring),",
-                                                                "optionally with bounded loads (c x average)"],
-        "blue", title_size=19, line_size=15)
-    box(c, 390, 320, 655, 450, "Stick table", ["session -> owner,", "secondary; idle", "timeout, size cap"], "blue",
-        title_size=18, line_size=15)
-    box(c, 675, 320, 940, 450, "Connection table", ["user -> backend of", "each open connection", "(push, drain)"],
-        "purple", title_size=18, line_size=15)
-    box(c, 390, 470, 655, 600, "Pool", ["up / down / draining /", "drained, requests in", "flight per backend"], "amber",
-        title_size=18, line_size=15)
-    box(c, 675, 470, 940, 600, "Health loop", ["GET /health each 1 s;", "refused connection:", "mark down, retry once"],
-        "amber", title_size=18, line_size=15)
-    _para(c, 395, 620, "Headers to the backend: X-Request-Id, X-Session-Id, X-Sticky-Owner, X-Sticky-Secondary, "
-                       "X-Sticky-From (previous owner) and X-Sticky-From-Replica.", 540, 15, step=21)
+    zone(c, 390, 130, 1080, 876, "Sticky proxy (proxy.go) on 127.0.0.1:18133", "blue")
+    af = box(c, 410, 185, 1060, 325, "Affinity method (affinity.go)", [
+        "round robin | source IP hash | HMAC cookie |", "session id mod N | consistent hash (ring),",
+        "optionally with bounded loads (c x average)",
+        "connection refused: mark down, route again once"], "blue", title_size=20, line_size=16)
+    st = box(c, 410, 435, 602, 575, "Stick table", ["session -> owner,", "secondary; idle", "timeout, size cap"],
+             "blue", title_size=20, line_size=16)
+    pl = box(c, 624, 435, 830, 575, "Pool", ["up / down / draining /", "drained, requests in", "flight per backend"],
+             "amber", title_size=20, line_size=16)
+    ct = box(c, 852, 435, 1060, 575, "Connection table", ["user -> backend of", "each open", "connection"], "purple",
+             title_size=19, line_size=16)
+    dr = box(c, 410, 700, 700, 840, "Drain", ["no new sessions; existing stay", "until idle or max drain, then",
+                                              "connections get bye"], "amber", title_size=20, line_size=16)
+    hl = box(c, 760, 700, 990, 840, "Health loop", ["GET /health each 1 s:", "marks up or down;",
+                                                    "ends a drain"], "amber", title_size=20, line_size=16)
 
-    zone(c, 1000, 130, 1780, 720, "Backends (backend.go), each with its own memory", "teal")
-    xs = [1020, 1215, 1410, 1605]
-    names = ["b1", "b2", "b3", "b4"]
-    for x, n in zip(xs, names):
-        kind = "teal"
-        box(c, x, 180, x + 160, 330, n, ["sessions:", "owned + replicas", "LRU user cache"], kind, title_size=20,
-            line_size=14)
-    teal = PAL["teal"][0]
-    c.arrow([(1180, 255), (1215, 255)], color=teal)
-    c.text_c(1197, 350, "replicate to secondary", 15, color=teal, bg=WHITE)
-    c.arrow([(1490, 330), (1490, 400), (1295, 400), (1295, 330)], color=PAL["purple"][0], dash=True)
-    c.text(1330, 410, "pull on move: GET /internal/sessions/{sid}?take=1", 15, color=PAL["purple"][0], bg=WHITE)
-    _para(c, 1020, 450, "A write is applied at the owner and copied to the secondary: sync (before the answer) or "
-                        "async (after it, so a crash can lose the newest writes).", 740, 15, step=21)
-    box(c, 1020, 530, 1390, 650, "Spill (bounded loads)", ["a busy owner's request is served", "elsewhere; that node reads and",
-                                                           "writes at the owner (/internal/op)"], "amber", title_size=18,
-        line_size=15)
-    box(c, 1410, 530, 1760, 650, "Drain", ["no new sessions; existing stay", "until idle or max drain, then", "connections get bye"],
-        "amber", title_size=18, line_size=15)
+    zone(c, 1230, 130, 1780, 876, "Backends (backend.go), own memory each", "teal")
+    b1, b2, b3, b4 = [box(c, x, y, x + 210, y + 120, n, ["sessions:", "owned + replicas", "LRU user cache"], "teal",
+                          title_size=20, line_size=16)
+                      for n, x, y in (("b1", 1250, 185), ("b2", 1550, 185), ("b3", 1250, 420), ("b4", 1550, 420))]
+    sp = box(c, 1250, 606, 1760, 706, "Spill (bounded loads)", [
+        "a busy owner's request is served elsewhere; that", "node reads and writes at the owner (/internal/op)"], "blue",
+             title_size=20, line_size=16)
+    _para(c, 1250, 720, "A write is applied at the owner and copied to the secondary: sync (before the answer) or "
+                        "async (after it, so a crash can lose the newest writes).", 515, 16, step=22)
+    _para(c, 1250, 792, "Headers from the proxy: X-Request-Id, X-Session-Id, X-Sticky-Owner, X-Sticky-Secondary, "
+                        "X-Sticky-From (previous owner) and X-Sticky-From-Replica.", 515, 16, step=22)
 
-    c.arrow([(310, 250), (390, 250)])
-    c.arrow([(310, 415), (370, 415)])
-    c.arrow([(310, 575), (370, 575)], dash=True)
-    c.arrow([(940, 237), (1020, 237)], "HTTP", at=(980, 215), label_size=15)
-    c.arrow([(940, 385), (970, 385), (970, 300), (1020, 300)], dash=True)
+    zone(c, 20, 940, 1780, 1140, "Observability and operations", "green")
+    mt = box(c, 40, 990, 450, 1120, "GET /metrics", ["requests by backend and code,", "routing reasons, p50/p95/p99 per",
+                                                     "backend, load CV, drains"], "green", title_size=20, line_size=16)
+    lg = box(c, 470, 990, 690, 1120, "JSON log line", ["request id, backend,", "owner, reason, status,",
+                                                       "duration; sid hashed"], "green", title_size=20, line_size=16)
+    ad = box(c, 710, 990, 1060, 1120, "Admin", ["GET /admin/nodes, POST /admin/drain,", "GET /admin/connections,",
+                                                "POST /push/{user}"], "green", title_size=20, line_size=16)
+    bm = box(c, 1250, 990, 1760, 1120, "Backend GET /metrics", ["session lookups by source (local, pulled,",
+                                                                "replica, new, lost), cache hits"], "green",
+             title_size=20, line_size=16)
 
-    zone(c, 20, 750, 1780, 920, "Observability and operations", "green")
-    box(c, 40, 795, 470, 905, "GET /metrics", ["requests by backend and code, routing reasons,",
-                                              "p50/p95/p99 per backend, load CV, drains"], "green", title_size=18, line_size=14)
-    box(c, 490, 795, 920, 905, "JSON log per request", ["request id, backend, owner, reason,",
-                                                       "status, duration; session id hashed"], "green", title_size=18,
-        line_size=14)
-    box(c, 940, 795, 1350, 905, "Admin", ["GET /admin/nodes, POST /admin/drain,", "GET /admin/connections, POST /push"],
-        "green", title_size=18, line_size=14)
-    box(c, 1370, 795, 1760, 905, "Backend /metrics", ["session lookups by source (local,", "pulled, replica, new, lost), cache"],
-        "green", title_size=18, line_size=14)
+    # every client request goes through the affinity method
+    c.arrow([(br.x1, 210), (af.x0, 210)])
+    c.arrow([(nat.x1, nat.cy), (326, nat.cy), (326, 255), (af.x0, 255)])
+    c.arrow([(tab.x1, tab.cy), (358, tab.cy), (358, 300), (af.x0, 300)], color=purple, dash=True)
+    c.arrow([(af.x1, 255), (1230, 255)])
+    c.text_c(1155, 237, "forward", 17, color=QUIET)
+    c.arrow([(450, af.y1), (450, st.y0)])
+    c.text(462, 370, "look up, update", 17, color=QUIET)
+    c.arrow([(670, af.y1), (670, pl.y0)])
+    c.text(682, 370, "states, load", 17, color=QUIET)
+    c.arrow([(900, af.y1), (900, ct.y0)], color=purple, dash=True)
+    c.text(912, 370, "record upgrade", 17, color=purple)
+    c.arrow([(ct.x1, 505), (1230, 505)], color=purple, dash=True)
+    c.text_c(1155, 487, "push", 17, color=purple)
+    c.arrow([(660, dr.y0), (660, pl.y1)], dash=True)
+    c.text(648, 627, "the draining state", 17, color=QUIET, anchor="r")
+    c.arrow([(800, hl.y0), (800, pl.y1)], color=amber)
+    c.text(812, 627, "mark up or down", 17, color=amber)
+    c.arrow([(hl.x1, 770), (1230, 770)], color=amber)
+    c.text_c(1155, 752, "GET /health", 17, color=amber)
+    # between backends
+    c.arrow([(b1.x1, 245), (b2.x0, 245)], color=teal)
+    c.text_c(1505, 227, "replicate", 17, color=teal)
+    c.arrow([(1280, b3.y0), (1280, b1.y1)], color=blue)
+    for i, s in enumerate(["spill: read and", "write at the owner", "POST /internal/op"]):
+        c.text(1292, 326 + i * 24, s, 16, color=blue)
+    c.arrow([(1730, b4.y0), (1730, b2.y1)], color=teal, dash=True)
+    for i, s in enumerate(["pull on move: GET", "/internal/sessions/", "{sid}?take=1"]):
+        c.text(1718, 326 + i * 24, s, 16, color=teal, anchor="r")
+    c.arrow([(b3.cx, sp.y0), (b3.cx, b3.y1)], dash=True)
+    c.text(b3.cx + 12, 563, "here b3 spills", 17, color=QUIET)
+    # operations
+    c.arrow([(430, 876), (430, mt.y0)], color=green)
+    c.text(418, 898, "counts", 17, color=green, anchor="r")
+    c.arrow([(560, 876), (560, lg.y0)], color=green)
+    c.text(572, 898, "per request", 17, color=green)
+    c.arrow([(730, ad.y0), (730, pl.y1)], color=amber)
+    c.text(742, 898, "drain, list nodes", 17, color=amber)
+    c.arrow([(1025, ad.y0), (1025, ct.y1)], color=amber)
+    c.text(1037, 898, "push, list connections", 17, color=amber)
+    c.arrow([(1505, 876), (1505, bm.y0)], color=green)
+    c.text(1517, 898, "counts", 17, color=green)
     legend(c, [("gray", "client"), ("red", "hot address"), ("blue", "routing"), ("purple", "connections"),
-               ("amber", "lifecycle"), ("teal", "backend state"), ("green", "observability"),
-               ("arrow", "request"), ("dash", "connection, pull")])
+               ("amber", "lifecycle"), ("teal", "backend state"), ("green", "observability, admin"),
+               ("arrow", "request, lookup"), ("dash-purple", "long-lived connection"),
+               ("arrow-amber", "health or admin action"), ("arrow-teal", "replicate"), ("dash-teal", "pull on move"),
+               ("arrow-blue", "spill to the owner"), ("arrow-green", "metrics, logs"), ("dash", "detail of")])
     return c
 
 

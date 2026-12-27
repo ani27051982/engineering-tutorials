@@ -46,58 +46,69 @@ def _cap(s):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1000, "Cache stampede protection: one app instance, the shared cache, the lease service",
+    c = Canvas(950, "Cache stampede protection: one app instance, the shared cache, the lease service",
                "caching-layers/stampede-protection/ (Go, standard library). 100 app instances share one sharded "
                "cache, one lease service and one database.")
-    cl = box(c, 30, 330, 250, 470, "Clients", ["20,000 req/s,", "1,000 hot keys"], "gray")
-    zone(c, 290, 140, 1060, 910, "App instance (service.go), one of 100", "blue")
-    hd = box(c, 320, 190, 1030, 290, "HTTP handler",
+    cl = box(c, 30, 165, 230, 275, "Clients", ["20,000 req/s,", "1,000 hot keys"], "gray")
+    mt = box(c, 30, 370, 230, 520, "GET /metrics", ["recomputes,", "waiters,", "lease calls,", "DB in flight"], "green",
+             title_size=20, line_size=17)
+    zone(c, 290, 140, 1010, 850, "App instance (service.go), one of 100", "blue")
+    hd = box(c, 310, 180, 990, 275, "HTTP handler",
              ["GET /items/{key}?mode=none|singleflight|lease|xfetch|stale|all", "request id, one JSON log line"],
              "blue", title_size=20, line_size=16)
-    en = box(c, 320, 330, 1030, 560, "Engine (engine.go): one state machine per instance",
+    en = box(c, 310, 335, 990, 580, "Engine (engine.go): one state machine per instance",
              ["1. fresh: hit; XFetch may recompute early (beta, delta)",
               "2. past soft TTL, inside stale window: answer stale, refresh in background",
               "3. miss: join this instance's flight for the key (singleflight)",
               "4. the flight's leader asks for the lease; busy: poll the cache",
               "5. store with a jittered TTL and the lease's fencing token"],
-             "blue", title_size=20, line_size=16)
-    nc = box(c, 320, 600, 660, 720, "Near cache (L1)", ["hottest keys only, 1 s,", "spares their one shard"], "teal",
-             title_size=19, line_size=16)
-    hk = box(c, 690, 600, 1030, 720, "Hot keys (hotkeys.go)", ["top-K tracker feeds", "the refresh-ahead job"],
+             "blue", title_size=20, line_size=17)
+    nc = box(c, 310, 660, 522, 820, "Near cache (L1)", ["hottest keys only,", "kept for 1 s; spares", "their one shard"],
+             "teal", title_size=19, line_size=17)
+    hk = box(c, 544, 660, 756, 820, "Hot keys", ["hotkeys.go: a top-K", "tracker feeds the", "refresh-ahead job"],
+             "amber", title_size=19, line_size=17)
+    wm = box(c, 778, 660, 990, 820, "Warmer + ramp", ["after a deploy or flush:", "load hottest first,",
+                                                        "then shift traffic"],
              "amber", title_size=19, line_size=16)
-    mt = box(c, 320, 760, 660, 870, "GET /metrics", ["recomputes, waiters,", "lease calls, DB in flight"], "green",
-             title_size=19, line_size=16)
-    wm = box(c, 690, 760, 1030, 870, "Warmer + ramp", ["after a deploy or flush:", "load hottest first, then shift"],
-             "amber", title_size=19, line_size=16)
-    ls = box(c, 1120, 190, 1760, 330, "Lease service (lease.go)",
+    ls = box(c, 1150, 140, 1710, 260, "Lease service (lease.go)",
              ["one holder per key, lease TTL 1 s,", "token grows on every grant (fencing)"], "purple",
-             title_size=20, line_size=16)
-    zone(c, 1110, 380, 1770, 640, "Shared cache (store.go): 8 shards on a hash ring", "teal", size=18)
-    for i, (name, lines) in enumerate([("shard-0", ["soft + hard TTL", "fence, version"]),
-                                       ("shard-1", ["soft + hard TTL", "fence, version"]),
-                                       ("shard-7", ["64 vnodes each", "(ring.go)"])]):
-        x0 = 1135 + i * 210
-        box(c, x0, 440, x0 + 190, 610, name, lines, "teal", title_size=18, line_size=15)
-    c.text_c(1555, 525, "...", 22, color=QUIET)
-    dbb = box(c, 1120, 690, 1760, 800, "Database (db.go fake)",
-              ["500 connections x 200 ms = 2,500 recomputes/s at most"], "red", title_size=20, line_size=16)
-    wr = box(c, 1120, 830, 1760, 910, "Writer: update the row, then invalidate the key",
-             ["entry deleted, lease dropped, fence raised"], "gray", title_size=18, line_size=15)
+             title_size=20, line_size=17)
+    zone(c, 1150, 310, 1710, 560, "Shared cache (store.go): 8 shards on a hash ring", "teal", size=18)
+    c.text(1168, 348, "consistent hashing, 64 vnodes each (ring.go)", 17, color=QUIET)
+    for x0, name in ((1168, "shard-0"), (1346, "shard-1"), (1540, "shard-7")):
+        box(c, x0, 390, x0 + 152, 535, name, ["soft TTL,", "hard TTL,", "fence, version"], "teal", title_size=18,
+            line_size=16)
+    c.text_c(1519, 460, "...", 22, color=QUIET)
+    dbb = box(c, 1150, 620, 1710, 710, "Database (db.go fake)",
+              ["500 connections x 200 ms = 2,500 recomputes/s at most"], "red", title_size=20, line_size=17)
+    wr = box(c, 1150, 755, 1710, 850, "Writer",
+             ["1 updates the row, 2 drops the lease,", "3 deletes the entry and raises the fence"], "gray",
+             title_size=20, line_size=17)
 
-    c.arrow([(cl.x1, cl.cy), (hd.x0, hd.cy)], "HTTP", at=(270, 300))
-    c.arrow([(675, hd.y1), (675, en.y0)])
-    c.arrow([(en.x1, 360), (1075, 360), (1075, 260), (ls.x0, 260)], "lease", at=(1075, 305), label_size=15)
-    c.arrow([(en.x1, 470), (1110, 470)], both=True)
-    c.text_c(1072, 452, "get / put", 14, color=QUIET, bg=WHITE)
-    c.arrow([(en.x1, 530), (1080, 530), (1080, 745), (dbb.x0, 745)], "load", at=(1080, 680), label_size=15)
-    c.arrow([(490, nc.y0), (490, en.y1)], dash=True, both=True)
-    c.arrow([(860, hk.y0), (860, en.y1)], dash=True)
-    c.text_c(940, 580, "refresh ahead", 14, color=QUIET, bg=WHITE)
-    c.arrow([(wm.x1, 815), (1095, 815), (1095, 625), (1110, 625)], dash=True)
-    c.arrow([(1440, wr.y0), (1440, dbb.y1)])
-    c.arrow([(wr.x1, 870), (1785, 870), (1785, 510), (1770, 510)], dash=True)
+    c.arrow([(cl.x1, 220), (hd.x0, 220)])
+    c.text_c(260, 202, "HTTP", 16, color=QUIET)
+    c.arrow([(hd.x0, 255), (262, 255), (262, 445), (mt.x1, 445)])
+    c.text(252, 312, "exposes", 17, color=QUIET, anchor="r")
+    c.arrow([(en.cx, hd.y1), (en.cx, en.y0)])
+    c.arrow([(en.x1, 375), (1080, 375), (1080, 200), (ls.x0, 200)], "lease", at=(1080, 288), label_size=17)
+    c.arrow([(en.x1, 450), (1150, 450)], both=True)
+    c.text_c(1080, 432, "get / put", 17, color=QUIET)
+    c.arrow([(en.x1, 540), (1080, 540), (1080, 665), (dbb.x0, 665)], "recompute", at=(1080, 602), label_size=17)
+    c.arrow([(nc.cx, en.y1), (nc.cx, nc.y0)], both=True)
+    c.text(nc.cx + 12, 610, "get / put", 17, color=QUIET)
+    c.arrow([(hk.cx, hk.y0), (hk.cx, en.y1)], dash=True)
+    c.text(hk.cx + 12, 610, "refresh ahead", 17, color=QUIET)
+    c.arrow([(wm.cx, wm.y0), (wm.cx, en.y1)], dash=True)
+    c.text(wm.cx + 12, 610, "warm-up", 17, color=QUIET)
+    c.arrow([(1430, wr.y0), (1430, dbb.y1)])
+    c.text(1442, 725, "1", 17, color=QUIET, bold=True)
+    c.arrow([(wr.x1, 820), (1768, 820), (1768, 200), (ls.x1, 200)])
+    c.text(1777, 660, "2", 17, color=QUIET, bold=True)
+    c.arrow([(wr.x1, 785), (1738, 785), (1738, 460), (1710, 460)])
+    c.text(1747, 660, "3", 17, color=QUIET, bold=True)
     legend(c, [("blue", "request path"), ("purple", "lease"), ("teal", "cache"), ("red", "database"),
-               ("amber", "hot keys / warm-up"), ("green", "metrics"), ("arrow", "call"), ("dash", "background")])
+               ("amber", "hot keys / warm-up"), ("green", "metrics"), ("gray", "outside"), ("arrow", "call"),
+               ("dash", "background")])
     return c
 
 

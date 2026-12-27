@@ -88,15 +88,19 @@ flowchart LR
         DB1[("shop-db<br/>schemas: catalog, cart,<br/>inventory, payments, orders")]
         MO -. own schema .-> DB1
         MI -. own schema .-> DB1
+        MC -. own schema .-> DB1
+        MK -. own schema .-> DB1
+        MP -. own schema .-> DB1
     end
     subgraph Micro["Microservices"]
         direction TB
         GW["gateway: deadline, X-Request-Id, traceparent"] --> SO[orders svc]
         GW --> SK[catalog svc]
         GW --> SC[cart svc]
+        GW --> SI[inventory svc]
         SO --> SC
         SO --> SK
-        SO --> SI[inventory svc]
+        SO --> SI
         SO --> SP[payments svc]
         SC --> SK
         REG[(registry<br/>heartbeats, TTL)]

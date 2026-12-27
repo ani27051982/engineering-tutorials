@@ -44,59 +44,82 @@ def architecture() -> Canvas:
     res = _results()
     best, none, shield = res["shield + collapsing"], res["no shield"], res["shield"]
     purge = res["edit top 20 at 15 s, purge by tag"]["purge"]
-    c = Canvas(1100, "CDN edge cache: edge PoPs, regional shields, one origin",
+    ttl = {p["path"]: p for p in _g("http_semantics")["policies"]}
+    c = Canvas(1290, "CDN edge cache: edge PoPs, regional shields, one origin",
                "caching-layers/cdn-edge-cache/ (Node.js 22, standard library). Numbers: the 30 s simulation "
                "(load_test.json), 3 regions, 12 PoPs, 4 cache servers per PoP.")
 
-    regions = [("North America", "45%", "iad ord dfw sjc", "shield-na", 12),
-               ("Europe", "35%", "fra ams lhr cdg", "shield-eu", 85),
-               ("Asia Pacific", "20%", "nrt sin syd hkg", "shield-ap", 160)]
-    zone(c, 20, 130, 300, 1010, "Clients", "gray")
-    zone(c, 330, 130, 1000, 1010, "Edge tier: 12 PoPs, 4 cache servers each", "blue")
-    zone(c, 1030, 130, 1370, 740, "Regional shields", "teal")
-    zone(c, 1400, 130, 1780, 740, "Origin", "amber")
-    origin = box(c, 1430, 180, 1750, 420, "Origin (news site)", ["48 workers, queue 400", "Cache-Control per path",
-                                                                 "ETag per version", "Surrogate-Key tags",
-                                                                 "needs X-CDN-Auth"], "amber",
-                 title_size=19, line_size=15)
-    box(c, 1430, 450, 1750, 720, "Results, 30 s run", [f"edge hit {best['edgeHitPct']}%, shield hit {best['shieldHitPct']}%",
-                                                       f"origin {none['originReqPerSec']:g} req/s without shields,",
-                                                       f"{shield['originReqPerSec']:g} with, {best['originReqPerSec']:g} "
-                                                       "with collapsing",
-                                                       f"bytes saved {best['bytesSavedPct']}%",
-                                                       f"p50 {best['p50Ms']:g} ms, p99 {best['p99Ms']:g} ms"],
-        "amber", title_size=18, line_size=15)
-    for i, (name, share, ids, sh, rtt) in enumerate(regions):
-        y0 = 180 + i * 190
-        cl = box(c, 40, y0, 280, y0 + 150, name, [f"{share} of requests", "8 to 12 ms to a PoP"], "gray",
-                 title_size=19, line_size=15)
-        pop = box(c, 360, y0, 970, y0 + 150, f"PoPs {ids}",
+    regions = [("North America", "45%", "8 to 14", "iad ord dfw sjc", "shield-na", 12),
+               ("Europe", "35%", "9 to 12", "fra ams lhr cdg", "shield-eu", 85),
+               ("Asia Pacific", "20%", "12 to 18", "nrt sin syd hkg", "shield-ap", 160)]
+    top, bottom = 185, 730
+    zone(c, 20, top, 280, bottom, "Clients", "gray")
+    zone(c, 330, top, 980, bottom, "Edge tier: 12 PoPs, 4 cache servers each", "blue")
+    zone(c, 1050, top, 1390, bottom, "Regional shields", "teal")
+    zone(c, 1460, top, 1780, bottom, "Origin", "amber")
+    origin = box(c, 1480, 235, 1760, 710, "Origin (news site)",
+                 ["48 workers, queue 400", "", "Cache-Control per path:",
+                  f"article {ttl['/articles/7']['edgeTtlSec']} s, manifest {ttl['/live/manifest.m3u8']['edgeTtlSec']} s,",
+                  f"image {ttl['/images/7.jpg']['edgeTtlSec'] // 86400} day, /api/me never", "", "ETag per version",
+                  "Surrogate-Key tags", "", "/private/ needs", "the X-CDN-Auth header"], "amber",
+                 title_size=20, line_size=17)
+    for i, (name, share, client_ms, ids, sh, rtt) in enumerate(regions):
+        y0 = 235 + i * 165
+        cl = box(c, 40, y0, 260, y0 + 145, name, [f"{share} of requests", f"{client_ms} ms to a PoP"], "gray",
+                 title_size=20, line_size=17)
+        pop = box(c, 350, y0, 960, y0 + 145, f"PoPs {ids}",
                   ["load balancer: consistent-hash ring, 160 vnodes per server,",
                    "hot keys spread over 2 servers, a dead server leaves the ring;",
-                   "each server: byte LRU 256 MB, collapsing, stale rules"], "blue", title_size=18, line_size=15)
-        s = box(c, 1060, y0, 1340, y0 + 150, sh, ["4 GB cache, collapsing", f"{rtt} ms to the origin"], "teal",
-                title_size=19, line_size=15)
+                   "each server: byte LRU 256 MB, collapsing, stale rules"], "blue", title_size=20, line_size=17)
+        s = box(c, 1070, y0, 1370, y0 + 145, sh, ["4 GB cache, collapsing", f"{rtt} ms to the origin"], "teal",
+                title_size=20, line_size=17)
         c.arrow([(cl.x1, cl.cy), (pop.x0, cl.cy)])
-        c.arrow([(pop.x1, pop.cy), (s.x0, s.cy)], "miss", at=(1015, pop.cy - 22))
-        c.arrow([(s.x1, s.cy), (1385, s.cy), (1385, origin.cy), (origin.x0, origin.cy)])
-    box(c, 40, 760, 280, 990, "Each request", ["Zipf articles, images,", "app bundle, live manifest;",
-                                              "85% ask for gzip,", "10% carry utm_ noise"], "gray",
-        title_size=18, line_size=15)
-    box(c, 360, 760, 650, 990, "Per request at the edge", ["1 edge function: geo redirect,", "A/B bucket, signed URL",
-                                                           "2 normalise the cache key", "3 look up the Vary variant",
-                                                           "4 hit, stale, or one fill"], "purple",
-        title_size=18, line_size=15)
-    box(c, 670, 760, 970, 990, "Cache-Control honoured", ["s-maxage over max-age,", "private and no-store pass,",
-                                                          "stale-while-revalidate,", "stale-if-error, must-revalidate,",
-                                                          "ETag and 304"], "blue", title_size=18, line_size=15)
-    zone(c, 1030, 770, 1780, 1010, "Control plane", "gray")
-    box(c, 1060, 815, 1400, 990, "Purge bus", ["by URL or Surrogate-Key tag,", "shields first, then edges;",
-                                              f"all 12 PoPs in {(purge['completedAtMs'] - purge['issuedAtMs']) / 1000:g} s"],
-        "gray", title_size=18, line_size=15)
-    box(c, 1430, 815, 1750, 990, "Observability", ["GET /metrics per tier:", "hit, miss, stale counters;",
-                                                  "JSON logs with request id"], "gray", title_size=18, line_size=15)
-    legend(c, [("blue", "edge PoP"), ("teal", "shield"), ("amber", "origin"), ("purple", "edge function"),
-               ("gray", "clients, control plane"), ("arrow", "request (misses go deeper)")])
+        c.arrow([(pop.x1, pop.cy), (s.x0, s.cy)])
+        c.text_c(1015, pop.cy - 17, "miss", 17, color=QUIET)
+        c.arrow([(s.x1, s.cy), (origin.x0, s.cy)])
+        c.text_c(1425, s.cy - 17, "miss", 17, color=QUIET)
+    c.arrow([(655, top), (655, 146), (1620, 146), (1620, top)], "shield unreachable: straight to the origin",
+            at=(1138, 146), dash=True)
+
+    detail, red, green = PAL["purple"][0], PAL["red"][0], PAL["green"][0]
+    y0, y1 = 810, 1020
+    box(c, 20, y0, 280, y1, "Each request", ["Zipf articles, images,", "app bundle, live manifest;",
+                                            "85% ask for gzip,", "10% carry utm_ noise"], "purple",
+        title_size=19, line_size=17)
+    box(c, 330, y0, 610, y1, "Per request at the edge", ["1 edge function: geo", "redirect, A/B, signed URL",
+                                                         "2 normalise the cache key", "3 look up the Vary variant",
+                                                         "4 hit, stale, or one fill"], "purple",
+        title_size=19, line_size=17)
+    box(c, 646, y0, 932, y1, "Cache-Control honoured", ["s-maxage over max-age,", "private, no-store pass,",
+                                                        "stale-while-revalidate,", "stale-if-error,",
+                                                        "must-revalidate,", "ETag and 304"], "purple",
+        title_size=19, line_size=17)
+    bus = box(c, 1070, y0, 1340, y1, "Purge bus", ["control plane", "POST /_cdn/purge", "by URL or Surrogate-Key,", "lost messages sent again;",
+                                                   f"all 12 PoPs in {(purge['completedAtMs'] - purge['issuedAtMs']) / 1000:g} s"],
+              "red", title_size=19, line_size=17)
+    box(c, 1520, y0, 1780, 1170, "Results, 30 s run",
+        ["origin requests:", f"{none['originReqPerSec']:g}/s without shields", f"{shield['originReqPerSec']:g}/s with shields",
+         f"{best['originReqPerSec']:g}/s with collapsing", f"edge hit {best['edgeHitPct']}%",
+         f"shield hit {best['shieldHitPct']}%", f"bytes saved {best['bytesSavedPct']}%",
+         f"p50 {best['p50Ms']:g} ms", f"p99 {best['p99Ms']:g} ms"], "purple", title_size=19, line_size=17)
+    for x in (150, 470, 789, 1650):
+        c.arrow([(x, y0), (x, bottom)], dash=True, color=detail)
+    c.arrow([(1205, y0), (1205, bottom)], color=red)
+    c.text(1217, 760, "1 shields", 17, color=red)
+    c.arrow([(bus.x0, 915), (957, 915), (957, bottom)], color=red)
+    c.text(969, 760, "2 then edges", 17, color=red)
+
+    obs = box(c, 20, 1080, 1500, 1170, "Observability",
+              ["GET /metrics: hit, miss and stale counters per tier, origin requests.  "
+               "Logs: one JSON line per request at the edge and the shield, with the request id."],
+              "green", title_size=19, line_size=17)
+    for x in (628, 1365, 1480):
+        c.arrow([(x, bottom), (x, obs.y0)], dash=True, color=green)
+    legend(c, [("blue", "edge PoP"), ("teal", "shield"), ("amber", "origin"), ("gray", "clients"),
+               ("red", "purge"), ("green", "metrics and logs"), ("purple", "detail or results"),
+               ("arrow", "request (misses go deeper)"), ("dash", "fallback request"),
+               ("arrow-red", "purge message, in order"), ("dash-green", "metrics and logs"),
+               ("dash-purple", "detail of")])
     return c
 
 

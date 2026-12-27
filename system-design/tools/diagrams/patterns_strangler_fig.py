@@ -46,81 +46,105 @@ def architecture() -> Canvas:
     burn = lt["burn-rate"]
     cut = {s["strategy"]: s for s in _g("cutover")["strategies"] if s["rollbackAfterCutover"]["withReverseSync"]}
     mig = _g("migration")
-    c = Canvas(1110, "Strangler fig: a facade in front of the monolith and the new services",
+    c = Canvas(1095, "Strangler fig: a facade in front of the monolith and the new services",
                "patterns/strangler-fig/ (Node.js 22, standard library). Route by route, traffic and then data move "
                "from the monolith to the new orders and customers services.")
+    blue, green, purple = PAL["blue"][0], PAL["green"][0], PAL["purple"][0]
 
-    zone(c, 20, 130, 300, 1020, "Clients", "gray")
-    web = box(c, 40, 180, 280, 280, "Web and mobile", ["X-User-Id, X-Tenant-Id", "Idempotency-Key"], "gray",
-              title_size=19, line_size=15)
-    ops = box(c, 40, 305, 280, 455, "On-call and CI", ["PUT /admin/rules/:scope", "POST /admin/rollback",
-                                                      "POST /admin/kill-switch"], "gray", title_size=19, line_size=15)
-    tok = box(c, 40, 480, 280, 580, "After a write", ["the client sends its", "X-Min-Lsn on next reads"],
-              "gray", title_size=19, line_size=15)
-    zone(c, 320, 130, 1000, 1020, "Strangler facade (stateless, one rule snapshot per request)", "blue")
-    match = box(c, 345, 180, 975, 280, "1. Match the route",
+    web = box(c, 20, 150, 270, 320, "Web and mobile", ["X-User-Id, X-Tenant-Id", "Idempotency-Key",
+                                                       "after a write, the next", "reads carry its LSN in", "X-Min-Lsn"],
+              "gray", title_size=20, line_size=17)
+    ops = box(c, 20, 350, 270, 475, "On-call and CI", ["PUT /admin/rules/:scope", "POST /admin/rollback",
+                                                       "POST /admin/kill-switch"], "gray", title_size=20, line_size=17)
+    ctl = box(c, 20, 520, 270, 730, "Rollout controller", ["rollout.js: 1, 10, 50,", "100% of users; watches",
+                                                           "the errors of new;", "burn-rate rollback",
+                                                           f"{burn['totals']['bugToRollbackSec']} s after a bad",
+                                                           "deploy"], "blue", title_size=20, line_size=17)
+    met = box(c, 20, 770, 270, 945, "Metrics and logs", ["GET /metrics, JSON logs", "added latency",
+                                                         f"p50 {burn['facadeAddedMs']['p50']:g} ms,",
+                                                         f"p99 {burn['facadeAddedMs']['p99']:g} ms", "(simulation)"],
+              "blue", title_size=20, line_size=17)
+
+    zone(c, 330, 130, 900, 965, "Strangler facade (stateless)", "blue")
+    match = box(c, 355, 175, 875, 275, "1. Match the route",
                 ["GET /orders/:id, POST /orders, POST /orders/:id/cancel,", "GET /customers/:id, PUT /customers/:id"],
-                "blue", title_size=18, line_size=15)
-    dec = box(c, 345, 305, 975, 455, "2. Decide (rules v1, v2 ... immutable, versioned)",
-              ["kill switch, then mode (legacy, shadow, canary, new),",
-               "then tenant pin, then user bucket: hash(user, salt) mod 10,000",
-               "same user, same backend at every stage; rollback = new snapshot"],
-              "blue", title_size=18, line_size=15)
-    rw = box(c, 345, 480, 975, 580, "3. Read-your-writes",
-             ["a read for new whose X-Min-Lsn is newer than what CDC applied", "goes to legacy (reason rw_token)"],
-             "blue", title_size=18, line_size=15)
-    fb = box(c, 345, 605, 975, 705, "4. Send, with fallback for reads only",
-             ["a GET whose new backend times out or is down is re-sent to legacy;", "a write never is (it may have charged)"],
-             "blue", title_size=18, line_size=15)
-    sh = box(c, 345, 730, 975, 860, "5. Shadow (after the answer, bounded)",
-             ["mirror to new, compare with the diff engine,", "writes as dry-run (X-Shadow), lag counted apart",
-              "mismatch rate per route feeds the rollout gate"], "purple", title_size=18, line_size=15)
-    box(c, 345, 885, 975, 995, "Metrics, logs and the rollout controller",
-        [f"added latency p50 {burn['facadeAddedMs']['p50']:g} ms, p99 {burn['facadeAddedMs']['p99']:g} ms (simulation)",
-         f"burn-rate rollback {burn['totals']['bugToRollbackSec']} s after a bad deploy"],
-        "blue", title_size=18, line_size=15)
+                "blue", title_size=19, line_size=16)
+    dec = box(c, 355, 320, 875, 475, "2. Decide, on one immutable rule version",
+              ["kill switch, then mode (legacy, shadow, canary, new),", "then tenant pin, then user bucket:",
+               "hash(user, salt) mod 10,000: same user, same backend", "at every stage; a rollback is a new version (v1, v2 ...)"],
+              "blue", title_size=19, line_size=16)
+    rw = box(c, 355, 520, 875, 615, "3. Read-your-writes",
+             ["a read for new whose X-Min-Lsn is newer than what", "CDC applied goes to legacy (reason rw_token)"],
+             "blue", title_size=19, line_size=16)
+    fb = box(c, 355, 660, 875, 755, "4. Send, with fallback for reads only",
+             ["a GET whose new backend times out or is down is re-sent", "to legacy; a write never is (it may have charged)"],
+             "blue", title_size=19, line_size=16)
+    sh = box(c, 355, 800, 875, 940, "5. Shadow (after the answer, bounded)",
+             ["mirror to new, compare with the diff engine,", "writes as dry-run (X-Shadow), lag counted apart;",
+              "the mismatch rate per route feeds the rollout gate"], "purple", title_size=19, line_size=16)
 
-    zone(c, 1020, 130, 1780, 470, "Legacy monolith (shrinks route by route)", "amber")
-    leg = box(c, 1045, 180, 1395, 300, "Monolith app", ["orders and customers modules", "charges cards, sends mail"],
-              "amber", title_size=19, line_size=15)
-    ldb = box(c, 1045, 330, 1395, 450, "Legacy database", ["ORD_HDR, CUST_MST", "money as text, local time"],
-              "amber", title_size=19, line_size=15)
-    clog = box(c, 1415, 180, 1760, 450, "Change log", ["every write gets an LSN", "and a record version", "",
-                                               "read by CDC (forward)", "written by reverse sync", "after the cutover"],
-        "amber", title_size=19, line_size=15)
+    zone(c, 990, 130, 1780, 315, "Legacy monolith (shrinks route by route)", "amber")
+    leg = box(c, 1010, 175, 1235, 295, "Monolith app", ["orders, customers", "charges cards,", "sends mail"],
+              "amber", title_size=19, line_size=16)
+    ldb = box(c, 1295, 175, 1510, 295, "Legacy database", ["ORD_HDR, CUST_MST", "money as text,", "local time"],
+              "amber", title_size=19, line_size=16)
+    clog = box(c, 1570, 175, 1760, 295, "Change log", ["every write gets", "an LSN and a", "record version"],
+               "amber", title_size=19, line_size=16)
 
-    zone(c, 1020, 490, 1780, 750, "New services (grow route by route)", "teal")
-    osvc = box(c, 1045, 540, 1395, 640, "orders-svc", ["own store, ids from 5,000,000", "X-Applied-Lsn on every answer"],
-               "teal", title_size=19, line_size=15)
-    box(c, 1415, 540, 1760, 640, "customers-svc", ["own store", "X-Applied-Lsn on every answer"],
-        "teal", title_size=19, line_size=15)
-    stores = box(c, 1160, 660, 1760, 735, "New stores (domain model, UTC, integer cents)", [], "teal",
-                 title_size=17)
+    zone(c, 990, 400, 1780, 630, "Data migration", "green")
+    vf = box(c, 1010, 445, 1235, 610, "Verify, cut over", ["checksums per range,",
+                                                           f"read-only {cut['read-only']['windowMs']} ms or",
+                                                           f"zero-downtime {cut['zero-downtime']['windowMs']} ms,",
+                                                           "start reverse sync,", "then flip the rules"],
+             "green", title_size=19, line_size=16)
+    bf = box(c, 1295, 445, 1510, 610, "Backfill", ["key ranges, workers,", "paced for legacy,", "ACL, upsertIfNewer",
+                                                   f"(blind writes lose {mig['backfillRace'][0]['driftKeys']}",
+                                                   "keys in the race)"], "green", title_size=19, line_size=16)
+    cdc = box(c, 1570, 445, 1760, 610, "CDC + ACL", ["log order,", "checkpoint,", "translate the", "model, dead-letter",
+                                                     "poison rows"], "green", title_size=19, line_size=16)
 
-    zone(c, 1020, 770, 1780, 1020, "Data migration", "green")
-    bf = box(c, 1045, 815, 1300, 1000, "Backfill", ["key ranges, workers,", "paced for legacy,",
-                                              "upsertIfNewer", f"(race: {mig['backfillRace'][0]['driftKeys']} keys lost blind)"],
-        "green", title_size=18, line_size=14)
-    cdc = box(c, 1315, 815, 1530, 1000, "CDC + ACL", ["log order, checkpoint,", "translate the model,",
-                                              "dead-letter poison", "rows"], "green", title_size=18, line_size=14)
-    vf = box(c, 1545, 815, 1760, 1000, "Verify, cut over", ["checksums per range,",
-                                                     f"read-only {cut['read-only']['windowMs']} ms or",
-                                                     f"zero-downtime {cut['zero-downtime']['windowMs']} ms,",
-                                                     "then reverse sync"], "green", title_size=18, line_size=14)
+    zone(c, 990, 700, 1260, 965, "New services", "teal")
+    osvc = box(c, 1010, 740, 1240, 840, "orders-svc", ["ids from 5,000,000", "X-Applied-Lsn"],
+               "teal", title_size=19, line_size=16)
+    csvc = box(c, 1010, 855, 1240, 945, "customers-svc", ["X-Applied-Lsn", "on every answer"],
+               "teal", title_size=19, line_size=16)
+    st = box(c, 1330, 740, 1760, 945, "New stores", ["orders and customers, one owner each", "domain model, UTC, integer cents",
+                                                     "keep the CDC checkpoint"], "teal", title_size=20, line_size=17)
 
-    c.arrow([(web.x1, web.cy), (match.x0, web.cy)])
-    c.arrow([(ops.x1, ops.cy), (dec.x0, ops.cy)], dash=True)
-    c.arrow([(tok.x1, tok.cy), (rw.x0, tok.cy)], dash=True)
-    c.arrow([(fb.x1, 625), (1008, 625), (1008, leg.cy), (leg.x0, leg.cy)], "legacy", at=(1008, 380))
-    c.arrow([(fb.x1, 685), (1030, 685), (1030, 590), (osvc.x0, 590)], "new", at=(1030, 650))
-    c.arrow([(sh.x1, 760), (1110, 760), (1110, osvc.y1)], dash=True)
-    c.arrow([(leg.cx, leg.y1), (ldb.cx, ldb.y0)])
-    c.arrow([(ldb.x1, ldb.cy), (clog.x0, ldb.cy)])
-    c.arrow([(bf.x1, bf.cy), (cdc.x0, cdc.cy)])
-    c.arrow([(cdc.x1, cdc.cy), (vf.x0, vf.cy)])
-    c.arrow([(cdc.cx, cdc.y0), (cdc.cx, stores.y1)])
-    legend(c, [("blue", "facade"), ("purple", "shadow path"), ("amber", "legacy"), ("teal", "new services"),
-               ("green", "data migration"), ("arrow", "request"), ("dash", "async, token or admin")])
+    c.arrow([(web.x1, 225), (match.x0, 225)])
+    for a, b in ((match, dec), (dec, rw), (rw, fb), (fb, sh)):
+        c.arrow([(a.cx, a.y1), (b.cx, b.y0)])
+    c.arrow([(ops.x1, 400), (dec.x0, 400)], dash=True, color=blue)
+    c.arrow([(ctl.x1, 545), (300, 545), (300, 450), (dec.x0, 450)], dash=True, color=blue)
+    c.arrow([(fb.x0, 707), (ctl.x1, 707)], dash=True)
+    c.arrow([(330, 858), (met.x1, 858)], dash=True)
+    c.arrow([(fb.x1, 685), (945, 685), (945, leg.cy), (leg.x0, leg.cy)])
+    c.text(957, 347, "legacy", 17, color=QUIET)
+    c.arrow([(fb.x1, 735), (990, 735)])
+    c.text_c(943, 755, "new", 17, color=QUIET)
+    c.arrow([(sh.x1, 870), (990, 870)], dash=True, color=purple)
+    c.text_c(945, 850, "mirror", 17, color=purple)
+    c.arrow([(leg.x1, leg.cy), (ldb.x0, ldb.cy)])
+    c.arrow([(ldb.x1, ldb.cy), (clog.x0, clog.cy)])
+    for s in (osvc, csvc):
+        c.arrow([(s.x1, s.cy), (st.x0, s.cy)])
+    c.arrow([(1400, ldb.y1), (1400, bf.y0)], color=green)
+    c.text(1388, 330, "rows", 17, color=green, anchor="r")
+    c.arrow([(clog.cx, clog.y1), (clog.cx, cdc.y0)], color=green)
+    c.text(clog.cx + 12, 347, "changes", 17, color=green)
+    c.arrow([(1400, bf.y1), (1400, st.y0)], color=green)
+    c.arrow([(cdc.cx, cdc.y1), (cdc.cx, st.y0)], color=green)
+    c.arrow([(1540, st.y0), (1540, 357), (1475, 357), (1475, ldb.y1)], color=green)
+    c.text(1528, 660, "reverse", 17, color=green, anchor="r")
+    c.text(1528, 682, "sync", 17, color=green, anchor="r")
+    c.arrow([(1210, vf.y0), (1210, 357), (1325, 357), (1325, ldb.y1)], dash=True, color=green)
+    c.arrow([(1210, vf.y1), (1210, 665), (1350, 665), (1350, st.y0)], dash=True, color=green)
+    c.text(1200, 336, "compare", 17, color=green, anchor="r")
+    c.arrow([(vf.x0, 460), (dec.x1, 460)], dash=True, color=blue)
+    legend(c, [("gray", "outside"), ("blue", "facade"), ("purple", "shadow path"), ("amber", "legacy"),
+               ("teal", "new services, stores"), ("green", "data migration"), ("arrow", "request"),
+               ("arrow-green", "data copied"), ("dash-green", "compare"), ("dash-blue", "rule change"),
+               ("dash-purple", "shadow request"), ("dash", "counts, errors")])
     return c
 
 

@@ -40,7 +40,7 @@ def _lines(c, x, y, texts, size=16, step=24, color=QUIET, width=800):
 
 def _num(c, x, y, n):
     """A numbered step marker on an arrow."""
-    c.circle(x, y, 15, PAL["blue"][0])
+    c.rect(x - 13.5, y - 13.5, x + 13.5, y + 13.5, 13.5, PAL["blue"][0])
     c.text_c(x, y, str(n), 17, bold=True, color=(255, 255, 255))
 
 
@@ -65,72 +65,87 @@ def architecture() -> Canvas:
     sim = {r["name"]: r for r in _g("load_simulation")["runs"]}
     chosen = sim["hybrid fan-out, sharded counters"]
     v = up["variants"]
-    c = Canvas(1080, "Photo feed: the whole system, from one upload to every follower's feed",
+    c = Canvas(1290, "Photo feed: the whole system, from one upload to every follower's feed",
                "full-systems/photo-feed/ (Python 3.12, standard library). Photo bytes bypass the API servers; "
                "privacy is checked on every feed read.")
 
-    client = box(c, 30, 170, 270, 320, "Phone app", ["upload, post, feed,", "like, comment,", "stories"], "gray",
-                 title_size=20, line_size=16)
-    cdn = box(c, 30, 560, 270, 700, "CDN edges", ["key = path, signed URL", "checked at the edge,", "purge on delete"],
-              "teal", title_size=20, line_size=15)
+    client = box(c, 30, 165, 215, 365, "Phone app", ["upload, post,", "feed, like,", "comment,", "stories"], "gray",
+                 title_size=20, line_size=17)
+    cdn = box(c, 30, 520, 215, 668, "CDN edges", ["key = path, URL", "signature checked", "at the edge,", "purge on delete"],
+              "teal", title_size=20, line_size=16)
 
-    zone(c, 320, 140, 1010, 720, "API servers on :18146 (stateless)", "blue")
-    upl = box(c, 345, 185, 660, 295, "Upload service", ["pre-signed PUT, 15 min,", "max size in the signature"],
-              "blue", title_size=19, line_size=15)
-    post = box(c, 680, 185, 990, 295, "Post service", ["Idempotency-Key; state", "processing, ready, failed"],
-               "blue", title_size=19, line_size=15)
-    box(c, 345, 320, 660, 430, "Graph service", ["follows, requests, blocks;", "outbox relay across shards"],
-        "blue", title_size=19, line_size=15)
-    box(c, 680, 320, 990, 430, "Feed service", ["cache + pull, privacy check,", "rank, session cursor"], "green",
-        title_size=19, line_size=15)
-    box(c, 345, 455, 660, 565, "Engagement", ["versioned like intents,", "sharded counters, comments"], "blue",
-        title_size=19, line_size=15)
-    box(c, 680, 455, 990, 565, "Stories", ["24 h TTL heap, expiry", "checked on read"], "blue", title_size=19,
-        line_size=15)
-    box(c, 345, 590, 990, 690, "Snowflake ids (users, posts, comments, uploads)",
-        ["41 bits ms since 2024-01-01 | 13 bits logical shard | 9 bits sequence"], "purple", title_size=18,
-        line_size=15)
+    zone(c, 290, 140, 1756, 398, "API servers on :18146 (stateless)", "blue")
+    services = [("Upload service", ["pre-signed PUT,", "15 min, max size", "in the signature"], "blue"),
+                ("Post service", ["Idempotency-Key;", "state processing,", "ready, failed"], "blue"),
+                ("Engagement", ["versioned like intents,", "sharded counters,", "comments"], "blue"),
+                ("Stories", ["24 h TTL heap,", "expiry checked", "on read"], "blue"),
+                ("Graph service", ["follows, requests,", "blocks; outbox relay", "across shards"], "blue"),
+                ("Feed service", ["cache + pull, privacy", "check, rank,", "session cursor"], "green")]
+    upl, post, eng, sto, gra, feed = [
+        box(c, 306 + i * 243, 255, 525 + i * 243, 380, t, ls, k, title_size=19, line_size=16)
+        for i, (t, ls, k) in enumerate(services)]
 
-    zone(c, 1040, 140, 1430, 720, "Async workers", "amber")
-    mq = box(c, 1065, 185, 1405, 280, "Media queue", ["lease 30 s, 4 tries, jitter, DLQ"], "amber",
-             title_size=19, line_size=15)
-    mw = box(c, 1065, 305, 1405, 430, "Media workers", ["decode, strip metadata, dedupe", "by content hash, 3 variants"],
-             "amber", title_size=19, line_size=15)
-    fq = box(c, 1065, 455, 1405, 550, "Fan-out queue", ["one job per pushed post"], "amber", title_size=19,
-             line_size=15)
-    fw = box(c, 1065, 575, 1405, 690, "Fan-out workers", ["followers in pages of 1,000,", "checkpoint, warm feeds only"],
-             "amber", title_size=19, line_size=15)
+    ids = box(c, 306, 455, 580, 598, "Snowflake ids", ["41 bits ms since 2024-01-01,", "13 bits logical shard, 9 bits",
+                                                       "sequence; for users, posts,", "uploads, comments, stories"],
+              "purple", title_size=19, line_size=16)
+    db = box(c, 636, 455, 1640, 598, "Metadata DB: 256 logical shards on 4 nodes",
+             ["users, posts, follows, likes, comments, stories", "sharded by author or user id; the shard number is in "
+                                                               "every id"],
+             "purple", title_size=19, line_size=16)
 
-    zone(c, 1460, 140, 1770, 720, "Storage", "purple")
-    obj = box(c, 1480, 185, 1750, 320, "Object storage", ["uploads/, originals/,", "media/<hash>/<variant>"], "purple",
-              title_size=19, line_size=15)
-    box(c, 1480, 345, 1750, 530, "Metadata DB", ["256 logical shards on", "4 nodes; users, posts,", "follows, likes, comments",
-                                                 "by author or user id"], "purple", title_size=19, line_size=15)
-    fc = box(c, 1480, 555, 1750, 690, "Feed cache", ["500 ids per viewer, by", "viewer id; cold = rebuild"], "green",
-             title_size=19, line_size=15)
+    zone(c, 412, 632, 1469, 818, "Async workers", "amber")
+    mq = box(c, 430, 675, 645, 802, "Media queue", ["lease 30 s, 4 tries,", "jitter, DLQ"], "amber",
+             title_size=19, line_size=16)
+    mw = box(c, 697, 675, 922, 802, "Media workers", ["decode, strip metadata,", "dedupe by content", "hash, 3 variants"],
+             "amber", title_size=19, line_size=16)
+    fq = box(c, 974, 675, 1174, 802, "Fan-out queue", ["one job per", "pushed post"], "amber", title_size=19,
+             line_size=16)
+    fw = box(c, 1226, 675, 1451, 802, "Fan-out workers", ["followers in pages of", "1,000, checkpoint,", "warm feeds only"],
+             "amber", title_size=19, line_size=16)
+    fc = box(c, 1540, 675, 1756, 802, "Feed cache", ["500 ids per viewer,", "by viewer id;", "cold = rebuild"], "green",
+             title_size=19, line_size=16)
+    obj = box(c, 306, 880, 1756, 975, "Object storage",
+              ["uploads/ (deleted after processing), originals/<hash>, media/<hash>/<variant> (never changes, so the edges "
+               "may keep it)"], "purple", title_size=19, line_size=16)
 
-    # 1: API calls; 2: PUT bytes to storage over the top lane
-    c.arrow([(client.x1, 220), (upl.x0, 220)])
-    _num(c, 295, 220, 1)
-    c.arrow([(150, client.y0), (150, 120), (obj.cx, 120), (obj.cx, obj.y0)], dash=True)
-    _num(c, 900, 120, 2)
-    c.arrow([(post.x1, 240), (mq.x0, 240)])
-    _num(c, 1027, 240, 3)
-    c.arrow([(mq.cx, mq.y1), (mq.cx, mw.y0)])
-    c.arrow([(mw.x1, 360), (obj.x0, 290)])
-    _num(c, 1442, 325, 4)
-    c.arrow([(mw.cx, mw.y1), (mw.cx, fq.y0)])
-    c.arrow([(fq.cx, fq.y1), (fq.cx, fw.y0)])
-    c.arrow([(fw.x1, 632), (fc.x0, 632)])
-    _num(c, 1442, 632, 5)
-    c.arrow([(835, 720), (835, 745), (fc.cx, 745), (fc.cx, fc.y1)])
-    _num(c, 1200, 745, 6)
-    c.arrow([(150, client.y1), (150, cdn.y0)])
-    _num(c, 150, 440, 7)
-    c.arrow([(150, cdn.y1), (150, 780), (1785, 780), (1785, 250), (obj.x1, 250)], dash=True)
-    _num(c, 1000, 780, 8)
+    # one request bus for the six services
+    bus = 192
+    c.line([(client.x1, bus), (feed.cx, bus)])
+    for b in (upl, post, eng, sto, gra, feed):
+        c.arrow([(b.cx, bus), (b.cx, b.y0)])
+    _num(c, upl.cx, 216, 1)
+    _num(c, post.cx, 216, 1)
+    _num(c, feed.cx, 216, 6)
 
-    y = 815
+    c.arrow([(upl.cx, upl.y1), (upl.cx, ids.y0)])
+    c.arrow([(563, post.y1), (563, ids.y0)])
+    c.text(490, 416, "new id", 17, color=QUIET)
+    c.arrow([(608, post.y1), (608, mq.y0)])
+    _num(c, 608, 616, 3)
+    for b in (post, eng, sto, gra):
+        x = b.cx + (40 if b is post else 0)
+        c.arrow([(x, b.y1), (x, db.y0)])
+    c.arrow([(1580, feed.y1), (1580, db.y0)])
+    c.text(1566, 416, "pull timelines", 17, color=QUIET, anchor="r")
+    c.arrow([(1696, feed.y1), (1696, fc.y0)])
+    _num(c, 1696, 530, 6)
+
+    c.arrow([(mq.x1, mq.cy), (mw.x0, mq.cy)])
+    c.arrow([(mw.x1, mw.cy), (fq.x0, mw.cy)])
+    c.arrow([(fq.x1, fq.cy), (fw.x0, fq.cy)])
+    c.arrow([(fw.x1, fw.cy), (fc.x0, fw.cy)])
+    _num(c, 1502, fw.cy, 5)
+
+    c.arrow([(client.x1, 330), (252, 330), (252, 905), (obj.x0, 905)], dash=True)
+    _num(c, 252, 740, 2)
+    c.arrow([(mw.cx, mw.y1), (mw.cx, obj.y0)], dash=True, both=True)
+    _num(c, mw.cx, 842, 4)
+    c.arrow([(cdn.cx, client.y1), (cdn.cx, cdn.y0)], dash=True)
+    _num(c, cdn.cx, 440, 7)
+    c.arrow([(cdn.cx, cdn.y1), (cdn.cx, 950), (obj.x0, 950)], dash=True)
+    _num(c, cdn.cx, 800, 8)
+
+    y = 1005
     c.text(40, y, "One photo, step by step", 20, bold=True)
     left = [
         "(1) POST /uploads returns a URL signed over method, path, expiry and size; POST /posts (with an "
@@ -152,7 +167,7 @@ def architecture() -> Canvas:
     _lines(c, 40, y + 34, left, size=16, step=23, color=INK, width=840)
     _lines(c, 920, y + 34, right, size=16, step=23, color=INK, width=840)
     legend(c, [("gray", "client"), ("blue", "API services"), ("green", "feed path"), ("amber", "queues, workers"),
-               ("purple", "storage"), ("teal", "edge"), ("arrow", "call"), ("dash", "bytes")])
+               ("purple", "storage, ids"), ("teal", "edge"), ("arrow", "call"), ("dash", "photo bytes")])
     return c
 
 

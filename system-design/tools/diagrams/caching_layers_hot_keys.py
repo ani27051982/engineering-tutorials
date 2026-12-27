@@ -40,74 +40,105 @@ def _lines(c, x, y, texts, size=16, step=24, color=QUIET, width=800):
 def architecture() -> Canvas:
     sim = golden(PATTERN, "load_simulation.json")
     w = sim["workload"]
-    c = Canvas(1160, "Hot keys: one celebrity key against one cache node",
+    c = Canvas(1192, "Hot keys: one celebrity key against one cache node",
                "caching-layers/hot-keys/ (Python 3.12, standard library). Detect the hot key by sampling, then "
                "absorb it near the caller or spread it over copies.")
-    cl = box(c, 30, 150, 290, 310, "Clients", [f"{w['background_rate_per_s']:,.0f} reads/s Zipf",
-                                               f"+ celebrity {w['celebrity_rate_per_s']:,.0f}/s",
-                                               "likes: hot writes"], "gray", title_size=20, line_size=16)
-    zone(c, 340, 130, 1140, 470, f"{w['app_nodes']} application servers (each one)", "blue")
-    rl = box(c, 370, 180, 620, 290, "Rate limiter", ["per (client, key)", "token bucket"], "red",
-             title_size=18, line_size=15)
-    nc = box(c, 650, 180, 900, 290, "Near cache", ["hot keys only,", "TTL 500 ms, LRU"], "teal",
-             title_size=18, line_size=15)
-    sf = box(c, 930, 180, 1120, 290, "Coalescing", ["one fetch per", "key in flight"], "teal",
-             title_size=18, line_size=15)
-    hl = box(c, 370, 330, 700, 440, "Hot list (published)", ["every 100 ms: hot keys,", "copies per key"],
-             "amber", title_size=18, line_size=15)
-    rt = box(c, 730, 330, 1120, 440, "Router: hash ring", ["16 nodes x 64 vnodes;", "split key: random copy key#i"],
-             "blue", title_size=18, line_size=15)
-    c.arrow([(cl.x1, 230), (rl.x0, 230)], "GET", at=(315, 205), label_size=15)
-    c.arrow([(rl.x1, 235), (nc.x0, 235)])
-    c.arrow([(nc.x1, 235), (sf.x0, 235)])
+    small = {"title_size": 18, "line_size": 16}
+    cl = box(c, 30, 150, 220, 350, "Clients", [f"{w['background_rate_per_s']:,.0f} reads/s Zipf", "+ celebrity",
+                                               f"{w['celebrity_rate_per_s']:,.0f} reads/s", "likes: hot writes"],
+             "gray", title_size=20, line_size=16)
+    zone(c, 280, 130, 1530, 575, f"{w['app_nodes']} application servers (each one)", "blue")
+    rl = box(c, 300, 224, 498, 372, "Rate limiter", ["per (client, key)", "token bucket;", "stops one abuser,",
+                                                     "never per key"], "teal", **small)
+    nc = box(c, 553, 224, 751, 372, "Near cache", ["hot keys only, LRU;", "no network hop;", "cost: stale up to",
+                                                   "its TTL (500 ms)"], "teal", **small)
+    ks = box(c, 806, 224, 1004, 372, "Key splitting", ["read one random", "copy key#i;", "N nodes share a key,",
+                                                       "cost: writes x N"], "teal", **small)
+    sf = box(c, 1059, 224, 1257, 372, "Coalescing", ["one fetch per key or", "copy in flight;", "cost: joiners may",
+                                                     "be stale"], "teal", **small)
+    wr = box(c, 1312, 224, 1510, 550, "Writes", ["PUT /items:", "1. write the origin", "2. set every copy,",
+                                                 "only if newer", "(a shed update is", "retried, jittered)",
+                                                 "POST /like:", "INCR on a random", "sub-counter"], "blue", **small)
+    hl = box(c, 350, 440, 930, 550, "Hot list (published every 100 ms)",
+             ["hot keys and their rate, from the detectors of all 16 nodes;", "turns on the near cache, sets the "
+              "copies per key, adds replicas"], "amber", **small)
+    rt = box(c, 990, 440, 1257, 550, "Router: hash ring", ["16 nodes x 64 vnodes:", "key or key#i to its node"],
+             "blue", **small)
+    met = box(c, 30, 420, 220, 575, "GET /metrics, /hot", ["node ops and sheds,", "hot keys, copies,",
+                                                           "stale reads, p99"], "purple", title_size=16, line_size=16)
+    org = box(c, 1586, 224, 1774, 372, "Origin database", ["source of truth,", "version per key"], "gray",
+              title_size=17, line_size=16)
+    c.arrow([(cl.x1, 300), (rl.x0, 300)])
+    c.text_c(250, 282, "GET", 16, color=QUIET)
+    c.arrow([(cl.x1, 192), (wr.cx, 192), (wr.cx, wr.y0)], "PUT /items, POST /like", at=(904, 192), label_size=17)
+    c.arrow([(rl.x1, 300), (nc.x0, 300)])
+    c.arrow([(nc.x1, 300), (ks.x0, 300)])
+    c.text_c((nc.x1 + ks.x0) / 2, 282, "miss", 16, color=QUIET)
+    c.arrow([(ks.x1, 300), (sf.x0, 300)])
     c.arrow([(sf.cx, sf.y1), (sf.cx, rt.y0)])
-    c.arrow([(hl.x1, 385), (rt.x0, 385)])
+    c.arrow([(wr.x0, 495), (rt.x1, 495)])
+    c.arrow([(wr.x1, 300), (org.x0, 300)])
+    c.arrow([(280, 498), (met.x1, 498)])
+    c.text_c(250, 480, "serves", 16, color=QUIET)
+    amber = PAL["amber"][0]
+    c.arrow([(nc.cx, hl.y0), (nc.cx, nc.y1)], color=amber, dash=True)
+    c.text(nc.cx + 12, 396, "hot keys", 16, color=amber)
+    c.arrow([(870, hl.y0), (870, ks.y1)], color=amber, dash=True)
+    c.text(882, 396, "N copies", 16, color=amber)
 
-    met = box(c, 1190, 150, 1480, 310, "GET /metrics, /hot", ["node ops and sheds,", "hot keys, copies,",
-                                                              "stale reads, p99"], "purple", title_size=19,
-              line_size=16)
-    org = box(c, 1520, 150, 1770, 310, "Origin database", ["source of truth,", "version per key"], "gray",
-              title_size=19, line_size=16)
+    zone(c, 30, 635, 1770, 1074, "Cache tier", "green")
+    det = box(c, 60, 690, 410, 1054, "Hot-key detector", ["one in each node, counts the",
+                                                          "logical reads of its own keys:",
+                                                          "10% sample, Count-Min sketch", "+ top-k, 1 s window;",
+                                                          "hot above 20% of a node;", "celebrity found after "
+                                                          f"{sim['reads'][0]['detected_after_ms']:.0f} ms"], "amber",
+              title_size=19, line_size=17)
+    c.arrow([(320, rl.y1), (320, det.y0)], color=amber, dash=True)
+    c.text(308, 595, "report of every read", 16, color=amber, anchor="r")
+    c.arrow([(385, det.y0), (385, hl.y1)], color=amber, dash=True)
+    c.text(397, 595, "hot keys and rates", 16, color=amber)
 
-    zone(c, 30, 500, 1770, 860, "Cache tier: 16 nodes x 1,000 ops/s, 50 ms queue", "green")
-    xs = [60 + i * 106 for i in range(16)]
+    c.rect(460, 690, 1750, 864, 14, PAL["green"][1], PAL["green"][0], 1.6)
     hot_i = 7
-    for i, x in enumerate(xs):
-        kind = "red" if i == hot_i else "green"
-        b = box(c, x, 550, x + 96, 640, f"s{i:02d}", ["celeb" if i == hot_i else "keys"], kind, title_size=16,
-                line_size=13)
+    for i in range(16):
+        x = 469 + i * 80
+        b = box(c, x, 718, x + 72, 793, f"s{i:02d}", ["celeb" if i == hot_i else "keys"],
+                "red" if i == hot_i else "green", title_size=16, line_size=16)
         if i == hot_i:
             hot = b
-    c.text(60, 660, f"Without help the celebrity's owner gets {sim['reads'][0]['busiest_utilisation']:.1f}x its "
-                    "capacity: it sheds reads while 15 nodes idle.", 16, bold=True, color=PAL["red"][0])
-    for i in range(4):
-        chip(c, 60 + i * 150, 700, f"celebrity#{i}", "teal", size=14, h=30, pad=8)
-    c.text(660, 706, "... copies on the next distinct nodes clockwise, reads pick one at random", 15, color=QUIET)
-    chip(c, 60, 750, "s07-r1..r7: read replicas, 20 ms lag", "purple", size=14, h=30, pad=8)
-    chip(c, 430, 750, "celebrity#likes0..15: sharded counter", "amber", size=14, h=30, pad=8)
-    chip(c, 830, 750, "detector per node: 10% sample, CMS + top-k, 1 s window", "amber", size=14, h=30, pad=8)
-    c.text(60, 806, "A write goes to the origin, then to every copy (set-if-newer); a shed update is retried "
-                    "with jittered backoff.", 15, color=QUIET)
-    c.arrow([(rt.cx, rt.y1), (rt.cx, 520), (hot.cx, 520), (hot.cx, hot.y0)], "route", at=(rt.cx, 485),
-            label_size=14)
-    c.arrow([(1680, 500), (1680, 470), (org.cx, 470), (org.cx, org.y1)], "miss: fill", at=(1560, 430),
-            label_size=14, dash=True)
-    c.arrow([(hot.cx + 20, 500), (hot.cx + 20, 480), (hl.cx, 480), (hl.cx, hl.y1)], dash=True)
-    c.text(550, 447, "sampled reports of every read", 14, color=PAL["amber"][0])
+    c.text(469, 806, f"Without help the celebrity's owner gets {sim['reads'][0]['busiest_utilisation']:.1f}x its", 17,
+           bold=True, color=PAL["red"][0])
+    c.text(469, 832, "capacity: it sheds reads while 15 nodes idle.", 17, bold=True, color=PAL["red"][0])
+    c.text(1090, 806, "16 nodes x 1,000 ops/s, each with a queue of 50 ms:", 17, color=QUIET)
+    c.text(1090, 832, "an operation that would wait longer is shed (503).", 17, color=QUIET)
+    c.arrow([(hot.cx, rt.y1), (hot.cx, hot.y0)])
+    c.text(hot.cx - 12, 595, "celebrity, not split", 16, color=QUIET, anchor="r")
+    c.arrow([(1200, rt.y1), (1200, 690)])
+    c.text(1212, 595, "other keys, copies, sub-counters", 16, color=QUIET)
+    c.arrow([(1680, 690), (1680, org.y1)])
+    c.text(1692, 460, "miss:", 16, color=QUIET)
+    c.text(1692, 482, "read it,", 16, color=QUIET)
+    c.text(1692, 504, "then fill", 16, color=QUIET)
 
-    zone(c, 30, 880, 1770, 1080, "Each mitigation and what it costs", "purple")
-    items = [("near cache", "no network; stale up to its TTL", "teal"),
-             ("key splitting", "N nodes share a key; writes x N", "teal"),
-             ("read replicas", "more capacity; replica lag", "purple"),
-             ("coalescing", "one fetch; joiners may be stale", "teal"),
-             ("sharded counter", "no hot write node; count lags", "amber"),
-             ("rate limit", "stops one abuser; never per key", "red")]
-    for i, (title, sub, kind) in enumerate(items):
-        x = 50 + i * 288
-        box(c, x, 930, x + 272, 1040, title, [sub], kind, title_size=17, line_size=13)
-    legend(c, [("blue", "routing"), ("green", "cache node"), ("red", "overloaded"),
-               ("teal", "absorbs reads"), ("amber", "detection"), ("purple", "metrics"),
-               ("gray", "outside"), ("arrow", "request"), ("dash", "background")])
+    cp = box(c, 460, 930, 880, 1054, "Copies: celebrity#0, #1, #2, #3 ...", ["on the next distinct nodes clockwise,",
+                                                                            "reads pick one at random"], "teal",
+             title_size=18, line_size=17)
+    rp = box(c, 925, 930, 1207, 1054, "Read replicas", ["s07-r1..r7: more capacity;",
+                                                        "reads pick s07 or one of",
+                                                        "these; cost: replica lag"], "teal",
+             title_size=18, line_size=17)
+    ct = box(c, 1252, 930, 1750, 1054, "Sharded counter", ["celebrity#likes0..15: no hot write node;",
+                                                           "cost: the count (their sum) lags"], "teal",
+             title_size=18, line_size=17)
+    teal = PAL["teal"][0]
+    c.arrow([(cp.cx, 864), (cp.cx, cp.y0)], color=teal, dash=True)
+    c.arrow([(ct.cx, 864), (ct.cx, ct.y0)], color=teal, dash=True)
+    c.arrow([(hot.cx, hot.y1), (hot.cx, rp.y0)], dash=True)
+    c.text(hot.cx + 12, 885, "writes, 20 ms lag", 16, color=QUIET)
+    legend(c, [("blue", "routing, writes"), ("teal", "mitigation and its cost"), ("green", "cache node"),
+               ("red", "overloaded node"), ("amber", "detection"), ("purple", "metrics"), ("gray", "outside"),
+               ("arrow", "request"), ("dash-amber", "detection, hot list"), ("dash-teal", "held on the nodes"),
+               ("dash", "replication")])
     return c
 
 

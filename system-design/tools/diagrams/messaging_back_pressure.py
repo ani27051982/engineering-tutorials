@@ -10,7 +10,7 @@ tenant fairness and partition lag).
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "messaging/back-pressure"
 
@@ -41,73 +41,95 @@ def _ms(x):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(960, "Back-pressure: an ingestion pipeline whose slow end slows its fast end",
+    c = Canvas(1230, "Back-pressure: an ingestion pipeline whose slow end slows its fast end",
                "messaging/back-pressure/ (Go, standard library). Data flows right; back-pressure flows left until a "
                "caller waits, retries later, or data is dropped.")
-    cl = box(c, 30, 250, 250, 420, "Producers", ["clients of", "several tenants", "POST /events"], "gray")
-    ed = box(c, 290, 230, 560, 440, "Edge (service.go)", ["token bucket per tenant", "over its rate:", "429 + Retry-After",
-                                                          "batch > burst: 413"], "amber", title_size=20, line_size=16)
-    zone(c, 600, 140, 1500, 560, "Pipeline (pipeline.go)", "blue")
-    en = box(c, 625, 200, 865, 330, "Entry queue", ["block / drop newest /", "drop oldest / sample", "or spill (spill.go)"],
-             "blue", title_size=19, line_size=15)
-    dk = box(c, 625, 400, 865, 520, "Spill file", ["FIFO behind memory,", "capped; full: drop"], "gray", title_size=19,
-             line_size=15)
-    ing = box(c, 905, 200, 1035, 330, "ingest", ["1 worker"], "teal", title_size=19, line_size=15)
-    eq = box(c, 1075, 200, 1225, 330, "enrich queue", ["block, 128"], "blue", title_size=17, line_size=15)
-    ew = box(c, 1265, 200, 1475, 330, "enrich x2", ["waits for a credit", "before handing on"], "teal", title_size=19,
-             line_size=15)
-    sq = box(c, 1265, 400, 1475, 520, "sink queue", ["block, 128 =", "credits granted"], "blue", title_size=17,
-             line_size=15)
-    wr = box(c, 960, 400, 1225, 520, "writer", ["pulls one, waits for", "a slot in the limit"], "purple", title_size=19,
-             line_size=15)
-    zone(c, 1540, 140, 1780, 560, "Slow sink (sink.go)", "red")
-    sk = box(c, 1560, 200, 1760, 520, "database", ["20 slots x 20 ms", "= 1,000 writes/s", "more queued inside:", "each write slower",
-                                                    "(contention)"], "red", title_size=19, line_size=15)
+    red, purple = PAL["red"][0], PAL["purple"][0]
+    cl = box(c, 30, 235, 210, 425, "Producers", ["clients of", "several tenants", "POST /events"], "gray", line_size=17)
+    ed = box(c, 300, 235, 560, 425, "Edge (service.go)", ["token bucket per tenant", "over its rate:",
+                                                          "429 + Retry-After", "batch > burst: 413", "accepted: 202"],
+             "amber", title_size=20, line_size=17)
+    zone(c, 640, 140, 1780, 635, "Pipeline (pipeline.go)", "blue")
+    en = box(c, 665, 235, 925, 365, "Entry queue", ["block / drop newest /", "drop oldest / sample", "or spill (spill.go)"],
+             "blue", title_size=20, line_size=17)
+    dk = box(c, 665, 480, 925, 600, "Spill file", ["FIFO behind memory,", "capped; full: drop"], "blue", title_size=20,
+             line_size=17)
+    ing = box(c, 1005, 235, 1145, 365, "ingest", ["1 worker"], "teal", title_size=20, line_size=17)
+    eq = box(c, 1225, 235, 1405, 365, "enrich queue", ["block, 128"], "blue", title_size=20, line_size=17)
+    ew = box(c, 1485, 235, 1755, 365, "enrich x2", ["waits for a credit", "before handing on"], "teal", title_size=20,
+             line_size=17)
+    sq = box(c, 1485, 480, 1755, 600, "sink queue", ["block, 128 =", "credits granted"], "blue", title_size=20,
+             line_size=17)
+    wr = box(c, 1135, 480, 1405, 600, "writer", ["pulls one, waits for a slot", "in the limit: Vegas,", "gradient or static"],
+             "purple", title_size=20, line_size=17)
 
-    c.arrow([(cl.x1, 335), (ed.x0, 335)])
-    c.arrow([(ed.x1, 265), (en.x0, 265)], "202", at=(580, 235), label_size=15)
-    c.arrow([(745, en.y1), (745, dk.y0)], dash=True)
-    c.text(755, 352, "spill", 15, color=QUIET)
-    c.arrow([(en.x1, 265), (ing.x0, 265)])
-    c.arrow([(ing.x1, 265), (eq.x0, 265)])
-    c.arrow([(eq.x1, 265), (ew.x0, 265)])
-    c.arrow([(1370, ew.y1), (1370, sq.y0)])
-    c.arrow([(sq.x0, 460), (wr.x1, 460)])
-    c.arrow([(1092, wr.y1), (1092, 545), (1520, 545), (1520, 470), (sk.x0, 470)], "write (limit: Vegas, gradient or static)",
-            at=(1300, 545), label_size=15)
+    c.arrow([(cl.x1, 290), (ed.x0, 290)])
+    c.arrow([(ed.x0, 370), (cl.x1, 370)], color=red, dash=True)
+    c.text_c(255, 390, "429, 503", 17, color=red)
+    c.arrow([(ed.x1, 280), (en.x0, 280)])
+    c.text_c(600, 260, "submit", 17, color=QUIET)
+    c.arrow([(en.cx, en.y1), (en.cx, dk.y0)], both=True)
+    c.text(en.cx + 13, 412, "spill, refill", 17, color=QUIET)
+    c.arrow([(en.x1, 300), (ing.x0, 300)])
+    c.arrow([(ing.x1, 300), (eq.x0, 300)])
+    c.arrow([(eq.x1, 300), (ew.x0, 300)])
+    c.arrow([(1690, ew.y1), (1690, sq.y0)])
+    c.arrow([(sq.x0, 540), (wr.x1, 540)])
 
-    red = PAL["red"][0]
-    c.arrow([(wr.x0 + 40, wr.y0), (wr.x0 + 40, 370), (1440, 370), (1440, ew.y1)], color=red, dash=True)
-    c.text(1050, 355, "request(1) per message pulled: a credit", 14, color=red, bg=WHITE)
-    c.arrow([(1400, ew.y0), (1400, 186), (1190, 186), (1190, eq.y0)], color=red, dash=True)
-    c.text(1255, 150, "no credit: enrich stops taking", 14, color=red, bg=WHITE)
-    c.arrow([(1120, eq.y0), (1120, 186), (970, 186), (970, ing.y0)], color=red, dash=True)
-    c.text(880, 158, "enrich queue full: ingest blocks", 14, color=red, bg=WHITE)
-    c.arrow([(en.x0 + 20, en.y0), (en.x0 + 20, 180), (430, 180), (430, ed.y0)], color=red, dash=True)
-    c.text(300, 150, "entry full: wait, then 503 + Retry-After", 14, color=red, bg=WHITE)
+    c.arrow([(1215, wr.y0), (1215, 425), (1560, 425), (1560, ew.y1)], color=red, dash=True)
+    c.text(1228, 396, "request(1) per message: a credit", 17, color=red)
+    c.arrow([(1620, ew.y0), (1620, 200), (1360, 200), (1360, eq.y0)], color=red, dash=True)
+    c.text_c(1490, 180, "no credit: enrich stops taking", 17, color=red)
+    c.arrow([(1270, eq.y0), (1270, 200), (1075, 200), (1075, ing.y0)], color=red, dash=True)
+    c.text_c(1172, 180, "full: ingest blocks", 17, color=red)
+    c.arrow([(700, en.y0), (700, 200), (430, 200), (430, ed.y0)], color=red, dash=True)
+    c.text(440, 158, "full: wait, then 503", 17, color=red)
 
-    zone(c, 30, 600, 880, 870, "Observability", "green")
-    box(c, 50, 650, 450, 780, "GET /metrics", ["queue depth per stage, credits,", "concurrency limit, in flight,",
-                                                "messages by outcome, e2e latency"], "green", title_size=19, line_size=15)
-    box(c, 470, 650, 860, 780, "JSON log per request", ["request id (X-Request-Id),", "tenant, accepted, dropped,",
-                                                         "rejected, status"], "green", title_size=19, line_size=15)
-    _para(c, 50, 800, "GET /stats returns the same snapshot as JSON; POST /admin/sink slows or pauses the fake sink "
-                      "to watch the pressure travel left.", 810, 15, step=21)
-    zone(c, 920, 600, 1780, 870, "Across a broker (broker_and_partitions example)", "purple")
-    box(c, 945, 650, 1200, 780, "Log (Kafka)", ["8 partitions", "keeps the backlog", "durably"], "gray", title_size=19,
-        line_size=15)
-    cn = box(c, 1260, 650, 1560, 780, "Consumer", ["buffer per partition,", "pause at 500, resume", "at 250"], "purple",
-             title_size=19, line_size=15)
-    c.arrow([(1200, 690), (cn.x0, 690)], "fetch", at=(1230, 668), label_size=14)
-    c.arrow([(cn.x0, 750), (1200, 750)], "pause(p)", at=(1230, 770), label_size=14, color=red, dash=True)
-    c.text(1580, 660, "Lag grows in", 15, color=QUIET)
-    c.text(1580, 682, "the log, not in", 15, color=QUIET)
-    c.text(1580, 704, "the consumer's", 15, color=QUIET)
-    c.text(1580, 726, "memory.", 15, color=QUIET)
-    _para(c, 945, 800, "The broker is the bounded, durable buffer: a consumer that falls behind only lets lag grow; "
-                       "lag is the back-pressure signal to scale on.", 810, 15, step=21)
-    legend(c, [("blue", "bounded queue"), ("teal", "stage worker"), ("purple", "pull / limit"), ("amber", "edge"),
-               ("red", "slow sink"), ("arrow", "data"), ("dash", "back-pressure signal")])
+    zone(c, 640, 705, 1780, 880, "Slow sink (sink.go)", "red")
+    adm = box(c, 665, 750, 965, 860, "POST /admin/sink", ["fewer slots, slower writes,", "pause or resume"], "amber",
+              title_size=20, line_size=17)
+    sk = box(c, 1075, 750, 1755, 860, "database", ["20 slots x 20 ms = 1,000 writes/s", "more queued inside: each write slower "
+                                                   "(contention)"], "red", title_size=20, line_size=17)
+    c.arrow([(adm.x1, adm.cy), (sk.x0, adm.cy)])
+    c.text_c(1020, 785, "slows it", 17, color=QUIET)
+    c.arrow([(1215, wr.y1), (1215, sk.y0)])
+    c.text(1202, 657, "write", 17, color=QUIET, anchor="r")
+    c.arrow([(1325, sk.y0), (1325, wr.y1)], color=red, dash=True)
+    c.text(1338, 657, "RTT of each write: moves the limit", 17, color=red)
+
+    zone(c, 90, 515, 600, 880, "Observability", "green")
+    mt = box(c, 108, 560, 355, 860, "GET /metrics", ["queue depth per stage,", "credits, concurrency", "limit, in flight,",
+                                                     "messages by outcome,", "e2e latency", "", "GET /stats: the pipeline",
+                                                     "snapshot as JSON"],
+             "green", title_size=20, line_size=17)
+    lg = box(c, 372, 560, 582, 860, "JSON log", ["one line per request:", "id (X-Request-Id),", "tenant, accepted,",
+                                                 "dropped, evicted,", "rejected, status,", "duration"], "green",
+             title_size=20, line_size=17)
+    c.arrow([(330, ed.y1), (330, mt.y0)])
+    c.text(343, 460, "exposes", 17, color=QUIET)
+    c.arrow([(480, ed.y1), (480, lg.y0)])
+    c.text(493, 460, "logs", 17, color=QUIET)
+
+    zone(c, 30, 935, 1780, 1115, "", "purple")
+    c.text(78, 945, "Across a broker (broker_and_partitions example)", 19, bold=True, color=purple)
+    lo = box(c, 50, 980, 340, 1095, "Log (Kafka)", ["8 partitions, keeps", "the backlog durably"], "blue", title_size=20,
+             line_size=17)
+    cn = box(c, 480, 980, 800, 1095, "Consumer", ["buffer per partition,", "pause at 500, resume at 250"], "purple",
+             title_size=20, line_size=17)
+    c.arrow([(lo.x1, 1015), (cn.x0, 1015)])
+    c.text_c(410, 995, "fetch", 17, color=QUIET)
+    c.arrow([(cn.x0, 1060), (lo.x1, 1060)], color=red, dash=True)
+    c.text_c(410, 1080, "pause(p)", 17, color=red)
+    c.arrow([(60, cl.y1), (60, lo.y0)], color=purple, dash=True)
+    c.text(73, 460, "at 10x: into a log", 17, color=QUIET)
+    c.arrow([(620, cn.y0), (620, 335), (en.x0, 335)], color=purple, dash=True)
+    c.text(634, 897, "feeds the pipeline", 17, color=QUIET)
+    _para(c, 840, 978, "The broker is the bounded, durable buffer: a consumer that falls behind only lets lag grow. Lag "
+                       "grows in the log, not in the consumer's memory; lag is the back-pressure signal to scale on. At "
+                       "10x the traffic the log stands in front, so producers never wait on the database.", 900, 18, step=27)
+    legend(c, [("gray", "clients"), ("amber", "service endpoints"), ("blue", "bounded buffer"), ("teal", "stage worker"),
+               ("purple", "pull / limit"), ("red", "slow sink"), ("green", "observability"), ("arrow", "data or call"),
+               ("dash-red", "back-pressure signal"), ("dash-purple", "path with a broker in front")])
     return c
 
 

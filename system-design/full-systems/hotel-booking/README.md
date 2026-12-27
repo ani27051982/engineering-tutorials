@@ -86,8 +86,8 @@ flowchart LR
   BS --> R --> S0 & S1 & S2 & S3
   S0 & S1 & S2 & S3 -->|after commit| EV --> AC
   S0 & S1 & S2 & S3 --> RP
-  API -->|search reads| AC
-  API -->|my bookings| RP
+  BS -->|search reads| AC
+  BS -->|my bookings| RP
   BS --> PG
   MT -.-> BS
 ```

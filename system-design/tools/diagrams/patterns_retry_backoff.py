@@ -44,90 +44,104 @@ def bar(c: Canvas, x, y, w, h, kind, sw=1.5):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1180, "Retry with backoff: a client that retries safely, and a server that pushes back",
+    c = Canvas(1245, "Retry with backoff: a client that retries safely, and a server that pushes back",
                "patterns/retry-backoff/ (Go). Every attempt is classified, delayed with jitter, bounded by a "
                "deadline and paid for from a retry budget.")
-    caller = box(c, 30, 180, 200, 280, "Caller", ["ctx with a deadline"], "gray", line_size=15)
-
-    zone(c, 230, 135, 1100, 720, "Client: client.go, policy.go, classify.go, budget.go, hedge.go", "blue")
-    do = box(c, 260, 180, 1070, 280, "Client.Do", ["one X-Request-Id and the same body for every try, "
+    teal, purple, red = PAL["teal"][0], PAL["purple"][0], PAL["red"][0]
+    zone(c, 290, 130, 1210, 700, "Client: client.go, policy.go, classify.go, budget.go, hedge.go", "blue")
+    zone(c, 1310, 130, 1780, 700, "Server: server.go", "red")
+    caller = box(c, 20, 185, 230, 385, "Caller", ["ctx with a", "deadline"], "gray", line_size=18)
+    hdg = box(c, 315, 185, 1185, 255, "Hedger", ["for slow reads: a 2nd copy after the p95, the first answer wins, "
+                                                "the other is cancelled"], "teal", title_size=20, line_size=17)
+    do = box(c, 315, 295, 1185, 385, "Client.Do", ["one X-Request-Id and the same body for every try, "
                                                   "header X-Retry-Attempt: n, a per-try timeout"],
-             "blue", line_size=15)
-    nxt = box(c, 260, 340, 740, 460, "Policy.Next", ["stop: not retryable, max attempts, push-back",
-                                                    "delay = max(backoff with jitter, Retry-After)",
-                                                    "stop if the retry cannot start before the deadline"],
-              "amber", line_size=15)
-    cls = box(c, 800, 340, 1070, 460, "Classify", ["429 502 503 504, reset,", "timeout; idempotent or key?",
-                                                  "Retry-After, push-back"], "purple", line_size=15)
-    bud = box(c, 260, 520, 520, 610, "Budget", ["+0.1 per request, -1 per retry"], "green", line_size=15)
-    box(c, 560, 520, 800, 610, "Hedger", ["2nd try after p95"], "teal", line_size=15)
-    box(c, 260, 630, 1070, 700, "Metrics and logs", ["attempts_total{result}, retries_total{reason}, "
-                                                     "requests_total{outcome}; a JSON line per attempt"],
-        "gray", line_size=15)
-    c.arrow([(caller.x1, 230), (do.x0, 230)])
-    c.arrow([(cls.x0, 400), (nxt.x1, 400)])
-    c.arrow([(bud.cx, bud.y0), (bud.cx, nxt.y1)])
-    c.text(bud.cx + 10, 482, "withdraw", 14, color=QUIET)
-    c.arrow([(500, nxt.y0), (500, do.y1)])
-    c.text(510, 300, "sleep, then retry", 14, color=QUIET)
+             "blue", title_size=20, line_size=17)
+    bud = box(c, 315, 480, 505, 670, "Budget", ["+0.1 per request", "-1 per retry"], "green", title_size=20,
+              line_size=17)
+    nxt = box(c, 585, 480, 885, 670, "Policy.Next", ["stop: not retryable, max", "attempts, push-back, no token",
+                                                     "delay = max(backoff with", "jitter, Retry-After); stop if it",
+                                                     "would start after the deadline"], "amber", title_size=20,
+              line_size=17)
+    cls = box(c, 975, 480, 1185, 670, "Classify", ["429 502 503 504,", "reset, timeout;", "idempotent or key?",
+                                                   "Retry-After,", "push-back"], "purple", title_size=20, line_size=17)
+    met = box(c, 20, 480, 230, 670, "Metrics, logs", ["attempts_total,", "retries_total,", "requests_total;",
+                                                      "a JSON line", "per attempt"], "gray", title_size=20,
+              line_size=17)
+    ins = box(c, 1335, 185, 1755, 385, "instrument", ["in flight > capacity:", "503, Retry-After: 1",
+                                                      "counts the retries it receives", "(X-Retry-Attempt > 1)",
+                                                      "one JSON line per request with its id"], "red",
+              title_size=20, line_size=17)
+    hnd = box(c, 1335, 435, 1755, 540, "GET /work, POST /orders", ["injected faults: 503, 429, 500, reset,",
+                                                                   "slow, after-commit; push-back -1"], "red",
+              title_size=20, line_size=17)
+    idem = box(c, 1335, 590, 1755, 660, "IdempotencyStore", ["Idempotency-Key: run once, replay the answer"], "red",
+               title_size=20, line_size=16)
+    c.text(1335, 670, "also GET /health, /metrics, /call (runs this client)", 16, color=QUIET)
 
-    zone(c, 1150, 135, 1780, 720, "Server: server.go (GET /work, POST /orders)", "red")
-    ins = box(c, 1180, 180, 1750, 280, "instrument", ["counts retries it receives (X-Retry-Attempt > 1)",
-                                                     "one JSON line per request with its id"], "red", line_size=15)
-    flt = box(c, 1180, 340, 1750, 460, "Load shedding and faults", ["in flight > capacity: 503, Retry-After: 1",
-                                                                   "injected: 503, 429, 500, reset, slow,",
-                                                                   "after-commit; push-back -1"],
-              "amber", line_size=15)
-    box(c, 1180, 520, 1750, 610, "IdempotencyStore", ["Idempotency-Key: run once, replay the answer"], "purple",
-        line_size=15)
-    c.text(1180, 650, "GET /health, GET /metrics (Prometheus text),", 15, color=QUIET)
-    c.text(1180, 674, "GET /call (runs this client against /work)", 15, color=QUIET)
-    c.arrow([(do.x1, 230), (ins.x0, 230)])
-    c.text_c(1125, 196, "try n", 14, color=QUIET)
-    c.arrow([(flt.x0, 400), (cls.x1, 400)], dash=True)
-    c.text_c(1125, 366, "answer", 14, color=QUIET)
+    c.arrow([(caller.x1, hdg.cy), (hdg.x0, hdg.cy)], dash=True, color=teal)
+    c.arrow([(hdg.x1, hdg.cy), (ins.x0, hdg.cy)], dash=True, color=teal)
+    c.text_c(1260, hdg.cy - 20, "copy 1, 2", 17, color=teal)
+    c.arrow([(caller.x1, do.cy), (do.x0, do.cy)])
+    c.arrow([(do.x1, do.cy), (ins.x0, do.cy)])
+    c.text_c(1260, do.cy - 20, "try n", 17, color=QUIET)
+    c.arrow([(ins.cx, ins.y1), (ins.cx, hnd.y0)])
+    c.arrow([(ins.cx, hnd.y1), (ins.cx, idem.y0)])
+    c.text(ins.cx + 12, 555, "POST with a key", 17, color=QUIET)
+    c.arrow([(1310, 620), (cls.x1, 620)], dash=True)
+    c.text_c(1260, 600, "answer", 17, color=QUIET)
+    c.arrow([(cls.x0, 575), (nxt.x1, 575)])
+    c.text_c(930, 555, "verdict", 16, color=QUIET)
+    c.arrow([(bud.x1, 575), (nxt.x0, 575)])
+    c.text_c(545, 555, "token", 16, color=QUIET)
+    c.arrow([(nxt.cx, nxt.y0), (nxt.cx, do.y1)])
+    c.text(nxt.cx + 12, 422, "sleep, then retry", 17, color=QUIET)
+    c.arrow([(400, do.y1), (400, 440), (met.cx, 440), (met.cx, met.y0)])
+    c.text(met.cx + 10, 412, "record", 17, color=QUIET)
 
     amp = g("retry_amplification")
     rows = {r["name"]: r for r in amp["rows"]}
-    Z = 750
-    zone(c, 30, Z, 1780, Z + 350, "Retry amplification across layers (retry_amplification.json, bottom service "
-                                  "down)", "amber")
-    xs = [60, 300, 600, 900, 1200]
+    Z = 790
+    zone(c, 20, Z, 1780, Z + 330, "Retry amplification across layers (retry_amplification.json, bottom service "
+                                  "down)", "gray")
+    xs = [50, 410, 800, 1190, 1595]
     names = ["User", "Service A", "Service B", "Service C", "Database"]
     kinds = ["gray", "blue", "blue", "blue", "red"]
     chips = []
     for x, n, k in zip(xs, names, kinds):
         chips.append(chip(c, x, Z + 80, n, k, size=19, h=48, pad=22, bold=True))
+    c.arrow([(735, 700), (735, Z)], dash=True, color=purple)
+    c.text(747, 735, "every service below calls the next one through this client", 17, color=purple)
     per = [1, 3, 9, 27]
     for i in range(4):
         a, b = chips[i], chips[i + 1]
         c.arrow([(a.x1, Z + 104), (b.x0, Z + 104)])
         label = "1 request" if i == 0 else f"{per[i]} calls"
-        c.text_c((a.x1 + b.x0) / 2, Z + 70, label, 17, bold=True, color=PAL["red"][0] if i == 3 else QUIET)
+        c.text_c((a.x1 + b.x0) / 2, Z + 80, label, 18, bold=True, color=red if i == 3 else QUIET)
     for i in range(1, 4):
-        c.text_c(chips[i].cx, Z + 140, "3 attempts", 15, color=QUIET)
+        c.text_c(chips[i].cx, Z + 144, "3 attempts", 17, color=QUIET)
     three = rows["3 layer(s), 3 attempts each"]
-    c.text(60, Z + 180, f"Every layer retries: {three['bottom_attempts_per_request_when_down']:.0f} calls reach the "
-                        f"database per user request, exactly when it is failing.", 18, bold=True)
-    y = Z + 220
+    c.text(50, Z + 172, f"Every layer retries: {three['bottom_attempts_per_request_when_down']:.0f} calls reach the "
+                        f"database per user request, exactly when it is failing. The fixes:", 18, bold=True)
+    y = Z + 208
     fixes = [("3 layers, retry only at the top", "retry at one layer only"),
              ("3 layers, 10% retry budget per layer", "a 10% retry budget in every layer"),
              ("3 layers, push-back when a layer gives up", "push-back: the layer that gave up says do not retry")]
     for key, label in fixes:
         r = rows[key]
-        chip(c, 60, y, f"{r['bottom_attempts_per_request_when_down']:g} calls", "green", size=16, h=30, pad=10,
-             bold=True)
-        c.text(200, y + 5, f"{label} (still {r['success_pct_when_bottom_fails_10pct']:g}% success when the "
-                           f"database fails 10% of calls)", 16)
-        y += 40
-    note(c, 1420, Z + 70, "Layers multiply: attempts ^ layers. Five layers of 3 attempts make "
-                          f"{rows['5 layer(s), 3 attempts each']['bottom_attempts_per_request_when_down']:.0f} "
-                          "calls. Retry where the failure is seen first, and let everyone above trust that "
-                          "answer.", 330, 16)
+        c.text(160, y, f"{r['bottom_attempts_per_request_when_down']:g} calls", 18, bold=True, color=PAL["green"][0],
+               anchor="r")
+        c.text(180, y, f"{label} (still {r['success_pct_when_bottom_fails_10pct']:g}% success when the "
+                       f"database fails 10% of calls)", 17)
+        y += 36
+    note(c, 1290, Z + 202, "Layers multiply: attempts ^ layers. Five layers of 3 attempts make "
+                           f"{rows['5 layer(s), 3 attempts each']['bottom_attempts_per_request_when_down']:.0f} "
+                           "calls. Retry where the failure is seen first, and let everyone above trust that "
+                           "answer.", 470, 17)
 
-    legend(c, [("gray", "caller / outside"), ("blue", "client"), ("purple", "classification / keys"),
-               ("amber", "decision / shedding"), ("green", "budget / fixes"), ("teal", "hedging"),
-               ("red", "server / failing"), ("arrow", "call"), ("dash", "answer")])
+    legend(c, [("gray", "caller, metrics"), ("blue", "client"), ("purple", "classification"),
+               ("amber", "decision"), ("green", "budget"), ("teal", "hedging"), ("red", "server side"),
+               ("arrow", "call or step"), ("dash", "answer"), ("dash-teal", "option: hedge a slow read"),
+               ("dash-purple", "used by")])
     return c
 
 

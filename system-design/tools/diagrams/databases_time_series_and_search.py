@@ -51,83 +51,113 @@ def architecture() -> Canvas:
     sim = golden(PATTERN, "load_simulation.json")
     mw = sim["metrics_workload"]
     steady = sim["metrics"][0]
-    c = Canvas(1200, "Time-series and search: two specialised stores behind one API",
+    amber = PAL["amber"][0]
+    c = Canvas(1340, "Time-series and search: two specialised stores behind one API",
                "databases/time-series-and-search/ (Python 3.12, standard library). Port 18120: POST /write, "
                "GET /query, POST /docs, GET /search, GET /metrics.")
-    agents = box(c, 30, 150, 300, 260, "Scrapers, agents", [f"{mw['series']:,} series", "every 10 s"], "gray",
-                 title_size=19, line_size=15)
-    dash = box(c, 30, 290, 300, 380, "Dashboards, alerts", ["PromQL subset"], "gray", title_size=19, line_size=15)
-    apps = box(c, 1500, 150, 1770, 260, "Applications", ["index, update,", "delete documents"], "gray",
-               title_size=19, line_size=15)
-    users = box(c, 1500, 290, 1770, 380, "Users", ["full-text search"], "gray", title_size=19, line_size=15)
-    api = box(c, 360, 150, 1440, 260, "HTTP service (one process, one lock per store)",
-              ["routes, request ids, JSON logs, Prometheus /metrics, 400 / 409 / 422 / 429 / 503 with reasons"],
-              "purple", title_size=20, line_size=15)
-    c.arrow([(agents.x1, 205), (api.x0, 205)], "/write", at=(330, 184), label_size=14)
-    c.arrow([(dash.x1, 335), (330, 335), (330, 240), (api.x0, 240)], "/query", at=(330, 300), label_size=14)
-    c.arrow([(apps.x0, 205), (api.x1, 205)], "/docs", at=(1470, 184), label_size=14)
-    c.arrow([(users.x0, 335), (1470, 335), (1470, 240), (api.x1, 240)], "/search", at=(1470, 300),
-            label_size=14)
+    agents = box(c, 20, 140, 260, 235, "Scrapers, agents", [f"{mw['series']:,} series", "every 10 s"], "gray",
+                 title_size=19, line_size=16)
+    dash = box(c, 20, 255, 260, 350, "Dashboards, alerts", ["PromQL subset"], "gray", title_size=19, line_size=16)
+    apps = box(c, 1540, 140, 1780, 235, "Applications", ["index, update,", "delete documents"], "gray",
+               title_size=19, line_size=16)
+    users = box(c, 1540, 255, 1780, 350, "Users", ["full-text search"], "gray", title_size=19, line_size=16)
+    api = box(c, 340, 140, 1460, 350, "HTTP service (one process, one lock)",
+              ["routes, request ids, JSON logs, 400 / 409 / 422 / 429 / 503 with reasons",
+               "GET /metrics: Prometheus text for both stores",
+               "every read or write first runs what is due: refreshes, block cuts, retention"],
+              "purple", title_size=21, line_size=17)
+    c.arrow([(agents.x1, 190), (api.x0, 190)])
+    c.text_c(296, 172, "/write", 17, color=QUIET)
+    c.arrow([(dash.x1, 305), (api.x0, 305)])
+    c.text_c(296, 287, "/query", 17, color=QUIET)
+    c.arrow([(apps.x0, 190), (api.x1, 190)])
+    c.text_c(1504, 172, "/docs", 17, color=QUIET)
+    c.arrow([(users.x0, 305), (api.x1, 305)])
+    c.text_c(1504, 287, "/search", 17, color=QUIET)
 
     # time-series store
-    zone(c, 30, 410, 890, 1110, f"TSDB: {mw['shards']} shards by series hash", "blue")
-    head = box(c, 60, 460, 470, 640, "Head (memory), per shard",
+    zone(c, 20, 420, 890, 1210, f"TSDB: {mw['shards']} shards by series hash", "blue")
+    lim = box(c, 45, 480, 455, 620, "Write limits",
+              ["series per metric (cardinality)", "out_of_bounds: too late",
+               "duplicate_conflict: same time, other value"], "red", title_size=19, line_size=17)
+    eng = box(c, 555, 480, 850, 630, "Query engine",
+              ["selectors, rate, increase,", "*_over_time, sum/avg/max by;", "limits checked on",
+               "the index first"], "blue", title_size=19, line_size=17)
+    head = box(c, 45, 710, 455, 880, "Head (memory), per shard",
                ["series: metric + sorted labels", "postings: label pair -> series refs",
-                "open XOR chunk, 120 samples", "out-of-order buffer, 10 min"], "blue", title_size=18, line_size=14)
-    blk = box(c, 520, 460, 860, 640, "Blocks (immutable)",
-              ["one per 2 h window,", "cut once late samples", "can no longer arrive:",
-               "chunks + its own postings"], "teal", title_size=18, line_size=14)
-    roll = box(c, 520, 690, 860, 840, "Rollups",
-               ["1m and 1h rows, written at the cut:", "count sum min max last counter",
-                "percentiles do not roll up"], "amber", title_size=18, line_size=14)
-    ret = box(c, 520, 880, 860, 1000, "Retention tiers",
-              ["raw 15 days, 1m 90 days,", "1h 2 years; a query picks", "the tier from age and step"], "amber",
-              title_size=18, line_size=14)
-    eng = box(c, 60, 690, 470, 840, "Query engine",
-              ["selectors, rate, increase, *_over_time,", "quantile_over_time, sum/avg/max by",
-               "limits checked on the index first"], "blue", title_size=18, line_size=14)
-    lim = box(c, 60, 880, 470, 1000, "Write limits",
-              ["series per metric (cardinality)", "out_of_bounds, duplicate_conflict"], "red",
-              title_size=18, line_size=14)
-    c.arrow([(head.x1, 550), (blk.x0, 550)], "cut", at=(495, 528), label_size=14)
-    c.arrow([(blk.cx, blk.y1), (blk.cx, roll.y0)])
-    c.arrow([(roll.cx, roll.y1), (roll.cx, ret.y0)])
-    c.arrow([(eng.cx, eng.y0), (eng.cx, head.y1)], dash=True)
-    c.arrow([(eng.x1, 790), (roll.x0, 790)], dash=True)
-    c.text(60, 1030, f"Steady state: {steady['ingest_points_per_s']:,} points/s, {steady['bytes_per_series']} bytes "
-                     f"a series in the head, {steady['marginal_bytes_per_point']} bytes a sample.", 15, color=QUIET)
-    c.text(60, 1058, "Memory follows series, not samples: a label with unbounded values is the outage.", 15,
+                "open XOR chunk, 120 samples", "out-of-order buffer, 10 min"], "blue", title_size=19, line_size=17)
+    blk = box(c, 555, 710, 850, 880, "Blocks (immutable)",
+              ["one per 2 h window, cut", "once late samples can no", "longer arrive: chunks and",
+               "their own postings"], "teal", title_size=19, line_size=17)
+    ret = box(c, 45, 950, 455, 1095, "Retention tiers",
+              ["raw 15 days, 1m 90 days, 1h 2 years", "a query picks the tier", "from its age and step"], "amber",
+              title_size=19, line_size=17)
+    roll = box(c, 555, 950, 850, 1095, "Rollups",
+               ["1m and 1h rows: count sum", "min max last counter;", "percentiles do not roll up"], "amber",
+               title_size=19, line_size=17)
+    c.arrow([(430, api.y1), (430, lim.y0)])
+    c.text(444, 367, "append, by jump hash of the series", 17, color=QUIET)
+    c.arrow([(800, api.y1), (800, eng.y0)])
+    c.text(814, 367, "query", 17, color=QUIET)
+    c.arrow([(200, lim.y1), (200, head.y0)])
+    c.text(214, 646, "accepted samples", 17, color=QUIET)
+    c.arrow([(head.x1, 770), (blk.x0, 770)])
+    c.text_c(502, 752, "cut", 17, color=QUIET)
+    c.arrow([(700, blk.y1), (700, roll.y0)])
+    c.text(714, 905, "at the cut", 17, color=QUIET)
+    c.arrow([(600, eng.y1), (600, 670), (430, 670), (430, head.y0)], dash=True)
+    c.arrow([(700, eng.y1), (700, blk.y0)], dash=True)
+    c.arrow([(eng.x1, 555), (871, 555), (871, 1020), (roll.x1, 1020)], dash=True)
+    c.arrow([(ret.x1, 990), (505, 990), (505, 840), (blk.x0, 840)], color=amber)
+    c.arrow([(ret.x1, 1050), (roll.x0, 1050)], color=amber)
+    c.text(45, 1116, f"Steady state: {steady['ingest_points_per_s']:,} points/s, {steady['bytes_per_series']} bytes "
+                     f"a series in the head, {steady['marginal_bytes_per_point']} bytes a sample.", 17, color=QUIET)
+    c.text(45, 1146, "Memory follows series, not samples: a label with unbounded values is the outage.", 17,
            bold=True, color=PAL["red"][0])
 
     # search store
-    zone(c, 910, 410, 1770, 1110, "Search: 4 shards, primary + replica", "green")
-    vm = box(c, 940, 460, 1330, 640, "Write path, per copy",
-             ["version map: real-time get", "translog: fsync, then 2xx",
-              "buffer: analysed, not searchable", "external version on replicas"], "green", title_size=18,
-             line_size=14)
-    seg = box(c, 1380, 460, 1740, 640, "Immutable segments",
-              ["refresh: buffer -> segment", "delete = tombstone", "tiered merge, 10 a tier",
-               "staggered replica refresh"], "teal", title_size=18, line_size=14)
-    coord = box(c, 940, 690, 1740, 840, "Coordinator: scatter, gather, merge, fetch",
-                ["analyse the query; ask one copy of every shard for its top k (BM25);",
-                 "dfs_query_then_fetch first sums term statistics so every shard scores alike;",
-                 "per-shard timeout, retry the other copy with backoff, report failed shards"],
-                "purple", title_size=18, line_size=14)
+    zone(c, 910, 420, 1780, 1210, "Search: 4 shards x 2 copies", "green")
+    c.rect(935, 480, 1320, 640, 14, PAL["green"][1], PAL["green"][0], 2.5)
+    c.text(1127, 492, "Route to a shard", 19, bold=True, anchor="m")
+    c.text(1127, 520, "hash(id) mod shards, or by tenant", 17, anchor="m")
     for i in range(4):
-        x = 960 + i * 196
-        chip(c, x, 880, f"shard {i}: p + r", "green", size=14, h=30, pad=10)
-    _lines(c, 940, 940, [
-        "Routing: hash(id) mod shards, or by tenant (one shard per tenant, partition size to spread big ones). "
+        chip(c, 962 + 175 * (i % 2), 550 + 42 * (i // 2), f"shard {i}: p + r", "green", size=17, h=34, pad=14)
+    vm = box(c, 935, 740, 1320, 890, "Primary copy: write path",
+             ["version map: real-time get", "translog: fsync, then 2xx",
+              "buffer: analysed, not searchable"], "green", title_size=19, line_size=17)
+    rep = box(c, 935, 965, 1320, 1095, "Replica copy: same write path",
+              ["ignores an older external version,", "refreshes half an interval later"], "green", title_size=19,
+              line_size=17)
+    coord = box(c, 1420, 480, 1755, 680, "Coordinator",
+                ["analyse, scatter, gather, merge, fetch", "dfs_query_then_fetch: sum the term",
+                 "statistics first, so shards score alike", "per-shard timeout, retry the other",
+                 "copy with backoff, report failed shards"],
+                "purple", title_size=19, line_size=16)
+    seg = box(c, 1420, 740, 1755, 1095, "Immutable segments",
+              ["per copy; one copy of each", "shard answers with its top k", "by BM25 score", "",
+               "refresh: buffer -> new segment", "delete = tombstone until a merge", "tiered merge, 10 a tier"], "teal",
+              title_size=19, line_size=17)
+    c.arrow([(1280, api.y1), (1280, 480)])
+    c.text(1266, 367, "index, delete", 17, color=QUIET, anchor="r")
+    c.arrow([(1440, api.y1), (1440, coord.y0)])
+    c.text(1454, 367, "search", 17, color=QUIET)
+    c.arrow([(1127, 640), (1127, vm.y0)])
+    c.text(1141, 679, "write", 17, color=QUIET)
+    for y in (815, 1030):
+        c.arrow([(vm.x1, y), (seg.x0, y)])
+        c.text_c(1370, y - 18, "refresh", 17, color=QUIET)
+    c.arrow([(1127, vm.y1), (1127, rep.y0)])
+    c.text(1141, 917, "external version", 17, color=QUIET)
+    c.arrow([(coord.cx, coord.y1), (coord.cx, seg.y0)], dash=True)
+    c.text(coord.cx + 14, 703, "top k", 17, color=QUIET)
+    _lines(c, 935, 1112, [
+        "Routing by tenant: one shard per tenant; a partition size spreads big ones. "
         "Split 4 -> 8: every document stays or moves to s + 4.",
         "Refresh is the freshness knob: 1 s means more segments and merges; 30 s means 30 s stale.",
-    ], size=15, step=22, width=800)
-    c.arrow([(vm.x1, 550), (seg.x0, 550)], "refresh", at=(1355, 528), label_size=14)
-    c.arrow([(coord.cx, coord.y1), (coord.cx, 876)])
-    c.arrow([(440, api.y1), (440, head.y0)], "append (jump hash of the series)", at=(570, 330), label_size=14)
-    c.arrow([(1300, api.y1), (1300, vm.y0)], "index (hash of id or routing)", at=(1150, 330), label_size=14)
-    legend(c, [("blue", "time-series path"), ("teal", "immutable data"), ("amber", "downsampling"),
+    ], size=17, step=27, width=820)
+    legend(c, [("blue", "time-series path"), ("teal", "immutable data"), ("amber", "downsampling, retention"),
                ("green", "search path"), ("purple", "API, coordinator"), ("red", "limits"), ("gray", "outside"),
-               ("arrow", "request"), ("dash", "read")])
+               ("arrow", "request or write"), ("dash", "read"), ("arrow-amber", "drop what is too old")])
     return c
 
 

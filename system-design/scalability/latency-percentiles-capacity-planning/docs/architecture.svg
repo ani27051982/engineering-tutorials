@@ -1,148 +1,172 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Latency percentiles: a service that measures, merges and sizes">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1384" viewBox="0 0 1800 1384" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Latency percentiles: a service that measures, merges and sizes">
 <title>Latency percentiles: a service that measures, merges and sizes</title>
-<rect x="0" y="0" width="1800" height="1110" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1384" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Latency percentiles: a service that measures, merges and sizes</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/latency-percentiles-capacity-planning/ (Python 3.12, standard library). Histograms are merged, never averaged; capacity comes from a queueing model.</text>
-<rect x="30" y="160" width="300" height="170" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="180" y="215.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Agents on each host</text>
-<text x="180" y="240.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /samples: a batch</text>
-<text x="180" y="264.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">of latencies (ms), batch_id,</text>
-<text x="180" y="288.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">timestamp, interval</text>
-<rect x="30" y="370" width="300" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="180" y="417.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dashboards, alerts</text>
-<text x="180" y="442.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /percentiles, /slo</text>
-<text x="180" y="466.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">per_host=1 to compare</text>
-<rect x="30" y="540" width="300" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="180" y="587.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Capacity planners</text>
-<text x="180" y="612.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /plan (forecast)</text>
-<text x="180" y="636.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /queueing (M/M/c)</text>
-<rect x="360" y="130" width="1080" height="730" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="378" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Latency service on :18137 (ThreadingHTTPServer, TCP_NODELAY)</text>
-<rect x="390" y="175" width="250" height="125" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="515" y="221" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
-<text x="515" y="245" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-ID echoed,</text>
-<text x="515" y="268" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one JSON log line</text>
-<rect x="670" y="175" width="290" height="125" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="815" y="221" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Validate</text>
-<text x="815" y="245" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s future limit, 10,000</text>
-<text x="815" y="268" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples, series and host caps</text>
-<rect x="990" y="175" width="250" height="125" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1115" y="221" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Batch-id dedupe</text>
-<text x="1115" y="245" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 min TTL, retry = no-op,</text>
-<text x="1115" y="268" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">other samples = 409</text>
-<rect x="1270" y="175" width="150" height="125" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1345" y="220.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard map</text>
-<text x="1345" y="244.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">BLAKE2b</text>
-<text x="1345" y="267.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ overrides</text>
-<polyline points="330,220 380,220" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="390,220 375.4,226.5 375.4,213.5" fill="#646e7d"/>
-<polyline points="640,237 660,237" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="670,237 655.4,243.5 655.4,230.5" fill="#646e7d"/>
-<polyline points="960,237 980,237" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="990,237 975.4,243.5 975.4,230.5" fill="#646e7d"/>
-<polyline points="1240,237 1260,237" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1270,237 1255.4,243.5 1255.4,230.5" fill="#646e7d"/>
-<text x="390" y="346" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">8 shards, one lock each; a series lives on one shard</text>
-<rect x="390" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="450" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 0</text>
-<text x="450" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="520" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="580" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 1</text>
-<text x="580" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="650" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="710" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 2</text>
-<text x="710" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="780" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="840" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 3</text>
-<text x="840" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="910" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="970" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 4</text>
-<text x="970" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="1040" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1100" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 5</text>
-<text x="1100" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="1170" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1230" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 6</text>
-<text x="1230" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<rect x="1300" y="365" width="120" height="85" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1360" y="402" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 7</text>
-<text x="1360" y="424" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">series</text>
-<polyline points="1345,300 1345,345 1360,345 1360,355" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1360,365 1353.5,350.4 1366.5,350.4" fill="#646e7d"/>
-<rect x="390" y="480" width="1030" height="120" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="905" y="523" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">One series = one histogram per host, each a ring of 60 aligned 10 s slots</text>
-<text x="905" y="547" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">log-linear, 2 significant digits: 1,708 counters, 13,664 bytes, error at most 0.78%, same size for 1 sample or 1 billion</text>
-<text x="905" y="570" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">late samples (older than the ring) count since start only; slots cut on event time, so hosts merge</text>
-<rect x="390" y="640" width="490" height="190" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="635" y="684" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Query path</text>
-<text x="635" y="708" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">merge histograms across hosts</text>
-<text x="635" y="731" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">and slots in the window,</text>
-<text x="635" y="754" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then read the nearest rank</text>
-<text x="635" y="777" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">(per_host=1 adds the wrong</text>
-<text x="635" y="800" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">average, as a warning)</text>
-<rect x="910" y="640" width="510" height="190" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1165" y="684" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Model endpoints</text>
-<text x="1165" y="708" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/slo: good / total from the histogram,</text>
-<text x="1165" y="731" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn rate against the budget</text>
-<text x="1165" y="754" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/plan: growth, safety, regions, N+1</text>
-<text x="1165" y="777" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/queueing: Erlang C, p99 of M/M/c</text>
-<text x="1165" y="800" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/rebalance: move series off hot shards</text>
-<polyline points="330,430 360,430 360,735 380,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="390,735 375.4,741.5 375.4,728.5" fill="#646e7d"/>
-<polyline points="330,640 345,640 345,860 1165,860 1165,840" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1165,830 1171.5,844.6 1158.5,844.6" fill="#646e7d"/>
-<rect x="655.9" y="849.5" width="88.3" height="21" rx="6" fill="#ffffff"/>
-<text x="700" y="864.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /plan</text>
-<polyline points="635,600 635,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="635,640 628.5,625.4 641.5,625.4" fill="#646e7d"/>
-<rect x="1480" y="160" width="290" height="170" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1625" y="215.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
-<text x="1625" y="240.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Prometheus text 0.0.4,</text>
-<text x="1625" y="264.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per series histogram</text>
-<text x="1625" y="288.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">buckets (le, seconds)</text>
-<rect x="1480" y="370" width="290" height="150" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1625" y="415.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Counters</text>
-<text x="1625" y="440.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples accepted, late,</text>
-<text x="1625" y="464.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">clamped, duplicate,</text>
-<text x="1625" y="488.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">batches by result</text>
-<rect x="1480" y="560" width="290" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1625" y="612.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Scrapers</text>
-<text x="1625" y="637.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">merge buckets, never</text>
-<text x="1625" y="661.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">average quantiles</text>
-<polyline points="1440,245 1470,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1480,245 1465.4,251.5 1465.4,238.5" fill="#646e7d"/>
-<polyline points="1625,520 1625,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1625,560 1618.5,545.4 1631.5,545.4" fill="#646e7d"/>
-<rect x="30" y="890" width="1740" height="140" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="48" y="918" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">What the worked examples show (golden files)</text>
-<rect x="50" y="925" width="534.6" height="40" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="317.3" y="950.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 of 4 hosts: average 225 ms, merged 502 ms, exact 503 ms</text>
-<rect x="910" y="925" width="481.4" height="40" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1150.7" y="950.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 s stall: naive p99 4.8 ms, from intended start 1,185 ms</text>
-<rect x="50" y="975" width="454" height="40" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="277" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Plan: 453 instances at 50%; naive 225 gives p99 10 s</text>
-<rect x="910" y="975" width="683.4" height="40" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1251.7" y="1000.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Hottest shard: 99% of the global tail; after rebalancing global p99 20.1 to 10.2 ms</text>
-<rect x="20" y="1046" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1076" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1059" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">request path</text>
-<rect x="327.5" y="1059" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="369.5" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">refuse</text>
-<rect x="455.8" y="1059" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="497.8" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">idempotency</text>
-<rect x="645.4" y="1059" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="687.4" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
-<rect x="767.7" y="1059" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="809.7" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">histograms</text>
-<rect x="940.4" y="1059" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="982.4" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">models and metrics</text>
-<rect x="1190.4" y="1059" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1232.4" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
-<polyline points="1328.8,1070 1364.8,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1374.8,1070 1360.2,1076.5 1360.2,1063.5" fill="#646e7d"/>
-<text x="1386.8" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1485.2,1070 1521.2,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1531.2,1070 1516.6,1076.5 1516.6,1063.5" fill="#646e7d"/>
-<text x="1543.2" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">read</text>
+<rect x="370" y="130" width="1405" height="1102" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="388" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Latency service on :18137 (ThreadingHTTPServer, TCP_NODELAY)</text>
+<rect x="395" y="175" width="175" height="1035" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="482.5" y="601.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="482.5" y="627.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
+<text x="482.5" y="651.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="482.5" y="675.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Request-ID</text>
+<text x="482.5" y="699.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">echoed on every</text>
+<text x="482.5" y="723.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">response,</text>
+<text x="482.5" y="747.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="482.5" y="771.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one JSON log line</text>
+<text x="482.5" y="795.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per request</text>
+<rect x="30" y="175" width="275" height="210" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="210" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Agents on each host</text>
+<text x="167.5" y="236" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /samples: a batch</text>
+<text x="167.5" y="260" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">of latencies (ms), batch_id,</text>
+<text x="167.5" y="284" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">timestamp, interval</text>
+<text x="167.5" y="314" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">2 s stall: p99 4.8 ms naive,</text>
+<text x="167.5" y="338" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">1,185 ms from the</text>
+<text x="167.5" y="362" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">intended start</text>
+<rect x="30" y="762" width="275" height="106" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="796" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dashboards, alerts</text>
+<text x="167.5" y="822" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /percentiles, /slo</text>
+<text x="167.5" y="846" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per_host=1 to compare</text>
+<rect x="30" y="910" width="275" height="96" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="939" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Scrapers</text>
+<text x="167.5" y="965" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">merge buckets, never</text>
+<text x="167.5" y="989" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">average quantiles</text>
+<rect x="30" y="1022" width="275" height="68" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="1049" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator</text>
+<text x="167.5" y="1075" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /rebalance</text>
+<rect x="30" y="1106" width="275" height="102" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="167.5" y="1138" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Capacity planners</text>
+<text x="167.5" y="1164" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /plan (forecast)</text>
+<text x="167.5" y="1188" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /queueing (M/M/c)</text>
+<polyline points="305,245 385,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,245 380.4,251.5 380.4,238.5" fill="#646e7d"/>
+<polyline points="305,815 385,815" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,815 380.4,821.5 380.4,808.5" fill="#646e7d"/>
+<polyline points="305,962 385,962" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,962 380.4,968.5 380.4,955.5" fill="#646e7d"/>
+<polyline points="305,1057 385,1057" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,1057 380.4,1063.5 380.4,1050.5" fill="#646e7d"/>
+<polyline points="305,1157 385,1157" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="395,1157 380.4,1163.5 380.4,1150.5" fill="#646e7d"/>
+<rect x="645" y="185" width="300" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="795" y="226" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Validate</text>
+<text x="795" y="252" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s future limit, 10,000</text>
+<text x="795" y="276" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples, series and host caps</text>
+<rect x="1040" y="185" width="260" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1170" y="226" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard map</text>
+<text x="1170" y="252" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">BLAKE2b % 8</text>
+<text x="1170" y="276" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">+ overrides</text>
+<polyline points="570,245 635,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="645,245 630.4,251.5 630.4,238.5" fill="#646e7d"/>
+<polyline points="945,245 1030,245" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1040,245 1025.4,251.5 1025.4,238.5" fill="#646e7d"/>
+<rect x="645" y="375" width="1070" height="115" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="663" y="402" font-size="18" fill="#059669" font-weight="bold" xml:space="preserve">8 shards, one lock each; a series lives on one shard</text>
+<rect x="665" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="722.5" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 0</text>
+<rect x="795.7" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="853.2" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 1</text>
+<rect x="926.4" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="983.9" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 2</text>
+<rect x="1057.1" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1114.6" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 3</text>
+<rect x="1187.8" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1245.3" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 4</text>
+<rect x="1318.5" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1376" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 5</text>
+<rect x="1449.2" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1506.7" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 6</text>
+<rect x="1579.9" y="416" width="115" height="56" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1637.4" y="449.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shard 7</text>
+<polyline points="1170,305 1170,365" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1170,375 1163.5,360.4 1176.5,360.4" fill="#646e7d"/>
+<text x="1182" y="346" font-size="17" fill="#4b5563" xml:space="preserve">the shard that owns the series</text>
+<rect x="645" y="560" width="280" height="130" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="785" y="594" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Batch-id dedupe</text>
+<text x="785" y="620" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">under the shard's lock:</text>
+<text x="785" y="644" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 min TTL, retry = no-op,</text>
+<text x="785" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">other samples = 409</text>
+<polyline points="785,490 785,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="785,560 778.5,545.4 791.5,545.4" fill="#646e7d"/>
+<text x="797" y="530" font-size="17" fill="#4b5563" xml:space="preserve">batch</text>
+<rect x="1000" y="560" width="715" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1357.5" y="594" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Series: a histogram per host, each a ring of 60 aligned 10 s slots</text>
+<text x="1357.5" y="620" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log-linear, 2 significant digits: 1,708 counters, 13,664 bytes, error at most 0.78%,</text>
+<text x="1357.5" y="644" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same size for 1 sample or 1 billion. Late samples (older than the ring) count since</text>
+<text x="1357.5" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">start only; slots are cut on event time, so hosts merge</text>
+<polyline points="925,625 990,625" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1000,625 985.4,631.5 985.4,618.5" fill="#646e7d"/>
+<text x="962" y="611.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new</text>
+<rect x="645" y="755" width="410" height="172" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="850" y="783" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Query path, /percentiles and /slo</text>
+<text x="850" y="809" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">merge hosts and slots, read the nearest rank</text>
+<text x="850" y="833" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">per_host=1 adds the wrong average, to warn</text>
+<text x="850" y="857" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/slo: good / total, burn rate for the budget</text>
+<text x="850" y="887" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">4 hosts, p99: average 225 ms,</text>
+<text x="850" y="911" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">merged 502 ms, exact 503 ms</text>
+<rect x="1095" y="755" width="290" height="172" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1240" y="786" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="1240" y="812" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Prometheus text 0.0.4, buckets</text>
+<text x="1240" y="836" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(le, seconds) per series;</text>
+<text x="1240" y="860" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples accepted, late,</text>
+<text x="1240" y="884" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">clamped, duplicate;</text>
+<text x="1240" y="908" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">batches by result</text>
+<rect x="1425" y="755" width="290" height="172" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1570" y="795" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">/rebalance</text>
+<text x="1570" y="821" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">move series off hot shards</text>
+<text x="1570" y="851" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">hottest shard: 99% of the</text>
+<text x="1570" y="875" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">global tail; global p99</text>
+<text x="1570" y="899" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">20.1 to 10.2 ms after</text>
+<polyline points="570,815 635,815" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="645,815 630.4,821.5 630.4,808.5" fill="#646e7d"/>
+<polyline points="1027,690 1027,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1027,755 1020.5,740.4 1033.5,740.4" fill="#646e7d"/>
+<text x="1039" y="728" font-size="17" fill="#4b5563" xml:space="preserve">merge</text>
+<polyline points="1240,690 1240,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1240,755 1233.5,740.4 1246.5,740.4" fill="#646e7d"/>
+<text x="1252" y="728" font-size="17" fill="#4b5563" xml:space="preserve">buckets</text>
+<polyline points="1570,690 1570,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1570,755 1563.5,740.4 1576.5,740.4" fill="#646e7d"/>
+<text x="1582" y="728" font-size="17" fill="#4b5563" xml:space="preserve">rates</text>
+<polyline points="570,962 1240,962 1240,937" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1240,927 1246.5,941.6 1233.5,941.6" fill="#646e7d"/>
+<text x="660" y="986" font-size="17" fill="#4b5563" xml:space="preserve">GET /metrics, counters</text>
+<polyline points="570,1057 1570,1057 1570,937" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1570,927 1576.5,941.6 1563.5,941.6" fill="#646e7d"/>
+<text x="660" y="1046" font-size="17" fill="#4b5563" xml:space="preserve">POST /rebalance</text>
+<polyline points="1715,830 1745,830 1745,245 1310,245" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1300,245 1314.6,238.5 1314.6,251.5" fill="#7c3aed"/>
+<text x="1330" y="234" font-size="17" fill="#7c3aed" xml:space="preserve">write the moved series' overrides</text>
+<rect x="645" y="1104" width="1070" height="106" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1180" y="1135" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Plan and queueing models (capacity.py, queueing.py)</text>
+<text x="1180" y="1161" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">/plan: growth, safety, regions, N+1        /queueing: Erlang C, p99 of M/M/c</text>
+<text x="1180" y="1191" font-size="16" fill="#2563eb" font-weight="bold" text-anchor="middle" xml:space="preserve">plan: 453 instances at 50%; naive 225 gives p99 10 s</text>
+<polyline points="570,1157 635,1157" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="645,1157 630.4,1163.5 630.4,1150.5" fill="#646e7d"/>
+<text x="40" y="1262" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">Bold blue lines are what the worked examples show, read from the golden files.</text>
+<rect x="20" y="1286" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1316" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1299" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">service, HTTP</text>
+<rect x="334.5" y="1299" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="376.5" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">refuse</text>
+<rect x="462.8" y="1299" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="504.8" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">idempotency</text>
+<rect x="652.3" y="1299" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="694.3" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">shard</text>
+<rect x="774.7" y="1299" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="816.7" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">histograms</text>
+<rect x="947.3" y="1299" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="989.3" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">routing, models, metrics</text>
+<rect x="1239.2" y="1299" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1281.2" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">caller</text>
+<polyline points="1360.7,1310 1396.7,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1406.7,1310 1392,1316.5 1392,1303.5" fill="#646e7d"/>
+<text x="1418.7" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1517.1,1310 1553.1,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1563.1,1310 1548.5,1316.5 1548.5,1303.5" fill="#646e7d"/>
+<text x="1575.1" y="1316" font-size="18" fill="#4b5563" xml:space="preserve">read</text>
+<polyline points="140.5,1344 176.5,1344" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1344 171.9,1350.5 171.9,1337.5" fill="#7c3aed"/>
+<text x="198.5" y="1350" font-size="18" fill="#4b5563" xml:space="preserve">changes the shard map</text>
 </svg>

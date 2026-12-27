@@ -1,147 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Dead-letter queues: an order pipeline that survives production">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1480" viewBox="0 0 1800 1480" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Dead-letter queues: an order pipeline that survives production">
 <title>Dead-letter queues: an order pipeline that survives production</title>
-<rect x="0" y="0" width="1800" height="1180" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1480" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Dead-letter queues: an order pipeline that survives production</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">messaging/dead-letter-queues/ (Node.js 22, standard library). Classify every failure, route each kind its own way, keep per-key order, replay safely.</text>
-<rect x="30" y="170" width="270" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="165" y="218" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Producers</text>
-<text x="165" y="243" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">order service,</text>
-<text x="165" y="267" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders</text>
-<rect x="330" y="140" width="370" height="380" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="348" y="166" font-size="17" fill="#2563eb" font-weight="bold" xml:space="preserve">orders topic (key = order id)</text>
-<rect x="355" y="185" width="320" height="50" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="515" y="215.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 0</text>
-<rect x="355" y="247" width="320" height="50" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="515" y="277.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 1</text>
-<rect x="355" y="309" width="320" height="50" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="515" y="339.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 2</text>
-<rect x="355" y="371" width="320" height="50" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="515" y="401.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">... partition 7</text>
-<text x="355" y="454" font-size="15" fill="#4b5563" xml:space="preserve">one worker per partition,</text>
-<text x="355" y="477" font-size="15" fill="#4b5563" xml:space="preserve">one record at a time, in order</text>
-<rect x="730" y="140" width="560" height="380" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
-<text x="748" y="166" font-size="17" fill="#7c3aed" font-weight="bold" xml:space="preserve">Processor (pipeline.js)</text>
-<rect x="755" y="185" width="510" height="115" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1010" y="225.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">validate, call, classify the error</text>
-<text x="1010" y="249.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">SchemaError: poison  |  503, timeout: transient</text>
-<text x="1010" y="272.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">OUT_OF_STOCK: semantic  |  TypeError: unknown</text>
-<rect x="755" y="320" width="510" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1010" y="352.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hold table + parking lot (in the broker)</text>
-<text x="1010" y="376.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">key held while its head retries or is dead-lettered;</text>
-<text x="1010" y="399.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">later events of that key wait, released in order</text>
-<rect x="755" y="440" width="510" height="65" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="1010" y="477.5" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gate: admin pause, storm breaker, downstream breaker</text>
-<rect x="1330" y="170" width="440" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1550" y="218" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fulfilment service (fake)</text>
-<text x="1550" y="242" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent by idempotency key;</text>
-<text x="1550" y="265" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">503 / slow / out of stock</text>
-<rect x="1330" y="330" width="440" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1550" y="363" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.rejected</text>
-<text x="1550" y="387" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">business outcome: no retry,</text>
-<text x="1550" y="410" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the order service is told</text>
-<rect x="1330" y="450" width="440" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1550" y="489" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics, JSON logs</text>
-<text x="1550" y="513" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">DLQ depth, oldest age, redrive rate</text>
-<rect x="30" y="560" width="1260" height="200" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="48" y="586" font-size="17" fill="#d97706" font-weight="bold" xml:space="preserve">Retry tiers: separate topics, consumed after not-before (5 s, 1 m, 10 m)</text>
-<rect x="60" y="610" width="260" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="190" y="647.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.5s</text>
-<text x="190" y="671.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+5 s</text>
-<text x="190" y="694.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
-<rect x="360" y="610" width="260" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="490" y="647.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.1m</text>
-<text x="490" y="671.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+60 s</text>
-<text x="490" y="694.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
-<rect x="660" y="610" width="260" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="790" y="647.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.10m</text>
-<text x="790" y="671.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">+600 s</text>
-<text x="790" y="694.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
-<text x="975" y="620" font-size="15" fill="#4b5563" xml:space="preserve">A failed record moves out at once:</text>
-<text x="975" y="642" font-size="15" fill="#4b5563" xml:space="preserve">the partition is never blocked.</text>
-<text x="975" y="670" font-size="15" fill="#4b5563" xml:space="preserve">Its later events park behind it,</text>
-<text x="975" y="692" font-size="15" fill="#4b5563" xml:space="preserve">so per-key order holds. Each tier</text>
-<text x="975" y="714" font-size="15" fill="#4b5563" xml:space="preserve">is read by the same processor.</text>
-<rect x="30" y="790" width="1260" height="300" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
-<text x="48" y="816" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">orders.dlq (keyed like the source)</text>
-<rect x="60" y="840" width="580" height="220" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="350" y="898.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DLQ envelope</text>
-<text x="350" y="922.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">payload, headers (request id, idempotency key)</text>
-<text x="350" y="945.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">error kind, class, message, stack hash</text>
-<text x="350" y="968.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">attempt history: where, when, what</text>
-<text x="350" y="991.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">first / last failure, source partition + offset</text>
-<text x="350" y="1014.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">status: open, replaying, replayed, discarded</text>
-<rect x="680" y="840" width="580" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="970" y="882.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Redrive job (consumer group over orders.dlq)</text>
-<text x="970" y="905.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">filter (kind, class, stack hash, key), named fix,</text>
-<text x="970" y="928.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">dry run, token bucket rate, dedupe by key</text>
-<rect x="680" y="985" width="580" height="75" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="970" y="1028" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.redrive -&gt; processor (same headers)</text>
-<rect x="1330" y="570" width="440" height="330" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="1348" y="596" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">Limits and alarms</text>
-<text x="1355" y="629" font-size="15" fill="#4b5563" xml:space="preserve">Retention: 14 days, then expired (counted).</text>
-<text x="1355" y="651" font-size="15" fill="#4b5563" xml:space="preserve">Size limit: oldest open entry evicted (data loss:</text>
-<text x="1355" y="673" font-size="15" fill="#4b5563" xml:space="preserve">alert on any eviction).</text>
-<text x="1355" y="695" font-size="15" fill="#4b5563" xml:space="preserve">Storm alert: DLQ ratio over 10 s above max(1%,</text>
-<text x="1355" y="717" font-size="15" fill="#4b5563" xml:space="preserve">10x the learned baseline).</text>
-<text x="1355" y="739" font-size="15" fill="#4b5563" xml:space="preserve">Storm breaker: counts bugs and transient dead</text>
-<text x="1355" y="761" font-size="15" fill="#4b5563" xml:space="preserve">letters only, so a burst of poison never stops good</text>
-<text x="1355" y="783" font-size="15" fill="#4b5563" xml:space="preserve">data. Paused messages wait in the log.</text>
-<text x="1355" y="805" font-size="15" fill="#4b5563" xml:space="preserve">Downstream breaker: pauses when half the calls</text>
-<text x="1355" y="827" font-size="15" fill="#4b5563" xml:space="preserve">fail.</text>
-<rect x="1330" y="930" width="440" height="160" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1550" y="981" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API (X-Admin-Token)</text>
-<text x="1550" y="1005" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /dlq, /dlq/summary, /dlq/{id}</text>
-<text x="1550" y="1028" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/redrive, .../discard</text>
-<text x="1550" y="1051" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/consumers/pause</text>
-<polyline points="300,235 345,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="355,235 340.4,241.5 340.4,228.5" fill="#646e7d"/>
-<rect x="286.9" y="203" width="66.2" height="22" rx="6" fill="#ffffff"/>
-<text x="320" y="219" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">publish</text>
-<polyline points="675,210 745,210" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="755,210 740.4,216.5 740.4,203.5" fill="#646e7d"/>
-<polyline points="1265,235 1320,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1330,235 1315.4,241.5 1315.4,228.5" fill="#646e7d"/>
-<rect x="1279.1" y="203" width="37.8" height="22" rx="6" fill="#ffffff"/>
-<text x="1298" y="219" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">call</text>
-<polyline points="1265,280 1300,280 1300,380 1320,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1330,380 1315.4,386.5 1315.4,373.5" fill="#646e7d"/>
-<polyline points="745,520 745,540 40,540 40,665 50,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="60,665 45.4,671.5 45.4,658.5" fill="#646e7d"/>
-<rect x="343.7" y="529" width="152.6" height="22" rx="6" fill="#ffffff"/>
-<text x="420" y="545" font-size="15" fill="#d97706" text-anchor="middle" xml:space="preserve">transient: next tier</text>
-<polyline points="320,665 350,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="360,665 345.4,671.5 345.4,658.5" fill="#646e7d"/>
-<polyline points="620,665 650,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="660,665 645.4,671.5 645.4,658.5" fill="#646e7d"/>
-<polyline points="790,720 790,775 500,775 500,830" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="500,840 493.5,825.4 506.5,825.4" fill="#646e7d"/>
-<rect x="560" y="764" width="170" height="22" rx="6" fill="#ffffff"/>
-<text x="645" y="780" font-size="15" fill="#dc2626" text-anchor="middle" xml:space="preserve">tiers exhausted: DLQ</text>
-<text x="520" y="823" font-size="15" fill="#dc2626" xml:space="preserve">poison and bugs come here at once, without a retry</text>
-<polyline points="640,900 670,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="680,900 665.4,906.5 665.4,893.5" fill="#646e7d"/>
-<polyline points="970,960 970,975" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="970,985 963.5,970.4 976.5,970.4" fill="#646e7d"/>
-<polyline points="1260,1022 1300,1022 1300,470 1275,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1265,470 1279.6,463.5 1279.6,476.5" fill="#646e7d"/>
-<rect x="20" y="1116" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1146" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1129" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">log</text>
-<rect x="239.9" y="1129" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="281.9" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">processing / redrive</text>
-<rect x="490.1" y="1129" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="532.1" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">retry, parking</text>
-<rect x="684.8" y="1129" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="726.8" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">DLQ, breakers</text>
-<rect x="884.5" y="1129" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="926.5" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">business outcome</text>
-<rect x="1119.7" y="1129" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1161.7" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">downstream, metrics</text>
-<polyline points="1382.1,1140 1418.1,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1428.1,1140 1413.5,1146.5 1413.5,1133.5" fill="#646e7d"/>
-<text x="1440.1" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">flow</text>
-<polyline points="1507.2,1140 1543.2,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1553.2,1140 1538.6,1146.5 1538.6,1133.5" fill="#646e7d"/>
-<text x="1565.2" y="1146" font-size="18" fill="#4b5563" xml:space="preserve">on failure</text>
+<rect x="30" y="200" width="230" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="249" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Producers</text>
+<text x="145" y="275" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">order service</text>
+<rect x="30" y="420" width="230" height="910" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="449" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
+<text x="145" y="629.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator calls</text>
+<text x="145" y="817.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Observe</text>
+<text x="145" y="1185.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dead letters</text>
+<text x="145" y="475.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders</text>
+<text x="145" y="501.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /orders/{id}</text>
+<text x="145" y="655.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">/admin/consumers/</text>
+<text x="145" y="679.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">pause, resume</text>
+<text x="145" y="729.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">all of /admin needs</text>
+<text x="145" y="753.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Admin-Token</text>
+<text x="145" y="845.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /health</text>
+<text x="145" y="871.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics</text>
+<text x="145" y="897.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">one JSON log line</text>
+<text x="145" y="921.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">per request</text>
+<text x="145" y="1215.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/redrive</text>
+<text x="145" y="1239.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">filter, fix, rate</text>
+<text x="145" y="1289.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /dlq, /summary</text>
+<text x="145" y="1313.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">/{id}, .../discard</text>
+<polyline points="145,310 145,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="145,420 138.5,405.4 151.5,405.4" fill="#646e7d"/>
+<text x="157" y="370" font-size="17" fill="#4b5563" xml:space="preserve">POST /orders</text>
+<rect x="345" y="140" width="255" height="500" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="363" y="167" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">orders topic</text>
+<text x="363" y="191" font-size="16" fill="#4b5563" xml:space="preserve">key = order id</text>
+<rect x="365" y="214" width="215" height="54" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="472.5" y="246.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 0</text>
+<rect x="365" y="286" width="215" height="54" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="472.5" y="318.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 1</text>
+<rect x="365" y="358" width="215" height="54" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="472.5" y="390.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">partition 2</text>
+<rect x="365" y="430" width="215" height="54" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="472.5" y="462.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">... partition 7</text>
+<text x="365" y="535" font-size="16" fill="#4b5563" xml:space="preserve">one worker per partition,</text>
+<text x="365" y="560" font-size="16" fill="#4b5563" xml:space="preserve">one record at a time,</text>
+<text x="365" y="585" font-size="16" fill="#4b5563" xml:space="preserve">in order</text>
+<rect x="690" y="140" width="715" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="708" y="167" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">Processor (pipeline.js)</text>
+<rect x="712" y="184" width="273" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="848.5" y="222" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hold table, parking lot</text>
+<text x="848.5" y="247" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in the broker: a key is held</text>
+<text x="848.5" y="271" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">while its head retries or is</text>
+<text x="848.5" y="295" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dead-lettered; its later</text>
+<text x="848.5" y="319" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">events wait, in order</text>
+<rect x="712" y="384" width="273" height="236" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="848.5" y="424" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gate before each record</text>
+<text x="848.5" y="449" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admin pause</text>
+<text x="848.5" y="473" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">storm breaker: bugs and</text>
+<text x="848.5" y="497" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">transient dead letters only,</text>
+<text x="848.5" y="521" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a burst of poison never</text>
+<text x="848.5" y="545" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stops good data</text>
+<text x="848.5" y="569" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">downstream breaker:</text>
+<text x="848.5" y="593" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">half the calls fail</text>
+<rect x="1125" y="184" width="260" height="436" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1255" y="264" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Validate, call, classify</text>
+<text x="1255" y="289" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1255" y="313" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">SchemaError:</text>
+<text x="1255" y="337" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">poison</text>
+<text x="1255" y="361" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1255" y="385" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">503, timeout:</text>
+<text x="1255" y="409" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">transient</text>
+<text x="1255" y="433" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1255" y="457" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">OUT_OF_STOCK:</text>
+<text x="1255" y="481" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">semantic</text>
+<text x="1255" y="505" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1255" y="529" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">TypeError:</text>
+<text x="1255" y="553" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">unknown (a bug)</text>
+<polyline points="260,470 335,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="345,470 330.4,476.5 330.4,463.5" fill="#646e7d"/>
+<text x="302" y="457.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">publish</text>
+<polyline points="600,450 702,450" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="712,450 697.4,456.5 697.4,443.5" fill="#646e7d"/>
+<text x="645" y="437.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">read</text>
+<polyline points="985,430 1115,430" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1125,430 1110.4,436.5 1110.4,423.5" fill="#646e7d"/>
+<text x="1055" y="417.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">if open</text>
+<polyline points="1125,560 995,560" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="985,560 999.6,553.5 999.6,566.5" fill="#7c3aed"/>
+<text x="1055" y="547.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">outcomes</text>
+<polyline points="1125,230 995,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="985,230 999.6,223.5 999.6,236.5" fill="#646e7d"/>
+<text x="1055" y="217.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">hold, park</text>
+<polyline points="985,310 1115,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1125,310 1110.4,316.5 1110.4,303.5" fill="#646e7d"/>
+<text x="1055" y="297.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">release</text>
+<rect x="1510" y="184" width="260" height="130" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1640" y="219" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Fulfilment service</text>
+<text x="1640" y="244" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a fake: 503, slow, no stock;</text>
+<text x="1640" y="268" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotent by</text>
+<text x="1640" y="292" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key</text>
+<rect x="1510" y="346" width="260" height="124" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1640" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.rejected</text>
+<text x="1640" y="403" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">business outcome:</text>
+<text x="1640" y="427" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">no retry, the order</text>
+<text x="1640" y="451" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">service is told</text>
+<rect x="1510" y="502" width="260" height="118" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1640" y="543" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">/metrics, JSON logs</text>
+<text x="1640" y="568" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">DLQ depth, oldest age,</text>
+<text x="1640" y="592" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">redrive rate</text>
+<polyline points="1385,250 1500,250" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1510,250 1495.4,256.5 1495.4,243.5" fill="#646e7d"/>
+<text x="1457" y="237.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">call</text>
+<polyline points="1385,410 1500,410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1510,410 1495.4,416.5 1495.4,403.5" fill="#646e7d"/>
+<text x="1457" y="397.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">semantic</text>
+<polyline points="1385,560 1500,560" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1510,560 1495.4,566.5 1495.4,553.5" fill="#059669"/>
+<text x="1457" y="547.5" font-size="17" fill="#059669" text-anchor="middle" xml:space="preserve">counts</text>
+<rect x="430" y="740" width="975" height="210" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="448" y="767" font-size="18" fill="#d97706" font-weight="bold" xml:space="preserve">Retry tiers: separate topics, read after not-before (5 s, 1 m, 10 m)</text>
+<rect x="450" y="782" width="255" height="96" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="577.5" y="812" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.5s</text>
+<text x="577.5" y="837" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">+5 s</text>
+<text x="577.5" y="861" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
+<rect x="790" y="782" width="255" height="96" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="917.5" y="812" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.1m</text>
+<text x="917.5" y="837" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">+60 s</text>
+<text x="917.5" y="861" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
+<rect x="1130" y="782" width="255" height="96" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1257.5" y="812" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.retry.10m</text>
+<text x="1257.5" y="837" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">+600 s</text>
+<text x="1257.5" y="861" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same key, same partition</text>
+<polyline points="705,838 780,838" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="790,838 775.4,844.5 775.4,831.5" fill="#646e7d"/>
+<text x="747.5" y="825.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">fails</text>
+<polyline points="1045,838 1120,838" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1130,838 1115.4,844.5 1115.4,831.5" fill="#646e7d"/>
+<text x="1087.5" y="825.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">fails</text>
+<text x="450" y="911" font-size="16" fill="#4b5563" xml:space="preserve">A failed record moves out at once, so the partition is never blocked; later events of its key</text>
+<text x="450" y="935" font-size="16" fill="#4b5563" xml:space="preserve">park behind it, so per-key order holds. The same processor reads each tier.</text>
+<polyline points="1200,620 1200,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1200,740 1193.5,725.4 1206.5,725.4" fill="#646e7d"/>
+<text x="1188" y="696" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">transient: next tier</text>
+<polyline points="930,740 930,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930,620 936.5,634.6 923.5,634.6" fill="#646e7d"/>
+<text x="918" y="716" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">retry</text>
+<rect x="345" y="1040" width="1060" height="290" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
+<text x="405" y="1067" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">orders.dlq (keyed like the source)</text>
+<rect x="965" y="1080" width="420" height="230" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1175" y="1117" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DLQ envelope</text>
+<text x="1175" y="1142" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">payload, headers</text>
+<text x="1175" y="1166" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(request id, idempotency key)</text>
+<text x="1175" y="1190" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">error kind, class, message, stack hash</text>
+<text x="1175" y="1214" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">attempt history: where, when, what</text>
+<text x="1175" y="1238" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">first / last failure</text>
+<text x="1175" y="1262" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">source partition + offset</text>
+<text x="1175" y="1286" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">status: open, replaying, replayed, discarded</text>
+<rect x="365" y="1080" width="485" height="50" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="607.5" y="1111" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.redrive (same headers)</text>
+<rect x="365" y="1175" width="485" height="95" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="607.5" y="1204.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Redrive job (group over orders.dlq)</text>
+<text x="607.5" y="1229.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">filter (kind, class, stack hash, key), named fix,</text>
+<text x="607.5" y="1253.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dry run, token bucket rate, dedupe by key</text>
+<polyline points="1320,878 1320,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1320,1080 1313.5,1065.4 1326.5,1065.4" fill="#646e7d"/>
+<text x="1308" y="1004" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">all tiers failed</text>
+<polyline points="1345,620 1345,690 1457,690 1457,1190 1395,1190" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1385,1190 1399.6,1183.5 1399.6,1196.5" fill="#646e7d"/>
+<text x="1445" y="992" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">poison, bug:</text>
+<text x="1445" y="1016" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">at once</text>
+<polyline points="965,1222 860,1222" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="850,1222 864.6,1215.5 864.6,1228.5" fill="#646e7d"/>
+<text x="907" y="1209.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">entries</text>
+<polyline points="607,1175 607,1140" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="607,1130 613.5,1144.6 600.5,1144.6" fill="#646e7d"/>
+<text x="619" y="1158" font-size="17" fill="#4b5563" xml:space="preserve">replay</text>
+<polyline points="387,1080 387,690 800,690 800,630" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="800,620 806.5,634.6 793.5,634.6" fill="#646e7d"/>
+<text x="590" y="713.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">redriven records</text>
+<polyline points="260,662 740,662 740,630" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="740,620 746.5,634.6 733.5,634.6" fill="#7c3aed"/>
+<text x="302" y="649.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">pause</text>
+<polyline points="260,1222 355,1222" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="365,1222 350.4,1228.5 350.4,1215.5" fill="#7c3aed"/>
+<text x="302" y="1209.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">start</text>
+<polyline points="260,1296 955,1296" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="965,1296 950.4,1302.5 950.4,1289.5" fill="#7c3aed"/>
+<rect x="547" y="1283.5" width="146.1" height="25" rx="6" fill="#ffffff"/>
+<text x="620" y="1301.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">inspect, discard</text>
+<rect x="1510" y="740" width="260" height="590" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1528" y="767" font-size="18" fill="#6b7280" font-weight="bold" xml:space="preserve">Limits and alarms</text>
+<polyline points="1640,620 1640,730" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1640,740 1633.5,725.4 1646.5,725.4" fill="#059669"/>
+<text x="1652" y="686" font-size="17" fill="#059669" xml:space="preserve">alert on</text>
+<text x="1526" y="805" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">Storm alert</text>
+<text x="1526" y="831" font-size="16" fill="#4b5563" xml:space="preserve">DLQ ratio over 10 s above</text>
+<text x="1526" y="857" font-size="16" fill="#4b5563" xml:space="preserve">max(1%, 10x the learned</text>
+<text x="1526" y="883" font-size="16" fill="#4b5563" xml:space="preserve">baseline).</text>
+<text x="1526" y="935" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">While paused</text>
+<text x="1526" y="961" font-size="16" fill="#4b5563" xml:space="preserve">messages wait in the log,</text>
+<text x="1526" y="987" font-size="16" fill="#4b5563" xml:space="preserve">not in the DLQ.</text>
+<text x="1526" y="1039" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">Retention</text>
+<text x="1526" y="1065" font-size="16" fill="#4b5563" xml:space="preserve">14 days, then expired</text>
+<text x="1526" y="1091" font-size="16" fill="#4b5563" xml:space="preserve">(counted).</text>
+<text x="1526" y="1143" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">Size limit</text>
+<text x="1526" y="1169" font-size="16" fill="#4b5563" xml:space="preserve">oldest open entry evicted:</text>
+<text x="1526" y="1195" font-size="16" fill="#4b5563" xml:space="preserve">data loss, so alert on any</text>
+<text x="1526" y="1221" font-size="16" fill="#4b5563" xml:space="preserve">eviction.</text>
+<polyline points="1510,1270 1395,1270" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1385,1270 1399.6,1263.5 1399.6,1276.5" fill="#7c3aed"/>
+<text x="1457" y="1257.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">applies to</text>
+<rect x="20" y="1382" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1412" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1395" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">topic</text>
+<rect x="256.9" y="1395" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="298.9" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">processing, redrive</text>
+<rect x="501" y="1395" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="543" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">retry, parking</text>
+<rect x="695.7" y="1395" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="737.7" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">DLQ, breakers</text>
+<rect x="895.4" y="1395" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="937.4" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">business outcome</text>
+<rect x="1130.6" y="1395" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1172.6" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">downstream</text>
+<rect x="1314.2" y="1395" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1356.2" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">producer, API, metrics</text>
+<polyline points="1585.6,1406 1621.6,1406" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1631.6,1406 1617,1412.5 1617,1399.5" fill="#646e7d"/>
+<text x="1643.6" y="1412" font-size="18" fill="#4b5563" xml:space="preserve">records</text>
+<polyline points="140.5,1440 176.5,1440" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,1440 171.9,1446.5 171.9,1433.5" fill="#646e7d"/>
+<text x="198.5" y="1446" font-size="18" fill="#4b5563" xml:space="preserve">on failure</text>
+<polyline points="313.5,1440 349.5,1440" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="359.5,1440 344.9,1446.5 344.9,1433.5" fill="#7c3aed"/>
+<text x="371.5" y="1446" font-size="18" fill="#4b5563" xml:space="preserve">operator call</text>
+<polyline points="515.6,1440 551.6,1440" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="561.6,1440 547,1446.5 547,1433.5" fill="#7c3aed"/>
+<text x="573.6" y="1446" font-size="18" fill="#4b5563" xml:space="preserve">rule or signal</text>
+<polyline points="721.5,1440 757.5,1440" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="767.5,1440 752.9,1446.5 752.9,1433.5" fill="#059669"/>
+<text x="779.5" y="1446" font-size="18" fill="#4b5563" xml:space="preserve">counters and alerts</text>
 </svg>

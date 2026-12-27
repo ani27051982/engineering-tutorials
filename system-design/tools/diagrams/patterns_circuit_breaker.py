@@ -9,7 +9,7 @@ virtual-clock load tests).
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "patterns/circuit-breaker"
 
@@ -37,50 +37,55 @@ def _bar(c: Canvas, x, y, w, h, kind, label, size=15):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(960, "Circuit breaker: one product API instance and its dependency",
+    c = Canvas(1075, "Circuit breaker: one product API instance and its dependency",
                "patterns/circuit-breaker/ (Go, standard library). Each client instance has its own breakers; "
                "the load balancer ejects bad hosts.")
-    cl = box(c, 30, 300, 250, 430, "Callers", ["web, mobile,", "other services"], "gray")
-    zone(c, 300, 140, 1320, 860, "Product API instance (service.go), one of N", "blue")
-    hd = box(c, 330, 190, 790, 300, "HTTP handler", ["GET /price, /stock, /recommendations", "request id, one JSON log line"], "blue")
-    fb = box(c, 840, 190, 1290, 300, "Fallback chain (fallback.go)", ["cache (max 5 min stale) -> degraded", "-> default -> error"],
-             "amber")
-    ca = box(c, 330, 360, 1290, 460, "Caller (retry.go): retry loop outside, retry budget 10%",
+    red = PAL["red"][0]
+    cl = box(c, 20, 185, 230, 300, "Callers", ["web, mobile,", "other services"], "gray")
+    zone(c, 310, 130, 1300, 945, "Product API instance (service.go), one of N", "blue")
+    hd = box(c, 335, 185, 765, 300, "HTTP handler", ["GET /price, /stock, /recommendations", "request id, one JSON log line"], "blue")
+    fb = box(c, 845, 185, 1275, 300, "Fallback chain (fallback.go)", ["cache (max 5 min stale) -> degraded", "-> default -> error"],
+             "purple")
+    ca = box(c, 335, 370, 1275, 475, "Caller (retry.go): retry loop outside, retry budget 10%",
              ["for each attempt: breaker.Acquire -> call with per-attempt timeout -> permit.Done(err)"], "purple")
-    zone(c, 330, 510, 1290, 690, "Breaker group (group.go): one breaker per host + method + route template", "teal", size=18)
-    keys = [("GET /price/{sku}", "open"), ("GET /stock/{sku}", "closed"), ("GET /recs/{user}", "half_open")]
-    kb = []
-    for i, (k, st) in enumerate(keys):
-        x0 = 355 + i * 312
-        kb.append(box(c, x0, 555, x0 + 290, 670, k, [st.replace("_", "-"), "window + thresholds"], STATE_KIND[st],
-                      title_size=18, line_size=16))
-    mt = box(c, 330, 730, 790, 830, "GET /metrics, GET /breakers", ["state gauges, calls, transitions, p50/p95/p99"],
-             "green", title_size=19, line_size=16)
-    ck = box(c, 840, 730, 1290, 830, "Clock (clock.go)", ["wall clock in production,", "manual clock in tests and sim"],
-             "gray", title_size=19, line_size=16)
-    zone(c, 1370, 140, 1780, 860, "Dependency (fake: downstream.go)", "gray")
-    lb = box(c, 1395, 190, 1755, 330, "Load balancer / sidecar", ["outlier ejection (outlier.go):", "5 x 5xx -> out 30 s x n"],
-             "red", title_size=19, line_size=16)
-    hosts = []
-    for i, (name, kind, note) in enumerate([("host-1", "blue", "healthy"), ("host-2", "blue", "healthy"),
-                                            ("host-3", "red", "ejected")]):
-        y0 = 420 + i * 130
-        hosts.append(box(c, 1430, y0, 1720, y0 + 100, name, [note], kind, title_size=18, line_size=16))
+    zone(c, 335, 550, 1275, 745, "Breaker group (group.go): one breaker per host + method + route template", "teal", size=18)
+    keys = [("GET /stock/{sku}", "closed"), ("GET /recs/{user}", "half_open"), ("GET /price/{sku}", "open")]
+    kb = [box(c, x0, 595, x0 + 280, 720, k, [st.replace("_", "-"), "window + thresholds"], STATE_KIND[st],
+              title_size=19, line_size=17) for x0, (k, st) in zip((360, 665, 970), keys)]
+    mt = box(c, 335, 820, 765, 920, "GET /metrics, GET /breakers", ["state gauges, calls, transitions,", "p50/p95/p99"],
+             "gray", title_size=19, line_size=17)
+    ck = box(c, 845, 820, 1275, 920, "Clock (clock.go)", ["wall clock in production,", "manual clock in tests and the simulation"],
+             "gray", title_size=19, line_size=17)
+    zone(c, 1400, 310, 1780, 945, "Dependency (downstream.go)", "gray")
+    lb = box(c, 1425, 365, 1755, 480, "Load balancer / sidecar", ["outlier ejection (outlier.go):", "5 x 5xx -> out 30 s x n"],
+             "teal", title_size=19, line_size=17)
+    hosts = [box(c, 1505, y0, 1755, y0 + 84, name, [note], kind, title_size=19, line_size=17)
+             for y0, name, kind, note in [(550, "host-1", "green", "healthy"), (656, "host-2", "green", "healthy"),
+                                          (762, "host-3", "red", "ejected for now")]]
+    c.text(1425, 870, "A fake service, called over loopback", 17, color=QUIET)
+    c.text(1425, 893, "HTTP; tests bind port 0.", 17, color=QUIET)
 
-    c.arrow([(cl.x1, 330), (hd.x0, 245)], "HTTP", at=(275, 270))
-    c.arrow([(hd.x1, 245), (fb.x0, 245)])
-    c.arrow([(1065, fb.y1), (1065, ca.y0)], "primary call", at=(1150, 330))
-    c.arrow([(560, ca.y1), (560, 510)])
-    c.arrow([(1200, kb[2].y0), (1200, ca.y1)], dash=True)
-    c.text_c(1040, 486, "rejected: ErrOpen, not retried", 16, color=PAL["red"][0], bg=WHITE)
-    c.arrow([(1290, 410), (1340, 410), (1340, 260), (lb.x0, 260)], "attempt", at=(1340, 330))
-    for h in hosts:
-        c.arrow([(lb.cx, lb.y1), (lb.cx, lb.y1 + 30), (h.x0 - 20, lb.y1 + 30), (h.x0 - 20, h.cy), (h.x0, h.cy)])
-    c.arrow([(kb[0].cx, kb[0].y1), (kb[0].cx, mt.y0)], dash=True)
-    c.text(1400, 805, "The real service calls the fake one over", 16, color=QUIET)
-    c.text(1400, 828, "loopback HTTP; tests bind port 0.", 16, color=QUIET)
-    legend(c, [("blue", "request path"), ("amber", "fallback"), ("purple", "retries"), ("green", "closed / metrics"),
-               ("red", "open / ejected"), ("arrow", "call"), ("dash", "state read")])
+    c.arrow([(cl.x1, cl.cy), (hd.x0, hd.cy)])
+    c.text_c(270, 224, "HTTP", 18, color=QUIET)
+    c.arrow([(hd.x1, hd.cy), (fb.x0, fb.cy)])
+    c.arrow([(fb.cx, fb.y1), (fb.cx, ca.y0)])
+    c.text(fb.cx + 12, 324, "primary call", 18, color=QUIET)
+    c.arrow([(420, ca.y1), (420, 550)])
+    c.text(432, 501, "Acquire, then Done(err)", 18, color=QUIET)
+    c.arrow([(1200, kb[2].y0), (1200, ca.y1)], dash=True, color=red)
+    c.text(1188, 501, "rejected: ErrOpen, not retried", 18, color=red, anchor="r")
+    c.arrow([(ca.x1, 422), (lb.x0, 422)])
+    c.text_c(1350, 400, "attempt", 18, color=QUIET)
+    for h in hosts[:2]:
+        c.arrow([(1476, lb.y1), (1476, h.cy), (h.x0, h.cy)])
+    c.arrow([(1448, lb.y1), (1448, hosts[2].cy), (hosts[2].x0, hosts[2].cy)], dash=True, color=red)
+    c.arrow([(mt.cx, 745), (mt.cx, mt.y0)], dash=True)
+    c.text(mt.cx + 12, 773, "state, counts", 18, color=QUIET)
+    c.arrow([(ck.cx, 745), (ck.cx, ck.y0)])
+    c.text(ck.cx + 12, 773, "Now()", 18, color=QUIET)
+    legend(c, [("blue", "request path"), ("purple", "fallback, retries"), ("teal", "breakers, ejection"),
+               ("green", "closed, healthy"), ("amber", "half-open"), ("red", "open, ejected"),
+               ("gray", "callers, clock, metrics"), ("arrow", "call"), ("dash-red", "refused, no traffic"), ("dash", "state read")])
     return c
 
 

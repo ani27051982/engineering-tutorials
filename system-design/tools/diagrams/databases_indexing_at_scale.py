@@ -54,96 +54,131 @@ def architecture() -> Canvas:
     sh = golden(PATTERN, "secondary_indexes_sharded.json")
     bt = golden(PATTERN, "btree_vs_lsm.json")
     table = cc["table"]
-    c = Canvas(1220, "Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes",
+    amber = PAL["amber"][0]
+    c = Canvas(1520, "Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes",
                "databases/indexing-at-scale/ (Java 21). Every page access goes through a buffer pool over a "
                "simulated disk, so page I/O is counted, not guessed.")
-    cl = box(c, 30, 140, 270, 280, "Client", ["POST /orders", "GET /query, /explain", "POST /indexes"], "gray",
-             title_size=20, line_size=16)
-    api = box(c, 310, 140, 640, 280, "HTTP API", ["X-Request-Id, JSON logs", "503 + Retry-After",
-                                                  "GET /metrics (Prometheus)"], "blue", title_size=20, line_size=16)
-    pl = box(c, 680, 140, 1080, 280, "Cost-based planner", ["ANALYZE statistics (sampled)",
-                                                            "SeqScan, IndexScan, IndexOnlyScan",
-                                                            "PostgreSQL-like page costs"], "purple",
-             title_size=20, line_size=16)
-    ex = box(c, 1120, 140, 1450, 280, "Executor", ["runs the plan, counts", "pages, disk reads,",
-                                                   "heap fetches"], "purple", title_size=20, line_size=16)
-    box(c, 1490, 140, 1770, 280, "Metrics + logs", ["plans chosen", "pages per query", "build progress, lag"],
-        "teal", title_size=20, line_size=16)
-    c.arrow([(cl.x1, 210), (api.x0, 210)])
-    c.arrow([(api.x1, 210), (pl.x0, 210)])
-    c.arrow([(pl.x1, 210), (ex.x0, 210)], "plan", at=(1100, 180), label_size=15)
+    cl = box(c, 30, 140, 240, 290, "Client", ["POST /orders", "GET /query, /explain", "POST /indexes"], "gray",
+             title_size=20, line_size=17)
+    api = box(c, 310, 140, 610, 290, "HTTP API and service", ["X-Request-Id, JSON logs", "503 + Retry-After",
+                                                              "GET /metrics (Prometheus)"], "gray", title_size=20,
+              line_size=17)
+    pl = box(c, 690, 140, 990, 290, "Cost-based planner", ["ANALYZE statistics (sampled)", "SeqScan, IndexScan or",
+                                                           "IndexOnlyScan,", "PostgreSQL-like page costs"],
+             "purple", title_size=20, line_size=17)
+    ex = box(c, 1060, 140, 1250, 290, "Executor", ["runs the plan,", "counts pages,", "disk reads and", "heap fetches"],
+             "purple", title_size=20, line_size=17)
+    c.arrow([(cl.x1, 215), (api.x0, 215)])
+    c.arrow([(api.x1, 215), (pl.x0, 215)])
+    c.text_c(650, 197, "query", 17, color=QUIET)
+    c.arrow([(pl.x1, 215), (ex.x0, 215)])
+    c.text_c(1025, 197, "plan", 17, color=QUIET)
+    c.arrow([(500, api.y1), (500, 380)])
+    c.text(514, 322, "insert, get, delete, build an index", 17, color=QUIET)
+    c.arrow([(1155, ex.y1), (1155, 380)])
+    c.text(1141, 322, "scan, fetch rows", 17, color=QUIET, anchor="r")
 
-    zone(c, 30, 320, 1060, 800, f"orders table: {table['rows']:,} rows in the examples, "
-                                f"{table['rowsPerPage']} rows per 4 KiB heap page", "blue")
-    box(c, 60, 370, 360, 520, "Heap pages", [f"{table['heapPages']:,} pages", "rows in insert order",
-                                              "row = (page, slot)"], "blue", title_size=19, line_size=15)
-    box(c, 390, 370, 700, 520, "Primary key B+ tree", [f"id -> heap page", f"leaf holds {bt['bplusTree']['leafCapacity']} "
-                                                       f"entries", f"inner fanout {bt['bplusTree']['fanout']}"],
-        "blue", title_size=19, line_size=15)
-    box(c, 730, 370, 1030, 520, "Online build", ["backfill in batches,", "log concurrent changes,",
-                                                 "catch up in steps"], "amber", title_size=19, line_size=15)
-    y = 545
-    c.text(60, y, "Secondary indexes (B+ trees; key = columns + id)", 16, bold=True, color=PAL["blue"][0])
-    y += 30
+    mt = box(c, 30, 380, 270, 930, "Metrics and logs",
+             ["GET /metrics:", "plans chosen", "pages per query", "disk reads per query", "buffer pool hit ratio",
+              "leaf fill per index", "build progress", "async index lag", "", "JSON log lines:", "one per request, with",
+              "its id and plan;", "index builds, ANALYZE"], "gray", title_size=20, line_size=17)
+    c.arrow([(330, api.y1), (330, mt.cy), (mt.x1, mt.cy)])
+
+    # The table and its trees.
+    zone(c, 400, 380, 1250, 930, f"orders table: {table['rows']:,} rows in the examples, "
+                                 f"{table['rowsPerPage']} rows per 4 KiB heap page", "blue")
+    hp = box(c, 420, 430, 650, 580, "Heap pages", [f"{table['heapPages']:,} pages", "rows in insert order",
+                                                   "row = (page, slot)"], "blue", title_size=20, line_size=17)
+    pk = box(c, 715, 430, 945, 580, "Primary B+ tree", ["id to heap page",
+                                                    f"{table['indexes'][0]['entries']:,} entries",
+                                                    f"{table['indexes'][0]['leafPages']:,} leaf pages"],
+             "blue", title_size=20, line_size=17)
+    ob = box(c, 1010, 430, 1230, 580, "Online build", ["backfill in batches,", "log concurrent", "changes, catch up",
+                                                       "in steps"], "amber", title_size=20, line_size=17)
+    stroke, fill = PAL["blue"]
+    c.rect(420, 645, 1230, 915, 14, fill, stroke, 2.5)
+    c.text(440, 656, "Secondary indexes (B+ trees; key = columns + id)", 19, bold=True)
+    y = 690
     for ix in table["indexes"][1:]:
         extra = ""
         if ix.get("include"):
             extra = " include " + ",".join(ix["include"])
         if ix.get("where"):
             extra = " where " + ", ".join(f"{k} = {v}" for k, v in ix["where"].items())
-        c.text(60, y, ix["name"], 15, bold=True)
-        c.text(330, y, "(" + ", ".join(ix["columns"]) + ")" + extra, 15, color=INK)
-        c.text(800, y, f"{ix['entries']:,} entries", 15, color=QUIET)
-        c.text(940, y, f"{ix['leafPages']:,} pg", 15, color=QUIET)
+        c.text(440, y, ix["name"], 16, bold=True)
+        c.text(668, y, "(" + ", ".join(ix["columns"]) + ")" + extra, 16, color=INK)
+        c.text(1100, y, f"{ix['entries']:,} entries", 16, color=QUIET, anchor="r")
+        c.text(1212, y, f"{ix['leafPages']:,} pages", 16, color=QUIET, anchor="r")
         y += 27
-    _lines(c, 60, y + 10, ["An entry is the key columns plus the row id and its heap page; an included column "
-                           "is stored in the leaf too, so a query that needs only those columns never reads the heap."],
-           size=15, step=22, width=980)
+    _lines(c, 440, y + 8, ["An entry is the key columns, the row id and its heap page. An included column is in the "
+                           "leaf too, so a query that needs only those columns never reads the heap."],
+           size=16, step=22, width=775)
+    c.arrow([(pk.x0, pk.cy), (hp.x1, pk.cy)])
+    c.arrow([(pk.x1, pk.cy), (ob.x0, pk.cy)], color=amber)
+    c.arrow([(hp.cx, 645), (hp.cx, hp.y1)])
+    c.text(hp.cx + 14, 602, "heap page of each entry", 17, color=QUIET)
+    c.arrow([(ob.cx, ob.y1), (ob.cx, 645)], color=amber)
+    c.text(ob.cx - 14, 602, "new index entries", 17, color=amber, anchor="r")
 
-    zone(c, 1100, 320, 1770, 800, "Storage under every engine", "green")
-    box(c, 1130, 370, 1740, 500, "Buffer pool (LRU)", ["logical reads, hits, misses",
-                                                       "dirty pages written back on eviction or checkpoint"],
-        "green", title_size=19, line_size=15)
-    box(c, 1130, 540, 1740, 650, "PageStore: simulated disk", ["4 KiB pages per file; counts every read and write"],
-        "green", title_size=19, line_size=15)
+    # Pages and disk.
+    zone(c, 1340, 130, 1770, 930, "Storage under every engine", "green")
     lv = bt["lsmTree"]["levelled"]
-    box(c, 1130, 670, 1740, 780, "LSM tree", ["memtable + WAL, SSTables with fence keys and Bloom filters",
-                                             f"levelled (here {len(lv['levels'])} levels) or tiered compaction"],
-        "teal", title_size=19, line_size=15)
-    c.arrow([(1435, 500), (1435, 540)])
-    c.arrow([(ex.cx, ex.y1), (ex.cx, 300), (1640, 300), (1640, 370)], "page reads", at=(1500, 300), label_size=15)
-    c.arrow([(1060, 445), (1130, 445)], dash=True)
+    lsm = box(c, 1360, 180, 1750, 400, "LSM tree (storage examples)",
+              ["memtable + WAL, SSTables with", "fence keys and Bloom filters,",
+               f"levelled (here {len(lv['levels'])} levels) or tiered;", "measured against a B+ tree with",
+               f"{bt['bplusTree']['leafCapacity']} entries per leaf, fanout {bt['bplusTree']['fanout']}"],
+              "red", title_size=20, line_size=17)
+    bp = box(c, 1360, 480, 1750, 650, "Buffer pool (LRU)", ["logical reads, hits, misses", "dirty pages written back on",
+                                                            "eviction or checkpoint"],
+             "green", title_size=20, line_size=17)
+    ps = box(c, 1360, 750, 1750, 910, "PageStore: simulated disk", ["4 KiB pages per file;", "counts every read and "
+                                                                                             "write"],
+             "green", title_size=20, line_size=17)
+    c.arrow([(1250, bp.cy), (bp.x0, bp.cy)])
+    c.text_c(1295, bp.cy - 18, "pages", 17, color=QUIET)
+    c.arrow([(bp.cx, bp.y1), (bp.cx, ps.y0)])
+    c.text(bp.cx + 14, 689, "miss, write back", 17, color=QUIET)
+    c.arrow([(lsm.cx, lsm.y1), (lsm.cx, bp.y0)], dash=True)
 
+    # The sharded copy.
     lg = sh["localVsGlobal"]
-    zone(c, 30, 820, 1770, 1130, f"Sharded copy: 16 shards, {sh['growTo20Shards']['slots']} hash slots "
-                                 "(rows by order id), secondary index on userId", "purple")
-    box(c, 60, 870, 600, 1010, "Local index (one per shard)", [f"write: {lg['shardsWrittenLocal']} shard",
-                                                              f"read by user: ask all {lg['shardsAskedLocal']} "
-                                                              "shards", "always consistent with its shard"],
-        "purple", title_size=19, line_size=15)
-    box(c, 630, 870, 1170, 1010, "Global index, synchronous", [f"write: {lg['shardsWrittenGlobalSync']} shards "
-                                                               "before the ack",
-                                                               f"read: {lg['shardsAskedGlobalCovering']} index shard "
-                                                               "(covering)",
-                                                               f"{lg['shardsAskedGlobalWithRowFetch']} shards with row "
-                                                               "fetch"], "purple", title_size=19, line_size=15)
     st = sh["staleRead"]
-    box(c, 1200, 870, 1740, 1010, "Global index, asynchronous", [f"write: {lg['shardsWrittenGlobalAsync']} shard + "
-                                                                 "outbox message",
-                                                                 f"applied {st['lagMinMs']:g} to {st['lagMaxMs']:g} "
-                                                                 "ms later", "version guard + recheck on fetch"],
-        "purple", title_size=19, line_size=15)
-    _lines(c, 60, 1030, [
-        ("Rows live on the shard of their id; an index on userId either stays with the rows (local: cheap writes, "
-         "scatter-gather reads) or is partitioned by userId (global: one-shard reads, a second shard per write).",
-         INK, False),
-        ("The asynchronous global index is eventually consistent: a read right after a write can miss it, and a "
-         "stale entry can point at a row that moved, so every fetched row is checked against the query again.",
-         QUIET, False),
-    ], size=15, step=22, width=1660)
-    legend(c, [("blue", "table and B+ trees"), ("purple", "planner, shards"), ("green", "pages and disk"),
-               ("teal", "LSM, metrics"), ("amber", "online build"), ("gray", "outside"), ("arrow", "call"),
-               ("dash", "same pages")])
+    teal = PAL["teal"][0]
+    zone(c, 30, 1010, 1770, 1400, f"Sharded copy: 16 shards, {sh['growTo20Shards']['slots']} hash slots "
+                                  "(rows by order id), secondary index on userId", "teal")
+    c.arrow([(365, api.y1), (365, 1010)])
+    c.text(379, 958, "POST and GET /sharded/orders", 17, color=QUIET)
+    rows = box(c, 60, 1055, 1740, 1125, "Rows (ShardedOrders, ShardMap)",
+               ["a row lives on the shard of hash(order id); the index on userId is kept in one of three ways"],
+               "teal", title_size=19, line_size=17)
+    local = box(c, 60, 1190, 600, 1325, "Local index (one per shard)",
+                [f"write: {lg['shardsWrittenLocal']} shard",
+                 f"read by user: ask all {lg['shardsAskedLocal']} shards", "always consistent with its shard"],
+                "teal", title_size=20, line_size=17)
+    sync = box(c, 630, 1190, 1170, 1325, "Global index, synchronous",
+               [f"write: {lg['shardsWrittenGlobalSync']} shards before the ack",
+                f"read: {lg['shardsAskedGlobalCovering']} index shard (covering)",
+                f"{lg['shardsAskedGlobalWithRowFetch']} shards with row fetch"],
+               "teal", title_size=20, line_size=17)
+    late = box(c, 1200, 1190, 1740, 1325, "Global index, asynchronous",
+               [f"write: {lg['shardsWrittenGlobalAsync']} shard + outbox message",
+                f"applied {st['lagMinMs']:g} to {st['lagMaxMs']:g} ms later", "version guard + recheck on fetch"],
+               "teal", title_size=20, line_size=17)
+    for b, how in [(local, "on the same shard"), (sync, "on the user's shard, before the ack"),
+                   (late, "through an outbox, later")]:
+        c.arrow([(b.cx, rows.y1), (b.cx, b.y0)], dash=b is late, color=teal)
+        c.text(b.cx + 14, 1146, how, 17, color=teal)
+    _lines(c, 60, 1337, [
+        ("An index on userId stays with the rows (local: cheap writes, scatter-gather reads) or is partitioned by "
+         "userId (global: one-shard reads, a second shard per write).", INK, False),
+        ("The asynchronous index is eventually consistent: a read right after a write can miss it, and a stale entry "
+         "can point at a row that moved, so every fetched row is checked again.", QUIET, False),
+    ], size=16, step=24, width=1690)
+    legend(c, [("gray", "client, API, metrics"), ("purple", "planner and executor"), ("blue", "table and B+ trees"),
+               ("amber", "online build"), ("green", "pages and disk"), ("red", "LSM, only compared"),
+               ("teal", "sharded copy"), ("arrow", "call or lookup"), ("arrow-amber", "index build"),
+               ("dash", "in the examples only"), ("arrow-teal", "index write, at once"),
+               ("dash-teal", "index write, later")])
     return c
 
 

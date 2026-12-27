@@ -47,57 +47,75 @@ def _ms(v: float) -> str:
 def architecture() -> Canvas:
     side = golden(PATTERN, "policies_side_by_side.json")
     lt = golden(PATTERN, "load_test.json")
-    c = Canvas(1220, "Cache write policies: one cache tier, six ways to read and write through it",
+    c = Canvas(1316, "Cache write policies: one cache tier, eight ways to read and write through it",
                "caching-layers/write-policies/ (Java 21). Each policy is its own deployment: a consistent-hash "
                "cache cluster in front of a slow database.")
-    cl = box(c, 30, 150, 270, 290, "Client", ["GET /items/{id}", "PUT /items/{id}", "?policy=..."], "gray",
-             title_size=20, line_size=16)
-    api = box(c, 320, 150, 640, 290, "HTTP API", ["X-Request-Id, JSON logs", "503 + Retry-After", "GET /metrics"],
-              "blue", title_size=20, line_size=16)
-    pol = box(c, 690, 150, 1060, 290, "Policy (per deployment)", ["read path + write path", "an Operation: one",
-                                                                  "round trip per step"], "blue", title_size=20,
-              line_size=16)
-    ver = box(c, 1110, 150, 1420, 290, "Version source", ["strictly increasing,", "taken when a write",
-                                                          "starts (like an HLC)"], "teal", title_size=20,
-              line_size=16)
-    box(c, 1470, 150, 1770, 290, "Consistency checker", ["stale read: older than", "an acknowledged write;",
-                                                         "lost write"], "purple", title_size=20, line_size=16)
-    c.arrow([(cl.x1, 220), (api.x0, 220)])
-    c.arrow([(api.x1, 220), (pol.x0, 220)])
-    c.arrow([(ver.x0, 220), (pol.x1, 220)], dash=True)
-
-    zone(c, 30, 330, 1100, 730, "Cache tier: 3 nodes on a hash ring, 100 virtual nodes each", "blue")
     setup = lt["setup"]
+    cl = box(c, 30, 140, 250, 260, "Client", ["GET /items/{id}", "PUT /items/{id}", "?policy=..."], "gray",
+             title_size=20, line_size=16)
+    api = box(c, 340, 140, 660, 260, "HTTP API and service", ["X-Request-Id, JSON logs,", "503 + Retry-After; runs the",
+                                                              "operations of every policy"],
+              "blue", title_size=20, line_size=16)
+    chk = box(c, 830, 140, 1200, 260, "Consistency checker", ["stale read: older than", "an acknowledged write;",
+                                                              "lost write: never in the database"], "purple",
+              title_size=20, line_size=16)
+    met = box(c, 1340, 140, 1770, 260, "GET /metrics", ["served by the HTTP API: latency per policy,",
+                                                        "stale reads, dirty entries, database calls,",
+                                                        "pending invalidations"], "purple", title_size=20,
+              line_size=16)
+    pol = box(c, 30, 350, 310, 560, "Policy", ["one per deployment:", "read path + write path.", "An Operation makes one",
+                                               "round trip per step."], "blue", title_size=20, line_size=17)
+    ver = box(c, 110, 630, 310, 765, "Version source", ["strictly increasing,", "taken when a write", "starts (like an "
+                                                                                                      "HLC)"],
+              "teal", title_size=19, line_size=16)
+    c.arrow([(cl.x1, 200), (api.x0, 200)])
+    c.arrow([(api.x1, 200), (chk.x0, 200)], "every result", label_size=16)
+    c.arrow([(chk.x1, 200), (met.x0, 200)], "counters", label_size=16)
+    c.arrow([(420, api.y1), (420, 288), (170, 288), (170, pol.y0)])
+    c.arrow([(210, pol.y1), (210, ver.y0)])
+    c.text(222, 585, "next()", 16, color=QUIET)
+
+    zone(c, 420, 350, 1180, 765, "Cache tier: 3 nodes on a hash ring, 100 virtual nodes each", "blue")
     for i, nid in enumerate(["cache-1", "cache-2", "cache-3"]):
-        x0 = 60 + i * 345
-        box(c, x0, 380, x0 + 320, 600, nid, ["entries: value + version,", "LRU, TTL", "tombstones + leases",
-                                              "dirty buffer (write-back)", "write-ahead log on disk",
-                                              "replica copies of a peer"], "blue", title_size=19, line_size=15)
-    _lines(c, 60, 620, [
+        x0 = 436 + i * 248
+        box(c, x0, 395, x0 + 232, 590, nid, ["entries: value + version,", "LRU, TTL", "tombstones + leases",
+                                             "write-back dirty buffer", "write-ahead log on disk",
+                                             "replicas of a peer"], "blue", title_size=19, line_size=16)
+    _lines(c, 440, 605, [
         ("owner(key) = first virtual node clockwise of hash(key); the next distinct node holds the replica.",
          INK, False),
         ("A node lost: its keys move to the next nodes; the rest stay put (about 1/N of the keys move).",
          QUIET, False),
         (f"Round trip {_ms(setup['cacheRttMs'])}; log append {_ms(setup['walAppendMs'])}.", QUIET, False),
-    ], size=15, step=22, width=1010)
-    c.arrow([(pol.cx - 60, pol.y1), (pol.cx - 60, 330)])
-    c.text(pol.cx - 260, 300, "read, fill, set, delete", 15, color=QUIET)
+    ], size=17, step=24, width=720, gap=4)
+    fl = box(c, 1280, 395, 1500, 550, "Flusher", ["write-back: a batch", "every interval or when", "it is full; evicted",
+                                                  "records first"], "amber", title_size=19, line_size=16)
+    rep = box(c, 1280, 595, 1500, 765, "Repairers", ["invalidation retries", "(jittered back-off);", "refresh-ahead",
+                                                     "reloads of hot keys"], "amber", title_size=19, line_size=16)
+    db = box(c, 1600, 350, 1770, 765, "Database", ["in memory, slow:", f"read {_ms(setup['dbReadMs'])},",
+                                                   f"write {_ms(setup['dbWriteMs'])}", "(+-25%);",
+                                                   f"{setup['dbTailProbability']:.0%} of calls",
+                                                   f"{setup['dbTailMultiplier']:g}x slower;", "failures",
+                                                   "injectable;", "last writer wins", "by version"], "green",
+             title_size=20, line_size=17)
+    c.arrow([(pol.x1, 470), (420, 470)])
+    c.text_c(365, 452, "get, set,", 16, color=QUIET)
+    c.text_c(365, 488, "delete", 16, color=QUIET)
+    c.arrow([(pol.x1, 390), (365, 390), (365, 318), (1685, 318), (1685, db.y0)], "read on a miss, write",
+            at=(800, 318), label_size=17)
+    c.arrow([(1180, 472), (fl.x0, 472)], dash=True)
+    c.text_c(1230, 454, "dirty", 16, color=QUIET)
+    c.arrow([(fl.x1, 472), (db.x0, 472)], dash=True)
+    c.text_c(1550, 454, "batch", 16, color=QUIET)
+    c.arrow([(rep.x0, 680), (1180, 680)], dash=True)
+    c.text_c(1230, 662, "repair", 16, color=QUIET)
+    c.arrow([(rep.x1, 680), (db.x0, 680)], dash=True)
+    c.text_c(1550, 662, "reload", 16, color=QUIET)
 
-    zone(c, 1150, 330, 1770, 730, "Database and background work", "green")
-    db = box(c, 1180, 380, 1740, 520, "Database (in memory, slow)",
-             [f"read {_ms(setup['dbReadMs'])}, write {_ms(setup['dbWriteMs'])} (+-25%)",
-              f"{setup['dbTailProbability']:.0%} of calls {setup['dbTailMultiplier']:g}x slower; failures injectable",
-              "last writer wins by version"], "green", title_size=19, line_size=15)
-    box(c, 1180, 550, 1440, 710, "Flusher", ["write-back: batch", "the dirty buffer every", "interval or batch;",
-                                            "evicted first"], "amber", title_size=18, line_size=15)
-    box(c, 1470, 550, 1740, 710, "Repairers", ["invalidation retries", "(jittered back-off);",
-                                              "refresh-ahead", "reloads"], "amber", title_size=18, line_size=15)
-    c.arrow([(pol.cx + 60, pol.y1), (pol.cx + 60, 310), (1460, 310), (1460, db.y0)], "read, write",
-            at=(1300, 310), label_size=15)
-    c.arrow([(1100, 630), (1180, 630)], dash=True, both=True)
-
-    zone(c, 30, 760, 1770, 1140, "What each policy does (policies_side_by_side.json: one write, then reads)",
+    zone(c, 30, 820, 1770, 1200, "What each policy does (policies_side_by_side.json: one write, then reads)",
          "gray")
+    c.arrow([(70, pol.y1), (70, 820)], color=PAL["blue"][0], dash=True)
+    c.text(82, 785, "details of each policy", 16, color=PAL["blue"][0])
     rows = [
         ("cache-aside", "app reads cache, on a miss DB, then fills", "DB, then delete the key"),
         ("cache-aside-leases", "a miss takes a lease; others wait", "DB, then delete (cancels leases)"),
@@ -111,25 +129,24 @@ def architecture() -> Canvas:
     cols = [(50, "policy"), (330, "read path"), (800, "write path"), (1250, "write ms"), (1390, "DB has it at ack"),
             (1600, "after 1 s")]
     for x, h in cols:
-        c.text(x, 800, h, 15, bold=True, color=PAL["blue"][0])
+        c.text(x, 862, h, 16, bold=True, color=PAL["blue"][0])
     for i, (pid, rd, wr) in enumerate(rows):
-        y = 832 + i * 33
+        y = 893 + i * 33
         s = side[pid]
         write = next(o for o in s["ops"] if o["op"].startswith("write"))
         kind = "amber" if pid.startswith("write-back") else "green"
-        c.text(50, y, pid, 15, bold=True)
-        c.text(330, y, rd, 15, color=INK)
-        c.text(800, y, wr, 15, color=INK)
-        c.text(1250, y, f"{write['ms']:g}", 15, bold=True, color=PAL[kind][0])
+        c.text(50, y, pid, 16, bold=True)
+        c.text(330, y, rd, 16, color=INK)
+        c.text(800, y, wr, 16, color=INK)
+        c.text(1250, y, f"{write['ms']:g}", 16, bold=True, color=PAL[kind][0])
         at_ack = s["databaseHasTheWriteWhenAcked"]
-        c.text(1390, y, "yes" if at_ack else "no", 15, bold=True, color=PAL["green" if at_ack else "amber"][0])
-        c.text(1600, y, "yes" if s["databaseHasTheWriteAfter1s"] else "no", 15, color=INK)
-    c.text(50, 1104, "cache-aside-versioned (versioned fills + tombstones) behaves like cache-aside here; "
-                          "the bug variants (set-after-write, cache-first, TTL-only) are in the tests.", 14,
-           color=QUIET)
-    legend(c, [("blue", "request path, cache"), ("green", "database"), ("amber", "write-back, background"),
-               ("teal", "versions"), ("purple", "checks"), ("gray", "outside"), ("arrow", "call"),
-               ("dash", "background")])
+        c.text(1390, y, "yes" if at_ack else "no", 16, bold=True, color=PAL["green" if at_ack else "amber"][0])
+        c.text(1600, y, "yes" if s["databaseHasTheWriteAfter1s"] else "no", 16, color=INK)
+    c.text(50, 1162, "cache-aside-versioned (versioned fills + tombstones) behaves like cache-aside here; "
+                     "the bug variants (set-after-write, cache-first, TTL-only) are in the tests.", 16, color=QUIET)
+    legend(c, [("blue", "request path, cache"), ("green", "database"), ("amber", "background work"),
+               ("teal", "versions"), ("purple", "checks, metrics"), ("gray", "outside, results"), ("arrow", "call"),
+               ("dash", "background"), ("dash-blue", "details")])
     return c
 
 

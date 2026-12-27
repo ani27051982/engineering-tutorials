@@ -9,7 +9,7 @@ virtual-clock load tests).
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import PAL, QUIET, WHITE, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "patterns/api-gateway"
 
@@ -43,66 +43,80 @@ def _status_kind(status):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1000, "API gateway: one edge in front of many services",
+    c = Canvas(1165, "API gateway: one edge in front of many services",
                "patterns/api-gateway/ (Go, standard library). Stateless instances behind an L4 load balancer; "
                "every request runs the same middleware chain.")
-    cl = box(c, 30, 190, 250, 310, "Clients", ["web, mobile,", "partners"], "gray")
-    lb = box(c, 30, 420, 250, 560, "L4 load balancer", ["TCP only, no TLS", "or HTTP parsing;", "N gateway instances"],
+    zone(c, 250, 130, 1345, 1024, "Gateway instance (gateway.go), one of N, no shared state on the request path", "blue")
+    zone(c, 268, 412, 1327, 1006, "Middleware chain, in this order", "gray")
+    zone(c, 1395, 412, 1780, 1006, "Behind the gateway", "gray")
+    cl = box(c, 20, 230, 210, 350, "Clients", ["web, mobile,", "partners"], "gray")
+    lb = box(c, 20, 454, 210, 594, "L4 balancer", ["TCP only, no TLS", "or HTTP parsing;", "N gateways"],
              "gray", title_size=20, line_size=16)
-    zone(c, 280, 140, 1340, 890, "Gateway instance (gateway.go), one of N, no shared state on the request path", "blue")
-    w, gap, x0 = 235, 20, 305
+    w, gap, x0 = 216, 53, 286
     xs = [x0 + i * (w + gap) for i in range(4)]
-    row1 = [("1. Request id", ["X-Request-Id: keep", "a safe one or make one"], "blue"),
-            ("2. Route match", ["host, then longest", "path prefix (routes.go)"], "blue"),
-            ("3. Auth", ["HMAC token checked", "locally (auth.go)"], "purple"),
-            ("4. Rate limit", ["token bucket per", "client (ratelimit.go)"], "amber")]
-    row2 = [("5. Body limit", ["413 above the", "route's max bytes"], "blue"),
-            ("6. Cache", ["GET only, TTL from", "route + Cache-Control"], "green"),
-            ("7. Timeout + retry", ["route budget, per try", "timeout, idempotent only"], "purple"),
-            ("8. Breaker", ["+ bulkhead per", "upstream (breaker.go)"], "red")]
-    b1 = [box(c, x, 200, x + w, 310, t, ls, k, title_size=19, line_size=15) for x, (t, ls, k) in zip(xs, row1)]
+
+    def row(y0, y1, items, cols):
+        return [box(c, x, y0, x + w, y1, t, ls, k, title_size=19, line_size=16) for x, (t, ls, k) in zip(cols, items)]
+
+    metrics, router, keys, admin = row(204, 326, [
+        ("GET /metrics", ["per route: count,", "code, latency,", "overhead"], "gray"),
+        ("Router", ["route table snapshot,", "swapped atomically", "(hot reload, no lock)"], "blue"),
+        ("KeyRing", ["active key signs,", "old keys verify", "until the grace ends"], "purple"),
+        ("Admin API", ["PUT /admin/routes", "POST /admin/keys/", "rotate"], "gray")], xs)
+    b1 = row(462, 586, [
+        ("1. Request id", ["X-Request-Id: keep", "a safe one or", "make one"], "blue"),
+        ("2. Route match", ["host, then longest", "path prefix", "(routes.go)"], "blue"),
+        ("3. Auth", ["HMAC token", "checked locally", "(auth.go)"], "purple"),
+        ("4. Rate limit", ["token bucket", "per client", "(ratelimit.go)"], "amber")], xs)
     # Row 2 runs right to left so the chain reads as one snake.
-    b2 = [box(c, x, 370, x + w, 480, t, ls, k, title_size=19, line_size=15)
-          for x, (t, ls, k) in zip(reversed(xs), row2)]
-    fw = box(c, 305, 540, 1305, 650, "Forward (upstream.go, aggregate.go)",
+    b2 = row(650, 774, [
+        ("5. Body limit", ["413 above the", "route's max bytes"], "blue"),
+        ("6. Cache", ["GET only, TTL from", "the route and", "Cache-Control"], "green"),
+        ("7. Timeout, retry", ["route budget, per", "try timeout, only", "idempotent calls"], "red"),
+        ("8. Breaker", ["and a bulkhead,", "per upstream", "(breaker.go)"], "red")], xs[::-1])
+    fw = box(c, xs[0], 868, xs[3] + w, 978, "Forward (upstream.go, aggregate.go)",
              ["httputil.ReverseProxy over a pooled http.Transport (keep-alive connections),",
               "or the aggregator: fan out to users + orders with one deadline, return partial results"],
-             "teal", title_size=19, line_size=15)
-    st = [("Router", ["atomic snapshot of the", "route table, hot reload"]),
-          ("KeyRing", ["active key signs,", "old keys verify (grace)"]),
-          ("GET /metrics", ["per route: count, code,", "latency, overhead"]),
-          ("Admin API", ["PUT /admin/routes,", "POST /admin/keys/rotate"])]
-    for x, (t, ls) in zip(xs, st):
-        box(c, x, 740, x + w, 850, t, ls, "gray", title_size=19, line_size=15)
-    c.text(305, 700, "Shared by every request on this instance (read without locks):", 16, bold=True, color=QUIET)
+             "teal", title_size=20, line_size=17)
+    ss = box(c, 1460, 462, 1760, 586, "Rate-limit store", ["instances swap counts", "every 100 ms (synced mode)"],
+             "amber", title_size=19, line_size=16)
+    ups = [box(c, 1460, y0, 1760, y0 + 88, name, note, "teal", title_size=19, line_size=16)
+           for y0, name, note in [(640, "users", ["GET/PUT /users/{id}, /v2/users"]),
+                                  (748, "orders", ["GET/POST /orders", "(Idempotency-Key)"]),
+                                  (856, "catalog", ["GET /items/{id}, public"])]]
+    c.text(1413, 956, "Fake services in-process;", 16, color=QUIET)
+    c.text(1413, 978, "tests bind port 0.", 16, color=QUIET)
 
-    zone(c, 1380, 140, 1780, 890, "Behind the gateway", "gray")
-    ss = box(c, 1405, 190, 1755, 300, "Rate-limit store", ["instances swap counts", "every 100 ms (synced mode)"],
-             "amber", title_size=19, line_size=15)
-    ups = []
-    for i, (name, note) in enumerate([("users", "GET/PUT /users/{id}, /v2/users"),
-                                      ("orders", "GET/POST /orders (Idempotency-Key)"),
-                                      ("catalog", "GET /items/{id}, public")]):
-        y0 = 400 + i * 150
-        ups.append(box(c, 1420, y0, 1740, y0 + 110, name, [note], "blue", title_size=19, line_size=14))
-    c.text(1405, 845, "Fake services in-process; tests bind port 0.", 15, color=QUIET)
-
-    c.arrow([(cl.cx, cl.y1), (cl.cx, lb.y0)], "HTTP", at=(cl.cx, 365))
-    c.arrow([(lb.x1, 490), (266, 490), (266, 255), (b1[0].x0, 255)])
+    c.arrow([(cl.cx, cl.y1), (cl.cx, lb.y0)])
+    c.text(cl.cx + 12, 390, "HTTP", 18, color=QUIET)
+    c.arrow([(lb.x1, 524), (b1[0].x0, 524)])
     for a, b in zip(b1, b1[1:]):
-        c.arrow([(a.x1, 255), (b.x0, 255)])
+        c.arrow([(a.x1, 524), (b.x0, 524)])
     c.arrow([(b1[3].cx, b1[3].y1), (b2[0].cx, b2[0].y0)])
     for a, b in zip(b2, b2[1:]):
-        c.arrow([(a.x0, 425), (b.x1, 425)])
+        c.arrow([(a.x0, 712), (b.x1, 712)])
     c.arrow([(b2[3].cx, b2[3].y1), (b2[3].cx, fw.y0)])
-    c.arrow([(b1[3].x1, 245), (ss.x0, 245)], dash=True)
     for u in ups:
-        c.arrow([(fw.x1, 595), (1370, 595), (1370, u.cy), (u.x0, u.cy)])
-    c.text_c(810, 515, "a step can answer at the edge: 401, 404, 405, 413, 429, 499, 502, 503, 504", 15,
-             color=PAL["red"][0], bg=WHITE)
-    legend(c, [("blue", "routing / proxy step"), ("purple", "auth / retries"), ("amber", "rate limit"),
-               ("green", "cache"), ("red", "breaker"), ("teal", "forward"), ("arrow", "request"),
-               ("dash", "count sync")])
+        c.arrow([(fw.x1, 923), (1430, 923), (1430, u.cy), (u.x0, u.cy)])
+    c.arrow([(b1[3].x1, 524), (ss.x0, 524)], both=True, dash=True, color=PAL["amber"][0])
+
+    blue, purple = PAL["blue"][0], PAL["purple"][0]
+    c.arrow([(b1[1].cx, b1[1].y0), (router.cx, router.y1)], color=blue)
+    c.text(router.cx + 12, 352, "reads one", 17, color=blue)
+    c.text(router.cx + 12, 373, "snapshot", 17, color=blue)
+    c.arrow([(b1[2].cx, b1[2].y0), (keys.cx, keys.y1)], color=blue)
+    c.text(keys.cx + 12, 362, "Verify(token)", 17, color=blue)
+    c.arrow([(metrics.cx, 412), (metrics.cx, metrics.y1)], dash=True)
+    c.text(metrics.cx + 12, 352, "every step", 17, color=QUIET)
+    c.text(metrics.cx + 12, 373, "counts", 17, color=QUIET)
+    c.arrow([(admin.x0, 265), (keys.x1, 265)], color=purple)
+    c.arrow([(admin.cx, admin.y0), (admin.cx, 178), (router.cx, 178), (router.cx, router.y0)], color=purple)
+    c.text(xs[1] + w + 30, 790, "A step can also answer at the edge: a cache hit, or", 17, color=PAL["red"][0])
+    c.text(xs[1] + w + 30, 812, "401, 404, 405, 413, 429, 499, 502, 503, 504", 17, color=PAL["red"][0])
+    legend(c, [("blue", "routing, body limit"), ("purple", "auth"), ("amber", "rate limit"), ("green", "cache"),
+               ("red", "failure handling"), ("teal", "forward, services"), ("gray", "client, admin, metrics"),
+               ("arrow", "request"), ("arrow-blue", "read per request"), ("arrow-purple", "admin change"),
+               ("dash-amber", "count sync"), ("dash", "metrics")])
     return c
 
 

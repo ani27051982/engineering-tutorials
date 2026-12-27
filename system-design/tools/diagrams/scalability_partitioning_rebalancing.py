@@ -46,75 +46,100 @@ def architecture() -> Canvas:
     mv = _g("online_move")["fenced"]
     lt = _g("loadtest")["workload"]
     add = t["node_added"][0]
-    c = Canvas(1010, "Partitioning and rebalancing: a placement driver, storage nodes and online moves",
+    red, amber, purple, teal = (PAL[k][0] for k in ("red", "amber", "purple", "teal"))
+    c = Canvas(1416, "Partitioning and rebalancing: a placement driver, storage nodes and online moves",
                f"scalability/partitioning-rebalancing/ (Rust, standard library). {lt['partitions']} fixed partitions, "
                f"replication {lt['replication']}; node n5 has just joined and partitions are moving onto it.")
-    cl = box(c, 30, 150, 320, 270, "Smart clients", ["cache the routing table:", "leader and epoch per partition"],
-             "gray", title_size=20, line_size=16)
-    gw = box(c, 30, 330, 320, 500, "Gateway (server.rs)", ["PUT / GET /kv/{key}", "follows 421 MOVED,", "waits on 503 TRY_AGAIN,",
-                                                           "at most 8 attempts"], "blue", title_size=20, line_size=16)
-    ad = box(c, 30, 525, 320, 610, "Admin and metrics", ["/admin/nodes, decommission, kill", "/metrics, /stats, /rebalance"],
-             "green", title_size=19, line_size=15)
 
-    zone(c, 390, 140, 1010, 610, "Placement driver (cluster.rs, planner.rs)", "purple")
-    box(c, 415, 190, 985, 300, "Routing table, version + epoch per partition",
-        [f"p{mv['partition']}: {', '.join(mv['before']['replicas'])} epoch {mv['before']['epoch']}  ->  "
-         f"{', '.join(mv['after']['replicas'])} epoch {mv['after']['epoch']}", "first replica = leader; every change: epoch + 1"],
-        "purple", title_size=18, line_size=16)
-    fd = box(c, 415, 320, 690, 450, "Failure detector", ["heartbeat every 100 ms", "lease 2 s, dead after 3 s",
-                                                        "promote a follower"], "red", title_size=18, line_size=15)
-    rb = box(c, 710, 320, 985, 450, "Rebalancer", ["fewest moves, 2 per node", "throttle 32 MiB/s per node",
-                                                  "leaders evened out"], "amber", title_size=18, line_size=15)
-    box(c, 415, 465, 985, 595, "Triggers",
-        [f"node added: {add['replicas_moved']} of {add['of_replicas']} replicas move to n5",
-         f"node failed: {t['node_failed']['re_replication_moves']} replicas re-made from survivors",
-         f"node drained: its {t['node_drained']['replicas_before']} replicas move away, then it leaves",
-         "hot spot: move a leader, with hysteresis"], "gray", title_size=17, line_size=14)
+    # who sends requests
+    cl = box(c, 120, 140, 540, 270, "Smart clients", ["cache the routing table:", "leader and epoch per partition",
+                                                      "/node/{n}/kv/{key} with X-Epoch"], "gray", title_size=20, line_size=17)
+    gw = box(c, 760, 140, 1240, 270, "Gateway (server.rs)", ["PUT / GET /kv/{key}, with its own cached table",
+                                                            "follows 421 MOVED, waits on 503 TRY_AGAIN,",
+                                                            "at most 8 attempts"], "blue", title_size=20, line_size=17)
+    ca = box(c, 1450, 140, 1770, 270, "Other callers", ["cache nothing, know", "no node and no epoch"], "gray",
+             title_size=20, line_size=17)
+    c.arrow([(ca.x0, 205), (gw.x1, 205)])
+    c.text_c(1345, 187, "PUT, GET", 17, color=QUIET)
 
-    zone(c, 1060, 140, 1780, 610, "Storage nodes (replicas per node after the join)", "blue")
+    # storage nodes
+    zone(c, 100, 370, 1770, 560, "Storage nodes (replicas per node after the join)", "blue")
     reps, leads = add["replicas_per_node"], add["leaders_per_node"]
     nodes = []
     for i, n in enumerate(sorted(reps)):
-        col, row = i % 3, i // 3
-        x0, y0 = 1085 + col * 232, 190 + row * 210
-        kind = "green" if n == "n5" else "blue"
-        sub = ["new: moves arrive", f"{reps[n]} replicas, {leads[n]} leaders"] if n == "n5" else \
+        x0 = 125 + i * 338
+        sub = [f"{reps[n]} replicas, {leads[n]} leaders", "new: moves arrive"] if n == "n5" else \
             [f"{reps[n]} replicas", f"{leads[n]} leaders"]
-        nodes.append(box(c, x0, y0, x0 + 210, y0 + 150, n, sub, kind, title_size=20, line_size=15))
-    c.text(1555, 430, "copy = snapshot", 15, color=QUIET)
-    c.text(1555, 452, "+ log, throttled", 15, color=QUIET)
-    c.text(1555, 474, "at 32 MiB/s", 15, color=QUIET)
+        nodes.append(box(c, x0, 414, x0 + 268, 540, n, sub, "green" if n == "n5" else "blue", title_size=20,
+                         line_size=17))
+    c.arrow([(nodes[3].x1, 478), (nodes[4].x0, 478)], color=amber)
+    c.text_c((nodes[3].x1 + nodes[4].x0) / 2, 460, "move", 17, color=amber)
+    for x in (200, 840):
+        c.arrow([(x, 270), (x, 370)])
+        c.text(x + 12, 310, "with X-Epoch", 17, color=QUIET)
+        c.arrow([(x + 150, 370), (x + 150, 270)], color=red, dash=True)
+        c.text(x + 162, 310, "421 MOVED: leader, new epoch", 17, color=red)
 
-    zone(c, 30, 700, 1780, 930, f"Moving partition {mv['partition']} online (online_move.json): writes keep flowing",
+    # placement driver
+    zone(c, 100, 680, 1500, 974, "Placement driver (cluster.rs, planner.rs)", "purple")
+    rt = box(c, 125, 724, 445, 954, "Routing table", ["version, epoch per partition",
+                                                      f"p{mv['partition']}: {', '.join(mv['before']['replicas'])} epoch {mv['before']['epoch']}, then",
+                                                      f"{', '.join(mv['after']['replicas'])} epoch {mv['after']['epoch']}",
+                                                      "first replica = leader", "every change: epoch + 1"],
+             "purple", title_size=20, line_size=17)
+    rb = box(c, 530, 724, 800, 954, "Rebalancer", ["fewest moves,", "2 per node at a time", "throttle 32 MiB/s", "per node",
+                                                   "leaders evened out"], "amber", title_size=20, line_size=17)
+    tr = box(c, 880, 702, 1140, 958, "Triggers", [f"node added: {add['replicas_moved']} of {add['of_replicas']}", "replicas move to n5",
+                                                  f"node failed: {t['node_failed']['re_replication_moves']} replicas",
+                                                  "re-made from survivors",
+                                                  f"node drained: its {t['node_drained']['replicas_before']}", "replicas move away",
+                                                  "hot spot: move a leader,", "with hysteresis"],
+             "amber", title_size=20, line_size=16)
+    fd = box(c, 1220, 724, 1480, 954, "Failure detector", ["heartbeat every 100 ms", "lease 2 s, dead after 3 s",
+                                                           "promotes a follower,", "epoch + 1"], "red", title_size=20,
+             line_size=17)
+    op = box(c, 1570, 724, 1770, 954, "Operator", ["/admin/nodes", "decommission", "kill, throttle", "", "/metrics, /stats",
+                                                   "/rebalance"], "gray", title_size=20, line_size=17)
+    c.arrow([(cl.x0, 205), (60, 205), (60, 839), (rt.x0, 839)], color=purple)
+    c.text(72, 610, "GET /routing", 17, color=purple)
+    c.arrow([(300, 680), (300, 560)], color=purple, dash=True)
+    c.text(312, 610, "new epochs", 17, color=purple)
+    c.arrow([(rb.cx, rb.y0), (rb.cx, 560)], color=amber)
+    c.text(rb.cx + 12, 610, "copy, catch up, freeze, flip", 17, color=amber)
+    c.arrow([(fd.cx, 560), (fd.cx, fd.y0)], dash=True)
+    c.text(fd.cx + 12, 610, "heartbeats", 17, color=QUIET)
+    c.arrow([(rb.x0, 839), (rt.x1, 839)], color=purple, dash=True)
+    c.text_c(487, 821, "flip", 17, color=purple)
+    c.arrow([(tr.x0, 839), (rb.x1, 839)], dash=True)
+    c.text_c(840, 821, "plan", 17, color=QUIET)
+    c.arrow([(fd.x0, 839), (tr.x1, 839)], dash=True)
+    c.text_c(1180, 821, "dead", 17, color=QUIET)
+    c.arrow([(op.x0, 839), (1500, 839)])
+
+    # one move, step by step
+    zone(c, 30, 1060, 1770, 1290, f"Moving partition {mv['partition']} online (online_move.json): writes keep flowing",
          "teal")
+    c.arrow([(rb.cx, rb.y1), (rb.cx, 1060)], color=teal, dash=True)
+    c.text(rb.cx + 12, 1000, "one move in detail", 17, color=teal)
     m = mv["migration"]
-    steps = [("1 snapshot copy", f"{m['keys_copied']} keys, {m['bytes_copied']} B, chunked", "teal"),
-             ("2 log catch-up", f"writes during the copy: {m['log_entries_replayed']} replayed", "teal"),
-             ("3 short freeze", f"writes get TRY_AGAIN for {m['write_freeze_ms']} ms", "amber"),
-             ("4 atomic flip", f"epoch {mv['before']['epoch']} -> {mv['after']['epoch']}, old copy dropped", "purple"),
-             ("5 stale client", "old owner answers 421 MOVED", "red")]
+    steps = [("1 snapshot copy", [f"{m['keys_copied']} keys, {m['bytes_copied']} B,", "chunk by chunk"]),
+             ("2 log catch-up", ["writes during the copy:", f"{m['log_entries_replayed']} replayed"]),
+             ("3 short freeze", ["writes get TRY_AGAIN", f"for {m['write_freeze_ms']} ms"]),
+             ("4 atomic flip", [f"epoch {mv['before']['epoch']} to {mv['after']['epoch']},", "old copy dropped"]),
+             ("5 stale client", ["the old owner answers", "421 MOVED"])]
     sb = []
-    for i, (title, line, kind) in enumerate(steps):
-        x0 = 55 + i * 345
-        sb.append(box(c, x0, 750, x0 + 315, 860, title, [line], kind, title_size=18, line_size=15))
+    for i, (title, lines) in enumerate(steps):
+        x0 = 55 + i * 356
+        sb.append(box(c, x0, 1106, x0 + 266, 1226, title, lines, "teal", title_size=19, line_size=17))
     for a, b in zip(sb, sb[1:]):
         c.arrow([(a.x1, a.cy), (b.x0, b.cy)])
-    c.text(55, 880, "Unfenced (the bug): the old owner is not told, still answers 200 OK to stale clients, and "
-                    "those writes vanish when it learns.", 16, color=PAL["red"][0])
+    c.text(55, 1244, "Unfenced (the bug): the old owner is not told, still answers 200 OK to stale clients, and "
+                     "those writes vanish when it learns.", 18, color=red)
 
-    c.arrow([(cl.cx, cl.y1), (cl.cx, gw.y0)], "PUT/GET", at=(cl.cx, 300))
-    c.arrow([(gw.x1, 470), (365, 470), (365, 635), (1040, 635), (1040, 255), (nodes[0].x0, 255)],
-            "request with X-Epoch", at=(560, 635), label_size=15)
-    c.arrow([(nodes[0].x0, 300), (1050, 300), (1050, 665), (345, 665), (345, 490), (gw.x1, 490)], dash=True,
-            color=PAL["red"][0], label="421 MOVED: leader and new epoch", at=(820, 665), label_size=15,
-            label_color=PAL["red"][0])
-    c.arrow([(gw.x1, 350), (360, 350), (360, 245), (415, 245)])
-    c.text(323, 222, "GET /routing", 11, color=QUIET)
-    c.arrow([(985, 385), (1060, 385)], dash=True)
-    c.arrow([(nodes[2].cx, nodes[2].y1), (nodes[4].cx + 60, nodes[4].y0)], "move", at=(1650, 375), label_size=15)
-    c.arrow([(ad.cx, ad.y0), (ad.cx, gw.y1)], dash=True)
-    legend(c, [("blue", "request path"), ("purple", "routing and epochs"), ("amber", "rebalance"),
-               ("red", "failure / redirect"), ("green", "new node"), ("arrow", "call"), ("dash", "control")])
+    legend(c, [("gray", "caller, operator"), ("blue", "request path"), ("green", "new node"), ("purple", "routing and epochs"),
+               ("amber", "rebalance"), ("red", "failure"), ("teal", "step of a move"), ("arrow", "call, next step"),
+               ("dash", "control signal"), ("dash-red", "redirect"), ("arrow-amber", "data moves"),
+               ("arrow-purple", "table read"), ("dash-purple", "table change"), ("dash-teal", "detail of")])
     return c
 
 

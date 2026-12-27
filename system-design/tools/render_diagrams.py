@@ -271,31 +271,51 @@ def chip(c: Canvas, x, y, s, kind="blue", size=18, h=34, pad=12, bold=False, mon
 
 
 def legend(c: Canvas, items):
-    """One line at the bottom: colour swatches and arrow styles with their meaning."""
-    y0 = c.h - 64
+    """The key at the bottom: colour swatches and arrow styles with their meaning.
+
+    ``items`` are ``(kind, label)`` pairs. A kind is a box colour from ``PAL``, ``arrow`` or ``dash``
+    (a grey line), ``arrow-<colour>`` or ``dash-<colour>`` (a coloured line), ``line-blue``,
+    ``dot-green`` or ``x-red``. A key that is too long for one row takes a second one: leave 34 px more
+    room above it for each extra row.
+    """
+    def swatch(kind):
+        if kind.startswith(("arrow", "dash")):
+            return 58
+        return {"line-blue": 52, "dot-green": 28, "x-red": 28}.get(kind, 42)
+
+    left = 40 + text_width("Legend", 18, bold=True) + 26
+    rows, x = [[]], left
+    for kind, label in items:
+        w = swatch(kind) + text_width(label, 18) + 30
+        if rows[-1] and x + w - 30 > c.w - 40:
+            rows.append([])
+            x = left
+        rows[-1].append((kind, label))
+        x += w
+        if x - 30 > c.w - 40:
+            c.problems.append(f"legend item too long: {label!r}")
+    y0 = c.h - 64 - 34 * (len(rows) - 1)
     c.rect(20, y0, c.w - 20, c.h - 16, 12, LEGEND_FILL)
     cy = y0 + 24
-    x = c.text(40, cy - line_height(18, True) / 2, "Legend", 18, bold=True)[2] + 26
-    for kind, label in items:
-        if kind in ("arrow", "dash"):
-            c.arrow([(x, cy), (x + 46, cy)], dash=(kind == "dash"))
-            x += 58
-        elif kind == "line-blue":
-            c.line([(x, cy), (x + 40, cy)], PAL["blue"][0], 4)
-            x += 52
-        elif kind == "dot-green":
-            c.circle(x + 10, cy, 8, PAL["green"][0])
-            x += 28
-        elif kind == "x-red":
-            cross(c, x + 10, cy, 8, PAL["red"][0])
-            x += 28
-        else:
-            stroke, fill = PAL[kind]
-            c.rect(x, cy - 11, x + 32, cy + 11, 6, fill, stroke, 2)
-            x += 42
-        x = c.text(x, cy - line_height(18) / 2, label, 18, color=QUIET)[2] + 30
-    if x - 30 > c.w - 40:
-        c.problems.append(f"legend too long ({round(x)} px)")
+    c.text(40, cy - line_height(18, True) / 2, "Legend", 18, bold=True)
+    for row in rows:
+        x = left
+        for kind, label in row:
+            style, _, colour = kind.partition("-")
+            if style in ("arrow", "dash"):
+                c.arrow([(x, cy), (x + 46, cy)], color=PAL[colour][0] if colour else EDGE, dash=(style == "dash"))
+            elif kind == "line-blue":
+                c.line([(x, cy), (x + 40, cy)], PAL["blue"][0], 4)
+            elif kind == "dot-green":
+                c.circle(x + 10, cy, 8, PAL["green"][0])
+            elif kind == "x-red":
+                cross(c, x + 10, cy, 8, PAL["red"][0])
+            else:
+                stroke, fill = PAL[kind]
+                c.rect(x, cy - 11, x + 32, cy + 11, 6, fill, stroke, 2)
+            x += swatch(kind)
+            x = c.text(x, cy - line_height(18) / 2, label, 18, color=QUIET)[2] + 30
+        cy += 34
 
 
 def cross(c: Canvas, cx, cy, r, color, sw=3.5):
@@ -933,32 +953,42 @@ def url_algorithms() -> Canvas:
 # caching
 # ---------------------------------------------------------------------------
 def caching_architecture() -> Canvas:
-    c = Canvas(900, "Caching: TTL cache, single-flight loads, write policies",
+    c = Canvas(1026, "Caching: TTL cache, single-flight loads, write policies",
                "caching/ (Python). Reads go through a TTL cache, a miss is loaded once per key, writes go to the "
                "database and then invalidate.")
-    cl = box(c, 30, 220, 210, 330, "Client", ["browser / API"], "gray")
-    sv = box(c, 290, 205, 620, 345, "HTTP service", ["http_service.py", "GET/PUT /products/<id>"], "blue")
-    tt = box(c, 720, 205, 1040, 345, "TTLCache", ["ttl.py, injected clock", "expiry with +/- jitter"], "blue")
-    sf = box(c, 720, 450, 1040, 590, "SingleFlight", ["stampede.py", "one load per key at a time"], "amber")
-    db = box(c, 1150, 450, 1450, 590, "FakeDatabase", ["source of truth,", "counts reads / writes"], "green")
-    box(c, 1520, 450, 1770, 590, "Stats", ["stats.py: hits,", "misses, evictions"], "gray")
-    zone(c, 1150, 160, 1780, 380, "Eviction policies (same get / put interface)", "purple")
-    box(c, 1180, 210, 1460, 350, "LRU", ["lru.py", "evict least recent"], "purple")
-    box(c, 1490, 210, 1760, 350, "LFU", ["lfu.py, O(1)", "evict least frequent"], "purple")
-    zone(c, 290, 660, 1770, 820, "Write policies (write_policies.py)", "teal")
-    box(c, 320, 705, 780, 800, "Cache-aside", ["write DB, then delete the key"], "teal")
-    box(c, 810, 705, 1270, 800, "Write-through", ["write cache and DB together"], "teal")
-    box(c, 1300, 705, 1750, 800, "Write-back", ["cache only, flush later (max_dirty)"], "teal")
+    cl = box(c, 30, 220, 200, 330, "Client", ["browser / API"], "gray")
+    sv = box(c, 270, 205, 590, 345, "HTTP service", ["http_service.py", "GET/PUT /products/<id>"], "blue")
+    tt = box(c, 740, 205, 1060, 345, "TTLCache", ["ttl.py, injected clock", "expiry with +/- jitter"], "blue")
+    sf = box(c, 740, 450, 1060, 590, "SingleFlight", ["stampede.py", "one load per key at a time"], "amber")
+    db = box(c, 1210, 450, 1500, 590, "FakeDatabase", ["source of truth,", "counts reads / writes"], "green")
+    st = box(c, 30, 450, 350, 590, "GET /stats", ["stats.py: hits, misses,", "evictions, database reads"], "gray")
+    zone(c, 1210, 160, 1780, 380, "Eviction policies (same get / put interface)", "purple")
+    box(c, 1235, 210, 1485, 350, "LRU", ["lru.py", "evict least recent"], "purple")
+    box(c, 1510, 210, 1760, 350, "LFU", ["lfu.py, O(1)", "evict least frequent"], "purple")
+    zone(c, 30, 720, 1780, 910, "Write policies (write_policies.py)", "teal")
+    ca = box(c, 60, 775, 600, 885, "Cache-aside", ["write DB, then delete the key", "what the HTTP service does"], "teal")
+    wt = box(c, 630, 775, 1170, 885, "Write-through", ["write cache and DB together"], "teal")
+    wb = box(c, 1200, 775, 1750, 885, "Write-back", ["cache only, flush later (max_dirty)"], "teal")
 
     c.arrow([(cl.x1, 275), (sv.x0, 275)])
-    c.arrow([(sv.x1, 275), (tt.x0, 275)], "get(key)", at=(670, 275))
-    c.arrow([(880, tt.y1), (880, sf.y0)], "miss / expired", at=(880, 398))
-    c.arrow([(sf.x1, 520), (db.x0, 520)], "1 read", at=(1095, 520))
-    c.arrow([(455, sv.y1), (455, 620), (1300, 620), (1300, db.y1)], "PUT: write DB, then delete key",
-            at=(870, 620))
-    c.arrow([(tt.x1, 275), (1150, 275)], dash=True)
+    c.arrow([(sv.x1, 250), (tt.x0, 250)])
+    c.text_c(665, 234, "get(key)", 18, color=QUIET)
+    c.arrow([(sv.x1, 310), (tt.x0, 310)])
+    c.text_c(665, 326, "delete(key)", 18, color=QUIET)
+    c.arrow([(900, tt.y1), (900, sf.y0)], "miss / expired", at=(900, 392))
+    c.arrow([(sf.x1, 520), (db.x0, 520)], "1 read", at=(1128, 520))
+    c.arrow([(310, sv.y1), (310, st.y0)], "counters", at=(310, 392))
+    c.arrow([(470, sv.y1), (470, 635), (1290, 635), (1290, db.y1)], "PUT: write DB first, then delete the key",
+            at=(870, 635))
+    c.arrow([(tt.x1, 275), (1210, 275)], dash=True)
+    teal = PAL["teal"][0]
+    c.arrow([(500, ca.y0), (500, 685), (1420, 685), (1420, db.y1)], color=teal)
+    c.line([(wt.cx, wt.y0), (wt.cx, 685)], teal)
+    c.line([(1475, wb.y0), (1475, 685), (1420, 685)], teal)
+    c.text_c(1160, 702, "each policy reads and writes the DB; write-back later", 17, color=teal, bg=WHITE)
     legend(c, [("blue", "read path"), ("amber", "stampede protection"), ("green", "source of truth"),
-               ("purple", "eviction"), ("teal", "write policy"), ("arrow", "call"), ("dash", "pluggable policy")])
+               ("purple", "eviction"), ("teal", "write policy"), ("gray", "client, counters"), ("arrow", "call"),
+               ("arrow-teal", "policy's database calls"), ("dash", "pluggable policy")])
     return c
 
 

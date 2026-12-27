@@ -10,7 +10,7 @@ capacity plans and the whole-day load test.
 Author: Animesh Kumar Dubey
 """
 
-from render_diagrams import (EDGE, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone)
+from render_diagrams import (EDGE, INK, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone)
 
 PATTERN = "full-systems/elevator-system"
 
@@ -159,29 +159,41 @@ def architecture() -> Canvas:
 # ---------------------------------------------------------------------------
 def _state_panel(c: Canvas) -> None:
     t = _g("car_trip")
-    zone(c, 20, 140, 890, 700, "1. One car: states, a trip, and what it refuses (car_trip.json)", "green")
-    y0 = 215
-    bi = box(c, 40, y0, 210, y0 + 60, "idle", [], "gray", title_size=16)
-    bu = box(c, 250, y0 - 10, 430, y0 + 30, "moving_up", [], "blue", title_size=15)
-    bd = box(c, 250, y0 + 40, 430, y0 + 80, "moving_down", [], "blue", title_size=15)
-    bo = box(c, 470, y0, 640, y0 + 60, "doors_opening", [], "amber", title_size=15)
-    bp = box(c, 680, y0, 860, y0 + 60, "doors_open", [], "amber", title_size=15)
-    bc = box(c, 470, y0 + 100, 640, y0 + 150, "doors_closing", [], "amber", title_size=15)
-    bx = box(c, 40, y0 + 100, 210, y0 + 150, "out_of_service", [], "red", title_size=15)
-    bf = box(c, 250, y0 + 100, 430, y0 + 150, "fire_service", [], "red", title_size=15)
-    c.arrow([(bi.x1, bu.cy), (bu.x0, bu.cy)])
-    c.arrow([(bi.x1, bi.y1 - 10), (bd.x0, bd.cy)])
-    c.arrow([(bu.x1, bu.cy), (bo.x0, bu.cy)], dash=True)
-    c.arrow([(bi.x1 - 20, bi.y0), (bi.x1 - 20, 192), (bo.cx, 192), (bo.cx, bo.y0)], "open here", at=(330, 192),
-            label_size=12)
-    c.arrow([(bo.x1, bo.cy), (bp.x0, bp.cy)])
-    c.arrow([(bp.cx, bp.y1), (bp.cx, bc.cy), (bc.x1, bc.cy)])
-    c.arrow([(bc.x0 + 30, bc.y0), (bc.x0 + 30, 305), (bi.cx, 305), (bi.cx, bi.y1)])
-    c.arrow([(bd.x1, bd.cy), (bo.x0 + 20, bd.cy), (bo.x0 + 20, bo.y1)], dash=True)
-    c.text(40, 370, "Fault and FireRecall reach the red states from any state; Repair and FireReset lead back to "
-                    "idle. Dashed: arrived.", 12, color=QUIET)
-    c.text(40, 395, "Trip of one car (floor over time): two passengers, 0 -> 30 and 10 -> 20.", 15, bold=True)
-    gx0, gx1, gy0, gy1 = 90, 860, 428, 545
+    zone(c, 20, 140, 890, 820, "1. One car: states, a trip, and what it refuses (car_trip.json)", "teal")
+    # the frame holds the six states of normal service: Fault and FireRecall leave from any of them
+    c.rect(38, 184, 872, 390, 14, (255, 255, 255), PAL["gray"][0], 1.5)
+    top, low = (204, 246), (328, 370)
+    bu = box(c, 52, top[0], 192, top[1], "moving_up", [], "teal", title_size=15)
+    bd = box(c, 52, low[0], 192, low[1], "moving_down", [], "teal", title_size=15)
+    bi = box(c, 292, top[0], 392, low[1], "idle", [], "gray", title_size=17)
+    bo = box(c, 490, top[0], 642, top[1], "doors_opening", [], "teal", title_size=15)
+    bc = box(c, 490, low[0], 642, low[1], "doors_closing", [], "teal", title_size=15)
+    bp = box(c, 736, top[0], 860, low[1], "doors_open", [], "teal", title_size=15)
+    bx = box(c, 100, 448, 310, 490, "out_of_service", [], "red", title_size=15)
+    bf = box(c, 374, 448, 584, 490, "fire_service", [], "red", title_size=15)
+    red = PAL["red"][0]
+    for b in (bu, bd):
+        c.arrow([(b.x1, b.cy), (bi.x0, b.cy)], both=True)
+    c.arrow([(bi.x1, bo.cy), (bo.x0, bo.cy)])
+    c.arrow([(bo.x1, bo.cy), (bp.x0, bo.cy)])
+    c.arrow([(bp.x0, bc.cy), (bc.x1, bc.cy)])
+    c.arrow([(bc.x0, bc.cy), (bi.x1, bc.cy)])
+    c.arrow([(bc.cx, bc.y0), (bc.cx, bo.y1)])
+    c.arrow([(140, 390), (140, bx.y0)], color=red)
+    c.arrow([(540, 390), (540, bf.y0)], color=red)
+    c.arrow([(bf.x0, 478), (bx.x1, 478)], color=red)
+    c.arrow([(302, bx.y0), (302, bi.y1)])
+    c.arrow([(382, bf.y0), (382, bi.y1)])
+    for x, y, ev in ((240, 273, "to: Depart"), (238, 299, "back: Arrived"), (441, 242, "OpenDoors"),
+                    (441, 304, "DoorsFully"), (441, 330, "Closed"), (690, 242, "DoorsFully"), (690, 264, "Open"),
+                    (690, 330, "CloseDoors"), (600, 287, "Reopen"), (166, 419, "Fault"), (271, 419, "Repair"),
+                    (425, 419, "FireReset"), (592, 419, "FireRecall"), (342, 459, "Fault")):
+        c.text_c(x, y, ev, 15, color=QUIET)
+    _para(c, 640, 412, "Every state in the frame accepts Fault and FireRecall. A car out of service stays so in a fire recall.",
+          225, 15, step=21)
+    dy = 125
+    c.text(40, 395 + dy, "Trip of one car (floor over time): two passengers, 0 -> 30 and 10 -> 20.", 15, bold=True)
+    gx0, gx1, gy0, gy1 = 90, 860, 428 + dy, 540 + dy
     tr = t["trace"]
     tmax = tr[-1]["t_s"]
     for f in (0, 10, 20, 30):
@@ -195,18 +207,18 @@ def _state_panel(c: Canvas) -> None:
         if r["state"].startswith("moving") and pts:
             pts.append((x, pts[-1][1]))
         pts.append((x, y))
-    c.line(pts, PAL["blue"][0], 3)
+    c.line(pts, PAL["teal"][0], 3)
     for r in tr:
         if r["state"] == "doors_open":
             x = gx0 + (gx1 - gx0) * r["t_s"] / tmax
             y = gy1 - (gy1 - gy0) * r["floor"] / 30
-            c.circle(x, y, 6, PAL["amber"][0])
+            c.circle(x, y, 6, INK)
     c.text(gx1, gy1 + 8, f"{tmax:g} s", 13, color=QUIET, anchor="r")
     c.text(gx0, gy1 + 8, "0 s", 13, color=QUIET)
     pa = t["passengers"]
     c.text(gx0 + 70, gy1 + 8, f"waits {pa[0]['wait_s']:g} s and {pa[1]['wait_s']:g} s; dots: doors open "
                               f"({t['door_cycles']} cycles)", 13, color=QUIET)
-    y = 588
+    y = 575 + dy
     c.text(40, y, "Refused by the car itself:", 15, bold=True)
     names = {"InvalidTransition(DoorsOpen, Depart(Up))": "depart, doors open",
              "DoorsNotClosed": "drive, doors open", "OverCapacityPeople": "22nd person",
@@ -223,11 +235,11 @@ def _state_panel(c: Canvas) -> None:
 
 def _comparison_panel(c: Canvas) -> None:
     d = _g("dispatch_comparison")
-    zone(c, 910, 140, 1780, 700, "2. Same traffic, five dispatchers: average wait, p95 tick (dispatch_comparison.json)",
-         "blue", size=17)
+    zone(c, 910, 140, 1780, 820, "2. Same traffic, five dispatchers: average wait, p95 tick (dispatch_comparison.json)",
+         "gray", size=17)
     _para(c, 930, 178, f"{d['building']}; 30 minutes of each pattern. Bars: average wait; tick: p95.", 830, 15,
           step=21)
-    x0, x1, y0, y1 = 990, 1760, 225, 580
+    x0, x1, y0, y1 = 990, 1760, 225, 700
     vmax = 400
     _axis_y(c, x0, x1, y0, y1, vmax, 100, " s")
     pats = [b["pattern"] for b in d["best"]]
@@ -246,7 +258,7 @@ def _comparison_panel(c: Canvas) -> None:
         b = d["best"][i]
         c.text(x0 + i * gw + gw / 2, y1 + 30, f"best: {SHORT[b['lowest_avg_wait']]}", 13, color=QUIET, anchor="m")
     hv = {r["config"]: r for r in d["runs"] if r["pattern"] == "heavy up-peak"}
-    _para(c, 930, 648, f"Heavy up-peak: destination dispatch {hv['destination dispatch']['wait_avg_s']:.0f} s "
+    _para(c, 930, 768, f"Heavy up-peak: destination dispatch {hv['destination dispatch']['wait_avg_s']:.0f} s "
                             f"average and {hv['destination dispatch']['hc5_peak']} people per 5 min, collective "
                             f"{hv['collective (LOOK)']['wait_avg_s']:.0f} s and {hv['collective (LOOK)']['hc5_peak']}.",
           830, 15, step=21)
@@ -255,9 +267,9 @@ def _comparison_panel(c: Canvas) -> None:
 def _fair_panel(c: Canvas) -> None:
     f = _g("fairness_and_parking")
     s = f["starvation"]
-    zone(c, 20, 720, 890, 1240, "3. Starvation and the ageing fix (fairness_and_parking.json)", "red")
-    _para(c, 40, 758, s["building"] + ". Wait of each person at floor 19:", 830, 15, step=21)
-    y = 830
+    zone(c, 20, 840, 890, 1386, "3. Starvation and the ageing fix (fairness_and_parking.json)", "red")
+    _para(c, 40, 878, s["building"] + ". Wait of each person at floor 19:", 830, 15, step=21)
+    y = 950
     for r, kind in zip(s["runs"], ("red", "green")):
         c.text(40, y, r["dispatcher"], 15, bold=True)
         y += 28
@@ -268,28 +280,28 @@ def _fair_panel(c: Canvas) -> None:
     p = f["parking"]
     _para(c, 40, y + 4, "Parking idle cars, 06:00 to 08:00, ETD: lobby wait, and km driven.", 830, 15, step=21)
     y += 36
-    for r, kind in zip(p["runs"], ("gray", "blue", "teal")):
+    for r in p["runs"]:
         c.text(40, y + 2, r["parking"], 14)
-        _bar(c, 140, y, 25 * r["lobby_wait_avg_s"], 20, kind,
+        _bar(c, 140, y, 25 * r["lobby_wait_avg_s"], 20, "gray",
              f"{r['lobby_wait_avg_s']:g} s at the lobby, {r['km_travelled']:g} km", 13)
         y += 28
 
 
 def _ddpanel(c: Canvas) -> None:
     d = _g("dispatch_comparison")
-    zone(c, 910, 720, 1780, 1240, "4. Why destination dispatch wins the morning rush", "green")
+    zone(c, 910, 840, 1780, 1386, "4. Why destination dispatch wins the morning rush", "green")
     hv = {r["config"]: r for r in d["runs"] if r["pattern"] == "heavy up-peak"}
-    box(c, 930, 765, 1340, 945, "Collective control",
+    box(c, 930, 885, 1340, 1065, "Collective control",
               ["everyone boards the first car;", "it stops at almost every floor:",
                f"{hv['collective (LOOK)']['stops']:,} stops in 30 minutes,",
                f"journey {hv['collective (LOOK)']['journey_avg_s']:.0f} s average"], "amber",
               title_size=17, line_size=15)
-    box(c, 1360, 765, 1760, 945, "Destination dispatch",
+    box(c, 1360, 885, 1760, 1065, "Destination dispatch",
              ["people say their floor first;", "a car serves a few floors only:",
               f"{hv['destination dispatch']['stops']:,} stops in 30 minutes,",
               f"journey {hv['destination dispatch']['journey_avg_s']:.0f} s average"], "green",
              title_size=17, line_size=15)
-    y = _para(c, 930, 965, "ETD cost of giving a new call to car k (dispatch.rs): the extra time it adds for everyone "
+    y = _para(c, 930, 1085, "ETD cost of giving a new call to car k (dispatch.rs): the extra time it adds for everyone "
                        "already assigned to k, plus the new person's own wait and ride, using the LOOK route the "
                        "car would actually drive. Past 80% of 21 people on that route ETD adds 120 s per extra person; "
                        "destination dispatch, which promises a seat, never plans a car past 90%.", 830, 15, step=21)
@@ -306,15 +318,16 @@ def _ddpanel(c: Canvas) -> None:
 
 
 def algorithms() -> Canvas:
-    c = Canvas(1330, "Elevator dispatch: the car, the algorithms, fairness and grouping",
+    c = Canvas(1504, "Elevator dispatch: the car, the algorithms, fairness and grouping",
                "Numbers from full-systems/elevator-system/tests/regression/golden/ (virtual clock, seeded, "
                "deterministic).")
     _state_panel(c)
     _comparison_panel(c)
     _fair_panel(c)
     _ddpanel(c)
-    legend(c, [("red", "nearest car / refused / starved"), ("amber", "collective (LOOK)"), ("blue", "ETD"),
-               ("green", "destination dispatch / fixed"), ("purple", "ETD + zoning")])
+    legend(c, [("red", "nearest car, refused, starved, out of service"), ("amber", "collective (LOOK)"), ("blue", "ETD"),
+               ("green", "destination dispatch, fixed"), ("purple", "ETD + zoning"), ("teal", "car moving, doors"),
+               ("gray", "idle car, parking, all dispatchers"), ("arrow", "event, next state"), ("arrow-red", "leaves normal service")])
     return c
 
 

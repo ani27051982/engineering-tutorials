@@ -45,66 +45,96 @@ def _row(c: Canvas, y, cells, size=15, bold=False):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1060, "Connection pooling: one application instance, its pools and the databases",
+    c = Canvas(1300, "Connection pooling: one application instance, its pools and the databases",
                "scalability/connection-pooling/ (Java 21). A pool per shard and role, a small reports pool, and a "
                "pooler for big fleets.")
-    zone(c, 20, 130, 1110, 960, "Application instance (PoolHttpServer, PoolSystem)", "blue")
-    hd = box(c, 50, 180, 520, 290, "HTTP handler", ["X-Request-Id, one JSON log line", "POST /orders, GET /orders/{user}"],
-             "blue", title_size=20, line_size=16)
-    rt = box(c, 600, 180, 1080, 290, "ShardRouter", ["hash slot (64) -> shard", "read-your-writes: replica or primary"],
-             "purple", title_size=20, line_size=16)
-    zone(c, 50, 330, 1080, 700, "ConnectionPool (one per shard and role)", "teal", size=18)
-    wq = box(c, 80, 380, 540, 500, "acquire(requestId, origin)",
-             ["idle? hand out the most recent one", "else wait in a queue (FIFO or LIFO)",
-              "until the acquire timeout"], "teal", title_size=18, line_size=15)
-    lk = box(c, 590, 380, 1050, 500, "Lease (borrowed connection)",
-             ["leak timer: warn with origin after", "the threshold; close() returns it;",
-              "broken -> close, flush, retry once"], "amber", title_size=18, line_size=15)
-    hk = box(c, 80, 540, 540, 670, "Housekeeper (every 1 s)",
-             ["max lifetime with jitter", "idle timeout down to min idle",
-              "keepalive ping or check on borrow"], "gray", title_size=18, line_size=15)
-    cr = box(c, 590, 540, 1050, 670, "Creator",
-             ["at most 4 opens at a time,", "connect timeout, back-off with jitter",
-              "after a refused connect"], "green", title_size=18, line_size=15)
-    rp = box(c, 50, 740, 520, 860, "Reports pool (bulkhead)",
-             ["2 connections, 100 ms wait,", "leak threshold 2 s, on a replica"], "red", title_size=19, line_size=16)
-    mt = box(c, 600, 740, 1080, 860, "GET /metrics, GET /pools",
-             ["active, idle, pending, timeouts,", "created, closed by reason, wait p99"], "green", title_size=19,
-             line_size=16)
-    c.text(50, 890, "Every pool is a fixed size (min idle = max) unless told otherwise; checkout pools 8 each,",
-           15, color=QUIET)
-    c.text(50, 913, "so one instance holds 2 shards x 2 roles x 8 + 2 = 34 sessions.", 15, color=QUIET)
+    teal, blue, purple = PAL["teal"][0], PAL["blue"][0], PAL["purple"][0]
+    zone(c, 20, 130, 1200, 946, "Application instance (PoolHttpServer, PoolSystem)", "blue")
+    hd = box(c, 80, 180, 360, 300, "HTTP handler", ["X-Request-Id, JSON log line", "POST /orders,",
+                                                    "GET /orders/{user}"], "blue", title_size=20, line_size=16)
+    rt = box(c, 560, 180, 1020, 300, "ShardRouter", ["hash slot (64) -> shard", "read-your-writes: replica or primary"],
+             "purple", title_size=20, line_size=17)
+    zone(c, 440, 366, 1180, 780, "ConnectionPool (x 4)", "teal", size=18)
+    c.text(724, 376, "one per shard and role", 17, color=teal)
+    wq = box(c, 456, 416, 766, 566, "acquire(requestId, origin)",
+             ["idle? hand out the most recent", "else wait in a queue (FIFO or", "LIFO) until the acquire timeout"],
+             "teal", title_size=19, line_size=16)
+    lk = box(c, 870, 416, 1164, 566, "Lease (borrowed)",
+             ["leak timer: warn with origin", "after the threshold; broken ->", "close, flush, retry once"], "amber",
+             title_size=19, line_size=16)
+    hk = box(c, 456, 632, 766, 762, "Housekeeping", [
+        "max lifetime with jitter", "every 1 s: idle down to min idle", "keepalive or check on borrow"],
+             "teal", title_size=19, line_size=16)
+    cr = box(c, 870, 632, 1164, 762, "Creator", ["at most 4 opens at a time,", "connect timeout, back-off with",
+                                                 "jitter after a refused connect"], "teal", title_size=19, line_size=16)
+    mt = box(c, 80, 420, 360, 600, "GET /metrics, /pools", ["active, idle, pending,", "timeouts, created,",
+                                                            "closed by reason,", "wait p99"], "gray", title_size=19,
+             line_size=17)
+    rp = box(c, 80, 796, 540, 916, "Reports pool (bulkhead)",
+             ["2 connections, 100 ms wait,", "leak threshold 2 s, on a replica"], "red", title_size=20, line_size=17)
+    c.text(570, 872, "Every pool is a fixed size (min idle = max) unless told otherwise;", 16, color=QUIET)
+    c.text(570, 896, "checkout pools 8 each: 2 shards x 2 roles x 8 + 2 = 34 sessions.", 16, color=QUIET)
 
-    zone(c, 1150, 130, 1780, 600, "Databases (DatabaseServer)", "gray")
-    dbs = [("s0-primary", "writes, max_connections 100", "blue"), ("s0-replica", "reads, 20 ms behind", "teal"),
-           ("s1-primary", "writes", "blue"), ("s1-replica", "reads", "teal")]
-    dbb = []
-    for i, (name, note, kind) in enumerate(dbs):
-        y0 = 175 + i * 90
-        dbb.append(box(c, 1300, y0, 1750, y0 + 74, name, [note], kind, title_size=18, line_size=15))
-    c.text(1300, 540, "8 cores each; a session costs 10 MB and", 15, color=QUIET)
-    c.text(1300, 562, "5.5 ms to open (TCP, TLS, auth, start)", 15, color=QUIET)
+    zone(c, 1300, 130, 1780, 760, "Databases (DatabaseServer)", "green")
+    c.text(1318, 168, "8 cores each; a session costs 10 MB and", 16, color=QUIET)
+    c.text(1318, 192, "5.5 ms to open (TCP, TLS, auth, start)", 16, color=QUIET)
+    dbs = [("s0-primary", "writes, max_connections 100"), ("s0-replica", "reads, 20 ms behind"),
+           ("s1-primary", "writes, max_connections 100"), ("s1-replica", "reads, 20 ms behind")]
+    dbb = [box(c, 1360, 236 + i * 112, 1730, 320 + i * 112, name, [note], "green", title_size=19, line_size=16)
+           for i, (name, note) in enumerate(dbs)]
 
-    zone(c, 1150, 630, 1780, 960, "At fleet scale", "amber")
-    fl = box(c, 1180, 680, 1460, 790, "50 instances", ["x 20 = 1,000 wanted"], "blue", title_size=18, line_size=15)
-    pb = box(c, 1180, 830, 1460, 930, "PgBouncer-style", ["transaction pooling"], "amber", title_size=18, line_size=15)
-    one = box(c, 1510, 750, 1750, 870, "one database", ["max_connections 500", "20 server sessions"], "gray",
-              title_size=18, line_size=15)
+    zone(c, 20, 996, 1780, 1184, "At fleet scale", "blue")
+    fl = box(c, 80, 1050, 400, 1160, "50 instances", ["one pool of 20 each:", "1,000 connections wanted"],
+             "blue", title_size=20, line_size=17)
+    pb = box(c, 720, 1050, 1080, 1160, "PgBouncer-style pooler", ["transaction pooling"], "teal", title_size=20,
+             line_size=17)
+    one = box(c, 1360, 1050, 1730, 1160, "one database", ["max_connections 500", "20 server sessions"], "green",
+              title_size=20, line_size=17)
 
-    c.arrow([(hd.x1, hd.cy), (rt.x0, rt.cy)])
-    c.arrow([(rt.cx, rt.y1), (rt.cx, 330)])
-    c.arrow([(wq.x1, wq.cy), (lk.x0, lk.cy)], "lease")
-    c.arrow([(cr.cx, cr.y0), (cr.cx, lk.y1)], dash=True)
-    c.arrow([(1050, 440), (1130, 440), (1130, dbb[0].cy), (dbb[0].x0, dbb[0].cy)])
-    for b in dbb[1:]:
-        c.line([(1130, dbb[0].cy), (1130, b.cy)], EDGE, 3)
-        c.arrow([(1130, b.cy), (b.x0, b.cy)])
-    c.arrow([(rp.x1, rp.cy), (560, rp.cy), (560, 720), (1100, 720), (1100, dbb[1].cy + 20), (dbb[1].x0, dbb[1].cy + 20)],
-            dash=True)
-    c.arrow([(fl.cx, fl.y1), (fl.cx, pb.y0)])
-    c.arrow([(pb.x1, pb.cy), (one.x0, 880 - 30)])
-    legend(c, [("blue", "request path / primaries"), ("teal", "pool / replicas"), ("amber", "lease, pooler"),
-               ("red", "bulkhead"), ("green", "creator, metrics"), ("arrow", "statement"), ("dash", "reports, opens")])
+    c.arrow([(hd.x1, 240), (rt.x0, 240)])
+    c.text_c(460, 222, "orders", 17, color=QUIET)
+    c.arrow([(700, rt.y1), (700, wq.y0)])
+    c.text(714, 326, "acquire", 17, color=QUIET)
+    c.arrow([(hd.x0, 240), (50, 240), (50, rp.cy), (rp.x0, rp.cy)])
+    c.text(62, 700, "GET /reports", 17, color=QUIET)
+    c.arrow([(220, hd.y1), (220, mt.y0)])
+    c.text(234, 350, "GET /metrics", 17, color=QUIET)
+    c.arrow([(440, 510), (mt.x1, 510)], color=blue, dash=True)
+    c.text_c(400, 492, "counts", 17, color=blue)
+    c.arrow([(260, rp.y0), (260, mt.y1)], color=blue, dash=True)
+    c.text(274, 700, "counts", 17, color=blue)
+    # inside the pool: a connection is opened, handed out, given back
+    c.arrow([(wq.x1, 450), (lk.x0, 450)], color=teal)
+    c.text_c(818, 432, "hand out", 17, color=teal)
+    c.arrow([(lk.x0, 500), (wq.x1, 500)], color=teal)
+    c.text_c(818, 482, "close()", 17, color=teal)
+    c.arrow([(cr.x0, 660), (818, 660), (818, 546), (wq.x1, 546)], color=teal)
+    c.text(828, 590, "new connection", 17, color=teal)
+    c.arrow([(610, hk.y0), (610, wq.y1)], dash=True)
+    c.text(598, 588, "closes idle", 17, color=QUIET, anchor="r")
+    c.arrow([(hk.x1, 730), (cr.x0, 730)])
+    c.text_c(818, 712, "refill", 17, color=QUIET)
+    # statements go to one database per pool, sessions are opened by the creator
+    c.line([(lk.x1, 490), (1250, 490)], EDGE, 3)
+    c.line([(1250, dbb[0].cy), (1250, dbb[3].cy)], EDGE, 3)
+    for b in dbb:
+        c.arrow([(1250, b.cy), (b.x0, b.cy)])
+    c.text_c(1250, 260, "queries", 17, color=QUIET)
+    c.arrow([(cr.x1, 720), (1300, 720)], dash=True)
+    c.text(1212, 730, "opens", 17, color=QUIET)
+    c.arrow([(rp.x1, rp.cy), (1755, rp.cy), (1755, dbb[1].cy), (dbb[1].x1, dbb[1].cy)], "report statements",
+            at=(1400, rp.cy), label_size=17)
+    c.arrow([(300, 946), (300, fl.y0)], color=purple, dash=True)
+    c.text(314, 960, "many such instances", 17, color=purple)
+    c.arrow([(fl.x1, fl.cy), (pb.x0, pb.cy)])
+    c.text_c(560, 1087, "1,000 client connections", 17, color=QUIET)
+    c.arrow([(pb.x1, pb.cy), (one.x0, one.cy)])
+    c.text_c(1220, 1087, "transactions", 17, color=QUIET)
+    legend(c, [("blue", "application"), ("purple", "shard router"), ("teal", "connection pool, pooler"),
+               ("amber", "borrowed connection"), ("red", "reports pool"), ("green", "database"), ("gray", "metrics"),
+               ("arrow", "call, statement"), ("arrow-teal", "connection handed over"),
+               ("dash", "opens or closes a session"), ("dash-blue", "read at scrape"),
+               ("dash-purple", "one of many instances")])
     return c
 
 

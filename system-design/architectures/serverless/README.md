@@ -158,7 +158,7 @@ the same on every machine. The same code runs on real timers behind HTTP.
 
 ## Architecture
 
-![Architecture of the local serverless platform: callers (browser, mobile app, scheduler) reach the HTTP front door (API gateway and platform API); the scheduler finds a concurrency unit, takes a warm instance or cold-starts one, enforces the account, reserved and burst limits, and the idle reaper scales to zero; the shop's functions run on instances, the async invoker retries and dead-letters, the payments queue feeds the charge function through an event source mapping; below, the database proxy, charging exactly once, the checkout workflow and the noisy neighbour, each with its measured numbers](docs/architecture.png)
+![Architecture of the local serverless platform: callers (producers, on call, the shop app) reach the HTTP front door (platform API and API gateway); the scheduler finds a concurrency unit, takes a warm instance or cold-starts one, enforces the account, reserved and burst limits, and the idle reaper scales to zero, with the measured noisy neighbour beside the limits; the async invoker retries and dead-letters; the shop's functions run on instances; below, the checkout workflow and the payments queue with its poller, which invoke functions too, and the state: charging exactly once and the database behind a proxy](docs/architecture.png)
 
 *Every number in the images is read from the golden files in
 [tests/regression/golden/](tests/regression/golden/) by

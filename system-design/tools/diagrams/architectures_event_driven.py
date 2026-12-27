@@ -46,90 +46,123 @@ def architecture() -> Canvas:
     base = res["baseline"]
     lt = _g("load_test")
     w, p = lt["workload"], lt["platform"]
-    c = Canvas(1110, "Event-driven food ordering: services that react to events on a partitioned log",
+    c = Canvas(1314, "Event-driven food ordering: services that react to events on a partitioned log",
                f"architectures/event-driven/ (Node.js 22, standard library). Numbers: the virtual-clock run at "
                f"{w['ordersPerMin']:,} orders/min, {p['partitions']} partitions per topic (load_test.json).")
+    amber, blue, purple, red, teal = (PAL[k][0] for k in ("amber", "blue", "purple", "red", "teal"))
+    small = {"title_size": 19, "line_size": 16}
 
-    zone(c, 20, 130, 300, 700, "Clients", "gray")
-    app = box(c, 40, 180, 280, 330, "Customer app", ["POST /orders", "GET /orders/{id}", "X-Min-Version: 1"], "gray",
-              title_size=19, line_size=15)
-    box(c, 40, 360, 280, 520, "Support, on call", ["GET /flows/{correlationId}", "GET /metrics", "POST /admin/replay"],
-        "gray", title_size=19, line_size=15)
-    box(c, 40, 550, 280, 680, "Push to phone", ["from notification", "courier assigned,", "delivered, cancelled"],
-        "gray", title_size=19, line_size=15)
+    # Left: the customer and the view the customer reads.
+    app = box(c, 20, 335, 280, 515, "Customer app", ["POST /orders", "GET /orders/{id}", "X-Min-Version: 1"], "gray",
+              **small)
+    view = box(c, 20, 590, 280, 886, "Order view (2)",
+               ["reads all 4 topics;", "applies orderVersion n+1", "only, parks early events,", "drops duplicates;",
+                f"lag p99 {base['viewLagP99Ms']:g} ms at baseline.", "X-Min-Version waits 200 ms,",
+                "then the write model"], "green", **small)
 
-    zone(c, 320, 130, 640, 700, "Order service (write side)", "amber")
-    osvc = box(c, 340, 180, 620, 380, "Order API", ["validates, stores the order,", "publishes OrderPlaced v2",
-                                                    "(outbox in production)", "201, X-Order-Version: 1"],
-               "amber", title_size=19, line_size=15)
-    box(c, 340, 410, 620, 560, "Read API", ["what thin events make", "every consumer call back", "(GET /internal/orders)"],
-        "amber", title_size=19, line_size=15)
-    box(c, 340, 590, 620, 680, "Compensation", ["PaymentFailed -> OrderCancelled"], "amber", title_size=18, line_size=15)
-    c.arrow([(app.x1, 230), (osvc.x0, 230)], "POST", at=(310, 208), label_size=15)
+    # The write side.
+    zone(c, 350, 170, 640, 886, "Order service", "amber")
+    read = box(c, 365, 215, 625, 335, "Read API", ["what thin events make", "every consumer call back",
+                                                   "(GET /internal/orders)"], "amber", **small)
+    osvc = box(c, 365, 365, 625, 640, "Order API (write side)",
+               ["validates, stores the order", "(the write model),", "publishes OrderPlaced v2", "(outbox in production);",
+                "201, X-Order-Version: 1"], "amber", **small)
+    comp = box(c, 365, 680, 625, 810, "Compensation", ["order group (1):", "PaymentFailed ->", "OrderCancelled"],
+               "amber", **small)
 
-    zone(c, 660, 130, 1100, 700, f"Event log: 4 topics x {p['partitions']} partitions", "blue")
-    tops = [("orders", "OrderPlaced, OrderCancelled"), ("payments", "PaymentAuthorized, PaymentFailed"),
-            ("kitchen", "OrderAccepted, FoodReady"), ("dispatch", "CourierAssigned, OrderDelivered")]
-    ty = 180
-    for name, types in tops:
-        b = box(c, 680, ty, 1080, ty + 78, name, [types], "blue", title_size=18, line_size=14)
-        for i in range(p["partitions"]):
-            c.rect(b.x0 + 14 + i * 12, b.y1 - 12, b.x0 + 22 + i * 12, b.y1 - 6, 2, PAL["blue"][0])
-        ty += 92
-    c.arrow([(osvc.x1, 220), (680, 220)])
-    box(c, 680, 555, 880, 680, "Schema registry", ["FULL_TRANSITIVE,", "checked on deploy", "and on publish"],
-        "purple", title_size=17, line_size=14)
-    box(c, 895, 555, 1080, 680, "<topic>.dlq", [f"after {p['retry']['maxAttempts']} attempts;", "transient errors",
-                                                "retry for ever"], "red", title_size=17, line_size=14)
+    # The log.
+    zone(c, 745, 170, 1085, 886, f"Log: 4 topics x {p['partitions']} partitions", "blue")
+    tops = []
+    for i, (name, types) in enumerate([("orders", "OrderPlaced, OrderCancelled"),
+                                       ("payments", "PaymentAuthorized, PaymentFailed"),
+                                       ("kitchen", "OrderAccepted, FoodReady"),
+                                       ("dispatch", "CourierAssigned, OrderDelivered")]):
+        b = box(c, 760, 215 + i * 120, 1070, 305 + i * 120, name, [types], "blue", **small)
+        for k in range(p["partitions"]):
+            c.rect(b.x0 + 109 + k * 12, b.y1 - 13, b.x0 + 117 + k * 12, b.y1 - 7, 2, PAL["blue"][0])
+        tops.append(b)
+    orders, payments, _, dispatch = tops
+    dlq = box(c, 760, 688, 1070, 772, "<topic>.dlq", [f"after {p['retry']['maxAttempts']} attempts;",
+                                                      "transient errors retry for ever"], "red", **small)
+    reg = box(c, 760, 786, 1070, 870, "Schema registry", ["FULL_TRANSITIVE, checked on", "deploy and on publish"],
+              "purple", **small)
 
-    zone(c, 1120, 130, 1780, 700, "Consumer groups (members x subscribed topics)", "teal")
-    groups = [("payment (4)", "orders -> PaymentAuthorized / PaymentFailed"),
-              ("kitchen (2)", "orders (local copy), payments -> OrderAccepted, FoodReady"),
-              ("dispatch (2)", "kitchen -> CourierAssigned, OrderDelivered"),
-              ("notification (2)", "payments, dispatch, orders -> push"),
-              ("order (1)", "payments -> OrderCancelled on PaymentFailed"),
-              ("order view (2)", "all 4 topics -> version-checked read model"),
-              ("analytics (1)", "all 4 topics -> sums, rebuilt by replay")]
-    gy = 178
-    for name, what in groups:
-        kind = "green" if "view" in name or "analytics" in name else "teal"
-        chip(c, 1140, gy, name, kind, size=15, h=30, pad=10, bold=True)
-        c.text(1325, gy + 6, what, 14, color=QUIET)
-        gy += 44
-    c.arrow([(1100, 330), (1135, 330)])
-    box(c, 1140, 500, 1425, 650, "Group membership", ["partitions spread round robin;",
-                                                       f"a dead member leaves after {p['sessionTimeoutMs'] // 1000} s;",
-                                                       "commits from an older", "generation are fenced"],
-        "teal", title_size=17, line_size=14)
-    box(c, 1475, 500, 1760, 650, "Every member", ["fetch a batch, handle, commit;", "a crash before the commit",
-                                                  "means redelivery, so every", "handler is idempotent by order"],
-        "teal", title_size=17, line_size=14)
-    c.arrow([(1450, gy + 6), (1450, 672), (1092, 672)], "publish the next event", at=(1290, 672), label_size=15,
-            dash=True)
+    # The consumer groups, each half a step below the topic it reads.
+    zone(c, 1165, 170, 1500, 886, "Consumer groups (members)", "teal", size=18)
+    pay, kit, dis, ntf = (box(c, 1180, 275 + i * 120, 1452, 365 + i * 120, name, lines, "teal", **small)
+                          for i, (name, lines) in enumerate([
+                              ("payment (4)", ["orders -> PaymentAuthorized", "or PaymentFailed"]),
+                              ("kitchen (2)", ["payments, orders (local copy)", "-> OrderAccepted, FoodReady"]),
+                              ("dispatch (2)", ["kitchen -> CourierAssigned,", "OrderDelivered"]),
+                              ("notification (2)", ["dispatch, orders", "-> push"])]))
+    rules = [box(c, 1545, 215, 1780, 395, "Group membership",
+                 ["partitions spread round", "robin; a dead member", f"leaves after {p['sessionTimeoutMs'] // 1000} s;",
+                  "commits from an older", "generation are fenced"], "teal", **small),
+             box(c, 1545, 415, 1780, 595, "Every member",
+                 ["fetch, handle, commit;", "a crash before the", "commit: redelivery, so",
+                  "every handler is", "idempotent by order"], "teal", **small)]
+    phone = box(c, 1545, 645, 1780, 755, "Push to phone", ["courier assigned,", "delivered, cancelled"], "gray", **small)
 
-    zone(c, 20, 720, 1780, 1035, "Read side and operations", "green")
-    box(c, 40, 765, 430, 1010, "Order view (GET /orders/{id})",
-        ["applies orderVersion n+1 only;", "parks early events, drops duplicates;",
-         f"lag p99 {base['viewLagP99Ms']:g} ms at baseline;", "X-Min-Version waits 200 ms,",
-         "then answers from the write model"], "green", title_size=17, line_size=15)
-    box(c, 450, 765, 820, 1010, "Analytics projection",
-        ["sums per city and currency,", "dedupe by (order, event type),",
-         "commutative: any order works;", "replay rebuilds it from offset 0", "and must match the live copy"],
-        "green", title_size=17, line_size=15)
-    box(c, 840, 765, 1260, 1010, "Tracing from logs (GET /flows)",
-        ["every publish and every handle logs", "correlationId, causationId, offset;",
-         "the flow is rebuilt as a tree, and", "a stuck flow names the missing step", "and the dead letters"],
-        "purple", title_size=17, line_size=15)
-    box(c, 1280, 765, 1760, 1010, f"Baseline results ({w['durationSec']} s at {w['ordersPerMin']:,}/min)",
-        [f"order to delivered p50 {base['p50Ms']:g} ms, p99 {base['p99Ms']:g} ms",
-         f"{base['eventsPerOrder']:g} events per order, {base['bytesPerEvent']} bytes each",
-         f"max lag {base['maxLagEvents']} events ({base['maxLagGroup']})",
-         f"{base['duplicatesAbsorbed']:,} duplicate deliveries absorbed",
-         f"{base['dlq']} dead letters ({base['dlq'] // 4} poison events x 4 groups)"],
-        "gray", title_size=17, line_size=15)
-    legend(c, [("amber", "order service"), ("blue", "event log"), ("teal", "service"),
-               ("green", "read model"), ("purple", "registry, tracing"), ("red", "dead letters"),
-               ("arrow", "request, publish"), ("dash", "next event")])
+    # The projections and the people who run it.
+    ana = box(c, 745, 967, 1085, 1197, "Analytics projection (1)",
+              ["reads all 4 topics;", "sums per city and currency,", "dedupe by (order, event type),",
+               "commutative: any order works;", "replay rebuilds it from offset 0", "and must match the live copy"],
+              "green", **small)
+    ops = box(c, 1165, 1007, 1420, 1157, "Support, on call",
+              ["GET /flows/{correlationId}", "GET /metrics", "POST /admin/replay"], "gray", **small)
+    trace = box(c, 1500, 967, 1780, 1197, "Tracing from logs",
+                ["every publish and handle", "logs correlationId,", "causationId, offset; GET /flows",
+                 "rebuilds the tree, names the", "missing step of a stuck flow", "and the dead letters"], "purple", **small)
+    run = box(c, 20, 967, 640, 1197, f"Baseline results ({w['durationSec']} s at {w['ordersPerMin']:,}/min)",
+              [f"order to delivered p50 {base['p50Ms']:g} ms, p99 {base['p99Ms']:g} ms",
+               f"{base['eventsPerOrder']:g} events per order, {base['bytesPerEvent']} bytes each",
+               f"max lag {base['maxLagEvents']} events ({base['maxLagGroup']})",
+               f"{base['duplicatesAbsorbed']:,} duplicate deliveries absorbed",
+               f"{base['dlq']} dead letters ({base['dlq'] // 4} poison events x 4 groups)"], "gray", **small)
+
+    # Requests and reads.
+    c.arrow([(app.x1, 425), (osvc.x0, 425)])
+    c.text_c(315, 406, "POST", 17, color=QUIET)
+    c.arrow([(150, app.y1), (150, view.y0)], "GET", at=(150, 548), label_size=17)
+    c.arrow([(view.x1, 616), (osvc.x0, 616)])
+    c.arrow([(ntf.x1, 700), (phone.x0, 700)])
+    c.arrow([(ops.x0, ops.cy), (ana.x1, ops.cy)])
+    c.arrow([(ops.x1, ops.cy), (trace.x0, ops.cy)])
+    c.text_c(1125, ops.cy - 20, "replay", 17, color=QUIET)
+    c.text_c(1460, ops.cy - 20, "flows", 17, color=QUIET)
+    c.arrow([(1240, ops.y0), (1240, 886)], "GET /metrics", at=(1240, 952), label_size=17)
+
+    # Publishes: each service writes to its own topic.
+    c.arrow([(osvc.x1, 420), (665, 420), (665, 240), (orders.x0, 240)], color=blue)
+    c.arrow([(comp.x1, 715), (690, 715), (690, 270), (orders.x0, 270)], color=blue)
+    for svc, topic in zip((pay, kit, dis), tops[1:]):
+        c.arrow([(svc.x0, topic.y0 + 15), (topic.x1, topic.y0 + 15)], color=blue)
+
+    # Fetches: each group reads batches from its topics.
+    for topic, svc in zip(tops, (pay, kit, dis, ntf)):
+        c.arrow([(topic.x1, topic.y1 - 15), (svc.x0, topic.y1 - 15)], color=teal)
+    c.arrow([(payments.x0, 380), (715, 380), (715, 770), (comp.x1, 770)], color=teal)
+    c.arrow([(orders.x1, 240), (1477, 240), (1477, 660), (ntf.x1, 660)], color=teal)
+    c.arrow([(1477, kit.cy), (kit.x1, kit.cy)], color=teal)
+    c.arrow([(770, 886), (770, 914), (150, 914), (150, view.y1)], "all 4 topics", at=(480, 914), color=teal,
+            label_size=17)
+    c.arrow([(980, 886), (980, ana.y0)], "all 4 topics", color=teal, label_size=17)
+
+    # Dead letters, schema checks, logs, call-backs and what the panels describe.
+    c.arrow([(1165, 742), (dlq.x1, 742)], color=red)
+    c.arrow([(640, 828), (reg.x0, 828)], color=purple, dash=True)
+    c.arrow([(1165, 828), (reg.x1, 828)], color=purple, dash=True)
+    c.arrow([(1330, 886), (1330, 922), (1640, 922), (1640, trace.y0)], "log lines", color=purple, label_size=17)
+    c.arrow([(1330, 170), (1330, 142), (585, 142), (585, read.y0)], "thin events: call back for the order",
+            color=amber, dash=True, label_size=17)
+    for b in rules:
+        c.arrow([(b.x0, b.cy), (1500, b.cy)], dash=True)
+    c.arrow([(run.x1, 1082), (692, 1082), (692, 940), (870, 940), (870, 886)], dash=True)
+    legend(c, [("amber", "order service"), ("blue", "event log"), ("teal", "consumer group"), ("green", "read model"),
+               ("purple", "registry, tracing"), ("red", "dead letters"), ("gray", "client, load test"),
+               ("arrow", "request or call"), ("arrow-blue", "publish an event"), ("arrow-teal", "fetch a batch"),
+               ("arrow-red", "dead-letter"), ("arrow-purple", "log lines"), ("dash-purple", "schema check"),
+               ("dash-amber", "thin-event call back"), ("dash", "rule or result of")])
     return c
 
 

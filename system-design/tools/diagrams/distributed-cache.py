@@ -26,46 +26,64 @@ def paragraph(c: Canvas, x, y, s, width, size=17, color=QUIET, step=24):
 
 
 def architecture() -> Canvas:
-    c = Canvas(960, "Distributed cache: sharded, replicated nodes with a near cache",
+    c = Canvas(1022, "Distributed cache: sharded, replicated nodes with a near cache",
                "distributed-cache/ (Go). The application reads through CacheAside; the Client shards keys over "
                "HTTP nodes with consistent hashing.")
     app = box(c, 30, 190, 230, 300, "Application", ["Get / Update"], "gray")
-    db = box(c, 30, 640, 230, 780, "SlowDB", ["5 ms per call", "(fake), row", "versions"], "teal")
+    db = box(c, 30, 670, 230, 810, "SlowDB", ["5 ms per call", "(fake), row", "versions"], "teal")
 
-    zone(c, 280, 150, 1000, 820, "Application process", "purple")
-    aside = box(c, 320, 200, 960, 310, "CacheAside  (cacheaside.go)",
+    zone(c, 290, 150, 1000, 850, "Application process", "blue")
+    aside = box(c, 320, 200, 970, 310, "CacheAside  (cacheaside.go)",
                 ["read cache -> miss -> read DB -> fill with row version", "update: write DB, then tombstone"],
                 "blue")
-    cl = box(c, 320, 380, 700, 560, "Client  (client.go)",
+    near = box(c, 320, 410, 550, 590, "Near cache", ["nearcache.go", "hot keys only", "revalidate after 5 s",
+                                                     "with If-None-Match"], "amber")
+    cl = box(c, 640, 410, 970, 590, "Client  (client.go)",
              ["ring: 160 vnodes per node", "replication factor 2", "write all, read first live",
               "failover on node down"], "blue")
-    near = box(c, 740, 380, 960, 560, "Near cache", ["nearcache.go", "hot keys only", "revalidate after 5 s",
-                                                   "with If-None-Match"], "amber")
-    box(c, 320, 650, 700, 780, "Versions", ["Counter for Set, or the", "database row version", "for fills"],
-        "gray")
-    box(c, 740, 650, 960, 780, "Clock", ["FakeClock in tests:", "TTLs, revalidation,", "DB latency"], "gray")
+    clk = box(c, 320, 680, 550, 820, "Clock", ["FakeClock in tests:", "TTLs, revalidation,", "DB latency, no waiting"],
+              "gray", line_size=17)
+    ver = box(c, 640, 680, 970, 820, "Versions", ["Counter for Set and Delete;", "a fill or an update carries",
+                                                  "the database row version"], "gray", line_size=17)
 
     nodes = [("Node a", "127.0.0.1:port", "green"), ("Node b  (down)", "503 -> failover", "red"),
              ("Node c", "127.0.0.1:port", "green")]
-    nb = [box(c, 1100, 160 + i * 175, 1440, 290 + i * 175, t, ["Store: LRU + TTL", s], k, title_size=21,
-              line_size=17) for i, (t, s, k) in enumerate(nodes)]
-    box(c, 1520, 160, 1780, 640, "Node HTTP API", ["node.go", "", "GET /cache/{key}", "  ETag: \"v5\"",
-                                                  "  304 if unchanged", "PUT ?version=&ttl_ms=",
-                                                  "  409 if stale", "DELETE ?version=", "GET /stats",
-                                                  "GET /healthz"], "gray", line_size=17)
+    nb = [box(c, 1130, 160 + i * 205, 1440, 300 + i * 205, t, ["Store: LRU + TTL", s], k, title_size=21,
+              line_size=18) for i, (t, s, k) in enumerate(nodes)]
+    api = box(c, 1530, 160, 1780, 710, "Node HTTP API", ["node.go, on every node", "", "GET /cache/{key}",
+                                                         "ETag: \"v5\"", "304 if unchanged", "",
+                                                         "PUT ?version=&ttl_ms=", "409 if stale", "",
+                                                         "DELETE ?version=", "", "GET /stats", "GET /healthz",
+                                                         "GET /metrics"], "gray", line_size=17)
 
-    c.arrow([(app.x1, 245), (aside.x0, 245)])
-    c.arrow([(aside.x0, 285), (258, 285), (258, db.cy), (db.x1, db.cy)], "on miss / update", at=(258, 470),
-            color=PAL["teal"][0], label_color=PAL["teal"][0])
-    c.arrow([(640, aside.y1), (640, cl.y0)], "Get / SetAt / DeleteAt", at=(640, 345))
-    c.arrow([(cl.x1, 470), (near.x0, 470)], both=True)
-    c.arrow([(510, cl.y1), (510, 605), (1060, 605), (1060, nb[0].cy), (nb[0].x0, nb[0].cy)], "HTTP",
-            at=(860, 605))
-    c.arrow([(1060, nb[1].cy), (nb[1].x0, nb[1].cy)], color=PAL["red"][0])
-    c.arrow([(1060, nb[2].cy), (nb[2].x0, nb[2].cy)])
-    c.arrow([(nb[2].x1, nb[2].cy), (1480, nb[2].cy), (1480, 400), (1520, 400)], dash=True)
+    teal, red, purple = PAL["teal"][0], PAL["red"][0], PAL["purple"][0]
+    c.arrow([(app.x1, 235), (aside.x0, 235)])
+    c.arrow([(aside.x0, 280), (260, 280), (260, 710), (db.x1, 710)], color=teal)
+    c.text(248, 480, "on miss / update", 18, color=teal, anchor="r")
+    c.arrow([(cl.cx, aside.y1), (cl.cx, cl.y0)])
+    c.text(cl.cx - 12, 349, "Get / SetAt / DeleteAt", 18, color=QUIET, anchor="r")
+    c.arrow([(cl.x0, 500), (near.x1, 500)], both=True)
+    c.arrow([(cl.cx, cl.y1), (cl.cx, ver.y0)])
+    c.text(cl.cx + 12, 624, "Next()", 18, color=QUIET)
+    # One bus to the three nodes: the client asks the key's two replicas.
+    c.arrow([(cl.x1, 500), (1065, 500), (1065, nb[0].cy), (nb[0].x0, nb[0].cy)])
+    c.arrow([(1065, 500), (1065, nb[2].cy), (nb[2].x0, nb[2].cy)])
+    c.arrow([(1065, nb[1].cy), (nb[1].x0, nb[1].cy)], color=red)
+    c.text(1077, 520, "HTTP", 18, color=QUIET)
+    # Every node serves the same API.
+    c.line([(nb[0].x1, nb[0].cy), (1485, nb[0].cy), (1485, 500)], dash=True)
+    c.line([(nb[2].x1, nb[2].cy), (1485, nb[2].cy), (1485, 500)], dash=True)
+    c.line([(nb[1].x1, nb[1].cy), (1485, nb[1].cy)], dash=True)
+    c.arrow([(1485, 500), (api.x0, 500)], dash=True)
+    # Who asks the injected clock.
+    c.arrow([(near.cx, near.y1), (near.cx, clk.y0)], color=purple, dash=True)
+    c.text(near.cx + 12, 624, "still fresh?", 18, color=purple)
+    c.arrow([(db.x1, 770), (clk.x0, 770)], color=purple, dash=True)
+    c.arrow([(nb[2].cx, nb[2].y1), (nb[2].cx, 885), (clk.cx, 885), (clk.cx, clk.y1)],
+            "each node's Store: TTL ended?", at=(860, 885), color=purple, dash=True, label_color=purple)
     legend(c, [("blue", "client side"), ("amber", "near cache"), ("green", "cache node"), ("red", "node down"),
-               ("teal", "database"), ("gray", "support"), ("arrow", "call"), ("dash", "serves")])
+               ("teal", "database"), ("gray", "application, support"), ("arrow", "call"), ("arrow-red", "call that fails"),
+               ("arrow-teal", "database call"), ("dash", "serves"), ("dash-purple", "uses the clock")])
     return c
 
 

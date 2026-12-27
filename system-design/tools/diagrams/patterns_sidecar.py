@@ -64,54 +64,62 @@ def _chart(c: Canvas, x0, y0, x1, y1, xmax, ymin, ymax, xticks, yticks, xfmt, yf
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1080, "Sidecar: a proxy in every pod, configured by a control plane",
+    c = Canvas(1112, "Sidecar: a proxy in every pod, configured by a control plane",
                "patterns/sidecar/ (Rust, standard library). The apps know nothing about keys, endpoints, retries "
                "or metrics; their sidecars do it for them.")
-    cp = box(c, 560, 140, 1240, 250, "Control plane (controlplane.rs, config.rs)",
+    purple, red = PAL["purple"][0], PAL["red"][0]
+    cp = box(c, 420, 130, 1220, 235, "Control plane (controlplane.rs, config.rs)",
              ["versioned snapshots; incremental (delta) or full push", "scoped: each sidecar gets only what it calls"],
-             "purple", title_size=20, line_size=16)
-    fe = box(c, 30, 420, 250, 560, "Caller", ["frontend identity", "traceparent"], "gray", title_size=20, line_size=16)
-
-    zone(c, 290, 300, 1060, 900, "Pod orders-0", "blue")
-    sc = box(c, 320, 350, 1030, 420, "orders sidecar (proxy.rs), port 18109 in make run", [], "blue", title_size=19)
-    inb = box(c, 320, 440, 660, 620, "Inbound", ["1. verify identity (identity.rs)", "2. authz: path + caller",
+             "purple", title_size=20, line_size=17)
+    zone(c, 300, 310, 1060, 950, "Pod orders-0", "gray")
+    zone(c, 320, 352, 1040, 750, "Sidecar (proxy.rs), port 18109 in make run", "blue")
+    zone(c, 1130, 310, 1780, 950, "Pods inventory-0..2", "gray")
+    zone(c, 1185, 352, 1455, 885, "Their sidecars", "blue")
+    fe = box(c, 20, 565, 215, 685, "Caller", ["frontend identity", "traceparent"], "gray", title_size=20, line_size=17)
+    adm = box(c, 345, 397, 1015, 477, "Admin: /ready  /metrics  /admin/config  /admin/logs",
+              ["config replies: ACK 200, NACK 400, stale 409"], "teal", title_size=18, line_size=17)
+    inb = box(c, 345, 550, 660, 725, "Inbound", ["1. verify identity (identity.rs)", "2. authz: path + caller",
                                                  "3. strip x-mesh-peer from", "the caller, set the real one"],
-              "teal", title_size=19, line_size=15)
-    outb = box(c, 690, 440, 1030, 620, "Outbound (outbound.rs)", ["route, round robin, sign", "per-try timeout, retries",
+              "teal", title_size=20, line_size=17)
+    outb = box(c, 700, 550, 1015, 725, "Outbound (outbound.rs)", ["route, round robin, sign", "per-try timeout, retries",
                                                                   "retry budget 20%", "outlier ejection"],
-               "teal", title_size=19, line_size=15)
-    app = box(c, 320, 680, 1030, 780, "orders app (app.rs)", ["GET /orders/{id}: calls inventory at",
+               "teal", title_size=20, line_size=17)
+    app = box(c, 345, 825, 1015, 925, "orders app (app.rs)", ["GET /orders/{id}: calls inventory at",
                                                              "its own sidecar /outbound/inventory/..."],
-              "green", title_size=19, line_size=16)
-    box(c, 320, 800, 1030, 880, "Admin: /ready  /metrics  /admin/config  /admin/logs",
-        ["config replies: ACK 200, NACK 400, stale 409"], "gray", title_size=16, line_size=14)
-
-    zone(c, 1100, 300, 1780, 900, "Pods inventory-0..2 (each its own sidecar)", "blue")
-    reps = [("inventory-0", "healthy", "green"), ("inventory-1", "failing: ejected for 10 s", "red"),
-            ("inventory-2", "healthy", "green")]
+              "green", title_size=20, line_size=17)
     rb = []
-    for i, (name, note, kind) in enumerate(reps):
-        y0 = 350 + i * 180
-        s = box(c, 1130, y0, 1450, y0 + 140, f"{name} sidecar", ["verify, authz,", "set x-mesh-peer"], "blue",
-                title_size=17, line_size=15)
-        a = box(c, 1490, y0, 1750, y0 + 140, f"{name} app", [note], kind, title_size=17, line_size=15)
+    for i, (note, kind) in enumerate([("healthy", "green"), ("failing: 503", "red"), ("healthy", "green")]):
+        y0 = 402 + i * 163
+        s = box(c, 1205, y0, 1435, y0 + 130, f"inventory-{i} sidecar", ["verify, authz,", "set x-mesh-peer"], "blue",
+                title_size=18, line_size=17)
+        a = box(c, 1525, y0, 1755, y0 + 130, f"inventory-{i} app", [note], kind, title_size=18, line_size=17)
         c.arrow([(s.x1, s.cy), (a.x0, a.cy)])
         rb.append(s)
 
-    c.arrow([(fe.x1, 490), (inb.x0, 490)], "token", at=(270, 470), label_size=15)
-    c.arrow([(inb.cx, inb.y1), (inb.cx, app.y0)], "x-mesh-peer", at=(inb.cx, 650), label_size=15)
-    c.arrow([(outb.cx, app.y0), (outb.cx, outb.y1)], "/outbound/...", at=(outb.cx, 650), label_size=15)
-    for s in rb:
-        c.arrow([(outb.x1, 530), (1080, 530), (1080, s.cy), (s.x0, s.cy)])
-    c.text(1130, 862, "Every try carries a fresh signed token and the traceparent.", 15, color=QUIET)
-    c.arrow([(cp.cx - 200, cp.y1), (cp.cx - 200, sc.y0)], dash=True)
-    c.arrow([(cp.x1, cp.cy), (1615, cp.cy), (1615, 300)], dash=True)
-    c.text(cp.cx - 186, 268, "POST /admin/config, reply ACK or NACK", 15, color=QUIET)
-    _para(c, 30, 940, "If the control plane is down, every sidecar keeps routing with its last good config. A bad "
+    c.arrow([(fe.x1, fe.cy), (inb.x0, fe.cy)])
+    c.text_c(258, fe.cy - 20, "token", 18, color=QUIET)
+    c.arrow([(inb.cx, inb.y1), (inb.cx, app.y0)])
+    c.text(inb.cx + 12, 776, "x-mesh-peer", 18, color=QUIET)
+    c.arrow([(outb.cx, app.y0), (outb.cx, outb.y1)])
+    c.text(outb.cx + 12, 776, "/outbound/...", 18, color=QUIET)
+    c.arrow([(outb.x1, 585), (1095, 585), (1095, rb[0].cy), (rb[0].x0, rb[0].cy)])
+    c.arrow([(outb.x1, rb[1].cy), (rb[1].x0, rb[1].cy)], dash=True, color=red)
+    c.arrow([(outb.x1, 675), (1095, 675), (1095, rb[2].cy), (rb[2].x0, rb[2].cy)])
+    c.text(1148, 902, "inventory-1 is ejected for 10 s: no calls. Every try carries a", 17, color=QUIET)
+    c.text(1148, 924, "fresh signed token and the traceparent.", 17, color=QUIET)
+    c.arrow([(inb.cx, inb.y0), (inb.cx, adm.y1)], dash=True)
+    c.text(inb.cx + 12, 503, "in and out: counts, logs", 18, color=QUIET)
+    c.arrow([(outb.cx, adm.y1), (outb.cx, outb.y0)], dash=True, color=purple)
+    c.text(outb.cx + 12, 503, "new routes", 18, color=purple)
+    c.arrow([(960, cp.y1), (960, adm.y0)], dash=True, color=purple)
+    c.text(948, 262, "POST /admin/config, the reply is ACK or NACK", 18, color=purple, anchor="r")
+    c.arrow([(cp.x1, cp.cy), (1400, cp.cy), (1400, 352)], dash=True, color=purple)
+    _para(c, 30, 970, "If the control plane is down, every sidecar keeps routing with its last good config. A bad "
                       "config is NACKed and never replaces it. Per hop the mesh adds two proxies; the measured cost "
-                      "is in docs/scaling.png.", 1700, 16, step=24)
-    legend(c, [("blue", "sidecar"), ("teal", "its two paths"), ("green", "app"), ("purple", "control plane"),
-               ("red", "ejected"), ("arrow", "request"), ("dash", "config push")])
+                      "is in docs/scaling.png.", 1740, 16, step=24)
+    legend(c, [("blue", "sidecar"), ("teal", "its three parts"), ("green", "app"), ("purple", "control plane"),
+               ("red", "failing app"), ("gray", "caller, pod"), ("arrow", "request"), ("dash-purple", "config"),
+               ("dash-red", "ejected, no calls"), ("dash", "what it records")])
     return c
 
 

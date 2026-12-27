@@ -34,93 +34,112 @@ def scaling() -> Canvas:
     ec = next(s for s in dur["schemes"] if s["scheme"].startswith("erasure"))
     rep = next(s for s in dur["schemes"] if s["scheme"].startswith("replication"))
 
-    c = Canvas(1400, "File storage at Drive scale: namespaces, blocks, sync and the load test",
+    c = Canvas(1596, "File storage at Drive scale: namespaces, blocks, sync and the load test",
                "Drive layer of file-storage/ (buildDrive). Numbers come from tests/regression/golden/*.json.")
 
     # 1. Request paths -------------------------------------------------------------
-    zone(c, 20, 130, 1780, 760, "1. Request paths: stateless API servers, metadata sharded by namespace, "
-         "blocks erasure-coded across racks", "blue")
-    dev = box(c, 45, 200, 255, 330, "Devices", ["laptop, phone:", "chunk + SHA-256"], "gray")
-    web = box(c, 45, 370, 255, 470, "Link viewers", ["no account"], "gray")
-    lb = box(c, 285, 270, 425, 380, "LB", ["any server"], "gray")
+    zone(c, 20, 130, 1780, 872, "1. Request paths: stateless API servers, metadata sharded by namespace, "
+         "blocks erasure-coded across racks", "gray")
+    dev = box(c, 45, 200, 245, 310, "Devices", ["laptop, phone:", "chunk + SHA-256"], "gray", title_size=20,
+              line_size=17)
+    lb = box(c, 45, 380, 245, 470, "Load balancer", ["any server"], "gray", title_size=20, line_size=17)
+    web = box(c, 45, 540, 245, 630, "Link viewers", ["no account"], "gray", title_size=20, line_size=17)
 
-    c.rect(460, 180, 1010, 560, 16, WHITE, PAL["gray"][0], 1.6)
-    c.text(477, 190, "API server (one of N, no state of its own)", 18, bold=True, color=QUIET)
-    us = box(c, 480, 225, 735, 345, "Upload sessions", ["parts by offset, resume,", "commit when complete"],
-             "amber", title_size=19, line_size=16)
-    qt = box(c, 755, 225, 990, 345, "Quota", ["reserve at start,", "commit or release"], "amber",
-             title_size=19, line_size=16)
-    pm = box(c, 480, 365, 735, 455, "Permission check", ["on every block read"], "purple",
-             title_size=19, line_size=16)
-    nt = box(c, 755, 365, 990, 455, "Long-poll notifier", ["coalesce 1 s + jitter"], "teal",
-             title_size=19, line_size=16)
+    c.rect(330, 180, 1060, 742, 16, WHITE, PAL["gray"][0], 1.6)
+    c.text(347, 190, "API server (one of N, no state of its own)", 18, bold=True, color=QUIET)
+    pm = box(c, 350, 225, 560, 520, "Permission check",
+             ["on every request,", "on every block read,", "and again at commit", "", "roles come from the",
+              "metadata primary"], "purple", title_size=18, line_size=17)
+    nt = box(c, 670, 280, 1030, 350, "Long-poll notifier", ["coalesce 1 s + jitter"], "teal",
+             title_size=19, line_size=17)
+    us = box(c, 670, 415, 1030, 520, "Upload sessions", ["parts by offset, resume,", "commit when complete"],
+             "amber", title_size=19, line_size=17)
+    qt = box(c, 400, 590, 590, 690, "Quota", ["reserve at start,", "commit or release"], "amber",
+             title_size=19, line_size=17)
     gc = up["garbageCollection"]
-    gb = box(c, 480, 475, 990, 545, "Expiry + GC with a grace period",
-             [f"abandoned upload: its {gc[0]['blocks'] - gc[-1]['blocks']} blocks freed after the grace period"],
+    gb = box(c, 740, 590, 1030, 690, "Expiry + GC",
+             [f"abandoned upload: its {gc[0]['blocks'] - gc[-1]['blocks']}", "blocks freed after a grace period"],
              "amber", title_size=19, line_size=16)
 
     # Metadata shards.
-    c.rect(1045, 180, 1760, 470, 16, WHITE, PAL["blue"][0], 1.6)
-    c.text(1062, 190, "Metadata: namespace -> shard (ring + directory of moved ones)", 17, bold=True,
+    c.rect(1150, 180, 1760, 480, 16, WHITE, PAL["blue"][0], 1.6)
+    c.text(1167, 190, "Metadata: namespace -> shard (ring + directory of moves)", 17, bold=True,
            color=PAL["blue"][0])
     for i in range(4):
-        x0 = 1065 + i * 172
-        box(c, x0, 228, x0 + 158, 330, f"m{i}", ["p  f1  f2", "journals"], "blue", title_size=19, line_size=16)
-    c.text(1065, 345, "Writes and permission checks on the primary; journal reads on a", 16, color=QUIET)
-    c.text(1065, 369, "follower that has the client's own last write (minSeq).", 16, color=QUIET)
+        x0 = 1170 + i * 146
+        box(c, x0, 226, x0 + 132, 320, f"m{i}", ["p  f1  f2", "journals"], "blue", title_size=19, line_size=16)
+    c.text(1170, 336, "Writes and permission checks on the primary; journal reads", 17, color=QUIET)
+    c.text(1170, 361, "on a follower that has the client's own last write (minSeq).", 17, color=QUIET)
     a, rb = shard["addShard"], shard["rebalance"]
-    c.text(1065, 403, f"Add a shard: {a['movedPct']:g}% of namespaces move. Rebalance: max/mean "
-           f"{rb['maxOverMeanBefore']:g} -> {rb['maxOverMeanAfter']:g}", 16, color=QUIET)
-    c.text(1065, 427, "(a hot shared drive is moved whole, never split).", 16, color=QUIET)
+    c.text(1170, 392, f"Add a shard: {a['movedPct']:g}% of namespaces move.", 17, color=QUIET)
+    c.text(1170, 417, f"Rebalance: max/mean {rb['maxOverMeanBefore']:g} -> {rb['maxOverMeanAfter']:g}", 17, color=QUIET)
+    c.text(1170, 442, "(a hot shared drive is moved whole, never split).", 17, color=QUIET)
 
     # Block store.
-    c.rect(1045, 490, 1760, 735, 16, WHITE, PAL["green"][0], 1.6)
-    c.text(1062, 500, f"Blocks: content-addressed, {ec['scheme']} over {dur['racks']} racks", 17, bold=True,
+    c.rect(1150, 505, 1760, 742, 16, WHITE, PAL["green"][0], 1.6)
+    c.text(1167, 515, f"Blocks: content-addressed, {ec['scheme']} over {dur['racks']} racks", 17, bold=True,
            color=PAL["green"][0])
     for i in range(9):
-        x0 = 1065 + i * 76
-        box(c, x0, 536, x0 + 66, 600, f"r{i}" if i < 6 else f"p{i - 6}", [], "green" if i < 6 else "teal",
-            title_size=17)
+        x0 = 1170 + i * 64
+        box(c, x0, 550, x0 + 54, 604, f"d{i}" if i < 6 else f"p{i - 6}", [], "green", title_size=17)
     one = ec["oneRackLost"]
-    c.text(1065, 614, f"Raw bytes: {ec['overhead']:g}x the data ({rep['overhead']:g}x with 3 copies), "
-           f"survives {dur['atScale']['erasure']['toleratesFailures']} lost racks.", 16, color=QUIET)
-    c.text(1065, 638, f"One rack lost: every block readable, {one['fragmentsRepaired']} fragments rebuilt,", 16,
+    c.text(1170, 620, f"Raw bytes: {ec['overhead']:g}x the data ({rep['overhead']:g}x with 3 copies), "
+           f"survives {dur['atScale']['erasure']['toleratesFailures']} lost racks.", 17, color=QUIET)
+    c.text(1170, 646, f"One rack lost: every block readable, {one['fragmentsRepaired']} fragments rebuilt;", 17,
            color=QUIET)
-    c.text(1065, 662, f"repair read {one['repairBytesRead'] / one['repairBytesWritten']:g}x what it wrote "
-           f"(the price of erasure coding).", 16, color=QUIET)
-    c.text(1065, 686, "Every fragment has a checksum; the scrub rebuilds rotten ones.", 16, color=QUIET)
+    c.text(1170, 672, f"repair read {one['repairBytesRead'] / one['repairBytesWritten']:g}x what it wrote "
+           f"(the price of erasure coding).", 17, color=QUIET)
+    c.text(1170, 698, "Every fragment has a checksum; the scrub rebuilds rotten ones.", 17, color=QUIET)
 
-    c.arrow([(dev.x1, 265), (270, 265), (270, 305), (lb.x0, 305)])
-    c.arrow([(web.x1, 420), (270, 420), (270, 345), (lb.x0, 345)])
-    c.arrow([(lb.x1, 325), (460, 325)])
-    c.arrow([(990, 285), (1045, 285)], "commit", at=(1018, 262), label_size=15)
-    c.arrow([(1045, 410), (990, 410)], "head", at=(1018, 432), label_size=15)
-    c.arrow([(990, 520), (1045, 520)])
+    c.arrow([(145, dev.y1), (145, lb.y0)])
+    c.arrow([(145, web.y0), (145, lb.y1)])
+    c.arrow([(lb.x1, 425), (pm.x0, 425)])
+    c.arrow([(pm.x1, 252), (1150, 252)], dash=True)
+    c.text_c(800, 234, "roles, journal", 17, color=QUIET)
+    c.arrow([(pm.x1, 315), (nt.x0, 315)])
+    c.text_c(615, 297, "long poll", 17, color=QUIET)
+    c.arrow([(pm.x1, 467), (us.x0, 467)])
+    c.text_c(615, 449, "upload", 17, color=QUIET)
+    c.arrow([(370, pm.y1), (370, 716), (1150, 716)], dash=True)
+    c.text_c(665, 700, "block reads", 17, color=QUIET)
+    c.arrow([(nt.x1, 325), (1150, 325)], dash=True)
+    c.text_c(1105, 307, "head", 17, color=QUIET)
+    c.arrow([(850, us.y0), (850, nt.y1)])
+    c.text(864, 372, "publish the change", 17, color=QUIET)
+    c.arrow([(us.x1, 440), (1150, 440)])
+    c.text_c(1105, 422, "commit", 17, color=QUIET)
+    c.arrow([(us.x1, 495), (1090, 495), (1090, 575), (1150, 575)])
+    c.text_c(1120, 557, "parts", 17, color=QUIET)
+    c.arrow([(700, us.y1), (700, 640), (qt.x1, 640)])
+    c.text(612, 550, "reserve", 17, color=QUIET)
+    c.arrow([(885, gb.y0), (885, us.y1)])
+    c.text(899, 545, "expire", 17, color=QUIET)
+    c.arrow([(gb.x1, 640), (1150, 640)])
+    c.text_c(1105, 622, "free", 17, color=QUIET)
 
     # Capacity strip.
-    c.text(45, 585, f"Drive scale ({cap['factor']} row of capacity_at_scale.json): {cap['users'] / 1e9:g} billion users,", 17,
-           bold=True)
-    c.text(45, 613, f"{cap['storedPBAfterDedup']:,} PB after de-duplication, {cap['rawPBReplicatedPlusEC']:,} PB raw "
-           f"(hot 10% replicated, the rest 6+3),", 17)
-    c.text(45, 641, f"{cap['uploadPBPerDay']:g} PB uploaded a day, {cap['peakMetadataQps'] / 1e6:.1f} M metadata ops/s "
-           f"at peak = {cap['metadataShards']} metadata shards,", 17)
-    c.text(45, 669, f"{cap['openLongPolls'] / 1e6:,.0f} M open long polls on {cap['notifyServers']:,} notification "
-           f"servers.", 17)
-    c.text(45, 705, "Assumptions and the 1x / 10x rows: README, Going deeper, section 6.", 16, color=QUIET)
+    c.text(45, 762, f"Drive scale ({cap['factor']} row of capacity_at_scale.json): "
+           f"{cap['users'] / 1e9:g} billion users, {cap['storedPBAfterDedup']:,} PB after de-duplication, {cap['rawPBReplicatedPlusEC']:,} PB raw "
+           "(hot 10% replicated, the rest 6+3),", 17, bold=True)
+    c.text(45, 792, f"{cap['uploadPBPerDay']:g} PB uploaded a day, {cap['peakMetadataQps'] / 1e6:.1f} M metadata ops/s "
+           f"at peak = {cap['metadataShards']} metadata shards, {cap['openLongPolls'] / 1e6:,.0f} M open long polls on "
+           f"{cap['notifyServers']:,} notification servers.", 17)
+    c.text(45, 824, "Assumptions and the 1x / 10x rows: README, Going deeper, section 6.", 17, color=QUIET)
+    c.arrow([(900, 940), (900, 872)], color=PAL["purple"][0], dash=True)
 
     # 2. Load test --------------------------------------------------------------------
-    zone(c, 20, 780, 1780, 1320,
+    zone(c, 20, 940, 1780, 1480,
          f"2. make load-test: {w['users']:,} users x {w['devicesPerUser']} devices, {w['uploadsPerSec']} uploads/s "
          f"for {w['durationSec']} s, a {w['hotMembers']}-member shared folder, {w['dropRate'] * 100:g}% of transfers "
-         f"dropped, rack {w['failRack']} lost (virtual clock)", "green", size=18)
+         f"dropped, rack {w['failRack']} lost (virtual clock)", "gray", size=18)
     rows = load["results"]
     panels = [("Journal reads per second", "journalReadsPerSec", 60, 470, False),
               ("Busiest metadata node, ops/s", "busiestNodeOpsPerSec", 490, 900, False),
               ("Shed (503) %", "shedPct", 920, 1330, False),
               ("Change to pull p99, ms (log)", "notifyToPullP99Ms", 1350, 1760, True)]
-    top, bottom = 880, 1180
+    top, bottom = 1040, 1340
     for title, key, x0, x1, log in panels:
-        c.text(x0, 828, title, 19, bold=True)
+        c.text(x0, 988, title, 19, bold=True)
         vals = [r[key] for r in rows]
         scale = (lambda v: math.log10(max(v, 1))) if log else (lambda v: v)
         peak = max(scale(v) for v in vals) or 1
@@ -136,17 +155,19 @@ def scaling() -> Canvas:
             c.text_c((bx0 + bx1) / 2, bottom + 20, str(i + 1), 17, color=QUIET)
     x = 60
     for i, r in enumerate(rows):
-        b = chip(c, x, 1214, f"{i + 1}. {r['config']}", CONFIG_KIND[i], size=16, h=30)
+        b = chip(c, x, 1374, f"{i + 1}. {r['config']}", CONFIG_KIND[i], size=16, h=30)
         x = b.x1 + 16
     safe = all(r["lostFiles"] == 0 and r["corruptedFiles"] == 0 and r["orphanBlocks"] == 0
                and r["quotaMismatches"] == 0 for r in rows)
     commits = sum(r["commits"] for r in rows)
-    c.text(60, 1262, (f"All four: {commits:,} commits, 0 lost or corrupted files, 0 orphan blocks, 0 quota mismatches."
+    c.text(60, 1424, (f"All four: {commits:,} commits, 0 lost or corrupted files, 0 orphan blocks, 0 quota mismatches."
                       if safe else "SAFETY CHECK FAILED: see load_test.json"), 17, bold=True,
            color=PAL["green"][0] if safe else PAL["red"][0])
 
-    legend(c, [("amber", "uploads, quota, GC"), ("purple", "permissions"), ("teal", "sync / parity"),
-               ("blue", "metadata"), ("green", "blocks"), ("red", "overload"), ("arrow", "request")])
+    legend(c, [("amber", "uploads, quota, GC"), ("purple", "permissions"), ("teal", "sync"),
+               ("blue", "metadata; run 3"), ("green", "blocks; run 4"), ("red", "overloaded run 2"),
+               ("gray", "outside, layer; run 1"), ("arrow", "call or write"), ("dash", "read"),
+               ("dash-purple", "result of")])
     return c
 
 

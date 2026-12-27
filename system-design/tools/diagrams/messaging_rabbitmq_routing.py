@@ -48,124 +48,154 @@ def _bar(c, x, y, w, h, kind, label=None, size=14):
 # ---------------------------------------------------------------------------
 # architecture
 # ---------------------------------------------------------------------------
-EXCHANGES = [
-    ("events", "topic, alternate exchange", "blue"),
-    ("events.unrouted", "fanout (the AE)", "gray"),
-    ("payments", "direct", "blue"),
-    ("broadcast", "fanout", "blue"),
-    ("documents", "headers", "blue"),
-    ('"" default', "direct, by queue name", "gray"),
-]
-# (exchange index, binding label, queue)
+EXCHANGES = {
+    # name: (type, centre y)
+    "events": ("topic, has an alternate exchange", 280),
+    "events.unrouted": ("fanout, the alternate exchange (AE)", 396),
+    "payments": ("direct", 480),
+    '"" (default)': ("direct, by queue name", 562),
+    "broadcast": ("fanout", 658),
+    "documents": ("headers", 774),
+}
+# (exchange, binding label, queue, centre y)
 BINDINGS = [
-    (0, "orders.eu.*", "eu-orders"),
-    (0, "orders.#", "all-orders"),
-    (0, "#.failed", "failures"),
-    (1, "(all)", "unrouted"),
-    (2, "card", "card-payments"),
-    (2, "wire", "wire-payments"),
-    (3, "(all)", "audit"),
-    (3, "(all)", "search-index"),
-    (3, "(all)", "cache-invalidate"),
-    (4, "all: pdf, eu", "pdf-eu"),
-    (4, "any: high, gold", "urgent"),
+    ("events", "orders.eu.*", "eu-orders", 236),
+    ("events", "orders.#", "all-orders", 280),
+    ("events", "#.failed", "failures", 324),
+    ("events.unrouted", "(all)", "unrouted", 396),
+    ("payments", "card", "card-payments", 458),
+    ("payments", "wire", "wire-payments", 502),
+    ("broadcast", "(all)", "audit", 614),
+    ("broadcast", "(all)", "search-index", 658),
+    ("broadcast", "(all)", "cache-invalidate", 702),
+    ("documents", "all: pdf, eu", "pdf-eu", 752),
+    ("documents", "any: high, gold", "urgent", 796),
 ]
 
 
 def architecture() -> Canvas:
     rt = golden(PATTERN, "routing.json")
     depths = rt["queue_depths"]
-    c = Canvas(1200, "RabbitMQ-style routing: exchanges, bindings, queues, consumers",
+    blue, red, teal, green, purple = (PAL[k][0] for k in ("blue", "red", "teal", "green", "purple"))
+    c = Canvas(1526, "RabbitMQ-style routing: exchanges, bindings, queues, consumers",
                "messaging/rabbitmq-routing/ (Python 3.12, standard library). Example 1's topology; queue depths after "
                f"its {len(rt['publishes'])} publishes (routing.json).")
-    zone(c, 20, 130, 1780, 690, "Routing: the publisher names an exchange and a routing key, bindings decide the "
+    zone(c, 20, 126, 1780, 850, "Routing: the publisher names an exchange and a routing key, bindings decide the "
                                 "queues", "blue")
-    pub = box(c, 40, 190, 290, 380, "Publisher", ["channel in confirm mode", "basic.publish(exchange,", "routing key,"
-                                                  " body, props)", "mandatory flag"], "gray", title_size=20,
-              line_size=15)
-    ex_boxes = []
-    y = 180
-    for name, kind_text, kind in EXCHANGES:
-        b = box(c, 370, y, 650, y + 70, name, [kind_text], kind, title_size=18, line_size=14)
-        ex_boxes.append(b)
-        y += 82
-    c.arrow([(pub.x1, 230), (ex_boxes[0].x0, 215)])
-    c.arrow([(pub.x1, 300), (330, 300), (330, ex_boxes[2].cy), (ex_boxes[2].x0, ex_boxes[2].cy)])
-    c.arrow([(ex_boxes[0].cx, ex_boxes[0].y1), (ex_boxes[1].cx, ex_boxes[1].y0)], dash=True)
-    c.text(ex_boxes[0].cx + 12, ex_boxes[0].y1 + 1, "no binding matched", 13, color=QUIET, bg=WHITE)
-    # returned messages
-    c.arrow([(ex_boxes[2].x0, ex_boxes[2].cy + 18), (300, ex_boxes[2].cy + 18), (300, 420), (165, 420),
-             (165, pub.y1)], dash=True)
-    _lines(c, 40, 440, [
-        ("basic.return: mandatory and", PAL["red"][0], True),
-        ("unroutable (no queue, no AE)", PAL["red"][0], True),
-        f"{rt['returned']} returned, {rt['dropped']} dropped",
-        f"silently, {rt['via_alternate']} saved by the AE",
-    ], size=14, step=20, width=270)
+    zone(c, 20, 916, 1780, 1406, "Inside one node", "green")
 
-    qx0, qx1 = 960, 1220
-    q_y = {}
-    for i, (_, _, q) in enumerate(BINDINGS):
-        y = 178 + i * 44
-        q_y[q] = y + 17
-        c.rect(qx0, y, qx1, y + 34, 10, PAL["green"][1], PAL["green"][0], 2)
-        c.text(qx0 + 12, y + 8, q, 15)
-        c.text(qx1 - 12, y + 8, str(depths[q]), 15, bold=True, anchor="r", color=PAL["green"][0])
-    for ex_i, label, q in BINDINGS:
-        b = ex_boxes[ex_i]
-        c.arrow([(b.x1, b.cy), (700, b.cy), (760, q_y[q]), (qx0, q_y[q])], color=LIGHT if label == "(all)"
-                else PAL["blue"][0], sw=2)
-        c.text(780, q_y[q] - 9, label, 14, mono=True, bg=WHITE)
-    c.text(qx0 + 12, 660, "queue name and depth (ready messages)", 13, color=QUIET)
+    # the publisher, as tall as the exchange column so that every publish is a straight line
+    c.rect(40, 218, 330, 808, 14, PAL["teal"][1], teal, 2.5)
+    c.text_c(185, 262, "Publisher", 22, bold=True)
+    for i, s in enumerate(["channel in confirm mode", "basic.publish(exchange,", "routing key, body, props)",
+                           "mandatory flag"]):
+        c.text_c(185, 300 + i * 28, s, 17)
+    _lines(c, 58, 520, [
+        ("basic.return: mandatory", red, True),
+        ("and unroutable (no queue,", red, True),
+        ("no AE)", red, True),
+        f"{rt['returned']} returned to the publisher,",
+        f"{rt['dropped']} dropped silently (no flag),",
+        f"{rt['via_alternate']} saved by the AE",
+    ], size=16, step=25, width=262)
 
-    con = box(c, 1300, 190, 1560, 410, "Consumers", ["basic.consume", "basic.qos(prefetch)", "ack, nack, reject",
+    ex = {}
+    for name, (kind_text, cy) in EXCHANGES.items():
+        ex[name] = box(c, 450, cy - 33, 770, cy + 33, name, [kind_text], "blue", title_size=19, line_size=16)
+        if name != "events.unrouted":
+            c.arrow([(330, cy - 8), (450, cy - 8)])
+    for name in ("payments", "documents"):
+        y = ex[name].cy + 16
+        c.arrow([(450, y), (330, y)], color=red, dash=True)
+        c.text_c(390, y + 15, "return", 16, color=red)
+    c.arrow([(610, ex["events"].y1), (610, ex["events.unrouted"].y0)], dash=True)
+    c.text(624, 328, "no binding matched", 16, color=QUIET)
+
+    # queues in one frame: push, ack and the detail below hold for each of them
+    qx0, qx1 = 1010, 1250
+    zone(c, 990, 172, 1270, 832, "Queues and depth", "green", size=18)
+    for name, label, q, y in BINDINGS:
+        c.rect(qx0, y - 18, qx1, y + 18, 10, PAL["green"][1], green, 2)
+        c.text(qx0 + 12, y - 10, q, 16)
+        c.text(qx1 - 12, y - 10, str(depths[q]), 16, bold=True, anchor="r", color=green)
+        b = ex[name]
+        c.arrow([(b.x1, b.cy), (qx0, y)] if y == b.cy else [(b.x1, b.cy), (794, b.cy), (794, y), (qx0, y)],
+                color=blue, sw=2.5)
+    for name, label, q, y in BINDINGS:
+        c.text_c(882, y, label, 16, mono=True, bg=WHITE)
+    d = ex['"" (default)']
+    c.arrow([(d.x1, d.cy), (1130, d.cy), (1130, 596)], color=blue, sw=2.5)
+    c.text_c(882, d.cy, "key: audit", 16, mono=True, bg=WHITE)
+
+    con = box(c, 1400, 200, 1760, 420, "Consumers", ["basic.consume, basic.qos(prefetch)", "ack, nack, reject",
                                                      "redelivered flag", "or basic.get (pull)"], "teal",
-              title_size=20, line_size=15)
-    c.arrow([(qx1, 320), (con.x0, 320)], "push", at=(1260, 300), label_size=15)
-    c.arrow([(con.x0, 370), (qx1, 370)], "ack", at=(1260, 392), label_size=15)
-    met = box(c, 1600, 190, 1760, 410, "/metrics", ["ready,", "unacked,", "publish and", "deliver rate,",
-                                                    "confirms,", "alarm"], "purple", title_size=18, line_size=14)
-    _lines(c, 1300, 440, [
+              line_size=17)
+    c.arrow([(1270, 270), (con.x0, 270)])
+    c.text_c(1335, 252, "push", 17, color=QUIET)
+    c.arrow([(con.x0, 350), (1270, 350)], color=teal)
+    c.text_c(1335, 370, "ack", 17, color=teal)
+    _lines(c, 1300, 470, [
         ("A message is copied once per matching queue;", INK, True),
-        ("a queue holds it once even if two bindings match.", INK, True),
+        ("a queue holds it once even if two bindings", INK, True),
+        ("match.", INK, True),
         "Topic keys are dot-separated words: * is one word,",
         "# is zero or more. Headers bindings match on",
         "message headers (x-match all or any).",
-        "The default exchange routes by queue name.",
-    ], size=15, step=22, width=470)
+        "The default exchange routes by queue name: a",
+        "message with the key audit goes to audit.",
+    ], size=17, step=27, width=462)
 
-    zone(c, 20, 710, 1780, 1120, "Inside one broker node", "green")
-    qp = box(c, 40, 760, 380, 960, "Queue", ["ready: FIFO per priority level", "unacked: per channel, by tag",
-                                             "TTL expires at the head only", "x-max-length: drop-head or",
-                                             "reject-publish"], "green", title_size=20, line_size=15)
-    st = box(c, 460, 760, 800, 960, "Message store", ["persistent copies in durable", "queues; fsync in batches",
-                                                      "(every 20 to 40 ms)", "confirm sent after the fsync",
-                                                      "crash: the batch is lost"], "amber", title_size=20,
-             line_size=15)
-    dl = box(c, 880, 760, 1220, 960, "Dead-letter exchange", ["reasons: rejected, expired,", "maxlen, delivery_limit",
-                                                              "x-death: count per", "(queue, reason)",
-                                                              "then republished"], "red", title_size=20,
-             line_size=15)
-    al = box(c, 1300, 760, 1560, 960, "Memory alarm", ["bytes held >= watermark:", "block every publisher",
-                                                       "(HTTP 503 + Retry-After)", "until consumers drain"],
-             "amber", title_size=19, line_size=15)
-    qq = box(c, 1600, 760, 1760, 960, "Quorum", ["leader + 2", "followers,", "Raft-like log,", "confirm on", "majority"],
-             "purple", title_size=18, line_size=14)
-    c.arrow([(qp.x1, 820), (st.x0, 820)], "persist", at=(420, 800), label_size=14)
-    c.arrow([(st.x0, 900), (qp.x1, 900)], "recover", at=(420, 922), label_size=14)
-    c.arrow([(qp.cx, qp.y1), (qp.cx, 1000), (dl.cx, 1000), (dl.cx, dl.y1)], "nack(requeue=false), TTL, overflow",
-            at=(640, 1000), label_size=14)
-    _lines(c, 40, 1030, [
-        ("Delivery guarantees come from three separate switches, and only all three together survive a crash: "
-         "a durable queue, a persistent message (delivery mode 2) and publisher confirms. Consumers get "
-         "at-least-once delivery with manual acks, so they must be idempotent: a crash redelivers what was "
-         "delivered but not acked.", QUIET, False),
-        ("Kafka keeps a replayable log and partitions it by key; this broker routes each message to queues by "
-         "rules and deletes it once acked. Choose by whether consumers need to re-read history.", QUIET, False),
-    ], size=15, step=22, width=1700)
-    legend(c, [("blue", "exchange"), ("green", "queue"), ("teal", "consumer"), ("amber", "disk, alarm"),
-               ("red", "dead-letter"), ("purple", "replication"), ("gray", "fallback"),
-               ("arrow", "message flow"), ("dash", "fallback path")])
+    # one node: the queue in the middle, what it uses around it
+    qp = box(c, 940, 966, 1300, 1310, "Queue (each one above)", [
+        "ready: FIFO per priority level", "unacked: per channel, by tag", "TTL expires at the head only",
+        "x-max-length: drop-head or", "reject-publish"], "green", line_size=17)
+    st = box(c, 450, 966, 790, 1146, "Message store", [
+        "persistent copies, durable queues", "fsync in batches (every 20 to 40 ms)", "confirm sent after the fsync",
+        "crash: the batch is lost"], "amber", line_size=17)
+    met = box(c, 450, 1210, 790, 1310, "GET /metrics", ["ready, unacked, publish and", "deliver rate, confirms, alarm"],
+              "gray", line_size=17)
+    al = box(c, 40, 1040, 330, 1310, "Memory alarm", ["bytes held >= watermark:", "block every publisher",
+                                                      "(HTTP 503 + Retry-After)", "until consumers drain"],
+             "amber", line_size=17)
+    dl = box(c, 1430, 966, 1760, 1146, "Dead-letter exchange", [
+        "reasons: rejected, expired,", "maxlen, delivery_limit", "x-death: count per (queue,",
+        "reason), then republished"], "red", line_size=17)
+    qq = box(c, 1430, 1190, 1760, 1310, "Quorum queue", ["leader + 2 followers, Raft-like", "log, confirm on majority"],
+             "purple", line_size=17)
+    c.arrow([(1060, 832), (1060, qp.y0)], color=purple, dash=True)
+    c.text(1048, 872, "inside each queue", 17, color=purple, anchor="r")
+    c.arrow([(qp.x0, 1020), (st.x1, 1020)])
+    c.text_c(865, 1002, "persist", 17, color=QUIET)
+    c.arrow([(st.x1, 1090), (qp.x0, 1090)])
+    c.text_c(865, 1110, "recover", 17, color=QUIET)
+    c.arrow([(st.x0, 1000), (290, 1000), (290, 808)], color=teal)
+    c.text(304, 872, "confirm, after the fsync", 17, color=teal)
+    c.arrow([(230, al.y0), (230, 808)], color=red, dash=True)
+    c.text(218, 872, "publish refused", 17, color=red, anchor="r")
+    c.arrow([(qp.x0, 1178), (al.x1, 1178)], "bytes held (ready and unacked)", at=(620, 1178), color=green, dash=True,
+            label_size=17, label_color=green)
+    c.arrow([(qp.x0, 1260), (met.x1, 1260)], color=green, dash=True)
+    c.text_c(865, 1242, "counts", 17, color=green)
+    c.arrow([(qp.x1, 1050), (dl.x0, 1050)])
+    c.text_c(1365, 1032, "dead-letter", 17, color=QUIET)
+    c.arrow([(1600, dl.y0), (1600, 883), (1190, 883), (1190, 832)])
+    c.text(1612, 872, "republish", 17, color=QUIET)
+    c.arrow([(qp.x1, 1250), (qq.x0, 1250)], color=purple, dash=True)
+    c.text_c(1365, 1232, "if quorum", 17, color=purple)
+
+    _lines(c, 40, 1326, [
+        "Delivery guarantees come from three separate switches, and only all three together survive a crash: "
+        "a durable queue, a persistent message (delivery mode 2) and publisher confirms. Consumers get "
+        "at-least-once delivery with manual acks, so they must be idempotent: a crash redelivers what was "
+        "delivered but not acked.",
+        "Kafka keeps a replayable log and partitions it by key; this broker routes each message to queues by "
+        "rules and deletes it once acked. Choose by whether consumers need to re-read history.",
+    ], size=16, step=24, width=1715)
+    legend(c, [("teal", "publisher, consumer"), ("blue", "exchange"), ("green", "queue"), ("amber", "disk, memory"),
+               ("red", "dead-letter exchange"), ("purple", "replicated queue"), ("gray", "metrics"),
+               ("arrow", "message flow"), ("arrow-blue", "binding: one copy per queue"), ("dash", "no binding matched"),
+               ("arrow-teal", "ack or confirm"), ("dash-red", "returned or refused"),
+               ("dash-green", "queue state read"), ("dash-purple", "detail or option")])
     return c
 
 

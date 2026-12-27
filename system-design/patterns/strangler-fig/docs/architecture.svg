@@ -1,143 +1,201 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Strangler fig: a facade in front of the monolith and the new services">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1095" viewBox="0 0 1800 1095" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Strangler fig: a facade in front of the monolith and the new services">
 <title>Strangler fig: a facade in front of the monolith and the new services</title>
-<rect x="0" y="0" width="1800" height="1110" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1095" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Strangler fig: a facade in front of the monolith and the new services</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">patterns/strangler-fig/ (Node.js 22, standard library). Route by route, traffic and then data move from the monolith to the new orders and customers services.</text>
-<rect x="20" y="130" width="280" height="890" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Clients</text>
-<rect x="40" y="180" width="240" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="160" y="213.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Web and mobile</text>
-<text x="160" y="237.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-User-Id, X-Tenant-Id</text>
-<text x="160" y="260.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
-<rect x="40" y="305" width="240" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="160" y="352" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On-call and CI</text>
-<text x="160" y="376" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /admin/rules/:scope</text>
-<text x="160" y="399" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/rollback</text>
-<text x="160" y="422" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/kill-switch</text>
-<rect x="40" y="480" width="240" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="160" y="513.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">After a write</text>
-<text x="160" y="537.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">the client sends its</text>
-<text x="160" y="560.5" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Min-Lsn on next reads</text>
-<rect x="320" y="130" width="680" height="890" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="338" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Strangler facade (stateless, one rule snapshot per request)</text>
-<rect x="345" y="180" width="630" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="660" y="213" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Match the route</text>
-<text x="660" y="237" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /orders/:id, POST /orders, POST /orders/:id/cancel,</text>
-<text x="660" y="260" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /customers/:id, PUT /customers/:id</text>
-<rect x="345" y="305" width="630" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="660" y="351.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Decide (rules v1, v2 ... immutable, versioned)</text>
-<text x="660" y="375.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">kill switch, then mode (legacy, shadow, canary, new),</text>
-<text x="660" y="398.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">then tenant pin, then user bucket: hash(user, salt) mod 10,000</text>
-<text x="660" y="421.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">same user, same backend at every stage; rollback = new snapshot</text>
-<rect x="345" y="480" width="630" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="660" y="513" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Read-your-writes</text>
-<text x="660" y="537" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a read for new whose X-Min-Lsn is newer than what CDC applied</text>
-<text x="660" y="560" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">goes to legacy (reason rw_token)</text>
-<rect x="345" y="605" width="630" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="660" y="638" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Send, with fallback for reads only</text>
-<text x="660" y="662" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a GET whose new backend times out or is down is re-sent to legacy;</text>
-<text x="660" y="685" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a write never is (it may have charged)</text>
-<rect x="345" y="730" width="630" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="660" y="766.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5. Shadow (after the answer, bounded)</text>
-<text x="660" y="790.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">mirror to new, compare with the diff engine,</text>
-<text x="660" y="813.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes as dry-run (X-Shadow), lag counted apart</text>
-<text x="660" y="836.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">mismatch rate per route feeds the rollout gate</text>
-<rect x="345" y="885" width="630" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="660" y="923" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics, logs and the rollout controller</text>
-<text x="660" y="947" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">added latency p50 0.33 ms, p99 5.18 ms (simulation)</text>
-<text x="660" y="970" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn-rate rollback 5 s after a bad deploy</text>
-<rect x="1020" y="130" width="760" height="340" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
-<text x="1038" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Legacy monolith (shrinks route by route)</text>
-<rect x="1045" y="180" width="350" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1220" y="223.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Monolith app</text>
-<text x="1220" y="247.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders and customers modules</text>
-<text x="1220" y="270.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">charges cards, sends mail</text>
-<rect x="1045" y="330" width="350" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1220" y="373.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Legacy database</text>
-<text x="1220" y="397.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">ORD_HDR, CUST_MST</text>
-<text x="1220" y="420.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">money as text, local time</text>
-<rect x="1415" y="180" width="345" height="270" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1587.5" y="252.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Change log</text>
-<text x="1587.5" y="276.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write gets an LSN</text>
-<text x="1587.5" y="299.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">and a record version</text>
-<text x="1587.5" y="322.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
-<text x="1587.5" y="345.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">read by CDC (forward)</text>
-<text x="1587.5" y="368.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">written by reverse sync</text>
-<text x="1587.5" y="391.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after the cutover</text>
-<rect x="1020" y="490" width="760" height="260" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
-<text x="1038" y="518" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">New services (grow route by route)</text>
-<rect x="1045" y="540" width="350" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1220" y="573.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders-svc</text>
-<text x="1220" y="597.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own store, ids from 5,000,000</text>
-<text x="1220" y="620.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Applied-Lsn on every answer</text>
-<rect x="1415" y="540" width="345" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1587.5" y="573.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">customers-svc</text>
-<text x="1587.5" y="597.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">own store</text>
-<text x="1587.5" y="620.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Applied-Lsn on every answer</text>
-<rect x="1160" y="660" width="600" height="75" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1460" y="703" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">New stores (domain model, UTC, integer cents)</text>
-<rect x="1020" y="770" width="760" height="250" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="1038" y="798" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Data migration</text>
-<rect x="1045" y="815" width="255" height="185" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1172.5" y="869.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backfill</text>
-<text x="1172.5" y="892.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">key ranges, workers,</text>
-<text x="1172.5" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">paced for legacy,</text>
-<text x="1172.5" y="936.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">upsertIfNewer</text>
-<text x="1172.5" y="958.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">(race: 8 keys lost blind)</text>
-<rect x="1315" y="815" width="215" height="185" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1422.5" y="869.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CDC + ACL</text>
-<text x="1422.5" y="892.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">log order, checkpoint,</text>
-<text x="1422.5" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">translate the model,</text>
-<text x="1422.5" y="936.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">dead-letter poison</text>
-<text x="1422.5" y="958.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">rows</text>
-<rect x="1545" y="815" width="215" height="185" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
-<text x="1652.5" y="869.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Verify, cut over</text>
-<text x="1652.5" y="892.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">checksums per range,</text>
-<text x="1652.5" y="914.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">read-only 800 ms or</text>
-<text x="1652.5" y="936.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">zero-downtime 55 ms,</text>
-<text x="1652.5" y="958.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">then reverse sync</text>
-<polyline points="280,230 335,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="345,230 330.4,236.5 330.4,223.5" fill="#646e7d"/>
-<polyline points="280,380 335,380" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="345,380 330.4,386.5 330.4,373.5" fill="#646e7d"/>
-<polyline points="280,530 335,530" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="345,530 330.4,536.5 330.4,523.5" fill="#646e7d"/>
-<polyline points="975,625 1008,625 1008,240 1035,240" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1045,240 1030.4,246.5 1030.4,233.5" fill="#646e7d"/>
-<rect x="972.5" y="367" width="71.1" height="26" rx="6" fill="#ffffff"/>
-<text x="1008" y="386" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">legacy</text>
-<polyline points="975,685 1030,685 1030,590 1035,590" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1045,590 1030.4,596.5 1030.4,583.5" fill="#646e7d"/>
-<rect x="1005.4" y="637" width="49.2" height="26" rx="6" fill="#ffffff"/>
-<text x="1030" y="656" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">new</text>
-<polyline points="975,760 1110,760 1110,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1110,640 1116.5,654.6 1103.5,654.6" fill="#646e7d"/>
-<polyline points="1220,300 1220,320" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1220,330 1213.5,315.4 1226.5,315.4" fill="#646e7d"/>
-<polyline points="1395,390 1405,390" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1415,390 1400.4,396.5 1400.4,383.5" fill="#646e7d"/>
-<polyline points="1300,907.5 1305,907.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1315,907.5 1300.4,914 1300.4,901" fill="#646e7d"/>
-<polyline points="1530,907.5 1535,907.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1545,907.5 1530.4,914 1530.4,901" fill="#646e7d"/>
-<polyline points="1422.5,815 1422.5,745" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1422.5,735 1429,749.6 1416,749.6" fill="#646e7d"/>
-<rect x="20" y="1046" width="1760" height="48" rx="12" fill="#eff6ff"/>
-<text x="40" y="1076" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1059" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="182.5" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">facade</text>
-<rect x="273.3" y="1059" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="315.3" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">shadow path</text>
-<rect x="460.9" y="1059" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="502.9" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">legacy</text>
-<rect x="592" y="1059" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="634" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">new services</text>
-<rect x="780.7" y="1059" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="822.7" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">data migration</text>
-<polyline points="985.9,1070 1021.9,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1031.9,1070 1017.3,1076.5 1017.3,1063.5" fill="#646e7d"/>
-<text x="1043.9" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1142.3,1070 1178.3,1070" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1188.3,1070 1173.7,1076.5 1173.7,1063.5" fill="#646e7d"/>
-<text x="1200.3" y="1076" font-size="18" fill="#4b5563" xml:space="preserve">async, token or admin</text>
+<rect x="20" y="150" width="250" height="170" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="177" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Web and mobile</text>
+<text x="145" y="203" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-User-Id, X-Tenant-Id</text>
+<text x="145" y="229" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Idempotency-Key</text>
+<text x="145" y="255" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">after a write, the next</text>
+<text x="145" y="281" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">reads carry its LSN in</text>
+<text x="145" y="307" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Min-Lsn</text>
+<rect x="20" y="350" width="250" height="125" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="145" y="380.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On-call and CI</text>
+<text x="145" y="406.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /admin/rules/:scope</text>
+<text x="145" y="432.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/rollback</text>
+<text x="145" y="458.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/kill-switch</text>
+<rect x="20" y="520" width="250" height="210" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="145" y="554" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rollout controller</text>
+<text x="145" y="580" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">rollout.js: 1, 10, 50,</text>
+<text x="145" y="606" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">100% of users; watches</text>
+<text x="145" y="632" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">the errors of new;</text>
+<text x="145" y="658" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn-rate rollback</text>
+<text x="145" y="684" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s after a bad</text>
+<text x="145" y="710" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">deploy</text>
+<rect x="20" y="770" width="250" height="175" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="145" y="799.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics and logs</text>
+<text x="145" y="825.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics, JSON logs</text>
+<text x="145" y="851.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">added latency</text>
+<text x="145" y="877.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p50 0.33 ms,</text>
+<text x="145" y="903.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.18 ms</text>
+<text x="145" y="929.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(simulation)</text>
+<rect x="330" y="130" width="570" height="835" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+<text x="348" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Strangler facade (stateless)</text>
+<rect x="355" y="175" width="520" height="100" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="615" y="207.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1. Match the route</text>
+<text x="615" y="232.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /orders/:id, POST /orders, POST /orders/:id/cancel,</text>
+<text x="615" y="256.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /customers/:id, PUT /customers/:id</text>
+<rect x="355" y="320" width="520" height="155" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="615" y="356" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Decide, on one immutable rule version</text>
+<text x="615" y="381" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">kill switch, then mode (legacy, shadow, canary, new),</text>
+<text x="615" y="405" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then tenant pin, then user bucket:</text>
+<text x="615" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hash(user, salt) mod 10,000: same user, same backend</text>
+<text x="615" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at every stage; a rollback is a new version (v1, v2 ...)</text>
+<rect x="355" y="520" width="520" height="95" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="615" y="550" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Read-your-writes</text>
+<text x="615" y="575" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a read for new whose X-Min-Lsn is newer than what</text>
+<text x="615" y="599" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CDC applied goes to legacy (reason rw_token)</text>
+<rect x="355" y="660" width="520" height="95" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="615" y="690" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4. Send, with fallback for reads only</text>
+<text x="615" y="715" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a GET whose new backend times out or is down is re-sent</text>
+<text x="615" y="739" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">to legacy; a write never is (it may have charged)</text>
+<rect x="355" y="800" width="520" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="615" y="840.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5. Shadow (after the answer, bounded)</text>
+<text x="615" y="865.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">mirror to new, compare with the diff engine,</text>
+<text x="615" y="889.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes as dry-run (X-Shadow), lag counted apart;</text>
+<text x="615" y="913.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the mismatch rate per route feeds the rollout gate</text>
+<rect x="990" y="130" width="790" height="185" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
+<text x="1008" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Legacy monolith (shrinks route by route)</text>
+<rect x="1010" y="175" width="225" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1122.5" y="205.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Monolith app</text>
+<text x="1122.5" y="230.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders, customers</text>
+<text x="1122.5" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">charges cards,</text>
+<text x="1122.5" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">sends mail</text>
+<rect x="1295" y="175" width="215" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1402.5" y="205.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Legacy database</text>
+<text x="1402.5" y="230.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ORD_HDR, CUST_MST</text>
+<text x="1402.5" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">money as text,</text>
+<text x="1402.5" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">local time</text>
+<rect x="1570" y="175" width="190" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1665" y="205.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Change log</text>
+<text x="1665" y="230.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every write gets</text>
+<text x="1665" y="254.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">an LSN and a</text>
+<text x="1665" y="278.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">record version</text>
+<rect x="990" y="400" width="790" height="230" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<text x="1008" y="428" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Data migration</text>
+<rect x="1010" y="445" width="225" height="165" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1122.5" y="474" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Verify, cut over</text>
+<text x="1122.5" y="499" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">checksums per range,</text>
+<text x="1122.5" y="523" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read-only 800 ms or</text>
+<text x="1122.5" y="547" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">zero-downtime 55 ms,</text>
+<text x="1122.5" y="571" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">start reverse sync,</text>
+<text x="1122.5" y="595" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then flip the rules</text>
+<rect x="1295" y="445" width="215" height="165" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1402.5" y="474" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Backfill</text>
+<text x="1402.5" y="499" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">key ranges, workers,</text>
+<text x="1402.5" y="523" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">paced for legacy,</text>
+<text x="1402.5" y="547" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ACL, upsertIfNewer</text>
+<text x="1402.5" y="571" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(blind writes lose 8</text>
+<text x="1402.5" y="595" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys in the race)</text>
+<rect x="1570" y="445" width="190" height="165" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1665" y="474" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CDC + ACL</text>
+<text x="1665" y="499" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log order,</text>
+<text x="1665" y="523" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">checkpoint,</text>
+<text x="1665" y="547" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">translate the</text>
+<text x="1665" y="571" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">model, dead-letter</text>
+<text x="1665" y="595" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">poison rows</text>
+<rect x="990" y="700" width="270" height="265" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+<text x="1008" y="728" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">New services</text>
+<rect x="1010" y="740" width="230" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1125" y="772.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders-svc</text>
+<text x="1125" y="797.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ids from 5,000,000</text>
+<text x="1125" y="821.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Applied-Lsn</text>
+<rect x="1010" y="855" width="230" height="90" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1125" y="882.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">customers-svc</text>
+<text x="1125" y="907.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">X-Applied-Lsn</text>
+<text x="1125" y="931.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">on every answer</text>
+<rect x="1330" y="740" width="430" height="205" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1545" y="810.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">New stores</text>
+<text x="1545" y="836.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">orders and customers, one owner each</text>
+<text x="1545" y="862.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">domain model, UTC, integer cents</text>
+<text x="1545" y="888.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">keep the CDC checkpoint</text>
+<polyline points="270,225 345,225" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="355,225 340.4,231.5 340.4,218.5" fill="#646e7d"/>
+<polyline points="615,275 615,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="615,320 608.5,305.4 621.5,305.4" fill="#646e7d"/>
+<polyline points="615,475 615,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="615,520 608.5,505.4 621.5,505.4" fill="#646e7d"/>
+<polyline points="615,615 615,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="615,660 608.5,645.4 621.5,645.4" fill="#646e7d"/>
+<polyline points="615,755 615,790" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="615,800 608.5,785.4 621.5,785.4" fill="#646e7d"/>
+<polyline points="270,400 345,400" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="355,400 340.4,406.5 340.4,393.5" fill="#2563eb"/>
+<polyline points="270,545 300,545 300,450 345,450" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="355,450 340.4,456.5 340.4,443.5" fill="#2563eb"/>
+<polyline points="355,707 280,707" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="270,707 284.6,700.5 284.6,713.5" fill="#646e7d"/>
+<polyline points="330,858 280,858" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="270,858 284.6,851.5 284.6,864.5" fill="#646e7d"/>
+<polyline points="875,685 945,685 945,235 1000,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1010,235 995.4,241.5 995.4,228.5" fill="#646e7d"/>
+<text x="957" y="363" font-size="17" fill="#4b5563" xml:space="preserve">legacy</text>
+<polyline points="875,735 980,735" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="990,735 975.4,741.5 975.4,728.5" fill="#646e7d"/>
+<text x="943" y="760.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new</text>
+<polyline points="875,870 980,870" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="990,870 975.4,876.5 975.4,863.5" fill="#7c3aed"/>
+<text x="945" y="855.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">mirror</text>
+<polyline points="1235,235 1285,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1295,235 1280.4,241.5 1280.4,228.5" fill="#646e7d"/>
+<polyline points="1510,235 1560,235" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1570,235 1555.4,241.5 1555.4,228.5" fill="#646e7d"/>
+<polyline points="1240,790 1320,790" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1330,790 1315.4,796.5 1315.4,783.5" fill="#646e7d"/>
+<polyline points="1240,900 1320,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1330,900 1315.4,906.5 1315.4,893.5" fill="#646e7d"/>
+<polyline points="1400,295 1400,435" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400,445 1393.5,430.4 1406.5,430.4" fill="#059669"/>
+<text x="1388" y="346" font-size="17" fill="#059669" text-anchor="end" xml:space="preserve">rows</text>
+<polyline points="1665,295 1665,435" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1665,445 1658.5,430.4 1671.5,430.4" fill="#059669"/>
+<text x="1677" y="363" font-size="17" fill="#059669" xml:space="preserve">changes</text>
+<polyline points="1400,610 1400,730" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1400,740 1393.5,725.4 1406.5,725.4" fill="#059669"/>
+<polyline points="1665,610 1665,730" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1665,740 1658.5,725.4 1671.5,725.4" fill="#059669"/>
+<polyline points="1540,740 1540,357 1475,357 1475,305" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1475,295 1481.5,309.6 1468.5,309.6" fill="#059669"/>
+<text x="1528" y="676" font-size="17" fill="#059669" text-anchor="end" xml:space="preserve">reverse</text>
+<text x="1528" y="698" font-size="17" fill="#059669" text-anchor="end" xml:space="preserve">sync</text>
+<polyline points="1210,445 1210,357 1325,357 1325,305" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1325,295 1331.5,309.6 1318.5,309.6" fill="#059669"/>
+<polyline points="1210,610 1210,665 1350,665 1350,730" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1350,740 1343.5,725.4 1356.5,725.4" fill="#059669"/>
+<text x="1200" y="352" font-size="17" fill="#059669" text-anchor="end" xml:space="preserve">compare</text>
+<polyline points="1010,460 885,460" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="875,460 889.6,453.5 889.6,466.5" fill="#2563eb"/>
+<rect x="20" y="997" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1027" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1010" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">outside</text>
+<rect x="278.8" y="1010" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="320.8" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">facade</text>
+<rect x="411.6" y="1010" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="453.6" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">shadow path</text>
+<rect x="599.2" y="1010" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="641.2" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">legacy</text>
+<rect x="730.3" y="1010" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="772.3" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">new services, stores</text>
+<rect x="985.5" y="1010" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1027.5" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">data migration</text>
+<polyline points="1190.6,1021 1226.6,1021" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1236.6,1021 1222,1027.5 1222,1014.5" fill="#646e7d"/>
+<text x="1248.6" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1347,1021 1383,1021" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1393,1021 1378.4,1027.5 1378.4,1014.5" fill="#059669"/>
+<text x="1405" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">data copied</text>
+<polyline points="1541.1,1021 1577.1,1021" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1587.1,1021 1572.5,1027.5 1572.5,1014.5" fill="#059669"/>
+<text x="1599.1" y="1027" font-size="18" fill="#4b5563" xml:space="preserve">compare</text>
+<polyline points="140.5,1055 176.5,1055" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,1055 171.9,1061.5 171.9,1048.5" fill="#2563eb"/>
+<text x="198.5" y="1061" font-size="18" fill="#4b5563" xml:space="preserve">rule change</text>
+<polyline points="335.3,1055 371.3,1055" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="381.3,1055 366.7,1061.5 366.7,1048.5" fill="#7c3aed"/>
+<text x="393.3" y="1061" font-size="18" fill="#4b5563" xml:space="preserve">shadow request</text>
+<polyline points="566.4,1055 602.4,1055" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="612.4,1055 597.8,1061.5 597.8,1048.5" fill="#646e7d"/>
+<text x="624.4" y="1061" font-size="18" fill="#4b5563" xml:space="preserve">counts, errors</text>
 </svg>

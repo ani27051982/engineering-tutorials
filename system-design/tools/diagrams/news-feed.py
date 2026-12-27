@@ -13,49 +13,60 @@ PATTERN = "news-feed"
 
 
 def architecture() -> Canvas:
-    c = Canvas(1040, "News feed: push for most authors, pull for celebrities",
+    c = Canvas(1160, "News feed: push for most authors, pull for celebrities",
                "news-feed/ (Python). A post is stored once; regular authors are fanned out to followers' caches, "
                "celebrities are merged in at read time.")
-    cl = box(c, 30, 200, 210, 320, "Client", ["app / browser"], "gray")
-    api = box(c, 280, 190, 590, 330, "HTTP API", ["http_api.py", "/posts /follows /feed"], "blue")
-    sv = box(c, 670, 190, 990, 330, "NewsFeedService", ["service.py, one lock"], "blue")
-    ps = box(c, 1090, 190, 1400, 330, "PostStore", ["model.py: every post once,", "one timeline per author"],
-             "green")
-    box(c, 1480, 190, 1770, 330, "Workload replay", ["workload.py: same events,", "push vs pull vs hybrid"], "gray")
-    fg = box(c, 280, 420, 590, 560, "FollowGraph", ["model.py: followers", "and following"], "gray")
-    hy = box(c, 670, 420, 990, 560, "HybridFeed", ["hybrid.py: followers", ">= threshold?"], "amber")
-    fc = box(c, 1090, 420, 1400, 560, "Feed caches", ["fan-out on write: post ID", "into each follower's cache"],
+    purple = PAL["purple"][0]
+    cl = box(c, 30, 180, 210, 320, "Client", ["app / browser"], "gray")
+    api = box(c, 280, 180, 590, 320, "HTTP API", ["http_api.py", "/posts /follows /feed"], "blue")
+    sv = box(c, 670, 180, 990, 320, "NewsFeedService", ["service.py, one lock"], "blue")
+    ps = box(c, 1090, 180, 1770, 320, "PostStore", ["model.py: every post once, one timeline per author"], "green")
+    fg = box(c, 280, 430, 590, 532, "FollowGraph", ["model.py: followers", "and following"], "gray")
+    wl = box(c, 280, 552, 590, 654, "Workload replay", ["workload.py: same events,", "push vs pull vs hybrid"], "gray")
+    hy = box(c, 670, 430, 990, 654, "HybridFeed", ["hybrid.py: followers", ">= threshold?", "no: push the post ID",
+                                                   "yes: pull at read time"], "amber")
+    fc = box(c, 1090, 470, 1400, 614, "Feed caches", ["fan-out on write: post ID", "into each follower's cache"],
              "teal")
-    ct = box(c, 1480, 420, 1770, 560, "Celebrity posts", ["not pushed; pulled", "from their timeline"], "purple")
+    ct = box(c, 1480, 470, 1770, 614, "Celebrity posts", ["not pushed; pulled", "from their timeline"], "purple")
 
-    zone(c, 30, 630, 1780, 950, "Read path (GET /feed)", "blue")
-    pg = box(c, 60, 680, 370, 800, "Cursor page", ["pagination.py", "after (as_of, score, id)"], "blue")
-    rk = box(c, 410, 680, 710, 800, "FeedRanker", ["recency +", "60 x affinity"], "amber")
-    mg = box(c, 750, 680, 1050, 800, "merge_newest", ["strategy.py: k-way", "merge, drop dup IDs"], "gray")
-    cr = box(c, 1090, 680, 1400, 800, "1 cache read", ["pushed posts"], "teal")
-    pl = box(c, 1480, 680, 1770, 800, "Pull timelines", ["one per followed", "celebrity"], "purple")
-    af = box(c, 410, 850, 710, 930, "AffinityStore", ["likes: reader -> author"], "amber")
+    zone(c, 30, 712, 1780, 1034, "Read path (GET /feed)", "blue")
+    pg = box(c, 60, 762, 370, 882, "Cursor page", ["pagination.py", "after (as_of, score, id)"], "blue")
+    rk = box(c, 430, 762, 690, 882, "FeedRanker", ["recency +", "60 x affinity"], "amber")
+    mg = box(c, 750, 762, 1030, 882, "merge_newest", ["strategy.py: k-way", "merge, drop dup IDs"], "gray")
+    cr = box(c, 1090, 762, 1400, 882, "1 cache read", ["pushed posts"], "teal")
+    pl = box(c, 1480, 762, 1770, 882, "Pull timelines", ["one per followed", "celebrity"], "purple")
+    af = box(c, 410, 934, 710, 1014, "AffinityStore", ["likes: reader -> author"], "amber")
 
-    c.arrow([(cl.x1, 260), (api.x0, 260)])
-    c.arrow([(api.x1, 260), (sv.x0, 260)])
-    c.arrow([(sv.x1, 230), (ps.x0, 230)], "1. store", at=(1040, 205))
-    c.arrow([(830, sv.y1), (830, hy.y0)], "2. on_publish", at=(830, 375))
-    c.arrow([(fg.x1, 490), (hy.x0, 490)], "count", at=(630, 465))
-    c.arrow([(hy.x1, 470), (fc.x0, 470)], "push", at=(1040, 445))
-    c.arrow([(hy.x1, 530), (1040, 530), (1040, 600), (1625, 600), (1625, ct.y1)], "celebrity: skip fan-out",
-            at=(1440, 600), dash=True, color=PAL["purple"][0])
-    c.arrow([(af.cx, af.y0), (af.cx, rk.y1)], dash=True)
+    c.arrow([(cl.x1, 250), (api.x0, 250)])
+    c.arrow([(api.x1, 250), (sv.x0, 250)])
+    c.arrow([(sv.x1, 250), (ps.x0, 250)])
+    c.text_c(1040, 228, "1. store", 18, color=QUIET)
+    c.arrow([(870, sv.y1), (870, hy.y0)], "2. on_publish", at=(870, 370))
+    c.arrow([(710, sv.y1), (710, 370), (fg.cx, 370), (fg.cx, fg.y0)], "follow, unfollow", at=(572, 370))
+    c.arrow([(fg.x1, 481), (hy.x0, 481)], dash=True)
+    c.text_c(630, 459, "count", 18, color=QUIET)
+    c.arrow([(wl.x1, 603), (hy.x0, 603)])
+    c.text_c(630, 581, "replay", 18, color=QUIET)
+    c.arrow([(hy.x1, 542), (fc.x0, 542)])
+    c.text_c(1040, 520, "push", 18, color=QUIET)
+    c.arrow([(hy.x1, 460), (1040, 460), (1040, 395), (1550, 395), (1550, ct.y0)], "celebrity: skip fan-out",
+            at=(1290, 395), dash=True, color=purple)
+    c.arrow([(1690, ps.y1), (1690, ct.y0)], "timelines", at=(1690, 370), color=purple)
+    c.arrow([(hy.cx, hy.y1), (hy.cx, mg.y0)])
+    c.text(hy.cx + 12, 674, "read()", 18, color=QUIET)
     c.arrow([(fc.cx, fc.y1), (fc.cx, cr.y0)])
-    c.arrow([(1700, ct.y1), (1700, pl.y0)])
-    c.arrow([(cr.x0, 740), (mg.x1, 740)])
-    c.arrow([(pl.cx, pl.y1), (pl.cx, 835), (900, 835), (900, mg.y1)], "celebrity timelines", at=(1250, 835),
-            color=PAL["purple"][0])
-    c.arrow([(mg.x0, 740), (rk.x1, 740)])
-    c.arrow([(rk.x0, 740), (pg.x1, 740)])
-    c.arrow([(340, pg.y0), (340, 600), (120, 600), (120, cl.y1)], "items + next_cursor", at=(170, 600))
+    c.arrow([(ct.cx, ct.y1), (ct.cx, pl.y0)], color=purple)
+    c.arrow([(af.cx, af.y0), (af.cx, rk.y1)], dash=True)
+    c.arrow([(cr.x0, 822), (mg.x1, 822)])
+    c.arrow([(pl.cx, pl.y1), (pl.cx, 960), (mg.cx, 960), (mg.cx, mg.y1)], "celebrity timelines", at=(1258, 960),
+            color=purple)
+    c.arrow([(mg.x0, 822), (rk.x1, 822)])
+    c.arrow([(rk.x0, 822), (pg.x1, 822)])
+    c.arrow([(335, pg.y0), (335, 684), (cl.cx, 684), (cl.cx, cl.y1)], "items + next_cursor", at=(cl.cx, 502))
     legend(c, [("blue", "request path"), ("green", "source of truth"), ("teal", "fan-out on write (push)"),
-               ("purple", "fan-out on read (pull)"), ("amber", "decision / ranking"), ("gray", "graph, merge"),
-               ("dash", "skipped / side input")])
+               ("purple", "fan-out on read (pull)"), ("amber", "decision / ranking"), ("gray", "client, graph, merge, replay"),
+               ("arrow", "call or data"), ("dash", "side input"), ("arrow-purple", "pulled posts"),
+               ("dash-purple", "not pushed")])
     return c
 
 

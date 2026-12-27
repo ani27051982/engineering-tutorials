@@ -68,7 +68,7 @@ flowchart LR
     U[Clients<br/>X-Client-Id] -->|GET /items/key<br/>POST /like/key| A[Application server<br/>http_api.py]
     A --> RL{Rate limit<br/>per client and key}
     RL --> NC[Near cache<br/>hot keys only, TTL 500 ms]
-    NC -->|miss| SF[Coalescing<br/>one fetch per key]
+    NC -->|miss, pick a copy| SF[Coalescing<br/>one fetch per key or copy]
     SF --> R{Hash ring<br/>64 vnodes per node}
     R -->|key| N1[(Cache node<br/>1,000 ops/s<br/>queue bound 50 ms)]
     R -->|key#0..key#N| N2[(Copies on<br/>N other nodes)]

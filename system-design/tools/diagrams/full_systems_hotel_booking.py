@@ -44,101 +44,95 @@ def _money(cents):
 def architecture() -> Canvas:
     inv = golden(PATTERN, "inventory_model.json")
     sim = golden(PATTERN, "load_simulation.json")
-    c = Canvas(1360, "Hotel booking: strong inventory, eventual search, read-your-writes",
+    green = PAL["green"][0]
+    c = Canvas(1532, "Hotel booking: strong inventory, eventual search, read-your-writes",
                "full-systems/hotel-booking/ (Python 3.12, sqlite3). The hotel's shard decides every room; "
                "search reads a cache kept a few seconds behind by events.")
 
-    zone(c, 20, 130, 360, 860, "Clients and channels", "gray")
-    web = box(c, 45, 180, 335, 290, "Guests", ["web and app: search,", "book, my bookings"], "gray",
-              title_size=19, line_size=15)
-    ota = box(c, 45, 330, 335, 460, "OTA A, OTA B", ["sell the same rooms", "through the channel", "manager"],
-              "gray", title_size=19, line_size=15)
-    cm = box(c, 45, 500, 335, 650, "Channel manager", ["central holds: every OTA", "sale is a hold on the shard",
-                                                       "(no free sale on a copy)"], "amber", title_size=18,
-             line_size=15)
-    hotel = box(c, 45, 690, 335, 830, "Hotel front desk", ["no-shows, walks,", "room counts and rates"], "gray",
-                title_size=18, line_size=15)
-    c.arrow([(ota.cx, ota.y1), (ota.cx, cm.y0)])
+    zone(c, 20, 160, 270, 1010, "Clients, channels", "gray")
+    hotel = box(c, 34, 210, 256, 320, "Hotel front desk", ["no-shows, walks,", "room counts and rates"], "gray",
+                title_size=18, line_size=16)
+    web = box(c, 34, 370, 256, 480, "Guests", ["web and app: search,", "book, my bookings"], "gray",
+              title_size=19, line_size=16)
+    ota = box(c, 34, 560, 256, 690, "OTA A, OTA B", ["sell the same rooms", "through the channel", "manager"],
+              "gray", title_size=19, line_size=16)
+    cm = box(c, 34, 760, 256, 940, "Channel manager", ["central holds: every", "OTA sale is a hold on", "the shard (no free",
+                                                       "sale on a copy)"], "gray", title_size=18, line_size=16)
 
-    zone(c, 380, 130, 820, 860, "Edge and booking service", "blue")
-    api = box(c, 405, 180, 795, 330, "HTTP API (port 18144)", ["/search, /reservations, /holds",
-                                                                "/guests/{id}/reservations",
-                                                                "X-Request-ID, JSON logs, /metrics"],
-              "blue", title_size=19, line_size=15)
-    book = box(c, 405, 370, 795, 560, "Booking service", ["1 hold: every night in one transaction",
+    zone(c, 340, 160, 790, 1010, "Edge and booking service", "blue")
+    api = box(c, 354, 210, 776, 490, "HTTP API (port 18144)", [
+        "GET /search, GET /hotels/{id}/availability", "POST /reservations (Idempotency-Key)",
+        "POST /holds", "POST /reservations/{id}/confirm", "or /cancel or /modify", "GET /guests/{id}/reservations",
+        "GET /admin/audit, /health, /metrics", "X-Request-ID, JSON logs"], "blue", title_size=20, line_size=16)
+    book = box(c, 354, 540, 776, 780, "Booking service", ["1 hold: every night in one transaction",
                                                           "2 pay now, or guarantee the card",
                                                           "3 confirm; on failure release (saga)",
                                                           "cancel by policy; modify = one tx"],
-               "blue", title_size=19, line_size=15)
-    idem = box(c, 405, 600, 795, 720, "Idempotency store", ["(guest, key) -> answer; 422 on a new",
-                                                            "body, 409 while in progress"], "teal",
-               title_size=18, line_size=15)
-    sweep = box(c, 405, 750, 795, 840, "Maintenance loop", ["expire holds, deliver events, retry refunds"],
-                "purple", title_size=17, line_size=14)
-    c.arrow([(web.x1, 235), (api.x0, 235)])
-    c.arrow([(cm.x1, 575), (380, 575), (380, 300), (api.x0, 300)], "holds", at=(380, 440), label_size=13)
-    c.arrow([(api.cx, api.y1), (api.cx, book.y0)])
-    c.arrow([(book.cx, book.y1), (book.cx, idem.y0)], both=True)
+               "blue", title_size=20, line_size=17)
+    idem = box(c, 354, 850, 567, 980, "Idempotency store", ["(guest, key): answer;", "422 on a new body,",
+                                                            "409 while in progress"], "teal", title_size=17, line_size=16)
+    sweep = box(c, 578, 850, 776, 980, "Maintenance loop", ["expire holds,", "deliver events,", "retry refunds"],
+                "blue", title_size=17, line_size=16)
 
-    zone(c, 840, 130, 1340, 860, "Source of truth: inventory shards", "green")
+    zone(c, 910, 160, 1730, 580, "Source of truth: conditional UPDATE per night, ordered by night", "green")
+    router = box(c, 924, 210, 1716, 325, "Router: CRC32(hotel_id) -> 64 slots -> slot table",
+                 ["reservation id = <hotel_id>.R0000001 (carries the shard key)",
+                  "a hot hotel can be pinned to its own shard"], "green", title_size=19, line_size=16)
     hp = sim["partitioning"]["hotels_per_shard_4"]
-    for i in range(4):
-        y = 180 + i * 120
-        box(c, 870, y, 1310, y + 100, f"Shard {i}: one primary", [f"{hp[i]} hotels: room_inventory, reservations",
-                                                                  "CHECK reserved <= rooms + allowance"],
-            "green", title_size=17, line_size=14)
-    c.text(870, 666, "route: CRC32(hotel_id) -> 64 slots -> slot table", 15, bold=True, color=PAL["green"][0])
-    c.text(870, 692, "reservation id = <hotel_id>.R0000001 (carries the shard key)", 14, color=QUIET)
-    c.text(870, 718, "conditional UPDATE per night, ordered by night", 14, color=QUIET)
-    c.text(870, 744, "a hot hotel can be pinned to its own shard", 14, color=QUIET)
-    c.arrow([(book.x1, 430), (870, 430)], "hold / confirm", at=(832, 410), label_size=13)
-    c.arrow([(hotel.cx, hotel.y1), (hotel.cx, 848), (855, 848), (855, 650), (870, 650)])
+    shards = [box(c, 924 + i * 201, 380, 1113 + i * 201, 560, f"Shard {i}", [
+        "one primary", f"{hp[i]} hotels:", "room_inventory,", "reservations;", "CHECK reserved <=", "rooms + allowance"],
+        "green", title_size=18, line_size=16) for i in range(4)]
 
-    zone(c, 1360, 130, 1780, 860, "Read side and money", "purple")
-    bus = box(c, 1385, 180, 1755, 290, "Inventory events", ["every commit: row + version,", "delivered seconds later"],
-              "purple", title_size=18, line_size=15)
-    cache = box(c, 1385, 320, 1755, 450, "Availability cache", ["(city, night) -> hotel, room type:",
-                                                                "[sellable, rate, version]",
-                                                                "older versions ignored"],
-                "purple", title_size=18, line_size=15)
-    rep = box(c, 1385, 480, 1755, 600, "Reservations replica", ["0.5 s behind; my bookings reads it",
-                                                                "unless it lags the guest's last write"],
-              "teal", title_size=18, line_size=15)
-    pay = box(c, 1385, 630, 1755, 760, "Payment gateway", ["charge, guarantee, refund by key", "status query after "
-                                                           "a timeout"], "amber", title_size=18, line_size=15)
-    c.arrow([(1310, 230), (bus.x0, 230)], "changes", at=(1345, 210), label_size=13)
-    c.arrow([(bus.cx, bus.y1), (bus.cx, cache.y0)])
-    c.arrow([(1340, 540), (rep.x0, 540)])
-    c.arrow([(book.x1, 520), (830, 520), (830, 800), (1570, 800), (1570, pay.y1)], "pay, refund", at=(1200, 800),
-            label_size=13)
-    c.arrow([(cache.x0, 385), (1350, 385), (1350, 118), (740, 118), (740, api.y0)], "search reads", at=(1050, 118),
-            label_size=13)
+    zone(c, 910, 640, 1730, 1010, "Read side and money", "purple")
+    cache = box(c, 924, 690, 1204, 820, "Availability cache", ["(city, night) -> hotel, room", "type: [sellable, rate, version]",
+                                                               "older versions ignored"], "purple", title_size=18, line_size=16)
+    bus = box(c, 1262, 690, 1450, 820, "Inventory events", ["every commit: row", "+ version, delivered", "seconds later"],
+              "purple", title_size=17, line_size=16)
+    rep = box(c, 1492, 690, 1716, 820, "Reservations replica", ["0.5 s behind; not read", "while it lags the",
+                                                                "guest's last write"], "purple", title_size=17, line_size=16)
+    pay = box(c, 1130, 895, 1550, 995, "Payment gateway", ["charge, guarantee, refund by key",
+                                                           "status query after a timeout"], "amber", title_size=18, line_size=16)
 
-    zone(c, 20, 880, 1780, 1284, "Data model (sqlite3 per shard) and API", "gray")
-    y = 925
+    c.arrow([(hotel.x1, 265), (305, 265), (305, 134), (1680, 134), (1680, router.y0)],
+            "room counts, rates, overbooking allowance", at=(990, 134), label_size=17)
+    c.arrow([(web.x1, web.cy), (api.x0, web.cy)])
+    c.arrow([(ota.cx, ota.y1), (ota.cx, cm.y0)])
+    c.arrow([(cm.x1, 850), (305, 850), (305, 465), (api.x0, 465)], "holds", at=(305, 640), label_size=16)
+    c.arrow([(api.cx, api.y1), (api.cx, book.y0)])
+    c.arrow([(idem.cx, book.y1), (idem.cx, idem.y0)], both=True)
+    c.arrow([(sweep.cx, sweep.y0), (sweep.cx, book.y1)])
+    c.arrow([(book.x1, 570), (830, 570), (830, 267), (router.x0, 267)])
+    c.text(842, 400, "hold,", 16, color=QUIET)
+    c.text(842, 422, "confirm", 16, color=QUIET)
+    for s in shards:
+        c.arrow([(s.cx, router.y1), (s.cx, s.y0)])
+    for s in shards[:3]:
+        c.line([(s.cx, s.y1), (s.cx, 610)], dash=True)
+    c.line([(shards[0].cx, 610), (shards[3].cx, 610)], dash=True)
+    c.arrow([(bus.cx, 610), (bus.cx, bus.y0)], dash=True)
+    c.arrow([(shards[3].cx, shards[3].y1), (shards[3].cx, rep.y0)], dash=True)
+    c.arrow([(bus.x0, bus.cy), (cache.x1, bus.cy)], dash=True)
+    c.arrow([(book.x1, 715), (cache.x0, 715)], "search", at=(850, 715), label_size=16)
+    c.arrow([(book.x1, 740), (860, 740), (860, 858), (rep.cx, 858), (rep.cx, rep.y1)], "my bookings", at=(1240, 858), label_size=17)
+    c.arrow([(book.x1, 765), (820, 765), (820, 945), (pay.x0, 945)], "pay, refund", at=(1010, 945), label_size=17)
+    c.arrow([(shards[3].x1, 470), (1756, 470), (1756, 1045)], color=green, dash=True)
+
+    zone(c, 20, 1045, 1780, 1416, "Data model (sqlite3 per shard)", "green")
+    y = 1090
     for name in ("room_inventory", "reservations", "hotels", "room_types"):
         t = inv["tables"][name]
-        cols = ", ".join(t["columns"])
-        c.text(45, y, f"{name}", 16, bold=True, color=PAL["green"][0])
-        c.text(230, y, f"key ({', '.join(t['primary_key'])})", 15, bold=True)
-        y = _lines(c, 230, y + 24, [cols], size=14, step=20, width=830) + 8
-    c.text(45, y + 4, "indexes: " + ", ".join(inv["indexes"]) + "; UNIQUE (guest_id, idem_key)", 15, color=INK)
-    plans = inv["query_plans"]
-    y2 = 925
-    c.text(1110, y2, "Query plans (EXPLAIN QUERY PLAN)", 16, bold=True, color=PAL["blue"][0])
-    for q, plan in plans.items():
-        y2 += 28
-        c.text(1110, y2, q, 14, bold=True)
-        for p in plan:
-            y2 = _lines(c, 1130, y2 + 20, [p], size=13, step=18, width=630) - 18
-    c.text(1110, y2 + 40, "API", 16, bold=True, color=PAL["blue"][0])
-    _lines(c, 1110, y2 + 66, ["GET /search, GET /hotels/{id}/availability, POST /reservations (Idempotency-Key), "
-                              "POST /holds, POST /reservations/{id}/confirm|cancel|modify, "
-                              "GET /guests/{id}/reservations, GET /admin/audit, /health, /metrics"],
-           size=14, step=20, width=650)
-    legend(c, [("blue", "API and booking"), ("green", "inventory (strong)"), ("purple", "search (eventual)"),
-               ("teal", "idempotency, replica"), ("amber", "money and channels"), ("gray", "outside"),
-               ("arrow", "call or event")])
+        c.text(45, y, name, 17, bold=True, color=green)
+        c.text(215, y, f"key ({', '.join(t['primary_key'])})", 16, bold=True)
+        y = _lines(c, 215, y + 24, [", ".join(t["columns"])], size=16, step=22, width=760) + 8
+    c.text(45, y, "indexes: " + ", ".join(inv["indexes"]) + "; UNIQUE (guest_id, idem_key)", 16, color=INK)
+    c.text(1010, 1090, "Query plans (EXPLAIN QUERY PLAN)", 17, bold=True, color=green)
+    y = 1118
+    for q, plan in inv["query_plans"].items():
+        c.text(1010, y, q, 16, bold=True)
+        y = _lines(c, 1030, y + 23, plan, size=16, step=22, width=730) + 6
+    legend(c, [("blue", "API and booking"), ("green", "inventory (strong)"), ("purple", "eventual reads"),
+               ("teal", "idempotency"), ("amber", "money"), ("gray", "outside"),
+               ("arrow", "call"), ("dash", "event or replication"), ("dash-green", "detail of")])
     return c
 
 

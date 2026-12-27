@@ -90,8 +90,8 @@ flowchart LR
   G0 --> DIR --> DDB
   G0 --> SEND --> INBOX
   SEND --> GRP
-  INBOX -. new entry .-> REG -. which gateway .-> G1
-  INBOX -. offline device .-> PUSH -. wake, no content .-> APNS -.-> L
+  SEND -. new entry .-> REG -. which gateway .-> G1
+  SEND -. offline device .-> PUSH -. wake, no content .-> APNS -.-> L
   B -- ack --> RCPT --> INBOX
   A -- encrypted photo --> MEDIA
 ```
@@ -164,9 +164,9 @@ sequenceDiagram
   S->>S: member? exact device set? dedupe? seq = next_seq++
   S->>I: entry(bob.phone, seq, prev, c) and entry(bob.laptop, ...)
   S-->>A: 200 {seq, prev}
-  I-->>G: phone is connected (registry, epoch 3): wake
+  S-->>G: phone is connected (registry, epoch 3): wake
   G-->>B: entries ready
-  I-->>P: laptop offline: one wake-up, no content
+  S-->>P: laptop offline: one wake-up, no content
   B->>B: decrypt, order by prev, show
   B->>I: POST /v1/inbox/ack {ids}
   I->>A: receipt "delivered" (an entry in Alice's inbox)
@@ -208,7 +208,7 @@ The picture has the four mechanisms; each is a deep dive below.
 
 ### Deep dive 4: gateways, the connection registry and the reconnect storm
 
-- **Routing.** A device connects to one gateway (two random choices, the less loaded one wins: 48 to 52 connections per gateway for 400 devices on 8). The registry maps device -> (gateway, epoch). The inbox wakes the gateway that holds the device; if none does, Push wakes the phone.
+- **Routing.** A device connects to one gateway (two random choices, the less loaded one wins: 48 to 52 connections per gateway for 400 devices on 8). The registry maps device -> (gateway, epoch). After writing an inbox entry the server wakes the gateway that holds the device; if none does, Push wakes the phone.
 - **Fencing with epochs.** Every registration gets a higher epoch. When gw-1 dies and the device reconnects to gw-2, gw-1's late "disconnect" carries the old epoch and is ignored. Without epochs the device would look offline until it reconnected again (`bug_stale_disconnect_unregisters_reconnected_device`).
 - **The storm.** When a gateway dies, all its devices reconnect at once. Each gateway has a handshake budget (TLS, auth, registry write); refusing a handshake costs work too. With fixed 1 s retries the whole herd arrives in the same 100 ms (2,001 attempts), burns the budget on refusals and, if refused work can pile up for a second, never recovers: 152 of 2,001 devices back after 10 minutes and 1,107,852 refused handshakes. Exponential backoff without jitter recovers but slowly (p99 301 s). Full jitter (a random delay in `[0, min(cap, base * 2^n))`) spreads them out: peak 293 per 100 ms, p99 about 40 s either way. Clients must jitter; the server must make refusals cheap.
 - **Rebalancing.** New gateways start empty. Draining 10% of the old gateways' connections per round (a "please reconnect" with jitter) brings max/mean from 1.25 to 1.04 in five rounds without a storm.

@@ -18,53 +18,63 @@ PRIORITY_KIND = {"urgent": "red", "high": "amber", "normal": "blue", "low": "gra
 
 
 def architecture() -> Canvas:
-    c = Canvas(1140, "Notification service: decide and queue on request, deliver on a worker",
+    c = Canvas(1190, "Notification service: decide and queue on request, deliver on a worker",
                "notification-service/ (Python). One send API for email, SMS and push; checks per channel, "
                "a priority queue, retries with back-off and a dead letter queue.")
-    cl = box(c, 30, 200, 210, 320, "Client", ["product services"], "gray")
-    api = box(c, 280, 190, 600, 330, "HTTP API", ["http_api.py", "POST /notifications -> 202"], "blue")
-    sv = box(c, 680, 190, 1020, 330, "NotificationService", ["service.py: send()", "decide, render, enqueue"],
+    cl = box(c, 30, 190, 230, 330, "Client", ["product services"], "gray")
+    api = box(c, 310, 190, 630, 330, "HTTP API", ["http_api.py", "POST /notifications -> 202"], "blue")
+    sv = box(c, 710, 190, 1060, 330, "NotificationService", ["service.py: send()", "decide, render, enqueue"],
              "blue")
-    idem = box(c, 1110, 190, 1420, 330, "IdempotencyStore", ["dedup.py: key -> id,", "fingerprint, 24 h TTL"],
+    idem = box(c, 1220, 190, 1730, 330, "IdempotencyStore", ["dedup.py: key -> id,", "fingerprint, 24 h TTL"],
                "amber")
-    box(c, 1490, 190, 1770, 330, "Notification records", ["status per channel,", "GET /notifications/<id>"],
-        "gray")
 
-    zone(c, 250, 390, 1780, 590, "Checks per channel", "amber")
+    zone(c, 30, 400, 1750, 590, "Checks per channel", "amber")
     checks = [
-        (280, 620, "1. Preferences", ["preferences.py: opt-outs", "by channel x category"]),
-        (650, 990, "2. Template", ["templates.py: {{var}},", "one body per channel"]),
-        (1020, 1390, "3. Rate limit", ["throttling.py: sliding log", "per user + channel"]),
-        (1420, 1760, "4. Quiet hours", ["user's local time; urgent", "skips; else wait until end"]),
+        ("1. Preferences", ["preferences.py: opt-outs", "by channel x category"]),
+        ("2. Template", ["templates.py: {{var}},", "one body per channel"]),
+        ("3. Rate limit", ["throttling.py: sliding log", "per user + channel"]),
+        ("4. Quiet hours", ["user's local time; urgent", "skips; else wait until end"]),
     ]
-    boxes = [box(c, x0, 440, x1, 570, t, lines, "amber") for x0, x1, t, lines in checks]
+    boxes = [box(c, 50 + i * 435, 446, 425 + i * 435, 572, t, lines, "amber") for i, (t, lines) in enumerate(checks)]
     for a, b in zip(boxes, boxes[1:]):
-        c.arrow([(a.x1, 505), (b.x0, 505)])
+        c.arrow([(a.x1, a.cy), (b.x0, b.cy)])
 
-    zone(c, 1150, 650, 1780, 860, "Fake providers (channels.py), one interface", "green")
-    for i, (name, line) in enumerate([("Email", "subject + body"), ("SMS", "<= 160 chars"),
-                                      ("Push", "device token")]):
-        box(c, 1170 + i * 205, 700, 1350 + i * 205, 830, name, [line, "records sends"], "green")
-    q = box(c, 280, 690, 640, 850, "DeliveryQueue", ["delivery.py: delayed heap", "by ready_at, ready heap by",
-                                                     "(priority, ready_at, seq)"], "purple")
-    wk = box(c, 740, 700, 1060, 840, "Worker", ["process_due(): pop ready,", "re-check opt-outs, send"], "blue")
-    dlq = box(c, 740, 940, 1060, 1050, "Dead letter queue", ["max attempts reached", "or a permanent error"], "red")
+    q = box(c, 50, 690, 400, 850, "DeliveryQueue", ["delivery.py: delayed heap", "by ready_at, ready heap by",
+                                                    "(priority, ready_at, seq)"], "purple")
+    wk = box(c, 520, 690, 850, 850, "Worker", ["process_due(): pop ready,", "re-check opt-outs, send"], "blue")
+    dlq = box(c, 520, 965, 850, 1070, "Dead letter queue", ["max attempts reached", "or a permanent error"], "red")
+    zone(c, 980, 660, 1750, 880, "Fake providers (channels.py), one interface", "green")
+    prov = [box(c, 1000 + i * 255, 752, 1220 + i * 255, 862, name, [line, "records sends"], "green")
+            for i, (name, line) in enumerate([("Email", "subject + body"), ("SMS", "<= 160 chars"),
+                                              ("Push", "device token")])]
+    rec = box(c, 980, 965, 1750, 1070, "Notification records", ["status per channel, attempts, sent_at, last error;",
+                                                                "read with GET /notifications/<id>"], "gray")
 
     c.arrow([(cl.x1, 260), (api.x0, 260)])
     c.arrow([(api.x1, 260), (sv.x0, 260)])
-    c.arrow([(sv.x1, 260), (idem.x0, 260)], "seen key?", at=(1065, 230))
-    c.arrow([(850, sv.y1), (850, boxes[1].y0)], "per channel", at=(850, 362))
-    c.arrow([(boxes[3].cx, boxes[3].y1), (boxes[3].cx, 620), (460, 620), (460, q.y0)],
-            "enqueue one job per channel (priority, ready_at)", at=(1000, 620))
-    c.arrow([(q.x1, 770), (wk.x0, 770)], "pop", at=(690, 745))
-    c.arrow([(wk.x1, 765), (1170, 765)], "send", at=(1110, 740))
-    c.arrow([(800, wk.y1), (800, 890), (560, 890), (560, q.y1)], "retry: 1 s, 2 s, 4 s ...", at=(680, 890),
+    c.arrow([(sv.x1, 260), (idem.x0, 260)])
+    c.text_c(1140, 236, "seen key?", 18, color=QUIET)
+    c.arrow([(sv.cx, sv.y0), (sv.cx, 150), (1775, 150), (1775, rec.cy), (rec.x1, rec.cy)],
+            "save the record, read it for a GET", at=(1330, 150))
+    c.arrow([(sv.cx, sv.y1), (sv.cx, 366), (340, 366), (340, boxes[0].y0)], "per channel", at=(612, 366))
+    c.arrow([(boxes[3].cx, boxes[3].y1), (boxes[3].cx, 625), (q.cx, 625), (q.cx, q.y0)],
+            "enqueue one job per channel (priority, ready_at)", at=(885, 625))
+    c.arrow([(q.x1, 770), (wk.x0, 770)])
+    c.text_c(460, 746, "pop", 18, color=QUIET)
+    # one send, the provider of the job's channel
+    c.line([(wk.x1, 722), (prov[2].cx, 722)])
+    for p in prov:
+        c.arrow([(p.cx, 722), (p.cx, p.y0)])
+    c.text_c(915, 700, "send", 18, color=QUIET)
+    c.arrow([(wk.x1, 805), (915, 805), (915, rec.cy), (rec.x0, rec.cy)], "status", at=(915, 915))
+    c.arrow([(610, wk.y1), (610, 905), (310, 905), (310, q.y1)], "retry: 1 s, 2 s, 4 s ...", at=(460, 905),
             dash=True, color=PAL["amber"][0])
-    c.arrow([(980, wk.y1), (980, dlq.y0)], "give up", at=(980, 890))
-    c.arrow([(dlq.x0, 1000), (360, 1000), (360, q.y1)], "redrive", at=(550, 1000), dash=True)
+    c.arrow([(750, wk.y1), (750, dlq.y0)], "give up", at=(750, 905))
+    c.arrow([(dlq.x0, dlq.cy), (140, dlq.cy), (140, q.y1)], "redrive", at=(330, dlq.cy), dash=True)
     legend(c, [("blue", "request path / worker"), ("amber", "dedup and per-channel checks"),
-               ("purple", "priority queue"), ("green", "providers"), ("red", "dead letters"), ("arrow", "call"),
-               ("dash", "retry / redrive")])
+               ("purple", "priority queue"), ("green", "providers"), ("red", "dead letters"),
+               ("gray", "client, records"), ("arrow", "call"), ("dash-amber", "retry after back-off"),
+               ("dash", "redrive by an operator")])
     return c
 
 

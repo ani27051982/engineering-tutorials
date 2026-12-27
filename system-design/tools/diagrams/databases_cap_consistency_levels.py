@@ -18,7 +18,7 @@ Author: Animesh Kumar Dubey
 
 import math
 
-from render_diagrams import EDGE, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone
+from render_diagrams import EDGE, PAL, QUIET, Box, Canvas, box, chip, golden, legend, line_height, wrap, zone
 
 PATTERN = "databases/cap-consistency-levels"
 
@@ -62,82 +62,103 @@ def _cfg(lt, name):
 # architecture
 # ---------------------------------------------------------------------------
 def architecture() -> Canvas:
-    c = Canvas(1150, "CAP and consistency levels: one key on 5 replicas in 2 regions",
+    c = Canvas(1335, "CAP and consistency levels: one key on 5 replicas in 2 regions",
                "databases/cap-consistency-levels/ (Rust, standard library). The level is chosen per request; the "
                "coordinator asks every replica.")
+    red, amber = PAL["red"][0], PAL["amber"][0]
     # Clients and the HTTP service.
-    zone(c, 20, 130, 420, 640, "Clients and the service", "gray")
-    ce = box(c, 45, 175, 395, 265, "client in us-east", ["?cl=quorum&region=us-east"], "blue", title_size=18,
-             line_size=15)
-    cw = box(c, 45, 285, 395, 375, "client in eu-west", ["X-Session-Token: k=73650.0"], "blue", title_size=18,
-             line_size=15)
-    box(c, 45, 400, 395, 615, "HTTP service (server.rs)",
-        ["GET / PUT /kv/{key}?cl=", "GET /replicas/{key}", "POST /admin/partition, heal,", "crash, clock/advance",
-         "GET /metrics (Prometheus)"], "gray", title_size=18, line_size=15)
+    zone(c, 20, 130, 380, 420, "Clients", "gray")
+    box(c, 40, 175, 360, 280, "client in us-east", ["?cl=quorum&region=us-east"], "blue", title_size=20,
+        line_size=17)
+    box(c, 40, 300, 360, 405, "client in eu-west", ["X-Session-Token: k=73650.0"], "teal", title_size=20,
+        line_size=17)
+    http = box(c, 20, 510, 380, 915, "HTTP service (server.rs)",
+               ["GET / PUT /kv/{key}?cl=", "503 refused, 504 timed out", "", "GET /replicas/{key}",
+                "POST /admin/partition, heal,", "crash, clock/advance", "", "GET /metrics (Prometheus)",
+                "one JSON log line per request"], "gray",
+               title_size=20, line_size=17)
+    c.arrow([(200, 420), (200, http.y0)])
+    c.text(214, 454, "read or write", 17, color=QUIET)
+
+    # The coordinator, step by step.
+    zone(c, 480, 130, 1240, 915, "Coordinator: a home replica in the client's region (cluster.rs)", "purple")
+    ring = box(c, 500, 175, 840, 335, "1 Placement (ring.rs)",
+               ["16 virtual nodes per node; home:", "the first 3 distinct us-east and", "2 distinct eu-west nodes",
+                "clockwise from the key's hash"], "purple", title_size=19, line_size=17)
+    fd = box(c, 910, 175, 1220, 335, "2 Failure detector (net.rs)",
+             ["sees a crash or partition", "1 s late: until then, requests", "time out (504) instead of",
+              "failing fast (503)"], "purple", title_size=19, line_size=17)
+    lv = Box(500, 400, 1220, 620)
+    stroke, fill = PAL["purple"]
+    c.rect(lv.x0, lv.y0, lv.x1, lv.y1, 14, fill, stroke, 2.5)
+    c.text_c(lv.cx, 424, "3 Ask every replica, reply when the level is met (rf = [3, 2], N = 5)", 18, bold=True)
+    rows = [("ONE", "any 1 replica"), ("LOCAL_QUORUM", "2 in the coordinator's region"),
+            ("QUORUM", "3 of 5 anywhere: eu-west must wait for us-east"), ("ALL", "all 5: always crosses the ocean")]
+    for i, (name, what) in enumerate(rows):
+        y = 446 + i * 41
+        chip(c, 530, y, name, "gray", size=16, h=32, pad=10, bold=True)
+        c.text(715, y + 6, what, 17)
+    repair = box(c, 610, 655, 1220, 750, "4 Read repair",
+                 ["blocking: write the newest value back to stale answerers", "before replying (QUORUM stays monotonic)"],
+                 "amber", title_size=19, line_size=17)
+    hint = box(c, 610, 770, 1220, 900, "5 Hinted handoff",
+               ["keep a hint for each replica that missed a write; replay it if", "down < 5 s. Sloppy quorum "
+                "(off by default): the next healthy", "nodes stand in, then hand the data back"], "amber",
+               title_size=19, line_size=17)
+    c.arrow([(http.x1, http.cy), (480, http.cy)])
+    c.arrow([(ring.x1, ring.cy), (fd.x0, fd.cy)])
+    c.arrow([(fd.cx, fd.y1), (fd.cx, lv.y0)])
+    c.text(fd.cx + 14, 356, "enough up", 17, color=QUIET)
+    c.arrow([(555, lv.y1), (555, repair.cy), (repair.x0, repair.cy)], color=amber)
+    c.arrow([(555, repair.cy), (555, hint.cy), (hint.x0, hint.cy)], color=amber)
 
     # The two regions.
-    zone(c, 450, 130, 1110, 640, "us-east: 3 replicas (rf 3)", "blue")
-    zone(c, 1160, 130, 1780, 640, "eu-west: 2 replicas (rf 2)", "teal")
-    a = [box(c, 480 + i * 205, 190, 660 + i * 205, 300, f"a{i}", ["store, hints", "Merkle tree"], "blue",
-             title_size=20, line_size=14) for i in range(3)]
-    b = [box(c, 1190 + i * 300, 190, 1450 + i * 300, 300, f"b{i}", ["store, hints", "Merkle tree"], "teal",
-             title_size=20, line_size=14) for i in range(2)]
-    c.text(780, 320, "intra-region hop 0.25 ms + exp(0.15 ms)", 14, color=QUIET, anchor="m")
-    c.text(1475, 320, "same inside eu-west", 14, color=QUIET, anchor="m")
-    # Coordinator path from the us-east client via a0.
-    c.arrow([(ce.x1, 220), (a[0].x0, 220)], "1", at=(437, 220), label_size=15)
-    c.arrow([(a[0].x1, 240), (a[1].x0, 240)], dash=True)
-    c.arrow([(a[0].cx, a[0].y1), (a[0].cx, 360), (a[2].cx, 360), (a[2].cx, a[2].y1)], dash=True)
-    c.arrow([(a[0].cx - 40, a[0].y1), (a[0].cx - 40, 395), (b[0].cx, 395), (b[0].cx, b[0].y1)], dash=True)
-    c.arrow([(b[0].cx + 40, 395), (b[1].cx, 395), (b[1].cx, b[1].y1)], dash=True)
-    c.text(1530, 430, "35 ms + exp(2 ms) each way: a 74 ms round trip", 15, color=PAL["red"][0], anchor="m",
-           bg=(255, 255, 255))
-    c.arrow([(cw.x1, 330), (430, 330), (430, 470), (1260, 470), (1260, 300)], "2", at=(800, 470), label_size=15)
+    zone(c, 1370, 130, 1780, 915, "Home replicas of the key", "gray")
+    zone(c, 1382, 175, 1768, 390, "us-east: 3 replicas (rf 3)", "blue")
+    zone(c, 1382, 680, 1768, 900, "eu-west: 2 replicas (rf 2)", "teal")
+    for i in range(3):
+        box(c, 1392 + i * 124, 215, 1510 + i * 124, 335, f"a{i}", ["store", "hints", "Merkle tree"], "blue",
+            title_size=20, line_size=16)
+    for i in range(2):
+        box(c, 1392 + i * 188, 720, 1570 + i * 188, 815, f"b{i}", ["store, hints", "Merkle tree"], "teal",
+            title_size=20, line_size=16)
+    c.text(1575, 353, "in a region: 0.25 ms + exp(0.15 ms)", 16, color=QUIET, anchor="m")
+    c.text(1575, 830, "between regions: 35 ms + exp(2 ms)", 16, color=QUIET, anchor="m")
+    c.text(1575, 856, "each way, a 74 ms round trip", 16, color=QUIET, anchor="m")
+    ae = box(c, 1400, 460, 1750, 610, "Anti-entropy (merkle.rs)",
+             ["every 2 s each node compares", "a depth-6 Merkle tree with a", "peer, swaps differences"], "amber",
+             title_size=19, line_size=17)
+    c.arrow([(ae.cx, ae.y0), (ae.cx, 390)], both=True, color=amber)
+    c.arrow([(ae.cx, ae.y1), (ae.cx, 680)], both=True, color=amber)
+    for y, label, color in [(510, "every replica", EDGE), (repair.cy, "repair write", amber),
+                            (hint.cy, "replay hint", amber)]:
+        c.arrow([(lv.x1, y), (1370, y)], color=color)
+        c.text_c(1303, y - 18, label, 16, color=QUIET if color == EDGE else amber)
 
-    # What each level waits for.
-    y = 505
-    c.text(480, y, "The coordinator replies when the level is met (rf = [3, 2], N = 5):", 16, bold=True)
-    rows = [("ONE", "any 1 replica", "red"), ("LOCAL_QUORUM", "2 in the coordinator's region", "purple"),
-            ("QUORUM", "3 of 5 anywhere: eu-west must wait for us-east", "blue"),
-            ("ALL", "all 5: always crosses the ocean", "green")]
-    y += 32
-    for i, (name, what, kind) in enumerate(rows):
-        x = 480 if i % 2 == 0 else 1135
-        yy = y + (i // 2) * 44
-        ch = chip(c, x, yy, name, kind, size=15, h=30, pad=10, bold=True)
-        c.text(ch.x1 + 10, yy + 5, what, 15, color=QUIET)
-
-    # Mechanisms.
-    zone(c, 20, 670, 1110, 1070, "Around every request (cluster.rs, net.rs, ring.rs, merkle.rs)", "purple")
-    mech = [
-        ("Failure detector", ["sees a crash or partition", "1 s late: until then,", "requests time out (504)",
-                              "instead of failing fast (503)"], "gray"),
-        ("Read repair", ["blocking: write the newest", "value back to stale", "answerers before replying",
-                         "(QUORUM stays monotonic)"], "purple"),
-        ("Hinted handoff", ["coordinator keeps a hint", "for each replica that", "missed a write; replays",
-                            "it if down < 5 s"], "amber"),
-        ("Anti-entropy", ["every 2 s each node", "compares a depth-6", "Merkle tree with a", "peer, swaps differences"],
-         "teal"),
-    ]
-    for i, (title, lines, kind) in enumerate(mech):
-        x0 = 45 + i * 265
-        box(c, x0, 715, x0 + 245, 905, title, lines, kind, title_size=18, line_size=14)
-    _para(c, 45, 925, "Placement: consistent hashing with 16 virtual nodes per node; a key's replicas are the "
-                      "first 3 distinct us-east and the first 2 distinct eu-west nodes clockwise from its hash. "
-                      "Sloppy quorum (off by default) lets the next healthy nodes stand in for down home replicas "
-                      "and hand the data back later. Conflicts: last writer wins by (timestamp, node), vector "
-                      "clocks with siblings, or CRDTs (G-counter, OR-set) that merge.", 1040, 15, step=21)
-
-    zone(c, 1160, 670, 1780, 1070, "Checking what a level guaranteed", "red")
-    box(c, 1190, 715, 1750, 840, "History checker (checker.rs)",
-        ["linearizability: Wing and Gong search, memoised,", "timed-out writes as unknown outcomes;",
-         "read-your-writes, monotonic, causal, stale reads"], "red", title_size=18, line_size=14)
-    box(c, 1190, 860, 1750, 960, "Simulation (sim.rs, virtual clock)",
-        ["20 clients, 30 s, a 10 s partition, every level"], "blue", title_size=18, line_size=14)
-    _para(c, 1190, 978, "Session tokens (session.rs): the client sends the newest version it has seen per key; "
-                        "even a ONE read then waits for a replica that new.", 560, 15, step=21)
-    legend(c, [("blue", "us-east / QUORUM"), ("teal", "eu-west"), ("purple", "LOCAL_QUORUM / repair"),
-               ("red", "ONE / checker"), ("green", "ALL"), ("arrow", "request"), ("dash", "replica message")])
+    # Tokens, the simulation with its checker, conflicts.
+    tok = box(c, 20, 1000, 380, 1215, "Session tokens (session.rs)",
+              ["the client sends the newest", "version it has seen per key;", "even a ONE read then waits",
+               "for a replica that new"], "gray", title_size=20, line_size=17)
+    c.arrow([(200, tok.y0), (200, http.y1)], dash=True)
+    zone(c, 480, 985, 1240, 1215, "Checking what a level guaranteed", "red")
+    sim = box(c, 950, 1030, 1220, 1200, "Simulation (sim.rs)",
+              ["virtual clock, 20 clients,", "30 s, a 10 s partition,", "every level"], "red", title_size=19,
+              line_size=17)
+    chk = box(c, 500, 1030, 840, 1200, "History checker (checker.rs)",
+              ["linearizability: Wing and Gong", "search, memoised; timed-out", "writes as unknown outcomes;",
+               "read-your-writes, monotonic,", "causal, stale reads"], "red", title_size=19, line_size=16)
+    c.arrow([(sim.cx, sim.y0), (sim.cx, 915)], color=red)
+    c.text(sim.cx - 14, 938, "drives the same cluster code, without HTTP", 17, color=red, anchor="r")
+    c.arrow([(sim.x0, sim.cy), (chk.x1, chk.cy)], color=red)
+    c.text_c(895, sim.cy - 18, "history", 17, color=red)
+    con = box(c, 1370, 1000, 1780, 1215, "Conflicts (version.rs, crdt.rs)",
+              ["last writer wins by (timestamp, node),", "vector clocks with siblings, or CRDTs",
+               "(G-counter, OR-set) that merge"], "gray", title_size=20, line_size=17)
+    c.arrow([(con.cx, con.y0), (con.cx, 915)], dash=True)
+    legend(c, [("gray", "client side, levels, rules"), ("purple", "coordinator step"), ("blue", "us-east"),
+               ("teal", "eu-west"), ("amber", "repair of stale replicas"), ("red", "simulation and checker"),
+               ("arrow", "request"), ("arrow-amber", "repair step"), ("arrow-red", "simulated run"),
+               ("dash", "detail of")])
     return c
 
 

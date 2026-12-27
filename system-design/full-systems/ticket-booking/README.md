@@ -123,7 +123,7 @@ Non-functional (the numbers this design is sized for, see
 
 ## Architecture
 
-![Ticket booking architecture: buyers, bots and gate scanners; the edge with the waiting room, the HTTP API with rate limits and priority shedding, and the seat map cache; the catalogue, the hold service partitioned by show, the booking saga and the ticket signer; inventory databases per region and the payment provider; plus the data model and the API](docs/architecture.png)
+![Ticket booking architecture: buyers, bots and gate scanners; the edge with the waiting room and the HTTP API with rate limits, priority shedding and its endpoints; the catalogue, the seat map cache, the hold service partitioned by show, the booking saga and the ticket signer; inventory databases per region and the payment provider; plus the data model](docs/architecture.png)
 
 *Every number in this image is read from the golden files in
 [tests/regression/golden](tests/regression/golden/).*
@@ -139,11 +139,13 @@ flowchart LR
     API -->|hold| HS[Hold service: partitions by show]
     API -->|book| SAGA[Booking saga]
     HS -.->|seat changes| SM
+    SM -->|rebuild| HS
     SAGA -->|extend, confirm with token| HS
     SAGA -->|charge with idempotency key| PAY[Payment provider]
-    SAGA -->|conditional write: FREE to SOLD| DB[(Inventory DB per region)]
+    HS -->|conditional write: FREE to SOLD| DB[(Inventory DB per region)]
+    SAGA -->|tickets| DB
     SAGA --> SIGN[Ticket signer: Ed25519]
-    SIGN -->|QR in the app| Gate[Gate scanner, offline]
+    Buyer -->|QR in the app| Gate[Gate scanner, offline]
     Gate -.->|sync later| API
 ```
 

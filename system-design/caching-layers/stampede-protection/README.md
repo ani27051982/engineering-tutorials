@@ -115,15 +115,15 @@ flowchart LR
         H[HTTP handler<br/>service.go] --> E[Engine<br/>engine.go]
         E <-.-> NC[Near cache<br/>hot keys only]
         HK[Top-K hot keys<br/>refresh-ahead] -.-> E
-        W[Warmer + ramp<br/>hotkeys.go]
-        M[GET /metrics]
+        W[Warmer + ramp<br/>hotkeys.go] -.->|load hottest first| E
+        H --> M[GET /metrics]
     end
     E -->|acquire / release| L[Lease service<br/>lease.go]
     E <-->|get / put with token| S[(Shared cache<br/>store.go, 8 shards<br/>hash ring)]
     E -->|recompute| D[(Database<br/>db.go fake)]
-    W -.->|load hottest first| S
     WR[Writer] -->|update row| D
-    WR -.->|invalidate key, drop lease,<br/>raise fence| S
+    WR -->|drop lease| L
+    WR -->|delete entry, raise fence| S
 ```
 
 One request on an expired key in lease mode, when another instance already
