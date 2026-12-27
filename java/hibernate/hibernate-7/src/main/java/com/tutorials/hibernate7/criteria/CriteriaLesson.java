@@ -32,7 +32,7 @@ import org.hibernate.query.specification.SelectionSpecification;
  * <p>Criteria shines when the query's shape depends on input (a search form with optional
  * filters, see {@link #search}): you add predicates in code instead of gluing strings. With the
  * <b>static metamodel</b> ({@code Book_.title}, {@code Book_.author}), generated at compile time
- * by {@code hibernate-jpamodelgen}, a renamed field breaks the build instead of failing at run
+ * by {@code hibernate-processor}, a renamed field breaks the build instead of failing at run
  * time. For fixed queries HQL is shorter and easier to read.
  *
  * <p>Since Hibernate 6, Criteria and HQL run through the same engine (SQM), so they produce the same

@@ -343,8 +343,14 @@ set per stream with `ois.setObjectInputFilter(...)` or JVM-wide with `-Djdk.seri
 
 JVM-level changes with no API: Latin-1 strings use one byte per char internally, and javac
 compiles `+` on strings to `invokedynamic` (`StringConcatFactory`) so the JVM can pick the
-concatenation strategy. Programs behave exactly the same; `StringConcatExample` and
-`JvmToolingIntegrationTest` (`-XX:-CompactStrings` still starts) check that.
+concatenation strategy. Programs behave exactly the same.
+
+`JvmToolingIntegrationTest` checks both on `StringConcatExample`. It reads the bytecode with `javap`:
+one `invokedynamic` to `makeConcatWithConstants`, where the same line compiled with `--release 8` is a
+chain of `StringBuilder.append` calls. It also runs the demo in a second JVM with `-XX:-CompactStrings`:
+the output is identical, while the array behind `"hello"` takes 10 bytes instead of 5. One character
+outside Latin-1 (such as the euro sign) makes the whole string use two bytes per character with or
+without the flag.
 
 ## Multi-release JARs (JEP 238) and `--release` (JEP 247)
 

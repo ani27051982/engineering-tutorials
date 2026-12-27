@@ -243,6 +243,12 @@ final Java 22 API (`allocateUtf8String` here, `allocateFrom` in 22). Run with
 SIMD with `IntVector`/`FloatVector` and `VectorSpecies.SPECIES_PREFERRED`, plus a scalar tail.
 Incubator modules need `--add-modules jdk.incubator.vector` at compile and run time.
 
+**Common mistakes.** `IntVector.reduceLanes(ADD)` adds in `int` and returns an `int`, so it wraps like any
+`int` sum. Adding its result to a `long` comes too late. `VectorApiExample.sum` returns an `int`, so there it
+matches the scalar loop; `OffHeapVectorIntegrationTest` needs a `long` and widens the lanes first with
+`convertShape(VectorOperators.I2L, ...)`: one vector of ints becomes two vectors of longs. Small numbers
+do not show the difference, so test with values near `Integer.MAX_VALUE`.
+
 ## How to run
 
 Use the JDK named in `.java-version` (21):

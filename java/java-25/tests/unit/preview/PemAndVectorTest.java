@@ -12,6 +12,7 @@ import java.security.PEMDecoder;
 import java.security.PEMRecord;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.util.Random;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -99,6 +100,31 @@ class PemAndVectorTest {
             int[] a = IntStream.rangeClosed(1, 100).toArray();
             long expected = IntStream.rangeClosed(1, 100).mapToLong(i -> (long) i * i).sum();
             assertEquals(expected, VectorApiExample.dot(a, a));
+        }
+
+        @Test
+        void dotDoesNotOverflowInTheLanes() {
+            // 100_000 * 100_000 = 10^10 is far above Integer.MAX_VALUE, and so is MIN_VALUE squared (2^62).
+            for (int n = 0; n <= 37; n++) { // vector loop only, tail only, and both
+                int[] big = IntStream.range(0, n).map(i -> i % 2 == 0 ? 100_000 : -100_000).toArray();
+                assertEquals(n * 10_000_000_000L, VectorApiExample.dot(big, big), "length " + n);
+                for (int at = 0; at < n; at++) { // the extreme value in every lane once
+                    int[] extreme = new int[n];
+                    extreme[at] = Integer.MIN_VALUE;
+                    assertEquals(1L << 62, VectorApiExample.dot(extreme, extreme), "length " + n + ", index " + at);
+                }
+            }
+        }
+
+        @Test
+        void dotMatchesScalarCodeOverTheWholeIntRange() {
+            Random random = new Random(42);
+            for (int n = 0; n <= 37; n++) {
+                int[] a = random.ints(n).toArray();
+                int[] b = random.ints(n).toArray();
+                long expected = IntStream.range(0, n).mapToLong(i -> (long) a[i] * b[i]).sum();
+                assertEquals(expected, VectorApiExample.dot(a, b), "length " + n);
+            }
         }
 
         @Test

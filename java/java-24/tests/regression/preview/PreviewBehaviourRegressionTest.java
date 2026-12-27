@@ -51,6 +51,8 @@ class PreviewBehaviourRegressionTest {
         // JEP 487 removed callWhere/runWhere; only ScopedValue.where(...).run/call remain.
         assertThrows(NoSuchMethodException.class,
                 () -> ScopedValue.class.getMethod("runWhere", ScopedValue.class, Object.class, Runnable.class));
+        assertThrows(NoSuchMethodException.class, () -> ScopedValue.class.getMethod("callWhere",
+                ScopedValue.class, Object.class, ScopedValue.CallableOp.class));
     }
 
     @Test

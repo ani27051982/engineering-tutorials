@@ -9,6 +9,7 @@ import com.tutorials.java25.support.JavaLauncher;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -39,6 +40,37 @@ class SourceLaunchIntegrationTest {
         JavaLauncher.Result result = CompactSourceFilesExample.runInstanceMainProgram();
         assertEquals(0, result.exitCode(), result.stderr());
         assertTrue(result.stdout().startsWith("Hello from an instance main method"));
+    }
+
+    @Test
+    void mainWithArgumentsWinsOverMainWithoutStaticOrNot(@TempDir Path dir) throws Exception {
+        // The first two classes tell the two orders apart: "static methods first" (the Java 21 preview)
+        // would start with their static main(). Since Java 22 only the parameter counts.
+        Path source = dir.resolve("Mains.java");
+        Files.writeString(source, """
+                class StaticWithout { static void main() { System.out.print("()"); }
+                                      void main(String[] args) { System.out.print("(String[])"); } }
+                class InheritedWith { void main(String[] args) { System.out.print("inherited (String[])"); } }
+                class StaticOwn extends InheritedWith { static void main() { System.out.print("own ()"); } }
+                class StaticWith { static void main(String[] args) { System.out.print("static (String[])"); }
+                                   void main() { System.out.print("()"); } }
+                class OnlyWithout { static void main() { System.out.print("static ()"); } }
+                """);
+        Path out = dir.resolve("out");
+        SourceCompiler.Outcome outcome = SourceCompiler.compile(out, List.of(), source);
+        assertTrue(outcome.success(), outcome.diagnostics());
+
+        assertEquals("(String[])", launch(out, "StaticWithout"));
+        assertEquals("inherited (String[])", launch(out, "StaticOwn"));
+        assertEquals("static (String[])", launch(out, "StaticWith"));
+        assertEquals("static ()", launch(out, "OnlyWithout"));
+    }
+
+    /** Starts one class of {@code classPath} in a child JVM and returns what it printed. */
+    private static String launch(Path classPath, String mainClass) {
+        JavaLauncher.Result result = JavaLauncher.run("-cp", classPath.toString(), mainClass);
+        assertEquals(0, result.exitCode(), result.stderr());
+        return result.stdout();
     }
 
     @Test

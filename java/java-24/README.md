@@ -248,8 +248,8 @@ output bytes (`InvalidAlgorithmParameterException`).
 
 An immutable, call-bounded alternative to `ThreadLocal`:
 `ScopedValue.where(KEY, value).run(...)` / `.call(...)`; inside, `KEY.get()`. New in this fourth
-preview: the static shortcuts `runWhere`, `callWhere` and `getWhere` were removed. Java 24 still
-accepts `orElse(null)`; Java 25 (final, JEP 506) does not.
+preview: the static shortcuts `runWhere` and `callWhere` were removed (`getWhere` had already gone in
+Java 23), so `where(...)` is the only way to bind a value. Java 24 still accepts `orElse(null)`; Java 25 (final, JEP 506) does not.
 
 ## Structured concurrency (JEP 499, preview)
 
@@ -299,6 +299,10 @@ void main() {
 }
 ```
 
+If a class has several `main` methods, `main(String[])` wins over `main()`; static or instance,
+declared or inherited makes no difference
+(`SourceLaunchIntegrationTest.mainWithArgumentsWinsOverMainWithoutStaticOrNot`).
+
 Run it with `java --enable-preview --source 24 samples/simple/Greeting.java`. Java 25 finalised the
 feature (JEP 512) but moved `IO` to `java.lang` and dropped the static import: write `IO.println`.
 
@@ -307,6 +311,13 @@ feature (JEP 512) but moved `IO` to `java.lang` and dropped the static import: w
 `jdk.incubator.vector` (`IntVector`, `VectorSpecies`, masks) expresses SIMD computations; the example
 adds and dot-multiplies `int` arrays, with a mask or a scalar loop for the tail. Needs
 `--add-modules jdk.incubator.vector` (set in the pom) and prints "WARNING: Using incubator modules".
+
+**Common mistakes.** `IntVector.mul` keeps only the low 32 bits of each product, like `int * int`, and
+nothing warns you. A dot product that multiplies `int` lanes and adds the result to a `long` is wrong as
+soon as one product passes 2,147,483,647, and only for arrays long enough to reach the vector loop. `dot`
+therefore widens the lanes to `long` first (`convertShape(VectorOperators.I2L, ...)`): one vector of ints
+becomes two vectors of longs, so each multiply handles half as many elements. Test vector code with
+large values and with lengths below, at and above the lane count, not only with small numbers.
 
 ## How to run
 
@@ -388,7 +399,8 @@ it yourself with
 * **Virtual threads**: no code change needed, but `synchronized` no longer has to be replaced by
   `ReentrantLock` for virtual-thread friendliness. `-Djdk.tracePinnedThreads` is gone.
 * **Gatherers and Class-File API** are final: drop `--enable-preview` for them.
-* **Scoped values**: `ScopedValue.runWhere/callWhere/getWhere` were removed.
+* **Scoped values**: `ScopedValue.runWhere` and `callWhere` were removed; write
+  `ScopedValue.where(key, value).run(...)` / `.call(...)`.
 * **Removed**: the Windows 32-bit x86 port (JEP 479); the Linux 32-bit x86 port is deprecated for
   removal (JEP 501).
 

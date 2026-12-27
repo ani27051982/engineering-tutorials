@@ -5,9 +5,10 @@ package com.tutorials.java24.preview.simplesourcefiles;
  * Launched by the demo and the integration test with
  * {@code java --enable-preview -cp target/classes ...InstanceMainProgram}.
  *
- * <p>Launch protocol: if there is no {@code static void main(String[])}, the launcher accepts a
- * static {@code main()} without parameters, or an instance {@code main(String[])} / {@code main()},
- * creating the object with the no-argument constructor first.
+ * <p>Launch protocol (unchanged since the Java 22 preview): the launcher looks for
+ * {@code void main(String[])}, then for {@code void main()}. Either may be static or an instance
+ * method, declared or inherited; for an instance method the launcher creates the object with the
+ * no-argument constructor first.
  *
  * <p>{@code java.io.IO} (preview in 24) offers {@code println}, {@code print} and
  * {@code readln}; in a normal class like this one it is called with its class name.

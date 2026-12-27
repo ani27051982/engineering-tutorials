@@ -77,6 +77,12 @@ IO methods, Java 25 does not (`BehaviourRegressionTest.compactSourceFilesNoLonge
 `IO` moved from `java.io` (preview) to `java.lang`. The implicit class cannot be referenced from
 other code, so do not try to make a library out of a compact file.
 
+**Which `main` runs.** With several candidates the parameter decides, not `static`: `main(String[])`
+wins over `main()`, whether each is static or an instance method. Inherited methods count too, so a
+`main(String[])` in a superclass is started instead of the `main()` you just wrote in the subclass. A
+private `main` is never a candidate. Only the first preview, in Java 21, tried static methods first;
+that order was dropped in Java 22 (`SourceLaunchIntegrationTest.mainWithArgumentsWinsOverMainWithoutStaticOrNot`).
+
 ## Module import declarations (JEP 511)
 
 **What it is.** `import module java.sql;` imports every public top-level type in every package
@@ -340,8 +346,10 @@ renamed `PEM` (JEP 524).
 
 `jdk.incubator.vector` expresses SIMD computations (`IntVector.fromArray`, `add`, `reduceLanes`)
 that compile to vector instructions. The example adds and dot-multiplies `int` arrays with a scalar
-tail loop for the leftover elements. Compile and run with `--add-modules jdk.incubator.vector`
-(already in the pom); the JVM prints "WARNING: Using incubator modules".
+tail loop for the leftover elements. The products need more than 32 bits, so `dot` widens the lanes to
+`long` before it multiplies (`convertShape(VectorOperators.I2L, ...)`); `IntVector.mul` would drop the
+high bits without a warning. Compile and run with `--add-modules jdk.incubator.vector` (already in the
+pom); the JVM prints "WARNING: Using incubator modules".
 
 ## How to run
 

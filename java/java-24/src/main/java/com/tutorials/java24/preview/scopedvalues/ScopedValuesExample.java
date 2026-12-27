@@ -21,9 +21,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p>Typical use: a request context (user, transaction id) set once by a web framework and read
  * deep inside the call stack.
  *
- * <p>Java 24 change: the static shortcuts {@code ScopedValue.runWhere}, {@code callWhere} and
- * {@code getWhere} were removed; always write {@code ScopedValue.where(key, value).run(...)} or
- * {@code .call(...)}. Requires {@code --enable-preview} on JDK 24. [PREVIEW in Java 24, JEP 487]
+ * <p>Java 24 change: the static shortcuts {@code ScopedValue.runWhere} and {@code callWhere} were
+ * removed ({@code getWhere} had already gone in Java 23); always write
+ * {@code ScopedValue.where(key, value).run(...)} or {@code .call(...)}. Requires {@code --enable-preview} on JDK 24. [PREVIEW in Java 24, JEP 487]
  *
  * @author Animesh Kumar Dubey
  */

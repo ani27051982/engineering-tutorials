@@ -275,8 +275,10 @@ unchanged from Java 25.
 ## Vector API (JEP 529, incubator)
 
 The eleventh incubator round has no API change that this tutorial uses: `IntVector` arithmetic
-with masks for the tail, compiled to SIMD instructions where the CPU has them. It will stay an
-incubator until Project Valhalla's value classes arrive.
+with a mask or a scalar loop for the tail, compiled to SIMD instructions where the CPU has them. The
+products of the dot product need more than 32 bits, so `dot` widens the lanes to `long` before it
+multiplies (`convertShape(VectorOperators.I2L, ...)`); `IntVector.mul` would drop the high bits without
+a warning. It will stay an incubator until Project Valhalla's value classes arrive.
 
 ## How to run
 

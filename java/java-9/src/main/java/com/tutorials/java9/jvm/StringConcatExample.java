@@ -16,8 +16,9 @@ import java.io.PrintStream;
  * <p><strong>JEP 254:</strong> a {@code String} used to store UTF-16 {@code char[]} (2 bytes per
  * character). Java 9 stores Latin-1-only strings as one byte per character plus a coder flag,
  * roughly halving the heap used by typical strings. It is invisible to code; it can be switched off
- * with {@code -XX:-CompactStrings}, which the integration test does to show the behaviour is the
- * same either way.
+ * with {@code -XX:-CompactStrings}. The integration test does that and compares two things: this
+ * demo prints the same lines either way, and the array behind {@code "hello"} grows from 5 to 10
+ * bytes.
  *
  * @author Animesh Kumar Dubey
  */

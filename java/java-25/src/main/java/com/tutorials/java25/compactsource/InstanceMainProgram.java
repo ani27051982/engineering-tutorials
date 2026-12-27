@@ -5,11 +5,12 @@ package com.tutorials.java25.compactsource;
  * final in Java 25 (JEP 512). This class is a launch target, not an example class: the demo and
  * the integration test start it with {@code java -cp target/classes ...InstanceMainProgram}.
  *
- * <p>The launch protocol in Java 25: the launcher looks for {@code static void main(String[])},
- * then {@code static void main()}, then an instance {@code void main(String[])}, then an instance
- * {@code void main()}. For an instance main it calls the class's non-private no-argument
- * constructor first, so fields are initialised as usual. Neither the class nor the method has to
- * be public any more.
+ * <p>The launch protocol in Java 25 (JLS 12.1.4): the launcher looks for
+ * {@code void main(String[])}, then for {@code void main()}. Static or instance makes no
+ * difference to the choice, and an inherited method counts as much as a declared one. For an
+ * instance main it calls the class's non-private no-argument constructor first, so fields are
+ * initialised as usual. Neither the class nor the method has to be public any more, but a private
+ * one is not a candidate.
  *
  * <p>{@link IO} is the new {@code java.lang.IO} class (JEP 512): simple console output and input
  * without {@code System.out} or a {@code Scanner}. It lives in {@code java.lang}, so no import is

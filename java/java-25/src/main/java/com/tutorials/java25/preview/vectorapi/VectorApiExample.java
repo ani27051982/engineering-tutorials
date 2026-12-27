@@ -2,6 +2,8 @@ package com.tutorials.java25.preview.vectorapi;
 
 import java.io.PrintStream;
 import jdk.incubator.vector.IntVector;
+import jdk.incubator.vector.LongVector;
+import jdk.incubator.vector.Vector;
 import jdk.incubator.vector.VectorMask;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
@@ -30,6 +32,9 @@ public final class VectorApiExample {
 
     /** The widest vector shape this CPU supports well. */
     private static final VectorSpecies<Integer> SPECIES = IntVector.SPECIES_PREFERRED;
+
+    /** The same shape with {@code long} lanes, so half as many of them. */
+    private static final VectorSpecies<Long> LONGS = SPECIES.withLanes(long.class);
 
     private VectorApiExample() {
     }
@@ -60,6 +65,12 @@ public final class VectorApiExample {
     /**
      * Dot product {@code sum(a[i] * b[i])} with lane-wise multiply and a horizontal reduction.
      *
+     * <p>The product of two ints needs up to 63 bits. {@code IntVector.mul} keeps the low 32 and
+     * drops the rest without a word, exactly like {@code int * int}; storing the reduced sum in a
+     * {@code long} comes too late. So the lanes are widened to {@code long} before the multiply, the
+     * vector form of the cast in {@code (long) a[i] * b[i]}. The sum is {@code long} arithmetic: it
+     * wraps, as in the scalar loop, only when the true result does not fit a {@code long}.
+     *
      * @param a first array
      * @param b second array, same length
      * @return the dot product
@@ -68,15 +79,21 @@ public final class VectorApiExample {
         if (a.length != b.length) {
             throw new IllegalArgumentException("length mismatch: " + a.length + " vs " + b.length);
         }
-        long sum = 0;
+        LongVector sums = LongVector.zero(LONGS); // one running sum per long lane
         int i = 0;
         int upper = SPECIES.loopBound(a.length); // largest multiple of the lane count
         for (; i < upper; i += SPECIES.length()) {
             IntVector va = IntVector.fromArray(SPECIES, a, i);
             IntVector vb = IntVector.fromArray(SPECIES, b, i);
-            sum += va.mul(vb).reduceLanes(VectorOperators.ADD);
+            // A full vector of ints becomes two vectors of longs: part 0 (low half) and part 1.
+            for (int part = 0; part < 2; part++) {
+                Vector<Long> wideA = va.convertShape(VectorOperators.I2L, LONGS, part);
+                Vector<Long> wideB = vb.convertShape(VectorOperators.I2L, LONGS, part);
+                sums = sums.add(wideA.mul(wideB));
+            }
         }
-        for (; i < a.length; i++) { // scalar tail
+        long sum = sums.reduceLanes(VectorOperators.ADD);
+        for (; i < a.length; i++) { // scalar tail, widened by the cast
             sum += (long) a[i] * b[i];
         }
         return sum;

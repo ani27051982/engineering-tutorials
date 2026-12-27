@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.classfile.ClassFile;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Gatherers;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
@@ -59,6 +60,17 @@ class PreviewBehaviourRegressionTest {
         int value = ScopedValue.where(answer, 41).call(() -> answer.get() + 1);
         assertEquals(42, value);
         assertFalse(answer.isBound());
+    }
+
+    /** JEP 481: the Supplier shortcuts went in 23; runWhere and callWhere stayed until 24. */
+    @Test
+    void scopedValueSupplierShortcutsAreGoneButCallWhereStays() throws NoSuchMethodException {
+        assertThrows(NoSuchMethodException.class,
+                () -> ScopedValue.class.getMethod("getWhere", ScopedValue.class, Object.class, Supplier.class));
+        assertThrows(NoSuchMethodException.class,
+                () -> ScopedValue.Carrier.class.getMethod("get", Supplier.class));
+        ScopedValue.class.getMethod("callWhere", ScopedValue.class, Object.class, ScopedValue.CallableOp.class);
+        ScopedValue.class.getMethod("runWhere", ScopedValue.class, Object.class, Runnable.class);
     }
 
     /** JEP 473: windowSliding on fewer elements than the window size emits one short window. */

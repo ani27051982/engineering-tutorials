@@ -123,6 +123,8 @@ actually referenced are compiled; it is not a build system (no dependency resolu
 
 Same API as Java 21's sixth incubator; see `vectorapi`. Needs `--add-modules jdk.incubator.vector`.
 `NativeReportIntegrationTest` loads vectors straight from FFM memory with `IntVector.fromMemorySegment`.
+It widens the lanes to `long` (`convertShape(VectorOperators.I2L, ...)`) before it adds them, because
+`IntVector.reduceLanes(ADD)` adds in `int` and wraps before the result reaches a `long` variable.
 
 ## JVM / tooling, no code
 
