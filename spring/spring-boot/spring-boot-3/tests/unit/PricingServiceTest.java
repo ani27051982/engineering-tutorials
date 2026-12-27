@@ -15,11 +15,16 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
@@ -71,6 +76,17 @@ class PricingServiceTest {
         assertThatThrownBy(() -> service.quote("9780134757599")).isInstanceOf(HttpServerErrorException.class);
     }
 
+    /** 200 with no body, an empty object, JSON null: an answer, but no price. Not "unpriced" and not our bug. */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{}", "null"})
+    void bothClientsRejectA200WithoutAPrice(String body) {
+        server.expect(ExpectedCount.twice(), requestTo("http://pricing.test/prices/9780134757599"))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> service.quote("9780134757599")).isInstanceOf(RestClientException.class);
+        assertThatThrownBy(() -> service.quoteFluent("9780134757599")).isInstanceOf(RestClientException.class);
+    }
+
     @Test
     void fluentClientReturnsTheQuote() {
         server.expect(requestTo("http://pricing.test/prices/9780134757599"))
@@ -86,11 +102,23 @@ class PricingServiceTest {
         assertThat(service.quoteFluent("9780000000000")).isEmpty();
     }
 
+    /** Most services explain a 404 in a JSON body; that body is not a quote. */
+    @ParameterizedTest
+    @ValueSource(strings = {MediaType.APPLICATION_PROBLEM_JSON_VALUE, MediaType.TEXT_HTML_VALUE})
+    void bothClientsIgnoreTheBodyOfA404(String contentType) {
+        server.expect(ExpectedCount.twice(), requestTo("http://pricing.test/prices/9780000000000"))
+                .andRespond(withResourceNotFound().contentType(MediaType.parseMediaType(contentType))
+                        .body("{\"title\":\"Not Found\",\"status\":404}"));
+
+        assertThat(service.quote("9780000000000")).isEmpty();
+        assertThat(service.quoteFluent("9780000000000")).isEmpty();
+    }
+
     @Test
     void fluentClientRejectsOther4xx() {
         server.expect(requestTo("http://pricing.test/prices/bad")).andRespond(withStatus(HttpStatus.BAD_REQUEST));
 
-        assertThatThrownBy(() -> service.quoteFluent("bad")).isInstanceOf(IllegalStateException.class)
+        assertThatThrownBy(() -> service.quoteFluent("bad")).isInstanceOf(RestClientResponseException.class)
                 .hasMessageContaining("400");
     }
 }

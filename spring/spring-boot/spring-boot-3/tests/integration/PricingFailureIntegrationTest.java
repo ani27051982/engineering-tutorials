@@ -25,7 +25,7 @@ import support.SampleBooks;
 
 /**
  * What our caller gets when the pricing service is broken: a 502 problem document, whichever way it
- * broke. Only a status code tells {@code HttpServerErrorException} from the rest; a timeout and a
+ * broke, a 200 without a price included. Only a status code tells {@code HttpServerErrorException} from the rest; a timeout and a
  * refused connection have none, so each case runs over a real socket.
  *
  * @author Animesh Kumar Dubey

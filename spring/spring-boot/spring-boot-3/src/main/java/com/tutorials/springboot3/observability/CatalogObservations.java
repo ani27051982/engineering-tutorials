@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Key values come in two kinds:
  * <ul>
- *   <li><b>low cardinality</b> (few possible values, e.g. {@code outcome=found|missing}): become metric
+ *   <li><b>low cardinality</b> (few possible values, e.g. {@code outcome=found|missing|failed}): become metric
  *       tags, so they must stay bounded;</li>
  *   <li><b>high cardinality</b> (e.g. the book id): only go to traces, never to metrics, so they
  *       cannot explode the number of time series.</li>
@@ -54,9 +54,14 @@ public class CatalogObservations {
         // observe() starts the observation, opens a scope, runs the supplier, records any exception
         // as an error and stops the observation, even when the supplier throws.
         return observation.observe(() -> {
-            Optional<T> result = lookup.get();
-            observation.lowCardinalityKeyValue("outcome", result.isPresent() ? "found" : "missing");
-            return result;
+            String outcome = "failed"; // unless the lookup returns: every sample needs the same tag names
+            try {
+                Optional<T> result = lookup.get();
+                outcome = result.isPresent() ? "found" : "missing";
+                return result;
+            } finally {
+                observation.lowCardinalityKeyValue("outcome", outcome);
+            }
         });
     }
 }

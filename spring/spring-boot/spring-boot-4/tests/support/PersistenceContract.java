@@ -127,6 +127,22 @@ public abstract class PersistenceContract {
     }
 
     @Test
+    void textInAnyScriptIsStoredUnchangedUpToTheLongestTitle() {
+        // A column that counts bytes (Oracle's default) or has a one-byte code page (SQL Server's) fails here.
+        String mixed = "\u6771\u4eac \u0141\u00f3d\u017a \ud83d\udcda"; // Japanese, Polish and an emoji
+        String longest = "\u6771".repeat(255);                     // as many characters as the column allows
+        jpa.save(new Book("9780000000321", mixed, longest, "X", 2001, Genre.HISTORY));
+        jdbcClient.insert("9780000000322", longest, mixed, "Y", 2001, Genre.HISTORY);
+
+        BookRow viaJdbc = jdbcClient.findByIsbn("9780000000321").orElseThrow();
+        assertThat(viaJdbc.title()).isEqualTo(mixed);
+        assertThat(viaJdbc.subtitle()).isEqualTo(longest);
+        Book viaJpa = jpa.findByIsbn("9780000000322").orElseThrow();
+        assertThat(viaJpa.getTitle()).isEqualTo(longest);
+        assertThat(viaJpa.getSubtitle()).isEqualTo(mixed);
+    }
+
+    @Test
     void uniqueIsbnIsEnforcedByTheDatabaseForJpa() {
         jpa.saveAndFlush(new Book("9780000000401", "Alpha", null, "X", 2001, Genre.FICTION));
 

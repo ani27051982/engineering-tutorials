@@ -30,7 +30,7 @@ public class UsageTrackingAdvisor implements CallAdvisor {
     /** Context key under which the running total for the tenant is returned. */
     public static final String TOTAL_TOKENS = "usage_total_tokens";
 
-    private final Map<String, Integer> totals = new ConcurrentHashMap<>();
+    private final Map<String, Long> totals = new ConcurrentHashMap<>();
 
     /**
      * Calls the rest of the chain, then records the usage reported by the model.
@@ -48,7 +48,8 @@ public class UsageTrackingAdvisor implements CallAdvisor {
         ChatResponse chatResponse = response.chatResponse();
         Usage usage = chatResponse == null ? null : chatResponse.getMetadata().getUsage();
         int tokens = usage == null || usage.getTotalTokens() == null ? 0 : usage.getTotalTokens();
-        int total = totals.merge(tenant, tokens, Integer::sum);
+        // long: a busy tenant can pass the 2.1 billion tokens an int holds.
+        long total = totals.merge(tenant, (long) tokens, Long::sum);
         // The response is immutable too: add to the context through a mutated copy.
         return response.mutate().context(TOTAL_TOKENS, total).build();
     }
@@ -59,8 +60,8 @@ public class UsageTrackingAdvisor implements CallAdvisor {
      * @param tenant tenant key
      * @return tokens used so far, 0 if unknown
      */
-    public int totalFor(String tenant) {
-        return totals.getOrDefault(tenant, 0);
+    public long totalFor(String tenant) {
+        return totals.getOrDefault(tenant, 0L);
     }
 
     /**

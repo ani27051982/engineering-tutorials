@@ -1,5 +1,6 @@
 package com.tutorials.springboot4.httpclients;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
@@ -17,8 +18,8 @@ public interface PriceClient {
 
     /**
      * @param isbn the book's ISBN
-     * @return its price
+     * @return its price, or {@code null} when a successful answer has no body
      */
     @GetExchange("/{isbn}")
-    PriceQuote price(@PathVariable String isbn);
+    @Nullable PriceQuote price(@PathVariable String isbn);
 }

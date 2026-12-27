@@ -93,6 +93,17 @@ class BookControllerStandaloneTest {
     }
 
     @Test
+    void locationLeavesOutTheQueryOfTheRequest() throws Exception {
+        when(service.create(any())).thenReturn(book(5L));
+
+        mvc.perform(post("/api/books?source=import").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"978-0-13-475759-9\",\"title\":\"Refactoring\",\"author\":\"Martin Fowler\","
+                                + "\"publishedYear\":2018,\"copies\":2}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/books/5"));
+    }
+
+    @Test
     void malformedJsonIsA400NotA500() throws Exception {
         mvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON).content("{not json"))
                 .andExpect(status().isBadRequest())

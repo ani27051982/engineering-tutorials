@@ -12,8 +12,8 @@ no API key, no provider call and no flaky output. No provider starter is on eith
 
 | Folder | Spring AI | Spring Boot | Framework | Jackson | Java | Tests (unit / integration / regression) |
 |---|---|---|---|---|---|---|
-| [spring-ai-1](spring-ai-1/README.md) | 1.1.8 | 3.5.16 | 6.2 | 2.x | 21 | 54 / 11 / 22 |
-| [spring-ai-2](spring-ai-2/README.md) | 2.1.0 | 4.2.0 | 7.1 | 3.x | 21 | 56 / 11 / 24 |
+| [spring-ai-1](spring-ai-1/README.md) | 1.1.8 | 3.5.16 | 6.2 | 2.x | 21 | 61 / 11 / 22 |
+| [spring-ai-2](spring-ai-2/README.md) | 2.1.0 | 4.2.0 | 7.1 | 3.x | 21 | 63 / 11 / 26 |
 
 Run either one with `make test` (JDK 21; see each folder's `.java-version`).
 

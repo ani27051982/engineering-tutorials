@@ -56,7 +56,7 @@ management:
       show-details: always
       # Liveness/readiness probes are ON by default in Boot 4 (/actuator/health/liveness, /readiness).
   info:
-    # Boot 4.1: process facts such as uptime, pid and working directory in /actuator/info.
+    # Process facts in /actuator/info: pid and memory (Boot 3.3, 3.4), uptime and working directory (4.1).
     process:
       enabled: true
     java:

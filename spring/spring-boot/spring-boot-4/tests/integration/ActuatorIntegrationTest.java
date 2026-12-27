@@ -16,7 +16,7 @@ import support.PricingServerExtension;
 
 /**
  * Actuator in Boot 4: health groups with the liveness/readiness probes on by default, the custom
- * {@code CatalogHealthIndicator}, and the 4.1 "process" info contributor.
+ * {@code CatalogHealthIndicator}, and the "process" info contributor.
  *
  * <p>The tests live outside the application package, so {@code classes} names the
  * {@code @SpringBootApplication} explicitly instead of relying on the upward package search.

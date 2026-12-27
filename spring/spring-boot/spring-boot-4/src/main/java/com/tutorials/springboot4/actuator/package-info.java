@@ -1,5 +1,5 @@
 /**
- * Actuator in Boot 4: the new spring-boot-health module, liveness/readiness probes on by default, process info (4.1).
+ * Actuator in Boot 4: the new spring-boot-health module, liveness/readiness probes on by default, process info.
  *
  * <p>{@code @NullMarked}: every type in this package is non-null unless annotated
  * {@code @Nullable} (JSpecify). Spring Boot 4 and Spring Framework 7 are annotated the same way.

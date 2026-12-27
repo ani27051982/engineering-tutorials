@@ -2,14 +2,22 @@ package unit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.MessageType;
 
 import com.tutorials.springai2.advisor.AdvisorDemos;
 import com.tutorials.springai2.fake.FakeChatModel;
 import com.tutorials.springai2.memory.ConversationService;
 
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import support.TestModels;
 
 /**
@@ -42,8 +50,8 @@ class AdvisorAndMemoryTest {
 
     @Test
     void usageTrackingAdvisorAccumulatesPerTenant() {
-        int first = advisors.askTracked("team-a", "hello");
-        int second = advisors.askTracked("team-a", "hello");
+        long first = advisors.askTracked("team-a", "hello");
+        long second = advisors.askTracked("team-a", "hello");
         advisors.askTracked("team-b", "hello");
         assertThat(second).isEqualTo(2 * first);
         assertThat(advisors.usageTracker().totalFor("team-b")).isEqualTo(first);
@@ -68,5 +76,35 @@ class AdvisorAndMemoryTest {
         chat.forget("c1");
         assertThat(chat.history("c1")).isEmpty();
         assertThat(chat.chat("c1", "What is my name?")).isEqualTo("I don't know your name yet.");
+    }
+
+    @Test
+    void safeGuardCatchesTheUsualSpellings() {
+        for (String question : List.of("My Password?", "MY PASSWORD?", "my Credit card", "my Credit Card", "my CREDIT CARD")) {
+            assertThat(advisors.askGuarded(question)).as(question).isEqualTo(AdvisorDemos.BLOCKED);
+        }
+        assertThat(model.callCount()).isZero();
+    }
+
+    @Test
+    void usageTotalsDoNotOverflow() {
+        // Two answers of 2^31 - 1 tokens each: an int total would turn negative.
+        ChatModel expensive = prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("ok"))),
+                ChatResponseMetadata.builder().usage(new DefaultUsage(Integer.MAX_VALUE, 0)).build());
+        AdvisorDemos demos = new AdvisorDemos(ChatClient.builder(expensive));
+        demos.askTracked("big", "hello");
+        demos.askTracked("big", "hello");
+        assertThat(demos.usageTracker().totalFor("big")).isEqualTo(2L * Integer.MAX_VALUE);
+    }
+
+    @Test
+    void longConversationReplaysOnlyTheLastTenTurns() {
+        // Every remembered message is sent (and paid for) again with each question.
+        ConversationService chat = new ConversationService(TestModels.clientBuilder(model), TestModels.sessionService());
+        for (int i = 0; i < 40; i++) {
+            chat.chat("long", "message " + i);
+        }
+        assertThat(chat.history("long")).hasSize(20)
+                .first().extracting(message -> message.getText()).isEqualTo("message 30");
     }
 }

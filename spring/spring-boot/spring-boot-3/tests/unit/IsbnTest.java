@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class IsbnTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"978-0-13-468599-1", "9780134757599", "978 1 61729 545 4"})
+    @ValueSource(strings = {"978-0-13-468599-1", "9780134757599", "978 1 61729 254 5"})
     void acceptsValidIsbn13(String isbn) {
         assertThat(Isbn.isValid13(isbn)).isTrue();
     }

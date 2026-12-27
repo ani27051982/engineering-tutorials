@@ -35,7 +35,7 @@ public class CatalogSeeder implements CommandLineRunner {
     static final List<BookRequest> SAMPLE_BOOKS = List.of(
             new BookRequest("978-0-13-468599-1", "Effective Java", "Joshua Bloch", 2018, 3),
             new BookRequest("978-0-321-34960-6", "Java Concurrency in Practice", "Brian Goetz", 2006, 2),
-            new BookRequest("978-1-61729-545-4", "Spring Boot in Action", "Craig Walls", 2015, 1),
+            new BookRequest("978-1-61729-254-5", "Spring Boot in Action", "Craig Walls", 2015, 1),
             new BookRequest("978-0-13-235088-4", "Clean Code", "Robert C. Martin", 2008, 4));
 
     private final BookRepository repository;

@@ -142,12 +142,13 @@ Same API as 1.1 (`BaseAdvisor`, `CallAdvisor`, `StreamAdvisor`, immutable reques
 public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
     ChatClientResponse response = chain.nextCall(request);
     int tokens = response.chatResponse().getMetadata().getUsage().getTotalTokens();
-    return response.mutate().context(TOTAL_TOKENS, totals.merge(tenant, tokens, Integer::sum)).build();
+    return response.mutate().context(TOTAL_TOKENS, totals.merge(tenant, (long) tokens, Long::sum)).build();
 }
 ```
 
-**Common mistakes.** Registering your own `ToolCallingAdvisor` *and* relying on auto-registration
-(two loops; any advisor implementing `ToolAdvisor` disables auto-registration); wrong `getOrder()`.
+**Common mistakes.** Registering your own `ToolCallingAdvisor` and expecting the automatic one to run
+as well: any advisor implementing `ToolAdvisor` disables auto-registration, so yours is the only loop
+(`BehaviourRegressionTest.ownToolCallingAdvisorReplacesTheAutomaticOne`); wrong `getOrder()`.
 
 ## Session memory (`memory`)
 
@@ -157,7 +158,9 @@ it. `SessionAdvisors.builder(sessionService).build()` returns two advisors (`Ses
 `SessionMemoryAdvisor`).
 
 ```java
-ChatClient chatClient = builder.defaultAdvisors(SessionAdvisors.builder(sessionService).build()).build();
+ChatClient chatClient = builder.defaultAdvisors(SessionAdvisors.builder(sessionService)
+        .compaction(new TurnCountTrigger(10), WindowCompactionStrategy.builder().lastTurns(10).build())
+        .build()).build();
 chatClient.prompt().user(message).advisors(SessionAdvisors.session(conversationId)).call().content();
 sessionService.getActiveMessages(conversationId);   // was chatMemory.get(id)
 sessionService.delete(conversationId);              // was chatMemory.clear(id)
@@ -169,13 +172,16 @@ public SessionRepository sessionRepository() { return InMemorySessionRepository.
 ```
 
 **Why.** History is never overwritten; windows and compaction never split a turn; tool calls and tool
-results are remembered (`BehaviourRegressionTest.sessionMemoryKeepsToolCallsAndToolResults`).
-**When.** Any multi-turn chat on 2.1+. For a database use `spring-ai-starter-model-session-jdbc`
-(PostgreSQL, MySQL, MariaDB, SQL Server, H2). **Common mistakes.** Forgetting the session id (fails
-with `IllegalStateException: No session ID found...`, pinned by
-`sessionAdvisorsRequireASessionId`); expecting old `SPRING_AI_CHAT_MEMORY` rows to show up (the
-stores do not share tables); storing system messages (rejected unless
-`spring.ai.session.allow-system-messages=true`).
+results are remembered (`BehaviourRegressionTest.sessionMemoryKeepsToolCallsAndToolResults`). **When.**
+Any multi-turn chat on 2.1+. For a database use `spring-ai-starter-model-session-jdbc` (PostgreSQL,
+MySQL, MariaDB, SQL Server, H2). **Common mistakes.** No compaction: there is no default window (1.x
+kept 20 messages), so every turn since the start is sent and paid for again; expecting `time-to-live` to
+delete anything (expired sessions stay readable until you call `deleteExpiredSessions(...)`); taking the
+conversation id from the URL without checking whose it is (this demo has no login, so anybody who knows
+an id can read that conversation); forgetting the session id (fails with `IllegalStateException: No
+session ID found...`, pinned by `sessionAdvisorsRequireASessionId`); expecting old
+`SPRING_AI_CHAT_MEMORY` rows to show up (the stores do not share tables); storing system messages
+(rejected unless `spring.ai.session.allow-system-messages=true`).
 
 ## Tool calling (`tools`)
 
@@ -201,7 +207,10 @@ call the `ChatModel`, check `response.hasToolCalls()`, run `toolCallingManager.e
 (`ToolCallingService.userControlledLoop`). Switch the advisor off globally with
 `spring.ai.chat.client.tool-calling.enabled=false`.
 **Common mistakes.** Expecting `chatModel.call(...)` to run tools (it never does in 2.x); vague tool
-descriptions; trusting arguments.
+descriptions; trusting arguments (every title contains `""`, so a blank title used to reserve the first
+book here); a loop of your own that forgets the tool context or `returnDirect`. A model that never stops
+asking is cut off by the `ToolCallingManager` after 40 calls per tool or 150 in total
+(`spring.ai.tools.limits.*`).
 
 ## Embeddings (`embedding`), ETL (`etl`), RAG (`rag`), Evaluation (`evaluation`)
 

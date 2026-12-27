@@ -27,14 +27,15 @@ public class CatalogReportRepository {
     }
 
     /**
-     * Titles and copies per author, most copies first (ties by name).
+     * Titles and copies per author, most copies first (ties by name). The cast is for SQL Server, whose
+     * SUM of an INT column is an INT and fails above 2147483647; the other databases widen it themselves.
      *
      * @param minTitles only authors with at least this many titles
      * @return one row per author
      */
     public List<AuthorStats> byAuthor(int minTitles) {
         return jdbc.sql("""
-                        select author, count(*) as titles, sum(copies) as copies
+                        select author, count(*) as titles, sum(cast(copies as decimal(19))) as copies
                         from books
                         group by author
                         having count(*) >= :minTitles

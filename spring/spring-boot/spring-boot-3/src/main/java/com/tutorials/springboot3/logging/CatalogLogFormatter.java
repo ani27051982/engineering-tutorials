@@ -1,6 +1,7 @@
 package com.tutorials.springboot3.logging;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import org.springframework.boot.json.JsonWriter;
 import org.springframework.boot.logging.structured.StructuredLogFormatter;
 import org.springframework.core.env.Environment;
@@ -37,6 +38,10 @@ public class CatalogLogFormatter implements StructuredLogFormatter<ILoggingEvent
             members.add("kv", ILoggingEvent::getKeyValuePairs)
                     .whenNotEmpty()
                     .as(pairs -> pairs.stream().map(kv -> kv.key + "=" + kv.value).toList());
+            // A formatter replaces the whole pattern, stack trace included: leave it out and it is lost.
+            members.add("exception", ILoggingEvent::getThrowableProxy)
+                    .whenNotNull()
+                    .as(ThrowableProxyUtil::asString);
         }).withNewLineAtEnd();
     }
 

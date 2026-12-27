@@ -52,7 +52,7 @@ public class CatalogProperties {
      * Called by Boot's binder with the values from the environment (or the defaults).
      *
      * @param name            display name of the library
-     * @param maxPageSize     upper bound for list sizes, 1..500
+     * @param maxPageSize     1..500; only shown on the "about" endpoint (the list is not paged), to show validation
      * @param loanPeriod      how long a loan lasts
      * @param featuredAuthors authors highlighted on the "about" endpoint
      * @param seed            whether {@code CatalogSeeder} inserts sample books on startup

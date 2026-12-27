@@ -39,6 +39,8 @@ public final class FakePricingServer implements AutoCloseable {
         UNAVAILABLE,
         /** 400 without a body. */
         REFUSES,
+        /** 200 without a body. */
+        EMPTY,
         /** Takes the request and never answers. */
         SILENT,
         /** Sends a 200 and the first bytes of the body, never the rest. */
@@ -80,6 +82,7 @@ public final class FakePricingServer implements AutoCloseable {
             }
             case UNAVAILABLE -> send(exchange, 503, "");
             case REFUSES -> send(exchange, 400, "");
+            case EMPTY -> send(exchange, 200, "");
             // Returning keeps the connection open without blocking the server's only thread.
             case SILENT -> stalled.add(exchange);
             case STALLS_IN_THE_BODY -> {

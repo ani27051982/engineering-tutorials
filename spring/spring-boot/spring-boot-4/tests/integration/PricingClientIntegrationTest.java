@@ -92,6 +92,16 @@ class PricingClientIntegrationTest {
         assertThat(server.requestCount()).isEqualTo(3);
     }
 
+    /** A 200 without a price is no usable answer either: a 502, not a NullPointerException in our service. */
+    @Test
+    void emptyAnswerBecomes502() {
+        server.emptyNextRequests(1);
+        client.get().uri("/api/books/1/price").exchange()
+                .expectStatus().isEqualTo(502)
+                .expectBody().jsonPath("$.detail").isEqualTo("The pricing service gave no usable answer");
+        assertThat(server.requestCount()).isEqualTo(1);
+    }
+
     /** A 4xx is not in the includes list: no retry, one request, mapped to 404. */
     @Test
     void notFoundIsNotRetried() {

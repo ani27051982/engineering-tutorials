@@ -35,7 +35,7 @@ Each feature is a package under `src/main/java/com/tutorials/springboot3/` with 
 | Testing: `@MockitoBean`, `MockMvcTester` | 3.4 (Framework 6.2) | `tests/` | `BookControllerWebMvcTest`, `BookControllerStandaloneTest` |
 | Docker Compose support, Testcontainers `@ServiceConnection` | 3.1 | README only | not used: they need Docker |
 
-Tests: 34 unit, 40 integration, 19 regression (93, counting parameterised cases), plus 13 `database` tests that run with `make test-db DB=<db>`.
+Tests: 43 unit, 45 integration, 19 regression (107, counting parameterised cases), plus 15 `database` tests that run with `make test-db DB=<db>`.
 
 ## The demo app
 
@@ -133,7 +133,7 @@ PriceClient priceClient(RestClient pricingRestClient) {
 HTTP interfaces remove request-building boilerplate, like Feign without an extra dependency.
 
 **When to use.** Interfaces for a remote API with several endpoints; the fluent `RestClient` for
-one-off calls or custom status handling.
+one-off calls or custom status handling (`exchange` in `quoteFluent` gives you the raw response).
 
 **When the remote service fails.** `PricingService.quote` treats a 404 as "not priced" and lets every
 other failure propagate. The controller advice (`CatalogProblemHandler.handleRemoteFailure`) turns those
@@ -146,13 +146,20 @@ because they do not share a more specific type:
 | answers a 4xx other than 404 | `HttpClientErrorException` |
 | refuses the connection, or sends no answer within `catalog.pricing.timeout` | `ResourceAccessException` |
 | sends a 200 and stops in the middle of the body | `RestClientException` |
+| sends a 200 without a price (empty body, `{}`, `null`) | nothing: `PricingService` throws the `RestClientException` |
 
 A handler for `HttpServerErrorException` alone looks complete, but a timeout has no status code, so it
 would pass that handler by and end as a plain 500 that looks like a bug in our own service. Without any
-handler, all four rows do. There is no retry here (Boot 4 has `@Retryable` in core Spring); the caller
+handler, all five rows do. There is no retry here (Boot 4 has `@Retryable` in core Spring); the caller
 waits for one timeout at most.
 
-**Common mistakes.** `RestClient.create()` instead of the injected `RestClient.Builder` (you lose Boot's
+The last row is easy to miss. For a 200 with an empty body an HTTP interface method returns `null`, and
+`Optional.of(null)` is a `NullPointerException` in our own code. `Optional.ofNullable` would hide it as
+"not priced", which only a 404 means here. So `PricingService` checks that a price is really there.
+
+**Common mistakes.** Ignoring a 404 with `retrieve().onStatus(...)` and then calling `body(...)`: the
+404's own body is still converted, and an error document turns into a quote full of nulls (see
+`PricingServiceTest.bothClientsIgnoreTheBodyOfA404`); `RestClient.create()` instead of the injected `RestClient.Builder` (you lose Boot's
 Jackson settings, observations and customizers); forgetting that 4xx/5xx throw by default; no timeouts
 (set them with `ClientHttpRequestFactorySettings`, 3.4). Boot 4 can create all of this from properties
 (`@ImportHttpServices`), see `../spring-boot-4`.
@@ -185,7 +192,8 @@ Tracing is present, and correlated logs.
 
 **Common mistakes.** Putting ids or user input in *low*-cardinality key values: each distinct value is a
 new time series. Ids belong in high-cardinality values, which only reach traces
-(`BehaviourPinsTest.metricsNeverCarryTheHighCardinalityBookId`). Test with `TestObservationRegistry`.
+(`BehaviourPinsTest.metricsNeverCarryTheHighCardinalityBookId`). Setting a tag only on success: a
+Prometheus metric needs the same tag names on every sample, so a failed lookup has `outcome=failed`. Test with `TestObservationRegistry`.
 
 ## Virtual threads (`virtualthreads`)
 
@@ -221,7 +229,9 @@ logging.structured.format.console: com.tutorials.springboot3.logging.CatalogLogF
 
 `CatalogLogFormatter implements StructuredLogFormatter<ILoggingEvent>` writes one JSON object per line
 with Boot's `JsonWriter`, including SLF4J 2 key/value pairs (`log.atInfo().addKeyValue("phase", 0)`).
-The demo profile uses it. **Common mistake:** parsing human-readable logs with regexes in the log pipeline.
+The demo profile uses it. **Common mistakes:** a formatter that never looks at the event's exception, so
+every stack trace is silently lost (ours writes it as `exception`); parsing human-readable logs with
+regexes in the log pipeline.
 
 ## SSL bundles (`ssl`)
 
@@ -315,7 +325,10 @@ Each `application-<db>.yml` does the same four things:
 Two profiles add a database-specific setting: Oracle sets a fetch size of 100 for `JdbcTemplate` (and
 so `JdbcClient`, which runs on it) and Hibernate (its driver reads 10 rows per round trip by default), and SQL Server turns off
 `sendStringParametersAsUnicode` because the columns are `VARCHAR` (with the default, every String
-parameter is `NVARCHAR` and an index seek on `isbn` becomes a scan).
+parameter is `NVARCHAR`, and under the server's default collation an index seek on `isbn` becomes a
+scan of the whole index). That setting is safe only because the script creates the database with a
+UTF-8 collation (SQL Server 2019+): with the default collation a `VARCHAR` column has a one-byte code
+page, and a Japanese or Polish title comes back with question marks, without any error.
 
 **How to run on each database.** Start the server once from the repository root, then pick the profile:
 
@@ -405,7 +418,10 @@ bulk); asking for generated keys without naming the column (PostgreSQL returns t
 ROWID); relying on case-insensitive comparison, which MySQL and SQL Server's default collations give
 you and PostgreSQL and Oracle do not (`lower()` on both sides, as the repositories do); quoting
 identifiers in DDL (Oracle stores unquoted names upper case, PostgreSQL lower case, and Hibernate's
-naming strategy expects unquoted `snake_case` names such as `published_year`); changing columns in
+naming strategy expects unquoted `snake_case` names such as `published_year`); taking `VARCHAR(255)`
+for 255 characters everywhere (Oracle and SQL Server count bytes, hence `VARCHAR2(255 CHAR)` and
+`VARCHAR(765)` in their scripts); summing an `INT` column on SQL Server without a cast
+(the sum is an `INT` too and fails above 2147483647, where the other databases widen it); changing columns in
 `schema.sql` on a database that already has the table (it only creates what is missing: use Flyway or
 Liquibase for migrations).
 

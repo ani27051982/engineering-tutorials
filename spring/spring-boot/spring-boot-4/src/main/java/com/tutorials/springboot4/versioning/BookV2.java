@@ -29,7 +29,7 @@ public record BookV2(long id, String isbn, String title, @Nullable String subtit
      * @return the 2.0 view
      */
     public static BookV2 from(Book book) {
-        List<String> authors = Arrays.stream(book.getAuthor().split("\\s*&\\s*")).map(String::strip).toList();
+        List<String> authors = Arrays.stream(book.getAuthor().split("\\s+&\\s+")).map(String::strip).toList();
         return new BookV2(BookV1.idOf(book), book.getIsbn(), book.getTitle(), book.getSubtitle(), authors,
                 book.getPublishedYear(), book.getGenre());
     }

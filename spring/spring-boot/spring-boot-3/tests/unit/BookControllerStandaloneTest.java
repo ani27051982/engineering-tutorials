@@ -99,4 +99,14 @@ class BookControllerStandaloneTest {
                 .hasStatus(HttpStatus.CREATED)
                 .hasHeader("Location", "http://localhost/api/books/5");
     }
+
+    @Test
+    void locationLeavesOutTheQueryOfTheRequest() {
+        when(books.create(any())).thenReturn(new BookResponse(5L, "9780134757599", "Refactoring", "Martin Fowler", 2018, 2));
+
+        assertThat(mvc.post().uri("/api/books?source=import").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"isbn\":\"978-0-13-475759-9\",\"title\":\"Refactoring\",\"author\":\"Martin Fowler\",\"publishedYear\":2018,\"copies\":2}"))
+                .hasStatus(HttpStatus.CREATED)
+                .hasHeader("Location", "http://localhost/api/books/5");
+    }
 }

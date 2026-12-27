@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
@@ -28,9 +29,12 @@ import org.jspecify.annotations.Nullable;
  */
 public record NewBookRequest(
         @NotNull @Pattern(regexp = "\\d{13}", message = "must be 13 digits") @Nullable String isbn,
-        @NotBlank @Nullable String title,
-        @Nullable String subtitle,
-        @NotEmpty @Nullable List<String> authors,
+        @NotBlank @Size(max = 255) @Nullable String title,
+        @Size(max = 255) @Nullable String subtitle,
+        @NotEmpty @Nullable List<@NotBlank @Pattern(regexp = NOT_THE_SEPARATOR, message = "must be one name") String> authors,
         int year,
         @NotNull @Nullable Genre genre) {
+
+    /** The names are stored joined with " &amp; ", so a lone {@code &} would split one author in two; "AT&amp;T" is fine. */
+    private static final String NOT_THE_SEPARATOR = "(?s)(?!.*(^|\\s)&(\\s|$)).*";
 }

@@ -6,6 +6,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.compaction.TurnCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
 import org.springframework.stereotype.Service;
 
 /**
@@ -19,7 +21,7 @@ import org.springframework.stereotype.Service;
  * tool calls and tool results are kept too (the old memory stored only user/assistant text).
  *
  * <p>{@link SessionAdvisors#builder(SessionService)} returns two advisors: a {@code SessionTurnAdvisor}
- * (finds or creates the session, records the turn, optional compaction) and a
+ * (finds or creates the session, records the turn, compacts a long one) and a
  * {@code SessionMemoryAdvisor} (replays the history into the prompt, stores the new messages). The
  * session id travels as an advisor parameter: {@link SessionAdvisors#session(String)} sets the same
  * key as the old {@code ChatMemory.CONVERSATION_ID}, so callers do not change.
@@ -31,6 +33,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ConversationService {
+
+    /** Turns replayed into the prompt: 10 questions with their answers, the 20 messages 1.x kept. */
+    static final int MAX_TURNS = 10;
 
     private final ChatClient chatClient;
 
@@ -46,7 +51,12 @@ public class ConversationService {
         this.sessionService = sessionService;
         this.chatClient = builder
                 // build() returns a List<Advisor>; defaultAdvisors(List) registers both of them.
-                .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
+                // Without compaction every turn since the start is sent (and paid for) again. This keeps
+                // the last MAX_TURNS turns in the prompt; the event log still holds all of them.
+                .defaultAdvisors(SessionAdvisors.builder(sessionService)
+                        .compaction(new TurnCountTrigger(MAX_TURNS),
+                                WindowCompactionStrategy.builder().lastTurns(MAX_TURNS).build())
+                        .build())
                 .build();
     }
 

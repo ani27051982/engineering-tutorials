@@ -34,11 +34,10 @@ spring:
     template:
       # The Oracle driver fetches 10 rows per round trip by default, where the PostgreSQL and
       # MySQL drivers read the whole result at once. 100 cuts the round trips tenfold on big lists.
-      # JdbcClient uses the same JdbcTemplate underneath, so the setting covers both.
       fetch-size: 100
   jpa:
     hibernate:
       ddl-auto: validate
     properties:
-      # The same fetch size for Hibernate's queries (Hibernate 7 warns about Oracle's low default).
+      # The same fetch size for Hibernate's queries.
       hibernate.jdbc.fetch_size: 100

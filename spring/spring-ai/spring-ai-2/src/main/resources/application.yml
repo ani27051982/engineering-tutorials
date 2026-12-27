@@ -22,7 +22,9 @@ spring:
           # per request use AdvisorParams.toolCallingAdvisorAutoRegister(false).
           enabled: true
     session:
-      # New in 2.1: session memory. Sessions expire after this time to live (default 60 days).
+      # New in 2.1: session memory. A session counts as expired after this time (default 60 days), but
+      # nothing deletes it by itself: a real app calls sessionService.deleteExpiredSessions(Instant.now())
+      # on a schedule, or old conversations stay stored and readable.
       time-to-live: 1d
 
 server:

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import support.SampleBooks;
 
 /**
@@ -84,6 +85,17 @@ class BookServiceTest {
     }
 
     @Test
+    void createReportsADuplicateThatAnotherRequestInsertedMeanwhile() {
+        // The check saw nothing, then the unique constraint refused the INSERT.
+        when(repository.findByIsbn("9780134757599")).thenReturn(Optional.empty());
+        when(repository.save(any(Book.class))).thenThrow(new DataIntegrityViolationException("unique constraint"));
+
+        assertThatThrownBy(() -> service.create(SampleBooks.refactoring()))
+                .isInstanceOf(InvalidBookException.class)
+                .extracting("code").isEqualTo("duplicate-isbn");
+    }
+
+    @Test
     void getThrowsNotFoundForUnknownId() {
         when(repository.findById(42L)).thenReturn(Optional.empty());
 
@@ -110,9 +122,8 @@ class BookServiceTest {
 
     @Test
     void deleteUnknownIdThrows() {
-        when(repository.existsById(7L)).thenReturn(false);
+        when(repository.deleteOneById(7L)).thenReturn(0);
 
         assertThatThrownBy(() -> service.delete(7L)).isInstanceOf(BookNotFoundException.class);
-        verify(repository, never()).deleteById(any());
     }
 }

@@ -25,12 +25,15 @@ import org.springframework.stereotype.Service;
  * call instead of text; (3) the framework runs the tool; (4) the result goes back to the model,
  * which (5) writes the final answer. In Spring AI 1.x steps 3-4 happen <b>inside the ChatModel</b>
  * (internal tool execution); you can switch that off and drive the loop yourself, shown in
- * {@link #userControlledLoop(String)}.
+ * {@link #userControlledLoop}.
  *
  * @author Animesh Kumar Dubey
  */
 @Service
 public class ToolCallingService {
+
+    /** The most tool rounds {@link #userControlledLoop} runs for one question. */
+    static final int MAX_TOOL_ROUNDS = 10;
 
     private final ChatClient chatClient;
 
@@ -120,11 +123,14 @@ public class ToolCallingService {
      * Useful for auditing, asking a human for approval, or running tools elsewhere.
      *
      * @param question the user's question
+     * @param memberId the signed-in member, passed to tools through the tool context
      * @return what happened, step by step
+     * @throws IllegalStateException when the model still asks for tools after {@link #MAX_TOOL_ROUNDS} rounds
      */
-    public LoopTrace userControlledLoop(String question) {
+    public LoopTrace userControlledLoop(String question, String memberId) {
         ToolCallingChatOptions options = ToolCallingChatOptions.builder()
                 .toolCallbacks(allTools())
+                .toolContext(Map.of(LibraryTools.MEMBER_ID, memberId))
                 // The 1.x switch; removed in 2.0, where the loop lives in ToolCallingAdvisor instead.
                 .internalToolExecutionEnabled(false)
                 .build();
@@ -132,14 +138,23 @@ public class ToolCallingService {
         List<String> steps = new ArrayList<>();
 
         ChatResponse response = chatModel.call(prompt);
+        int rounds = 0;
         while (response.hasToolCalls()) {
+            if (++rounds > MAX_TOOL_ROUNDS) {
+                // Whoever drives the loop also has to end it: a model may ask for tools forever.
+                throw new IllegalStateException("the model still asks for tools after " + MAX_TOOL_ROUNDS + " rounds");
+            }
             for (AssistantMessage.ToolCall call : response.getResult().getOutput().getToolCalls()) {
                 steps.add("model asked for " + call.name() + " " + call.arguments());
             }
             // Runs the tools and returns the conversation extended by the tool results.
             ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response);
-            prompt = new Prompt(result.conversationHistory(), options);
             steps.add("tools answered, conversation has " + result.conversationHistory().size() + " messages");
+            if (result.returnDirect()) {
+                // @Tool(returnDirect = true): the tool's answer is the final answer, no second model turn.
+                return new LoopTrace(steps, ToolExecutionResult.buildGenerations(result).get(0).getOutput().getText());
+            }
+            prompt = new Prompt(result.conversationHistory(), options);
             response = chatModel.call(prompt);
         }
         return new LoopTrace(steps, response.getResult().getOutput().getText());

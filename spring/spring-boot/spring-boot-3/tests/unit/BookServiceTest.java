@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import support.SampleBooks;
 
@@ -90,6 +91,36 @@ class BookServiceTest {
         assertThatThrownBy(() -> service.create(SampleBooks.refactoring()))
                 .isInstanceOfSatisfying(InvalidBookException.class,
                         ex -> assertThat(ex.getBody().getTitle()).isEqualTo("Duplicate ISBN"));
+    }
+
+    @Test
+    void createNeverStoresAnEmptyTitle() {
+        // @NotBlank tests trim(), which keeps an em space; strip() would remove it and leave "".
+        when(repository.findByIsbn("9780134757599")).thenReturn(Optional.empty());
+        when(repository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(service.create(SampleBooks.book(SampleBooks.REFACTORING_ISBN, "\u2003", "A")).title()).isNotEmpty();
+    }
+
+    @Test
+    void createReportsADuplicateThatAnotherRequestInsertedMeanwhile() {
+        // The check saw nothing, then the unique constraint refused the INSERT.
+        when(repository.findByIsbn("9780134757599")).thenReturn(Optional.empty());
+        when(repository.save(any(Book.class))).thenThrow(new DataIntegrityViolationException("unique constraint"));
+
+        assertThatThrownBy(() -> service.create(SampleBooks.refactoring()))
+                .isInstanceOfSatisfying(InvalidBookException.class,
+                        ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+    }
+
+    @Test
+    void failedLookupKeepsTheOutcomeTag() {
+        // Prometheus needs the same tag names on every sample of a metric, failures included.
+        when(repository.findById(3L)).thenThrow(new IllegalStateException("database is gone"));
+
+        assertThatThrownBy(() -> service.get(3L)).isInstanceOf(IllegalStateException.class);
+        assertThat(observations).hasObservationWithNameEqualTo(CatalogObservations.LOOKUP)
+                .that().hasLowCardinalityKeyValue("outcome", "failed").hasError();
     }
 
     @Test

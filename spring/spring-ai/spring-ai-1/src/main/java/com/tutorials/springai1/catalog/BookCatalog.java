@@ -79,12 +79,16 @@ public class BookCatalog {
     }
 
     /**
-     * Finds a book by (part of) its title, ignoring case.
+     * Finds a book by (part of) its title, ignoring case. A blank title finds nothing: the empty
+     * string is part of every title and would pick the first book of the catalogue.
      *
-     * @param title full or partial title, as a tool argument from the model
+     * @param title full or partial title, as a tool argument from the model (may be null or blank)
      * @return the first matching book, or empty
      */
     public Optional<Book> findByTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return Optional.empty();
+        }
         String needle = title.toLowerCase(Locale.ROOT).trim();
         return BOOKS.stream().filter(b -> b.title().toLowerCase(Locale.ROOT).contains(needle)).findFirst();
     }
@@ -92,10 +96,13 @@ public class BookCatalog {
     /**
      * Lists the books of an author, matching on any part of the name ("Asimov" finds Isaac Asimov).
      *
-     * @param author full or partial author name
+     * @param author full or partial author name; null or blank finds nothing
      * @return matching books in catalogue order, possibly empty
      */
     public List<Book> findByAuthor(String author) {
+        if (author == null || author.isBlank()) {
+            return List.of();
+        }
         String needle = author.toLowerCase(Locale.ROOT).trim();
         return BOOKS.stream().filter(b -> b.author().toLowerCase(Locale.ROOT).contains(needle)).toList();
     }

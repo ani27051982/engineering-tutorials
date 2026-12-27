@@ -13,7 +13,7 @@ Each feature is a package under `src/main/java/com/tutorials/springboot4/`, with
 
 | | Version |
 |---|---|
-| Spring Boot | 4.2.0 (latest GA) |
+| Spring Boot | 4.2.0 (GA November 2026) |
 | Spring Framework | 7.1.0 (managed by Boot) |
 | Jackson | 3.1 (`tools.jackson.*`) |
 | Hibernate / Hibernate Validator | 7.4 / 9.1 |
@@ -33,11 +33,11 @@ Each feature is a package under `src/main/java/com/tutorials/springboot4/`, with
 | JSpecify null-safety (`@NullMarked` packages, `@Nullable`) | 4.0 (Framework 7.0) | every `package-info.java` | compile-time; `BookControllerStandaloneTest` (nullable `genre`) |
 | `ProblemDetail` from `ErrorResponseException`; 7.1 no longer fills `instance` | 3.0 / 7.1 | `catalog` | `WebMvcSliceTest`, golden `problem-*.json` |
 | `@ConfigurationProperties` records; absent `Optional` binds to `Optional.empty()` | 4.1 | `config` | `CatalogPropertiesBindingTest`, golden `about.json` |
-| Actuator health in its own module (`spring-boot-health`), probes on by default, `process` info | 4.0 / 4.1 | `actuator` | `PricingAndHealthTest`, `ActuatorIntegrationTest`, golden `health-catalog.json` |
+| Actuator health in its own module (`spring-boot-health`), probes on by default, `process` info | 4.0 (`process`: 3.3) | `actuator` | `PricingAndHealthTest`, `ActuatorIntegrationTest`, golden `health-catalog.json` |
 | Testing: `RestTestClient`, `@AutoConfigureRestTestClient`, `@MockitoBean`, `MockMvcTester`, JUnit 6 | 4.0 | `tests/` | `ApplicationIntegrationTest`, `WebMvcSliceTest`, `JpaSliceTest` |
 | Real databases through profiles (PostgreSQL, MySQL, Oracle, SQL Server); JPA, `JdbcClient` and `JdbcTemplate` on one table | 4.0 modules | `databases`, `application-<db>.yml`, `db/<db>/schema.sql` | `PersistenceOnH2Test`, `PersistenceOnDatabaseTest` (`make test-db`), `DatabaseDemoGoldenTest` |
 
-Tests: 23 unit, 41 integration, 20 regression (84 in total), plus 13 `database` tests that run with `make test-db DB=<db>`.
+Tests: 26 unit, 51 integration, 20 regression (97 in total, counting parameterised cases), plus 14 `database` tests that run with `make test-db DB=<db>`.
 
 Framework 7 features that need no Boot support (`BeanRegistrar`, `@ConcurrencyLimit`, the HTTP
 `QUERY` method, `RetryTemplate`) are shown in `../../spring-mvc/spring-mvc-7`, so they are not
@@ -172,8 +172,12 @@ of one HTTP call do not share a type:
 | answers 5xx | `HttpServerErrorException` | 3 | 502 |
 | refuses the connection, or sends no answer within `read-timeout` | `ResourceAccessException`, cause `IOException` | 3 | 502 |
 | sends a 200 and stops in the middle of the body | `RestClientException`, cause `IOException` | 3 | 502 |
+| sends a 200 without a price (empty body, `{}`) | nothing: `PricingService` throws a `RestClientException` | 1 | 502 |
 | answers 404 | `HttpClientErrorException.NotFound` | 1 | 404 |
 | answers another 4xx | `HttpClientErrorException` | 1 | 502 |
+
+The empty 200 is easy to miss: the generated client returns `null` for it, which would be a
+`NullPointerException` in our own code. That is why `PriceQuote`'s components are `@Nullable`.
 
 `PriceController` needs a handler for each of them. A handler for `HttpServerErrorException` alone looks
 complete, but a timeout has no status code, so it would pass that handler by and end as a plain 500
@@ -251,7 +255,8 @@ Since Boot 4.1 an absent `Optional` binds to `Optional.empty()`, never `null`
 
 `CatalogHealthIndicator` extends `org.springframework.boot.health.contributor.AbstractHealthIndicator`
 (the health API is now its own module). Liveness and readiness groups are on by default, not only on
-Kubernetes, and `management.info.process.enabled` (4.1) adds PID and memory to `/actuator/info`.
+Kubernetes, and `management.info.process.enabled` (3.3) adds PID and memory to `/actuator/info`, since 4.1 also
+uptime, time zone, locale and working directory.
 
 ## Testing in Boot 4
 
@@ -318,7 +323,10 @@ Each `application-<db>.yml` does the same four things:
 Two profiles add a database-specific setting: Oracle sets a fetch size of 100 for `JdbcTemplate` (and
 so `JdbcClient`, which runs on it) and Hibernate (its driver reads 10 rows per round trip by default, and Hibernate 7 warns about it), and SQL Server turns off
 `sendStringParametersAsUnicode` because the columns are `VARCHAR` (with the default, every String
-parameter is `NVARCHAR` and an index seek on `isbn` becomes a scan).
+parameter is `NVARCHAR`, and under the server's default collation an index seek on `isbn` becomes a
+scan of the whole index). That setting is safe only because the script creates the database with a
+UTF-8 collation (SQL Server 2019+): with the default collation a `VARCHAR` column has a one-byte code
+page, and a Japanese or Polish title comes back with question marks, without any error.
 
 **How to run on each database.** Start the server once from the repository root, then pick the profile:
 
@@ -417,7 +425,9 @@ bulk); asking for generated keys without naming the column (PostgreSQL returns t
 ROWID); relying on case-insensitive comparison, which MySQL and SQL Server's default collations give
 you and PostgreSQL and Oracle do not (`lower()` on both sides, as the repositories do); quoting
 identifiers in DDL (Oracle stores unquoted names upper case, PostgreSQL lower case, and Hibernate's
-naming strategy expects unquoted `snake_case` names such as `published_year`); changing columns in
+naming strategy expects unquoted `snake_case` names such as `published_year`); taking `VARCHAR(255)`
+for 255 characters everywhere (Oracle and SQL Server count bytes, hence `VARCHAR2(255 CHAR)` and
+`VARCHAR(765)` in their scripts); changing columns in
 `schema.sql` on a database that already has the table (it only creates what is missing: use Flyway or
 Liquibase for migrations).
 

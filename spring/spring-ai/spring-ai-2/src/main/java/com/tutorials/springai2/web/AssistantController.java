@@ -92,6 +92,10 @@ public class AssistantController {
     /**
      * One turn of a remembered conversation.
      *
+     * <p>This demo has no login, so whoever knows or guesses a conversation id can read and continue
+     * that conversation. A real app takes the user from the security context and checks that the
+     * conversation belongs to them (here and in {@link #history}).
+     *
      * @param conversationId conversation key from the URL
      * @param body           the message
      * @return the answer

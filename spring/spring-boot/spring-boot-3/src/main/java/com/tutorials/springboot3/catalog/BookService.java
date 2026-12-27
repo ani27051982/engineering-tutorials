@@ -2,6 +2,7 @@ package com.tutorials.springboot3.catalog;
 
 import com.tutorials.springboot3.observability.CatalogObservations;
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,9 +67,17 @@ public class BookService {
         if (repository.findByIsbn(isbn).isPresent()) {
             throw InvalidBookException.duplicate(isbn);
         }
-        Book saved = repository.save(new Book(isbn, request.title().strip(), request.author().strip(),
-                request.publishedYear(), request.copies()));
-        return BookResponse.from(saved);
+        try {
+            // trim(), not strip(): @NotBlank tests trim(), so only trim() is sure to leave something.
+            // An IDENTITY id makes Hibernate run the INSERT inside save(), so a violation surfaces here, not at commit.
+            Book saved = repository.save(new Book(isbn, request.title().trim(), request.author().trim(),
+                    request.publishedYear(), request.copies()));
+            return BookResponse.from(saved);
+        } catch (DataIntegrityViolationException ex) {
+            // Another request inserted the same ISBN after our check. The unique constraint is the only
+            // one a validated request can still break.
+            throw InvalidBookException.duplicate(isbn);
+        }
     }
 
     /**
@@ -77,9 +86,10 @@ public class BookService {
      */
     @Transactional
     public void delete(long id) {
-        if (!repository.existsById(id)) {
+        // One statement that reports what it did. With existsById() first and deleteById() second, two
+        // simultaneous requests both see the row and the slower one fails with a 500.
+        if (repository.deleteOneById(id) == 0) {
             throw new BookNotFoundException(id);
         }
-        repository.deleteById(id);
     }
 }

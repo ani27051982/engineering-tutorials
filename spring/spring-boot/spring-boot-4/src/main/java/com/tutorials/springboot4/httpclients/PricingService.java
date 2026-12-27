@@ -5,9 +5,11 @@ import java.io.IOException;
 import com.tutorials.springboot4.catalog.Book;
 import com.tutorials.springboot4.catalog.BookService;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
 
 /**
  * Prices a catalogue book through the declarative {@link PriceClient}.
@@ -44,7 +46,11 @@ public class PricingService {
             maxRetries = 2, delay = 50, multiplier = 2.0)
     public PricedBook price(long bookId) {
         Book book = books.get(bookId);
-        PriceQuote quote = prices.price(book.getIsbn());
+        @Nullable PriceQuote quote = prices.price(book.getIsbn());
+        if (quote == null || quote.amount() == null || quote.currency() == null) {
+            // A 200 with an empty body or without a price: a broken answer, which PriceController maps to a 502.
+            throw new RestClientException("The pricing service answered " + book.getIsbn() + " without a price");
+        }
         return new PricedBook(bookId, book.getTitle(), quote.amount(), quote.currency());
     }
 }

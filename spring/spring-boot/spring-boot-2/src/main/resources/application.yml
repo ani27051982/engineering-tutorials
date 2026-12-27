@@ -47,7 +47,7 @@ management:
   endpoints:
     web:
       exposure:
-        # Only health and info are exposed over HTTP by default; we add our custom endpoint.
+        # Only health is exposed over HTTP by default (since 2.5); we add info and our custom endpoint.
         include: health,info,catalogstats
   endpoint:
     health:

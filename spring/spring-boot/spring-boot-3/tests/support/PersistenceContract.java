@@ -123,6 +123,18 @@ public abstract class PersistenceContract {
     }
 
     @Test
+    void textInAnyScriptIsStoredUnchangedUpToTheLongestTitle() {
+        // A column that counts bytes (Oracle's default) or has a one-byte code page (SQL Server's) fails here.
+        String mixed = "\u6771\u4eac \u0141\u00f3d\u017a \ud83d\udcda"; // Japanese, Polish and an emoji
+        String longest = "\u6771".repeat(200);                     // BookRequest allows 200 characters
+        jpa.save(new Book("9780000000321", mixed, "X", 2001, 1));
+        jdbcClient.insert("9780000000322", longest, "Y", 2001, 1);
+
+        assertThat(jdbcClient.findByIsbn("9780000000321").orElseThrow().title()).isEqualTo(mixed);
+        assertThat(jpa.findByIsbn("9780000000322").orElseThrow().getTitle()).isEqualTo(longest);
+    }
+
+    @Test
     void uniqueIsbnIsEnforcedByTheDatabaseForJpa() {
         jpa.saveAndFlush(new Book("9780000000401", "Alpha", "X", 2001, 1));
 
@@ -196,6 +208,15 @@ public abstract class PersistenceContract {
         // count(*) and sum() have a different SQL type on each database; the record mapping converts them.
         assertThat(reports.byAuthor(1)).containsExactly(new AuthorStats("Lee", 1, 9), new AuthorStats("Kim", 2, 5));
         assertThat(reports.byAuthor(2)).containsExactly(new AuthorStats("Kim", 2, 5));
+    }
+
+    @Test
+    void reportedCopiesMayExceedAnInt() {
+        // SQL Server adds up INT columns as INT and fails above 2147483647; the other databases widen the sum.
+        jdbcClient.insert("9780000001011", "One", "Kim", 2001, Integer.MAX_VALUE);
+        jdbcClient.insert("9780000001012", "Two", "Kim", 2002, 1);
+
+        assertThat(reports.byAuthor(1)).containsExactly(new AuthorStats("Kim", 2, 2147483648L));
     }
 
     @Test

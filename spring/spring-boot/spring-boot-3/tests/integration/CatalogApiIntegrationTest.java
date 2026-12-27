@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.tutorials.springboot3.SpringBoot3TutorialApplication;
+import com.tutorials.springboot3.catalog.BookRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 import support.SampleBooks;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * End-to-end CRUD over real HTTP, using {@link RestClient} as the test's HTTP client.
@@ -70,6 +78,45 @@ class CatalogApiIntegrationTest {
         assertThat(again.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(again.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(again.getBody().get("type").asText()).endsWith("/duplicate-isbn");
+    }
+
+    @Test
+    void simultaneousRequestsForOneIsbnCreateOneBookAndTheRestAreConflicts() throws Exception {
+        try (ExecutorService clients = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int round = 0; round < 5; round++) {
+                BookRequest request = SampleBooks.book(SampleBooks.isbn13("97930000010" + round), "Raced", "A");
+                List<Callable<Integer>> calls = Collections.nCopies(8, () -> http.post().uri("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON).body(request)
+                        .retrieve().toBodilessEntity().getStatusCode().value());
+
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : clients.invokeAll(calls)) {
+                    statuses.add(answer.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(201, 409, 409, 409, 409, 409, 409, 409);
+            }
+        }
+    }
+
+    @Test
+    void simultaneousDeletesOfOneBookAreOne204AndThe404s() throws Exception {
+        try (ExecutorService clients = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int round = 0; round < 10; round++) {
+                BookRequest request = SampleBooks.book(SampleBooks.isbn13("97930000020" + round), "Deleted", "A");
+                long id = http.post().uri("/api/books").contentType(MediaType.APPLICATION_JSON).body(request)
+                        .retrieve().body(JsonNode.class).get("id").asLong();
+                List<Callable<Integer>> calls = Collections.nCopies(8, () -> http.delete().uri("/api/books/{id}", id)
+                        .retrieve().toBodilessEntity().getStatusCode().value());
+
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : clients.invokeAll(calls)) {
+                    statuses.add(answer.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(204, 404, 404, 404, 404, 404, 404, 404);
+            }
+        }
     }
 
     @Test

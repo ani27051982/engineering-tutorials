@@ -135,14 +135,16 @@ before the model is called), `SimpleLoggerAdvisor` (DEBUG logging).
 public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
     ChatClientResponse response = chain.nextCall(request); // the model runs in here
     int tokens = response.chatResponse().getMetadata().getUsage().getTotalTokens();
-    return response.mutate().context(TOTAL_TOKENS, totals.merge(tenant, tokens, Integer::sum)).build();
+    return response.mutate().context(TOTAL_TOKENS, totals.merge(tenant, (long) tokens, Long::sum)).build();
 }
 ```
 
 **Why.** Cross-cutting concerns (memory, RAG, guards, metering) stay out of business code.
 **When.** Anything you would otherwise copy into every call site.
 **Common mistakes.** Wrong `getOrder()` (lower runs first on the way in); mutating requests instead
-of building copies with `mutate()`; blocking I/O in streaming advisors without a scheduler.
+of building copies with `mutate()`; blocking I/O in streaming advisors without a scheduler; trusting
+`SafeGuardAdvisor` alone: 1.x compares case-sensitively, so `password` does not stop "PassWord" (the
+app lists the usual spellings; 2.x ignores case).
 
 ## Chat memory (`memory`)
 
@@ -154,9 +156,11 @@ chatClient.prompt().user(message)
         .call().content();
 ```
 
-**Why.** Models are stateless; memory is re-sent history. **When.** Multi-turn chat.
-**Common mistakes.** Forgetting the conversation id: in 1.1 it is required and missing ids fail
-(`BehaviourRegressionTest.memoryAdvisorRequiresAConversationId`); unbounded memory (use a window).
+**Why.** Models are stateless; memory is re-sent history. **When.** Multi-turn chat. **Common
+mistakes.** Forgetting the conversation id: in 1.1 it is required and missing ids fail
+(`BehaviourRegressionTest.memoryAdvisorRequiresAConversationId`); unbounded memory (use a window; the
+default keeps the last 20 messages); taking the conversation id from the URL without checking whose it
+is (this demo has no login, so anybody who knows an id can read that conversation).
 
 ## Tool calling (`tools`)
 
@@ -177,7 +181,9 @@ chatClient.prompt().user(question)
 `ToolCallingManager` (`ToolCallingService.userControlledLoop`). Both were removed in 2.0.
 **When.** The model needs live data or must act. **Common mistakes.** Vague descriptions; trusting
 arguments (validate them); returning huge objects (the result goes back into the prompt);
-`returnDirect` tools returning JSON-quoted strings (see `PlainTextResultConverter`).
+`returnDirect` tools returning JSON-quoted strings (see `PlainTextResultConverter`); matching a blank
+title with `contains` (every title contains `""`, so the first book would be reserved); a loop of your
+own that forgets the tool context, `returnDirect` or an upper limit on rounds.
 
 ## Embeddings (`embedding`)
 

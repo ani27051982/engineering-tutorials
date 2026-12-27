@@ -57,7 +57,8 @@ public class LibraryReplyRules {
     private static final Pattern BOOKS_BY =
             Pattern.compile("(?i)books by ([\\p{L}.' -]+?)(?:\\s+(?:do|does|are|have|in|on)\\b|[?.!,]|$)");
 
-    private static final Pattern NUMBER = Pattern.compile("(\\d+)");
+    /** At most nine digits, so the number always fits an int. */
+    private static final Pattern NUMBER = Pattern.compile("\\b(\\d{1,9})\\b");
 
     private final BookCatalog catalog;
 

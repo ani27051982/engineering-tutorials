@@ -6,6 +6,8 @@ import com.tutorials.springboot4.SpringBoot4TutorialApplication;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +19,13 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import support.PricingServerExtension;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * The whole application on a random port, called over real HTTP with Boot 4's
@@ -107,6 +116,59 @@ class ApplicationIntegrationTest {
                 .expectStatus().isCreated()
                 .expectHeader().valueMatches("Location", ".*/api/books/\\d+")
                 .expectBody().jsonPath("$.genre").isEqualTo("software");
+    }
+
+    /** An "&" inside a name is not the separator: the authors come back as they were sent. */
+    @Test
+    void authorNamesSurviveARoundTrip() {
+        client.post().uri("/api/books").header("API-Version", "2.0")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"isbn\":\"9780000000019\",\"title\":\"T\",\"authors\":[\"AT&T Labs\",\"Ann Lee\"],"
+                        + "\"year\":2020,\"genre\":\"history\"}").exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.authors.length()").isEqualTo(2)
+                .jsonPath("$.authors[0]").isEqualTo("AT&T Labs")
+                .jsonPath("$.authors[1]").isEqualTo("Ann Lee");
+    }
+
+    /** Text that the table cannot hold, or an author that is no name, is the client's mistake: 400, not 500 or "null". */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "\"title\":\"%s\",\"authors\":[\"A\"]",
+            "\"title\":\"T\",\"subtitle\":\"%s\",\"authors\":[\"A\"]",
+            "\"title\":\"T\",\"authors\":[\"%s\"]",
+            "\"title\":\"T\",\"authors\":[\"A\",null]",
+            "\"title\":\"T\",\"authors\":[\"A\",\" \"]",
+            "\"title\":\"T\",\"authors\":[\"Smith & Jones\"]"})
+    void textThatCannotBeStoredIsProblem400(String fields) {
+        client.post().uri("/api/books").header("API-Version", "2.0")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"isbn\":\"9780000000026\",\"year\":2020,\"genre\":\"history\"," + fields.formatted("x".repeat(256)) + "}")
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    /** Eight clients post one ISBN at once: one book, and the same 400 for everybody else as for a plain duplicate. */
+    @Test
+    void simultaneousRequestsForOneIsbnCreateOneBook() throws Exception {
+        try (ExecutorService clients = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int round = 0; round < 5; round++) {
+                String body = "{\"isbn\":\"978000000010" + round + "\",\"title\":\"Raced\",\"authors\":[\"A\"],"
+                        + "\"year\":2020,\"genre\":\"history\"}";
+                List<Callable<Integer>> calls = Collections.nCopies(8, () -> client.post().uri("/api/books")
+                        .header("API-Version", "2.0").contentType(MediaType.APPLICATION_JSON).body(body).exchange()
+                        .returnResult(String.class).getStatus().value());
+
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : clients.invokeAll(calls)) {
+                    statuses.add(answer.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(201, 400, 400, 400, 400, 400, 400, 400);
+            }
+        }
     }
 
     /** Bean Validation failure: Boot's problem-details support answers 400 application/problem+json. */

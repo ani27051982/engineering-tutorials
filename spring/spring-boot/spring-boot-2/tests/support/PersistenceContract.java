@@ -122,6 +122,28 @@ public abstract class PersistenceContract {
     }
 
     @Test
+    void totalCopiesMayExceedAnInt() {
+        // SQL Server adds up INT columns as INT and fails above 2147483647; the other databases widen the sum.
+        jpa.save(new Book("9780000000311", "Alpha", "X", 2001, Integer.MAX_VALUE));
+        jpa.save(new Book("9780000000312", "Bravo", "Y", 2001, 1));
+
+        assertThat(jpa.totalCopies()).isEqualTo(2147483648L);
+        assertThat(jdbc.totalCopies()).isEqualTo(2147483648L);
+    }
+
+    @Test
+    void textInAnyScriptIsStoredUnchangedUpToTheLongestTitle() {
+        // A column that counts bytes (Oracle's default) or has a one-byte code page (SQL Server's) fails here.
+        String mixed = "\u6771\u4eac \u0141\u00f3d\u017a \ud83d\udcda"; // Japanese, Polish and an emoji
+        String longest = "\u6771".repeat(200);                     // BookRequest allows 200 characters
+        jpa.save(new Book("9780000000321", mixed, "X", 2001, 1));
+        jdbc.insert("9780000000322", longest, "Y", 2001, 1);
+
+        assertThat(jdbc.findByIsbn("9780000000321").get().getTitle()).isEqualTo(mixed);
+        assertThat(jpa.findByIsbn("9780000000322").get().getTitle()).isEqualTo(longest);
+    }
+
+    @Test
     void uniqueIsbnIsEnforcedByTheDatabaseForJpa() {
         jpa.saveAndFlush(new Book("9780000000401", "Alpha", "X", 2001, 1));
 

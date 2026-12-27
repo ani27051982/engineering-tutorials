@@ -52,7 +52,7 @@ class LoggingAndLifecycleIntegrationTest {
     }
 
     @Test
-    void closeStopsTheWebServerGracefullyAndThenOurLifecycleBean() {
+    void closeStopsTheWebServerGracefullyAndThenOurLifecycleBean(CapturedOutput output) {
         ConfigurableApplicationContext context = start("--server.port=0");
         ShutdownAuditor auditor = context.getBean(ShutdownAuditor.class);
         int port = ((ServletWebServerApplicationContext) context).getWebServer().getPort();
@@ -63,5 +63,7 @@ class LoggingAndLifecycleIntegrationTest {
 
         assertThat(auditor.events()).containsExactly("started", "stopped");
         assertThat(auditor.isRunning()).isFalse();
+        assertThat(output.getOut()).containsSubsequence(
+                "Commencing graceful shutdown", "Graceful shutdown complete", "Catalogue stopped cleanly");
     }
 }

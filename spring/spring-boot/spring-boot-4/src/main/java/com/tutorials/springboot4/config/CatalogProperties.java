@@ -17,14 +17,12 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *   <li>{@code Optional<String> motto}: since Boot 4.1 an absent optional constructor-bound property
  *       binds to {@code Optional.empty()} instead of {@code null}, so the record never holds a
  *       null Optional (pinned by {@code CatalogPropertiesBindingTest}).</li>
- *   <li>Since 4.2, {@code Set}s and {@code Map}s keep the order of the configuration file;
- *       {@code featuredAuthors} is a List, which always kept it.</li>
  * </ul>
  *
  * @param name            display name of the library
  * @param motto           optional tagline
  * @param featuredAuthors authors highlighted on the about page
- * @param priceCacheTtl   how long a price may be reused (shows Duration conversion: "10m", "30s")
+ * @param priceCacheTtl   only shown on the about page (nothing caches prices); shows Duration conversion: "10m", "30s"
  * @author Animesh Kumar Dubey
  */
 @ConfigurationProperties("catalog")

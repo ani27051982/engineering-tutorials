@@ -154,12 +154,19 @@ public class ToolCallingService {
      * asking a human for approval, or running tools elsewhere. In 1.x this needed
      * {@code internalToolExecutionEnabled(false)}; in 2.x it is simply how a ChatModel behaves.
      *
+     * <p>Whoever drives the loop also has to end it: a model may ask for tools forever. In 2.1 the
+     * ToolCallingManager counts the calls and gives up ({@code spring.ai.tools.limits.*}, 40 calls per
+     * tool and 150 in total by default).
+     *
      * @param question the user's question
+     * @param memberId the signed-in member, passed to tools through the tool context
      * @return what happened, step by step
+     * @throws org.springframework.ai.model.tool.ToolCallLimitExceededException when the model does not stop
      */
-    public LoopTrace userControlledLoop(String question) {
+    public LoopTrace userControlledLoop(String question, String memberId) {
         ToolCallingChatOptions options = ToolCallingChatOptions.builder()
                 .toolCallbacks(allTools())
+                .toolContext(Map.of(LibraryTools.MEMBER_ID, memberId))
                 // No internalToolExecutionEnabled(false) here: the flag was removed in 2.0 because no
                 // ChatModel runs tools by itself any more. Options are immutable: build them once.
                 .model(chatModel.getOptions().getModel())
@@ -175,8 +182,12 @@ public class ToolCallingService {
             }
             // Runs the tools and returns the conversation extended by the tool results.
             ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response);
-            prompt = new Prompt(result.conversationHistory(), options);
             steps.add("tools answered, conversation has " + result.conversationHistory().size() + " messages");
+            if (result.returnDirect()) {
+                // @Tool(returnDirect = true): the tool's answer is the final answer, no second model turn.
+                return new LoopTrace(steps, ToolExecutionResult.buildGenerations(result).get(0).getOutput().getText());
+            }
+            prompt = new Prompt(result.conversationHistory(), options);
             response = chatModel.call(prompt);
         }
         return new LoopTrace(steps, response.getResult().getOutput().getText());

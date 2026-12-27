@@ -14,6 +14,13 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import support.SampleBooks;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * End-to-end test: the whole application on a random port, called over real HTTP.
@@ -67,6 +74,49 @@ class CatalogApiIntegrationTest {
 
         assertThat(again.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(again.getBody().get("error").asText()).isEqualTo("duplicate-isbn");
+    }
+
+    @Test
+    void simultaneousRequestsForOneIsbnCreateOneBookAndTheRestAreConflicts() throws Exception {
+        ExecutorService clients = Executors.newFixedThreadPool(8);
+        try {
+            for (int round = 0; round < 5; round++) {
+                BookRequest request = SampleBooks.book(SampleBooks.isbn13("97910000010" + round), "Raced", "A");
+                List<Callable<Integer>> calls = Collections.nCopies(8,
+                        () -> http.postForEntity("/api/books", request, JsonNode.class).getStatusCodeValue());
+
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : clients.invokeAll(calls)) {
+                    statuses.add(answer.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(201, 409, 409, 409, 409, 409, 409, 409);
+            }
+        } finally {
+            clients.shutdownNow();
+        }
+    }
+
+    @Test
+    void simultaneousDeletesOfOneBookAreOne204AndThe404s() throws Exception {
+        ExecutorService clients = Executors.newFixedThreadPool(8);
+        try {
+            for (int round = 0; round < 10; round++) {
+                BookRequest request = SampleBooks.book(SampleBooks.isbn13("97910000020" + round), "Deleted", "A");
+                long id = http.postForObject("/api/books", request, JsonNode.class).get("id").asLong();
+                List<Callable<Integer>> calls = Collections.nCopies(8, () -> http.exchange("/api/books/" + id,
+                        HttpMethod.DELETE, null, String.class).getStatusCodeValue());
+
+                List<Integer> statuses = new ArrayList<>();
+                for (Future<Integer> answer : clients.invokeAll(calls)) {
+                    statuses.add(answer.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(204, 404, 404, 404, 404, 404, 404, 404);
+            }
+        } finally {
+            clients.shutdownNow();
+        }
     }
 
     @Test

@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
+import ch.qos.logback.classic.spi.ThrowableProxy;
 import com.tutorials.springboot3.logging.CatalogLogFormatter;
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -47,5 +49,16 @@ class CatalogLogFormatterTest {
         assertThat(formatter.format(event))
                 .contains("\"message\":\"Book \\\"Dune\\\" lent\"")
                 .contains("\"kv\":[\"bookId=7\"]");
+    }
+
+    @Test
+    void aLoggedExceptionIsNotLost() {
+        LoggingEvent event = event("No usable answer");
+        event.setThrowableProxy(new ThrowableProxy(new IllegalStateException("outer", new IOException("connection reset"))));
+
+        assertThat(formatter.format(event))
+                .contains("\"exception\":\"java.lang.IllegalStateException: outer")
+                .contains("Caused by: java.io.IOException: connection reset")
+                .containsOnlyOnce("\n"); // still one line: the line breaks of the trace are escaped
     }
 }

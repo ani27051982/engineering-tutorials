@@ -40,10 +40,13 @@ public class AdvisorDemos {
      */
     public AdvisorDemos(ChatClient.Builder builder) {
         // SafeGuardAdvisor blocks requests containing sensitive words before they reach the model,
-        // which saves money and keeps forbidden content away from the provider.
+        // which saves money and keeps forbidden content away from the provider. In 1.x it compares
+        // case-sensitively, so list the spellings people type; "PassWord" still gets through
+        // (Spring AI 2.x ignores case). A word list is a first filter, not a security boundary.
         this.guarded = builder.clone()
                 .defaultAdvisors(SafeGuardAdvisor.builder()
-                        .sensitiveWords(List.of("password", "credit card"))
+                        .sensitiveWords(List.of("password", "Password", "PASSWORD",
+                                "credit card", "Credit card", "Credit Card", "CREDIT CARD"))
                         .failureResponse(BLOCKED)
                         .order(0)
                         .build())
@@ -83,14 +86,14 @@ public class AdvisorDemos {
      * @param question user text
      * @return total tokens used by this tenant so far, read from the response context
      */
-    public int askTracked(String tenant, String question) {
+    public long askTracked(String tenant, String question) {
         ChatClientResponse response = tracked.prompt()
                 .user(question)
                 // Advisor parameters are how callers configure an advisor per request.
                 .advisors(a -> a.param(UsageTrackingAdvisor.TENANT, tenant))
                 .call()
                 .chatClientResponse();
-        return (int) response.context().get(UsageTrackingAdvisor.TOTAL_TOKENS);
+        return (long) response.context().get(UsageTrackingAdvisor.TOTAL_TOKENS);
     }
 
     /**

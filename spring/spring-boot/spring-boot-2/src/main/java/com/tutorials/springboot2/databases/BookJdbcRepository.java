@@ -123,7 +123,8 @@ public class BookJdbcRepository {
     /** @return total copies over all rows, 0 for an empty table */
     public long totalCopies() {
         // coalesce: SUM over no rows is NULL in SQL. Number: the type of SUM differs per database.
-        Number total = jdbc.queryForObject("select coalesce(sum(copies), 0) from books", Number.class);
+        // cast: SQL Server's SUM of an INT column is an INT and fails above 2147483647.
+        Number total = jdbc.queryForObject("select coalesce(sum(cast(copies as decimal(19))), 0) from books", Number.class);
         return total.longValue();
     }
 

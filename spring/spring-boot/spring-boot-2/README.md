@@ -34,7 +34,7 @@ release to be on before moving to Boot 3.
 | `@Scheduled` jobs behind a property | 1.0 | `scheduling` | `InventoryReportJobTest`, `DemoProfileIntegrationTest` |
 | Test slices: `@WebMvcTest`, `@DataJpaTest`, `@JsonTest`, `@MockBean`, `ApplicationContextRunner` | 1.4 / 2.0 | `tests/` | the integration suite |
 
-Tests: 41 unit, 36 integration, 14 regression (91 in total, counting parameterised cases), plus 13 `database` tests that run with `make test-db DB=<db>`.
+Tests: 42 unit, 40 integration, 14 regression (96 in total, counting parameterised cases), plus 15 `database` tests that run with `make test-db DB=<db>`.
 
 ## The demo app
 
@@ -149,7 +149,8 @@ group (`spring.profiles.group.demo: seed`, 2.4) and a multi-document YAML block 
 **When to use.** Environment differences (local/test/prod) and optional features.
 
 **Common mistakes.** Using profiles for things that should be properties (feature flags with values);
-using the pre-2.4 `spring.profiles:` key inside a document (rejected since 2.4); activating profiles
+using the pre-2.4 `spring.profiles:` key inside a document (2.4 to 2.7 still accept it with a warning,
+Boot 3 refuses to start); activating profiles
 from inside a profile-specific file (not allowed since 2.4).
 
 ## Spring Data JPA, validation and error handling (`catalog`)
@@ -170,6 +171,12 @@ so 2.x apps define their own.
 (the database unique constraint is the real guarantee, see `BookRepositoryDataJpaTest`); echoing
 exception messages from the JSON parser to clients.
 
+**Check, then act.** Two requests can post the same ISBN at the same moment. Both checks find nothing,
+both insert, and the constraint refuses one of them. `BookService.create` therefore also catches the
+`DataIntegrityViolationException` and answers the same 409, where it would otherwise be a 500. `delete`
+avoids the problem altogether: one `DELETE` statement whose row count says whether the book was there
+(`CatalogApiIntegrationTest` sends eight requests at once for both).
+
 ## Actuator (`actuator`)
 
 **What.** `CatalogHealthIndicator` (component `catalog` in `/actuator/health`), `CatalogInfoContributor`
@@ -188,8 +195,8 @@ public class CatalogStatsEndpoint {
 **Why.** Health checks for load balancers and Kubernetes probes; "what is deployed here?" answers;
 operational views without writing controllers.
 
-**Common mistakes.** Forgetting `management.endpoints.web.exposure.include` (only `health` and `info`
-are exposed by default); expecting `info.*` properties to appear in 2.6+ without
+**Common mistakes.** Forgetting `management.endpoints.web.exposure.include` (since 2.5 only `health`
+is exposed by default); expecting `info.*` properties to appear in 2.6+ without
 `management.info.env.enabled=true`; slow health checks (they run on every probe); `show-details: always`
 in production.
 
@@ -202,7 +209,8 @@ method, activated by `SchedulingConfiguration` (`@EnableScheduling` behind `cata
 **Why.** Runners give a safe hook after startup; scheduling is built in, no Quartz needed for simple jobs.
 
 **Common mistakes.** Putting `@EnableScheduling` on the main class, so background threads run in every
-test; `fixedRate` when overlapping runs would be harmful; seeding unconditionally (duplicates on restart).
+test; `fixedRate` for a job that needs a pause between runs (after a slow run the next one starts at
+once; runs of one method do not overlap in either mode unless it is also `@Async`); seeding unconditionally (duplicates on restart).
 
 ## Testing in Boot 2
 
@@ -265,7 +273,10 @@ Each `application-<db>.yml` does the same four things:
 Two profiles add a database-specific setting: Oracle sets a fetch size of 100 for `JdbcTemplate` and
 Hibernate (its driver reads 10 rows per round trip by default), and SQL Server turns off
 `sendStringParametersAsUnicode` because the columns are `VARCHAR` (with the default, every String
-parameter is `NVARCHAR` and an index seek on `isbn` becomes a scan).
+parameter is `NVARCHAR`, and under the server's default collation an index seek on `isbn` becomes a
+scan of the whole index). That setting is safe only because the script creates the database with a
+UTF-8 collation (SQL Server 2019+): with the default collation a `VARCHAR` column has a one-byte code
+page, and a Japanese or Polish title comes back with question marks, without any error.
 
 **How to run on each database.** Start the server once from the repository root, then pick the profile:
 
@@ -347,7 +358,10 @@ bulk); asking for generated keys without naming the column (PostgreSQL returns t
 ROWID); relying on case-insensitive comparison, which MySQL and SQL Server's default collations give
 you and PostgreSQL and Oracle do not (`lower()` on both sides, as the repositories do); quoting
 identifiers in DDL (Oracle stores unquoted names upper case, PostgreSQL lower case, and Hibernate's
-naming strategy expects unquoted `snake_case` names such as `published_year`); changing columns in
+naming strategy expects unquoted `snake_case` names such as `published_year`); taking `VARCHAR(255)`
+for 255 characters everywhere (Oracle and SQL Server count bytes, hence `VARCHAR2(255 CHAR)` and
+`VARCHAR(765)` in their scripts); summing an `INT` column on SQL Server without a cast
+(the sum is an `INT` too and fails above 2147483647, where the other databases widen it); changing columns in
 `schema.sql` on a database that already has the table (it only creates what is missing: use Flyway or
 Liquibase for migrations).
 
@@ -370,7 +384,7 @@ curl localhost:8080/actuator/health
 
 * Java 8 baseline, Spring Framework 5 (WebFlux arrives as `spring-boot-starter-webflux`).
 * Actuator was redesigned: endpoints under `/actuator/*`, technology-neutral `@Endpoint`, Micrometer for metrics,
-  only `health` and `info` exposed over HTTP by default.
+  only `health` and `info` exposed over HTTP by default (only `health` since 2.5).
 * HikariCP is the default connection pool; Hibernate 5.2+; Spring Data `findOne` became `findById` returning `Optional`.
 * Relaxed binding rules were tightened (canonical names are kebab-case) and `@ConfigurationProperties`
   validation needs `@Validated`.

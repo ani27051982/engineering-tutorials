@@ -10,8 +10,10 @@ spring:
     # encrypt=true is the driver default since mssql-jdbc 10; the container's certificate is
     # self-signed, hence trustServerCertificate=true (never in production).
     # sendStringParametersAsUnicode=false: our columns are VARCHAR. With the default (true) every
-    # String parameter is sent as NVARCHAR and SQL Server converts the column for each row,
-    # which turns an index seek on isbn into a scan.
+    # String parameter is sent as NVARCHAR and SQL Server converts the column to compare: under the
+    # server's default collation an index seek on isbn becomes a scan of the whole index, under a
+    # Windows collation like ours a range seek plus a conversion. Safe for every script only because
+    # the database has a UTF-8 collation (see schema.sql): the driver encodes Strings with it.
     url: jdbc:sqlserver://${MSSQL_HOST:localhost}:${MSSQL_PORT:1433};encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=false
     username: ${MSSQL_USER:sa}
     password: ${MSSQL_PASSWORD:Tutorial_Pass1}

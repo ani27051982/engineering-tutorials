@@ -3,6 +3,7 @@ package com.tutorials.springboot2.catalog;
 import com.tutorials.springboot2.autoconfig.IsbnValidator;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,11 +76,22 @@ public class BookService {
         // Normalise first, so "978-0-13..." and "97801..." are recognised as the same book.
         String isbn = isbnValidator.normalise(request.getIsbn());
         if (repository.findByIsbn(isbn).isPresent()) {
-            throw new InvalidBookException("duplicate-isbn", "ISBN " + isbn + " is already in the catalogue");
+            throw duplicate(isbn);
         }
-        Book saved = repository.save(new Book(isbn, request.getTitle().trim(), request.getAuthor().trim(),
-                request.getPublishedYear(), request.getCopies()));
-        return BookResponse.from(saved);
+        try {
+            // An IDENTITY id makes Hibernate run the INSERT inside save(), so a violation surfaces here, not at commit.
+            Book saved = repository.save(new Book(isbn, request.getTitle().trim(), request.getAuthor().trim(),
+                    request.getPublishedYear(), request.getCopies()));
+            return BookResponse.from(saved);
+        } catch (DataIntegrityViolationException ex) {
+            // Another request inserted the same ISBN after our check. The unique constraint is the only
+            // one a validated request can still break.
+            throw duplicate(isbn);
+        }
+    }
+
+    private static InvalidBookException duplicate(String isbn) {
+        return new InvalidBookException("duplicate-isbn", "ISBN " + isbn + " is already in the catalogue");
     }
 
     /**
@@ -90,9 +102,10 @@ public class BookService {
      */
     @Transactional
     public void delete(long id) {
-        if (!repository.existsById(id)) {
+        // One statement that reports what it did. With existsById() first and deleteById() second, two
+        // simultaneous requests both see the row and the slower one fails with a 500.
+        if (repository.deleteOneById(id) == 0) {
             throw new BookNotFoundException(id);
         }
-        repository.deleteById(id);
     }
 }

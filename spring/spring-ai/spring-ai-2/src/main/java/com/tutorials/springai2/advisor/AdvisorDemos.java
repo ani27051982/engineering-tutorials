@@ -83,14 +83,14 @@ public class AdvisorDemos {
      * @param question user text
      * @return total tokens used by this tenant so far, read from the response context
      */
-    public int askTracked(String tenant, String question) {
+    public long askTracked(String tenant, String question) {
         ChatClientResponse response = tracked.prompt()
                 .user(question)
                 // Advisor parameters are how callers configure an advisor per request.
                 .advisors(a -> a.param(UsageTrackingAdvisor.TENANT, tenant))
                 .call()
                 .chatClientResponse();
-        return (int) response.context().get(UsageTrackingAdvisor.TOTAL_TOKENS);
+        return (long) response.context().get(UsageTrackingAdvisor.TOTAL_TOKENS);
     }
 
     /**

@@ -3,6 +3,7 @@ package com.tutorials.springboot2.catalog;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 /**
@@ -46,10 +47,22 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     /**
      * JPQL aggregate: total number of copies over all books. {@code coalesce} makes an empty
-     * table return 0 instead of {@code null}.
+     * table return 0 instead of {@code null}; the {@code cast} makes SQL Server add up BIGINTs, because
+     * its SUM of an INT column is an INT that fails above 2147483647.
      *
      * @return total copies in the catalogue
      */
-    @Query("select coalesce(sum(b.copies), 0) from Book b")
+    @Query("select coalesce(sum(cast(b.copies as long)), 0) from Book b")
     long totalCopies();
+
+    /**
+     * Deletes with one statement. The row count tells whether the book was still there, which
+     * {@code deleteById} does not.
+     *
+     * @param id book id
+     * @return 1 when the book was deleted, 0 when there was none
+     */
+    @Modifying
+    @Query("delete from Book b where b.id = ?1")
+    int deleteOneById(long id);
 }

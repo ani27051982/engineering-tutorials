@@ -22,7 +22,8 @@ import com.sun.net.httpserver.HttpServer;
  * <p>Rules: {@code GET /prices/{isbn}} returns 10.00 + the ISBN's last two digits as cents, in
  * EUR. It insists on {@code API-Version: 2.0} (400 otherwise), which proves the client's
  * version header is configured. {@link #failNextRequests(int)} makes the next requests answer 503
- * (to exercise {@code @Retryable}). {@link #stallNextRequests(int)} and
+ * (to exercise {@code @Retryable}), {@link #emptyNextRequests(int)} makes them answer 200 without
+ * a body. {@link #stallNextRequests(int)} and
  * {@link #stallBodyOfNextRequests(int)} make the next requests hang, so that the client's read
  * timeout ends them. ISBNs ending in 0 are unknown (404).
  *
@@ -33,6 +34,7 @@ public final class FakePricingServer implements AutoCloseable {
     private final HttpServer server;
     private final AtomicInteger requests = new AtomicInteger();
     private final AtomicInteger failuresLeft = new AtomicInteger();
+    private final AtomicInteger emptiesLeft = new AtomicInteger();
     private final AtomicInteger stallsLeft = new AtomicInteger();
     private final AtomicInteger bodyStallsLeft = new AtomicInteger();
 
@@ -77,6 +79,8 @@ public final class FakePricingServer implements AutoCloseable {
             exchange.getResponseBody().flush();
         } else if (takeOne(failuresLeft)) {
             send(exchange, 503, "");
+        } else if (takeOne(emptiesLeft)) {
+            send(exchange, 200, "");
         } else if (!"2.0".equals(version)) {
             send(exchange, 400, "{\"error\":\"API-Version 2.0 required, got " + version + "\"}");
         } else if (isbn.endsWith("0")) {
@@ -122,6 +126,13 @@ public final class FakePricingServer implements AutoCloseable {
     }
 
     /**
+     * @param count how many of the next requests should get a 200 without a body
+     */
+    public void emptyNextRequests(int count) {
+        emptiesLeft.set(count);
+    }
+
+    /**
      * @param count how many of the next requests should get no answer at all
      */
     public void stallNextRequests(int count) {
@@ -139,6 +150,7 @@ public final class FakePricingServer implements AutoCloseable {
     public void reset() {
         requests.set(0);
         failuresLeft.set(0);
+        emptiesLeft.set(0);
         stallsLeft.set(0);
         bodyStallsLeft.set(0);
         for (HttpExchange exchange; (exchange = stalled.poll()) != null;) {

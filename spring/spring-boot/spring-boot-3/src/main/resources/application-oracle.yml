@@ -40,5 +40,5 @@ spring:
     hibernate:
       ddl-auto: validate
     properties:
-      # The same fetch size for Hibernate's queries (Hibernate 7 warns about Oracle's low default).
+      # The same fetch size for Hibernate's queries.
       hibernate.jdbc.fetch_size: 100

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 /**
  * Unit tests of {@link BookService} with a Mockito mock for the repository.
@@ -80,6 +81,25 @@ class BookServiceTest {
         assertThatThrownBy(() -> service.add("9780134685991", "Copy", null, "X", 2020, Genre.SOFTWARE))
                 .isInstanceOfSatisfying(InvalidBookException.class,
                         ex -> assertThat(ex.getBody().getDetail()).contains("already exists"));
+    }
+
+    /** The check saw nothing, but another request inserted the ISBN before our INSERT ran. */
+    @Test
+    void duplicateInsertedMeanwhileIsRejectedToo() {
+        when(repository.findByIsbn("9780134685991")).thenReturn(Optional.empty());
+        when(repository.save(any(Book.class))).thenThrow(new DataIntegrityViolationException("unique constraint"));
+        assertThatThrownBy(() -> service.add("9780134685991", "Copy", null, "X", 2020, Genre.SOFTWARE))
+                .isInstanceOfSatisfying(InvalidBookException.class,
+                        ex -> assertThat(ex.getBody().getDetail()).contains("already exists"));
+    }
+
+    /** The author column holds all names joined together, so their total length counts. */
+    @Test
+    void authorsThatDoNotFitTheColumnAreRejected() {
+        String authors = "A".repeat(200) + " & " + "B".repeat(60);
+        assertThatThrownBy(() -> service.add("9780134685991", "T", null, authors, 2020, Genre.SOFTWARE))
+                .isInstanceOf(InvalidBookException.class);
+        verify(repository, never()).save(any());
     }
 
     /** A null genre filter means "everything". */

@@ -3,6 +3,7 @@ package com.tutorials.springboot4.catalog;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class BookService {
+
+    /** Length of the author column, which holds all names joined together. */
+    static final int MAX_AUTHOR_LENGTH = 255;
 
     private final BookRepository repository;
 
@@ -77,10 +81,24 @@ public class BookService {
         if (year < 1450) {
             throw new InvalidBookException("year must be 1450 or later");
         }
+        if (author.length() > MAX_AUTHOR_LENGTH) {
+            throw new InvalidBookException("the authors must not exceed " + MAX_AUTHOR_LENGTH + " characters together");
+        }
         if (repository.findByIsbn(isbn).isPresent()) {
-            throw new InvalidBookException("a book with isbn " + isbn + " already exists");
+            throw duplicate(isbn);
         }
         String cleanSubtitle = (subtitle == null || subtitle.isBlank()) ? null : subtitle.strip();
-        return repository.save(new Book(isbn, title.strip(), cleanSubtitle, author.strip(), year, genre));
+        try {
+            // An IDENTITY id makes Hibernate run the INSERT inside save(), so a violation surfaces here, not at commit.
+            return repository.save(new Book(isbn, title.strip(), cleanSubtitle, author.strip(), year, genre));
+        } catch (DataIntegrityViolationException ex) {
+            // Another request inserted the same ISBN after our check. The unique constraint is the only
+            // one a validated request can still break.
+            throw duplicate(isbn);
+        }
+    }
+
+    private static InvalidBookException duplicate(String isbn) {
+        return new InvalidBookException("a book with isbn " + isbn + " already exists");
     }
 }

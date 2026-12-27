@@ -41,7 +41,7 @@
   </properties>
 
   <dependencies>
-    <!-- Spring MVC 6.2 + Tomcat 10.1 + Jackson 2.19, all on jakarta.servlet. -->
+    <!-- Spring MVC 6.2 + Tomcat 10.1 + Jackson 2.21, all on jakarta.servlet. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>

@@ -3,6 +3,8 @@ package regression;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +12,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.session.CreateSessionRequest;
+import org.springframework.ai.session.DefaultSessionService;
+import org.springframework.ai.session.InMemorySessionRepository;
+import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.MessageType;
@@ -182,5 +190,29 @@ class BehaviourRegressionTest {
         assertThat(seen.get(1).lastToolResponse()).isPresent();
         assertThat(seen.get(1).lastToolResponse().get().getResponses().get(0).responseData())
                 .isEqualTo("[\"Frankenstein by Mary Shelley (1818)\"]");
+    }
+
+    @Test
+    void ownToolCallingAdvisorReplacesTheAutomaticOne() {
+        // A ToolAdvisor in the chain switches auto-registration off: still one loop, two model calls.
+        ChatClient client = ChatClient.builder(model)
+                .defaultAdvisors(ToolCallingAdvisor.builder().toolCallingManager(ToolCallingManager.builder().build()).build())
+                .build();
+        client.prompt().user("Is Dune available?").tools(new LibraryTools(new BookCatalog())).call().content();
+        assertThat(seen).hasSize(2);
+    }
+
+    @Test
+    void expiredSessionsStayUntilSomebodyDeletesThem() {
+        SessionService sessions = DefaultSessionService.builder()
+                .sessionRepository(InMemorySessionRepository.builder().build())
+                .defaultTimeToLive(Duration.ofMillis(1))
+                .build();
+        sessions.create(CreateSessionRequest.builder().id("old").build());
+        sessions.appendMessage("old", new UserMessage("hello"));
+        Instant later = Instant.now().plusSeconds(60);
+        assertThat(sessions.getActiveMessages("old")).hasSize(1);
+        assertThat(sessions.deleteExpiredSessions(later)).isEqualTo(1);
+        assertThat(sessions.findById("old")).isNull();
     }
 }
