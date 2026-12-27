@@ -64,7 +64,7 @@ a writing function with `FCALL_RO` is refused.
 | Undo on error | none | `ROLLBACK`, sent by the application or its framework |
 | Read then decide inside | not in MULTI; use `WATCH` or Lua | yes, inside the transaction |
 | Optimistic locking | `WATCH` + retry | a version column checked in `UPDATE ... WHERE version = ?` |
-| Pessimistic locking | a lock key (see [`../ratelimiting`](../ratelimiting)) | `SELECT ... FOR UPDATE` |
+| Pessimistic locking | a lock key (see [`../ratelimiting`](../ratelimiting)) | `SELECT ... FOR UPDATE` (SQL Server: `WITH (UPDLOCK)`) |
 | Server-side logic | Lua, Functions | stored procedures (PL/pgSQL, PL/SQL, T-SQL) |
 | Isolation | serial: nothing interleaves with EXEC or a script | configurable isolation levels |
 

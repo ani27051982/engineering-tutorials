@@ -17,7 +17,8 @@
 //
 // Gotchas worth remembering
 //   - Attach client.on('error', ...) : node-redis emits 'error' on every reconnect attempt, and an
-//     EventEmitter 'error' with no listener crashes the process.
+//     EventEmitter 'error' with no listener crashes the process. duplicate() copies the options but
+//     not the listeners: attach one to every copy.
 //   - WATCH belongs to a connection. On a shared client, any other command between WATCH and EXEC
 //     runs on that same connection; use a dedicated client (duplicate()) or pool.execute().
 //   - multi().exec() runs the queued commands even if one fails; node-redis then rejects with a
@@ -69,6 +70,14 @@ export async function connect() {
   const client = createClient({ url: url(), name: 't_connect_nodejs', socket: { connectTimeout: 5000 } });
   client.on('error', logError); // node-redis retries for ever: without a log line it just hangs
   return client.connect();
+}
+
+/** A second connection with the same settings. duplicate() does not copy the event listeners, and
+ *  without one for 'error' a dropped connection would crash the process. */
+async function connectDuplicate(client) {
+  const own = client.duplicate();
+  own.on('error', logError);
+  return own.connect();
 }
 
 /** Every key of this lesson starts with PREFIX: one namespace, easy to find and delete. */
@@ -152,7 +161,7 @@ export async function noRollback(client) {
 /** Optimistic locking on a dedicated connection: WATCH, read, MULTI/EXEC, retry on WatchError. */
 export async function raisePrice(client, isbn, by) {
   const k = key('book', isbn);
-  const own = await client.duplicate().connect(); // WATCH state must not be shared
+  const own = await connectDuplicate(client); // WATCH state must not be shared
   try {
     for (;;) {
       await own.watch(k);
@@ -172,7 +181,7 @@ export async function raisePrice(client, isbn, by) {
 /** A second client changes the watched key before EXEC: the transaction is not applied. */
 export async function watchConflict(client, isbn) {
   const k = key('book', isbn);
-  const own = await client.duplicate().connect();
+  const own = await connectDuplicate(client);
   try {
     await own.watch(k);
     await own.hGet(k, 'price');

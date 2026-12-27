@@ -134,6 +134,7 @@ def transfer(r: redis.Redis, src: str, dst: str, amount: int, interfere=None, ma
             try:
                 pipe.watch(src, dst)  # after WATCH the pipeline runs commands immediately
                 balance = int(pipe.get(src) or 0)
+                int(pipe.get(dst) or 0)  # not a number: stop now, EXEC would keep the DECRBY and fail the INCRBY
                 if balance < amount:
                     raise ValueError(f"insufficient funds: {balance} < {amount}")
                 if interfere:

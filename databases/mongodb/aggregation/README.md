@@ -83,8 +83,10 @@ DBS=mongodb python -m pytest -q tests -k mongodb_aggregation
 - Keeping summary collections fresh with `$merge`: run it on a schedule over the months that
   changed, each month complete, and it upserts them. `whenMatched: "replace"` overwrites a
   month with what this run saw, so a run over the new orders only would leave their total as
-  the month's total. To add increments instead, give `whenMatched` a pipeline that adds
-  `$$new` to the stored value, and then never count an order twice.
+  the month's total. It also drops fields another job added, such as the `target` of
+  `merge_targets`; `whenMatched: "merge"` keeps them. To add increments instead, give
+  `whenMatched` a pipeline that adds `$$new` to the stored value, and then never count an order
+  twice.
 - If the same `$lookup` runs on every page view, reconsider the schema
   ([`../schemadesign`](../schemadesign)): embedding or an extended reference may remove it.
 

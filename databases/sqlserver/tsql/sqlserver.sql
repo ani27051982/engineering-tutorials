@@ -118,7 +118,8 @@ GO
 -- 4. Transactions and errors. Most run-time errors do NOT roll back the transaction or
 --    even stop the batch: the failing statement is undone and the next one runs. The
 --    robust pattern is SET XACT_ABORT ON (any error dooms and rolls back the
---    transaction) plus TRY...CATCH that rolls back if XACT_STATE() <> 0 and re-throws.
+--    transaction, except a RAISERROR outside TRY: use THROW) plus TRY...CATCH that rolls
+--    back if XACT_STATE() <> 0 and re-throws.
 CREATE TABLE accounts (account_id INT PRIMARY KEY, balance DECIMAL(10,2) NOT NULL CHECK (balance >= 0));
 INSERT INTO accounts VALUES (1, 100), (2, 50);
 GO

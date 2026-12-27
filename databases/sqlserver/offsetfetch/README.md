@@ -31,7 +31,9 @@ scaling problem for deep pages, which **keyset paging** solves.
   `WHERE order_date >= @d AND (order_date > @d OR order_id > @id) ORDER BY order_date, order_id`
   with `TOP (5)`. With an index on the sort key every page is an index seek, so page 5 000
   costs the same as page 1, and rows inserted meanwhile do not shift the pages. Previous
-  page: reverse the comparisons and the sort, then sort the result back.
+  page: reverse the comparisons and the sort, then sort the result back. The sort columns must
+  be `NOT NULL`, as here: after a page that ends on a `NULL` every comparison is unknown, so the
+  next page is empty and the paging stops early.
 - **Say where the seek starts.** The textbook condition `order_date > @d OR (order_date = @d AND
   order_id > @id)` returns the same rows, but with variables or parameters SQL Server reads the
   index from its first row and tests every row it passes. On 1 000 000 rows, for a page in the

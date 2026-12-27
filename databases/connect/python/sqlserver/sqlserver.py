@@ -22,8 +22,8 @@ Gotchas worth remembering
       FreeTDS default may mangle dates and big strings.
     - With autocommit off pymssql opens a transaction for you; closing the connection rolls it back.
     - By default (XACT_ABORT OFF) a constraint error undoes only the failing statement and the
-      transaction stays open. ``SET XACT_ABORT ON`` makes any error roll back the whole transaction,
-      which is what most applications actually want.
+      transaction stays open. ``SET XACT_ABORT ON`` makes any error roll back the whole transaction
+      (only a plain RAISERROR does not; THROW does), which is what most applications actually want.
     - pymssql does not ask for encryption: against this container ``encrypt_option`` in
       sys.dm_exec_connections says FALSE, so rows cross the network as plain text. Pass
       ``encryption="require"`` to connect() for a server that is not on your own computer.

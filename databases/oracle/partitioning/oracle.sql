@@ -176,12 +176,16 @@ ORDER BY 1;
 --    * WITHOUT VALIDATION trusts you that every row fits the partition. A row that does not
 --      is taken in and then missing from queries that prune. The default, WITH VALIDATION,
 --      reads the rows and refuses (ORA-14099). Here the incoming table is empty.
---    * UPDATE GLOBAL INDEXES keeps the primary key index usable, entry by entry: 0.01 s for
---      10 000 rows, 0.6 s for 1 000 000. A table with only local indexes avoids that.
+--    * UPDATE GLOBAL INDEXES keeps the primary key index usable, entry by entry: for
+--      1 000 000 rows 0.7 s going out and 1.5 s coming in, against 0.1 s without it. A
+--      table with only local indexes avoids that.
 --    Typical uses: load and index a month in a staging table and
 --    swap it in, or swap an old month out into an archive table.
 --    CREATE TABLE ... FOR EXCHANGE WITH TABLE (12.2+) builds a staging table with exactly
---    the matching columns. We archive the customers of Norway this way.
+--    the matching columns, but without the primary key. That is enough here, where the
+--    archive table is empty. A staging table with rows needs the key first (ORA-14097
+--    otherwise): ALTER TABLE ... ADD PRIMARY KEY (customer_id) DISABLE VALIDATE.
+--    We archive the customers of Norway this way.
 CREATE TABLE customers_archive FOR EXCHANGE WITH TABLE customers_p;
 
 ALTER TABLE customers_p EXCHANGE PARTITION FOR ('Norway') WITH TABLE customers_archive

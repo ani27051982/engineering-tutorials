@@ -43,8 +43,10 @@ The demo's write-behind puts the cache write and the queue entry in one `MULTI/E
 flusher reads a batch with `LRANGE`, saves it and only then removes it with `LTRIM`. With `LPOP
 key count` a flusher that crashes after the pop loses the whole batch. Saving first means a
 batch can be saved twice after a crash, which is harmless here because each entry holds the full
-row, and it needs a single flusher. Three writes to the same row become three
-database writes here; a real flusher would also coalesce them.
+row. It also needs a single flusher: two at once (a rolling deploy is enough) trim each other's
+unsaved entries and can write an older row over a newer one. An entry the database always refuses
+stops the queue, so after a few tries move it to a list of its own. Three writes to the same row
+become three database writes here; a real flusher would also coalesce them.
 
 **Stampede (dog-piling).** When a hot key expires, every concurrent request misses and all of
 them run the expensive query. The demo starts 20 threads on a cold key: without protection

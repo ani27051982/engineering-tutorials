@@ -107,5 +107,7 @@ its namespace.
 - An empty `client.on('error')` handler with node-redis: it retries for ever, so a wrong address
   looks like a program that hangs. Log the error.
 - Treating pg's `NUMERIC` strings or tedious's `DECIMAL` floats as exact numbers.
+- `allowPublicKeyRetrieval: true` in mysql2 for a server on another computer, to silence
+  `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`: set `ssl` instead, or anyone in between can learn the password.
 - `multipleStatements: true` in mysql2: it makes stacked-query injection possible (the lesson leaves it off).
 - No `pool.on('error')` handler with pg: an idle connection dropped by the server crashes the process.

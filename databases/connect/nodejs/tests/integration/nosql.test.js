@@ -100,6 +100,26 @@ describe('redis', { skip: skipUnless('redis') }, () => {
     assert.equal(await redis.watchConflict(client, BOOKS[2].isbn), 'WatchError, price stays 1.00');
   });
 
+  test('a connection lost between WATCH and EXEC is retried and does not crash the process', async () => {
+    await redis.addBook(client, BOOKS[3]);
+    const losesItsConnection = {
+      duplicate() {
+        const own = client.duplicate();
+        const hGet = own.hGet.bind(own);
+        own.hGet = async (...args) => {
+          own.hGet = hGet; // only the first read
+          const value = await hGet(...args);
+          const back = new Promise((resolve) => { own.once('ready', resolve); });
+          await client.sendCommand(['CLIENT', 'KILL', 'ID', String(await own.clientId())]);
+          await back;
+          return value;
+        };
+        return own;
+      },
+    };
+    assert.equal(await redis.raisePrice(losesItsConnection, BOOKS[3].isbn, 1), '60.99');
+  });
+
   test('a full pool times out and recovers', async () => {
     const pool = await redis.makePool(2, 100);
     try {

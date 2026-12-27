@@ -15,6 +15,9 @@
 //   - Import 'mysql2/promise' for async/await; plain 'mysql2' is the callback API.
 //   - execute() prepares the statement on the server and caches it per connection; query() escapes
 //     the values on the client and sends one string. Both are safe; your own template string is not.
+//   - The first login after the server starts fails with PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED unless the
+//     connection uses TLS or allows fetching the server's public key. settings() allows it for this
+//     computer only; for any other server set `ssl`, or someone in between can take the password.
 //   - multipleStatements is false by default. Keep it that way: it stops "'; DROP TABLE ..." from
 //     ever running a second statement.
 //   - A failed statement rolls back only itself; the transaction stays open with the earlier rows.
@@ -44,11 +47,13 @@ const INSERT = `INSERT INTO ${TABLE} (isbn, title, author, year, price) VALUES (
 
 /** Connection settings from the environment, with the docker-compose values as defaults. */
 export function settings(env = process.env) {
+  const host = env.MYSQL_HOST ?? '127.0.0.1';
   return {
-    host: env.MYSQL_HOST ?? '127.0.0.1',
+    host,
     port: Number(env.MYSQL_PORT ?? 3306),
     user: env.MYSQL_USER ?? 'root',
     password: env.MYSQL_PASSWORD ?? 'tutorial',
+    allowPublicKeyRetrieval: ['localhost', '127.0.0.1', '::1'].includes(host),
   };
 }
 

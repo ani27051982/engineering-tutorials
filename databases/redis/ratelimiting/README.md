@@ -60,7 +60,8 @@ each acquisition and sent with every write; the resource rejects a write whose t
 than one it has already seen. `acquire_fenced` does the `SET NX PX` and the `INCR` in one Lua
 script. As two calls they leave a gap: A can pause between them, and when it wakes up it gets a
 higher number than B, so the resource accepts the wrong one. The script uses two keys, so on a
-cluster both names need the same hash tag.
+cluster both names need the same hash tag (call it with the name `{job}`). The number grows only
+as long as Redis keeps its data: a crash that loses the last writes hands the same number out again.
 
 ## Redlock, and why it is debated
 

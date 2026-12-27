@@ -140,7 +140,8 @@ def flush_write_behind(r: redis.Redis, db: SlowDatabase, batch: int = 100) -> in
 
     Entries leave the queue only after they are saved. A pop first would lose the whole batch
     if the flusher crashed; this way the next run saves the batch again, which is harmless
-    because each entry holds the full row. Run ONE flusher: two would trim each other's entries.
+    because each entry holds the full row. Run ONE flusher: two would trim each other's unsaved
+    entries and could write an older row over a newer one.
     """
     written = 0
     queue = key("writebehind")

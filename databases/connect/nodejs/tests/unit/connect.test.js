@@ -38,6 +38,8 @@ describe('settings come from the environment', () => {
     const s = mysql.settings({ MYSQL_PORT: '3307', MYSQL_PASSWORD: 's3cret' });
     assert.equal(s.port, 3307);
     assert.ok(!mysql.safeUrl(s).includes('s3cret'));
+    assert.equal(s.allowPublicKeyRetrieval, true);
+    assert.equal(mysql.settings({ MYSQL_HOST: 'db.example.com' }).allowPublicKeyRetrieval, false);
   });
 
   test('oracle builds an Easy Connect string', () => {

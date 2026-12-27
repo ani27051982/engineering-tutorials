@@ -295,8 +295,8 @@ def to_customer_summary() -> list[dict]:
 
 
 def merge_monthly_sales() -> list[dict]:
-    """$merge upserts by _id (the month). Running it again is idempotent; with
-    whenMatched "merge" new fields are added to existing documents."""
+    """$merge upserts by _id (the month). Running it again gives the same totals, but "replace"
+    drops fields that something else added to the month; whenMatched "merge" keeps them."""
     return [
         NOT_CANCELLED,
         with_total(),

@@ -43,10 +43,16 @@ Edition it is a separately licensed option.
 - **Exchange.** `ALTER TABLE t EXCHANGE PARTITION FOR (...) WITH TABLE stage` swaps segments
   by updating the dictionary, whatever the size. Two things around it do depend on the size:
   the check that every row fits the partition (skipped by `WITHOUT VALIDATION`) and `UPDATE
-  GLOBAL INDEXES`, which changes a global index entry by entry (0.01 s for 10 000 rows, 0.6 s
-  for 1 000 000). `CREATE TABLE stage FOR EXCHANGE WITH TABLE t` (12.2+) builds a matching
-  staging table. Use it to load and index new data off line and swap it in, or to move old
-  data out to an archive table.
+  GLOBAL INDEXES`, which changes a global index entry by entry (for 1 000 000 rows 0.7 s when
+  they go out and 1.5 s when they come in, against 0.1 s without it). `CREATE TABLE stage FOR
+  EXCHANGE WITH TABLE t` (12.2+) builds a staging table with the same columns. Use it to load
+  and index new data off line and swap it in, or to move old data out to an archive table.
+- **A staging table with rows needs the primary key too.** `FOR EXCHANGE` copies columns and
+  `NOT NULL`, but no keys and no indexes. The lesson's archive table is empty, so the exchange
+  goes through; with rows in it the same statement fails (`ORA-14097`, or `ORA-14130` when the
+  column was declared `NOT NULL`). Add the key first: `ALTER TABLE stage ADD PRIMARY KEY
+  (customer_id) DISABLE VALIDATE`. It builds no index that would get in the way of `INCLUDING
+  INDEXES`, and a duplicate key is still refused, even `WITHOUT VALIDATION` (`ORA-00001`).
 - **Purge.** `ALTER TABLE t DROP PARTITION FOR (...) UPDATE GLOBAL INDEXES` removes a whole
   month with no row-by-row undo and keeps global indexes usable.
 
@@ -96,5 +102,5 @@ make check LESSON=oracle/partitioning
 - `WITHOUT VALIDATION` on data nobody checked: a row of another month or country is taken in,
   and a query that prunes to the right partition never finds it.
 - Exchanging without `INCLUDING INDEXES`: the partition's local indexes become `UNUSABLE`. Give
-  the staging table the same indexes first (`FOR EXCHANGE` copies the columns only).
+  the staging table the same indexes first (`FOR EXCHANGE` copies none).
 - Creating a reference-partitioned child on a nullable foreign key (not allowed).

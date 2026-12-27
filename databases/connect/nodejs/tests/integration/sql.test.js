@@ -125,6 +125,18 @@ describe('where the databases differ after an error', () => {
     }
   });
 
+  test('mysql: a server that has not seen this password yet lets us in', { skip: skipUnless('mysql') }, async () => {
+    // caching_sha2_password keeps the passwords it has checked in memory; FLUSH PRIVILEGES empties that
+    // cache, like a fresh start, and then a login without TLS needs the server's public key.
+    const c = await mysql.connect(null);
+    try {
+      await c.query('FLUSH PRIVILEGES');
+      await (await mysql.connect(null)).end();
+    } finally {
+      await c.end();
+    }
+  });
+
   test('mysql undoes only the failing statement', { skip: skipUnless('mysql') }, async () => {
     await mysql.reset();
     const c = await mysql.connect();

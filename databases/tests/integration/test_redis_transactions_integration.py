@@ -76,6 +76,15 @@ def test_transfer_refuses_an_amount_that_is_not_positive(r, amount):
     assert r.mget(a, b) == ["10", "100"]
 
 
+def test_transfer_to_a_key_that_is_not_a_number_takes_no_money(r):
+    """EXEC has no rollback: the DECRBY would stay although the INCRBY behind it failed."""
+    a, b = lesson.key("a"), lesson.key("b")
+    r.mset({a: 100, b: "closed"})
+    with pytest.raises(ValueError):
+        lesson.transfer(r, a, b, 30)
+    assert r.mget(a, b) == ["100", "closed"]
+
+
 def test_reserve_refuses_a_negative_quantity(r):
     """DECRBY by -5 would add stock."""
     stock = lesson.key("stock")
