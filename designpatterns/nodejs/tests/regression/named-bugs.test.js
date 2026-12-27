@@ -202,3 +202,17 @@ test('bug: an empty x-request-id was kept, so the request had no id to trace it 
   const response = await gateway.handle({ path: '/', headers: { 'x-request-id': '' } });
   assert.deepEqual([response.headers['x-request-id'], response.body], ['req-1', 'req-1']);
 });
+
+test('bug: the gateway sent the error text of a failed service, host names and all, to the client', async () => {
+  const gateway = new ApiGateway().route('/', 'orders').register('orders', () => {
+    throw new Error('connect ECONNREFUSED orders-db.internal:5432');
+  });
+  const response = await gateway.handle({ path: '/' });
+  assert.deepEqual([response.status, response.body], [502, 'service orders unavailable']);
+});
+
+test('bug: a service that answered with its own request id gave the response two ids', async () => {
+  const gateway = new ApiGateway().route('/', 'any')
+    .register('any', () => ({ status: 200, headers: { 'X-Request-Id': 'other' } }));
+  assert.deepEqual((await gateway.handle({ path: '/' })).headers, { 'x-request-id': 'req-1' });
+});

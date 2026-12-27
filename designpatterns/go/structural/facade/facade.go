@@ -14,6 +14,7 @@ package facade
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -23,7 +24,7 @@ var (
 	ErrUnknownSKU         = errors.New("facade: unknown sku")
 	ErrInvalidQuantity    = errors.New("facade: quantity must be positive")
 	ErrOutOfStock         = errors.New("facade: out of stock")
-	ErrInvalidAmount      = errors.New("facade: amount must not be negative")
+	ErrInvalidAmount      = errors.New("facade: invalid amount")
 	ErrInsufficientFunds  = errors.New("facade: insufficient funds")
 	ErrUnknownTransaction = errors.New("facade: unknown transaction")
 	ErrAlreadyRefunded    = errors.New("facade: transaction already refunded")
@@ -128,7 +129,7 @@ func (p *Payment) Balance(customer string) int { return p.balances[customer] }
 // A negative amount is refused: it would pay the customer.
 func (p *Payment) Charge(customer string, cents int) (string, error) {
 	if cents < 0 {
-		return "", fmt.Errorf("%w: %d", ErrInvalidAmount, cents)
+		return "", fmt.Errorf("%w: %d is negative", ErrInvalidAmount, cents)
 	}
 	if p.balances[customer] < cents {
 		return "", fmt.Errorf("%w: %s has %d, needs %d", ErrInsufficientFunds, customer, p.balances[customer], cents)
@@ -223,6 +224,10 @@ func (f *OrderFacade) PlaceOrder(customer, sku string, qty int, address string) 
 	price, err := f.Inventory.Price(sku)
 	if err != nil {
 		return Receipt{}, fmt.Errorf("place order: %w", err)
+	}
+	// Go's int wraps around silently: 4 x 2^62 cents would be 0 and sell the goods for nothing.
+	if qty > 0 && price > math.MaxInt/qty {
+		return Receipt{}, fmt.Errorf("place order: %w: %d x %d does not fit in an int", ErrInvalidAmount, qty, price)
 	}
 	if err := f.Inventory.Reserve(sku, qty); err != nil {
 		return Receipt{}, fmt.Errorf("place order: %w", err)

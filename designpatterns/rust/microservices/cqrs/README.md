@@ -65,6 +65,9 @@ assert_eq!(view.list_category("kitchen")[0].name, "Mug");
   applied twice).
 * Recording the event before validating the command.
 * Hiding the lag from users instead of designing the UI for it.
+* Saving the view and its checkpoint in two steps when they live in a database.
+  A crash in between applies events twice or skips them; write both in one
+  transaction.
 
 ## How to run
 

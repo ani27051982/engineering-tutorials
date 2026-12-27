@@ -4,8 +4,10 @@
 //! Author: Animesh Kumar Dubey
 
 use std::cell::Cell;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use designpatterns::microservices::bulkhead::{Admission, Bulkhead, BulkheadError};
+use designpatterns::microservices::circuitbreaker::{CircuitBreaker, CircuitError, CircuitState};
 use designpatterns::microservices::fallback::{FallbackChain, FallbackSource};
 use designpatterns::microservices::healthcheck::{CheckResult, HealthChecker, HealthStatus};
 use designpatterns::microservices::ratelimiter::{RateLimiter, MAX_LIMIT};
@@ -183,4 +185,76 @@ fn ratelimiter_rejects_limits_it_cannot_count() {
 fn retry_without_a_base_delay_never_waits() {
     let policy = RetryPolicy::new(100, 0, 2, 60_000).unwrap();
     assert!((0..100).all(|i| policy.delay_for(i) == 0));
+}
+
+/// Bug: a panic in the operation skipped the release, so a server that catches
+/// panics per request lost one slot each time.
+#[test]
+fn bulkhead_execute_must_release_its_slot_when_the_call_panics() {
+    let mut b = Bulkhead::new("payments", 1, 0).unwrap();
+    let crash = catch_unwind(AssertUnwindSafe(|| {
+        b.execute(|| -> Result<(), ()> { panic!("boom") })
+    }));
+    assert!(crash.is_err());
+    assert_eq!(b.active_count(), 0);
+}
+
+/// A breaker with a threshold of 1 that opened at t=0.
+fn open_breaker(clock: &ManualClock) -> CircuitBreaker<ManualClock> {
+    let mut b = CircuitBreaker::new(1, 100, clock.clone());
+    assert_eq!(
+        b.call(|| Err::<(), _>("down")),
+        Err(CircuitError::Inner("down"))
+    );
+    b
+}
+
+/// Bug: `allow_request` said yes to every caller while the breaker was half
+/// open, so a burst hit the service that was just recovering.
+#[test]
+fn circuit_breaker_must_allow_only_one_trial() {
+    let clock = ManualClock::new(0);
+    let mut b = open_breaker(&clock);
+    clock.set(100);
+    let trial = b.allow_request().unwrap();
+    assert_eq!(b.allow_request(), None);
+    b.record_failure(trial);
+    clock.set(199);
+    assert_eq!(b.allow_request(), None);
+    clock.set(200);
+    assert!(b.allow_request().is_some());
+}
+
+/// Bug: the late outcome of a call from before the breaker opened closed it,
+/// or moved its timeout.
+#[test]
+fn circuit_breaker_must_ignore_outcomes_from_an_earlier_state() {
+    let clock = ManualClock::new(0);
+    let mut b = CircuitBreaker::new(1, 100, clock.clone());
+    let slow_success = b.allow_request().unwrap();
+    let slow_failure = b.allow_request().unwrap();
+    let failure = b.allow_request().unwrap();
+    b.record_failure(failure); // OPEN at t=0
+    clock.set(60);
+    b.record_success(slow_success);
+    assert_eq!(b.state(), CircuitState::Open);
+    b.record_failure(slow_failure);
+    clock.set(100);
+    assert_eq!(b.call(|| Ok::<_, ()>("ok")), Ok("ok"));
+}
+
+/// Bug to avoid: a panicking trial that never reports back would leave the
+/// breaker half open, and every later call rejected.
+#[test]
+fn circuit_breaker_must_reopen_when_the_trial_panics() {
+    let clock = ManualClock::new(0);
+    let mut b = open_breaker(&clock);
+    clock.set(100);
+    let crash = catch_unwind(AssertUnwindSafe(|| {
+        b.call(|| -> Result<(), ()> { panic!("boom") })
+    }));
+    assert!(crash.is_err());
+    assert_eq!(b.state(), CircuitState::Open);
+    clock.set(200);
+    assert_eq!(b.call(|| Ok::<_, ()>("ok")), Ok("ok"));
 }

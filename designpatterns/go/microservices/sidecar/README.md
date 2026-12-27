@@ -25,8 +25,9 @@ For each request the sidecar, in this order:
    becomes `502 app error: ...`). There is no pause between the two tries;
 4. stamps the request id on the response, counts the request (once, however
    many attempts) and its final 5xx under `"<METHOD> <path>"`, and logs
-   `req-1 GET /orders -> 200 attempts=1`. Spaces and control characters in
-   the method and the path are logged as `%XX`.
+   `req-1 GET /orders -> 200 attempts=1`. Spaces, control
+   characters and Unicode line separators in the method and the path are logged
+   as `%XX`.
 
 `Reconfigure` swaps the whole configuration for later requests. The behaviour
 is pinned by `designpatterns/fixtures/regression/sidecar.json`.
@@ -49,6 +50,9 @@ is pinned by `designpatterns/fixtures/regression/sidecar.json`.
   sidecar's log and metrics, which is why this one keeps both.
 - Con: a retry in the sidecar and another in the client multiply load; keep
   exactly one layer responsible for retries.
+- Con: this one keeps a counter for every path it ever saw, so `/orders/1`,
+  `/orders/2`, ... (or a caller who makes paths up) use more and more memory. A
+  real proxy counts per route template (`/orders/{id}`) and ships its log away.
 
 ## Public API
 

@@ -62,7 +62,7 @@ Time comes from an injected clock. Behaviour matches
 
 | Item | Meaning |
 |---|---|
-| `New(capacity, refillPerSecond int64, now func() time.Time) (*Limiter, error)` | `ErrInvalidLimits` if either `< 1` |
+| `New(capacity, refillPerSecond int64, now func() time.Time) (*Limiter, error)` | `ErrInvalidLimits` if either `< 1` or above `MaxLimit` |
 | `(*Limiter).TryAcquire(key) (Decision, error)` | `Decision{Allowed, RetryAfter time.Duration, Remaining}`; `ErrEmptyKey` |
 | `(*Limiter).SetOverride(key, capacity, refillPerSecond) error` | per-key limits (settle old rate, then clamp) |
 | `(*Limiter).LimitsFor(key) (capacity, refillPerSecond int64)` | limits in force for the key |

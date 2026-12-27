@@ -124,7 +124,8 @@ HealthChecker <- R6::R6Class(
     # Run one check; an error is a DOWN result, never a broken endpoint.
     run = function(check) {
       result <- tryCatch(check(), error = function(e) check_down(paste("check failed:", conditionMessage(e))))
-      if (is.null(result$status)) return(check_down("check returned nothing"))
+      # TRUE is the value of many an R check, but `TRUE$status` is an error.
+      if (!is.list(result) || is.null(result$status)) return(check_down("check returned nothing"))
       # A single check answers UP or DOWN; DEGRADED only describes the aggregate.
       if (result$status != "UP") result$status <- "DOWN"
       result

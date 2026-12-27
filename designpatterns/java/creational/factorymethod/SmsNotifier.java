@@ -24,9 +24,14 @@ public final class SmsNotifier implements Notifier {
     @Override
     public String send(String to, String message) {
         Notifier.requireValid(to, message);
-        String body = message.length() <= MAX_LENGTH
-                ? message
-                : message.substring(0, MAX_LENGTH - 3) + "...";
+        String body = message;
+        if (message.length() > MAX_LENGTH) {
+            int end = MAX_LENGTH - 3;
+            if (Character.isHighSurrogate(message.charAt(end - 1))) {
+                end--; // an emoji is two chars: never keep only its first half
+            }
+            body = message.substring(0, end) + "...";
+        }
         return "[SMS] to " + to + ": " + body;
     }
 }

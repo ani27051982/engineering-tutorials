@@ -150,6 +150,14 @@ export function parseKeyValueLine(service, line) {
         }
         if (ch === '\\') {
           const next = line[i + 1];
+          const hex = line.slice(i + 2, i + 6);
+          if (next === 'u' && /^[0-9A-Fa-f]{4}$/.test(hex)) {
+            const code = Number.parseInt(hex, 16);
+            if (code >= 0xd800 && code <= 0xdfff) return null; // half of a surrogate pair is not a character
+            value += String.fromCharCode(code);
+            i += 6;
+            continue;
+          }
           if (next !== '"' && next !== '\\' && next !== 'n' && next !== 'r') return null;
           value += next === 'n' ? '\n' : next === 'r' ? '\r' : next;
           i += 2;
@@ -184,17 +192,23 @@ export function parseLine(service, line) {
   return trimmed.startsWith('{') ? parseJsonLine(service, trimmed) : parseKeyValueLine(service, trimmed);
 }
 
+// Characters that end a line, or steer a terminal (ESC), for some reader of the log.
+const CONTROL = /[\x00-\x1f\x7f-\x9f\u2028\u2029]/g;
+const NEEDS_QUOTES = /[ "=\\\x00-\x1f\x7f-\x9f\u2028\u2029]/;
+
+/** @param {string} ch @returns {string} */
+const unicodeEscape = (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`;
+
 /** @param {string} text @returns {string} */
 function jsonString(text) {
   let out = '"';
   for (const ch of text) {
-    const code = ch.codePointAt(0);
     if (ch === '"') out += '\\"';
     else if (ch === '\\') out += '\\\\';
     else if (ch === '\n') out += '\\n';
     else if (ch === '\r') out += '\\r';
     else if (ch === '\t') out += '\\t';
-    else if (code < 0x20) out += `\\u${code.toString(16).padStart(4, '0')}`;
+    else if (ch.search(CONTROL) === 0) out += unicodeEscape(ch);
     else out += ch;
   }
   return `${out}"`;
@@ -202,9 +216,9 @@ function jsonString(text) {
 
 /** Quotes only when a bare value would be misread. @param {string} text @returns {string} */
 function kvValue(text) {
-  if (text !== '' && !/[ "=\\\n\r\t]/.test(text)) return text;
+  if (text !== '' && !NEEDS_QUOTES.test(text)) return text;
   const escaped = text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r');
-  return `"${escaped}"`;
+  return `"${escaped.replace(CONTROL, (c) => (c === '\t' ? c : unicodeEscape(c)))}"`;
 }
 
 /** @param {Record<string, string>} fields @returns {[string, string][]} */

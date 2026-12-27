@@ -83,8 +83,10 @@ export class SmsNotifier extends Notifier {
   format(to, message) {
     // One SMS holds 160 characters (real gateways split a longer text into
     // several); cutting here shows that each product may apply its own rules
-    // behind the shared interface.
-    return `[SMS] to=${to} body=${message.slice(0, 160)}`;
+    // behind the shared interface. An emoji is two UTF-16 units: when only its
+    // first half fits, drop that half too.
+    const text = message.slice(0, 160).replace(/[\uD800-\uDBFF]$/, '');
+    return `[SMS] to=${to} body=${text}`;
   }
 }
 

@@ -17,7 +17,7 @@ published again. Consumers must therefore be idempotent:
 
 | Class | Role |
 |---|---|
-| `OrderStore` | in-memory DB; `transaction(work)` rolls back on error; `placeOrder(order)` saves order + `OrderPlaced` event atomically; `faultInjector` simulates failing writes |
+| `OrderStore` | in-memory DB; `transaction(work)` rolls back on error (`work` is synchronous: a promise it returns is not awaited); `placeOrder(order)` saves order + `OrderPlaced` event atomically; `faultInjector` simulates failing writes |
 | `OutboxRelay(store, publish)` | `runOnce()` publishes pending events in sequence order; on a publish failure it stops (to keep order) and leaves the event `PENDING` |
 | `IdempotentConsumer(name, handler)` | `handle(event)` once per id; also an observer (`update(topic, event)`) for the `EventBus` |
 

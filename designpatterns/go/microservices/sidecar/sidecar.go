@@ -20,6 +20,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode"
 
 	"tutorials/designpatterns/microservices/apigateway"
 	"tutorials/designpatterns/microservices/correlationid"
@@ -177,14 +178,16 @@ func (s *Sidecar) Log() []string {
 	return append([]string(nil), s.log...)
 }
 
-// logSafe writes spaces and control characters as %XX. The caller chooses the
-// path; written raw, "/x\nreq-9 GET /admin -> 200" would add a line to the log
-// that no request ever made.
+// logSafe writes spaces, control characters and the Unicode line separators as
+// %XX. The caller chooses the path; written raw, "/x\nreq-9 GET /admin -> 200"
+// would add a line to the log that no request ever made.
 func logSafe(text string) string {
 	var b strings.Builder
 	for _, r := range text {
-		if r <= ' ' || r == 0x7f {
-			fmt.Fprintf(&b, "%%%02X", r)
+		if r == ' ' || unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
+			for _, c := range []byte(string(r)) {
+				fmt.Fprintf(&b, "%%%02X", c)
+			}
 		} else {
 			b.WriteRune(r)
 		}

@@ -78,6 +78,9 @@ assert breaker.state is BreakerState.CLOSED
 - Not restarting the timeout after a failed trial (traffic floods back at once).
 - Counting total failures instead of consecutive ones.
 - Reading the wall clock directly, which makes tests slow and flaky.
+- Protecting a call that has no timeout. A trial that never returns keeps the
+  breaker half open and every other caller rejected, so give the call a
+  [timeout](../timeout/README.md).
 
 ## How to run
 

@@ -205,7 +205,9 @@ func (g *Gateway) Handle(req Request) Response {
 	}
 	resp, err := h.Handle(req)
 	if err != nil {
-		return respond(http.StatusServiceUnavailable, service+" unavailable: "+err.Error())
+		// Not err.Error(): it can name hosts, tables or queries. That belongs in
+		// the service's own log, not in an answer to the outside.
+		return respond(http.StatusServiceUnavailable, service+" unavailable")
 	}
 	out := Response{Status: resp.Status, Body: resp.Body, Headers: make(map[string]string, len(resp.Headers)+1)}
 	if out.Status == 0 {

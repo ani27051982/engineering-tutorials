@@ -130,3 +130,41 @@ test_that("bug: the gateway added a second x-request-id next to the client's ins
   expect_equal(response$headers[["x-request-id"]], "trace-1")
   expect_equal(gw$handle(list(path = "/", headers = list(`x-request-id` = "")))$headers[["x-request-id"]], "req-1")
 })
+
+test_that("bug: names were sorted by the locale, so the order differed between machines", {
+  # A plain sort() puts "alpha" before "Beta" in most locales and after it in "C",
+  # which testthat sets. Use the first other locale that this machine has.
+  old <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", old))
+  for (locale in c("en_US.UTF-8", "C.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_COLLATE", locale)))) break
+  }
+  registry <- PrototypeRegistry$new()
+  expect_length(registry$names(), 0) # sort(NULL, method = "radix") would be an error
+  for (name in c("alpha", "Beta")) registry$register(name, Document$new(name))
+  expect_equal(registry$names(), c("Beta", "alpha"))
+  reset_app_config_for_tests()
+  config <- get_app_config()
+  config$set("Zone", "eu")
+  expect_equal(config$keys(), c("Zone", "app_name", "log_level", "max_connections"))
+  reset_app_config_for_tests()
+  factory <- NotificationFactory$new()
+  factory$register("e_fax", function() EmailNotifier$new())
+  expect_equal(factory$channels(), c("e_fax", "email", "push", "sms"))
+})
+
+test_that("bug: the gateway sent the error text of a failed service, host names and all, to the client", {
+  gw <- ApiGateway$new()
+  gw$add_route("/", "orders")
+  gw$register_service("orders", function(request) stop("cannot reach orders-db.internal:5432"))
+  response <- gw$handle(list(path = "/"))
+  expect_equal(response$status, 502L)
+  expect_equal(response$body, "service orders unavailable")
+})
+
+test_that("bug: a service that answered with its own request id gave the response two ids", {
+  gw <- ApiGateway$new()
+  gw$add_route("/", "any")
+  gw$register_service("any", function(request) http_response(200L, "ok", list(`X-Request-Id` = "other")))
+  expect_equal(gw$handle(list(path = "/"))$headers, list(`x-request-id` = "req-1"))
+})

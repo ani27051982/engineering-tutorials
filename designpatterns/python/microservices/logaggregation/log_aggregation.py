@@ -61,6 +61,9 @@ class LogRecord:
 RESERVED = ("ts", "level", "msg")
 _KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
 _TIMESTAMP = re.compile(r"[0-9]{1,18}")
+_UNICODE_ESCAPE = re.compile(r"\\u([0-9A-Fa-f]{4})")
+# Characters that end a line, or steer a terminal (ESC), for some reader of the log.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 _MAX_INT_DIGITS = 18  # fits a signed 64-bit integer in every language of the repo
 
 
@@ -142,6 +145,14 @@ def parse_key_value_line(service: str, line: str) -> LogRecord | None:
                     i += 1
                     break
                 if ch == "\\":
+                    unicode = _UNICODE_ESCAPE.match(line, i)
+                    if unicode:
+                        ch = chr(int(unicode.group(1), 16))
+                        if "\ud800" <= ch <= "\udfff":
+                            return None  # half of a surrogate pair is not a character
+                        chars.append(ch)
+                        i += 6
+                        continue
                     if i + 1 >= n or line[i + 1] not in '"\\nr':
                         return None
                     chars.append({"n": "\n", "r": "\r"}.get(line[i + 1], line[i + 1]))
@@ -186,7 +197,7 @@ def _json_string(text: str) -> str:
             out.append("\\r")
         elif ch == "\t":
             out.append("\\t")
-        elif ord(ch) < 0x20:
+        elif _CONTROL.match(ch):
             out.append(f"\\u{ord(ch):04x}")
         else:
             out.append(ch)
@@ -195,10 +206,10 @@ def _json_string(text: str) -> str:
 
 def _kv_value(text: str) -> str:
     # Quote only when a bare value would be misread by the parser.
-    if text and not any(c in text for c in ' "=\\\n\r\t'):
+    if text and not any(c in text for c in ' "=\\') and not _CONTROL.search(text):
         return text
     escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return '"' + escaped + '"'
+    return '"' + _CONTROL.sub(lambda m: "\t" if m.group() == "\t" else f"\\u{ord(m.group()):04x}", escaped) + '"'
 
 
 def format_json_line(ts: int, level: LogLevel | str, message: str, fields: Mapping[str, str]) -> str:

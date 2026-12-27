@@ -184,3 +184,18 @@ func TestRegressionRetryDelayDoesNotOverflowWithoutACap(t *testing.T) {
 		last = d
 	}
 }
+
+// Bug: err.Error() became the response body, so a client could read internal
+// host names.
+func TestRegressionGatewayDoesNotTellClientsWhyAServiceFailed(t *testing.T) {
+	r := apigateway.NewRouter()
+	_ = r.Add("/", "orders")
+	gw := apigateway.NewGateway(r, nil)
+	gw.Register("orders", apigateway.HandlerFunc(func(apigateway.Request) (apigateway.Response, error) {
+		return apigateway.Response{}, errors.New("dial tcp orders-db.internal:5432: connection refused")
+	}))
+	resp := gw.Handle(apigateway.Request{Method: "GET", Path: "/"})
+	if resp.Status != 503 || resp.Body != "orders unavailable" {
+		t.Fatalf("response = %d %q, want 503 \"orders unavailable\"", resp.Status, resp.Body)
+	}
+}

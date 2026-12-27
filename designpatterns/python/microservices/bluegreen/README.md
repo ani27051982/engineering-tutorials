@@ -20,6 +20,7 @@ back, instantly and without a health check.
   cancels, and `switch_over` does both phases.
 - While a switch is in progress, `deploy`, a second `begin_switch` and
   `rollback` are errors, and traffic still goes to the old side.
+- The class takes no lock: one thread or one release script drives the switch.
 - `rollback` flips to the previous environment; a second rollback flips
   forward again.
 

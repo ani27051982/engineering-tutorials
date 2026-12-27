@@ -56,16 +56,21 @@ without_header <- function(headers, name) {
   headers[tolower(names(headers)) != tolower(name)]
 }
 
-#' Text with spaces and control characters written as %XX. The caller chooses
-#' the path; written raw, "/x\\nreq-9 GET /admin -> 200" would add a line to the
-#' log that no request ever made.
+#' Text with spaces, control characters and the Unicode line separators written
+#' as %XX. The caller chooses the path; written raw,
+#' "/x\\nreq-9 GET /admin -> 200" would add a line to the log that no request
+#' ever made.
 #'
 #' @param text One string.
 #' @return The string, safe to put on a log line.
 sidecar_log_safe <- function(text) {
-  codes <- utf8ToInt(text)
-  chars <- intToUtf8(codes, multiple = TRUE)
-  paste(ifelse(codes <= 32L | codes == 127L, sprintf("%%%02X", codes), chars), collapse = "")
+  text <- iconv(text, "UTF-8", "UTF-8", sub = "byte") # an invalid byte becomes "<ff>"
+  safe <- vapply(utf8ToInt(text), function(code) {
+    ch <- intToUtf8(code)
+    unsafe <- code <= 32L || (code >= 127L && code <= 159L) || code %in% c(0x2028L, 0x2029L)
+    if (unsafe) paste(sprintf("%%%02X", as.integer(charToRaw(ch))), collapse = "") else ch
+  }, character(1))
+  paste(safe, collapse = "")
 }
 
 #' A proxy that adds auth, request ids, one GET retry and metrics to an app.

@@ -17,6 +17,9 @@
 
 const MILLI_PER_TOKEN = 1000;
 
+/** The largest capacity or refill rate whose milli-tokens a number still holds exactly. */
+export const MAX_LIMIT = Math.floor(Number.MAX_SAFE_INTEGER / MILLI_PER_TOKEN);
+
 /**
  * @typedef {object} RateLimitDecision
  * @property {boolean} allowed whether the request may proceed
@@ -25,8 +28,10 @@ const MILLI_PER_TOKEN = 1000;
  */
 
 function checkLimits(capacity, refillPerSecond) {
-  if (!Number.isSafeInteger(capacity) || capacity < 1 || !Number.isSafeInteger(refillPerSecond) || refillPerSecond < 1) {
-    throw new RangeError('capacity and refillPerSecond must be integers >= 1');
+  for (const limit of [capacity, refillPerSecond]) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
+      throw new RangeError(`capacity and refillPerSecond must be integers from 1 to ${MAX_LIMIT}`);
+    }
   }
 }
 

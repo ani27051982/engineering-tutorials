@@ -59,6 +59,9 @@ view.listCategory('kitchen'); // [{ sku: 'p1', name: 'Mug', priceCents: 1200, in
 - Projecting from the start every time without a checkpoint, so events apply twice.
 - Validating in the projector: an event that exists has already happened.
 - Treating the stale read right after a command as a bug.
+- Saving the view and its checkpoint in two steps when they live in a database.
+  A crash in between applies events twice or skips them; write both in one
+  transaction.
 
 ## How to run
 

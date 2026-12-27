@@ -247,6 +247,15 @@ parse_key_value_line <- function(service, line) {
         ch <- cps[[i]]
         if (ch == 34L) { i <- i + 1L; break }
         if (ch == 92L) {
+          if (i + 5L <= n && cps[[i + 1L]] == 117L) { # \uXXXX
+            hex <- intToUtf8(cps[(i + 2L):(i + 5L)])
+            if (!grepl("^[0-9A-Fa-f]{4}\\z", hex, perl = TRUE)) return(NULL)
+            code <- strtoi(hex, base = 16L)
+            if (code >= 0xD800 && code <= 0xDFFF) return(NULL) # half of a surrogate pair
+            out <- c(out, code)
+            i <- i + 6L
+            next
+          }
           if (i + 1L > n || !cps[[i + 1L]] %in% c(34L, 92L, 110L, 114L)) return(NULL)
           out <- c(out, switch(as.character(cps[[i + 1L]]), `110` = 10L, `114` = 13L, cps[[i + 1L]]))
           i <- i + 2L
@@ -281,16 +290,27 @@ parse_log_line <- function(service, line) {
   if (startsWith(line, "{")) parse_json_line(service, line) else parse_key_value_line(service, line)
 }
 
+#' The code points of a string; a byte that is not valid UTF-8 becomes "<ff>".
+#' @param text String.
+#' @return Integer vector.
+.logagg_codes <- function(text) utf8ToInt(iconv(text, "UTF-8", "UTF-8", sub = "byte"))
+
+#' Characters that end a line, or steer a terminal (ESC), for some reader of
+#' the log. U+2028 and U+2029 separate lines and paragraphs.
+#' @param cps Code points.
+#' @return Logical vector.
+.logagg_control <- function(cps) cps < 32L | (cps >= 127L & cps <= 159L) | cps %in% c(0x2028L, 0x2029L)
+
 #' Quote a string as JSON.
 #'
 #' @param text String.
 #' @return The quoted, escaped string.
 .logagg_json_string <- function(text) {
-  cps <- utf8ToInt(text)
+  cps <- .logagg_codes(text)
   pieces <- vapply(cps, function(ch) {
     switch(as.character(ch),
            `34` = "\\\"", `92` = "\\\\", `10` = "\\n", `13` = "\\r", `9` = "\\t",
-           if (ch < 32L) sprintf("\\u%04x", ch) else intToUtf8(ch))
+           if (.logagg_control(ch)) sprintf("\\u%04x", ch) else intToUtf8(ch))
   }, character(1))
   paste0("\"", paste(pieces, collapse = ""), "\"")
 }
@@ -300,10 +320,14 @@ parse_log_line <- function(service, line) {
 #' @param text String.
 #' @return The value as written.
 .logagg_kv_value <- function(text) {
-  if (nzchar(text) && !grepl("[ \"=\\\\\n\r\t]", text, perl = TRUE)) return(text)
-  escaped <- gsub("\n", "\\n", gsub("\"", "\\\"", gsub("\\", "\\\\", text, fixed = TRUE), fixed = TRUE),
-                  fixed = TRUE)
-  paste0("\"", gsub("\r", "\\r", escaped, fixed = TRUE), "\"")
+  cps <- .logagg_codes(text)
+  if (length(cps) > 0 && !any(cps %in% c(32L, 34L, 61L, 92L)) && !any(.logagg_control(cps))) return(text)
+  pieces <- vapply(cps, function(ch) {
+    switch(as.character(ch),
+           `34` = "\\\"", `92` = "\\\\", `10` = "\\n", `13` = "\\r", `9` = "\t",
+           if (.logagg_control(ch)) sprintf("\\u%04x", ch) else intToUtf8(ch))
+  }, character(1))
+  paste0("\"", paste(pieces, collapse = ""), "\"")
 }
 
 #' Fields sorted by key in byte order (not the locale's).

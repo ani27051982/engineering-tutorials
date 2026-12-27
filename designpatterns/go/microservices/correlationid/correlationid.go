@@ -34,6 +34,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode"
 )
 
 // CorrelationHeader carries the id between services.
@@ -149,7 +150,7 @@ func jsonString(text string) string {
 			b.WriteString(`\r`)
 		case r == '\t':
 			b.WriteString(`\t`)
-		case r < 0x20:
+		case isControl(r):
 			fmt.Fprintf(&b, `\u%04x`, r)
 		default:
 			b.WriteRune(r)
@@ -160,11 +161,35 @@ func jsonString(text string) string {
 }
 
 func kvValue(text string) string {
-	if text != "" && !strings.ContainsAny(text, " \"=\\\n\r\t") {
+	quote := text == ""
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range text {
+		quote = quote || strings.ContainsRune(` "=\`, r) || isControl(r)
+		switch {
+		case r == '"' || r == '\\':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case r == '\n':
+			b.WriteString(`\n`)
+		case r == '\r':
+			b.WriteString(`\r`)
+		case r != '\t' && isControl(r):
+			fmt.Fprintf(&b, `\u%04x`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	if !quote {
 		return text
 	}
-	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`).Replace(text) + `"`
+	b.WriteByte('"')
+	return b.String()
 }
+
+// isControl reports characters that end a line, or steer a terminal (ESC), for
+// some reader of the log. U+2028 and U+2029 separate lines and paragraphs.
+func isControl(r rune) bool { return unicode.IsControl(r) || r == '\u2028' || r == '\u2029' }
 
 // FormatLogLine writes one line in format: ts, level, msg, then the fields
 // sorted by key (the layout of the logaggregation lesson).

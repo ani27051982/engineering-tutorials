@@ -239,10 +239,21 @@ impl Bulkhead {
         self.next_internal_id += 1;
         let id = format!("\0execute-{}", self.next_internal_id);
         self.active.push(id.clone());
-        let result = operation();
-        self.release(&id)
-            .expect("the execute slot is active until released here");
-        Ok(result)
+        let _slot = Slot { bulkhead: self, id }; // released on return, and when `operation` panics
+        Ok(operation())
+    }
+}
+
+/// The slot of one running `execute` call; dropping it gives the slot back.
+struct Slot<'a> {
+    bulkhead: &'a mut Bulkhead,
+    id: String,
+}
+
+impl Drop for Slot<'_> {
+    fn drop(&mut self) {
+        // Cannot fail: only this guard knows the id, and it releases once.
+        let _ = self.bulkhead.release(&self.id);
     }
 }
 

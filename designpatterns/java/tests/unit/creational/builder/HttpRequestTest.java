@@ -86,4 +86,11 @@ class HttpRequestTest {
         assertEquals(Map.of("A", "1"), first.headers());
         assertThrows(UnsupportedOperationException.class, () -> first.headers().put("C", "3"));
     }
+
+    @Test
+    void headerNamesIgnoreCaseSoTheLastValueWins() {
+        HttpRequest req = HttpRequest.builder().url("https://x.test")
+                .header("accept", "text/html").header("X-Id", "1").header("Accept", "application/json").build();
+        assertEquals(Map.of("Accept", "application/json", "X-Id", "1"), req.headers());
+    }
 }

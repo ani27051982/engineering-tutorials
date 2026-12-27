@@ -36,7 +36,7 @@ Per-field checks (method name, timeout > 0) run in the setters so the error poin
 |---|---|
 | `HttpRequest.builder()` | new builder, GET, 30 s timeout |
 | `method(String)` | GET, HEAD, POST, PUT, PATCH, DELETE (any case) |
-| `url(String)`, `header(name, value)`, `queryParam(name, value)`, `body(String)`, `timeout(Duration)` | setters, chainable |
+| `url(String)`, `header(name, value)`, `queryParam(name, value)`, `body(String)`, `timeout(Duration)` | setters, chainable; header names ignore case, last write wins |
 | `build()` | missing/non-http URL or body on GET/HEAD: `IllegalStateException` |
 | `method()`, `url()`, `headers()`, `queryParams()`, `body()`, `timeout()`, `fullUrl()` | getters; `fullUrl()` URL-encodes the query |
 

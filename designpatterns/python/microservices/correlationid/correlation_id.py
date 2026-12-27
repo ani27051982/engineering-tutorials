@@ -37,6 +37,8 @@ CORRELATION_HEADER = "X-Correlation-ID"
 
 _VALID_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 _LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
+# Characters that end a line, or steer a terminal (ESC), for some reader of the log.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 def is_valid_correlation_id(value: str | None) -> bool:
@@ -109,7 +111,7 @@ def _json_string(text: str) -> str:
             out.append("\\r")
         elif ch == "\t":
             out.append("\\t")
-        elif ord(ch) < 0x20:
+        elif _CONTROL.match(ch):
             out.append(f"\\u{ord(ch):04x}")
         else:
             out.append(ch)
@@ -117,10 +119,10 @@ def _json_string(text: str) -> str:
 
 
 def _kv_value(text: str) -> str:
-    if text and not any(c in text for c in ' "=\\\n\r\t'):
+    if text and not any(c in text for c in ' "=\\') and not _CONTROL.search(text):
         return text
     escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return '"' + escaped + '"'
+    return '"' + _CONTROL.sub(lambda m: "\t" if m.group() == "\t" else f"\\u{ord(m.group()):04x}", escaped) + '"'
 
 
 def format_log_line(fmt: str, ts: int, level: str, message: str, fields: Mapping[str, str]) -> str:

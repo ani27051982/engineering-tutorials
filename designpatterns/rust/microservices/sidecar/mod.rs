@@ -70,16 +70,21 @@ pub struct RouteMetrics {
     pub errors: u64,
 }
 
-/// Writes spaces and control characters as `%XX`. The caller chooses the path;
-/// written raw, `"/x\nreq-9 GET /admin -> 200"` would add a line to the log
-/// that no request ever made.
+/// Writes spaces, control characters and the Unicode line separators as `%XX`.
+/// The caller chooses the path; written raw, `"/x\nreq-9 GET /admin -> 200"`
+/// would add a line to the log that no request ever made.
 fn log_safe(text: &str) -> String {
-    text.chars()
-        .map(|c| match c {
-            '\0'..=' ' | '\x7f' => format!("%{:02X}", c as u32),
-            _ => c.to_string(),
-        })
-        .collect()
+    let mut safe = String::new();
+    for c in text.chars() {
+        if c == ' ' || c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+            for byte in c.to_string().bytes() {
+                safe.push_str(&format!("%{byte:02X}"));
+            }
+        } else {
+            safe.push(c);
+        }
+    }
+    safe
 }
 
 /// A proxy that adds auth, request ids, one GET retry and metrics to an app.

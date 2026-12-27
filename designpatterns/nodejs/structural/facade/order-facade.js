@@ -111,8 +111,9 @@ export class PaymentService {
    * @throws {PaymentDeclinedError}
    */
   charge(customerId, amountCents) {
-    if (!Number.isInteger(amountCents) || amountCents < 0) {
-      throw new RangeError(`amountCents must be a non-negative integer, got ${amountCents}`);
+    // Safe, not just integer: above 2^53 a number skips single cents.
+    if (!Number.isSafeInteger(amountCents) || amountCents < 0) {
+      throw new RangeError(`amountCents must be a non-negative safe integer, got ${amountCents}`);
     }
     if (this.#declined.has(customerId)) {
       throw new PaymentDeclinedError(customerId);
@@ -204,7 +205,9 @@ export class OrderFacade {
   /**
    * Reserve stock, charge, ship. If a later step fails, earlier steps are
    * undone (stock released, payment refunded) before the error is thrown,
-   * so the system never ends up "charged but not shipped".
+   * so an order is not left "charged but not shipped". If the refund fails as
+   * well, the cause is an `AggregateError` with both errors: somebody has to
+   * repeat that refund.
    * @param {OrderRequest} request
    * @returns {OrderReceipt}
    * @throws {OrderFailedError} with the subsystem error as `cause`
@@ -229,10 +232,16 @@ export class OrderFacade {
     try {
       trackingId = this.shipping.ship(address, sku, quantity);
     } catch (err) {
-      // Undo in reverse order of the steps that succeeded.
-      this.payment.refund(paymentId);
+      // Undo in reverse order of the steps that succeeded. A refund can fail
+      // too; the stock must come back even then.
+      let cause = err;
+      try {
+        this.payment.refund(paymentId);
+      } catch (refundError) {
+        cause = new AggregateError([err, refundError], 'shipping failed, and the refund after it too');
+      }
       this.inventory.release(sku, quantity);
-      throw new OrderFailedError('shipping failed', err);
+      throw new OrderFailedError('shipping failed', cause);
     }
 
     return { orderId: `ord-${this.#nextOrder++}`, totalCents, paymentId, trackingId };

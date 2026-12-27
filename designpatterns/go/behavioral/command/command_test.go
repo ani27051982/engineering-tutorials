@@ -102,3 +102,54 @@ func TestFailedCommandIsNotRecorded(t *testing.T) {
 		t.Fatal("unexpected stack state after undo")
 	}
 }
+
+func TestUndoOfADeleteRestoresTheExactBytes(t *testing.T) {
+	// Converting to []rune and back turns an invalid byte into U+FFFD (3 bytes).
+	e := command.NewEditor()
+	e.Append("a\xffb")
+	e.Append("c")
+	e.Delete(1)
+	e.Undo()
+	if e.Text() != "a\xffbc" {
+		t.Fatalf("text = %q", e.Text())
+	}
+	e.Delete(3)
+	if e.Text() != "a" {
+		t.Fatalf("Delete(3) left %q", e.Text())
+	}
+	e.Undo()
+	e.Undo()
+	if e.Text() != "a\xffb" {
+		t.Fatalf("after undo of the append: %q", e.Text())
+	}
+}
+
+// flaky fails whenever err is set.
+type flaky struct{ err error }
+
+func (f *flaky) Execute() error { return f.err }
+func (f *flaky) Undo() error    { return f.err }
+
+func TestFailedUndoOrRedoKeepsTheCommandInTheHistory(t *testing.T) {
+	var h command.History
+	c, broken := &flaky{}, errors.New("disk full")
+	h.Execute(c)
+
+	c.err = broken
+	if err := h.Undo(); !errors.Is(err, broken) || !h.CanUndo() || h.CanRedo() {
+		t.Fatalf("failed undo: err %v, CanUndo %v, CanRedo %v", err, h.CanUndo(), h.CanRedo())
+	}
+	c.err = nil
+	if err := h.Undo(); err != nil || h.CanUndo() {
+		t.Fatalf("repeated undo: err %v, CanUndo %v", err, h.CanUndo())
+	}
+
+	c.err = broken
+	if err := h.Redo(); !errors.Is(err, broken) || h.CanUndo() || !h.CanRedo() {
+		t.Fatalf("failed redo: err %v, CanUndo %v, CanRedo %v", err, h.CanUndo(), h.CanRedo())
+	}
+	c.err = nil
+	if err := h.Redo(); err != nil || !h.CanUndo() {
+		t.Fatalf("repeated redo: err %v, CanUndo %v", err, h.CanUndo())
+	}
+}

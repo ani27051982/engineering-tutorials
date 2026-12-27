@@ -105,3 +105,7 @@ long infos = logs.countByLevel().get(LogLevel.INFO); // 1
 - Inclusive `to_ts`: two adjacent windows then count the boundary line twice.
 - Writing values unquoted in `key=value` lines when they contain spaces or
   `=`, so the parser reads them as extra keys.
+- Escaping only `\n`. A carriage return, U+2028 or a terminal escape (ESC) in a
+  value can still fake or hide a line for some readers of the log. The
+  formatters here write every control character as an escape, tab excepted in
+  `key=value` lines.

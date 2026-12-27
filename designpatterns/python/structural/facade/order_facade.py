@@ -156,6 +156,8 @@ class OrderFacade:
             KeyError: if ``sku`` has no price.
             OrderError: (a subclass) from whichever subsystem failed. Any other
                 error a subsystem raises is undone and re-raised the same way.
+                If the refund itself fails, its error is raised instead (with
+                the first one as ``__context__``): the card is still charged.
         """
         if sku not in self._prices:
             raise KeyError(f"no price for {sku!r}")
@@ -170,8 +172,10 @@ class OrderFacade:
         try:
             tracking = self.shipping.ship(address)
         except Exception:  # any failure, not only an OrderError, must be undone
-            self.payments.refund(payment_id)
-            self.inventory.release(sku, quantity)
+            try:
+                self.payments.refund(payment_id)
+            finally:  # a refund can fail too; the stock must come back even then
+                self.inventory.release(sku, quantity)
             raise
 
         order_id = f"ord-{self._next_order}"

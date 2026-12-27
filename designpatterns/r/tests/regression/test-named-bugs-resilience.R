@@ -113,12 +113,14 @@ test_that("bug: the reset timeout ran from the start of a slow failing call, not
   expect_equal(b$call(function() "ok"), "ok")
 })
 
-test_that("bug: a check that returns nothing must be DOWN, not break the readiness endpoint", {
-  h <- HealthChecker$new(function() 0, 1000)
-  h$register("db", TRUE, function() NULL)
-  report <- h$readiness()
-  expect_equal(c(report$status, report$http_status), c("DOWN", "503"))
-  expect_equal(report$components$db$details, "check returned nothing")
+test_that("bug: a check that returns NULL or TRUE must be DOWN, not break the readiness endpoint", {
+  for (answer in list(NULL, TRUE)) {
+    h <- HealthChecker$new(function() 0, 1000)
+    h$register("db", TRUE, function() answer)
+    report <- h$readiness()
+    expect_equal(c(report$status, report$http_status), c("DOWN", "503"))
+    expect_equal(report$components$db$details, "check returned nothing")
+  }
 })
 
 test_that("bug: bulkhead names and health components must sort by bytes, not by the locale's collation", {
@@ -135,4 +137,12 @@ test_that("bug: bulkhead names and health components must sort by bytes, not by 
 
 test_that("bug: retry without a base delay waited NaN ms once multiplier^i reached Inf", {
   expect_equal(backoff_delay_ms(retry_policy(2000, 0, 2, 1000), 2000), 0)
+})
+
+test_that("bug: a limit above 2^53 milli-tokens was accepted and then counted inexactly", {
+  expect_error(RateLimiter$new(2^53, 1), "and <=")
+  limiter <- RateLimiter$new(1, 1)
+  expect_error(limiter$set_override("k", 1, RATE_LIMITER_MAX_LIMIT + 1), "and <=")
+  limiter$set_override("k", RATE_LIMITER_MAX_LIMIT, RATE_LIMITER_MAX_LIMIT)
+  expect_equal(limiter$try_acquire("k")$remaining, RATE_LIMITER_MAX_LIMIT - 1)
 })

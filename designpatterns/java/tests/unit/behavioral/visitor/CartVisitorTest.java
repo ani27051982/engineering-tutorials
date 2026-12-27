@@ -135,4 +135,12 @@ class CartVisitorTest {
         assertInstanceOf(Food.class, CartItems.create("food", "Tea", 300, 100));
         assertEquals(new Book("Dune", 1999, 400), CartItems.create("book", "Dune", 1999, 400));
     }
+
+    @Test
+    void taxOnTheLargestPriceDoesNotOverflow() {
+        // price * 18 would wrap around to a wrong, possibly negative tax.
+        TaxVisitor tax = new TaxVisitor();
+        new Electronics("Yacht", Long.MAX_VALUE, 0).accept(tax);
+        assertEquals(List.of(1_660_206_966_633_859_645L), tax.perItemCents());
+    }
 }

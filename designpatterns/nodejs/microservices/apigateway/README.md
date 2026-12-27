@@ -58,6 +58,8 @@ await gateway.handle({ path: '/users/42' }); // { status: 200, headers: { 'x-req
 - `path.startsWith(prefix)` without the segment check.
 - Picking the first matching route instead of the longest.
 - Turning every backend failure into 500 instead of 502/503.
+- Returning backend error messages to clients. The answer names only the
+  service; the detail belongs in the logs.
 
 ## How to run
 

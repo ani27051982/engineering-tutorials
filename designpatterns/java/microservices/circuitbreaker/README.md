@@ -62,3 +62,6 @@ try {
 - Not resetting `openedAt` when the half-open trial fails (the next call goes straight through again).
 - Counting total instead of consecutive failures.
 - Retrying `CircuitOpenException` (pointless and noisy).
+- Protecting a call that has no timeout. A trial that never returns keeps the
+  breaker half open and every other caller rejected, so give the call a
+  [timeout](../timeout/README.md).

@@ -88,6 +88,8 @@ bg.rollback();                                          // 'blue': instant, v1 n
   atomic.
 - Database migrations that the old version cannot run against, which turns
   the instant rollback into an outage.
+- A health check without a [timeout](../timeout/README.md) of its own: until it
+  answers, deploy, abort and rollback are refused too.
 
 ## How to run
 

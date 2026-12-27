@@ -62,7 +62,7 @@ Time comes from an injected clock. Behaviour matches
 
 | Item | Meaning |
 |---|---|
-| `RateLimiter::new(capacity, refill_per_second, clock)?` | any `Clock` (`ManualClock` re-exported from the circuit breaker lesson); `RateLimitError::InvalidLimits` for 0 |
+| `RateLimiter::new(capacity, refill_per_second, clock)?` | any `Clock` (`ManualClock` re-exported from the circuit breaker lesson); `RateLimitError::InvalidLimits` for 0 or above `MAX_LIMIT` |
 | `try_acquire(key) -> Result<RateLimitDecision, _>` | `{ allowed, retry_after_ms, remaining }`; `RateLimitError::EmptyKey` |
 | `set_override(key, capacity, refill_per_second)` | per-key limits (settle old rate, then clamp) |
 | `limits_for(key) -> (u64, u64)` | limits in force for the key |

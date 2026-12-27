@@ -62,7 +62,7 @@ Time comes from an injected clock. Behaviour matches
 
 | Member | Meaning |
 |---|---|
-| `RateLimiter$new(capacity, refill_per_second, clock = function() 0)` | `clock()` returns ms; `stop()` if either limit `< 1` |
+| `RateLimiter$new(capacity, refill_per_second, clock = function() 0)` | `clock()` returns ms; `stop()` if either limit `< 1` or above `RATE_LIMITER_MAX_LIMIT` |
 | `$try_acquire(api_key)` | `list(allowed, retry_after_ms, remaining)`; empty key `stop()`s |
 | `$set_override(api_key, capacity, refill_per_second)` | per-key limits (settle old rate, then clamp) |
 | `$limits(api_key)` | `list(capacity, refill_per_second)` in force for the key |

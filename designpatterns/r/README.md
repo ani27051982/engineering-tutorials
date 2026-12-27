@@ -63,7 +63,7 @@ make test               # all three
 ```
 
 or directly `Rscript run_tests.R unit`. Each run prints a summary such as
-`[unit] 401 tests, 1354 expectations, 0 failed, 0 errored, 0 skipped, 0 warnings` and exits non-zero
+`[unit] 405 tests, 1375 expectations, 0 failed, 0 errored, 0 skipped, 0 warnings` and exits non-zero
 on any failure, error or warning, so `make` stops.
 
 To play with the code interactively:

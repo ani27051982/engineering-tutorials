@@ -75,6 +75,7 @@ func TestValidationErrors(t *testing.T) {
 		{"missing url", builder.NewRequest(), builder.ErrMissingURL},
 		{"relative url", builder.NewRequest().URL("/users"), builder.ErrInvalidURL},
 		{"body on GET", builder.NewRequest().URL("http://x.io").Body("x"), builder.ErrBodyNotAllowed},
+		{"body on HEAD", builder.NewRequest().Method("HEAD").URL("http://x.io").Body("x"), builder.ErrBodyNotAllowed},
 		{"bad method", builder.NewRequest().URL("http://x.io").Method("BREW"), builder.ErrInvalidMethod},
 		{"zero timeout", builder.NewRequest().URL("http://x.io").Timeout(0), builder.ErrInvalidTimeout},
 		{"empty header", builder.NewRequest().URL("http://x.io").Header(" ", "v"), builder.ErrEmptyHeaderName},

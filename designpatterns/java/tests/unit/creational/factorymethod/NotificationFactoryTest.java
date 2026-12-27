@@ -86,4 +86,11 @@ class NotificationFactoryTest {
         assertEquals("[SLACK] to #ops: up", factory.create("Slack").send("#ops", "up"));
         assertEquals(List.of("email", "sms", "push", "slack"), factory.channels());
     }
+
+    @Test
+    void longSmsIsNotCutInsideAnEmoji() {
+        // An emoji is two chars in Java; half of one is not a character and arrives as "?".
+        String sent = factory.create("sms").send("+1", "x".repeat(156) + "\uD83D\uDE00" + "x".repeat(50));
+        assertEquals("[SMS] to +1: " + "x".repeat(156) + "...", sent);
+    }
 }

@@ -25,7 +25,7 @@ frozen `HttpRequest`.
 | Member | Meaning |
 |---|---|
 | `HttpRequestBuilder()` | Starts with method `GET`, no URL, timeout `DEFAULT_TIMEOUT_MS` (30 000) |
-| `.method(m)` `.url(u)` `.header(k, v)` `.query_param(k, v)` `.body(b)` `.timeout_ms(ms)` | Setters; each returns the builder |
+| `.method(m)` `.url(u)` `.header(k, v)` `.query_param(k, v)` `.body(b)` `.timeout_ms(ms)` | Setters; each returns the builder. Header names ignore case, last write wins |
 | `.build()` | Returns `HttpRequest`, or raises `RequestBuildError` (a `ValueError`) |
 | `HttpRequest.full_url()` | URL plus URL-encoded query string |
 

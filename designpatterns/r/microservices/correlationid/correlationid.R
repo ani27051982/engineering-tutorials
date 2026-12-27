@@ -96,14 +96,25 @@ with_header <- function(headers, name, value) {
   headers
 }
 
+#' The code points of a string; a byte that is not valid UTF-8 becomes "<ff>".
+#' @param text String.
+#' @return Integer vector.
+.cid_codes <- function(text) utf8ToInt(iconv(text, "UTF-8", "UTF-8", sub = "byte"))
+
+#' Characters that end a line, or steer a terminal (ESC), for some reader of
+#' the log. U+2028 and U+2029 separate lines and paragraphs.
+#' @param cps Code points.
+#' @return Logical vector.
+.cid_control <- function(cps) cps < 32L | (cps >= 127L & cps <= 159L) | cps %in% c(0x2028L, 0x2029L)
+
 #' Quote a string as JSON (the logaggregation layout).
 #' @param text String.
 #' @return Quoted string.
 .cid_json_string <- function(text) {
-  pieces <- vapply(utf8ToInt(text), function(ch) {
+  pieces <- vapply(.cid_codes(text), function(ch) {
     switch(as.character(ch),
            `34` = "\\\"", `92` = "\\\\", `10` = "\\n", `13` = "\\r", `9` = "\\t",
-           if (ch < 32L) sprintf("\\u%04x", ch) else intToUtf8(ch))
+           if (.cid_control(ch)) sprintf("\\u%04x", ch) else intToUtf8(ch))
   }, character(1))
   paste0("\"", paste(pieces, collapse = ""), "\"")
 }
@@ -112,10 +123,14 @@ with_header <- function(headers, name, value) {
 #' @param text String.
 #' @return The value as written.
 .cid_kv_value <- function(text) {
-  if (nzchar(text) && !grepl("[ \"=\\\\\n\r\t]", text, perl = TRUE)) return(text)
-  escaped <- gsub("\n", "\\n", gsub("\"", "\\\"", gsub("\\", "\\\\", text, fixed = TRUE), fixed = TRUE),
-                  fixed = TRUE)
-  paste0("\"", gsub("\r", "\\r", escaped, fixed = TRUE), "\"")
+  cps <- .cid_codes(text)
+  if (length(cps) > 0 && !any(cps %in% c(32L, 34L, 61L, 92L)) && !any(.cid_control(cps))) return(text)
+  pieces <- vapply(cps, function(ch) {
+    switch(as.character(ch),
+           `34` = "\\\"", `92` = "\\\\", `10` = "\\n", `13` = "\\r", `9` = "\t",
+           if (.cid_control(ch)) sprintf("\\u%04x", ch) else intToUtf8(ch))
+  }, character(1))
+  paste0("\"", paste(pieces, collapse = ""), "\"")
 }
 
 #' One log line: ts, level, msg, then the fields sorted by key (the layout of

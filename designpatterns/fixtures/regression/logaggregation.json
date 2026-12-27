@@ -146,6 +146,74 @@
       "service": "payments",
       "line": "ts=1 level=INFO msg=\"a\\tb\"",
       "expected": null
+    },
+    {
+      "name": "unicode escapes are decoded",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\u001bb\\u2028c\\u00E9\"",
+      "expected": {
+        "ts": 1,
+        "service": "payments",
+        "level": "INFO",
+        "message": "a\u001bb\u2028c\u00e9",
+        "fields": {}
+      }
+    },
+    {
+      "name": "short unicode escape is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\u001\"",
+      "expected": null
+    },
+    {
+      "name": "unicode escape with a sign is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\u+01b\"",
+      "expected": null
+    },
+    {
+      "name": "every JSON escape is decoded",
+      "service": "orders",
+      "line": "{\"ts\":1,\"level\":\"INFO\",\"msg\":\"\\b\\f\\n\\r\\t\\/\\\\\\\"\\u00e9\"}",
+      "expected": {
+        "ts": 1,
+        "service": "orders",
+        "level": "INFO",
+        "message": "\b\f\n\r\t/\\\"\u00e9",
+        "fields": {}
+      }
+    },
+    {
+      "name": "unknown JSON escape is dropped",
+      "service": "orders",
+      "line": "{\"ts\":1,\"level\":\"INFO\",\"msg\":\"\\q\"}",
+      "expected": null
+    },
+    {
+      "name": "a false field becomes text",
+      "service": "orders",
+      "line": "{\"ts\":1,\"level\":\"INFO\",\"msg\":\"x\",\"cached\":false}",
+      "expected": {
+        "ts": 1,
+        "service": "orders",
+        "level": "INFO",
+        "message": "x",
+        "fields": {
+          "cached": "false"
+        }
+      }
+    },
+    {
+      "name": "line that ends inside a unicode escape is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\u00",
+      "expected": null
+    },
+    {
+      "name": "surrogate escape is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"\\ud83d\"",
+      "expected": null
     }
   ],
   "format": [
@@ -206,6 +274,18 @@
       },
       "json": "{\"ts\":1003,\"level\":\"WARN\",\"msg\":\"bad\\rts=1 level=INFO\",\"note\":\"x\\r\",\"tab\":\"y\\t\"}",
       "kv": "ts=1003 level=WARN msg=\"bad\\rts=1 level=INFO\" note=\"x\\r\" tab=\"y\t\""
+    },
+    {
+      "name": "no other line break or terminal control gets through",
+      "ts": 1004,
+      "level": "WARN",
+      "message": "a\u000bb\fc\u001b[2Kd\u007fe\u0085f\u009bg\u2028h\u2029i",
+      "fields": {
+        "bare": "\u001b[2K",
+        "tab": "x\t\u0001"
+      },
+      "json": "{\"ts\":1004,\"level\":\"WARN\",\"msg\":\"a\\u000bb\\u000cc\\u001b[2Kd\\u007fe\\u0085f\\u009bg\\u2028h\\u2029i\",\"bare\":\"\\u001b[2K\",\"tab\":\"x\\t\\u0001\"}",
+      "kv": "ts=1004 level=WARN msg=\"a\\u000bb\\u000cc\\u001b[2Kd\\u007fe\\u0085f\\u009bg\\u2028h\\u2029i\" bare=\"\\u001b[2K\" tab=\"x\t\\u0001\""
     }
   ],
   "cases": [

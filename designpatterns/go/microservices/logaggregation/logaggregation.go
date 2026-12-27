@@ -30,6 +30,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode"
+	"unicode/utf16"
 )
 
 // LogLevel is a severity; the order of the constants is the order of
@@ -163,7 +165,7 @@ func ParseJSONLine(service, line string) (LogRecord, bool) {
 
 // ParseKeyValueLine parses key=value tokens separated by spaces. A value is
 // bare (up to the next space, no '"') or double-quoted with the escapes \",
-// \\, \n and \r. It reports false on any syntax error.
+// \\, \n, \r and \uXXXX. It reports false on any syntax error.
 func ParseKeyValueLine(service, line string) (LogRecord, bool) {
 	values := map[string]string{}
 	i, n := 0, len(line) // byte indices: every delimiter is ASCII, so UTF-8 is safe
@@ -205,6 +207,16 @@ func ParseKeyValueLine(service, line string) (LogRecord, bool) {
 						b.WriteByte('\n')
 					case 'r':
 						b.WriteByte('\r')
+					case 'u':
+						if i+6 > n {
+							return LogRecord{}, false
+						}
+						code, err := strconv.ParseUint(line[i+2:i+6], 16, 32) // no sign, no "_"
+						if err != nil || utf16.IsSurrogate(rune(code)) {
+							return LogRecord{}, false
+						}
+						b.WriteRune(rune(code))
+						i += 4
 					default:
 						return LogRecord{}, false
 					}
@@ -262,7 +274,7 @@ func jsonString(text string) string {
 			b.WriteString(`\r`)
 		case r == '\t':
 			b.WriteString(`\t`)
-		case r < 0x20:
+		case isControl(r):
 			fmt.Fprintf(&b, `\u%04x`, r)
 		default:
 			b.WriteRune(r)
@@ -274,12 +286,35 @@ func jsonString(text string) string {
 
 // kvValue quotes only when a bare value would be misread by the parser.
 func kvValue(text string) string {
-	if text != "" && !strings.ContainsAny(text, " \"=\\\n\r\t") {
+	quote := text == ""
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range text {
+		quote = quote || strings.ContainsRune(` "=\`, r) || isControl(r)
+		switch {
+		case r == '"' || r == '\\':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case r == '\n':
+			b.WriteString(`\n`)
+		case r == '\r':
+			b.WriteString(`\r`)
+		case r != '\t' && isControl(r):
+			fmt.Fprintf(&b, `\u%04x`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	if !quote {
 		return text
 	}
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`)
-	return `"` + r.Replace(text) + `"`
+	b.WriteByte('"')
+	return b.String()
 }
+
+// isControl reports characters that end a line, or steer a terminal (ESC), for
+// some reader of the log. U+2028 and U+2029 separate lines and paragraphs.
+func isControl(r rune) bool { return unicode.IsControl(r) || r == '\u2028' || r == '\u2029' }
 
 func sortedKeys(fields map[string]string) []string {
 	keys := make([]string, 0, len(fields))

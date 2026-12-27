@@ -6,6 +6,7 @@ package visitor_test
 
 import (
 	"errors"
+	"math"
 	"reflect"
 	"testing"
 
@@ -123,4 +124,14 @@ func TestCreateItemBuildsTheRightType(t *testing.T) {
 	if _, ok := it.(visitor.Food); !ok {
 		t.Fatalf("got %T", it)
 	}
+}
+
+func TestLargestPriceAndWeightDoNotOverflow(t *testing.T) {
+	// price * 18 would wrap around to a wrong, possibly negative tax.
+	tax, shipping := &visitor.TaxVisitor{}, &visitor.ShippingVisitor{}
+	yacht := must(visitor.NewElectronics("Yacht", math.MaxInt64, math.MaxInt64))
+	yacht.Accept(tax)
+	yacht.Accept(shipping)
+	eq(t, tax.PerItemCents(), []int64{1_660_206_966_633_859_645})
+	eq(t, shipping.PerItemCents(), []int64{922_337_203_685_478_099})
 }

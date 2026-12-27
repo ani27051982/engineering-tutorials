@@ -55,6 +55,8 @@ gw$handle(list(method = "GET", path = "/users/7"))$status   # 200
 * `startsWith(path, prefix)` alone: `/users` would capture `/usersx`.
 * Picking the first match instead of the longest.
 * Letting one crashing backend crash the gateway instead of answering 502.
+* Returning backend error messages to clients. The answer names only the
+  service; the detail belongs in the logs.
 
 ## How to run
 

@@ -208,3 +208,12 @@ def test_a_pattern_module_that_replaces_an_existing_fixture_is_refused(monkeypat
     _fake_module(monkeypatch, "designpatterns_gof1", extend)
     with pytest.raises(SystemExit, match=r"reference.designpatterns_gof1 changed existing fixture 'strategy'"):
         gen.build_designpatterns()
+
+
+def test_the_expression_parser_limits_tokens_and_nesting():
+    parse = importlib.import_module("reference.designpatterns_gof3").parse
+    parse("(" * 100 + "1" + ")" * 100)
+    parse("1" + "+1" * 499)  # 999 tokens
+    for source in ("(" * 101 + "1" + ")" * 101, "-" * 50 + "(" * 51 + "1" + ")" * 51, "1" + "+1" * 500):
+        with pytest.raises(ValueError, match="nested deeper than 100|more than 1000 tokens"):
+            parse(source)

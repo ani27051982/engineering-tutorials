@@ -59,8 +59,7 @@ public final class CircuitBreaker {
     /**
      * Runs the action through the breaker.
      *
-     * @param action the protected call; a thrown {@link RuntimeException} or {@link Error} counts as a
-     *     failure
+     * @param action the protected call; anything it throws counts as a failure
      * @param <T> result type
      * @return the action's result
      * @throws CircuitOpenException if the breaker is OPEN or a trial is running (the action did not run)
@@ -71,7 +70,7 @@ public final class CircuitBreaker {
         T result;
         try {
             result = action.get();
-        } catch (RuntimeException | Error e) { // an Error too: a trial must always end
+        } catch (Throwable e) { // also an Error or a sneaky checked exception: a trial must always end
             onFailure(callPeriod);
             throw e;
         }

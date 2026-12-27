@@ -59,6 +59,9 @@ if errors.Is(err, circuitbreaker.ErrOpen) { /* serve a fallback */ }
   through again).
 * Counting total failures instead of consecutive ones.
 * Calling `time.Now()` inside the breaker, which makes tests sleep.
+* Protecting a call that has no timeout. A trial that never returns keeps the
+  breaker half open and every other caller rejected, so give the call a
+  [timeout](../timeout/README.md).
 
 ## How to run
 

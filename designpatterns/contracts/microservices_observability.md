@@ -143,23 +143,27 @@ queries.
 * **key=value**: tokens are separated by one or more spaces. A token is
   `key=value`; the key matches `[A-Za-z_][A-Za-z0-9_.]*`. A value is either
   bare (every character up to the next space; it may not contain `"`; it may be
-  empty) or double-quoted with the escapes `\"`, `\\`, `\n` and `\r` (any other
-  escape, or a missing closing quote, drops the line; a quoted value must be
-  followed by a space or the end). `ts` must be 1 to 18 digits.
+  empty) or double-quoted with the escapes `\"`, `\\`, `\n`, `\r` and `\uXXXX`
+  (four hex digits, not a surrogate; any other escape, or a missing closing
+  quote, drops the line; a quoted value must be followed by a space or the
+  end). `ts` must be 1 to 18 digits.
 
 ### Formatting (used by emitters)
 
 * `parse(format(x)) == x`, as long as the field names match the key pattern
   above and are not reserved.
 * Both formats write `ts`, `level`, `msg`, then the fields sorted by key.
+* A **control character** is one of U+0000 to U+001F, U+007F to U+009F, U+2028
+  and U+2029. Written raw, some of them end a line for some reader of the log
+  (carriage return, vertical tab, U+0085, U+2028) and fake a second entry;
+  others (ESC, U+009B) let a value move the cursor or hide text in a terminal.
 * JSON: `{"ts":1000,"level":"INFO","msg":"order created","order_id":"42"}`; no
   spaces; every field value is a JSON string; escapes `"`→`\"`, `\`→`\\`,
-  newline `\n`, `\r`, `\t`, other control characters `\u00XX` (lower-case hex).
+  newline `\n`, `\r`, `\t`, other control characters `\uXXXX` (lower-case hex).
 * key=value: `ts=1000 level=INFO msg="order created" order_id=42`; a value is
-  quoted when it is empty or contains a space, `"`, `=`, `\`, a newline, a
-  carriage return or a tab; inside quotes `\` → `\\`, `"` → `\"`, newline →
-  `\n`, carriage return → `\r` (written raw, a carriage return can end a line
-  for the reader of the log and fake a second entry).
+  quoted when it is empty or contains a space, `"`, `=`, `\` or a control
+  character; inside quotes `\` → `\\`, `"` → `\"`, newline → `\n`, carriage
+  return → `\r`, tab as it is, other control characters → `\uXXXX`.
 
 ### Queries
 

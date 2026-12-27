@@ -118,8 +118,7 @@ an expression tree and evaluated against a variable context many times.
 **Tokens** (`tokenize(source)`): whitespace (space, tab, CR, LF) is skipped; a number is one or
 more ASCII digits (a literal above 2^53 − 1 = 9007199254740991 is an error; there are no
 decimals and no signed literals); an identifier is `[A-Za-z_][A-Za-z0-9_]*` (case sensitive); the
-operators are `+ - * / ( )`. Any other character is an error, and so is a source with more than
-1000 tokens. Token type: `Token(kind, text)`
+operators are `+ - * / ( )`. Any other character is an error. Token type: `Token(kind, text)`
 with kinds `NUMBER`, `IDENTIFIER`, `OPERATOR` (Java enum `TokenKind`, Go `TokenKind` constants,
 Rust enum `Token`, Python/Node/R strings `"number"`, `"identifier"`, `"operator"`).
 
@@ -139,8 +138,8 @@ levels of parentheses and unary minus.
 The two limits are there because the parser and the tree both recurse: without them a caller
 could send a rule of only `(` or `-` signs, or one long sum, and overflow the call stack. That
 ends the whole process in Go and Rust. The constants are `MAX_TOKENS` and `MAX_NESTING`
-(`Parser.MAX_TOKENS`, `Parser.MAX_NESTING` in Java, `MaxTokens`, `MaxNesting` in Go). They are
-not in the fixtures.
+(`Parser.MAX_TOKENS`, `Parser.MAX_NESTING` in Java, `MaxTokens`, `MaxNesting` in Go). The parser
+checks both; `tokenize` alone has no limit. They are not in the fixtures.
 
 **Expression tree** (interface `Expression` with `evaluate(context)` and `to_string()`):
 `Number(value)`, `Variable(name)`, `Negate(operand)`, `Add`, `Subtract`, `Multiply`, `Divide`

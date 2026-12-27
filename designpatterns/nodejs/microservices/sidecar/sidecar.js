@@ -61,10 +61,10 @@ function header(headers, name) {
  * The caller chooses the path. Written raw, "/x\nreq-9 GET /admin -> 200"
  * would add a line to the log that no request ever made.
  * @param {string} text
- * @returns {string} text with spaces and control characters as %XX
+ * @returns {string} text with spaces, control characters and line separators as %XX
  */
 function logSafe(text) {
-  return text.replace(/[\x00-\x20\x7f]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+  return text.replace(/[\x00-\x20\x7f-\x9f\u2028\u2029]/g, encodeURIComponent);
 }
 
 /** A proxy that adds auth, request ids, one GET retry and metrics to an app. */

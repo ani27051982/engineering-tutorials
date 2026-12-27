@@ -1,5 +1,6 @@
 package microservices.sidecar;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -147,7 +148,13 @@ public final class Sidecar implements ServiceHandler {
         // to the log that no request ever made.
         StringBuilder safe = new StringBuilder();
         for (char c : text.toCharArray()) {
-            safe.append(c <= ' ' || c == 0x7f ? String.format("%%%02X", (int) c) : String.valueOf(c));
+            if (c == ' ' || Character.isISOControl(c) || c == 0x2028 || c == 0x2029) { // the last two also end a line
+                for (byte b : String.valueOf(c).getBytes(StandardCharsets.UTF_8)) {
+                    safe.append(String.format("%%%02X", b));
+                }
+            } else {
+                safe.append(c);
+            }
         }
         return safe.toString();
     }

@@ -34,7 +34,7 @@ Orchestration (this lesson) uses a central coordinator; choreography lets servic
 | Member | Meaning |
 |---|---|
 | `SagaStep` | `name()`, `execute()`, `compensate()`; `SagaStep.of(name, action, compensation)` |
-| `SagaOrchestrator(steps).run()` | returns `SagaResult(status, log)` |
+| `SagaOrchestrator(steps).run()` | returns `SagaResult(status, log, error)`; `error` is what the failed step threw, `null` when completed |
 | `SagaStatus` | `COMPLETED`, `COMPENSATED`, `COMPENSATION_FAILED` |
 
 ## Usage

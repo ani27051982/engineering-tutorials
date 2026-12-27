@@ -35,7 +35,7 @@ public final class SagaOrchestrator {
     /**
      * Executes the saga.
      *
-     * @return status and log
+     * @return status, log and the failed step's exception, if any
      */
     public SagaResult run() {
         List<String> log = new ArrayList<>();
@@ -45,15 +45,15 @@ public final class SagaOrchestrator {
                 step.execute();
             } catch (RuntimeException e) {
                 log.add("fail:" + step.name());
-                return compensate(completed, log);
+                return compensate(completed, log, e);
             }
             log.add("do:" + step.name());
             completed.push(step);
         }
-        return new SagaResult(SagaStatus.COMPLETED, log);
+        return new SagaResult(SagaStatus.COMPLETED, log, null);
     }
 
-    private static SagaResult compensate(Deque<SagaStep> completed, List<String> log) {
+    private static SagaResult compensate(Deque<SagaStep> completed, List<String> log, RuntimeException error) {
         boolean allUndone = true;
         while (!completed.isEmpty()) {
             SagaStep step = completed.pop();
@@ -65,7 +65,7 @@ public final class SagaOrchestrator {
                 allUndone = false;
             }
         }
-        return new SagaResult(allUndone ? SagaStatus.COMPENSATED : SagaStatus.COMPENSATION_FAILED, log);
+        return new SagaResult(allUndone ? SagaStatus.COMPENSATED : SagaStatus.COMPENSATION_FAILED, log, error);
     }
 
     /**

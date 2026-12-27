@@ -119,6 +119,16 @@ public final class LogLines {
                         break;
                     }
                     if (c == '\\') {
+                        if (line.startsWith("\\u", i) && i + 6 <= n
+                                && line.substring(i + 2, i + 6).matches("[0-9a-fA-F]{4}")) {
+                            char decoded = (char) Integer.parseInt(line.substring(i + 2, i + 6), 16);
+                            if (Character.isSurrogate(decoded)) {
+                                return Optional.empty(); // half of a pair is not a character
+                            }
+                            value.append(decoded);
+                            i += 6;
+                            continue;
+                        }
                         if (i + 1 >= n || "\"\\nr".indexOf(line.charAt(i + 1)) < 0) {
                             return Optional.empty();
                         }
@@ -213,7 +223,7 @@ public final class LogLines {
                 case '\r' -> out.append("\\r");
                 case '\t' -> out.append("\\t");
                 default -> {
-                    if (c < 0x20) {
+                    if (isControl(c)) {
                         out.append("\\u%04x".formatted((int) c));
                     } else {
                         out.append(c);
@@ -226,15 +236,23 @@ public final class LogLines {
 
     static String kvValue(String text) {
         boolean needsQuotes = text.isEmpty();
+        StringBuilder out = new StringBuilder("\"");
         for (char c : text.toCharArray()) {
-            if (" \"=\\\n\r\t".indexOf(c) >= 0) {
-                needsQuotes = true;
+            needsQuotes |= " \"=\\".indexOf(c) >= 0 || isControl(c);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append(c);
+                default -> out.append(isControl(c) ? "\\u%04x".formatted((int) c) : String.valueOf(c));
             }
         }
-        if (!needsQuotes) {
-            return text;
-        }
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
-                + "\"";
+        return needsQuotes ? out.append('"').toString() : text;
+    }
+
+    // Characters that end a line, or steer a terminal (ESC), for some reader of the log.
+    private static boolean isControl(char c) {
+        return Character.isISOControl(c) || c == 0x2028 || c == 0x2029; // the last two: line and paragraph separator
     }
 }

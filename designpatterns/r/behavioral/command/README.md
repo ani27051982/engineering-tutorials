@@ -21,7 +21,8 @@ order state transitions.
 * `undo()`/`redo()` with an empty stack is a silent no-op (returns `FALSE` invisibly).
 * `DeleteCommand` remembers what it actually removed (maybe fewer than `n` characters),
   because undo must restore exactly that text.
-* A command whose `execute()` fails is not recorded.
+* A command whose `execute()` fails is not recorded. One that fails during `undo()` or
+  `redo()` stays where it was, so the call can be repeated.
 
 ## API
 

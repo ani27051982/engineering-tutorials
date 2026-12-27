@@ -40,7 +40,7 @@ test_that("unknown path is 404, missing handler and crashing handler are 502", {
   expect_equal(gw$handle(list(path = "/a"))$status, 502L)
   res <- gw$handle(list(path = "/b"))
   expect_equal(res$status, 502L)
-  expect_equal(res$body, "db down")
+  expect_equal(res$body, "service svc-b unavailable") # not "db down"
   expect_equal(res$headers[["x-request-id"]], "fixed")
 })
 

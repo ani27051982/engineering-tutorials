@@ -62,3 +62,26 @@ test_that("a failing command is not recorded", {
   expect_error(history$execute(Broken$new()), "nope")
   expect_false(history$can_undo())
 })
+
+test_that("a command whose undo or redo fails stays in the history", {
+  history <- CommandHistory$new()
+  Flaky <- R6::R6Class("Flaky", inherit = Command, public = list(
+    broken = FALSE,
+    execute = function() if (self$broken) stop("disk full"),
+    undo = function() if (self$broken) stop("disk full")
+  ))
+  flaky <- Flaky$new()
+  history$execute(flaky)
+  flaky$broken <- TRUE
+  expect_error(history$undo(), "disk full")
+  expect_true(history$can_undo())
+  expect_false(history$can_redo())
+  flaky$broken <- FALSE
+  expect_true(history$undo())
+  flaky$broken <- TRUE
+  expect_error(history$redo(), "disk full")
+  expect_true(history$can_redo())
+  expect_false(history$can_undo())
+  flaky$broken <- FALSE
+  expect_true(history$redo())
+})

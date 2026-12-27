@@ -199,7 +199,7 @@ fn json_string(text: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c if is_control(c) => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
@@ -208,16 +208,30 @@ fn json_string(text: &str) -> String {
 }
 
 fn kv_value(text: &str) -> String {
-    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n', '\r', '\t']) {
+    let mut quote = text.is_empty();
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        quote |= matches!(c, ' ' | '"' | '=' | '\\') || is_control(c);
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            c if c != '\t' && is_control(c) => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    if !quote {
         return text.to_string();
     }
-    format!(
-        "\"{}\"",
-        text.replace('\\', "\\\\")
-            .replace('"', "\\\"")
-            .replace('\n', "\\n")
-            .replace('\r', "\\r")
-    )
+    out.push('"');
+    out
+}
+
+/// Characters that end a line, or steer a terminal (ESC), for some reader of
+/// the log. U+2028 and U+2029 separate lines and paragraphs.
+fn is_control(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')
 }
 
 /// One line: `ts`, `level`, `msg`, then the fields sorted by key (the layout

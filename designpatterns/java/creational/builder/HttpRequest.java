@@ -196,7 +196,8 @@ public final class HttpRequest {
         }
 
         /**
-         * Adds or replaces a header.
+         * Adds or replaces a header. HTTP header names ignore case, so {@code Accept} replaces
+         * {@code accept}; the name is kept as written last.
          *
          * @param name header name, not blank
          * @param value header value, not null
@@ -207,6 +208,7 @@ public final class HttpRequest {
             if (name == null || name.isBlank() || value == null) {
                 throw new IllegalArgumentException("header needs a name and a value");
             }
+            headers.keySet().removeIf(name::equalsIgnoreCase);
             headers.put(name, value);
             return this;
         }

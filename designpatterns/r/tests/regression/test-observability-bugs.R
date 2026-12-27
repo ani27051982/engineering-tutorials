@@ -80,14 +80,14 @@ test_that("bug: the downstream service generated its own id because the caller f
   expect_equal(seen, "abc")
 })
 
-test_that("bug: only \\n was escaped, so a bare CR in a message forged a key=value line", {
+test_that("bug: only \\n was escaped, so a CR, a terminal escape or U+2028 forged or garbled a key=value line", {
   lines <- character()
   h <- CorrelationMiddleware$new("gw", sequential_ids("gw-"), function() 0,
                                  function(s, line) lines <<- c(lines, line))$wrap(
     function(request, context) {
-      context$log("INFO", "ok\rts=1", list(path = "/a\r"))
+      context$log("INFO", "ok\rts=1", list(agent = "\u001b[2K\u2028\t", path = "/a\r\n\"\\"))
       service_response(200L)
     })
   h(service_request("GET", "/"))
-  expect_equal(lines, 'ts=0 level=INFO msg="ok\\rts=1" correlation_id=gw-1 path="/a\\r"')
+  expect_equal(lines, 'ts=0 level=INFO msg="ok\\rts=1" agent="\\u001b[2K\\u2028\t" correlation_id=gw-1 path="/a\\r\\n\\"\\\\"')
 })

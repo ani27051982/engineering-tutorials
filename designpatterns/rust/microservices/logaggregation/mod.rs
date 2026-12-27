@@ -348,7 +348,7 @@ fn is_key(key: &str) -> bool {
 /// Parses `key=value` tokens separated by spaces; `None` on any syntax error.
 ///
 /// A value is bare (up to the next space, no `"`, may be empty) or
-/// double-quoted with the escapes `\"`, `\\`, `\n` and `\r`.
+/// double-quoted with the escapes `\"`, `\\`, `\n`, `\r` and `\uXXXX`.
 pub fn parse_key_value_line(service: &str, line: &str) -> Option<LogRecord> {
     let bytes = line.as_bytes(); // every delimiter is ASCII, so byte offsets stay on char boundaries
     let n = bytes.len();
@@ -384,6 +384,15 @@ pub fn parse_key_value_line(service: &str, line: &str) -> Option<LogRecord> {
                             b'\\' => value.push('\\'),
                             b'n' => value.push('\n'),
                             b'r' => value.push('\r'),
+                            b'u' => {
+                                let hex = line.get(i + 2..i + 6)?;
+                                if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+                                    return None; // from_str_radix would take a "+"
+                                }
+                                // None for a surrogate: half of a pair is not a character.
+                                value.push(char::from_u32(u32::from_str_radix(hex, 16).ok()?)?);
+                                i += 4;
+                            }
                             _ => return None,
                         }
                         i += 2;
@@ -433,7 +442,7 @@ fn json_string(text: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c if is_control(c) => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
@@ -443,16 +452,30 @@ fn json_string(text: &str) -> String {
 
 /// Quotes only when a bare value would be misread by the parser.
 fn kv_value(text: &str) -> String {
-    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n', '\r', '\t']) {
+    let mut quote = text.is_empty();
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        quote |= matches!(c, ' ' | '"' | '=' | '\\') || is_control(c);
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            c if c != '\t' && is_control(c) => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    if !quote {
         return text.to_string();
     }
-    format!(
-        "\"{}\"",
-        text.replace('\\', "\\\\")
-            .replace('"', "\\\"")
-            .replace('\n', "\\n")
-            .replace('\r', "\\r")
-    )
+    out.push('"');
+    out
+}
+
+/// Characters that end a line, or steer a terminal (ESC), for some reader of
+/// the log. U+2028 and U+2029 separate lines and paragraphs.
+fn is_control(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')
 }
 
 /// `ts`, `level`, `msg`, then the fields sorted by key, as one compact JSON

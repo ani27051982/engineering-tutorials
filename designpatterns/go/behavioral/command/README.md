@@ -14,7 +14,8 @@ transactional "do then maybe revert" workflows.
 * Undo or redo with nothing to undo/redo is a silent no-op.
 * `delete(n)` with `n` larger than the text deletes everything, and undo puts
   back exactly what was removed (the command saves it during `Execute`).
-* A command whose `Execute` fails is not recorded.
+* A command whose `Execute` fails is not recorded. One that fails during `Undo`
+  or `Redo` stays where it was, so the call can be repeated.
 
 ## Trade-offs
 

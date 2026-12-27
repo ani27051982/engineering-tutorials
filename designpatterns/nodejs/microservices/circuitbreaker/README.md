@@ -52,6 +52,9 @@ const stock = await breaker.call(() => inventoryClient.get('A1'));
 - Counting total failures instead of consecutive ones.
 - Forgetting to restart the timeout when a half-open trial fails.
 - Retrying `CircuitOpenError` inside a retry loop (use `shouldRetry`).
+- Protecting a call that has no timeout. A trial that never returns keeps the
+  breaker half open and every other caller rejected, so give the call a
+  [timeout](../timeout/README.md).
 
 ## How to run
 

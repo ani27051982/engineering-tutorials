@@ -13,7 +13,8 @@
 #
 # Author: Animesh Kumar Dubey
 
-#' Validate unit price and quantity shared by all strategies.
+#' Validate unit price and quantity shared by all strategies, and that every
+#' step of the calculation stays exact.
 #'
 #' @param unit_price_cents Non-negative whole number.
 #' @param quantity Non-negative whole number.
@@ -21,6 +22,10 @@
 check_price_inputs <- function(unit_price_cents, quantity) {
   check_whole_number(unit_price_cents, "unit_price_cents")
   check_whole_number(quantity, "quantity")
+  # Above 2^53 a double skips single cents. 100 is the largest factor a percentage uses.
+  if (as.numeric(unit_price_cents) * quantity * 100 > 2^53 - 1) {
+    stop(errorCondition("the total is too large to be exact", class = "invalid_price_error"))
+  }
 }
 
 #' Stop with `invalid_price_error` unless x is a whole number >= minimum.

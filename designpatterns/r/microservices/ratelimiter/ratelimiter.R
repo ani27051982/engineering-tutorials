@@ -23,6 +23,9 @@
 #' Milli-tokens per token.
 RATE_LIMITER_MILLI <- 1000
 
+# The largest capacity or refill rate whose milli-tokens stay below 2^53.
+RATE_LIMITER_MAX_LIMIT <- 2^53 %/% RATE_LIMITER_MILLI
+
 #' One token bucket per API key, with optional per-key limits.
 #'
 #' @examples
@@ -91,8 +94,8 @@ RateLimiter <- R6::R6Class(
     buckets = list(),
 
     validate = function(capacity, refill_per_second) {
-      if (capacity < 1 || refill_per_second < 1) {
-        stop("capacity and refill_per_second must be >= 1")
+      if (min(capacity, refill_per_second) < 1 || max(capacity, refill_per_second) > RATE_LIMITER_MAX_LIMIT) {
+        stop(sprintf("capacity and refill_per_second must be >= 1 and <= %.0f", RATE_LIMITER_MAX_LIMIT))
       }
       list(capacity = capacity, refill_per_second = refill_per_second)
     },

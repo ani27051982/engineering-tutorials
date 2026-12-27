@@ -228,6 +228,10 @@ def visitor_cases() -> dict:
 # Interpreter: integer arithmetic expressions
 # --------------------------------------------------------------------------
 MAX_LITERAL = 2**53 - 1
+# Parser and tree both recurse; the limits keep a long or deeply nested input from
+# overflowing the call stack. The fixtures stay far below them.
+MAX_TOKENS = 1000
+MAX_NESTING = 100  # parentheses and unary minus, counted together
 
 
 def tokenize(source: str) -> list[tuple[str, str]]:
@@ -269,7 +273,9 @@ def trunc_div(a: int, b: int) -> int:
 # Expression tree as tuples: ("num", n) ("var", name) ("neg", e) (op, left, right) with op in + - * /
 def parse(source: str) -> tuple:
     tokens = tokenize(source)
-    pos = 0
+    if len(tokens) > MAX_TOKENS:
+        raise ValueError(f"more than {MAX_TOKENS} tokens")
+    pos = nesting = 0
 
     def peek() -> tuple[str, str] | None:
         return tokens[pos] if pos < len(tokens) else None
@@ -281,6 +287,15 @@ def parse(source: str) -> tuple:
             raise ValueError("unexpected end of input")
         pos += 1
         return tok
+
+    def nested(rule: Callable[[], tuple]) -> tuple:
+        nonlocal nesting
+        nesting += 1
+        if nesting > MAX_NESTING:
+            raise ValueError(f"nested deeper than {MAX_NESTING} levels")
+        node = rule()
+        nesting -= 1
+        return node
 
     def expr() -> tuple:
         node = term()
@@ -297,7 +312,7 @@ def parse(source: str) -> tuple:
     def unary() -> tuple:
         if peek() == ("op", "-"):
             take()
-            return ("neg", unary())
+            return ("neg", nested(unary))
         return primary()
 
     def primary() -> tuple:
@@ -307,7 +322,7 @@ def parse(source: str) -> tuple:
         if kind == "ident":
             return ("var", text)
         if text == "(":
-            node = expr()
+            node = nested(expr)
             if take() != ("op", ")"):
                 raise ValueError("expected ')'")
             return node

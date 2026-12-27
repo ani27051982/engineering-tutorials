@@ -69,11 +69,13 @@ def hash_cases():
 # Sidecar
 # --------------------------------------------------------------------------
 _REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}\Z")
+_UNSAFE = re.compile("[\x00-\x20\x7f-\x9f\u2028\u2029]")
 
 
 def log_safe(text):
-    """Spaces and control characters become %XX, so a request cannot forge a log line."""
-    return "".join(f"%{ord(c):02X}" if c <= " " or c == "\x7f" else c for c in text)
+    """Spaces, control characters and line separators become %XX (one per UTF-8 byte), so a request
+    cannot forge a log line."""
+    return _UNSAFE.sub(lambda m: "".join(f"%{b:02X}" for b in m.group().encode("utf-8")), text)
 
 
 class RefSidecar:
@@ -164,7 +166,8 @@ def sidecar_cases():
         ("a request cannot forge a log line", on,
          [req("GET", "/orders", [200], "x\nreq-9 GET /admin -> 200 attempts=1"),
           req("GET", "/a\nreq-9 GET /admin -> 200 attempts=1", [200], "trace-1"),
-          req("GET", "/orders", [200], "a" * 65)]),
+          req("GET", "/orders", [200], "a" * 65),
+          req("GET", "/a\u000b\u001b[2K\u007f\u0085\u2028\u2029/caf\u00e9", [200], "trace-2")]),
     ]
     return {"cases": [{"name": n, "config": c, "steps": s, "expected": run(c, s)} for n, c, s in scripts]}
 

@@ -58,3 +58,9 @@ test('new channels can be registered without editing the factory', () => {
   assert.deepEqual(factory.channels(), ['email', 'push', 'slack', 'sms']);
   assert.throws(() => factory.register('x', 'not a function'), TypeError);
 });
+
+test('a long SMS is not cut inside an emoji', () => {
+  // An emoji is two UTF-16 units; half of one is not a character.
+  const sent = new NotificationFactory().create('sms').send('+1', `${'x'.repeat(159)}\u{1F600}more`);
+  assert.equal(sent, `[SMS] to=+1 body=${'x'.repeat(159)}`);
+});

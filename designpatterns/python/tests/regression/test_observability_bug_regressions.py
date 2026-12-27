@@ -79,17 +79,19 @@ def test_downstream_request_carries_the_same_id_not_a_new_one() -> None:
     assert seen == ["abc"]
 
 
-def test_carriage_return_in_a_message_cannot_forge_a_key_value_line() -> None:
-    """Bug: only ``\\n`` was escaped, so a bare CR in the message reached the log as it was."""
+def test_control_characters_cannot_forge_or_garble_a_key_value_line() -> None:
+    """Bug: only ``\\n`` was escaped, so a bare CR, a terminal escape or U+2028 reached the log as it was."""
     lines: list[str] = []
 
     def handler(request: Request, context: RequestContext) -> Response:
-        context.log("INFO", "ok\rts=1", {"path": "/a\r"})
+        context.log("INFO", "ok\rts=1", {"agent": "\x1b[2K\u2028\t", "path": "/a\r\n\"\\"})
         return Response(200)
 
     CorrelationMiddleware("gw", sequential_ids("gw-"), lambda: 0, lambda _s, line: lines.append(line)).wrap(handler)(
         Request("GET", "/"))
-    assert lines == ['ts=0 level=INFO msg="ok\\rts=1" correlation_id=gw-1 path="/a\\r"']
+    assert lines == [
+        'ts=0 level=INFO msg="ok\\rts=1" agent="\\u001b[2K\\u2028\t" correlation_id=gw-1 path="/a\\r\\n\\"\\\\"'
+    ]
 
 
 def test_deeply_nested_json_is_dropped_not_raised() -> None:

@@ -26,6 +26,8 @@ error handling; you want to hide that sequence behind one call.
 
 If payment fails the stock is released; if shipping fails the payment is
 refunded and the stock released, in reverse order of the steps that succeeded.
+If that refund fails too, the stock is still released and `cause` is an
+`AggregateError` with both errors, because the customer is still charged.
 
 ## Usage
 

@@ -16,7 +16,7 @@ from behavioral.command import AppendCommand, CommandHistory, DeleteCommand, Tex
 from behavioral.observer import CallbackSubscriber, EventBus
 from creational.builder import HttpRequestBuilder
 from creational.prototype import Document, PrototypeRegistry, Section
-from microservices.apigateway import Router
+from microservices.apigateway import REQUEST_ID_HEADER, ApiGateway, Request, Response, Router
 from microservices.circuitbreaker import BreakerState, CircuitBreaker, CircuitOpenError
 from microservices.outbox import InMemoryStore, OrderService, OutboxEvent, OutboxRelay
 from microservices.retry import RetryExhaustedError, RetryPolicy
@@ -222,3 +222,22 @@ def test_circuit_trial_ended_by_a_base_exception_does_not_block_the_breaker_fore
         breaker.call(interrupted)
     clock.advance(100)
     assert breaker.call(lambda: "ok") == "ok"
+
+
+def test_gateway_does_not_tell_clients_why_a_service_failed() -> None:
+    """Bug: ``str(error)`` became the body, so a client could read host names out of a stack of errors."""
+    gateway = ApiGateway(Router([("/", "orders")]))
+
+    def orders(_request: Request) -> Response:
+        raise ConnectionError("could not connect to orders-db.internal:5432")
+
+    gateway.register_service("orders", orders)
+    response = gateway.handle(Request("GET", "/"))
+    assert (response.status, response.body) == (502, "service orders unavailable")
+
+
+def test_gateway_response_has_one_request_id_even_if_the_service_sets_its_own() -> None:
+    """Bug: a service that answered with ``x-request-id`` gave the response two ids."""
+    gateway = ApiGateway(Router([("/", "any")]))
+    gateway.register_service("any", lambda _request: Response(200, "", {"x-request-id": "other"}))
+    assert gateway.handle(Request("GET", "/")).headers == {REQUEST_ID_HEADER: "req-1"}

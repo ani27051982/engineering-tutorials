@@ -66,4 +66,5 @@ api.fetchCount(); // 1: the second page is not fetched until it is needed
 - A `hasNext()` that moves the position, so calling it twice skips an element (look-ahead must be buffered).
 - A reverse loop that stops at index 1 and never yields the first element.
 - Fetching every page up front, or one page past the end after `hasMore == false`.
+- Moving on to the next page number before the fetch has succeeded: after a failed fetch a retry then skips that page.
 - Iterating over the live list, so adding during a walk throws or yields surprises.

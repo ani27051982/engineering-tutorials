@@ -139,14 +139,14 @@ ShippingService <- R6::R6Class(
   private = list(online = TRUE, counter = 0L, shipments = list())
 )
 
-#' Stop unless x is a single positive whole number.
+#' Stop unless x is a single positive whole number that a double holds exactly.
 #'
 #' @param x Value to check.
 #' @param what Name used in the error message.
 #' @return NULL, invisibly.
 check_positive_whole <- function(x, what) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != floor(x)) {
-    stop(sprintf("%s must be a positive whole number", what))
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != floor(x) || x > 2^53 - 1) {
+    stop(sprintf("%s must be a positive whole number up to 2^53 - 1", what))
   }
   invisible(NULL)
 }
@@ -205,18 +205,27 @@ OrderFacade <- R6::R6Class(
         return(reject("payment_declined"))
       }
 
+      # Undo step 2, then step 1. A refund can fail too: the stock must come back
+      # even then, and the caller must hear that the customer is still charged.
+      undo_charge <- function(why) {
+        tryCatch(
+          private$payments$refund(payment_id),
+          error = function(e) {
+            stop(sprintf("refund of %s failed (%s) after: %s", payment_id, conditionMessage(e), why))
+          },
+          finally = private$inventory$release(sku, qty)
+        )
+      }
       tracking_id <- tryCatch(
         private$shipping$ship(order_id, address),
         shipping_error = function(e) NULL,
         error = function(e) {
-          private$payments$refund(payment_id)
-          private$inventory$release(sku, qty)
+          undo_charge(conditionMessage(e))
           stop(e)
         }
       )
       if (is.null(tracking_id)) {
-        private$payments$refund(payment_id) # undo step 2
-        private$inventory$release(sku, qty) # undo step 1
+        undo_charge("shipping failed")
         return(reject("shipping_failed"))
       }
       list(status = "PLACED", order_id = order_id, payment_id = payment_id, tracking_id = tracking_id)

@@ -77,6 +77,8 @@ const titles = [...new PaginatedIterator(api)].map((s) => s.title);
 - Off-by-one in the reverse iterator, which skips the first element.
 - Mutating the array while iterating it.
 - Loading every page up front, or fetching one more empty page after the last.
+- Moving on to the next page number before the fetch has succeeded: after a
+  failed fetch a retry then skips that page.
 
 ## How to run
 

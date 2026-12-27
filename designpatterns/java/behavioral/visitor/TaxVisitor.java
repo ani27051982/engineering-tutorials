@@ -23,9 +23,12 @@ public final class TaxVisitor implements CartVisitor {
         // empty
     }
 
-    // Adding 50 before the integer division turns truncation into "round half up".
+    // Adding 50 before the integer division turns truncation into "round half up". Whole hundreds
+    // of cents are taxed apart: priceCents * 18 would overflow for the largest prices.
     private void charge(CartItem item, String kind) {
-        amounts.add((item.priceCents() * TAX_PERCENT.get(kind) + 50) / 100);
+        long rate = TAX_PERCENT.get(kind);
+        long price = item.priceCents();
+        amounts.add(price / 100 * rate + (price % 100 * rate + 50) / 100);
     }
 
     @Override

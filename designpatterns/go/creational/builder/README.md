@@ -5,7 +5,7 @@ by step (method, URL, headers, query parameters, body, timeout) and `Build()`
 validates them together, returning a complete immutable request or an error.
 
 **When to use it.** Objects with a required field, many optional ones and
-rules that involve several fields at once (a `GET` must not have a body).
+rules that involve several fields at once (a `GET` or `HEAD` must not have a body).
 Validation in one place means no caller ever holds a half-valid object.
 
 ## Trade-offs

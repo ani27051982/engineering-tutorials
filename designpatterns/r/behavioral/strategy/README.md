@@ -26,7 +26,9 @@ loop.
   (R's `round()` uses banker's rounding, so it is not used)
 * bulk: if `qty >= threshold` every unit costs `unit - discount_cents` (floored at 0)
 
-Totals are whole numbers stored as doubles, which avoids 32-bit integer overflow.
+Totals are whole numbers stored as doubles, which avoids 32-bit integer overflow. A total
+above about 2^53 / 100 cents is an `invalid_price_error`: a double could no longer hold every
+cent of it.
 
 ## API
 

@@ -10,7 +10,11 @@ HALF_OPEN --trial succeeds--> CLOSED      HALF_OPEN --trial fails--> OPEN (timer
 
 * CLOSED: calls go through; consecutive failures are counted, a success resets the count.
 * OPEN: calls are rejected without running the operation.
-* HALF_OPEN: the next call is a trial.
+* HALF_OPEN: one trial call runs; others are rejected until it finishes.
+
+A call that started before the last state change no longer counts when it
+finishes: a slow old success must not close an open breaker. A panic counts as
+a failure.
 
 Time is injected through the `Clock` trait (`ManualClock` in tests,
 `SystemClock` in real code), matching `fixtures/regression/circuitbreaker.json`.
@@ -34,7 +38,7 @@ queues), especially together with retries and timeouts.
 | `call(FnOnce() -> Result<T, E>) -> Result<T, CircuitError<E>>` | run through the breaker |
 | `CircuitError::{Open, Inner(E)}` | rejected vs. operation failed |
 | `state()`, `consecutive_failures()` | inspection |
-| `allow_request()`, `record_success()`, `record_failure()` | the building blocks of `call` |
+| `allow_request() -> Option<Permit>`, `record_success(permit)`, `record_failure(permit)` | `call` taken apart, for async code that cannot hold `&mut` during the operation; `None` = rejected |
 | `trait Clock`, `ManualClock::{new, set, advance}`, `SystemClock` | injected time |
 
 ## Usage
@@ -60,6 +64,8 @@ match breaker.call(|| call_inventory_service()) {
 * Counting total failures instead of consecutive ones (one bad minute a day trips it forever).
 * Using wall-clock time, which can jump backwards; use a monotonic clock.
 * Treating a rejected call as a failure of the dependency.
+* Dropping a `Permit` without recording the outcome (a cancelled future, an
+  early `?`): the trial then never ends and every later call is rejected.
 
 ## How to run
 

@@ -118,3 +118,17 @@ test('the paginated iterator skips an empty page that still says hasMore', () =>
   }
   assert.deepEqual(titles(new PaginatedIterator(new GappyApi(songs(3), 2))), ['T2']);
 });
+
+test('a page whose fetch failed is fetched again, not skipped', () => {
+  let calls = 0;
+  class FlakyApi extends PagedSongApi {
+    fetchPage(index) {
+      calls += 1;
+      if (calls === 1) throw new Error('connection reset');
+      return super.fetchPage(index);
+    }
+  }
+  const it = new PaginatedIterator(new FlakyApi(songs(3), 2));
+  assert.throws(() => it.hasNext(), /connection reset/);
+  assert.deepEqual(titles(it), ['T0', 'T1', 'T2']);
+});

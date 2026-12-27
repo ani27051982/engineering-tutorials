@@ -126,11 +126,14 @@ ApiGateway <- R6::R6Class(
           private$handlers[[service]](request),
           error = function(e) {
             status <- if (is.null(e$status)) 502L else e$status
-            http_response(status, conditionMessage(e))
+            # Not conditionMessage(e): it can name hosts, tables or queries. That
+            # belongs in the service's own log, not in an answer to the outside.
+            http_response(status, sprintf("service %s unavailable", service))
           }
         )
       }
-      response$headers[["x-request-id"]] <- request_id
+      own <- response$headers[tolower(names(response$headers)) != "x-request-id"]
+      response$headers <- c(own, list(`x-request-id` = request_id))
       response
     }
   ),

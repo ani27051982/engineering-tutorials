@@ -277,6 +277,9 @@ def tracing_fixture():
 LEVELS = ["DEBUG", "INFO", "WARN", "ERROR"]
 _KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*\Z")
 _DIGITS = re.compile(r"^[0-9]{1,18}\Z")
+_HEX4 = re.compile(r"[0-9A-Fa-f]{4}")
+# Characters that end a line or steer a terminal (ESC) for some reader of the log.
+_CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 class _Int(str):
@@ -348,6 +351,14 @@ def parse_key_value_line(service, line):
                     return None
                 ch = line[i]
                 if ch == "\\":
+                    code = _HEX4.match(line, i + 2) if line[i + 1:i + 2] == "u" else None
+                    if code:
+                        ch = chr(int(code.group(), 16))
+                        if "\ud800" <= ch <= "\udfff":
+                            return None  # half of a surrogate pair is not a character
+                        out.append(ch)
+                        i += 6
+                        continue
                     if i + 1 >= n or line[i + 1] not in '"\\nr':
                         return None
                     out.append({"n": "\n", "r": "\r"}.get(line[i + 1], line[i + 1]))
@@ -379,6 +390,10 @@ def parse_line(service, line):
     return parse_json_line(service, line) if line.startswith("{") else parse_key_value_line(service, line)
 
 
+def _u(ch):
+    return f"\\u{ord(ch):04x}"
+
+
 def _json_str(s):
     out = []
     for ch in s:
@@ -392,18 +407,18 @@ def _json_str(s):
             out.append("\\r")
         elif ch == "\t":
             out.append("\\t")
-        elif ord(ch) < 0x20:
-            out.append(f"\\u{ord(ch):04x}")
+        elif _CONTROL.match(ch):
+            out.append(_u(ch))
         else:
             out.append(ch)
     return '"' + "".join(out) + '"'
 
 
 def _kv_value(s):
-    if s and not any(c in s for c in ' "=\\\n\r\t'):
+    if s and not any(c in s for c in ' "=\\') and not _CONTROL.search(s):
         return s
     escaped = s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return '"' + escaped + '"'
+    return '"' + _CONTROL.sub(lambda m: "\t" if m.group() == "\t" else _u(m.group()), escaped) + '"'
 
 
 def format_json_line(ts, level, message, fields):
@@ -466,6 +481,14 @@ def logaggregation_fixture():
         ("blank line is dropped", "orders", "   "),
         ("carriage return escape is decoded", "payments", 'ts=1 level=INFO msg="a\\rb"'),
         ("unknown escape is dropped", "payments", 'ts=1 level=INFO msg="a\\tb"'),
+        ("unicode escapes are decoded", "payments", 'ts=1 level=INFO msg="a\\u001bb\\u2028c\\u00E9"'),
+        ("short unicode escape is dropped", "payments", 'ts=1 level=INFO msg="a\\u001"'),
+        ("unicode escape with a sign is dropped", "payments", 'ts=1 level=INFO msg="a\\u+01b"'),
+        ("every JSON escape is decoded", "orders", r'{"ts":1,"level":"INFO","msg":"\b\f\n\r\t\/\\\"\u00e9"}'),
+        ("unknown JSON escape is dropped", "orders", r'{"ts":1,"level":"INFO","msg":"\q"}'),
+        ("a false field becomes text", "orders", '{"ts":1,"level":"INFO","msg":"x","cached":false}'),
+        ("line that ends inside a unicode escape is dropped", "payments", 'ts=1 level=INFO msg="a\\u00'),
+        ("surrogate escape is dropped", "payments", 'ts=1 level=INFO msg="\\ud83d"'),
     ]
     parse = [{"name": n, "service": s, "line": line, "expected": parse_line(s, line)} for n, s, line in parse_cases]
     for case in parse:
@@ -478,6 +501,8 @@ def logaggregation_fixture():
         ("newline and backslash", 1002, "ERROR", "stack\ntrace", {"path": "C:\\tmp"}),
         ("no fields", 0, "DEBUG", "tick", {}),
         ("carriage return cannot start a new line", 1003, "WARN", "bad\rts=1 level=INFO", {"note": "x\r", "tab": "y\t"}),
+        ("no other line break or terminal control gets through", 1004, "WARN",
+         "a\u000bb\u000cc\u001b[2Kd\u007fe\u0085f\u009bg\u2028h\u2029i", {"bare": "\u001b[2K", "tab": "x\t\u0001"}),
     ]
     format_cases = []
     for name, ts, level, msg, fields in formats:

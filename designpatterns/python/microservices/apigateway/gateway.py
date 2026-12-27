@@ -94,6 +94,10 @@ def _find_header(headers: dict[str, str], name: str) -> str | None:
     return None
 
 
+def _without_request_id(headers: dict[str, str]) -> dict[str, str]:
+    return {k: v for k, v in headers.items() if k.lower() != REQUEST_ID_HEADER.lower()}
+
+
 def _status_for(error: Exception) -> int:
     # Duck typing instead of importing every error class: any exception that
     # carries an ``http_status`` (e.g. CircuitOpenError -> 503) chooses its
@@ -154,13 +158,14 @@ class ApiGateway:
 
         # Drop any differently-cased copy before adding ours, so the service
         # sees exactly one request-id header.
-        headers = {k: v for k, v in request.headers.items() if k.lower() != REQUEST_ID_HEADER.lower()}
-        forwarded = replace(request, headers={**headers, **id_header})
+        forwarded = replace(request, headers={**_without_request_id(request.headers), **id_header})
         try:
             response = handler(forwarded)
         except Exception as error:  # noqa: BLE001 - a gateway must answer every request
-            return Response(_status_for(error), str(error), id_header)
-        return replace(response, headers={**response.headers, **id_header})
+            # Not str(error): it can name hosts, tables or queries. That belongs in the
+            # service's own log, not in an answer to the outside.
+            return Response(_status_for(error), f"service {service} unavailable", id_header)
+        return replace(response, headers={**_without_request_id(response.headers), **id_header})
 
 
 def main() -> None:

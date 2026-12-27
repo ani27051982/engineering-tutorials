@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Admission, Bulkhead, BulkheadFullError } from '../../microservices/bulkhead/bulkhead.js';
-import { RateLimiter } from '../../microservices/ratelimiter/rate-limiter.js';
+import { MAX_LIMIT, RateLimiter } from '../../microservices/ratelimiter/rate-limiter.js';
 import { RetryPolicy } from '../../microservices/retry/retry.js';
 import {
   CallTimeoutError,
@@ -111,4 +111,12 @@ test('bug: health cache served a stale result one tick past the ttl (<= instead 
 test('bug: retry without a base delay waited NaN ms once multiplier ** i reached Infinity', () => {
   const policy = new RetryPolicy({ maxAttempts: 2000, baseDelayMs: 0, multiplier: 2, maxDelayMs: 1000 });
   assert.equal(policy.delayFor(1999), 0);
+});
+
+test('bug: a limit above 2^53 milli-tokens was accepted and then counted inexactly', () => {
+  assert.throws(() => new RateLimiter({ capacity: Number.MAX_SAFE_INTEGER, refillPerSecond: 1 }), RangeError);
+  const limiter = new RateLimiter({ capacity: 1, refillPerSecond: 1, now: () => 0 });
+  assert.throws(() => limiter.setOverride('k', 1, MAX_LIMIT + 1), RangeError);
+  limiter.setOverride('k', MAX_LIMIT, MAX_LIMIT);
+  assert.equal(limiter.tryAcquire('k').remaining, MAX_LIMIT - 1);
 });

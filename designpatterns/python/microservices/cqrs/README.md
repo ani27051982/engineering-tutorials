@@ -90,6 +90,9 @@ assert view.list_category("kitchen") == [ProductRow("p1", "Mug", 1200, True)]
 - Querying the write model from screens "just this once", coupling the two
   sides again.
 - Putting business rules in the read model; it only reflects what happened.
+- Saving the view and its checkpoint in two steps when they live in a database.
+  A crash in between applies events twice or skips them; write both in one
+  transaction.
 
 ## How to run
 

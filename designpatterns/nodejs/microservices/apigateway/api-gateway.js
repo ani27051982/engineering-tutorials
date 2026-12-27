@@ -182,13 +182,16 @@ export class ApiGateway {
     }
     try {
       const response = await handler({ ...request, method: request.method ?? 'GET', headers });
+      const own = Object.entries(response.headers ?? {}).filter(([name]) => name.toLowerCase() !== REQUEST_ID_HEADER);
       return {
         status: response.status,
-        headers: { ...(response.headers ?? {}), [REQUEST_ID_HEADER]: requestId },
+        headers: { ...Object.fromEntries(own), [REQUEST_ID_HEADER]: requestId },
         body: response.body ?? '',
       };
     } catch (err) {
-      return respond(statusFor(err), requestId, `${service}: ${err?.message ?? 'error'}`);
+      // Not err.message: it can name hosts, tables or queries. That belongs in
+      // the service's own log, not in an answer to the outside.
+      return respond(statusFor(err), requestId, `service ${service} unavailable`);
     }
   }
 }
@@ -231,8 +234,7 @@ export function createHttpServer(gateway) {
     try {
       await forward(gateway, req, res);
     } catch {
-      // The client hung up in the middle of its body, or a service returned
-      // headers that HTTP does not allow.
+      // Usually the client hung up in the middle of its body.
       if (!res.headersSent) res.writeHead(502);
       res.end();
     }
@@ -254,7 +256,14 @@ async function forward(gateway, req, res) {
     headers,
     body: Buffer.concat(chunks).toString('utf8'),
   });
-  res.writeHead(response.status, response.headers);
+  try {
+    res.writeHead(response.status, response.headers);
+  } catch {
+    // The service returned a status or a header that HTTP does not allow.
+    res.writeHead(502, { [REQUEST_ID_HEADER]: response.headers[REQUEST_ID_HEADER] });
+    res.end('bad gateway');
+    return;
+  }
   res.end(response.body);
 }
 

@@ -87,7 +87,8 @@ AppConfig <- R6::R6Class(
 
     #' @description Names of all settings, sorted for stable output.
     #' @return Character vector.
-    keys = function() sort(names(private$values))
+    # radix = byte order, independent of the locale, like every other language.
+    keys = function() sort(names(private$values), method = "radix")
   ),
   private = list(values = NULL)
 )

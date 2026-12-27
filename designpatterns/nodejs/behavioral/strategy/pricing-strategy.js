@@ -33,9 +33,14 @@ export class PricingStrategy {
    * @param {number} unitPriceCents non-negative integer
    * @param {number} quantity non-negative integer
    * @returns {number} total in cents (integer)
+   * @throws {RangeError} for invalid input, or a total too large to be exact
    */
   price(unitPriceCents, quantity) {
     validateLine(unitPriceCents, quantity);
+    // Above 2^53 a number skips single cents. 100 is the largest factor a percentage uses.
+    if (!Number.isSafeInteger(unitPriceCents * quantity * 100)) {
+      throw new RangeError(`total of ${quantity} x ${unitPriceCents} cents is too large to be exact`);
+    }
     return this.compute(unitPriceCents, quantity);
   }
 

@@ -65,4 +65,4 @@ def test_unknown_path_is_404(server: GatewayServer) -> None:
 
 def test_open_circuit_is_503(server: GatewayServer) -> None:
     status, body, _ = fetch(f"{server.base_url}/down")
-    assert (status, body) == (503, "circuit is open")
+    assert (status, body) == (503, "service down unavailable")

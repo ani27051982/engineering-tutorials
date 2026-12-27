@@ -86,7 +86,12 @@ class HttpRequestBuilder:
         return self
 
     def header(self, name: str, value: str) -> HttpRequestBuilder:
-        """Add or replace a header."""
+        """Add or replace a header.
+
+        HTTP header names ignore case, so ``Accept`` replaces ``accept``; the
+        name is kept as written last.
+        """
+        self._headers = {k: v for k, v in self._headers.items() if k.lower() != name.lower()}
         self._headers[name] = value
         return self
 

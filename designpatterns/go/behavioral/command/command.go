@@ -14,6 +14,7 @@ package command
 import (
 	"errors"
 	"fmt"
+	"unicode/utf8"
 )
 
 // ErrNegativeCount is returned when a delete count is negative.
@@ -123,11 +124,15 @@ type deleteCmd struct {
 }
 
 func (c *deleteCmd) Execute() error {
-	// Work in runes so a delete never splits a multi-byte character.
-	r := []rune(c.buf.text)
-	cut := max(len(r)-c.n, 0)
-	c.removed = string(r[cut:])
-	c.buf.text = string(r[:cut])
+	// Step back rune by rune, so a delete never splits a multi-byte character.
+	// Converting to []rune and back would replace invalid bytes for good.
+	text, cut := c.buf.text, len(c.buf.text)
+	for i := 0; i < c.n && cut > 0; i++ {
+		_, size := utf8.DecodeLastRuneInString(text[:cut])
+		cut -= size
+	}
+	c.removed = text[cut:]
+	c.buf.text = text[:cut]
 	return nil
 }
 

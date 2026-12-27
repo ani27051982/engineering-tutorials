@@ -16,8 +16,11 @@
 //!   success resets the count to zero.
 //! * **OPEN**: calls are rejected without touching the dependency, until
 //!   `reset_timeout_ms` has passed since the breaker opened.
-//! * **HALF_OPEN**: the next call is a trial. Success closes the breaker,
-//!   failure re-opens it and restarts the timer.
+//! * **HALF_OPEN**: one trial call is running and others are rejected. Success
+//!   closes the breaker, failure re-opens it and restarts the timer.
+//!
+//! A call that started before the last state change no longer counts when it
+//! finishes: a slow old success must not close an open breaker.
 //!
 //! Time comes from an injected [`Clock`], so tests move time by hand with a
 //! [`ManualClock`] instead of sleeping. Behaviour matches
@@ -144,6 +147,14 @@ impl<E: fmt::Display> fmt::Display for CircuitError<E> {
 
 impl<E: fmt::Debug + fmt::Display> std::error::Error for CircuitError<E> {}
 
+/// Permission for one call, from [`CircuitBreaker::allow_request`]. Give it
+/// back with the outcome; it cannot be copied, so each call counts once.
+#[derive(Debug, PartialEq, Eq)]
+#[must_use = "a trial whose outcome is never recorded keeps the breaker half open"]
+pub struct Permit {
+    period: u64,
+}
+
 /// A circuit breaker with an injected clock.
 ///
 /// ```
@@ -167,6 +178,7 @@ pub struct CircuitBreaker<C: Clock> {
     state: CircuitState,
     consecutive_failures: u32,
     opened_at_ms: u64,
+    period: u64, // counts state changes; see `enter`
 }
 
 impl<C: Clock> CircuitBreaker<C> {
@@ -181,6 +193,7 @@ impl<C: Clock> CircuitBreaker<C> {
             state: CircuitState::Closed,
             consecutive_failures: 0,
             opened_at_ms: 0,
+            period: 0,
         }
     }
 
@@ -195,47 +208,66 @@ impl<C: Clock> CircuitBreaker<C> {
         self.consecutive_failures
     }
 
-    /// Asks permission for one call. Moves OPEN to HALF_OPEN when the reset
-    /// timeout has passed. Returns `false` if the call must be rejected.
-    pub fn allow_request(&mut self) -> bool {
-        if self.state == CircuitState::Open {
-            let elapsed = self.clock.now_ms().saturating_sub(self.opened_at_ms);
-            if elapsed < self.reset_timeout_ms {
-                return false;
+    /// Asks permission for one call; `None` means the call must be rejected.
+    /// Moves OPEN to HALF_OPEN when the reset timeout has passed: that call is
+    /// the trial, and until its outcome is recorded nobody else gets a permit.
+    ///
+    /// With [`record_success`](Self::record_success) and
+    /// [`record_failure`](Self::record_failure) this is [`call`](Self::call)
+    /// taken apart, for code that cannot hold `&mut self` while the operation
+    /// runs (an `await` in between, for example).
+    pub fn allow_request(&mut self) -> Option<Permit> {
+        match self.state {
+            CircuitState::HalfOpen => return None, // the trial is still running
+            CircuitState::Open => {
+                let elapsed = self.clock.now_ms().saturating_sub(self.opened_at_ms);
+                if elapsed < self.reset_timeout_ms {
+                    return None;
+                }
+                self.enter(CircuitState::HalfOpen);
             }
-            self.state = CircuitState::HalfOpen;
+            CircuitState::Closed => {}
         }
-        true
+        Some(Permit {
+            period: self.period,
+        })
     }
 
-    /// Records a successful call: close and forget past failures.
-    pub fn record_success(&mut self) {
+    /// Records a successful call: forget past failures, and close after a trial.
+    pub fn record_success(&mut self, permit: Permit) {
+        if permit.period != self.period {
+            return; // started before the breaker changed state: old news
+        }
         self.consecutive_failures = 0;
-        self.state = CircuitState::Closed;
+        if self.state == CircuitState::HalfOpen {
+            self.enter(CircuitState::Closed);
+        }
     }
 
     /// Records a failed call.
-    pub fn record_failure(&mut self) {
-        match self.state {
-            // A failed trial proves the dependency is still down: reopen at
-            // once, without needing `threshold` more failures.
-            CircuitState::HalfOpen => self.trip(),
-            _ => {
-                self.consecutive_failures += 1;
-                if self.consecutive_failures >= self.failure_threshold {
-                    self.trip();
-                }
+    pub fn record_failure(&mut self, permit: Permit) {
+        if permit.period != self.period {
+            return;
+        }
+        if self.state == CircuitState::Closed {
+            self.consecutive_failures += 1;
+            if self.consecutive_failures < self.failure_threshold {
+                return;
             }
         }
-    }
-
-    fn trip(&mut self) {
-        self.state = CircuitState::Open;
-        // The timer restarts on every trip, including a failed trial.
+        // Threshold reached, or the trial failed (one bad trial is enough):
+        // OPEN, with a fresh timeout.
+        self.enter(CircuitState::Open);
         self.opened_at_ms = self.clock.now_ms();
     }
 
-    /// Runs `operation` through the breaker.
+    fn enter(&mut self, state: CircuitState) {
+        self.state = state;
+        self.period += 1; // permits given out in an earlier period no longer count
+    }
+
+    /// Runs `operation` through the breaker. A panic in it counts as a failure
+    /// and carries on up.
     ///
     /// # Errors
     /// [`CircuitError::Open`] without running `operation` while open;
@@ -244,18 +276,38 @@ impl<C: Clock> CircuitBreaker<C> {
         &mut self,
         operation: impl FnOnce() -> Result<T, E>,
     ) -> Result<T, CircuitError<E>> {
-        if !self.allow_request() {
-            return Err(CircuitError::Open);
+        let permit = self.allow_request().ok_or(CircuitError::Open)?;
+        let mut running = Running {
+            breaker: self,
+            permit: Some(permit),
+        };
+        let result = operation();
+        if result.is_ok() {
+            running.succeed();
         }
-        match operation() {
-            Ok(value) => {
-                self.record_success();
-                Ok(value)
-            }
-            Err(e) => {
-                self.record_failure();
-                Err(CircuitError::Inner(e))
-            }
+        result.map_err(CircuitError::Inner)
+    }
+}
+
+/// A call in flight. Dropping it without `succeed` records a failure, and
+/// `Drop` also runs while a panic unwinds: a trial must always end.
+struct Running<'a, C: Clock> {
+    breaker: &'a mut CircuitBreaker<C>,
+    permit: Option<Permit>,
+}
+
+impl<C: Clock> Running<'_, C> {
+    fn succeed(&mut self) {
+        if let Some(permit) = self.permit.take() {
+            self.breaker.record_success(permit);
+        }
+    }
+}
+
+impl<C: Clock> Drop for Running<'_, C> {
+    fn drop(&mut self) {
+        if let Some(permit) = self.permit.take() {
+            self.breaker.record_failure(permit);
         }
     }
 }
@@ -336,12 +388,15 @@ mod tests {
     fn allow_request_moves_to_half_open() {
         let clock = ManualClock::new(10);
         let mut b = CircuitBreaker::new(1, 5, clock.clone());
-        b.record_failure();
-        assert!(!b.allow_request());
+        let permit = b.allow_request().unwrap();
+        b.record_failure(permit);
+        assert_eq!(b.allow_request(), None);
         clock.advance(5);
-        assert!(b.allow_request());
+        let trial = b.allow_request().unwrap();
         assert_eq!(b.state(), CircuitState::HalfOpen);
         assert_eq!(CircuitState::HalfOpen.to_string(), "HALF_OPEN");
+        b.record_success(trial);
+        assert_eq!(b.state(), CircuitState::Closed);
     }
 
     #[test]

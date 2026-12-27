@@ -31,7 +31,7 @@ a transaction that lasts until `COMMIT` or `ROLLBACK`, and DDL commits implicitl
 | A `COMMIT` now | rolls back | **commits the half-done work** |
 
 So in MySQL, Oracle and SQL Server the application must roll back on error itself (SQL
-Server: `SET XACT_ABORT ON` makes any error roll back the whole transaction). The lesson's
+Server: `SET XACT_ABORT ON` makes a run-time error roll back the whole transaction; a `RAISERROR` outside `TRY` does not). The lesson's
 failed transfer credits Ben 5 000 and then fails to debit Asha; the `half_a_transfer` output
 of `make run` shows the credit still sitting in the open transaction.
 

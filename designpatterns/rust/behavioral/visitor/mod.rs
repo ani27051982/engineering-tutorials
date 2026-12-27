@@ -197,13 +197,16 @@ impl ShoppingCart {
 }
 
 /// `percent` of `amount`, rounded half up: adding 50 before the integer
-/// division turns truncation into rounding for non-negative amounts.
+/// division turns truncation into rounding for non-negative amounts. Whole
+/// hundreds are handled apart, because `amount * percent` would overflow for
+/// the largest amounts.
 fn percent_half_up(amount: i64, percent: i64) -> i64 {
-    (amount * percent + 50) / 100
+    amount / 100 * percent + (amount % 100 * percent + 50) / 100
 }
 
+/// `a / b` rounded up; the usual `(a + b - 1) / b` overflows for the largest `a`.
 fn ceil_div(a: i64, b: i64) -> i64 {
-    (a + b - 1) / b
+    a / b + i64::from(a % b != 0)
 }
 
 fn rate(kind: &str) -> i64 {
@@ -347,6 +350,17 @@ mod tests {
         let mut rec = Recorder::default();
         c.accept(&mut rec);
         assert_eq!(rec.0, ["food:Tea", "book:Dune", "electronics:Cable"]);
+    }
+
+    #[test]
+    fn largest_price_and_weight_do_not_overflow() {
+        // price * 18 would panic in a debug build and wrap in a release build.
+        let c = cart(&[("electronics", "Yacht", i64::MAX, i64::MAX)]);
+        let (mut tax, mut shipping) = (TaxVisitor::default(), ShippingVisitor::default());
+        c.accept(&mut tax);
+        c.accept(&mut shipping);
+        assert_eq!(tax.per_item_cents(), [1_660_206_966_633_859_645]);
+        assert_eq!(shipping.per_item_cents(), [922_337_203_685_478_099]);
     }
 
     #[test]

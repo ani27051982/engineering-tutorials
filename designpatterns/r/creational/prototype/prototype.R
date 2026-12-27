@@ -129,7 +129,11 @@ PrototypeRegistry <- R6::R6Class(
 
     #' @description Registered template names, sorted.
     #' @return Character vector.
-    names = function() sort(names(private$items))
+    # radix = byte order, independent of the locale; it does not accept the NULL
+    # that names() gives for an empty registry.
+    names = function() {
+      if (length(private$items) == 0) character() else sort(names(private$items), method = "radix")
+    }
   ),
   private = list(items = list())
 )

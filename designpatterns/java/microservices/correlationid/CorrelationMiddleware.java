@@ -129,7 +129,7 @@ public final class CorrelationMiddleware {
                 case '\r' -> out.append("\\r");
                 case '\t' -> out.append("\\t");
                 default -> {
-                    if (c < 0x20) {
+                    if (isControl(c)) {
                         out.append("\\u%04x".formatted((int) c));
                     } else {
                         out.append(c);
@@ -142,16 +142,24 @@ public final class CorrelationMiddleware {
 
     private static String kvValue(String text) {
         boolean needsQuotes = text.isEmpty();
+        StringBuilder out = new StringBuilder("\"");
         for (char c : text.toCharArray()) {
-            if (" \"=\\\n\r\t".indexOf(c) >= 0) {
-                needsQuotes = true;
+            needsQuotes |= " \"=\\".indexOf(c) >= 0 || isControl(c);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append(c);
+                default -> out.append(isControl(c) ? "\\u%04x".formatted((int) c) : String.valueOf(c));
             }
         }
-        if (!needsQuotes) {
-            return text;
-        }
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
-                + "\"";
+        return needsQuotes ? out.append('"').toString() : text;
+    }
+
+    // Characters that end a line, or steer a terminal (ESC), for some reader of the log.
+    private static boolean isControl(char c) {
+        return Character.isISOControl(c) || c == 0x2028 || c == 0x2029; // the last two: line and paragraph separator
     }
 
     /**

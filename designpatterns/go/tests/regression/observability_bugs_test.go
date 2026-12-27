@@ -134,18 +134,18 @@ func TestRegressionDownstreamRequestCarriesTheSameID(t *testing.T) {
 	}
 }
 
-// Bug: only \n was escaped, so a bare CR in the message reached the log as it
-// was and forged a key=value line.
-func TestRegressionCarriageReturnCannotForgeAKeyValueLine(t *testing.T) {
+// Bug: only \n was escaped, so a bare CR, a terminal escape or U+2028 reached the
+// log as it was and forged or garbled a key=value line.
+func TestRegressionControlCharactersCannotForgeAKeyValueLine(t *testing.T) {
 	var lines []string
 	h := correlationid.NewCorrelationMiddleware("gw", correlationid.SequentialIDs("gw-"), func() int64 { return 0 },
 		func(_, line string) { lines = append(lines, line) }, correlationid.LogKV).
 		Wrap(func(_ correlationid.Request, ctx *correlationid.RequestContext) correlationid.Response {
-			_ = ctx.Log("INFO", "ok\rts=1", map[string]string{"path": "/a\r"})
+			_ = ctx.Log("INFO", "ok\rts=1", map[string]string{"agent": "\x1b[2K\u2028\t", "path": "/a\r\n\"\\"})
 			return correlationid.Response{Status: 200}
 		})
 	h(correlationid.Request{Method: "GET", Path: "/"})
-	want := []string{`ts=0 level=INFO msg="ok\rts=1" correlation_id=gw-1 path="/a\r"`}
+	want := []string{`ts=0 level=INFO msg="ok\rts=1" agent="\u001b[2K\u2028` + "\t" + `" correlation_id=gw-1 path="/a\r\n\"\\"`}
 	if !reflect.DeepEqual(lines, want) {
 		t.Fatalf("lines = %q, want %q", lines, want)
 	}

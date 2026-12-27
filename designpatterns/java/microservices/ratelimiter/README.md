@@ -74,7 +74,7 @@ Time comes from an injected clock. Behaviour matches
 
 | Member | Meaning |
 |---|---|
-| `new RateLimiter(capacity, refillPerSecond, LongSupplier clock)` | `IllegalArgumentException` if either limit `< 1` |
+| `new RateLimiter(capacity, refillPerSecond, LongSupplier clock)` | `IllegalArgumentException` if either limit `< 1` or above `MAX_LIMIT` |
 | `RateLimitDecision tryAcquire(apiKey)` | record `(allowed, retryAfterMillis, remaining)`; empty key throws |
 | `void setOverride(apiKey, capacity, refillPerSecond)` | per-key limits (settle old rate, then clamp) |
 | `long[] limitsFor(apiKey)` | `{capacity, refillPerSecond}` in force for the key |

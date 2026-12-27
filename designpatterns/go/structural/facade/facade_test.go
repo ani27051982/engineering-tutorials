@@ -6,6 +6,7 @@ package facade_test
 
 import (
 	"errors"
+	"math"
 	"testing"
 
 	"tutorials/designpatterns/structural/facade"
@@ -103,5 +104,17 @@ func TestSubsystemCompensationsAreStrict(t *testing.T) {
 	}
 	if err := ship.Cancel(id); !errors.Is(err, facade.ErrUnknownShipment) {
 		t.Fatalf("double cancel: %v", err)
+	}
+}
+
+func TestTotalThatDoesNotFitIsRefusedNotUndercharged(t *testing.T) {
+	f := setup()
+	f.Inventory.AddProduct("yacht", math.MaxInt/2+1, 10)
+	// 4 x 2^62 is exactly 2^64, which wraps around to 0.
+	if _, err := f.PlaceOrder("ada", "yacht", 4, "1 Main St"); !errors.Is(err, facade.ErrInvalidAmount) {
+		t.Fatalf("err = %v", err)
+	}
+	if f.Inventory.Available("yacht") != 10 || f.Payment.Balance("ada") != 5000 {
+		t.Fatalf("stock %d, balance %d", f.Inventory.Available("yacht"), f.Payment.Balance("ada"))
 	}
 }

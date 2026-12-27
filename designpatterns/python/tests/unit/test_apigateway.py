@@ -97,7 +97,7 @@ def test_handler_exception_gives_502() -> None:
 
     gateway.register_service("svc", broken)
     response = gateway.handle(Request("GET", "/"))
-    assert (response.status, response.body) == (502, "database down")
+    assert (response.status, response.body) == (502, "service svc unavailable")
 
 
 def test_error_with_http_status_is_respected() -> None:

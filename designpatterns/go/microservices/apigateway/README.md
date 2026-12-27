@@ -66,6 +66,8 @@ with `net/http/httptest`.
 * `strings.HasPrefix(path, prefix)` without the segment boundary check.
 * First match instead of longest match (route order then changes behaviour).
 * Generating a new request id at every hop, which breaks tracing.
+* Returning backend error messages to clients. The answer names only the
+  service; the detail belongs in the logs.
 
 ## How to run
 

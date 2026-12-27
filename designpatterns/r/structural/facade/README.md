@@ -17,7 +17,8 @@ classes, or you want to shield callers from a complex or changing subsystem.
 Business failures (out of stock, card declined, shipping down) are *expected outcomes*,
 so the facade returns `status = "REJECTED"` with a `reason` after rolling back. Invalid
 arguments are programming errors and `stop()`. Any other error from a subsystem is rolled
-back the same way and then raised again.
+back the same way and then raised again. If the refund itself fails, the stock is still
+released and the error names both failures, because the customer is still charged.
 
 ## API
 

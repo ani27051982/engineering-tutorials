@@ -57,3 +57,11 @@ test('calculator swaps strategies at run time', () => {
   calc.setStrategy(new PercentagePricing(20));
   assert.equal(calc.total(lines), 2000);
 });
+
+test('a total too large to be exact is an error, not a price that is a cent off', () => {
+  for (const strategy of [new RegularPricing(), new PercentagePricing(10), new BulkPricing(1, 1)]) {
+    assert.throws(() => strategy.price(Number.MAX_SAFE_INTEGER, 3), RangeError);
+    assert.throws(() => strategy.price(2 ** 60, 1), RangeError);
+  }
+  assert.equal(new RegularPricing().price(90_000_000_000_000, 1), 90_000_000_000_000);
+});

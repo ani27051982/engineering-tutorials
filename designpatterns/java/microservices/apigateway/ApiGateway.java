@@ -106,7 +106,10 @@ public final class ApiGateway {
                 }
             }
         }
-        return response.withHeader(REQUEST_ID_HEADER, requestId);
+        Map<String, String> responseHeaders = new HashMap<>(response.headers());
+        responseHeaders.keySet().removeIf(REQUEST_ID_HEADER::equalsIgnoreCase); // a service may spell it otherwise
+        responseHeaders.put(REQUEST_ID_HEADER, requestId);
+        return new GatewayResponse(response.status(), responseHeaders, response.body());
     }
 
     /**

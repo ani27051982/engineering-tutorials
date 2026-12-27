@@ -71,6 +71,8 @@ assert gateway.handle(Request("GET", "/usersx")).body == "home"
   connection instead of a 502/503.
 - Sending localhost test traffic through an `HTTP_PROXY` (the HTTP test builds
   an opener with an empty `ProxyHandler`).
+- Returning backend error messages to clients. The answer names only the
+  service; the detail belongs in the logs.
 
 ## How to run
 

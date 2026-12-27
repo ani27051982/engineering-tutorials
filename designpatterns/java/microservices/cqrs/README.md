@@ -64,3 +64,6 @@ assertEquals(List.of(new ProductRow("p1", "Mug", 1200, false)), view.listCategor
 - Projecting from the start every time without a checkpoint, so events are applied twice.
 - Validating in the projector: by the time an event exists it has already happened.
 - Reading your own write from the read model immediately after a command and treating the stale answer as a bug.
+- Saving the view and its checkpoint in two steps when they live in a database.
+  A crash in between applies events twice or skips them; write both in one
+  transaction.

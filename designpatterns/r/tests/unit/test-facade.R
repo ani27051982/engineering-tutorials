@@ -69,11 +69,11 @@ test_that("a blank or missing address is a shipping failure and is rolled back",
 
 test_that("an unexpected subsystem error is rolled back and raised again", {
   w <- make_world()
-  TimingOut <- R6::R6Class("TimingOut", inherit = ShippingService, public = list(
-    ship = function(order_id, address) stop("carrier did not answer")
+  NoLabels <- R6::R6Class("NoLabels", inherit = ShippingService, public = list(
+    ship = function(order_id, address) stop("label printer is offline")
   ))
-  facade <- OrderFacade$new(w$inv, w$pay, TimingOut$new())
-  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "carrier did not answer")
+  facade <- OrderFacade$new(w$inv, w$pay, NoLabels$new())
+  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "label printer is offline")
   expect_true(w$pay$payment("pay-1")$refunded)
   expect_equal(w$inv$available("BOOK"), 5L)
 
@@ -82,5 +82,29 @@ test_that("an unexpected subsystem error is rolled back and raised again", {
   ))
   facade <- OrderFacade$new(w$inv, Broken$new(), w$ship)
   expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "connection lost")
+  expect_equal(w$inv$available("BOOK"), 5L)
+})
+
+test_that("a failing refund does not keep the stock reserved, and both errors are reported", {
+  RefundsDown <- R6::R6Class("RefundsDown", inherit = PaymentGateway, public = list(
+    refund = function(payment_id) stop("payment provider is down")
+  ))
+  Broken <- R6::R6Class("Broken", inherit = ShippingService, public = list(
+    ship = function(order_id, address) stop("label printer is offline")
+  ))
+  inv <- Inventory$new(list(BOOK = 5))
+  facade <- OrderFacade$new(inv, RefundsDown$new(), Broken$new())
+  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"),
+               "payment provider is down.*label printer is offline")
+  expect_equal(inv$available("BOOK"), 5L)
+  # The customer is still charged, so this must not look like a clean rejection.
+  facade <- OrderFacade$new(inv, RefundsDown$new(), ShippingService$new(online = FALSE))
+  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "payment provider is down")
+  expect_equal(inv$available("BOOK"), 5L)
+})
+
+test_that("a total above 2^53 is refused, because a double cannot hold every cent of it", {
+  w <- make_world()
+  expect_error(w$facade$place_order("alice", "BOOK", 3, 2^53 - 1, "addr"), "amount_cents")
   expect_equal(w$inv$available("BOOK"), 5L)
 })

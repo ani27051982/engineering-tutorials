@@ -282,7 +282,8 @@ export class PaginatedIterator extends IteratorBase {
   #ensureLoaded() {
     // `while`, not `if`: an empty page that still says hasMore must not end the walk.
     while (this.#posInPage >= this.#page.length && this.#hasMore) {
-      const page = this.#api.fetchPage(this.#nextPage++);
+      const page = this.#api.fetchPage(this.#nextPage);
+      this.#nextPage += 1; // only now: if fetchPage throws, the next call asks for the same page again
       this.#page = page.items;
       this.#posInPage = 0;
       this.#hasMore = page.hasMore;

@@ -166,10 +166,10 @@ pub fn strategy_from_config(
     match name {
         "regular" => Ok(Box::new(RegularPricing)),
         "percentage" => Ok(Box::new(PercentageDiscount::new(param("percent")?)?)),
-        "bulk" => Ok(Box::new(BulkDiscount::new(
-            param("threshold")?,
-            param("discount_cents")?,
-        ))),
+        "bulk" => match (param("threshold")?, param("discount_cents")?) {
+            (0, _) => Err(StrategyError::InvalidParam("threshold".into(), 0)),
+            (threshold, discount) => Ok(Box::new(BulkDiscount::new(threshold, discount))),
+        },
         other => Err(StrategyError::UnknownStrategy(other.to_string())),
     }
 }
@@ -290,6 +290,11 @@ mod tests {
         assert_eq!(
             strategy_from_config("percentage", &params(&[("percent", 200)])).err(),
             Some(StrategyError::InvalidParam("percent".into(), 200))
+        );
+        let zero = params(&[("threshold", 0), ("discount_cents", 5)]);
+        assert_eq!(
+            strategy_from_config("bulk", &zero).err(),
+            Some(StrategyError::InvalidParam("threshold".into(), 0))
         );
     }
 

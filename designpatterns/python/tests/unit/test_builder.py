@@ -94,3 +94,9 @@ def test_builder_reuse_does_not_change_earlier_requests() -> None:
     second = builder.build()
     assert dict(first.headers) == {"A": "1"}
     assert dict(second.headers) == {"A": "2", "B": "3"}
+
+
+def test_header_names_ignore_case_so_the_last_value_wins() -> None:
+    builder = HttpRequestBuilder().url(URL).header("accept", "text/html").header("X-Id", "1")
+    request = builder.header("Accept", "application/json").build()
+    assert dict(request.headers) == {"X-Id": "1", "Accept": "application/json"}

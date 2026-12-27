@@ -101,7 +101,9 @@ type CachingProxy struct {
 	hits   int
 	misses int
 	// invalidations counts Invalidate calls, so a fetch can see that one
-	// happened while it was waiting for the backend.
+	// happened while it was waiting for the backend. One counter serves all
+	// keys: invalidating another key also leaves the fetched value uncached,
+	// which costs one more backend call but never serves an old value.
 	invalidations int
 }
 

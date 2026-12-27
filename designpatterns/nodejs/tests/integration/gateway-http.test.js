@@ -103,4 +103,5 @@ test('a client that hangs up in the middle of its body does not take the gateway
 test('a service that answers with an invalid header gives a 502, not a crash', { timeout: 5000 }, async () => {
   const res = await request('GET', '/bad-header');
   assert.equal(res.status, 502);
+  assert.match(res.headers['x-request-id'], /^req-\d+$/); // every response carries the id
 });

@@ -92,8 +92,9 @@ the sidecar changes them while the app object stays the same.
 6. Metrics: key `"<METHOD> <path>"`; `count` + 1 per request (not per
    attempt); `errors` + 1 when the final status is `>= 500`.
 7. Log line: `"<request id> <METHOD> <path> -> <status> attempts=<n>"`. In the
-   method and the path every space, control character (U+0000 to U+001F) and
-   U+007F is written as `%XX` (upper-case hex), so a request cannot forge a line.
+   method and the path every space, control character (U+0000 to U+001F, U+007F
+   to U+009F), U+2028 and U+2029 is written as `%XX` (upper-case hex, one per
+   UTF-8 byte), so a request cannot forge a line.
 
 `metrics()` is sorted by route string. `reconfigure` replaces the whole config
 and affects only later requests.

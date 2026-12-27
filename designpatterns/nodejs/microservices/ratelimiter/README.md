@@ -62,7 +62,7 @@ Time comes from an injected clock. Behaviour matches
 
 | Member | Meaning |
 |---|---|
-| `new RateLimiter({ capacity, refillPerSecond, now = Date.now })` | `RangeError` if either limit `< 1` |
+| `new RateLimiter({ capacity, refillPerSecond, now = Date.now })` | `RangeError` if either limit `< 1` or above `MAX_LIMIT` |
 | `tryAcquire(apiKey)` | `{ allowed, retryAfterMs, remaining }`; empty key throws |
 | `setOverride(apiKey, capacity, refillPerSecond)` | per-key limits (settle old rate, then clamp) |
 | `limitsFor(apiKey)` | `{ capacity, refillPerSecond }` in force for the key |

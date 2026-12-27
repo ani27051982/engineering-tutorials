@@ -155,10 +155,21 @@ func (c *ShoppingCart) Accept(v CartVisitor) {
 }
 
 // percentHalfUp adds half the divisor before the integer division, which
-// turns Go's truncation into "round half up" for non-negative amounts.
-func percentHalfUp(amount, percent int64) int64 { return (amount*percent + 50) / 100 }
+// turns Go's truncation into "round half up" for non-negative amounts. Whole
+// hundreds are handled apart, because amount*percent would overflow for the
+// largest amounts.
+func percentHalfUp(amount, percent int64) int64 {
+	return amount/100*percent + (amount%100*percent+50)/100
+}
 
-func ceilDiv(a, b int64) int64 { return (a + b - 1) / b }
+// ceilDiv rounds a/b up; the usual (a+b-1)/b overflows for the largest a.
+func ceilDiv(a, b int64) int64 {
+	q := a / b
+	if a%b != 0 {
+		q++
+	}
+	return q
+}
 
 func sum(values []int64) int64 {
 	var total int64

@@ -24,7 +24,8 @@ per customer, and a growing `switch` that keeps getting new branches.
 | `percentage` (`percent` 0..100) | `floor((unit * qty * (100 - percent) + 50) / 100)`: round half up |
 | `bulk` (`threshold`, `discount_cents`) | `qty >= threshold ? (unit - discount) * qty : unit * qty` (unit price clamped at 0) |
 
-All money is integer cents. Invalid inputs throw `RangeError`.
+All money is integer cents. Invalid inputs throw `RangeError`, and so does a
+total above about 2^53 / 100 cents: a `number` could no longer hold every cent of it.
 
 ## API
 

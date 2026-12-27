@@ -57,3 +57,25 @@ test('subsystems validate their own input', () => {
   assert.throws(() => new PaymentService().charge('c', -1), RangeError);
   assert.throws(() => new PaymentService().refund('pay-9'), RangeError);
 });
+
+test('a failing refund does not keep the stock reserved, and both errors are reported', () => {
+  class RefundsDown extends PaymentService {
+    refund(paymentId) {
+      throw new Error(`cannot refund ${paymentId}`);
+    }
+  }
+  const inventory = new Inventory({ A1: 5 });
+  const facade = new OrderFacade(inventory, new RefundsDown(), new ShippingService());
+  assert.throws(() => facade.placeOrder({ ...order, address: '' }), (err) => {
+    assert.ok(err instanceof OrderFailedError);
+    assert.deepEqual(err.cause.errors.map((e) => e.message), ['shipping address is required', 'cannot refund pay-1']);
+    return true;
+  });
+  assert.equal(inventory.available('A1'), 5);
+});
+
+test('a total above 2^53 is refused, because a number cannot hold every cent of it', () => {
+  const { facade, inventory } = setup();
+  assert.throws(() => facade.placeOrder({ ...order, quantity: 3, unitPriceCents: Number.MAX_SAFE_INTEGER }), OrderFailedError);
+  assert.equal(inventory.available('A1'), 5);
+});

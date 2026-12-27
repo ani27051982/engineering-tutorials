@@ -32,7 +32,8 @@ public final class PaginatedIterator implements Iterator<Song> {
     private void ensureLoaded() {
         // while, not if: an empty page that still says hasMore must not end the walk
         while (posInPage >= page.size() && hasMore) {
-            SongPage fetched = source.fetchPage(nextPage++);
+            SongPage fetched = source.fetchPage(nextPage);
+            nextPage++; // only now: if fetchPage throws, the next call asks for the same page again
             page = fetched.items();
             posInPage = 0;
             hasMore = fetched.hasMore();

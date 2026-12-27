@@ -28,7 +28,9 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 - Limits: at most 1000 tokens (`MAX_TOKENS`) and 100 nested levels of parentheses
   and unary minus (`MAX_NESTING`); more is a syntax error. Parser and tree both
   recurse, so without limits a caller could send 300 `(` and get a
-  `RecursionError`.
+  `RecursionError`. The largest rule needs about 550 of Python's 1000 stack
+  frames to evaluate or print; `repr()` of it needs twice as many and fails, so
+  log `str(tree)`.
 - Nodes: `Number`, `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`, `Divide`.
 - Both operands are always evaluated, left first.
 - `Divide` truncates toward zero: `-7 / 2 == -3` (Python's `//` would give `-4`).

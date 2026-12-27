@@ -40,3 +40,11 @@ test_that("invalid parameters and inputs are rejected", {
   expect_error(regular_pricing()(1.5, 1), "unit_price_cents")
   expect_error(price_line_item("regular", 1, 1), "function")
 })
+
+test_that("a total too large to be exact is an error, not a price that is a cent off", {
+  for (strategy in list(regular_pricing(), percentage_pricing(10), bulk_pricing(1, 1))) {
+    expect_error(strategy(2^53 - 1, 3), class = "invalid_price_error")
+    expect_error(strategy(2^60, 1), class = "invalid_price_error")
+  }
+  expect_equal(regular_pricing()(9e13, 1), 9e13)
+})

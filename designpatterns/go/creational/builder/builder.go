@@ -23,7 +23,7 @@ var (
 	ErrMissingURL      = errors.New("builder: url is required")
 	ErrInvalidURL      = errors.New("builder: url must be absolute http(s)")
 	ErrInvalidMethod   = errors.New("builder: unsupported method")
-	ErrBodyNotAllowed  = errors.New("builder: GET request cannot have a body")
+	ErrBodyNotAllowed  = errors.New("builder: GET or HEAD request cannot have a body")
 	ErrInvalidTimeout  = errors.New("builder: timeout must be positive")
 	ErrEmptyHeaderName = errors.New("builder: header name is empty")
 )
@@ -180,7 +180,7 @@ func (b *RequestBuilder) Build() (HTTPRequest, error) {
 	if !supportedMethods[r.method] {
 		errs = append(errs, fmt.Errorf("%w: %q", ErrInvalidMethod, r.method))
 	}
-	if r.method == http.MethodGet && r.body != "" {
+	if (r.method == http.MethodGet || r.method == http.MethodHead) && r.body != "" {
 		errs = append(errs, ErrBodyNotAllowed)
 	}
 	if r.timeout <= 0 {

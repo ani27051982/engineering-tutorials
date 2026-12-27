@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -172,5 +173,20 @@ class PlaylistIteratorTest {
         PagedSongApi api = new PagedSongApi(songs(3), 2);
         PaginatedIterator it = new PaginatedIterator(i -> i == 0 ? new SongPage(List.of(), true) : api.fetchPage(i));
         assertEquals(List.of("T2"), titles(it));
+    }
+
+    @Test
+    void failedPageFetchIsRepeatedNotSkipped() {
+        // Counting the page before fetching it would lose T0 and T1 after one failed call.
+        PagedSongApi api = new PagedSongApi(songs(3), 2);
+        AtomicInteger calls = new AtomicInteger();
+        PaginatedIterator it = new PaginatedIterator(i -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new IllegalStateException("connection reset");
+            }
+            return api.fetchPage(i);
+        });
+        assertThrows(IllegalStateException.class, it::hasNext);
+        assertEquals(List.of("T0", "T1", "T2"), titles(it));
     }
 }

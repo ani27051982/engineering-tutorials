@@ -24,7 +24,7 @@ release(id)  queue not empty -> the OLDEST queued call takes the freed slot
   that is how the queue becomes visible in a deterministic, single-threaded
   lesson.
 * The call wrapper (`execute`) runs one call in a free slot and **always**
-  releases the slot afterwards, also when the call fails. A synchronous
+  releases the slot afterwards, also when the call fails or panics. A synchronous
   caller cannot wait in the queue, so the wrapper rejects at once when no
   slot is free (and counts the rejection).
 * A registry keeps one bulkhead per downstream name. Counters (`active`,

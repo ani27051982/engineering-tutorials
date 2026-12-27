@@ -2,6 +2,7 @@ package regression;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,8 +13,10 @@ import behavioral.command.TextEditor;
 import behavioral.observer.EventBus;
 import behavioral.observer.Subscriber;
 import creational.prototype.Document;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -29,6 +32,10 @@ import microservices.outbox.OrderRecord;
 import microservices.outbox.OrderStore;
 import microservices.outbox.StoreWriteException;
 import microservices.retry.RetryConfig;
+import microservices.saga.SagaOrchestrator;
+import microservices.saga.SagaResult;
+import microservices.saga.SagaStatus;
+import microservices.saga.SagaStep;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -233,6 +240,44 @@ class NamedBugRegressionTest {
         assertEquals(CircuitState.OPEN, cb.state());
         now.set(200);
         assertEquals("ok", cb.call(() -> "ok"));
+    }
+
+    @Test
+    void circuitTrialThatEndsWithASneakyCheckedExceptionReopensTheBreaker() {
+        // Bug: a checked exception can leave a Supplier (generics erase the throws clause; Lombok and
+        // Kotlin do the same), and "RuntimeException | Error" let it pass: HALF_OPEN for good.
+        AtomicLong now = new AtomicLong();
+        CircuitBreaker cb = new CircuitBreaker(1, 100, now::get);
+        assertThrows(IllegalStateException.class, () -> cb.call(NamedBugRegressionTest::down));
+        now.set(100);
+        assertThrows(IOException.class, () -> cb.call(() -> {
+            throw NamedBugRegressionTest.<RuntimeException>sneaky(new IOException("connection reset"));
+        }));
+        assertEquals(CircuitState.OPEN, cb.state());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> E sneaky(Throwable t) throws E {
+        throw (E) t;
+    }
+
+    @Test
+    void sagaResultCarriesTheErrorOfTheFailedStep() {
+        // Bug: the exception was caught and dropped, so nobody could see why the saga had failed.
+        IllegalStateException declined = new IllegalStateException("card declined");
+        SagaResult failed = new SagaOrchestrator(List.of(SagaStep.of("charge", () -> {
+            throw declined;
+        }, () -> { }))).run();
+        assertEquals(new SagaResult(SagaStatus.COMPENSATED, List.of("fail:charge"), declined), failed);
+        assertNull(new SagaOrchestrator(List.of()).run().error());
+    }
+
+    @Test
+    void gatewayResponseHasOneRequestIdEvenIfTheServiceSetsItsOwn() {
+        // Bug: a service that answered with "x-request-id" gave the response two ids.
+        ApiGateway gateway = new ApiGateway(new Router().addRoute("/", "any"))
+                .register("any", r -> GatewayResponse.of(200, "").withHeader("x-request-id", "other"));
+        assertEquals(Map.of(ApiGateway.REQUEST_ID_HEADER, "req-1"), gateway.handle(GatewayRequest.get("/")).headers());
     }
 
     @Test

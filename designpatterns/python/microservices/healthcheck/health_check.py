@@ -154,7 +154,7 @@ def _run(check: Callable[[], CheckResult | None]) -> CheckResult:
         result = check()
     except Exception as error:  # noqa: BLE001 - any failure is a health signal, not a crash
         return CheckResult.down(f"check failed: {error}")
-    if result is None:  # a check that forgot its return
+    if not isinstance(result, CheckResult):  # forgot its return, or returned True
         return CheckResult.down("check returned nothing")
     if result.status is HealthStatus.DEGRADED:
         # A single check answers UP or DOWN; DEGRADED only describes the aggregate.

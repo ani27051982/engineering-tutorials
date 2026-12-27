@@ -17,6 +17,7 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 import itertools
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
@@ -24,6 +25,8 @@ from microservices.apigateway import REQUEST_ID_HEADER, Handler, Request, Respon
 from microservices.correlationid import is_valid_correlation_id
 
 AUTHORIZATION_HEADER = "Authorization"
+# Space, control characters and the Unicode line and paragraph separators.
+_LOG_UNSAFE = re.compile("[\x00-\x20\x7f-\x9f\u2028\u2029]")
 
 
 @dataclass(frozen=True)
@@ -57,7 +60,7 @@ def _header(headers: dict[str, str], name: str) -> str | None:
 def _log_safe(text: str) -> str:
     # The caller chooses the path. Written raw, "/x\nreq-9 GET /admin -> 200"
     # would add a line to the log that no request ever made.
-    return "".join(f"%{ord(c):02X}" if c <= " " or c == "\x7f" else c for c in text)
+    return _LOG_UNSAFE.sub(lambda m: "".join(f"%{byte:02X}" for byte in m.group().encode()), text)
 
 
 def _without(headers: dict[str, str], name: str) -> dict[str, str]:

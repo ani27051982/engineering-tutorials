@@ -126,7 +126,8 @@ NotificationFactory <- R6::R6Class(
 
     #' @description Known channel names, sorted.
     #' @return Character vector.
-    channels = function() sort(names(private$registry))
+    # radix = byte order, independent of the locale, like every other language.
+    channels = function() sort(names(private$registry), method = "radix")
   ),
   private = list(registry = NULL)
 )

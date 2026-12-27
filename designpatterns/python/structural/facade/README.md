@@ -17,7 +17,9 @@
   directly (the saga integration test does exactly that).
 - Con: a facade can grow into a "god object"; keep it a thin coordinator.
 - Con: the clean-up here is in-process and immediate. Once the subsystems are
-  separate services, use a **saga** (see `microservices/saga`) instead.
+  separate services, use a **saga** (see `microservices/saga`) instead. A
+  timeout there does not tell whether the card was charged or the parcel
+  booked: repeat the call with the same idempotency key, or ask, before you undo.
 
 ## API
 
@@ -28,7 +30,9 @@
 | `ShippingService()` | `ship(address) -> tracking` (blank -> `ShippingError`), `cancel(tracking)`, `shipments` |
 | `OrderFacade(inventory, payments, shipping, prices)` | `place_order(...) -> OrderReceipt(order_id, payment_id, tracking_number, total_cents)` |
 
-All subsystem errors derive from `OrderError`.
+All subsystem errors derive from `OrderError`. If the refund after a failed
+shipment fails too, the stock is still released and the refund's error is
+raised, because the customer is still charged.
 
 ## Usage
 
