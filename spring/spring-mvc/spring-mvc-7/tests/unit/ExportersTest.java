@@ -47,6 +47,17 @@ class ExportersTest {
                 .contains("| Hello, \"World\" | A \\| B | 2001 |");
     }
 
+    /** A line break in a title must not end the row: quoted in CSV, a space in Markdown. */
+    @Test
+    void lineBreaksDoNotBreakTheRow() {
+        for (String lineBreak : List.of("\n", "\r", "\r\n")) {
+            Book book = new Book(7, "9780000000001", "Two" + lineBreak + "lines", null, "A", 2001, Genre.FICTION,
+                    LocalDate.of(2024, 1, 1));
+            assertThat(new CsvExporter().export(List.of(book))).contains("\"Two" + lineBreak + "lines\",A,2001");
+            assertThat(new MarkdownExporter("T").export(List.of(book))).contains("| Two lines | A | 2001 |");
+        }
+    }
+
     /** With the property true, the registrar registers both exporters and the service. */
     @Test
     void registrarRegistersMarkdownWhenEnabled() {

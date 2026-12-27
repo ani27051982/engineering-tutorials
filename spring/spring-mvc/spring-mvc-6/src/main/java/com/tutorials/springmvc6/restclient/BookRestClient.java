@@ -1,13 +1,16 @@
 package com.tutorials.springmvc6.restclient;
 
 import com.tutorials.springmvc6.catalog.Book;
+import com.tutorials.springmvc6.httpinterface.HttpInterfaceClients;
 import com.tutorials.springmvc6.rest.BookRequest;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse;
+import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
 import java.util.List;
@@ -40,6 +43,7 @@ public class BookRestClient {
     public BookRestClient(String baseUrl) {
         this.rest = RestClient.builder()
                 .baseUrl(baseUrl)
+                .requestFactory(HttpInterfaceClients.requestFactory())     // timeouts: there are none by default
                 .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE) // sent with every request
                 .build();
     }
@@ -99,10 +103,26 @@ public class BookRestClient {
                 });
     }
 
-    /** The error as an exception. A proxy in front of the server may answer 502 or 503 without a body. */
+    /**
+     * The error as an exception. Not every error comes from our server: a proxy in front of it may
+     * answer 502 or 503 with an HTML page, with other JSON or with no body at all. The status is
+     * then all we know, and it must reach the caller instead of a complaint about the body.
+     */
     private static CatalogProblemException problemOf(ConvertibleClientHttpResponse response) throws IOException {
-        // Spring's Jackson setup knows how to read ProblemDetail (including extra properties).
-        ProblemDetail problem = response.bodyTo(ProblemDetail.class);
-        return new CatalogProblemException(problem != null ? problem : ProblemDetail.forStatus(response.getStatusCode()));
+        ProblemDetail problem = null;
+        if (MediaType.APPLICATION_PROBLEM_JSON.isCompatibleWith(response.getHeaders().getContentType())) {
+            try {
+                // Spring's Jackson setup knows how to read ProblemDetail (including extra properties).
+                problem = response.bodyTo(ProblemDetail.class);
+            } catch (RestClientException | HttpMessageConversionException unreadable) {
+                // Cut off or not a problem after all: fall through to the bare status.
+            }
+        }
+        if (problem == null) {
+            problem = ProblemDetail.forStatus(response.getStatusCode());
+        } else if (problem.getStatus() == 0) {
+            problem.setStatus(response.getStatusCode().value()); // "status" is optional in RFC 9457
+        }
+        return new CatalogProblemException(problem);
     }
 }

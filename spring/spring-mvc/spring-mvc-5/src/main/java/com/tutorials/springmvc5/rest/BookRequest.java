@@ -7,6 +7,7 @@ import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 /**
@@ -21,14 +22,19 @@ import javax.validation.constraints.Size;
  */
 public class BookRequest {
 
+    /** Any text without U+0000, which is legal in JSON but not in a PostgreSQL text column. */
+    private static final String NO_NUL = "[^\\x00]*";
+
     // @NotBlank (Bean Validation 2.0, new with Spring 5's Hibernate Validator 6) = not null and
     // not only whitespace. @Size caps the length so a client cannot send a 10 MB title.
     @NotBlank
     @Size(max = 200)
+    @Pattern(regexp = NO_NUL, message = "must not contain the NUL character")
     private String title;
 
     @NotBlank
     @Size(max = 100)
+    @Pattern(regexp = NO_NUL, message = "must not contain the NUL character")
     private String author;
 
     // Two separate rules on purpose: "missing" and "malformed" get different messages.

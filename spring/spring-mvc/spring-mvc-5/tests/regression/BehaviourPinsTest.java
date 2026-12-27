@@ -1,17 +1,24 @@
 package regression;
 
 import com.tutorials.springmvc5.bootstrap.WebConfig;
+import com.tutorials.springmvc5.catalog.BookNotFoundException;
 import com.tutorials.springmvc5.catalog.CatalogConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.RouterFunctions;
+import org.springframework.web.servlet.function.ServerResponse;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Animesh Kumar Dubey
  */
 @Tag("regression")
-@SpringJUnitWebConfig({CatalogConfig.class, WebConfig.class})
+@SpringJUnitWebConfig({CatalogConfig.class, WebConfig.class, BehaviourPinsTest.RouteWithoutOnError.class})
 @DirtiesContext // one test adds a book: do not hand this modified context to other classes
 class BehaviourPinsTest {
 
@@ -46,7 +53,7 @@ class BehaviourPinsTest {
 
     @Test
     void pathExtensionDoesNotSelectTheFormat() throws Exception {
-        // Suffix pattern matching is off (5.3 default, removed in 6/7): "/api/books.csv" is no alias.
+        // Suffix pattern matching is off (the default since 5.3; the switches are gone in 7): "/api/books.csv" is no alias.
         mvc.perform(get("/api/books.csv")).andExpect(status().isNotFound());
     }
 
@@ -80,5 +87,23 @@ class BehaviourPinsTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No book with id 77"))
                 .andExpect(jsonPath("$.path").value("/fn/books/77"));
+        // The proof: the same exception from a route without onError reaches nobody. The advice,
+        // which knows BookNotFoundException, is not asked, and the container would answer 500.
+        assertThatThrownBy(() -> mvc.perform(get("/fn/no-on-error")))
+                .hasCauseInstanceOf(BookNotFoundException.class);
+    }
+
+    /** A functional route that declares no {@code onError}. */
+    @Configuration
+    static class RouteWithoutOnError {
+
+        @Bean
+        RouterFunction<ServerResponse> bareRoute() {
+            return RouterFunctions.route()
+                    .GET("/fn/no-on-error", request -> {
+                        throw new BookNotFoundException(77);
+                    })
+                    .build();
+        }
     }
 }

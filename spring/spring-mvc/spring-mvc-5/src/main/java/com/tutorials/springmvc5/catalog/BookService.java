@@ -8,6 +8,12 @@ import java.util.stream.Collectors;
 /**
  * Business rules of the catalogue: lookups, the "unique ISBN" rule and paging by limit.
  *
+ * <p>One instance serves every request thread. The methods that look first and write second
+ * ({@code create}, {@code update}) are {@code synchronized}, and so is {@code delete}: otherwise two
+ * requests can both see "ISBN is free" and both save, or an update can bring back a book that was
+ * deleted in between. The lock covers this JVM only; with several servers on one database the
+ * UNIQUE constraint is what decides (see {@code errors.GlobalExceptionHandler}).
+ *
  * <p>Deliberately free of Spring annotations: it is registered as a bean in
  * {@link CatalogConfig}, which keeps the class easy to unit-test with a plain {@code new} and a
  * mocked repository (constructor injection, no field injection).
@@ -61,7 +67,7 @@ public class BookService {
      * @return the saved book with its new id
      * @throws DuplicateIsbnException when another book has the same ISBN
      */
-    public Book create(Book book) {
+    public synchronized Book create(Book book) {
         repository.findByIsbn(book.getIsbn()).ifPresent(existing -> {
             throw new DuplicateIsbnException(book.getIsbn());
         });
@@ -77,7 +83,7 @@ public class BookService {
      * @throws BookNotFoundException  when no book has that id
      * @throws DuplicateIsbnException when the new ISBN belongs to a different book
      */
-    public Book update(long id, Book changes) {
+    public synchronized Book update(long id, Book changes) {
         get(id); // throws 404 first: updating a missing book is "not found", not "conflict"
         repository.findByIsbn(changes.getIsbn())
                 .filter(other -> other.getId() != id)
@@ -91,7 +97,7 @@ public class BookService {
      * @param id the id of the book to delete
      * @throws BookNotFoundException when no book has that id
      */
-    public void delete(long id) {
+    public synchronized void delete(long id) {
         if (!repository.deleteById(id)) {
             throw new BookNotFoundException(id);
         }

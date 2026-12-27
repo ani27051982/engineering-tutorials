@@ -124,5 +124,9 @@ class ServletFeaturesTest {
         assertThat(mvc.get().uri("/api/books/"))
                 .hasStatus(HttpStatus.PERMANENT_REDIRECT)
                 .hasHeader("Location", "/api/books");
+        // The query must survive, or a filtered request silently turns into "give me everything".
+        assertThat(mvc.get().uri("/api/books/?author=bloch&limit=1"))
+                .hasStatus(HttpStatus.PERMANENT_REDIRECT)
+                .hasHeader("Location", "/api/books?author=bloch&limit=1");
     }
 }

@@ -11,6 +11,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -66,6 +76,44 @@ class CatalogDomainTest {
     void createRejectsDuplicateIsbn() {
         assertThatThrownBy(() -> service.create(Book.unsaved("X", "Y", "9780134685991", 2000)))
                 .isInstanceOf(DuplicateIsbnException.class);
+    }
+
+    @Test
+    void twoRequestsForTheSameIsbnAtOnceStoreOneBook() throws Exception {
+        // findByIsbn holds each caller until both are inside it, or half a second has passed: if the
+        // check and the save are separate steps, both see "no such ISBN" and both save.
+        CountDownLatch bothInside = new CountDownLatch(2);
+        BookRepository store = new BookRepository() {
+            @Override
+            public Optional<Book> findByIsbn(String isbn) {
+                Optional<Book> found = super.findByIsbn(isbn);
+                bothInside.countDown();
+                try {
+                    bothInside.await(500, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return found;
+            }
+        };
+        BookService shared = new BookService(store);
+        ExecutorService requests = Executors.newFixedThreadPool(2);
+        try {
+            Callable<Book> create = () -> shared.create(Book.unsaved("T", "A", "9780132350884", 2008));
+            int refused = 0;
+            for (Future<Book> request : requests.invokeAll(List.of(create, create))) {
+                try {
+                    request.get();
+                } catch (ExecutionException e) {
+                    assertThat(e).hasCauseInstanceOf(DuplicateIsbnException.class);
+                    refused++;
+                }
+            }
+            assertThat(refused).isEqualTo(1);
+            assertThat(store.findAll()).hasSize(1);
+        } finally {
+            requests.shutdownNow();
+        }
     }
 
     @Test

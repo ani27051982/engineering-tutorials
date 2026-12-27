@@ -2,6 +2,7 @@ package com.tutorials.springmvc6.database.jpa;
 
 import com.tutorials.springmvc6.catalog.BookStore;
 import com.tutorials.springmvc6.database.DataSourceConfig;
+import com.tutorials.springmvc6.database.Database;
 import com.tutorials.springmvc6.database.StorageProfiles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,16 +44,19 @@ public class JpaConfig {
 
     /**
      * @param dataSource the HikariCP pool
+     * @param database   the selected database, for the kind of text column
      * @return the factory bean; Spring exposes the {@link EntityManagerFactory} it creates
      */
     @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource, Database database) {
         LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
         factory.setDataSource(dataSource);
         factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factory.setPackagesToScan(BookEntity.class.getPackage().getName());
         Properties jpa = new Properties();
         // No hibernate.dialect: Hibernate 6 detects it from the connection (see Database).
+        // SQL Server: NVARCHAR columns, or every character outside its code page becomes "?".
+        jpa.setProperty("hibernate.use_nationalized_character_data", String.valueOf(database.needsNationalText()));
         // Standard JPA property: drop and recreate the tables of the scanned entities at start-up,
         // from the mapping. Fine for a tutorial and tests; production uses "none" or "validate"
         // and a migration tool (Flyway, Liquibase). Same as hibernate.hbm2ddl.auto=create.

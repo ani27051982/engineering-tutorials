@@ -1,5 +1,10 @@
 package com.tutorials.springmvc6.pathmatching;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.UrlHandlerFilter;
 
@@ -19,6 +24,10 @@ import org.springframework.web.filter.UrlHandlerFilter;
  * This app redirects with 308 Permanent Redirect, which (unlike 301) tells clients to repeat the
  * same method and body, so a POST stays a POST.
  *
+ * <p>One gap to close by hand: in 6.2 the redirect drops the query string, so
+ * {@code /api/books/?limit=1} would become {@code /api/books} and return everything. {@link #filter()}
+ * puts the query back. Spring 7.1 does this itself.
+ *
  * @author Animesh Kumar Dubey
  */
 public final class TrailingSlashSupport {
@@ -29,10 +38,25 @@ public final class TrailingSlashSupport {
     /**
      * @return the servlet filter to register in front of the DispatcherServlet
      */
-    public static UrlHandlerFilter filter() {
-        return UrlHandlerFilter
+    public static Filter filter() {
+        UrlHandlerFilter redirect = UrlHandlerFilter
                 .trailingSlashHandler("/api/**")               // which paths to fix
                 .redirect(HttpStatus.PERMANENT_REDIRECT)       // or .wrapRequest() to fix silently
                 .build();
+        return (request, response, chain) -> {
+            String query = ((HttpServletRequest) request).getQueryString();
+            if (query == null) {
+                redirect.doFilter(request, response, chain);
+                return;
+            }
+            HttpServletResponse withQuery = new HttpServletResponseWrapper((HttpServletResponse) response) {
+                @Override
+                public void setHeader(String name, String value) {
+                    super.setHeader(name, HttpHeaders.LOCATION.equals(name) ? value + "?" + query : value);
+                }
+            };
+            // No trailing slash: the application gets the original response, not the wrapper.
+            redirect.doFilter(request, withQuery, (req, res) -> chain.doFilter(req, response));
+        };
     }
 }

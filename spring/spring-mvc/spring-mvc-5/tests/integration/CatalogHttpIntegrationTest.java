@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import support.EmbeddedTomcat;
 import support.Http;
 
+import java.util.Arrays;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -88,6 +90,20 @@ class CatalogHttpIntegrationTest {
 
         ResponseEntity<String> byParameter = http.get(server.url("/api/books?format=csv"), "*/*");
         assertThat(byParameter.getBody()).isEqualTo(byHeader.getBody());
+    }
+
+    @Test
+    void errorsAreJsonEvenWhenTheClientAskedForAnotherFormat() {
+        // ApiError has no CSV or HTML form: the handler must name JSON itself, or the 404 becomes a 500.
+        for (ResponseEntity<String> error : Arrays.asList(
+                http.get(server.url("/api/books/99?format=csv"), "*/*"),
+                http.get(server.url("/api/books/99"), "text/html"))) {
+            assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+            assertThat(error.getBody()).contains("\"message\":\"No book with id 99\"");
+        }
+        ResponseEntity<String> badLimit = http.get(server.url("/api/books?limit=0"), "text/csv");
+        assertThat(badLimit.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(badLimit.getBody()).contains("\"message\":\"limit must be between 1 and 100\"");
     }
 
     @Test

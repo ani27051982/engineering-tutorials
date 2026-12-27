@@ -34,7 +34,7 @@ package, with a runnable example and unit, integration and regression tests.
 | `PathPatternParser` for Spring MVC (opt-in) and the `{*path}` capture pattern | 5.3 | `pathpattern` | `CsvAndPathPatternTest`, golden `shelf.json` |
 | Databases: `NamedParameterJdbcTemplate` and JPA with Hibernate 5.6, chosen by profile, on H2, PostgreSQL, MySQL, Oracle or SQL Server | Spring JDBC / ORM | `database` | `RepositoryContractIntegrationTest`, `DatabaseSettingsTest`, `DatabaseRegressionTest`, `RealDatabaseTest` |
 
-Test counts: 45 unit, 49 integration, 22 regression (116 in total), plus 31 `database` tests that
+Test counts: 49 unit, 55 integration, 22 regression (126 in total), plus 33 `database` tests that
 run only with `make test-db DB=...`.
 
 ## The demo application
@@ -112,12 +112,20 @@ in new code.
 `Optional`, `java.time`, functional interfaces and streams. Immutable objects are safe to share
 between the request threads of a servlet container.
 
+**One rule needs more than immutable objects.** "The ISBN must be free" is a check followed by a
+save. When two requests do this at the same moment, both can see a free ISBN and both save. So
+`BookService.create`, `update` and `delete` are `synchronized`. That lock ends at the JVM: with two
+servers on one database, only the UNIQUE constraint can stop the second insert, and the error
+handler turns the database's refusal into the same 409 (`ConcurrentCreateIntegrationTest` runs
+both cases).
+
 **When to use.** Everywhere. On Java 16+ use records instead of hand-written value classes (see
 spring-mvc-6).
 
 **Common mistakes.** `Optional` fields or `Optional` method parameters in domain classes (use it
 for return values and, in Spring MVC, for optional request parameters); `optional.get()` without
-a check; mutable singletons shared between requests.
+a check; mutable singletons shared between requests; believing a `ConcurrentHashMap` makes "look,
+then write" safe (it protects each call, not the two together).
 
 ## Annotated REST controllers and `ResponseEntity` (`rest`)
 
@@ -129,7 +137,7 @@ to number conversion), `@RequestParam Optional<String> author` (optional without
 @PostMapping
 public ResponseEntity<Book> create(@Valid @RequestBody BookRequest request) {
     Book saved = service.create(request.toBook());
-    URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
+    URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(saved.getId()).toUri();
     return ResponseEntity.created(location).body(saved);
 }
 
@@ -172,7 +180,9 @@ in a non-English locale (messages are localised: surefire pins `-Duser.language=
 
 **What.** `@RestControllerAdvice GlobalExceptionHandler` maps domain exceptions and Spring's own
 (`MethodArgumentNotValidException`, `HttpMessageNotReadableException`,
-`MethodArgumentTypeMismatchException`, `ResponseStatusException`) to one `ApiError` JSON shape.
+`MethodArgumentTypeMismatchException`, `ResponseStatusException`, and the database's
+`DataIntegrityViolationException`) to one `ApiError` JSON shape. What no handler matches (an
+unknown URL, a wrong HTTP method) still gets the container's own page.
 
 ```json
 { "status": 404, "error": "Not Found", "message": "No book with id 99", "path": "/api/books/99" }
@@ -181,7 +191,11 @@ in a non-English locale (messages are localised: surefire pins `-Duser.language=
 **Why.** Spring 5 has no standard error body for REST, so every team defines one. (Spring 6 adds
 RFC 7807 `ProblemDetail`, see spring-mvc-6.)
 
-**Common mistakes.** Leaking exception messages from parsers to clients; forgetting that the
+**Common mistakes.** Not setting the content type of the error. Spring negotiates it like any other
+response, so for `GET /api/books/99?format=csv` it looks for a way to write `ApiError` as CSV, finds
+none, gives up on the handler, and the client gets a 500 page instead of the 404
+(`errorsAreJsonEvenWhenTheClientAskedForAnotherFormat`). Leaking exception messages from parsers to
+clients. Forgetting that the
 advice does **not** cover functional endpoints (pinned by
 `controllerAdviceDoesNotApplyToFunctionalRoutes`).
 
@@ -210,7 +224,8 @@ coexist (this app has both).
 
 **Common mistakes.** Expecting `@ExceptionHandler` advice to apply (use `onError`); trying to
 change headers of a built `ServerResponse` (they are read-only, build the response with them);
-forgetting that filters apply only to routes declared before them in the builder.
+expecting a filter to cover only the routes declared above it (it wraps every route of the
+builder, wherever it stands; put routes that must stay outside in another builder).
 
 ## Content negotiation and a custom converter (`negotiation`)
 
@@ -220,7 +235,7 @@ other lists) writes `text/csv`. `ContentNegotiationSettings` enables `?format=cs
 
 **Why.** One controller method, several representations; formats are added without touching
 controllers. Spring 5.2.4/5.3 switched off path-extension negotiation (`/books.csv`) because of
-reflected-file-download risks; Spring 6 removed suffix matching and Spring 7 removed the API.
+reflected-file-download risks; Spring 6 still has the deprecated switches, Spring 7 removed them.
 
 **Common mistakes.** A plain `AbstractHttpMessageConverter<List>` that captures every list;
 replacing the default converters with `configureMessageConverters` when you only wanted to add
@@ -314,7 +329,7 @@ Everything that differs between the five databases is in one enum, `database.Dat
 | Our namespace `t_springmvc5` is | a private in-memory database | a schema (`?currentSchema=`) | a database (`/t_springmvc5`) | a user without password, chosen per connection with `ALTER SESSION SET CURRENT_SCHEMA` | a database (`;databaseName=`) |
 | Created with | nothing | `CREATE SCHEMA IF NOT EXISTS` | `CREATE DATABASE IF NOT EXISTS` | `CREATE USER IF NOT EXISTS ... NO AUTHENTICATION` | `IF DB_ID(...) IS NULL CREATE DATABASE` |
 | Identity column | `GENERATED BY DEFAULT AS IDENTITY` | `GENERATED BY DEFAULT AS IDENTITY` | `AUTO_INCREMENT` | `NUMBER(19) GENERATED BY DEFAULT AS IDENTITY` | `IDENTITY(1,1)` |
-| Text type | `VARCHAR` | `VARCHAR` | `VARCHAR` | `VARCHAR2` | `VARCHAR` |
+| Text type | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR2(n CHAR)` | `NVARCHAR(n)` |
 | Hibernate 5.6 dialect (set explicitly) | `H2Dialect` | `PostgreSQL10Dialect` | `MySQL8Dialect` | `Oracle12cDialect` | `SQLServer2012Dialect` |
 | Connection settings (environment, with defaults) | none | `PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD` (`localhost:5432/tutorial`, tutorial/tutorial) | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` (`localhost:3306`, root/tutorial) | `ORACLE_HOST`, `ORACLE_PORT`, `ORACLE_SERVICE`, `ORACLE_USER`, `ORACLE_PASSWORD` (`localhost:1521/FREEPDB1`, system/tutorial) | `MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_USER`, `MSSQL_PASSWORD` (`localhost:1433`, sa/Tutorial_Pass1) |
 
@@ -352,6 +367,7 @@ while the in-memory map simply accepts it.
 ### Gotchas shown in the code
 
 * `YEAR` is a reserved word in H2 2.x, so the column is `published_year` (and `@Column(name = "published_year")` on the entity).
+* Text in any language: on SQL Server a `VARCHAR` column stores a `?` for every character outside its code page, without any error, so the columns are `NVARCHAR` (for Hibernate: `hibernate.use_nationalized_character_data`). On Oracle `VARCHAR2(255)` means 255 bytes, so a 200-character Russian title (400 bytes) is refused; `VARCHAR2(255 CHAR)` counts characters.
 * `KeyHolder`: pass the key column name (`new String[] {"id"}`). Without it PostgreSQL returns every column of the new row and Oracle its `ROWID`. Read the key as `Number`: Oracle returns a `BigDecimal`.
 * `queryForObject` throws when no row matches; `query(...).stream().findFirst()` gives an `Optional`.
 * `@Transactional` only works through the Spring proxy, so calls from inside the same class are not transactional.
@@ -367,6 +383,7 @@ while the in-memory map simply accepts it.
   standalone MockMvc, handler and filter functions called directly, CSV converter, PathPattern.
 * **integration** (`tests/integration`): `CatalogHttpIntegrationTest` starts an embedded Tomcat on
   port 0 with the real `BookCatalogInitializer` and calls it with `RestTemplate`;
+  `ConcurrentCreateIntegrationTest` sends the same ISBN from eight clients at once;
   `WebContextIntegrationTest` loads both configurations with `@SpringJUnitWebConfig` and drives the
   full context with MockMvc (CORS preflights, negotiation, router detection).
 * **regression** (`tests/regression`): `GoldenResponsesTest` compares real HTTP bodies with

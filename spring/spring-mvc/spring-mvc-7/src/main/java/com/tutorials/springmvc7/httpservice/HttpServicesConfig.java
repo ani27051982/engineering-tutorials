@@ -1,11 +1,16 @@
 package com.tutorials.springmvc7.httpservice;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
+
 import com.tutorials.springmvc7.jackson3.CatalogJson;
 import com.tutorials.springmvc7.versioning.ApiVersions;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.ApiVersionInserter;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
@@ -49,10 +54,11 @@ public class HttpServicesConfig {
     public RestClientHttpServiceGroupConfigurer catalogGroupsConfigurer(Environment env) {
         String baseUrl = env.getRequiredProperty(BASE_URL_PROPERTY);
         return groups -> {
-            // 1) Every group: same server, and Jackson 3 configured exactly like the server
-            //    (lower-case genres, tolerant of unknown fields).
+            // 1) Every group: same server, time limits, and Jackson 3 configured exactly like the
+            //    server (lower-case genres, tolerant of unknown fields).
             groups.forEachClient((group, builder) -> builder
                     .baseUrl(baseUrl)
+                    .requestFactory(requestFactory())
                     .configureMessageConverters(converters -> converters
                             .withJsonConverter(new JacksonJsonHttpMessageConverter(CatalogJson.builder()))));
             // 2) Only the "catalog" group: write @HttpExchange(version=...) into the API-Version
@@ -61,6 +67,19 @@ public class HttpServicesConfig {
             groups.filterByName("catalog").forEachClient((group, builder) -> builder
                     .apiVersionInserter(ApiVersionInserter.useHeader(ApiVersions.HEADER)));
         };
+    }
+
+    /**
+     * A {@code RestClient} has no time limits by default: a server that accepts the connection and
+     * never answers would hold the calling thread for ever.
+     *
+     * @return the JDK HTTP client, 2 seconds to connect and 5 seconds for the answer
+     */
+    private static ClientHttpRequestFactory requestFactory() {
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
+        factory.setReadTimeout(Duration.ofSeconds(5));
+        return factory;
     }
 
     /**

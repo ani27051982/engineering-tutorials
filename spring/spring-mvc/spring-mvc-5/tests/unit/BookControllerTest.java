@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -94,7 +95,8 @@ class BookControllerTest {
     @Test
     void createReturns201WithLocation() throws Exception {
         when(service.create(any())).thenAnswer(call -> ((Book) call.getArgument(0)).withId(4));
-        mvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
+        // The query of the POST must not end up in the address of the new book.
+        mvc.perform(post("/api/books?source=import").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Clean Code\",\"author\":\"Robert C. Martin\",\"isbn\":\"9780132350884\",\"year\":2008}"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "http://localhost/api/books/4"))
@@ -117,6 +119,16 @@ class BookControllerTest {
         mvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Clean Code\",\"author\":\"Robert C. Martin\",\"isbn\":\"9780132350884\",\"year\":2008}"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void isbnTakenBetweenCheckAndInsertBecomes409() throws Exception {
+        // What the store throws when another server inserted the same ISBN a moment earlier.
+        when(service.create(any())).thenThrow(new DataIntegrityViolationException("ORA-00001 ... UK_BOOKS_ISBN"));
+        mvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Clean Code\",\"author\":\"Robert C. Martin\",\"isbn\":\"9780132350884\",\"year\":2008}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("A book with this ISBN already exists"));
     }
 
     @Test

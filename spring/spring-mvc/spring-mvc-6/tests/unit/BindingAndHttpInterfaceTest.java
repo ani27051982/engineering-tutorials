@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -57,7 +59,11 @@ class BindingAndHttpInterfaceTest {
 
     @Test
     void unconvertibleComponentIsABadRequest() {
-        assertThat(mvc.get().uri("/api/books/search?years.from=last-year")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(mvc.get().uri("/api/books/search?years.from=last-year&sort=title"))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                // Spring's own message here names our Java classes; the client gets a neutral one.
+                .bodyJson().extractingPath("$.errors")
+                .isEqualTo(Map.of("sort", "has an invalid value", "years.from", "has an invalid value"));
     }
 
     @Test

@@ -46,6 +46,14 @@ class IsbnValidatorTest {
     }
 
     @Test
+    void theNulCharacterIsRejected() {
+        // JSON may contain "\\u0000", PostgreSQL text may not: the INSERT would fail.
+        BookRequest request = new BookRequest("a\0b", "\0", "9780132350884", 2008);
+        assertThat(validator.validate(request)).extracting(v -> v.getPropertyPath() + " " + v.getMessage())
+                .contains("title must not contain the NUL character", "author must not contain the NUL character");
+    }
+
+    @Test
     void everyBrokenRuleIsReportedPerField() {
         BookRequest request = new BookRequest(" ", "Someone", "123", 1200);
         Set<ConstraintViolation<BookRequest>> violations = validator.validate(request);

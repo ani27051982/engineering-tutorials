@@ -9,8 +9,9 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The JSON error body every failing request gets, from annotated controllers and functional
- * routes alike.
+ * The JSON error body of the failures this application handles, from annotated controllers and
+ * functional routes alike. What nobody handles (an unknown URL, a wrong HTTP method, a bug) still
+ * gets the servlet container's own error page.
  *
  * <p>Spring 5 has no standard error format for REST APIs (RFC 7807 "problem details" support
  * only arrived in Spring 6, see the spring-mvc-6 module), so each application invented its own

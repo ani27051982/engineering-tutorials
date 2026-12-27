@@ -37,11 +37,15 @@ public class MarkdownExporter implements BookExporter {
         StringBuilder md = new StringBuilder("# ").append(heading).append("\n\n");
         md.append("| Title | Author | Year |\n|---|---|---|\n");
         for (Book b : books) {
-            // Pipes would break the table, so they are escaped.
-            md.append("| ").append(Titles.displayTitle(b.title(), b.subtitle()).replace("|", "\\|"))
-                    .append(" | ").append(b.author().replace("|", "\\|"))
+            md.append("| ").append(cell(Titles.displayTitle(b.title(), b.subtitle())))
+                    .append(" | ").append(cell(b.author()))
                     .append(" | ").append(b.year()).append(" |\n");
         }
         return md.toString();
+    }
+
+    /** A pipe or a line break would end the cell or the row: escape the one, replace the other. */
+    private static String cell(String text) {
+        return text.replace("|", "\\|").replaceAll("\\R", " ");
     }
 }

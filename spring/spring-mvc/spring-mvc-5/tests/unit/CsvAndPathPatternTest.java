@@ -55,6 +55,17 @@ class CsvAndPathPatternTest {
                 .isEqualTo("id,title,author,isbn,year\n1,\"Patterns, \"\"Classic\"\"\",Gamma,9780201633610,1994\n");
     }
 
+    @Test
+    void quotesCellsThatContainLineBreaks() throws Exception {
+        // RFC 4180 names CR as well as LF: an unquoted "\r" ends the row in many CSV readers.
+        for (String title : Arrays.asList("Two\nlines", "Two\rlines")) {
+            MockHttpOutputMessage out = new MockHttpOutputMessage();
+            converter.write(Arrays.asList(new Book(1L, title, "Gamma", "9780201633610", 1994)),
+                    LIST_OF_BOOKS, BookCsvHttpMessageConverter.TEXT_CSV, out);
+            assertThat(out.getBodyAsString(StandardCharsets.UTF_8)).contains("1,\"" + title + "\",Gamma,");
+        }
+    }
+
     /** Standalone MockMvc can opt in to PathPatternParser as well (Spring 5.3+). */
     private static MockMvc shelfMvc() {
         StandaloneMockMvcBuilder builder = MockMvcBuilders.standaloneSetup(new ShelfController());

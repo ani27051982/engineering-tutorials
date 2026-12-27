@@ -8,9 +8,9 @@ Tomcat only in tests, and has unit, integration and regression (golden-file) sui
 
 | Folder | Spring Framework | Java | Servlet / Tomcat | JSON | Tests (unit / integration / regression) |
 |---|---|---|---|---|---|
-| [`spring-mvc-5`](spring-mvc-5/README.md) | 5.3.39 | 8 | `javax.servlet` 4 / Tomcat 9 | Jackson 2 | 45 / 49 / 22 |
-| [`spring-mvc-6`](spring-mvc-6/README.md) | 6.2.19 | 17 | `jakarta.servlet` 6.0 / Tomcat 10.1 | Jackson 2 | 44 / 47 / 25 |
-| [`spring-mvc-7`](spring-mvc-7/README.md) | 7.1.1 | 21 | `jakarta.servlet` 6.1 / Tomcat 11 | Jackson 3 | 51 / 59 / 28 |
+| [`spring-mvc-5`](spring-mvc-5/README.md) | 5.3.39 | 8 | `javax.servlet` 4 / Tomcat 9 | Jackson 2 | 49 / 55 / 22 |
+| [`spring-mvc-6`](spring-mvc-6/README.md) | 6.2.19 | 17 | `jakarta.servlet` 6.0 / Tomcat 10.1 | Jackson 2 | 48 / 54 / 25 |
+| [`spring-mvc-7`](spring-mvc-7/README.md) | 7.1.1 | 21 | `jakarta.servlet` 6.1 / Tomcat 11 | Jackson 3 | 57 / 65 / 28 |
 
 Run any of them with its own JDK, for example
 `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 make -C spring-mvc-7 test`.

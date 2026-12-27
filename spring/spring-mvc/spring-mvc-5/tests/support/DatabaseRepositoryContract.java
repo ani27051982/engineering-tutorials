@@ -44,6 +44,18 @@ public abstract class DatabaseRepositoryContract extends BookRepositoryContract 
     }
 
     @Test
+    void textInAnyScriptSurvivesUpToTheLongestTitleTheApiAccepts() {
+        // 200 characters (BookRequest's limit) of Cyrillic are 400 bytes, and Japanese is outside
+        // every one-byte code page: a VARCHAR counted in bytes or in a code page loses the text.
+        StringBuilder title = new StringBuilder("\u0412\u043e\u0439\u043d\u0430 \u0438 \u043c\u0438\u0440, "); // "War and Peace, "
+        while (title.length() < 200) {
+            title.append('\u0436');
+        }
+        Book saved = repository.save(Book.unsaved(title.toString(), "\u6751\u4e0a\u6625\u6a39", "9780140447934", 1869));
+        assertThat(repository.findById(saved.getId())).contains(saved);
+    }
+
+    @Test
     void theRepositoryBeanIsATransactionalProxy() {
         // @Transactional works through a proxy: calls from OUTSIDE go through it.
         assertThat(AopUtils.isAopProxy(repository)).isTrue();

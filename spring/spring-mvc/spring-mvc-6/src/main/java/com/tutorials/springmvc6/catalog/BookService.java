@@ -9,6 +9,12 @@ import java.util.function.Predicate;
  * Business rules of the catalogue. No web types, no Spring annotations: registered as a bean in
  * {@link CatalogConfig} and unit-tested with plain {@code new}.
  *
+ * <p>One instance serves every request thread. The methods that look first and write second
+ * ({@code create}, {@code update}) are {@code synchronized}, and so is {@code delete}: otherwise two
+ * requests can both see "ISBN is free" and both save, or an update can bring back a book that was
+ * deleted in between. The lock covers this JVM only; with several servers on one database the
+ * UNIQUE constraint is what decides (see {@code problem.GlobalExceptionHandler}).
+ *
  * @author Animesh Kumar Dubey
  */
 public class BookService {
@@ -82,7 +88,7 @@ public class BookService {
      * @return the saved book
      * @throws DuplicateIsbnException when the ISBN is taken
      */
-    public Book create(Book book) {
+    public synchronized Book create(Book book) {
         repository.findByIsbn(book.isbn()).ifPresent(existing -> {
             throw new DuplicateIsbnException(book.isbn());
         });
@@ -94,7 +100,7 @@ public class BookService {
      * @param changes the new values
      * @return the updated book
      */
-    public Book update(long id, Book changes) {
+    public synchronized Book update(long id, Book changes) {
         get(id);
         repository.findByIsbn(changes.isbn())
                 .filter(other -> other.id() != id)
@@ -108,7 +114,7 @@ public class BookService {
      * @param id the book to delete
      * @throws BookNotFoundException when unknown
      */
-    public void delete(long id) {
+    public synchronized void delete(long id) {
         if (!repository.deleteById(id)) {
             throw new BookNotFoundException(id);
         }

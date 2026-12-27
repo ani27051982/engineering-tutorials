@@ -2,7 +2,9 @@ package com.tutorials.springmvc5.errors;
 
 import com.tutorials.springmvc5.catalog.BookNotFoundException;
 import com.tutorials.springmvc5.catalog.DuplicateIsbnException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -55,6 +57,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateIsbnException.class)
     public ResponseEntity<ApiError> conflict(DuplicateIsbnException ex, HttpServletRequest request) {
         return respond(ApiError.of(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI()));
+    }
+
+    /**
+     * The database refused the write -> 409. {@code BookService} checks for a taken ISBN first, but
+     * another server on the same database can insert it between that check and our INSERT; then
+     * only the UNIQUE constraint notices. Every other rule of the table was validated before, so
+     * the ISBN is what clashed. The exception's own message (SQL, constraint names) stays hidden.
+     *
+     * @param ex      Spring's translation of the vendor error
+     * @param request the current request
+     * @return 409 with an error body
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> takenMeanwhile(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return respond(ApiError.of(HttpStatus.CONFLICT, "A book with this ISBN already exists", request.getRequestURI()));
     }
 
     /**
@@ -117,8 +134,12 @@ public class GlobalExceptionHandler {
         return respond(ApiError.of(ex.getStatus(), ex.getReason(), request.getRequestURI()));
     }
 
-    /** Wraps the body in a ResponseEntity carrying the same status. */
+    /**
+     * Wraps the body in a ResponseEntity carrying the same status, always as JSON. Without the
+     * explicit content type Spring negotiates one for the error too: a client that asked for CSV or
+     * HTML has none that fits ApiError, this handler fails, and the 404 leaves as a 500 page.
+     */
     private static ResponseEntity<ApiError> respond(ApiError body) {
-        return ResponseEntity.status(body.getStatus()).body(body);
+        return ResponseEntity.status(body.getStatus()).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 }

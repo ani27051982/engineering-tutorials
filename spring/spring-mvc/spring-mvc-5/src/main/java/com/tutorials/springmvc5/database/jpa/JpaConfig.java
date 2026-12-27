@@ -56,6 +56,8 @@ public class JpaConfig {
         Properties jpa = new Properties();
         // Hibernate 5 needs to know the SQL flavour; the per-database class is in Database.
         jpa.setProperty("hibernate.dialect", database.hibernateDialect());
+        // SQL Server: NVARCHAR columns, or every character outside its code page becomes "?".
+        jpa.setProperty("hibernate.use_nationalized_character_data", String.valueOf(database.needsNationalText()));
         // Standard JPA property: drop and recreate the tables of the scanned entities at start-up,
         // from the mapping. Fine for a tutorial and tests; production uses "none" or "validate"
         // and a migration tool (Flyway, Liquibase). Same as hibernate.hbm2ddl.auto=create.

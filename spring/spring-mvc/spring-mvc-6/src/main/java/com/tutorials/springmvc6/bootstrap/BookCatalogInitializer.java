@@ -21,7 +21,7 @@ import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatche
  */
 public class BookCatalogInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
 
-    /** Upload limits: 1 MB per file, 2 MB per request; parts are kept in memory (threshold 0). */
+    /** Upload limits: 1 MB per file, 2 MB per request. Threshold 0: every part goes to a temporary file. */
     static final long MAX_FILE = 1024 * 1024;
     static final long MAX_REQUEST = 2 * MAX_FILE;
 

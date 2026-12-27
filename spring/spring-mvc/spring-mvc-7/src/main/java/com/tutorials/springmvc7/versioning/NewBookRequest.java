@@ -20,5 +20,5 @@ import org.jspecify.annotations.Nullable;
  * @author Animesh Kumar Dubey
  */
 public record NewBookRequest(@Nullable String isbn, @Nullable String title, @Nullable String subtitle,
-                             java.util.@Nullable List<String> authors, int year, @Nullable Genre genre) {
+                             java.util.@Nullable List<@Nullable String> authors, int year, @Nullable Genre genre) {
 }

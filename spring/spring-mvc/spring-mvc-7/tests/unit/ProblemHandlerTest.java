@@ -13,6 +13,7 @@ import com.tutorials.springmvc7.registrar.UnknownFormatException;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,15 @@ class ProblemHandlerTest {
         assertThat(problem.getStatus()).isEqualTo(404);
         assertThat(problem.getType()).isEqualTo(ProblemTypes.BOOK_NOT_FOUND);
         assertThat(problem.getProperties()).containsEntry("bookId", 42L);
+    }
+
+    /** Another server took the ISBN first: the client's problem is "invalid book", without any SQL. */
+    @Test
+    void refusalByTheUniqueConstraintIsAnInvalidBook() {
+        ProblemDetail problem = handler.takenMeanwhile(new DataIntegrityViolationException("ORA-00001 ... UK_BOOKS_ISBN"));
+        assertThat(problem.getStatus()).isEqualTo(400);
+        assertThat(problem.getType()).isEqualTo(ProblemTypes.INVALID_BOOK);
+        assertThat(problem.getDetail()).isEqualTo("a book with this isbn already exists");
     }
 
     /** Busy: 503 plus Retry-After so clients know when to try again. */

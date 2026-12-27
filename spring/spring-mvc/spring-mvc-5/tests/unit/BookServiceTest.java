@@ -5,6 +5,7 @@ import com.tutorials.springmvc5.catalog.BookNotFoundException;
 import com.tutorials.springmvc5.catalog.BookRepository;
 import com.tutorials.springmvc5.catalog.BookService;
 import com.tutorials.springmvc5.catalog.DuplicateIsbnException;
+import com.tutorials.springmvc5.catalog.InMemoryBookRepository;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +15,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -68,6 +76,44 @@ class BookServiceTest {
         Book copy = Book.unsaved("Copy", "Someone", "978-0-13-468599-1", 2020);
         assertThatThrownBy(() -> service.create(copy)).isInstanceOf(DuplicateIsbnException.class);
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void twoRequestsForTheSameIsbnAtOnceStoreOneBook() throws Exception {
+        // findByIsbn holds each caller until both are inside it, or half a second has passed: if the
+        // check and the save are separate steps, both see "no such ISBN" and both save.
+        CountDownLatch bothInside = new CountDownLatch(2);
+        InMemoryBookRepository store = new InMemoryBookRepository() {
+            @Override
+            public Optional<Book> findByIsbn(String isbn) {
+                Optional<Book> found = super.findByIsbn(isbn);
+                bothInside.countDown();
+                try {
+                    bothInside.await(500, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return found;
+            }
+        };
+        BookService shared = new BookService(store);
+        ExecutorService requests = Executors.newFixedThreadPool(2);
+        try {
+            Callable<Book> create = () -> shared.create(Book.unsaved("T", "A", "9780132350884", 2008));
+            int refused = 0;
+            for (Future<Book> request : requests.invokeAll(Arrays.asList(create, create))) {
+                try {
+                    request.get();
+                } catch (ExecutionException e) {
+                    assertThat(e).hasCauseInstanceOf(DuplicateIsbnException.class);
+                    refused++;
+                }
+            }
+            assertThat(refused).isEqualTo(1);
+            assertThat(store.findAll()).hasSize(1);
+        } finally {
+            requests.shutdownNow();
+        }
     }
 
     @Test

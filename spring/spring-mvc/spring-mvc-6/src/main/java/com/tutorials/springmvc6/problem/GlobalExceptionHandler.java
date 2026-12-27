@@ -3,6 +3,7 @@ package com.tutorials.springmvc6.problem;
 import com.tutorials.springmvc6.catalog.BookNotFoundException;
 import com.tutorials.springmvc6.catalog.DuplicateIsbnException;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -80,6 +81,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
+     * The database refused the write: 409. {@code BookService} checks for a taken ISBN first, but
+     * another server on the same database can insert it between that check and our INSERT; then
+     * only the UNIQUE constraint notices. Every other rule of the table was validated before, so
+     * the ISBN is what clashed. The exception's own message (SQL, constraint names) stays hidden.
+     *
+     * @param ex Spring's translation of the vendor error
+     * @return the same kind of problem as {@link #duplicateIsbn}
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail takenMeanwhile(DataIntegrityViolationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A book with this ISBN already exists");
+        problem.setType(ProblemTypes.DUPLICATE_ISBN);
+        problem.setTitle("Duplicate ISBN");
+        return problem;
+    }
+
+    /**
      * {@code @Valid @RequestBody} failed: keep Spring's problem body and add the field errors.
      * Called by the base class; {@code ex.getBody()} is the ProblemDetail Spring prepared.
      */
@@ -104,7 +122,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             if (result instanceof ParameterErrors errors) {
                 // A validated object (e.g. the request body): report its fields.
                 errors.getFieldErrors().forEach(fe ->
-                        messages.computeIfAbsent(fe.getField(), k -> new ArrayList<>()).add(fe.getDefaultMessage()));
+                        messages.computeIfAbsent(fe.getField(), k -> new ArrayList<>()).add(messageOf(fe)));
             } else {
                 // A simple value (path variable, request parameter): report the parameter name.
                 String name = result.getMethodParameter().getParameterName();
@@ -122,8 +140,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static Map<String, String> fieldErrors(List<FieldError> errors) {
         Map<String, List<String>> messages = errors.stream().collect(Collectors.groupingBy(
                 FieldError::getField, TreeMap::new,
-                Collectors.mapping(FieldError::getDefaultMessage, Collectors.toList())));
+                Collectors.mapping(GlobalExceptionHandler::messageOf, Collectors.toList())));
         return joinSorted(messages);
+    }
+
+    /**
+     * A broken constraint has a message written for people. A value that could not be converted
+     * ({@code sort=title}, {@code years.from=x}) has Spring's internal one, which names our Java
+     * classes; clients get a neutral text instead.
+     */
+    private static String messageOf(FieldError error) {
+        return error.isBindingFailure() ? "has an invalid value" : String.valueOf(error.getDefaultMessage());
     }
 
     /** Sorts each field's messages and joins them with "; " so the output is deterministic. */

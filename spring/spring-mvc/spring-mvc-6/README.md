@@ -40,7 +40,7 @@ Library versions are the ones Spring Boot 3.5.16 manages for Spring Framework 6.
 | `MockMvcTester` (AssertJ MockMvc) and `@MockitoBean` | 6.2 | tests only | `BookControllerTest`, `MockitoBeanIntegrationTest` |
 | Databases: `NamedParameterJdbcTemplate` and JPA with Hibernate 6.6 (`jakarta.persistence`), chosen by profile, on H2, PostgreSQL, MySQL, Oracle or SQL Server | Spring JDBC / ORM | `database` | `RepositoryContractIntegrationTest`, `DatabaseSettingsTest`, `DatabaseRegressionTest`, `RealDatabaseTest` |
 
-Test counts: 44 unit, 46 integration, 25 regression (115 in total), plus 31 `database` tests that
+Test counts: 48 unit, 54 integration, 25 regression (127 in total), plus 33 `database` tests that
 run only with `make test-db DB=...`.
 
 ## The demo application
@@ -111,8 +111,15 @@ public ProblemDetail bookNotFound(BookNotFoundException ex) {
 **Why.** One standard, documented error format instead of every team's own `ApiError`
 (spring-mvc-5); clients branch on `type`.
 
+**The race behind the 409.** `BookService` looks for the ISBN before it saves. Its methods are
+`synchronized`, because two requests at the same moment could otherwise both find it free. That lock
+ends at the JVM: with two servers on one database the UNIQUE constraint stops the second insert,
+and the handler for `DataIntegrityViolationException` answers with the same `duplicate-isbn` problem
+(`ConcurrentCreateIntegrationTest`).
+
 **Common mistakes.** Leaving `type` as `about:blank` for domain errors; putting secrets in
-`detail`; forgetting that without a `ResponseEntityExceptionHandler` advice, Spring MVC
+`detail`; passing on Spring's message for a value it could not convert (`sort=title`), which names
+your Java classes; forgetting that without a `ResponseEntityExceptionHandler` advice, Spring MVC
 exceptions are rendered by `DefaultHandlerExceptionResolver` (status only, no body) unless
 problem details are enabled.
 
@@ -136,8 +143,11 @@ A violation raises `HandlerMethodValidationException` (rendered as a 400 problem
 **Common mistakes.** In a method that also has constrained parameters, a failing
 `@Valid @RequestBody` is reported as `HandlerMethodValidationException`, *not*
 `MethodArgumentNotValidException` (handle both, as `GlobalExceptionHandler` does; tested by
-`invalidBodyOnUpdateIsReportedByMethodValidation`). Keeping `@Validated` on the controller as well
-validates twice.
+`invalidBodyOnUpdateIsReportedByMethodValidation`). Keeping `@Validated` on the controller: it switches
+the built-in validation off for that class. A `MethodValidationPostProcessor` proxy then validates
+instead and throws `ConstraintViolationException`, a 500 unless handled; without that bean the
+parameter constraints are not checked at all. Remove the annotation. Trusting `@NotBlank` with Unicode spaces: it uses `String.trim()`,
+so a title of one U+2003 passes (`BookRequest` strips first).
 
 ## Record binding (`binding`, Spring 6.1)
 
@@ -169,13 +179,16 @@ public interface CatalogApi {
 
 @RestController public class CatalogApiController implements CatalogApi { ... }   // server
 
-CatalogApi api = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(RestClient.create(url)))
+RestClient rest = RestClient.builder().baseUrl(url).requestFactory(requestFactory()).build();
+CatalogApi api = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(rest))
         .build().createClient(CatalogApi.class);                                 // client
 ```
 
 **Why.** A declarative, compile-checked client (like Feign) built into Spring.
 
-**Common mistakes.** Sharing one interface between services that evolve separately (couples
+**Common mistakes.** No timeouts: a `RestClient` has none by default, so a server that accepts the
+connection and never answers holds the thread for ever. `HttpInterfaceClients.requestFactory()`
+allows 2 seconds to connect and 5 for the answer (`bothClientsGiveUpOnAServerThatNeverAnswers`). Sharing one interface between services that evolve separately (couples
 their releases); expecting `void` methods to report 404 (any 4xx/5xx throws
 `RestClientResponseException`); creating a new factory per call. Spring 7 adds a registry that
 creates these clients as beans (see spring-mvc-7).
@@ -205,7 +218,8 @@ mode (deprecated in 7.1).
 **Common mistakes.** Forgetting that `exchange()` switches the default error handling off:
 `retrieve()` throws for every 4xx and 5xx, `exchange()` for none. Without the second check above, a
 503 without a body reads as an empty `Optional`, so an outage looks like "this book does not exist"
-(`restClientExchangeDoesNotMistakeAnOutageForAMissingBook`); using `MultipartBodyBuilder` without Reactor on the classpath (use a
+(`restClientExchangeDoesNotMistakeAnOutageForAMissingBook`); expecting every error body to be a problem
+detail (a gateway sends HTML or nothing: the client then reports the bare status); using `MultipartBodyBuilder` without Reactor on the classpath (use a
 `MultiValueMap` of `HttpEntity` parts, see `ServletStackIntegrationTest`); expecting redirects to
 be followed (the default JDK client does not).
 
@@ -217,6 +231,10 @@ be followed (the default JDK client does not).
 ```java
 UrlHandlerFilter.trailingSlashHandler("/api/**").redirect(HttpStatus.PERMANENT_REDIRECT).build();
 ```
+
+In 6.2 this redirect drops the query string: `/api/books/?limit=1` becomes `/api/books`, and the client
+gets the whole list. `TrailingSlashSupport` wraps the filter to put the query back; Spring 7.1 does so
+by itself.
 
 **Why.** Implicit trailing-slash and suffix matching made URL-based security rules leaky.
 
@@ -335,7 +353,7 @@ Everything that differs between the five databases is in one enum, `database.Dat
 | Our namespace `t_springmvc6` is | a private in-memory database | a schema (`?currentSchema=`) | a database (`/t_springmvc6`) | a user without password, chosen per connection with `ALTER SESSION SET CURRENT_SCHEMA` | a database (`;databaseName=`) |
 | Created with | nothing | `CREATE SCHEMA IF NOT EXISTS` | `CREATE DATABASE IF NOT EXISTS` | `CREATE USER IF NOT EXISTS ... NO AUTHENTICATION` | `IF DB_ID(...) IS NULL CREATE DATABASE` |
 | Identity column | `GENERATED BY DEFAULT AS IDENTITY` | `GENERATED BY DEFAULT AS IDENTITY` | `AUTO_INCREMENT` | `NUMBER(19) GENERATED BY DEFAULT AS IDENTITY` | `IDENTITY(1,1)` |
-| Text type | `VARCHAR` | `VARCHAR` | `VARCHAR` | `VARCHAR2` | `VARCHAR` |
+| Text type | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR(n)` | `VARCHAR2(n CHAR)` | `NVARCHAR(n)` |
 | Hibernate 6.6 dialect (detected, not set) | `H2Dialect` | `PostgreSQLDialect` | `MySQLDialect` | `OracleDialect` | `SQLServerDialect` |
 | Connection settings (environment, with defaults) | none | `PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD` (`localhost:5432/tutorial`, tutorial/tutorial) | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` (`localhost:3306`, root/tutorial) | `ORACLE_HOST`, `ORACLE_PORT`, `ORACLE_SERVICE`, `ORACLE_USER`, `ORACLE_PASSWORD` (`localhost:1521/FREEPDB1`, system/tutorial) | `MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_USER`, `MSSQL_PASSWORD` (`localhost:1433`, sa/Tutorial_Pass1) |
 
@@ -373,6 +391,7 @@ while the in-memory map simply accepts it.
 ### Gotchas shown in the code
 
 * `YEAR` is a reserved word in H2 2.x, so the column is `published_year` (and `@Column(name = "published_year")` on the entity).
+* Text in any language: on SQL Server a `VARCHAR` column stores a `?` for every character outside its code page, without any error, so the columns are `NVARCHAR` (for Hibernate: `hibernate.use_nationalized_character_data`). On Oracle `VARCHAR2(255)` means 255 bytes, so a 200-character Russian title (400 bytes) is refused; `VARCHAR2(255 CHAR)` counts characters.
 * `KeyHolder`: pass the key column name (`new String[] {"id"}`). Without it PostgreSQL returns every column of the new row and Oracle its `ROWID`. Read the key as `Number`: Oracle returns a `BigDecimal`.
 * `queryForObject` throws when no row matches; `query(...).stream().findFirst()` gives an `Optional`.
 * `@Transactional` only works through the Spring proxy, so calls from inside the same class are not transactional.
@@ -423,8 +442,8 @@ curl -H 'HX-Request: true' localhost:8080/ui/books    # two HTML fragments
 
 * **Java 17** and **Jakarta EE 9+** (`javax.*` to `jakarta.*`): Servlet 5.0+ containers (Tomcat
   10+), Hibernate Validator 7+/8, `jakarta.annotation`, `jakarta.inject`.
-* `PathPatternParser` is the default; trailing-slash matching is off (6.0) and suffix pattern
-  matching removed from annotated controllers.
+* `PathPatternParser` is the default; trailing-slash matching is off (6.0). Suffix pattern
+  matching stays off and deprecated, and is removed in 7.
 * `HttpStatus` became `HttpStatusCode` in many signatures (e.g. `ResponseEntity.getStatusCode()`).
 * `CommonsMultipartResolver` removed (use the servlet container's multipart support).
 * Error handling gained `ProblemDetail` / `ErrorResponse`; `ResponseStatusException.getStatus()`

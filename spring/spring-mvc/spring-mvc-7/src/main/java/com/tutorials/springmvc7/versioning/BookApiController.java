@@ -9,6 +9,7 @@ import com.tutorials.springmvc7.catalog.BookService;
 import com.tutorials.springmvc7.catalog.Genre;
 import com.tutorials.springmvc7.catalog.InvalidBookException;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -105,6 +106,13 @@ public class BookApiController {
         if (request.isbn() == null || request.title() == null || request.authors() == null
                 || request.authors().isEmpty() || request.genre() == null) {
             throw new InvalidBookException("isbn, title, authors and genre are required");
+        }
+        // The authors are stored as one string joined with " & " and split again by BookV2, so a
+        // null, a blank or a name containing "&" would come back as other authors than were sent.
+        for (@Nullable String author : request.authors()) {
+            if (author == null || author.isBlank() || author.contains("&")) {
+                throw new InvalidBookException("every author needs a name without '&'");
+            }
         }
         Genre genre = request.genre();
         Book saved = books.add(request.isbn(), request.title(), request.subtitle(),

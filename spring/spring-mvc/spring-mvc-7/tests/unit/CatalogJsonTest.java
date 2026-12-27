@@ -63,6 +63,8 @@ class CatalogJsonTest {
         assertThat(query.genre()).isEqualTo(Genre.FICTION);
         assertThat(query.limit()).isEqualTo(2);
         assertThat(query.author()).isNull();
+        // Jackson 3 ships this way; Jackson 2 failed on unknown properties unless told otherwise.
+        assertThat(JsonMapper.shared().isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)).isFalse();
     }
 
     /** A JsonMapper never changes: rebuild() produces a modified COPY. */

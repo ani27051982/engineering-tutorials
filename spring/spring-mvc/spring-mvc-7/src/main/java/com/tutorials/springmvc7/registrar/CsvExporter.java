@@ -6,8 +6,8 @@ import java.util.stream.Collectors;
 import com.tutorials.springmvc7.catalog.Book;
 
 /**
- * RFC 4180 CSV: one header line, then one line per book. Fields containing a comma or a quote are
- * quoted, and quotes are doubled.
+ * RFC 4180 CSV: one header line, then one line per book. Fields containing a comma, a quote or a
+ * line break (CR or LF) are quoted, and quotes are doubled.
  *
  * @author Animesh Kumar Dubey
  */
@@ -34,7 +34,8 @@ public class CsvExporter implements BookExporter {
 
     /** Quotes a field only when CSV requires it. */
     private static String quote(String field) {
-        if (field.contains(",") || field.contains("\"") || field.contains("\n")) {
+        if (field.contains(",") || field.contains("\"") || field.contains("\n")
+                || field.contains("\r")) {
             return "\"" + field.replace("\"", "\"\"") + "\"";
         }
         return field;

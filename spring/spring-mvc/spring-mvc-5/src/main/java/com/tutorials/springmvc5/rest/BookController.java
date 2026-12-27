@@ -100,8 +100,9 @@ public class BookController {
     @PostMapping
     public ResponseEntity<Book> create(@Valid @RequestBody BookRequest request) {
         Book saved = service.create(request.toBook());
-        // Build the Location from the current request URL, so it is right behind any context path.
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+        // Build the Location from the current request URL, so it is right behind any context path;
+        // fromCurrentRequestUri leaves out the query string, fromCurrentRequest would keep it.
+        URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(saved);
     }

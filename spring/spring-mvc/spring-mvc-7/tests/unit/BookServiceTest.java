@@ -7,6 +7,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import com.tutorials.springmvc7.catalog.Book;
 import com.tutorials.springmvc7.catalog.BookNotFoundException;
@@ -93,6 +102,67 @@ class BookServiceTest {
         assertThatThrownBy(() -> service.add("9780134685991", "Copy", null, "Someone", 2020, Genre.SOFTWARE))
                 .isInstanceOf(InvalidBookException.class)
                 .hasMessageContaining("already exists");
+    }
+
+    /** The database columns hold 255 characters; a longer text must be a 400, not a failed INSERT. */
+    @Test
+    void textLongerThanItsColumnIsRejected() {
+        String fits = "x".repeat(255);
+        String tooLong = "x".repeat(256);
+        assertThat(service.add("9781617294945", fits, fits, fits, 2020, Genre.FICTION).title()).hasSize(255);
+        assertThatThrownBy(() -> service.add("9781617294952", tooLong, null, "A", 2020, Genre.FICTION))
+                .isInstanceOf(InvalidBookException.class).hasMessage("title must be at most 255 characters");
+        assertThatThrownBy(() -> service.add("9781617294952", "T", tooLong, "A", 2020, Genre.FICTION))
+                .isInstanceOf(InvalidBookException.class).hasMessage("subtitle must be at most 255 characters");
+        assertThatThrownBy(() -> service.add("9781617294952", "T", null, tooLong, 2020, Genre.FICTION))
+                .isInstanceOf(InvalidBookException.class).hasMessage("author must be at most 255 characters");
+    }
+
+    /** JSON may contain "\\u0000", PostgreSQL text may not: the INSERT would fail. */
+    @Test
+    void theNulCharacterIsRejected() {
+        assertThatThrownBy(() -> service.add("9781617294952", "a\0b", null, "A", 2020, Genre.FICTION))
+                .isInstanceOf(InvalidBookException.class).hasMessage("title must not contain the NUL character");
+        assertThatThrownBy(() -> service.add("9781617294952", "T", "a\0b", "A", 2020, Genre.FICTION))
+                .isInstanceOf(InvalidBookException.class).hasMessage("subtitle must not contain the NUL character");
+    }
+
+    /**
+     * Two requests with the same new ISBN at the same moment. findByIsbn holds each caller until
+     * both are inside it, or half a second has passed: if the check and the save are separate
+     * steps, both see "no such ISBN" and both save.
+     */
+    @Test
+    void twoRequestsForTheSameIsbnAtOnceStoreOneBook() throws Exception {
+        CountDownLatch bothInside = new CountDownLatch(2);
+        BookRepository store = new BookRepository() {
+            @Override
+            public Optional<Book> findByIsbn(String isbn) {
+                Optional<Book> found = super.findByIsbn(isbn);
+                bothInside.countDown();
+                try {
+                    bothInside.await(500, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return found;
+            }
+        };
+        BookService shared = new BookService(store, CLOCK);
+        try (ExecutorService requests = Executors.newFixedThreadPool(2)) {
+            Callable<Book> add = () -> shared.add("9781617294945", "T", null, "A", 2020, Genre.FICTION);
+            int refused = 0;
+            for (Future<Book> request : requests.invokeAll(List.of(add, add))) {
+                try {
+                    request.get();
+                } catch (ExecutionException e) {
+                    assertThat(e).hasCauseInstanceOf(InvalidBookException.class);
+                    refused++;
+                }
+            }
+            assertThat(refused).isEqualTo(1);
+            assertThat(store.count()).isEqualTo(1);
+        }
     }
 
     /** The record refuses null for non-null components even though Java would allow it. */

@@ -17,8 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>{@code MapperFeature.SORT_PROPERTIES_ALPHABETICALLY} is now ON by default: plain classes
  *       are written with their properties in alphabetical order. Records are not affected
  *       (creator properties come first, in declaration order).</li>
- *   <li>{@code FAIL_ON_UNKNOWN_PROPERTIES} is still on by default in Jackson 3; this mapper turns
- *       it off so that old clients sending extra fields keep working (a typical API choice).</li>
+ *   <li>{@code FAIL_ON_UNKNOWN_PROPERTIES} was on by default in Jackson 2 and is off in Jackson 3,
+ *       so old clients sending extra fields keep working. This API relies on it, so the mapper
+ *       says it explicitly.</li>
  *   <li>Spring's {@code Jackson2ObjectMapperBuilder} has no Jackson 3 successor: Spring 7 tells
  *       you to use {@code JsonMapper.builder()} directly, as done here.</li>
  * </ul>

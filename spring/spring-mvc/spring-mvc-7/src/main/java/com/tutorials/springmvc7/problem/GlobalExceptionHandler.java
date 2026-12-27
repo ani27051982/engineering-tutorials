@@ -4,6 +4,7 @@ import com.tutorials.springmvc7.catalog.BookNotFoundException;
 import com.tutorials.springmvc7.catalog.InvalidBookException;
 import com.tutorials.springmvc7.resilience.WarehouseUnavailableException;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -53,6 +54,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setType(ProblemTypes.INVALID_BOOK);
         problem.setTitle("Invalid book");
         return problem;
+    }
+
+    /**
+     * The database refused the write. {@code BookService} checks for a taken ISBN first, but another
+     * server on the same database can insert it between that check and our INSERT; then only the
+     * UNIQUE constraint notices. Every other rule of the table was checked before, so the ISBN is
+     * what clashed. The exception's own message (SQL, constraint names) stays hidden.
+     *
+     * @param ex Spring's translation of the vendor error
+     * @return the same kind of problem as {@link #invalidBook}
+     */
+    @ExceptionHandler
+    public ProblemDetail takenMeanwhile(DataIntegrityViolationException ex) {
+        return invalidBook(new InvalidBookException("a book with this isbn already exists"));
     }
 
     /**

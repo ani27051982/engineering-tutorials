@@ -83,7 +83,7 @@ public class BookController {
     @PostMapping
     public ResponseEntity<Book> create(@Valid @RequestBody BookRequest request) {
         Book saved = service.create(request.toBook());
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+        URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/{id}").buildAndExpand(saved.id()).toUri();
         return ResponseEntity.created(location).body(saved);
     }

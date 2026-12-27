@@ -1,8 +1,15 @@
 package integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import com.tutorials.springmvc7.catalog.Genre;
 import com.tutorials.springmvc7.httpservice.CatalogClient;
@@ -22,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.service.registry.HttpServiceProxyRegistry;
 
 import support.CatalogServer;
@@ -92,6 +100,25 @@ class HttpServiceGroupsIntegrationTest {
         SearchResult result = clientApp.getBean(SearchClient.class)
                 .search(new BookQuery(null, null, null, Genre.FICTION, null));
         assertThat(result.count()).isEqualTo(2);
+    }
+
+    /** A server that accepts the connection and then says nothing must not hold the caller for ever. */
+    @Test
+    void everyGroupGivesUpOnAServerThatNeverAnswers() throws Exception {
+        try (ServerSocket silent = new ServerSocket(0, 10, InetAddress.getLoopbackAddress());
+             AnnotationConfigApplicationContext app = new AnnotationConfigApplicationContext()) {
+            app.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",
+                    Map.of(HttpServicesConfig.BASE_URL_PROPERTY, "http://localhost:" + silent.getLocalPort())));
+            app.register(HttpServicesConfig.class);
+            app.refresh();
+            List<CompletableFuture<?>> calls = List.of(
+                    CompletableFuture.supplyAsync(() -> app.getBean(CatalogClient.class).list()),
+                    CompletableFuture.supplyAsync(() -> app.getBean(OpsClient.class).stats()));
+            for (CompletableFuture<?> call : calls) {
+                assertThatThrownBy(() -> call.get(30, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class)
+                        .hasCauseInstanceOf(ResourceAccessException.class);
+            }
+        }
     }
 
     /** A plain bean built on two clients from two groups. */

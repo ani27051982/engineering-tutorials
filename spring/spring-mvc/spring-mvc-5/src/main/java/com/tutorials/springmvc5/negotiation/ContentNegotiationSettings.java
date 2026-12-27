@@ -14,9 +14,9 @@ import org.springframework.web.servlet.config.annotation.ContentNegotiationConfi
  * With neither (or {@code Accept: *}{@code /*}) the default is JSON.
  *
  * <p>Spring 5.2.4/5.3 turned OFF the old "path extension" strategy ({@code /books.csv}) by
- * default because it caused security problems (reflected file download) and ambiguity; Spring 6
- * removed suffix matching from request mappings and Spring 7 deleted the API entirely. A query
- * parameter is the recommended replacement.
+ * default because it caused security problems (reflected file download) and ambiguity. Spring 6
+ * still has the deprecated switches; Spring 7 deleted them. A query parameter is the
+ * recommended replacement.
  *
  * @author Animesh Kumar Dubey
  */

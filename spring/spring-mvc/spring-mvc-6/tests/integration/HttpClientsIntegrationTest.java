@@ -17,11 +17,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import support.EmbeddedTomcat;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -105,6 +113,46 @@ class HttpClientsIntegrationTest {
                             ex -> assertThat(ex.problem().getStatus()).isEqualTo(503));
         } finally {
             proxy.stop(0);
+        }
+    }
+
+    /** Gateways answer 502 with their own HTML page, or with JSON that is no problem detail. */
+    @Test
+    void restClientReportsTheStatusWhateverTheErrorBodyIs() throws IOException {
+        Map<String, String> bodies = Map.of("text/html", "<h1>502 Bad Gateway</h1>",
+                "application/json", "{\"error\":\"upstream\"}", "application/problem+json", "{cut off");
+        for (Map.Entry<String, String> body : bodies.entrySet()) {
+            HttpServer gateway = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+            gateway.createContext("/", exchange -> {
+                byte[] bytes = body.getValue().getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", body.getKey());
+                exchange.sendResponseHeaders(502, bytes.length);
+                exchange.getResponseBody().write(bytes);
+                exchange.close();
+            });
+            gateway.start();
+            try {
+                BookRestClient client = new BookRestClient("http://localhost:" + gateway.getAddress().getPort());
+                assertThatThrownBy(() -> client.find(1)).as(body.getKey()).isInstanceOfSatisfying(
+                        CatalogProblemException.class, ex -> assertThat(ex.problem().getStatus()).isEqualTo(502));
+            } finally {
+                gateway.stop(0);
+            }
+        }
+    }
+
+    /** A server that accepts the connection and then says nothing must not hold the caller for ever. */
+    @Test
+    void bothClientsGiveUpOnAServerThatNeverAnswers() throws Exception {
+        try (ServerSocket silent = new ServerSocket(0, 10, InetAddress.getLoopbackAddress())) {
+            String url = "http://localhost:" + silent.getLocalPort();
+            List<CompletableFuture<?>> calls = List.of(
+                    CompletableFuture.supplyAsync(() -> new BookRestClient(url).find(1)),
+                    CompletableFuture.supplyAsync(() -> HttpInterfaceClients.create(BookClient.class, url).get(1)));
+            for (CompletableFuture<?> call : calls) {
+                assertThatThrownBy(() -> call.get(30, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class)
+                        .hasCauseInstanceOf(ResourceAccessException.class);
+            }
         }
     }
 

@@ -102,14 +102,14 @@ public class BookCsvHttpMessageConverter extends AbstractGenericHttpMessageConve
     }
 
     /**
-     * RFC 4180 quoting: wrap in quotes when the value has a comma, quote or newline, and double
-     * any quotes inside.
+     * RFC 4180 quoting: wrap in quotes when the value has a comma, quote or line break (CR or LF),
+     * and double any quotes inside.
      *
      * @param value raw cell value
-     * @return the value as a safe CSV cell
+     * @return the value as one CSV cell
      */
     static String quote(String value) {
-        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+        if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
             return '"' + value.replace("\"", "\"\"") + '"';
         }
         return value;

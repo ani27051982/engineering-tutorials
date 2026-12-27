@@ -41,7 +41,7 @@ public class BookRouterConfig {
                 .path("/fn/books", builder -> builder
                         .GET("/{id}", handler::get)   // GET /fn/books/{id}
                         .GET(handler::list))          // GET /fn/books (no extra pattern)
-                // Filters wrap every route declared above them in this builder.
+                // A filter wraps every route of this builder, wherever in the chain it is declared.
                 .filter(new LimitGuard())
                 // Error handling per route: the functional replacement for @ExceptionHandler.
                 .onError(BookNotFoundException.class, (ex, request) -> ServerResponse

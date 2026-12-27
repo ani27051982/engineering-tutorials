@@ -1,6 +1,7 @@
 package unit;
 
 import java.time.Clock;
+import java.util.List;
 
 import com.tutorials.springmvc7.catalog.BookRepository;
 import com.tutorials.springmvc7.catalog.BookService;
@@ -85,6 +86,22 @@ class VersionedControllerTest {
                 .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody().jsonPath("$.detail").value(detail -> org.assertj.core.api.Assertions
                         .assertThat(String.valueOf(detail)).contains("3.0"));
+    }
+
+    /**
+     * Authors are stored joined with " & " and split again when read. A null, a blank or a name
+     * that contains "&" would come back as other authors than the client sent, so it is refused.
+     */
+    @Test
+    void authorsThatWouldNotReadBackUnchangedAreRejected() {
+        for (String authors : List.of("[null]", "[\"\", \" \"]", "[\"Jane Austen\", \" \"]", "[\"Simon & Schuster\"]")) {
+            client.post().uri("/api/books").header(ApiVersions.HEADER, "2.0")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"isbn\":\"9780000000002\",\"title\":\"T\",\"authors\":" + authors + ",\"year\":2000,\"genre\":\"fiction\"}")
+                    .exchange()
+                    .expectStatus().isBadRequest()
+                    .expectBody().jsonPath("$.detail").isEqualTo("every author needs a name without '&'");
+        }
     }
 
     /** Responses for the deprecated 1.0 carry the Deprecation, Sunset and Link headers. */

@@ -46,6 +46,22 @@ class ValidationTest {
     }
 
     @Test
+    void textMadeOfUnicodeSpacesIsBlank() {
+        // @NotBlank uses String.trim(), which keeps U+2003 (EM SPACE); the record strips it first.
+        var violations = validator.validate(new BookRequest("\u2003", "\u2003 ", "9780132350884", 2008));
+        assertThat(violations.stream().map(ConstraintViolation::getPropertyPath).map(Object::toString)
+                .collect(Collectors.toSet())).containsExactlyInAnyOrder("title", "author");
+    }
+
+    @Test
+    void theNulCharacterIsRejected() {
+        // JSON may contain "\\u0000", PostgreSQL text may not: the INSERT would fail.
+        assertThat(validator.validate(new BookRequest("a\0b", "a\0b", "9780132350884", 2008)))
+                .extracting(v -> v.getPropertyPath() + " " + v.getMessage())
+                .containsExactlyInAnyOrder("title must not contain the NUL character", "author must not contain the NUL character");
+    }
+
+    @Test
     void validRecordHasNoViolations() {
         assertThat(validator.validate(new BookRequest("Clean Code", "Robert C. Martin", "9780132350884", 2008))).isEmpty();
         assertThat(validator.validate(new CoverMetadata("A blue cover", null))).isEmpty();
