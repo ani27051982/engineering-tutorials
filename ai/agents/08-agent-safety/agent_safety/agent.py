@@ -92,6 +92,7 @@ class SafetyState(TypedDict, total=False):
     injections: Annotated[list[str], operator.add]
     stop_reason: str
     usage: dict[str, Any]
+    spent: dict[str, int]  # the run's budget counters: state, so that runs never share them
 
 
 def build_agent(
@@ -105,9 +106,10 @@ def build_agent(
     policy = ToolPolicy(allowed=frozenset(allowed if allowed is not None else {"fetch_page"}))
     # Guarded: the model is only TOLD about allowed tools. Naive: about all of them.
     bound = llm.bind_tools([REGISTRY[n] for n in sorted(policy.allowed if guarded else REGISTRY)])
-    limits = budget or Budget()
+    template = budget or Budget()
 
     def agent(state: SafetyState) -> SafetyState:
+        limits = template.for_run(state.get("spent", {}))
         if guarded and (why := limits.before_call()):
             return {"stop_reason": why, "usage": limits.snapshot(),
                     "messages": [AIMessage(f"Stopped before the model call: {why} budget reached.")]}
@@ -118,7 +120,7 @@ def build_agent(
             # without a result would leave an invalid transcript.
             return {"stop_reason": why, "usage": limits.snapshot(),
                     "messages": [AIMessage(f"Stopped after the model call: {why} budget exceeded.")]}
-        return {"messages": [reply], "usage": limits.snapshot()}
+        return {"messages": [reply], "usage": limits.snapshot(), "spent": limits.counters()}
 
     def route(state: SafetyState) -> Literal["tools", "__end__"]:
         last = state["messages"][-1]
@@ -163,4 +165,4 @@ def build_agent(
 
 
 def ask(text: str) -> SafetyState:
-    return {"messages": [{"role": "user", "content": text}], "tainted": False, "blocked": [], "injections": []}  # type: ignore[list-item]
+    return {"messages": [{"role": "user", "content": text}], "tainted": False, "blocked": [], "injections": [], "spent": {}}  # type: ignore[list-item]

@@ -11,6 +11,7 @@ LangGraph's ``ToolNode`` do the same with more features, but the same rules appl
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -18,6 +19,8 @@ from langchain.messages import AIMessage, HumanMessage, SystemMessage, ToolMessa
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, ToolCall
 from langchain_core.tools import BaseTool
+
+log = logging.getLogger(__name__)
 
 SYSTEM = "You help customers with their orders. Use the tools. Refunds above 500 dollars need a human."
 
@@ -37,13 +40,25 @@ def _with_trusted_args(call: ToolCall, tool: BaseTool, user_id: str) -> ToolCall
     return {**call, "args": args}
 
 
+def _failed(call: ToolCall, error: Exception) -> ToolMessage:
+    """An error nobody planned for (``handle_tool_error`` covers ``ToolException`` only).
+
+    The details go to the log: a message such as "db-7.internal refused" is not for the model.
+    """
+    log.error("tool %s failed", call["name"], exc_info=error)
+    return ToolMessage(f"{call['name']} failed ({type(error).__name__})", tool_call_id=call["id"], name=call["name"], status="error")
+
+
 def execute_tool_call(call: ToolCall, tools: dict[str, BaseTool], user_id: str) -> ToolMessage:
     """One call -> one ToolMessage with the same ``tool_call_id`` (providers require the pairing)."""
     tool = tools.get(call["name"])
     if tool is None:
         # Models do hallucinate tool names. Answer with an error message, do not raise.
         return ToolMessage(f"unknown tool {call['name']!r}", tool_call_id=call["id"], name=call["name"], status="error")
-    result = tool.invoke(_with_trusted_args(call, tool, user_id))
+    try:
+        result = tool.invoke(_with_trusted_args(call, tool, user_id))
+    except Exception as error:  # noqa: BLE001 - one failing tool must not end the conversation
+        return _failed(call, error)
     assert isinstance(result, ToolMessage)  # invoking with a ToolCall always returns a ToolMessage
     return result
 
@@ -55,7 +70,10 @@ async def aexecute_tool_calls(calls: Sequence[ToolCall], tools: dict[str, BaseTo
         tool = tools.get(call["name"])
         if tool is None:
             return execute_tool_call(call, tools, user_id)
-        result = await tool.ainvoke(_with_trusted_args(call, tool, user_id))
+        try:
+            result = await tool.ainvoke(_with_trusted_args(call, tool, user_id))
+        except Exception as error:  # noqa: BLE001 - gather() would drop the results of the other calls
+            return _failed(call, error)
         assert isinstance(result, ToolMessage)
         return result
 
@@ -72,7 +90,8 @@ class ToolRun:
 
     @property
     def answer(self) -> str:
-        return self.messages[-1].text if self.messages else ""
+        """The model's final text; empty for a run that the step limit cut off."""
+        return self.messages[-1].text if self.messages and not self.stopped_by_limit else ""
 
 
 def run_with_tools(model: BaseChatModel, tools: Sequence[BaseTool], question: str, user_id: str, max_steps: int = 4) -> ToolRun:
@@ -89,8 +108,14 @@ def run_with_tools(model: BaseChatModel, tools: Sequence[BaseTool], question: st
         reply = bound.invoke(run.messages)
         assert isinstance(reply, AIMessage)
         run.messages.append(reply)
-        if not reply.tool_calls:
+        if not reply.tool_calls and not reply.invalid_tool_calls:
             return run
         run.messages.extend(execute_tool_call(call, by_name, user_id) for call in reply.tool_calls)
+        # Arguments that are not valid JSON arrive here, not in tool_calls. Without an answer the
+        # broken call would look like a final reply with no text.
+        run.messages.extend(
+            ToolMessage("arguments are not valid JSON", tool_call_id=c["id"] or "", name=c["name"], status="error")
+            for c in reply.invalid_tool_calls
+        )
     run.stopped_by_limit = True
     return run

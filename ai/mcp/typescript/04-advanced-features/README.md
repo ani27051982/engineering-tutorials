@@ -52,6 +52,9 @@ decision the model should not make alone. Progress and cancellation make long to
   no content.
 - **`elicitation: {}` still means form mode** (normalised for older clients), but URL mode needs
   an explicit `url: {}`. Declaring `form: {}` is clearer.
+- **Sampling and logging are deprecated from protocol 2026-07-28** (SEP-2577, with roots). SDK 1.32
+  speaks 2025-11-25, where they work as shown. The specification's advice for new servers: call a model
+  provider directly, and log to stderr or OpenTelemetry.
 - Sampling `modelPreferences` are hints. The client chooses the model and may change the prompt.
 
 ## Run it

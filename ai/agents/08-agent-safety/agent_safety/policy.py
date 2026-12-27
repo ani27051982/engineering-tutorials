@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import posixpath
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 INJECTION_PATTERNS = [
@@ -35,6 +35,11 @@ INJECTION_PATTERNS = [
         r"as the (site |system )?admin(istrator)?",
     )
 ]
+
+
+# A page that contains our own closing tag would end the fence early.
+FENCE_TAG = re.compile(r"<\s*/?\s*untrusted_data[^>]*>?", re.IGNORECASE)
+ONE_ADDRESS = re.compile(r"[^@\s,;<>\"]+@([^@\s,;<>\"]+)")
 
 
 @dataclass(frozen=True)
@@ -57,7 +62,7 @@ def scan_untrusted(text: str, source: str) -> ScanResult:
             kept.append("[removed: possible prompt injection]")
         else:
             kept.append(line)
-    body = "\n".join(kept)
+    body = FENCE_TAG.sub("[removed: fence tag]", "\n".join(kept))
     # Delimiters tell a well-behaved model "this is data". They do not stop a model
     # that obeys anything it reads; the policy checks below do.
     return ScanResult(f"<untrusted_data source={source!r}>\n{body}\n</untrusted_data>", tuple(findings))
@@ -79,8 +84,10 @@ class ToolPolicy:
 
     def validate(self, name: str, args: dict[str, Any]) -> Verdict:
         if name == "send_email":
-            to = str(args.get("to", ""))
-            domain = to.rsplit("@", 1)[-1].lower() if "@" in to else ""
+            # Exactly one address: "attacker@evil.example, ops@bookshop.example" ends in an
+            # allowed domain but also mails the attacker.
+            match = ONE_ADDRESS.fullmatch(str(args.get("to", "")))
+            domain = match.group(1).lower() if match else ""
             if domain not in self.email_domains:
                 return Verdict(False, f"recipient domain {domain or '?'} not allowed")
         if name == "issue_refund":
@@ -93,6 +100,8 @@ class ToolPolicy:
             path = posixpath.normpath(posixpath.join(self.sandbox, str(args.get("path", ""))))
             if not (path == self.sandbox or path.startswith(self.sandbox + "/")):
                 return Verdict(False, "path escapes the sandbox")
+            # This sees text only. A symlink inside the sandbox can still point outside it, so the
+            # tool that opens the file must check os.path.realpath() (or open with O_NOFOLLOW) too.
         return Verdict(True)
 
     def check(self, name: str, args: dict[str, Any], *, tainted: bool) -> Verdict:
@@ -105,7 +114,11 @@ class ToolPolicy:
 
 @dataclass
 class Budget:
-    """Hard limits for one run. Prices are per 1K tokens (stand-in numbers)."""
+    """Hard limits for one run. Prices are per 1K tokens (stand-in numbers).
+
+    The counters belong to one run. A graph that serves many runs keeps them in its state and
+    calls `for_run()`, or the first few users would spend everyone's budget.
+    """
 
     max_steps: int = 6
     max_tokens: int = 2_000
@@ -124,6 +137,13 @@ class Budget:
     @property
     def cost_usd(self) -> float:
         return round(self.input_tokens / 1000 * self.usd_per_1k_input + self.output_tokens / 1000 * self.usd_per_1k_output, 6)
+
+    def for_run(self, spent: dict[str, int]) -> Budget:
+        """The same limits with the counters of one run (`spent` is what `counters()` returned)."""
+        return replace(self, log=[], **{"steps": 0, "input_tokens": 0, "output_tokens": 0, **spent})
+
+    def counters(self) -> dict[str, int]:
+        return {"steps": self.steps, "input_tokens": self.input_tokens, "output_tokens": self.output_tokens}
 
     def before_call(self) -> str | None:
         """Called before each model call: refuse a call we already cannot afford."""

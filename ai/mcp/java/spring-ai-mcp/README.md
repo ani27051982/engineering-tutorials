@@ -53,6 +53,9 @@ user: Reserve "Dune" for M-1234567
 
 ## Gotchas
 
+* **`/mcp` accepts any `Origin` by default.** The MCP specification says servers MUST validate that
+  header (403 for a foreign one). The `McpServerCustomizer` bean in `CatalogueServerApplication` sets
+  the SDK's validator on the transport.
 * **Argument names are Java parameter names.** `@McpToolParam` has no `name`, so the schema
   property is whatever the parameter is called (compile with `-parameters`). To keep the
   `book_id` wire contract the parameters are written in snake_case.

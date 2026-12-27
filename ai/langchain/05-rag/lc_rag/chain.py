@@ -32,7 +32,10 @@ RAG_PROMPT = ChatPromptTemplate.from_messages(
     ]
 )
 
-_CITATION = re.compile(r"\[([a-z0-9-]+#\d+)\]")
+#: ``[refunds#1]``, but also ``[refunds#1, SLA_policy#2]``: ids come from file names, and models put
+#: several into one bracket. A citation the pattern misses is never checked.
+_BRACKET = re.compile(r"\[([^\[\]]*#\d[^\[\]]*)\]")
+_CHUNK_ID = re.compile(r"[^\s,;]+#\d+")
 
 
 def chunk_id(doc: Document) -> str:
@@ -46,7 +49,7 @@ def format_context(docs: Sequence[Document]) -> str:
 
 def verify(state: dict[str, Any]) -> dict[str, Any]:
     retrieved = [chunk_id(d) for d in state["docs"]]
-    cited = list(dict.fromkeys(_CITATION.findall(state["answer"])))
+    cited = list(dict.fromkeys(i for group in _BRACKET.findall(state["answer"]) for i in _CHUNK_ID.findall(group)))
     return {
         "question": state["question"],
         "answer": state["answer"],

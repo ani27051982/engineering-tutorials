@@ -32,8 +32,8 @@ literal types by a regression test).
 
 | Package | Version | Why |
 |---|---|---|
-| anthropic | 2.22.0 | official SDK, latest on PyPI; API version header `2026-10-21` |
-| openai | 3.73.0 | official SDK, latest on PyPI |
+| anthropic | 2.22.0 | official SDK; API version header `2026-10-21` |
+| openai | 3.73.0 | official SDK |
 | httpx2 | 2.18.1 (pulled in by both SDKs) | the HTTP client both current SDK majors use (a fork of httpx) |
 | respx | 0.23.1 | route matching and call recording for mocked HTTP |
 | httpx | 0.29.0 | respx's own request/response types |

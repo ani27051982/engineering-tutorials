@@ -25,9 +25,9 @@ that goes straight into the model's context. Both directions need defences.
 | `TokenRegistry` | Maps SHA-256 hashes of tokens to a `ClientPrincipal` (id + scopes). Only `Bearer <token>` is accepted. |
 | `BearerTokenValidator` | A `ServerHttpHeaderValidator`: first the SDK's `DefaultServerTransportSecurityValidator` (Origin 403, Host 421, against DNS rebinding), then 401 without a known token. |
 | `SecureCatalogueServer` | `contextExtractor` puts the principal into `McpTransportContext`; `ScopedTools` uses it. |
-| `ScopedTools` | Layer 1, `visibleFor`: a `tools/list` filter, deny by default. Layer 2, `require`: wraps each handler and refuses callers without the scope, answering exactly like an unknown tool so a caller cannot probe for hidden tools. Resource templates are guarded too. |
-| `InputGuard` | Strips invisible and bidirectional control characters, collapses whitespace, bounds length, checks patterns. Schema validation runs first; this is the second line. |
-| `ToolPoisoningScanner` | Flags hidden instruction tags, override language, sensitive paths, exfiltration hints, invisible characters, oversized text and name shadowing. |
+| `ScopedTools` | Layer 1, `visibleFor`: a `tools/list` filter, deny by default. Layer 2, `require`: wraps each handler and refuses callers without the scope, answering exactly like an unknown tool so a caller cannot probe for hidden tools. It also validates the arguments, after the scope check: the server's own check runs before any handler and would answer a caller without the scope with the hidden tool's schema errors, so `SecureCatalogueServer` turns it off. Resource templates are guarded too. |
+| `InputGuard` | Collapses whitespace, strips invisible and bidirectional control characters, bounds length, checks patterns. Schema validation runs first; this is the second line. |
+| `ToolPoisoningScanner` | Reads the title, the description and every text in the schemas (nested parameters, enum values). Flags hidden instruction tags, override language, sensitive paths, exfiltration hints, invisible characters, oversized text and name shadowing. |
 | `ToolPinning` | Fingerprints each approved tool (SHA-256 of its canonical JSON) and reports approved, changed and unknown tools on every `tools/list`. |
 
 ## Gotchas

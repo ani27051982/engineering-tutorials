@@ -50,7 +50,7 @@ def healthy_script() -> ScriptedModel:
 
 def run_demo() -> dict[str, RunResult]:
     return {
-        "healthy": run_agent(healthy_script(), make_tools(), "Can I get half of order A100 refunded?"),
+        "healthy": run_agent(healthy_script(), make_tools(), "Can I get half of order A100 refunded?", sleep=lambda _s: None),
         "loop_detected": run_agent(EchoLoopModel(), make_tools(0), "Status of A100?"),
         "max_steps": run_agent(CuriousModel(), make_tools(0), "Check every order", max_steps=3),
     }

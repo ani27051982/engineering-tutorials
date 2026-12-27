@@ -1,4 +1,4 @@
-"""An agent loop with no framework: the whole idea in ~150 lines.
+"""An agent loop with no framework: the whole idea in ~200 lines.
 
 Author: Animesh Kumar Dubey
 
@@ -18,6 +18,7 @@ a failing tool becomes an error *result* the model can read and recover from.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
@@ -55,7 +56,11 @@ class Message:
 # --- tools --------------------------------------------------------------------
 
 class TransientToolError(Exception):
-    """A failure worth retrying (timeout, 503, rate limit). Anything else is final."""
+    """A failure worth retrying (timeout, 503, rate limit). Anything else is final.
+
+    A timeout does not say whether the work was done. Raise this from a tool that writes
+    only if the write carries an idempotency key; otherwise the retry can do it twice.
+    """
 
 
 @dataclass(frozen=True)
@@ -166,8 +171,9 @@ def run_agent(
     system: str = "You are a helpful order-support agent. Use tools for facts.",
     max_steps: int = 6,
     max_tool_retries: int = 1,
-    sleep: Callable[[float], None] = lambda _s: None,
+    sleep: Callable[[float], None] | None = None,
 ) -> RunResult:
+    sleep = sleep or time.sleep  # the real wait is the default; only tests replace it
     by_name = {t.name: t for t in tools}
     specs = [t.spec() for t in tools]
     messages = [Message("system", system), Message("user", user_input)]

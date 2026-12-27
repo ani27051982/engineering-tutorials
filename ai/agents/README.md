@@ -31,8 +31,8 @@ repeated here.
 | [07-plan-execute-reflect](07-plan-execute-reflect/README.md) | Planner with a typed plan, step executor, writer, critic, critique-and-retry loop with a retry budget, a safe calculator | `unit/test_07_plan_execute_reflect.py` / `integration/test_lessons_together.py` / golden |
 | [08-agent-safety](08-agent-safety/README.md) | Prompt injection through tool output, scanning and fencing untrusted text, tool allow-lists, taint, business-rule argument validation, step / token / cost budgets | `unit/test_08_agent_safety.py` / `integration/test_lessons_together.py` / golden + `test_bug_08_*` |
 
-Test counts: **113 unit**, **10 integration**, **18 regression** (8 golden trace files
-and 10 named bug regressions).
+Test counts: **114 unit**, **10 integration**, **34 regression** (8 golden trace files
+and 26 named bug regressions).
 
 ## Versions
 

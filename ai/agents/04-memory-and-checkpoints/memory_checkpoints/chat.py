@@ -55,6 +55,8 @@ def build_chat(
     """`keep_last` bounds memory: older messages are deleted from the checkpoint
     with `RemoveMessage`. Without it a long thread grows until it overflows the
     model's context window (and your bill)."""
+    if keep_last is not None and keep_last < 1:
+        raise ValueError("keep_last must be at least 1")  # messages[:-0] is empty: 0 would trim nothing
     llm = model or RuleChatModel(policy=memory_policy, name_tag="memory")
 
     def chatbot(state: MessagesState) -> MessagesState:

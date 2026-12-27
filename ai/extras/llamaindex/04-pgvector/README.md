@@ -5,7 +5,7 @@ Author: Animesh Kumar Dubey
 ## What
 
 The handbook ingested into a real Postgres table through `PGVectorStore`, with an
-HNSW index, JSONB metadata filters, idempotent re-ingestion, deletes by document id,
+HNSW index, JSONB metadata filters, re-ingestion that skips unchanged documents, deletes by document id,
 the async query path, and guaranteed cleanup.
 
 ## Why
@@ -41,8 +41,12 @@ cleanup) that are worth meeting in a test rather than in an incident.
 * **HNSW is approximate.** On a handful of rows results equal exact search (a test
   compares with the in-memory index); at scale, tune `hnsw_ef_search` for recall.
 * **`close()` is a coroutine.** Forgetting it leaves the sync and async connection pools open.
-* **The docstore here is in memory**, so a new process would re-ingest. In production
-  persist it too (for example a Postgres-backed docstore) or rely on stable node ids.
+* **The docstore here is in memory**, so a new process starts with an empty one, ingests
+  everything again and doubles the table: `node_id` has no unique constraint, so stable
+  node ids do not turn the insert into an upsert. In production persist the docstore too
+  (for example a Postgres-backed one), or call `store.delete(<document id>)` for each
+  document before you ingest it. Both are pinned in
+  `test_new_process_with_an_empty_docstore_doubles_the_table`.
 * Tests skip only when `PGVECTOR_URL` is unset; a wrong URL fails loudly.
 
 ## How to run

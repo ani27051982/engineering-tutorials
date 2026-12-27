@@ -34,15 +34,18 @@ into the model's context**.
   * refuses a token whose audience (`resource`) is another server (RFC 8707). This stops a token
     you gave server A being replayed against server B.
 * The verifier never raises and never says why a token failed (that would be an oracle). It uses
-  `hmac.compare_digest`. Reasons go to an operator list for the tests.
+  `hmac.compare_digest`, on bytes, because a `str` with non-ASCII characters makes it raise. Reasons
+  go to an operator list for the tests.
+* The 30 s leeway is added to `expires_at` too: the SDK compares that value with the clock again.
 * `ScopePolicy` is MCP-level middleware (`async (ctx, call_next)`). It refuses `tools/call` for a
   tool the token's scopes do not grant (fail closed: a tool missing from the map is denied) and
   filters `tools/list`, so a read-only client never even sees `reserve_book`. The token comes from
   `get_access_token()`; unit tests inject one.
-* `ToolGuard` (client side) scans descriptions for hidden instruction tags, override attempts,
+* `ToolGuard` (client side) scans every text of a definition (title, description, nested parameters,
+  enum values) for hidden instruction tags, override attempts,
   secrecy demands, sensitive paths and invisible Unicode; flags a tool that **shadows** a trusted
-  server's tool name; pins a SHA-256 fingerprint of name, description and schema at approval, so a
-  later change (a "rug pull") is caught; and exposes surviving tools namespaced as
+  server's tool name; pins a SHA-256 fingerprint of the definition at approval, so a
+  later change (a "rug pull") or an added tool is caught; and exposes surviving tools namespaced as
   `server__tool`.
 
 Demo result: no token, forged, expired and wrong-audience tokens get 401, a token without the read

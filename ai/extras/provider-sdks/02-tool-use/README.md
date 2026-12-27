@@ -41,9 +41,9 @@ results instead of exceptions, so the model can recover.
   and latency incident, not an answer.
 * `tool_choice={"type": "auto"}`: current Anthropic models reject forced
   `{"type": "any"}` / `{"type": "tool"}` with a 400. Use `strict: true` and the prompt.
-* On reasoning models with `store=False`, also request
-  `include=["reasoning.encrypted_content"]` so the reasoning items you echo back
-  are usable.
+* With `store=False` the loop also sends `include=["reasoning.encrypted_content"]`.
+  Without it, the reasoning items it echoes back point to something the server did not
+  keep.
 
 ## Run it
 

@@ -8,6 +8,7 @@ LangChain (prompts, tools, memory, agents) is a way of building that list.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 
 from langchain.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage, trim_messages
@@ -64,14 +65,17 @@ def tool_pairing_problems(messages: Sequence[BaseMessage]) -> list[str]:
 
 
 def history_tokens(messages: Sequence[BaseMessage]) -> int:
-    """Stand-in token cost of a message list: content plus 3 tokens of overhead per message.
+    """Stand-in token cost of a message list: content, tool calls (name and arguments) and 3
+    tokens of overhead per message. A counter that forgets the arguments lets a long history
+    through, because ``.text`` of a message that only calls tools is empty.
 
     Gotcha: ``trim_messages`` decides whether a counter takes one message or a list by checking
     ``annotation is BaseMessage`` on its first parameter. Under ``from __future__ import
     annotations`` (as in this file) the annotation is the *string* ``"BaseMessage"``, so a
     per-message counter is silently called with a list. Write list counters, as here.
     """
-    return sum(count_tokens(m.text) + 3 for m in messages)
+    calls = [c for m in messages for c in getattr(m, "tool_calls", [])]
+    return sum(count_tokens(m.text) + 3 for m in messages) + sum(count_tokens(f"{c['name']} {json.dumps(c['args'])}") for c in calls)
 
 
 def trim_history(messages: Sequence[BaseMessage], max_tokens: int, *, safe: bool = True) -> list[BaseMessage]:

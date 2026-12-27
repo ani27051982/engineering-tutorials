@@ -34,7 +34,9 @@ the authenticated user, and invokes the tool with the whole `ToolCall`. Invoking
 Errors never crash the loop: `handle_tool_error=True` turns a `ToolException` ("order 77 not
 found", "needs human approval") into a `ToolMessage` with `status="error"`, and
 `handle_validation_error=explain_validation_error` tells the model which argument was wrong.
-An unknown tool name gets an error message too. `run_with_tools` stops after `max_steps`.
+Any other exception is logged and reported to the model by type only. An unknown tool name and
+arguments that are not valid JSON (`invalid_tool_calls`) get an error message too.
+`run_with_tools` stops after `max_steps`.
 
 `list_orders` returns `(content, artifact)`: a short string goes back to the model, the full
 rows stay on `ToolMessage.artifact` for the application.
@@ -47,6 +49,10 @@ rows stay on `ToolMessage.artifact` for the application.
   The demo and a named regression test pin this.
 - Always overwrite injected arguments, never `setdefault`: hiding an argument from the schema
   does not stop a model or a prompt injection from sending it.
+- Check limits against the total, not per call. Two refunds of 490 pass a limit of 500 one by
+  one, so `refund_order` keeps what it has already paid back for each order.
+- `handle_tool_error=True` covers `ToolException` only. With `asyncio.gather`, any other error
+  would also throw away the results of the calls that did succeed.
 - Return the same error for "missing" and "not yours", so the tool cannot be used to discover
   other customers' order ids.
 - `handle_validation_error=True` only says "Tool input validation error". A callable that names

@@ -41,8 +41,9 @@ action space; putting a workflow in a prompt makes it a user choice, not a model
   arguments, or to an unknown tool, comes back as `isError: true` with text such as
   `MCP error -32602: Input validation error: ...`. Code that only catches exceptions misses them.
   Pinned in `tests/regression/bugs.test.ts`.
-- **Resource-not-found codes differ.** The spec says `-32002`; the SDK answers an unmatched URI with
-  `-32602`. This server throws `-32002` for an unknown book id; clients should handle both.
+- **Resource-not-found codes differ.** Protocol 2025-11-25, which this SDK speaks, says `-32002`; the
+  SDK answers an unmatched URI with `-32602`, and protocol 2026-07-28 made `-32602` the code for every
+  missing resource. This server throws `-32002` for an unknown book id; clients should handle both.
 - **Returning `structuredContent` that does not match `outputSchema`** turns the call into an
   `isError` result ("Output validation error"). Keep the schema and the handler in one place.
 - **An error result skips output validation**, so a tool with an `outputSchema` may return

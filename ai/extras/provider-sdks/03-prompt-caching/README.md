@@ -46,8 +46,9 @@ and nothing errors: you only see it in the usage fields.
 * **TTL**: the default is 5 minutes and every read refreshes it; `ttl: "1h"` costs
   more per write and only pays off when requests sharing the prefix are more than
   5 minutes apart. Longer TTLs must come before shorter ones.
-* `billed_equivalent()` uses the common 1.25x write / 0.1x read multipliers as
-  defaults. Prices differ by model and change: pass the current numbers.
+* `billed_equivalent()` uses the standard 1.25x write / 0.1x read multipliers as
+  defaults. Prices differ by model and change, so pass the current numbers: a read on
+  `claude-sonnet-5-5` costs 0.05x (pricing page, December 2026), and the demo passes that.
 
 ## Run it
 

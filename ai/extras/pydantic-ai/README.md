@@ -32,7 +32,7 @@ Shared code: `offline.py` (switches off the banner and the version check),
 
 | Package | Version | Why |
 |---|---|---|
-| pydantic-ai-slim | 2.82.0 | latest 2.x on PyPI; the slim package has no provider SDKs, which is all an offline suite needs |
+| pydantic-ai-slim | 2.82.0 | the slim package has no provider SDKs, which is all an offline suite needs |
 | pydantic-graph | 2.82.0 (pulled in) | the run loop pydantic-ai is built on |
 | pydantic | 2.14.4 (pulled in) | validation |
 | pytest | 9.2.0 | test runner (async tests use `asyncio.run`, no plugin) |

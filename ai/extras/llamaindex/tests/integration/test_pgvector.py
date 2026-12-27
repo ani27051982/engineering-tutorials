@@ -78,6 +78,18 @@ def test_upsert_replaces_rows_of_a_changed_document(pg_url, store):
     assert pipeline.run(documents=docs) == []
 
 
+def test_new_process_with_an_empty_docstore_doubles_the_table(pg_url, store):
+    """Stable node ids are not enough: the table has no unique constraint on node_id."""
+    pg_store, table = store
+    for _ in range(2):  # each fresh docstore is a new process
+        ingestion_pipeline(pg_store, SimpleDocumentStore()).run(documents=handbook_documents())
+    assert describe_table(pg_url, table)["rows"] == 12
+    for doc in handbook_documents():
+        pg_store.delete(doc.id_)
+    ingestion_pipeline(pg_store, SimpleDocumentStore()).run(documents=handbook_documents())
+    assert describe_table(pg_url, table)["rows"] == 6
+
+
 def test_delete_by_document_id(pg_url, store):
     pg_store, table = store
     ingestion_pipeline(pg_store, SimpleDocumentStore()).run(documents=handbook_documents())

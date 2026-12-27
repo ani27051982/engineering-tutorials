@@ -18,7 +18,8 @@ scale it.
 |---|---|---|
 | Session id | `Mcp-Session-Id` header, UUID | none |
 | Server instances | one per session | one per POST |
-| Server to client later (notifications, sampling outside a call) | yes, over the GET stream | no |
+| Server to client notifications later | yes, over the GET stream | no |
+| Sampling and elicitation | yes | no |
 | Horizontal scaling | needs sticky routing or a shared session store | any replica answers any request |
 | State | in the session (or your database) | only in your database |
 
@@ -29,6 +30,8 @@ scale it.
 - `serveStdio()` redirects `console.log` to stderr before connecting, and exits when stdin closes.
 - `startHttpServer()` uses the SDK's `createMcpExpressApp()` (JSON body parser and, on localhost,
   Host-header validation against DNS rebinding) and `StreamableHTTPServerTransport`.
+  - `localOriginOnly` answers 403 to a foreign `Origin` header. The specification says servers MUST
+    validate it, and the SDK helper checks `Host` only.
   - Stateful: a new transport per `initialize`; the session is registered in
     `onsessioninitialized` (before the response is written, so a fast follow-up never races it) and
     removed in `onclose`. Unknown session ids get 404 so the client re-initializes.
@@ -48,8 +51,9 @@ scale it.
 - **Bind to 127.0.0.1, not 0.0.0.0,** for local servers. `createMcpExpressApp()` only adds Host
   validation for localhost hosts; on `0.0.0.0` it just warns.
 - **`http.close()` waits for open SSE streams.** `closeAllConnections()` first, or shutdown hangs.
-- **Stateless servers cannot call back.** Sampling and elicitation only work inside the POST that
-  triggered them, and log messages sent outside a request are dropped.
+- **Stateless servers cannot call back.** Sampling and elicitation do not work: each POST gets a new
+  server that never saw `initialize`, so it does not know the client's capabilities, and the client's
+  answer would arrive at yet another server. Log messages sent outside a request are dropped.
 - The demo shares one catalogue across stateful sessions (as a database would) and gives each
   stateless request a fresh one, to make the "where does state live" question visible.
 

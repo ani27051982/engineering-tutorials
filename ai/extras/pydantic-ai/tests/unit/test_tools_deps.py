@@ -93,10 +93,11 @@ def test_refund_cannot_exceed_invoice_even_across_two_refunds():
 
 
 def test_retries_are_bounded_per_tool():
+    deps = sample_deps()
     with pytest.raises(ToolRetriesExceeded) as info:
-        build_helpdesk_agent(stubborn_script()).run_sync("x", deps=sample_deps())
+        build_helpdesk_agent(stubborn_script()).run_sync("x", deps=deps)
     assert isinstance(info.value, UnexpectedModelBehavior)
-    assert sample_deps().refunds == []
+    assert deps.refunds == []
 
 
 def test_dynamic_instructions_come_from_this_runs_deps():

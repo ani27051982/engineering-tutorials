@@ -61,7 +61,7 @@ async def test_valid_token_maps_claims_onto_access_token(idp, verifier) -> None:
     assert token is not None
     assert (token.client_id, token.subject, token.resource) == ("desk", "alice", RESOURCE)
     assert token.scopes == [READ, WRITE]
-    assert token.expires_at == int(NOW) + 300
+    assert token.expires_at == int(NOW) + 300 + 30  # plus the leeway: the SDK checks it again
     assert verifier.rejected == []
 
 

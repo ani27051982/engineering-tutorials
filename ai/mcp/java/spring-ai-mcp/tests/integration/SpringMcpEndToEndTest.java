@@ -95,17 +95,31 @@ class SpringMcpEndToEndTest {
     }
 
     @Test
+    void aWebPageFromAnotherSiteIsRefused() throws Exception {
+        // Spring AI's transport checks no headers by default; the specification says a server MUST
+        // validate Origin and answer 403 when it is foreign.
+        assertThat(initialize("Origin", "https://evil.example").statusCode()).isEqualTo(403);
+        assertThat(initialize("Origin", "http://localhost:3000").statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void theEndpointSpeaksPlainStreamableHttp() throws Exception {
-        HttpResponse<String> init = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
-                URI.create(SpringMcpDemo.baseUrl(server) + "/mcp"))
+        HttpResponse<String> init = initialize();
+        assertThat(init.statusCode()).isEqualTo(200);
+        assertThat(init.headers().firstValue("Mcp-Session-Id")).isPresent();
+        assertThat(init.body()).contains("\"name\":\"library-catalogue\"");
+    }
+
+    private HttpResponse<String> initialize(String... headers) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(SpringMcpDemo.baseUrl(server) + "/mcp"))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json, text/event-stream")
                 .POST(HttpRequest.BodyPublishers.ofString("""
                         {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25",\
-                        "capabilities":{},"clientInfo":{"name":"raw","version":"1"}}}""")).build(),
-                HttpResponse.BodyHandlers.ofString());
-        assertThat(init.statusCode()).isEqualTo(200);
-        assertThat(init.headers().firstValue("Mcp-Session-Id")).isPresent();
-        assertThat(init.body()).contains("\"name\":\"library-catalogue\"");
+                        "capabilities":{},"clientInfo":{"name":"raw","version":"1"}}}"""));
+        if (headers.length > 0) {
+            request.headers(headers);
+        }
+        return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
     }
 }

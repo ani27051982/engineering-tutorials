@@ -78,20 +78,24 @@ def build_helpdesk_agent(model: Model | str | None = None) -> Agent[HelpdeskDeps
             if inv.customer_id == customer_id
         ]
 
-    @agent.tool(retries=1)
+    # sequential: tool calls of one reply otherwise run at the same time, and two refunds of the
+    # same invoice would both read "0 already refunded" before either is written.
+    @agent.tool(retries=1, sequential=True)
     def issue_refund(ctx: RunContext[HelpdeskDeps], invoice_id: str, amount: Decimal) -> str:
         """Refund part or all of a paid invoice."""
         invoice = ctx.deps.invoices.get(invoice_id)
         if invoice is None:
             raise ModelRetry(f"Invoice {invoice_id!r} does not exist.")
+        if invoice.status != "paid":
+            raise ModelRetry(f"Invoice {invoice_id} is {invoice.status}, not paid: there is nothing to refund.")
         already = sum((r.amount for r in ctx.deps.refunds if r.invoice_id == invoice_id), Decimal(0))
         if amount <= 0 or amount + already > invoice.amount:
             raise ModelRetry(
                 f"Refund of {amount} is not allowed: invoice {invoice_id} is {invoice.amount} "
                 f"and {already} was already refunded."
             )
-        if amount > ctx.deps.auto_refund_limit:
-            raise ModelRetry(f"{amount} is above the auto refund limit; escalate instead.")
+        if amount + already > ctx.deps.auto_refund_limit:  # the total, or two small refunds beat the limit
+            raise ModelRetry(f"{amount + already} in total is above the auto refund limit; escalate instead.")
         ctx.deps.refunds.append(Refund(invoice_id, amount))
         return f"refunded {amount} on {invoice_id}"
 

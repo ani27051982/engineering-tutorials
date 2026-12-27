@@ -30,7 +30,7 @@ name on purpose), `convert` is pure, and `bookRepair` uses `ReturnBehavior.IMMED
 | Builder setting | What it handles |
 |---|---|
 | `maxToolCallingRoundTrips(n)` | bounds the model and tool loop (replaces the deprecated `maxSequentialToolsInvocations`) |
-| `toolExecutionErrorHandler` | a tool threw: decide what text the model sees |
+| `toolExecutionErrorHandler` | a tool threw: log the real reason, decide what text the model sees |
 | `toolArgumentsErrorHandler` | the arguments JSON could not be parsed or bound |
 | `hallucinatedToolNameStrategy` | the model called a tool that does not exist |
 
@@ -40,7 +40,8 @@ calls (the second call needs the first result).
 
 `ManualToolLoop` does the same loop by hand with `ToolSpecifications.toolSpecificationsFrom` and
 `DefaultToolExecutor`, which is what you write when you need full control (approval steps, custom
-logging, persisting each step).
+logging, persisting each step). It does not run the tool calls of its last allowed round: no model call
+is left to read the results, and a tool may have side effects.
 
 ```
 parallel:       Your order A-1001: SHIPPED, total 114.90 USD. Your order A-1002: PACKING, total 42.00 USD.

@@ -37,11 +37,23 @@ export interface RunningHttpServer {
 const jsonRpcError = (res: Response, status: number, code: number, message: string) =>
   res.status(status).json({ jsonrpc: '2.0', error: { code, message }, id: null });
 
+/**
+ * Refuses a browser page from another site. The specification says servers MUST validate Origin and
+ * answer 403 when it is foreign; createMcpExpressApp checks the Host header only. Clients that are not
+ * browsers send no Origin. A deployed server lists the web origins it serves here.
+ */
+const localOriginOnly: RequestHandler = (req, res, next) => {
+  const origin = req.header('origin');
+  if (origin === undefined || /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) next();
+  else jsonRpcError(res, 403, -32000, 'Origin not allowed');
+};
+
 /** Starts the server on 127.0.0.1 and a free port (port 0), so tests never collide. */
 export async function startHttpServer(options: HttpServerOptions): Promise<RunningHttpServer> {
   // createMcpExpressApp adds the JSON body parser and, for localhost, Host-header validation
   // against DNS rebinding (a web page in the user's browser cannot reach this port by name).
   const app = createMcpExpressApp({ host: '127.0.0.1' });
+  app.use(localOriginOnly);
   const middleware = options.before ?? [];
   const sessions = new Map<string, StreamableHTTPServerTransport>();
   let created = 0;

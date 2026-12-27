@@ -56,7 +56,7 @@ def run_demo() -> dict[str, Any]:
 
     always_down = Flaky(failures=99)
     backup = RuleChatModel(responder=lambda m, k: "answered by backup", model_name="backup")
-    fell_back = with_backup(RuleChatModel(responder=always_down, model_name="primary"), backup).invoke("hi").text
+    fell_back = with_backup(RuleChatModel(responder=always_down, model_name="primary"), backup, backoff=False).invoke("hi").text
 
     permanent = Flaky(failures=99, error=PermanentError)
     try:

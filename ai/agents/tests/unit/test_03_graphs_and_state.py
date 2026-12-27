@@ -100,3 +100,9 @@ def test_recursion_limit_stops_a_runaway_loop():
 def test_graph_structure_lists_every_conditional_target():
     edges = {(e.source, e.target) for e in build_graph().get_graph().edges}
     assert {("classify", "refund_start"), ("classify", "search"), ("classify", "escalate")} <= edges
+
+
+def test_default_recursion_limit_is_too_high_to_protect_a_model_loop():
+    """The guide says so; if an upgrade changes the default, this test asks for a new sentence."""
+    with pytest.raises(GraphRecursionError, match="Recursion limit of 10007 reached"):
+        build_runaway_graph().invoke({"n": 0})

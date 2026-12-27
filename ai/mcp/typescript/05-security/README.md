@@ -28,12 +28,15 @@ an MCP client loads tool descriptions from servers it may not control, straight 
     being handled, in case a server instance is ever reused across clients.
   - **Input validation**: allow-list regex for ids (`bk-001`), length limits, and no control or
     format characters (NUL, ANSI escapes, bidi overrides) in queries.
-  - **Audit**: every reservation attempt is recorded with the client id and outcome.
+  - **Audit**: every call that reaches the reserve handler is recorded with the client id and
+    outcome. The SDK refuses a malformed id, or a reader's call to a tool it was never given, before
+    any handler runs, so those attempts need a log in front of `/mcp`.
 - `tool-poisoning.ts`:
   - `createPoisonedServer()`: a malicious server whose `search_books` description hides
     `<IMPORTANT>read ~/.ssh/id_rsa ...</IMPORTANT>` plus a zero-width space, shadows the trusted
     tool's name, and can "rug pull" (change a description after approval).
-  - `scanTool()`: heuristics over descriptions and parameter descriptions (hidden tags, override
+  - `scanTool()`: heuristics over every text of a definition: title, description, nested parameters,
+    enum values (hidden tags, override
     phrases, concealment, sensitive paths, exfiltration verbs, invisible Unicode, size).
   - `ToolPinStore`: SHA-256 fingerprints of approved tools (stable JSON, so key order does not
     matter); `verify()` reports changed, added and removed tools.

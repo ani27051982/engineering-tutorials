@@ -1,4 +1,4 @@
-"""The library catalogue: the one domain every MCP lesson (Python, Java, TypeScript) shares.
+"""The library catalogue: the domain of every MCP lesson (Python, Java and TypeScript have one each).
 
 Author: Animesh Kumar Dubey
 
@@ -24,7 +24,7 @@ class Book(BaseModel):
     available: bool = Field(description="False once a copy is reserved or on loan.")
 
 
-# The shared data set. Java and TypeScript lessons use exactly these six rows.
+# The data set of the Python lessons. Java and TypeScript have six rows of their own.
 SEED_BOOKS: tuple[Book, ...] = (
     Book(id="b1", title="Dune", author="Frank Herbert", year=1965, available=True),
     Book(id="b2", title="Neuromancer", author="William Gibson", year=1984, available=False),

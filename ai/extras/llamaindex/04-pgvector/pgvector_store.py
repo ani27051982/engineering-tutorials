@@ -15,8 +15,9 @@ What production code has to get right, and this lesson shows:
   Postgres truncates identifiers at 63 bytes, so long names collide silently.
 * **Embedding dimension is part of the schema** (``vector(256)``). Changing the
   embedding model means a new table, not an in-place update.
-* **Incremental ingestion** works across processes when the docstore is persistent
-  too; here the pipeline docstore is in memory and the vector table is in Postgres.
+* **Incremental ingestion** works across processes only when the docstore is persistent
+  too. The table has no unique constraint on the node id, so with a new docstore every
+  row is inserted a second time. Here the docstore is in memory: one process only.
 * **Cleanup**: ``close()`` is a coroutine; engines must be disposed or connections leak.
 
 The database URL comes from the environment variable ``PGVECTOR_URL``. Tests skip
@@ -48,7 +49,7 @@ ENV_VAR = "PGVECTOR_URL"
 TABLE_PREFIX = "ai_extras_llamaindex"  # every table this section creates starts with it
 EMBED_DIM = 256
 HNSW = {"hnsw_m": 16, "hnsw_ef_construction": 64, "hnsw_ef_search": 40, "hnsw_dist_method": "vector_cosine_ops"}
-_IDENTIFIER = re.compile(r"^[a-z_][a-z0-9_]*$")
+_IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]*")
 
 
 def pg_urls(url: str) -> tuple[str, str]:
@@ -64,7 +65,7 @@ def pg_urls(url: str) -> tuple[str, str]:
 def table_name_for(suffix: str) -> str:
     """Our part of the table name; PGVectorStore adds ``data_`` in front."""
     name = f"{TABLE_PREFIX}_{suffix}".lower()
-    if not _IDENTIFIER.match(name):
+    if not _IDENTIFIER.fullmatch(name):  # match() with "$" would accept a trailing newline
         raise ValueError(f"unsafe table name {name!r}")
     if len(f"data_{name}") > 63:
         raise ValueError(f"data_{name} is longer than 63 bytes; Postgres would truncate it")
@@ -82,7 +83,7 @@ def open_store(url: str, table: str, embed_dim: int = EMBED_DIM) -> PGVectorStor
         async_connection_string=async_,
         table_name=table,
         embed_dim=embed_dim,
-        use_jsonb=True,  # JSONB metadata: filters become indexed SQL operators
+        use_jsonb=True,  # JSONB metadata: filters run in SQL (index a key with indexed_metadata_keys)
         hnsw_kwargs=HNSW,
     )
 

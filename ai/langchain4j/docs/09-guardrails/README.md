@@ -35,7 +35,7 @@ retry or reprompt is another full model call.
 | `PromptInjectionGuard` | input | `fatal` on "ignore previous instructions" and similar |
 | `PiiRedactor` | input | `successWith` the text with `[CARD]` and `[EMAIL]` |
 | `LengthGuard` | input | `failure` above 200 characters |
-| `NoInventedPriceGuard` | output | `reprompt` when a price is not in the catalogue |
+| `NoInventedPriceGuard` | output | `reprompt` when a EUR amount is not in the knowledge base |
 | `ToneGuard` | output | `successWith` "good question" in place of "stupid question" |
 | `CompetitorGuard` | output | `failureWithMessageRemoval` when "BikeMart" is mentioned |
 

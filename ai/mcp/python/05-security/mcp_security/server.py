@@ -18,6 +18,7 @@ Layers, outermost first:
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Annotated, Any
@@ -82,12 +83,14 @@ class ScopePolicy:
 
 
 ISBN13 = re.compile(r"^97[89]\d{10}$")
-CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
+# Unicode categories: control (line breaks and tabs too), format (zero-width, bidi, tag characters),
+# line and paragraph separators.
+HIDING_CATEGORIES = {"Cc", "Cf", "Zl", "Zp"}
 
 
 def no_control_chars(value: str) -> str:
-    """Reject control and bidi/zero-width characters: they hide text from humans reviewing logs."""
-    if CONTROL_CHARS.search(value):
+    """Reject characters that hide text from humans reviewing logs, or fake a second log line."""
+    if any(unicodedata.category(c) in HIDING_CATEGORIES for c in value):
         raise ValueError("control or invisible formatting characters are not allowed")
     return value
 

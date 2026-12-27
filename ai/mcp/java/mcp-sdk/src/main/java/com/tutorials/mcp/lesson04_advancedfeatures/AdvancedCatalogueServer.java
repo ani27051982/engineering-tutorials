@@ -95,7 +95,11 @@ public final class AdvancedCatalogueServer {
             if (exchange.getClientCapabilities().sampling() == null) {
                 return CatalogueServer.error("write_blurb needs a client that supports sampling");
             }
-            Book book = CatalogueServer.requireBook(catalogue, String.valueOf(request.arguments().get("book_id")));
+            String id = String.valueOf(request.arguments().get("book_id"));
+            Book book = catalogue.find(id).orElse(null);
+            if (book == null) {
+                return CatalogueServer.error("No book with id " + id);
+            }
             CreateMessageResult reply = exchange.createMessage(CreateMessageRequest.builder(
                     List.of(SamplingMessage.builder(Role.USER, TextContent.builder(
                             "Write a one-sentence blurb for \"" + book.title() + "\" by " + book.author() + ".")
@@ -150,7 +154,11 @@ public final class AdvancedCatalogueServer {
                 return CatalogueServer.error("reserve_with_confirmation needs a client that supports elicitation");
             }
             String memberId = String.valueOf(request.arguments().get("member_id"));
-            Book book = CatalogueServer.requireBook(catalogue, String.valueOf(request.arguments().get("book_id")));
+            String id = String.valueOf(request.arguments().get("book_id"));
+            Book book = catalogue.find(id).orElse(null);
+            if (book == null) {
+                return CatalogueServer.error("No book with id " + id);
+            }
             // Never use elicitation for secrets (passwords, card numbers): the spec forbids it and the
             // answer passes through the host, the model's context and this server's logs.
             ElicitResult answer = exchange.createElicitation(ElicitFormRequest.builder(

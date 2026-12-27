@@ -67,6 +67,12 @@ class RunTreeRecorder(BaseCallbackHandler):
     def on_llm_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
         self._error(error, run_id)
 
+    def on_retriever_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
+        self._error(error, run_id)
+
+    def on_tool_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
+        self._error(error, run_id)
+
     def tree(self) -> list[str]:
         """Indented ``kind:name`` lines.
 

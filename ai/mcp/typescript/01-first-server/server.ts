@@ -11,7 +11,10 @@ import { BookSchema, Catalogue, CatalogueError, type Book } from '../shared/cata
 
 export const SERVER_INFO = { name: 'library-catalogue', version: '1.0.0' } as const;
 
-/** JSON-RPC code the MCP spec gives "resource not found" (the SDK itself uses -32602 for unknown URIs). */
+/**
+ * JSON-RPC code of "resource not found" up to protocol 2025-11-25, which this SDK speaks. From
+ * 2026-07-28 the code is -32602, which the SDK already uses for unknown URIs.
+ */
 export const RESOURCE_NOT_FOUND = -32002;
 
 export const SearchInput = {

@@ -25,7 +25,8 @@ limit three times.
 * **OpenAI Batch API**: `openai_batch_jsonl` writes `{custom_id, method, url, body}`
   lines; `openai_run_batch` uploads them (`purpose="batch"`), creates the batch for
   `/v1/responses`, polls `status`, then downloads **both** `output_file_id` and
-  `error_file_id`.
+  `error_file_id`. An `expired` or `cancelled` batch is read too: the requests that
+  finished are in the output file, and you pay for them.
 * **Retries**: both SDKs retry 408, 409, 429, 5xx and connection errors (default 2
   retries). Delay: `retry-after-ms`, else `retry-after`, else 0.5 s doubling to an 8 s
   cap, shortened by up to 25% jitter (`sdk_backoff_schedule`). `x-should-retry:
@@ -41,6 +42,13 @@ limit three times.
   recordings are deliberately out of order).
 * **OpenAI failures live in a separate file.** Reading only `output_file_id` loses
   every failed request silently.
+* **"Succeeded" is not "answered".** `succeeded` (Anthropic) and `status_code: 200`
+  (OpenAI) mean that the request ran. Check `stop_reason` / `status`: a reply cut off at
+  the token limit or refused has no usable text. Thinking counts toward that limit, so a
+  limit of 16 tokens for a one-word label can end before the word.
+* **A long `retry-after` splits the two SDKs.** anthropic 2.22 sleeps for as long as the
+  server asks, even an hour, while your thread waits. openai 3.73 gives up at once when
+  the server asks for more than 120 s. Set `max_retries` with that in mind.
 * `custom_id` must be unique and match `^[a-zA-Z0-9_-]{1,64}$`; check before upload.
 * **Do not wrap SDK calls in your own retry loop on top of `max_retries`.** Retries
   multiply: 3 app retries x 3 SDK attempts is 9 calls per request under load.

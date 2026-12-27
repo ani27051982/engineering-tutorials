@@ -5,7 +5,7 @@
         {
           "custom_id": "ticket-0001",
           "params": {
-            "max_tokens": 16,
+            "max_tokens": 1024,
             "messages": [
               {
                 "content": "I was charged twice.",
@@ -19,7 +19,7 @@
         {
           "custom_id": "ticket-0002",
           "params": {
-            "max_tokens": 16,
+            "max_tokens": 1024,
             "messages": [
               {
                 "content": "The API is down.",
@@ -33,7 +33,7 @@
         {
           "custom_id": "ticket-0003",
           "params": {
-            "max_tokens": 16,
+            "max_tokens": 1024,
             "messages": [
               {
                 "content": "",
@@ -52,7 +52,7 @@
       "body": {
         "input": "I was charged twice.",
         "instructions": "Classify the support ticket as one word: billing, outage or other.",
-        "max_output_tokens": 16,
+        "max_output_tokens": 1024,
         "model": "gpt-5.5"
       },
       "custom_id": "ticket-0001",
@@ -63,7 +63,7 @@
       "body": {
         "input": "The API is down.",
         "instructions": "Classify the support ticket as one word: billing, outage or other.",
-        "max_output_tokens": 16,
+        "max_output_tokens": 1024,
         "model": "gpt-5.5"
       },
       "custom_id": "ticket-0002",
@@ -74,7 +74,7 @@
       "body": {
         "input": "",
         "instructions": "Classify the support ticket as one word: billing, outage or other.",
-        "max_output_tokens": 16,
+        "max_output_tokens": 1024,
         "model": "gpt-5.5"
       },
       "custom_id": "ticket-0003",

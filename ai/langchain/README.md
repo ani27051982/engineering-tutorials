@@ -30,12 +30,12 @@ live in [`../agents`](../agents). This section stays on LangChain itself.
 | [04-tools](04-tools/README.md) | `@tool` with typed and documented args, `args_schema`, `InjectedToolArg` for identity, `content_and_artifact`, `bind_tools`, executing tool calls, tool errors fed back to the model, a bounded tool loop | `unit/test_04_tools.py` (16) / `integration/test_pipeline.py` / golden demo + injected-arg bug |
 | [05-rag](05-rag/README.md) | A custom lazy loader, recursive and token-aware splitters, embeddings, `InMemoryVectorStore`, `PGVectorStore` from langchain-postgres, retrievers, metadata filters, a cited-answer chain that checks its own citations | `unit/test_05_rag.py` (21) / `integration/test_pgvector.py` (11) / golden demo + prompts |
 | [06-advanced-retrieval](06-advanced-retrieval/README.md) | Multi-query retrieval, a deterministic reranker as a `BaseDocumentCompressor`, parent-document retrieval, hybrid BM25 plus vector with reciprocal rank fusion, MMR against near duplicates | `unit/test_06_advanced_retrieval.py` (16) / both integration files / golden demo + reranker bug |
-| [07-caching-and-cost](07-caching-and-cost/README.md) | `InMemoryCache` and `set_llm_cache`, per-model caches, `usage_metadata` and the usage callback, billable tokens vs served tokens, `InMemoryRateLimiter` on a virtual clock, a cost budget that refuses calls before they happen | `unit/test_07_caching_and_cost.py` (21) / `integration/test_pipeline.py` / golden demo + cost bugs |
+| [07-caching-and-cost](07-caching-and-cost/README.md) | `InMemoryCache` and `set_llm_cache`, per-model caches, `usage_metadata` and the usage callback, billable tokens vs served tokens, `InMemoryRateLimiter` on a virtual clock, a cost budget that refuses calls before they happen | `unit/test_07_caching_and_cost.py` (22) / `integration/test_pipeline.py` / golden demo + cost bugs |
 | [08-testing-chains](08-testing-chains/README.md) | Choosing a fake model, asserting run trees through callbacks, golden files with an explicit update flag, prompt snapshots, a small offline evaluation with a quality floor | `unit/test_08_testing_chains.py` (15) / `integration/test_pipeline.py` / golden demo + evaluation report |
 
-Test counts: **145 unit**, **20 integration** (9 lesson-chaining tests in `test_pipeline.py`,
-11 Postgres tests in `test_pgvector.py`), **22 regression** (8 golden demo outputs, golden
-prompts, golden evaluation report, a determinism check, 11 named bug regressions).
+Test counts: **146 unit**, **20 integration** (9 lesson-chaining tests in `test_pipeline.py`,
+11 Postgres tests in `test_pgvector.py`), **40 regression** (8 golden demo outputs, golden
+prompts, golden evaluation report, a determinism check, 29 named bug regressions).
 
 ## Versions
 
@@ -113,8 +113,8 @@ The Postgres tests in `test_pgvector.py` and `lc_rag.pg_demo` skip when `PGVECTO
 The other integration tests always run. Any Postgres 16 with the `vector` extension works, for
 example the `pgvector/pgvector:pg16` image. The tests create tables named
 `langchain_test_<random>` and drop them afterwards; the demo uses `langchain_rag_demo_<random>`.
-A plain `postgresql://` URL is fine: the code switches it to the `postgresql+psycopg://` driver
-that `PGEngine` needs.
+A plain `postgresql://` or `postgres://` URL is fine: the code switches it to the async
+`postgresql+psycopg://` driver.
 
 ## CI
 

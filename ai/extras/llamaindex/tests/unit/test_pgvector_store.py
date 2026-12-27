@@ -39,7 +39,7 @@ def test_table_names_carry_the_section_prefix_and_library_prefix():
     assert physical_table(table) == "data_ai_extras_llamaindex_run_42"
 
 
-@pytest.mark.parametrize("bad", ["x; drop table users", "a-b", "x" * 60])
+@pytest.mark.parametrize("bad", ["x; drop table users", "a-b", "x" * 60, "run_1\n"])
 def test_unsafe_or_too_long_names_are_refused(bad):
     with pytest.raises(ValueError):
         table_name_for(bad)

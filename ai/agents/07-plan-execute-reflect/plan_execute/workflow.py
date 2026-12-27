@@ -60,7 +60,7 @@ def calculator(expression: str) -> str:
     """Arithmetic via the AST, never eval(): plan text is model output, i.e. untrusted."""
 
     def ev(node: ast.AST) -> float:
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):  # not bool, a subclass of int
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
             return _OPS[type(node.op)](ev(node.left), ev(node.right))

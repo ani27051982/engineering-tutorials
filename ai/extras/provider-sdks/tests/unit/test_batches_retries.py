@@ -74,7 +74,7 @@ def test_openai_batch_jsonl_lines_target_the_responses_endpoint():
     lines = [json.loads(line) for line in openai_batch_jsonl({"t-1": "hello"}).decode().splitlines()]
     assert lines == [{
         "custom_id": "t-1", "method": "POST", "url": "/v1/responses",
-        "body": {"model": OPENAI_MODEL, "instructions": lines[0]["body"]["instructions"], "input": "hello", "max_output_tokens": 16},
+        "body": {"model": OPENAI_MODEL, "instructions": lines[0]["body"]["instructions"], "input": "hello", "max_output_tokens": 1024},
     }]
 
 

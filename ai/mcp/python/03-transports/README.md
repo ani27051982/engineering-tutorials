@@ -32,8 +32,8 @@ changes **process lifetime and state**: one stdio process per client, one HTTP p
   mounted at `/mcp`. `serve_http_for()` binds port 0 first, so the OS picks a free port, then
   hands the socket to uvicorn: no guessed ports, no races, parallel test runs never collide.
 * Protocol eras. **2026-07-28** (modern) is sessionless: every POST carries the version in the
-  `MCP-Protocol-Version` header and in `params._meta`, plus an `Mcp-Method` header so proxies can
-  route without parsing JSON. **2025-11-25** (legacy) starts with `initialize`, and the server mints
+  `MCP-Protocol-Version` header and in `params._meta`, plus an `Mcp-Method` header (and `Mcp-Name`
+  for the tool, prompt or resource URI) so proxies can route without parsing JSON. **2025-11-25** (legacy) starts with `initialize`, and the server mints
   an `Mcp-Session-Id`. `stateless_http=True` only affects the legacy leg (no session kept).
 * The client side of HTTP is configured on an `httpx2.AsyncClient`
   (`mcp.shared._httpx_utils.create_mcp_http_client(headers=...)`) passed to

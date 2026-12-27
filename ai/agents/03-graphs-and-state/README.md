@@ -51,9 +51,11 @@ fails at run time.
 - **A join (`add_edge([a, b], c)`) waits for all sources**; two separate edges
   `a -> c` and `b -> c` would run `c` as soon as either finishes, in the same step if
   both finish together.
-- **Loops need an exit.** Every run has a `recursion_limit` (default 25 supersteps);
-  hitting it raises `GraphRecursionError` (`build_runaway_graph`). Set it per run in
-  the config, never rely on it as the normal stop.
+- **Loops need an exit.** Every run has a `recursion_limit`; hitting it raises
+  `GraphRecursionError` (`build_runaway_graph`). The default was 25 supersteps before
+  LangGraph 1.0.6 and is 10,007 in 1.3.4, so a loop that calls a model can now make
+  thousands of paid calls before it stops. Set a small limit per run in the config, and
+  never rely on it as the normal stop.
 - **List every target in `path_map`.** Without it the drawn graph and some tooling
   cannot know where a router may go.
 

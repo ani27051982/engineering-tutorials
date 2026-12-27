@@ -3,6 +3,7 @@ package com.tutorials.mcp.lesson03_transports;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.function.Function;
 
 import org.apache.catalina.Context;
@@ -18,6 +19,7 @@ import com.tutorials.mcp.support.Quiet;
 
 import io.modelcontextprotocol.server.McpServer;
 import io.modelcontextprotocol.server.McpSyncServer;
+import io.modelcontextprotocol.server.transport.DefaultServerTransportSecurityValidator;
 import io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider;
 
 /**
@@ -69,12 +71,20 @@ public final class HttpCatalogueServer implements AutoCloseable {
      * server closes. A long-running server should keep the sweeper (clients that vanish without a
      * {@code DELETE} would otherwise leak sessions) and stop through its container's lifecycle.
      *
-     * @return a builder with the JSON mapper, the endpoint and no sweeper
+     * <p>The SDK checks no headers by default ({@code ServerHttpHeaderValidator.NOOP}), while the
+     * specification says a server MUST validate {@code Origin}. The validator below answers 403 to a
+     * web page from another site and 421 to a foreign {@code Host} (DNS rebinding).
+     *
+     * @return a builder with the JSON mapper, the endpoint, Origin and Host checks and no sweeper
      */
     public static HttpServletStreamableServerTransportProvider.Builder transportBuilder() {
         return HttpServletStreamableServerTransportProvider.builder()
                 .jsonMapper(Json.mapper())
                 .mcpEndpoint(ENDPOINT)
+                .httpHeaderValidator(DefaultServerTransportSecurityValidator.builder()
+                        .allowedOrigins(List.of("http://localhost:*", "http://127.0.0.1:*"))
+                        .allowedHosts(List.of("localhost:*", "127.0.0.1:*"))
+                        .build())
                 .sessionSweepInterval(null);
     }
 

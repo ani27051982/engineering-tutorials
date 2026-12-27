@@ -81,6 +81,8 @@ public final class SecureCatalogueServer {
         return spec.serverInfo(CatalogueServer.NAME, CatalogueServer.VERSION)
                 .instructions(CatalogueServer.INSTRUCTIONS)
                 .capabilities(CatalogueServer.capabilities())
+                // ScopedTools.require validates the arguments itself, after the scope check.
+                .validateToolInputs(false)
                 .tools(ScopedTools.require(ClientPrincipal.READ, guardedSearch(catalogue)),
                         ScopedTools.require(ClientPrincipal.RESERVE, guardedReserve(catalogue)))
                 .resourceTemplates(ScopedTools.require(ClientPrincipal.READ, CatalogueServer.bookResource(catalogue)))

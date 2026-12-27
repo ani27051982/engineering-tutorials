@@ -99,8 +99,9 @@ def handbook_documents(paths: list[str] | None = None) -> list[Document]:
 def stable_node_id(i: int, parent: BaseNode) -> str:
     """Node parser ``id_func``: ``<parent id>#<split index>`` instead of a random UUID.
 
-    Deterministic ids make re-ingestion idempotent (an upsert overwrites the same
-    rows) and make retrieval order stable when two nodes tie on score, because
+    Deterministic ids let a store that is keyed by node id (``SimpleVectorStore``)
+    overwrite the same entry on re-ingestion (``PGVectorStore`` is not: it inserts a
+    second row, see lesson 04), and they make retrieval order stable when two nodes tie on score, because
     vector stores break ties by node id.
 
     Only safe for a single parser over documents. ``MarkdownNodeParser`` calls the

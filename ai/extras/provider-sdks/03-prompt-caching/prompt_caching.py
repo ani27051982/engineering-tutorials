@@ -126,8 +126,9 @@ class CacheReport:
 
     def billed_equivalent(self, *, write_multiplier: float = 1.25, read_multiplier: float = 0.1) -> float:
         """Cost in units of one uncached input token. 1.25x write / 0.1x read are the
-        common Anthropic 5-minute multipliers (1h writes are 2x, and some models read
-        cheaper); pass the numbers from the current pricing page for your model."""
+        standard Anthropic 5-minute multipliers (1h writes are 2x). Some models read cheaper:
+        claude-sonnet-5-5, the model of this lesson, at 0.05x. Pass the numbers from the
+        current pricing page for your model."""
         return round(self.uncached + self.written * write_multiplier + self.read * read_multiplier, 2)
 
 
@@ -191,7 +192,8 @@ def cacheable_prefix_fingerprint(request: dict[str, Any], provider: Literal["ant
             "leading_input": first["content"][:-1],
             "prompt_cache_key": request.get("prompt_cache_key"),
         }
-    return hashlib.sha256(json.dumps(prefix, sort_keys=True).encode()).hexdigest()[:16]
+    # No sort_keys here: the cache compares bytes, so a changed key order must change the hash.
+    return hashlib.sha256(json.dumps(prefix).encode()).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------- demo
@@ -218,7 +220,7 @@ def main() -> None:
         validate_breakpoints(request)
         report = anthropic_cache_report(a_client.messages.create(**request).usage)
         print(f"anthropic prefix={cacheable_prefix_fingerprint(request, 'anthropic')} {report} "
-              f"hit={report.hit_ratio} cost={report.billed_equivalent()}")
+              f"hit={report.hit_ratio} cost={report.billed_equivalent(read_multiplier=0.05)}")
     for question in ("What caps liability?", "How can either party terminate?"):
         request = openai_cached_request(document, question, cache_key="contract-review-v1")
         report = openai_cache_report(o_client.responses.create(**request).usage)

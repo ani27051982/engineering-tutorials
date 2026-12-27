@@ -24,27 +24,36 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
 from langchain_core.output_parsers import JsonOutputParser, PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
+from pydantic import ValidationError
 
 from lc_structured.schemas import TicketTriage
 
 SYSTEM = "Triage the support ticket."
 
 
+def _require_tool_call(parsed: TicketTriage | None) -> TicketTriage:
+    if parsed is None:
+        raise OutputParserException("the model did not call the TicketTriage tool")
+    return parsed
+
+
 def triage_with_tools(model: BaseChatModel) -> Runnable[Any, Any]:
     """The model is shown ``TicketTriage`` as a tool and forced to call it (``tool_choice="any"``).
 
     Returns a ``TicketTriage`` instance, or raises ``ValidationError`` if the arguments the
-    model produced break a constraint.
+    model produced break a constraint. If the model answers in prose instead (some models do
+    not accept a forced ``tool_choice``), LangChain returns ``None``; here that is an error.
     """
     prompt = ChatPromptTemplate.from_messages([("system", SYSTEM), ("human", "{ticket}")])
-    return prompt | model.with_structured_output(TicketTriage)
+    return prompt | model.with_structured_output(TicketTriage) | RunnableLambda(_require_tool_call)
 
 
 def triage_with_raw(model: BaseChatModel) -> Runnable[Any, Any]:
     """``include_raw=True`` never raises on bad output: returns ``{"raw", "parsed", "parsing_error"}``.
 
     Use it when you want to log the raw message, count failures, or repair instead of crashing.
+    A reply without a tool call gives ``parsed=None`` *and* ``parsing_error=None``: test ``parsed``.
     """
     prompt = ChatPromptTemplate.from_messages([("system", SYSTEM), ("human", "{ticket}")])
     return prompt | model.with_structured_output(TicketTriage, include_raw=True)
@@ -84,9 +93,14 @@ class RepairResult:
 
 
 def short_error(exc: Exception) -> str:
-    """First line of the pydantic message, without the URL pydantic appends."""
-    lines = [line.strip() for line in str(exc).splitlines() if line.strip() and "errors.pydantic.dev" not in line]
-    return " | ".join(lines[1:3]) if len(lines) > 2 else lines[0]
+    """Every problem pydantic found, one ``field | reason`` each; the model fixes what it is told."""
+    cause = exc if isinstance(exc, ValidationError) else exc.__cause__
+    if not isinstance(cause, ValidationError):
+        return "the reply is not valid JSON"
+    return "; ".join(
+        f"{'.'.join(map(str, e['loc']))} | {e['msg']} [type={e['type']}, input_value={e['input']!r}, input_type={type(e['input']).__name__}]"
+        for e in cause.errors()
+    )
 
 
 def triage_with_repair(model: BaseChatModel, ticket: str, max_attempts: int = 3) -> RepairResult:

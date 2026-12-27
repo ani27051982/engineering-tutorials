@@ -1,8 +1,12 @@
 package com.tutorials.langchain4j.lesson09_guardrails;
 
+import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.guardrail.OutputGuardrail;
@@ -18,24 +22,36 @@ import dev.langchain4j.guardrail.OutputGuardrailResult;
  */
 public final class OutputGuards {
 
-    /** Prices the shop really has (lesson 06 catalog). Anything else is invented. */
-    static final Set<String> KNOWN_PRICES = Set.of("89.90", "59.00", "49.00", "19.50", "1290", "2490", "129", "59");
+    /** Every EUR amount of the knowledge base (kb/catalog and kb/policies). Anything else is invented. */
+    static final Set<BigDecimal> KNOWN_PRICES = Stream.of("89.90", "59.00", "49.00", "19.50", "1290", "2490",
+            "129", "4.90", "12", "60").map(OutputGuards::amount).collect(Collectors.toUnmodifiableSet());
 
     public static final String REPROMPT = "Do not mention any price. Point the customer to the product page instead.";
 
-    private static final Pattern PRICE = Pattern.compile("(\\d+(?:\\.\\d{2})?) EUR");
+    /** "49.99 EUR", "49,99 €", "€49.99", "EUR 49.99" and "49.99 euros". */
+    private static final Pattern PRICE = Pattern.compile("(?:€|\\bEUR)\\s*(?<after>\\d+(?:[.,]\\d+)*)"
+            + "|(?<before>\\d+(?:[.,]\\d+)*)\\s*(?:€|EUR\\b|euros?\\b)", Pattern.CASE_INSENSITIVE);
 
     private OutputGuards() {
     }
 
-    /** Reprompts when the answer quotes a price the catalog does not have. */
+    /** One value for "49.90", "49,90" and "49.9": the last separator is decimal before 1 or 2 digits. */
+    static BigDecimal amount(String price) {
+        int cut = Math.max(price.lastIndexOf('.'), price.lastIndexOf(','));
+        boolean decimals = cut >= 0 && price.length() - cut <= 3;
+        String whole = (decimals ? price.substring(0, cut) : price).replaceAll("[.,]", "");
+        return new BigDecimal(decimals ? whole + "." + price.substring(cut + 1) : whole).stripTrailingZeros();
+    }
+
+    /** Reprompts when the answer quotes a price the knowledge base does not have. */
     public static class NoInventedPriceGuard implements OutputGuardrail {
         @Override
         public OutputGuardrailResult validate(AiMessage responseFromLLM) {
             Matcher m = PRICE.matcher(responseFromLLM.text());
             while (m.find()) {
-                if (!KNOWN_PRICES.contains(m.group(1))) {
-                    return reprompt("Invented price " + m.group(1) + " EUR", REPROMPT);
+                String price = m.group("after") != null ? m.group("after") : m.group("before");
+                if (!KNOWN_PRICES.contains(amount(price))) {
+                    return reprompt("Invented price " + price + " EUR", REPROMPT);
                 }
             }
             return success();
@@ -56,7 +72,7 @@ public final class OutputGuards {
     public static class CompetitorGuard implements OutputGuardrail {
         @Override
         public OutputGuardrailResult validate(AiMessage responseFromLLM) {
-            return responseFromLLM.text().contains("BikeMart")
+            return responseFromLLM.text().toLowerCase(Locale.ROOT).contains("bikemart")
                     ? failureWithMessageRemoval("Mentions a competitor")
                     : success();
         }

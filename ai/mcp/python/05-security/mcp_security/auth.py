@@ -81,8 +81,9 @@ class HmacTokenVerifier(TokenVerifier):
             body, signature = token.split(".")
         except ValueError:
             return self._reject("malformed")
-        # Constant-time comparison: a plain == leaks how many leading bytes matched.
-        if not hmac.compare_digest(signature, self.issuer.sign(body)):
+        # Constant-time comparison: a plain == leaks how many leading bytes matched. On bytes, because
+        # compare_digest() raises TypeError for a str with non-ASCII characters.
+        if not hmac.compare_digest(signature.encode(), self.issuer.sign(body).encode()):
             return self._reject("bad signature")
         try:
             claims = json.loads(_unb64(body))
@@ -92,17 +93,21 @@ class HmacTokenVerifier(TokenVerifier):
             return self._reject("wrong issuer")
         if int(claims.get("exp", 0)) + self.leeway_seconds < self.clock():
             return self._reject("expired")
-        return AccessToken(
-            token=token,
-            client_id=claims["client_id"],
-            scopes=claims.get("scope", "").split(),
-            expires_at=int(claims["exp"]),
-            # The SDK compares this with AuthSettings.resource_server_url when
-            # validate_token_resource=True: a token minted for another server is refused.
-            resource=claims.get("aud"),
-            subject=claims.get("sub"),
-            claims={"iss": claims["iss"]},
-        )
+        try:
+            return AccessToken(
+                token=token,
+                client_id=claims["client_id"],
+                scopes=claims.get("scope", "").split(),
+                # The SDK compares expires_at with the clock once more, without a leeway of its own.
+                expires_at=int(claims["exp"]) + self.leeway_seconds,
+                # The SDK compares this with AuthSettings.resource_server_url when
+                # validate_token_resource=True: a token minted for another server is refused.
+                resource=claims.get("aud"),
+                subject=claims.get("sub"),
+                claims={"iss": claims["iss"]},
+            )
+        except (KeyError, ValueError):  # signed, but not the claims we expect
+            return self._reject("bad claims")
 
     def _reject(self, reason: str) -> None:
         self.rejected.append(reason)

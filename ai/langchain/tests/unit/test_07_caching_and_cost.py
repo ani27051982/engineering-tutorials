@@ -172,6 +172,20 @@ def test_budget_does_not_charge_cache_hits() -> None:
     assert budget.spent_usd == spent and budget.calls == 1
 
 
+def test_budget_releases_the_reservation_of_a_failed_call() -> None:
+    budget = CostBudget(limit_usd=0.11, prices={"m": Price(1.0, 1.0)}, max_output_tokens=100)
+
+    def responder(messages, kwargs):  # type: ignore[no-untyped-def]
+        if messages[-1].text == "bad":
+            raise ValueError("400")
+        return "ok"
+
+    model = RuleChatModel(responder=responder, model_name="m", callbacks=[budget])
+    with pytest.raises(ValueError):
+        model.invoke("bad")
+    assert model.invoke("good").text == "ok"
+
+
 def test_budget_fails_closed_on_unknown_models() -> None:
     model = RuleChatModel(responder=echo_responder, model_name="unpriced", callbacks=[CostBudget(limit_usd=100)])
     with pytest.raises(BudgetExceeded, match="no price configured"):

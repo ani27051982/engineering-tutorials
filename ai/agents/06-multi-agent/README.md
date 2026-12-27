@@ -49,7 +49,10 @@ agents that bounce a user between them.
   `hops`, so `InjectedState` read 0 and the hop limit never fired. Give specialists a
   `state_schema` that includes the keys their tools need.
 - **A handoff must answer its own tool call.** Without the `ToolMessage` in the
-  `Command` update, the parent transcript ends with a dangling tool call.
+  `Command` update, the parent transcript ends with a dangling tool call. The same happens
+  to any *other* call of that turn, whose result is lost when the handoff leaves the
+  subgraph, so `make_handoff` refuses a handoff that is not the only call of its turn
+  (`test_bug_06_handoff_next_to_another_call...`).
 - **Route on the current turn only.** On a checkpointed thread, answers to earlier
   questions are still in `messages`; a supervisor that looks at the whole thread ends
   every follow-up at once (`test_bug_06_supervisor_ended_every_follow_up_turn`).

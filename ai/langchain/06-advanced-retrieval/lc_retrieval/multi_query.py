@@ -21,6 +21,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable, RunnableLambda
 
+from lc_retrieval.hybrid import doc_key
+
 REWRITE_PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", "Write 3 alternative search queries for the question, one per line, using the vocabulary of an engineering handbook."),
@@ -53,5 +55,5 @@ class MultiQueryRetriever(BaseRetriever):
         merged: dict[str, Document] = {}
         for q in queries:
             for doc in self.base.invoke(q, config={"callbacks": run_manager.get_child()}):
-                merged.setdefault(str(doc.id), doc)
+                merged.setdefault(doc_key(doc), doc)
         return list(merged.values())

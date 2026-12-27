@@ -51,7 +51,9 @@ the same call; and a model that never stops asking, cut off by the step limit.
   (duplicate, budget, policy), it still answers it with an error result. See
   `test_bug_01_loop_detection_left_a_tool_call_without_result`.
 - **Retry only what is transient.** Timeouts and 503s are worth a retry with
-  exponential backoff; `KeyError` is not. Inject `sleep` so tests never wait.
+  exponential backoff; `KeyError` is not. A timeout does not tell you whether the work was
+  done, so retry a tool that writes (a refund, an email) only with an idempotency key
+  (lesson 05). The loop really sleeps by default; tests inject `sleep` so they never wait.
 - **`bool` is an `int` in Python.** A model sending `true` for an integer parameter
   passes a naive `isinstance` check.
 - **`max_steps` is not an answer.** A run that hits the limit has `answer=None` and

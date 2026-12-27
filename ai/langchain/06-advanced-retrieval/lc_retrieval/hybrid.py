@@ -64,6 +64,12 @@ class BM25Retriever(BaseRetriever):
         return [self.docs[i] for i in ranked if scores[i] > 0][: self.k]
 
 
+def doc_key(doc: Document) -> str:
+    """What makes two results the same document. ``Document.id`` is optional, and using
+    ``str(None)`` as the key would merge every document without an id into one."""
+    return doc.id if doc.id is not None else doc.page_content
+
+
 def reciprocal_rank_fusion(rankings: Sequence[Sequence[Document]], weights: Sequence[float] | None = None, c: int = 60, k: int = 4) -> list[Document]:
     """Fuse ranked lists by position. ``c=60`` is the constant from the original RRF paper.
 
@@ -75,7 +81,7 @@ def reciprocal_rank_fusion(rankings: Sequence[Sequence[Document]], weights: Sequ
     first_seen: dict[str, tuple[int, Document]] = {}
     for weight, ranking in zip(weights, rankings, strict=True):
         for rank, doc in enumerate(ranking, start=1):
-            key = str(doc.id)
+            key = doc_key(doc)
             scores[key] = scores.get(key, 0.0) + weight / (c + rank)
             first_seen.setdefault(key, (len(first_seen), doc))
     ordered = sorted(scores, key=lambda key: (-scores[key], first_seen[key][0]))

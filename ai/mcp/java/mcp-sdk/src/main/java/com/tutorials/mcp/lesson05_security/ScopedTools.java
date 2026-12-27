@@ -4,12 +4,16 @@ import java.util.Map;
 import java.util.Optional;
 
 import io.modelcontextprotocol.common.McpTransportContext;
+import io.modelcontextprotocol.json.McpJsonDefaults;
+import io.modelcontextprotocol.json.schema.JsonSchemaValidator;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncResourceTemplateSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncListFilter;
 import io.modelcontextprotocol.spec.McpError;
+import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
 import io.modelcontextprotocol.spec.McpSchema.ErrorCodes;
 import io.modelcontextprotocol.spec.McpSchema.Tool;
+import io.modelcontextprotocol.util.ToolInputValidator;
 
 /**
  * Lesson 05: per-client tool scopes, in two layers that must <b>both</b> exist.
@@ -29,6 +33,8 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
  * @author Animesh Kumar Dubey
  */
 public final class ScopedTools {
+
+    private static final JsonSchemaValidator SCHEMAS = McpJsonDefaults.getSchemaValidator();
 
     private ScopedTools() {
     }
@@ -59,7 +65,9 @@ public final class ScopedTools {
     }
 
     /**
-     * Layer 2: wraps a tool so its handler refuses callers without the scope.
+     * Layer 2: wraps a tool so its handler refuses callers without the scope, then validates the
+     * arguments. Build the server with {@code validateToolInputs(false)}, or its own check runs before
+     * this one.
      *
      * @param scope the scope the caller needs
      * @param spec  the tool to protect
@@ -70,7 +78,10 @@ public final class ScopedTools {
             if (!principal(exchange.transportContext()).map(p -> p.has(scope)).orElse(false)) {
                 throw unknownTool(request.name());
             }
-            return spec.callHandler().apply(exchange, request);
+            // The arguments are checked here, after the scope. Left to the server, the check runs first
+            // and its error text would show a caller without the scope that the tool exists.
+            CallToolResult invalid = ToolInputValidator.validate(spec.tool(), request.arguments(), true, SCHEMAS);
+            return invalid != null ? invalid : spec.callHandler().apply(exchange, request);
         });
     }
 

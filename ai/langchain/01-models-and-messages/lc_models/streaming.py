@@ -21,7 +21,6 @@ from functools import reduce
 
 from langchain.messages import AIMessageChunk
 from langchain_core.language_models import BaseChatModel
-from langchain_core.language_models.fake_chat_models import FakeListChatModelError
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
@@ -87,7 +86,7 @@ def stream_until_failure(model: BaseChatModel, prompt: str) -> PartialStream:
     try:
         for chunk in model.stream(prompt):
             received.append(chunk.text)
-    except FakeListChatModelError as exc:
+    except Exception as exc:  # noqa: BLE001 - reset, timeout, overload: the shown text must survive them all
         return PartialStream("".join(received), f"{type(exc).__name__} after {len(received)} chunks")
     return PartialStream("".join(received), None)
 

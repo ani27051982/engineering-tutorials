@@ -37,11 +37,11 @@ public final class InputGuard {
     }
 
     /**
-     * C0/C1 control characters, zero-width and bidi-override characters, and the Unicode "tag"
+     * C0/C1 control characters, zero-width characters, bidi overrides and isolates, and the Unicode "tag"
      * block: invisible to a human reviewer, visible to a model.
      */
     private static final Pattern INVISIBLE = Pattern.compile(
-            "[\\p{Cc}\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\uFEFF]|[\\x{E0000}-\\x{E007F}]");
+            "[\\p{Cc}\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]|[\\x{E0000}-\\x{E007F}]");
 
     private InputGuard() {
     }
@@ -59,7 +59,9 @@ public final class InputGuard {
         if (!(args.get(name) instanceof String raw)) {
             throw new InvalidArgumentException(name + " must be a string");
         }
-        String cleaned = INVISIBLE.matcher(raw).replaceAll("").replaceAll("\\s+", " ").trim();
+        // Whitespace first: newline and tab are control characters too, and deleting them would glue
+        // two words together.
+        String cleaned = INVISIBLE.matcher(raw.replaceAll("\\s+", " ")).replaceAll("").replaceAll(" +", " ").trim();
         if (cleaned.isEmpty()) {
             throw new InvalidArgumentException(name + " must not be empty");
         }

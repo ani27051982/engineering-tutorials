@@ -75,6 +75,10 @@ def make_handoff(target: str, max_hops: int) -> BaseTool:
         if hops >= max_hops:
             # Refuse as a normal tool result: the agent must answer itself now.
             return f"handoff refused: hop limit {max_hops} reached; answer the user yourself"
+        if len(state["messages"][-1].tool_calls) > 1:
+            # The jump leaves this subgraph before the results of the other calls are written,
+            # so they would be lost and their tool calls would stay unanswered in the parent.
+            return "handoff refused: call this tool alone, after the results of your other calls"
         note = ToolMessage(f"Transferred to {target}: {reason}", tool_call_id=tool_call_id, name=f"transfer_to_{target}")
         return Command(
             goto=target,

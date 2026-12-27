@@ -71,6 +71,12 @@ public final class McpToolBridge {
             return Boolean.TRUE.equals(result.isError()) ? "ERROR: " + text : text;
         } catch (McpError e) {
             return "ERROR: the tool call failed (" + e.getMessage() + ")";
+        } catch (RuntimeException e) {
+            // A timeout or a broken connection is not an McpError in SDK 2.2.1. The server may have done
+            // the work already, so the model must not simply repeat a write.
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            return "ERROR: the tool call failed (no answer: " + cause.getClass().getSimpleName()
+                    + "). It may still have run: check before you call it again.";
         }
     }
 }

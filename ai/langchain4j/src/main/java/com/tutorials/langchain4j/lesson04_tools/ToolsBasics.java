@@ -40,6 +40,7 @@ public final class ToolsBasics {
         Result<String> chatWithResult(String message);
     }
 
+    private static final System.Logger LOG = System.getLogger(ToolsBasics.class.getName());
     private static final Pattern ORDER_ID = Pattern.compile("[A-Z]-\\d{4}");
     private static final Pattern MONEY = Pattern.compile("(\\d+(?:\\.\\d+)?) ([A-Z]{3}) to ([A-Z]{3})");
     private static final Pattern TOTAL = Pattern.compile("total (\\d+\\.\\d+) ([A-Z]{3})");
@@ -79,8 +80,13 @@ public final class ToolsBasics {
                 .chatModel(model)
                 .tools(tools)
                 .maxToolCallingRoundTrips(maxRoundTrips)
-                .toolExecutionErrorHandler((error, context) -> ToolErrorHandlerResult.text(
-                        "Tool " + context.toolExecutionRequest().name() + " failed: the order was not found."))
+                .toolExecutionErrorHandler((error, context) -> {
+                    String tool = context.toolExecutionRequest().name();
+                    // The model gets a safe text, the operator gets the real reason.
+                    LOG.log(System.Logger.Level.WARNING, "tool {0} failed: {1}", tool, error);
+                    return ToolErrorHandlerResult.text("Tool " + tool + " failed: " + (error instanceof IllegalArgumentException
+                            && tool.equals("orderStatus") ? "the order was not found." : "it could not handle these arguments."));
+                })
                 .toolArgumentsErrorHandler((error, context) -> ToolErrorHandlerResult.text(
                         "Invalid arguments for " + context.toolExecutionRequest().name() + ", send valid JSON."))
                 .hallucinatedToolNameStrategy(request -> ToolExecutionResultMessage.from(

@@ -18,7 +18,7 @@ how errors surface decides whether your agent recovers from a bad call or crashe
 | File | Role |
 |---|---|
 | `ClientDemo.java` | Connects a client to the lesson 01 server over `InMemoryTransport` (in this module's `support` package): every message is serialised to JSON and parsed back, like a real transport, and logged. |
-| `CatalogueClient.java` | Typed calls. `allTools` follows `nextCursor` (lists are paginated); `searchBooks` reads `structuredContent`; `reserve` turns `isError` into an exception; `book` reads the resource template. |
+| `CatalogueClient.java` | Typed calls. `allTools` follows `nextCursor` (lists are paginated) for at most 100 pages; `searchBooks` reads `structuredContent`; `reserve` turns `isError` into an exception; `book` reads the resource template. |
 
 The demo prints discovery, typed calls and then:
 
@@ -37,7 +37,10 @@ McpError -32602: Unknown tool: invalid_tool_name
   `elicitation(...)`). A client without a sampling handler does not advertise sampling, and a
   well-behaved server will not ask.
 * Schema validation failures come back as a **tool result** with `isError: true`, not as an
-  exception. Only protocol problems (unknown tool, malformed request, timeouts) throw `McpError`.
+  exception. Protocol problems (unknown tool, malformed request) throw `McpError`.
+* A request timeout is **not** an `McpError`: the SDK throws a runtime exception whose cause is a
+  `java.util.concurrent.TimeoutException`. The server may still have done the work, so look before
+  you repeat a write.
 * The SDK's unknown-tool error literally says `Unknown tool: invalid_tool_name` whatever the name;
   the real name is in the error's `data`.
 * Always call `closeGracefully()`. On stdio it ends the child process; on HTTP it sends `DELETE`

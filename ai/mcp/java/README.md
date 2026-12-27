@@ -21,14 +21,14 @@ Everything runs offline: no API keys, no model provider. Models are deterministi
 |---|---|---|
 | [01-first-server](mcp-sdk/src/main/java/com/tutorials/mcp/lesson01_firstserver/README.md) | Tools, resources, templates and prompts with `McpServer.sync`; strict schemas; the raw JSON-RPC handshake; the three error channels | `FirstServerTest`, `ContractGoldenTest`, `DemoOutputGoldenTest` |
 | [02-client](mcp-sdk/src/main/java/com/tutorials/mcp/lesson02_client/README.md) | Client lifecycle, pagination, typed results from `structuredContent`, tool errors vs schema validation vs `McpError` | `ClientAndTransportTest`, `DemoOutputGoldenTest` |
-| [03-transports](mcp-sdk/src/main/java/com/tutorials/mcp/lesson03_transports/README.md) | stdio with a child JVM; Streamable HTTP on embedded Tomcat; sessions, `DELETE`, two SDK pitfalls | `StdioTransportTest`, `HttpTransportTest`, `KnownPitfallsTest` |
+| [03-transports](mcp-sdk/src/main/java/com/tutorials/mcp/lesson03_transports/README.md) | stdio with a child JVM; Streamable HTTP on embedded Tomcat; sessions, `DELETE`, `Origin` and `Host` checks, two SDK pitfalls | `StdioTransportTest`, `HttpTransportTest`, `KnownPitfallsTest` |
 | [04-advanced-features](mcp-sdk/src/main/java/com/tutorials/mcp/lesson04_advancedfeatures/README.md) | Sampling with a deterministic client handler, elicitation (accept, decline, cancel), progress, logging levels | `AdvancedFeaturesTest`, `HttpTransportTest`, `DemoOutputGoldenTest` |
 | [05-security](mcp-sdk/src/main/java/com/tutorials/mcp/lesson05_security/README.md) | Bearer tokens on HTTP, Origin/Host checks, per-client scopes, input guards, tool poisoning scanner, tool pinning against rug pulls | `SecurityTest`, `SecurityHttpTest`, `KnownPitfallsTest` |
 | [06-mcp-with-agent](mcp-sdk/src/main/java/com/tutorials/mcp/lesson06_mcpwithagent/README.md) | A minimal agent loop over MCP tools: errors as observations, approval of writes, step budget | `AgentLoopTest`, `StdioTransportTest`, `DemoOutputGoldenTest` |
 | [spring-ai-mcp](spring-ai-mcp/README.md) | The catalogue with Spring AI 2.1: annotated server, MCP client tools in `ChatClient`, read-only tool filter, framework gotchas | `CatalogueMcpToolsTest`, `FakeLibrarianChatModelTest`, `SpringMcpEndToEndTest`, `SpringContractGoldenTest`, `SpringDemoGoldenTest` |
 
-Test counts: `mcp-sdk` 29 unit, 10 integration, 17 regression; `spring-ai-mcp` 8 unit,
-5 integration, 5 regression.
+Test counts: `mcp-sdk` 29 unit, 10 integration, 31 regression (7 of them in `NamedBugsTest`, one per
+mistake these lessons once had); `spring-ai-mcp` 8 unit, 6 integration, 5 regression.
 
 ## Versions
 

@@ -9,6 +9,7 @@ and missing descriptions produce wrong calls.
 
 from __future__ import annotations
 
+import threading
 from typing import Annotated, Literal
 
 from langchain.tools import InjectedToolArg, ToolException, tool
@@ -23,6 +24,11 @@ ORDERS: dict[int, tuple[str, str, float]] = {
 
 #: Refunds above this need a human. The tool enforces it; the prompt only mentions it.
 REFUND_LIMIT = 500.0
+
+#: Dollars already paid back per order. Both rules are about the total: checked per call, two
+#: refunds of 490 pass a limit of 500, and a third one pays back more than the customer paid.
+REFUNDED: dict[int, float] = {}
+_REFUND_LOCK = threading.Lock()  # tool calls of one turn run at the same time
 
 
 def _owned_order(order_id: int, user_id: str) -> tuple[str, str, float]:
@@ -58,10 +64,13 @@ class RefundArgs(BaseModel):
 def refund_order(order_id: int, amount: float, reason: str, user_id: str) -> str:
     """Refund part or all of an order. Refunds above 500 dollars are escalated to a human."""
     _, _, paid = _owned_order(order_id, user_id)
-    if amount > paid:
-        raise ToolException(f"cannot refund {amount:.2f}, order {order_id} only paid {paid:.2f}")
-    if amount > REFUND_LIMIT:
-        raise ToolException(f"refund of {amount:.2f} needs human approval (limit {REFUND_LIMIT:.0f})")
+    with _REFUND_LOCK:
+        total = round(REFUNDED.get(order_id, 0.0) + amount, 2)
+        if total > paid:
+            raise ToolException(f"cannot refund {total:.2f}, order {order_id} only paid {paid:.2f}")
+        if total > REFUND_LIMIT:
+            raise ToolException(f"refund of {total:.2f} needs human approval (limit {REFUND_LIMIT:.0f})")
+        REFUNDED[order_id] = total
     return f"refunded {amount:.2f} on order {order_id} ({reason})"
 
 

@@ -40,8 +40,8 @@ backoff in production and none in tests. `with_backup` retries the primary and t
 
 ## Gotchas
 
-- `with_retry` retries every `Exception` by default. A 400 or a validation error is retried
-  three times and billed three times. Always pass `retry_if_exception_type`.
+- `with_retry` retries every `Exception` by default, three attempts in all. A bad request is
+  sent three times for nothing, and a reply that fails validation is paid for three times. Always pass `retry_if_exception_type`.
 - Order matters: `primary.with_retry().with_fallbacks([backup])` tries the primary N times then
   the backup; `primary.with_fallbacks([backup]).with_retry()` runs primary and backup on every
   retry. The demo shows three attempts for a transient error and one for a permanent error.

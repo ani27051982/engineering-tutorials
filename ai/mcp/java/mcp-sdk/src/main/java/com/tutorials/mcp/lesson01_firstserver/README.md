@@ -36,7 +36,8 @@ Design points worth copying:
   hints for the host's approval UI. They are claims, not guarantees (see lesson 05).
 * **Three error channels.** A business failure is a tool result with `isError: true` (the model
   reads it and can recover). A missing resource is a JSON-RPC error (`-32002`, resource not found).
-  A missing prompt argument is `-32602` (invalid params).
+  A missing prompt argument is `-32602` (invalid params). Protocol 2026-07-28 changed the code for a
+  missing resource to `-32602`, so a client that talks to both versions should accept either.
 
 ## Gotchas
 

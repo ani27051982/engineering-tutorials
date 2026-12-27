@@ -25,11 +25,15 @@ authentication (lesson 05).
 | `StdioCatalogueServer.java` | `main` for the child process. Diagnostics go to **stderr**. |
 | `ChildJvm.java` | Builds the child command from `java.home` and `java.class.path`, so the child runs the same code as the parent. |
 | `StdioTransportDemo.java` | Starts the child, collects its stderr with `setStdErrorHandler`, calls tools, closes (which ends the process). |
-| `HttpCatalogueServer.java` | Embedded Tomcat, servlet at `/mcp`, async support on, port 0. |
+| `HttpCatalogueServer.java` | Embedded Tomcat, servlet at `/mcp`, async support on, port 0, Origin and Host checks. |
 | `HttpTransportDemo.java` | SDK client calls plus raw HTTP: `initialize` returns `Mcp-Session-Id`; a request without it gets `400`; `DELETE` ends the session. |
 
 ## Gotchas
 
+* **The SDK's servlet transport checks no headers by default.** The specification says "Servers MUST
+  validate the `Origin` header on all incoming connections to prevent DNS rebinding attacks", with
+  HTTP 403 for a bad one. `transportBuilder()` sets the SDK's
+  `DefaultServerTransportSecurityValidator` (`Origin` 403, `Host` 421).
 * **The SDK 2.2.1 session sweeper never stops.** The servlet provider starts a non-daemon
   `Schedulers.newSingle` thread for idle-session sweeping, and `closeGracefully()` does not dispose
   it, so the JVM never exits. `HttpCatalogueServer.transportBuilder()` sets

@@ -150,7 +150,7 @@ def test_answer_model_fallback_inside_the_rag_chain(store) -> None:  # type: ign
     primary = RuleChatModel(responder=primary_down, model_name="primary")
     backup = RuleChatModel(responder=grounded_answer_responder, model_name="backup")
     recorder = ModelCallRecorder()
-    resilient = with_backup(primary, backup)
+    resilient = with_backup(primary, backup, backoff=False)
     chain = cited_answer_chain(store.as_retriever(search_kwargs={"k": 3}), resilient)  # type: ignore[arg-type]
     result = chain.invoke("When is the deploy freeze?", config={"callbacks": [recorder]})
     assert "20 December" in result["answer"]

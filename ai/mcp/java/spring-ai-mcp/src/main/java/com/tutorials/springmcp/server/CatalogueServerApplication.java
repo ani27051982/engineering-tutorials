@@ -1,5 +1,9 @@
 package com.tutorials.springmcp.server;
 
+import java.util.List;
+
+import org.springframework.ai.mcp.customizer.McpServerCustomizer;
+import org.springframework.ai.mcp.server.webmvc.transport.WebMvcStreamableServerTransportProvider;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -7,6 +11,8 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 
 import com.tutorials.springmcp.catalogue.BookCatalogue;
+
+import io.modelcontextprotocol.server.transport.DefaultServerTransportSecurityValidator;
 
 /**
  * The MCP server application: Spring MVC plus {@code spring-ai-starter-mcp-server-webmvc}, which
@@ -32,6 +38,20 @@ public class CatalogueServerApplication {
     @Bean
     BookCatalogue bookCatalogue() {
         return new BookCatalogue();
+    }
+
+    /**
+     * Origin and Host checks for {@code /mcp}. The transport checks nothing by default, while the
+     * specification says a server MUST validate {@code Origin}. A deployed server lists its own names here.
+     *
+     * @return the customizer the auto-configuration applies to its transport builder
+     */
+    @Bean
+    McpServerCustomizer<WebMvcStreamableServerTransportProvider.Builder> originAndHostChecks() {
+        return transport -> transport.securityValidator(DefaultServerTransportSecurityValidator.builder()
+                .allowedOrigins(List.of("http://localhost:*", "http://127.0.0.1:*"))
+                .allowedHosts(List.of("localhost:*", "127.0.0.1:*"))
+                .build());
     }
 
     /**

@@ -81,7 +81,8 @@ def evaluate(chain: Runnable[str, dict[str, Any]], dataset: Sequence[EvalCase] =
     outputs = chain.batch([case.question for case in dataset])
     results = [score_case(case, out) for case, out in zip(dataset, outputs, strict=True)]
     answerable = [(c, r) for c, r in zip(dataset, results, strict=True) if c.expected_chunk is not None]
-    citations = [(c, cited) for c, r in answerable for cited in r.citations]
+    # All cases: a source given for a question the handbook cannot answer is a wrong citation.
+    citations = [(c, cited) for c, r in zip(dataset, results, strict=True) for cited in r.citations]
     n = len(results)
     return {
         "cases": n,

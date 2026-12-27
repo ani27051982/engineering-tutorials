@@ -14,14 +14,17 @@ import pydantic
 import pytest
 import respx
 
+import batches_retries
 import messages_streaming
 import prompt_caching
+import tool_use
 from fakes import ANTHROPIC_BASE_URL, DUMMY_API_KEY, OPENAI_BASE_URL, recording, recording_jsonl, sse
 from provider_models import ANTHROPIC_MODEL, OPENAI_MODEL
 from tests.conftest import NetworkBlocked
 
 pytestmark = pytest.mark.regression
 SSE = {"content-type": "text/event-stream"}
+TICKETS = {"ticket-0001": "I was charged twice.", "ticket-0002": "The API is down.", "ticket-0003": ""}
 
 
 def test_respx_mock_alone_does_not_intercept_the_httpx2_based_sdks():
@@ -124,3 +127,105 @@ def test_recordings_validate_against_the_sdk_response_models():
     for name in ("openai_batch_validating", "openai_batch_completed"):
         check(Batch, recording(name))
     check(FileObject, recording("openai_file_uploaded"))
+
+
+def test_batch_line_that_stopped_early_was_counted_as_a_result(router, anthropic_client, openai_client):
+    """``succeeded`` (Anthropic) and ``status_code: 200`` (OpenAI) only say that the request ran.
+    A reply cut off at the token limit, or refused, was stored as an empty classification."""
+    lines = [json.loads(x) for x in recording_jsonl("anthropic_batch_results").splitlines()]
+    message = next(x for x in lines if x["custom_id"] == "ticket-0001")["result"]["message"]
+    message.update(stop_reason="max_tokens", content=[{"type": "thinking", "thinking": "", "signature": "s"}])
+    batch = recording("anthropic_batch_ended")
+    router.post(f"{ANTHROPIC_BASE_URL}/v1/messages/batches").respond(200, json=batch)
+    router.get(f"{ANTHROPIC_BASE_URL}/v1/messages/batches/{batch['id']}").respond(200, json=batch)
+    router.get(f"{ANTHROPIC_BASE_URL}/v1/messages/batches/{batch['id']}/results").respond(
+        200, content="\n".join(json.dumps(x) for x in lines).encode())
+    outcome = batches_retries.anthropic_run_batch(anthropic_client, batches_retries.anthropic_batch_requests({"ticket-0001": "x"}))
+    assert outcome.succeeded == {"ticket-0002": "outage"}
+    assert outcome.errored["ticket-0001"] == "stopped early: max_tokens"
+
+    lines = [json.loads(x) for x in recording_jsonl("openai_batch_output").splitlines()]
+    body = next(x for x in lines if x["custom_id"] == "ticket-0001")["response"]["body"]
+    body.update(status="incomplete", incomplete_details={"reason": "max_output_tokens"}, output=[])
+    _openai_batch(router, recording("openai_batch_completed"), "\n".join(json.dumps(x) for x in lines).encode())
+    outcome = batches_retries.openai_run_batch(openai_client, batches_retries.openai_batch_jsonl(TICKETS))
+    assert outcome.succeeded == {"ticket-0002": "outage"}
+    assert outcome.errored["ticket-0001"] == "stopped early: max_output_tokens"
+
+
+def _openai_batch(router, final, output=None):
+    router.post(f"{OPENAI_BASE_URL}/files").respond(200, json=recording("openai_file_uploaded"))
+    router.post(f"{OPENAI_BASE_URL}/batches").respond(200, json=final)
+    router.get(f"{OPENAI_BASE_URL}/files/{recording('openai_batch_completed')['output_file_id']}/content").respond(
+        200, content=output or recording_jsonl("openai_batch_output"))
+    router.get(f"{OPENAI_BASE_URL}/files/{recording('openai_batch_completed')['error_file_id']}/content").respond(
+        200, content=recording_jsonl("openai_batch_errors"))
+
+
+@pytest.mark.parametrize("status", ["expired", "cancelled"])
+def test_openai_batch_that_ran_out_of_time_threw_away_paid_results(router, openai_client, status):
+    """An expired or cancelled batch keeps (and bills) the requests that finished. Raising on
+    every status but ``completed`` discarded them."""
+    final = recording("openai_batch_completed") | {"status": status}
+    _openai_batch(router, final)
+    outcome = batches_retries.openai_run_batch(openai_client, batches_retries.openai_batch_jsonl(TICKETS))
+    assert outcome.succeeded == {"ticket-0001": "billing", "ticket-0002": "outage"} and set(outcome.errored) == {"ticket-0003"}
+
+
+def test_openai_request_without_a_line_in_either_file_is_reported(router, openai_client):
+    """A cancelled batch can end with no files at all; its tickets must not just disappear."""
+    final = recording("openai_batch_completed") | {"status": "cancelled", "output_file_id": None, "error_file_id": None}
+    _openai_batch(router, final)
+    outcome = batches_retries.openai_run_batch(openai_client, batches_retries.openai_batch_jsonl(TICKETS))
+    assert outcome.errored == dict.fromkeys(TICKETS, "no result: batch cancelled")
+
+
+def test_batch_requests_leave_room_for_thinking():
+    """Both models think before they answer and that counts toward the limit, so 16 tokens
+    for a one-word answer could end before the word."""
+    ours = batches_retries.anthropic_batch_requests({"t": "x"})[0]["params"]["max_tokens"]
+    theirs = json.loads(batches_retries.openai_batch_jsonl({"t": "x"}))["body"]["max_output_tokens"]
+    assert min(ours, theirs) >= 1024
+
+
+def test_custom_id_with_a_trailing_newline_passed_the_check():
+    """In Python ``$`` also matches before a final newline; ``fullmatch`` does not."""
+    with pytest.raises(ValueError, match="invalid custom_id"):
+        batches_retries.anthropic_batch_requests({"ticket-1\n": "x"})
+
+
+def test_reordered_schema_keys_looked_like_the_same_cache_prefix():
+    """The cache compares bytes. The fingerprint sorted the keys first, so it could not see the
+    unstable key order that it was written to catch."""
+    def request(schema):
+        return prompt_caching.anthropic_cached_request("DOC", "Q") | {"tools": [{"name": "t", "input_schema": schema}]}
+
+    a = request({"type": "object", "additionalProperties": False})
+    b = request({"additionalProperties": False, "type": "object"})
+    assert prompt_caching.cacheable_prefix_fingerprint(a, "anthropic") != prompt_caching.cacheable_prefix_fingerprint(b, "anthropic")
+
+
+def test_stateless_openai_loop_did_not_ask_for_reusable_reasoning(router, openai_client):
+    """With ``store=False`` the reasoning items the loop echoes back only work if the first
+    request asked for their encrypted content."""
+    route = router.post(f"{OPENAI_BASE_URL}/responses")
+    route.side_effect = [respx.MockResponse(200, json=recording(f"openai_tool_call_turn{i}")) for i in (1, 2)]
+    tool_use.openai_tool_loop(openai_client, "q", [tool_use.WEATHER_TOOL])
+    assert [json.loads(c.request.content)["include"] for c in route.calls] == [["reasoning.encrypted_content"]] * 2
+
+
+@pytest.mark.parametrize(("seconds", "anthropic_waits", "openai_calls"), [("120", [120.0], 2), ("121", [121.0], 1)])
+def test_long_retry_after_is_treated_differently_by_the_two_sdks(
+    router, anthropic_client, openai_client, sleeps, seconds, anthropic_waits, openai_calls
+):
+    """anthropic 2.22 sleeps as long as the server says; openai 3.73 gives up above 120 s."""
+    limited = {"headers": {"retry-after": seconds}, "json": recording("anthropic_error_rate_limit")}
+    router.post(f"{ANTHROPIC_BASE_URL}/v1/messages").respond(429, **limited)
+    with pytest.raises(anthropic.RateLimitError):
+        anthropic_client.with_options(max_retries=1).messages.create(
+            model=ANTHROPIC_MODEL, max_tokens=8, messages=[{"role": "user", "content": "x"}])
+    assert sleeps == anthropic_waits
+    route = router.post(f"{OPENAI_BASE_URL}/responses").respond(429, **limited)
+    with pytest.raises(openai.RateLimitError):
+        openai_client.with_options(max_retries=1).responses.create(model=OPENAI_MODEL, input="x")
+    assert route.call_count == openai_calls

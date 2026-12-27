@@ -55,7 +55,8 @@ any interpreter with those packages. Tests and `run-all` fail with instructions 
   ```
 * `GenericFakeChatModel` has no `bind_tools()`; that is why the subclass exists.
 * `langgraph.prebuilt.create_react_agent` is deprecated in LangGraph 1.x; the graph is written out.
-* The stdio connection's `env` replaces the child's environment; pass `PYTHONPATH` explicitly.
+* The stdio child does not inherit your environment: it gets a small default (`HOME`, `PATH` and a
+  few more) plus the connection's `env`. Pass `PYTHONPATH` explicitly.
 
 ## Run it on your machine
 

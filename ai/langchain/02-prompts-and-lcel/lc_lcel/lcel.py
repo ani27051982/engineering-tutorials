@@ -94,8 +94,8 @@ def branch_chain(writer: BaseChatModel) -> Runnable[dict[str, Any], str]:
 def with_retries(model: Runnable[Any, Any], *, backoff: bool = True, attempts: int = 3) -> Runnable[Any, Any]:
     """Retry only what is retryable.
 
-    ``retry_if_exception_type`` defaults to ``(Exception,)``: that would retry a 400 or a
-    validation error three times and triple the bill. In production keep jittered exponential
+    ``retry_if_exception_type`` defaults to ``(Exception,)``: that sends a bad request three
+    times for nothing, and pays three times for a reply that fails validation. In production keep jittered exponential
     backoff (``backoff=True``); tests turn it off so they do not sleep.
     """
     return model.with_retry(
@@ -106,13 +106,13 @@ def with_retries(model: Runnable[Any, Any], *, backoff: bool = True, attempts: i
     )
 
 
-def with_backup(primary: Runnable[Any, Any], backup: Runnable[Any, Any]) -> Runnable[Any, Any]:
+def with_backup(primary: Runnable[Any, Any], backup: Runnable[Any, Any], *, backoff: bool = True) -> Runnable[Any, Any]:
     """Retry the primary first, then fall back. Order matters:
 
     * ``primary.with_retry().with_fallbacks([backup])``: N tries on primary, then the backup.
     * ``primary.with_fallbacks([backup]).with_retry()``: each retry runs primary *and* backup.
     """
-    return with_retries(primary, backoff=False).with_fallbacks([backup], exceptions_to_handle=(TransientError,))
+    return with_retries(primary, backoff=backoff).with_fallbacks([backup], exceptions_to_handle=(TransientError,))
 
 
 def tenant_greeting() -> Runnable[dict[str, Any], str]:

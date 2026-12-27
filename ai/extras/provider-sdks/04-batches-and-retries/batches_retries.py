@@ -13,8 +13,8 @@ read results later (within 24 hours). Two shapes:
   ``error_file_id``. Failed lines are in the error file, not the output file.
 
 Retries: both SDKs retry 408, 409, 429, 5xx and connection errors (default 2
-retries), honour ``retry-after-ms`` / ``retry-after``, and otherwise back off
-exponentially from 0.5 s, capped at 8 s, minus up to 25% jitter. The server can
+retries), honour ``retry-after-ms`` / ``retry-after`` (OpenAI only up to 120 s; above
+that it raises at once), and otherwise back off exponentially from 0.5 s, capped at 8 s, minus up to 25% jitter. The server can
 force the decision with ``x-should-retry``. Anything else (400, 401, 403, 404, 422)
 raises at once: retrying a bad request only spends rate limit.
 """
@@ -36,7 +36,10 @@ from provider_models import ANTHROPIC_MODEL, OPENAI_MODEL
 
 CLASSIFY = "Classify the support ticket as one word: billing, outage or other."
 CUSTOM_ID = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")  # the documented custom_id alphabet and length
-RUNNING_OPENAI_STATES = {"validating", "in_progress", "finalizing"}
+RUNNING_OPENAI_STATES = {"validating", "in_progress", "finalizing", "cancelling"}
+# Both models think before they answer, and thinking counts toward this limit. A limit sized
+# for the one-word answer can be used up before the word is written.
+MAX_OUTPUT_TOKENS = 1024
 
 
 @dataclass
@@ -48,7 +51,7 @@ class BatchOutcome:
 
 
 def _check_ids(ids: list[str]) -> None:
-    bad = [i for i in ids if not CUSTOM_ID.match(i)]
+    bad = [i for i in ids if not CUSTOM_ID.fullmatch(i)]  # fullmatch: "$" alone accepts "id\n"
     if bad:
         raise ValueError(f"invalid custom_id values: {bad}")
     if len(set(ids)) != len(ids):
@@ -66,7 +69,7 @@ def anthropic_batch_requests(tickets: dict[str, str]) -> list[dict[str, Any]]:
             "custom_id": ticket_id,
             "params": {
                 "model": ANTHROPIC_MODEL,
-                "max_tokens": 16,
+                "max_tokens": MAX_OUTPUT_TOKENS,
                 "system": CLASSIFY,
                 "messages": [{"role": "user", "content": text}],
             },
@@ -93,7 +96,10 @@ def anthropic_run_batch(
         batch = client.messages.batches.retrieve(batch.id)
     for line in client.messages.batches.results(batch.id):
         result = line.result
-        if result.type == "succeeded":
+        if result.type == "succeeded" and result.message.stop_reason not in ("end_turn", "stop_sequence"):
+            # "succeeded" means the request ran. max_tokens or refusal is not an answer.
+            outcome.errored[line.custom_id] = f"stopped early: {result.message.stop_reason}"
+        elif result.type == "succeeded":
             outcome.succeeded[line.custom_id] = "".join(
                 b.text for b in result.message.content if b.type == "text"
             )
@@ -115,7 +121,7 @@ def openai_batch_jsonl(tickets: dict[str, str]) -> bytes:
             "custom_id": ticket_id,
             "method": "POST",
             "url": "/v1/responses",
-            "body": {"model": OPENAI_MODEL, "instructions": CLASSIFY, "input": text, "max_output_tokens": 16},
+            "body": {"model": OPENAI_MODEL, "instructions": CLASSIFY, "input": text, "max_output_tokens": MAX_OUTPUT_TOKENS},
         }
         for ticket_id, text in tickets.items()
     ]
@@ -154,19 +160,28 @@ def openai_run_batch(
         sleep(poll_seconds)
         outcome.polls += 1
         batch = client.batches.retrieve(batch.id)
-    if batch.status != "completed":
+    if batch.status == "failed":  # the input file was rejected: nothing ran
         raise RuntimeError(f"batch {batch.id} ended as {batch.status}")
+    # An expired or cancelled batch still has (and bills) the requests that finished.
     for file_id in (batch.output_file_id, batch.error_file_id):
         if not file_id:
             continue
         for raw in client.files.content(file_id).text.splitlines():
             line = json.loads(raw)
             response = line.get("response") or {}
-            if response.get("status_code") == 200:
-                outcome.succeeded[line["custom_id"]] = _output_text(response["body"])
+            body = response.get("body") or {}
+            if response.get("status_code") == 200 and body.get("status") == "completed":
+                outcome.succeeded[line["custom_id"]] = _output_text(body)
+            elif response.get("status_code") == 200:
+                reason = (body.get("incomplete_details") or {}).get("reason") or body.get("status")
+                outcome.errored[line["custom_id"]] = f"stopped early: {reason}"
             else:
-                error = (response.get("body") or {}).get("error") or line.get("error") or {}
+                error = body.get("error") or line.get("error") or {}
                 outcome.errored[line["custom_id"]] = error.get("message", "unknown error")
+    for raw in jsonl.splitlines():
+        ticket_id = json.loads(raw)["custom_id"]
+        if ticket_id not in outcome.succeeded and ticket_id not in outcome.errored:
+            outcome.errored[ticket_id] = f"no result: batch {batch.status}"
     return outcome
 
 

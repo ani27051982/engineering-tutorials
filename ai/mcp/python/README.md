@@ -24,8 +24,8 @@ lesson 04, the agent in lesson 06) a deterministic stand-in is used and labelled
 | [05-security](05-security/README.md) | bearer auth with a fake token verifier, protected resource metadata, audience checks, per-tool scopes, input validation, tool poisoning and rug pulls | unit 40, integration 5, regression 2 golden |
 | [06-mcp-with-agent](06-mcp-with-agent/README.md) | LangGraph agent with a scripted tool-calling model, tools loaded through langchain-mcp-adapters, sessions per call vs persistent | unit 7, integration 7, regression 1 golden |
 
-Plus 5 named bug regressions in `tests/regression/test_bugs.py`. Totals: unit 110,
-integration 22, regression 13.
+Plus 16 named bug regressions in `tests/regression/test_bugs.py`. Totals: unit 110,
+integration 22, regression 24.
 
 ## Versions
 

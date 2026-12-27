@@ -58,8 +58,10 @@ def check_stock(title: str, warehouse: str = "north") -> str:
 
 
 @tool(args_schema=RefundQuote)
-def refund_quote(order_id: str, percent: int) -> str:
+def refund_quote(order_id: str, percent: int) -> str | dict:
     """Quote (do not issue) a partial refund."""
+    if order_id not in ORDERS:
+        return {"error": f"no order {order_id}"}
     total = ORDERS[order_id]["total"]
     return f"{total * percent / 100:.2f}"
 

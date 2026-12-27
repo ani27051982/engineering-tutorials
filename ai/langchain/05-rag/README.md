@@ -36,7 +36,7 @@ retrieved documents in the state instead of formatting them away:
 question -> {question, docs} -> + answer (prompt | model | parser) -> verify
 ```
 
-`verify` extracts `[chunk#n]` citations from the answer and reports `unsupported_citations`
+`verify` extracts `[chunk#n]` citations from the answer (several ids in one bracket too) and reports `unsupported_citations`
 (cited but not retrieved), `retrieved` and `sources`. The prompt tells the model to say it does
 not know when the context lacks the answer; the demo's last question shows that path.
 
@@ -57,8 +57,9 @@ makes re-indexing an upsert.
   A shared relevance threshold across stores is a bug waiting to happen.
 - `PGVectorStore` ids are UUIDs. Map readable chunk ids with `uuid5`, or every re-index
   inserts duplicates.
-- `PGEngine.from_connection_string` needs an async driver URL. A plain `postgresql://` makes
-  SQLAlchemy try psycopg2; `async_driver_url` switches to `postgresql+psycopg://`.
+- `PGEngine.from_connection_string` needs an async driver. A plain `postgresql://` loads
+  psycopg 3 since SQLAlchemy 2.1 and psycopg2, which has no async support, before that;
+  `async_driver_url` always asks for `postgresql+psycopg://`.
 - `PGEngine` owns a connection pool on its own event loop. Close it (`close_engine`) or the
   process warns at exit.
 - Metadata you want to filter on fast should be a real column (`metadata_columns`), not only a

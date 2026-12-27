@@ -19,7 +19,7 @@ model, and when to stop.
 | File | Role |
 |---|---|
 | `AgentModel` | The model interface: `next(conversation, tools)` returns a `ToolCall` or a `FinalAnswer`. A real LLM adapter would implement it. |
-| `McpToolBridge` | Turns `tools/list` into `ToolSpec`s (name, description, input schema, read-only hint) and executes calls. Every failure becomes a string starting `ERROR:` that the model can read: unknown tool, `isError` result, or `McpError`. |
+| `McpToolBridge` | Turns `tools/list` into `ToolSpec`s (name, description, input schema, read-only hint) and executes calls. Every failure becomes a string starting `ERROR:` that the model can read: unknown tool, `isError` result, `McpError`, or no answer in time. |
 | `AgentLoop` | The loop, with a step budget and an approval policy. `readOnlyOnly()` lets reads through and refuses writes (in a real host, a human approval prompt). The trace renders arguments in sorted order so it is reproducible. |
 | `AgentDemo` | Search, reserve, on-loan refusal, the read-only policy, and a runaway model stopped by the budget. |
 

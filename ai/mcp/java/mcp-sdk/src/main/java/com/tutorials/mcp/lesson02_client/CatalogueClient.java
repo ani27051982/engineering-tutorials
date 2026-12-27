@@ -3,6 +3,7 @@ package com.tutorials.mcp.lesson02_client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.tutorials.mcp.catalogue.Book;
@@ -60,22 +61,39 @@ public final class CatalogueClient {
         this.client = client;
     }
 
+    /** Pages of {@code tools/list} we follow before giving up. */
+    public static final int MAX_PAGES = 100;
+
     /**
-     * Every tool, following {@code nextCursor}. Calling {@code listTools()} once is a classic bug: it
-     * only returns the first page of a server that paginates.
+     * Every tool, following {@code nextCursor}. {@code listTools(cursor)} returns one page. The SDK's
+     * {@code listTools()} without an argument follows the cursors too, but for as long as the server
+     * sends one; here a server that never ends its list is an error.
      *
      * @param client an initialised client
      * @return all tools, in server order
      */
     public static List<Tool> allTools(McpSyncClient client) {
+        return allTools((String cursor) -> client.listTools(cursor));
+    }
+
+    /**
+     * The same loop over any source of pages.
+     *
+     * @param fetchPage returns the page for a cursor ({@code null} for the first page)
+     * @return all tools, in server order
+     */
+    public static List<Tool> allTools(Function<String, ListToolsResult> fetchPage) {
         List<Tool> tools = new ArrayList<>();
         String cursor = null;
-        do {
-            ListToolsResult page = client.listTools(cursor);
+        for (int i = 0; i < MAX_PAGES; i++) {
+            ListToolsResult page = fetchPage.apply(cursor);
             tools.addAll(page.tools());
             cursor = page.nextCursor();
-        } while (cursor != null);
-        return tools;
+            if (cursor == null) {
+                return tools;
+            }
+        }
+        throw new IllegalStateException("tools/list did not finish after " + MAX_PAGES + " pages");
     }
 
     /**

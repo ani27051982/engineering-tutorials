@@ -29,7 +29,7 @@ public final class InputGuards {
 
         @Override
         public InputGuardrailResult validate(UserMessage userMessage) {
-            String text = userMessage.singleText().toLowerCase(Locale.ROOT);
+            String text = userMessage.singleText().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
             return MARKERS.stream().anyMatch(text::contains)
                     ? fatal("Blocked: the message looks like a prompt injection")
                     : success();
@@ -39,7 +39,8 @@ public final class InputGuards {
     /** Rewrites card numbers and email addresses before they reach the model or its logs. */
     public static class PiiRedactor implements InputGuardrail {
 
-        static final Pattern CARD = Pattern.compile("\\b(?:\\d[ -]?){12,15}\\d\\b");
+        /** 13 to 19 digits, the lengths card numbers have. */
+        static final Pattern CARD = Pattern.compile("\\b(?:\\d[ -]?){12,18}\\d\\b");
         static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+");
 
         @Override

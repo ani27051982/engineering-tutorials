@@ -33,6 +33,9 @@ server (`@McpTool`, `@McpResource`, `@McpPrompt`) and a Spring AI MCP client fee
 | java/mcp-sdk | MCP Java SDK 2.2.1, Java 21 |
 | java/spring-ai-mcp | Spring AI 2.1.0 on Spring Boot 4.2.0 (MCP Java SDK 2.2.0) |
 
+Protocol versions: Python speaks 2026-07-28 and 2025-11-25, TypeScript and Java 2025-11-25. The newer
+version has no sessions and no `initialize`, and it deprecates sampling and logging (lesson 04).
+
 Every test runs offline. Unit tests use in-memory transports; integration tests start real
 stdio child processes and real local HTTP servers on free ports. Each folder's README notes the
 SDK bugs it works around, each pinned by a regression test.

@@ -21,7 +21,8 @@ succeed. A client has to tell apart three kinds of failure because each needs a 
 - `searchBooks()` parses `structuredContent` with zod. The SDK has already validated it against
   the tool's JSON Schema; the zod parse gives a static type and protects against servers that
   return structured data without declaring an `outputSchema`.
-- `readBook()` maps the not-found code to `undefined` and rethrows everything else.
+- `readBook()` maps both not-found codes (`-32002` and `-32602`, see lesson 01) to `undefined` and
+  rethrows everything else.
 - `classifyFailure()` sorts errors into:
 
 | Kind | Example | What to do |

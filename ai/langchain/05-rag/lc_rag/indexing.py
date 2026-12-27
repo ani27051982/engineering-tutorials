@@ -55,7 +55,9 @@ def stable_uuid(chunk_id: str) -> str:
 def async_driver_url(url: str) -> str:
     """``PGEngine`` uses SQLAlchemy's async engine: pick the psycopg 3 driver explicitly.
 
-    A plain ``postgresql://`` URL would make SQLAlchemy load psycopg2, which is not installed.
+    What a plain ``postgresql://`` URL loads depends on the SQLAlchemy version: psycopg2 before
+    2.1 (it has no async support), psycopg 3 since 2.1. ``postgres://``, which some hosting
+    providers hand out, is not accepted by any version.
     """
     for prefix in ("postgresql+psycopg://", "postgresql://", "postgres://"):
         if url.startswith(prefix):

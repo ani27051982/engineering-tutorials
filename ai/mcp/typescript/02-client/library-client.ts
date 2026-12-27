@@ -124,7 +124,9 @@ export class LibraryClient {
       if (!first || !('text' in first)) throw new Error('book resource had no text content');
       return BookSchema.parse(JSON.parse(first.text));
     } catch (err) {
-      if (err instanceof McpError && err.code === RESOURCE_NOT_FOUND) return undefined;
+      // -32002 up to protocol 2025-11-25, -32602 from 2026-07-28 (and from this SDK for a URI that
+      // matches no resource).
+      if (err instanceof McpError && (err.code === RESOURCE_NOT_FOUND || err.code === ErrorCode.InvalidParams)) return undefined;
       throw err;
     }
   }

@@ -54,7 +54,10 @@ the model should not make alone. Progress and cancellation make long tools usabl
   `test_closure_resolvers_break_under_postponed_annotations`).
 * A resolver's request must be identical on every retry round (no timestamps, no random ids): on
   2026-07-28 the answer is matched to the exact question.
-* Protocol logging (`ctx.info()`) is deprecated by 2026-07-28 and emits `MCPDeprecationWarning`.
+* **Sampling and protocol logging are deprecated** by 2026-07-28 (SEP-2577, with roots). They still
+  work, but the specification says new implementations should not add them: call a model provider
+  from the server instead of sampling, and log to stderr or OpenTelemetry. Elicitation stays.
+* Protocol logging (`ctx.info()`) emits `MCPDeprecationWarning`.
   On a modern connection nothing arrives unless the client opts in with `Client(log_level="info")`,
   and lower levels are filtered. On a legacy connection mcp 2.3.0 sent every level, opt-in or not
   (unit test `test_legacy_logging_is_not_filtered_by_level`): filter on the client.

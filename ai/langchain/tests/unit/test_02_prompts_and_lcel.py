@@ -121,7 +121,7 @@ def test_permanent_errors_are_not_retried() -> None:
 def test_fallback_runs_after_primary_retries_are_exhausted() -> None:
     down = Flaky(failures=99)
     backup = RuleChatModel(responder=lambda m, k: "backup")
-    assert with_backup(RuleChatModel(responder=down), backup).invoke("q").text == "backup"
+    assert with_backup(RuleChatModel(responder=down), backup, backoff=False).invoke("q").text == "backup"
     assert down.attempts == 3
     assert backup.calls == 1
 
@@ -130,7 +130,7 @@ def test_fallback_does_not_hide_permanent_errors() -> None:
     permanent = Flaky(failures=99, error=PermanentError)
     backup = RuleChatModel(responder=lambda m, k: "backup")
     with pytest.raises(PermanentError):
-        with_backup(RuleChatModel(responder=permanent), backup).invoke("q")
+        with_backup(RuleChatModel(responder=permanent), backup, backoff=False).invoke("q")
     assert backup.calls == 0
 
 

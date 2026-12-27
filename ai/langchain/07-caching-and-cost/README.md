@@ -38,9 +38,10 @@ clock, so the tests assert the exact timeline (calls at 0.5 s, 1.0 s, 1.5 s for 
 second) without sleeping. This is a test technique only.
 
 `CostBudget.on_chat_model_start` prices the input plus `max_output_tokens` of output for the
-model named in the invocation params and raises `BudgetExceeded` if that would pass the limit.
-`on_llm_end` books the real cost from `usage_metadata` and skips cache hits. An unknown model
-name fails closed.
+model named in the invocation params, and reserves that amount or raises `BudgetExceeded`.
+`on_llm_end` replaces the reservation by the real cost from `usage_metadata` and skips cache
+hits; `on_llm_error` gives it back. An unknown model name fails closed, and a reply without
+usage costs what was reserved.
 
 ## Gotchas
 
@@ -50,6 +51,10 @@ name fails closed.
   usage is a bug, not good news.
 - A callback that raises is only logged unless the handler sets `raise_error = True`. A budget
   without it never stops anything (a named regression test proves it).
+- A budget that only compares lets parallel calls through together: eight calls started at once
+  all see the full budget. With the reservation, only as many start as it can pay for. It
+  holds only if the model has the same output limit, so give the model the same number as
+  `max_tokens`.
 - Streaming bypasses the cache for any model that really streams.
 - The cache is exact match. A timestamp in the system prompt, a changed temperature or a newly
   bound tool is a miss. With temperature above 0, a hit gives every user the same sample.

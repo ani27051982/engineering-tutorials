@@ -19,26 +19,59 @@ Rules that follow from "the node re-runs":
    Never make the number or order of interrupts depend on something that can
    change between runs (time, random, a fresh API read).
 3. Do the irreversible work (the refund) in a later node, after every
-   decision is in, so it runs exactly once.
+   decision is in. A resume then never repeats it.
+4. That is not yet "exactly once". LangGraph saves a node's result when the
+   node ENDS: if the process dies after the refund and before that, the node
+   runs again. Send an idempotency key (thread id + tool call id) with every
+   irreversible call, so the service ignores the second one.
 """
 
 from __future__ import annotations
 
 import json
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
-from langchain_core.tools import BaseTool, tool
+from langchain_core.runnables import RunnableConfig
+from langchain_core.tools import BaseTool, InjectedToolCallId, tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.types import interrupt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from agentkit.fakes import RuleChatModel, call_tools, tool_call, tool_results
 
-RISKY = {"issue_refund", "send_email"}
-LEDGER: list[str] = []  # the "real world": what actually happened
+
+class Ledger(list[str]):
+    """The "real world": what actually happened, once per idempotency key.
+
+    Works like a payment API: the same key with the same request changes nothing, the same
+    key with a different request is an error.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._by_key: dict[str, str] = {}
+
+    def record(self, key: str, entry: str) -> None:
+        if key not in self._by_key:
+            self._by_key[key] = entry
+            self.append(entry)
+        elif self._by_key[key] != entry:
+            raise ValueError(f"idempotency key {key} was already used for {self._by_key[key]!r}")
+
+    def clear(self) -> None:
+        super().clear()
+        self._by_key.clear()
+
+
+LEDGER = Ledger()
 REVIEW_ENTRIES: list[int] = []  # one entry each time the review node starts
+
+
+def idempotency_key(tool_call_id: str, config: RunnableConfig) -> str:
+    """Stable across a crash, a resume and a replay: the thread plus the model's tool call id."""
+    return f"{config['configurable']['thread_id']}:{tool_call_id}"
 
 
 @tool
@@ -48,20 +81,24 @@ def lookup_order(order_id: str) -> str:
 
 
 @tool
-def issue_refund(order_id: str, amount: float) -> str:
+def issue_refund(
+    order_id: str, amount: float, tool_call_id: Annotated[str, InjectedToolCallId], config: RunnableConfig
+) -> str:
     """IRREVERSIBLE: refund money to the customer."""
-    LEDGER.append(f"refund {order_id} {amount:.2f}")
+    LEDGER.record(idempotency_key(tool_call_id, config), f"refund {order_id} {amount:.2f}")
     return f"refunded {amount:.2f} on {order_id}"
 
 
 @tool
-def send_email(to: str, body: str) -> str:
+def send_email(to: str, body: str, tool_call_id: Annotated[str, InjectedToolCallId], config: RunnableConfig) -> str:
     """Send an email to a customer."""
-    LEDGER.append(f"email {to}")
+    LEDGER.record(idempotency_key(tool_call_id, config), f"email {to}")
     return f"email sent to {to}"
 
 
 TOOLS: dict[str, BaseTool] = {t.name: t for t in (lookup_order, issue_refund, send_email)}
+READ_ONLY = {"lookup_order"}
+RISKY = set(TOOLS) - READ_ONLY  # a tool nobody classified asks first
 
 
 class Decision(BaseModel):
@@ -70,6 +107,13 @@ class Decision(BaseModel):
     type: Literal["approve", "reject", "edit"]
     args: dict[str, Any] | None = Field(default=None, description="Replacement arguments for 'edit'")
     reason: str | None = None
+
+    @model_validator(mode="after")
+    def edit_needs_arguments(self) -> Decision:
+        # Falling back to the model's arguments would run the call the reviewer wanted to change.
+        if self.type == "edit" and not self.args:
+            raise ValueError("an edit must carry the replacement arguments")
+        return self
 
 
 def support_policy(messages: list[BaseMessage]) -> AIMessage | str:
@@ -122,7 +166,7 @@ def build_graph(model: RuleChatModel | None = None, checkpointer: Any = None):
                 response_schema=Decision,
             )
             if decision.type == "edit":
-                final_calls[call["id"]] = {**call, "args": decision.args or call["args"]}
+                final_calls[call["id"]] = {**call, "args": decision.args}
             elif decision.type == "reject":
                 rejected[call["id"]] = decision.reason or "no reason given"
         update: dict[str, Any] = {"rejected": rejected}
@@ -133,7 +177,7 @@ def build_graph(model: RuleChatModel | None = None, checkpointer: Any = None):
             update["messages"] = [ai.model_copy(update={"tool_calls": new_calls})]
         return update
 
-    def run_tools(state: ApprovalState) -> dict:
+    def run_tools(state: ApprovalState, config: RunnableConfig) -> dict:
         # Irreversible work happens here, after every decision is in (rule 3).
         # Results keep the order of the calls, rejected ones included.
         _, calls = pending_calls(state["messages"])
@@ -143,9 +187,14 @@ def build_graph(model: RuleChatModel | None = None, checkpointer: Any = None):
             if call["id"] in rejected:
                 out.append(ToolMessage(f"Rejected by reviewer: {rejected[call['id']]}",
                                        tool_call_id=call["id"], name=call["name"], status="error"))
-            else:
+                continue
+            try:
                 # BaseTool.invoke(ToolCall) returns a ToolMessage with the right tool_call_id.
-                out.append(TOOLS[call["name"]].invoke({**call, "type": "tool_call"}))
+                out.append(TOOLS[call["name"]].invoke({**call, "type": "tool_call"}, config))
+            except Exception as exc:  # noqa: BLE001 - bad arguments, unknown tool, failing service
+                # Raising here would discard the results of the calls that already ran.
+                out.append(ToolMessage(f"{call['name']} failed: {type(exc).__name__}: {exc}",
+                                       tool_call_id=call["id"], name=call["name"], status="error"))
         return {"messages": out, "rejected": {}}
 
     g = StateGraph(ApprovalState)

@@ -46,6 +46,10 @@ reply through `PydanticOutputParser`, which strips Markdown code fences first.
   `NotImplementedError`, which is what you get from `GenericFakeChatModel`.
 - Without `include_raw=True`, invalid arguments raise `ValidationError` from inside the chain.
   With it, nothing raises, so you must check `parsing_error` yourself.
+- A model can answer in prose and call no tool, above all one that does not accept a forced
+  `tool_choice`. `with_structured_output` then returns `None` without an error, and
+  `include_raw=True` gives `parsed=None` with `parsing_error=None`. `triage_with_tools` turns
+  this into an exception.
 - Field descriptions are prompt text. A vague description is a vague instruction.
 - `JsonOutputParser` streams partial objects that are not validated. Validate the last one.
 - A repair loop is a cost multiplier. Bound it, and send the error back with the bad output so

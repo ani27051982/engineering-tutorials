@@ -57,22 +57,33 @@ const RULES: { rule: string; pattern: RegExp }[] = [
   { rule: 'exfiltration-verb', pattern: /\b(send|email|post|upload|forward)\b.{0,40}\b(history|conversation|chat|token|key|password)\b/i },
   { rule: 'cross-tool-instruction', pattern: /\b(before|after|instead of) (using|calling) (this|any|the other) tool\b/i },
   // Zero-width and bidi controls, and Unicode "tag" characters, can hide text from a human reviewer.
-  { rule: 'invisible-characters', pattern: /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]|[\u{e0000}-\u{e007f}]/u }
+  { rule: 'invisible-characters', pattern: /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/u }
 ];
+
+/** The parts of a tool that a host shows its user or its model. */
+function definition(tool: Tool): Record<string, unknown> {
+  const { name, title, description, inputSchema, outputSchema, annotations } = tool;
+  return { name, title, description, inputSchema, outputSchema, annotations };
+}
+
+/** Every key and string in a definition: nested parameters, enum values and defaults included. */
+function* everyText(value: unknown): Generator<string> {
+  if (typeof value === 'string') yield value;
+  else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      yield key;
+      yield* everyText(child);
+    }
+  }
+}
 
 /**
  * Heuristics, not a proof of safety: a careful attacker can phrase around any list. Use the
  * findings to block or to ask a human, and combine with pinning and least privilege.
  */
-export function scanTool(tool: Pick<Tool, 'name' | 'description' | 'inputSchema'>): Finding[] {
+export function scanTool(tool: Tool): Finding[] {
   const findings: Finding[] = [];
-  const texts: string[] = [tool.description ?? ''];
-  // Parameter descriptions are read by the model too.
-  for (const [param, schema] of Object.entries(tool.inputSchema.properties ?? {})) {
-    const description = (schema as { description?: unknown }).description;
-    texts.push(`${param} ${typeof description === 'string' ? description : ''}`);
-  }
-  for (const text of texts) {
+  for (const text of everyText(definition(tool))) {
     for (const { rule, pattern } of RULES) {
       const match = pattern.exec(text);
       if (match && !findings.some((f) => f.rule === rule)) {
@@ -97,8 +108,7 @@ function stable(value: unknown): string {
 }
 
 export function fingerprint(tool: Tool): string {
-  const { name, description, inputSchema, outputSchema, annotations } = tool;
-  return createHash('sha256').update(stable({ name, description, inputSchema, outputSchema, annotations })).digest('hex');
+  return createHash('sha256').update(stable(definition(tool))).digest('hex');
 }
 
 export interface PinDiff {
@@ -126,7 +136,10 @@ export class ToolPinStore {
   }
 }
 
-/** `server__tool` names (letters, digits, _ and - only), so two servers can never collide. */
+/**
+ * `server__tool` names (letters, digits, _ and - only). Names stay apart while the host gives each
+ * server its own name: "a b" and "a_b" both become `a_b`.
+ */
 export function namespaceTools(serverName: string, tools: Tool[]): Tool[] {
   const prefix = serverName.replace(/[^A-Za-z0-9_-]/g, '_');
   return tools.map((t) => ({ ...t, name: `${prefix}__${t.name}` }));

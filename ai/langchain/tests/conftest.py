@@ -43,6 +43,16 @@ def no_global_llm_cache() -> Iterator[None]:
     set_llm_cache(previous)
 
 
+@pytest.fixture(autouse=True)
+def no_earlier_refunds() -> Iterator[None]:
+    """Lesson 04 remembers refunds per order in the process; every test starts from none."""
+    from lc_tools.tools import REFUNDED
+
+    REFUNDED.clear()
+    yield
+    REFUNDED.clear()
+
+
 @pytest.fixture
 def pgvector_url() -> str:
     """The pgvector database. Tests that use it skip only when ``PGVECTOR_URL`` is unset."""

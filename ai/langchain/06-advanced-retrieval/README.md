@@ -34,7 +34,7 @@ The demo runs one query per technique against the handbook:
 | "Who must approve a large refund?" | `refunds#1` is fourth | reranking puts `refunds#1` first |
 | "What is a SEV1?" | refund chunks | hybrid RRF puts `incidents#2` first |
 | "How long is a break glass session?" | three small child chunks of one page | the whole `production-access` page, then `deployments` |
-| refund timing, with FAQ and macro copies added | three copies of the same fact | MMR keeps one copy and adds different facts |
+| refund timing, with FAQ and macro copies added | three copies of the same fact | MMR drops one copy at `lambda_mult=0.8`; at 0.5 it keeps a single copy, but also lets in an unrelated chunk |
 
 `MultiQueryRetriever` passes `run_manager.get_child()` as callbacks, so the rewrite and every
 sub-search appear nested under it in traces. `reciprocal_rank_fusion` scores a document as the
@@ -51,6 +51,8 @@ the result is deterministic. `ParentDocumentRetriever` stores parents in an `InM
   Fuse ranks (RRF), or normalize carefully.
 - A reranker must not mutate the documents it was given; retrievers and caches may share them.
   `LexicalReranker` copies each document before writing `relevance_score` (a named regression).
+- `Document.id` is optional. Fusing and deduplicating by `str(doc.id)` turns every document
+  without an id into the same document; `doc_key` falls back to the text.
 - Models ignore "write 3 queries". Cap the list in code.
 - MMR needs `fetch_k` well above `k`, or there is nothing to choose from. `lambda_mult=1` is
   plain similarity, `0` is maximum diversity.

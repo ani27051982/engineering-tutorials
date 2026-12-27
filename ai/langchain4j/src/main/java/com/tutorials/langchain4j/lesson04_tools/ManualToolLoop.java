@@ -26,7 +26,7 @@ public final class ManualToolLoop {
     }
 
     /**
-     * @param maxRoundTrips loop bound; never write an unbounded tool loop
+     * @param maxRoundTrips how many model calls at most; never write an unbounded tool loop
      * @return the final answer and the transcript (for inspection)
      */
     public static List<ChatMessage> run(ChatModel model, Object tools, String question, int maxRoundTrips) {
@@ -38,12 +38,27 @@ public final class ManualToolLoop {
             if (!reply.hasToolExecutionRequests()) {
                 return messages;
             }
+            if (round == maxRoundTrips - 1) {
+                break; // no model call is left to read the results, so do not cause their side effects
+            }
             for (ToolExecutionRequest call : reply.toolExecutionRequests()) {
-                // DefaultToolExecutor finds the @Tool method by name and converts the JSON arguments
-                String result = new DefaultToolExecutor(tools, call).execute(call, "manual");
-                messages.add(ToolExecutionResultMessage.from(call, result));
+                messages.add(ToolExecutionResultMessage.from(call, execute(tools, specs, call)));
             }
         }
         throw new IllegalStateException("exceeded " + maxRoundTrips + " tool round trips");
+    }
+
+    /** Runs one call. An invented name or unusable arguments become text the model can react to. */
+    private static String execute(Object tools, List<ToolSpecification> specs, ToolExecutionRequest call) {
+        if (specs.stream().noneMatch(spec -> spec.name().equals(call.name()))) {
+            return "There is no tool called " + call.name() + ".";
+        }
+        try {
+            // DefaultToolExecutor finds the @Tool method by name and converts the JSON arguments. When
+            // the tool itself throws, it returns the exception's message: see the guide's first gotcha.
+            return new DefaultToolExecutor(tools, call).execute(call, "manual");
+        } catch (RuntimeException e) {
+            return "Invalid arguments for " + call.name() + ", send valid JSON.";
+        }
     }
 }

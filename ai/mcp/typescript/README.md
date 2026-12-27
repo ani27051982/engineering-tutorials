@@ -21,7 +21,7 @@ processes of the same `node` binary. No API key, no network after `npm ci`.
 |---|---|---|
 | [`01-first-server`](01-first-server/) | `McpServer`: tools with zod input schemas, structured output (`outputSchema` / `structuredContent`), tool errors vs protocol errors, static and templated resources, prompts, completion, annotations | unit `01-first-server`, golden `01-*`, demo |
 | [`02-client`](02-client/) | `Client`: initialize, paginated `tools/list`, calling tools, reading resources, getting prompts, classifying tool / protocol / timeout / transport failures | unit `02-client`, integration `stdio`, demo |
-| [`03-transports`](03-transports/) | stdio (client spawns the server) and Streamable HTTP, stateful sessions vs stateless, JSON responses, session termination, DNS rebinding protection | unit `03-transports`, integration `stdio`, `http`, demo |
+| [`03-transports`](03-transports/) | stdio (client spawns the server) and Streamable HTTP, stateful sessions vs stateless, JSON responses, session termination, `Host` and `Origin` checks | unit `03-transports`, integration `stdio`, `http`, demo |
 | [`04-advanced-features`](04-advanced-features/) | sampling with a deterministic client-side handler, form elicitation, progress notifications, cancellation with `AbortSignal`, logging levels, a fix for lost progress notifications | unit `04-advanced`, integration `stdio`, `http`, regression, demo |
 | [`05-security`](05-security/) | bearer auth with the SDK's `requireBearerAuth` and a fake verifier, audience check, per-client tool scopes, input validation, audit, tool poisoning (scan, pin, namespace) | unit `05-security`, integration `secure-http`, `agent`, regression, demo |
 | [`06-mcp-with-agent`](06-mcp-with-agent/) | a hand-written agent loop with a fake model: tool discovery over MCP, policy hook, error feedback, step budget | unit `06-agent`, integration `agent`, golden transcript, demo |
@@ -34,7 +34,7 @@ demo runner). Test support lives in `tests/support/`.
 | Component | Version |
 |---|---|
 | Node.js | 22 (`engines: >=22`) |
-| `@modelcontextprotocol/sdk` | 1.32.3 (latest 1.x) |
+| `@modelcontextprotocol/sdk` | 1.32.3 (latest 1.x; protocol 2025-11-25) |
 | `zod` | 4.6.7 (the SDK accepts `^3.25 \|\| ^4.0`) |
 | `express` | 5.3.0 (used by the SDK's `createMcpExpressApp` and `requireBearerAuth`) |
 | `typescript` | 7.1.2 (type-check only, `make typecheck`) |
@@ -63,7 +63,7 @@ Suites are selected by **tag**, not by folder: every top-level `describe` starts
 `--test-name-pattern`. A suite that does not match is skipped together with its hooks, so no
 server or child process starts for it. (The runner also counts each skipped file as one passing
 entry, so its totals are a little higher than the real number of tests: 60 unit, 19 integration,
-19 regression.)
+23 regression.)
 
 CI needs only Node 22: `npm ci`, then `make typecheck test run-all` in this folder. No services,
 no environment variables, no apt packages.

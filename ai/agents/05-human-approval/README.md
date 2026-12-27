@@ -30,7 +30,10 @@ decision, and it doubles as an audit trail.
 - Decisions: `approve`; `edit` (new arguments; the AI message is replaced by id so
   the transcript shows what actually ran); `reject` (the tool is skipped and the
   model receives an error tool message with the reason).
-- `run_tools` does the irreversible work, after every decision is in.
+- `run_tools` does the irreversible work, after every decision is in. Each call sends an
+  idempotency key (thread id plus tool call id), and a failing tool becomes an error result.
+- `RISKY` is every tool that is not listed in `READ_ONLY`, so a new tool asks first until
+  somebody decides that it is harmless.
 - `prebuilt.py` shows the same gate with `HumanInTheLoopMiddleware` on a
   `create_agent` agent: one batched interrupt per model turn, resumed with
   `{"decisions": [...]}`.
@@ -40,6 +43,10 @@ decision, and it doubles as an audit trail.
 - **The interrupted node re-runs from its first line on resume.** Anything before
   `interrupt()` executes again for every resume; `REVIEW_ENTRIES` proves it (4 entries
   for 2 approvals). Never send a notification or charge a card before an interrupt.
+- **A later node is not "exactly once".** LangGraph saves a node's result when the node
+  ends. If the process dies after the refund and before the email, resuming runs the node
+  again, and so does replaying an older checkpoint (lesson 04). The idempotency key makes
+  the second refund a no-op (`test_bug_05_a_crash_between_two_tools_refunded_twice`).
 - **Several interrupts in one node are matched by order.** Do not make their number
   or order depend on time, randomness or a fresh API read.
 - **Interrupts need a checkpointer** and the same `thread_id` to resume.
@@ -47,8 +54,9 @@ decision, and it doubles as an audit trail.
   interrupt can be answered again (`is_invalid_resume(exc)` identifies it).
 - **Keep results in call order.** Writing rejections early and results later put the
   second call's message before the first (`test_bug_05_tool_results_follow_call_order...`).
-- **Edits need validation too.** An edited argument is still model-shaped input;
-  the tool's schema validates it when it runs, and lesson 08's policies apply.
+- **Edits need validation too.** An `edit` without arguments is refused, not treated as an
+  approval. Edited arguments are checked by the tool's schema when it runs (a wrong type
+  comes back as an error result), and lesson 08's policies apply.
 - **`interrupt_before=[...]` at compile time is a debugging breakpoint**, not an
   approval flow: it cannot carry a payload or a typed answer.
 
