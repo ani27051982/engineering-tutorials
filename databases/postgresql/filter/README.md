@@ -35,7 +35,7 @@ a filtered running total, each next to its `CASE` equivalent.
 
 | | PostgreSQL | MySQL 8.4 | Oracle 23ai | SQL Server 2022 |
 |---|---|---|---|---|
-| `FILTER (WHERE ...)` | yes | no | no | no |
+| `FILTER (WHERE ...)` | yes | no | from 23.26.1 (26ai) | no |
 | Portable form | `COUNT(CASE WHEN c THEN 1 END)` | same | same | same |
 | MySQL shortcut | | `SUM(c)` works because a condition is 0 or 1 | | |
 | Pivot syntax | `crosstab()` from `tablefunc`, or FILTER | none | `PIVOT` | `PIVOT` |
@@ -55,7 +55,7 @@ make check LESSON=postgresql/filter
 - Several conditional counts or sums computed in one pass over the table instead of several
   queries or self-joins.
 - Building arrays or strings of only the matching values.
-- Use `CASE` instead when the same SQL must run on MySQL, Oracle or SQL Server.
+- Use `CASE` instead when the same SQL must run on MySQL, SQL Server or an older Oracle.
 
 ## Common mistakes
 

@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/operations DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql, as a member of sysadmin
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql, as a member of sysadmin
 --          (or db_backupoperator plus VIEW SERVER STATE).
 --
 -- SQL Server backups ARE SQL statements, so this script takes a real one: BACKUP DATABASE
@@ -110,8 +110,9 @@ SELECT CAST(SERVERPROPERTY('IsHadrEnabled') AS INT) AS is_hadr_enabled,
 SELECT DB_NAME(database_id) AS db, synchronization_state_desc, log_send_queue_size, redo_queue_size
 FROM sys.dm_hadr_database_replica_states;
 
--- 5. Statistics: AUTO_UPDATE_STATISTICS refreshes them when enough rows change (for 500
---    rows, 500 plus 20%), and only when a query needs them. After a bulk load, update them
+-- 5. Statistics: AUTO_UPDATE_STATISTICS refreshes them when enough rows change, and only
+--    when a query needs them. Up to 500 rows that takes 500 changes; for a table of n rows
+--    above that, the smaller of 500 + 20% and SQRT(1000 * n). After a bulk load, update them
 --    yourself; FULLSCAN reads every row instead of a sample.
 UPDATE STATISTICS perf_orders ix_perf_priority WITH FULLSCAN;
 

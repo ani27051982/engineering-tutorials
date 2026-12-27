@@ -12,8 +12,8 @@
 -- and filter in the outer query.
 
 -- 1. WHERE cannot see window functions: they do not exist yet when WHERE runs.
---    Some databases (Snowflake, BigQuery, DuckDB, Teradata) have QUALIFY for this;
---    none of PostgreSQL, MySQL, Oracle and SQL Server does.
+--    Some databases (Snowflake, BigQuery, DuckDB, Teradata, and Oracle from 26ai) have
+--    QUALIFY for this; PostgreSQL, MySQL and SQL Server do not.
 -- expect-error
 SELECT first_name, dept_id, salary
 FROM employees
@@ -50,8 +50,9 @@ ORDER BY dept_id, rnk, first_name;
 
 -- 4. The other top-N-per-group idiom: a lateral subquery runs once per outer row, with
 --    ORDER BY ... FETCH FIRST n ROWS ONLY inside. Oracle 12c+ accepts both CROSS APPLY
---    (the SQL Server spelling, used here) and CROSS JOIN LATERAL. With an index on
---    (dept_id, salary) it reads only N rows per group.
+--    (the SQL Server spelling, used here) and CROSS JOIN LATERAL. The container's
+--    Oracle (23.26) reads and sorts the whole group each time, even with an index on
+--    (dept_id, salary DESC, emp_id), so check the plan before you prefer it to ROW_NUMBER.
 -- check: top2_lateral
 SELECT d.dept_id, t.first_name, t.salary
 FROM departments d

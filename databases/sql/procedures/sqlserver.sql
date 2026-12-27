@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/procedures DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- Code that lives in the database: a FUNCTION returns a value (or a table) and is used
 -- inside SQL; a PROCEDURE is EXECuted and may change data; a TRIGGER runs by itself when
@@ -136,6 +136,24 @@ BEGIN
 END;
 GO
 
+-- An UPDATE needs its own trigger: an AFTER trigger that corrects the rows just written.
+-- The comparison is binary, because the default collation calls 'A' and 'a' equal. (Its own
+-- UPDATE does not fire it again: RECURSIVE_TRIGGERS is OFF by default.)
+CREATE TRIGGER dbo.trg_email_lower_upd
+ON dbo.employees
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF UPDATE(email)
+        UPDATE e
+        SET email = LOWER(e.email)
+        FROM dbo.employees e
+        JOIN inserted i ON i.emp_id = e.emp_id
+        WHERE e.email <> LOWER(e.email) COLLATE Latin1_General_BIN2;
+END;
+GO
+
 -- 4. A procedure with input and OUTPUT parameters and its own error checks.
 --    THROW raises error number >= 50000 with your message (severity 16); the statement
 --    before THROW must end with ';'. @@ROWCOUNT is the number of rows the last statement hit.
@@ -189,7 +207,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         INSERT INTO dbo.error_log (proc_name, emp_id, message)
-        VALUES ('safe_raise', @emp_id, ERROR_MESSAGE());
+        VALUES ('safe_raise', @emp_id, LEFT(ERROR_MESSAGE(), 200));
     END CATCH;
 END;
 GO
@@ -199,6 +217,29 @@ EXEC dbo.safe_raise 999, 5;
 
 -- check: caught_errors
 SELECT proc_name, emp_id, message FROM error_log ORDER BY emp_id;
+
+-- The handler must not fail itself. error_log.message holds 200 characters, so a longer
+-- message is cut before it is stored. A trigger with a 250-character error shows it.
+GO
+CREATE TRIGGER dbo.trg_long_error
+ON dbo.employees
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM inserted WHERE emp_id = 3)
+    BEGIN
+        DECLARE @message NVARCHAR(300) = REPLICATE(N'é', 250);
+        THROW 50003, @message, 1;
+    END;
+END;
+GO
+
+EXEC dbo.safe_raise 3, 5;
+DROP TRIGGER dbo.trg_long_error;
+
+-- check: long_error_is_cut
+SELECT emp_id, LEN(message) AS stored_characters FROM error_log WHERE emp_id = 3;
 
 -- 6. One UPDATE of four rows: the audit trigger fires once and inserts four rows from
 --    deleted/inserted, the statement trigger one log row. Changing a job title does not
@@ -224,6 +265,12 @@ INSERT INTO employees (emp_id, first_name, last_name, email, dept_id, manager_id
 VALUES (21, 'Zoe', 'Park', 'Zoe.Park@Example.COM', 6, 5, 'Engineer', 90000, '2025-03-03');
 
 -- check: before_trigger
+SELECT emp_id, email FROM employees WHERE emp_id = 21;
+
+-- An UPDATE of the email goes through a trigger too.
+UPDATE employees SET email = 'Zoe.NEW@Example.COM' WHERE emp_id = 21;
+
+-- check: before_trigger_update
 SELECT emp_id, email FROM employees WHERE emp_id = 21;
 
 -- 8. The catalog: the routines you wrote (type FN = scalar function, IF = inline table

@@ -543,14 +543,8 @@ class Session:
             while True:
                 if cur.description:
                     rows = [list(r) for r in cur.fetchall()]
-                if self.dialect in ("sqlserver", "mysql"):
-                    try:
-                        more = cur.nextset()
-                    except Exception:  # driver quirk: a failing nextset() means no more results
-                        more = None
-                    if not more:
-                        break
-                else:
+                # a later statement of the same batch reports its error here, so let it through
+                if self.dialect not in ("sqlserver", "mysql") or not cur.nextset():
                     break
             return rows
         finally:

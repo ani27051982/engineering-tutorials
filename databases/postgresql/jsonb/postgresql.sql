@@ -96,7 +96,7 @@ ORDER BY category;
 
 -- 8. Updating inside a document. jsonb is immutable: every change writes a whole new
 --    document (and a new row version), so very large, often-updated documents are slow.
---    jsonb_set replaces (or with create_missing = true, adds) the value at a path;
+--    jsonb_set replaces (or with create_if_missing = true, adds) the value at a path;
 --    jsonb_insert adds into an array before (or after) a position; || merges top-level
 --    keys (right side wins); - removes a key or an array element.
 UPDATE product_specs
@@ -122,7 +122,7 @@ WHERE product_id IN (4, 7, 8)
 ORDER BY product_id;
 
 -- 9. jsonb_set on a path whose parent does not exist does nothing (no error):
---    create_missing only creates the LAST step of the path.
+--    create_if_missing only creates the LAST step of the path.
 -- check: jsonb_set_missing_parent
 SELECT jsonb_set('{"a": 1}'::jsonb, '{b,c}', '2')       AS parent_missing,
        jsonb_set('{"a": 1}'::jsonb, '{b}', '{"c": 2}') AS build_parent_yourself;
@@ -144,7 +144,8 @@ WHERE jsonb_path_exists(spec, '$.warranty ? (@.years >= $min)', '{"min": 3}')
 ORDER BY product_id;
 
 -- 11. @? (does the path match anything?) and @@ (is the path predicate true?) are the
---     operator forms of jsonb_path_exists / jsonb_path_match, and they can use a GIN index.
+--     operator forms of jsonb_path_exists / jsonb_path_match. A GIN index helps them only with
+--     equality (==): a range such as >= is not in the index, so every document is checked.
 -- check: path_operators
 SELECT product_id
 FROM product_specs

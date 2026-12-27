@@ -3,7 +3,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/windowpatterns DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- The functions themselves are in ../ranking and ../valuefunctions. This lesson is the
 -- handful of recipes that come up again and again in real work and in interviews.
@@ -12,12 +12,13 @@
 -- and filter in the outer query.
 
 -- 1. WHERE cannot see window functions: they do not exist yet when WHERE runs.
---    Some databases (Snowflake, BigQuery, DuckDB, Teradata) have QUALIFY for this;
---    none of PostgreSQL, MySQL, Oracle and SQL Server does.
+--    Some databases (Snowflake, BigQuery, DuckDB, Teradata, and Oracle from 26ai) have
+--    QUALIFY for this; PostgreSQL, MySQL and SQL Server do not.
 -- expect-error
 SELECT first_name, dept_id, salary
 FROM employees
 WHERE ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) <= 2;
+GO
 
 -- 2. Top N per group: the two best-paid employees of every department.
 --    ROW_NUMBER in a CTE, filter outside. emp_id is the tie-breaker, so Priya and Arjun
@@ -50,8 +51,9 @@ ORDER BY dept_id, rnk, first_name;
 
 -- 4. The other top-N-per-group idiom: CROSS APPLY runs a subquery once per outer row,
 --    with TOP (n) ... ORDER BY inside (SQL Server's lateral join; OUTER APPLY keeps
---    departments with no employees). With an index on (dept_id, salary) it reads only
---    N rows per group, which wins when groups are large and N is small.
+--    departments with no employees). With an index on (dept_id, salary DESC, emp_id),
+--    the exact ORDER BY, it reads only N rows per group, which wins when groups are large
+--    and N is small. An index without emp_id does not give the full order, so it sorts.
 -- check: top2_lateral
 SELECT d.dept_id, t.first_name, t.salary
 FROM departments d

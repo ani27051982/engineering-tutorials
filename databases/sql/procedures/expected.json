@@ -37,6 +37,9 @@
   "before_trigger": [
     [21, "zoe.park@example.com"]
   ],
+  "before_trigger_update": [
+    [21, "zoe.new@example.com"]
+  ],
   "routines": [
     ["dept_employees", "FUNCTION"],
     ["fn_order_total", "FUNCTION"],

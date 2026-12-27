@@ -43,7 +43,7 @@ The functions are standard SQL and are spelled the same everywhere. Only the edg
 | | PostgreSQL | MySQL 8 | Oracle | SQL Server |
 |---|---|---|---|---|
 | All six functions | yes | yes (8.0+) | yes | yes (2012+ for PERCENT_RANK, CUME_DIST) |
-| Round a `PERCENT_RANK` | `ROUND(CAST(x AS NUMERIC), 2)` (double has no 2-arg `ROUND`) | `ROUND(x, 2)` | `ROUND(x, 2)` | `ROUND(CAST(x AS DECIMAL(10,4)), 2)` (a float would print as 0.4000000001) |
+| Round a `PERCENT_RANK` | `ROUND(CAST(x AS NUMERIC), 2)` (double has no 2-arg `ROUND`) | `ROUND(x, 2)` | `ROUND(x, 2)` | `ROUND(CAST(x AS DECIMAL(10,4)), 2)` (sqlcmd prints a float 0.4 as 0.40000000000000002) |
 | Reserved word trap | | `cume_dist`, `rank`, `rows` are reserved: pick other aliases | | |
 | Filter on a rank | wrap in a subquery or CTE (`WHERE` runs before window functions) | same | same | same |
 

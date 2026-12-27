@@ -62,11 +62,11 @@ The revenue figures in the rollup:
 | Subtotals | `GROUP BY ROLLUP (a, b)` | `GROUP BY a, b WITH ROLLUP` | `GROUP BY ROLLUP (a, b)` | `GROUP BY ROLLUP (a, b)` (or legacy `WITH ROLLUP`) |
 | `GROUPING SETS` | yes | no: `UNION ALL` of `GROUP BY`s | yes | yes |
 | `CUBE` | yes | no: `UNION ALL` | yes | yes |
-| `GROUPING(col)` | yes | 8.0.12+ | yes (also `GROUPING_ID`) | yes (also `GROUPING_ID`) |
+| `GROUPING(col)` | yes | yes (8.0+); in `ORDER BY` from 8.0.12 | yes (also `GROUPING_ID`) | yes (also `GROUPING_ID`) |
 | String aggregation | `STRING_AGG(x, ', ' ORDER BY x)` | `GROUP_CONCAT(x ORDER BY x SEPARATOR ', ')` | `LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x)` | `STRING_AGG(x, ', ') WITHIN GROUP (ORDER BY x)` (2017+) |
 | String aggregation limit | none (1 GB) | `group_concat_max_len`, 1024 bytes by default, silently cut | 4000 bytes (32767 with extended strings), error unless `ON OVERFLOW TRUNCATE` | none for `NVARCHAR(MAX)` input, 8000 bytes otherwise (error) |
 | `AVG` of an integer column | exact (numeric) | exact (decimal) | exact | **truncated to an integer** |
-| Filtered aggregate | `COUNT(*) FILTER (WHERE ...)` or `CASE` | `CASE`, or `SUM(cond)` | `CASE` | `CASE` |
+| Filtered aggregate | `COUNT(*) FILTER (WHERE ...)` or `CASE` | `CASE`, or `SUM(cond)` | `CASE`; `FILTER` from 23.26.1 (26ai) | `CASE` |
 | Alias in `GROUP BY` | yes | yes | 23ai | no |
 | Ungrouped column in `SELECT` | error (allowed if the table's PK is grouped) | error with `ONLY_FULL_GROUP_BY` (default) | ORA-00979 | error 8120 |
 | Big counts | `COUNT` is `bigint` | `BIGINT` | `NUMBER` | `COUNT` is `INT`: use `COUNT_BIG` |

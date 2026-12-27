@@ -83,8 +83,11 @@ make check LESSON=sql/querying                  # compare all four with the expe
   supports `WITH TIES`; in portable code that must also run on MySQL use `LIMIT` there and
   `TOP` in SQL Server.
 - `OFFSET` paging is fine for the first pages of a screen; for deep paging or exports use
-  keyset paging (`WHERE (salary, emp_id) < (:last_salary, :last_id)`), covered in
-  [`../windowpatterns`](../windowpatterns).
+  keyset paging: remember the last row of the page and ask for the rows after it. For this
+  lesson's `ORDER BY salary DESC, emp_id` that is `WHERE salary < :last_salary OR (salary =
+  :last_salary AND emp_id > :last_id)`, which works in all four databases. The short form
+  `(a, b) > (:a, :b)` needs PostgreSQL or MySQL and one sort direction for all columns.
+  [`../../sqlserver/offsetfetch`](../../sqlserver/offsetfetch) runs both directions of it.
 - Put a case-insensitive search on a case-insensitive collation or an expression index on
   `LOWER(col)` rather than wrapping the column in `LOWER()` in a query that must use an index.
 

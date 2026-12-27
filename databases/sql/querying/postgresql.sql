@@ -104,7 +104,8 @@ ORDER BY CASE WHEN dept_id IS NULL THEN 1 ELSE 0 END, dept_id;
 
 -- 6. DISTINCT removes duplicate ROWS (all selected columns together), not duplicate values
 --    of the first column: 20 employees have 15 different job titles, but 17 different
---    (department, job title) pairs, because "Engineer" appears in two departments.
+--    (department, job title) pairs, because "Engineer" and "Engineering Manager"
+--    each appear in two departments.
 -- check: distinct_values
 SELECT DISTINCT country FROM customers ORDER BY country;
 
@@ -122,7 +123,7 @@ ORDER BY salary DESC, emp_id
 FETCH FIRST 3 ROWS ONLY;
 
 -- A page of rows: skip 3, take the next 3 (LIMIT 3 OFFSET 3 is the same here).
--- Large offsets are slow (the skipped rows are still read); see windowpatterns for keyset paging.
+-- Large offsets are slow (the skipped rows are still read); the README shows keyset paging.
 -- check: second_page
 SELECT emp_id, first_name, salary
 FROM employees

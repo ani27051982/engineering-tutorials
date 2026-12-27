@@ -13,7 +13,7 @@ small payroll example in all four and checks that they behave identically.
 | Scripts | [`postgresql.sql`](postgresql.sql) · [`mysql.sql`](mysql.sql) · [`oracle.sql`](oracle.sql) · [`sqlserver.sql`](sqlserver.sql) |
 |---|---|
 | Uses | the shared sample data in [`../seed`](../seed) (employees, orders, order_items) plus `salary_audit`, `statement_log`, `error_log` |
-| Checked results | [`expected.json`](expected.json); MySQL's differences (no statement triggers, no table functions) in [`expected.mysql.json`](expected.mysql.json) |
+| Checked results | [`expected.json`](expected.json); MySQL's differences (no statement triggers, no table functions) in [`expected.mysql.json`](expected.mysql.json); the long error message of the other three in [`expected.postgresql.json`](expected.postgresql.json), [`expected.oracle.json`](expected.oracle.json) and [`expected.sqlserver.json`](expected.sqlserver.json) |
 
 ## How it works
 
@@ -22,10 +22,10 @@ small payroll example in all four and checks that they behave identically.
 | `fn_order_total(order_id)` | scalar function: order value | `order_totals`, `big_orders` |
 | `dept_employees(dept_id)` | rows of one department (table function; a procedure in MySQL) | `dept_employees` |
 | `give_raise(emp, pct, OUT new_salary)` | raises an error for a raise outside 0..20 % or an unknown employee | `call_with_out_parameter` and two `-- expect-error` calls |
-| `safe_raise(emp, pct)` | calls `give_raise`, catches the error, writes it to `error_log` | `caught_errors` |
+| `safe_raise(emp, pct)` | calls `give_raise`, catches the error, writes at most 200 characters of it to `error_log` | `caught_errors`, `long_error_is_cut` (not MySQL) |
 | audit trigger (AFTER, row) | writes old and new salary to `salary_audit` | `salary_audit` |
 | statement trigger | writes one row per salary `UPDATE` to `statement_log` | `statement_log` |
-| BEFORE trigger | lower-cases `email` before it is stored | `before_trigger` |
+| BEFORE trigger (SQL Server: `INSTEAD OF INSERT` and `AFTER UPDATE`) | lower-cases `email` on insert and update | `before_trigger`, `before_trigger_update` |
 
 One `UPDATE ... WHERE dept_id = 7` changes four rows: four audit rows (row level) but one log row
 (statement level). A job-title update changes no salary and writes nothing.
@@ -82,6 +82,8 @@ make check LESSON=sql/procedures                 # compare all four with the exp
 - Forgetting `OUTPUT` at the T-SQL call site, or the statement before `THROW` without `;`.
 - Swallowing errors in a handler (`WHEN OTHERS THEN NULL`): the caller thinks it worked. Log
   and re-raise (`RAISE;`, `RESIGNAL`, `THROW;`) unless you really handle it.
+- A handler that fails itself: a message longer than the log column (or, in Oracle, a non-English
+  one in a column sized in bytes) raises a new error, and the first one is lost. Cut the message.
 - Assuming a caught error undoes earlier work: only PostgreSQL's `EXCEPTION` block rolls back
   to an implicit savepoint; MySQL, Oracle and SQL Server keep what ran before the error.
 - MySQL `CREATE FUNCTION` failing with error 1418 on a server with binary logging: declare

@@ -56,7 +56,7 @@ recursive "loose index scan".
 | | PostgreSQL | MySQL 8.4 | Oracle 23ai | SQL Server 2022 |
 |---|---|---|---|---|
 | First row per group | `DISTINCT ON`, or `ROW_NUMBER` | `ROW_NUMBER` | `ROW_NUMBER`, or `MAX(col) KEEP (DENSE_RANK LAST ORDER BY ...)` | `ROW_NUMBER`, or `CROSS APPLY (SELECT TOP 1 ...)` |
-| Filter a window result in the same query | no (subquery) | no (subquery) | no (subquery) | no (subquery) |
+| Filter a window result in the same query | no (subquery) | no (subquery) | `QUALIFY` from 26ai; before that no (subquery) | no (subquery) |
 
 ## Run it
 

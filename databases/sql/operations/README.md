@@ -39,7 +39,8 @@ replication state, and gathering and reading optimizer statistics.
 
 Run these from a shell. With the lab containers, prefix them with
 `docker compose exec <service>` (`postgresql`, `mysql`, `oracle`, `sqlserver`) and copy files out
-with `docker compose cp`.
+with `docker compose cp`. Two tools are missing from these small images: `mysqlbinlog` (it comes with
+the MySQL client tools) and Oracle's `rman`.
 
 ### PostgreSQL
 
@@ -51,9 +52,11 @@ pg_dump -d tutorial -n t_sql_ranking -f ranking.sql        # one schema, plain S
 pg_dumpall --globals-only -f globals.sql                     # roles and tablespaces (not in pg_dump)
 
 # Physical: a copy of the whole cluster plus the WAL needed to make it consistent.
-pg_basebackup -h localhost -U tutorial -D /backup/base -Ft -z -X stream -P
-# PostgreSQL 17: incremental backups (needs summarize_wal = on), merged with pg_combinebackup.
-pg_basebackup -D /backup/incr1 --incremental=/backup/base/backup_manifest
+pg_basebackup -h localhost -U tutorial -D /backup/base -X stream -P
+# (Add -Ft -z for compressed tar files. pg_combinebackup cannot read those until you unpack them.)
+# PostgreSQL 17: incremental backups (set summarize_wal = on before the base backup), merged with
+# pg_combinebackup.
+pg_basebackup -h localhost -U tutorial -D /backup/incr1 --incremental=/backup/base/backup_manifest
 pg_combinebackup /backup/base /backup/incr1 -o /backup/full
 ```
 
@@ -76,8 +79,11 @@ mysqlsh root@127.0.0.1 -- util dump-instance /backup/full --threads=4
 mysqlsh root@127.0.0.1 -- util dump-schemas shop --outputUrl=/backup/shop
 mysqlsh root@127.0.0.1 -- util load-dump /backup/shop
 
-# Point-in-time recovery: restore the dump, then replay the binlog up to just before the mistake.
-mysqlbinlog --stop-datetime="2025-06-01 10:59:00" binlog.000002 | mysql -u root -p
+# Point-in-time recovery: restore the dump, then replay the binlog from the position the dump
+# recorded (its CHANGE REPLICATION SOURCE comment) up to just before the mistake. Without
+# --start-position, changes that are already in the dump run a second time.
+grep -m1 "SOURCE_LOG_POS" shop.sql     # for example SOURCE_LOG_FILE='binlog.000002', SOURCE_LOG_POS=839
+mysqlbinlog --start-position=839 --stop-datetime="2025-06-01 10:59:00" binlog.000002 | mysql -u root -p
 ```
 
 `mysqlpump` was deprecated in 8.0.34 and is removed in 8.4: use MySQL Shell. Physical backups

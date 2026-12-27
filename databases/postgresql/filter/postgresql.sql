@@ -5,10 +5,10 @@
 -- By hand: psql -f ../../sql/seed/postgresql.sql -f postgresql.sql in an empty schema.
 --
 -- agg(...) FILTER (WHERE condition) feeds the aggregate only the rows that pass the
--- condition. It is standard SQL (SQL:2003), supported by PostgreSQL and SQLite, and it
--- replaces the CASE WHEN ... END trick every database supports. It reads better, works
--- with every aggregate (array_agg, string_agg, percentile_cont...) and avoids two classic
--- CASE bugs shown below.
+-- condition. It is standard SQL (SQL:2003), supported by PostgreSQL, SQLite and
+-- Oracle 26ai, and it replaces the CASE WHEN ... END trick every database supports. It reads
+-- better, works with every aggregate (array_agg, string_agg, percentile_cont...) and avoids
+-- two classic CASE bugs shown below.
 
 -- 1. Counting by status in one pass: FILTER and the CASE equivalent side by side.
 --    COUNT ignores NULLs, so CASE WHEN ... THEN 1 END (no ELSE) counts the matches.
@@ -59,7 +59,7 @@ SELECT c.country,
        string_agg(c.customer_name, ', ' ORDER BY c.customer_name)
            FILTER (WHERE c.signup_date >= DATE '2024-01-01')                     AS joined_2024_or_later,
        array_agg(c.customer_id ORDER BY c.customer_id)
-           FILTER (WHERE c.city IN ('London', 'Mumbai', 'Berlin'))               AS in_capitals,
+           FILTER (WHERE c.city IN ('London', 'Mumbai', 'Berlin'))               AS in_three_cities,
        array_agg(CASE WHEN c.city IN ('London', 'Mumbai', 'Berlin') THEN c.customer_id END
                  ORDER BY c.customer_id)                                         AS case_keeps_nulls
 FROM customers c
@@ -93,7 +93,7 @@ GROUP BY customer_id
 HAVING COUNT(*) FILTER (WHERE status = 'cancelled') > 0
 ORDER BY customer_id;
 
--- 9. FILTER belongs to aggregates only; on a normal function it is a syntax error.
+-- 9. FILTER belongs to aggregates only; on a normal function it is an error.
 -- expect-error
 SELECT lower(customer_name) FILTER (WHERE country = 'UK') FROM customers;
 

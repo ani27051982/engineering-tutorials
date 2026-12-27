@@ -39,11 +39,12 @@ step, SQL Server has no *Key Lookup*. PostgreSQL and SQL Server can add non-key 
 Oracle have no `INCLUDE`, so you append the column to the key.
 
 **Partial (filtered) index.** Index only the rows you search: 2% of events are `'open'`, so an
-index of just those is 50 times smaller. PostgreSQL and SQL Server write `WHERE status = 'open'`
-on the index. Oracle has no such clause, but it never stores an index entry whose key is entirely
-NULL, so an index on `CASE WHEN status = 'open' THEN user_id END` holds only the open rows. MySQL
-has neither: a functional index on the same `CASE` lets the query use an index on that expression,
-but InnoDB stores the NULL entries, so it is not smaller.
+index of just those holds 200 entries instead of 10,000 (16 kB instead of 96 kB in PostgreSQL).
+PostgreSQL and SQL Server write `WHERE status = 'open'` on the index. Oracle has no such clause,
+but it never stores an index entry whose key is entirely NULL, so an index on `CASE WHEN status =
+'open' THEN user_id END` holds only the open rows. MySQL has neither: a functional index on the
+same `CASE` lets the query use an index on that expression, but InnoDB stores the NULL entries, so
+it is not smaller.
 
 **Sargability.** A predicate is *sargable* (usable as a search argument) when the indexed column
 stands alone on one side: `created_at >= DATE '2025-03-01'`. Wrapping the column in a function,
@@ -107,7 +108,9 @@ make check LESSON=sql/indexes                  # compare results and catalog wit
 - The wrong column order in a composite index, or expecting it to serve its second column alone.
 - Redundant indexes (one is a left prefix of another) and indexes no query uses: every one slows
   every write.
-- `LIKE '%term'` with a leading wildcard: no B-tree can seek it (`LIKE 'term%'` can).
+- `LIKE '%term'` with a leading wildcard: no B-tree can seek it. `LIKE 'term%'` can, but in
+  PostgreSQL only if the index uses the `C` collation or `text_pattern_ops` (`varchar_pattern_ops`);
+  with the container's `en_US.utf8` a plain index is not used for it.
 - Reading only the estimated plan, or reading a plan on a tiny test table: with ten rows a full
   scan is the right choice. Refresh statistics after bulk loads.
 - Assuming a unique index allows many NULLs on SQL Server.

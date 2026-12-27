@@ -29,11 +29,11 @@ one's older native operators.
 | change one value, add a key, remove a key | `after_update` |
 | index one extracted value and array elements; plans are shown | `-- show:` plans |
 
-**Deterministic checks.** A document printed by PostgreSQL `jsonb` has its keys sorted and
-`"salary": 150000.0`; MySQL prints `150000.00` with spaces; Oracle `150000`; SQL Server keeps the
-order you wrote. Comparing whole documents across databases (or across versions) is fragile, so
-every check extracts scalars, and the built documents are shown but not compared. MySQL's
-`JSON_ARRAYAGG` has no `ORDER BY`, so even the element order is not defined there.
+**Deterministic checks.** PostgreSQL `jsonb` and MySQL print a document with its keys reordered
+(shortest key first) and `"salary": 150000.00`; Oracle prints `150000`; SQL Server keeps the text
+and the key order you wrote. Comparing whole documents across databases (or across versions) is
+fragile, so every check extracts scalars, and the built documents are shown but not compared.
+MySQL's `JSON_ARRAYAGG` has no `ORDER BY`, so even the element order is not defined there.
 
 ## Syntax side by side
 

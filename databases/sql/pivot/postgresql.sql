@@ -39,8 +39,9 @@ FROM orders
 GROUP BY EXTRACT(YEAR FROM order_date)
 ORDER BY order_year;
 
--- 3. The same pivot with the SQL-standard FILTER clause, which PostgreSQL supports (none
---    of MySQL, Oracle or SQL Server does). It reads as "count the rows where ...".
+-- 3. The same pivot with the SQL-standard FILTER clause, which PostgreSQL supports
+--    (Oracle does from 23.26.1, the 26ai release; MySQL and SQL Server do not). It reads as
+--    "count the rows where ...".
 --    Oracle and SQL Server use their PIVOT operator for this check.
 -- check: status_by_year_native
 SELECT EXTRACT(YEAR FROM order_date) AS order_year,

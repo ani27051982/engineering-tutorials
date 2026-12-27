@@ -24,7 +24,7 @@ through reading, filtering, expanding, building, updating and indexing it.
 | `doc #> '{a,b}'`, `doc #>> '{a,b}'` | jsonb / text | follow a path given as a text array |
 | `doc @> '{"k": ["v"]}'` | boolean | the document contains this fragment (nested, array members too) |
 | `doc ? 'k'`, `?| array`, `?& array` | boolean | key (or top-level string element) exists; any of; all of |
-| `jsonb_set(doc, path, value, create_missing)` | jsonb | replace or add the value at a path |
+| `jsonb_set(doc, path, value, create_if_missing)` | jsonb | replace or add the value at a path |
 | `jsonb_insert(doc, path, value, after)` | jsonb | insert into an array before (or after) a position |
 | `doc || doc`, `doc - 'k'` | jsonb | merge top-level keys (right wins), remove a key |
 | `jsonb_path_query`, `jsonb_path_exists`, `@?`, `@@` | rows / boolean | SQL/JSON path language (SQL:2016) |
@@ -36,7 +36,7 @@ through reading, filtering, expanding, building, updating and indexing it.
 - `jsonb` values are immutable. `jsonb_set` builds a new document, and the `UPDATE` writes a
   new row version holding the whole document. Large documents that change often are better
   split into columns or a child table.
-- `jsonb_set(..., create_missing => true)` creates only the last step of the path. If the
+- `jsonb_set(..., create_if_missing => true)` creates only the last step of the path. If the
   parent object is missing, nothing happens and no error is raised.
 - SQL/JSON path runs in lax mode by default (arrays are unwrapped, missing keys yield no
   match). `strict` mode raises an error on a structural mismatch, which helps validate data.
@@ -48,6 +48,10 @@ through reading, filtering, expanding, building, updating and indexing it.
 | `USING gin (spec)` (operator class `jsonb_ops`, the default) | `@>`, `?`, `?|`, `?&`, `@?`, `@@` | one entry per key and per value: larger |
 | `USING gin (spec jsonb_path_ops)` | `@>`, `@?`, `@@` only | one hash per path-to-value: smaller and faster for containment |
 | `USING btree ((spec ->> 'brand'))` | `=`, ranges, `ORDER BY` on that one key | an ordinary expression index |
+
+For `@?` and `@@` a GIN index finds only equality conditions (`$.battery_hours == 30`). A range
+(`$.battery_hours >= 24`) has nothing to look up, and PostgreSQL reads the whole table; use a B-tree
+expression index on that key instead.
 
 The lesson shows the plans (`-- show:` lines, printed in run mode): a key-exists query falls
 back to a sequential scan when only the `jsonb_path_ops` index exists, and uses the index once

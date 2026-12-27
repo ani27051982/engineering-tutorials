@@ -75,4 +75,6 @@ demonstrates).
 
 The scripts are plain SQL and also run in the native clients against an empty schema: load
 the seed first, then the lesson (for example `psql -f seed/postgresql.sql -f joins/postgresql.sql`).
+For SQL Server start `sqlcmd` with `-I`: it switches `QUOTED_IDENTIFIER` on, which filtered
+indexes, indexed views and indexes on computed columns need.
 The connect command for each client is in [`datatypes`](datatypes/README.md#connecting).

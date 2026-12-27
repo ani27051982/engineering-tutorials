@@ -48,7 +48,8 @@ FULL JOIN    both kinds of leftovers            21 rows
 - **`ON` versus `WHERE` in an outer join**: a condition on the right table placed in `ON`
   decides what matches and keeps every left row; placed in `WHERE` it runs after the join,
   removes the `NULL` rows, and turns the left join into an inner join (8 departments versus 4).
-- **Non-equi join**: `ON` may be any condition, for example `salary BETWEEN min AND max`.
+- **Non-equi join**: `ON` may be any condition, for example `salary >= min AND salary < max`. For
+  bands that touch, prefer this half-open form to `BETWEEN`, which leaves gaps for decimal values.
 
 ## Syntax side by side
 

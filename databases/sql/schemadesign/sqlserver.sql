@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/schemadesign DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- The lesson starts from one wide "spreadsheet" table of course enrolments, shows the
 -- update anomaly that redundancy causes, then splits it into normalized tables protected by

@@ -54,8 +54,9 @@ What the lesson shows, step by step:
   (`autovacuum_vacuum_insert_threshold`, `..._insert_scale_factor`). For big tables lower the
   scale factor per table with `ALTER TABLE ... SET (autovacuum_vacuum_scale_factor = 0.01)`.
 - VACUUM can only remove versions older than the oldest snapshot still in use. A long-running
-  transaction, an idle-in-transaction session, an abandoned replication slot or a forgotten
-  prepared transaction holds that horizon back, and tables bloat while it is held.
+  transaction, an idle-in-transaction session that has written something, an abandoned replication
+  slot or a forgotten prepared transaction holds that horizon back, and tables bloat while it is
+  held.
 
 ### HOT updates
 
@@ -122,7 +123,8 @@ To follow along by hand, open two `psql` sessions and run the `-- session: b` pa
 ## Common mistakes
 
 - Turning autovacuum off "for performance" and later meeting bloat or a wraparound shutdown.
-- Leaving sessions `idle in transaction`: their snapshot stops VACUUM from removing anything newer.
+- Leaving sessions `idle in transaction`: after a write, or in `REPEATABLE READ`, they stop VACUUM
+  from removing any row version that died since they began.
 - Expecting `DELETE` to free disk space immediately.
 - Reading `xmax <> 0` as "this row is deleted".
 - Indexing a column that is updated on every request, which disables HOT for those updates.

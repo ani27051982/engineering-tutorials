@@ -3,7 +3,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/security DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql, as a member of db_owner.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql, as a member of db_owner.
 --
 -- SQL Server separates two levels. A LOGIN belongs to the server instance (it is what you
 -- authenticate with); a USER belongs to one database and is what permissions are granted to.
@@ -111,7 +111,8 @@ REVERT;
 SELECT order_id, status FROM orders WHERE order_id IN (20, 24) ORDER BY order_id;
 
 -- DENY is SQL Server's third verb: an explicit "no" that beats any GRANT the user gets
--- through another role (REVOKE only removes a GRANT or DENY). Members of db_owner and
+-- through another role (REVOKE only removes a GRANT or DENY). One old exception: a GRANT on
+-- a column beats a DENY on its table, so deny the columns too. Members of db_owner and
 -- sysadmin are not checked at all.
 DENY SELECT ON departments TO t_sec_bob;
 

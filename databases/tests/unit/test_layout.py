@@ -49,3 +49,13 @@ def test_readme_lists_every_lesson():
     for lesson in sql_lessons():
         rel = lesson.relative_to(DATABASES_DIR).as_posix()
         assert re.search(rf"\]\({re.escape(rel)}/?\)", readme), f"databases/README.md does not link {rel}"
+
+
+@pytest.mark.parametrize("lesson", sorted(CORE.glob("*/sqlserver.sql")), ids=lambda p: p.parent.name)
+def test_showplan_is_alone_in_its_batch(lesson):
+    """sqlcmd sends everything between two GO lines at once, and SQL Server refuses such a
+    batch (Msg 1067) when SET SHOWPLAN_TEXT shares it with other statements."""
+    for batch in re.split(r"(?im)^GO[ \t]*$", lesson.read_text()):
+        statements = [s.sql for s in split_script("sqlserver", batch)]
+        if any(re.search(r"(?im)^SET SHOWPLAN", sql) for sql in statements):
+            assert len(statements) == 1, f"put GO before and after SET SHOWPLAN: {statements}"

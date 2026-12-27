@@ -77,7 +77,9 @@ make check LESSON=sql/subqueries                  # compare all four with expect
 - A correlated subquery when it reads most naturally; check the plan on large tables and
   rewrite as a join to a pre-aggregated derived table if it runs once per row.
 - `LATERAL` / `APPLY` for "the top N rows per parent" when there is an index on
-  (parent, sort column): it can seek once per parent instead of ranking every row.
+  (parent, every `ORDER BY` column): it can seek once per parent instead of ranking every row.
+  Check the plan, because not every database stops early (measured in
+  [`../windowpatterns`](../windowpatterns)).
 
 ## Common mistakes
 

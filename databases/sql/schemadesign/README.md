@@ -101,7 +101,8 @@ constraint violation (ORA-02292 "child record found", MySQL 1451, SQL Server 547
 - A surrogate key with no `UNIQUE` on the natural key: the same advisor gets inserted twice.
 - `ON DELETE CASCADE` everywhere "to make deletes work": one delete can silently remove far more
   than intended. Cascade only from a parent to rows that cannot exist without it.
-- `ON DELETE SET NULL` on a `NOT NULL` column: the table is created, the first delete fails.
+- `ON DELETE SET NULL` on a `NOT NULL` column: MySQL (error 1830) and SQL Server (error 1761) refuse
+  the table, but PostgreSQL and Oracle create it, and the first delete of a parent fails.
 - Forgetting the index on a foreign key column (PostgreSQL, Oracle, SQL Server): deleting a
   parent scans the whole child table, and in Oracle can lock it.
 - Relying on `CHECK` in MySQL before 8.0.16, or on a SQL Server `UNIQUE` column for many NULLs.

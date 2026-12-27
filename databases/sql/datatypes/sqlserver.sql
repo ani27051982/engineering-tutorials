@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/datatypes DB=sqlserver   (from databases/)
--- By hand: sqlcmd -S localhost,1433 -U sa -P Tutorial_Pass1 -C, CREATE DATABASE lesson; GO,
+-- By hand: sqlcmd -I -S localhost,1433 -U sa -P Tutorial_Pass1 -C, CREATE DATABASE lesson; GO,
 --          then sqlcmd ... -d lesson -i ../seed/sqlserver.sql,sqlserver.sql
 --          Each statement marked expect-error sits in its own GO batch, because some
 --          errors (conversions, compile errors) abort the rest of a batch.
@@ -141,6 +141,18 @@ GO
 -- expect-error
 INSERT INTO labels (name) VALUES ('croissant');
 GO
+
+-- The byte trap: n in VARCHAR(n) counts BYTES, also with a UTF-8 collation. 'cafés' has 5
+-- characters but 6 bytes, so it does not fit in VARCHAR(5). NVARCHAR(n) counts 2-byte units,
+-- enough for one character each in almost every language (an emoji takes two).
+-- expect-error
+INSERT INTO labels (name) VALUES (N'cafés');
+GO
+
+-- Without a UTF-8 collation VARCHAR keeps only the characters of one code page and turns the
+-- others into '?', with no error: the text is lost.
+-- check: varchar_code_page
+SELECT CAST(N'Прага' COLLATE Latin1_General_CI_AS AS VARCHAR(10)) AS stored_as;
 
 -- 7. '' and NULL are different values in PostgreSQL, MySQL and SQL Server.
 --    Oracle stores '' as NULL: see expected.oracle.json and the Oracle script.

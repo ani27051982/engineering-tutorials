@@ -54,8 +54,9 @@ WHERE c.customer_id >= 7
 ORDER BY c.customer_id;
 
 -- 4. The same top 2 with a window function, for comparison. ROW_NUMBER numbers every
---    order of every customer and then throws most away; LATERAL with an index on
---    (customer_id, ...) can stop after 2 rows per customer. Same answer.
+--    order of every customer and then throws most away; LATERAL can stop after 2 rows per
+--    customer when an index holds (customer_id, sort column). Here the sort column is a SUM
+--    from a view, so no index can: both versions read every order. Same answer.
 -- check: top2_with_row_number
 SELECT customer_id, order_id, order_value
 FROM (

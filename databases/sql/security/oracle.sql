@@ -103,9 +103,10 @@ END;
 --      sqlplus t_sec_app/Lesson_Pass1@//localhost:1521/FREEPDB1
 --      SELECT first_name FROM t_sql_security.v_employee_public;      -- works
 --      SELECT salary FROM t_sql_security.employees;                  -- ORA-00942
---      DELETE FROM t_sql_security.orders WHERE order_id = 24;        -- ORA-01031
---    ORA-00942 "table or view does not exist" is deliberate: Oracle does not admit that a
---    table you may not see exists. The runner connects as the lesson user only.
+--      DELETE FROM t_sql_security.orders WHERE order_id = 24;        -- ORA-41900
+--    (ORA-41900 "missing DELETE privilege" is the 26ai message; older versions say
+--    ORA-01031.) ORA-00942 "table or view does not exist" is deliberate: Oracle does not
+--    admit that a table you may not see exists. The runner connects as the lesson user only.
 
 -- 4. Row-level security: Virtual Private Database (DBMS_RLS). A policy function returns a
 --    predicate string that Oracle appends to every statement on the table. Here the
@@ -125,8 +126,10 @@ COMMIT;
 
 GRANT SELECT, INSERT ON project_notes TO t_sec_reader;
 
--- The owner with no client identifier sees everything; any other session sees only the
--- rows of its identifier (no identifier: no rows).
+-- The owner with no client identifier sees everything. The identifier counts only in a
+-- session of the owner or of the app account, because every session can set it to any name
+-- with DBMS_SESSION.SET_IDENTIFIER. Everyone else sees the rows of the account they logged
+-- in with, so Bob, logged in as t_sec_bob, cannot claim to be Alice.
 CREATE OR REPLACE FUNCTION notes_policy (
     p_schema IN VARCHAR2,
     p_object IN VARCHAR2
@@ -137,7 +140,10 @@ BEGIN
        AND SYS_CONTEXT('USERENV', 'CLIENT_IDENTIFIER') IS NULL THEN
         RETURN NULL;
     END IF;
-    RETURN 'owner_role = SYS_CONTEXT(''USERENV'', ''CLIENT_IDENTIFIER'')';
+    IF SYS_CONTEXT('USERENV', 'SESSION_USER') IN (p_schema, 'T_SEC_APP') THEN
+        RETURN 'owner_role = SYS_CONTEXT(''USERENV'', ''CLIENT_IDENTIFIER'')';
+    END IF;
+    RETURN 'owner_role = LOWER(SYS_CONTEXT(''USERENV'', ''SESSION_USER''))';
 END;
 /
 
@@ -185,6 +191,13 @@ END;
 -- The owner with no identifier sees everything.
 -- check: rls_owner_sees_all
 SELECT owner_role, COUNT(*) AS notes FROM project_notes GROUP BY owner_role ORDER BY owner_role;
+
+-- The predicate for a session that is neither the owner nor the app account must not
+-- mention the client identifier: any session can set that to any value, so it proves nothing.
+-- check: policy_trusts_identifier
+SELECT CASE WHEN notes_policy('ANOTHER_OWNER', 'PROJECT_NOTES') LIKE '%CLIENT_IDENTIFIER%'
+            THEN 'yes' ELSE 'no' END AS trusts_identifier
+FROM dual;
 
 -- show: policies
 SELECT object_name, policy_name, function, sel, ins, upd, del, chk_option

@@ -95,6 +95,11 @@ CREATE TABLE category_sales_summary (
 DELIMITER //
 CREATE PROCEDURE refresh_category_sales()
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
     START TRANSACTION;
     DELETE FROM category_sales_summary;
     INSERT INTO category_sales_summary (category, revenue, item_rows, refreshed_at)
@@ -123,6 +128,19 @@ CALL refresh_category_sales();
 
 -- check: mv_after_refresh
 SELECT category, revenue, item_rows FROM category_sales_summary ORDER BY category;
+
+-- A refresh that fails halfway must leave the old rows in place. This order line makes the
+-- revenue too large for DECIMAL(12,2), so the INSERT fails after the DELETE has already run;
+-- the handler rolls the DELETE back and passes the error on to the caller.
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (25, 4, 1000, 99999999.99);
+
+-- expect-error
+CALL refresh_category_sales();
+
+-- check: summary_after_failed_refresh
+SELECT category, revenue, item_rows FROM category_sales_summary ORDER BY category;
+
+DELETE FROM order_items WHERE order_id = 25 AND product_id = 4;
 
 -- The event scheduler can run the refresh on a timetable (it must be ON: SET GLOBAL
 -- event_scheduler = ON, the default in 8.x). Created DISABLED here so it cannot fire

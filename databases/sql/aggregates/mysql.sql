@@ -126,7 +126,7 @@ FROM order_items;
 -- 9. ROLLUP adds subtotal rows: per year and category, a subtotal per year, and a grand
 --    total. In those extra rows the rolled-up column is NULL; GROUPING(col) is 1 there,
 --    which tells a subtotal NULL from a real NULL and makes good labels. MySQL writes
---    WITH ROLLUP after the GROUP BY list; GROUPING() and ORDER BY with ROLLUP need 8.0.12+.
+--    WITH ROLLUP after the GROUP BY list; ORDER BY with ROLLUP needs 8.0.12+.
 -- check: rollup_year_category
 SELECT YEAR(o.order_date) AS order_year,
        CASE WHEN GROUPING(p.category) = 1 THEN 'All categories' ELSE p.category END AS category,

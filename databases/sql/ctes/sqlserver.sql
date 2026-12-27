@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/ctes DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --          Each statement marked expect-error sits in its own GO batch, because some
 --          errors (conversions, compile errors) abort the rest of a batch.
 --
@@ -48,7 +48,8 @@ CROSS JOIN average_revenue a
 WHERE r.revenue > a.avg_revenue
 ORDER BY r.revenue DESC;
 
--- 3. One CTE referenced twice: the largest departments (a subquery would be written twice).
+-- 3. One CTE read three times: the largest and the smallest departments (a subquery would be
+--    written out three times).
 -- check: cte_referenced_twice
 WITH headcounts AS (
     SELECT dept_id, COUNT(*) AS headcount FROM employees WHERE dept_id IS NOT NULL GROUP BY dept_id

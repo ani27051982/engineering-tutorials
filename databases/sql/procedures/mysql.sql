@@ -77,8 +77,9 @@ DELIMITER ;
 -- check: dept_employees
 CALL dept_employees(6);
 
--- 3. Triggers. MySQL triggers are always FOR EACH ROW, one per timing and event (no
---    "INSERT OR UPDATE", no "UPDATE OF salary"), and see OLD and NEW. An AFTER trigger for
+-- 3. Triggers. MySQL triggers are always FOR EACH ROW, for one timing and one event each (no
+--    "INSERT OR UPDATE", no "UPDATE OF salary"), and see OLD and NEW. Several triggers may
+--    share a timing and event; FOLLOWS and PRECEDES set their order. An AFTER trigger for
 --    auditing, which skips rows whose salary did not really change:
 DELIMITER //
 CREATE TRIGGER trg_salary_audit
@@ -139,8 +140,9 @@ CALL give_raise(999, 5, @new_salary);
 
 -- 5. Catching errors: a handler. EXIT HANDLER FOR SQLEXCEPTION runs when any error is
 --    raised in the block and then leaves the block (CONTINUE HANDLER would carry on).
---    GET DIAGNOSTICS reads the message. Unlike PostgreSQL there is no automatic savepoint:
---    work done before the error stays unless you ROLLBACK it yourself.
+--    GET DIAGNOSTICS reads the message and cuts it to the variable's size. Unlike PostgreSQL
+--    there is no automatic savepoint: work done before the error stays unless you ROLLBACK
+--    it yourself.
 DELIMITER //
 CREATE PROCEDURE safe_raise(IN p_emp_id INT, IN p_pct DECIMAL(5,2))
 BEGIN
@@ -187,6 +189,12 @@ INSERT INTO employees (emp_id, first_name, last_name, email, dept_id, manager_id
 VALUES (21, 'Zoe', 'Park', 'Zoe.Park@Example.COM', 6, 5, 'Engineer', 90000, DATE '2025-03-03');
 
 -- check: before_trigger
+SELECT emp_id, email FROM employees WHERE emp_id = 21;
+
+-- An UPDATE of the email goes through a trigger too.
+UPDATE employees SET email = 'Zoe.NEW@Example.COM' WHERE emp_id = 21;
+
+-- check: before_trigger_update
 SELECT emp_id, email FROM employees WHERE emp_id = 21;
 
 -- 8. The catalog: the routines you wrote (dept_employees is a PROCEDURE here) and the

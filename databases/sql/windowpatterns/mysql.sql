@@ -12,8 +12,8 @@
 -- and filter in the outer query.
 
 -- 1. WHERE cannot see window functions: they do not exist yet when WHERE runs.
---    Some databases (Snowflake, BigQuery, DuckDB, Teradata) have QUALIFY for this;
---    none of PostgreSQL, MySQL, Oracle and SQL Server does.
+--    Some databases (Snowflake, BigQuery, DuckDB, Teradata, and Oracle from 26ai) have
+--    QUALIFY for this; PostgreSQL, MySQL and SQL Server do not.
 -- expect-error
 SELECT first_name, dept_id, salary
 FROM employees
@@ -49,8 +49,11 @@ WHERE rnk <= 2
 ORDER BY dept_id, rnk, first_name;
 
 -- 4. The other top-N-per-group idiom: a LATERAL derived table (MySQL 8.0.14+) runs once
---    per outer row, with ORDER BY ... LIMIT inside. With an index on (dept_id, salary) it
---    reads only N rows per group, which wins when groups are large and N is small.
+--    per outer row, with ORDER BY ... LIMIT inside. That wins when groups are large and
+--    N is small, but only if an index lets it stop after N rows: MySQL 8.4 does so with an
+--    index on (dept_id, salary DESC, emp_id) and dept_id as the first ORDER BY column
+--    (ORDER BY e.dept_id, e.salary DESC, e.emp_id). Without that extra column it reads and
+--    sorts the whole group every time.
 -- check: top2_lateral
 SELECT d.dept_id, t.first_name, t.salary
 FROM departments d

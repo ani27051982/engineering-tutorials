@@ -73,8 +73,10 @@ make check LESSON=sql/setoperations                  # compare all four with exp
   whole result to find duplicates.
 - `UNION` when duplicates are possible and unwanted.
 - `INTERSECT` and `EXCEPT` to compare two whole result sets, for example to test that a
-  rewritten query returns the same rows as the old one (`old EXCEPT new` and `new EXCEPT old`
-  both empty), or to find keys present in one system and not in another.
+  rewritten query returns the same rows as the old one, or to find keys present in one system and
+  not in another. For the test, use `old EXCEPT ALL new` and `new EXCEPT ALL old`, both empty.
+  Plain `EXCEPT` ignores duplicates, so a rewrite that returns a row twice would pass. SQL
+  Server has no `EXCEPT ALL`: number the copies with `ROW_NUMBER` first, as in the table above.
 - For "rows of A with no match in B" where you need more columns than the compared ones,
   `NOT EXISTS` is the better tool; `EXCEPT` compares every selected column.
 

@@ -29,7 +29,7 @@ CREATE TABLE statement_log (
 CREATE TABLE error_log (
     proc_name VARCHAR2(30)  NOT NULL,
     emp_id    NUMBER(10)    NOT NULL,
-    message   VARCHAR2(200) NOT NULL
+    message   VARCHAR2(200 CHAR) NOT NULL
 );
 
 CREATE TABLE proc_output (
@@ -223,6 +223,28 @@ END;
 -- check: caught_errors
 SELECT proc_name, emp_id, message FROM error_log ORDER BY emp_id;
 
+-- The handler must not fail itself. error_log.message holds 200 characters, so a longer
+-- message is cut before it is stored. A trigger with a 250-character error shows it.
+CREATE OR REPLACE TRIGGER trg_long_error
+BEFORE UPDATE ON employees
+FOR EACH ROW
+WHEN (OLD.emp_id = 3)
+BEGIN
+    RAISE_APPLICATION_ERROR(-20003, RPAD('é', 250, 'é'));
+END;
+/
+
+BEGIN
+    safe_raise(3, 5);
+    COMMIT;
+END;
+/
+
+DROP TRIGGER trg_long_error;
+
+-- check: long_error_is_cut
+SELECT emp_id, LENGTH(message) AS stored_characters FROM error_log WHERE emp_id = 3;
+
 -- 6. One UPDATE of four rows: the ROW trigger writes four audit rows, the compound
 --    trigger one log row. Changing a job title sets no salary: neither trigger fires.
 UPDATE employees SET salary = salary + 1000 WHERE dept_id = 7;
@@ -248,6 +270,12 @@ VALUES (21, 'Zoe', 'Park', 'Zoe.Park@Example.COM', 6, 5, 'Engineer', 90000, DATE
 COMMIT;
 
 -- check: before_trigger
+SELECT emp_id, email FROM employees WHERE emp_id = 21;
+
+-- An UPDATE of the email goes through a trigger too.
+UPDATE employees SET email = 'Zoe.NEW@Example.COM' WHERE emp_id = 21;
+
+-- check: before_trigger_update
 SELECT emp_id, email FROM employees WHERE emp_id = 21;
 
 -- 8. The catalog: the routines you wrote and the triggers on employees. A unit that failed

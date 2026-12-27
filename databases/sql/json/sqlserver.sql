@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/json DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- SQL Server 2016-2022 has no JSON data type: documents are stored as NVARCHAR(MAX) text,
 -- and a CHECK (ISJSON(...)) constraint keeps them valid. The JSON functions parse the text
@@ -178,6 +178,7 @@ ORDER BY product_id;
 ALTER TABLE product_docs ADD warehouse AS JSON_VALUE(doc, '$.stock.warehouse');
 
 CREATE INDEX ix_product_docs_warehouse ON product_docs (warehouse);
+GO
 
 SET SHOWPLAN_TEXT ON;
 GO

@@ -22,7 +22,7 @@ the lesson finds and fills.
 | `generate_series(10, 0, -3)` | 10, 7, 4, 1 |
 | `generate_series(5, 1)` | none: the default step 1 points away from 1 |
 | `generate_series(0, 1, 0.25)` | 0, 0.25, 0.5, 0.75, 1 (`numeric`, exact) |
-| `generate_series(DATE '2025-01-01', DATE '2025-01-10', interval '1 day')` | ten `timestamp` values: cast with `::date` |
+| `generate_series(DATE '2025-01-01', DATE '2025-01-10', interval '1 day')` | ten `timestamptz` values, midnight in the session's time zone: cast with `::date` |
 | `generate_series(ts1, ts2, interval '1 day', 'Europe/London')` | PostgreSQL 16+: steps computed in that time zone |
 
 ### Filling gaps
@@ -77,11 +77,11 @@ make check LESSON=postgresql/generateseries
 
 ## Common mistakes
 
-- Forgetting that a date series returns `timestamp`, then comparing it with a `date` column in
+- Forgetting that a date series returns `timestamptz`, then comparing it with a `date` column in
   a way that prevents index use or misses rows. Cast once: `g.d::date`.
 - Monthly series that start on the 29th, 30th or 31st.
 - Generating `timestamptz` series without thinking about the session time zone.
-- Putting the condition on the outer table of a `LEFT JOIN` in `WHERE`, which turns the
-  filled gaps back into missing rows; put it in the `ON` clause.
+- Putting a condition on the joined data (the right side of the `LEFT JOIN`) in `WHERE`, which
+  turns the filled gaps back into missing rows; put it in the `ON` clause.
 - Using `generate_series` in the `SELECT` list with two different lengths and expecting a
   cross product: since PostgreSQL 10 they run in lockstep.

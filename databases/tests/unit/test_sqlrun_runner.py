@@ -142,14 +142,17 @@ def test_statement_without_rows_returns_none_and_cursor_close_errors_are_ignored
     assert Session("postgresql", conn).execute("CREATE TABLE t (n int)") is None
 
 
-def test_nextset_errors_end_the_result_loop():
-    class Broken(FakeCursor):
+def test_an_error_after_the_first_result_set_is_raised():
+    """A batch such as ``SELECT 1; SELECT 1/0`` reports its error from nextset()."""
+
+    class LaterStatementFails(FakeCursor):
         def nextset(self):
-            raise RuntimeError("driver quirk")
+            raise RuntimeError("divide by zero")
 
     conn = FakeConn({"SELECT": [[(1,)], [(2,)]]})
-    conn.cursor = lambda: Broken(conn)
-    assert Session("sqlserver", conn).execute("SELECT 1") == [[1]]
+    conn.cursor = lambda: LaterStatementFails(conn)
+    with pytest.raises(RuntimeError, match="divide by zero"):
+        Session("sqlserver", conn).execute("SELECT 1; SELECT 1/0")
 
 
 def test_close_commits_on_oracle_only_and_swallows_errors():
@@ -174,6 +177,7 @@ def test_close_commits_on_oracle_only_and_swallows_errors():
 ])
 def test_admin_connection_uses_the_compose_defaults(drivers, monkeypatch, dialect, key, value):
     monkeypatch.setitem(sqlrun.CONNECTIONS["oracle"], "host", "localhost")
+    monkeypatch.setitem(sqlrun.CONNECTIONS["oracle"], "port", 1521)
     conn = sqlrun._connect_admin(dialect)
     assert conn.kwargs[key] == value
 

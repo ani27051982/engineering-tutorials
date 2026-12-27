@@ -13,7 +13,7 @@ differently, which is the heart of this lesson.
 | Scripts | [`postgresql.sql`](postgresql.sql) · [`mysql.sql`](mysql.sql) · [`oracle.sql`](oracle.sql) · [`sqlserver.sql`](sqlserver.sql) |
 |---|---|
 | Uses | the shared sample data in [`../seed`](../seed) (employees, departments, products, orders, order_items) |
-| Checked results | [`expected.json`](expected.json); SQL Server's never-stale indexed view in [`expected.sqlserver.json`](expected.sqlserver.json); Oracle's extra ON COMMIT checks in [`expected.oracle.json`](expected.oracle.json) |
+| Checked results | [`expected.json`](expected.json); SQL Server's never-stale indexed view in [`expected.sqlserver.json`](expected.sqlserver.json); MySQL's failed refresh in [`expected.mysql.json`](expected.mysql.json); Oracle's extra ON COMMIT checks in [`expected.oracle.json`](expected.oracle.json) |
 
 ## How it works
 
@@ -34,6 +34,11 @@ differently, which is the heart of this lesson.
 | MySQL | **no materialized views**: a summary table | stale | a procedure (`CALL refresh_category_sales()`), run by an `EVENT` |
 | Oracle | `CREATE MATERIALIZED VIEW ... REFRESH COMPLETE ON DEMAND` | stale | `DBMS_MVIEW.REFRESH('MV', 'C')`; or `REFRESH FAST ON COMMIT` with an MV log (always current) |
 | SQL Server | **indexed view**: `WITH SCHEMABINDING` + unique clustered index | **already current** (2340) | none: maintained inside every write |
+
+The MySQL procedure has an exit handler that rolls back. Without it, an `INSERT` that fails after
+the `DELETE` leaves the transaction open with an empty summary, and the next `COMMIT` of that
+session publishes the empty table. The script makes one refresh fail and checks that the old rows
+are still there (`summary_after_failed_refresh`).
 
 The Oracle script also builds `mv_dept_payroll REFRESH FAST ON COMMIT`: an uncommitted insert
 does not change it (`on_commit_pending`), the `COMMIT` does (`on_commit_committed`).
@@ -75,8 +80,9 @@ make check LESSON=sql/views                # compare all four with the expected 
 ## Common mistakes
 
 - Writing through a view without `WITH CHECK OPTION` and "losing" rows that land outside it.
-- `SELECT *` in a view: the column list is fixed when the view is created (PostgreSQL, SQL Server,
-  MySQL store the expanded list), so columns added later do not appear.
+- `SELECT *` in a view: the column list is fixed when the view is created, so columns added later do
+  not appear. PostgreSQL, MySQL and Oracle store the expanded list; SQL Server keeps the text
+  `SELECT *`, but the view shows a new column only after `sp_refreshview`.
 - MySQL stores the view text with the schema name hard-coded (`` `db`.`products` ``): a view
   copied to another schema still reads the old one.
 - Forgetting the unique index before `REFRESH MATERIALIZED VIEW CONCURRENTLY`, or never scheduling
@@ -84,5 +90,7 @@ make check LESSON=sql/views                # compare all four with the expected 
 - A SQL Server indexed view on a busy table: every insert pays for the aggregate. Also check the
   `SET` options (`ANSI_NULLS`, `QUOTED_IDENTIFIER`, `ARITHABORT` ON), or writes to the base tables
   fail with error 1934.
-- Oracle `REFRESH FAST` without the MV log columns, `COUNT(*)` and `COUNT(col)` next to `SUM(col)`:
-  the MV is created but refuses to be fast-refreshable (ORA-12054 / ORA-23413).
+- Oracle `REFRESH FAST` without an MV log: `CREATE MATERIALIZED VIEW` fails (ORA-23413). `ON COMMIT`
+  with a query Oracle cannot maintain, such as `COUNT(DISTINCT col)`, fails too (ORA-12054). Without
+  `COUNT(*)` and `COUNT(col)` next to `SUM(col)` the MV is created, but its fast refresh fails after
+  the first `UPDATE` or `DELETE` (ORA-32314).

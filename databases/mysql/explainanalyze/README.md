@@ -36,7 +36,7 @@ key), `ref` (index lookup, several rows), `range` (index range), `index` (whole 
    the optimizer estimated about 10,000 joined rows; the actual number is 400.
 2. After adding a primary key and indexes on `stores.city` and `sales.store_id`, the plan is a
    **nested loop**: one index lookup finds the store, a second fetches its 400 sales. The actual
-   time drops by an order of magnitude; the result is identical (checked).
+   time drops from about 3 ms to 0.4 ms in one run; the result is identical (checked).
 3. `INDEX(...)`, `NO_INDEX(...)` and `JOIN_ORDER(...)` hints change the plan and never the result.
 4. An invisible index is ignored by the optimizer (and by hints), still maintained on every
    write, and can be tested per session with `use_invisible_indexes=on`.
@@ -103,4 +103,6 @@ make check LESSON=mysql/explainanalyze
   full scans of small tables.
 - Leaving hints in code after the data distribution changed.
 - Dropping an index without making it invisible first.
-- Expecting histograms to update themselves: only `ANALYZE TABLE ... UPDATE HISTOGRAM` refreshes them.
+- Expecting histograms to update themselves: by default only `ANALYZE TABLE ... UPDATE HISTOGRAM`
+  refreshes them. MySQL 8.4 added `... UPDATE HISTOGRAM ON col AUTO UPDATE`: with it, every
+  `ANALYZE TABLE` and every automatic recalculation of the InnoDB statistics refreshes the histogram.

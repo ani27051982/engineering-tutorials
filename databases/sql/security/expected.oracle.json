@@ -22,5 +22,8 @@
   "rls_owner_sees_all": [
     ["t_sec_alice", 3],
     ["t_sec_bob", 2]
+  ],
+  "policy_trusts_identifier": [
+    ["no"]
   ]
 }

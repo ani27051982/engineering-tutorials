@@ -159,10 +159,12 @@ SELECT job_id FROM jobs WHERE job_id = 1 FOR UPDATE;
 -- expect-error
 SELECT job_id FROM jobs WHERE job_id = 1 FOR UPDATE NOWAIT;
 
--- SKIP LOCKED silently leaves out the locked rows: the classic job queue. Oracle does
--- not allow FETCH FIRST with FOR UPDATE, and ROWNUM = 1 is applied BEFORE the locked
--- rows are skipped (it would pick job 1 and then skip it, returning nothing), so a
--- worker opens a cursor with FOR UPDATE SKIP LOCKED in PL/SQL and fetches one row.
+-- SKIP LOCKED silently leaves out the locked rows: the classic job queue. ROWNUM = 1 is
+-- applied BEFORE the locked rows are skipped (it would pick job 1 and then skip it,
+-- returning nothing). From 26ai (23.26, the container's version) a worker takes one job with
+-- ORDER BY job_id FETCH FIRST 1 ROW ONLY FOR UPDATE SKIP LOCKED, which returns job 2 here.
+-- Older versions refuse FETCH FIRST with FOR UPDATE: there a worker opens a cursor with
+-- FOR UPDATE SKIP LOCKED in PL/SQL and fetches one row.
 -- check: b_skips_locked_rows
 SELECT job_id FROM jobs WHERE status = 'queued' ORDER BY job_id FOR UPDATE SKIP LOCKED;
 

@@ -66,7 +66,7 @@ would get (`ERROR 1143` / `ORA-00942`).
 | Column SELECT | `GRANT SELECT (a, b) ON t TO r` | `GRANT SELECT (a, b) ON t TO r` | not supported (ORA-00969): grant a view | `GRANT SELECT ON t (a, b) TO r` |
 | Column UPDATE | `GRANT UPDATE (c) ON t TO r` | `GRANT UPDATE (c) ON t TO r` | `GRANT UPDATE (c) ON t TO r` | `GRANT UPDATE ON t (c) TO r` |
 | Whole schema | `GRANT SELECT ON ALL TABLES IN SCHEMA s` (existing tables only) + `ALTER DEFAULT PRIVILEGES` | `GRANT SELECT ON db.*` | `GRANT SELECT ANY TABLE ON SCHEMA s` (23ai, future tables too) | `GRANT SELECT ON SCHEMA::s` |
-| Explicit deny | no (privileges only add up) | no | no | `DENY`, which beats every `GRANT` |
+| Explicit deny | no (privileges only add up) | no | no | `DENY`, which beats a `GRANT` (one old exception: a column `GRANT` beats a table `DENY`) |
 | Test a privilege | `has_table_privilege`, `has_column_privilege` | `SHOW GRANTS FOR u USING r` | `DBA_TAB_PRIVS`, `DBA_COL_PRIVS` | `HAS_PERMS_BY_NAME` under `EXECUTE AS` |
 | Grants catalog | `information_schema.role_table_grants`, `pg_class.relacl` | `information_schema.table_privileges`, `column_privileges` | `USER_TAB_PRIVS_MADE`, `USER_COL_PRIVS_MADE` | `sys.database_permissions` |
 
@@ -76,9 +76,16 @@ would get (`ERROR 1143` / `ORA-00942`).
 |---|---|---|---|---|
 | Feature | `ALTER TABLE t ENABLE ROW LEVEL SECURITY` + `CREATE POLICY` | none | Virtual Private Database: `DBMS_RLS.ADD_POLICY` | `CREATE SECURITY POLICY` (2016+) |
 | Rule written as | `USING (owner_role = current_user)` | a view `SQL SECURITY DEFINER ... WHERE owner = SUBSTRING_INDEX(USER(), '@', 1)` | a PL/SQL function that returns a predicate string | an inline table-valued function used as a predicate |
-| Who the user is | `current_user` | `USER()` (inside a definer view `CURRENT_USER()` is the definer) | the session user, or `SYS_CONTEXT('USERENV', 'CLIENT_IDENTIFIER')` set by the app | `USER_NAME()` or `SESSION_CONTEXT(N'key')` |
+| Who the user is | `current_user` | `USER()` (inside a definer view `CURRENT_USER()` is the definer) | the session user; `SYS_CONTEXT('USERENV', 'CLIENT_IDENTIFIER')` only in the app account's sessions | `USER_NAME()` or `SESSION_CONTEXT(N'key')` |
 | Writes checked | `WITH CHECK (...)` | `WITH CHECK OPTION` on the view | `update_check => TRUE` (ORA-28115) | `ADD BLOCK PREDICATE ... AFTER INSERT` |
-| Bypass | table owner and superusers, unless `FORCE ROW LEVEL SECURITY`; `BYPASSRLS` roles | whoever has privileges on the base table | `SYS` and `EXEMPT ACCESS POLICY` | nobody by default; the predicate decides (here it lets `dbo` see all) |
+| Bypass | superusers and `BYPASSRLS` roles, always; the table owner, unless `FORCE ROW LEVEL SECURITY` | whoever has privileges on the base table | `SYS` and `EXEMPT ACCESS POLICY` | nobody by default; the predicate decides (here it lets `dbo` see all) |
+
+Who sets the user name matters more than the policy. `CLIENT_IDENTIFIER` in Oracle and
+`SESSION_CONTEXT` in SQL Server hold whatever the session puts there, so a policy that trusts them
+for every login lets Bob name himself Alice and read her rows. The Oracle script therefore trusts
+the identifier only in sessions of the owner and of `t_sec_app`, and uses the login name for
+everyone else (`policy_trusts_identifier`). In SQL Server set the key with `@read_only = 1`, so that
+later code in the same session cannot change it.
 
 Oracle note: the 23ai **SQL Firewall** (`DBMS_SQL_FIREWALL`) is a different tool. It learns the
 statements an account normally runs and blocks or logs anything else, which protects against
@@ -97,7 +104,7 @@ logged-in account, `WITH CHECK OPTION` so inserts must pass the filter too.
 | File | Why |
 |---|---|
 | [`expected.postgresql.json`](expected.postgresql.json), [`expected.sqlserver.json`](expected.sqlserver.json) | only these two can switch accounts in one session: `privilege_tests`, `as_app_reads_allowed_columns`, `as_app_update_result`, and the row-level security results `rls_alice_sees`, `rls_bob_sees`, `rls_owner_sees_all` |
-| [`expected.oracle.json`](expected.oracle.json) | no column `SELECT`, so the reader gets the view `v_employee_public` instead (`table_grants`, `column_grants` differ); the 23ai `schema_privileges` check; the VPD results, identical to PostgreSQL and SQL Server |
+| [`expected.oracle.json`](expected.oracle.json) | no column `SELECT`, so the reader gets the view `v_employee_public` instead (`table_grants`, `column_grants` differ); the 23ai `schema_privileges` check; the VPD results, identical to PostgreSQL and SQL Server; `policy_trusts_identifier` |
 | [`expected.mysql.json`](expected.mysql.json) | the definer view: `definer_view_as_login` (the runner logs in as `root`, so it sees only root's note), `definer_view_catalog`, `definer_view_grants` |
 
 ## Run it
@@ -129,7 +136,8 @@ password `Lesson_Pass1` and remove them at the end.
 - MySQL: granting a role and forgetting `SET DEFAULT ROLE`. The role is not active at login
   and every query fails with "command denied".
 - PostgreSQL: testing row-level security as the table owner or a superuser. They bypass the
-  policy, so everything looks visible. Use `SET ROLE` or `FORCE ROW LEVEL SECURITY`.
+  policy, so everything looks visible. Test with `SET ROLE` to an ordinary role.
+  `FORCE ROW LEVEL SECURITY` makes the owner obey, but never a superuser.
 - PostgreSQL: `GRANT SELECT ON ALL TABLES IN SCHEMA` covers only tables that exist now; add
   `ALTER DEFAULT PRIVILEGES` for future ones. Also forgetting `GRANT USAGE ON SCHEMA`.
 - `SELECT *` with column privileges: it asks for every column and fails.

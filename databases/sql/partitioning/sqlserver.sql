@@ -3,7 +3,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/partitioning DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- A partitioned table is one logical table stored as several physical pieces, chosen by a
 -- partition key. Queries that filter on the key read only the pieces they need (partition
@@ -29,12 +29,14 @@ AS PARTITION pf_order_date ALL TO ([PRIMARY]);
 -- column (error 1908), because uniqueness is only checked inside a partition. (A unique
 -- index created ON [PRIMARY] instead would be non-aligned: allowed, but it blocks
 -- partition SWITCH.)
+GO
 -- expect-error
 CREATE TABLE orders_bad (
     order_id   INT  NOT NULL,
     order_date DATE NOT NULL,
     CONSTRAINT pk_orders_bad PRIMARY KEY CLUSTERED (order_id)
 ) ON ps_order_date (order_date);
+GO
 
 CREATE TABLE orders_part (
     order_id    INT         NOT NULL,
@@ -65,7 +67,8 @@ ORDER BY p.partition_number;
 
 -- 2. Partition elimination: the estimated plan shows a seek on the hidden partition id
 --    (PtnId1000 >= 3). The actual execution plan's "Actual Partition Count" shows how
---    many were really read. SHOWPLAN_TEXT must be alone in its batch.
+--    many were really read. SHOWPLAN_TEXT must be alone in its batch, hence the GO lines.
+GO
 SET SHOWPLAN_TEXT ON;
 GO
 -- show: pruning_plan
@@ -173,6 +176,7 @@ FROM (SELECT order_id, COUNT(DISTINCT $PARTITION.pf_bucket(order_bucket)) AS par
 
 -- The catch of the emulation: the optimizer does not know that order_id 7 means bucket 3.
 -- Only a filter on the bucket column itself eliminates partitions, so queries repeat it.
+GO
 SET SHOWPLAN_TEXT ON;
 GO
 -- show: hash_pruning_plan

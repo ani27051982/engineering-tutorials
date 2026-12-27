@@ -67,7 +67,7 @@ share many trigrams.
 | Function | Use |
 |---|---|
 | `digest(data, 'sha256')`, `hmac(data, key, 'sha256')` | checksums, signatures, deterministic hashes |
-| `crypt(password, gen_salt('bf', 8))` | password storage with bcrypt; verify with `hash = crypt(attempt, hash)` |
+| `crypt(password, gen_salt('bf', 12))` | password storage with bcrypt; 12 is the cost (each step doubles the work; the lesson uses 8 to stay fast); verify with `hash = crypt(attempt, hash)` |
 | `pgp_sym_encrypt` / `pgp_sym_decrypt` | encrypt a value with a key (OpenPGP format) |
 | `gen_random_uuid()` | built into the core server since PostgreSQL 13; pgcrypto's copy remains for older code |
 

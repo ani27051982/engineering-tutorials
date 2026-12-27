@@ -67,7 +67,7 @@ reporting tool or application instead.
 | | PostgreSQL 17 | MySQL 8.4 | Oracle 23ai | SQL Server 2022 |
 |---|---|---|---|---|
 | `CASE` + `GROUP BY` pivot | yes | yes | yes | yes |
-| Shorter conditional aggregate | `COUNT(*) FILTER (WHERE status = 'x')` | `SUM(status = 'x')` (booleans are 1/0) | none | none |
+| Shorter conditional aggregate | `COUNT(*) FILTER (WHERE status = 'x')` | `SUM(status = 'x')` (booleans are 1/0) | `COUNT(*) FILTER (WHERE status = 'x')` from 23.26.1 (26ai) | none |
 | `PIVOT` operator | no (`crosstab()` in the `tablefunc` extension) | no | `PIVOT (agg FOR col IN ('v' AS alias, ...))` | `PIVOT (agg(col) FOR col IN ([v], ...)) p` |
 | One-pass unpivot | `CROSS JOIN LATERAL (VALUES ('Q1', t.q1), ...) v(quarter, target)` | `CROSS JOIN LATERAL (VALUES ROW('Q1', t.q1), ...) AS v(quarter, target)` (8.0.19+) | `UNPIVOT [INCLUDE NULLS] (target FOR quarter IN (q1 AS 'Q1', ...))` | `CROSS APPLY (VALUES ('Q1', t.q1), ...) v(quarter, target)` |
 | `UNPIVOT` operator | no | no | yes, NULLs excluded unless `INCLUDE NULLS` | yes, NULLs always excluded, same-type columns only |

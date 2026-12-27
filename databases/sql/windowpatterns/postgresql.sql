@@ -12,8 +12,8 @@
 -- and filter in the outer query.
 
 -- 1. WHERE cannot see window functions: they do not exist yet when WHERE runs.
---    Some databases (Snowflake, BigQuery, DuckDB, Teradata) have QUALIFY for this;
---    none of PostgreSQL, MySQL, Oracle and SQL Server does.
+--    Some databases (Snowflake, BigQuery, DuckDB, Teradata, and Oracle from 26ai) have
+--    QUALIFY for this; PostgreSQL, MySQL and SQL Server do not.
 -- expect-error
 SELECT first_name, dept_id, salary
 FROM employees
@@ -49,8 +49,8 @@ WHERE rnk <= 2
 ORDER BY dept_id, rnk, first_name;
 
 -- 4. The other top-N-per-group idiom: a LATERAL subquery runs once per outer row, with
---    ORDER BY ... LIMIT inside. With an index on (dept_id, salary) it reads only N rows
---    per group, which wins when groups are large and N is small.
+--    ORDER BY ... LIMIT inside. With an index on (dept_id, salary) it reads only
+--    about N rows per group, which wins when groups are large and N is small.
 -- check: top2_lateral
 SELECT d.dept_id, t.first_name, t.salary
 FROM departments d

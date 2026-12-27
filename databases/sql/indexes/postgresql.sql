@@ -89,8 +89,8 @@ VACUUM ANALYZE events;
 EXPLAIN SELECT user_id, SUM(amount) FROM events WHERE user_id = 42 GROUP BY user_id;
 
 -- 4. Partial index: index only the rows a query cares about. 'open' events are 2% of the
---    table, so an index of just those is 50 times smaller and cheaper to maintain. The
---    query's WHERE must imply the index's WHERE for the planner to use it.
+--    table, so an index of just those has 200 entries instead of 10,000 and is cheaper to
+--    maintain. The query's WHERE must imply the index's WHERE for the planner to use it.
 CREATE INDEX ix_events_open ON events (user_id) WHERE status = 'open';
 
 -- show: plan_partial

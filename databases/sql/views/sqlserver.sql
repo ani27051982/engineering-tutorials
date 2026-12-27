@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/views DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- A view is a stored SELECT: it holds no data and is run again every time you query it,
 -- so it is always current. SQL Server's version of a materialized view is the INDEXED
@@ -66,9 +66,11 @@ GO
 -- expect-error
 INSERT INTO v_books_checked (product_id, product_name, category, unit_price)
 VALUES (12, 'Lamp Shade', 'Home', 20);
+GO
 
 -- expect-error
 UPDATE v_books_checked SET category = 'Home' WHERE product_id = 1;
+GO
 
 INSERT INTO v_books_checked (product_id, product_name, category, unit_price)
 VALUES (13, 'SQL Cookbook', 'Books', 50);
@@ -86,6 +88,7 @@ GO
 
 -- expect-error
 UPDATE v_category_summary SET cheapest = 1 WHERE category = 'Books';
+GO
 
 -- check: category_summary
 SELECT category, products, cheapest FROM v_category_summary ORDER BY category;
@@ -112,6 +115,7 @@ GO
 
 -- The unique clustered index is what materializes it: from now on the rows are stored.
 CREATE UNIQUE CLUSTERED INDEX ux_mv_category_sales ON dbo.mv_category_sales (category);
+GO
 
 -- WITH (NOEXPAND) reads the stored rows. Without it Standard edition expands the view into
 -- its query; Enterprise/Developer may match the index on their own.

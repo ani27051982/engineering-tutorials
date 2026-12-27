@@ -173,12 +173,18 @@ WHERE e.salary >= 180000
 ORDER BY d.dept_id, e.emp_id;
 
 -- 11. A non-equi join: the ON condition can be any condition, e.g. a salary band table.
+--    max_salary is the first value ABOVE the band (>= min AND < max). With BETWEEN 0 AND 79999
+--    and BETWEEN 80000 AND 119999, a salary of 79999.50 would be in no band at all.
 CREATE TABLE salary_bands (band VARCHAR(10) PRIMARY KEY, min_salary INTEGER, max_salary INTEGER);
-INSERT INTO salary_bands (band, min_salary, max_salary) VALUES ('B1', 0, 79999), ('B2', 80000, 119999), ('B3', 120000, 999999);
+INSERT INTO salary_bands (band, min_salary, max_salary) VALUES ('B1', 0, 80000), ('B2', 80000, 120000), ('B3', 120000, 1000000);
 
 -- check: non_equi_join
 SELECT b.band, COUNT(e.emp_id) AS employees
 FROM salary_bands b
-LEFT JOIN employees e ON e.salary BETWEEN b.min_salary AND b.max_salary
+LEFT JOIN employees e ON e.salary >= b.min_salary AND e.salary < b.max_salary
 GROUP BY b.band
 ORDER BY b.band;
+
+-- A salary between two whole numbers must land in one band as well.
+-- check: band_of_fractional_salary
+SELECT b.band FROM salary_bands b WHERE 79999.50 >= b.min_salary AND 79999.50 < b.max_salary;

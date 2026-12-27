@@ -75,7 +75,7 @@ previous round, again and again, until a round returns no rows. The lesson uses 
 | Readability | named steps, top to bottom | nested inside out | separate statements |
 | Recursion | yes | no | no (loop in procedural code instead) |
 | Statistics and indexes | none of its own | none of its own | can be indexed and has statistics |
-| Evaluated | inlined like a subquery by default in PostgreSQL 12+, MySQL and SQL Server; may be computed once and reused (PostgreSQL `MATERIALIZED`, Oracle `/*+ MATERIALIZE */`, MySQL when referenced twice). SQL Server re-runs a CTE for every reference | inlined | stored once, read many times |
+| Evaluated | referenced once: inlined like a subquery by default in PostgreSQL 12+, MySQL and SQL Server. Referenced twice: PostgreSQL and MySQL compute it once and reuse the rows, SQL Server runs it again for every reference. PostgreSQL `[NOT] MATERIALIZED` and Oracle `/*+ MATERIALIZE */` choose for yourself | inlined | stored once, read many times |
 | Use it when | the query is complex but one statement, or you need recursion | a single small step | a large intermediate result is reused by several statements, or needs an index |
 
 ## Run it
@@ -100,13 +100,13 @@ make check LESSON=sql/ctes                  # compare all four with expected.jso
 - No stopping condition in the recursive member, or data with a loop: PostgreSQL and Oracle
   run until they fail, MySQL and SQL Server stop at their limits with an error.
 - `UNION` instead of `UNION ALL` in a recursive CTE: it removes duplicates on every round
-  (slower), and it is not allowed at all in SQL Server.
+  (slower), and SQL Server and Oracle (ORA-32040) do not allow it at all.
 - A path column typed by the anchor (`first_name`, 50 characters) that the longer paths no
   longer fit: cast it wide in the anchor.
 - Forgetting the column list in Oracle (ORA-32039), or the `;` before `WITH` in SQL Server.
 - Sorting a tree by the readable path: names do not sort the way the tree is shaped, and
   collations differ. Build a sort key of zero-padded ids.
-- Expecting a CTE to act as an optimisation fence or a cache. Most databases inline it; check
-  the plan before assuming it runs once.
+- Expecting a CTE to act as an optimisation fence or a cache. A CTE used once is usually inlined;
+  check the plan before assuming it runs once.
 - Filtering a recursive result by level in the outer query when the recursion itself could
   stop earlier (`WHERE o.lvl < 3` in the recursive member).

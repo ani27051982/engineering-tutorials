@@ -109,7 +109,8 @@ FROM (SELECT gen_random_uuid() AS u) s;
 
 -- 8. Password hashing: crypt() with a salt from gen_salt('bf') (bcrypt). The salt is random,
 --    so the hash differs every time; verify by hashing the attempt with the stored hash as
---    the salt. Never store plain digest() of a password: it is fast to brute-force.
+--    the salt. The cost is 8 here to keep the lesson fast; use 10 or more for real
+--    passwords. Never store plain digest() of a password: it is fast to brute-force.
 CREATE TABLE app_users (username TEXT PRIMARY KEY, password_hash TEXT NOT NULL);
 INSERT INTO app_users VALUES ('asha', crypt('correct horse', gen_salt('bf', 8)));
 

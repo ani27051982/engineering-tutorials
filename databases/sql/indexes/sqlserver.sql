@@ -3,7 +3,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/indexes DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- An index is a second, sorted copy of some columns with a pointer back to each row,
 -- kept as a B-tree so the database can jump to a value in a few page reads instead of
@@ -113,11 +113,12 @@ SET SHOWPLAN_TEXT OFF;
 GO
 
 -- 4. Filtered index: index only the rows a query cares about. 'open' events are 2% of
---    the table, so the index is 50 times smaller and cheaper to maintain. The query's
---    WHERE must match the filter, and with a parameter (WHERE status = @s) instead of
+--    the table, so the index has 200 entries instead of 10,000 and is cheaper to maintain. The
+--    query's WHERE must match the filter, and with a parameter (WHERE status = @s) instead of
 --    the literal the optimizer cannot prove the match and will not use it.
 --    (Filtered indexes and indexes on computed columns need QUOTED_IDENTIFIER and
---    ANSI_NULLS ON, the default for sqlcmd and the drivers.)
+--    ANSI_NULLS ON. The drivers and SSMS set both; sqlcmd starts with QUOTED_IDENTIFIER
+--    OFF, so start it with -I, or this CREATE INDEX fails with Msg 1934.)
 CREATE INDEX ix_events_open ON events (user_id) WHERE status = 'open';
 GO
 SET SHOWPLAN_TEXT ON;

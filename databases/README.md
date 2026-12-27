@@ -22,7 +22,7 @@ and tested against the real server in CI.
 |---|---|---|
 | PostgreSQL | 17 (with pgvector) | the 21 shared SQL lessons plus [9 extras](postgresql/README.md) |
 | MySQL | 8.4 LTS | the 21 shared SQL lessons plus [5 extras](mysql/README.md) |
-| Oracle | 23ai Free | the 21 shared SQL lessons plus [7 extras](oracle/README.md) |
+| Oracle | 23ai Free (the container reports the newer name, 26ai, version 23.26) | the 21 shared SQL lessons plus [7 extras](oracle/README.md) |
 | SQL Server | 2022 Developer | the 21 shared SQL lessons plus [9 extras](sqlserver/README.md) |
 | MongoDB | 8.0 (replica set) | [7 lessons](mongodb/README.md) in Python |
 | Redis | 7.4 (Redis Stack) | [8 lessons](redis/README.md) in Python |
@@ -160,7 +160,7 @@ make down
 ```
 
 You can also run any script in the database's own client (psql, mysql --force, SQL*Plus or
-SQLcl, sqlcmd) after loading `sql/seed/<database>.sql`.
+SQLcl, `sqlcmd -I`) after loading `sql/seed/<database>.sql`.
 
 ## Tests
 

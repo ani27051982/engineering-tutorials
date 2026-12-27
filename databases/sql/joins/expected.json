@@ -94,5 +94,8 @@
     ["B1", 3],
     ["B2", 9],
     ["B3", 8]
+  ],
+  "band_of_fractional_salary": [
+    ["B1"]
   ]
 }

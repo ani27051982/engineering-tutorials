@@ -30,8 +30,10 @@ CREATE TABLE error_log (
     message   VARCHAR(200) NOT NULL
 );
 
--- 1. A scalar function. LANGUAGE sql functions are plain queries the planner can inline;
---    STABLE promises the result does not change within one statement (it only reads).
+-- 1. A scalar function. The planner can inline a LANGUAGE sql function whose body is one
+--    expression, or one that returns a table (step 2). This one reads a table for one value,
+--    so it is called once per row. STABLE promises the result does not change within one
+--    statement (it only reads).
 CREATE FUNCTION fn_order_total(p_order_id INTEGER) RETURNS NUMERIC
 LANGUAGE sql STABLE
 AS $$
@@ -171,7 +173,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         INSERT INTO error_log (proc_name, emp_id, message)
-        VALUES ('safe_raise', p_emp_id, SQLERRM);
+        VALUES ('safe_raise', p_emp_id, LEFT(SQLERRM, 200));
 END
 $$;
 
@@ -180,6 +182,28 @@ CALL safe_raise(999, 5);
 
 -- check: caught_errors
 SELECT proc_name, emp_id, message FROM error_log ORDER BY emp_id;
+
+-- The handler must not fail itself. error_log.message holds 200 characters, so a longer
+-- message is cut before it is stored. A trigger with a 250-character error shows it.
+CREATE FUNCTION trg_long_error_fn() RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION '%', REPEAT('é', 250);
+END
+$$;
+
+CREATE TRIGGER trg_long_error
+BEFORE UPDATE ON employees
+FOR EACH ROW
+WHEN (OLD.emp_id = 3)
+EXECUTE FUNCTION trg_long_error_fn();
+
+CALL safe_raise(3, 5);
+DROP TRIGGER trg_long_error ON employees;
+
+-- check: long_error_is_cut
+SELECT emp_id, LENGTH(message) AS stored_characters FROM error_log WHERE emp_id = 3;
 
 -- 6. One UPDATE of four rows: the ROW trigger writes four audit rows, the STATEMENT
 --    trigger one log row. Changing a job title changes no salary: no audit row.
@@ -204,6 +228,12 @@ INSERT INTO employees (emp_id, first_name, last_name, email, dept_id, manager_id
 VALUES (21, 'Zoe', 'Park', 'Zoe.Park@Example.COM', 6, 5, 'Engineer', 90000, DATE '2025-03-03');
 
 -- check: before_trigger
+SELECT emp_id, email FROM employees WHERE emp_id = 21;
+
+-- An UPDATE of the email goes through a trigger too.
+UPDATE employees SET email = 'Zoe.NEW@Example.COM' WHERE emp_id = 21;
+
+-- check: before_trigger_update
 SELECT emp_id, email FROM employees WHERE emp_id = 21;
 
 -- 8. The catalog: the routines you wrote (trigger functions are functions too, filtered

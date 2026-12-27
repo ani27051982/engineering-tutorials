@@ -29,10 +29,14 @@ SELECT d::date AS day, n
 FROM generate_series(DATE '2025-01-30', DATE '2025-02-02', interval '1 day') WITH ORDINALITY AS g(d, n)
 ORDER BY n;
 
--- 4. Dates. There is no date version of generate_series: dates are promoted to timestamp,
---    so cast the result back with ::date. Monthly steps from the 31st are a trap: each
---    step adds one month to the PREVIOUS value, so once February clips the day to 28
---    it stays 28. Multiplying the step by a counter from the start date does not drift.
+-- 4. Dates. There is no date version of generate_series: dates are promoted to timestamptz
+--    (midnight in the session's time zone), so cast the result back with ::date. Monthly
+--    steps from the 31st are a trap: each step adds one month to the PREVIOUS value, so once
+--    February clips the day to 28 it stays 28. Multiplying the step by a counter from the start date does not drift.
+-- check: type_of_a_date_series
+SELECT DISTINCT pg_typeof(d)::text AS from_dates
+FROM generate_series(DATE '2025-01-01', DATE '2025-01-02', interval '1 day') AS d;
+
 -- check: month_end_trap
 SELECT g.n,
        (DATE '2025-01-31' + (g.n - 1) * interval '1 month')::date AS from_start,

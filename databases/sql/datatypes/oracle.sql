@@ -170,7 +170,8 @@ SELECT CAST(TIMESTAMP '2025-01-01 23:59:59.999' AS TIMESTAMP(0)) AS rounded FROM
 SELECT TO_CHAR(CAST(TIMESTAMP '2025-01-01 23:59:59.999' AS DATE), 'YYYY-MM-DD HH24:MI:SS') AS truncated FROM dual;
 
 -- 10. Time zones. TIMESTAMP WITH TIME ZONE keeps the zone with the value;
---     TIMESTAMP WITH LOCAL TIME ZONE stores UTC and shows the session's zone. FROM_TZ attaches
+--     TIMESTAMP WITH LOCAL TIME ZONE converts it to the database's zone (DBTIMEZONE, UTC in
+--     the container) and shows it in the session's zone. FROM_TZ attaches
 --     a zone to a plain TIMESTAMP and AT TIME ZONE converts, with daylight saving applied:
 --     London moved to BST at 01:00 UTC on 30 March 2025, so 01:30 UTC is 02:30 local.
 --     The CAST back to TIMESTAMP keeps the local wall-clock time and drops the zone.

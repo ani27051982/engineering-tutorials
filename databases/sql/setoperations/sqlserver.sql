@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/setoperations DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- A set operation stacks the results of two queries vertically (a join puts columns side
 -- by side). UNION = in either, INTERSECT = in both, EXCEPT = in the first but not the
@@ -56,11 +56,14 @@ ORDER BY product_id;
 --    INTERSECT ALL keeps min(count left, count right) copies of each value;
 --    EXCEPT ALL keeps count left - count right copies (never below zero).
 --    SQL Server rejects both ("The 'ALL' version of the INTERSECT operator is not
---    supported").
+--    supported"). The GO lines keep it in a batch of its own: SQL Server compiles a whole
+--    batch before running it, so one syntax error stops every statement of the batch.
+GO
 -- expect-error
 SELECT location FROM departments
 INTERSECT ALL
 SELECT city FROM customers;
+GO
 
 --    Workaround: number the copies of each value on both sides. ('London', 1) to
 --    ('London', 4) on the left meet only ('London', 1) on the right, so plain INTERSECT /
@@ -131,12 +134,14 @@ FROM (SELECT code FROM codes_a
       SELECT code FROM codes_b) u
 ORDER BY CASE WHEN code IS NULL THEN 1 ELSE 0 END, code;
 
+GO
 -- 9. The rules: both queries must return the same NUMBER of columns, and each column pair
 --    must have compatible types. A different column count fails in every database.
 -- expect-error
 SELECT city, country FROM customers
 UNION
 SELECT location FROM departments;
+GO
 
 -- A text column against an integer column fails in PostgreSQL, Oracle and SQL Server
 -- (MySQL silently converts both to text instead).
@@ -144,6 +149,7 @@ SELECT location FROM departments;
 SELECT customer_id FROM customers
 UNION
 SELECT city FROM customers;
+GO
 
 -- The fix is an explicit CAST, so the result type is your choice, not the optimiser's.
 -- check: explicit_cast
@@ -151,6 +157,7 @@ SELECT CAST(customer_id AS VARCHAR(20)) AS label FROM customers WHERE customer_i
 UNION ALL
 SELECT city FROM customers WHERE customer_id <= 2
 ORDER BY label;
+GO
 
 -- 10. ORDER BY belongs to the whole compound query, never to one branch. An ORDER BY in
 --     the middle is a syntax error everywhere. (To sort or limit one branch, put it in

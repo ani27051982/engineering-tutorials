@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/querying DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql.
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql.
 --
 -- What it teaches: filtering rows (AND/OR precedence, IN, BETWEEN, LIKE with an escape
 -- character, IS NULL and three-valued logic), sorting (where NULLs go), removing duplicates,
@@ -106,7 +106,8 @@ ORDER BY CASE WHEN dept_id IS NULL THEN 1 ELSE 0 END, dept_id;
 
 -- 6. DISTINCT removes duplicate ROWS (all selected columns together), not duplicate values
 --    of the first column: 20 employees have 15 different job titles, but 17 different
---    (department, job title) pairs, because "Engineer" appears in two departments.
+--    (department, job title) pairs, because "Engineer" and "Engineering Manager"
+--    each appear in two departments.
 -- check: distinct_values
 SELECT DISTINCT country FROM customers ORDER BY country;
 
@@ -123,7 +124,7 @@ FROM employees
 ORDER BY salary DESC, emp_id;
 
 -- A page of rows: skip 3, take the next 3. OFFSET/FETCH (2012+) requires an ORDER BY.
--- Large offsets are slow (the skipped rows are still read); see windowpatterns for keyset paging.
+-- Large offsets are slow (the skipped rows are still read); the README shows keyset paging.
 -- check: second_page
 SELECT emp_id, first_name, salary
 FROM employees

@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sql/transactions DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../seed/sqlserver.sql,sqlserver.sql. The "-- session: b"
+-- By hand: sqlcmd -I -d db -i ../seed/sqlserver.sql,sqlserver.sql. The "-- session: b"
 -- parts are a SECOND connection: to follow them by hand, open a second sqlcmd or SSMS
 -- window and run each b block there at the point where it appears.
 --

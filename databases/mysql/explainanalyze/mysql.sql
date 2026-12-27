@@ -201,7 +201,8 @@ ALTER TABLE sales ALTER INDEX idx_sales_store VISIBLE;
 
 -- 9. Histograms give the optimizer the value distribution of a column that has no index
 --    (for row estimates of WHERE conditions and join order). They are stored in the
---    data dictionary and refreshed only by ANALYZE TABLE ... UPDATE HISTOGRAM.
+--    data dictionary and refreshed only by ANALYZE TABLE ... UPDATE HISTOGRAM, unless the
+--    statement ends with AUTO UPDATE (8.4+): then a plain ANALYZE TABLE refreshes them too.
 ANALYZE TABLE sales UPDATE HISTOGRAM ON amount WITH 16 BUCKETS;
 
 -- check: histogram_exists

@@ -20,8 +20,8 @@ a CTE or subquery and filter it in the outer query.
 **Top N per group.** `ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC, emp_id)`
 in a CTE, then `WHERE rn <= 2` outside. Writing `WHERE ROW_NUMBER() OVER (...) <= 2` directly
 is an error in all four databases (the script proves it with `-- expect-error`). Snowflake,
-BigQuery, DuckDB and Teradata have a `QUALIFY` clause for exactly this; PostgreSQL, MySQL,
-Oracle and SQL Server do not. Swap `ROW_NUMBER` for `RANK` to keep everyone tied at the cut-off:
+BigQuery, DuckDB, Teradata and Oracle from 26ai have a `QUALIFY` clause for exactly this;
+PostgreSQL, MySQL and SQL Server do not. Swap `ROW_NUMBER` for `RANK` to keep everyone tied at the cut-off:
 
 | dept_id | first_name | salary | ROW_NUMBER | RANK |
 |---|---|---|---|---|
@@ -30,8 +30,17 @@ Oracle and SQL Server do not. Swap `ROW_NUMBER` for `RANK` to keep everyone tied
 | 6 | Arjun | 120000 | 3 (dropped by `rn <= 2`) | 2 (kept by `rnk <= 2`) |
 
 The other idiom is a **lateral join**: for each department, a subquery with `ORDER BY ... LIMIT 2`.
-With an index on `(dept_id, salary)` it reads only two index entries per department instead of
-numbering every employee, so it wins for "latest 5 of millions of rows per customer".
+When an index delivers the rows of one department already sorted, it stops after two of them
+instead of numbering every employee, so it wins for "latest 5 of millions of rows per customer".
+Whether it stops early depends on the database. Measured with 100,000 employees in 20
+departments of 5,000:
+
+| Database | Rows read per department | Index and query it needs |
+|---|---|---|
+| PostgreSQL 17 | 3 | `(dept_id, salary)` is enough; the tie-breaker is sorted afterwards |
+| SQL Server 2022 | 2 | `(dept_id, salary DESC, emp_id)`; without `emp_id` it sorts the group |
+| MySQL 8.4 | 2, or all 5,000 | the same index, and `ORDER BY e.dept_id, e.salary DESC, e.emp_id` inside the subquery; without `e.dept_id` it reads all 5,000 |
+| Oracle 23.26 | all 5,000 | none of the tested indexes helped, even with a hint |
 
 **Latest record per key** is top 1 per group with the newest row first:
 `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) = 1`.
@@ -71,7 +80,7 @@ percentile from the position `1 + p * (n - 1)`, exactly the formula `PERCENTILE_
 
 | | PostgreSQL 17 | MySQL 8.4 | Oracle 23ai | SQL Server 2022 |
 |---|---|---|---|---|
-| Filter on a window result | CTE or subquery (no `QUALIFY`) | same | same | same |
+| Filter on a window result | CTE or subquery (no `QUALIFY`) | same | same; `QUALIFY` from 26ai | CTE or subquery (no `QUALIFY`) |
 | Lateral top N | `CROSS JOIN LATERAL (... LIMIT n)` | `CROSS JOIN LATERAL (... LIMIT n)` (8.0.14+) | `CROSS APPLY` or `CROSS JOIN LATERAL (... FETCH FIRST n ROWS ONLY)` | `CROSS APPLY (SELECT TOP (n) ...)` |
 | Latest row per key shortcut | `DISTINCT ON (key) ... ORDER BY key, date DESC` | none | `MAX(x) KEEP (DENSE_RANK LAST ORDER BY date)` | `TOP (1) WITH TIES ... ORDER BY ROW_NUMBER() OVER (...)` |
 | Delete duplicates | `DELETE ... WHERE id IN (subquery with ROW_NUMBER)`; no key: `ctid` | same (the window forces the derived table to be materialised, avoiding error 1093); no key: copy to a new table | same; no key: `ROWID` | `WITH d AS (... ROW_NUMBER ...) DELETE FROM d WHERE rn > 1` (works without a key) |
@@ -90,8 +99,8 @@ make check LESSON=sql/windowpatterns                  # compare all four with ex
 ## When to use it
 
 - `ROW_NUMBER` in a CTE is the general answer for "one or N rows per group" and works the same
-  everywhere. Prefer the lateral join when N is small, groups are big and an index matches the
-  `ORDER BY`.
+  everywhere. Prefer the lateral join when N is small, groups are big and the plan shows that it
+  stops after N rows (see the table above).
 - A window over an aggregate replaces a second query or a join back to a totals subquery.
 - Gaps and islands answers "longest streak", "sessions from click logs", "periods when a sensor
   was offline" and "consecutive months a customer paid".

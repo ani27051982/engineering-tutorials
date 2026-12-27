@@ -14,7 +14,7 @@ deliberate type for every column, then shows each of those behaviours running.
 | Scripts | [`postgresql.sql`](postgresql.sql) · [`mysql.sql`](mysql.sql) · [`oracle.sql`](oracle.sql) · [`sqlserver.sql`](sqlserver.sql) |
 |---|---|
 | Uses | its own small tables (`product_catalog`, `payments`, `prices`, `labels`, `feature_flags`) plus `employees` from [`../seed`](../seed) |
-| Checked results | [`expected.json`](expected.json); the differences that are the lesson are in [`expected.mysql.json`](expected.mysql.json) and [`expected.oracle.json`](expected.oracle.json) |
+| Checked results | [`expected.json`](expected.json); the differences that are the lesson are in [`expected.mysql.json`](expected.mysql.json) and [`expected.oracle.json`](expected.oracle.json); [`expected.sqlserver.json`](expected.sqlserver.json) holds a check only SQL Server runs |
 
 ## Connecting
 
@@ -27,7 +27,7 @@ with `docker compose exec <service> ...` if it is not installed locally.
 | PostgreSQL 17 | psql | `psql "host=localhost port=5432 dbname=tutorial user=tutorial"` (password `tutorial`) |
 | MySQL 8.4 | mysql | `mysql -h 127.0.0.1 -P 3306 -u root -p` (password `tutorial`; use `127.0.0.1`, because `localhost` means the Unix socket to the mysql client) |
 | Oracle 23ai Free | SQLcl or SQL*Plus | `sql system/tutorial@//localhost:1521/FREEPDB1` or `sqlplus system/tutorial@//localhost:1521/FREEPDB1` (connect to the pluggable database FREEPDB1, not the container root FREE) |
-| SQL Server 2022 | sqlcmd | `sqlcmd -S localhost,1433 -U sa -P Tutorial_Pass1 -C` (`-C` trusts the container's self-signed certificate; the port follows a comma) |
+| SQL Server 2022 | sqlcmd | `sqlcmd -I -S localhost,1433 -U sa -P Tutorial_Pass1 -C` (`-I` turns `QUOTED_IDENTIFIER` on, which filtered indexes and indexed views need and sqlcmd leaves off; `-C` trusts the container's self-signed certificate; the port follows a comma) |
 
 Inside the client, run a file with `\i file.sql` (psql), `SOURCE file.sql` (mysql),
 `@file.sql` (SQLcl / SQL*Plus) or `:r file.sql` (sqlcmd), or pass it on the command line
@@ -50,8 +50,9 @@ hides this by giving each lesson its own schema, database or user.
    0.9999999999999999 in a binary float, so `= 1` is false. Money is always `DECIMAL`/`NUMBER`.
 4. **Decimals round on the way in** (`2.345` stored in `DECIMAL(5,2)` is `2.35`) and refuse
    values that do not fit (`1234.5`). Small integer types refuse out-of-range values.
-5. **Text length** is limited in characters but stored in bytes; `'café'` is 4 characters and
-   5 UTF-8 bytes. Too-long text is an error in all four (MySQL needs strict mode, the default).
+5. **Text length**: `'café'` is 4 characters and 5 UTF-8 bytes. `VARCHAR(5)` allows 5 characters
+   in PostgreSQL and MySQL, but 5 **bytes** in SQL Server and in Oracle's plain `VARCHAR2(5)`.
+   Too-long text is an error in all four (MySQL needs strict mode, the default).
 6. **`''` and `NULL`** are different, except in Oracle (the lesson's first override).
 7. **Dates**: adding days, counting days, and adding a month to 31 January (29 February 2024).
 8. **Fractional seconds round** when stored in a whole-second type: `23:59:59.999` becomes the
@@ -85,7 +86,7 @@ hides this by giving each lesson its own schema, database or user.
 | Next day | `d + 1` | `d + INTERVAL 1 DAY` (`d + 1` is a number) | `d + 1` | `DATEADD(day, 1, d)` |
 | Days between | `d2 - d1` | `DATEDIFF(d2, d1)` | `d2 - d1` | `DATEDIFF(day, d1, d2)` (counts boundaries) |
 | Add a month | `d + INTERVAL '1 month'` | `d + INTERVAL 1 MONTH` | `ADD_MONTHS(d, 1)` (`+ INTERVAL '1' MONTH` fails on 31 Jan) | `DATEADD(month, 1, d)` |
-| UTC to a zone | `ts AT TIME ZONE 'Europe/London'` | `CONVERT_TZ(ts, 'UTC', 'Europe/London')` (needs the zone tables) | `FROM_TZ(ts, 'UTC') AT TIME ZONE 'Europe/London'` | `dto AT TIME ZONE 'GMT Standard Time'` (Windows names) |
+| UTC to a zone | `tstz AT TIME ZONE 'Europe/London'` on a `TIMESTAMPTZ`; on a plain `TIMESTAMP` it converts the other way, so write `ts AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/London'` | `CONVERT_TZ(ts, 'UTC', 'Europe/London')` (needs the zone tables) | `FROM_TZ(ts, 'UTC') AT TIME ZONE 'Europe/London'` | `dto AT TIME ZONE 'GMT Standard Time'` (Windows names) |
 | `''` | empty string | empty string | `NULL` | empty string |
 | `7 / 2` | 3 | 3.5000 (`7 DIV 2` is 3) | 3.5 (`TRUNC(7/2)` is 3) | 3 |
 | `WHERE int_col = '7abc'` | error | matches 7, warning only | ORA-01722 | error 245 (`TRY_CAST` gives `NULL`) |
@@ -123,6 +124,8 @@ make check LESSON=sql/datatypes                  # compare all four with the exp
 - Money in `FLOAT`/`DOUBLE` (or Oracle `FLOAT`, which is decimal but has no scale): totals stop
   matching invoices by a cent.
 - Oracle `VARCHAR2(10)` meaning 10 **bytes**: non-English text no longer fits. Write `VARCHAR2(10 CHAR)`.
+- SQL Server `VARCHAR(10)` counts bytes too, and without a `_UTF8` collation it turns every character
+  outside its code page into `?` without an error. Use `NVARCHAR` and `N'...'` literals.
 - Using `''` to mean "no value" in code that must also run on Oracle, where it is `NULL` and
   fails `NOT NULL` and `= ''` comparisons.
 - MySQL `LENGTH()` for a character count; SQL Server `LEN()` when trailing spaces matter.
