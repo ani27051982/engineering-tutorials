@@ -50,6 +50,11 @@ def test_full_url_appends_to_existing_query_string() -> None:
     assert request.full_url() == URL + "?a=1&b=2"
 
 
+def test_query_goes_before_the_fragment() -> None:
+    request = HttpRequestBuilder().url(URL + "#top?x").query_param("b", "2").build()
+    assert request.full_url() == URL + "?b=2#top?x"
+
+
 def test_missing_url_is_rejected() -> None:
     with pytest.raises(RequestBuildError, match="url is required"):
         HttpRequestBuilder().build()

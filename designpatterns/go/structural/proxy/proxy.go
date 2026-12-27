@@ -100,6 +100,9 @@ type CachingProxy struct {
 	cache  map[string]cacheEntry
 	hits   int
 	misses int
+	// invalidations counts Invalidate calls, so a fetch can see that one
+	// happened while it was waiting for the backend.
+	invalidations int
 }
 
 // NewCachingProxy wraps backend. now is the clock (time.Now in production).
@@ -110,12 +113,14 @@ func NewCachingProxy(backend DataService, ttl time.Duration, now func() time.Tim
 // Fetch serves from cache when fresh, otherwise asks the backend.
 func (p *CachingProxy) Fetch(key string) (string, error) {
 	p.mu.Lock()
-	if e, ok := p.cache[key]; ok && p.now().Before(e.expires) {
+	start := p.now()
+	if e, ok := p.cache[key]; ok && start.Before(e.expires) {
 		p.hits++
 		p.mu.Unlock()
 		return e.value, nil
 	}
 	p.misses++
+	invalidations := p.invalidations
 	p.mu.Unlock()
 
 	// Call the backend without holding the lock, otherwise one slow key
@@ -125,8 +130,13 @@ func (p *CachingProxy) Fetch(key string) (string, error) {
 		return "", err
 	}
 	p.mu.Lock()
-	p.cache[key] = cacheEntry{value: v, expires: p.now().Add(p.ttl)}
-	p.mu.Unlock()
+	defer p.mu.Unlock()
+	// The backend may have read v before a write that was followed by
+	// Invalidate; caching v now would bring the old value back for a whole TTL.
+	// The age counts from the start of the fetch: v may be that old already.
+	if p.invalidations == invalidations {
+		p.cache[key] = cacheEntry{value: v, expires: start.Add(p.ttl)}
+	}
 	return v, nil
 }
 
@@ -135,6 +145,7 @@ func (p *CachingProxy) Invalidate(key string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	delete(p.cache, key)
+	p.invalidations++
 }
 
 // Stats returns cache hits and misses since creation.

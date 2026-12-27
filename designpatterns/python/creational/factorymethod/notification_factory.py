@@ -52,10 +52,10 @@ class EmailNotifier(Notifier):
 
 
 class SmsNotifier(Notifier):
-    """Sends SMS. Messages longer than 160 characters are cut, as carriers do."""
+    """Sends SMS. Messages are cut at 160 characters, the size of one SMS."""
 
     channel = "sms"
-    #: Classic single-SMS length limit.
+    #: Length of one SMS. Real gateways split a longer text into several.
     MAX_LENGTH = 160
 
     def _format(self, to: str, message: str) -> str:

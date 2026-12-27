@@ -186,6 +186,9 @@ impl RetryPolicy {
     /// (2^64), and an overflow must mean "very large, so use the cap", not a
     /// wrapped-around tiny number or a panic.
     pub fn delay_for(&self, retry_index: u32) -> u64 {
+        if self.base_delay_ms == 0 {
+            return 0; // no pause wanted, however large the factor gets
+        }
         self.multiplier
             .checked_pow(retry_index)
             .and_then(|factor| self.base_delay_ms.checked_mul(factor))

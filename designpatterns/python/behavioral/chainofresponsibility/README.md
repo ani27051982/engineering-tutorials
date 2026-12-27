@@ -70,7 +70,8 @@ assert result.path == ("TeamLead", "Manager")
 - Forgetting the end of the chain: the last handler must reject explicitly
   instead of returning `None` or raising an unrelated error.
 - Validating in every handler (or in none): validate once at the entry point.
-- Building a cycle with `set_next`; the walk then never ends.
+- Building a cycle with `set_next`; a claim nobody approves then goes round until
+  a `RecursionError`.
 
 ## How to run
 

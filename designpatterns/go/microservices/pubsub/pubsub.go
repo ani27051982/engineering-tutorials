@@ -108,7 +108,7 @@ func validate(name string, allowWildcard bool) error {
 // Subscribe creates a subscription; only messages published from now on
 // reach it.
 func (b *Broker) Subscribe(name, pattern string) error {
-	if name == "" {
+	if strings.TrimSpace(name) == "" {
 		return fmt.Errorf("%w: blank subscription name", ErrInvalidArgument)
 	}
 	if err := validate(pattern, true); err != nil {

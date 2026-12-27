@@ -164,3 +164,16 @@ test_that("bug: redrive must reset the attempt count", {
   expect_equal(delivery$outcome, "retried")
   expect_equal(delivery$attempt, 1)
 })
+
+test_that("bug: categories() of a view that has no products yet failed instead of being empty", {
+  # sort(NULL, method = "radix") is an error, and names() of an empty list is NULL.
+  expect_equal(ProductListView$new()$categories(), character())
+})
+
+test_that("bug: saving an order id twice replaced the first order and announced it a second time", {
+  store <- OutboxStore$new()
+  store$save_order_with_event("o1", list(total = 500))
+  expect_error(store$save_order_with_event("o1", list(total = 1)), class = "duplicate_order_error")
+  expect_equal(store$get_order("o1"), list(total = 500))
+  expect_length(store$all_events(), 1)
+})

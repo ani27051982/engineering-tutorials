@@ -214,7 +214,7 @@ export class Order {
    * @param {string} token value returned by `snapshot()`
    */
   restore(token) {
-    const state = STATES[token];
+    const state = Object.hasOwn(STATES, token) ? STATES[token] : undefined;
     if (!state) {
       throw new RangeError(`unknown state: ${token}`);
     }

@@ -214,3 +214,30 @@ func TestRegressionFlagsMissingAttributeDoesNotMatchAnEmptyRule(t *testing.T) {
 		t.Fatalf("reason = %s", e.Reason)
 	}
 }
+
+// Bug: CompleteSwitch only looked at "a switch is reserved", which is already
+// true while the health check runs, so users could be sent to a version nobody
+// had verified.
+func TestRegressionCompleteSwitchDuringTheHealthCheckIsRefused(t *testing.T) {
+	ok := func(body string) apigateway.Handler {
+		return apigateway.HandlerFunc(func(apigateway.Request) (apigateway.Response, error) {
+			return apigateway.Response{Status: 200, Body: body}, nil
+		})
+	}
+	d := bluegreen.New("v1", ok("v1"), "")
+	var completeErr, abortErr error
+	_, _ = d.Deploy("v2", apigateway.HandlerFunc(func(apigateway.Request) (apigateway.Response, error) {
+		_, completeErr = d.CompleteSwitch() // another operator is too early
+		abortErr = d.AbortSwitch()
+		return apigateway.Response{Status: 503}, nil
+	}))
+	if _, err := d.BeginSwitch(); !errors.Is(err, bluegreen.ErrUnhealthy) {
+		t.Fatalf("BeginSwitch = %v, want ErrUnhealthy", err)
+	}
+	if completeErr == nil || abortErr == nil {
+		t.Fatalf("during the check: complete = %v, abort = %v, want errors", completeErr, abortErr)
+	}
+	if d.Live() != bluegreen.Blue || d.IsSwitching() {
+		t.Fatalf("live = %s, switching = %v; want blue, false", d.Live(), d.IsSwitching())
+	}
+}

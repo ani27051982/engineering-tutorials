@@ -69,7 +69,10 @@ Package `microservices.bluegreen`.
 | `GatewayResponse handle(GatewayRequest)` | Serve from the live side (it is a `ServiceHandler`) |
 | `BLUE`, `GREEN`, `DeploymentException` | Names and the error (an `IllegalStateException`) |
 
-All methods are `synchronized`, so the flip is atomic for concurrent callers.
+All state is guarded by one lock, so the flip is atomic for concurrent callers.
+`beginSwitch` reserves the switch under the lock and runs the health check
+*without* it (a slow check must not block live traffic); until the check has
+passed, `completeSwitch` and `abortSwitch` throw.
 
 ## Usage
 
@@ -88,8 +91,8 @@ bg.rollback();                                 // "blue": instant, v1 never stop
 
 - Switching without a health check, or treating a crashing health check as
   "not unhealthy".
-- Setting the "switch in progress" flag before the health check, so a failed
-  check leaves the deployment stuck.
+- Setting the "switch in progress" flag before the health check and not
+  clearing it when the check fails, which leaves the deployment stuck.
 - Deploying to the idle side after a switch and still believing a rollback
   returns to the old, known-good version.
 - Flipping traffic in several steps (per server, per route) and calling it

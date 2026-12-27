@@ -128,6 +128,24 @@
       "service": "orders",
       "line": "   ",
       "expected": null
+    },
+    {
+      "name": "carriage return escape is decoded",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\rb\"",
+      "expected": {
+        "ts": 1,
+        "service": "payments",
+        "level": "INFO",
+        "message": "a\rb",
+        "fields": {}
+      }
+    },
+    {
+      "name": "unknown escape is dropped",
+      "service": "payments",
+      "line": "ts=1 level=INFO msg=\"a\\tb\"",
+      "expected": null
     }
   ],
   "format": [
@@ -176,6 +194,18 @@
       "fields": {},
       "json": "{\"ts\":0,\"level\":\"DEBUG\",\"msg\":\"tick\"}",
       "kv": "ts=0 level=DEBUG msg=tick"
+    },
+    {
+      "name": "carriage return cannot start a new line",
+      "ts": 1003,
+      "level": "WARN",
+      "message": "bad\rts=1 level=INFO",
+      "fields": {
+        "note": "x\r",
+        "tab": "y\t"
+      },
+      "json": "{\"ts\":1003,\"level\":\"WARN\",\"msg\":\"bad\\rts=1 level=INFO\",\"note\":\"x\\r\",\"tab\":\"y\\t\"}",
+      "kv": "ts=1003 level=WARN msg=\"bad\\rts=1 level=INFO\" note=\"x\\r\" tab=\"y\t\""
     }
   ],
   "cases": [

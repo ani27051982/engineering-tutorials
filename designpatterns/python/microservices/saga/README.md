@@ -18,7 +18,7 @@ do:reserve_stock -> do:charge_card -> fail:ship
   assumed to have had no effect).
 - Completed steps are compensated in reverse order (`undo:<name>`).
 - Status: `COMPLETED`, `COMPENSATED`, or `COMPENSATION_FAILED` when a
-  compensation itself raised (logged as `undo_failed:<name>`; the remaining
+  compensation itself raised (logged as `undo-failed:<name>`; the remaining
   compensations still run). `run()` never raises.
 
 ## When to use
@@ -67,6 +67,13 @@ assert stock == {"book": 5}
 
 ## Common mistakes
 
+- Treating a timeout as a clean failure. A charge that timed out may have gone
+  through, and this saga would not refund it, because it takes a failed step as
+  one that had no effect. Ask the service what happened to that order id, or
+  make the compensation safe to run when the action never did and run it too.
+- Keeping the progress only in memory, as this small version does: if the
+  orchestrator crashes half-way, nobody runs the compensations. Real
+  orchestrators store each step before they run it and continue from there.
 - Compensating the failed step too (it never took effect).
 - Compensating in forward order.
 - Stopping at the first failed compensation, leaving the rest undone.

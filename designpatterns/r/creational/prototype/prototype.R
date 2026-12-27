@@ -181,7 +181,7 @@ if (sys.nframe() == 0L) local({
   show("base after editing copy: title / paragraphs in section 1",
        c(base$title, length(base$sections[[1]]$paragraphs)))
   show("owner in base / copy", c(get("owner", base$metadata), get("owner", copy$metadata)))
-  # Contrast: R6's own clone(deep = TRUE) does not descend into lists.
+  # Contrast: a plain clone() is shallow and shares the Section objects.
   shallow <- base$clone()
   show("base$clone() shares section objects?", identical(shallow$sections[[1]], base$sections[[1]]))
   registry <- PrototypeRegistry$new()

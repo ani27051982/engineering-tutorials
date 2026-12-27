@@ -46,6 +46,10 @@ SagaResult r = new SagaOrchestrator(List.of(
 ```
 
 ## Common mistakes
+- Treating a timeout as a clean failure. A charge that timed out may have gone
+  through, and this saga would not refund it, because it takes a failed step as
+  one that had no effect. Ask the service what happened to that order id, or
+  make the compensation safe to run when the action never did and run it too.
 - Compensating the step that failed (it never completed).
 - Compensating in forward order.
 - Non-idempotent compensations (a retried refund pays twice).

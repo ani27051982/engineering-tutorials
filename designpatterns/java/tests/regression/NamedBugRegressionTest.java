@@ -5,19 +5,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import behavioral.command.AppendCommand;
 import behavioral.command.Command;
 import behavioral.command.CommandHistory;
+import behavioral.command.TextEditor;
 import behavioral.observer.EventBus;
 import behavioral.observer.Subscriber;
 import creational.prototype.Document;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import microservices.apigateway.ApiGateway;
+import microservices.apigateway.GatewayRequest;
+import microservices.apigateway.GatewayResponse;
 import microservices.apigateway.Router;
 import microservices.circuitbreaker.CircuitBreaker;
 import microservices.circuitbreaker.CircuitOpenException;
+import microservices.circuitbreaker.CircuitState;
 import microservices.outbox.OrderRecord;
 import microservices.outbox.OrderStore;
 import microservices.outbox.StoreWriteException;
@@ -110,6 +117,50 @@ class NamedBugRegressionTest {
     }
 
     @Test
+    void failedUndoOrRedoKeepsTheCommandInTheHistory() {
+        // Bug: the command was popped before undo() ran, so when undo() threw it was gone and the
+        // next undo() reverted an older command on top of text that was still there.
+        AtomicBoolean broken = new AtomicBoolean();
+        TextEditor editor = new TextEditor();
+        CommandHistory history = new CommandHistory();
+        Command flaky = new Command() {
+            @Override
+            public void execute() {
+                failIf(broken.get());
+                editor.append("B");
+            }
+
+            @Override
+            public void undo() {
+                failIf(broken.get());
+                editor.deleteLast(1);
+            }
+        };
+        history.execute(new AppendCommand(editor, "A"));
+        history.execute(flaky);
+
+        broken.set(true);
+        assertThrows(IllegalStateException.class, history::undo);
+        assertFalse(history.canRedo());
+        broken.set(false);
+        assertTrue(history.undo());
+        assertEquals("A", editor.text());
+
+        broken.set(true);
+        assertThrows(IllegalStateException.class, history::redo);
+        assertTrue(history.canRedo());
+        broken.set(false);
+        assertTrue(history.redo());
+        assertEquals("AB", editor.text());
+    }
+
+    private static void failIf(boolean broken) {
+        if (broken) {
+            throw new IllegalStateException("disk full");
+        }
+    }
+
+    @Test
     void prototypeCopyMustNotShareNestedParagraphLists() {
         // Bug: copying the section list but not each Section shared the paragraph lists.
         Document original = new Document("t").addSection("s", "p1");
@@ -127,5 +178,72 @@ class NamedBugRegressionTest {
         assertThrows(StoreWriteException.class, () -> store.saveOrder(new OrderRecord("o1", "ann", 1)));
         assertTrue(store.findOrder("o1").isEmpty());
         assertEquals(0, store.outboxSize());
+    }
+
+    private static String down() {
+        throw new IllegalStateException("down");
+    }
+
+    @Test
+    void circuitIgnoresTheLateOutcomeOfACallFromAnEarlierState() {
+        // Bug: a slow call that started before the breaker opened closed it again when it returned.
+        CircuitBreaker cb = new CircuitBreaker(1, 100, () -> 0);
+        cb.call(() -> assertThrows(IllegalStateException.class, () -> cb.call(NamedBugRegressionTest::down)));
+        assertEquals(CircuitState.OPEN, cb.state());
+    }
+
+    @Test
+    void circuitLateFailureDoesNotRestartTheResetTimeout() {
+        // Bug: every late failure moved openedAt, so slow calls kept the breaker open.
+        AtomicLong now = new AtomicLong();
+        CircuitBreaker cb = new CircuitBreaker(1, 100, now::get);
+        assertThrows(IllegalStateException.class, () -> cb.call(() -> {
+            assertThrows(IllegalStateException.class, () -> cb.call(NamedBugRegressionTest::down)); // OPEN at 0
+            now.set(60);
+            return down();
+        }));
+        now.set(100);
+        assertEquals("ok", cb.call(() -> "ok"));
+    }
+
+    @Test
+    void circuitLetsOnlyOneTrialThroughWhileHalfOpen() {
+        // Bug: every caller that came during the trial reached the service that was just recovering.
+        AtomicLong now = new AtomicLong();
+        CircuitBreaker cb = new CircuitBreaker(1, 100, now::get);
+        assertThrows(IllegalStateException.class, () -> cb.call(NamedBugRegressionTest::down));
+        now.set(100);
+        assertEquals("trial", cb.call(() -> {
+            assertThrows(CircuitOpenException.class, () -> cb.call(() -> "second caller"));
+            return "trial";
+        }));
+        assertEquals(CircuitState.CLOSED, cb.state());
+    }
+
+    @Test
+    void circuitTrialThatEndsWithAnErrorReopensTheBreaker() {
+        // Bug: only RuntimeException was caught, so an Error left the breaker HALF_OPEN for good.
+        AtomicLong now = new AtomicLong();
+        CircuitBreaker cb = new CircuitBreaker(1, 100, now::get);
+        assertThrows(IllegalStateException.class, () -> cb.call(NamedBugRegressionTest::down));
+        now.set(100);
+        assertThrows(StackOverflowError.class, () -> cb.call(() -> {
+            throw new StackOverflowError();
+        }));
+        assertEquals(CircuitState.OPEN, cb.state());
+        now.set(200);
+        assertEquals("ok", cb.call(() -> "ok"));
+    }
+
+    @Test
+    void gatewayGivesARequestOneIdWhateverTheHeaderSpelling() {
+        // Bug: "x-request-id" was not recognised, so the service saw two ids; an empty id was kept.
+        ApiGateway gateway = new ApiGateway(new Router().addRoute("/", "any"))
+                .register("any", r -> GatewayResponse.of(200, r.headers().toString()));
+        GatewayResponse kept = gateway.handle(GatewayRequest.get("/").withHeader("x-request-id", "trace-1"));
+        assertEquals("{X-Request-Id=trace-1}", kept.body());
+        assertEquals("trace-1", kept.headers().get(ApiGateway.REQUEST_ID_HEADER));
+        GatewayResponse generated = gateway.handle(GatewayRequest.get("/").withHeader("X-Request-Id", ""));
+        assertEquals("{X-Request-Id=req-1}", generated.body());
     }
 }

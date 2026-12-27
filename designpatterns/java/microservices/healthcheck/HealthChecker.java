@@ -21,7 +21,9 @@ import java.util.function.Supplier;
  * <p>Checks can be expensive and probes are frequent, so each component's result is cached for
  * {@code ttlMillis} on the injected clock: reused while {@code now - checkedAt < ttlMillis}. A check
  * that throws is DOWN with the exception's message; it never breaks the endpoint. Behaviour matches
- * {@code healthcheck.json}. Public methods are {@code synchronized}.
+ * {@code healthcheck.json}. {@code register} and {@code readiness} are
+ * {@code synchronized}; {@code liveness} takes no lock, so it still answers while a readiness
+ * check hangs.
  *
  * @author Animesh Kumar Dubey
  */
@@ -95,7 +97,7 @@ public final class HealthChecker {
      *
      * @return UP/200 or DOWN/503, with no components
      */
-    public synchronized HealthReport liveness() {
+    public HealthReport liveness() {
         return run(livenessProbe).status() == HealthStatus.UP
                 ? new HealthReport(HealthStatus.UP, 200, Map.of())
                 : new HealthReport(HealthStatus.DOWN, 503, Map.of());

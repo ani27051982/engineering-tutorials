@@ -24,6 +24,9 @@ waiting on a dead service wastes threads, sockets or the user's time.
 - **Note:** while HALF_OPEN, only one trial may be in flight. With async code
   many calls can arrive at once; letting them all through would hit the
   recovering service with exactly the burst the breaker exists to prevent.
+  For the same reason a call that started before the last state change no
+  longer counts when it finishes: a slow old success must not close an open
+  breaker.
 
 ## API
 
@@ -43,6 +46,9 @@ const stock = await breaker.call(() => inventoryClient.get('A1'));
 
 ## Common mistakes
 
+- Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `call`.
 - Counting total failures instead of consecutive ones.
 - Forgetting to restart the timeout when a half-open trial fails.
 - Retrying `CircuitOpenError` inside a retry loop (use `shouldRetry`).

@@ -42,6 +42,9 @@ const body = await retry((attempt) => fetchInventory(), {
 
 ## Common mistakes
 
+- Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 - Sleeping after the last attempt (wasted time; regression test).
 - No cap on the delay.
 - Retrying non-idempotent writes without an idempotency key.

@@ -8,7 +8,8 @@ use std::cell::Cell;
 use designpatterns::microservices::bulkhead::{Admission, Bulkhead, BulkheadError};
 use designpatterns::microservices::fallback::{FallbackChain, FallbackSource};
 use designpatterns::microservices::healthcheck::{CheckResult, HealthChecker, HealthStatus};
-use designpatterns::microservices::ratelimiter::RateLimiter;
+use designpatterns::microservices::ratelimiter::{RateLimiter, MAX_LIMIT};
+use designpatterns::microservices::retry::RetryPolicy;
 use designpatterns::microservices::timeout::{
     Clock, Deadline, ManualClock, SimulatedDownstream, TimeoutError,
 };
@@ -162,4 +163,24 @@ fn healthcheck_cache_must_expire_at_exactly_the_ttl() {
     h.readiness();
     clock.set(100);
     assert_eq!(h.readiness().status, HealthStatus::Down);
+}
+
+/// Bug: `capacity * 1000` overflowed for a huge "unlimited" capacity: a panic
+/// in a debug build, a limiter that rejects everything in a release build.
+#[test]
+fn ratelimiter_rejects_limits_it_cannot_count() {
+    let clock = ManualClock::new(0);
+    assert!(RateLimiter::new(u64::MAX, 1, clock.clone()).is_err());
+    let mut limiter = RateLimiter::new(1, 1, clock).unwrap();
+    assert!(limiter.set_override("k", u64::MAX, 1).is_err());
+    limiter.set_override("k", MAX_LIMIT, MAX_LIMIT).unwrap();
+    assert_eq!(limiter.try_acquire("k").unwrap().remaining, MAX_LIMIT - 1);
+}
+
+/// Bug: `0 * 2^64` counted as an overflow, so a policy without a pause slept
+/// for `max_delay_ms` once enough attempts had failed.
+#[test]
+fn retry_without_a_base_delay_never_waits() {
+    let policy = RetryPolicy::new(100, 0, 2, 60_000).unwrap();
+    assert!((0..100).all(|i| policy.delay_for(i) == 0));
 }

@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from microservices.apicomposition import ApiComposer
-from microservices.backendforfrontend import CatalogService, MobileBff, Product
+from microservices.backendforfrontend import CatalogService, MobileBff, Product, WebBff
 from microservices.pubsub import PubSubBroker
 from microservices.servicediscovery import DiscoveryClient, ServiceRegistry, UnknownInstanceError
 from tests.helpers import FakeClock
@@ -80,3 +80,9 @@ def test_wildcard_does_not_match_extra_segments() -> None:
     broker.subscribe("s", "orders.*")
     broker.publish("orders.created.eu", "x")
     assert broker.poll("s", 10) == []
+
+
+def test_negative_related_limit_is_rejected() -> None:
+    """Bug: ``related[:-1]`` silently dropped the last related product instead of failing."""
+    with pytest.raises(ValueError):
+        WebBff(CatalogService([]), related_limit=-1)

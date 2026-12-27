@@ -107,11 +107,12 @@ OrderDetailsComposer <- R6::R6Class(
     #' @return list(order_id, user_name, items, total_cents, item_count,
     #'   recommendations, errors). `recommendations` is NULL when that optional
     #'   part failed (and `errors` names it); character(0) is a success.
-    #'   Errors with `composition_error` when the user or order call failed.
+    #'   Errors with `composition_error` when the user or order call failed or
+    #'   the order belongs to another user.
     get_order_details = function(user_id, order_id) {
       composer <- ApiComposer$new()
       composer$add_part("user", TRUE, function() private$users$get_user(user_id))
-      composer$add_part("order", TRUE, function() private$orders$get_order(order_id))
+      composer$add_part("order", TRUE, function() private$own_order(user_id, order_id))
       composer$add_part("recommendations", FALSE, function() private$recommendations$recommend(user_id))
       composed <- composer$compose()
       items <- composed$values$order$items
@@ -132,7 +133,18 @@ OrderDetailsComposer <- R6::R6Class(
       )
     }
   ),
-  private = list(users = NULL, orders = NULL, recommendations = NULL)
+  private = list(
+    users = NULL,
+    orders = NULL,
+    recommendations = NULL,
+    # Order ids can be guessed, so being signed in is not enough. The answer is
+    # the same as for an unknown order: it must not confirm that the id exists.
+    own_order = function(user_id, order_id) {
+      order <- private$orders$get_order(order_id)
+      if (!identical(order$user_id, user_id)) stop(sprintf("no order %s", order_id))
+      order
+    }
+  )
 )
 
 # ---- Demo: run this file as a script ---------------------------------------
@@ -170,7 +182,7 @@ if (sys.nframe() == 0L) local({
 
   cat("== API Composition ==\n")
   users <- list(get_user = function(id) if (id == "u-1") list(name = "Asha") else stop(sprintf("no user %s", id)))
-  orders <- list(get_order = function(id) list(items = list(
+  orders <- list(get_order = function(id) list(user_id = "u-1", items = list(
     list(sku = "pen", quantity = 3, unit_price_cents = 250),
     list(sku = "pad", quantity = 1, unit_price_cents = 900))))
   recs_up <- TRUE

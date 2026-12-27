@@ -57,8 +57,9 @@ assert checkout.total(1000, 10) == 9000
 
 ## Common mistakes
 
-- Using floats: `round(5997 * 0.9)` and friends drift by a cent; Python's
-  `round()` also rounds half to *even*, not half up.
+- Using floats: 30 % off 45 cents is 31.5, but `45 * 0.7` is
+  `31.499999999999996` and rounds down to 31. Python's `round()` also rounds
+  half to *even*, not half up.
 - Off-by-one on the threshold (`>` instead of `>=`); the fixture has a case
   exactly at the threshold.
 - Letting the context inspect the strategy's type (`if isinstance(s, Bulk)`),

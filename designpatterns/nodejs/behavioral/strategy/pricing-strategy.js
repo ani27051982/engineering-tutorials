@@ -5,8 +5,8 @@
  * it just asks the current strategy. New rules are new classes, not new
  * branches in a growing `switch`.
  *
- * Money is integer cents throughout. Floating-point cents (19.99 * 3) give
- * answers like 59.97000000000001, so never use them for money.
+ * Money is integer cents throughout. Floating-point maths gives
+ * answers like 45 * 0.7 = 31.499999999999996, so never use it for money.
  * Matches `fixtures/regression/strategy.json`.
  *
  * @module behavioral/strategy/pricing-strategy

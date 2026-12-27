@@ -13,10 +13,10 @@
 //! * `Arc` lets every caller keep a handle without holding the lock.
 //!
 //! `std::sync::OnceLock` is the more idiomatic way to write a lazy global in
-//! Rust, but a `OnceLock` can never be emptied again, so it would make the
-//! documented test-only [`AppConfig::reset_for_tests`] impossible. That is the
-//! first lesson of this module: **singletons fight testability**. Global state
-//! leaks between tests, hides dependencies (nothing in a function signature
+//! Rust, but a `OnceLock` in a `static` can never be emptied again (`take`
+//! needs `&mut`), so it would make the documented test-only
+//! [`AppConfig::reset_for_tests`] impossible. That is the first lesson of this
+//! module: **singletons fight testability**. Global state leaks between tests, hides dependencies (nothing in a function signature
 //! says it reads the config) and forces tests to run one at a time.
 //!
 //! The usual cure is to create the value once in `main` and pass `&AppConfig`
@@ -160,8 +160,8 @@ mod tests {
     #[test]
     fn creation_is_lazy_and_happens_once() {
         let _guard = serial();
-        AppConfig::reset_for_tests();
         let before = AppConfig::creation_count();
+        AppConfig::reset_for_tests();
         // Nothing was built by the reset itself.
         assert_eq!(AppConfig::creation_count(), before);
         let _ = AppConfig::global();

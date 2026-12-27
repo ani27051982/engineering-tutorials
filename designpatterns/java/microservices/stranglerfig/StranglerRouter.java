@@ -144,7 +144,7 @@ public final class StranglerRouter implements ServiceHandler {
             modernText = fromModern.status() + ":" + fromModern.body();
             same = fromModern.status() == fromLegacy.status() && fromModern.body().equals(fromLegacy.body());
         } catch (RuntimeException e) {
-            // A broken shadow must never affect the user.
+            // A crashing shadow must not fail the user.
             modernText = "error";
             same = false;
         }

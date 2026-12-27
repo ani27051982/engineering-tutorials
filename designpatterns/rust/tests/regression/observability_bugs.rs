@@ -144,3 +144,31 @@ fn regression_downstream_request_carries_the_same_id() {
     orders(&Request::new("GET", "/").with_header(cid::CORRELATION_HEADER, "abc"));
     assert_eq!(*seen.borrow(), vec!["abc".to_string()]);
 }
+
+/// Bug: only `\n` was escaped, so a bare CR in the message reached the log as
+/// it was and forged a key=value line.
+#[test]
+fn regression_carriage_return_cannot_forge_a_key_value_line() {
+    let lines = Rc::new(RefCell::new(Vec::<String>::new()));
+    let sink: cid::Sink = {
+        let lines = Rc::clone(&lines);
+        Rc::new(move |_: &str, line: &str| lines.borrow_mut().push(line.to_string()))
+    };
+    let handler = CorrelationMiddleware::new(
+        "gw",
+        cid::sequential_ids("gw-"),
+        Rc::new(|| 0),
+        sink,
+        cid::LogFormat::Kv,
+    )
+    .wrap(|_, ctx| {
+        let fields = BTreeMap::from([("path".to_string(), "/a\r".to_string())]);
+        ctx.log("INFO", "ok\rts=1", &fields).unwrap();
+        Response::new(200, "")
+    });
+    handler(&Request::new("GET", "/"));
+    assert_eq!(
+        *lines.borrow(),
+        [r#"ts=0 level=INFO msg="ok\rts=1" correlation_id=gw-1 path="/a\r""#]
+    );
+}

@@ -110,7 +110,7 @@ class StranglerRouter:
             modern = self._modern(request)
             modern_text = f"{modern.status}:{modern.body}"
             same = (modern.status, modern.body) == (legacy.status, legacy.body)
-        except Exception:  # noqa: BLE001 - a broken shadow must never affect the user
+        except Exception:  # noqa: BLE001 - a crashing shadow must not fail the user
             modern_text, same = "error", False
         if not same:
             self._mismatches.append(

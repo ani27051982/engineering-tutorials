@@ -48,6 +48,14 @@ class HttpRequestTest {
     }
 
     @Test
+    void queryGoesAfterAnExistingQueryAndBeforeTheFragment() {
+        HttpRequest.Builder b = HttpRequest.builder().queryParam("page", "2");
+        assertEquals("https://x.test/?a=1&page=2", b.url("https://x.test/?a=1").build().fullUrl());
+        assertEquals("https://x.test/doc?page=2#top", b.url("https://x.test/doc#top").build().fullUrl());
+        assertEquals("https://x.test/doc?page=2#a?b", b.url("https://x.test/doc#a?b").build().fullUrl());
+    }
+
+    @Test
     void missingUrlFailsOnBuild() {
         assertThrows(IllegalStateException.class, () -> HttpRequest.builder().build());
         assertThrows(IllegalStateException.class, () -> HttpRequest.builder().url(" ").build());

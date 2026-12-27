@@ -8,7 +8,7 @@ header (``00-<32 hex trace id>-<16 hex span id>-<2 hex flags>``).
 
 Finished spans are exported to a :class:`SpanCollector`. :func:`build_trace`
 puts one trace back together as a tree, with durations and the critical path
-(the chain of calls that decided how long the request took).
+(the chain of calls that finished last).
 
 Time comes from an injected clock (integer milliseconds) and ids from an
 injected :class:`IdGenerator`, so every test is deterministic. Behaviour
@@ -315,8 +315,9 @@ class TraceTree:
     def critical_path(self) -> list[TraceNode]:
         """From the first root, follow the child that finished last until a leaf.
 
-        The parent could not finish before that child did, so this chain is
-        where shaving time would shorten the request. Ties keep the earlier child.
+        Of children that ran at the same time, that is the one the parent waited
+        for. Children that ran one after another all took their share, and this
+        simple path names only the last. Ties keep the earlier child.
         """
         path = [self._roots[0]]
         while path[-1].children:

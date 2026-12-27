@@ -15,16 +15,22 @@ package ratelimiter
 import (
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"time"
 )
 
 const milliPerToken = 1000
 
+// MaxLimit is the largest capacity or refill rate whose milli-tokens still fit
+// in an int64.
+const MaxLimit = math.MaxInt64 / milliPerToken
+
 // Sentinel errors.
 var (
-	// ErrInvalidLimits is returned for a capacity or refill rate below 1.
-	ErrInvalidLimits = errors.New("ratelimiter: capacity and refill rate must be >= 1")
+	// ErrInvalidLimits is returned for a capacity or refill rate below 1 or
+	// above MaxLimit.
+	ErrInvalidLimits = errors.New("ratelimiter: capacity and refill rate must be from 1 to MaxLimit")
 	// ErrEmptyKey is returned for an empty API key.
 	ErrEmptyKey = errors.New("ratelimiter: empty api key")
 )
@@ -41,6 +47,10 @@ type Decision struct {
 }
 
 type limits struct{ capacity, refillPerSecond int64 }
+
+func validLimits(capacity, refillPerSecond int64) bool {
+	return min(capacity, refillPerSecond) >= 1 && max(capacity, refillPerSecond) <= MaxLimit
+}
 
 type bucket struct {
 	milliTokens int64
@@ -61,7 +71,7 @@ type Limiter struct {
 // New returns a limiter whose default bucket holds capacity tokens and
 // refills refillPerSecond tokens per second. now is the clock.
 func New(capacity, refillPerSecond int64, now func() time.Time) (*Limiter, error) {
-	if capacity < 1 || refillPerSecond < 1 || now == nil {
+	if !validLimits(capacity, refillPerSecond) || now == nil {
 		return nil, fmt.Errorf("%w: capacity=%d refill=%d", ErrInvalidLimits, capacity, refillPerSecond)
 	}
 	return &Limiter{now: now, defaults: limits{capacity, refillPerSecond},
@@ -109,7 +119,7 @@ func (l *Limiter) SetOverride(key string, capacity, refillPerSecond int64) error
 	if key == "" {
 		return ErrEmptyKey
 	}
-	if capacity < 1 || refillPerSecond < 1 {
+	if !validLimits(capacity, refillPerSecond) {
 		return fmt.Errorf("%w: capacity=%d refill=%d", ErrInvalidLimits, capacity, refillPerSecond)
 	}
 	l.mu.Lock()
@@ -143,12 +153,14 @@ func (l *Limiter) refilled(key string) *bucket {
 	if elapsed > 0 {
 		needed := capMilli - b.milliTokens
 		// Compare before multiplying so a long idle period cannot overflow.
-		if elapsed >= (needed+lim.refillPerSecond-1)/lim.refillPerSecond {
+		if elapsed > (needed-1)/lim.refillPerSecond {
 			b.milliTokens = capMilli
 		} else {
 			b.milliTokens += elapsed * lim.refillPerSecond
 		}
-		b.lastRefill = now
+		// Move on by the milliseconds just counted, not to now: the rest of
+		// the current millisecond belongs to the next refill.
+		b.lastRefill = b.lastRefill.Add(time.Duration(elapsed) * time.Millisecond)
 	}
 	return b
 }

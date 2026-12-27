@@ -118,6 +118,13 @@
         "recommendations": [],
         "errors": []
       }
+    },
+    {
+      "name": "another user's order fails like an unknown order",
+      "user_id": "u-1",
+      "order_id": "o-2",
+      "failing": [],
+      "expected": "error"
     }
   ]
 }

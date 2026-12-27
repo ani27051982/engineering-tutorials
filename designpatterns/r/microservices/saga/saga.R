@@ -7,7 +7,7 @@
 # "undo:<step>". The failing step itself is not compensated: it never
 # completed, so there is nothing to undo.
 #
-# Compensation failures are recorded as "undo_failed:<step>" and the
+# Compensation failures are recorded as "undo-failed:<step>" and the
 # orchestrator keeps compensating the remaining steps; the saga then ends in
 # status COMPENSATION_FAILED, which in a real system pages a human.
 #
@@ -75,7 +75,7 @@ SagaOrchestrator <- R6::R6Class(
           if (is.null(undo_err)) {
             log <- c(log, paste0("undo:", prev$name))
           } else {
-            log <- c(log, paste0("undo_failed:", prev$name))
+            log <- c(log, paste0("undo-failed:", prev$name))
             status <- "COMPENSATION_FAILED"
           }
         }

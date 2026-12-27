@@ -73,7 +73,7 @@ forest.MemoryEstimate().Saved   // 4987
 ## Common mistakes
 
 * Creating `&TreeType{...}` outside the factory: nothing is shared any more
-  (here impossible, since the fields are unexported).
+  (here only an empty one is possible, since the fields are unexported).
 * Exported, mutable fields on the flyweight: recolouring one oak recolours
   them all.
 * A key built with `name + color + texture`, which merges different types; or

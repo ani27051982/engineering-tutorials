@@ -46,7 +46,7 @@ export class CircuitBreaker {
   #state = CircuitState.CLOSED;
   #failures = 0;
   #openedAt = 0;
-  #trialInFlight = false;
+  #period = 0;
   #threshold;
   #timeoutMs;
   #now;
@@ -86,6 +86,9 @@ export class CircuitBreaker {
    * burst of concurrent requests would all hit the recovering service at
    * once, which is exactly what the breaker exists to prevent.
    *
+   * A call that started before the last state change no longer counts when
+   * it finishes: a slow old success must not close an open breaker.
+   *
    * @template T
    * @param {() => T | Promise<T>} operation the protected call
    * @returns {Promise<T>} its result
@@ -93,58 +96,52 @@ export class CircuitBreaker {
    * @throws {unknown} whatever `operation` throws (after it is counted)
    */
   async call(operation) {
-    this.#beforeCall();
-    const isTrial = this.#state === CircuitState.HALF_OPEN;
-    if (isTrial) {
-      this.#trialInFlight = true;
-    }
+    const period = this.#beforeCall();
     try {
       const result = await operation();
-      this.#onSuccess();
+      this.#onSuccess(period);
       return result;
     } catch (err) {
-      this.#onFailure();
+      this.#onFailure(period);
       throw err;
-    } finally {
-      if (isTrial) {
-        this.#trialInFlight = false;
-      }
     }
   }
 
-  /** Decides whether a call may proceed; throws when it may not. */
+  /** Lets a call through and returns the current period; throws when it may not run. */
   #beforeCall() {
+    if (this.#state === CircuitState.HALF_OPEN) {
+      throw new CircuitOpenError(0); // the trial is still running
+    }
     if (this.#state === CircuitState.OPEN) {
       const elapsed = this.#now() - this.#openedAt;
       if (elapsed < this.#timeoutMs) {
         throw new CircuitOpenError(this.#timeoutMs - elapsed);
       }
-      this.#state = CircuitState.HALF_OPEN;
+      this.#enter(CircuitState.HALF_OPEN); // this call is the trial
     }
-    if (this.#state === CircuitState.HALF_OPEN && this.#trialInFlight) {
-      throw new CircuitOpenError(0);
-    }
+    return this.#period;
   }
 
-  #onSuccess() {
+  #onSuccess(period) {
+    if (period !== this.#period) return; // started before the breaker changed state: old news
     this.#failures = 0;
-    this.#state = CircuitState.CLOSED;
+    if (this.#state === CircuitState.HALF_OPEN) this.#enter(CircuitState.CLOSED);
   }
 
-  #onFailure() {
-    if (this.#state === CircuitState.HALF_OPEN) {
-      this.#trip();
-      return;
+  #onFailure(period) {
+    if (period !== this.#period) return;
+    if (this.#state === CircuitState.CLOSED) {
+      this.#failures += 1;
+      if (this.#failures < this.#threshold) return;
     }
-    this.#failures += 1;
-    if (this.#failures >= this.#threshold) {
-      this.#trip();
-    }
-  }
-
-  #trip() {
-    this.#state = CircuitState.OPEN;
+    // Threshold reached, or the trial failed: OPEN with a fresh timeout.
+    this.#enter(CircuitState.OPEN);
     this.#openedAt = this.#now();
+  }
+
+  #enter(state) {
+    this.#state = state;
+    this.#period += 1; // outcomes of calls let through in an earlier period no longer count
   }
 }
 

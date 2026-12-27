@@ -208,7 +208,7 @@ fn json_string(text: &str) -> String {
 }
 
 fn kv_value(text: &str) -> String {
-    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n']) {
+    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n', '\r', '\t']) {
         return text.to_string();
     }
     format!(
@@ -216,6 +216,7 @@ fn kv_value(text: &str) -> String {
         text.replace('\\', "\\\\")
             .replace('"', "\\\"")
             .replace('\n', "\\n")
+            .replace('\r', "\\r")
     )
 }
 

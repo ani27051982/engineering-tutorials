@@ -22,6 +22,7 @@ import (
 	"sync"
 
 	"tutorials/designpatterns/microservices/apigateway"
+	"tutorials/designpatterns/microservices/correlationid"
 )
 
 // AuthorizationHeader carries the platform credential.
@@ -95,7 +96,7 @@ func (s *Sidecar) Handle(req apigateway.Request) (apigateway.Response, error) {
 	// Read the config once so one request never sees half of a reconfigure.
 	config := s.config
 	id := lookup(req.Headers, apigateway.RequestIDHeader)
-	if id == "" {
+	if !correlationid.IsValidCorrelationID(id) {
 		id = s.nextID()
 	}
 	s.mu.Unlock()
@@ -135,7 +136,7 @@ func (s *Sidecar) Handle(req apigateway.Request) (apigateway.Response, error) {
 	if resp.Status >= 500 {
 		m.Errors++
 	}
-	s.log = append(s.log, fmt.Sprintf("%s %s -> %d attempts=%d", id, route, resp.Status, attempts))
+	s.log = append(s.log, fmt.Sprintf("%s %s %s -> %d attempts=%d", id, logSafe(method), logSafe(req.Path), resp.Status, attempts))
 	s.mu.Unlock()
 
 	out := apigateway.Response{Status: resp.Status, Body: resp.Body, Headers: without(resp.Headers, apigateway.RequestIDHeader)}
@@ -174,6 +175,21 @@ func (s *Sidecar) Log() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]string(nil), s.log...)
+}
+
+// logSafe writes spaces and control characters as %XX. The caller chooses the
+// path; written raw, "/x\nreq-9 GET /admin -> 200" would add a line to the log
+// that no request ever made.
+func logSafe(text string) string {
+	var b strings.Builder
+	for _, r := range text {
+		if r <= ' ' || r == 0x7f {
+			fmt.Fprintf(&b, "%%%02X", r)
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // lookup finds a header case-insensitively: a client may send "x-request-id".

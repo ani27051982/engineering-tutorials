@@ -36,7 +36,7 @@ OPEN      --call at/after timeout---------> HALF_OPEN trial call
 HALF_OPEN --success-----------------------> CLOSED
 HALF_OPEN --failure-----------------------> OPEN      (openedAt = now, fresh timeout)
 ```
-Failures are consecutive. The OPEN to HALF_OPEN move happens lazily on the next call, so `state()` reports OPEN until someone calls. The action runs outside the lock; concurrent half-open trials are not limited in this simple version.
+Failures are consecutive. The OPEN to HALF_OPEN move happens lazily on the next call, so `state()` reports OPEN until someone calls. The action runs outside the lock. While the half-open trial runs, other callers are rejected, so a recovering service gets one request and not a stampede. A call that started before the last state change no longer counts when it finishes: a slow old success must not close an open breaker.
 
 ## API
 | Member | Meaning |
@@ -56,6 +56,9 @@ try {
 ```
 
 ## Common mistakes
+- Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `call`.
 - Not resetting `openedAt` when the half-open trial fails (the next call goes straight through again).
 - Counting total instead of consecutive failures.
 - Retrying `CircuitOpenException` (pointless and noisy).

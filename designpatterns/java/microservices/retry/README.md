@@ -47,6 +47,9 @@ String body = retry.execute(() -> client.get("/stock/A1"));
 ```
 
 ## Common mistakes
+- Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 - Retrying non-idempotent operations such as "charge card" without an idempotency key.
 - Sleeping after the final attempt.
 - `Math.pow` overflow for large attempt counts; unbounded delays without a cap.

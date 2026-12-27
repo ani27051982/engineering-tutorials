@@ -12,6 +12,7 @@ package regression
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"tutorials/designpatterns/behavioral/interpreter"
@@ -85,6 +86,45 @@ func TestRegressionDivisionTruncatesTowardZeroNotFloor(t *testing.T) {
 	for src, want := range map[string]int64{"-7 / 2": -3, "7 / -2": -3, "-7 / -2": 3} {
 		if v, err := interpreter.Evaluate(src, nil); err != nil || v != want {
 			t.Fatalf("%s = %d (%v), want %d", src, v, err, want)
+		}
+	}
+}
+
+// Parser and tree recurse: 4 million "(" ended the whole process with
+// "goroutine stack exceeds 1000000000-byte limit", which recover cannot catch.
+func TestRegressionHugeInputIsASyntaxError(t *testing.T) {
+	for name, src := range map[string]string{
+		"parentheses": strings.Repeat("(", 100_000) + "1" + strings.Repeat(")", 100_000),
+		"minus signs": strings.Repeat("-", 100_000) + "1",
+		"long sum":    "1" + strings.Repeat("+1", 100_000),
+	} {
+		if _, err := interpreter.Evaluate(src, nil); !errors.Is(err, interpreter.ErrSyntax) {
+			t.Errorf("%s: err = %v, want ErrSyntax", name, err)
+		}
+	}
+}
+
+func TestInterpreterLimitsAreInclusive(t *testing.T) {
+	ok := map[string]int64{
+		strings.Repeat("(", 100) + "1" + strings.Repeat(")", 100): 1,
+		strings.Repeat("-", 100) + "1":                            1,
+		"1" + strings.Repeat("+1", 499):                           500, // 999 tokens
+		"(1)" + strings.Repeat("+(1)", 149):                       150, // closed groups do not add up
+		strings.Repeat("0", 20) + "1":                             1,   // leading zeros do not count
+	}
+	for src, want := range ok {
+		if v, err := interpreter.Evaluate(src, nil); err != nil || v != want {
+			t.Errorf("%.20s... = %d (%v), want %d", src, v, err, want)
+		}
+	}
+	for _, src := range []string{
+		strings.Repeat("(", 101) + "1" + strings.Repeat(")", 101),
+		strings.Repeat("-", 101) + "1",
+		strings.Repeat("-", 50) + strings.Repeat("(", 51) + "1" + strings.Repeat(")", 51),
+		"1" + strings.Repeat("+1", 500), // 1001 tokens
+	} {
+		if _, err := interpreter.Parse(src); !errors.Is(err, interpreter.ErrSyntax) {
+			t.Errorf("%.20s...: err = %v, want ErrSyntax", src, err)
 		}
 	}
 }

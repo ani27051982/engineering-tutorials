@@ -31,6 +31,12 @@
 /** Largest number literal: 2^53 - 1. */
 export const MAX_LITERAL = Number.MAX_SAFE_INTEGER;
 
+/** Most tokens one expression may have; every operator adds a level to the tree. */
+export const MAX_TOKENS = 1000;
+
+/** Deepest nesting of parentheses and unary minus, counted together. */
+export const MAX_NESTING = 100;
+
 /** Token kinds. */
 export const TokenKind = Object.freeze({ NUMBER: 'number', IDENTIFIER: 'identifier', OPERATOR: 'operator' });
 
@@ -306,6 +312,7 @@ const BINARY = new Map([['+', Add], ['-', Subtract], ['*', Multiply], ['/', Divi
 export class Parser {
   #tokens;
   #pos = 0;
+  #nesting = 0;
 
   /** @param {string} source tokenized immediately; parse with {@link Parser#parse} */
   constructor(source) {
@@ -316,9 +323,13 @@ export class Parser {
    * Parses the whole input.
    * @returns {Expression}
    * @throws {ExpressionSyntaxError} for empty input, a stray or missing token,
-   *   or tokens left over after a complete expression
+   *   tokens left over after a complete expression, more than MAX_TOKENS
+   *   tokens or nesting deeper than MAX_NESTING
    */
   parse() {
+    // Parser and tree are recursive: without limits a long or deeply nested
+    // input exceeds the call stack instead of being a syntax error.
+    if (this.#tokens.length > MAX_TOKENS) throw new ExpressionSyntaxError(`more than ${MAX_TOKENS} tokens`);
     const tree = this.#expression();
     if (this.#pos < this.#tokens.length) {
       throw new ExpressionSyntaxError(`unexpected '${this.#tokens[this.#pos].text}' after the expression`);
@@ -329,6 +340,11 @@ export class Parser {
   #peekOperator(symbols) {
     const token = this.#tokens[this.#pos];
     return token && token.kind === TokenKind.OPERATOR && symbols.includes(token.text) ? token.text : null;
+  }
+
+  #enter() {
+    this.#nesting += 1;
+    if (this.#nesting > MAX_NESTING) throw new ExpressionSyntaxError(`nested deeper than ${MAX_NESTING} levels`);
   }
 
   #expression() {
@@ -353,7 +369,10 @@ export class Parser {
   #unary() {
     if (this.#peekOperator('-') !== null) {
       this.#pos += 1;
-      return new Negate(this.#unary());
+      this.#enter();
+      const operand = this.#unary();
+      this.#nesting -= 1;
+      return new Negate(operand);
     }
     return this.#primary();
   }
@@ -365,9 +384,11 @@ export class Parser {
     if (token.kind === TokenKind.NUMBER) return new NumberLiteral(Number(token.text));
     if (token.kind === TokenKind.IDENTIFIER) return new Variable(token.text);
     if (token.text === '(') {
+      this.#enter();
       const inner = this.#expression();
       if (this.#peekOperator(')') === null) throw new ExpressionSyntaxError("expected ')'");
       this.#pos += 1;
+      this.#nesting -= 1;
       return inner;
     }
     throw new ExpressionSyntaxError(`unexpected '${token.text}'`);

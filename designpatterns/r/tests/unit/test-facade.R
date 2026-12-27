@@ -56,3 +56,31 @@ test_that("subsystems work on their own too", {
   pay <- PaymentGateway$new()
   expect_error(pay$refund("nope"), "unknown payment")
 })
+
+test_that("a blank or missing address is a shipping failure and is rolled back", {
+  for (address in list("   ", NA_character_, NULL)) {
+    w <- make_world()
+    res <- w$facade$place_order("alice", "BOOK", 1, 1500, address)
+    expect_equal(res$reason, "shipping_failed")
+    expect_true(w$pay$payment("pay-1")$refunded)
+    expect_equal(w$inv$available("BOOK"), 5L)
+  }
+})
+
+test_that("an unexpected subsystem error is rolled back and raised again", {
+  w <- make_world()
+  TimingOut <- R6::R6Class("TimingOut", inherit = ShippingService, public = list(
+    ship = function(order_id, address) stop("carrier did not answer")
+  ))
+  facade <- OrderFacade$new(w$inv, w$pay, TimingOut$new())
+  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "carrier did not answer")
+  expect_true(w$pay$payment("pay-1")$refunded)
+  expect_equal(w$inv$available("BOOK"), 5L)
+
+  Broken <- R6::R6Class("Broken", inherit = PaymentGateway, public = list(
+    charge = function(customer, amount_cents) stop("connection lost")
+  ))
+  facade <- OrderFacade$new(w$inv, Broken$new(), w$ship)
+  expect_error(facade$place_order("alice", "BOOK", 1, 1500, "addr"), "connection lost")
+  expect_equal(w$inv$available("BOOK"), 5L)
+})

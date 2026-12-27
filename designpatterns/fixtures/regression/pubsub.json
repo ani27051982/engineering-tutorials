@@ -387,6 +387,11 @@
           "publish",
           "",
           "y"
+        ],
+        [
+          "subscribe",
+          " ",
+          "orders.created"
         ]
       ],
       "expected": [
@@ -404,6 +409,7 @@
         true,
         false,
         false,
+        "error",
         "error",
         "error",
         "error",

@@ -65,6 +65,7 @@ type Breaker struct {
 	state    State
 	failures int       // consecutive failures while CLOSED
 	openedAt time.Time // when the breaker last opened
+	period   int       // counts state changes; see enter
 }
 
 // New returns a CLOSED breaker that opens after threshold consecutive
@@ -91,39 +92,51 @@ func (b *Breaker) State() State {
 //
 // fn runs without the lock held, so a slow call does not block State() or
 // other callers. While a half-open trial is in flight, other callers are
-// rejected: only one request should probe a recovering service.
-func (b *Breaker) Call(fn func() error) error {
-	if err := b.before(); err != nil {
+// rejected: only one request should probe a recovering service. A call that
+// started before the last state change no longer counts when it finishes: a
+// slow old success must not close an open breaker. A panic in fn counts as a
+// failure and carries on up.
+func (b *Breaker) Call(fn func() error) (err error) {
+	period, err := b.before()
+	if err != nil {
 		return err
 	}
-	err := fn()
-	b.after(err)
+	ok := false // stays false when fn panics: a trial must always end
+	defer func() { b.after(period, ok) }()
+	err = fn()
+	ok = err == nil
 	return err
 }
 
-// before decides whether a call may proceed.
-func (b *Breaker) before() error {
+// before lets a call through and returns the current period, or ErrOpen.
+func (b *Breaker) before() (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	switch b.state {
 	case Open:
 		if b.now().Sub(b.openedAt) < b.resetTimeout {
-			return ErrOpen
+			return 0, ErrOpen
 		}
-		b.state = HalfOpen // this caller becomes the trial
+		b.enter(HalfOpen) // this caller becomes the trial
 	case HalfOpen:
-		return ErrOpen // a trial is already running
+		return 0, ErrOpen // a trial is already running
 	}
-	return nil
+	return b.period, nil
 }
 
-// after records the result of a permitted call.
-func (b *Breaker) after(err error) {
+// after records the outcome of a permitted call, unless the breaker changed
+// state since the call started.
+func (b *Breaker) after(period int, ok bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if err == nil {
+	if period != b.period {
+		return
+	}
+	if ok {
 		b.failures = 0
-		b.state = Closed
+		if b.state == HalfOpen {
+			b.enter(Closed)
+		}
 		return
 	}
 	if b.state == HalfOpen {
@@ -136,10 +149,17 @@ func (b *Breaker) after(err error) {
 	}
 }
 
+// enter changes the state and starts a new period, so that outcomes of calls
+// let through in an earlier period no longer count.
+func (b *Breaker) enter(s State) {
+	b.state = s
+	b.period++
+}
+
 // trip opens the breaker now. The timeout is measured from this moment,
 // so a failed trial waits a full resetTimeout before the next one.
 func (b *Breaker) trip() {
-	b.state = Open
+	b.enter(Open)
 	b.openedAt = b.now()
 	b.failures = 0
 }

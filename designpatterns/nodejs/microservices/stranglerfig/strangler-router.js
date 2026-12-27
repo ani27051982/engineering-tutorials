@@ -148,7 +148,7 @@ export class StranglerRouter {
       modernText = `${modern.status}:${modern.body}`;
       same = modern.status === legacy.status && modern.body === legacy.body;
     } catch {
-      // A broken shadow must never affect the user.
+      // A crashing shadow must not fail the user.
       modernText = 'error';
       same = false;
     }

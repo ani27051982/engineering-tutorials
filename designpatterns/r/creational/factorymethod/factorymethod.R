@@ -21,10 +21,10 @@ Notifier <- R6::R6Class(
     #' @param message Message body (string).
     #' @return A string such as `"[EMAIL] to=alice@example.com: Hi"`.
     send = function(to, message) {
-      if (!is.character(to) || length(to) != 1 || !nzchar(to)) {
+      if (!is.character(to) || length(to) != 1 || is.na(to) || !nzchar(to)) {
         stop(errorCondition("recipient must be a non-empty string", class = "invalid_recipient_error"))
       }
-      if (!is.character(message) || length(message) != 1) {
+      if (!is.character(message) || length(message) != 1 || is.na(message)) {
         stop("message must be a single string")
       }
       private$format_message(to, message)

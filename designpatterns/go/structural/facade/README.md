@@ -26,8 +26,8 @@ func NewPayment() *Payment       // Deposit, Balance, Charge -> "tx-N", Refund
 func NewShipping() *Shipping     // Ship -> "ship-N", Cancel, ActiveShipments
 func NewOrderFacade(inv *Inventory, pay *Payment, ship *Shipping) *OrderFacade
 func (f *OrderFacade) PlaceOrder(customer, sku string, qty int, address string) (Receipt, error)
-// errors: ErrUnknownSKU, ErrInvalidQuantity, ErrOutOfStock, ErrInsufficientFunds,
-//         ErrInvalidAddress, ErrUnknownTransaction, ErrAlreadyRefunded, ErrUnknownShipment
+// errors: ErrUnknownSKU, ErrInvalidQuantity, ErrOutOfStock, ErrInvalidAmount,
+//         ErrInsufficientFunds, ErrInvalidAddress, ErrUnknownTransaction, ErrAlreadyRefunded, ErrUnknownShipment
 ```
 
 ## Usage

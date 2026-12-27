@@ -4,7 +4,7 @@
 // Author: Animesh Kumar Dubey
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RouteTable } from '../../microservices/apigateway/api-gateway.js';
+import { ApiGateway, RouteTable } from '../../microservices/apigateway/api-gateway.js';
 import { CachingProxy, SlowDataService } from '../../structural/proxy/data-proxy.js';
 import { EventBus, RecordingSubscriber } from '../../behavioral/observer/event-bus.js';
 import { CircuitBreaker, CircuitOpenError } from '../../microservices/circuitbreaker/circuit-breaker.js';
@@ -12,6 +12,8 @@ import { RetryPolicy } from '../../microservices/retry/retry.js';
 import { HttpRequestBuilder } from '../../creational/builder/http-request-builder.js';
 import { Document } from '../../creational/prototype/document-prototype.js';
 import { TextEditor, DeleteCommand, CommandHistory, AppendCommand } from '../../behavioral/command/text-editor.js';
+import { Order } from '../../behavioral/state/order-state.js';
+import { makeBeverage, UnknownMenuItemError } from '../../structural/decorator/coffee.js';
 import { OrderStore } from '../../microservices/outbox/outbox.js';
 
 test('bug: plain startsWith routed "/usersx" to the "/users" service', () => {
@@ -103,6 +105,49 @@ test('bug: undo of an over-long delete restored count characters instead of what
   assert.equal(editor.text, 'ab');
 });
 
+test('bug: a command whose undo or redo threw was dropped from the history', () => {
+  const editor = new TextEditor();
+  const history = new CommandHistory();
+  let broken = false;
+  const failIfBroken = () => {
+    if (broken) throw new Error('disk full');
+  };
+  const flaky = {
+    execute() {
+      failIfBroken();
+      editor.append('B');
+    },
+    undo() {
+      failIfBroken();
+      editor.deleteLast(1);
+    },
+  };
+  history.execute(new AppendCommand(editor, 'A'));
+  history.execute(flaky);
+
+  broken = true;
+  assert.throws(() => history.undo(), /disk full/);
+  assert.equal(history.canRedo, false);
+  broken = false;
+  history.undo();
+  assert.equal(editor.text, 'A');
+
+  broken = true;
+  assert.throws(() => history.redo(), /disk full/);
+  assert.equal(history.canRedo, true);
+  broken = false;
+  history.redo();
+  assert.equal(editor.text, 'AB');
+});
+
+test('bug: "constructor" was found on Object.prototype and accepted as a menu item or a state', () => {
+  assert.throws(() => makeBeverage('constructor'), UnknownMenuItemError);
+  assert.throws(() => makeBeverage('espresso', ['toString']), UnknownMenuItemError);
+  const order = new Order('o1');
+  assert.throws(() => order.restore('constructor'), RangeError);
+  assert.equal(order.state, 'NEW');
+});
+
 test('bug: failed outbox transaction left the order saved without its event', () => {
   const store = new OrderStore({
     faultInjector: (op) => {
@@ -111,4 +156,49 @@ test('bug: failed outbox transaction left the order saved without its event', ()
   });
   assert.throws(() => store.placeOrder({ id: 'o1', customerId: 'c', totalCents: 1 }));
   assert.equal(store.getOrder('o1'), undefined);
+});
+
+test('bug: a slow call from before the breaker opened closed it, or moved its timeout, when it finished', async () => {
+  let now = 0;
+  const breaker = new CircuitBreaker({ failureThreshold: 1, resetTimeoutMs: 100, now: () => now });
+  const down = async () => { throw new Error('down'); };
+  const slowSuccess = Promise.withResolvers();
+  const slowFailure = Promise.withResolvers();
+  const first = breaker.call(() => slowSuccess.promise);
+  const second = breaker.call(() => slowFailure.promise);
+  await assert.rejects(breaker.call(down), /down/); // OPEN at t=0
+
+  now = 60;
+  slowSuccess.resolve('late');
+  assert.equal(await first, 'late');
+  assert.equal(breaker.state, 'OPEN');
+
+  slowFailure.reject(new Error('late failure'));
+  await assert.rejects(second, /late failure/);
+  now = 100; // 100 ms after the breaker opened
+  assert.equal(await breaker.call(async () => 'ok'), 'ok');
+});
+
+test('bug: an old call that failed during the half-open trial ended the trial', async () => {
+  let now = 0;
+  const breaker = new CircuitBreaker({ failureThreshold: 1, resetTimeoutMs: 100, now: () => now });
+  const old = Promise.withResolvers();
+  const trial = Promise.withResolvers();
+  const oldCall = breaker.call(() => old.promise);
+  await assert.rejects(breaker.call(async () => { throw new Error('down'); }), /down/);
+  now = 100;
+  const trialCall = breaker.call(() => trial.promise);
+  old.reject(new Error('late failure'));
+  await assert.rejects(oldCall, /late failure/);
+  assert.equal(breaker.state, 'HALF_OPEN');
+  await assert.rejects(breaker.call(async () => 'second trial'), CircuitOpenError);
+  trial.resolve('recovered');
+  assert.equal(await trialCall, 'recovered');
+  assert.equal(breaker.state, 'CLOSED');
+});
+
+test('bug: an empty x-request-id was kept, so the request had no id to trace it by', async () => {
+  const gateway = new ApiGateway().route('/', 'any').register('any', (req) => ({ status: 200, body: req.headers['x-request-id'] }));
+  const response = await gateway.handle({ path: '/', headers: { 'x-request-id': '' } });
+  assert.deepEqual([response.headers['x-request-id'], response.body], ['req-1', 'req-1']);
 });

@@ -60,10 +60,10 @@ CircuitBreaker <- R6::R6Class(
         },
         error = function(e) {
           if (private$current == "HALF_OPEN") {
-            private$trip(now) # trial failed: back to OPEN, fresh timeout
+            private$trip() # trial failed: back to OPEN, fresh timeout
           } else {
             private$failures <- private$failures + 1L
-            if (private$failures >= private$threshold) private$trip(now)
+            if (private$failures >= private$threshold) private$trip()
           }
           stop(e) # the caller still sees the real error
         }
@@ -85,10 +85,11 @@ CircuitBreaker <- R6::R6Class(
     current = "CLOSED",
     failures = 0L,
     opened_at = 0,
-    # Move to OPEN and start the reset timeout from `now`.
-    trip = function(now) {
+    # Move to OPEN and start the reset timeout now, when the failure is known:
+    # the call itself may have taken seconds.
+    trip = function() {
       private$current <- "OPEN"
-      private$opened_at <- now
+      private$opened_at <- private$clock()
       private$failures <- 0L
     }
   )

@@ -148,12 +148,14 @@ class HealthChecker:
         return HealthReport(HealthStatus.UP, 200, components)
 
 
-def _run(check: Callable[[], CheckResult]) -> CheckResult:
+def _run(check: Callable[[], CheckResult | None]) -> CheckResult:
     """Run one check; an exception is a DOWN result, never a crashed endpoint."""
     try:
         result = check()
     except Exception as error:  # noqa: BLE001 - any failure is a health signal, not a crash
         return CheckResult.down(f"check failed: {error}")
+    if result is None:  # a check that forgot its return
+        return CheckResult.down("check returned nothing")
     if result.status is HealthStatus.DEGRADED:
         # A single check answers UP or DOWN; DEGRADED only describes the aggregate.
         return CheckResult.down(result.details)

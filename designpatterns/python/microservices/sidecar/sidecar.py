@@ -21,6 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from microservices.apigateway import REQUEST_ID_HEADER, Handler, Request, Response
+from microservices.correlationid import is_valid_correlation_id
 
 AUTHORIZATION_HEADER = "Authorization"
 
@@ -53,6 +54,12 @@ def _header(headers: dict[str, str], name: str) -> str | None:
     return next((v for k, v in headers.items() if k.lower() == wanted), None)
 
 
+def _log_safe(text: str) -> str:
+    # The caller chooses the path. Written raw, "/x\nreq-9 GET /admin -> 200"
+    # would add a line to the log that no request ever made.
+    return "".join(f"%{ord(c):02X}" if c <= " " or c == "\x7f" else c for c in text)
+
+
 def _without(headers: dict[str, str], name: str) -> dict[str, str]:
     return {k: v for k, v in headers.items() if k.lower() != name.lower()}
 
@@ -71,7 +78,7 @@ class Sidecar:
         Args:
             app: the application handler; it is never modified.
             config: the initial cross-cutting configuration.
-            request_ids: produces ids for requests that arrive without one;
+            request_ids: produces ids for requests that arrive without a valid one;
                 defaults to ``req-1``, ``req-2``, ...
         """
         self._app = app
@@ -98,7 +105,9 @@ class Sidecar:
         """Forward ``request`` to the app with the configured concerns. Never raises."""
         # Read the config once so one request never sees half of a reconfigure.
         config = self._config
-        request_id = _header(request.headers, REQUEST_ID_HEADER) or self._request_ids()
+        request_id = _header(request.headers, REQUEST_ID_HEADER) or ""
+        if not is_valid_correlation_id(request_id):
+            request_id = self._request_ids()
         headers = {**_without(request.headers, REQUEST_ID_HEADER), REQUEST_ID_HEADER: request_id}
         if config.auth_token:
             # The platform owns the credential, so it replaces whatever the caller sent.
@@ -119,7 +128,8 @@ class Sidecar:
         route = f"{request.method} {request.path}"
         count, errors = self._metrics.get(route, (0, 0))
         self._metrics[route] = (count + 1, errors + (1 if response.status >= 500 else 0))
-        self._log.append(f"{request_id} {request.method} {request.path} -> {response.status} attempts={attempts}")
+        line = f"{_log_safe(request.method)} {_log_safe(request.path)} -> {response.status} attempts={attempts}"
+        self._log.append(f"{request_id} {line}")
         return replace(response, headers={**_without(response.headers, REQUEST_ID_HEADER),
                                           REQUEST_ID_HEADER: request_id})
 

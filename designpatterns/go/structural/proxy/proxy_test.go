@@ -6,6 +6,7 @@ package proxy_test
 
 import (
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -82,6 +83,66 @@ func TestInvalidate(t *testing.T) {
 	p.Invalidate("user/1")
 	if v, _ := p.Fetch("user/1"); v != "Grace" {
 		t.Fatalf("got %q after invalidate", v)
+	}
+}
+
+// swappingBackend runs during inside its first Fetch, after reading the value,
+// so a test can change and invalidate a key while the fetch is under way.
+type swappingBackend struct {
+	value  string
+	calls  int
+	during func()
+}
+
+func (b *swappingBackend) Fetch(string) (string, error) {
+	v := b.value
+	if b.calls++; b.calls == 1 {
+		b.during()
+	}
+	return v, nil
+}
+
+func TestInvalidateDuringAFetchIsNotUndoneByTheOldValue(t *testing.T) {
+	backend := &swappingBackend{value: "old"}
+	p := proxy.NewCachingProxy(backend, time.Hour, time.Now)
+	backend.during = func() {
+		backend.value = "new"
+		p.Invalidate("k")
+	}
+	if v, _ := p.Fetch("k"); v != "old" {
+		t.Fatalf("first fetch = %q", v)
+	}
+	if v, _ := p.Fetch("k"); v != "new" {
+		t.Fatalf("after Invalidate: %q, want the new value", v)
+	}
+}
+
+func TestEntryAgeCountsFromTheStartOfTheFetch(t *testing.T) {
+	clock := &fakeClock{t: time.Unix(0, 0)}
+	slow := proxy.NewSlowDataService(map[string]string{"k": "v"}, 40*time.Second, clock.Advance)
+	p := proxy.NewCachingProxy(slow, time.Minute, clock.Now)
+	p.Fetch("k")                    // asked at 0 s, answered at 40 s
+	clock.Advance(20 * time.Second) // the value may be 60 s old now
+	p.Fetch("k")
+	if slow.Calls() != 2 {
+		t.Fatalf("backend calls = %d, want 2", slow.Calls())
+	}
+}
+
+func TestCachingProxyIsSafeForConcurrentUse(t *testing.T) {
+	p := proxy.NewCachingProxy(newBackend(), time.Minute, func() time.Time { return time.Unix(0, 0) })
+	var wg sync.WaitGroup
+	for range 50 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			p.Fetch("user/1")
+			p.Invalidate("user/1")
+		}()
+	}
+	wg.Wait()
+	if h, m := p.Stats(); h+m != 50 {
+		t.Fatalf("%d hits + %d misses, want 50 in all", h, m)
 	}
 }
 

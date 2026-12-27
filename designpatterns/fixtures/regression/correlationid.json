@@ -46,6 +46,11 @@
       "expected": false
     },
     {
+      "name": "trailing newline",
+      "value": "abc\n",
+      "expected": false
+    },
+    {
       "name": "non-ASCII letter",
       "value": "caf\u00e9",
       "expected": false

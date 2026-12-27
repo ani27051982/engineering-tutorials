@@ -71,7 +71,8 @@ defaultChain().approve(250_000);
 - `<` instead of `<=`: a claim of exactly the limit is escalated.
 - Returning `undefined` at the end of the chain instead of an explicit rejection.
 - Validating in every handler, or in none.
-- Building a cycle with `setNext`, so the walk never ends.
+- Building a cycle with `setNext`: a claim nobody approves then goes round until
+  a `RangeError` (call stack exceeded).
 
 ## How to run
 

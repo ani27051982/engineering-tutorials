@@ -48,6 +48,9 @@ let result = policy.execute(&mut sleeper, |attempt| fetch_price(attempt));
 
 ## Common mistakes
 
+* Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 * Sleeping after the final attempt.
 * Retrying non-idempotent operations (double charges) or permanent errors.
 * Unbounded exponent overflow on long retry chains.

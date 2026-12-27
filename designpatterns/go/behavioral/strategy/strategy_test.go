@@ -6,6 +6,7 @@ package strategy_test
 
 import (
 	"errors"
+	"math"
 	"testing"
 
 	"tutorials/designpatterns/behavioral/strategy"
@@ -91,5 +92,27 @@ func TestCheckoutSwapsStrategy(t *testing.T) {
 	}
 	if _, err := c.Quote(-1, 1); !errors.Is(err, strategy.ErrNegativeInput) {
 		t.Fatalf("negative: err = %v", err)
+	}
+}
+
+func TestSetStrategyNilMeansRegularLikeNewCheckout(t *testing.T) {
+	c := strategy.NewCheckout(mustPercentage(t, 10))
+	c.SetStrategy(nil)
+	if got, err := c.Quote(1000, 2); err != nil || got != 2000 {
+		t.Fatalf("got %d, %v", got, err)
+	}
+}
+
+func TestTotalThatDoesNotFitIsAnErrorNotAWrongPrice(t *testing.T) {
+	c := strategy.NewCheckout(nil)
+	if got, err := c.Quote(math.MaxInt/2, 3); !errors.Is(err, strategy.ErrTotalTooLarge) {
+		t.Fatalf("got %d, %v", got, err)
+	}
+	c.SetStrategy(mustPercentage(t, 10))
+	if got, err := c.Quote(math.MaxInt/2, 1); !errors.Is(err, strategy.ErrTotalTooLarge) {
+		t.Fatalf("got %d, %v", got, err)
+	}
+	if got, err := c.Quote(math.MaxInt/1000, 0); err != nil || got != 0 {
+		t.Fatalf("nothing ordered: got %d, %v", got, err)
 	}
 }

@@ -348,7 +348,7 @@ fn is_key(key: &str) -> bool {
 /// Parses `key=value` tokens separated by spaces; `None` on any syntax error.
 ///
 /// A value is bare (up to the next space, no `"`, may be empty) or
-/// double-quoted with the escapes `\"`, `\\` and `\n`.
+/// double-quoted with the escapes `\"`, `\\`, `\n` and `\r`.
 pub fn parse_key_value_line(service: &str, line: &str) -> Option<LogRecord> {
     let bytes = line.as_bytes(); // every delimiter is ASCII, so byte offsets stay on char boundaries
     let n = bytes.len();
@@ -383,6 +383,7 @@ pub fn parse_key_value_line(service: &str, line: &str) -> Option<LogRecord> {
                             b'"' => value.push('"'),
                             b'\\' => value.push('\\'),
                             b'n' => value.push('\n'),
+                            b'r' => value.push('\r'),
                             _ => return None,
                         }
                         i += 2;
@@ -442,7 +443,7 @@ fn json_string(text: &str) -> String {
 
 /// Quotes only when a bare value would be misread by the parser.
 fn kv_value(text: &str) -> String {
-    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n']) {
+    if !text.is_empty() && !text.contains([' ', '"', '=', '\\', '\n', '\r', '\t']) {
         return text.to_string();
     }
     format!(
@@ -450,6 +451,7 @@ fn kv_value(text: &str) -> String {
         text.replace('\\', "\\\\")
             .replace('"', "\\\"")
             .replace('\n', "\\n")
+            .replace('\r', "\\r")
     )
 }
 

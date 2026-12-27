@@ -140,7 +140,7 @@ StranglerRouter <- R6::R6Class(
       private$modes[[hits[[which.max(nchar(hits))]]]]
     },
 
-    # A broken shadow must never affect the user, so its errors are caught.
+    # A crashing shadow must not fail the user, so its errors are caught.
     compare = function(method, request, legacy) {
       modern <- tryCatch(private$modern(request), error = function(e) NULL)
       same <- !is.null(modern) && modern$status == legacy$status && identical(modern$body, legacy$body)

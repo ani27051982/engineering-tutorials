@@ -4,8 +4,9 @@
 //! Two tools fix that:
 //!
 //! * [`TimeLimiter`]: one call gets at most `timeout_ms`. If the downstream
-//!   answers late anyway, the late answer is discarded: a downstream that
-//!   ignores its timeout cannot stretch the caller's.
+//!   answers late anyway, the late answer is discarded. That check comes after
+//!   the call and cannot stop it: a downstream that ignores its timeout still
+//!   keeps the caller waiting.
 //! * [`Deadline`]: a whole request has a budget (say 1000 ms). Every
 //!   downstream call gets only what is **left** of it, optionally less
 //!   through a per-call timeout, and once the budget is spent no further

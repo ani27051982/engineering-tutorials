@@ -23,6 +23,7 @@ var (
 	ErrUnknownSKU         = errors.New("facade: unknown sku")
 	ErrInvalidQuantity    = errors.New("facade: quantity must be positive")
 	ErrOutOfStock         = errors.New("facade: out of stock")
+	ErrInvalidAmount      = errors.New("facade: amount must not be negative")
 	ErrInsufficientFunds  = errors.New("facade: insufficient funds")
 	ErrUnknownTransaction = errors.New("facade: unknown transaction")
 	ErrAlreadyRefunded    = errors.New("facade: transaction already refunded")
@@ -124,7 +125,11 @@ func (p *Payment) Deposit(customer string, cents int) { p.balances[customer] += 
 func (p *Payment) Balance(customer string) int { return p.balances[customer] }
 
 // Charge takes cents from customer and returns a transaction id ("tx-1", ...).
+// A negative amount is refused: it would pay the customer.
 func (p *Payment) Charge(customer string, cents int) (string, error) {
+	if cents < 0 {
+		return "", fmt.Errorf("%w: %d", ErrInvalidAmount, cents)
+	}
 	if p.balances[customer] < cents {
 		return "", fmt.Errorf("%w: %s has %d, needs %d", ErrInsufficientFunds, customer, p.balances[customer], cents)
 	}

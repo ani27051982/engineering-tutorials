@@ -164,7 +164,11 @@ impl ChatRoom {
         if self.find(&user.name).is_some() {
             return Err(ChatError::AlreadyMember(user.name.clone()));
         }
-        self.members.borrow_mut().push(Rc::downgrade(user));
+        let mut members = self.members.borrow_mut();
+        // Forget users that were dropped without leaving; their `Weak` entries
+        // would otherwise pile up for as long as the room lives.
+        members.retain(|w| w.strong_count() > 0);
+        members.push(Rc::downgrade(user));
         Ok(())
     }
 
@@ -333,6 +337,15 @@ mod tests {
         assert_eq!(room.members(), ["bob", "carol", "alice"]);
         u[1].send("three").unwrap();
         assert_eq!(u[0].received(), ["bob: one", "bob: three"]);
+    }
+
+    #[test]
+    fn dropped_users_do_not_pile_up_in_the_room() {
+        let room = ChatRoom::new();
+        for i in 0..100 {
+            room.join(&User::new(&format!("guest{i}"), &room)).unwrap();
+        }
+        assert_eq!(room.members.borrow().len(), 1); // the last one, already dropped
     }
 
     #[test]

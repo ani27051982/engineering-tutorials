@@ -83,7 +83,7 @@ class ServiceRegistry:
         Raises:
             ValueError: if any argument is blank.
         """
-        if not service or not instance_id or not address:
+        if not service.strip() or not instance_id.strip() or not address.strip():
             raise ValueError("service, instance_id and address must not be blank")
         with self._lock:
             self._instances[(service, instance_id)] = ServiceInstance(service, instance_id, address, self._clock())

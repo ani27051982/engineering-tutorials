@@ -209,7 +209,9 @@ impl<S> History<S> {
             return Err(MementoError::InvalidMaxSize(max_size));
         }
         Ok(History {
-            stack: VecDeque::with_capacity(max_size),
+            // Grows as needed: reserving `max_size` slots up front would panic
+            // or take gigabytes for a large limit.
+            stack: VecDeque::new(),
             max_size,
         })
     }
@@ -345,6 +347,13 @@ mod tests {
         assert_eq!(h.pop(), Ok(2));
         assert_eq!(h.pop(), Err(MementoError::EmptyHistory));
         assert!(h.is_empty());
+    }
+
+    #[test]
+    fn a_huge_limit_reserves_no_memory_up_front() {
+        let mut h = History::new(usize::MAX).unwrap();
+        h.push("a");
+        assert_eq!(h.pop(), Ok("a"));
     }
 
     #[test]

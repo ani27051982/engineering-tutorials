@@ -42,7 +42,7 @@ test_that("compensation failure is logged and the rest still compensate", {
   bad_undo <- saga_step("b", function(ctx) NULL, function(ctx) stop("cannot undo"))
   res <- SagaOrchestrator$new(list(step("a"), bad_undo, step("c", fail = TRUE)))$execute()
   expect_equal(res$status, "COMPENSATION_FAILED")
-  expect_equal(res$log, c("do:a", "do:b", "fail:c", "undo_failed:b", "undo:a"))
+  expect_equal(res$log, c("do:a", "do:b", "fail:c", "undo-failed:b", "undo:a"))
 })
 
 test_that("only saga_step objects are accepted", {

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Admission, Bulkhead, BulkheadFullError } from '../../microservices/bulkhead/bulkhead.js';
 import { RateLimiter } from '../../microservices/ratelimiter/rate-limiter.js';
+import { RetryPolicy } from '../../microservices/retry/retry.js';
 import {
   CallTimeoutError,
   Deadline,
@@ -105,4 +106,9 @@ test('bug: health cache served a stale result one tick past the ttl (<= instead 
   await health.readiness();
   now = 100;
   assert.equal((await health.readiness()).status, 'DOWN');
+});
+
+test('bug: retry without a base delay waited NaN ms once multiplier ** i reached Infinity', () => {
+  const policy = new RetryPolicy({ maxAttempts: 2000, baseDelayMs: 0, multiplier: 2, maxDelayMs: 1000 });
+  assert.equal(policy.delayFor(1999), 0);
 });

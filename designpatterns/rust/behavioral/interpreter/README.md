@@ -25,6 +25,10 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 
 * Tokens: ASCII digits (at most 2^53 − 1), identifiers `[A-Za-z_][A-Za-z0-9_]*`,
   `+ - * / ( )`; whitespace is skipped; anything else is `Syntax`.
+* Limits: at most 1000 tokens (`MAX_TOKENS`) and 100 nested levels of parentheses
+  and unary minus (`MAX_NESTING`); more is `Syntax`. Parser and tree both recurse:
+  without limits a caller could send 100,000 `(` and overflow the stack, which
+  aborts the whole process.
 * `enum Expression` has one variant per rule: `Number`, `Variable`, `Negate`,
   `Add`, `Subtract`, `Multiply`, `Divide`.
 * Both operands are always evaluated, left first.
@@ -32,7 +36,8 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 * Arithmetic outside `i64` is `InterpreterError::Overflow` (checked
   arithmetic), never a panic or a silent wrap.
 * `Display` is canonical and fully parenthesised; parsing it again gives an
-  equal tree.
+  equal tree (as long as it stays within the limits: it has one pair of
+  parentheses per operator).
 
 ## When to use
 
@@ -63,7 +68,7 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 | `Expression::evaluate(&HashMap<String, i64>)? -> i64` | `UnknownVariable`, `DivisionByZero`, `Overflow` |
 | `expression.to_string()` (`Display`) | canonical text |
 | `evaluate(source, &context)?` | parse and evaluate in one call |
-| `MAX_LITERAL` | 2^53 − 1 |
+| `MAX_LITERAL`, `MAX_TOKENS`, `MAX_NESTING` | 2^53 − 1, 1000, 100 |
 
 ## Usage
 

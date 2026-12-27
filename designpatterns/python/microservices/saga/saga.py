@@ -4,6 +4,8 @@ Each step has an action and a compensation. The orchestrator runs actions in
 order. If one fails, it runs the compensations of the steps that already
 succeeded, newest first, so the system ends in a consistent state again.
 The failed step itself is not compensated: it is assumed to have had no effect.
+So an action must raise only when it is sure of that; a timeout is not (see
+"Common mistakes" in the README).
 
 Log format (matches ``fixtures/regression/saga.json``): ``do:<step>`` for a
 successful action, ``fail:<step>`` for the failing one, ``undo:<step>`` for each
@@ -83,7 +85,7 @@ class Saga:
                 log.append(f"undo:{step.name}")
             except Exception:  # noqa: BLE001
                 # Keep going: one stuck compensation must not stop the others.
-                log.append(f"undo_failed:{step.name}")
+                log.append(f"undo-failed:{step.name}")
                 status = SagaStatus.COMPENSATION_FAILED
         return status
 

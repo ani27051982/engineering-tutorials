@@ -5,7 +5,7 @@ Each strategy turns a unit price and a quantity into a total in integer cents.
 a matter of handing it a different object.
 
 All maths is integer maths so results match ``fixtures/regression/strategy.json``
-exactly; floating point would make 15% of 333 cents come out wrong.
+exactly; with floating point 30% off 45 cents (31.5) comes out as 31, not 32.
 
 Author: Animesh Kumar Dubey
 """

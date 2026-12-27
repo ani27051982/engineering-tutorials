@@ -103,4 +103,17 @@ class ObservabilityBugRegressionTest {
                 .handle(new Request("GET", "/", Map.of(CorrelationId.CORRELATION_HEADER, "abc"), ""));
         assertEquals(List.of("abc"), seen);
     }
+
+    @Test
+    void carriageReturnInAMessageCannotForgeAKeyValueLine() {
+        // Bug: only \\n was escaped, so a bare CR in the message reached the log as it was.
+        List<String> lines = new ArrayList<>();
+        new CorrelationMiddleware("gw", CorrelationId.sequentialIds("gw-"), () -> 0, (s, line) -> lines.add(line))
+                .wrap((req, ctx) -> {
+                    ctx.log("INFO", "ok\rts=1", Map.of("path", "/a\r"));
+                    return Response.of(200, "");
+                })
+                .handle(new Request("GET", "/"));
+        assertEquals(List.of("ts=0 level=INFO msg=\"ok\\rts=1\" correlation_id=gw-1 path=\"/a\\r\""), lines);
+    }
 }

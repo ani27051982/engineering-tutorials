@@ -59,3 +59,16 @@ test_that("a built request is not changed by later builder calls", {
   expect_equal(first$url, "https://x.org")
   expect_length(first$headers, 0)
 })
+
+test_that("a value that already looks encoded cannot add a parameter", {
+  req <- HttpRequestBuilder$new()$url("https://x.org/")$query("q", "100%25&admin=1")$build()
+  expect_equal(request_full_url(req), "https://x.org/?q=100%2525%26admin%3D1")
+  req <- HttpRequestBuilder$new()$url("https://x.org/")$query("q", "a%26b")$build()
+  expect_equal(request_full_url(req), "https://x.org/?q=a%2526b")
+})
+
+test_that("the query joins an existing one and stays before the fragment", {
+  full <- function(url) request_full_url(HttpRequestBuilder$new()$url(url)$query("b", "2")$build())
+  expect_equal(full("https://x.org/?a=1"), "https://x.org/?a=1&b=2")
+  expect_equal(full("https://x.org/#top?x"), "https://x.org/?b=2#top?x")
+})

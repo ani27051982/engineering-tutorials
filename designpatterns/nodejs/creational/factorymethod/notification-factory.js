@@ -81,8 +81,9 @@ export class SmsNotifier extends Notifier {
 
   /** @inheritdoc */
   format(to, message) {
-    // A real SMS is cut at 160 characters; doing it here shows that each
-    // product may apply its own rules behind the shared interface.
+    // One SMS holds 160 characters (real gateways split a longer text into
+    // several); cutting here shows that each product may apply its own rules
+    // behind the shared interface.
     return `[SMS] to=${to} body=${message.slice(0, 160)}`;
   }
 }

@@ -73,7 +73,7 @@ assert root.find_by_extension("txt") == ["root/c.txt", "root/docs/a.txt"]
 ## Common mistakes
 
 - Checking only `child is self`: `c.add(a)` where `a` is an ancestor still
-  closes a cycle, and `size()` recurses forever.
+  closes a cycle, and `size()` recurses until a `RecursionError`.
 - Matching extensions with `".txt" in name`, which also finds `notes.txt.bak`.
 - Returning the internal children list: callers can then bypass `add()` and
   its checks.

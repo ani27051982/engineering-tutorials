@@ -7,6 +7,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import { ApiGateway, createHttpServer } from '../../microservices/apigateway/api-gateway.js';
 import { CircuitOpenError } from '../../microservices/circuitbreaker/circuit-breaker.js';
 
@@ -19,9 +20,11 @@ before(async () => {
     .route('/users/admin', 'admin-service')
     .route('/echo', 'echo-service')
     .route('/down', 'down-service')
+    .route('/bad-header', 'bad-header-service')
     .register('user-service', (req) => ({ status: 200, headers: { 'content-type': 'text/plain' }, body: `user-service ${req.path}` }))
     .register('admin-service', () => ({ status: 200, body: 'admin-service' }))
     .register('echo-service', (req) => ({ status: 201, body: `${req.method} ${req.body}` }))
+    .register('bad-header-service', () => ({ status: 200, headers: { 'x-note': 'line one\nline two' }, body: '' }))
     .register('down-service', () => {
       throw new CircuitOpenError(1000);
     });
@@ -75,4 +78,29 @@ test('method and body are forwarded', async () => {
 test('an open circuit becomes 503 over HTTP', async () => {
   const res = await request('GET', '/down');
   assert.equal(res.status, 503);
+});
+
+/** Sends raw bytes, drops the connection and waits until the server has seen it close. */
+async function sendAndHangUp(text) {
+  const seenByServer = new Promise((resolve) => server.once('connection', (s) => s.once('close', resolve)));
+  const socket = net.connect(port, '127.0.0.1');
+  await new Promise((resolve) => socket.write(text, resolve));
+  setTimeout(() => socket.destroy(), 20);
+  await seenByServer;
+}
+
+test('a client that hangs up in the middle of its body does not take the gateway down', async (t) => {
+  const crashes = [];
+  const onCrash = (err) => crashes.push(err);
+  process.prependListener('unhandledRejection', onCrash); // without a listener Node exits here
+  t.after(() => process.off('unhandledRejection', onCrash));
+  await sendAndHangUp('POST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhalf');
+  const next = await request('POST', '/echo', 'hello');
+  assert.deepEqual([next.status, next.body], [201, 'POST hello']);
+  assert.deepEqual(crashes, []);
+});
+
+test('a service that answers with an invalid header gives a 502, not a crash', { timeout: 5000 }, async () => {
+  const res = await request('GET', '/bad-header');
+  assert.equal(res.status, 502);
 });

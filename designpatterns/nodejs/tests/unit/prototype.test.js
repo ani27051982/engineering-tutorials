@@ -35,6 +35,14 @@ test('mutating the clone leaves the original untouched (deep copy)', () => {
   assert.equal(original.metadata.author, 'sam');
 });
 
+test('addSection keeps its own copy of the paragraphs', () => {
+  const paragraphs = ['Hello'];
+  const doc = new Document();
+  doc.addSection('Intro', paragraphs);
+  paragraphs.push('added by the caller');
+  assert.deepEqual(doc.sections[0].paragraphs, ['Hello']);
+});
+
 test('registry hands out independent clones', () => {
   const registry = new PrototypeRegistry();
   registry.register('report', sample());

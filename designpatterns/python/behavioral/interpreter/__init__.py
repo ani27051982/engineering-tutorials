@@ -6,6 +6,8 @@ Author: Animesh Kumar Dubey
 from behavioral.interpreter.expression import (
     IDENTIFIER,
     MAX_LITERAL,
+    MAX_NESTING,
+    MAX_TOKENS,
     NUMBER,
     OPERATOR,
     Add,
@@ -31,6 +33,8 @@ from behavioral.interpreter.expression import (
 __all__ = [
     "IDENTIFIER",
     "MAX_LITERAL",
+    "MAX_NESTING",
+    "MAX_TOKENS",
     "NUMBER",
     "OPERATOR",
     "Add",

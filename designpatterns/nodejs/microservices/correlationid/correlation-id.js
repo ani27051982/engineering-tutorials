@@ -115,8 +115,9 @@ function jsonString(text) {
 
 /** @param {string} text @returns {string} */
 function kvValue(text) {
-  if (text !== '' && !/[ "=\\\n]/.test(text)) return text;
-  return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n')}"`;
+  if (text !== '' && !/[ "=\\\n\r\t]/.test(text)) return text;
+  const escaped = text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+  return `"${escaped}"`;
 }
 
 /**

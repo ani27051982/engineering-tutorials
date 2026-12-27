@@ -8,8 +8,8 @@
 #                         --fails--> condition `no_fallback_left_error`
 #
 # Every success of the primary refreshes the cache for that key. Failures never
-# touch the cache, and the default is NOT cached: caching it would hide the
-# user's real last good value on later failures. Every answer carries its
+# touch the cache, and the default is NOT cached: it would come back
+# labelled "cache", as if it were the last good value. Every answer carries its
 # source ("primary", "cache" or "default") so callers and dashboards can see
 # when the service is degraded. Behaviour matches
 # fixtures/regression/fallback.json.

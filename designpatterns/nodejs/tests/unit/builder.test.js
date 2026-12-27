@@ -62,6 +62,11 @@ test('built request is immutable', () => {
   }, TypeError);
 });
 
+test('fullUrl puts the query before a fragment', () => {
+  const req = new HttpRequestBuilder().url(`${URL}#top?x`).query('y', 2).build();
+  assert.equal(req.fullUrl(), `${URL}?y=2#top?x`);
+});
+
 test('fullUrl appends to an existing query string', () => {
   const req = new HttpRequestBuilder().url(`${URL}?x=1`).query('y', 2).build();
   assert.equal(req.fullUrl(), `${URL}?x=1&y=2`);

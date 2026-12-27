@@ -9,7 +9,7 @@
  *
  * Finished spans are exported to a {@link SpanCollector}; {@link buildTrace}
  * puts one trace back together with durations and the critical path (the
- * chain of calls that decided how long the request took).
+ * chain of calls that finished last).
  *
  * Time comes from an injected `clock()` (integer milliseconds) and ids from
  * an injected generator, so every test is deterministic. Behaviour matches
@@ -384,8 +384,10 @@ export class TraceTree {
   }
 
   /**
-   * From the first root, follows the child that finished last until a leaf:
-   * the parent could not finish before that child did. Ties keep the earlier child.
+   * From the first root, follows the child that finished last until a leaf.
+   * Of children that ran at the same time, that is the one the parent waited
+   * for. Children that ran one after another all took their share, and this
+   * simple path names only the last. Ties keep the earlier child.
    * @returns {TraceNode[]}
    */
   criticalPath() {

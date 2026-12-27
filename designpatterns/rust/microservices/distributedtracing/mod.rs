@@ -9,7 +9,7 @@
 //!
 //! Finished spans are exported to a [`SpanCollector`]; [`build_trace`] puts
 //! one trace back together as a [`TraceTree`], with durations and the
-//! critical path (the chain of calls that decided how long the request took).
+//! critical path (the chain of calls that finished last).
 //!
 //! Time comes from an injected [`Clock`] (integer milliseconds) and ids from
 //! an injected [`IdGenerator`], so every test is deterministic. Behaviour
@@ -537,9 +537,9 @@ impl TraceTree {
     }
 
     /// From the first root, follows the child that finished last until a
-    /// leaf. The parent could not finish before that child did, so this chain
-    /// is where shaving time would shorten the request. Ties keep the
-    /// earlier child.
+    /// leaf. Of children that ran at the same time, that is the one the parent
+    /// waited for. Children that ran one after another all took their share,
+    /// and this simple path names only the last. Ties keep the earlier child.
     pub fn critical_path(&self) -> Vec<&TraceNode> {
         let mut node = &self.roots[0]; // build_trace guarantees at least one root
         let mut path = vec![node];

@@ -81,6 +81,9 @@ composing three downstream services:
 * Otherwise the response is partial: a failed optional part is `null`
   (`recommendations: null`) and its name is in `errors` (for `OrderDetails`,
   `errors` is the list of part names).
+* An order whose `user_id` is not the signed-in user counts as a failed `order`
+  part, exactly like an unknown order: order ids can be guessed, and the answer
+  must not confirm that the id exists.
 * An empty recommendation list is a success (`[]`), not a failure.
 * `total_cents = Σ quantity × unit_price_cents`, `item_count = Σ quantity`.
 * `add_part` with a duplicate name is an error.
@@ -114,8 +117,8 @@ pages and thumbnails; web wants full details, bigger pages and related items.
 | `WebBff.product_detail(id)` | `WebProductDetail(` the `WebProductView` fields `, related)`; `related` is a list of `RelatedItem(id, name, price_cents)` |
 
 * Pages are 1-based. `page < 1` is an **error**; a page past the end is an
-  empty page (`items: []`, `next_page: null`), not an error. `page_size < 1`
-  at construction is an error.
+  empty page (`items: []`, `next_page: null`), not an error, however large the
+  number is. `page_size < 1` or `related_limit < 0` at construction is an error.
 * `thumbnail_url = image_url + "?w=200"`. `in_stock = stock > 0`.
   `total_pages = ceil(total_items / page_size)`.
 * Related items: same category, catalog order, the product itself excluded,
@@ -146,7 +149,7 @@ visibility timeout is delivered again.
 
 | Operation | Result |
 |---|---|
-| `subscribe(subscription, pattern)` | `null`. Duplicate name or invalid pattern: **error**. Only messages published afterwards are delivered. |
+| `subscribe(subscription, pattern)` | `null`. Blank or duplicate name or invalid pattern: **error**. Only messages published afterwards are delivered. |
 | `unsubscribe(subscription)` | `true` if it existed (its queue is dropped), else `false`. |
 | `publish(topic, payload)` | the message id, `m1`, `m2`, ... (one counter per broker). A copy is enqueued for every matching subscription; with none the message is dropped. Invalid topic: **error**. |
 | `poll(subscription, max_messages)` | up to `max_messages` messages, oldest first. Each returned message becomes invisible until `now + visibility_timeout_ms` and its `attempt` grows by one. `max_messages < 1` or unknown subscription: **error**. |

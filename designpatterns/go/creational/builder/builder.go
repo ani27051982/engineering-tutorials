@@ -74,13 +74,23 @@ func (r HTTPRequest) Headers() map[string]string {
 	return out
 }
 
-// FullURL returns the URL with the query string appended. Parameters are
+// FullURL returns the URL with the query string added, after an existing query
+// and before a #fragment (a client never sends the fragment). Parameters are
 // sorted by key (url.Values.Encode does that), so the result is stable.
 func (r HTTPRequest) FullURL() string {
 	if len(r.query) == 0 {
 		return r.url
 	}
-	return r.url + "?" + r.query.Encode()
+	base, fragment, hasFragment := strings.Cut(r.url, "#")
+	sep := "?"
+	if strings.Contains(base, "?") {
+		sep = "&"
+	}
+	full := base + sep + r.query.Encode()
+	if hasFragment {
+		full += "#" + fragment
+	}
+	return full
 }
 
 // String renders the request like the first lines of an HTTP message.

@@ -26,7 +26,8 @@ context (pricing, sorting, compression, routing).
 
 | Item | Meaning |
 |---|---|
-| `trait PricingStrategy { name(), price_cents(unit, qty) }` | strategy interface |
+| `trait PricingStrategy { name(), price_cents(unit, qty) }` | strategy interface; panics when the total does not fit in a `u64` |
+| `line_total(unit, qty)` | the checked multiplication the strategies share |
 | `RegularPricing`, `PercentageDiscount::new(p)?`, `BulkDiscount::new(threshold, discount)` | strategies |
 | `strategy_from_config(name, &BTreeMap<String, u64>)` | build from config, `StrategyError` on bad input |
 | `Checkout::{new, set_strategy, strategy_name, total}` | context |

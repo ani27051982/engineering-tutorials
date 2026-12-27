@@ -22,7 +22,9 @@ Behaviour matches `fixtures/regression/circuitbreaker.json`.
   breaker; failure reopens it with a **fresh** `opened_at`.
 - State changes only inside `call()`; reading `state` does not advance time.
 - Thread-safe. In HALF_OPEN only one trial runs at a time; concurrent callers
-  are rejected until it finishes.
+  are rejected until it finishes. A call that started before the last state
+  change no longer counts when it finishes: a slow old success must not close
+  an open breaker.
 
 ## When to use
 
@@ -70,6 +72,9 @@ assert breaker.state is BreakerState.CLOSED
 
 ## Common mistakes
 
+- Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `call`.
 - Not restarting the timeout after a failed trial (traffic floods back at once).
 - Counting total failures instead of consecutive ones.
 - Reading the wall clock directly, which makes tests slow and flaky.

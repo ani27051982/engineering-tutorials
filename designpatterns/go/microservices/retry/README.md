@@ -51,6 +51,9 @@ when it is cancelled; it is left out to keep the lesson small.
 
 ## Common mistakes
 
+* Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 * Sleeping after the final attempt.
 * Computing `Multiplier^i` directly: it overflows and becomes negative.
 * Retrying non-idempotent writes (double charges).

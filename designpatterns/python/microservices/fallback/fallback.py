@@ -59,8 +59,8 @@ class FallbackChain(Generic[V]):
     """primary -> last known good (per key) -> static default.
 
     The cache holds only values the primary really produced; a failure never
-    writes to it, and a default is never cached (it would otherwise hide the
-    real value as soon as the primary recovers and fails again).
+    writes to it, and a default is never cached (it would come back labelled
+    ``cache``, as if it were the last good value).
     """
 
     def __init__(

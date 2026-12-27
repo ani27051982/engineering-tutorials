@@ -6,6 +6,7 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -59,7 +60,16 @@ def test_as_dict_is_a_copy() -> None:
     assert AppConfig.instance().get("env") == "development"
 
 
-def test_concurrent_first_calls_build_exactly_one_instance() -> None:
+def test_concurrent_first_calls_build_exactly_one_instance(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The constructor is so short that threads rarely switch inside it, and the
+    # test would pass without the lock too. A short sleep lets every thread in.
+    original_init = AppConfig.__init__
+
+    def slow_init(self: AppConfig, token: object = None) -> None:
+        time.sleep(0.01)
+        original_init(self, token)
+
+    monkeypatch.setattr(AppConfig, "__init__", slow_init)
     threads_count = 32
     barrier = threading.Barrier(threads_count)
     seen: list[AppConfig] = []

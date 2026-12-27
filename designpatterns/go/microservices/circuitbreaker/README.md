@@ -22,6 +22,9 @@ threads/goroutines and gives the failing service room to recover.
 * The reset timeout is inclusive (`now - openedAt >= timeout`).
 * `State()` reports `OPEN` until a call arrives after the timeout.
 * While a half-open trial is in flight, other callers are rejected.
+* A call that started before the last state change no longer counts when it
+  finishes: a slow old success must not close an open breaker. A panic counts
+  as a failure.
 
 ## Trade-offs
 
@@ -49,6 +52,9 @@ if errors.Is(err, circuitbreaker.ErrOpen) { /* serve a fallback */ }
 
 ## Common mistakes
 
+* Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `Call`.
 * Keeping the old `openedAt` when a trial fails (the next call goes straight
   through again).
 * Counting total failures instead of consecutive ones.

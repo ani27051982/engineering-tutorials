@@ -69,6 +69,23 @@ def test_shipping_failure_refunds_and_releases_stock() -> None:
     assert facade.shipping.shipments == {}
 
 
+def test_an_unexpected_error_is_undone_too() -> None:
+    class TimingOutShipping(ShippingService):
+        def ship(self, address: str) -> str:
+            raise TimeoutError("carrier did not answer")
+
+    facade = OrderFacade(Inventory({"book": 5}), PaymentGateway(), TimingOutShipping(), prices={"book": 1250})
+    with pytest.raises(TimeoutError):
+        facade.place_order("book", 2, "4242", "1 Main St")
+    assert facade.inventory.available("book") == 5
+    assert facade.payments.captured_total() == 0
+
+    broken_price = OrderFacade(Inventory({"book": 5}), PaymentGateway(), ShippingService(), prices={"book": -1})
+    with pytest.raises(ValueError):
+        broken_price.place_order("book", 2, "4242", "1 Main St")
+    assert broken_price.inventory.available("book") == 5
+
+
 def test_unknown_sku_is_rejected_before_any_side_effect() -> None:
     facade = make_facade()
     with pytest.raises(KeyError):

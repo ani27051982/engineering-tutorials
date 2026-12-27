@@ -20,7 +20,7 @@ cqrs_is_whole <- function(x) {
 }
 
 # Plain string (C locale) order: sort() would use the locale's collation.
-cqrs_sorted <- function(x) sort(x, method = "radix")
+cqrs_sorted <- function(x) sort(as.character(x), method = "radix")
 
 #' Write model: validates commands and appends events to its own log.
 CatalogWriteModel <- R6::R6Class(

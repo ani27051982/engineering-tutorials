@@ -116,21 +116,27 @@ class CommandHistory:
         self._redo.clear()
 
     def undo(self) -> bool:
-        """Undo the most recent command. Returns ``False`` if there was nothing to undo."""
+        """Undo the most recent command. Returns ``False`` if there was nothing to undo.
+
+        If ``command.undo()`` raises, the command stays on the undo stack.
+        """
         if not self._undo:
             return False
-        command = self._undo.pop()
+        command = self._undo[-1]
         command.undo()
-        self._redo.append(command)
+        self._redo.append(self._undo.pop())
         return True
 
     def redo(self) -> bool:
-        """Redo the most recently undone command. Returns ``False`` if there was none."""
+        """Redo the most recently undone command. Returns ``False`` if there was none.
+
+        If ``command.execute()`` raises, the command stays on the redo stack.
+        """
         if not self._redo:
             return False
-        command = self._redo.pop()
+        command = self._redo[-1]
         command.execute()
-        self._undo.append(command)
+        self._undo.append(self._redo.pop())
         return True
 
     def can_undo(self) -> bool:

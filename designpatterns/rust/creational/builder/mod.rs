@@ -136,15 +136,18 @@ impl HttpRequest {
         self.timeout
     }
 
-    /// The URL with the query string appended (`?a=1&b=2`).
+    /// The URL with the query string (`?a=1&b=2`), before any `#fragment`.
     /// Values are not percent-encoded; a real client must encode them.
     pub fn full_url(&self) -> String {
         if self.query.is_empty() {
             return self.url.clone();
         }
         let pairs: Vec<String> = self.query.iter().map(|(k, v)| format!("{k}={v}")).collect();
-        let sep = if self.url.contains('?') { '&' } else { '?' };
-        format!("{}{}{}", self.url, sep, pairs.join("&"))
+        // A client never sends what follows '#', so the query goes in front of it.
+        let hash = self.url.find('#').unwrap_or(self.url.len());
+        let (base, fragment) = self.url.split_at(hash);
+        let sep = if base.contains('?') { '&' } else { '?' };
+        format!("{base}{sep}{}{fragment}", pairs.join("&"))
     }
 }
 
@@ -296,6 +299,16 @@ mod tests {
             HttpRequest::builder().url("   ").build(),
             Err(BuildError::MissingUrl)
         );
+    }
+
+    #[test]
+    fn query_goes_before_the_fragment() {
+        let req = HttpRequest::builder()
+            .url("http://a/#top?x")
+            .query("y", "2")
+            .build()
+            .unwrap();
+        assert_eq!(req.full_url(), "http://a/?y=2#top?x");
     }
 
     #[test]

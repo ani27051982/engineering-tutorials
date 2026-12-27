@@ -10,10 +10,13 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import microservices.apigateway.ApiGateway;
 import microservices.apigateway.GatewayRequest;
 import microservices.apigateway.GatewayResponse;
+import microservices.apigateway.ServiceHandler;
 import microservices.bluegreen.BlueGreenDeployment;
 import microservices.bluegreen.DeploymentException;
 import microservices.canary.CanaryRelease;
@@ -181,5 +184,31 @@ class DeploymentBugRegressionTest {
         flags.define(FlagDefinition.named("search").withAllowlist("").withRolloutPercent(100));
         assertEquals(Reason.DEFAULT, flags.evaluate("search", EvaluationContext.of(""), true).reason());
         assertTrue(flags.isEnabled("search", EvaluationContext.of("someone")));
+    }
+
+    @Test
+    void trafficKeepsFlowingWhileTheIdleSideAnswersItsHealthCheck() {
+        // Bug: beginSwitch ran the health check inside the lock that handle() needs, so a slow new
+        // version stopped all traffic to the healthy old one.
+        BlueGreenDeployment bg = new BlueGreenDeployment("v1", r -> GatewayResponse.of(200, "v1"));
+        List<String> servedDuringTheCheck = new ArrayList<>();
+        ServiceHandler v2 = r -> {
+            try {
+                servedDuringTheCheck.add(CompletableFuture.supplyAsync(() -> bg.handle(GatewayRequest.get("/")).body())
+                        .get(5, TimeUnit.SECONDS));
+            } catch (Exception e) {
+                servedDuringTheCheck.add("blocked: " + e);
+            }
+            // The switch is only reserved: nobody can complete it before the check has passed.
+            assertThrows(DeploymentException.class, bg::completeSwitch);
+            assertThrows(DeploymentException.class, bg::abortSwitch);
+            return GatewayResponse.of(200, "ok");
+        };
+        bg.deploy("v2", v2);
+        assertEquals("green", bg.beginSwitch());
+        assertEquals(List.of("v1"), servedDuringTheCheck);
+        bg.abortSwitch();
+        assertEquals("green", bg.switchOver());
+        assertEquals(List.of("v1", "v1"), servedDuringTheCheck);
     }
 }

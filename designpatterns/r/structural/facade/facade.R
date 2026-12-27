@@ -110,7 +110,9 @@ ShippingService <- R6::R6Class(
     #' @return Tracking id such as "trk-1".
     ship = function(order_id, address) {
       if (!private$online) stop(errorCondition("shipping service unavailable", class = "shipping_error"))
-      if (!nzchar(address)) stop(errorCondition("address is required", class = "shipping_error"))
+      if (!is.character(address) || length(address) != 1 || is.na(address) || !nzchar(trimws(address))) {
+        stop(errorCondition("address is required", class = "shipping_error"))
+      }
       private$counter <- private$counter + 1L
       id <- paste0("trk-", private$counter)
       private$shipments[[id]] <- order_id
@@ -188,16 +190,30 @@ OrderFacade <- R6::R6Class(
       }, out_of_stock_error = function(e) FALSE)
       if (!reserved) return(reject("out_of_stock"))
 
+      # A subsystem can also fail in a way nobody planned for: undo that too,
+      # then let the caller see the error.
       payment_id <- tryCatch(
         private$payments$charge(customer, qty * unit_price_cents),
-        payment_declined_error = function(e) NULL
+        payment_declined_error = function(e) NULL,
+        error = function(e) {
+          private$inventory$release(sku, qty)
+          stop(e)
+        }
       )
       if (is.null(payment_id)) {
         private$inventory$release(sku, qty) # undo step 1
         return(reject("payment_declined"))
       }
 
-      tracking_id <- tryCatch(private$shipping$ship(order_id, address), shipping_error = function(e) NULL)
+      tracking_id <- tryCatch(
+        private$shipping$ship(order_id, address),
+        shipping_error = function(e) NULL,
+        error = function(e) {
+          private$payments$refund(payment_id)
+          private$inventory$release(sku, qty)
+          stop(e)
+        }
+      )
       if (is.null(tracking_id)) {
         private$payments$refund(payment_id) # undo step 2
         private$inventory$release(sku, qty) # undo step 1

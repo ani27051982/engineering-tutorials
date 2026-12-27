@@ -40,6 +40,15 @@ use std::fmt;
 /// literal exactly.
 pub const MAX_LITERAL: i64 = (1 << 53) - 1;
 
+/// Most tokens one expression may have; every operator adds a level to the tree.
+pub const MAX_TOKENS: usize = 1000;
+
+/// Deepest nesting of parentheses and unary minus, counted together.
+///
+/// Parser and tree are recursive. Without limits, a long or deeply nested input
+/// overflows the stack, which aborts the process and cannot be caught.
+pub const MAX_NESTING: usize = 100;
+
 /// What can go wrong when parsing or evaluating.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InterpreterError {
@@ -208,6 +217,7 @@ impl fmt::Display for Expression {
 struct Parser {
     tokens: Vec<Token>,
     pos: usize,
+    nesting: usize,
 }
 
 impl Parser {
@@ -216,6 +226,14 @@ impl Parser {
             Some(Token::Operator(c)) if symbols.contains(*c) => Some(*c),
             _ => None,
         }
+    }
+
+    fn enter(&mut self) -> Result<(), InterpreterError> {
+        self.nesting += 1;
+        if self.nesting > MAX_NESTING {
+            return syntax(format!("nested deeper than {MAX_NESTING} levels"));
+        }
+        Ok(())
     }
 
     // A loop, not right recursion: `term ("-" expression)?` would parse
@@ -251,7 +269,10 @@ impl Parser {
     fn unary(&mut self) -> Result<Expression, InterpreterError> {
         if self.peek_operator("-").is_some() {
             self.pos += 1;
-            return Ok(Expression::Negate(Box::new(self.unary()?)));
+            self.enter()?;
+            let operand = self.unary()?;
+            self.nesting -= 1;
+            return Ok(Expression::Negate(Box::new(operand)));
         }
         self.primary()
     }
@@ -264,11 +285,13 @@ impl Parser {
             Some(Token::Number(n)) => Ok(Expression::Number(n)),
             Some(Token::Identifier(name)) => Ok(Expression::Variable(name)),
             Some(Token::Operator('(')) => {
+                self.enter()?;
                 let inner = self.expression()?;
                 if self.peek_operator(")").is_none() {
                     return syntax("expected ')'");
                 }
                 self.pos += 1;
+                self.nesting -= 1;
                 Ok(inner)
             }
             Some(Token::Operator(c)) => syntax(format!("unexpected {c:?}")),
@@ -288,12 +311,18 @@ impl Parser {
 /// ```
 ///
 /// # Errors
-/// [`InterpreterError::Syntax`] for empty input, a stray or missing token, or
-/// tokens left over after a complete expression (`1 2`).
+/// [`InterpreterError::Syntax`] for empty input, a stray or missing token,
+/// tokens left over after a complete expression (`1 2`), more than
+/// [`MAX_TOKENS`] tokens or nesting deeper than [`MAX_NESTING`].
 pub fn parse(source: &str) -> Result<Expression, InterpreterError> {
+    let tokens = tokenize(source)?;
+    if tokens.len() > MAX_TOKENS {
+        return syntax(format!("more than {MAX_TOKENS} tokens"));
+    }
     let mut parser = Parser {
-        tokens: tokenize(source)?,
+        tokens,
         pos: 0,
+        nesting: 0,
     };
     let tree = parser.expression()?;
     if let Some(extra) = parser.tokens.get(parser.pos) {

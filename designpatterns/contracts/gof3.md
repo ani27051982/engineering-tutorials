@@ -118,7 +118,8 @@ an expression tree and evaluated against a variable context many times.
 **Tokens** (`tokenize(source)`): whitespace (space, tab, CR, LF) is skipped; a number is one or
 more ASCII digits (a literal above 2^53 − 1 = 9007199254740991 is an error; there are no
 decimals and no signed literals); an identifier is `[A-Za-z_][A-Za-z0-9_]*` (case sensitive); the
-operators are `+ - * / ( )`. Any other character is an error. Token type: `Token(kind, text)`
+operators are `+ - * / ( )`. Any other character is an error, and so is a source with more than
+1000 tokens. Token type: `Token(kind, text)`
 with kinds `NUMBER`, `IDENTIFIER`, `OPERATOR` (Java enum `TokenKind`, Go `TokenKind` constants,
 Rust enum `Token`, Python/Node/R strings `"number"`, `"identifier"`, `"operator"`).
 
@@ -132,7 +133,14 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 ```
 
 The whole input must be consumed. Errors: empty input, unexpected end, unexpected token,
-missing `)`, trailing tokens (`1 2`, `3 (4)`), `()`.
+missing `)`, trailing tokens (`1 2`, `3 (4)`), `()`, more than 1000 tokens, more than 100 nested
+levels of parentheses and unary minus.
+
+The two limits are there because the parser and the tree both recurse: without them a caller
+could send a rule of only `(` or `-` signs, or one long sum, and overflow the call stack. That
+ends the whole process in Go and Rust. The constants are `MAX_TOKENS` and `MAX_NESTING`
+(`Parser.MAX_TOKENS`, `Parser.MAX_NESTING` in Java, `MaxTokens`, `MaxNesting` in Go). They are
+not in the fixtures.
 
 **Expression tree** (interface `Expression` with `evaluate(context)` and `to_string()`):
 `Number(value)`, `Variable(name)`, `Negate(operand)`, `Add`, `Subtract`, `Multiply`, `Divide`
@@ -153,7 +161,8 @@ beyond 2^53 (documented).
 
 **Canonical string**: `Number` → its digits (a negative value prints with `-`), `Variable` → its
 name, `Negate` → `(-x)`, binary → `(left op right)` with single spaces. `"((7))"` → `7`;
-`"1 + 2 * 3"` → `(1 + (2 * 3))`. Parsing the canonical string again gives the same tree.
+`"1 + 2 * 3"` → `(1 + (2 * 3))`. Parsing the canonical string again gives the same tree, as long
+as it stays within the limits: it has one pair of parentheses per operator.
 
 **Entry points**: `parse(source) -> Expression` (Java `Parser.parse`, Go `Parse`, Rust `parse`,
 R `parse_expression` because `parse` is base R), and the convenience
@@ -162,8 +171,10 @@ in R). Error types: syntax error (`ExpressionSyntaxError` / `ErrSyntax` /
 `InterpreterError::Syntax` / class `expression_syntax_error`), unknown variable
 (`UnknownVariableError` / `ErrUnknownVariable` / `UnknownVariable` / `unknown_variable_error`),
 division by zero (`DivisionByZeroError` / `ErrDivisionByZero` / `DivisionByZero` /
-`division_by_zero_error`); Java's and Python's and Node's share a base `ExpressionError` (R:
-class `expression_error` on every condition).
+`division_by_zero_error`); Python's and Node's share a base `ExpressionError` (R:
+class `expression_error` on every condition). Java's classes end in `Exception`
+(`ExpressionSyntaxException`, `UnknownVariableException`, `DivisionByZeroException`, base
+`ExpressionException`).
 
 **Fixture** `interpreter.json`: `{"cases": [{name, variables, inputs: [source, ...], expected:
 [...]}]}`; `expected[i]` is `"error"` when `inputs[i]` does not parse, otherwise
@@ -182,4 +193,5 @@ class `expression_error` on every condition).
 * Regression: every fixture case, plus named bugs:
   `csv` quotes inside a value must be doubled; a row width mismatch must fail before `open`;
   tax must be rounded per item, not on the total; subtraction must be left associative; division
-  must truncate toward zero, not floor.
+  must truncate toward zero, not floor; a rule that is too long or nested too deeply must be a
+  syntax error, not a stack overflow.

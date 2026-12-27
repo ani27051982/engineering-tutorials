@@ -39,6 +39,7 @@ retry_policy <- function(max_attempts = 3, base_delay_ms = 100, multiplier = 2, 
 #' @param failure_index 1 for the first failure, 2 for the second, ...
 #' @return Delay in ms.
 backoff_delay_ms <- function(policy, failure_index) {
+  if (policy$base_delay_ms == 0) return(0) # 0 * Inf would be NaN
   min(policy$base_delay_ms * policy$multiplier^(failure_index - 1), policy$max_delay_ms)
 }
 

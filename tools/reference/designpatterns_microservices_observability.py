@@ -275,8 +275,8 @@ def tracing_fixture():
 # logaggregation
 # ---------------------------------------------------------------------------
 LEVELS = ["DEBUG", "INFO", "WARN", "ERROR"]
-_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
-_DIGITS = re.compile(r"^[0-9]{1,18}$")
+_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*\Z")
+_DIGITS = re.compile(r"^[0-9]{1,18}\Z")
 
 
 class _Int(str):
@@ -348,9 +348,9 @@ def parse_key_value_line(service, line):
                     return None
                 ch = line[i]
                 if ch == "\\":
-                    if i + 1 >= n or line[i + 1] not in '"\\n':
+                    if i + 1 >= n or line[i + 1] not in '"\\nr':
                         return None
-                    out.append("\n" if line[i + 1] == "n" else line[i + 1])
+                    out.append({"n": "\n", "r": "\r"}.get(line[i + 1], line[i + 1]))
                     i += 2
                 elif ch == '"':
                     i += 1
@@ -400,9 +400,10 @@ def _json_str(s):
 
 
 def _kv_value(s):
-    if s and not any(c in s for c in ' "=\\\n'):
+    if s and not any(c in s for c in ' "=\\\n\r\t'):
         return s
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    escaped = s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+    return '"' + escaped + '"'
 
 
 def format_json_line(ts, level, message, fields):
@@ -463,6 +464,8 @@ def logaggregation_fixture():
         ("negative timestamp is dropped", "payments", "ts=-5 level=INFO msg=x"),
         ("19-digit integer is dropped", "orders", '{"ts":1,"level":"INFO","msg":"x","big":1234567890123456789}'),
         ("blank line is dropped", "orders", "   "),
+        ("carriage return escape is decoded", "payments", 'ts=1 level=INFO msg="a\\rb"'),
+        ("unknown escape is dropped", "payments", 'ts=1 level=INFO msg="a\\tb"'),
     ]
     parse = [{"name": n, "service": s, "line": line, "expected": parse_line(s, line)} for n, s, line in parse_cases]
     for case in parse:
@@ -474,6 +477,7 @@ def logaggregation_fixture():
                                                                     "eq": "a=b", "quote": 'say "hi"'}),
         ("newline and backslash", 1002, "ERROR", "stack\ntrace", {"path": "C:\\tmp"}),
         ("no fields", 0, "DEBUG", "tick", {}),
+        ("carriage return cannot start a new line", 1003, "WARN", "bad\rts=1 level=INFO", {"note": "x\r", "tab": "y\t"}),
     ]
     format_cases = []
     for name, ts, level, msg, fields in formats:
@@ -522,7 +526,7 @@ def logaggregation_fixture():
 # ---------------------------------------------------------------------------
 # correlationid
 # ---------------------------------------------------------------------------
-_CID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_CID = re.compile(r"^[A-Za-z0-9._-]{1,64}\Z")
 
 
 def is_valid_correlation_id(value):
@@ -583,6 +587,7 @@ def correlationid_fixture():
         ("short id", "abc"), ("uuid", "123e4567-e89b-12d3-a456-426614174000"), ("dots and underscores", "req_1.a-B"),
         ("exactly 64 characters", "a" * 64), ("65 characters is too long", "a" * 65), ("empty", ""),
         ("space", "has space"), ("CR LF header injection", "abc\r\nSet-Cookie: x=1"), ("semicolon", "a;b"),
+        ("trailing newline", "abc\n"),
         ("non-ASCII letter", "caf\u00e9"),
     ]
     validation = [{"name": n, "value": v, "expected": is_valid_correlation_id(v)} for n, v in values]

@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -75,7 +76,7 @@ func (r *Registry) expired(in Instance, now time.Time) bool {
 // Re-registering counts as a heartbeat, which is how an expired instance
 // comes back.
 func (r *Registry) Register(service, instanceID, address string) error {
-	if service == "" || instanceID == "" || address == "" {
+	if strings.TrimSpace(service) == "" || strings.TrimSpace(instanceID) == "" || strings.TrimSpace(address) == "" {
 		return fmt.Errorf("%w: service, instance id and address must not be blank", ErrInvalidArgument)
 	}
 	r.mu.Lock()

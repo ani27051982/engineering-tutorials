@@ -32,6 +32,10 @@ from dataclasses import dataclass
 
 #: Largest number literal: 2**53 - 1, so JavaScript and R can hold every literal exactly.
 MAX_LITERAL = 2**53 - 1
+#: Most tokens one expression may have; every operator adds a level to the tree.
+MAX_TOKENS = 1000
+#: Deepest nesting of parentheses and unary minus, counted together.
+MAX_NESTING = 100
 
 NUMBER = "number"
 IDENTIFIER = "identifier"
@@ -68,6 +72,16 @@ def _is_identifier_start(ch: str) -> bool:
     return ch == "_" or "a" <= ch <= "z" or "A" <= ch <= "Z"
 
 
+def _to_int(digits: str) -> int:
+    # Leading zeros do not count, and int() refuses more than 4300 digits.
+    return int(digits.lstrip("0") or "0")
+
+
+def _fits(digits: str) -> bool:
+    # More than 16 significant digits cannot be <= 2^53 - 1.
+    return len(digits.lstrip("0")) <= 16 and _to_int(digits) <= MAX_LITERAL
+
+
 def tokenize(source: str) -> list[Token]:
     """Split ``source`` into tokens, skipping spaces, tabs and line breaks.
 
@@ -84,7 +98,7 @@ def tokenize(source: str) -> list[Token]:
             j = i
             while j < len(source) and "0" <= source[j] <= "9":
                 j += 1
-            if int(source[i:j]) > MAX_LITERAL:
+            if not _fits(source[i:j]):
                 raise ExpressionSyntaxError(f"number {source[i:j]} is too large")
             tokens.append(Token(NUMBER, source[i:j]))
             i = j
@@ -258,14 +272,20 @@ class Parser:
         """Tokenize ``source``; parsing happens in ``parse``."""
         self._tokens = tokenize(source)
         self._pos = 0
+        self._nesting = 0
 
     def parse(self) -> Expression:
         """Parse the whole input.
 
         Raises:
             ExpressionSyntaxError: for empty input, a stray or missing token,
-                or tokens left over after a complete expression.
+                tokens left over after a complete expression, more than
+                ``MAX_TOKENS`` tokens or nesting deeper than ``MAX_NESTING``.
         """
+        # Parser and tree are recursive: without limits a long or deeply nested
+        # input ends in a RecursionError instead of a syntax error.
+        if len(self._tokens) > MAX_TOKENS:
+            raise ExpressionSyntaxError(f"more than {MAX_TOKENS} tokens")
         tree = self._expression()
         if self._pos < len(self._tokens):
             raise ExpressionSyntaxError(f"unexpected {self._tokens[self._pos].text!r} after the expression")
@@ -285,6 +305,11 @@ class Parser:
         self._pos += 1
         return token
 
+    def _enter(self) -> None:
+        self._nesting += 1
+        if self._nesting > MAX_NESTING:
+            raise ExpressionSyntaxError(f"nested deeper than {MAX_NESTING} levels")
+
     def _expression(self) -> Expression:
         node = self._term()
         # A loop, not recursion on the right, is what makes "10 - 3 - 2" mean (10 - 3) - 2.
@@ -303,20 +328,25 @@ class Parser:
     def _unary(self) -> Expression:
         if self._peek_operator("-") is not None:
             self._pos += 1
-            return Negate(self._unary())
+            self._enter()
+            operand = self._unary()
+            self._nesting -= 1
+            return Negate(operand)
         return self._primary()
 
     def _primary(self) -> Expression:
         token = self._next()
         if token.kind == NUMBER:
-            return Number(int(token.text))
+            return Number(_to_int(token.text))
         if token.kind == IDENTIFIER:
             return Variable(token.text)
         if token.text == "(":
+            self._enter()
             inner = self._expression()
             if self._peek_operator(")") is None:
                 raise ExpressionSyntaxError("expected ')'")
             self._pos += 1
+            self._nesting -= 1
             return inner
         raise ExpressionSyntaxError(f"unexpected {token.text!r}")
 

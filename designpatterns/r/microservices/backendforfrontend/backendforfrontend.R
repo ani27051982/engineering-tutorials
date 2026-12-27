@@ -156,6 +156,7 @@ WebBff <- R6::R6Class(
     #' @param related_limit Related items on a product page.
     initialize = function(catalog, page_size = 4L, related_limit = 3L) {
       bff_check_page_size(page_size)
+      if (related_limit < 0) stop(errorCondition("related_limit must be >= 0", class = "invalid_argument_error"))
       private$catalog <- catalog
       private$page_size <- page_size
       private$related_limit <- related_limit

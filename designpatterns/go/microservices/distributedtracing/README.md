@@ -45,14 +45,16 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 ## Trade-offs
 
 - Pro: one picture of the whole request, across process boundaries.
-- Pro: the critical path tells you which call to optimise; speeding up a call
-  off the path changes nothing.
+- Pro: the critical path tells you where to look first: of calls that ran at
+  the same time, speeding up one that is off the path changes nothing. Calls
+  made one after another all count, and this simple path names only the last.
 - Con: every service must propagate the header, including through queues and
   thread pools; one service that drops it splits the trace in two.
 - Con: storing every span is expensive, so real systems sample. Sampling must be
   decided once at the root and propagated, or traces arrive with holes.
-- Con: clocks on different machines disagree; real tracers only compare times
-  from the same host. This lesson uses one injected clock.
+- Con: clocks on different machines disagree, so a child can seem to start
+  before its parent; Jaeger, for example, can shift such spans to fit. This
+  lesson uses one injected clock.
 
 ## API
 
@@ -119,8 +121,10 @@ sure the error paths end it too (see `tests/integration/observability_stack_test
 
 - Creating a new trace in every service because the header was not forwarded
   (or was dropped by a proxy or a message queue).
-- Accepting any `traceparent`: upper-case hex, all-zero ids and unknown
-  versions must be rejected, or garbage glues unrelated requests together.
+- Accepting any `traceparent`: upper-case hex, all-zero ids and version `ff`
+  must be rejected, or garbage glues unrelated requests together. This lesson
+  rejects every version but `00`; W3C asks real tracers to read the first four
+  fields of a higher version as if it were `00`.
 - Failing the request on a bad header. Tracing must never break business
   traffic; start a new trace instead.
 - Deciding sampling again in each service instead of honouring the flag.

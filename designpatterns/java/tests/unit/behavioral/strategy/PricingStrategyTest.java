@@ -49,6 +49,15 @@ class PricingStrategyTest {
     }
 
     @Test
+    void aTotalThatDoesNotFitInALongIsAnErrorNotAWrongPrice() {
+        long price = Long.MAX_VALUE / 2;
+        assertThrows(ArithmeticException.class, () -> new RegularPricing().totalCents(price, 3));
+        assertThrows(ArithmeticException.class, () -> new BulkDiscount(1, 1).totalCents(price, 3));
+        assertThrows(ArithmeticException.class, () -> new BulkDiscount(10, 1).totalCents(price, 3));
+        assertThrows(ArithmeticException.class, () -> new PercentageDiscount(10).totalCents(price, 1));
+    }
+
+    @Test
     void checkoutSwapsStrategiesAtRunTime() {
         Checkout checkout = new Checkout(new RegularPricing());
         assertEquals(2000, checkout.total(1000, 2));

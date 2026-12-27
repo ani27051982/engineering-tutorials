@@ -41,6 +41,14 @@ var (
 // can hold every literal exactly.
 const MaxLiteral = 1<<53 - 1
 
+// Limits of one expression. Parser and tree are recursive; without limits,
+// input of a few megabytes exceeds the maximum goroutine stack, which ends the
+// whole process and cannot be recovered.
+const (
+	MaxTokens  = 1000 // every operator adds a level to the tree
+	MaxNesting = 100  // parentheses and unary minus, counted together
+)
+
 // TokenKind says what a token is.
 type TokenKind int
 
@@ -215,17 +223,28 @@ func (d Divide) String() string { return binaryString(d.Left, "/", d.Right) }
 
 // parser is the recursive-descent parser: one method per grammar rule.
 type parser struct {
-	tokens []Token
-	pos    int
+	tokens  []Token
+	pos     int
+	nesting int
+}
+
+func (p *parser) enter() error {
+	if p.nesting++; p.nesting > MaxNesting {
+		return fmt.Errorf("%w: nested deeper than %d levels", ErrSyntax, MaxNesting)
+	}
+	return nil
 }
 
 // Parse parses the whole of source into an expression tree. Empty input, a
-// stray or missing token, and tokens left over after a complete expression
-// are ErrSyntax.
+// stray or missing token, tokens left over after a complete expression, more
+// than MaxTokens tokens and nesting deeper than MaxNesting are ErrSyntax.
 func Parse(source string) (Expression, error) {
 	tokens, err := Tokenize(source)
 	if err != nil {
 		return nil, err
+	}
+	if len(tokens) > MaxTokens {
+		return nil, fmt.Errorf("%w: more than %d tokens", ErrSyntax, MaxTokens)
 	}
 	p := &parser{tokens: tokens}
 	tree, err := p.expression()
@@ -300,10 +319,14 @@ func (p *parser) term() (Expression, error) {
 func (p *parser) unary() (Expression, error) {
 	if _, ok := p.operator("-"); ok {
 		p.pos++
+		if err := p.enter(); err != nil {
+			return nil, err
+		}
 		operand, err := p.unary()
 		if err != nil {
 			return nil, err
 		}
+		p.nesting--
 		return Negate{operand}, nil
 	}
 	return p.primary()
@@ -322,6 +345,9 @@ func (p *parser) primary() (Expression, error) {
 	case tok.Kind == TokenIdentifier:
 		return Variable{tok.Text}, nil
 	case tok.Text == "(":
+		if err := p.enter(); err != nil {
+			return nil, err
+		}
 		inner, err := p.expression()
 		if err != nil {
 			return nil, err
@@ -330,6 +356,7 @@ func (p *parser) primary() (Expression, error) {
 			return nil, fmt.Errorf("%w: expected ')'", ErrSyntax)
 		}
 		p.pos++
+		p.nesting--
 		return inner, nil
 	}
 	return nil, fmt.Errorf("%w: unexpected %q", ErrSyntax, tok.Text)

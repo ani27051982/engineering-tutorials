@@ -3,6 +3,7 @@ package microservices.apigateway;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
@@ -76,10 +77,15 @@ public final class ApiGateway {
      * @return the backend response, or a 404/502 produced by the gateway; always carries the id header
      */
     public GatewayResponse handle(GatewayRequest request) {
-        String requestId = request.headers().containsKey(REQUEST_ID_HEADER)
-                ? request.headers().get(REQUEST_ID_HEADER)
-                : requestIds.get();
-        GatewayRequest forwarded = request.withHeader(REQUEST_ID_HEADER, requestId);
+        // Header names are case-insensitive: "x-request-id" must not travel next to a second id.
+        Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        headers.putAll(request.headers());
+        String requestId = headers.remove(REQUEST_ID_HEADER);
+        if (requestId == null || requestId.isEmpty()) {
+            requestId = requestIds.get();
+        }
+        headers.put(REQUEST_ID_HEADER, requestId);
+        GatewayRequest forwarded = new GatewayRequest(request.method(), request.path(), headers, request.body());
 
         Optional<String> service = router.resolve(request.path());
         GatewayResponse response;

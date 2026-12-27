@@ -222,9 +222,11 @@ class WebBff:
         """Create the BFF.
 
         Raises:
-            ValueError: if ``page_size < 1``.
+            ValueError: if ``page_size < 1`` or ``related_limit < 0``.
         """
         _check_page_size(page_size)
+        if related_limit < 0:
+            raise ValueError("related_limit must be >= 0")
         self._catalog = catalog
         self._page_size = page_size
         self._related_limit = related_limit

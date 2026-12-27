@@ -45,8 +45,10 @@ public final class Tokenizer {
                     j++;
                 }
                 String digits = source.substring(i, j);
-                // More than 16 digits cannot be <= 2^53 - 1, and parseLong would overflow past 19.
-                if (digits.length() > 16 || Long.parseLong(digits) > MAX_LITERAL) {
+                // Leading zeros do not count. More than 16 digits after them cannot be <= 2^53 - 1,
+                // and parseLong would overflow past 19.
+                String significant = digits.replaceFirst("^0+(?=.)", "");
+                if (significant.length() > 16 || Long.parseLong(significant) > MAX_LITERAL) {
                     throw new ExpressionSyntaxException("number " + digits + " is too large");
                 }
                 tokens.add(new Token(TokenKind.NUMBER, digits));

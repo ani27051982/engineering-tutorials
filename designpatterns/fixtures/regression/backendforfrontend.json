@@ -226,6 +226,32 @@
       ]
     },
     {
+      "name": "a page number far past the end does not wrap around",
+      "requests": [
+        {
+          "client": "web",
+          "op": "product_list",
+          "arg": 1073741825,
+          "expected": {
+            "items": [],
+            "page": 1073741825,
+            "page_size": 4,
+            "total_items": 6,
+            "total_pages": 2
+          }
+        },
+        {
+          "client": "mobile",
+          "op": "product_list",
+          "arg": 2000000000,
+          "expected": {
+            "items": [],
+            "next_page": null
+          }
+        }
+      ]
+    },
+    {
       "name": "page zero is an error for both clients",
       "requests": [
         {

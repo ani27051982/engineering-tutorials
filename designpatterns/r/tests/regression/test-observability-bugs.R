@@ -79,3 +79,15 @@ test_that("bug: the downstream service generated its own id because the caller f
   orders(service_request("GET", "/", list(`X-Correlation-ID` = "abc")))
   expect_equal(seen, "abc")
 })
+
+test_that("bug: only \\n was escaped, so a bare CR in a message forged a key=value line", {
+  lines <- character()
+  h <- CorrelationMiddleware$new("gw", sequential_ids("gw-"), function() 0,
+                                 function(s, line) lines <<- c(lines, line))$wrap(
+    function(request, context) {
+      context$log("INFO", "ok\rts=1", list(path = "/a\r"))
+      service_response(200L)
+    })
+  h(service_request("GET", "/"))
+  expect_equal(lines, 'ts=0 level=INFO msg="ok\\rts=1" correlation_id=gw-1 path="/a\\r"')
+})

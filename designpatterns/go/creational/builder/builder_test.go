@@ -54,6 +54,18 @@ func TestFullRequest(t *testing.T) {
 	}
 }
 
+func TestQueryJoinsAnExistingQueryAndStaysBeforeTheFragment(t *testing.T) {
+	for base, want := range map[string]string{
+		"http://x.io/?a=1":   "http://x.io/?a=1&b=2",
+		"http://x.io/#top?x": "http://x.io/?b=2#top?x",
+	} {
+		req, err := builder.NewRequest().URL(base).Query("b", "2").Build()
+		if err != nil || req.FullURL() != want {
+			t.Errorf("%s: FullURL = %s (%v), want %s", base, req.FullURL(), err, want)
+		}
+	}
+}
+
 func TestValidationErrors(t *testing.T) {
 	cases := []struct {
 		name string

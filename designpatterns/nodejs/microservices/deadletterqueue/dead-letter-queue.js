@@ -124,7 +124,8 @@ export class RetryingConsumer {
   /**
    * @param {WorkQueue} queue
    * @param {DeadLetterQueue} deadLetters
-   * @param {(message: QueueMessage) => void} handler throw to fail; the error's message becomes the reason
+   * @param {(message: QueueMessage) => void} handler throw to fail; the error's message becomes the reason.
+   *   It must be synchronous: a returned promise is not awaited, so its rejection would count as a success.
    * @param {number} maxAttempts at least 1
    * @throws {RangeError} if `maxAttempts` is less than 1
    */

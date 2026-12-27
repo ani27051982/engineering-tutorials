@@ -59,7 +59,7 @@ def test_failing_compensation_is_logged_and_others_still_run() -> None:
     )
     result = saga.run()
     assert result.status is SagaStatus.COMPENSATION_FAILED
-    assert result.log == ["do:a", "do:b", "fail:c", "undo_failed:b", "undo:a"]
+    assert result.log == ["do:a", "do:b", "fail:c", "undo-failed:b", "undo:a"]
     assert undone == ["a"]
 
 

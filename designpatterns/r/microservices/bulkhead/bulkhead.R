@@ -180,9 +180,9 @@ BulkheadRegistry <- R6::R6Class(
       bulkhead
     },
 
-    #' @description All registered names, sorted.
+    #' @description All registered names, sorted by bytes (not the locale's collation).
     #' @return Character vector.
-    names = function() sort(as.character(names(private$bulkheads)))
+    names = function() sort(as.character(names(private$bulkheads)), method = "radix")
   ),
   private = list(
     bulkheads = list()

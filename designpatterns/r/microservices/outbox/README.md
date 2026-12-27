@@ -32,7 +32,7 @@ delivery retryable.
 
 | Name | Purpose |
 |---|---|
-| `OutboxStore$new()`: `transaction(fn)`, `save_order_with_event(order_id, order, topic)`, `write_order()`, `append_event()`, `pending_events()`, `mark_sent(id)`, `get_order()`, `order_count()`, `all_events()`, `fail_next_write(table)` | Store; injected failure → `store_write_error` |
+| `OutboxStore$new()`: `transaction(fn)`, `save_order_with_event(order_id, order, topic)`, `write_order()`, `append_event()`, `pending_events()`, `mark_sent(id)`, `get_order()`, `order_count()`, `all_events()`, `fail_next_write(table)` | Store; injected failure → `store_write_error`; an order id saved twice → `duplicate_order_error` |
 | `OutboxRelay$new(store, publish)`: `run_once()` | Returns `list(published, failed, error)` |
 | `IdempotentConsumer$new(handler)`: `handle(event)`, `processed_ids()`, `duplicate_count()` | De-duplicating consumer |
 

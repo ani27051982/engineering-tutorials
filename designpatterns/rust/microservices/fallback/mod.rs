@@ -10,8 +10,8 @@
 //! ```
 //!
 //! Every success of the primary refreshes the cache for that key. Failures
-//! never touch the cache, and the default is **not** cached: caching it would
-//! hide the user's real last good value on later failures. Every answer
+//! never touch the cache, and the default is **not** cached: it would come
+//! back labelled `cache`, as if it were the last good value. Every answer
 //! carries its [`FallbackSource`], so callers and dashboards can see when the
 //! service is degraded. Behaviour matches
 //! `designpatterns/fixtures/regression/fallback.json`.

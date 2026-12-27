@@ -69,6 +69,17 @@ func TestInventoryErrors(t *testing.T) {
 	}
 }
 
+func TestNegativePriceIsNotPaidOutToTheCustomer(t *testing.T) {
+	f := setup()
+	f.Inventory.AddProduct("typo", -500, 3)
+	if _, err := f.PlaceOrder("ada", "typo", 2, "1 Main St"); !errors.Is(err, facade.ErrInvalidAmount) {
+		t.Fatalf("err = %v", err)
+	}
+	if f.Inventory.Available("typo") != 3 || f.Payment.Balance("ada") != 5000 {
+		t.Fatalf("stock %d, balance %d", f.Inventory.Available("typo"), f.Payment.Balance("ada"))
+	}
+}
+
 func TestSubsystemCompensationsAreStrict(t *testing.T) {
 	pay := facade.NewPayment()
 	pay.Deposit("bob", 100)

@@ -38,11 +38,11 @@ public final class CatalogService {
      * @param limit maximum number of products
      * @return products {@code offset .. offset + limit}, empty past the end
      */
-    public List<Product> listProducts(int offset, int limit) {
+    public List<Product> listProducts(long offset, int limit) {
         if (offset >= products.size()) {
             return List.of();
         }
-        return products.subList(offset, Math.min(products.size(), offset + limit));
+        return products.subList((int) offset, (int) Math.min(products.size(), offset + limit));
     }
 
     /**

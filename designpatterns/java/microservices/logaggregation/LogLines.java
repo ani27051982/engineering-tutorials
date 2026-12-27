@@ -119,10 +119,14 @@ public final class LogLines {
                         break;
                     }
                     if (c == '\\') {
-                        if (i + 1 >= n || "\"\\n".indexOf(line.charAt(i + 1)) < 0) {
+                        if (i + 1 >= n || "\"\\nr".indexOf(line.charAt(i + 1)) < 0) {
                             return Optional.empty();
                         }
-                        value.append(line.charAt(i + 1) == 'n' ? '\n' : line.charAt(i + 1));
+                        value.append(switch (line.charAt(i + 1)) {
+                            case 'n' -> '\n';
+                            case 'r' -> '\r';
+                            default -> line.charAt(i + 1);
+                        });
                         i += 2;
                         continue;
                     }
@@ -223,13 +227,14 @@ public final class LogLines {
     static String kvValue(String text) {
         boolean needsQuotes = text.isEmpty();
         for (char c : text.toCharArray()) {
-            if (" \"=\\\n".indexOf(c) >= 0) {
+            if (" \"=\\\n\r\t".indexOf(c) >= 0) {
                 needsQuotes = true;
             }
         }
         if (!needsQuotes) {
             return text;
         }
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
+                + "\"";
     }
 }

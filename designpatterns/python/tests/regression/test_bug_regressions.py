@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from behavioral.command import CommandHistory, DeleteCommand, TextEditor
+from behavioral.command import AppendCommand, CommandHistory, DeleteCommand, TextEditor
 from behavioral.observer import CallbackSubscriber, EventBus
 from creational.builder import HttpRequestBuilder
 from creational.prototype import Document, PrototypeRegistry, Section
@@ -64,6 +64,46 @@ def test_redo_after_undo_of_delete_removes_the_same_text_again() -> None:
     history.redo()
     history.undo()
     assert editor.text == "hello"
+
+
+def test_failed_undo_or_redo_keeps_the_command_in_the_history() -> None:
+    """Bug: popping the command before running it lost the command when ``undo`` raised."""
+    editor, history = TextEditor(), CommandHistory()
+
+    class Flaky:
+        broken = False
+
+        def execute(self) -> None:
+            self._fail_if_broken()
+            editor.insert_at_end("B")
+
+        def undo(self) -> None:
+            self._fail_if_broken()
+            editor.delete_from_end(1)
+
+        def _fail_if_broken(self) -> None:
+            if self.broken:
+                raise OSError("disk full")
+
+    flaky = Flaky()
+    history.execute(AppendCommand(editor, "A"))
+    history.execute(flaky)
+
+    flaky.broken = True
+    with pytest.raises(OSError):
+        history.undo()
+    assert not history.can_redo()
+    flaky.broken = False
+    history.undo()
+    assert editor.text == "A"
+
+    flaky.broken = True
+    with pytest.raises(OSError):
+        history.redo()
+    assert history.can_redo()
+    flaky.broken = False
+    history.redo()
+    assert editor.text == "AB"
 
 
 def test_circuit_half_open_failure_restarts_the_reset_timeout() -> None:
@@ -131,3 +171,54 @@ def test_outbox_relay_stops_at_first_failure_to_preserve_order() -> None:
 
 def _fail() -> Any:
     raise RuntimeError("backend failure")
+
+
+def _down() -> None:
+    raise ValueError("down")
+
+
+def test_circuit_ignores_the_late_outcome_of_a_call_from_an_earlier_state() -> None:
+    """Bug: a slow call that started before the breaker opened closed it again when it returned."""
+    clock = FakeClock()
+    breaker = CircuitBreaker(1, 100, clock)
+
+    def slow_success() -> None:
+        with pytest.raises(ValueError):
+            breaker.call(_down)  # another caller fails meanwhile: OPEN at t=0
+
+    breaker.call(slow_success)
+    assert breaker.state is BreakerState.OPEN
+
+
+def test_circuit_late_failure_does_not_restart_the_reset_timeout() -> None:
+    """Bug: every late failure moved ``opened_at``, so slow calls kept the breaker open."""
+    clock = FakeClock()
+    breaker = CircuitBreaker(1, 100, clock)
+
+    def slow_failure() -> None:
+        with pytest.raises(ValueError):
+            breaker.call(_down)  # OPEN at t=0
+        clock.advance(60)
+        _down()
+
+    with pytest.raises(ValueError):
+        breaker.call(slow_failure)
+    clock.advance(40)  # 100 ms after the breaker opened
+    assert breaker.call(lambda: "ok") == "ok"
+
+
+def test_circuit_trial_ended_by_a_base_exception_does_not_block_the_breaker_forever() -> None:
+    """Bug: ``except Exception`` missed KeyboardInterrupt, so the trial never counted as finished."""
+    clock = FakeClock()
+    breaker = CircuitBreaker(1, 100, clock)
+    with pytest.raises(ValueError):
+        breaker.call(_down)
+    clock.advance(100)
+
+    def interrupted() -> None:
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        breaker.call(interrupted)
+    clock.advance(100)
+    assert breaker.call(lambda: "ok") == "ok"

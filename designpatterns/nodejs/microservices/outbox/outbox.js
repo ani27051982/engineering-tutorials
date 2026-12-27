@@ -207,7 +207,8 @@ export class IdempotentConsumer {
 
   /**
    * @param {string} name subscriber name
-   * @param {(event: OutboxEvent) => void} handler business logic, called once per event id
+   * @param {(event: OutboxEvent) => void} handler business logic, called once per event id;
+   *   synchronous: a returned promise is not awaited, so its rejection would count as a success
    */
   constructor(name, handler) {
     this.name = name;

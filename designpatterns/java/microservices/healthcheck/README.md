@@ -2,7 +2,7 @@
 
 **What it is.** Two endpoints that answer two different questions for the
 platform. **Liveness** (`/health/live`): "is this process itself broken?"
-If not, the orchestrator restarts it. **Readiness** (`/health/ready`): "can
+If so, the orchestrator restarts it. **Readiness** (`/health/ready`): "can
 this instance serve requests right now?" If not, the load balancer stops
 sending it traffic. An order service has components `database` and
 `payments-api` (critical) and `recommendations` (non-critical).
@@ -93,3 +93,6 @@ HealthReport ready = health.readiness();   // ready.httpStatus(): 200 for UP and
 * Marking optional features as critical.
 * An off-by-one TTL (`<=`) that serves a stale result one tick too long.
 * Expensive checks with no cache, run on every probe.
+* A check with no timeout of its own. Checks run one after the other here, so
+  one that hangs hangs the whole readiness answer; pass each a short limit
+  (`../timeout`).

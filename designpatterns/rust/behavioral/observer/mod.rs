@@ -18,8 +18,9 @@
 //! A borrow-checker lesson: handlers are `FnMut` closures owned by the bus,
 //! and [`EventBus::publish`] takes `&mut self`. A handler therefore cannot
 //! publish back into the same bus while it runs. Re-entrant publishing is a
-//! classic source of infinite loops in observer code; Rust rules it out at
-//! compile time.
+//! classic source of infinite loops in observer code; here a handler that
+//! borrows the bus does not compile, and one that reaches it through an
+//! `Rc<RefCell<EventBus>>` panics at run time ("already borrowed").
 //!
 //! Author: Animesh Kumar Dubey
 
@@ -198,6 +199,17 @@ mod tests {
         bus.publish("n", &1);
         bus.publish("n", &2);
         assert_eq!(*seen.borrow(), vec!["n=1", "n=2"]);
+    }
+
+    #[test]
+    #[should_panic(expected = "already borrowed")]
+    fn publishing_from_a_handler_through_a_refcell_panics() {
+        let bus: Rc<RefCell<EventBus>> = Rc::new(RefCell::new(EventBus::new()));
+        let inner = Rc::clone(&bus);
+        bus.borrow_mut().subscribe_with("loop", "t", move |_, m| {
+            inner.borrow_mut().publish("t", m);
+        });
+        bus.borrow_mut().publish("t", &msg("m"));
     }
 
     #[test]

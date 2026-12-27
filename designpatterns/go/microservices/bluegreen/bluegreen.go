@@ -48,6 +48,7 @@ func (e *DeploymentError) Error() string { return "bluegreen: " + e.Reason }
 var (
 	ErrSwitchInProgress   = &DeploymentError{"a switch is in progress"}
 	ErrNoSwitch           = &DeploymentError{"no switch in progress"}
+	ErrHealthCheckRunning = &DeploymentError{"the health check is still running"}
 	ErrNothingDeployed    = &DeploymentError{"the idle environment has nothing deployed"}
 	ErrUnhealthy          = &DeploymentError{"the idle environment failed its health check"}
 	ErrNoRollbackTarget   = &DeploymentError{"nothing to roll back to"}
@@ -71,6 +72,7 @@ type BlueGreenDeployment struct {
 	live           string
 	rollbackTarget string // "" = nowhere
 	switching      bool
+	verified       bool // the reserved switch has passed its health check
 }
 
 // New starts with initialVersion live on blue and green empty. A healthy
@@ -157,10 +159,13 @@ func (d *BlueGreenDeployment) BeginSwitch() (string, error) {
 	d.switching = true
 	d.mu.Unlock()
 
-	if !d.healthy(dep) {
+	healthy := false
+	defer func() { // also when the check panics: the reservation must not stay
 		d.mu.Lock()
-		d.switching = false
-		d.mu.Unlock()
+		defer d.mu.Unlock()
+		d.switching, d.verified = healthy, healthy
+	}()
+	if healthy = d.healthy(dep); !healthy {
 		return "", fmt.Errorf("%w: %s (%s)", ErrUnhealthy, target, dep.version)
 	}
 	return target, nil
@@ -176,13 +181,13 @@ func (d *BlueGreenDeployment) healthy(dep *deployment) bool {
 func (d *BlueGreenDeployment) CompleteSwitch() (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if !d.switching {
-		return "", ErrNoSwitch
+	if err := d.requireVerifiedSwitch(); err != nil {
+		return "", err
 	}
 	// One assignment under the lock is the atomic step: every later request
 	// sees the new side.
 	d.rollbackTarget, d.live = d.live, other[d.live]
-	d.switching = false
+	d.switching, d.verified = false, false
 	return d.live, nil
 }
 
@@ -190,10 +195,22 @@ func (d *BlueGreenDeployment) CompleteSwitch() (string, error) {
 func (d *BlueGreenDeployment) AbortSwitch() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if err := d.requireVerifiedSwitch(); err != nil {
+		return err
+	}
+	d.switching, d.verified = false, false
+	return nil
+}
+
+// requireVerifiedSwitch is called with the lock held. The health check runs
+// without the lock, so others can call in before it has answered.
+func (d *BlueGreenDeployment) requireVerifiedSwitch() error {
 	if !d.switching {
 		return ErrNoSwitch
 	}
-	d.switching = false
+	if !d.verified {
+		return ErrHealthCheckRunning
+	}
 	return nil
 }
 

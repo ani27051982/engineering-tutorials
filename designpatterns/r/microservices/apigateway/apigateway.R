@@ -108,9 +108,14 @@ ApiGateway <- R6::R6Class(
     #' @param request List with `path`, optional `method`, `headers`, `body`.
     #' @return http_response() list; always carries `x-request-id`.
     handle = function(request) {
-      request_id <- private$next_id()
-      request$headers <- c(if (is.null(request$headers)) list() else request$headers,
-                           list(`x-request-id` = request_id))
+      headers <- if (is.null(request$headers)) list() else request$headers
+      # Keep the client's id (whatever the spelling of the header), so that one
+      # id follows the request through every service.
+      given <- tolower(names(headers)) == "x-request-id"
+      request_id <- if (any(given)) headers[given][[1]] else ""
+      if (!nzchar(request_id)) request_id <- private$next_id()
+      if (length(headers)) headers <- headers[!given]
+      request$headers <- c(headers, list(`x-request-id` = request_id))
       service <- self$route(request$path)
       response <- if (service == "404") {
         http_response(404L, "Not Found")

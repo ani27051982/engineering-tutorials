@@ -91,7 +91,7 @@ def parse_json_line(service: str, line: str) -> LogRecord | None:
         # parse_float / parse_constant reject 0.5, 1e3, NaN and Infinity:
         # integers only, as everywhere in this repo.
         obj = json.loads(line, parse_int=_IntText, parse_float=_reject, parse_constant=_reject)
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: thousands of nested [ or {
         return None
     if not isinstance(obj, dict):
         return None
@@ -142,9 +142,9 @@ def parse_key_value_line(service: str, line: str) -> LogRecord | None:
                     i += 1
                     break
                 if ch == "\\":
-                    if i + 1 >= n or line[i + 1] not in '"\\n':
+                    if i + 1 >= n or line[i + 1] not in '"\\nr':
                         return None
-                    chars.append("\n" if line[i + 1] == "n" else line[i + 1])
+                    chars.append({"n": "\n", "r": "\r"}.get(line[i + 1], line[i + 1]))
                     i += 2
                     continue
                 chars.append(ch)
@@ -195,9 +195,10 @@ def _json_string(text: str) -> str:
 
 def _kv_value(text: str) -> str:
     # Quote only when a bare value would be misread by the parser.
-    if text and not any(c in text for c in ' "=\\\n'):
+    if text and not any(c in text for c in ' "=\\\n\r\t'):
         return text
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+    return '"' + escaped + '"'
 
 
 def format_json_line(ts: int, level: LogLevel | str, message: str, fields: Mapping[str, str]) -> str:

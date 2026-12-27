@@ -112,10 +112,10 @@ with_header <- function(headers, name, value) {
 #' @param text String.
 #' @return The value as written.
 .cid_kv_value <- function(text) {
-  if (nzchar(text) && !grepl("[ \"=\\\\\n]", text, perl = TRUE)) return(text)
+  if (nzchar(text) && !grepl("[ \"=\\\\\n\r\t]", text, perl = TRUE)) return(text)
   escaped <- gsub("\n", "\\n", gsub("\"", "\\\"", gsub("\\", "\\\\", text, fixed = TRUE), fixed = TRUE),
                   fixed = TRUE)
-  paste0("\"", escaped, "\"")
+  paste0("\"", gsub("\r", "\\r", escaped, fixed = TRUE), "\"")
 }
 
 #' One log line: ts, level, msg, then the fields sorted by key (the layout of

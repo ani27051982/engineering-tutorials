@@ -268,7 +268,9 @@ impl OrderFacade {
         if quantity == 0 {
             return Err(OrderError::InvalidQuantity);
         }
-        let total_cents = unit_price_cents * u64::from(quantity);
+        // Saturating, not `*`: a release build would wrap 2^64 cents around to 0 and
+        // sell the goods for nothing. A saturated total is declined instead.
+        let total_cents = unit_price_cents.saturating_mul(u64::from(quantity));
         let order_id = format!("ORD-{}", self.orders_placed + 1);
 
         self.inventory.reserve(sku, quantity)?;
@@ -336,6 +338,17 @@ mod tests {
         let mut payment = Payment::new();
         payment.set_balance("ann", 5_000);
         OrderFacade::new(inventory, payment, Shipping::new())
+    }
+
+    #[test]
+    fn a_total_that_does_not_fit_is_declined_not_undercharged() {
+        let mut f = shop();
+        // u64::MAX / 2 + 1 cents, twice: exactly 2^64, which wraps to 0.
+        let err = f
+            .place_order("ann", "MUG", 2, u64::MAX / 2 + 1, "1 Main St")
+            .unwrap_err();
+        assert!(matches!(err, OrderError::PaymentDeclined { .. }));
+        assert_eq!(f.inventory().available("MUG"), 10);
     }
 
     #[test]

@@ -15,11 +15,12 @@ In a microservice system the data for one screen is owned by several services. A
 - `Composer.AddPart(name, required, fetch)` registers a part; a duplicate name fails with `ErrDuplicatePart`.
 - `Compose()` calls **every part exactly once**, in registration order, whatever happened to the parts before it. Only after all calls returned are failures judged. This is the semantics of a parallel fan-out, where all requests are already in flight before any answer arrives.
 - If a required part failed, the composition fails with `*CompositionError` naming the **first** failed required part (`user` before `order`); optional failures no longer matter.
+- An order that belongs to another user fails like an unknown order. The composer knows who is signed in; the order service only sees an order id, and ids can be guessed.
 - Otherwise the result holds the values by part name (a failed optional part is absent) and the failed optional parts in part order. The endpoint `GetOrderDetails` turns that into a **partial response**: `Recommendations` is `nil` and `Errors` lists `"recommendations"`. An empty recommendation list is a success, not an error.
 - `TotalCents = Σ Quantity × UnitPriceCents`, `ItemCount = Σ Quantity`; money is integer cents.
 
 ### Parallel fan-out in production
-The three calls are independent (each needs only ids from the request), so a real composer starts one goroutine per part, each writing its result and error into its own slot of a slice, and waits with a `sync.WaitGroup`; latency becomes the slowest call instead of the sum. Give each call a `context.WithTimeout`. Use a plain `WaitGroup` rather than `errgroup.Group`: `errgroup` cancels the others on the first error, so an optional failure could fail the whole request. This lesson runs the calls sequentially to stay deterministic, but keeps exactly those semantics. Errors are values: `errors.Is(err, ErrNoHealthyInstance)` and `errors.As(err, &compositionErr)` work because the package wraps its sentinels. When one call needs the result of another (for example product details for the skus of an order), it has to run in a second round.
+The three calls are independent (each needs only ids from the request), so a real composer starts one goroutine per part, each writing its result and error into its own slot of a slice, and waits with a `sync.WaitGroup`; latency becomes the slowest call instead of the sum. Give each call a `context.WithTimeout`. Use a plain `WaitGroup` rather than `errgroup.Group`: its `Wait` returns only the first error, and with `errgroup.WithContext` that error also cancels the other calls, so an optional failure could fail the whole request. This lesson runs the calls sequentially to stay deterministic, but keeps exactly those semantics. Errors are values: `errors.Is(err, ErrNoHealthyInstance)` and `errors.As(err, &compositionErr)` work because the package wraps its sentinels. When one call needs the result of another (for example product details for the skus of an order), it has to run in a second round.
 
 ## When to use it
 - A query needs data from a few services and must be fresh.
@@ -61,6 +62,7 @@ d, err := apicomposition.NewOrderDetailsComposer(users{}, orders{}, recs{}).GetO
 ```
 
 ## Common mistakes
+- Joining data by the id in the URL without checking that it belongs to the signed-in user: anyone can then read every order by counting ids.
 - Stopping at the first failure in a sequential loop: later parts are never called, which a parallel fan-out could not do, and the behaviour changes when you parallelise.
 - A fail-fast join that turns an optional failure into a failed request.
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.

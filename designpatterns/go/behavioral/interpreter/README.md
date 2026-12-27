@@ -25,12 +25,17 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 
 * Tokens: ASCII digits (at most 2^53 − 1), identifiers `[A-Za-z_][A-Za-z0-9_]*`,
   `+ - * / ( )`; whitespace is skipped; anything else is `ErrSyntax`.
+* Limits: at most 1000 tokens (`MaxTokens`) and 100 nested levels of parentheses
+  and unary minus (`MaxNesting`); more is `ErrSyntax`. Parser and tree both
+  recurse, and a goroutine stack above 1 GB ends the whole process: 4 million
+  `(` were enough, and `recover` cannot catch it.
 * Nodes: `Number`, `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`,
   `Divide`, all implementing `Expression` (`Eval`, `String`).
 * Both operands are always evaluated, left first.
 * `Divide` truncates toward zero (`-7 / 2 == -3`), which is Go's own `/`.
 * `String()` is canonical and fully parenthesised; parsing it again gives an
-  equal tree.
+  equal tree (as long as it stays within the limits: it has one pair of
+  parentheses per operator).
 
 ## When to use it
 
@@ -55,7 +60,7 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 
 ```go
 var ErrSyntax, ErrUnknownVariable, ErrDivisionByZero error   // test with errors.Is
-const MaxLiteral = 1<<53 - 1
+const MaxLiteral = 1<<53 - 1; const MaxTokens = 1000; const MaxNesting = 100
 
 type TokenKind int                 // TokenNumber, TokenIdentifier, TokenOperator
 type Token struct { Kind TokenKind; Text string }

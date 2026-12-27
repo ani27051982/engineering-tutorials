@@ -160,10 +160,10 @@ func jsonString(text string) string {
 }
 
 func kvValue(text string) string {
-	if text != "" && !strings.ContainsAny(text, " \"=\\\n") {
+	if text != "" && !strings.ContainsAny(text, " \"=\\\n\r\t") {
 		return text
 	}
-	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`).Replace(text) + `"`
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`).Replace(text) + `"`
 }
 
 // FormatLogLine writes one line in format: ts, level, msg, then the fields

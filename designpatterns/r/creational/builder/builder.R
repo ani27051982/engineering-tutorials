@@ -117,17 +117,22 @@ HttpRequestBuilder <- R6::R6Class(
   )
 )
 
-#' Full URL of a request including its encoded query string.
+#' Full URL of a request including its encoded query string, which goes after an
+#' existing query and before a `#fragment` (a client never sends the fragment).
 #'
 #' @param request An `http_request` from HttpRequestBuilder$build().
 #' @return A string such as `"https://x.org/search?q=r%206&page=2"`.
 request_full_url <- function(request) {
   q <- request$query
   if (length(q) == 0) return(request$url)
-  pairs <- vapply(names(q), function(n) {
-    paste0(utils::URLencode(n, reserved = TRUE), "=", utils::URLencode(q[[n]], reserved = TRUE))
-  }, character(1))
-  paste0(request$url, "?", paste(pairs, collapse = "&"))
+  # repeated = TRUE: by default URLencode() leaves a value alone when it already
+  # contains something like "%25", so "100%25&admin=1" would add a parameter.
+  encode <- function(x) utils::URLencode(x, reserved = TRUE, repeated = TRUE)
+  pairs <- vapply(names(q), function(n) paste0(encode(n), "=", encode(q[[n]])), character(1))
+  fragment <- sub("^[^#]*", "", request$url)
+  base <- sub("#.*$", "", request$url)
+  separator <- if (grepl("?", base, fixed = TRUE)) "&" else "?"
+  paste0(base, separator, paste(pairs, collapse = "&"), fragment)
 }
 
 #' Print an http_request as a one-line summary.

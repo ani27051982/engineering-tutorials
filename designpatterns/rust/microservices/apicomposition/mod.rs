@@ -332,7 +332,7 @@ impl OrderDetailsComposer {
         // Distinct constant names, so add_part cannot fail here.
         composer
             .add_part("user", true, || self.users.get_user(user_id))?
-            .add_part("order", true, || self.orders.get_order(order_id))?
+            .add_part("order", true, || self.own_order(user_id, order_id))?
             .add_part("recommendations", false, || {
                 self.recommendations.recommend(user_id)
             })?;
@@ -354,6 +354,17 @@ impl OrderDetailsComposer {
             recommendations: c.take("recommendations"),
             errors: c.errors.into_iter().map(|f| f.part).collect(),
         })
+    }
+
+    /// Fetches the order and checks that it is the user's. Order ids can be
+    /// guessed, so being signed in is not enough. The answer is the same as
+    /// for an unknown order: it must not confirm that the id exists.
+    fn own_order(&self, user_id: &str, order_id: &str) -> CallResult<Order> {
+        let order = self.orders.get_order(order_id)?;
+        if order.user_id != user_id {
+            return Err(format!("no order {order_id}"));
+        }
+        Ok(order)
     }
 }
 

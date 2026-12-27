@@ -270,6 +270,24 @@
         [
           "next_instance",
           "payments"
+        ],
+        [
+          "register",
+          "payments",
+          " ",
+          "10.0.2.1:80"
+        ],
+        [
+          "register",
+          " ",
+          "p-2",
+          "10.0.2.1:80"
+        ],
+        [
+          "register",
+          "payments",
+          "p-2",
+          " "
         ]
       ],
       "expected": [
@@ -282,7 +300,10 @@
         [
           "p-1"
         ],
-        "10.0.2.7:80"
+        "10.0.2.7:80",
+        "error",
+        "error",
+        "error"
       ]
     },
     {

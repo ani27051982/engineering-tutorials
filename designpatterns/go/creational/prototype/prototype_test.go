@@ -74,6 +74,24 @@ func TestCloneNilAndEmpty(t *testing.T) {
 	}
 }
 
+func TestCloneKeepsEmptySlicesEmptyNotNil(t *testing.T) {
+	// encoding/json writes a nil slice as null and an empty one as [].
+	orig := &prototype.Document{Tags: []string{}, Sections: []*prototype.Section{{Paragraphs: []string{}}}}
+	if c := orig.Clone(); !reflect.DeepEqual(orig, c) {
+		t.Fatalf("clone = %#v", c)
+	}
+}
+
+func TestAddSectionCopiesTheCallersSlice(t *testing.T) {
+	paragraphs := []string{"first"}
+	d := &prototype.Document{}
+	d.AddSection("Intro", paragraphs...)
+	paragraphs[0] = "edited by the caller"
+	if got := d.Sections[0].Paragraphs[0]; got != "first" {
+		t.Fatalf("paragraph = %q", got)
+	}
+}
+
 func TestRegistry(t *testing.T) {
 	r := prototype.NewRegistry()
 	tmpl := sample()

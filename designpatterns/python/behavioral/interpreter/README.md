@@ -25,11 +25,16 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 
 - Tokens: ASCII digits (at most 2^53 − 1), identifiers `[A-Za-z_][A-Za-z0-9_]*`,
   `+ - * / ( )`; whitespace is skipped; anything else is a syntax error.
+- Limits: at most 1000 tokens (`MAX_TOKENS`) and 100 nested levels of parentheses
+  and unary minus (`MAX_NESTING`); more is a syntax error. Parser and tree both
+  recurse, so without limits a caller could send 300 `(` and get a
+  `RecursionError`.
 - Nodes: `Number`, `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`, `Divide`.
 - Both operands are always evaluated, left first.
 - `Divide` truncates toward zero: `-7 / 2 == -3` (Python's `//` would give `-4`).
 - `to_string` is canonical and fully parenthesised; parsing it again gives an
-  equal tree.
+  equal tree (as long as it stays within the limits: it has one pair of
+  parentheses per operator).
 
 ## When to use
 

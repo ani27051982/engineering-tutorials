@@ -25,8 +25,10 @@ mvn -q compile && java -cp target/classes microservices.sidecar.Sidecar
 
 For each request the sidecar, in this order:
 
-1. keeps the caller's `X-Request-Id` (matched case-insensitively) or makes a
-   new one (`req-1`, `req-2`, ... by default; the generator can be injected);
+1. keeps the caller's `X-Request-Id` (matched case-insensitively) if it is 1 to
+   64 characters from `[A-Za-z0-9._-]`, the rule of `../correlationid`, or
+   makes a new one (`req-1`, `req-2`, ... by default; the generator can be
+   injected);
 2. adds `Authorization: Bearer <auth_token>` when a token is configured,
    replacing any `Authorization` the caller sent, because the platform owns
    that credential;
@@ -35,7 +37,8 @@ For each request the sidecar, in this order:
    becomes `502 app error: ...`). There is no pause between the two tries;
 4. stamps the request id on the response, counts the request (once, however
    many attempts) and its final 5xx under `"<METHOD> <path>"`, and logs
-   `req-1 GET /orders -> 200 attempts=1`.
+   `req-1 GET /orders -> 200 attempts=1`. Spaces and control characters in
+   the method and the path are logged as `%XX`.
 
 `reconfigure` swaps the whole configuration for later requests. The behaviour
 is pinned by `designpatterns/fixtures/regression/sidecar.json`.
@@ -96,6 +99,8 @@ sidecar.handle(GatewayRequest.get("/orders"));
 - Counting attempts instead of requests in the metrics, which inflates both
   traffic and error rate whenever the retry kicks in.
 - Letting the caller's `Authorization` header win over the platform's.
+- Logging the caller's id or path as it came: a newline in it adds a line to
+  the log for a request that never happened.
 - Matching `X-Request-Id` case-sensitively, so `x-request-id` from a client is
   ignored and the request ends up with two ids.
 - Letting a crash in the app escape the proxy: the sidecar must always answer.

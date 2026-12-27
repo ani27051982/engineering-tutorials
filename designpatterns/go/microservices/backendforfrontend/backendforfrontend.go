@@ -20,6 +20,7 @@ package backendforfrontend
 import (
 	"errors"
 	"fmt"
+	"math"
 )
 
 // Sentinel errors.
@@ -66,6 +67,15 @@ func (c *Catalog) ListProducts(offset, limit int) []Product {
 		return nil
 	}
 	return c.products[offset:min(len(c.products), offset+limit)]
+}
+
+// pageOffset is (page-1)*pageSize, or math.MaxInt where that would wrap around:
+// a huge page number must stay past the end, not land on page 1 again.
+func pageOffset(page, pageSize int) int {
+	if page-1 > math.MaxInt/pageSize {
+		return math.MaxInt
+	}
+	return (page - 1) * pageSize
 }
 
 // GetProduct returns one product or ErrUnknownProduct.
@@ -148,14 +158,14 @@ func (m *MobileBFF) ProductList(page int) (MobileProductPage, error) {
 	if page < 1 {
 		return MobileProductPage{}, fmt.Errorf("%w: pages start at 1, got %d", ErrInvalidPage, page)
 	}
-	offset := (page - 1) * m.pageSize
+	offset := pageOffset(page, m.pageSize)
 	out := MobileProductPage{Items: []MobileProductCard{}} // [] not null in JSON
 	for _, p := range m.catalog.ListProducts(offset, m.pageSize) {
 		out.Items = append(out.Items, MobileProductCard{p.ID, p.Name, p.PriceCents, ThumbnailURL(p.ImageURL)})
 	}
 	// Compare with the catalog size, not "this page is full": a full last
 	// page has no next page.
-	if offset+m.pageSize < m.catalog.Count() {
+	if offset < m.catalog.Count()-m.pageSize {
 		next := page + 1
 		out.NextPage = &next
 	}
@@ -240,7 +250,7 @@ func (w *WebBFF) ProductList(page int) (WebProductPage, error) {
 	total := w.catalog.Count()
 	out := WebProductPage{Items: []WebProductView{}, Page: page, PageSize: w.pageSize, TotalItems: total,
 		TotalPages: (total + w.pageSize - 1) / w.pageSize} // integer ceil
-	for _, p := range w.catalog.ListProducts((page-1)*w.pageSize, w.pageSize) {
+	for _, p := range w.catalog.ListProducts(pageOffset(page, w.pageSize), w.pageSize) {
 		out.Items = append(out.Items, webView(p))
 	}
 	return out, nil

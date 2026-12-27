@@ -220,8 +220,8 @@ impl ApiGateway {
     /// Every response carries the request id.
     pub fn handle(&mut self, mut request: Request) -> Response {
         let request_id = match request.header(REQUEST_ID_HEADER) {
-            Some(existing) => existing.to_string(),
-            None => {
+            Some(existing) if !existing.is_empty() => existing.to_string(),
+            _ => {
                 let id = format!("req-{}", self.next_request_id);
                 self.next_request_id += 1;
                 id

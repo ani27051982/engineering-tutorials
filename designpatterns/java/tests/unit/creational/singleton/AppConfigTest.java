@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -79,7 +80,7 @@ class AppConfigTest {
         assertThrows(IllegalArgumentException.class, () -> config.set("k", null));
     }
 
-    @Test
+    @RepeatedTest(50) // one round can pass by luck even without the lock
     void concurrentFirstCallsCreateExactlyOneInstance() throws Exception {
         int threads = 16;
         ExecutorService pool = Executors.newFixedThreadPool(threads);

@@ -5,6 +5,7 @@
 package singleton_test
 
 import (
+	"fmt"
 	"sync"
 	"testing"
 
@@ -76,6 +77,25 @@ func TestDefaultsAndSet(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("Keys = %v, want %v", got, want)
 		}
+	}
+}
+
+func TestSettingsAreSafeForConcurrentUse(t *testing.T) {
+	singleton.ResetForTesting()
+	cfg := singleton.Instance()
+	var wg sync.WaitGroup
+	for i := range 50 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			cfg.Set(fmt.Sprintf("key%d", i), "v")
+			cfg.Get("env")
+			cfg.Keys()
+		}()
+	}
+	wg.Wait()
+	if got := len(cfg.Keys()); got != 53 { // 3 defaults + 50
+		t.Fatalf("%d keys, want 53", got)
 	}
 }
 

@@ -8,7 +8,7 @@
 #
 # Finished spans are exported to a SpanCollector. build_trace() puts one trace
 # back together as a tree, with durations and the critical path (the chain of
-# calls that decided how long the request took).
+# calls that finished last).
 #
 # Time comes from an injected clock (whole milliseconds) and ids from an
 # injected generator, so every test is deterministic. Behaviour matches
@@ -364,9 +364,10 @@ TraceTree <- R6::R6Class(
     },
 
     #' @description From the first root, follow the child that finished last
-    #'   until a leaf. The parent could not finish before that child did, so
-    #'   this chain is where shaving time would shorten the request. Ties keep
-    #'   the earlier child.
+    #'   until a leaf. Of children that ran at the same time, that is the one
+    #'   the parent waited for. Children that ran one after another all took
+    #'   their share, and this simple path names only the last. Ties keep the
+    #'   earlier child.
     #' @return List of nodes.
     critical_path = function() {
       node <- private$root_nodes[[1]]

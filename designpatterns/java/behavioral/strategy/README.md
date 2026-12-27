@@ -32,7 +32,7 @@ Money is integer cents. Percentage rounding is half up with integer maths only: 
 ## API
 | Member | Meaning |
 |---|---|
-| `PricingStrategy.totalCents(unitPriceCents, quantity)` | negative inputs: `IllegalArgumentException` |
+| `PricingStrategy.totalCents(unitPriceCents, quantity)` | negative inputs: `IllegalArgumentException`; a total that does not fit in a `long`: `ArithmeticException` |
 | `RegularPricing()`, `PercentageDiscount(percent 0..100)`, `BulkDiscount(threshold >= 1, discountCents >= 0)` | strategies |
 | `PricingStrategies.fromName(name, params)` | `regular`, `percentage {percent}`, `bulk {threshold, discount_cents}` |
 | `Checkout(strategy)`, `setStrategy`, `total(unit, qty)` | the context |

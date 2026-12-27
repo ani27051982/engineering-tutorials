@@ -11,6 +11,7 @@ package regression
 
 import (
 	"errors"
+	"math"
 	"testing"
 	"time"
 
@@ -126,5 +127,60 @@ func TestRegressionOutboxRelayKeepsOrderAfterPublishFailure(t *testing.T) {
 	relay.RunOnce()
 	if len(seen) != 2 || seen[0] != "o1" || seen[1] != "o2" {
 		t.Fatalf("order = %v", seen)
+	}
+}
+
+// Bug: a slow call that started before the breaker opened closed it again when
+// it returned, and a late failure restarted the reset timeout.
+func TestRegressionCircuitBreakerIgnoresLateOutcomesOfAnEarlierState(t *testing.T) {
+	down := errors.New("down")
+	for _, late := range []error{nil, errors.New("late failure")} {
+		now := time.UnixMilli(0)
+		b, _ := circuitbreaker.New(1, 100*time.Millisecond, func() time.Time { return now })
+		_ = b.Call(func() error {
+			_ = b.Call(func() error { return down }) // OPEN at t=0
+			now = time.UnixMilli(60)
+			return late
+		})
+		if b.State() != circuitbreaker.Open {
+			t.Fatalf("late outcome %v: state = %v, want OPEN", late, b.State())
+		}
+		now = time.UnixMilli(100)
+		if err := b.Call(func() error { return nil }); err != nil {
+			t.Fatalf("late outcome %v: call 100 ms after opening: %v", late, err)
+		}
+	}
+}
+
+// Bug: a panic in the trial skipped the bookkeeping, so the breaker stayed
+// HALF_OPEN and rejected every call from then on.
+func TestRegressionCircuitBreakerPanickingTrialReopens(t *testing.T) {
+	now := time.UnixMilli(0)
+	b, _ := circuitbreaker.New(1, 100*time.Millisecond, func() time.Time { return now })
+	_ = b.Call(func() error { return errors.New("down") })
+	now = time.UnixMilli(100)
+	func() {
+		defer func() { _ = recover() }()
+		_ = b.Call(func() error { panic("boom") })
+	}()
+	if b.State() != circuitbreaker.Open {
+		t.Fatalf("state = %v, want OPEN", b.State())
+	}
+	now = time.UnixMilli(200)
+	if err := b.Call(func() error { return nil }); err != nil {
+		t.Fatalf("call after the reset timeout: %v", err)
+	}
+}
+
+// Bug: with a MaxDelay above MaxInt64/Multiplier ("no cap") the product
+// wrapped around to a negative delay before it reached the cap.
+func TestRegressionRetryDelayDoesNotOverflowWithoutACap(t *testing.T) {
+	p := retry.Policy{MaxAttempts: 100, BaseDelay: time.Second, Multiplier: 10, MaxDelay: math.MaxInt64}
+	for i, last := 0, time.Duration(0); i < 100; i++ {
+		d := p.Delay(i)
+		if d < last || d <= 0 {
+			t.Fatalf("Delay(%d) = %v after %v", i, d, last)
+		}
+		last = d
 	}
 }

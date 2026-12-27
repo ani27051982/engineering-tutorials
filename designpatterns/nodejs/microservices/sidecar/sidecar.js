@@ -18,6 +18,7 @@
  */
 
 import { REQUEST_ID_HEADER, sequentialIds } from '../apigateway/api-gateway.js';
+import { isValidCorrelationId } from '../correlationid/correlation-id.js';
 
 /** Header carrying the platform credential (lower case, like every header here). */
 export const AUTHORIZATION_HEADER = 'authorization';
@@ -54,6 +55,16 @@ function without(headers, name) {
  */
 function header(headers, name) {
   return Object.entries(headers).find(([k]) => k.toLowerCase() === name)?.[1];
+}
+
+/**
+ * The caller chooses the path. Written raw, "/x\nreq-9 GET /admin -> 200"
+ * would add a line to the log that no request ever made.
+ * @param {string} text
+ * @returns {string} text with spaces and control characters as %XX
+ */
+function logSafe(text) {
+  return text.replace(/[\x00-\x20\x7f]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 }
 
 /** A proxy that adds auth, request ids, one GET retry and metrics to an app. */
@@ -104,7 +115,8 @@ export class Sidecar {
     const config = this.#config;
     const method = request.method ?? 'GET';
     const incoming = request.headers ?? {};
-    const requestId = header(incoming, REQUEST_ID_HEADER) || this.#nextId();
+    const callerId = header(incoming, REQUEST_ID_HEADER);
+    const requestId = isValidCorrelationId(callerId) ? callerId : this.#nextId();
     let headers = { ...without(incoming, REQUEST_ID_HEADER), [REQUEST_ID_HEADER]: requestId };
     if (config.authToken) {
       // The platform owns the credential, so it replaces whatever the caller sent.
@@ -126,7 +138,7 @@ export class Sidecar {
     counters.count += 1;
     if (response.status >= 500) counters.errors += 1;
     this.#metrics.set(route, counters);
-    this.#log.push(`${requestId} ${route} -> ${response.status} attempts=${attempts}`);
+    this.#log.push(`${requestId} ${logSafe(method)} ${logSafe(request.path)} -> ${response.status} attempts=${attempts}`);
     return {
       status: response.status,
       headers: { ...without(response.headers ?? {}, REQUEST_ID_HEADER), [REQUEST_ID_HEADER]: requestId },

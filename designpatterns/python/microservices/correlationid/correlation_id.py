@@ -117,9 +117,10 @@ def _json_string(text: str) -> str:
 
 
 def _kv_value(text: str) -> str:
-    if text and not any(c in text for c in ' "=\\\n'):
+    if text and not any(c in text for c in ' "=\\\n\r\t'):
         return text
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+    return '"' + escaped + '"'
 
 
 def format_log_line(fmt: str, ts: int, level: str, message: str, fields: Mapping[str, str]) -> str:

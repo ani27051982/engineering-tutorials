@@ -38,7 +38,8 @@ Iterator <- R6::R6Class(
 #' @return A list of the remaining elements.
 collect_items <- function(it) {
   out <- list()
-  while (it$has_next()) out[[length(out) + 1]] <- it$next_item()
+  # list(...) keeps a NULL element: out[[n]] <- NULL would add nothing.
+  while (it$has_next()) out <- c(out, list(it$next_item()))
   out
 }
 

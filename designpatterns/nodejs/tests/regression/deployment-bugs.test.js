@@ -140,3 +140,17 @@ test('flags anonymous user is never in a rollout or a list', () => {
   assert.equal(flags.evaluate('search', new EvaluationContext(''), true).reason, Reason.DEFAULT);
 });
 
+test('bug: completeSwitch() during the health check sent users to a version nobody had verified', async () => {
+  const check = Promise.withResolvers();
+  const v2 = ({ path }) => (path === '/health' ? check.promise : { status: 200, body: 'v2' });
+  const bg = new BlueGreenDeployment('v1', () => ({ status: 200, body: 'v1' }));
+  bg.deploy('v2', v2);
+  const begin = bg.beginSwitch();
+  assert.throws(() => bg.completeSwitch(), DeploymentError);
+  assert.throws(() => bg.abortSwitch(), DeploymentError);
+  assert.equal(bg.live(), 'blue');
+  check.resolve({ status: 503, body: 'still migrating' });
+  await assert.rejects(begin, /failed its health check/);
+  assert.equal(bg.isSwitching(), false);
+  assert.equal((await bg.handle({ method: 'GET', path: '/' })).body, 'v1');
+});

@@ -72,7 +72,7 @@ assert remote.device.status() == "Radio: on, volume 0, channel 5"
   every new device touches every remote.
 - Clamping in the remote instead of the device: a second remote forgets it.
 - Wrapping channels with `(channel - 2) % count + 1` and porting it to a
-  language whose `%` keeps the sign: channel 0 or -1 appears.
+  language whose `%` keeps the sign: channel down from 1 gives 0.
 
 ## How to run
 

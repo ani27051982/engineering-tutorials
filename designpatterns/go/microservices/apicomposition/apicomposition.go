@@ -175,7 +175,7 @@ func (o *OrderDetailsComposer) GetOrderDetails(userID, orderID string) (OrderDet
 	c := NewComposer()
 	// Names are distinct constants, so AddPart cannot fail here.
 	_ = c.AddPart("user", true, func() (any, error) { return o.users.GetUser(userID) })
-	_ = c.AddPart("order", true, func() (any, error) { return o.orders.GetOrder(orderID) })
+	_ = c.AddPart("order", true, func() (any, error) { return o.ownOrder(userID, orderID) })
 	_ = c.AddPart("recommendations", false, func() (any, error) { return o.recommendations.Recommend(userID) })
 	comp, err := c.Compose()
 	if err != nil {
@@ -196,4 +196,15 @@ func (o *OrderDetailsComposer) GetOrderDetails(userID, orderID string) (OrderDet
 		d.Errors = append(d.Errors, f.Part)
 	}
 	return d, nil
+}
+
+// ownOrder fetches the order and checks that it is the user's. Order ids can be
+// guessed, so being signed in is not enough. The answer is the same as for an
+// unknown order: it must not confirm that the id exists.
+func (o *OrderDetailsComposer) ownOrder(userID, orderID string) (Order, error) {
+	order, err := o.orders.GetOrder(orderID)
+	if err == nil && order.UserID != userID {
+		return Order{}, fmt.Errorf("no order %s", orderID)
+	}
+	return order, err
 }

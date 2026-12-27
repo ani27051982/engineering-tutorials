@@ -187,12 +187,22 @@ class OrderDetailsComposer:
         which is what makes a parallel fan-out possible.
 
         Raises:
-            CompositionError: if the user or the order cannot be fetched.
+            CompositionError: if the user or the order cannot be fetched, or the order
+                belongs to another user.
         """
+
+        def own_order() -> Order:
+            order = self._orders.get_order(order_id)
+            # Order ids can be guessed, so being signed in is not enough. The answer
+            # is the same as for an unknown order: it must not confirm the id exists.
+            if order.user_id != user_id:
+                raise LookupError(f"no order {order_id}")
+            return order
+
         composition = (
             ApiComposer()
             .add_part("user", True, lambda: self._users.get_user(user_id))
-            .add_part("order", True, lambda: self._orders.get_order(order_id))
+            .add_part("order", True, own_order)
             .add_part("recommendations", False, lambda: self._recommendations.recommend(user_id))
             .compose()
         )

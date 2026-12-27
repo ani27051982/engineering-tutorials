@@ -118,29 +118,32 @@ export class CommandHistory {
   }
 
   /**
-   * Undoes the most recent command.
+   * Undoes the most recent command. If its `undo` throws, it stays on the undo stack.
    * @returns {boolean} false when there was nothing to undo
    */
   undo() {
-    const command = this.#undoStack.pop();
+    const command = this.#undoStack.at(-1);
     if (!command) {
       return false;
     }
     command.undo();
+    this.#undoStack.pop();
     this.#redoStack.push(command);
     return true;
   }
 
   /**
-   * Re-executes the most recently undone command.
+   * Re-executes the most recently undone command. If its `execute` throws, it
+   * stays on the redo stack.
    * @returns {boolean} false when there was nothing to redo
    */
   redo() {
-    const command = this.#redoStack.pop();
+    const command = this.#redoStack.at(-1);
     if (!command) {
       return false;
     }
     command.execute();
+    this.#redoStack.pop();
     this.#undoStack.push(command);
     return true;
   }

@@ -44,6 +44,9 @@ with_retry(policy, function() call_flaky_service(),
 
 ## Common mistakes
 
+* Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 * Sleeping after the last attempt (wasted time before reporting failure).
 * Retrying non-idempotent operations or non-retryable errors (validation errors, 4xx).
 * No cap on the delay, or no jitter across many clients.

@@ -133,3 +133,12 @@ def test_healthcheck_cache_must_expire_at_exactly_the_ttl() -> None:
     health.readiness()
     clock.now = 100
     assert health.readiness().status is HealthStatus.DOWN
+
+
+def test_health_check_that_returns_nothing_is_down_not_a_crashed_endpoint() -> None:
+    """Bug: a check that forgot its ``return`` made readiness itself raise AttributeError."""
+    health = HealthChecker(FakeClock(), 1000)
+    health.register("db", True, lambda: None)  # type: ignore[arg-type,return-value]
+    report = health.readiness()
+    assert (report.status, report.http_status) == (HealthStatus.DOWN, 503)
+    assert report.components["db"].details == "check returned nothing"

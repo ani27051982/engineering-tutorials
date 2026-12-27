@@ -27,7 +27,7 @@ public final class PercentageDiscount implements PricingStrategy {
     @Override
     public long totalCents(long unitPriceCents, int quantity) {
         PricingStrategy.requireValid(unitPriceCents, quantity);
-        long base = unitPriceCents * quantity;
-        return (base * (100 - percent) + 50) / 100;
+        long base = Math.multiplyExact(unitPriceCents, (long) quantity);
+        return Math.addExact(Math.multiplyExact(base, 100L - percent), 50L) / 100;
     }
 }

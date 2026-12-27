@@ -63,7 +63,7 @@ public final class MobileBff {
         if (page < 1) {
             throw new InvalidPageException("pages start at 1, got " + page);
         }
-        int offset = (page - 1) * pageSize;
+        long offset = (page - 1L) * pageSize; // long: an int would wrap for a huge page number
         List<MobileProductCard> cards = new ArrayList<>();
         for (Product p : catalog.listProducts(offset, pageSize)) {
             cards.add(new MobileProductCard(p.id(), p.name(), p.priceCents(), thumbnailUrl(p.imageUrl())));

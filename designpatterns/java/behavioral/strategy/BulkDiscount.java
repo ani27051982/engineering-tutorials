@@ -32,8 +32,8 @@ public final class BulkDiscount implements PricingStrategy {
     public long totalCents(long unitPriceCents, int quantity) {
         PricingStrategy.requireValid(unitPriceCents, quantity);
         if (quantity >= threshold) {
-            return Math.max(0, unitPriceCents - discountCents) * quantity;
+            return Math.multiplyExact(Math.max(0, unitPriceCents - discountCents), (long) quantity);
         }
-        return unitPriceCents * quantity;
+        return Math.multiplyExact(unitPriceCents, (long) quantity);
     }
 }

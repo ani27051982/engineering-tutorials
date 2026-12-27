@@ -20,6 +20,8 @@ Behaviour matches `fixtures/regression/command.json`.
   the redo stack**: after a new edit, "redo" would replay onto a different past.
 - `undo()` / `redo()` on an empty stack do nothing and return `False`.
 - A command whose `execute` raises is not recorded and does not clear redo.
+- A command that raises during `undo` or `redo` stays where it was, so the call
+  can be repeated.
 - `DeleteCommand(n)` with `n` larger than the text deletes everything, and
   undo restores exactly what was removed.
 

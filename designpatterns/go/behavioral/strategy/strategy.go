@@ -13,6 +13,7 @@ package strategy
 import (
 	"errors"
 	"fmt"
+	"math"
 )
 
 // Sentinel errors.
@@ -20,10 +21,12 @@ var (
 	ErrUnknownStrategy = errors.New("strategy: unknown strategy")
 	ErrInvalidParam    = errors.New("strategy: invalid parameter")
 	ErrNegativeInput   = errors.New("strategy: price and quantity must be >= 0")
+	ErrTotalTooLarge   = errors.New("strategy: total does not fit in an int")
 )
 
 // PricingStrategy computes the total for quantity items at unitCents each.
-// Implementations may assume both arguments are >= 0 (Checkout checks).
+// Implementations may assume that both arguments are >= 0 and that
+// unitCents*quantity*100 fits in an int (Checkout checks).
 type PricingStrategy interface {
 	Total(unitCents, quantity int) int
 	// Name identifies the strategy, e.g. "percentage".
@@ -135,14 +138,18 @@ type Checkout struct {
 
 // NewCheckout returns a checkout using s (Regular if s is nil).
 func NewCheckout(s PricingStrategy) *Checkout {
+	c := &Checkout{}
+	c.SetStrategy(s)
+	return c
+}
+
+// SetStrategy swaps the pricing rule at run time (Regular if s is nil).
+func (c *Checkout) SetStrategy(s PricingStrategy) {
 	if s == nil {
 		s = Regular{}
 	}
-	return &Checkout{strategy: s}
+	c.strategy = s
 }
-
-// SetStrategy swaps the pricing rule at run time.
-func (c *Checkout) SetStrategy(s PricingStrategy) { c.strategy = s }
 
 // Strategy returns the current strategy.
 func (c *Checkout) Strategy() PricingStrategy { return c.strategy }
@@ -151,6 +158,11 @@ func (c *Checkout) Strategy() PricingStrategy { return c.strategy }
 func (c *Checkout) Quote(unitCents, quantity int) (int, error) {
 	if unitCents < 0 || quantity < 0 {
 		return 0, ErrNegativeInput
+	}
+	// Go's int wraps around silently, which would turn a huge order into a
+	// wrong, possibly negative price. 100 is the largest factor a percentage uses.
+	if quantity > 0 && unitCents > (math.MaxInt-50)/100/quantity {
+		return 0, fmt.Errorf("%w: %d x %d", ErrTotalTooLarge, quantity, unitCents)
 	}
 	return c.strategy.Total(unitCents, quantity), nil
 }

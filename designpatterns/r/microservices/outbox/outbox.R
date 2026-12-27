@@ -56,9 +56,13 @@ OutboxStore <- R6::R6Class(
     #'   transaction).
     #' @param order_id Order id.
     #' @param order List of fields.
-    #' @return The store, invisibly.
+    #' @return The store, invisibly. An id that is already saved fails with
+    #'   `duplicate_order_error`.
     write_order = function(order_id, order) {
       private$maybe_fail("orders")
+      if (!is.null(private$orders[[order_id]])) {
+        stop(errorCondition(sprintf("order '%s' already exists", order_id), class = "duplicate_order_error"))
+      }
       private$orders[[order_id]] <- order
       invisible(self)
     },

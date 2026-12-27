@@ -105,4 +105,8 @@ func TestFactoryIsSafeForConcurrentUse(t *testing.T) {
 	if f.TypeCount() != 1 {
 		t.Fatalf("count = %d", f.TypeCount())
 	}
+	f.Types()[0] = nil // a copy: the factory keeps its own list
+	if f.Types()[0] != got[0] {
+		t.Fatal("Types handed out the factory's own list")
+	}
 }

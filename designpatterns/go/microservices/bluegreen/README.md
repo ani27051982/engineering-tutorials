@@ -48,7 +48,8 @@ Package `tutorials/designpatterns/microservices/bluegreen`. `*BlueGreenDeploymen
 is an `apigateway.Handler` and is safe for concurrent use. `BeginSwitch`
 reserves the switch under the lock, runs the health check *without* it (a
 slow check must not block traffic) and releases the reservation if the check
-fails, so nothing can deploy over the side being checked.
+fails, so nothing can deploy over the side being checked. Until the check has
+passed, `CompleteSwitch` and `AbortSwitch` return `ErrHealthCheckRunning`.
 
 | Member | Meaning |
 |---|---|
@@ -60,7 +61,7 @@ fails, so nothing can deploy over the side being checked.
 | `Live()`, `Idle()`, `VersionOf(env)`, `IsSwitching()` | Inspect; `VersionOf` returns `""` for an empty side |
 | `Handle(req) (Response, error)` | Serve from the live side |
 | `Blue`, `Green` | Environment names |
-| `*DeploymentError` | Error type; sentinels `ErrSwitchInProgress`, `ErrNoSwitch`, `ErrNothingDeployed`, `ErrUnhealthy`, `ErrNoRollbackTarget`, `ErrUnknownEnvironment` (use `errors.Is`) |
+| `*DeploymentError` | Error type; sentinels `ErrSwitchInProgress`, `ErrNoSwitch`, `ErrHealthCheckRunning`, `ErrNothingDeployed`, `ErrUnhealthy`, `ErrNoRollbackTarget`, `ErrUnknownEnvironment` (use `errors.Is`) |
 
 ## Usage
 

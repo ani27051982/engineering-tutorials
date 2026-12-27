@@ -24,8 +24,8 @@ sees, and parallel tests race. The module exposes a documented
 you pay for global state.
 
 **Rust notes.** The global is `static INSTANCE: Mutex<Option<Arc<AppConfig>>>`.
-`std::sync::OnceLock` is the idiomatic lazy global, but it can never be reset,
-which would make the test-only reset impossible. Poisoned locks are recovered
+`std::sync::OnceLock` is the idiomatic lazy global, but in a `static` it can never
+be emptied (`take` needs `&mut`), which would make the test-only reset impossible. Poisoned locks are recovered
 with `PoisonError::into_inner` instead of panicking.
 
 ## API

@@ -58,7 +58,7 @@ class _Discovery:
         return self.now - beat >= self.ttl
 
     def register(self, service, instance_id, address):
-        if not service or not instance_id or not address:
+        if not service.strip() or not instance_id.strip() or not address.strip():
             raise ValueError("blank field")
         # Re-registering replaces the address and counts as a heartbeat.
         self.instances[(service, instance_id)] = [address, self.now]
@@ -132,6 +132,7 @@ def service_discovery_cases():
             ["heartbeat", "payments", "p-1"], reg("payments", "", "10.0.2.1:80"),
             reg("payments", "p-1", "10.0.2.1:80"), reg("payments", "p-1", "10.0.2.7:80"),
             ["healthy_instances", "payments"], ["next_instance", "payments"],
+            reg("payments", " ", "10.0.2.1:80"), reg(" ", "p-2", "10.0.2.1:80"), reg("payments", "p-2", " "),
         ]),
         ("round robin counters are kept per service", 1000, [
             reg("a", "a-1", "a1"), reg("a", "a-2", "a2"), reg("b", "b-1", "b1"), reg("b", "b-2", "b2"),
@@ -151,7 +152,8 @@ def service_discovery_cases():
 def compose_order_details(downstream, user_id, order_id):
     """The reference composer. Parts, in order: user (required), order (required),
     recommendations (optional). Every part is called exactly once, whatever happens to
-    the others, exactly like a parallel fan-out; only then are failures judged."""
+    the others, exactly like a parallel fan-out; only then are failures judged.
+    An order of another user counts as a failed order call: the caller may not see it."""
     failing = set(downstream["failing"])
 
     def call(service, table, key):
@@ -159,8 +161,14 @@ def compose_order_details(downstream, user_id, order_id):
             raise LookupError(service)
         return downstream[table][key]
 
+    def own_order():
+        order = call("orders", "orders", order_id)
+        if order["user_id"] != user_id:
+            raise LookupError("orders")
+        return order
+
     parts = [("user", True, lambda: call("users", "users", user_id)),
-             ("order", True, lambda: call("orders", "orders", order_id)),
+             ("order", True, own_order),
              ("recommendations", False, lambda: call("recommendations", "recommendations", user_id))]
     values, failed = {}, []
     for name, required, fetch in parts:
@@ -196,6 +204,7 @@ def api_composition_cases():
         ("unknown order fails the whole request", "u-1", "o-404", []),
         ("required failure wins over optional failure", "u-1", "o-1", ["users", "recommendations"]),
         ("empty recommendations are not an error", "u-2", "o-2", []),
+        ("another user's order fails like an unknown order", "u-1", "o-2", []),
     ]
     cases = []
     for name, user_id, order_id, failing in scripts:
@@ -294,6 +303,8 @@ def backend_for_frontend_cases():
         ("mobile pages are small and lean", [("mobile", "product_list", 1), ("mobile", "product_list", 3)]),
         ("web pages are larger with full details", [("web", "product_list", 1), ("web", "product_list", 2)]),
         ("page past the end is empty, not an error", [("mobile", "product_list", 4), ("web", "product_list", 3)]),
+        ("a page number far past the end does not wrap around", [("web", "product_list", 1_073_741_825),
+                                                                 ("mobile", "product_list", 2_000_000_000)]),
         ("page zero is an error for both clients", [("mobile", "product_list", 0), ("web", "product_list", 0)]),
         ("details are shaped per client", [("mobile", "product_detail", "p2"), ("web", "product_detail", "p1"),
                                            ("web", "product_detail", "p5")]),
@@ -333,7 +344,7 @@ class _Broker:
         self.now += ms
 
     def subscribe(self, name, pattern):
-        if not name or not _valid(pattern, True):
+        if not name.strip() or not _valid(pattern, True):
             raise ValueError(pattern)
         if name in self.subs:
             raise ValueError(name)
@@ -405,7 +416,7 @@ def pub_sub_cases():
             ["poll", "s", 1], ["ack", "s", "m1"], ["ack", "s", "m1"], ["ack", "s", "m99"],
             ["poll", "s", 0], ["poll", "nobody", 1], ["ack", "nobody", "m1"], ["subscribe", "s", "orders.paid"],
             ["subscribe", "t", "orders.cr*"], ["subscribe", "t", "orders..created"], ["publish", "orders.*", "y"],
-            ["publish", "", "y"],
+            ["publish", "", "y"], ["subscribe", " ", "orders.created"],
         ]),
         ("late subscribers and unsubscribed queues see nothing", 1000, [
             ["subscribe", "early", "news"], ["publish", "news", "first"], ["subscribe", "late", "news"],

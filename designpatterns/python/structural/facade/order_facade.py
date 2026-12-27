@@ -154,7 +154,8 @@ class OrderFacade:
 
         Raises:
             KeyError: if ``sku`` has no price.
-            OrderError: (a subclass) from whichever subsystem failed.
+            OrderError: (a subclass) from whichever subsystem failed. Any other
+                error a subsystem raises is undone and re-raised the same way.
         """
         if sku not in self._prices:
             raise KeyError(f"no price for {sku!r}")
@@ -163,12 +164,12 @@ class OrderFacade:
         self.inventory.reserve(sku, quantity)
         try:
             payment_id = self.payments.charge(card, total)
-        except OrderError:
+        except Exception:  # any failure, not only an OrderError, must be undone
             self.inventory.release(sku, quantity)
             raise
         try:
             tracking = self.shipping.ship(address)
-        except OrderError:
+        except Exception:  # any failure, not only an OrderError, must be undone
             self.payments.refund(payment_id)
             self.inventory.release(sku, quantity)
             raise

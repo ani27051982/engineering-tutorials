@@ -54,7 +54,7 @@ export class HttpRequest {
   }
 
   /**
-   * The full URL with the query string appended and percent-encoded.
+   * The full URL with the percent-encoded query string, before any `#fragment`.
    * @returns {string}
    */
   fullUrl() {
@@ -62,8 +62,10 @@ export class HttpRequest {
       return this.url;
     }
     const qs = new URLSearchParams(this.query.map(([k, v]) => [k, v])).toString();
-    const separator = this.url.includes('?') ? '&' : '?';
-    return `${this.url}${separator}${qs}`;
+    // A client never sends what follows '#', so the query goes in front of it.
+    const [base, ...fragment] = this.url.split(/(?=#)/);
+    const separator = base.includes('?') ? '&' : '?';
+    return `${base}${separator}${qs}${fragment.join('')}`;
   }
 }
 

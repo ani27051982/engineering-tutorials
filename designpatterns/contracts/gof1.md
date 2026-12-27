@@ -150,7 +150,9 @@ Rules:
 * `fileCount()`: 1 for a file; the number of files below a directory (directories are
   not counted).
 * Children are always visited in **ordinal (code point) order of their names**, never in
-  locale order: `Build` < `README` < `app.bin` < `src`. (R: `order(method = "radix")`.)
+  locale order: `Build` < `README` < `app.bin` < `src`. (R: `order(method = "radix")`. Java
+  and Node.js compare UTF-16 code units, which gives another order only when a name has a
+  character above U+FFFF, such as an emoji.)
 * `listing()`: one line per node in pre-order; a directory line is `<name>/ (<size> B)`,
   a file line `<name> (<size> B)`; each level of depth adds two spaces of indentation.
 * `findByExtension(ext)`: the extension of a name is the text after its **last** dot, and

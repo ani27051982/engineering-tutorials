@@ -10,7 +10,14 @@ from __future__ import annotations
 
 import pytest
 
-from microservices.correlationid import CORRELATION_HEADER, CorrelationMiddleware, Request, Response, sequential_ids
+from microservices.correlationid import (
+    CORRELATION_HEADER,
+    CorrelationMiddleware,
+    Request,
+    RequestContext,
+    Response,
+    sequential_ids,
+)
 from microservices.distributedtracing import SequentialIdGenerator, SpanCollector, Tracer, parse_traceparent
 from microservices.logaggregation import Aggregator, LogQuery
 from tests.helpers import FakeClock
@@ -70,3 +77,23 @@ def test_downstream_request_carries_the_same_id_not_a_new_one() -> None:
         lambda req, ctx: ctx.call(pay, Request("POST", "/pay")))
     orders(Request("GET", "/", {CORRELATION_HEADER: "abc"}))
     assert seen == ["abc"]
+
+
+def test_carriage_return_in_a_message_cannot_forge_a_key_value_line() -> None:
+    """Bug: only ``\\n`` was escaped, so a bare CR in the message reached the log as it was."""
+    lines: list[str] = []
+
+    def handler(request: Request, context: RequestContext) -> Response:
+        context.log("INFO", "ok\rts=1", {"path": "/a\r"})
+        return Response(200)
+
+    CorrelationMiddleware("gw", sequential_ids("gw-"), lambda: 0, lambda _s, line: lines.append(line)).wrap(handler)(
+        Request("GET", "/"))
+    assert lines == ['ts=0 level=INFO msg="ok\\rts=1" correlation_id=gw-1 path="/a\\r"']
+
+
+def test_deeply_nested_json_is_dropped_not_raised() -> None:
+    """Bug: ``json.loads`` raises RecursionError here, so one line stopped the aggregator."""
+    aggregator = Aggregator()
+    assert aggregator.ingest("orders", '{"msg":' + "[" * 200_000) is False
+    assert aggregator.dropped_count() == 1

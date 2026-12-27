@@ -125,7 +125,7 @@ public final class HttpRequest {
     }
 
     /**
-     * The URL with the URL-encoded query string appended.
+     * The URL with the URL-encoded query string appended, before a {@code #fragment} if there is one.
      *
      * @return for example {@code https://x.test/search?q=a+b&page=2}
      */
@@ -136,7 +136,11 @@ public final class HttpRequest {
         String query = queryParams.entrySet().stream()
                 .map(e -> encode(e.getKey()) + "=" + encode(e.getValue()))
                 .collect(Collectors.joining("&"));
-        return url + (url.contains("?") ? "&" : "?") + query;
+        // A client never sends what follows '#', so the query has to go in front of it.
+        int hash = url.indexOf('#');
+        String base = hash < 0 ? url : url.substring(0, hash);
+        String fragment = hash < 0 ? "" : url.substring(hash);
+        return base + (base.contains("?") ? "&" : "?") + query + fragment;
     }
 
     private static String encode(String s) {

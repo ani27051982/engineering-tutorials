@@ -45,6 +45,10 @@ if outcome.status == SagaStatus::Compensated { /* tell the customer */ }
 
 ## Common mistakes
 
+* Treating a timeout as a clean failure. A charge that timed out may have gone
+  through, and this saga would not refund it, because it takes a failed step as
+  one that had no effect. Ask the service what happened to that order id, or
+  make the compensation safe to run when the action never did and run it too.
 * Compensating the step that failed (it never happened).
 * Compensating in forward order.
 * Compensations that can fail silently; production sagas persist progress and retry them.

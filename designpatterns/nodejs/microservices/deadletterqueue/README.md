@@ -32,7 +32,7 @@ rest, and failed messages must be kept for someone to inspect and replay.
 |---|---|
 | `new WorkQueue()` | `publish(messageId, body)` (the same id twice is allowed), `depth()`, `take()`, `requeue(message)` |
 | `new DeadLetterQueue()` | `entries()`, `size()`, `redrive(queue)` → count, `add(letter)` |
-| `new RetryingConsumer(queue, dlq, handler, maxAttempts)` | `handler({ messageId, body, attempts })` throws to fail; `processNext()` → delivery or `null`, `drain()`, `acked()`; `RangeError` if `maxAttempts < 1` |
+| `new RetryingConsumer(queue, dlq, handler, maxAttempts)` | `handler({ messageId, body, attempts })` is synchronous (a promise is not awaited) and throws to fail; `processNext()` → delivery or `null`, `drain()`, `acked()`; `RangeError` if `maxAttempts < 1` |
 | `Outcome` | `ACKED` (`'acked'`), `RETRIED` (`'retried'`), `DEAD_LETTERED` (`'dead_lettered'`) |
 
 ## Usage

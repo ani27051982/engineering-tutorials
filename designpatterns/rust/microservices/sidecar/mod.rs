@@ -6,7 +6,7 @@
 //! needs:
 //!
 //! 1. a request id (the caller's `x-request-id`, matched case-insensitively,
-//!    or the next generated `req-1`, `req-2`, ...);
+//!    if it is valid, or the next generated `req-1`, `req-2`, ...);
 //! 2. `authorization: Bearer <token>` from its [`SidecarConfig`], replacing
 //!    whatever the caller sent (the platform owns the credential);
 //! 3. one retry of a `GET` whose answer was a failure (status >= 500), with
@@ -28,6 +28,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use crate::microservices::apigateway::{Request, Response, ServiceHandler, REQUEST_ID_HEADER};
+use crate::microservices::correlationid::is_valid_correlation_id;
 
 /// Header carrying the platform credential (lower case, like every header here).
 pub const AUTHORIZATION_HEADER: &str = "authorization";
@@ -67,6 +68,18 @@ pub struct RouteMetrics {
     pub count: u64,
     /// Requests whose final status was >= 500.
     pub errors: u64,
+}
+
+/// Writes spaces and control characters as `%XX`. The caller chooses the path;
+/// written raw, `"/x\nreq-9 GET /admin -> 200"` would add a line to the log
+/// that no request ever made.
+fn log_safe(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '\0'..=' ' | '\x7f' => format!("%{:02X}", c as u32),
+            _ => c.to_string(),
+        })
+        .collect()
 }
 
 /// A proxy that adds auth, request ids, one GET retry and metrics to an app.
@@ -160,7 +173,7 @@ impl Sidecar {
     /// Forwards `request` to the app with the configured concerns.
     pub fn handle(&mut self, request: &Request) -> Response {
         let id = match lookup(&request.headers, REQUEST_ID_HEADER) {
-            Some(existing) if !existing.is_empty() => existing.to_string(),
+            Some(existing) if is_valid_correlation_id(existing) => existing.to_string(),
             _ => (self.next_id)(),
         };
         let mut forwarded = request.clone();
@@ -194,13 +207,15 @@ impl Sidecar {
         };
 
         let route = format!("{} {}", request.method, request.path);
-        let counters = self.metrics.entry(route.clone()).or_insert((0, 0));
+        let counters = self.metrics.entry(route).or_insert((0, 0));
         counters.0 += 1; // once per request, however many attempts it took
         if response.status >= 500 {
             counters.1 += 1;
         }
         self.log.push(format!(
-            "{id} {route} -> {} attempts={attempts}",
+            "{id} {} {} -> {} attempts={attempts}",
+            log_safe(&request.method),
+            log_safe(&request.path),
             response.status
         ));
         response.headers = without(&response.headers, REQUEST_ID_HEADER);

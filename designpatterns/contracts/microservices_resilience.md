@@ -101,8 +101,9 @@ bucket. A partner key gets a higher limit through a per-key override.
   milli-tokens are clamped to the new capacity (an override never adds tokens). A key
   without a bucket simply starts full at the new capacity.
 
-**Errors.** `capacity < 1` or `refill_per_second < 1` (constructor and override); an
-empty API key (`try_acquire` and `set_override`).
+**Errors.** `capacity < 1` or `refill_per_second < 1`, or either so large that the
+milli-tokens would overflow the language's integer (constructor and override); an empty
+API key (`try_acquire` and `set_override`).
 
 **Fixture `ratelimiter.json`.** `cases[]` of `{name, args: {capacity, refill_per_second},
 ops, expected}`. Each op carries the clock time first: `["try_acquire", t, key]` →
@@ -137,8 +138,9 @@ advanceable (`advance(ms)`).
 * `TimeLimiter.call(timeout_ms, downstream)`: `timeout_ms` must be `>= 1`. It runs the
   downstream with that timeout and measures the elapsed time on the clock; if the
   downstream returns but took **more** than `timeout_ms`, the late answer is discarded and
-  `CallTimeoutError` is raised (a downstream that ignores its timeout cannot stretch the
-  caller's). Finishing **exactly** at the timeout is in time.
+  `CallTimeoutError` is raised. The limiter checks after the call and cannot stop it, so a
+  downstream that ignores its timeout still keeps the caller waiting. Finishing **exactly**
+  at the timeout is in time.
 * `Deadline.remaining_ms() = max(0, started_at + budget_ms - now)`; expired when 0.
 * `Deadline.call(downstream, timeout_ms=None)`: if no budget is left it raises
   `DeadlineExceededError` **without** calling. Otherwise the downstream gets

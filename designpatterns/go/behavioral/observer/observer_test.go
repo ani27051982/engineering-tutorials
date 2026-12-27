@@ -5,6 +5,7 @@
 package observer_test
 
 import (
+	"fmt"
 	"reflect"
 	"sync"
 	"testing"
@@ -112,5 +113,25 @@ func TestConcurrentPublish(t *testing.T) {
 	wg.Wait()
 	if len(rec.log) != 50 {
 		t.Fatalf("deliveries = %d", len(rec.log))
+	}
+}
+
+func TestSubscribeAndUnsubscribeWhilePublishing(t *testing.T) {
+	bus, rec := observer.NewEventBus(), &recorder{}
+	var wg sync.WaitGroup
+	for i := range 50 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			bus.Subscribe(rec.sub(fmt.Sprint(i)), "t")
+			bus.Publish("t", "m")
+			if i%2 == 0 {
+				bus.Unsubscribe(fmt.Sprint(i), "t")
+			}
+		}()
+	}
+	wg.Wait()
+	if n := bus.SubscriberCount("t"); n != 25 {
+		t.Fatalf("%d subscribers left, want 25", n)
 	}
 }

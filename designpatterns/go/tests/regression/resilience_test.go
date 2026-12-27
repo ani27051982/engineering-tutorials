@@ -9,6 +9,7 @@ package regression
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"reflect"
 	"sort"
 	"testing"
@@ -490,5 +491,57 @@ func TestRegressionHealthCheckCacheExpiresAtExactlyTheTTL(t *testing.T) {
 	clock.t = time.UnixMilli(100)
 	if got := h.Readiness().Status; got != healthcheck.StatusDown {
 		t.Fatalf("status = %v at exactly the TTL, want DOWN (fresh check)", got)
+	}
+}
+
+// Bug: refilling counted whole milliseconds but then moved the last refill to
+// now, so every request threw away the rest of its millisecond and a client
+// that polled often waited almost twice as long as RetryAfter said.
+func TestRegressionRateLimiterKeepsPartsOfAMillisecond(t *testing.T) {
+	start := time.UnixMilli(0)
+	now := start
+	l, _ := ratelimiter.New(1, 1, func() time.Time { return now })
+	_, _ = l.TryAcquire("k") // the bucket is empty now; the next token is due after 1 s
+	for {
+		now = now.Add(1900 * time.Microsecond)
+		d, _ := l.TryAcquire("k")
+		waited := now.Sub(start)
+		if d.Allowed != (waited >= time.Second) {
+			t.Fatalf("after %v: allowed = %v", waited, d.Allowed)
+		}
+		if d.Allowed {
+			return
+		}
+	}
+}
+
+// Bug: capacity * 1000 overflowed for a huge "unlimited" capacity, so the
+// limiter rejected every request.
+func TestRegressionRateLimiterRejectsLimitsItCannotCount(t *testing.T) {
+	if _, err := ratelimiter.New(math.MaxInt64, 1, time.Now); !errors.Is(err, ratelimiter.ErrInvalidLimits) {
+		t.Fatalf("capacity MaxInt64: err = %v, want ErrInvalidLimits", err)
+	}
+	l, _ := ratelimiter.New(1, 1, time.Now)
+	if err := l.SetOverride("k", 1, math.MaxInt64); !errors.Is(err, ratelimiter.ErrInvalidLimits) {
+		t.Fatalf("refill MaxInt64: err = %v, want ErrInvalidLimits", err)
+	}
+	if err := l.SetOverride("k", ratelimiter.MaxLimit, ratelimiter.MaxLimit); err != nil {
+		t.Fatalf("MaxLimit: %v", err)
+	}
+	if d, _ := l.TryAcquire("k"); !d.Allowed || d.Remaining != ratelimiter.MaxLimit-1 {
+		t.Fatalf("decision at MaxLimit = %+v", d)
+	}
+}
+
+// Bug: with less than a millisecond of budget left, Call reported an invalid
+// timeout (a programming error) instead of a deadline that has passed.
+func TestRegressionDeadlineWithLessThanAMillisecondLeftIsExceeded(t *testing.T) {
+	now := time.UnixMilli(0)
+	d, _ := timeout.NewDeadline(func() time.Time { return now }, 10*time.Millisecond)
+	now = now.Add(9500 * time.Microsecond)
+	called := false
+	err := d.Call(func(time.Duration) error { called = true; return nil })
+	if !errors.Is(err, timeout.ErrDeadlineExceeded) || called || !d.IsExpired() {
+		t.Fatalf("err = %v, called = %v, expired = %v; want ErrDeadlineExceeded, false, true", err, called, d.IsExpired())
 	}
 }

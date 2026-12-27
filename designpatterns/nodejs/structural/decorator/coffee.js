@@ -157,8 +157,9 @@ export class Whip extends AddOn {
   }
 }
 
-const BASES = { espresso: Espresso, house_blend: HouseBlend };
-const ADDONS = { milk: Milk, sugar: Sugar, whip: Whip };
+// Maps, not plain objects: `{}['constructor']` finds Object, so it would pass as a menu item.
+const BASES = new Map([['espresso', Espresso], ['house_blend', HouseBlend]]);
+const ADDONS = new Map([['milk', Milk], ['sugar', Sugar], ['whip', Whip]]);
 
 /**
  * Builds a decorated beverage from menu keys, wrapping add-ons in the given
@@ -169,13 +170,13 @@ const ADDONS = { milk: Milk, sugar: Sugar, whip: Whip };
  * @throws {UnknownMenuItemError}
  */
 export function makeBeverage(base, addons = []) {
-  const BaseClass = BASES[base];
+  const BaseClass = BASES.get(base);
   if (!BaseClass) {
     throw new UnknownMenuItemError(base);
   }
   let beverage = new BaseClass();
   for (const addon of addons) {
-    const AddOnClass = ADDONS[addon];
+    const AddOnClass = ADDONS.get(addon);
     if (!AddOnClass) {
       throw new UnknownMenuItemError(addon);
     }

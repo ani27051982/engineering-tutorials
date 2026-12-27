@@ -35,8 +35,8 @@ func NewPercentage(percent int) (Percentage, error)   // 0..100
 func NewBulk(threshold, discountCents int) (Bulk, error)
 func FromConfig(name string, params map[string]int) (PricingStrategy, error)
 func NewCheckout(s PricingStrategy) *Checkout          // nil -> Regular
-func (c *Checkout) SetStrategy(s PricingStrategy)
-func (c *Checkout) Quote(unitCents, quantity int) (int, error)
+func (c *Checkout) SetStrategy(s PricingStrategy)      // nil -> Regular
+func (c *Checkout) Quote(unitCents, quantity int) (int, error)  // ErrNegativeInput, ErrTotalTooLarge
 ```
 
 ## Usage

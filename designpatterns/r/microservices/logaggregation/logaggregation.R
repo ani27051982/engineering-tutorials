@@ -247,8 +247,8 @@ parse_key_value_line <- function(service, line) {
         ch <- cps[[i]]
         if (ch == 34L) { i <- i + 1L; break }
         if (ch == 92L) {
-          if (i + 1L > n || !cps[[i + 1L]] %in% c(34L, 92L, 110L)) return(NULL)
-          out <- c(out, if (cps[[i + 1L]] == 110L) 10L else cps[[i + 1L]])
+          if (i + 1L > n || !cps[[i + 1L]] %in% c(34L, 92L, 110L, 114L)) return(NULL)
+          out <- c(out, switch(as.character(cps[[i + 1L]]), `110` = 10L, `114` = 13L, cps[[i + 1L]]))
           i <- i + 2L
           next
         }
@@ -300,10 +300,10 @@ parse_log_line <- function(service, line) {
 #' @param text String.
 #' @return The value as written.
 .logagg_kv_value <- function(text) {
-  if (nzchar(text) && !grepl("[ \"=\\\\\n]", text, perl = TRUE)) return(text)
+  if (nzchar(text) && !grepl("[ \"=\\\\\n\r\t]", text, perl = TRUE)) return(text)
   escaped <- gsub("\n", "\\n", gsub("\"", "\\\"", gsub("\\", "\\\\", text, fixed = TRUE), fixed = TRUE),
                   fixed = TRUE)
-  paste0("\"", escaped, "\"")
+  paste0("\"", gsub("\r", "\\r", escaped, fixed = TRUE), "\"")
 }
 
 #' Fields sorted by key in byte order (not the locale's).

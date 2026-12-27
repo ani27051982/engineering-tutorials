@@ -12,6 +12,8 @@ time an action must be stored and run later.
 
 - Executing a new command clears the redo stack.
 - Undo or redo with an empty stack is a no-op (returns `false`).
+- A command that throws during undo or redo stays where it was, so the call can
+  be repeated.
 - `delete(n)` with `n` larger than the text clears it; undo restores exactly
   what was removed (the command remembers it).
 

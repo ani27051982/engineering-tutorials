@@ -37,7 +37,8 @@ otherwise               -> rejected, nothing taken,
 ```
 
 * `retry_after_ms` is rounded **up**, so a client that waits exactly that
-  long succeeds. A gateway sends it as a `Retry-After` header with 429.
+  long succeeds. A gateway answers 429 with a `Retry-After` header; that
+  header counts whole seconds, so the gateway rounds the milliseconds up.
 * Keys never share a bucket.
 * A clock that goes backwards adds nothing and does not move the last
   refill time back.

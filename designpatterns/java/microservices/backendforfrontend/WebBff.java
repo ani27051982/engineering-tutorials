@@ -63,7 +63,7 @@ public final class WebBff {
             throw new InvalidPageException("pages start at 1, got " + page);
         }
         List<WebProductView> views = new ArrayList<>();
-        for (Product p : catalog.listProducts((page - 1) * pageSize, pageSize)) {
+        for (Product p : catalog.listProducts((page - 1L) * pageSize, pageSize)) {
             views.add(view(p));
         }
         int total = catalog.count();

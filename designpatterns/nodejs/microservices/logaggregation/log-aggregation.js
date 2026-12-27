@@ -150,8 +150,8 @@ export function parseKeyValueLine(service, line) {
         }
         if (ch === '\\') {
           const next = line[i + 1];
-          if (next !== '"' && next !== '\\' && next !== 'n') return null;
-          value += next === 'n' ? '\n' : next;
+          if (next !== '"' && next !== '\\' && next !== 'n' && next !== 'r') return null;
+          value += next === 'n' ? '\n' : next === 'r' ? '\r' : next;
           i += 2;
           continue;
         }
@@ -202,8 +202,9 @@ function jsonString(text) {
 
 /** Quotes only when a bare value would be misread. @param {string} text @returns {string} */
 function kvValue(text) {
-  if (text !== '' && !/[ "=\\\n]/.test(text)) return text;
-  return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n')}"`;
+  if (text !== '' && !/[ "=\\\n\r\t]/.test(text)) return text;
+  const escaped = text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+  return `"${escaped}"`;
 }
 
 /** @param {Record<string, string>} fields @returns {[string, string][]} */

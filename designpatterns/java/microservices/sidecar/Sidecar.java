@@ -11,6 +11,7 @@ import microservices.apigateway.ApiGateway;
 import microservices.apigateway.GatewayRequest;
 import microservices.apigateway.GatewayResponse;
 import microservices.apigateway.ServiceHandler;
+import microservices.correlationid.CorrelationId;
 
 /**
  * A proxy deployed next to an application that adds the cross-cutting concerns: the Sidecar pattern.
@@ -52,7 +53,7 @@ public final class Sidecar implements ServiceHandler {
      *
      * @param app the application handler; it is never modified
      * @param config the initial configuration
-     * @param requestIds makes ids for requests that arrive without one
+     * @param requestIds makes ids for requests that arrive without a valid one
      */
     public Sidecar(ServiceHandler app, SidecarConfig config, Supplier<String> requestIds) {
         this.app = app;
@@ -95,7 +96,7 @@ public final class Sidecar implements ServiceHandler {
         // Read the config once so one request never sees half of a reconfigure.
         SidecarConfig current = config;
         String requestId = header(request.headers(), ApiGateway.REQUEST_ID_HEADER);
-        if (requestId == null || requestId.isEmpty()) {
+        if (!CorrelationId.isValidCorrelationId(requestId)) {
             requestId = requestIds.get();
         }
         Map<String, String> headers = without(request.headers(), ApiGateway.REQUEST_ID_HEADER);
@@ -137,7 +138,18 @@ public final class Sidecar implements ServiceHandler {
         if (status >= 500) {
             counters[1]++;
         }
-        log.add(requestId + " " + route + " -> " + status + " attempts=" + attempts);
+        log.add(requestId + " " + logSafe(request.method()) + " " + logSafe(request.path()) + " -> " + status
+                + " attempts=" + attempts);
+    }
+
+    private static String logSafe(String text) {
+        // The caller chooses the path. Written raw, "/x\nreq-9 GET /admin -> 200" would add a line
+        // to the log that no request ever made.
+        StringBuilder safe = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            safe.append(c <= ' ' || c == 0x7f ? String.format("%%%02X", (int) c) : String.valueOf(c));
+        }
+        return safe.toString();
     }
 
     /**

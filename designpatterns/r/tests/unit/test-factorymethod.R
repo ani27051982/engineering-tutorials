@@ -42,3 +42,9 @@ test_that("new channels can be registered without editing the factory", {
   expect_equal(f$channels(), c("email", "push", "slack", "sms"))
   expect_equal(f$create("slack")$send("ops", "deployed"), "[SLACK] #ops: deployed")
 })
+
+test_that("NA is not a recipient or a message", {
+  email <- NotificationFactory$new()$create("email")
+  expect_error(email$send(NA_character_, "hi"), class = "invalid_recipient_error")
+  expect_error(email$send("bob", NA_character_), "message must be a single string")
+})

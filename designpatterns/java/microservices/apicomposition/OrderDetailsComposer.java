@@ -36,13 +36,14 @@ public final class OrderDetailsComposer {
      * @param userId the signed-in user
      * @param orderId the order to show
      * @return the composed details, possibly partial
-     * @throws CompositionException if the user or the order cannot be fetched
+     * @throws CompositionException if the user or the order cannot be fetched, or the order belongs
+     *     to another user
      */
     @SuppressWarnings("unchecked")
     public OrderDetails getOrderDetails(String userId, String orderId) {
         Composition c = new ApiComposer()
                 .addPart("user", true, () -> users.getUser(userId))
-                .addPart("order", true, () -> orders.getOrder(orderId))
+                .addPart("order", true, () -> ownOrder(userId, orderId))
                 .addPart("recommendations", false, () -> recommendations.recommend(userId))
                 .compose();
         User user = c.value("user", User.class);
@@ -58,6 +59,16 @@ public final class OrderDetailsComposer {
         // The recommendation part was registered with a List<String> supplier.
         List<String> recs = (List<String>) c.value("recommendations", List.class);
         return new OrderDetails(orderId, user.name(), order.items(), total, count, recs, errors);
+    }
+
+    private Order ownOrder(String userId, String orderId) {
+        Order order = orders.getOrder(orderId);
+        // Order ids can be guessed, so being signed in is not enough. The answer is the same as
+        // for an unknown order: it must not confirm that the id exists.
+        if (!order.userId().equals(userId)) {
+            throw new IllegalArgumentException("no order " + orderId);
+        }
+        return order;
     }
 
     /**

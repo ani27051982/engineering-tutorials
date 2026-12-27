@@ -54,6 +54,7 @@ export class BlueGreenDeployment {
   /** @type {string | null} where `rollback` goes; null = nowhere */
   #rollbackTarget = null;
   #switching = false;
+  #verified = false; // the reserved switch has passed its health check
   #healthPath;
 
   /**
@@ -129,6 +130,7 @@ export class BlueGreenDeployment {
       this.#switching = false;
       throw new DeploymentError(`${target} (${deployment.version}) failed its health check`);
     }
+    this.#verified = true;
     return target;
   }
 
@@ -149,23 +151,31 @@ export class BlueGreenDeployment {
   /**
    * Flips traffic to the reserved target.
    * @returns {string} the new live name
-   * @throws {DeploymentError} when no switch is in progress
+   * @throws {DeploymentError} when no switch is in progress, or its health check is still running
    */
   completeSwitch() {
-    if (!this.#switching) throw new DeploymentError('no switch in progress');
+    this.#requireVerifiedSwitch();
     // One assignment is the atomic step: every later request sees the new side.
     [this.#rollbackTarget, this.#live] = [this.#live, this.idle()];
     this.#switching = false;
+    this.#verified = false;
     return this.#live;
   }
 
   /**
    * Cancels a reserved switch; the live side never changed.
-   * @throws {DeploymentError} when no switch is in progress
+   * @throws {DeploymentError} when no switch is in progress, or its health check is still running
    */
   abortSwitch() {
-    if (!this.#switching) throw new DeploymentError('no switch in progress');
+    this.#requireVerifiedSwitch();
     this.#switching = false;
+    this.#verified = false;
+  }
+
+  /** While beginSwitch() awaits the health check, others may call in between. */
+  #requireVerifiedSwitch() {
+    if (!this.#switching) throw new DeploymentError('no switch in progress');
+    if (!this.#verified) throw new DeploymentError('the health check is still running');
   }
 
   /**

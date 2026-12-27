@@ -16,6 +16,8 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
+import re
+
 ERROR = "error"
 
 
@@ -66,6 +68,14 @@ def hash_cases():
 # --------------------------------------------------------------------------
 # Sidecar
 # --------------------------------------------------------------------------
+_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}\Z")
+
+
+def log_safe(text):
+    """Spaces and control characters become %XX, so a request cannot forge a log line."""
+    return "".join(f"%{ord(c):02X}" if c <= " " or c == "\x7f" else c for c in text)
+
+
 class RefSidecar:
     def __init__(self, app, auth_token, retry_idempotent):
         self.app = app
@@ -78,7 +88,7 @@ class RefSidecar:
         self.auth_token, self.retry = auth_token, retry_idempotent
 
     def handle(self, method, path, request_id):
-        if not request_id:
+        if not _REQUEST_ID.match(request_id):
             self.counter += 1
             request_id = f"req-{self.counter}"
         headers = {"X-Request-Id": request_id}
@@ -94,7 +104,7 @@ class RefSidecar:
         route = f"{method} {path}"
         count, errors = self.metrics.get(route, (0, 0))
         self.metrics[route] = (count + 1, errors + (1 if status >= 500 else 0))
-        self.log.append(f"{request_id} {method} {path} -> {status} attempts={attempts}")
+        self.log.append(f"{request_id} {log_safe(method)} {log_safe(path)} -> {status} attempts={attempts}")
         return status, body, request_id, attempts
 
 
@@ -151,6 +161,10 @@ def sidecar_cases():
           reconf("", True), req("GET", "/orders", [200])]),
         ("no token configured leaves the app unauthenticated", {"auth_token": "", "retry_idempotent": False},
          [req("GET", "/public", [200]), req("GET", "/public", [500, 200])]),
+        ("a request cannot forge a log line", on,
+         [req("GET", "/orders", [200], "x\nreq-9 GET /admin -> 200 attempts=1"),
+          req("GET", "/a\nreq-9 GET /admin -> 200 attempts=1", [200], "trace-1"),
+          req("GET", "/orders", [200], "a" * 65)]),
     ]
     return {"cases": [{"name": n, "config": c, "steps": s, "expected": run(c, s)} for n, c, s in scripts]}
 

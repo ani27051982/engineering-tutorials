@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from behavioral.interpreter import evaluate, parse
+from behavioral.interpreter import ExpressionSyntaxError, evaluate, parse
 from behavioral.templatemethod import CsvExporter, DataExporter, ExportError
 from behavioral.visitor import Food, ShoppingCart, TaxVisitor
 
@@ -59,3 +59,33 @@ def test_division_truncates_toward_zero_not_floor() -> None:
     """Bug: Python's ``//`` floors, so -7 / 2 gave -4 instead of -3 like every other language."""
     assert evaluate("-7 / 2") == -3
     assert evaluate("7 / -2") == -3
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["(" * 100_000 + "1" + ")" * 100_000, "-" * 100_000 + "1", "1" + "+1" * 100_000, "9" * 5_000],
+    ids=["parentheses", "minus signs", "long sum", "long literal"],
+)
+def test_huge_input_is_a_syntax_error(source: str) -> None:
+    """Bug: deep or long input raised ``RecursionError``, a 5,000-digit literal a plain ``ValueError``."""
+    with pytest.raises(ExpressionSyntaxError):
+        evaluate(source)
+
+
+def test_nesting_and_token_limits_are_inclusive() -> None:
+    """Exactly 100 levels and 999 tokens are fine; one more level or 1,001 tokens are not."""
+    assert evaluate("(" * 100 + "1" + ")" * 100) == 1
+    assert evaluate("-" * 100 + "1") == 1
+    assert evaluate("1" + "+1" * 499) == 500
+    assert evaluate("(1)" + "+(1)" * 149) == 150  # closed groups do not add up
+    for source in ("(" * 101 + "1" + ")" * 101, "-" * 50 + "(" * 51 + "1" + ")" * 51, "1" + "+1" * 500):
+        with pytest.raises(ExpressionSyntaxError):
+            parse(source)
+
+
+def test_leading_zeros_do_not_make_a_literal_too_large() -> None:
+    """Bug: a digit count that included leading zeros; ``int`` also refuses more than 4,300 digits."""
+    assert evaluate("0" * 20 + "1") == 1
+    assert evaluate("0" * 5_000 + "1") == 1
+    with pytest.raises(ExpressionSyntaxError):
+        parse("0009007199254740992")

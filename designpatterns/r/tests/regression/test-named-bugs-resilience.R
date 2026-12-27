@@ -102,3 +102,37 @@ test_that("bug: health check cache must expire at exactly the ttl", {
   now <- 100
   expect_equal(health$readiness()$status, "DOWN")
 })
+
+test_that("bug: the reset timeout ran from the start of a slow failing call, not from the failure", {
+  now <- 0
+  b <- CircuitBreaker$new(failure_threshold = 1, reset_timeout_ms = 100, clock = function() now)
+  expect_error(b$call(function() { now <<- 80; stop("timeout") }), "timeout") # opens at t=80
+  now <- 150
+  expect_error(b$call(function() "too early"), class = "circuit_open_error")
+  now <- 180
+  expect_equal(b$call(function() "ok"), "ok")
+})
+
+test_that("bug: a check that returns nothing must be DOWN, not break the readiness endpoint", {
+  h <- HealthChecker$new(function() 0, 1000)
+  h$register("db", TRUE, function() NULL)
+  report <- h$readiness()
+  expect_equal(c(report$status, report$http_status), c("DOWN", "503"))
+  expect_equal(report$components$db$details, "check returned nothing")
+})
+
+test_that("bug: bulkhead names and health components must sort by bytes, not by the locale's collation", {
+  # In many locales "a" < "B" < "b"; every other language sorts "B" first.
+  bulkheads <- BulkheadRegistry$new()
+  health <- HealthChecker$new(function() 0, 0)
+  for (name in c("b", "B", "a")) {
+    bulkheads$register(name, 1, 0)
+    health$register(name, TRUE, function() check_up(""))
+  }
+  expect_equal(bulkheads$names(), c("B", "a", "b"))
+  expect_equal(names(health$readiness()$components), c("B", "a", "b"))
+})
+
+test_that("bug: retry without a base delay waited NaN ms once multiplier^i reached Inf", {
+  expect_equal(backoff_delay_ms(retry_policy(2000, 0, 2, 1000), 2000), 0)
+})

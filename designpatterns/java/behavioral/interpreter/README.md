@@ -31,10 +31,11 @@ unary      := "-" unary | primary           binds tightest
 primary    := NUMBER | IDENTIFIER | "(" expression ")"
 ```
 - Tokens: ASCII digits (at most 2^53 − 1), identifiers `[A-Za-z_][A-Za-z0-9_]*`, `+ - * / ( )`; whitespace is skipped; anything else is a syntax error.
+- Limits: at most 1000 tokens (`Parser.MAX_TOKENS`) and 100 nested levels of parentheses and unary minus (`Parser.MAX_NESTING`); more is a syntax error. Parser and tree both recurse, so without limits a caller could send 100,000 `(` and end the thread with a `StackOverflowError`.
 - Nodes are records in a `sealed interface Expression`: `Number`, `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`, `Divide`. Equal trees are `equals`.
 - Both operands are always evaluated, left first. `Divide` truncates toward zero (Java's `/`, not `Math.floorDiv`).
 - Arithmetic uses `Math.*Exact`: an overflow throws `ArithmeticException` instead of wrapping.
-- `toString()` is canonical and fully parenthesised; parsing it again gives an equal tree.
+- `toString()` is canonical and fully parenthesised; parsing it again gives an equal tree (as long as it stays within the limits: it has one pair of parentheses per operator).
 
 ## When to use it
 - A small, stable language written by users or configuration: pricing rules, filters, feature-flag conditions, spreadsheet-like formulas.

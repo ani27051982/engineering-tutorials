@@ -52,6 +52,8 @@ class CircuitBreaker:
     Thread-safe: state is updated under a lock. In HALF_OPEN only one trial
     call is let through at a time; concurrent callers are rejected until the
     trial finishes, so a recovering service gets one request, not a stampede.
+    A call that started before the last state change no longer counts when it
+    finishes: a slow old success must not close an open breaker.
     """
 
     def __init__(
@@ -78,7 +80,7 @@ class CircuitBreaker:
         self._state = BreakerState.CLOSED
         self._failures = 0
         self._opened_at = 0
-        self._trial_in_flight = False
+        self._period = 0
         self._lock = threading.Lock()
 
     @property
@@ -91,38 +93,43 @@ class CircuitBreaker:
         """Consecutive failures counted while CLOSED."""
         return self._failures
 
-    def _before_call(self) -> None:
-        """Decide whether a call may proceed; raise CircuitOpenError if not."""
+    def _enter(self, state: BreakerState) -> None:
+        # Called with the lock held. A new period starts: outcomes of calls that
+        # were let through in an earlier one no longer count.
+        self._state = state
+        self._period += 1
+
+    def _before_call(self) -> int:
+        """Let a call through and return the current period; raise CircuitOpenError if not."""
         with self._lock:
+            if self._state is BreakerState.HALF_OPEN:
+                raise CircuitOpenError("circuit is half-open; trial in progress")
             if self._state is BreakerState.OPEN:
-                if self._clock() - self._opened_at >= self._timeout:
-                    self._state = BreakerState.HALF_OPEN
-                else:
+                if self._clock() - self._opened_at < self._timeout:
                     raise CircuitOpenError("circuit is open")
-            if self._state is BreakerState.HALF_OPEN:
-                if self._trial_in_flight:
-                    raise CircuitOpenError("circuit is half-open; trial in progress")
-                self._trial_in_flight = True
+                self._enter(BreakerState.HALF_OPEN)  # this call is the trial
+            return self._period
 
-    def _on_success(self) -> None:
+    def _on_success(self, period: int) -> None:
         with self._lock:
+            if period != self._period:
+                return  # started before the breaker changed state: old news
             self._failures = 0
-            self._state = BreakerState.CLOSED
-            self._trial_in_flight = False
-
-    def _on_failure(self) -> None:
-        with self._lock:
             if self._state is BreakerState.HALF_OPEN:
-                # The trial failed: back to OPEN with a fresh timeout. The
-                # failure counter is irrelevant here; one bad trial is enough.
-                self._state = BreakerState.OPEN
-                self._opened_at = self._clock()
-                self._trial_in_flight = False
+                self._enter(BreakerState.CLOSED)
+
+    def _on_failure(self, period: int) -> None:
+        with self._lock:
+            if period != self._period:
                 return
-            self._failures += 1
-            if self._failures >= self._threshold:
-                self._state = BreakerState.OPEN
-                self._opened_at = self._clock()
+            if self._state is BreakerState.CLOSED:
+                self._failures += 1
+                if self._failures < self._threshold:
+                    return
+            # Threshold reached, or the trial failed (one bad trial is enough):
+            # OPEN with a fresh timeout.
+            self._enter(BreakerState.OPEN)
+            self._opened_at = self._clock()
 
     def call(self, operation: Callable[[], T]) -> T:
         """Run ``operation`` through the breaker and return its result.
@@ -131,13 +138,13 @@ class CircuitBreaker:
             CircuitOpenError: if the breaker rejects the call (operation not run).
             Exception: whatever ``operation`` raised, after counting it as a failure.
         """
-        self._before_call()
+        period = self._before_call()
         try:
             result = operation()
-        except Exception:
-            self._on_failure()
+        except BaseException:  # also KeyboardInterrupt: a trial must always end
+            self._on_failure(period)
             raise
-        self._on_success()
+        self._on_success(period)
         return result
 
 

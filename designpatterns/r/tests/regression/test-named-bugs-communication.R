@@ -61,3 +61,7 @@ test_that("bug: a wildcard must not match extra segments", {
   expect_false(topic_matches("orders.*", "orders"))
   expect_true(topic_matches("orders.*", "orders.created"))
 })
+
+test_that("bug: a negative related limit was accepted and dropped related products from the end", {
+  expect_error(WebBff$new(CatalogService$new(list()), related_limit = -1), class = "invalid_argument_error")
+})

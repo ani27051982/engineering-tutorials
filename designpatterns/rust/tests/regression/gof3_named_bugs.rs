@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use designpatterns::behavioral::interpreter::{evaluate, parse};
+use designpatterns::behavioral::interpreter::{evaluate, parse, InterpreterError};
 use designpatterns::behavioral::templatemethod::{CsvExporter, DataExporter, ExportError};
 use designpatterns::behavioral::visitor::{Food, ShoppingCart, TaxVisitor};
 
@@ -83,4 +83,37 @@ fn subtraction_is_left_associative() {
 fn division_truncates_toward_zero_not_floor() {
     assert_eq!(evaluate("-7 / 2", &HashMap::new()), Ok(-3));
     assert_eq!(evaluate("7 / -2", &HashMap::new()), Ok(-3));
+}
+
+/// Parser, tree and even dropping the tree recurse: 100,000 `(` overflowed the
+/// stack, which aborts the whole process and cannot be caught.
+#[test]
+fn huge_input_is_a_syntax_error_not_an_abort() {
+    for source in [
+        "(".repeat(100_000) + "1" + &")".repeat(100_000),
+        "-".repeat(100_000) + "1",
+        "1".to_string() + &"+1".repeat(100_000),
+    ] {
+        assert!(matches!(
+            evaluate(&source, &HashMap::new()),
+            Err(InterpreterError::Syntax(_))
+        ));
+    }
+}
+
+#[test]
+fn nesting_and_token_limits_are_inclusive() {
+    let eval = |source: String| evaluate(&source, &HashMap::new());
+    assert_eq!(eval("(".repeat(100) + "1" + &")".repeat(100)), Ok(1));
+    assert_eq!(eval("-".repeat(100) + "1"), Ok(1));
+    assert_eq!(eval("1".to_string() + &"+1".repeat(499)), Ok(500)); // 999 tokens
+    assert_eq!(eval("(1)".to_string() + &"+(1)".repeat(149)), Ok(150)); // closed groups do not add up
+    assert_eq!(eval("0".repeat(20) + "1"), Ok(1)); // leading zeros do not count
+    for source in [
+        "(".repeat(101) + "1" + &")".repeat(101),
+        "-".repeat(50) + &"(".repeat(51) + "1" + &")".repeat(51),
+        "1".to_string() + &"+1".repeat(500), // 1001 tokens
+    ] {
+        assert!(matches!(parse(&source), Err(InterpreterError::Syntax(_))));
+    }
 }

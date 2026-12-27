@@ -18,8 +18,9 @@ topics are isolated; each delivery is recorded as `"subscriber:message"`.
   the publisher, since delivery here is synchronous.
 * Rust: handlers are `FnMut` closures owned by the bus and `publish` takes
   `&mut self`, so a handler cannot re-enter the bus. Re-entrant publishing
-  (a classic infinite-loop source) is a compile error. Shared state between
-  a handler and the outside goes through `Rc<RefCell<..>>`.
+  (a classic infinite-loop source) is a compile error, or a panic at run time
+  if the bus itself sits in an `Rc<RefCell<..>>`. Shared state between a handler
+  and the outside goes through `Rc<RefCell<..>>`.
 * The bus is generic over the message type (`EventBus<M = String>`).
 
 ## API

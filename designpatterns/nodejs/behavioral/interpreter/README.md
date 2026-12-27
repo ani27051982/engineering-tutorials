@@ -25,6 +25,10 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 - Tokens: ASCII digits (at most `Number.MAX_SAFE_INTEGER`, checked with
   `BigInt` because `Number('9007199254740993')` already rounds), identifiers
   `[A-Za-z_][A-Za-z0-9_]*`, `+ - * / ( )`; anything else is a syntax error.
+- Limits: at most 1000 tokens (`MAX_TOKENS`) and 100 nested levels of parentheses
+  and unary minus (`MAX_NESTING`); more is a syntax error. Parser and tree both
+  recurse, so without limits a caller could send 100,000 `(` and exceed the call
+  stack.
 - Nodes: `NumberLiteral` (not `Number`, which would shadow the global),
   `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`, `Divide`.
 - Both operands are always evaluated, left first. `Divide` uses `Math.trunc`

@@ -165,7 +165,7 @@ func (r *StranglerRouter) compare(method string, req apigateway.Request, legacy 
 	modern, err := r.modern.Handle(req)
 	var modernText string
 	if err != nil {
-		// A broken shadow must never affect the user: log it and move on.
+		// A failing shadow must not fail the user: log it and move on.
 		modernText = "error"
 	} else if modern.Status == legacy.Status && modern.Body == legacy.Body {
 		return

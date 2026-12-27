@@ -135,12 +135,20 @@ export class OrderDetailsComposer {
    * @param {string} userId
    * @param {string} orderId
    * @returns {Promise<OrderDetails>}
-   * @throws {CompositionError} (as a rejection) when the user or the order cannot be fetched
+   * @throws {CompositionError} (as a rejection) when the user or the order
+   *     cannot be fetched, or the order belongs to another user
    */
   async getOrderDetails(userId, orderId) {
+    const ownOrder = async () => {
+      const order = await this.#orders.getOrder(orderId);
+      // Order ids can be guessed, so being signed in is not enough. The answer
+      // is the same as for an unknown order: it must not confirm the id exists.
+      if (order.userId !== userId) throw new Error(`no order ${orderId}`);
+      return order;
+    };
     const { values, errors } = await new ApiComposer()
       .addPart('user', true, () => this.#users.getUser(userId))
-      .addPart('order', true, () => this.#orders.getOrder(orderId))
+      .addPart('order', true, ownOrder)
       .addPart('recommendations', false, () => this.#recommendations.recommend(userId))
       .compose();
     const order = values.get('order');

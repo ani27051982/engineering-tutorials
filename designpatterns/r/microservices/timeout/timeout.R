@@ -3,8 +3,9 @@
 # A caller that waits forever for a slow dependency becomes slow itself.
 #
 # * TimeLimiter: one call gets at most `timeout_ms`. If the downstream answers
-#   late anyway, the late answer is discarded (condition `call_timeout_error`):
-#   a downstream that ignores its timeout cannot stretch the caller's.
+#   late anyway, the late answer is discarded (condition `call_timeout_error`).
+#   That check comes after the call and cannot stop it: a downstream that
+#   ignores its timeout still keeps the caller waiting.
 # * Deadline: a whole request has a budget (say 1000 ms). Every downstream
 #   call gets only what is LEFT of it, optionally less through a per-call
 #   timeout, and once the budget is spent no further call is made at all

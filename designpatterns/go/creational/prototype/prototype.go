@@ -14,6 +14,7 @@ package prototype
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 )
 
@@ -43,9 +44,9 @@ func (d *Document) Clone() *Document {
 	}
 	c := &Document{
 		Title: d.Title,
-		// append to a nil slice allocates a new backing array. Using
-		// slices.Clone would do the same; this spelling works on any Go.
-		Tags: append([]string(nil), d.Tags...),
+		// slices.Clone copies into a new backing array and keeps nil nil and
+		// empty empty; append([]string(nil), d.Tags...) would turn empty into nil.
+		Tags: slices.Clone(d.Tags),
 	}
 	if d.Metadata != nil {
 		c.Metadata = make(map[string]string, len(d.Metadata))
@@ -61,16 +62,18 @@ func (d *Document) Clone() *Document {
 			}
 			c.Sections[i] = &Section{
 				Heading:    s.Heading,
-				Paragraphs: append([]string(nil), s.Paragraphs...),
+				Paragraphs: slices.Clone(s.Paragraphs),
 			}
 		}
 	}
 	return c
 }
 
-// AddSection appends a section with the given heading and paragraphs.
+// AddSection appends a section with the given heading and a copy of the
+// paragraphs: called as AddSection(h, list...), the parameter is the caller's
+// own slice, not a copy of it.
 func (d *Document) AddSection(heading string, paragraphs ...string) {
-	d.Sections = append(d.Sections, &Section{Heading: heading, Paragraphs: paragraphs})
+	d.Sections = append(d.Sections, &Section{Heading: heading, Paragraphs: slices.Clone(paragraphs)})
 }
 
 // Registry stores named prototypes and returns clones of them. The stored

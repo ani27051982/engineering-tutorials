@@ -12,7 +12,7 @@ Log format (matches `fixtures/regression/saga.json`): `do:<step>`, `fail:<step>`
 |---|---|
 | `COMPLETED` | every step ran |
 | `COMPENSATED` | a step failed and every completed step was undone |
-| `COMPENSATION_FAILED` | a compensation also failed (`undo_failed:<step>` in the log); needs a human |
+| `COMPENSATION_FAILED` | a compensation also failed (`undo-failed:<step>` in the log); needs a human |
 
 **When to use it.** Multi-service workflows (order → payment → shipping) where a
 distributed transaction (2PC) is unavailable or too costly.
@@ -48,6 +48,13 @@ saga$execute()$status
 
 ## Common mistakes
 
+* Treating a timeout as a clean failure. A charge that timed out may have gone
+  through, and this saga would not refund it, because it takes a failed step as
+  one that had no effect. Ask the service what happened to that order id, or
+  make the compensation safe to run when the action never did and run it too.
+* Keeping the progress only in memory, as this small version does: if the
+  orchestrator crashes half-way, nobody runs the compensations. Real
+  orchestrators store each step before they run it and continue from there.
 * Compensating in forward order, or compensating the step that failed.
 * Stopping at the first failed compensation and leaving others un-undone.
 * Compensations that are not idempotent (they may be retried).

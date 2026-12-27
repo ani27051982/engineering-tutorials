@@ -23,6 +23,9 @@ public final class RateLimiter {
 
     private static final long MILLI_PER_TOKEN = 1000;
 
+    /** The largest capacity or refill rate whose milli-tokens still fit in a long. */
+    public static final long MAX_LIMIT = Long.MAX_VALUE / MILLI_PER_TOKEN;
+
     private final long defaultCapacity;
     private final long defaultRefillPerSecond;
     private final LongSupplier clock;
@@ -120,7 +123,7 @@ public final class RateLimiter {
         if (elapsed > 0) {
             // Cap the elapsed time first so elapsed * rate cannot overflow after a long idle period.
             long needed = capMilli - bucket.milliTokens;
-            long added = elapsed >= (needed + limits[1] - 1) / limits[1] ? needed : elapsed * limits[1];
+            long added = elapsed > (needed - 1) / limits[1] ? needed : elapsed * limits[1];
             bucket.milliTokens = Math.min(capMilli, bucket.milliTokens + added);
             bucket.lastRefill = now;
         }
@@ -128,8 +131,8 @@ public final class RateLimiter {
     }
 
     private static void checkLimits(long capacity, long refillPerSecond) {
-        if (capacity < 1 || refillPerSecond < 1) {
-            throw new IllegalArgumentException("capacity and refillPerSecond must be >= 1");
+        if (capacity < 1 || refillPerSecond < 1 || capacity > MAX_LIMIT || refillPerSecond > MAX_LIMIT) {
+            throw new IllegalArgumentException("capacity and refillPerSecond must be from 1 to " + MAX_LIMIT);
         }
     }
 

@@ -7,9 +7,9 @@
  *                 -> nothing left ---> NoFallbackLeftError
  *
  * The cache holds only values the primary really produced; failures never
- * write to it and the default is never cached (it would hide the real value
- * the next time the primary fails). A failing default is one more failed
- * step. Behaviour matches `fixtures/regression/fallback.json`.
+ * write to it and the default is never cached (it would come back labelled
+ * `cache`, as if it were the last good value). A failing default is one more
+ * failed step. Behaviour matches `fixtures/regression/fallback.json`.
  *
  * @module microservices/fallback/fallback
  *

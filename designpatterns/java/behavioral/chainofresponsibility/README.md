@@ -60,4 +60,4 @@ result.path();       // [TeamLead, Manager]
 - Using `<` instead of `<=`: a claim of exactly the limit is escalated.
 - Forgetting the end of the chain: the last handler must reject explicitly instead of returning `null`.
 - Validating in every handler (or in none): validate once at the entry point.
-- Building a cycle with `setNext`; the walk then never ends.
+- Building a cycle with `setNext`; a claim nobody approves then goes round until a `StackOverflowError`.

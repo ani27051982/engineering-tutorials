@@ -66,8 +66,9 @@ func (p Policy) Validate() error {
 func (p Policy) Delay(i int) time.Duration {
 	d := p.BaseDelay
 	for range i {
-		if d >= p.MaxDelay {
-			break
+		// Compare before multiplying: MaxDelay may be close to math.MaxInt64.
+		if d > p.MaxDelay/time.Duration(p.Multiplier) {
+			return p.MaxDelay
 		}
 		d *= time.Duration(p.Multiplier)
 	}

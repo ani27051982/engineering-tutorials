@@ -14,7 +14,9 @@ limiting without changing the real service or its callers.
 ## Trade-offs
 
 - **Pro:** transparent to callers; concerns stay separate and stackable
-  (`new CachingProxy(new AccessControlProxy(...))`).
+  (`new AccessControlProxy(new CachingProxy(...), user, policy)`; the access
+  check goes outside, because a shared cache in front of it would hand one
+  user's answer to the next).
 - **Con (caching):** stale reads until the TTL expires or `invalidate()` is
   called; memory grows with the number of keys.
 - **Con:** a proxy hides latency differences, which can surprise callers.

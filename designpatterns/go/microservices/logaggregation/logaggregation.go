@@ -163,7 +163,7 @@ func ParseJSONLine(service, line string) (LogRecord, bool) {
 
 // ParseKeyValueLine parses key=value tokens separated by spaces. A value is
 // bare (up to the next space, no '"') or double-quoted with the escapes \",
-// \\ and \n. It reports false on any syntax error.
+// \\, \n and \r. It reports false on any syntax error.
 func ParseKeyValueLine(service, line string) (LogRecord, bool) {
 	values := map[string]string{}
 	i, n := 0, len(line) // byte indices: every delimiter is ASCII, so UTF-8 is safe
@@ -203,6 +203,8 @@ func ParseKeyValueLine(service, line string) (LogRecord, bool) {
 						b.WriteByte(line[i+1])
 					case 'n':
 						b.WriteByte('\n')
+					case 'r':
+						b.WriteByte('\r')
 					default:
 						return LogRecord{}, false
 					}
@@ -272,10 +274,10 @@ func jsonString(text string) string {
 
 // kvValue quotes only when a bare value would be misread by the parser.
 func kvValue(text string) string {
-	if text != "" && !strings.ContainsAny(text, " \"=\\\n") {
+	if text != "" && !strings.ContainsAny(text, " \"=\\\n\r\t") {
 		return text
 	}
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`)
+	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`)
 	return `"` + r.Replace(text) + `"`
 }
 

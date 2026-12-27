@@ -9,7 +9,7 @@ keeps only its `x`, `y` and that `Rc`.
 
 * *Intrinsic* state (the same for many objects) lives in the flyweight,
   `TreeType`. Its fields are private with getters only, and it is shared
-  through `Rc`, which gives out no `&mut` anyway.
+  through `Rc`, which gives out no `&mut` while it is shared.
 * *Extrinsic* state (unique per object) stays in the context value, `Tree`,
   or is passed in: `TreeType::draw(x, y)`.
 * `TreeFactory::get_tree_type(name, color, texture)` returns a clone of the

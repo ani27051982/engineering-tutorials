@@ -43,11 +43,13 @@ class HttpRequest:
     timeout_ms: int
 
     def full_url(self) -> str:
-        """Return the URL with the query string appended (parameters URL-encoded)."""
+        """Return the URL with the query string (parameters URL-encoded), before any ``#fragment``."""
         if not self.query_params:
             return self.url
-        separator = "&" if "?" in self.url else "?"
-        return f"{self.url}{separator}{urlencode(dict(self.query_params))}"
+        # A client never sends what follows "#", so the query goes in front of it.
+        base, hash_sign, fragment = self.url.partition("#")
+        separator = "&" if "?" in base else "?"
+        return f"{base}{separator}{urlencode(dict(self.query_params))}{hash_sign}{fragment}"
 
 
 class HttpRequestBuilder:

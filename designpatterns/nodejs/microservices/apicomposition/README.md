@@ -15,6 +15,7 @@ In a microservice system the data for one screen is owned by several services. A
 - `ApiComposer.addPart(name, required, fetch)` registers a part; a duplicate name fails with `Error`.
 - `compose()` calls **every part exactly once**, in registration order, whatever happened to the parts before it. Only after all calls returned are failures judged. This is the semantics of a parallel fan-out, where all requests are already in flight before any answer arrives.
 - If a required part failed, the composition fails with `CompositionError` (a rejection) naming the **first** failed required part (`user` before `order`); optional failures no longer matter.
+- An order that belongs to another user fails like an unknown order. The composer knows who is signed in; the order service only sees an order id, and ids can be guessed.
 - Otherwise the result holds the values by part name (a failed optional part is absent) and the failed optional parts in part order. The endpoint `getOrderDetails` turns that into a **partial response**: `recommendations` is `null` and `errors` lists `"recommendations"`. An empty recommendation list is a success, not an error.
 - `totalCents = Σ quantity × unitPriceCents`, `itemCount = Σ quantity`; money is integer cents.
 
@@ -56,6 +57,7 @@ const details = await composer.getOrderDetails('u-1', 'o-1');
 ```
 
 ## Common mistakes
+- Joining data by the id in the URL without checking that it belongs to the signed-in user: anyone can then read every order by counting ids.
 - Stopping at the first failure in a sequential loop: later parts are never called, which a parallel fan-out could not do, and the behaviour changes when you parallelise.
 - A fail-fast join that turns an optional failure into a failed request.
 - Answering 500 for a partial result instead of returning what you have plus an `errors` list.

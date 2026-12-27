@@ -116,3 +116,17 @@ test_that("bug: command delete undo restores only what was actually removed", {
   history$undo()
   expect_equal(editor$text, "ab")
 })
+
+test_that("bug: the gateway added a second x-request-id next to the client's instead of keeping it", {
+  seen <- NULL
+  gw <- ApiGateway$new()
+  gw$add_route("/", "any")
+  gw$register_service("any", function(request) {
+    seen <<- request$headers
+    http_response(200L, "ok")
+  })
+  response <- gw$handle(list(path = "/", headers = list(`X-Request-Id` = "trace-1", accept = "text/plain")))
+  expect_equal(seen, list(accept = "text/plain", `x-request-id` = "trace-1"))
+  expect_equal(response$headers[["x-request-id"]], "trace-1")
+  expect_equal(gw$handle(list(path = "/", headers = list(`x-request-id` = "")))$headers[["x-request-id"]], "req-1")
+})

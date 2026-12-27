@@ -74,3 +74,15 @@ test('bug: the downstream service generated its own id because the caller did no
   await orders({ method: 'GET', path: '/', headers: { [CORRELATION_HEADER]: 'abc' } });
   assert.deepEqual(seen, ['abc']);
 });
+
+test('bug: only \\n was escaped, so a bare CR in a message forged a key=value line', async () => {
+  const lines = [];
+  const handler = new CorrelationMiddleware({
+    service: 'gw', idGenerator: sequentialIds('gw-'), clock: () => 0, sink: (s, line) => lines.push(line),
+  }).wrap((request, ctx) => {
+    ctx.log('INFO', 'ok\rts=1', { path: '/a\r' });
+    return { status: 200 };
+  });
+  await handler({ method: 'GET', path: '/', headers: {} });
+  assert.deepEqual(lines, ['ts=0 level=INFO msg="ok\\rts=1" correlation_id=gw-1 path="/a\\r"']);
+});

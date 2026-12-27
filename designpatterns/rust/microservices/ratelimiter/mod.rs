@@ -29,6 +29,9 @@ pub use crate::microservices::circuitbreaker::{Clock, ManualClock};
 /// Milli-tokens per token.
 const MILLI: u64 = 1000;
 
+/// The largest capacity or refill rate whose milli-tokens still fit in a `u64`.
+pub const MAX_LIMIT: u64 = u64::MAX / MILLI;
+
 /// The answer to one request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RateLimitDecision {
@@ -54,7 +57,10 @@ impl fmt::Display for RateLimitError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             RateLimitError::InvalidLimits => {
-                write!(f, "capacity and refill_per_second must be >= 1")
+                write!(
+                    f,
+                    "capacity and refill_per_second must be from 1 to {MAX_LIMIT}"
+                )
             }
             RateLimitError::EmptyKey => write!(f, "empty api key"),
         }
@@ -71,7 +77,8 @@ struct Limits {
 
 impl Limits {
     fn new(capacity: u64, refill_per_second: u64) -> Result<Self, RateLimitError> {
-        if capacity == 0 || refill_per_second == 0 {
+        let valid = 1..=MAX_LIMIT;
+        if !valid.contains(&capacity) || !valid.contains(&refill_per_second) {
             return Err(RateLimitError::InvalidLimits);
         }
         Ok(Limits {

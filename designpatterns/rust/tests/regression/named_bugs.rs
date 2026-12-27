@@ -7,7 +7,7 @@ use designpatterns::behavioral::command::TextEditor;
 use designpatterns::behavioral::observer::EventBus;
 use designpatterns::behavioral::state::{Order, OrderStatus};
 use designpatterns::creational::prototype::{Document, Prototype};
-use designpatterns::microservices::apigateway::RouteTable;
+use designpatterns::microservices::apigateway::{ApiGateway, Request, Response, RouteTable};
 use designpatterns::microservices::circuitbreaker::{
     CircuitBreaker, CircuitError, CircuitState, ManualClock,
 };
@@ -160,4 +160,17 @@ fn duplicate_subscribe_does_not_double_deliver() {
     assert_eq!(bus.publish("t", &"m".to_string()), vec!["a:m"]);
     bus.unsubscribe("a", "t");
     assert!(bus.publish("t", &"m".to_string()).is_empty());
+}
+
+/// An empty `x-request-id` was kept, so the request had no id to trace it by.
+#[test]
+fn gateway_replaces_an_empty_request_id() {
+    let mut gateway = ApiGateway::new();
+    gateway.route("/", "any");
+    gateway.register("any", |r: &Request| {
+        Response::new(200, r.header("x-request-id").unwrap_or("missing"))
+    });
+    let response = gateway.handle(Request::new("GET", "/").with_header("x-request-id", ""));
+    assert_eq!(response.body, "req-1");
+    assert_eq!(response.header("x-request-id"), Some("req-1"));
 }

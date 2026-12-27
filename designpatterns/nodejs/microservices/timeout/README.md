@@ -19,7 +19,9 @@ budget 1000:  pricing    takes 600, gets 1000 -> ok       400 left
 * **Time limiter:** runs one call with `timeout_ms >= 1` and measures the
   elapsed time; if the downstream answered but took **more** than its
   timeout, the late answer is discarded and a call-timeout error is raised
-  (a downstream that ignores its timeout cannot stretch the caller's).
+  instead. The limiter checks after the call and cannot stop it: a downstream
+  that ignores its timeout still keeps the caller waiting. So give the timeout
+  to the client that does the I/O.
   Finishing **exactly** at the timeout is in time.
 * **Deadline:** `remaining = max(0, started_at + budget - now)`. A call with
   no budget left fails with a deadline-exceeded error **without** being

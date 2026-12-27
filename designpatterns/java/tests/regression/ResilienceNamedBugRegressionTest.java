@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import microservices.bulkhead.Admission;
@@ -150,5 +153,34 @@ class ResilienceNamedBugRegressionTest {
         health.readiness();
         clock.set(100);
         assertEquals(HealthStatus.DOWN, health.readiness().status());
+    }
+
+    @Test
+    void livenessAnswersWhileAReadinessCheckHangs() {
+        // Bug: both probes shared one lock, so a hanging database check failed the liveness probe
+        // too and the orchestrator restarted an instance whose only fault was its database.
+        HealthChecker health = new HealthChecker(() -> 0, 0);
+        List<Object> livenessDuringTheCheck = new ArrayList<>();
+        health.register("database", true, () -> {
+            try { // the "hanging" check ends only once liveness has answered, or after 5 s
+                livenessDuringTheCheck.add(CompletableFuture.supplyAsync(health::liveness)
+                        .get(5, TimeUnit.SECONDS).httpStatus());
+            } catch (Exception e) {
+                livenessDuringTheCheck.add(e.toString());
+            }
+            return CheckResult.up("");
+        });
+        health.readiness();
+        assertEquals(List.of(200), livenessDuringTheCheck);
+    }
+
+    @Test
+    void rateLimiterRejectsLimitsItCannotCount() {
+        // Bug: capacity * 1000 overflowed for a huge "unlimited" capacity: every request was rejected.
+        assertThrows(IllegalArgumentException.class, () -> new RateLimiter(Long.MAX_VALUE, 1, () -> 0));
+        RateLimiter limiter = new RateLimiter(1, 1, () -> 0);
+        assertThrows(IllegalArgumentException.class, () -> limiter.setOverride("k", 1, Long.MAX_VALUE));
+        limiter.setOverride("k", RateLimiter.MAX_LIMIT, RateLimiter.MAX_LIMIT);
+        assertEquals(RateLimiter.MAX_LIMIT - 1, limiter.tryAcquire("k").remaining());
     }
 }

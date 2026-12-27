@@ -12,6 +12,7 @@ package regression
 
 import (
 	"errors"
+	"math"
 	"testing"
 	"time"
 
@@ -120,5 +121,27 @@ func TestRegressionWildcardDoesNotMatchExtraSegments(t *testing.T) {
 	}
 	if !pubsub.TopicMatches("orders.*", "orders.created") {
 		t.Fatal("orders.* must match orders.created")
+	}
+}
+
+// Bug: (page-1)*pageSize wrapped around for a huge page number, so the web
+// BFF answered page 1 again and the mobile BFF panicked on a negative offset.
+func TestRegressionHugePageNumberDoesNotWrapAround(t *testing.T) {
+	catalog := bff.NewCatalog([]bff.Product{{ID: "p1"}, {ID: "p2"}})
+	web, err := bff.NewWebBFF(catalog, 4, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := web.ProductList(math.MaxInt/4 + 2)
+	if err != nil || len(page.Items) != 0 {
+		t.Fatalf("web page = %+v, %v; want an empty page", page, err)
+	}
+	mobile, err := bff.NewMobileBFF(catalog, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	last, err := mobile.ProductList(math.MaxInt)
+	if err != nil || len(last.Items) != 0 || last.NextPage != nil {
+		t.Fatalf("mobile page = %+v, %v; want an empty page", last, err)
 	}
 }

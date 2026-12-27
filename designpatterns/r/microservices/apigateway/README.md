@@ -2,7 +2,8 @@
 
 **What it is.** A single entry point in front of many services. It routes each request
 to a backend by path prefix and adds cross-cutting concerns in one place: here an
-`x-request-id` header and mapping backend failures to HTTP status codes.
+`x-request-id` header (a client's own id is kept, so one id follows the request through
+every service) and mapping backend failures to HTTP status codes.
 
 **When to use it.** Clients should not know the service topology; you want one place for
 auth, rate limits, request ids, TLS and error mapping.

@@ -11,7 +11,7 @@ import java.util.List;
  */
 public final class Forest {
 
-    /** Bytes for the two coordinates a tree stores (8 each). */
+    /** Bytes the shared cost model counts for two coordinates (8 each; a Java {@code int} takes 4). */
     public static final int COORDINATE_BYTES = 16;
     /** Bytes for a tree's reference to its shared type. */
     public static final int REFERENCE_BYTES = 8;

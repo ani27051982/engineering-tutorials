@@ -41,7 +41,8 @@ calc.total([{ unitPriceCents: 1999, quantity: 3 }]); // 5397
 
 ## Common mistakes
 
-- Floating-point money: `19.99 * 3` is `59.970000000000006`.
+- Floating-point money: 30 % off 45 cents is 31.5, but `45 * 0.7` is
+  `31.499999999999996`, which rounds down to 31.
 - `Math.round` on negative or `.5` values behaving differently across
   languages; integer arithmetic avoids the question.
 - Strategies that reach back into the context's internals.

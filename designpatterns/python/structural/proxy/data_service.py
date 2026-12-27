@@ -61,6 +61,8 @@ class CachingProxy:
 
     Errors are not cached: a missing key is asked again next time, because it
     may have been created in the meantime.
+
+    Not thread-safe: the check and the update of the cache are separate steps.
     """
 
     def __init__(self, service: DataService, clock: Callable[[], int], ttl_ms: int) -> None:

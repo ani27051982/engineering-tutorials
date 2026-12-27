@@ -39,31 +39,33 @@ public final class CommandHistory {
     }
 
     /**
-     * Undoes the most recent command.
+     * Undoes the most recent command. If it throws, it stays on the undo stack.
      *
      * @return true if something was undone
      */
     public boolean undo() {
-        Command command = undoStack.poll();
+        Command command = undoStack.peek();
         if (command == null) {
             return false;
         }
-        command.undo();
+        command.undo(); // if this throws, the command is still on the undo stack
+        undoStack.pop();
         redoStack.push(command);
         return true;
     }
 
     /**
-     * Re-applies the most recently undone command.
+     * Re-applies the most recently undone command. If it throws, it stays on the redo stack.
      *
      * @return true if something was redone
      */
     public boolean redo() {
-        Command command = redoStack.poll();
+        Command command = redoStack.peek();
         if (command == null) {
             return false;
         }
         command.execute();
+        redoStack.pop();
         undoStack.push(command);
         return true;
     }

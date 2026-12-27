@@ -143,19 +143,23 @@ queries.
 * **key=value**: tokens are separated by one or more spaces. A token is
   `key=value`; the key matches `[A-Za-z_][A-Za-z0-9_.]*`. A value is either
   bare (every character up to the next space; it may not contain `"`; it may be
-  empty) or double-quoted with the escapes `\"`, `\\` and `\n` (any other
+  empty) or double-quoted with the escapes `\"`, `\\`, `\n` and `\r` (any other
   escape, or a missing closing quote, drops the line; a quoted value must be
   followed by a space or the end). `ts` must be 1 to 18 digits.
 
-### Formatting (used by emitters; parse(format(x)) == x)
+### Formatting (used by emitters)
 
+* `parse(format(x)) == x`, as long as the field names match the key pattern
+  above and are not reserved.
 * Both formats write `ts`, `level`, `msg`, then the fields sorted by key.
 * JSON: `{"ts":1000,"level":"INFO","msg":"order created","order_id":"42"}`; no
   spaces; every field value is a JSON string; escapes `"`→`\"`, `\`→`\\`,
   newline `\n`, `\r`, `\t`, other control characters `\u00XX` (lower-case hex).
 * key=value: `ts=1000 level=INFO msg="order created" order_id=42`; a value is
-  quoted when it is empty or contains a space, `"`, `=`, `\` or a newline;
-  inside quotes `\` → `\\`, `"` → `\"`, newline → `\n`.
+  quoted when it is empty or contains a space, `"`, `=`, `\`, a newline, a
+  carriage return or a tab; inside quotes `\` → `\\`, `"` → `\"`, newline →
+  `\n`, carriage return → `\r` (written raw, a carriage return can end a line
+  for the reader of the log and fake a second entry).
 
 ### Queries
 

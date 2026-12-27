@@ -55,7 +55,10 @@ The behaviour is pinned by `designpatterns/fixtures/regression/stranglerfig.json
 - Con: two systems run (and must be kept in sync, especially their data)
   for the whole migration, which can take years.
 - Con: the router is a new critical component and a single point of failure.
-- Con: shadowing doubles the load of the shadowed routes on the new service.
+- Con: every shadowed request is served twice, once by each system. Here the
+  second call runs before the user gets the answer, so a slow or hanging new
+  service slows the user down. Real routers send the copy in the background,
+  with a timeout.
 
 ## Public API
 

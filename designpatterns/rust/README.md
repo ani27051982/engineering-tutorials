@@ -89,7 +89,9 @@ Run one test by name: `cargo test --lib circuitbreaker` or
   `behavioral/strategy/`. `Cargo.toml` sets `[lib] path = "lib.rs"` and
   declares the two test targets explicitly.
 * **Errors are values.** Fallible operations return `Result<_, SpecificError>`
-  with a `Display` impl; library code does not panic on bad input.
+  with a `Display` impl; library code does not panic on bad input. The one
+  exception is the strategy lesson's `line_total`: a total that does not fit in
+  a `u64` panics, because wrapping would charge a wrong amount.
 * **Trait objects vs. generics.** Patterns that choose behaviour at run time
   (strategy, decorator, factory, state) use `Box<dyn Trait>`; wrappers fixed
   at compile time (proxies, the circuit breaker's clock) use generics.

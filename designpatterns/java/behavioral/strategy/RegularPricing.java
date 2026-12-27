@@ -15,6 +15,6 @@ public final class RegularPricing implements PricingStrategy {
     @Override
     public long totalCents(long unitPriceCents, int quantity) {
         PricingStrategy.requireValid(unitPriceCents, quantity);
-        return unitPriceCents * quantity;
+        return Math.multiplyExact(unitPriceCents, (long) quantity);
     }
 }

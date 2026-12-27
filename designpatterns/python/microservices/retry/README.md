@@ -57,6 +57,9 @@ assert slept == [100, 200]
 
 ## Common mistakes
 
+- Capping each delay but not the total. Every attempt can also run into its own
+  timeout, and the caller waits for all of them; give the whole operation a
+  deadline too (`../timeout`).
 - Sleeping after the final attempt (a wasted full delay before giving up).
 - Retrying non-transient errors such as validation failures.
 - Retrying a call the circuit breaker just rejected.

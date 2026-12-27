@@ -121,3 +121,8 @@ test_that("bug: a missing attribute must not match a rule (no partial $ matching
   ctx <- EvaluationContext("u", list(country_code = "DE"))
   expect_equal(flags$evaluate("f", ctx, FALSE)$reason, "default")
 })
+
+test_that("bug: sidecar metrics before the first request failed instead of being empty", {
+  # sort(NULL, method = "radix") is an error, and names() of an empty list is NULL.
+  expect_equal(Sidecar$new(function(request) http_response(200L, ""))$metrics(), list())
+})

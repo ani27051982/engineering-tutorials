@@ -120,3 +120,8 @@ test_that("an empty page that says has_more does not end the walk", {
   expect_equal(titles_of(PaginatedIterator$new(source)), "Found")
   expect_equal(source$calls, 2)
 })
+
+test_that("a NULL element is not lost on the way", {
+  it <- FilterIterator$new(ForwardIterator$new(list(1, NULL, 3)), function(x) is.null(x) || x > 1)
+  expect_equal(collect_items(it), list(NULL, 3))
+})

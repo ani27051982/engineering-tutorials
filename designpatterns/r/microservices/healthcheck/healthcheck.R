@@ -92,7 +92,7 @@ HealthChecker <- R6::R6Class(
     readiness = function() {
       now <- private$clock()
       components <- list()
-      for (name in sort(names(private$components))) {
+      for (name in sort(as.character(names(private$components)), method = "radix")) {
         component <- private$components[[name]]
         # At exactly ttl_ms the check runs again (`<`, not `<=`).
         if (is.null(component$last) || now - component$checked_at >= private$ttl) {
@@ -124,6 +124,7 @@ HealthChecker <- R6::R6Class(
     # Run one check; an error is a DOWN result, never a broken endpoint.
     run = function(check) {
       result <- tryCatch(check(), error = function(e) check_down(paste("check failed:", conditionMessage(e))))
+      if (is.null(result$status)) return(check_down("check returned nothing"))
       # A single check answers UP or DOWN; DEGRADED only describes the aggregate.
       if (result$status != "UP") result$status <- "DOWN"
       result

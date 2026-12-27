@@ -26,6 +26,12 @@
 #' The largest number literal and the largest exact result, 2^53 - 1.
 MAX_LITERAL <- 2^53 - 1
 
+#' Most tokens one expression may have; every operator adds a level to the tree.
+MAX_TOKENS <- 1000
+
+#' Deepest nesting of parentheses and unary minus, counted together.
+MAX_NESTING <- 100
+
 #' Signal an expression error with a specific class.
 #'
 #' @param message Text.
@@ -238,7 +244,11 @@ Divide <- R6::R6Class("Divide", inherit = BinaryExpression,
 #' rule$to_string() # "((price * qty) - ((qty / 10) * price))"
 parse_expression <- function(source) {
   tokens <- tokenize(source)
+  # Parser and tree are recursive: without limits a long or deeply nested input
+  # overflows the stack instead of being a syntax error.
+  if (length(tokens) > MAX_TOKENS) syntax_error(sprintf("more than %d tokens", MAX_TOKENS))
   pos <- 1
+  nesting <- 0
 
   is_op <- function(symbols) {
     pos <= length(tokens) && tokens[[pos]]$kind == "operator" && tokens[[pos]]$text %in% symbols
@@ -250,6 +260,10 @@ parse_expression <- function(source) {
     tok
   }
 
+  enter <- function() {
+    nesting <<- nesting + 1
+    if (nesting > MAX_NESTING) syntax_error(sprintf("nested deeper than %d levels", MAX_NESTING))
+  }
   # A loop, not right recursion: `term ("-" expression)?` would parse
   # 10 - 3 - 2 as 10 - (3 - 2).
   expression <- function() {
@@ -271,7 +285,10 @@ parse_expression <- function(source) {
   unary <- function() {
     if (is_op("-")) {
       take()
-      return(Negate$new(unary()))
+      enter()
+      operand <- unary()
+      nesting <<- nesting - 1
+      return(Negate$new(operand))
     }
     primary()
   }
@@ -280,9 +297,11 @@ parse_expression <- function(source) {
     if (tok$kind == "number") return(Number$new(as.numeric(tok$text)))
     if (tok$kind == "identifier") return(Variable$new(tok$text))
     if (tok$text == "(") {
+      enter()
       node <- expression()
       if (!is_op(")")) syntax_error("expected ')'")
       take()
+      nesting <<- nesting - 1
       return(node)
     }
     syntax_error(sprintf("unexpected '%s'", tok$text))

@@ -35,7 +35,7 @@ not naturally idempotent (charging, emailing, incrementing).
 |---|---|
 | `new Message(messageId, body)` | frozen |
 | `ConsumerTransaction` | `get(key)` (0 if absent), `put(key, value)`, `writes()` |
-| `new IdempotentMessageConsumer(handler, clock, retentionMs)` | `handler(message, tx)` throws to fail; `handle(message)` → `true` / `false` for a duplicate; `value(key)`, `remembered()`, `duplicates()`; `RangeError` if `retentionMs <= 0` |
+| `new IdempotentMessageConsumer(handler, clock, retentionMs)` | `handler(message, tx)` is synchronous (a promise is not awaited) and throws to fail; `handle(message)` → `true` / `false` for a duplicate; `value(key)`, `remembered()`, `duplicates()`; `RangeError` if `retentionMs <= 0` |
 | `new RecordFirstConsumer(handler)` | the bug, kept for comparison |
 
 ## Usage

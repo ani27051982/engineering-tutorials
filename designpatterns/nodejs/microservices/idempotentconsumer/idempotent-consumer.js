@@ -67,7 +67,9 @@ export class ConsumerTransaction {
 }
 
 /**
- * Performs the side effect through the transaction; throw to fail.
+ * Performs the side effect through the transaction; throw to fail. It must be
+ * synchronous: a returned promise is not awaited, so its rejection would go
+ * unnoticed and the message would count as handled.
  * @callback MessageHandler
  * @param {Message} message
  * @param {ConsumerTransaction} tx

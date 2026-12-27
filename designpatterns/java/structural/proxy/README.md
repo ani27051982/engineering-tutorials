@@ -15,7 +15,7 @@ mvn -q compile && java -cp target/classes structural.proxy.CachingProxy
 ```
 
 ## Concept
-A stand-in with the same interface as the real object that controls access to it. `CachingProxy` answers repeated `fetch` calls from memory (with a TTL on an injected clock); `AccessControlProxy` checks the caller's role first. `SlowDataService` counts backend calls so tests can prove cache hits.
+A stand-in with the same interface as the real object that controls access to it. `CachingProxy` answers repeated `fetch` calls from memory (with a TTL on an injected clock); `AccessControlProxy` checks the caller's role first. `SlowDataService` counts backend calls so tests can prove cache hits. `CachingProxy` is not thread-safe: it keeps its entries in a plain `HashMap`.
 
 ## When to use it
 - Caching expensive or remote calls.

@@ -79,6 +79,7 @@ export class RetryPolicy {
    * @returns {number} milliseconds, capped at maxDelayMs (before jitter)
    */
   delayFor(retryIndex) {
+    if (this.baseDelayMs === 0) return 0; // 0 * Infinity would be NaN
     return Math.min(this.baseDelayMs * this.multiplier ** retryIndex, this.maxDelayMs);
   }
 

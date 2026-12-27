@@ -74,9 +74,10 @@ the sidecar changes them while the app object stays the same.
 **`handle(request)`**, in this order:
 
 1. Request id: the request's own `X-Request-Id` (header name matched
-   case-insensitively) if present and non-empty, otherwise the next generated
-   id. The default generator yields `req-1`, `req-2`, ... and advances only
-   when an id is generated. A generator may be injected.
+   case-insensitively) if it is valid by the rule of `correlationid` (1 to 64
+   characters, each in `[A-Za-z0-9._-]`), otherwise the next generated id. The
+   default generator yields `req-1`, `req-2`, ... and advances only when an id
+   is generated. A generator may be injected.
 2. The forwarded request carries the request id and, when `auth_token` is
    non-empty, `Authorization: Bearer <auth_token>`, replacing any
    `Authorization` the caller sent (the platform owns the credential). With an
@@ -90,7 +91,9 @@ the sidecar changes them while the app object stays the same.
 5. The response gets the request id header.
 6. Metrics: key `"<METHOD> <path>"`; `count` + 1 per request (not per
    attempt); `errors` + 1 when the final status is `>= 500`.
-7. Log line: `"<request id> <METHOD> <path> -> <status> attempts=<n>"`.
+7. Log line: `"<request id> <METHOD> <path> -> <status> attempts=<n>"`. In the
+   method and the path every space, control character (U+0000 to U+001F) and
+   U+007F is written as `%XX` (upper-case hex), so a request cannot forge a line.
 
 `metrics()` is sorted by route string. `reconfigure` replaces the whole config
 and affects only later requests.
@@ -177,6 +180,9 @@ health_path = "/health")`, `BLUE = "blue"`, `GREEN = "green"`,
   progress. The flip is one assignment: the old live becomes the rollback
   target.
 * `abort_switch()` → nothing. Error when no switch is in progress.
+* Where the health check can overlap with other calls (Java, Node.js, Go), it
+  runs without blocking `handle`; `is_switching()` is already true, and
+  `complete_switch` and `abort_switch` are errors until the check has passed.
 * `switch_over()` = `begin_switch()` then `complete_switch()`.
 * `rollback()` → the new live name, with **no** health check (the old
   environment was serving a moment ago). Errors: a switch is in progress; no

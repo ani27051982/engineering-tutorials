@@ -48,7 +48,8 @@ Module `microservices/bluegreen/blue-green.js`. Handlers may be sync or
 async, so the steps that call one (`beginSwitch`, `switchOver`, `handle`)
 return promises. `beginSwitch` reserves the switch *before* awaiting the
 health check (so nothing can deploy over the side being checked) and releases
-it if the check fails.
+it if the check fails. Until the check has passed, `completeSwitch` and
+`abortSwitch` throw.
 
 | Member | Meaning |
 |---|---|
@@ -79,8 +80,8 @@ bg.rollback();                                          // 'blue': instant, v1 n
 
 - Switching without a health check, or treating a crashing health check as
   "not unhealthy".
-- Setting the "switch in progress" flag before the health check, so a failed
-  check leaves the deployment stuck.
+- Setting the "switch in progress" flag before the health check and not
+  clearing it when the check fails, which leaves the deployment stuck.
 - Deploying to the idle side after a switch and still believing a rollback
   returns to the old, known-good version.
 - Flipping traffic in several steps (per server, per route) and calling it

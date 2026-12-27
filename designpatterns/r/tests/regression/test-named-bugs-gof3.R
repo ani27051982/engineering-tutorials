@@ -42,3 +42,27 @@ test_that("bug: division must truncate toward zero, not floor like %/%", {
   expect_identical(evaluate_source("-7 / 2"), -3)
   expect_identical(evaluate_source("7 / -2"), -3)
 })
+
+test_that("bug: deeply nested or very long input overflowed the stack", {
+  many <- function(text, n) paste(rep(text, n), collapse = "")
+  sources <- c(
+    paste0(many("(", 5000), "1", many(")", 5000)),
+    paste0(many("-", 5000), "1"),
+    paste0("1", many("+1", 5000))
+  )
+  for (source in sources) expect_error(evaluate_source(source), class = "expression_syntax_error")
+})
+
+test_that("nesting and token limits are inclusive", {
+  many <- function(text, n) paste(rep(text, n), collapse = "")
+  expect_equal(evaluate_source(paste0(many("(", 100), "1", many(")", 100))), 1)
+  expect_equal(evaluate_source(paste0(many("-", 100), "1")), 1)
+  expect_equal(evaluate_source(paste0("1", many("+1", 499))), 500) # 999 tokens
+  expect_equal(evaluate_source(paste0("(1)", many("+(1)", 149))), 150) # closed groups do not add up
+  expect_equal(evaluate_source(paste0(many("0", 20), "1")), 1) # leading zeros do not count
+  for (source in c(
+    paste0(many("(", 101), "1", many(")", 101)),
+    paste0(many("-", 50), many("(", 51), "1", many(")", 51)),
+    paste0("1", many("+1", 500)) # 1001 tokens
+  )) expect_error(parse_expression(source), class = "expression_syntax_error")
+})

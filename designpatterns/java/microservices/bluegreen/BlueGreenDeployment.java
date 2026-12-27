@@ -15,8 +15,9 @@ import microservices.apigateway.ServiceHandler;
  * {@link #rollback()} is instant and needs no health check. While a switch is in progress,
  * deploying or starting another switch is an error and traffic stays on the old side.
  *
- * <p>Thread safety: every method is {@code synchronized}, so the flip is atomic for concurrent
- * callers; the handlers themselves run outside the lock only in {@link #handle}.
+ * <p>Thread safety: all state is guarded by one lock, so the flip is atomic for concurrent
+ * callers. The handlers run outside it, for requests and for the health check: a slow new version
+ * must not block traffic to the old one.
  *
  * @author Animesh Kumar Dubey
  */
@@ -35,6 +36,7 @@ public final class BlueGreenDeployment implements ServiceHandler {
     private String live = BLUE;
     private String rollbackTarget;
     private boolean switching;
+    private boolean verified; // the reserved switch has passed its health check
 
     /**
      * Blue live with the initial version, green empty, health checks on {@code /health}.
@@ -137,19 +139,33 @@ public final class BlueGreenDeployment implements ServiceHandler {
      * @return the target environment's name
      * @throws DeploymentException if switching already, the idle side is empty or unhealthy
      */
-    public synchronized String beginSwitch() {
-        if (switching) {
-            throw new DeploymentException("a switch is already in progress");
+    public String beginSwitch() {
+        String target;
+        Deployment deployment;
+        synchronized (this) {
+            if (switching) {
+                throw new DeploymentException("a switch is already in progress");
+            }
+            target = idle();
+            deployment = envs.get(target)[0];
+            if (deployment == null) {
+                throw new DeploymentException(target + " has nothing deployed");
+            }
+            switching = true; // reserved: nobody can deploy over the side being checked
         }
-        String target = idle();
-        Deployment deployment = envs.get(target)[0];
-        if (deployment == null) {
-            throw new DeploymentException(target + " has nothing deployed");
+        // Outside the lock: handle() needs it, and a slow check must not block live traffic.
+        boolean healthy = false;
+        try {
+            healthy = healthy(deployment);
+        } finally {
+            synchronized (this) {
+                switching = healthy;
+                verified = healthy;
+            }
         }
-        if (!healthy(deployment)) {
+        if (!healthy) {
             throw new DeploymentException(target + " (" + deployment.version() + ") failed its health check");
         }
-        switching = true;
         return target;
     }
 
@@ -157,28 +173,37 @@ public final class BlueGreenDeployment implements ServiceHandler {
      * Flips traffic to the reserved target in one assignment.
      *
      * @return the new live environment
-     * @throws DeploymentException if no switch is in progress
+     * @throws DeploymentException if no switch is in progress, or its health check is still
+     *     running
      */
     public synchronized String completeSwitch() {
-        if (!switching) {
-            throw new DeploymentException("no switch in progress");
-        }
+        requireVerifiedSwitch();
         rollbackTarget = live;
         live = other(live);
         switching = false;
+        verified = false;
         return live;
     }
 
     /**
      * Cancels a reserved switch; the live side never changed.
      *
-     * @throws DeploymentException if no switch is in progress
+     * @throws DeploymentException if no switch is in progress, or its health check is still
+     *     running
      */
     public synchronized void abortSwitch() {
+        requireVerifiedSwitch();
+        switching = false;
+        verified = false;
+    }
+
+    private void requireVerifiedSwitch() {
         if (!switching) {
             throw new DeploymentException("no switch in progress");
         }
-        switching = false;
+        if (!verified) {
+            throw new DeploymentException("the health check is still running");
+        }
     }
 
     /**
@@ -187,7 +212,7 @@ public final class BlueGreenDeployment implements ServiceHandler {
      * @return the new live environment
      * @throws DeploymentException as {@link #beginSwitch()}
      */
-    public synchronized String switchOver() {
+    public String switchOver() {
         beginSwitch();
         return completeSwitch();
     }

@@ -15,6 +15,8 @@ public interface PricingStrategy {
      * @param unitPriceCents price of one unit in cents, not negative
      * @param quantity number of units, not negative
      * @return total in cents
+     * @throws ArithmeticException if the total does not fit in a {@code long}; a plain {@code *}
+     *     would wrap around to a wrong, possibly negative price
      */
     long totalCents(long unitPriceCents, int quantity);
 

@@ -25,7 +25,23 @@ pub trait PricingStrategy {
     /// Short name of the rule, e.g. `"bulk"`.
     fn name(&self) -> &'static str;
     /// Total in cents for `quantity` items at `unit_cents` each.
+    ///
+    /// # Panics
+    /// If the total does not fit in a `u64` (see [`line_total`]).
     fn price_cents(&self, unit_cents: u64, quantity: u64) -> u64;
+}
+
+/// `unit_cents * quantity`, stopping when the result does not fit.
+///
+/// A plain `*` panics on overflow only in debug builds; a release build wraps
+/// around and would charge a wrong, much smaller amount.
+///
+/// # Panics
+/// If the product does not fit in a `u64`.
+pub fn line_total(unit_cents: u64, quantity: u64) -> u64 {
+    unit_cents
+        .checked_mul(quantity)
+        .expect("total does not fit in u64 cents")
 }
 
 /// Full price, no discount.
@@ -38,7 +54,7 @@ impl PricingStrategy for RegularPricing {
     }
 
     fn price_cents(&self, unit_cents: u64, quantity: u64) -> u64 {
-        unit_cents * quantity
+        line_total(unit_cents, quantity)
     }
 }
 
@@ -67,10 +83,12 @@ impl PricingStrategy for PercentageDiscount {
     }
 
     fn price_cents(&self, unit_cents: u64, quantity: u64) -> u64 {
-        let base = unit_cents * quantity;
+        // u128, so that the factor of up to 100 cannot overflow.
+        let base = u128::from(line_total(unit_cents, quantity));
         // Adding 50 before the integer division turns truncation into
         // "round half up": 28305 / 100 -> 283, 28350 / 100 -> 284.
-        (base * (100 - self.percent) + 50) / 100
+        // The result is never above `base`, so it fits in a u64 again.
+        ((base * u128::from(100 - self.percent) + 50) / 100) as u64
     }
 }
 
@@ -100,9 +118,9 @@ impl PricingStrategy for BulkDiscount {
         if quantity >= self.threshold {
             // saturating_sub: a discount bigger than the price makes the item
             // free, not a negative price (which u64 could not hold anyway).
-            unit_cents.saturating_sub(self.discount_cents) * quantity
+            line_total(unit_cents.saturating_sub(self.discount_cents), quantity)
         } else {
-            unit_cents * quantity
+            line_total(unit_cents, quantity)
         }
     }
 }
@@ -229,6 +247,19 @@ mod tests {
         assert_eq!(bulk.price_cents(1000, 9), 9000);
         assert_eq!(bulk.price_cents(1000, 10), 9000);
         assert_eq!(BulkDiscount::new(1, 500).price_cents(300, 2), 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "total does not fit in u64 cents")]
+    fn a_total_that_does_not_fit_stops_instead_of_wrapping_to_a_wrong_price() {
+        // Exactly 2^64: a wrapping multiplication would sell both for 0 cents.
+        RegularPricing.price_cents(u64::MAX / 2 + 1, 2);
+    }
+
+    #[test]
+    fn a_percentage_of_the_largest_total_is_exact() {
+        let ten = PercentageDiscount::new(10).unwrap();
+        assert_eq!(ten.price_cents(u64::MAX, 1), 16_602_069_666_338_596_454);
     }
 
     #[test]

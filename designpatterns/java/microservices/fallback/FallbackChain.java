@@ -19,8 +19,8 @@ import java.util.function.Supplier;
  * </pre>
  *
  * <p>The cache holds only values the primary really produced: failures never write to it, and a
- * default is never cached (it would hide the real value the next time the primary fails). A
- * failing default supplier is one more failed step. Behaviour matches {@code fallback.json}.
+ * default is never cached (it would come back labelled CACHE, as if it were the last good value).
+ * A failing default supplier is one more failed step. Behaviour matches {@code fallback.json}.
  *
  * @param <V> value type
  *

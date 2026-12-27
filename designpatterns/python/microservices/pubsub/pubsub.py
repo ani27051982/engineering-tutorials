@@ -114,7 +114,7 @@ class PubSubBroker:
             InvalidTopicError: for an invalid pattern.
             DuplicateSubscriptionError: if the name is taken.
         """
-        if not subscription:
+        if not subscription.strip():
             raise ValueError("subscription name must not be blank")
         _validate(pattern, allow_wildcard=True)
         with self._lock:

@@ -52,6 +52,13 @@ The integration test `saga_facade_test.go` builds these steps on the facade's
 
 ## Common mistakes
 
+* Treating a timeout as a clean failure. A charge that timed out may have gone
+  through, and this saga would not refund it, because it takes a failed step as
+  one that had no effect. Ask the service what happened to that order id, or
+  make the compensation safe to run when the action never did and run it too.
+* Keeping the progress only in memory, as this small version does: if the
+  orchestrator crashes half-way, nobody runs the compensations. Real
+  orchestrators store each step before they run it and continue from there.
 * Compensating the step that failed.
 * Compensating in forward order.
 * Stopping at the first failed compensation, which strands the others.

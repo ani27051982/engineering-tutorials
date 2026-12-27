@@ -33,7 +33,8 @@ primary(key)       ok    -> store in the cache under key, return (value, "primar
 1. Every primary success replaces the cached value for that key.
 2. A cache miss counts as a failed fallback and the chain moves on.
 3. A failing default supplier is one more failed fallback; the default is
-   **not** cached (it would hide the user's real last good value later).
+   **not** cached (it would come back labelled `cache`, as if it were the user's
+   last good value).
 4. When nothing is left, the chain fails with an error that lists the
    failure of every step tried. Failures never touch the cache, and the
    cache is per key.

@@ -3,6 +3,7 @@ package regression;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import behavioral.interpreter.ExpressionSyntaxException;
 import behavioral.interpreter.Interpreter;
 import behavioral.interpreter.Parser;
 import behavioral.templatemethod.CsvExporter;
@@ -73,5 +74,33 @@ class BehavioralGof3NamedBugRegressionTest {
         // Bug: Math.floorDiv (or Python's //) gives -4 for -7 / 2; every language here truncates to -3.
         assertEquals(-3, Interpreter.evaluate("-7 / 2", Map.of()));
         assertEquals(-3, Interpreter.evaluate("7 / -2", Map.of()));
+    }
+
+    @Test
+    void hugeInputIsASyntaxErrorNotAStackOverflow() {
+        // Bug: parser and tree recurse, so 100,000 "(" or a very long sum ended in StackOverflowError.
+        for (String source : List.of("(".repeat(100_000) + "1" + ")".repeat(100_000),
+                "-".repeat(100_000) + "1", "1" + "+1".repeat(100_000))) {
+            assertThrows(ExpressionSyntaxException.class, () -> Interpreter.evaluate(source, Map.of()));
+        }
+    }
+
+    @Test
+    void nestingAndTokenLimitsAreInclusive() {
+        assertEquals(1, Interpreter.evaluate("(".repeat(100) + "1" + ")".repeat(100), Map.of()));
+        assertThrows(ExpressionSyntaxException.class, () -> Parser.parse("(".repeat(101) + "1" + ")".repeat(101)));
+        assertEquals(1, Interpreter.evaluate("-".repeat(100) + "1", Map.of()));
+        assertThrows(ExpressionSyntaxException.class, () -> Parser.parse("-".repeat(50) + "(".repeat(51) + "1" + ")".repeat(51)));
+        assertEquals(500, Interpreter.evaluate("1" + "+1".repeat(499), Map.of())); // 999 tokens
+        assertThrows(ExpressionSyntaxException.class, () -> Parser.parse("1" + "+1".repeat(500))); // 1001 tokens
+        assertEquals(2, Interpreter.evaluate("(1)+(1)", Map.of())); // closed groups do not add up
+        assertEquals(150, Interpreter.evaluate("(1)" + "+(1)".repeat(149), Map.of()));
+    }
+
+    @Test
+    void leadingZerosDoNotMakeALiteralTooLarge() {
+        // Bug: counting digits rejected 00000000000000001 (17 digits, value 1).
+        assertEquals(1, Interpreter.evaluate("00000000000000001", Map.of()));
+        assertThrows(ExpressionSyntaxException.class, () -> Parser.parse("0009007199254740992"));
     }
 }

@@ -56,6 +56,18 @@ without_header <- function(headers, name) {
   headers[tolower(names(headers)) != tolower(name)]
 }
 
+#' Text with spaces and control characters written as %XX. The caller chooses
+#' the path; written raw, "/x\\nreq-9 GET /admin -> 200" would add a line to the
+#' log that no request ever made.
+#'
+#' @param text One string.
+#' @return The string, safe to put on a log line.
+sidecar_log_safe <- function(text) {
+  codes <- utf8ToInt(text)
+  chars <- intToUtf8(codes, multiple = TRUE)
+  paste(ifelse(codes <= 32L | codes == 127L, sprintf("%%%02X", codes), chars), collapse = "")
+}
+
 #' A proxy that adds auth, request ids, one GET retry and metrics to an app.
 #'
 #' @examples
@@ -112,7 +124,7 @@ Sidecar <- R6::R6Class(
       config <- private$current
       method <- if (is.null(request$method)) "GET" else request$method
       request_id <- header_value(request$headers, SIDECAR_REQUEST_ID_HEADER)
-      if (is.null(request_id) || !nzchar(request_id)) request_id <- private$next_id()
+      if (is.null(request_id) || !is_valid_correlation_id(request_id)) request_id <- private$next_id()
 
       headers <- without_header(request$headers, SIDECAR_REQUEST_ID_HEADER)
       headers[[SIDECAR_REQUEST_ID_HEADER]] <- request_id
@@ -140,7 +152,8 @@ Sidecar <- R6::R6Class(
       # Counted per request, not per attempt: a retried read is one request.
       private$counts[[route]] <- old + c(1L, if (response$status >= 500L) 1L else 0L)
       private$lines <- c(private$lines, sprintf("%s %s %s -> %d attempts=%d",
-                                                request_id, method, request$path,
+                                                request_id, sidecar_log_safe(method),
+                                                sidecar_log_safe(request$path),
                                                 response$status, attempts))
       response$headers <- without_header(response$headers, SIDECAR_REQUEST_ID_HEADER)
       response$headers[[SIDECAR_REQUEST_ID_HEADER]] <- request_id
@@ -152,7 +165,7 @@ Sidecar <- R6::R6Class(
     metrics = function() {
       # method = "radix" sorts by bytes, like the other languages, instead of
       # by the current locale's collation.
-      routes <- sort(names(private$counts), method = "radix")
+      routes <- sort(as.character(names(private$counts)), method = "radix")
       lapply(routes, function(r) {
         list(route = r, count = private$counts[[r]][[1]], errors = private$counts[[r]][[2]])
       })

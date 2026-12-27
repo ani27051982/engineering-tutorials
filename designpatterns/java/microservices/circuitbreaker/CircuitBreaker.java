@@ -22,8 +22,9 @@ import java.util.function.Supplier;
  * OPEN until then. Time comes from an injected clock so tests never sleep.
  *
  * <p>Thread safety: state changes are {@code synchronized}; the action itself runs outside the
- * lock so a slow call does not block other callers. In HALF_OPEN this simple version may let
- * several concurrent trials through; production libraries (Resilience4j) limit trial calls.
+ * lock so a slow call does not block other callers. While the HALF_OPEN trial runs, other callers
+ * are rejected, so a recovering service gets one request. A call that started before the last
+ * state change no longer counts when it finishes: a slow old success must not close an open breaker.
  *
  * @author Animesh Kumar Dubey
  */
@@ -36,6 +37,7 @@ public final class CircuitBreaker {
     private CircuitState state = CircuitState.CLOSED;
     private int consecutiveFailures;
     private long openedAt;
+    private long period;
 
     /**
      * Creates a breaker in state CLOSED.
@@ -57,22 +59,23 @@ public final class CircuitBreaker {
     /**
      * Runs the action through the breaker.
      *
-     * @param action the protected call; a thrown {@link RuntimeException} counts as a failure
+     * @param action the protected call; a thrown {@link RuntimeException} or {@link Error} counts as a
+     *     failure
      * @param <T> result type
      * @return the action's result
-     * @throws CircuitOpenException if the breaker is OPEN (the action did not run)
+     * @throws CircuitOpenException if the breaker is OPEN or a trial is running (the action did not run)
      * @throws RuntimeException the action's own exception, re-thrown after being recorded
      */
     public <T> T call(Supplier<T> action) {
-        beforeCall();
+        long callPeriod = beforeCall();
         T result;
         try {
             result = action.get();
-        } catch (RuntimeException e) {
-            onFailure();
+        } catch (RuntimeException | Error e) { // an Error too: a trial must always end
+            onFailure(callPeriod);
             throw e;
         }
-        onSuccess();
+        onSuccess(callPeriod);
         return result;
     }
 
@@ -94,36 +97,46 @@ public final class CircuitBreaker {
         return consecutiveFailures;
     }
 
-    private synchronized void beforeCall() {
+    /** Lets a call through and returns the current period, or throws. */
+    private synchronized long beforeCall() {
+        if (state == CircuitState.HALF_OPEN) {
+            throw new CircuitOpenException(0); // the trial is still running
+        }
         if (state == CircuitState.OPEN) {
             long elapsed = clock.getAsLong() - openedAt;
-            if (elapsed >= resetTimeoutMillis) {
-                state = CircuitState.HALF_OPEN;
-            } else {
+            if (elapsed < resetTimeoutMillis) {
                 throw new CircuitOpenException(resetTimeoutMillis - elapsed);
             }
+            enter(CircuitState.HALF_OPEN); // this call is the trial
+        }
+        return period;
+    }
+
+    private synchronized void onSuccess(long callPeriod) {
+        if (callPeriod != period) {
+            return; // started before the breaker changed state: old news
+        }
+        consecutiveFailures = 0;
+        if (state == CircuitState.HALF_OPEN) {
+            enter(CircuitState.CLOSED);
         }
     }
 
-    private synchronized void onSuccess() {
-        consecutiveFailures = 0;
-        state = CircuitState.CLOSED;
-    }
-
-    private synchronized void onFailure() {
-        if (state == CircuitState.HALF_OPEN) {
-            trip();
+    private synchronized void onFailure(long callPeriod) {
+        if (callPeriod != period) {
             return;
         }
-        consecutiveFailures++;
-        if (consecutiveFailures >= failureThreshold) {
-            trip();
+        if (state == CircuitState.CLOSED && ++consecutiveFailures < failureThreshold) {
+            return;
         }
+        // Threshold reached, or the trial failed: OPEN with a fresh timeout.
+        enter(CircuitState.OPEN);
+        openedAt = clock.getAsLong();
     }
 
-    private void trip() {
-        state = CircuitState.OPEN;
-        openedAt = clock.getAsLong();
+    private void enter(CircuitState next) {
+        state = next;
+        period++; // outcomes of calls let through in an earlier period no longer count
     }
 
     /**

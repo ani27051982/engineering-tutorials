@@ -143,14 +143,15 @@ public final class CorrelationMiddleware {
     private static String kvValue(String text) {
         boolean needsQuotes = text.isEmpty();
         for (char c : text.toCharArray()) {
-            if (" \"=\\\n".indexOf(c) >= 0) {
+            if (" \"=\\\n\r\t".indexOf(c) >= 0) {
                 needsQuotes = true;
             }
         }
         if (!needsQuotes) {
             return text;
         }
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")
+                + "\"";
     }
 
     /**

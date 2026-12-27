@@ -190,7 +190,7 @@ class Directory(Node):
                 parent, or if a child with the same name exists. Nothing changes.
         """
         # "child contains self" covers both add(self) and adding an ancestor:
-        # either way the tree would become a cycle and size() would never end.
+        # either way the tree would become a cycle and size() would hit RecursionError.
         if child.contains(self):
             raise TreeError(f"{child.name} cannot go inside {self._name}: a directory cannot contain itself")
         if child.has_parent():

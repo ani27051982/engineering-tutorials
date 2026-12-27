@@ -25,6 +25,10 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 
 * Tokens: ASCII digits (at most 2^53 − 1), identifiers `[A-Za-z_][A-Za-z0-9_]*`,
   `+ - * / ( )`; whitespace is skipped; anything else is a syntax error.
+* Limits: at most 1000 tokens (`MAX_TOKENS`) and 100 nested levels of parentheses
+  and unary minus (`MAX_NESTING`); more is a syntax error. Parser and tree both
+  recurse, so without limits a caller could send 5000 `(` and end in a
+  stack overflow error.
 * Nodes (R6): `Number`, `Variable`, `Negate`, and `Add`, `Subtract`,
   `Multiply`, `Divide` (sharing `BinaryExpression`), all inheriting `Expression`.
 * Both operands are always evaluated, left first.
@@ -32,7 +36,8 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 * Values are doubles holding whole numbers. A result beyond ±(2^53 − 1) would
   silently lose digits, so it signals `expression_overflow_error`.
 * `to_string()` is canonical and fully parenthesised; parsing it again gives
-  the same tree.
+  the same tree (as long as it stays within the limits: it has one pair of
+  parentheses per operator).
 
 ## When to use it
 
@@ -59,7 +64,7 @@ primary    := NUMBER | IDENTIFIER | "(" expression ")"
 | `expr$to_string()` | canonical text |
 | `Number`, `Variable`, `Negate`, `Add`, `Subtract`, `Multiply`, `Divide` | node classes (`$new(...)`) |
 | `evaluate_source(source, context)` | parse and evaluate in one call |
-| `MAX_LITERAL` | 2^53 − 1 |
+| `MAX_LITERAL`, `MAX_TOKENS`, `MAX_NESTING` | 2^53 − 1, 1000, 100 |
 
 Every condition also carries the class `expression_error`.
 

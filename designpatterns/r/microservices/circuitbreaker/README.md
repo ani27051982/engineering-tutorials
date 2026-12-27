@@ -49,6 +49,9 @@ result <- tryCatch(cb$call(function() fetch_price()),
 
 ## Common mistakes
 
+* Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `call()`.
 * Counting total failures instead of *consecutive* ones.
 * Keeping the old `opened_at` when a half-open trial fails (the breaker re-closes too soon).
 * Using wall-clock `Sys.time()` inside the breaker, which makes tests slow and flaky.

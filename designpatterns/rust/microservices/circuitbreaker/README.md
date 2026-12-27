@@ -53,6 +53,9 @@ match breaker.call(|| call_inventory_service()) {
 
 ## Common mistakes
 
+* Counting answers that say nothing about the dependency's health. Every error
+  counts here, so a burst of 404s or validation errors would open the breaker:
+  handle those inside the operation passed to `call`.
 * Not restarting the timer when a half-open trial fails.
 * Counting total failures instead of consecutive ones (one bad minute a day trips it forever).
 * Using wall-clock time, which can jump backwards; use a monotonic clock.

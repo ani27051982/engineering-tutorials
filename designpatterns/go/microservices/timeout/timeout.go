@@ -114,9 +114,10 @@ func NewDeadline(now func() time.Time, budget time.Duration) (*Deadline, error) 
 	return &Deadline{now: now, expiresAt: now().Add(budget)}, nil
 }
 
-// Remaining returns the budget left, never negative.
+// Remaining returns the budget left in whole milliseconds, never negative.
+// Less than a millisecond is too short for a call and counts as nothing left.
 func (d *Deadline) Remaining() time.Duration {
-	return max(0, d.expiresAt.Sub(d.now()))
+	return max(0, d.expiresAt.Sub(d.now()).Truncate(time.Millisecond))
 }
 
 // IsExpired reports whether nothing is left.

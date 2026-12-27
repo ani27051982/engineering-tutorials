@@ -169,7 +169,7 @@ export class ApiGateway {
    */
   async handle(request) {
     const headers = { ...(request.headers ?? {}) };
-    const requestId = headers[REQUEST_ID_HEADER] ?? this.#nextId();
+    const requestId = headers[REQUEST_ID_HEADER] || this.#nextId();
     headers[REQUEST_ID_HEADER] = requestId;
 
     const service = this.routes.match(request.path);
@@ -226,23 +226,36 @@ function respond(status, requestId, body) {
  */
 export function createHttpServer(gateway) {
   return http.createServer(async (req, res) => {
-    const chunks = [];
-    for await (const chunk of req) {
-      chunks.push(chunk);
+    // createServer ignores the promise of an async listener. An error that
+    // escaped here would be an unhandled rejection, which ends the process.
+    try {
+      await forward(gateway, req, res);
+    } catch {
+      // The client hung up in the middle of its body, or a service returned
+      // headers that HTTP does not allow.
+      if (!res.headersSent) res.writeHead(502);
+      res.end();
     }
-    const headers = {};
-    for (const [name, value] of Object.entries(req.headers)) {
-      headers[name] = Array.isArray(value) ? value.join(', ') : String(value);
-    }
-    const response = await gateway.handle({
-      method: req.method,
-      path: req.url ?? '/',
-      headers,
-      body: Buffer.concat(chunks).toString('utf8'),
-    });
-    res.writeHead(response.status, response.headers);
-    res.end(response.body);
   });
+}
+
+async function forward(gateway, req, res) {
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(chunk);
+  }
+  const headers = {};
+  for (const [name, value] of Object.entries(req.headers)) {
+    headers[name] = Array.isArray(value) ? value.join(', ') : String(value);
+  }
+  const response = await gateway.handle({
+    method: req.method,
+    path: req.url ?? '/',
+    headers,
+    body: Buffer.concat(chunks).toString('utf8'),
+  });
+  res.writeHead(response.status, response.headers);
+  res.end(response.body);
 }
 
 /**

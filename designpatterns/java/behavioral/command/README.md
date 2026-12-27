@@ -27,7 +27,7 @@ Turns each action into an object with `execute()` and `undo()`, so actions can b
 | Undo/redo without the receiver knowing about history | One class per action |
 | Commands can be stored, logged and replayed | Each command must capture enough state to undo exactly |
 
-Rules: a new command clears the redo stack; undo/redo on an empty stack is a no-op; a command whose `execute()` throws is not recorded. `DeleteCommand` stores the text it actually removed, because deleting 10 characters from "abc" removes only 3.
+Rules: a new command clears the redo stack; undo/redo on an empty stack is a no-op; a command whose `execute()` throws is not recorded, and one whose `undo()` or `redo()` throws stays where it was, so the call can be repeated. `DeleteCommand` stores the text it actually removed, because deleting 10 characters from "abc" removes only 3.
 
 Alternative: store a snapshot (memento) of the receiver before each command. Simpler, but memory grows with document size; the command approach stores only the delta.
 
