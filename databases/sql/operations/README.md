@@ -83,7 +83,12 @@ mysqlsh root@127.0.0.1 -- util load-dump /backup/shop
 # recorded (its CHANGE REPLICATION SOURCE comment) up to just before the mistake. Without
 # --start-position, changes that are already in the dump run a second time.
 grep -m1 "SOURCE_LOG_POS" shop.sql     # for example SOURCE_LOG_FILE='binlog.000002', SOURCE_LOG_POS=839
-mysqlbinlog --start-position=839 --stop-datetime="2025-06-01 10:59:00" binlog.000002 | mysql -u root -p
+mysqlbinlog --database=shop --start-position=839 --stop-datetime="2025-06-01 10:59:00" \
+            binlog.000002 binlog.000003 | mysql -u root -p
+# Name every binlog file up to the mistake: --start-position counts only for the first one.
+# --database=shop matters because the binlog holds the changes of every database on the server and
+# only shop was restored; without it the other databases get their changes a second time. DDL such as
+# ALTER TABLE is logged as a statement and passes this filter only if it ran after USE shop.
 ```
 
 `mysqlpump` was deprecated in 8.0.34 and is removed in 8.4: use MySQL Shell. Physical backups
@@ -189,7 +194,7 @@ make run LESSON=sql/operations DB=postgresql      # or mysql, oracle, sqlserver
 make check LESSON=sql/operations                  # compare all four with the expected files
 ```
 
-The Oracle run takes about half a minute because of the Data Pump job. The SQL Server script
+The Oracle run takes about 20 seconds because of the Data Pump job. The SQL Server script
 needs permission to back up (`sysadmin` or `db_backupoperator`) and to read `msdb`.
 
 The overrides: [`expected.oracle.json`](expected.oracle.json) adds `datapump_export`,

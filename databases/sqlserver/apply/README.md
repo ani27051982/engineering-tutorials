@@ -27,12 +27,16 @@ CROSS APPLY (SELECT TOP (2) o.order_id, o.order_date
 ```
 
 - **Top N per group.** The subquery may use `TOP` and `ORDER BY` because it runs per
-  customer. With an index on `(customer_id, order_date)` this is one seek per customer.
+  customer. With an index on `(customer_id, order_date)` this is one seek per customer, with no
+  sort: `order_id` is the clustered key, which SQL Server adds to the end of the index, so the
+  whole `ORDER BY` is there. On a heap, or with another tie-breaker, name that column in the
+  index too, or every customer's orders are read and sorted.
   `OUTER APPLY` keeps Juniper Health, which has no orders.
 - **Table-valued functions.** `CROSS APPLY dbo.customer_spend(c.customer_id)`. An *inline*
   TVF (`RETURNS TABLE AS RETURN (SELECT ...)`) is expanded into the query like a view with
   parameters; a *multi-statement* TVF (`RETURNS @t TABLE ... BEGIN ... END`) is a black box
-  with a fixed row estimate.
+  with a fixed row estimate of 100. (Interleaved execution, 2017+, replaces that guess by the
+  real count, but not for a function called per row by `APPLY`.)
 - **APPLY as "let".** `CROSS APPLY (SELECT e.salary / 12 AS monthly) AS calc` names an
   expression once; `calc.monthly` can then be used in `SELECT`, `WHERE` and `ORDER BY`, and
   a second `APPLY` can build on it.

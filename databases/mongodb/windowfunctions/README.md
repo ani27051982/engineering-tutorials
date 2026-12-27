@@ -15,7 +15,7 @@ shop's orders and the two regions' daily sales, so you can put the two side by s
 |---|---|
 | Data | the 24 orders (with a stored `total`) and `daily_sales`: North (no sales on 4, 5, 9 January) and South, 1 to 14 January 2025 |
 | Database | `t_mongodb_windowfunctions` |
-| Tests | `tests/unit/test_mongodb_windowfunctions.py`, `tests/integration/test_mongodb_windowfunctions.py`, golden `mongodb-windowfunctions.txt` |
+| Tests | `tests/unit/test_mongodb_windowfunctions.py`, `tests/integration/test_mongodb_windowfunctions_integration.py`, golden `mongodb-windowfunctions.txt` |
 
 ## How it works
 

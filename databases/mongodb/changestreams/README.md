@@ -16,7 +16,7 @@ index.
 |---|---|
 | Data | orders written during the demo; 10 products with 4-dimensional embeddings |
 | Database | `t_mongodb_changestreams` |
-| Tests | `tests/unit/test_mongodb_changestreams.py`, `tests/integration/test_mongodb_changestreams.py`, golden `mongodb-changestreams.txt` |
+| Tests | `tests/unit/test_mongodb_changestreams.py`, `tests/integration/test_mongodb_changestreams_integration.py`, golden `mongodb-changestreams.txt` |
 
 ## How it works
 
@@ -63,8 +63,9 @@ An event looks like this (the demo prints only the stable parts):
 The demo reads one of three inserts, saves `stream.resume_token`, closes the stream, writes
 a fourth document while nobody listens, and reopens with `resume_after=token`: it receives
 the second, third and fourth inserts, nothing twice and nothing lost. Store the token
-**after** processing each event (for example next to the processed data, in the same
-transaction) and the consumer survives restarts. The token is only good while its event is
+**after** processing each event and the consumer survives restarts. A crash between the two
+delivers that event again, so either make the processing safe to repeat or save the token next
+to the processed data in the same transaction. The token is only good while its event is
 still in the oplog: if the consumer is down longer than the oplog window, resuming fails
 and it must resync.
 

@@ -62,5 +62,7 @@ make -C connect/python test DBS=oracle
 - Comparing prices as floats because `NUMBER` arrived as `float`.
 - Connecting to the container database instead of the pluggable one.
 - Literals in SQL text: injection, and a hard parse for every distinct value.
+- `VARCHAR2(200)` for text in any language: that is 200 bytes, and `é` takes two (`ORA-12899`).
+  Write `VARCHAR2(200 CHAR)`.
 - Running DDL in the middle of a transaction (it commits what came before).
 - `getmode` left at the default wait-forever mode in a web app: a leak hangs requests instead of failing.

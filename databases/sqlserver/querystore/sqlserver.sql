@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/querystore DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- Query Store (2016+) records, inside each database, every query text, every plan the
 -- optimizer produced for it, and run-time statistics per plan in time intervals
@@ -35,8 +35,9 @@ SELECT desired_state_desc, actual_state_desc, query_capture_mode_desc,
        interval_length_minutes, max_storage_size_mb, size_based_cleanup_mode_desc
 FROM sys.database_query_store_options;
 
--- 2. Run a workload. The same query text with different literals would be separate
---    queries; a parameterised query (sp_executesql) is one query with one plan.
+-- 2. Run a workload. A parameterised query (sp_executesql) is one query with one plan. With
+--    literals in the text, only very simple statements are parameterised for you; a query
+--    with a join or a GROUP BY becomes a separate query for every literal.
 GO
 EXEC sp_executesql N'SELECT COUNT(*) AS orders_of_customer FROM orders WHERE customer_id = @c', N'@c INT', @c = 1;
 EXEC sp_executesql N'SELECT COUNT(*) AS orders_of_customer FROM orders WHERE customer_id = @c', N'@c INT', @c = 2;

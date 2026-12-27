@@ -13,7 +13,7 @@ on the same shop data, one stage at a time, and lists the SQL each stage corresp
 |---|---|
 | Data | the shop as in [`../crud`](../crud): customers, products, orders with embedded items |
 | Database | `t_mongodb_aggregation` (also writes `customer_summary` and `monthly_sales`) |
-| Tests | `tests/unit/test_mongodb_aggregation.py`, `tests/integration/test_mongodb_aggregation.py`, golden `mongodb-aggregation.txt` |
+| Tests | `tests/unit/test_mongodb_aggregation.py`, `tests/integration/test_mongodb_aggregation_integration.py`, golden `mongodb-aggregation.txt` |
 
 ## How it works
 
@@ -80,8 +80,11 @@ DBS=mongodb python -m pytest -q tests -k mongodb_aggregation
 
 - Reports and dashboards over the operational data, where SQL would use `GROUP BY`.
 - Reshaping documents for an API without a second round trip.
-- Building summary collections incrementally with `$merge` (run it on a schedule, only
-  over new data, and it upserts).
+- Keeping summary collections fresh with `$merge`: run it on a schedule over the months that
+  changed, each month complete, and it upserts them. `whenMatched: "replace"` overwrites a
+  month with what this run saw, so a run over the new orders only would leave their total as
+  the month's total. To add increments instead, give `whenMatched` a pipeline that adds
+  `$$new` to the stored value, and then never count an order twice.
 - If the same `$lookup` runs on every page view, reconsider the schema
   ([`../schemadesign`](../schemadesign)): embedding or an extended reference may remove it.
 
@@ -94,4 +97,6 @@ DBS=mongodb python -m pytest -q tests -k mongodb_aggregation
 - Expecting `$count` to return 0.
 - `$push` of a whole document per group: the group's result is one document and must stay
   under 16 MiB.
+- Expecting `$merge` to remove anything: when every order of a month is cancelled later, the
+  month is not in the result any more and its old document stays.
 - Using `$out` for an incremental summary: it replaces the whole collection. Use `$merge`.

@@ -41,8 +41,8 @@ DELETE FROM events_hash PARTITION (p2) WHERE id <= 10;
 SELECT id FROM events_hash WHERE id <= 12 ORDER BY id;
 
 -- 2. PARTITION BY KEY(columns): MySQL hashes the column values with its own internal hash
---    function (NDB Cluster uses MD5 instead). Any column type except BLOB and TEXT works,
---    including strings and dates, and KEY() with no column uses the primary key.
+--    function (NDB Cluster uses MD5 instead). Any column type except BLOB, TEXT, JSON and the
+--    spatial types works, strings and dates included, and KEY() with no column uses the primary key.
 CREATE TABLE sessions_key (
     session_id VARCHAR(20) NOT NULL,
     user_id    INT NOT NULL,

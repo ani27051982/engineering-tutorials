@@ -15,8 +15,8 @@
 // Gotchas worth remembering
 //   - Create ONE MongoClient for the process and share it: it owns the pool and is safe to use from
 //     every request. A client per request is the classic connection-storm bug.
-//   - Express and friends parse `?title[$ne]=` or a JSON body into an OBJECT. Dropped into a filter
-//     it becomes an operator. Check typeof, or wrap the value in {$eq: value}.
+//   - Express parses a JSON body, an extended form body and, up to version 4, `?title[$ne]=` into
+//     an OBJECT. Dropped into a filter it becomes an operator. Check typeof, or wrap the value in {$eq: value}.
 //   - User text inside $regex is a pattern too: escape it.
 //   - Every operation inside withTransaction must pass { session }; one that does not runs outside
 //     the transaction and is not rolled back.

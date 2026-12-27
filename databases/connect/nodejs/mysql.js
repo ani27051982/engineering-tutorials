@@ -18,8 +18,10 @@
 //   - multipleStatements is false by default. Keep it that way: it stops "'; DROP TABLE ..." from
 //     ever running a second statement.
 //   - A failed statement rolls back only itself; the transaction stays open with the earlier rows.
+//     A deadlock (ER_LOCK_DEADLOCK, 1213) rolls back the whole transaction: run it again.
 //   - DDL (CREATE, DROP, ALTER) commits the open transaction implicitly.
-//   - The server drops idle connections after wait_timeout; enableKeepAlive and a pool help.
+//   - The server drops connections that send no statement for wait_timeout seconds. A pool replaces
+//     them; enableKeepAlive does not prevent it (it keeps firewalls from dropping the TCP session).
 //
 // Run it (from databases/connect/nodejs, after npm ci, MySQL running):
 //   node mysql.js
@@ -128,7 +130,7 @@ export async function addBooksAtomically(conn, books) {
     for (const b of books) await addBook(conn, b);
     await conn.commit();
   } catch (err) {
-    await conn.rollback();
+    await conn.rollback().catch(() => {}); // a lost connection cannot roll back either: report err
     throw err;
   }
 }

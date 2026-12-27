@@ -215,7 +215,7 @@ def demo(db, out) -> None:
     db.orders.create_index("customer_id")
     p("customer_id, with index:    ", plan(db.orders, {"customer_id": 2}))
     p("_id is always indexed:      ", plan(db.orders, {"_id": 7}))
-    p("a range also uses the index:", plan(db.orders, {"customer_id": {"$in": [1, 2]}}))
+    p("a range also uses the index:", plan(db.orders, {"customer_id": {"$gte": 7}}))
 
     p("\n== compound index and the ESR rule ==")
     p("key order for equality status, sort order_date, range total:", esr_order(["status"], ["order_date"], ["total"]))

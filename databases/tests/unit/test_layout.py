@@ -59,3 +59,14 @@ def test_showplan_is_alone_in_its_batch(lesson):
         statements = [s.sql for s in split_script("sqlserver", batch)]
         if any(re.search(r"(?im)^SET SHOWPLAN", sql) for sql in statements):
             assert len(statements) == 1, f"put GO before and after SET SHOWPLAN: {statements}"
+
+
+@pytest.mark.parametrize("script", sorted(DATABASES_DIR.glob("*/*/oracle.sql")), ids=lambda p: p.parent.relative_to(DATABASES_DIR).as_posix())
+def test_no_comment_after_a_semicolon_in_oracle_sql(script):
+    """SQL*Plus ends a SQL statement only at a ; that closes the line. With a comment behind it
+    the ; is sent as part of the statement, which fails (ORA-03405, before 23ai ORA-00911)
+    together with the lines after it. Inside a PL/SQL block such comments are fine."""
+    text = script.read_text()
+    text = re.sub(r"(?ims)^(?:DECLARE|BEGIN|CREATE (?:OR REPLACE )?(?:PROCEDURE|FUNCTION|TRIGGER|PACKAGE|TYPE))\b.*?^/[ \t]*$", "", text)
+    broken = [line for line in text.splitlines() if re.search(r";[ \t]*--", line) and not line.lstrip().startswith("--")]
+    assert not broken, f"put the comment on its own line above: {broken}"

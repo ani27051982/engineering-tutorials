@@ -21,7 +21,8 @@ Gotchas worth remembering
     - ``with pymysql.connect(...) as conn`` only CLOSES the connection. It does not commit:
       uncommitted work is rolled back by the server. psycopg commits; PyMySQL does not.
     - A failed statement in MySQL rolls back only that statement. The transaction stays open with
-      the earlier rows in it, so you must decide to roll back (PostgreSQL forces you to).
+      the earlier rows in it, so you must decide to roll back (PostgreSQL forces you to). A
+      deadlock (error 1213) is different: it rolls back the whole transaction, so start again.
     - DDL (CREATE, DROP, ALTER) commits the open transaction implicitly.
     - The server closes idle connections after ``wait_timeout`` (8 hours by default); a pool needs
       ``pool_pre_ping`` or ``pool_recycle`` so it never lends out a dead connection.
@@ -37,6 +38,7 @@ from __future__ import annotations
 
 import os
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -179,7 +181,8 @@ def add_books_atomically(conn, books: list[Book]) -> None:
             add_book(conn, book)
         conn.commit()
     except Exception:
-        conn.rollback()
+        with suppress(pymysql.MySQLError):  # a lost connection cannot roll back either; report the first error
+            conn.rollback()
         raise
 
 

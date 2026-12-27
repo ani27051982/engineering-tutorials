@@ -23,7 +23,8 @@ for one column) and sequences as column defaults.
   number, three rows take three numbers. It is not allowed with `ORDER BY`, `DISTINCT`,
   `GROUP BY` or in a subquery (`ORA-02287`).
 - **Gaps** come from rollbacks, failed inserts, and cached numbers lost when the instance
-  restarts or the sequence ages out of memory. `CACHE 20` is the default; a bigger cache
+  crashes (or is stopped with `SHUTDOWN ABORT`) or the sequence ages out of memory. A clean
+  shutdown writes the unused numbers back. `CACHE 20` is the default; a bigger cache
   (1000+) helps heavy inserts. `NOCACHE` makes every call a dictionary update.
 - `CYCLE` restarts at `MINVALUE` after `MAXVALUE`: fine for a round robin, never for keys.
 - `DEFAULT seq.NEXTVAL` on a column (12c+) means inserts no longer need to name the sequence.

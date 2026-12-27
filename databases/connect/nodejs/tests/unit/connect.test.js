@@ -7,7 +7,10 @@
 // Author: Animesh Kumar Dubey
 
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import sql from 'mssql';
 import { MongoBulkWriteError, MongoServerError } from 'mongodb';
 import { BOOKS, Book, collector, maskPassword, printer } from '../../books.js';
@@ -44,11 +47,14 @@ describe('settings come from the environment', () => {
     assert.ok(!oracle.safeUrl(s).includes('s3cret'));
   });
 
-  test('sqlserver trusts the local self-signed certificate', () => {
+  test('sqlserver trusts a self-signed certificate on this computer only', () => {
     const s = sqlserver.settings({ MSSQL_PORT: '1434', MSSQL_PASSWORD: 's3cret' });
     assert.equal(s.port, 1434);
     assert.equal(s.options.encrypt, true);
     assert.equal(s.options.trustServerCertificate, true);
+    const remote = sqlserver.settings({ MSSQL_HOST: 'db.example.com' });
+    assert.equal(remote.options.encrypt, true);
+    assert.equal(remote.options.trustServerCertificate, false);
     assert.ok(!sqlserver.safeUrl(s).includes('s3cret'));
   });
 
@@ -127,6 +133,32 @@ describe('unique violations are recognised by code', () => {
     assert.ok(!mongodb.isUniqueViolation(new MongoServerError({ message: 'other', code: 2 })));
     assert.equal(typeof MongoBulkWriteError, 'function');
   });
+});
+
+describe('a rollback that fails does not hide the first error', () => {
+  for (const [name, lesson] of Object.entries({ postgresql, mysql, oracle })) {
+    test(name, async () => {
+      const lost = async () => { throw new Error('connection is closed'); };
+      const conn = {
+        beginTransaction: async () => {},
+        query: async (text) => { if (text === 'ROLLBACK') await lost(); if (text !== 'BEGIN') throw new Error('first error'); },
+        execute: async () => { throw new Error('first error'); },
+        rollback: lost,
+      };
+      await assert.rejects(lesson.addBooksAtomically(conn, BOOKS), { message: 'first error' });
+    });
+  }
+});
+
+test('redis: a server that cannot be reached is reported, not silently retried', async () => {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../../redis.js', import.meta.url))],
+    { env: { ...process.env, REDIS_URL: 'redis://127.0.0.1:1/0' } });
+  try {
+    const [text] = await once(child.stderr.setEncoding('utf8'), 'data', { signal: AbortSignal.timeout(10_000) });
+    assert.match(text, /ECONNREFUSED/);
+  } finally {
+    child.kill();
+  }
 });
 
 describe('helpers', () => {

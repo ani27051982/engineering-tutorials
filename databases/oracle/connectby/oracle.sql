@@ -93,7 +93,8 @@ ORDER SIBLINGS BY dept_id;
 --    them and stops with ORA-01436; NOCYCLE returns the rows anyway and
 --    CONNECT_BY_ISCYCLE marks the row whose child would close the loop.
 CREATE TABLE emp_loop AS SELECT emp_id, manager_id, first_name FROM employees;
-UPDATE emp_loop SET manager_id = 19 WHERE emp_id = 1;   -- the CEO now reports to Fatima
+-- The CEO now reports to Fatima:
+UPDATE emp_loop SET manager_id = 19 WHERE emp_id = 1;
 COMMIT;
 
 -- expect-error

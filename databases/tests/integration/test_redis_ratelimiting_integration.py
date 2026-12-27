@@ -81,5 +81,11 @@ def test_lock_expires(r):
     assert r.get(lesson.key("lock", "l")) == "B"
 
 
-def test_fencing_tokens_increase(r):
-    assert [lesson.fencing_token(r, "f") for _ in range(3)] == [1, 2, 3]
+def test_fencing_token_comes_with_the_lock_and_grows(r):
+    """A holder whose lease is over cannot get a newer number than the client that has the lock."""
+    assert lesson.acquire_fenced(r, "f", 30, "A") == 1
+    time.sleep(0.1)
+    assert lesson.acquire_fenced(r, "f", 10_000, "B") == 2
+    assert lesson.acquire_fenced(r, "f", 10_000, "A") is None  # taken: no number either
+    assert r.get(lesson.key("fence", "f")) == "2"
+    assert 0 < r.pttl(lesson.key("lock", "f")) <= 10_000

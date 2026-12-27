@@ -52,6 +52,8 @@ def add_score(r: redis.Redis, board: str, player: str, points: float) -> float:
 
 def top(r: redis.Redis, board: str, n: int) -> list[tuple[str, float]]:
     """The best n players: ZRANGE board 0 n-1 REV WITHSCORES."""
+    if n <= 0:
+        return []  # ZRANGE 0 -1 would be the whole board
     return r.zrange(board, 0, n - 1, desc=True, withscores=True, use_rev=True)
 
 

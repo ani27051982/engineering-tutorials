@@ -40,7 +40,7 @@ departments of 5,000:
 | PostgreSQL 17 | 3 | `(dept_id, salary)` is enough; the tie-breaker is sorted afterwards |
 | SQL Server 2022 | 2 | `(dept_id, salary DESC, emp_id)`; without `emp_id` it sorts the group |
 | MySQL 8.4 | 2, or all 5,000 | the same index, and `ORDER BY e.dept_id, e.salary DESC, e.emp_id` inside the subquery; without `e.dept_id` it reads all 5,000 |
-| Oracle 23.26 | all 5,000 | none of the tested indexes helped, even with a hint |
+| Oracle 23.26 | 2, or all 5,000 | as MySQL: the same index, and `e.dept_id` as the first `ORDER BY` column inside the subquery; without it Oracle reads and sorts the group, even with an index hint |
 
 **Latest record per key** is top 1 per group with the newest row first:
 `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) = 1`.

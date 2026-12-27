@@ -17,7 +17,8 @@
 //   - tedious returns DECIMAL and MONEY as JavaScript numbers (floats). 39.99 prints fine but is not
 //     exact: convert to text in SQL (or use integer cents) when the exact value matters.
 //   - encrypt: true is the default and SQL Server's container uses a self-signed certificate, so a
-//     local setup needs trustServerCertificate: true. Never set that against a production server.
+//     local setup needs trustServerCertificate: true. settings() sets it for this computer only:
+//     against any other server it would accept an impostor's certificate as well.
 //   - Do not use the global sql.connect() helper in an application: it hides one shared pool behind
 //     module state. Create your own ConnectionPool and pass it around.
 //   - Without XACT_ABORT a constraint error undoes only its statement and the transaction stays open.
@@ -45,13 +46,14 @@ export const UNIQUE_INDEX = 2601;
 
 /** Connection settings from the environment, with the docker-compose values as defaults. */
 export function settings(env = process.env, database = DATABASE) {
+  const server = env.MSSQL_HOST ?? 'localhost';
   return {
-    server: env.MSSQL_HOST ?? 'localhost',
+    server,
     port: Number(env.MSSQL_PORT ?? 1433),
     user: env.MSSQL_USER ?? 'sa',
     password: env.MSSQL_PASSWORD ?? 'Tutorial_Pass1',
     database,
-    options: { encrypt: true, trustServerCertificate: true, appName: 't_connect_nodejs' },
+    options: { encrypt: true, trustServerCertificate: ['localhost', '127.0.0.1', '::1'].includes(server), appName: 't_connect_nodejs' },
   };
 }
 
@@ -158,7 +160,9 @@ export async function addBooksAtomically(pool, books) {
     for (const b of books) await addBook(tx, b);
     await tx.commit();
   } catch (err) {
-    await tx.rollback();
+    // After XACT_ABORT or a deadlock the server has rolled back already, and rollback() fails too
+    // (EABORT). The first error is the one the caller must see.
+    await tx.rollback().catch(() => {});
     throw err;
   }
 }

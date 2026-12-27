@@ -51,8 +51,10 @@ ORDER BY dept_id, rnk, first_name;
 -- 4. The other top-N-per-group idiom: a lateral subquery runs once per outer row, with
 --    ORDER BY ... FETCH FIRST n ROWS ONLY inside. Oracle 12c+ accepts both CROSS APPLY
 --    (the SQL Server spelling, used here) and CROSS JOIN LATERAL. The container's
---    Oracle (23.26) reads and sorts the whole group each time, even with an index on
---    (dept_id, salary DESC, emp_id), so check the plan before you prefer it to ROW_NUMBER.
+--    Oracle (23.26) stops after N rows per group only with an index on (dept_id, salary DESC,
+--    emp_id) and dept_id as the first ORDER BY column (ORDER BY e.dept_id, e.salary DESC,
+--    e.emp_id). Without that extra column it reads and sorts the whole group each time, even
+--    with an index hint, so check the plan before you prefer it to ROW_NUMBER.
 -- check: top2_lateral
 SELECT d.dept_id, t.first_name, t.salary
 FROM departments d

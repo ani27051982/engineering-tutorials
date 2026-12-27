@@ -101,7 +101,7 @@ def cache_aside_get(r: redis.Redis, db: SlowDatabase, row_id, ttl: int = 300, mi
     k = key("product", row_id)
     cached = r.get(k)
     if cached is not None:
-        return (None if cached == NOT_FOUND else json.loads(cached)), "hit"
+        return decode(cached), "hit"
     value = db.load(row_id)
     if value is None:
         r.set(k, NOT_FOUND, ex=miss_ttl)
@@ -136,21 +136,33 @@ def write_behind(r: redis.Redis, row_id, value) -> None:
 
 
 def flush_write_behind(r: redis.Redis, db: SlowDatabase, batch: int = 100) -> int:
-    """The background flusher: drain the queue into the database, return rows written."""
+    """The background flusher: drain the queue into the database, return rows written.
+
+    Entries leave the queue only after they are saved. A pop first would lose the whole batch
+    if the flusher crashed; this way the next run saves the batch again, which is harmless
+    because each entry holds the full row. Run ONE flusher: two would trim each other's entries.
+    """
     written = 0
+    queue = key("writebehind")
     while True:
-        items = r.lpop(key("writebehind"), batch)
+        items = r.lrange(queue, 0, batch - 1)
         if not items:
             return written
         for item in items:
             entry = json.loads(item)
             db.save(entry["id"], entry["value"])
             written += 1
+        r.ltrim(queue, len(items), -1)  # new entries arrive at the other end, so they stay
 
 
 # --- stampede protection -------------------------------------------------------------------
 
-def get_with_lock(r: redis.Redis, db: SlowDatabase, row_id, ttl: int = 300,
+def decode(cached: str):
+    """A cached string back to the value; None for the NOT_FOUND sentinel."""
+    return None if cached == NOT_FOUND else json.loads(cached)
+
+
+def get_with_lock(r: redis.Redis, db: SlowDatabase, row_id, ttl: int = 300, miss_ttl: int = 30,
                   lock_ms: int = 5000, wait_step: float = 0.01, max_wait: float = 5.0):
     """Cache-aside where only ONE caller rebuilds a missing key; the others wait for it.
 
@@ -161,12 +173,18 @@ def get_with_lock(r: redis.Redis, db: SlowDatabase, row_id, ttl: int = 300,
     k = key("product", row_id)
     cached = r.get(k)
     if cached is not None:
-        return json.loads(cached)
+        return decode(cached)
     lock_key, token = k + ":lock", uuid.uuid4().hex
     if r.set(lock_key, token, nx=True, px=lock_ms):
         try:
+            cached = r.get(k)  # look again: another caller may have finished just before we got the lock
+            if cached is not None:
+                return decode(cached)
             value = db.load(row_id)
-            r.set(k, json.dumps(value, sort_keys=True), ex=ttl)
+            if value is None:
+                r.set(k, NOT_FOUND, ex=miss_ttl)
+            else:
+                r.set(k, json.dumps(value, sort_keys=True), ex=ttl)
             return value
         finally:
             r.eval(RELEASE_LUA, 1, lock_key, token)
@@ -175,7 +193,7 @@ def get_with_lock(r: redis.Redis, db: SlowDatabase, row_id, ttl: int = 300,
         time.sleep(wait_step)
         cached = r.get(k)
         if cached is not None:
-            return json.loads(cached)
+            return decode(cached)
     return db.load(row_id)
 
 

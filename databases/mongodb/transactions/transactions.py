@@ -59,6 +59,10 @@ class InsufficientFunds(Exception):
     """Raised inside the callback to make with_transaction abort."""
 
 
+class UnknownWallet(Exception):
+    """The credit matched no document: abort, or the money would leave one wallet and reach none."""
+
+
 def seed(db) -> None:
     db.wallets.insert_many([dict(w) for w in WALLETS])
     # Create the ledger before any transaction: creating a collection inside a transaction
@@ -83,11 +87,16 @@ TXN_OPTIONS = {
 
 def transfer_steps(db, session, source: int, target: int, amount: int) -> None:
     """The body of a transfer. The balance check is IN the update's filter, so the debit is
-    atomic even without the transaction; the transaction ties the three writes together."""
+    atomic even without the transaction; the transaction ties the three writes together. An
+    update that matches nothing is not an error, so the credit's matched_count is checked too."""
+    if amount <= 0:
+        raise ValueError("amount must be positive")  # -50 would pass the check and reverse the transfer
     debit = db.wallets.update_one({"_id": source, "balance": {"$gte": amount}}, {"$inc": {"balance": -amount}}, session=session)
     if debit.matched_count == 0:
         raise InsufficientFunds(f"wallet {source} has less than {amount}")
-    db.wallets.update_one({"_id": target}, {"$inc": {"balance": amount}}, session=session)
+    credit = db.wallets.update_one({"_id": target}, {"$inc": {"balance": amount}}, session=session)
+    if credit.matched_count == 0:
+        raise UnknownWallet(f"wallet {target} does not exist")
     db.ledger.insert_one({"from": source, "to": target, "amount": amount}, session=session)
 
 
@@ -96,7 +105,7 @@ def transfer(client, db, source: int, target: int, amount: int) -> str:
     with client.start_session() as session:
         try:
             session.with_transaction(lambda s: transfer_steps(db, s, source, target, amount), **TXN_OPTIONS)
-        except InsufficientFunds as err:
+        except (InsufficientFunds, UnknownWallet) as err:
             return f"aborted: {err}"
     return "committed"
 
@@ -254,6 +263,7 @@ def demo(db, out) -> None:
     p("start:", balances(db))
     p("transfer 200 from 1 to 3:", transfer(client, db, 1, 3, 200))
     p("transfer 400 from 2 to 3:", transfer(client, db, 2, 3, 400))
+    p("transfer 50 from 1 to 99:", transfer(client, db, 1, 99, 50))
     p("balances:", balances(db), "| ledger entries:", db.ledger.count_documents({}))
 
     p("\n== start_transaction + abort_transaction ==")

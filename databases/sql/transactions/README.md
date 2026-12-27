@@ -101,7 +101,7 @@ How to avoid them:
 | Set the level | `BEGIN ISOLATION LEVEL ...` | `SET TRANSACTION ISOLATION LEVEL ...` (next transaction) | `SET TRANSACTION ISOLATION LEVEL ...` (first statement) | `SET TRANSACTION ISOLATION LEVEL ...` (session) |
 | Lock rows | `FOR UPDATE` | `FOR UPDATE` | `FOR UPDATE` | `WITH (UPDLOCK, ROWLOCK)` |
 | Fail instead of waiting | `FOR UPDATE NOWAIT`; `SET lock_timeout` | `FOR UPDATE NOWAIT`; `innodb_lock_wait_timeout` (50 s) | `FOR UPDATE NOWAIT` / `WAIT n` | `SET LOCK_TIMEOUT 0` or `WITH (NOWAIT)` |
-| Skip locked rows | `FOR UPDATE SKIP LOCKED` | `FOR UPDATE SKIP LOCKED` | `FOR UPDATE SKIP LOCKED` (with `FETCH FIRST n ROWS ONLY` only from 26ai; `ROWNUM = 1` can return nothing) | `WITH (UPDLOCK, READPAST)` |
+| Skip locked rows | `FOR UPDATE SKIP LOCKED` | `FOR UPDATE SKIP LOCKED` | `FOR UPDATE SKIP LOCKED` (with `FETCH FIRST n ROWS ONLY` only from 23.26.4; `ROWNUM = 1` can return nothing) | `WITH (UPDLOCK, READPAST)` |
 
 ## Run it
 

@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/tsql DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- T-SQL is SQL Server's procedural dialect. Unlike PL/SQL there is no separate engine
 -- and no block structure: a script is a series of BATCHES separated by GO (a client
@@ -44,6 +44,7 @@ GO
 -- A variable does not survive GO: this batch has never heard of @name.
 -- expect-error
 SELECT @name AS from_previous_batch;
+GO
 
 -- check: variables
 SELECT msg FROM lesson_log WHERE topic = 'variables' ORDER BY seq;
@@ -129,9 +130,13 @@ BEGIN
                          -- some drivers mistake those messages for result sets
     SET XACT_ABORT ON;
     BEGIN TRY
+        IF @amount IS NULL OR @amount <= 0
+            THROW 50002, 'The amount must be positive', 1;
         BEGIN TRANSACTION;
         UPDATE accounts SET balance = balance + @amount WHERE account_id = @to;
+        IF @@ROWCOUNT <> 1 THROW 50003, 'The receiving account does not exist', 1;
         UPDATE accounts SET balance = balance - @amount WHERE account_id = @from;   -- CHECK may fail
+        IF @@ROWCOUNT <> 1 THROW 50003, 'The paying account does not exist', 1;
         COMMIT;
     END TRY
     BEGIN CATCH
@@ -148,6 +153,17 @@ GO
 -- and the error reaches the client.
 -- expect-error
 EXEC transfer @from = 2, @to = 1, @amount = 500;
+GO
+
+-- An account that does not exist: updating 0 rows is not an error, so without the
+-- @@ROWCOUNT test the money would leave account 1 and arrive nowhere.
+-- expect-error
+EXEC transfer @from = 1, @to = 99, @amount = 30;
+GO
+
+-- A negative amount would move money the other way.
+-- expect-error
+EXEC transfer @from = 1, @to = 2, @amount = -30;
 GO
 
 -- check: transfer_atomic

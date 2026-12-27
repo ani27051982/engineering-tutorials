@@ -18,6 +18,8 @@
 //     back in UPPER CASE.
 //   - A NUMBER is fetched as a JavaScript number (a float). For money fetch it as a string with a
 //     fetchTypeHandler (below). Oracle keeps no trailing zeros: 45.00 comes back as '45'.
+//   - VARCHAR2(200) holds 200 BYTES by default: 200 letters é need 400 in UTF-8 and fail with
+//     ORA-12899. Write VARCHAR2(200 CHAR) for text that people type.
 //   - Bind variables let Oracle reuse the parsed statement and its plan (soft parse); literals in
 //     the SQL text force a hard parse for every new value.
 //   - A pool's getConnection waits up to queueTimeout (60 s by default) when all are busy.
@@ -70,8 +72,8 @@ export async function reset(conn) {
   await conn.execute(`CREATE TABLE ${TABLE} (
       id     NUMBER(10)    GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       isbn   VARCHAR2(13)  NOT NULL CONSTRAINT ${TABLE}_isbn_key UNIQUE,
-      title  VARCHAR2(200) NOT NULL,
-      author VARCHAR2(100) NOT NULL,
+      title  VARCHAR2(200 CHAR) NOT NULL,
+      author VARCHAR2(100 CHAR) NOT NULL,
       year   NUMBER(4)     NOT NULL,
       price  NUMBER(6,2)   NOT NULL)`); // DDL commits implicitly
 }
@@ -128,7 +130,7 @@ export async function addBooksAtomically(conn, books) {
     for (const b of books) await addBook(conn, b);
     await conn.commit();
   } catch (err) {
-    await conn.rollback();
+    await conn.rollback().catch(() => {}); // a lost connection cannot roll back either: report err
     throw err;
   }
 }

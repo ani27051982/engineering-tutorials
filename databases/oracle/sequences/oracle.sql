@@ -64,8 +64,8 @@ SELECT invoice_no, customer_id FROM invoices ORDER BY invoice_no;
 -- 3. CACHE. By default Oracle keeps 20 numbers of each sequence in memory and writes to
 --    the data dictionary only once per 20. A larger cache (1000+) helps busy inserts;
 --    NOCACHE makes every NEXTVAL a dictionary update. Cached numbers that were never
---    used are lost when the instance restarts or the sequence ages out of the shared
---    pool: another source of gaps, harmless but surprising. ORDER only matters on RAC.
+--    used are lost when the instance crashes or the sequence ages out of the shared pool
+--    (not in a clean shutdown): another source of gaps, harmless but surprising. ORDER only matters on RAC.
 CREATE SEQUENCE order_seq START WITH 1 CACHE 1000;
 CREATE SEQUENCE audit_seq START WITH 1 NOCACHE MAXVALUE 3 CYCLE;
 

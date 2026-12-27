@@ -15,7 +15,7 @@ write concerns change, and why sharding commands only exist on a `mongos` router
 |---|---|
 | Data | three store-credit wallets (customers 1 to 3) and a `ledger` collection |
 | Database | `t_mongodb_transactions` |
-| Tests | `tests/unit/test_mongodb_transactions.py`, `tests/integration/test_mongodb_transactions.py`, golden `mongodb-transactions.txt` |
+| Tests | `tests/unit/test_mongodb_transactions.py`, `tests/integration/test_mongodb_transactions_integration.py`, golden `mongodb-transactions.txt` |
 
 ## How it works
 
@@ -32,7 +32,10 @@ with client.start_session() as session:
 
 `with_transaction` starts the transaction, runs the callback, and commits. If the
 callback raises, it aborts and re-raises (the transfer of 400 from a wallet holding 300
-raises `InsufficientFunds`, and nothing changes, not even the ledger). It also handles the
+raises `InsufficientFunds`, and nothing changes, not even the ledger). The callback has to
+notice trouble itself: an update that matches no document is not an error, so the transfer
+checks `matched_count` of the credit as well. Without that, a transfer to a wallet that does
+not exist would commit the debit and lose the money. `with_transaction` also handles the
 two retryable failures for you, for up to 120 seconds:
 
 - an error labelled **TransientTransactionError** (a write conflict, a failover, a network
@@ -181,6 +184,7 @@ DBS=mongodb python -m pytest -q tests -k mongodb_transactions
 - Catching every exception inside the callback, which turns an abort or a retry into a
   silent commit of half the work.
 - Side effects inside the callback (it can run more than once).
+- Not checking `matched_count`: half a transfer commits when the target does not exist.
 - Reading a write concern error as "the write did not happen".
 - Long-running transactions (60 second limit, cache pressure).
 - Choosing a monotonically increasing ranged shard key (all inserts hit one shard).

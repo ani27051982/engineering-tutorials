@@ -15,7 +15,7 @@ document limit and `$jsonSchema` validation rejecting a bad document.
 |---|---|
 | Data | small pieces of the shop (customers, orders, products, suppliers, reviews, the two regions' daily sales) |
 | Database | `t_mongodb_schemadesign` |
-| Tests | `tests/unit/test_mongodb_schemadesign.py`, `tests/integration/test_mongodb_schemadesign.py`, golden `mongodb-schemadesign.txt` |
+| Tests | `tests/unit/test_mongodb_schemadesign.py`, `tests/integration/test_mongodb_schemadesign_integration.py`, golden `mongodb-schemadesign.txt` |
 
 ## How it works
 

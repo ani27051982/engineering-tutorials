@@ -33,6 +33,8 @@ Gotchas worth remembering
       make Redis strongly consistent.
     - BGSAVE returns at once; the save runs in a child process. Wait for
       rdb_bgsave_in_progress to drop to 0 and check rdb_last_bgsave_status, do not sleep.
+    - BGSAVE SCHEDULE may start the save later (after a running AOF rewrite). Until then
+      rdb_bgsave_in_progress is 0 too, so also check that rdb_saves went up.
     - LASTSAVE has one-second resolution: two saves in the same second look identical.
     - In a cluster, a multi-key command (MGET, a MULTI, a Lua script) works only if all its
       keys hash to one slot. Hash tags make related keys share a slot on purpose.
@@ -89,22 +91,24 @@ def bgsave_and_wait(r: redis.Redis, timeout: float = 60.0) -> dict:
     """Ask for a background snapshot and wait until the child process has finished.
 
     Uses BGSAVE SCHEDULE (it waits for a running AOF rewrite instead of failing). If another
-    client's BGSAVE is already running, wait for it and ask again. Returns facts, not times.
+    client's BGSAVE is already running, wait for it and ask again. ``rdb_saves`` goes up when a
+    snapshot starts: until then a scheduled one is still waiting. Returns facts, not times.
     """
     before = r.lastsave()
     deadline = time.monotonic() + timeout
     accepted = False
     while not accepted and time.monotonic() < deadline:
         try:
+            saves_before = r.info("persistence")["rdb_saves"]
             r.bgsave(schedule=True)
             accepted = True
         except redis.ResponseError as e:
             if "already in progress" not in str(e):
                 raise
             time.sleep(0.05)
-    while time.monotonic() < deadline:
+    while accepted and time.monotonic() < deadline:
         info = r.info("persistence")
-        if not info["rdb_bgsave_in_progress"] and r.lastsave() >= before:
+        if info["rdb_saves"] > saves_before and not info["rdb_bgsave_in_progress"]:
             return {"accepted": accepted, "status": info["rdb_last_bgsave_status"],
                     "lastsave_not_older": r.lastsave() >= before}
         time.sleep(0.05)

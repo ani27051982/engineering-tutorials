@@ -124,8 +124,11 @@ def transfer(r: redis.Redis, src: str, dst: str, amount: int, interfere=None, ma
     """Move ``amount`` from src to dst with WATCH; retry on conflict. Returns attempts used.
 
     ``interfere(attempt)`` runs between the read and EXEC, so a demo or a test can simulate
-    another client writing at the worst moment. Raises ValueError on insufficient funds.
+    another client writing at the worst moment. Raises ValueError on insufficient funds and
+    on an amount below 1: a negative one passes the balance check and takes money from dst.
     """
+    if amount < 1:
+        raise ValueError(f"amount must be at least 1: {amount}")
     for attempt in range(1, max_attempts + 1):
         with r.pipeline() as pipe:
             try:
@@ -174,6 +177,9 @@ RESERVE_LUA = """
 -- KEYS[1] = stock counter, ARGV[1] = quantity. Returns the new stock, or -1 if not enough.
 local stock = tonumber(redis.call('GET', KEYS[1]) or '0')
 local want = tonumber(ARGV[1])
+if want < 1 then   -- DECRBY by a negative number would add stock
+  return redis.error_reply('quantity must be at least 1')
+end
 if stock < want then
   return -1
 end
@@ -203,6 +209,7 @@ FUNCTIONS = f"""#!lua name={LIBRARY}
 local function reserve(keys, args)
   local stock = tonumber(redis.call('GET', keys[1]) or '0')
   local want = tonumber(args[1])
+  if want < 1 then return redis.error_reply('quantity must be at least 1') end
   if stock < want then return -1 end
   return redis.call('DECRBY', keys[1], want)
 end
@@ -285,7 +292,7 @@ def demo(r: redis.Redis, out) -> None:
         r.evalsha(sha1(unknown), 0)
     except redis.exceptions.NoScriptError as e:
         p("EVALSHA of a script the server never saw:", e)
-    reserve_script = r.register_script(RESERVE_LUA)  # EVALSHA, falls back to EVAL on NOSCRIPT
+    reserve_script = r.register_script(RESERVE_LUA)  # EVALSHA; on NOSCRIPT it loads the script and retries
     p("register_script() call:", reserve_script(keys=[stock], args=[1]))
     r.set(key("text2"), "not a number")
     try:

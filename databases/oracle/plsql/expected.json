@@ -26,6 +26,9 @@
     ["too_many_rows, sqlcode -1422"],
     ["others: ORA-01476: divisor is equal to zero"]
   ],
+  "long_error_is_cut": [
+    [200]
+  ],
   "user_errors": [
     ["user-defined, sqlcode 1"],
     ["-20001: ORA-20001: Salary 60000 is below the floor"],

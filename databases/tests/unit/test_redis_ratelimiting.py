@@ -19,7 +19,7 @@ def test_window_key_changes_exactly_at_the_boundary():
     assert lesson.window_key("u", 10, 1010.0) == "t:ratelimiting:fw:u:101"
 
 
-@pytest.mark.parametrize("script", ["SLIDING_LOG_LUA", "TOKEN_BUCKET_LUA", "RELEASE_LUA", "EXTEND_LUA"])
+@pytest.mark.parametrize("script", ["SLIDING_LOG_LUA", "TOKEN_BUCKET_LUA", "RELEASE_LUA", "ACQUIRE_FENCED_LUA", "EXTEND_LUA"])
 def test_scripts_only_touch_declared_keys(script):
     """Cluster safety: every key a script touches comes from KEYS, never a literal name."""
     text = getattr(lesson, script)

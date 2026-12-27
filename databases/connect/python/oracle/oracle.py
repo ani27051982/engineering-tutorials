@@ -22,6 +22,8 @@ Gotchas worth remembering
     - A NUMBER with decimals is fetched as a Python ``float`` unless you say otherwise; for money
       use an output type handler (below) or ``oracledb.defaults.fetch_decimals = True``.
       NUMBER keeps no trailing zeros either: 45.00 comes back as Decimal('45'), so format for display.
+    - VARCHAR2(200) holds 200 BYTES by default: 200 letters é need 400 in UTF-8 and fail with
+      ORA-12899. Write VARCHAR2(200 CHAR) for text that people type.
     - Closing a connection (or leaving ``with``) rolls back anything not committed.
     - Oracle has no transaction-aborted state: like MySQL, only the failing statement is undone.
     - A pool hands out connections only up to ``max``; the default get mode waits forever. Use
@@ -38,6 +40,7 @@ from __future__ import annotations
 
 import os
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -96,8 +99,8 @@ def reset(conn: oracledb.Connection) -> None:
             f"""CREATE TABLE {TABLE} (
                     id     NUMBER(10)    GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                     isbn   VARCHAR2(13)  NOT NULL CONSTRAINT {TABLE}_isbn_key UNIQUE,
-                    title  VARCHAR2(200) NOT NULL,
-                    author VARCHAR2(100) NOT NULL,
+                    title  VARCHAR2(200 CHAR) NOT NULL,
+                    author VARCHAR2(100 CHAR) NOT NULL,
                     year   NUMBER(4)     NOT NULL,
                     price  NUMBER(6,2)   NOT NULL)"""
         )  # DDL commits implicitly in Oracle
@@ -196,8 +199,9 @@ def add_books_atomically(conn: oracledb.Connection, books: list[Book]) -> None:
         for book in books:
             add_book(conn, book)
         conn.commit()
-    except oracledb.Error:
-        conn.rollback()
+    except Exception:
+        with suppress(oracledb.Error):  # a lost connection cannot roll back either; report the first error
+            conn.rollback()
         raise
 
 

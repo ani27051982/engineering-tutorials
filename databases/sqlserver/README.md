@@ -68,6 +68,8 @@ python3 tools/sqlrun.py check sqlserver/tsql sqlserver/offsetfetch sqlserver/app
 ```
 
 Each lesson gets its own database (created and dropped by the runner) with the shared sample
-data loaded first. By hand: `sqlcmd -S localhost -U sa -d <db> -i ../sql/seed/sqlserver.sql`,
-then the lesson's `sqlserver.sql`. Lessons with `-- session: b` steps (`temptables`) need a
+data loaded first. By hand: `sqlcmd -I -C -S localhost -U sa -d <db> -i ../sql/seed/sqlserver.sql`,
+then the lesson's `sqlserver.sql`. `-I` switches `QUOTED_IDENTIFIER` on (sqlcmd starts with it
+off), without which the filtered indexes of [`indexes`](indexes) fail with error 1934; `-C`
+trusts the container's self-signed certificate. Lessons with `-- session: b` steps (`temptables`) need a
 second `sqlcmd` window for those statements.

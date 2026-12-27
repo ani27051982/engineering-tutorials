@@ -51,7 +51,7 @@ Rules that apply in every database:
 | `UNION` / `UNION ALL` | yes | yes | yes | yes |
 | `INTERSECT` | yes | yes (8.0.31+) | yes | yes |
 | Difference | `EXCEPT` | `EXCEPT` (8.0.31+) | `MINUS`; `EXCEPT` also since 21c | `EXCEPT` |
-| `INTERSECT ALL` / `EXCEPT ALL` | yes | yes (8.0.31+) | yes (21c+; also `MINUS ALL`) | **no**: number the copies with `ROW_NUMBER() OVER (PARTITION BY value)` and use plain `INTERSECT` / `EXCEPT` on (value, copy number) |
+| `INTERSECT ALL` / `EXCEPT ALL` | yes | yes (8.0.31+) | yes (21c+; also `MINUS ALL`) | **no**: number the copies with `ROW_NUMBER() OVER (PARTITION BY value ORDER BY value)` and use plain `INTERSECT` / `EXCEPT` on (value, copy number) |
 | `INTERSECT` binds tighter than `UNION` | yes | yes | **no**, left to right | yes |
 | Mismatched column types | error | **converts silently** (numbers become text and sort as text) | error ORA-01790 | error (conversion failed) |
 | Cast to text | `CAST(x AS VARCHAR(20))` | `CAST(x AS CHAR(20))` | `CAST(x AS VARCHAR2(20))` | `CAST(x AS VARCHAR(20))` |

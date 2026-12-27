@@ -11,6 +11,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import oracledb
 import psycopg
 import pymssql
 import pymysql
@@ -90,6 +91,44 @@ def test_unique_violation_is_recognised_by_code_not_by_message():
     bulk = BulkWriteError({"writeErrors": [{"code": 11000, "index": 0}], "nInserted": 0})
     assert LESSONS["mongodb"].is_unique_violation(bulk)
     assert not LESSONS["mongodb"].is_unique_violation(ValueError())
+
+
+class LostConnection:
+    """A connection that dies inside a batch: its rollback fails as well."""
+
+    def __init__(self, error):
+        self.error, self.rollbacks = error, 0
+
+    def begin(self):
+        pass
+
+    def rollback(self):
+        self.rollbacks += 1
+        if self.error:
+            raise self.error
+
+
+ROLLBACK_ERRORS = {"mysql": pymysql.err.InterfaceError(0, ""), "oracle": oracledb.InterfaceError("not connected"),
+                   "sqlserver": pymssql.InterfaceError("Connection is closed.")}
+
+
+@pytest.mark.parametrize("db", sorted(ROLLBACK_ERRORS))
+@pytest.mark.parametrize("rollback_fails", [False, True])
+def test_a_failed_batch_rolls_back_and_reports_the_first_error(db, rollback_fails, monkeypatch):
+    """Any error undoes the batch, also one that is not from the driver, and a rollback that
+    fails (lost connection) must not replace it."""
+    lesson = LESSONS[db]
+    first = ValueError("bad row") if not rollback_fails else type(ROLLBACK_ERRORS[db])("connection lost")
+
+    def add_book(conn, book):
+        raise first
+
+    monkeypatch.setattr(lesson, "add_book", add_book)
+    conn = LostConnection(ROLLBACK_ERRORS[db] if rollback_fails else None)
+    with pytest.raises(Exception) as caught:
+        lesson.add_books_atomically(conn, lesson.BOOKS)
+    assert caught.value is first
+    assert conn.rollbacks == 1
 
 
 def test_sqlserver_first_sentence_drops_the_freetds_trailer():

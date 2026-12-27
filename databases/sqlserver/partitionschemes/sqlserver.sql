@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/partitionschemes DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- SQL Server partitions a table in three layers:
 --   partition FUNCTION  maps a value to a partition number (the boundaries),
@@ -55,9 +55,11 @@ INSERT INTO orders_p SELECT order_id, customer_id, order_date, status FROM order
 -- the same way as the table. Aligned indexes are what make SWITCH possible.
 CREATE INDEX ix_orders_p_status ON orders_p (status);
 
+GO
 -- A unique index without the partitioning column cannot be aligned (error 1908).
 -- expect-error
 CREATE UNIQUE INDEX ux_orders_p_order_id ON orders_p (order_id);
+GO
 
 -- 4. Rows per partition, with each partition's lower boundary. sys.partitions has one
 --    row per partition per index; sys.partition_range_values holds the boundaries
@@ -123,8 +125,10 @@ CREATE TABLE orders_archive_q2 (
     CONSTRAINT pk_orders_archive_q2 PRIMARY KEY CLUSTERED (order_id, order_date)
 ) ON [PRIMARY];
 
+GO
 -- expect-error
 ALTER TABLE orders_p SWITCH PARTITION 2 TO orders_archive_q2;
+GO
 
 DROP INDEX ux_orders_p_order_id ON orders_p;
 
@@ -168,8 +172,10 @@ INSERT INTO orders_stage VALUES
 (27, 9, '2025-06-30', 'pending');
 
 -- Without the constraint SQL Server cannot know the rows fit.
+GO
 -- expect-error
 ALTER TABLE orders_stage SWITCH TO orders_p PARTITION 5;
+GO
 
 ALTER TABLE orders_stage WITH CHECK
     ADD CONSTRAINT ck_orders_stage_range CHECK (order_date >= '2025-04-01');

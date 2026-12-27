@@ -24,6 +24,9 @@ Gotchas worth remembering
     - By default (XACT_ABORT OFF) a constraint error undoes only the failing statement and the
       transaction stays open. ``SET XACT_ABORT ON`` makes any error roll back the whole transaction,
       which is what most applications actually want.
+    - pymssql does not ask for encryption: against this container ``encrypt_option`` in
+      sys.dm_exec_connections says FALSE, so rows cross the network as plain text. Pass
+      ``encryption="require"`` to connect() for a server that is not on your own computer.
     - The error text from pymssql is bytes with a FreeTDS trailer; match on the number, not the text.
 
 Run it (from databases/, SQL Server running, see docker-compose.yml)
@@ -37,6 +40,7 @@ from __future__ import annotations
 
 import os
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -185,8 +189,9 @@ def add_books_atomically(conn: pymssql.Connection, books: list[Book]) -> None:
         for book in books:
             add_book(conn, book)
         conn.commit()
-    except pymssql.Error:
-        conn.rollback()
+    except Exception:
+        with suppress(pymssql.Error):  # a lost connection cannot roll back either; report the first error
+            conn.rollback()
         raise
 
 

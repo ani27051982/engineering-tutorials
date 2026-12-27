@@ -20,7 +20,8 @@ CREATE TABLE product_catalog (
 );
 INSERT INTO product_catalog (product_id, product_name, category, unit_price)
 SELECT product_id, product_name, category, unit_price FROM products;
-UPDATE product_catalog SET active = 'N' WHERE product_id = 9;   -- already inactive
+-- Product 9 is already inactive.
+UPDATE product_catalog SET active = 'N' WHERE product_id = 9;
 
 -- The source: today's supplier feed.
 CREATE TABLE price_feed (
@@ -30,13 +31,16 @@ CREATE TABLE price_feed (
     unit_price   NUMBER(10,2),
     discontinued CHAR(1)
 );
-INSERT INTO price_feed VALUES (1,  'SQL Pocket Guide',    'Books',       27,  'N');  -- price up
-INSERT INTO price_feed VALUES (3,  'Mechanical Keyboard', 'Electronics', 120, 'N');  -- unchanged
-INSERT INTO price_feed VALUES (7,  'Desk Lamp',           'Home',        35,  'Y');  -- discontinued
-INSERT INTO price_feed VALUES (9,  'Monitor Arm',         'Home',        80,  'N');  -- unchanged, inactive
-INSERT INTO price_feed VALUES (10, 'Webcam',              'Electronics', 65,  'N');  -- price down
-INSERT INTO price_feed VALUES (11, 'Laptop Stand',        'Home',        60,  'N');  -- new
-INSERT INTO price_feed VALUES (12, 'Old Cable',           'Electronics', 5,   'Y');  -- new but discontinued
+-- Products 1 (price up), 3 (unchanged), 7 (discontinued), 9 (unchanged, inactive), 10 (price
+-- down), 11 (new) and 12 (new but discontinued). The remarks stand on their own lines because
+-- SQL*Plus ends a statement only at a ; that closes the line.
+INSERT INTO price_feed VALUES (1,  'SQL Pocket Guide',    'Books',       27,  'N');
+INSERT INTO price_feed VALUES (3,  'Mechanical Keyboard', 'Electronics', 120, 'N');
+INSERT INTO price_feed VALUES (7,  'Desk Lamp',           'Home',        35,  'Y');
+INSERT INTO price_feed VALUES (9,  'Monitor Arm',         'Home',        80,  'N');
+INSERT INTO price_feed VALUES (10, 'Webcam',              'Electronics', 65,  'N');
+INSERT INTO price_feed VALUES (11, 'Laptop Stand',        'Home',        60,  'N');
+INSERT INTO price_feed VALUES (12, 'Old Cable',           'Electronics', 5,   'Y');
 COMMIT;
 
 CREATE TABLE merge_stats (step VARCHAR2(30), rows_merged NUMBER);
@@ -161,9 +165,10 @@ END;
 /
 
 CREATE TABLE price_fix (product_id NUMBER, unit_price NUMBER(10,2));
+-- 0 breaks ck_catalog_price: once in an update (product 5), once in an insert (14).
 INSERT INTO price_fix VALUES (3, 125);
-INSERT INTO price_fix VALUES (5, 0);       -- breaks ck_catalog_price
-INSERT INTO price_fix VALUES (14, 0);      -- a new row that breaks it too
+INSERT INTO price_fix VALUES (5, 0);
+INSERT INTO price_fix VALUES (14, 0);
 INSERT INTO price_fix VALUES (15, 12);
 COMMIT;
 

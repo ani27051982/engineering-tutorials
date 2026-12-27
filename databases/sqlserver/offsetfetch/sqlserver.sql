@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/offsetfetch DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- SQL Server has two ways to limit rows: its own TOP (n) and, since 2012, the standard
 -- OFFSET ... FETCH. TOP has extras (WITH TIES, PERCENT, use in UPDATE/DELETE);
@@ -42,6 +42,7 @@ GO
 --    the statement does not even parse.
 -- expect-error
 SELECT order_id FROM orders OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;
+GO
 
 -- Page 3 with 5 rows per page: OFFSET (page - 1) * size.
 -- check: page_3
@@ -80,6 +81,12 @@ OFFSET 0 ROWS FETCH NEXT 6 ROWS ONLY;
 --    sort key answers with a seek, the same cost for page 1 and page 5000. It also does
 --    not skip or repeat rows when other rows are inserted meanwhile. The price: no
 --    "jump to page 37", only next/previous.
+--    Mind how the condition is written. The textbook form
+--        order_date > @d OR (order_date = @d AND order_id > @id)
+--    is right but, with variables or parameters, SQL Server scans the index from its first
+--    row and tests every row it passes: no cheaper than OFFSET. Say first where to start,
+--    order_date >= @d AND (...), and it seeks there. On 1 000 000 rows, a page in the
+--    middle: 1 185 page reads with the textbook form, 3 with the added bound.
 CREATE INDEX ix_orders_date_id ON orders (order_date, order_id);
 
 -- First page: plain TOP.
@@ -95,8 +102,8 @@ GO
 DECLARE @last_date DATE = '2024-03-05', @last_id INT = 5;
 SELECT TOP (5) order_id, order_date
 FROM orders
-WHERE order_date > @last_date
-   OR (order_date = @last_date AND order_id > @last_id)
+WHERE order_date >= @last_date                              -- where the seek starts
+  AND (order_date > @last_date OR order_id > @last_id)      -- past the last row of that date
 ORDER BY order_date, order_id;
 GO
 
@@ -106,10 +113,34 @@ DECLARE @first_date DATE = '2024-03-18', @first_id INT = 6;
 SELECT order_id, order_date
 FROM (SELECT TOP (5) order_id, order_date
       FROM orders
-      WHERE order_date < @first_date
-         OR (order_date = @first_date AND order_id < @first_id)
+      WHERE order_date <= @first_date
+        AND (order_date < @first_date OR order_id < @first_id)
       ORDER BY order_date DESC, order_id DESC) AS prev
 ORDER BY order_date, order_id;
+GO
+
+-- The two ways to write the condition, on a table big enough to matter: 100 000 orders,
+-- the page after row 50 000.
+SELECT value AS order_id, DATEADD(MINUTE, value / 3, CAST('2024-01-01' AS DATETIME2(0))) AS placed_at
+INTO big_orders FROM GENERATE_SERIES(1, 100000);
+CREATE UNIQUE CLUSTERED INDEX ix_big_orders ON big_orders (placed_at, order_id);
+GO
+EXEC sp_executesql N'SELECT TOP (5) order_id AS textbook_form FROM big_orders
+WHERE placed_at > @d OR (placed_at = @d AND order_id > @id) ORDER BY placed_at, order_id',
+    N'@d DATETIME2(0), @id INT', @d = '2024-01-12 13:46', @id = 50000;
+EXEC sp_executesql N'SELECT TOP (5) order_id AS with_start FROM big_orders
+WHERE placed_at >= @d AND (placed_at > @d OR order_id > @id) ORDER BY placed_at, order_id',
+    N'@d DATETIME2(0), @id INT', @d = '2024-01-12 13:46', @id = 50000;
+GO
+
+-- check: keyset_condition_cost
+SELECT CASE WHEN t.text LIKE '%textbook[_]form%' THEN 'textbook form' ELSE 'with >= start' END AS condition,
+       CASE WHEN s.last_logical_reads < 10 THEN 'seeks to the page' ELSE 'reads every row before it' END AS cost
+FROM sys.dm_exec_query_stats s
+CROSS APPLY sys.dm_exec_sql_text(s.sql_handle) AS t
+CROSS APPLY sys.dm_exec_query_plan(s.plan_handle) AS p
+WHERE p.dbid = DB_ID() AND t.text LIKE '%FROM big[_]orders%' AND t.text NOT LIKE '%dm[_]exec%'
+ORDER BY condition;
 GO
 
 -- 7. TOP in data changes: delete or update in chunks to keep each transaction (and the

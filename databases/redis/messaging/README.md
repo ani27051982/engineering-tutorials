@@ -58,7 +58,9 @@ Key facts:
 - Each message goes to **one** consumer of a group. Several groups on one stream each get
   every message (like Kafka consumer groups).
 - Delivery is **at least once**. A consumer that crashes after the work but before `XACK`
-  gets the message again. Handlers must be idempotent.
+  gets the message again. Handlers must be idempotent. This covers a crashed consumer. A crash
+  of Redis itself can still lose the last entries, up to about a second of them with the default
+  AOF setting and more with snapshots alone (see [`../persistence`](../persistence)).
 - `>` reads new messages, `0` reads this consumer's own pending ones. A restarted worker reads
   its pending entries first.
 - The delivery count is how to detect poison messages: after N deliveries, copy the entry to a

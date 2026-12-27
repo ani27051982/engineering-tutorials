@@ -19,6 +19,8 @@ Gotchas worth remembering
       separately from the SQL text (server-side binding). Never build SQL with f-strings or ``%``.
     - A connection is NOT in autocommit mode: the first statement opens a transaction. Leaving
       ``with psycopg.connect(...)`` commits on success, rolls back on an exception, then closes.
+    - ``with conn.transaction()`` commits only if no transaction was open yet. After an earlier
+      statement, even a SELECT, it is a savepoint: call ``conn.commit()`` as well.
     - After any error inside a transaction PostgreSQL refuses every further statement
       ("current transaction is aborted") until you roll back. MySQL and SQL Server do not.
     - ``pool.connection()`` gives the connection back at the end of the ``with`` block and commits
@@ -183,7 +185,11 @@ def count_books(conn: psycopg.Connection) -> int:
 
 
 def add_books_atomically(conn: psycopg.Connection, books: list[Book]) -> None:
-    """All or nothing: ``conn.transaction()`` commits at the end, rolls back if anything raises."""
+    """All or nothing: ``conn.transaction()`` rolls the batch back if anything raises.
+
+    It commits at the end only if it also opened the transaction. If one is already open (any
+    earlier SELECT opens one), the block is a savepoint and ``conn.commit()`` is still needed.
+    """
     with conn.transaction():
         for book in books:
             add_book(conn, book)
@@ -216,9 +222,14 @@ def aborted_transaction_gotcha(conn: psycopg.Connection) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def make_pool(max_size: int = 2, timeout: float = 0.5) -> ConnectionPool:
-    """A small pool. ``open=True`` connects min_size sessions now, so a bad password fails at startup."""
-    return ConnectionPool(conninfo(settings()), min_size=1, max_size=max_size, timeout=timeout, open=True)
+def make_pool(max_size: int = 2, timeout: float = 0.5, startup_timeout: float = 5.0) -> ConnectionPool:
+    """A small pool. ``wait=True`` waits for min_size sessions, so a bad password fails at startup.
+
+    Without it the constructor returns at once, connects in the background and only logs errors.
+    """
+    pool = ConnectionPool(conninfo(settings()), min_size=1, max_size=max_size, timeout=timeout, open=False)
+    pool.open(wait=True, timeout=startup_timeout)  # raises PoolTimeout and closes the pool
+    return pool
 
 
 def backend_pid(conn: psycopg.Connection) -> int:
@@ -332,6 +343,7 @@ def demo(out) -> None:
             Book("9780134757599", "Refactoring", "Martin Fowler", 2018, Decimal("47.99")),
             Book("9780132350884", "Clean Code", "Robert C. Martin", 2008, Decimal("37.49")),
         ])
+        conn.commit()  # the SELECTs above had opened a transaction, so the batch was a savepoint
         print(f"  clean batch committed: now {count_books(conn)} books", file=out)
         print("  note: the failed batch still used identity values, so ids have a gap", file=out)
         conn.commit()

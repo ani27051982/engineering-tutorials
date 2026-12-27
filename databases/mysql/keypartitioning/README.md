@@ -21,7 +21,7 @@ which reads exactly one partition and is therefore exact and repeatable.
 | Method | Partition of a row | Column types | Pruning |
 |---|---|---|---|
 | `HASH (expr) PARTITIONS n` | `MOD(expr, n)` | integer expression | `=`, `IN`, short integer ranges |
-| `KEY (cols) PARTITIONS n` | MySQL's internal hash of the values | any type except BLOB/TEXT; `KEY ()` = primary key | `=`, `IN` |
+| `KEY (cols) PARTITIONS n` | MySQL's internal hash of the values | any type except BLOB, TEXT, JSON and spatial; `KEY ()` = primary key | `=`, `IN` |
 | `LINEAR HASH` / `LINEAR KEY` | powers-of-two folding instead of `MOD` | same as above | same |
 
 - HASH over ids 1 to 100 in 4 partitions gives exactly 25 rows each, and `id = 42` lives in `p2`.

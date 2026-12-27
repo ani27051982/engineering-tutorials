@@ -28,10 +28,15 @@ scaling problem for deep pages, which **keyset paging** solves.
 - A non-unique `ORDER BY` (by `status` only) makes pages nondeterministic: a row can appear
   on two pages and another on none. End every paging `ORDER BY` with a unique key.
 - **Keyset paging.** Remember the last row of the page and ask for rows after it:
-  `WHERE order_date > @d OR (order_date = @d AND order_id > @id) ORDER BY order_date, order_id`
+  `WHERE order_date >= @d AND (order_date > @d OR order_id > @id) ORDER BY order_date, order_id`
   with `TOP (5)`. With an index on the sort key every page is an index seek, so page 5 000
   costs the same as page 1, and rows inserted meanwhile do not shift the pages. Previous
-  page: reverse the comparison and the sort, then sort the result back.
+  page: reverse the comparisons and the sort, then sort the result back.
+- **Say where the seek starts.** The textbook condition `order_date > @d OR (order_date = @d AND
+  order_id > @id)` returns the same rows, but with variables or parameters SQL Server reads the
+  index from its first row and tests every row it passes. On 1 000 000 rows, for a page in the
+  middle, that was 1 185 page reads against 3 with the `>= @d AND (...)` form. The script runs
+  both on 100 000 rows. (With literals, or `OPTION (RECOMPILE)`, the textbook form seeks too.)
 - **Chunked changes.** `DELETE TOP (10) FROM t WHERE ...` in a `WHILE @@ROWCOUNT > 0` loop
   keeps each transaction and the log small. `TOP` in DML takes no `ORDER BY`; to choose
   which rows, put `TOP ... ORDER BY` in a CTE and update or delete through it.
@@ -45,7 +50,7 @@ scaling problem for deep pages, which **keyset paging** solves.
 | Include ties | `TOP (n) WITH TIES` | `FETCH FIRST n ROWS WITH TIES` (13+) | no | `FETCH FIRST n ROWS WITH TIES` |
 | Percent | `TOP (n) PERCENT` | no | no | `FETCH FIRST n PERCENT ROWS ONLY` |
 | Limit in `UPDATE` / `DELETE` | `TOP (n)` (no order) | no (use a subquery on the key) | `LIMIT n` with `ORDER BY` | no (use `ROWNUM` or a subquery) |
-| Row-value comparison for keysets | no, write the `OR` form | `(a, b) > (x, y)` | `(a, b) > (x, y)` | no, write the `OR` form |
+| Row-value comparison for keysets | no, write `a >= x AND (a > x OR b > y)` | `(a, b) > (x, y)` | `(a, b) > (x, y)` | no, write it out as in SQL Server |
 
 The portable `LIMIT` / `FETCH FIRST` basics are in [`../../sql/querying`](../../sql/querying).
 
@@ -69,7 +74,9 @@ make check LESSON=sqlserver/offsetfetch
 
 - `TOP` or `OFFSET` without `ORDER BY`, or with an `ORDER BY` that is not unique.
 - Deep `OFFSET`s on big tables: the server still reads and discards every skipped row.
-- Computing the total count with a second query on every page instead of once (or with
-  `COUNT(*) OVER ()` on the page query).
+- Counting all rows again for every page, with a second query or with `COUNT(*) OVER ()`: both
+  read the whole result. On 500 000 rows page 1 alone took 3 page reads, a separate `COUNT(*)`
+  812 more, and `COUNT(*) OVER ()` 812 plus a 20 700-read work table. Count once and keep the
+  number, or show only "next". Past the last page `COUNT(*) OVER ()` returns no row, so no total.
 - Expecting `DELETE TOP (n) ... ORDER BY` to work: use a CTE.
 - Keyset paging on a sort key without an index, which turns every page into a scan.

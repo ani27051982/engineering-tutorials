@@ -62,10 +62,12 @@ export class DuplicateBook extends Error {
 
 export const url = (env = process.env) => env.REDIS_URL ?? DEFAULT_URL;
 
+const logError = (err) => console.error(`redis: ${err.code ?? err.message}`);
+
 /** One connected client for the whole program. */
 export async function connect() {
   const client = createClient({ url: url(), name: 't_connect_nodejs', socket: { connectTimeout: 5000 } });
-  client.on('error', () => {}); // reconnects are reported here; a real app logs them
+  client.on('error', logError); // node-redis retries for ever: without a log line it just hangs
   return client.connect();
 }
 
@@ -194,7 +196,7 @@ export async function watchConflict(client, isbn) {
 /** A pool of 1 to `maximum` connections; a command waits acquireTimeout ms for a free one. */
 export async function makePool(maximum = 2, acquireTimeout = 200) {
   const pool = createClientPool({ url: url() }, { minimum: 1, maximum, acquireTimeout });
-  pool.on('error', () => {});
+  pool.on('error', logError);
   return pool.connect();
 }
 

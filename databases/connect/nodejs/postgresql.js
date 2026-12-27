@@ -142,7 +142,7 @@ export async function addBooksAtomically(client, books) {
     for (const b of books) await addBook(client, b);
     await client.query('COMMIT');
   } catch (err) {
-    await client.query('ROLLBACK');
+    await client.query('ROLLBACK').catch(() => {}); // a lost connection cannot roll back either: report err
     throw err;
   }
 }

@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/temptables DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --          (the "session: b" parts need a second sqlcmd window)
 --
 -- SQL Server gives you four ways to hold an intermediate result. They look alike and
@@ -32,9 +32,11 @@ SELECT CASE WHEN OBJECT_ID('tempdb..#engineers') IS NOT NULL THEN 'yes' ELSE 'no
                          WHERE name LIKE '#engineers[_][_]%' AND LEN(name) > 100) THEN 'padded name' ELSE 'plain name' END AS real_name;
 
 -- A second session does not see it.
+GO
 -- session: b
 -- expect-error
 SELECT COUNT(*) FROM #engineers;
+GO
 -- session: a
 
 -- 2. A global temp table (##name) is visible to every session. It is dropped when its
@@ -69,6 +71,7 @@ GO
 -- The table variable is gone after GO; the #temp table is still there.
 -- expect-error
 SELECT * FROM @audit;
+GO
 
 -- check: temp_table_outlives_batch
 SELECT COUNT(*) AS rows_in_work FROM #work;

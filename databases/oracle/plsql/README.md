@@ -81,7 +81,8 @@ By hand in SQL*Plus or SQLcl: load `../../sql/seed/oracle.sql`, `SET SERVEROUTPU
 - `SELECT ... INTO` without handling `NO_DATA_FOUND`: fine when the row must exist, a crash
   when it may not.
 - `WHEN OTHERS THEN NULL;`: hides every error, including the ones you never expected. Log
-  and `RAISE;` again.
+  and `RAISE;` again. Cut the text to the log column's length first: a handler that fails
+  itself (`ORA-12899` on a long `SQLERRM`) logs nothing.
 - Testing `%NOTFOUND` before the first `FETCH`, or using the record after a failed fetch
   (it still holds the previous row).
 - Forgetting `CLOSE` on explicit cursors in long-running sessions (`ORA-01000: maximum open

@@ -34,8 +34,10 @@ on by default for new databases and adds **Query Store hints**.
   `sys.query_store_runtime_stats` (numbers per plan per interval). Data is flushed to disk
   every `DATA_FLUSH_INTERVAL_SECONDS`, but the views include what is still in memory.
 - **Parameterisation matters.** The same `sp_executesql` statement run with three values is
-  one query, one plan, three executions. The same text with three different literals would
-  be three queries.
+  one query, one plan, three executions. With literals in the text it depends: SQL Server
+  turns a very simple statement (one table, one comparison) into a parameterised one by itself
+  (*simple parameterisation*), but any join, `GROUP BY` or subquery stops that, and then three
+  literals are three queries.
 - **Forcing a plan.** `EXEC sp_query_store_force_plan @query_id, @plan_id` makes the optimizer
   use that plan from now on: `sys.query_store_plan.is_forced_plan = 1`,
   `plan_forcing_type_desc = 'MANUAL'`. If the plan becomes impossible (its index was dropped)
@@ -89,5 +91,6 @@ read the same views.
   one-off texts.
 - Forcing plans and forgetting them: after schema or data changes the forced plan may be the
   slow one.
-- Expecting non-parameterised queries with different literals to be grouped as one query.
+- Expecting non-parameterised queries with different literals to be grouped as one query: only
+  the simplest ones are.
 - Reading `avg_duration` without the execution count and the interval it belongs to.

@@ -14,7 +14,7 @@ to run while the plan shape is what you learn from.
 |---|---|
 | Data | the shop's 10 products (with tags and a description) and 24 orders (with a stored `total`) |
 | Database | `t_mongodb_indexes` |
-| Tests | `tests/unit/test_mongodb_indexes.py`, `tests/integration/test_mongodb_indexes.py`, golden `mongodb-indexes.txt` |
+| Tests | `tests/unit/test_mongodb_indexes.py`, `tests/integration/test_mongodb_indexes_integration.py`, golden `mongodb-indexes.txt` |
 
 ## How it works
 

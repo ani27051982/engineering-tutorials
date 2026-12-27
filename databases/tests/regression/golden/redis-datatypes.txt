@@ -55,7 +55,7 @@ TYPE likes:asha: set
 TYPE latency: zset
 TYPE events: stream
 TYPE visitors: string
-OBJECT ENCODING of the small hash: listpackex (listpack: compact until 128 fields; 'ex' because a field had a TTL)
+OBJECT ENCODING of the small hash: listpackex (listpack: compact until 512 fields; 'ex' because a field had a TTL)
 TTL no expiry -> -1: -1 | missing key -> -2: -2 | with EX 100 in (0, 100]: True
 SCAN MATCH likes:*: ['likes:asha', 'likes:tom']
 SCAN ... TYPE zset: ['latency']

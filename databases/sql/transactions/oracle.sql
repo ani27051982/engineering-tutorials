@@ -161,7 +161,7 @@ SELECT job_id FROM jobs WHERE job_id = 1 FOR UPDATE NOWAIT;
 
 -- SKIP LOCKED silently leaves out the locked rows: the classic job queue. ROWNUM = 1 is
 -- applied BEFORE the locked rows are skipped (it would pick job 1 and then skip it,
--- returning nothing). From 26ai (23.26, the container's version) a worker takes one job with
+-- returning nothing). From release update 23.26.4 of 26ai a worker takes one job with
 -- ORDER BY job_id FETCH FIRST 1 ROW ONLY FOR UPDATE SKIP LOCKED, which returns job 2 here.
 -- Older versions refuse FETCH FIRST with FOR UPDATE: there a worker opens a cursor with
 -- FOR UPDATE SKIP LOCKED in PL/SQL and fetches one row.

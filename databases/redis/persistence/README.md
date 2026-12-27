@@ -35,8 +35,9 @@ explained here with docker-compose sketches you can run on your own machine.
   means a busy server can need noticeably more memory during the save. The command returns at
   once, so the lesson waits for `rdb_bgsave_in_progress` to become 0 and checks
   `rdb_last_bgsave_status:ok` instead of sleeping. `BGSAVE SCHEDULE` waits for a running AOF
-  rewrite instead of failing. `LASTSAVE` (Unix seconds) only proves that a save finished at or
-  after the moment you asked, because of its one-second resolution.
+  rewrite instead of failing. While it waits, `rdb_bgsave_in_progress` is 0 as well, so the
+  lesson also checks that `rdb_saves`, which goes up when a snapshot starts, has moved.
+  `LASTSAVE` (Unix seconds) only proves that a save finished at or after the moment you asked, because of its one-second resolution.
 - Since Redis 7.0 the AOF is a directory (`appendonlydir`) with a base file, incremental files
   and a manifest; `BGREWRITEAOF` compacts it in the background.
 - `main()` prints this server's `save`, `appendonly`, `appendfsync`, `aof-use-rdb-preamble`,
@@ -171,7 +172,8 @@ DBS=redis python3 -m pytest -q tests -k redis_persistence
 
 - Running Redis as a primary database with persistence off, or with only hourly snapshots.
 - Not leaving memory headroom for the fork during `BGSAVE` or an AOF rewrite.
-- Sleeping a fixed time after `BGSAVE` instead of checking `rdb_bgsave_in_progress`.
+- Sleeping a fixed time after `BGSAVE` instead of checking `rdb_saves` and
+  `rdb_bgsave_in_progress`.
 - Treating `WAIT` as a guarantee of no data loss on failover.
 - In Cluster, using multi-key commands across slots (`CROSSSLOT`) or putting every key under
   one hash tag.

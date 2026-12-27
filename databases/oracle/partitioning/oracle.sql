@@ -171,8 +171,14 @@ WHERE table_name = 'CUSTOMERS_P'
 ORDER BY 1;
 
 -- 6. Partition exchange: swap the segment of a partition with the segment of an
---    ordinary table. Only data dictionary entries change, so it takes the same time for
---    ten rows or ten billion. Typical uses: load and index a month in a staging table and
+--    ordinary table. Only data dictionary entries change, so the swap itself takes the
+--    same time for ten rows or ten billion. Two options decide whether that stays so:
+--    * WITHOUT VALIDATION trusts you that every row fits the partition. A row that does not
+--      is taken in and then missing from queries that prune. The default, WITH VALIDATION,
+--      reads the rows and refuses (ORA-14099). Here the incoming table is empty.
+--    * UPDATE GLOBAL INDEXES keeps the primary key index usable, entry by entry: 0.01 s for
+--      10 000 rows, 0.6 s for 1 000 000. A table with only local indexes avoids that.
+--    Typical uses: load and index a month in a staging table and
 --    swap it in, or swap an old month out into an archive table.
 --    CREATE TABLE ... FOR EXCHANGE WITH TABLE (12.2+) builds a staging table with exactly
 --    the matching columns. We archive the customers of Norway this way.

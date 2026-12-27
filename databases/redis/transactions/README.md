@@ -42,8 +42,9 @@ keeps the server simple and fast.
 **Lua scripts.** `EVAL script numkeys key... arg...` runs a script atomically; it can read,
 decide and write. `SCRIPT LOAD` returns the SHA1 of the script text and `EVALSHA sha ...` runs it
 without resending it. The script cache is not data: it is empty after a restart or failover, so
-`EVALSHA` may answer `NOSCRIPT` at any time. redis-py's `register_script()` handles that by
-falling back to `EVAL`. A script that fails half way **keeps the writes it already made**
+`EVALSHA` may answer `NOSCRIPT` at any time. redis-py's `register_script()` handles that:
+it sends `SCRIPT LOAD` and then the `EVALSHA` again. A script that fails half way
+**keeps the writes it already made**
 (the demo's `PARTIAL_LUA`): validate first, write last. Scripts block the server while they
 run; after `busy-reply-threshold` (5 s by default, called `lua-time-limit` before 7.0) other
 clients get `BUSY` replies, and a script that already wrote can only be stopped by
@@ -60,7 +61,7 @@ a writing function with `FCALL_RO` is refused.
 | | Redis | PostgreSQL / MySQL / Oracle / SQL Server |
 |---|---|---|
 | Group statements | `MULTI ... EXEC` | `BEGIN ... COMMIT` |
-| Undo on error | none | `ROLLBACK` (automatic on failure in most drivers) |
+| Undo on error | none | `ROLLBACK`, sent by the application or its framework |
 | Read then decide inside | not in MULTI; use `WATCH` or Lua | yes, inside the transaction |
 | Optimistic locking | `WATCH` + retry | a version column checked in `UPDATE ... WHERE version = ?` |
 | Pessimistic locking | a lock key (see [`../ratelimiting`](../ratelimiting)) | `SELECT ... FOR UPDATE` |
@@ -88,6 +89,8 @@ DBS=redis python3 -m pytest -q tests -k redis_transactions
 
 - Expecting a rollback after a runtime error inside `MULTI`.
 - Reading inside `MULTI` and using the value: the read returns `QUEUED`, not the value.
+- Checking only "is there enough": a negative amount passes that check and moves money or stock
+  the wrong way. Refuse it before anything is written.
 - `WATCH` without a retry loop (or with an unbounded one).
 - Building key names inside a Lua script instead of passing them in `KEYS`: it breaks in a
   cluster, where the call is routed by its keys, and all keys must share one hash slot.

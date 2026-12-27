@@ -2,6 +2,7 @@
 start: {1: 500, 2: 300, 3: 0}
 transfer 200 from 1 to 3: committed
 transfer 400 from 2 to 3: aborted: wallet 2 has less than 400
+transfer 50 from 1 to 99: aborted: wallet 99 does not exist
 balances: {1: 300, 2: 300, 3: 200} | ledger entries: 1
 
 == start_transaction + abort_transaction ==

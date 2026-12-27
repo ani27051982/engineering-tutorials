@@ -31,7 +31,10 @@ and dynamic SQL without SQL injection.
 - **Transactions.** Most run-time errors undo only the failing statement and let the batch
   continue. The robust procedure pattern is `SET XACT_ABORT ON` + `BEGIN TRANSACTION` in
   `TRY`, and in `CATCH`: `IF XACT_STATE() <> 0 ROLLBACK; THROW;`. The lesson's transfer
-  procedure leaves both accounts untouched when the second update breaks a `CHECK`.
+  procedure leaves both accounts untouched when the second update breaks a `CHECK`. An
+  `UPDATE` that finds no row is not an error, so the procedure also tests `@@ROWCOUNT` after
+  each update: without that, a transfer to an account that does not exist would take the money
+  and deliver it nowhere. It refuses amounts that are not positive for the same reason.
 - **What `CATCH` cannot catch.** A missing table at the same level (a compile error of the
   statement, from deferred name resolution) ends the batch without entering `CATCH`. The
   same error one level down (dynamic SQL, a called procedure) is caught.
@@ -68,7 +71,7 @@ make run LESSON=sqlserver/tsql DB=sqlserver
 make check LESSON=sqlserver/tsql
 ```
 
-By hand: `sqlcmd -S localhost -U sa -d <db> -i ../../sql/seed/sqlserver.sql,sqlserver.sql`.
+By hand: `sqlcmd -I -C -S localhost -U sa -d <db> -i ../../sql/seed/sqlserver.sql,sqlserver.sql`.
 
 ## When to use it
 
@@ -84,6 +87,7 @@ By hand: `sqlcmd -S localhost -U sa -d <db> -i ../../sql/seed/sqlserver.sql,sqls
 - A `CATCH` block that swallows the error (no `THROW`), so the caller thinks it worked.
 - `BEGIN TRANSACTION` without `XACT_ABORT ON`: after an error the transaction can stay open
   on a pooled connection and hold locks.
+- Taking "no error" for "done": an `UPDATE` of 0 rows succeeds. Test `@@ROWCOUNT`.
 - Building SQL with `+ @input +` and `EXEC (@sql)`: SQL injection and a new plan per value.
 - Forgetting that a variable dies at `GO`, or that `GO` is not T-SQL (it fails inside
   dynamic SQL and in most drivers).

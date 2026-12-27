@@ -66,6 +66,27 @@ def test_insufficient_funds(r):
         lesson.transfer(r, lesson.key("a"), lesson.key("b"), 10)
 
 
+@pytest.mark.parametrize("amount", [0, -50])
+def test_transfer_refuses_an_amount_that_is_not_positive(r, amount):
+    """-50 is below every balance: it would pass the check and move money the other way."""
+    a, b = lesson.key("a"), lesson.key("b")
+    r.mset({a: 10, b: 100})
+    with pytest.raises(ValueError):
+        lesson.transfer(r, a, b, amount)
+    assert r.mget(a, b) == ["10", "100"]
+
+
+def test_reserve_refuses_a_negative_quantity(r):
+    """DECRBY by -5 would add stock."""
+    stock = lesson.key("stock")
+    r.set(stock, 5)
+    lesson.load_functions(r)
+    for call in (lambda: lesson.reserve(r, stock, -5), lambda: r.fcall(f"{lesson.LIBRARY}_reserve", 1, stock, -5)):
+        with pytest.raises(redis.ResponseError, match="quantity"):
+            call()
+    assert r.get(stock) == "5"
+
+
 def test_runtime_error_does_not_roll_back(r):
     res = lesson.runtime_error_in_multi(r, lesson.key("t"), lesson.key("x"), lesson.key("y"))
     assert res[0] is True and isinstance(res[1], redis.ResponseError) and res[2] is True

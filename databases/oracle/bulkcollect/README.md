@@ -31,8 +31,9 @@ usually 5 to 20 times faster.
   i-th set; `RETURNING ... BULK COLLECT INTO` gets values back without another query.
 - **`SAVE EXCEPTIONS`**: every element is tried; afterwards Oracle raises `ORA-24381` once.
   `SQL%BULK_EXCEPTIONS(j).ERROR_INDEX` is the failing element, `.ERROR_CODE` the positive
-  `ORA-` number. Without it the first failure stops the `FORALL` (earlier rows stay done
-  inside the transaction).
+  `ORA-` number. Without it the first failure stops the `FORALL`. The rows before it stay
+  done inside the transaction if the block handles the exception; if nobody handles it, the
+  whole call is rolled back.
 - **Sparse collections**: `FORALL i IN 1 .. COUNT` fails on deleted elements; use
   `INDICES OF` (skip the holes) or `VALUES OF` (an index collection).
 - The lesson logs through an `AUTONOMOUS_TRANSACTION` procedure, so log rows survive the

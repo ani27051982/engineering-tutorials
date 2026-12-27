@@ -55,7 +55,7 @@ WHEN NOT MATCHED THEN
 | Native upsert | `MERGE` only | `INSERT ... ON CONFLICT DO UPDATE` | `INSERT ... ON DUPLICATE KEY UPDATE` | `MERGE`, or `UPDATE` + `INSERT` |
 | Condition per branch | `UPDATE ... WHERE`, `INSERT ... WHERE` | `WHEN MATCHED AND cond` | n/a | `WHEN MATCHED AND cond` |
 | Delete in the same statement | `DELETE WHERE` inside the update branch | `WHEN MATCHED THEN DELETE`, `WHEN NOT MATCHED BY SOURCE` (17) | n/a | `WHEN MATCHED THEN DELETE`, `WHEN NOT MATCHED BY SOURCE` |
-| See what happened per row | only the total, `SQL%ROWCOUNT` | `RETURNING merge_action()` (17) | n/a | `OUTPUT $action` |
+| See what happened per row | `RETURNING ... BULK COLLECT INTO` (23ai) gives the changed rows, not the action; before that only the total, `SQL%ROWCOUNT` | `RETURNING merge_action()` (17) | n/a | `OUTPUT $action` |
 | Keep going past bad rows | `LOG ERRORS INTO` | no (use `ON CONFLICT DO NOTHING` for keys only) | `INSERT IGNORE` (turns errors into warnings) | no |
 
 The SQL Server version of this lesson, with its own pitfalls, is
@@ -86,6 +86,7 @@ make check LESSON=oracle/merge
 - Updating every matched row even when nothing changed: more redo, more undo, triggers
   fire, "last updated" columns lie. Add a `WHERE` to the update branch.
 - Comparing nullable columns with `<>` in that `WHERE`: `NULL <> 5` is not true, so a
-  change from or to `NULL` is missed. Use `DECODE(a, b, 0, 1) = 1` or `NOT (a = b OR (a IS
-  NULL AND b IS NULL))`.
+  change from or to `NULL` is missed. Use `DECODE(a, b, 0, 1) = 1` (`DECODE` calls two `NULL`s
+  equal). Wrapping the test, as in `NOT (a = b OR (a IS NULL AND b IS NULL))`, does not help:
+  with one `NULL` side `a = b` is unknown, and `NOT` of unknown is unknown too.
 - Forgetting that the error log table keeps rows across runs: clear it or filter by tag.

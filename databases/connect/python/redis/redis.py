@@ -135,7 +135,7 @@ def from_hash(h: dict[str, str]) -> Book:
 
 def add_book(r: redis.Redis, book: Book) -> None:
     """Hash plus index entry, atomically. Raises DuplicateBook when the isbn exists."""
-    script = r.register_script(ADD_UNIQUE)  # EVALSHA, falls back to EVAL once if not cached
+    script = r.register_script(ADD_UNIQUE)  # EVALSHA; loads the script first if it is not cached
     h = to_hash(book)
     added = script(keys=[key("book", book.isbn), key("books", "by_year")],
                    args=[h["isbn"], h["title"], h["author"], h["year"], h["price"]])

@@ -14,7 +14,7 @@ line items of each order embedded in the order instead of a separate `order_item
 |---|---|
 | Data | built in the file: 10 customers, 10 products, 24 orders with 37 embedded line items, the same rows as [`../../sql/seed`](../../sql/seed) |
 | Database | `t_mongodb_crud` (dropped and rebuilt on every run) |
-| Tests | `tests/unit/test_mongodb_crud.py`, `tests/integration/test_mongodb_crud.py`, golden output `tests/regression/golden/mongodb-crud.txt` |
+| Tests | `tests/unit/test_mongodb_crud.py`, `tests/integration/test_mongodb_crud_integration.py`, golden output `tests/regression/golden/mongodb-crud.txt` |
 
 ## How it works
 
@@ -48,8 +48,9 @@ is either inclusion or exclusion; mixing them fails (code 31254), except for `_i
 
 **Sort, skip, limit.** `find().sort([("price", -1), ("_id", 1)]).skip(3).limit(3)` is page 2.
 Without the `_id` tie-breaker, documents with equal prices may swap between pages. `skip`
-still reads and discards the skipped documents, so deep pages get slower: page by "price
-less than the last one seen" instead.
+still reads and discards the skipped documents, so deep pages get slower: ask for the documents
+after the last one seen instead, `{"$or": [{"price": {"$lt": 80}}, {"price": 80, "_id": {"$gt": 9}}]}`.
+The second half matters: "price below 80" alone skips the other documents that cost 80.
 
 **Update.** `update_one` changes the first match, `update_many` every match. The result
 has `matched_count` and `modified_count`; writing a value that is already there matches

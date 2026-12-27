@@ -87,6 +87,16 @@ for (const [db, { lesson, open, empty, close }] of Object.entries(SETUP)) {
       if (db === 'oracle') await conn.rollback();
     });
 
+    test('titles hold 200 characters in any script', async () => {
+      // Oracle's VARCHAR2(200) means 200 bytes unless it says CHAR; SQL Server's VARCHAR would store ?
+      for (const [isbn, title] of [['9780000000001', 'é'.repeat(200)], ['9780000000002', '日本語の本'.repeat(40)]]) {
+        await lesson.addBook(conn, new Book({ isbn, title, author: 'Émile Zola', year: 2020, price: '10.50' }));
+        const [found] = await lesson.findByTitle(conn, title);
+        assert.deepEqual([found.isbn, found.title, found.author], [isbn, title, 'Émile Zola']);
+      }
+      if (db === 'oracle') await conn.rollback();
+    });
+
     test('a pool reuses sessions, refuses when full and recovers', async () => {
       const pool = db === 'sqlserver' ? await sqlserver.connect({ max: 2, acquireTimeoutMillis: 200 }) : await lesson.makePool(2);
       try {
@@ -151,6 +161,19 @@ describe('where the databases differ after an error', () => {
         'XACT_ABORT OFF: transaction still open, books visible inside it: 5',
         'XACT_ABORT ON: the server rolled back the whole transaction, books: 4',
         'after rollback: 4 books']);
+    } finally {
+      await pool.close();
+    }
+  });
+
+  test('sqlserver: a rollback by the server does not hide the error that caused it', { skip: skipUnless('sqlserver') }, async () => {
+    await sqlserver.reset();
+    const pool = await sqlserver.connect({ max: 1 });
+    try {
+      await sqlserver.addBooks(pool, BOOKS);
+      await pool.request().batch('SET XACT_ABORT ON'); // on the pool's only connection
+      await assert.rejects(sqlserver.addBooksAtomically(pool, [REFACTORING, BOOKS[0]]), (err) => sqlserver.isUniqueViolation(err));
+      assert.equal(await sqlserver.countBooks(pool), 4);
     } finally {
       await pool.close();
     }

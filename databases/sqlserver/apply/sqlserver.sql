@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/apply DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- APPLY runs a table expression once for every row of the table on its left, and that
 -- expression may use the left row's columns. A normal JOIN cannot do that: both sides of
@@ -15,6 +15,7 @@
 --    TOP and ORDER BY because it runs per customer. With an index on
 --    (customer_id, order_date) this is a seek per customer, often faster than
 --    ROW_NUMBER() over the whole table when there are few customers and many orders.
+--    (order_id, the tie-breaker, is the clustered key, so the index holds it already.)
 -- check: top_2_orders_cross
 SELECT c.customer_name, recent.order_id, recent.order_date
 FROM customers c
@@ -44,7 +45,8 @@ ORDER BY c.customer_name, recent.order_date DESC;
 --    row. An INLINE TVF (a single RETURN (SELECT ...)) is expanded into the query like a
 --    view with parameters, so the optimizer sees through it. A multi-statement TVF
 --    (RETURNS @t TABLE ... BEGIN ... END) is a black box with a fixed row estimate
---    (100 rows since 2014, 1 before; interleaved execution in 2017+ helps a little).
+--    (100 rows since 2014, 1 before; interleaved execution, 2017+, corrects the guess in
+--    a plain join, but not for a function that APPLY calls with a column of each row).
 GO
 CREATE OR ALTER FUNCTION dbo.customer_spend (@customer_id INT)
 RETURNS TABLE

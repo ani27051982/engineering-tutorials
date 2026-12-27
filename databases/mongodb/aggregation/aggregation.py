@@ -18,8 +18,9 @@ Gotchas worth remembering
     - $unwind drops documents whose array is empty or missing unless
       preserveNullAndEmptyArrays is true (the difference between an inner and outer join).
     - $avg of integers returns a double. Round with $round for stable output.
-    - $out replaces the target collection entirely; $merge upserts into it and can run
-      incrementally, so it is the one to use for summaries refreshed on a schedule.
+    - $out replaces the target collection entirely; $merge upserts into it, so it can refresh
+      only the months that changed. Each of them must be recomputed complete: "replace"
+      overwrites the stored month with what this run saw.
     - A pipeline stage's result document must stay under 16 MiB ($push into one big array
       can hit that); the whole pipeline may use more than 100 MB of RAM per stage only
       with allowDiskUse (default true since 6.0).

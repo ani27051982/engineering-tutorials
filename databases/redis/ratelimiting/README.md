@@ -57,7 +57,10 @@ believing it holds it. The safe release refuses to delete B's lock; a naive `DEL
 leaving B unprotected. Even with a safe release, A may already be writing to the shared
 resource. The fix is a **fencing token**: a number that only grows (`INCR`), handed out with
 each acquisition and sent with every write; the resource rejects a write whose token is older
-than one it has already seen.
+than one it has already seen. `acquire_fenced` does the `SET NX PX` and the `INCR` in one Lua
+script. As two calls they leave a gap: A can pause between them, and when it wakes up it gets a
+higher number than B, so the resource accepts the wrong one. The script uses two keys, so on a
+cluster both names need the same hash tag.
 
 ## Redlock, and why it is debated
 
@@ -115,5 +118,6 @@ application servers use one clock).
 - Reading a count and then writing in a second round trip without a script or `WATCH`.
 - Releasing a lock with `DEL` instead of compare-and-delete.
 - A lock without a TTL: one crashed holder blocks everyone forever.
+- Asking for the fencing token in a second call after the lock.
 - A lease shorter than the work it protects, with no renewal (`extend_lock`) and no fencing.
 - Returning fractional numbers from Lua as numbers instead of strings.

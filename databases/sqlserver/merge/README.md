@@ -54,7 +54,7 @@ INTO price_audit (action, product_id, old_price, new_price);   -- the semicolon 
 |---|---|---|---|---|
 | `MERGE` | yes | yes (15+) | no | yes |
 | Delete target rows missing from the source | `WHEN NOT MATCHED BY SOURCE` | `WHEN NOT MATCHED BY SOURCE` (17) | n/a | no (only `DELETE WHERE` on matched rows) |
-| Per-row result | `OUTPUT $action, inserted.*, deleted.*` | `RETURNING merge_action(), *` (17) | n/a | no |
+| Per-row result | `OUTPUT $action, inserted.*, deleted.*` | `RETURNING merge_action(), *` (17) | n/a | `RETURNING ... INTO` in PL/SQL (23ai), without the action |
 | Safe single-row upsert | `WITH (HOLDLOCK)` or `UPDATE` + `INSERT` under `SERIALIZABLE` | `INSERT ... ON CONFLICT DO UPDATE` (atomic) | `INSERT ... ON DUPLICATE KEY UPDATE` (atomic) | `MERGE` + retry on `ORA-00001` |
 | Statement terminator | required (error 10713) | optional | n/a | optional |
 

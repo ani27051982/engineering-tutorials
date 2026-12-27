@@ -39,6 +39,21 @@ def test_failed_transfer_changes_nothing(db):
     assert db.ledger.count_documents({}) == 0
 
 
+def test_transfer_to_a_missing_wallet_takes_no_money(db):
+    """An update that matches nothing is no error: unchecked, the debit commits and the credit is lost."""
+    assert lesson.transfer(db.client, db, 1, 99, 200) == "aborted: wallet 99 does not exist"
+    assert lesson.balances(db) == {1: 500, 2: 300, 3: 0}
+    assert db.ledger.count_documents({}) == 0
+
+
+@pytest.mark.parametrize("amount", [0, -50])
+def test_transfer_refuses_an_amount_that_is_not_positive(db, amount):
+    """-50 passes the balance check of any wallet and would pull money out of the target."""
+    with pytest.raises(ValueError):
+        lesson.transfer(db.client, db, 3, 1, amount)
+    assert lesson.balances(db) == {1: 500, 2: 300, 3: 0}
+
+
 def test_abort_rolls_back(db):
     inside = lesson.manual_abort(db.client, db)
     assert inside == {1: 400, 2: 300, 3: 100}

@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from conftest import DATABASES_DIR, sql_cases
+from conftest import sql_cases
 from sqlrun import run_lesson, split_script
 
 pytestmark = pytest.mark.integration
@@ -27,7 +27,7 @@ def test_lesson_runs(lesson, dialect):
 
 @pytest.mark.parametrize("lesson, dialect", [
     case for case in sql_cases()
-    if case.values[1] == "sqlserver" and case.values[0].parent == DATABASES_DIR / "sql"
+    if case.values[1] == "sqlserver"
 ])
 def test_expected_errors_leave_the_rest_of_the_batch_running(lesson, dialect):
     """The runner sends one statement at a time, but sqlcmd sends a whole GO batch. An error

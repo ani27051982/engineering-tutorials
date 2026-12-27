@@ -56,6 +56,9 @@ make -C connect/python test DBS=sqlserver
 ## Common mistakes
 
 - Not setting `tds_version`: some FreeTDS defaults negotiate an old protocol and lose types.
+- Leaving `encryption` out for a server on another computer: pymssql then sends rows as plain
+  text. Pass `encryption="require"` (FreeTDS does not check the certificate by default, so this
+  stops an eavesdropper, not an impostor).
 - Expecting `IDENTITY` values back after a rollback (they are not reused).
 - Assuming an error rolled the transaction back when `XACT_ABORT` is off.
 - `CREATE DATABASE` inside a transaction (it fails; use autocommit).

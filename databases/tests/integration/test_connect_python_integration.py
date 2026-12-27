@@ -12,6 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from psycopg_pool import PoolTimeout
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import DATABASES_DIR, load_lesson, require  # noqa: E402
@@ -116,6 +117,16 @@ def test_duplicate_isbn_raises_the_drivers_unique_violation(sql):
     assert lesson.is_unique_violation(info.value)
 
 
+@sql_params()
+def test_titles_hold_200_characters_in_any_script(sql):
+    """Oracle's VARCHAR2(200) means 200 bytes unless it says CHAR; SQL Server's VARCHAR would store ?."""
+    lesson, conn = sql
+    for isbn, title in [("9780000000001", "é" * 200), ("9780000000002", "日本語の本" * 40)]:
+        lesson.add_book(conn, lesson.Book(isbn, title, "Émile Zola", 2020, Decimal("10.50")))
+        (found,) = lesson.find_by_title(conn, title)
+        assert (found.isbn, found.title, found.author) == (isbn, title, "Émile Zola")
+
+
 @pytest.mark.parametrize("db", SQL_DBS)
 def test_pool_reuses_sessions_times_out_when_full_and_recovers(db):
     require(db)
@@ -169,6 +180,27 @@ def test_postgresql_refuses_every_statement_after_an_error_until_rollback(sql):
     lines = lesson.aborted_transaction_gotcha(conn)
     assert lines == ["insert failed: UniqueViolation", "next SELECT failed: InFailedSqlTransaction",
                      "after rollback: 4 books"]
+
+
+@pytest.mark.parametrize("sql", ["postgresql"], indirect=True)
+def test_postgresql_batch_inside_an_open_transaction_is_only_a_savepoint(sql):
+    """A SELECT has opened a transaction, so the end of the block does not commit."""
+    lesson, conn = sql
+    lesson.count_books(conn)
+    lesson.add_books_atomically(conn, lesson.BOOKS)
+    with lesson.connect() as other:
+        assert lesson.count_books(other) == 0
+        other.rollback()
+        conn.commit()
+        assert lesson.count_books(other) == len(lesson.BOOKS)
+
+
+def test_postgresql_pool_fails_at_startup_on_a_wrong_password(monkeypatch):
+    require("postgresql")
+    lesson = LESSONS["postgresql"]
+    monkeypatch.setenv("PG_PASSWORD", "wrong")
+    with pytest.raises(PoolTimeout):
+        lesson.make_pool(startup_timeout=1.0)
 
 
 @pytest.mark.parametrize("sql", ["mysql", "oracle"], indirect=True)

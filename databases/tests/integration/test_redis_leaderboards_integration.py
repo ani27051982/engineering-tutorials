@@ -41,6 +41,11 @@ def test_top_is_descending(r, board):
     assert lesson.top(r, board, 3) == [("d", 30.0), ("b", 30.0), ("c", 20.0)]
 
 
+def test_top_zero_is_empty_not_everybody(r, board):
+    """ZRANGE 0 -1 means the whole board, so n = 0 must not reach the server."""
+    assert lesson.top(r, board, 0) == []
+
+
 def test_rank_is_one_based(r, board):
     assert lesson.rank_of(r, board, "d") == 1
     assert lesson.rank_of(r, board, "e") == 5

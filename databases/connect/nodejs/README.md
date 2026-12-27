@@ -100,6 +100,12 @@ its namespace.
 - `pool.query('BEGIN')` and then more `pool.query` calls: each may run on a different connection.
 - Forgetting `client.release()` (pg) or `conn.release()` (mysql2) in `finally`: the pool runs dry.
 - Template strings for SQL or for a MongoDB filter built from request JSON.
+- `trustServerCertificate: true` (mssql) for a server that is not on your own computer: the
+  connection is encrypted, but anyone in between can pose as the server.
+- A `rollback()` in `catch` that fails itself and replaces the first error (mssql after `XACT_ABORT`
+  or a deadlock, any driver after a lost connection): report the first one.
+- An empty `client.on('error')` handler with node-redis: it retries for ever, so a wrong address
+  looks like a program that hangs. Log the error.
 - Treating pg's `NUMERIC` strings or tedious's `DECIMAL` floats as exact numbers.
 - `multipleStatements: true` in mysql2: it makes stacked-query injection possible (the lesson leaves it off).
 - No `pool.on('error')` handler with pg: an idle connection dropped by the server crashes the process.

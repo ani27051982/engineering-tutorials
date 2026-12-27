@@ -25,14 +25,17 @@ How to run
 
 Gotchas worth remembering
     - INCR then EXPIRE as two separate calls: if the client dies in between, the counter never
-      expires and the user is blocked forever. Send both in one MULTI, or use EXPIRE NX.
+      expires. With one key per window it stays in memory forever; with one key per user the
+      user is blocked forever. Send both in one MULTI.
     - Check-then-act ("count, and if below the limit add") is a race unless it runs as one
       atomic unit on the server: a Lua script or a WATCH transaction.
     - Lua numbers become Redis integers on the way out: ``return 2.5`` arrives as 2. Return
       fractional values as strings.
     - A lock with a TTL is a lease, not a mutex: if the holder pauses longer than the TTL
       (GC, swap, a slow network) the lock expires and a second client gets it while the first
-      still thinks it holds it. Only a fencing token checked by the resource closes that gap.
+      still thinks it holds it. Only a fencing token checked by the resource closes that gap,
+      and only if it is handed out together with the lock: a paused holder that asks for its
+      number later would get a higher one than the new holder.
 """
 
 from __future__ import annotations
@@ -147,6 +150,14 @@ end
 return 0
 """
 
+ACQUIRE_FENCED_LUA = """
+-- KEYS[1] = lock, KEYS[2] = fence counter (it never expires), ARGV = token, ttl_ms
+if redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', ARGV[2]) then
+  return redis.call('INCR', KEYS[2])
+end
+return false   -- arrives as nil: the lock is taken
+"""
+
 EXTEND_LUA = """
 if redis.call('GET', KEYS[1]) == ARGV[1] then
   return redis.call('PEXPIRE', KEYS[1], ARGV[2])
@@ -176,9 +187,12 @@ def naive_release(r: redis.Redis, name: str) -> int:
     return r.delete(key("lock", name))
 
 
-def fencing_token(r: redis.Redis, name: str) -> int:
-    """A number that only grows: the protected resource rejects writes with an older one."""
-    return r.incr(key("fence", name))
+def acquire_fenced(r: redis.Redis, name: str, ttl_ms: int, token: str) -> int | None:
+    """Take the lock and a fencing token in one step; None if the lock is taken.
+
+    The number only grows, so the protected resource can reject writes with an older one.
+    """
+    return r.eval(ACQUIRE_FENCED_LUA, 2, key("lock", name), key("fence", name), token, ttl_ms)
 
 
 def demo(r: redis.Redis, out) -> None:
@@ -219,13 +233,13 @@ def demo(r: redis.Redis, out) -> None:
     p("A releases:", release_lock(r, "report", "token-A"), "| releasing twice:", release_lock(r, "report", "token-A"))
 
     p("\n== Lock expiry gotcha ==")
-    acquire_lock(r, "job", 50, token="token-A")
+    first = acquire_fenced(r, "job", 50, token="token-A")
     time.sleep(0.15)  # A is paused (GC, swap, network) longer than its 50 ms lease
-    p("lease expired, B acquires:", acquire_lock(r, "job", 10_000, token="token-B") is not None)
+    second = acquire_fenced(r, "job", 10_000, token="token-B")
+    p("lease expired, B acquires:", second is not None)
     p("A wakes up; safe release refuses (not A's any more):", release_lock(r, "job", "token-A"))
     p("A naive DEL would delete B's lock, keys deleted:", naive_release(r, "job"))
     p("lock key exists after the naive DEL:", r.exists(key("lock", "job")), "(B is now unprotected)")
-    first, second = fencing_token(r, "job"), fencing_token(r, "job")
     p("fencing tokens for A then B:", first, second, "-> storage rejects A's late write with", first)
 
 

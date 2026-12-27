@@ -2,7 +2,7 @@
 -- Author: Animesh Kumar Dubey
 --
 -- Run it: make run LESSON=sqlserver/indexes DB=sqlserver   (from databases/)
--- By hand: sqlcmd -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
+-- By hand: sqlcmd -I -d db -i ../../sql/seed/sqlserver.sql,sqlserver.sql
 --
 -- In SQL Server a table is either a HEAP (rows in no particular order, found by a
 -- physical row id) or a CLUSTERED index (the rows themselves stored in a B-tree in key
@@ -40,7 +40,7 @@ SELECT index_id, name, type_desc, is_primary_key FROM sys.indexes WHERE object_i
 --    match needs a KEY LOOKUP into the clustered index (a RID LOOKUP on a heap). With
 --    many matches the lookups cost more than a scan and the optimizer ignores the index:
 --    for these 100 rows scattered over the whole table it prefers a clustered index scan.
---    The INDEX hint forces the seek + lookups so that section 5 can count them.
+--    The INDEX hint forces the seek + lookups so that section 5 can show them.
 CREATE NONCLUSTERED INDEX ix_sales_customer ON sales_rowstore (customer_id);
 
 -- check: lookup_query
@@ -103,7 +103,8 @@ SELECT contact_id, email FROM contacts ORDER BY contact_id;
 
 -- 5. Index usage. sys.dm_db_index_usage_stats counts seeks, scans, lookups and updates
 --    per index since the last restart (it is reset then, so judge "unused" only after a
---    full business cycle). Note the user_lookups on the clustered index from section 2.
+--    full business cycle). Each counter goes up once per execution, not per row: the 100
+--    key lookups of section 2 show as one user_lookup on the clustered index.
 -- show: index_usage
 SELECT i.name, s.user_seeks, s.user_scans, s.user_lookups, s.user_updates
 FROM sys.dm_db_index_usage_stats s
@@ -113,7 +114,7 @@ ORDER BY i.name;
 
 -- 6. Fragmentation. A clustered key that arrives in random order (NEWID()) splits pages
 --    all over the index: the logical order of pages no longer matches their physical
---    order and pages are half empty. An ever-increasing key (IDENTITY, a sequence, a
+--    order and pages are about a third empty. An ever-increasing key (IDENTITY, a sequence, a
 --    date) only appends at the end.
 CREATE TABLE guid_keys (id UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY CLUSTERED, filler CHAR(200) NOT NULL);
 CREATE TABLE identity_keys (id INT IDENTITY PRIMARY KEY CLUSTERED, filler CHAR(200) NOT NULL);

@@ -263,7 +263,7 @@ def demo(r: redis.Redis, out) -> None:
     for k2 in (key("config", "mode"), u, q, a, z, s, hll):
         p(f"TYPE {k2.removeprefix(PREFIX)}:", r.type(k2))  # HyperLogLog is a string underneath
     p("OBJECT ENCODING of the small hash:", r.object("encoding", u),
-      "(listpack: compact until 128 fields; 'ex' because a field had a TTL)")
+      "(listpack: compact until 512 fields; 'ex' because a field had a TTL)")
     r.set(key("temp"), "x", ex=100)
     p("TTL no expiry -> -1:", r.ttl(u), "| missing key -> -2:", r.ttl(key("nope")),
       "| with EX 100 in (0, 100]:", 0 < r.ttl(key("temp")) <= 100)

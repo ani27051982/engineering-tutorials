@@ -174,7 +174,7 @@ END;
 SELECT msg FROM lesson_log WHERE topic = 'forall' ORDER BY seq;
 
 -- 5. FORALL ... SAVE EXCEPTIONS. Without it, the first failing row stops the FORALL (rows
---    already done stay done, inside the transaction). With it, every row is tried, and
+--    already done stay done, inside the transaction, if the exception is handled). With it, every row is tried, and
 --    at the end Oracle raises ORA-24381 once. SQL%BULK_EXCEPTIONS lists each failure:
 --    ERROR_INDEX is the position in the collection, ERROR_CODE the positive ORA- number.
 CREATE TABLE sensor_limits (

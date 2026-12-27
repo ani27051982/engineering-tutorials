@@ -13,15 +13,17 @@
 
 CREATE TABLE lesson_log (
     seq   NUMBER GENERATED ALWAYS AS IDENTITY,
-    topic VARCHAR2(30)  NOT NULL,
-    msg   VARCHAR2(200) NOT NULL
+    topic VARCHAR2(30)       NOT NULL,
+    msg   VARCHAR2(200 CHAR) NOT NULL        -- CHAR: 200 characters, not 200 bytes
 );
 
 -- A tiny procedure so the blocks below stay short. A stored procedure is just a named
--- block; CREATE OR REPLACE keeps grants on it when you change the code.
+-- block; CREATE OR REPLACE keeps grants on it when you change the code. It cuts the message
+-- to the column's 200 characters: an exception handler that logs a long SQLERRM must not
+-- fail itself, or the error it was called for is lost.
 CREATE OR REPLACE PROCEDURE log_it(p_topic IN VARCHAR2, p_msg IN VARCHAR2) IS
 BEGIN
-    INSERT INTO lesson_log (topic, msg) VALUES (p_topic, p_msg);
+    INSERT INTO lesson_log (topic, msg) VALUES (p_topic, SUBSTR(p_msg, 1, 200));
 END log_it;
 /
 
@@ -186,6 +188,18 @@ END;
 
 -- check: predefined_exceptions
 SELECT msg FROM lesson_log WHERE topic = 'exceptions' ORDER BY seq;
+
+-- An error message can be much longer than the log column (and é takes two bytes).
+BEGIN
+    RAISE_APPLICATION_ERROR(-20003, RPAD('é', 300, 'é'));
+EXCEPTION
+    WHEN OTHERS THEN
+        log_it('long_error', SQLERRM);
+END;
+/
+
+-- check: long_error_is_cut
+SELECT LENGTH(msg) AS stored_characters FROM lesson_log WHERE topic = 'long_error';
 
 -- 7. Your own errors. A user-defined EXCEPTION is raised with RAISE and has SQLCODE 1
 --    ("User-Defined Exception"). RAISE_APPLICATION_ERROR(-20000 .. -20999, text) raises

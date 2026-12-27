@@ -36,18 +36,22 @@ order and the cache in the other, leaving a stale value until the TTL.
 | Pattern | Write path | Read after write | Risk |
 |---|---|---|---|
 | Cache-aside + delete | DB, then `DEL` | one miss, then fresh | a short window where a slow reader can re-cache old data (keep TTLs) |
-| Write-through | DB, then `SET` cache | always a hit | every write pays for the cache, caches data nobody reads |
+| Write-through | DB, then `SET` cache | always a hit | every write pays for the cache, caches data nobody reads; two writers of one row at once can leave the older value in the cache until the TTL |
 | Write-behind | `SET` cache + queue, DB later in a batch | always a hit | writes live only in Redis until flushed: losing Redis without AOF loses them |
 
 The demo's write-behind puts the cache write and the queue entry in one `MULTI/EXEC` and a
-flusher drains the list with `LPOP key count`. Three writes to the same row become three
+flusher reads a batch with `LRANGE`, saves it and only then removes it with `LTRIM`. With `LPOP
+key count` a flusher that crashes after the pop loses the whole batch. Saving first means a
+batch can be saved twice after a crash, which is harmless here because each entry holds the full
+row, and it needs a single flusher. Three writes to the same row become three
 database writes here; a real flusher would also coalesce them.
 
 **Stampede (dog-piling).** When a hot key expires, every concurrent request misses and all of
 them run the expensive query. The demo starts 20 threads on a cold key: without protection
 the database is asked 20 times. With a lock (`SET key:lock token NX PX 5000`) one thread
-rebuilds while the others poll for the value, and the database is asked once. The lock is
-released with a compare-and-delete Lua script so a slow rebuild cannot delete someone else's
+rebuilds while the others poll for the value, and the database is asked once. The winner looks in
+the cache once more before it loads: it may have missed just before the previous rebuild ended.
+The lock is released with a compare-and-delete Lua script so a slow rebuild cannot delete someone else's
 lock (see [`../ratelimiting`](../ratelimiting)).
 
 The alternative that avoids waiting is **probabilistic early refresh** ("XFetch", Vattani,
@@ -107,4 +111,5 @@ DBS=redis python3 -m pytest -q tests -k redis_caching
 - Keys without a TTL in a cache: the dataset grows until `noeviction` starts failing writes.
 - A stampede lock without a TTL, or released with a plain `DEL`: a crashed or slow rebuilder
   blocks everyone, or deletes the next owner's lock.
+- Popping write-behind entries before they are in the database: a crash in between loses them.
 - Treating write-behind as durable: until the flush, the data exists only in Redis.

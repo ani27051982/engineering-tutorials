@@ -76,6 +76,53 @@ def test_stampede_lock_loads_once(r):
     assert r.exists(lesson.key("product", 1, "lock")) == 0
 
 
+def test_flusher_crash_loses_no_write(r):
+    """The queue entry may go only after its row is in the database: a pop first loses the batch."""
+    class FailingDatabase(lesson.SlowDatabase):
+        def save(self, row_id, value):
+            if row_id == 2 and not self.writes > 5:
+                self.writes += 5
+                raise ConnectionError("database down")
+            super().save(row_id, value)
+
+    db = FailingDatabase({})
+    for row_id in (1, 2, 3):
+        lesson.write_behind(r, row_id, {"v": row_id})
+    with pytest.raises(ConnectionError):
+        lesson.flush_write_behind(r, db)
+    lesson.flush_write_behind(r, db)  # the next run
+    assert db.rows == {1: {"v": 1}, 2: {"v": 2}, 3: {"v": 3}}
+
+
+def test_locked_read_understands_and_writes_the_not_found_sentinel(r):
+    db = lesson.SlowDatabase({})
+    assert lesson.cache_aside_get(r, db, 404) == (None, "miss")
+    assert lesson.get_with_lock(r, db, 404) is None  # cached by the other reader: no second load
+    assert db.loads == 1
+    assert lesson.get_with_lock(r, db, 405, miss_ttl=5) is None
+    assert 0 < r.ttl(lesson.key("product", 405)) <= 5
+
+
+def test_lock_winner_looks_in_the_cache_again(r):
+    """A reader that missed just before the rebuild ended gets the free lock: it must not load again."""
+    class LateReader:
+        """The same client, but its first GET is answered from before the rebuild."""
+        def __init__(self):
+            self.first = True
+
+        def __getattr__(self, name):
+            return getattr(r, name)
+
+        def get(self, k):
+            first, self.first = self.first, False
+            return None if first else r.get(k)
+
+    db = lesson.SlowDatabase({1: {"v": 1}})
+    lesson.get_with_lock(r, db, 1)
+    assert lesson.get_with_lock(LateReader(), db, 1) == {"v": 1}
+    assert db.loads == 1
+
+
 def test_stampede_without_lock_loads_many_times(r):
     db = lesson.SlowDatabase({1: {"v": 1}}, delay=0.15)
     assert lesson.stampede(r, db, 1, 10, use_lock=False) == 10
