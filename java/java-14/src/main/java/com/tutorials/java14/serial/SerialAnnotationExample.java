@@ -11,6 +11,7 @@ import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.io.UncheckedIOException;
+import java.util.Locale;
 
 /**
  * The {@code java.io.Serial} annotation (new in Java 14).
@@ -94,7 +95,7 @@ public final class SerialAnnotationExample {
 
         @Override
         public String toString() {
-            return cents / 100 + "." + String.format("%02d", cents % 100) + " " + currency;
+            return cents / 100 + "." + String.format(Locale.ROOT, "%02d", cents % 100) + " " + currency;
         }
     }
 

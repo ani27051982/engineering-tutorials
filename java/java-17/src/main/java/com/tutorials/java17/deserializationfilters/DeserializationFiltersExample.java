@@ -34,8 +34,9 @@ import java.util.List;
  *       {@code rejectFilter(predicate, otherStatus)}, {@code merge(filter, another)} and
  *       {@code rejectUndecidedClass(filter)}.</li>
  * </ul>
- * The factory can be set only once per JVM, so this lesson shows the factory's logic in-process
- * and installs a real factory only in a child JVM ({@link FilterFactoryMain}, run by the tests).
+ * The factory can be set only once per JVM, before the first stream is created, so this lesson
+ * shows the factory's logic in-process and installs a real factory only in a child JVM
+ * ({@link FilterFactoryMain}, run by the tests).
  *
  * @author Animesh Kumar Dubey
  */
@@ -95,17 +96,19 @@ public final class DeserializationFiltersExample {
     }
 
     /**
-     * The factory function that a JVM-wide filter factory would use: combine the stream's own
-     * filter (if any) with our allow-list, and reject anything both leave undecided.
+     * The factory function that a JVM-wide filter factory would use: combine our allow-list with the
+     * filter in force so far and the newly requested one (if any), and reject any class that all of
+     * them leave undecided. Dropping {@code current} here would silently lose earlier limits.
      *
      * @param current   the filter currently chosen for the stream (may be null)
      * @param requested the filter the code asked for (may be null)
      * @return the effective filter
      */
     public static ObjectInputFilter combine(ObjectInputFilter current, ObjectInputFilter requested) {
-        ObjectInputFilter base = requested != null ? requested : current;
         // merge: REJECTED if either rejects, ALLOWED if either allows (and none rejects), else UNDECIDED.
-        ObjectInputFilter merged = base == null ? allowListFilter() : ObjectInputFilter.merge(allowListFilter(), base);
+        // A null second argument is fine: merge then returns the first filter alone.
+        ObjectInputFilter merged = ObjectInputFilter.merge(
+                ObjectInputFilter.merge(allowListFilter(), requested), current);
         // rejectUndecidedClass: a CLASS that nobody decided about is rejected instead of let through.
         return ObjectInputFilter.rejectUndecidedClass(merged);
     }

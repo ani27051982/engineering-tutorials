@@ -18,7 +18,7 @@ import java.util.List;
  *
  * <p>No Java API changed. A program can see the mode through its garbage-collector MXBeans:
  * generational ZGC registers {@code "ZGC Minor Cycles"}/{@code "ZGC Major Cycles"} (and pauses);
- * the old mode registered {@code "ZGC Cycles"}/{@code "ZGC Pauses"}. {@code GcModeIntegrationTest}
+ * the old mode registered {@code "ZGC Cycles"}/{@code "ZGC Pauses"}. {@code JvmOptionsIntegrationTest}
  * starts child JVMs and runs {@code main("--probe")} to check it for real.
  *
  * @author Animesh Kumar Dubey

@@ -46,12 +46,13 @@ class SwitchExpressionsExampleTest {
         assertThrows(IllegalArgumentException.class, () -> SwitchExpressionsExample.fareInCents(Ticket.SLEEPER, -1));
     }
 
-    /** Colon groups: PATCH falls through into PUT's group; unknown verbs hit default. */
+    /** Colon groups: PATCH falls through into POST's group; unknown verbs hit default. */
     @Test
     void verbKinds() {
         assertEquals("safe", SwitchExpressionsExample.httpVerbKind("HEAD"));
-        assertEquals("idempotent-ish", SwitchExpressionsExample.httpVerbKind("PATCH"));
-        assertEquals("unsafe", SwitchExpressionsExample.httpVerbKind("POST"));
+        assertEquals("idempotent", SwitchExpressionsExample.httpVerbKind("PUT"));
+        assertEquals("not idempotent", SwitchExpressionsExample.httpVerbKind("PATCH"), "RFC 5789: a retry may apply it twice");
+        assertEquals("not idempotent", SwitchExpressionsExample.httpVerbKind("POST"));
         assertEquals("unknown", SwitchExpressionsExample.httpVerbKind("get"), "string cases are case sensitive");
     }
 

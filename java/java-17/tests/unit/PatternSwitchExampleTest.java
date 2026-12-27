@@ -87,4 +87,10 @@ class PatternSwitchExampleTest {
         assertEquals(List.of("S:0", "N:7", "O:Boolean"), PatternSwitchExample.summarize("", 7.9f, true));
         assertEquals(List.of(), PatternSwitchExample.summarize());
     }
+
+    /** In Java 17 a total pattern (Object o) matches null as well, so its body must be ready for null. */
+    @Test
+    void totalPatternAlsoReceivesNull() {
+        assertEquals(List.of("O:null", "S:2"), PatternSwitchExample.summarize(null, "ab"));
+    }
 }

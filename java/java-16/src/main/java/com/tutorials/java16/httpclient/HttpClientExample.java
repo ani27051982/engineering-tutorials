@@ -1,5 +1,6 @@
 package com.tutorials.java16.httpclient;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.net.URI;
@@ -8,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,9 @@ import java.util.function.BiPredicate;
  */
 public final class HttpClientExample {
 
+    /** Longest wait for the response headers of one request. */
+    private static final Duration TIMEOUT = Duration.ofSeconds(10);
+
     private HttpClientExample() {
     }
 
@@ -47,6 +52,8 @@ public final class HttpClientExample {
                 .header("Authorization", "Bearer secret-token")
                 .header("X-Trace", "abc-123")
                 .header("Content-Type", "text/plain")
+                // Without a timeout send() waits for ever when the server never answers.
+                .timeout(TIMEOUT)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
     }
@@ -91,7 +98,7 @@ public final class HttpClientExample {
      */
     public static String post(HttpClient client, URI uri, HttpRequest.BodyPublisher body)
             throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(uri).POST(body).build();
+        HttpRequest request = HttpRequest.newBuilder(uri).timeout(TIMEOUT).POST(body).build();
         return client.send(request, HttpResponse.BodyHandlers.ofString()).body();
     }
 
@@ -131,11 +138,14 @@ public final class HttpClientExample {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        StringBuilder sb = new StringBuilder();
+        // Join the bytes first and decode once: a multi-byte character may be split between buffers.
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         for (ByteBuffer b : buffers) {
-            sb.append(StandardCharsets.UTF_8.decode(b));
+            byte[] chunk = new byte[b.remaining()];
+            b.get(chunk);
+            bytes.write(chunk, 0, chunk.length);
         }
-        return sb.toString();
+        return bytes.toString(StandardCharsets.UTF_8);
     }
 
     /**

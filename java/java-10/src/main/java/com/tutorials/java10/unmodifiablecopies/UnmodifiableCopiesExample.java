@@ -26,8 +26,9 @@ import java.util.stream.Collectors;
  * <p>The copies behave like Java 9's {@code List.of}: immutable, no nulls allowed (a null
  * element throws {@link NullPointerException}), and {@code copyOf} of a collection that is
  * already an immutable {@code List.of}/{@code copyOf} result may return the same instance
- * (no copy needed). {@code Set.copyOf} and {@code Map.copyOf} silently drop duplicates
- * (unlike {@code Set.of}, which throws), because the source is already a valid collection.
+ * (no copy needed). {@code Set.copyOf} silently drops duplicates (unlike
+ * {@code Set.of}, which throws). A map has no duplicate keys to drop, so {@code Map.copyOf} throws
+ * {@link IllegalArgumentException} if it meets two equal ones (from an {@code IdentityHashMap}, say).
  * {@code Collectors.toUnmodifiableMap} throws on duplicate keys unless you pass a merge function.
  *
  * @author Animesh Kumar Dubey
@@ -94,7 +95,7 @@ public final class UnmodifiableCopiesExample {
     }
 
     /**
-     * Set.copyOf and Map.copyOf de-duplicate quietly; the result is printed sorted because their
+     * Set.copyOf de-duplicates quietly; Map.copyOf copies the entries. The result is printed sorted because their
      * iteration order is unspecified.
      *
      * @return the sorted contents of both copies

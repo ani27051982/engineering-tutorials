@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for platform-level Java 9 features that still have an API: the JShell API
- * (JEP 222), UTF-8 property bundles (JEP 226), SHA-3 and DRBG (JEPs 202, 273), PKCS12 as the
+ * (JEP 222), UTF-8 property bundles (JEP 226), SHA-3 and DRBG (JEPs 287, 273), PKCS12 as the
  * default keystore (JEP 229), serialization filters (JEP 290) and the invisible compact
  * strings / indified string concatenation (JEPs 254, 280).
  *

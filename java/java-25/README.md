@@ -144,8 +144,9 @@ is bound for the duration of one call (`ScopedValue.where(KEY, v).run(...)` / `.
 method in that call can `KEY.get()` it, and the binding disappears when the call returns, even on
 exceptions. Child threads forked by a structured-concurrency scope inherit the bindings.
 
-**The problem it solves.** `ThreadLocal`s are mutable, live until someone remembers `remove()`,
-and are copied into every child thread; with millions of virtual threads that is a leak and a cost.
+**The problem it solves.** `ThreadLocal`s are mutable and live until someone remembers `remove()`,
+and an `InheritableThreadLocal` copies its values into every child thread; with millions of virtual
+threads that is a leak and a cost.
 
 ```java
 static final ScopedValue<String> CURRENT_USER = ScopedValue.newInstance();
@@ -160,8 +161,9 @@ String auditLine() { return "user=" + CURRENT_USER.orElse("anonymous"); }
 that you cannot add parameters to.
 
 **Common mistakes.** Calling `get()` outside a binding (`NoSuchElementException`; use `isBound()`
-or `orElse`). Expecting a plain `new Thread(...)` to see the binding: it does not. The preview
-methods `callWhere` / `runWhere` are gone in Java 25 (`scopedValueApiHasNoCallWhereOrRunWhere`).
+or `orElse`). Expecting a plain `new Thread(...)` to see the binding: it does not. The methods
+`callWhere` / `runWhere` of the older previews are gone since Java 24
+(`scopedValueApiHasNoCallWhereOrRunWhere`).
 
 ## Key Derivation Function API (JEP 510)
 
@@ -249,8 +251,10 @@ java -XX:AOTCache=app.aot -cp app.jar com.example.App         # production run
 `AotCacheExample` builds these command lines; `JvmLaunchIntegrationTest` really packs a JAR, trains
 a cache and runs with `-XX:AOTMode=on` (which fails if the cache cannot be used).
 
-**Common mistakes.** The class path must contain JAR files only and be identical in training and
-production; otherwise the cache is silently ignored (unless you add `-XX:AOTMode=on`).
+**Common mistakes.** The class path must contain JAR files only: with a directory of classes on it the
+training run stops with "Cannot have non-empty directory in paths" and writes no cache. Production
+must use the same class path (it may only add entries at the end); otherwise the JVM prints a warning
+and starts without the cache, or refuses to start if you add `-XX:AOTMode=on`.
 
 ## Small API additions
 
@@ -262,8 +266,9 @@ production; otherwise the cache is silently ignored (unless you add `-XX:AOTMode
 * **`Deflater` / `Inflater` are `AutoCloseable`**: use try-with-resources so native memory is
   freed; using one after `close()` throws `IllegalStateException`.
 * **`ForkJoinPool` implements `ScheduledExecutorService`**, plus `submitWithTimeout(task, timeout,
-  unit, timeoutAction)`. Completing a task from the timeout action does not stop code already
-  running inside it, so the example shuts the pool down with `shutdownNow()`.
+  unit, timeoutAction)`. With no timeout action the task is cancelled; with one, the action runs (it
+  can complete the task with a fallback value) and then the running code is interrupted. Code that
+  ignores interruption keeps its worker busy.
 * **`HttpResponse.BodyHandlers.limiting(handler, maxBytes)`** rejects oversized bodies with an
   `IOException`; **`HttpResponse.connectionLabel()`** tells which connection served a response.
 * **SHAKE128-256 and SHAKE256-512** are available as fixed-length `MessageDigest` algorithms.

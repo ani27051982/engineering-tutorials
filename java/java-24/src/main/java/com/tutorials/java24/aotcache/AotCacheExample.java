@@ -26,7 +26,7 @@ import java.util.stream.IntStream;
  * </pre>
  * Java 25 (JEP 514) merges steps 1 and 2 into {@code -XX:AOTCacheOutput=app.aot}.
  * {@code -XX:AOTMode=on} in step 3 makes the JVM fail if the cache cannot be used, instead of
- * silently starting without it; good for tests.
+ * starting without it; good for tests.
  *
  * @author Animesh Kumar Dubey
  */

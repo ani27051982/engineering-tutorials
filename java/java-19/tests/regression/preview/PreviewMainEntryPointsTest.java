@@ -2,6 +2,7 @@ package regression.preview;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.tutorials.java19.incubator.structuredconcurrency.StructuredConcurrency;
 import com.tutorials.java19.preview.foreign.ForeignMemory;
 import com.tutorials.java19.preview.patternswitch.ExpressionEvaluator;
 import com.tutorials.java19.preview.recordpatterns.RecordPatterns;
@@ -68,5 +69,10 @@ class PreviewMainEntryPointsTest {
     @Test
     void virtualThreadsMainPrintsItsWalkthrough() throws Exception {
         Golden.assertMatches("preview-virtualthreads", console(VirtualThreads::main));
+    }
+
+    @Test
+    void structuredConcurrencyMainPrintsItsWalkthrough() throws Exception {
+        Golden.assertMatches("incubator-structuredconcurrency", console(StructuredConcurrency::main));
     }
 }

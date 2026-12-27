@@ -81,10 +81,10 @@ class OrderReportIntegrationTest {
     static String receipt(Order order) {
         StringBuilder lines = new StringBuilder();
         for (Line line : order.lines()) {
-            lines.append("%-6s %2d x %6s%n".formatted(line.item(), line.quantity(), money(line.unitCents())));
+            lines.append("%-6s %2s x %6s%n".formatted(line.item(), line.quantity(), money(line.unitCents())));
         }
         return """
-            ORDER #%d
+            ORDER #%s
             %s------------------------
             TOTAL %s
             %s

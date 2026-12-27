@@ -53,7 +53,7 @@ class ReportBundleIntegrationTest {
         // The last line "    " plays the role of a text block's closing delimiter: a blank last
         // line takes part in finding the common indentation (a bare "\n" at the end would count
         // as a line with zero indentation, and nothing would be stripped).
-        String template = "    Report for %s (%s)\n      items: %d\n    end\n    ";
+        String template = "    Report for %s (%s)\n      items: %s\n    end\n    ";
         String report = TextBlockStringMethodsExample.stripIndent(
                 TextBlockStringMethodsExample.formatted(template, day, ReiwaEraExample.format(day), 2));
         // Binary header: 4 bytes magic, 2 bytes version, then the item count.

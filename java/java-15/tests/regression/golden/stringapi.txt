@@ -13,7 +13,7 @@ unescape("tab\\there") contains a real tab: true
 unescape("\\101\\102") = AB (octal escapes)
 unescape("line\\nbreak") has 2 lines
 unescape("bad \\q escape") -> IllegalArgumentException
-isBlankInput(new StringBuilder())       = true
-isBlankInput(new StringBuilder("x"))    = false
-isBlankInput(CharBuffer.allocate(0))    = true
-isBlankInput(CharBuffer at its limit)   = true
+isEmptyInput(new StringBuilder())       = true
+isEmptyInput(new StringBuilder("x"))    = false
+isEmptyInput(CharBuffer.allocate(0))    = true
+isEmptyInput(CharBuffer at its limit)   = true

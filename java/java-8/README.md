@@ -45,7 +45,7 @@ methods and the Stream API changed how everyday Java is written, and `java.time`
 | PermGen removed, Metaspace added | JEP 122 | JVM / tooling | `jvm` | `NashornAndJvmTest`, `JvmFlagsIntegrationTest` |
 | Compact profiles, `jdeps`, JavaFX launcher, HashMap tree bins, DocLint, JDBC 4.2 | JEPs 161, 153, 180, 172, 170 | JVM / tooling, no code | README only | none |
 
-Test counts (JDK 8, `make test`): unit 113, integration 12, regression 48.
+Test counts (JDK 8, `make test`): unit 113, integration 12, regression 77.
 
 ---
 
@@ -116,7 +116,7 @@ interface Shape { double area(); default String describe() { return "area " + ar
 
 Conflict rules: (1) a superclass method beats any default, (2) the more specific interface wins,
 (3) otherwise override and pick with `English.super.hello()`. **Mistake:** using defaults to add
-state-like behaviour; interfaces still have no fields.
+state-like behaviour; interfaces still have no instance fields.
 
 ## Stream API (JEP 107)
 
@@ -215,7 +215,9 @@ index.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
 counts.merge(word, 1, Integer::sum);
 ```
 
-**Mistakes:** a remapping function that returns `null` *removes* the entry; `removeIf` on
+**Mistakes:** a remapping function that returns `null` *removes* the entry; `merge` on an absent key
+stores the given value without calling the function (so "take one from stock" written with `merge`
+alone puts 1 in stock); `removeIf` on
 `Arrays.asList` throws `UnsupportedOperationException`.
 
 ## String.join and StringJoiner
@@ -298,7 +300,9 @@ default for `Files.lines`/`newBufferedReader`/`readAllLines` without a charset.
 ## BCP 47 locale matching (JEP 128)
 
 `Locale.LanguageRange.parse("fr-CH,fr;q=0.9,en;q=0.8")`, then `Locale.filter` (all matches) or
-`Locale.lookup` (single best with fallback) against the locales you support.
+`Locale.lookup` (single best with fallback) against the locales you support. The fallback only
+shortens the request, `fr-CH` to `fr`: if you support `fr-FR` but not plain `fr`, `lookup` returns
+`null` for that header while `filter` finds `fr-FR`.
 
 ## Security additions (JEPs 115, 121, 123, 130)
 
@@ -393,7 +397,8 @@ mvn -q compile && java -cp target/classes com.tutorials.java8.lambdas.LambdaExam
   gradually to `java.time`. JDBC 4.2 drivers accept `LocalDate`/`LocalDateTime` directly.
 * `javadoc` runs DocLint by default and fails on malformed HTML in comments; fix the comments or
   pass `-Xdoclint:none`.
-* `HashMap` iteration order for colliding keys changed (tree bins); never depend on HashMap order.
+* `HashMap` iteration order changed: Java 8 spreads hash codes differently and adds a colliding key
+  at the end of its bucket instead of the front. Never depend on HashMap order.
 * `sun.misc.BASE64Encoder` and other internal APIs still work but are now replaceable
   (`java.util.Base64`); `jdeps -jdkinternals` finds remaining uses.
 

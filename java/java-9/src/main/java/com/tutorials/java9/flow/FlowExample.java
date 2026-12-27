@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -182,7 +183,7 @@ public final class FlowExample {
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             SubmissionPublisher<String> source = new SubmissionPublisher<>(executor, Flow.defaultBufferSize());
-            TransformProcessor upper = new TransformProcessor(executor, String::toUpperCase);
+            TransformProcessor upper = new TransformProcessor(executor, s -> s.toUpperCase(Locale.ROOT));
             source.subscribe(upper);
             List<String> received = Collections.synchronizedList(new ArrayList<>());
             CompletableFuture<Void> finished = upper.consume(received::add); // subscribes and requests all

@@ -115,7 +115,7 @@ public final class PatternSwitchExample {
 
     /**
      * A switch STATEMENT with patterns must be exhaustive too (here thanks to the total
-     * {@code Object o} case, which matches everything that is left).
+     * {@code Object o} case, which matches everything that is left, null included).
      *
      * @param values mixed values
      * @return a short summary per value
@@ -126,7 +126,8 @@ public final class PatternSwitchExample {
             switch (values[i]) {
                 case String s -> result[i] = "S:" + s.length();
                 case Number n -> result[i] = "N:" + n.intValue();
-                case Object o -> result[i] = "O:" + o.getClass().getSimpleName(); // total pattern
+                // total pattern: in Java 17 and 18 it matches null too (since 19 only case null does)
+                case Object o -> result[i] = "O:" + (o == null ? "null" : o.getClass().getSimpleName());
             }
         }
         return Arrays.asList(result);

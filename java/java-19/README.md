@@ -48,7 +48,8 @@ threads long before they ran out of CPU and had to switch to asynchronous callba
 ```java
 try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
     for (int i = 0; i < 10_000; i++) {
-        executor.submit(() -> { Thread.sleep(Duration.ofMillis(100)); return i; });
+        int request = i;    // a lambda can only use a variable that never changes
+        executor.submit(() -> { Thread.sleep(Duration.ofMillis(100)); return request; });
     }
 } // close() waits for all 10,000 tasks: well under a second, not minutes
 
@@ -122,7 +123,9 @@ so it is not used here.
 ## Pattern matching for switch (JEP 427, PREVIEW)
 
 **What it is.** The third preview of type patterns in `case` labels. What changed since Java 18:
-guards are written with the contextual keyword `when` (no more `&&`), and `case null` can be
+guards are written with the contextual keyword `when` (no more `&&`), and a type pattern that
+covers the whole selector type (`case Object o` in a switch over an `Object`) no longer matches
+`null`: without `case null` the switch throws `NullPointerException`. As before, `case null` can be
 combined with `default` as `case null, default ->`.
 
 ```java
@@ -225,7 +228,8 @@ Unicode 14.0 adds 838 characters, including the scripts Vithkuqi, Toto, Tangsa, 
 Old Uyghur; `Character`, `String` case mapping and regex (`\p{IsVithkuqi}`) know them.
 `stdout.encoding` / `stderr.encoding` name the charset `System.out` / `System.err` use, and
 setting them on the command line changes it (the regression test runs a child JVM with
-`-Dstdout.encoding=UTF-16BE` and checks the raw bytes).
+`-Dstdout.encoding=UTF-16BE` and checks the raw bytes). The only value the Java 19 documentation
+supports there is `UTF-8`; any other, like the one in this experiment, is "undefined behavior".
 
 ## Small API additions
 
@@ -313,7 +317,7 @@ your terminal's `stdout.encoding`. The regression test starts it with `-Dstdout.
   doubles may need new expected values.
 * **`Locale` constructors deprecated**: use `Locale.of`, `Locale.forLanguageTag` or the builder.
 * **`Thread.getId()` deprecated** in favour of `threadId()`. **Thread groups degraded**: they
-  can no longer be destroyed and have no daemon status; their methods for that do nothing.
+  can no longer be destroyed (`destroy()` does nothing) and their daemon status has no effect.
 * **`ExecutorService` is `AutoCloseable`**: an implementation that already had a `close()`
   method with other semantics now overrides the default one.
 * **Unicode 14.0**: character classification and case mapping give new answers for new code points.

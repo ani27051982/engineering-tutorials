@@ -19,7 +19,8 @@ import java.util.Locale;
  *   <li>{@link Locale#filter(List, Collection)}: <em>filtering</em> returns all supported locales
  *       that match any range, best first (good for "show every matching document").</li>
  *   <li>{@link Locale#lookup(List, Collection)}: <em>lookup</em> returns the single best locale,
- *       falling back from {@code fr-CH} to {@code fr} (good for "pick one translation").</li>
+ *       falling back from {@code fr-CH} to {@code fr} (good for "pick one translation"). It only
+ *       shortens the request: {@code fr} does not find a supported {@code fr-FR}.</li>
  * </ul>
  *
  * @author Animesh Kumar Dubey

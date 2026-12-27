@@ -21,7 +21,8 @@ import java.util.List;
  * <ul>
  *   <li>in the true branch of the {@code if};</li>
  *   <li>on the right of {@code &&} ({@code obj instanceof String s && !s.isEmpty()});</li>
- *   <li>NOT on the right of {@code ||}, where the test may have failed (compile error);</li>
+ *   <li>NOT on the right of a plain test and {@code ||}, where the test has failed (compile error);
+ *       after a negated test, {@code !(o instanceof String s) || s.isEmpty()}, it is in scope;</li>
  *   <li>after {@code if (!(obj instanceof String s)) return ...;}, because the rest of the method
  *       only runs when the test succeeded.</li>
  * </ul>

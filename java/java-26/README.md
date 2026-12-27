@@ -128,9 +128,10 @@ warm-up gain of Project Leyden. Now one cache format works whatever collector pr
 **When to use it.** Any service that restarts often (containers, autoscaling, serverless) and
 can run a representative training run in its build.
 
-**Common mistakes.** Directories on the class path (only JARs are cached), a different class path
-or JDK build between training and production, and forgetting `-XX:AOTMode=on` in tests: without
-it an unusable cache is ignored silently. The integration test also checks `-Xlog:aot` for
+**Common mistakes.** Directories of classes on the class path (the training run then stops and writes
+no cache; use JARs), a different class path or JDK build between training and production, and
+forgetting `-XX:AOTMode=on` in tests: without it the JVM only prints that it cannot use the cache and
+starts without it. The integration test also checks `-Xlog:aot` for
 "Opened AOT cache".
 
 ## HTTP/3 for the HTTP Client API (JEP 517)
@@ -190,8 +191,9 @@ wrong (nonce reuse, missing context binding). HPKE is the vetted version used by
 Client Hello, MLS and Oblivious HTTP.
 
 **Common mistakes.** Forgetting to transmit the encapsulation (`getIV()`); using different
-`info` on the two sides (the AEAD tag check fails); reusing one `Cipher` for several messages
-without re-initialising it.
+`info` on the two sides (the AEAD tag check fails); opening several messages in another order than
+they were sealed. One initialised `Cipher` may seal many messages, each `doFinal` with the next nonce
+of a counter, so the receiver has to open them with one `Cipher` in the same order.
 
 ## Small API additions
 
@@ -200,7 +202,7 @@ without re-initialising it.
 | `Duration.MIN`, `Duration.MAX` | "no limit" defaults without magic numbers |
 | `Instant.plusSaturating(Duration)` | deadlines that clamp to `Instant.MAX`/`MIN` instead of throwing |
 | `UUID.ofEpochMillis(long)` | version 7 UUIDs: millisecond timestamp in the top 48 bits, then random; they sort by time, which keeps database indexes compact |
-| `Process.close()` (`Process` is `Closeable`) | `try (Process p = pb.start()) { ... }` makes sure the process ended and its pipes are closed |
+| `Process.close()` (`Process` is `Closeable`) | `try (Process p = pb.start()) { ... }` closes its pipes, then waits until the process has ended (it does not kill it) |
 | `ByteOrder` is an `enum` | `switch (order) { case BIG_ENDIAN -> ...; case LITTLE_ENDIAN -> ...; }` |
 | `MemoryMXBean.getTotalGcCpuTime()` | CPU nanoseconds spent in GC (or -1), to watch GC overhead |
 
@@ -244,8 +246,8 @@ new keys (the key set is fixed); recursive initialisation (it throws).
 keys, certificates and CRLs into PEM text and back; `withEncryption`/`withDecryption` handle
 password-protected private keys. **Changes from Java 25:** `PEMRecord` was renamed `PEM` (with a
 `decode()` method that returns the Base64-decoded bytes), `decode(text, PEM.class)` gives the raw
-block of any type, and a `KeyPair` can be encoded in one go (a PKCS#8 v2 `PRIVATE KEY` that also
-carries the public key). Compare PEM text line by line: the line separator is an encoder detail.
+block of any type, and `withEncryption` accepts a `KeyPair` too (Java 25: private keys only). As in
+Java 25, a `KeyPair` encodes as one PKCS#8 v2 `PRIVATE KEY` block that also carries the public key. Compare PEM text line by line: the line separator is an encoder detail.
 
 ## Structured concurrency (JEP 525, preview)
 

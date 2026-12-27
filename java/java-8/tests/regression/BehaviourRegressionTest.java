@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.java8.methodreferences.MethodReferencesExample;
+import com.tutorials.java8.streams.StreamsExample;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -16,6 +18,7 @@ import java.util.Base64;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +28,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import support.Golden;
 
 /**
  * Regression suite, part 2: named tests that pin Java 8 behaviour which is easy to get wrong or
@@ -112,6 +116,20 @@ class BehaviourRegressionTest {
         // "uuuu" (proleptic year) works.
         DateTimeFormatter uuuu = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
         assertEquals(LocalDate.of(2014, 3, 18), LocalDate.parse("2014-03-18", uuuu));
+    }
+
+    @Test
+    void demosPrintTheSameTextUnderATurkishDefaultLocale() {
+        // In Turkish the upper case of "i" is a dotted capital I, so "filter" would not become "FILTER".
+        Locale original = Locale.getDefault();
+        Locale.setDefault(new Locale("tr", "TR"));
+        try {
+            Golden.assertMatches("streams", Golden.capture(StreamsExample::demo));
+            Golden.assertMatches("method-references", Golden.capture(MethodReferencesExample::demo));
+            assertEquals(Arrays.asList("in", "it"), StreamsExample.distinctWords(Arrays.asList("IN it", "In IT")));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     @Test

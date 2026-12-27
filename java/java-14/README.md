@@ -114,7 +114,7 @@ boilerplate and are easy to get wrong (an `equals` that forgets a field).
 ```java
 public record Range(int lo, int hi) {
     public Range {                                  // compact canonical constructor
-        if (lo > hi) throw new IllegalArgumentException(String.format("(%d,%d)", lo, hi));
+        if (lo > hi) throw new IllegalArgumentException("(" + lo + "," + hi + ")");
     }                                               // fields assigned automatically afterwards
 }
 
@@ -152,8 +152,9 @@ return number * 2;                                  // in scope: the method retu
 
 **When to use it.** `equals` methods, visitors over unrelated types, parsing heterogeneous data.
 
-**Common mistakes.** Using the binding on the right of `||` (not in scope, compile error); trying to
-assign to it (implicitly final in 14 and 15, allowed from 16); forgetting that `null` never matches.
+**Common mistakes.** Using the binding on the right of `x instanceof String s ||` (not in scope, compile
+error; after the negated `!(x instanceof String s) ||` it is); trying to assign to it (implicitly
+final in 14 and 15, allowed from 16); forgetting that `null` never matches.
 
 ## Text blocks, second preview (JEP 368, PREVIEW)
 
@@ -217,7 +218,7 @@ single thread); forgetting to enable the event type.
 
 - **CMS** is gone. In Java 14 `-XX:+UseConcMarkSweepGC` is ignored with the warning
   `Ignoring option UseConcMarkSweepGC; support was removed in 14.0` and the JVM uses the default
-  collector (G1). Later releases expire the flag (JDK 17 refuses to start with it). Move to G1
+  collector (G1). Later releases expire the flag (JDK 15 and later refuse to start with it). Move to G1
   (or ZGC/Shenandoah for low pauses).
 - **Pack200** is gone: `java.util.jar.Pack200`, the `jdk.pack` module and the `pack200` /
   `unpack200` tools. `RemovalsExample` checks all three at run time.

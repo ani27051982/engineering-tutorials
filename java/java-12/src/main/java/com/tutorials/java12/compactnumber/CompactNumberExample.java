@@ -58,7 +58,7 @@ public final class CompactNumberExample {
         out.println("[STANDARD in Java 12] NumberFormat.getCompactNumberInstance (Locale.US)");
         long[] values = {999, 1_000, 1_250_000, 1_750_000, 1_000_000_000L, 3_000_000_000_000L};
         for (long value : values) {
-            out.println(String.format("%,d -> SHORT %s, LONG %s", value,
+            out.println(String.format(Locale.US, "%,d -> SHORT %s, LONG %s", value,
                     format(value, NumberFormat.Style.SHORT), format(value, NumberFormat.Style.LONG)));
         }
         out.println("1,750,000 with 1 fraction digit -> " + format(1_750_000, 1));

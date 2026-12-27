@@ -11,15 +11,23 @@ import com.tutorials.java11.nestmates.NestmatesExample;
 import com.tutorials.java11.removals.RemovalsExample;
 import java.io.IOException;
 import java.io.Reader;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.MalformedInputException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.net.ssl.SSLContext;
@@ -127,6 +135,45 @@ class BehaviourRegressionTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    /** HttpRequest.timeout ends when the headers arrive (until Java 26): a body that stalls is not covered. */
+    @Test
+    void requestTimeoutDoesNotCoverTheBody() throws Exception {
+        CountDownLatch sendBody = new CountDownLatch(1);
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            exchange.sendResponseHeaders(200, 4);
+            exchange.getResponseBody().flush(); // the headers are on their way, the body is not
+            try {
+                sendBody.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.getResponseBody().write("late".getBytes(StandardCharsets.UTF_8));
+            exchange.close();
+        });
+        server.start();
+        try {
+            HttpRequest request = HttpRequest.newBuilder(HttpClientExample.baseUri(server))
+                    .timeout(Duration.ofSeconds(1)).build();
+            CompletableFuture<HttpResponse<String>> response = HttpClientExample.newClient()
+                    .sendAsync(request, HttpResponse.BodyHandlers.ofString());
+            // Twice the request timeout later the call is still waiting. get(time, unit) does cover the body.
+            assertThrows(TimeoutException.class, () -> response.get(2, TimeUnit.SECONDS));
+            sendBody.countDown();
+            assertEquals("late", response.get(30, TimeUnit.SECONDS).body());
+        } finally {
+            sendBody.countDown();
+            server.stop(0);
+        }
+    }
+
+    /** strip() and isBlank() use Character.isWhitespace, which leaves out the non-breaking spaces. */
+    @Test
+    void stripKeepsANonBreakingSpace() {
+        assertEquals("\u00a0x\u00a0", "\u00a0x\u00a0".strip());
+        assertFalse("\u00a0".isBlank());
     }
 
     /** TimeUnit.convert(Duration) saturates instead of overflowing. */

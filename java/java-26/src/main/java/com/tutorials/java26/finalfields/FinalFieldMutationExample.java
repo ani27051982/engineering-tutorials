@@ -32,7 +32,7 @@ import java.util.List;
  * fields of records and hidden classes, already reject {@code Field.set}.
  *
  * <p>The demo runs {@link Mutator} in child JVMs, because the mode is a command-line switch and
- * the warning is printed only once per JVM.
+ * the warning is printed only once per module, here the unnamed module of the class path.
  *
  * @author Animesh Kumar Dubey
  */

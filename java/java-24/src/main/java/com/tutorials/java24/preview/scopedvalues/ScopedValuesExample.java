@@ -7,14 +7,15 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Scoped values (JEP 487, PREVIEW in Java 24, fourth preview; standard in Java 25 as JEP 506 with
- * the same API): an immutable value
- * that is bound for the duration of a method call and readable by everything that call invokes,
- * without passing it as a parameter.
+ * Scoped values (JEP 487, PREVIEW in Java 24, fourth preview; standard in Java 25 as JEP 506,
+ * where only {@code orElse(null)} is no longer allowed): an immutable value that is bound for the
+ * duration of a method call and readable by everything that call invokes, without passing it as a
+ * parameter.
  *
  * <p>The problem it solves: {@link ThreadLocal} is mutable ({@code set} anywhere), lives until
- * {@code remove} is called (leaks in thread pools), and is copied into every child thread
- * (expensive with millions of virtual threads). A {@link ScopedValue} is bound with
+ * {@code remove} is called (leaks in thread pools), and reaches child threads only as an
+ * {@link InheritableThreadLocal}, which copies its values into every child thread (expensive with
+ * millions of virtual threads). A {@link ScopedValue} is bound with
  * {@code ScopedValue.where(KEY, value).run(...)}: the binding cannot be changed, it disappears when
  * {@code run} returns, and it is shared (not copied) with subtasks of a structured task scope.
  *

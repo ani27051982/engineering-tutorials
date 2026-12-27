@@ -130,7 +130,7 @@ public final class HttpClientExample {
     public static HttpResponse<String> get(HttpClient client, URI uri) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .GET() // the default method, written out for clarity
-                .timeout(Duration.ofSeconds(10)) // per-request timeout for the response
+                .timeout(Duration.ofSeconds(10)) // until the response headers arrive; not for reading the body
                 .header("Accept", "text/plain")
                 .build();
         // BodyHandlers.ofString() decodes the body with the charset from Content-Type.
@@ -172,6 +172,7 @@ public final class HttpClientExample {
     public static HttpResponse<String> post(HttpClient client, URI uri, String body)
             throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(uri)
+                .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "text/plain; charset=utf-8")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();

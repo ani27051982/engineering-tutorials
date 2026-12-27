@@ -253,4 +253,4 @@ mvn -q compile && java --enable-preview --add-modules jdk.incubator.vector --ena
 - Behaviour: `System.console()` now returns a `Console` even when output is redirected (check
   `isTerminal()`); era names from CLDR (`Locale.ROOT` prints "CE"/"BCE" instead of "AD"/"BC");
   on Linux `BasicFileAttributes.creationTime()` returns the real birth time; ZIP64 extra fields are
-  validated.
+  checked more strictly than in 21.

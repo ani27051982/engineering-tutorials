@@ -36,9 +36,11 @@ public final class StringApiExample {
      */
     public static String orderLine(String item, int quantity) {
         // Same format syntax as String.format; the template is the receiver instead of arg 0.
-        // Like String.format it uses the default locale; integers and strings look the same in
-        // every locale, which keeps this example's output stable (use %,.2f with care).
-        return "%-8s x%3d".formatted(item, quantity);
+        // Like String.format it uses the default locale, and even %d follows it: with the locale
+        // ar-EG it prints Arabic-Indic digits. formatted() takes no Locale, so this line uses %3s,
+        // which prints the plain Integer.toString digits everywhere. When a number needs %d or
+        // %,.2f, use String.format(locale, template, ...).
+        return "%-8s x%3s".formatted(item, quantity);
     }
 
     /**
@@ -74,7 +76,7 @@ public final class StringApiExample {
      * @param text any CharSequence
      * @return true when it has no characters
      */
-    public static boolean isBlankInput(CharSequence text) {
+    public static boolean isEmptyInput(CharSequence text) {
         // Before Java 15 this needed text.length() == 0 because isEmpty() existed only on String.
         return text.isEmpty();
     }
@@ -113,14 +115,14 @@ public final class StringApiExample {
             out.println("unescape(\"bad \\\\q escape\") -> " + e.getClass().getSimpleName());
         }
 
-        out.println("isBlankInput(new StringBuilder())       = " + isBlankInput(new StringBuilder()));
-        out.println("isBlankInput(new StringBuilder(\"x\"))    = " + isBlankInput(new StringBuilder("x")));
-        out.println("isBlankInput(CharBuffer.allocate(0))    = " + isBlankInput(CharBuffer.allocate(0)));
+        out.println("isEmptyInput(new StringBuilder())       = " + isEmptyInput(new StringBuilder()));
+        out.println("isEmptyInput(new StringBuilder(\"x\"))    = " + isEmptyInput(new StringBuilder("x")));
+        out.println("isEmptyInput(CharBuffer.allocate(0))    = " + isEmptyInput(CharBuffer.allocate(0)));
         // A CharBuffer's "length" is what remains between position and limit, so a full buffer
         // whose position reached the limit is empty too.
         CharBuffer buffer = CharBuffer.wrap("abc");
         buffer.position(3);
-        out.println("isBlankInput(CharBuffer at its limit)   = " + isBlankInput(buffer));
+        out.println("isEmptyInput(CharBuffer at its limit)   = " + isEmptyInput(buffer));
     }
 
     /**

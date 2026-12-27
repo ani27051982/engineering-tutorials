@@ -4,11 +4,11 @@
 
 Author: Animesh Kumar Dubey
 
-**Released:** 21 September 2017 · **LTS:** no (a feature release, superseded by Java 10 in March 2018;
-the first release of the six-month cadence era)
+**Released:** 21 September 2017 · **LTS:** no (a feature release, superseded by Java 10 in March 2018,
+the first release of the six-month cadence)
 
 Java 9 is the release of the **module system** (Project Jigsaw): the JDK itself was split into
-about 90 modules and applications can declare their own. Around it came a long list of
+about 75 modules and applications can declare their own. Around it came a long list of
 smaller, very practical additions: `List.of`/`Map.of`, private interface methods, `jshell`,
 `ProcessHandle`, `StackWalker`, `Flow`, `VarHandle`, new `Stream`/`Optional`/`CompletableFuture`
 methods and the `--release` compiler flag. Every feature below has a package under
@@ -50,7 +50,7 @@ rules) are real source trees under `samples/`, compiled and launched by the inte
 | HTTP/2 client | JEP 110 | Incubator (`jdk.incubator.httpclient`; became standard `java.net.http` in 11) | README only | none |
 | `jlink`, JMOD format, AOT `jaotc`, segmented code cache, HTML5/searchable javadoc, platform logging API, DTLS, TLS ALPN, OCSP stapling, CLDR default locale data, Unicode 8 | JEPs 282, 261, 295, 197, 224/225, 264, 219, 244, 249, 252, 267 | JVM / tooling, no code | README only | none |
 
-Test counts (JDK 11 with `--release 9`, `make test`): unit 55, integration 16, regression 40.
+Test counts (JDK 11 with `--release 9`, `make test`): unit 55, integration 19, regression 65.
 
 ---
 
@@ -244,8 +244,12 @@ lookup.orTimeout(1, SECONDS);                                 // or fail with Ti
 (JEP 285) hints the CPU inside busy-wait loops.
 
 ```java
-private static final VarHandle COUNT =
-        MethodHandles.lookup().findVarHandle(Counter.class, "count", int.class);
+private static final VarHandle COUNT;
+static {
+    try {                              // findVarHandle throws checked exceptions
+        COUNT = MethodHandles.lookup().findVarHandle(Counter.class, "count", int.class);
+    } catch (ReflectiveOperationException e) { throw new ExceptionInInitializerError(e); }
+}
 private volatile int count;
 int next() { return (int) COUNT.getAndAdd(this, 1); }
 ```
@@ -291,8 +295,9 @@ List<LocalDate> days = start.datesUntil(end).collect(toList()); // end is exclus
 
 ## Enhanced deprecation (JEP 277)
 
-`@Deprecated(since = "3.0", forRemoval = true)` marks a *terminal* deprecation: javac emits a
-mandatory "removal" warning even with `-Xlint:none`. The JDK uses it (`Object.finalize` was
+`@Deprecated(since = "3.0", forRemoval = true)` marks a *terminal* deprecation: javac prints a
+"removal" warning for every use by default, where a plain deprecation gives one summary note until you
+pass `-Xlint:deprecation`. The JDK uses it (`Object.finalize` was
 `since = "9"`; later releases made it `forRemoval`). The `jdeprscan` tool lists uses of
 deprecated JDK APIs in a jar. **Mistake:** deprecating without telling users what to use instead
 (put it in `@deprecated` Javadoc).

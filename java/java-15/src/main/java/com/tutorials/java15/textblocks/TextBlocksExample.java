@@ -123,7 +123,7 @@ public final class TextBlocksExample {
             SELECT id, name
             FROM %s
             WHERE active = true
-            LIMIT %d""".formatted(table, limit);
+            LIMIT %s""".formatted(table, limit);
     }
 
     /**

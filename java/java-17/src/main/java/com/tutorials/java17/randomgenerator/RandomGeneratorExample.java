@@ -57,7 +57,8 @@ public final class RandomGeneratorExample {
      * @return the rolls, each in 1..6
      */
     public static int[] rollDice(RandomGenerator random, int count) {
-        // nextInt(origin, bound) is new on the interface: no more "1 + nextInt(6)" arithmetic.
+        // ints(count, origin, bound) existed on Random since Java 8; now every generator has it, and
+        // the single-value nextInt(origin, bound) too: no more "1 + nextInt(6)" arithmetic.
         return random.ints(count, 1, 7).toArray();
     }
 

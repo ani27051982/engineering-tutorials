@@ -67,13 +67,15 @@ using text blocks to build SQL from user input (still use `PreparedStatement`).
 `CharSequence.isEmpty()` is new.
 
 ```java
-"%-8s x%3d".formatted("book", 3);    // "book     x  3"
+"%-8s x%3s".formatted("book", 3);    // "book     x  3"
 "  a\n    b".stripIndent();           // "a\n  b"
 "tab\\there".translateEscapes();      // "tab<TAB>here"
 new StringBuilder().isEmpty();        // true (was length() == 0)
 ```
 
-**Common mistakes:** `stripIndent` on a string that ends with `\n` keeps the indentation (the empty last
+**Common mistakes:** `formatted` always uses the default locale, even for `%d` (under `ar-EG`
+a `LIMIT %d` in an SQL template gets Arabic-Indic digits), so use `%s` for plain integers or
+`String.format(Locale.ROOT, ...)`; `stripIndent` on a string that ends with `\n` keeps the indentation (the empty last
 line has indentation 0, just like a closing delimiter at column 0); `translateEscapes` does *not* handle
 `\uXXXX` (that is a compiler-level escape) and throws `IllegalArgumentException` for unknown escapes;
 `isEmpty` is not `isBlank`.
@@ -113,8 +115,9 @@ record Range(int low, int high) {
 }
 ```
 
-New in this second preview: local records (and local enums/interfaces), and a compile error when a
-compact constructor assigns a field (assign the *parameter* to normalise instead).
+New in this second preview: local enums and interfaces (local records worked in 14 already), a canonical
+constructor that need not be public, and a compile error when a compact constructor assigns a field
+(assign the *parameter* to normalise instead).
 
 **When to use:** DTOs, value objects, multiple return values, map keys, intermediate stream results
 (local records).
@@ -133,8 +136,9 @@ return s.substring(0, 1);                    // s in scope: flow scoping
 ```
 
 **When to use:** `equals` implementations, handling of heterogeneous values, visitors over sealed types.
-**Common mistakes:** using `||` and expecting the binding on the right side; assigning to the binding
-(final in 15; allowed from 16); matching `List<String>` (unchecked, use `List<?>`).
+**Common mistakes:** using the binding to the right of `x instanceof String s ||` (not in scope there; it is
+in scope after the negated `!(x instanceof String s) ||`, as in the second line above); assigning to the binding
+(final in 15; allowed from 16); matching an `Object` against `List<String>` (compile error, use `List<?>`).
 
 ## Hidden classes (JEP 371, standard)
 
@@ -178,7 +182,7 @@ JEP 358 (Java 14) computes messages such as
 `-XX:+ShowCodeDetailsInExceptionMessages` by default.
 **Common mistakes:** expecting a message from `new NullPointerException()` or
 `Objects.requireNonNull(x)` (only JVM-raised NPEs get one); expecting local variable names from classes
-compiled without `-g` (you get `<local1>`). Turn it off with `-XX:-ShowCodeDetailsInExceptionMessages`
+compiled without `-g` (you get `<local1>` or `<parameter1>`). Turn it off with `-XX:-ShowCodeDetailsInExceptionMessages`
 if logs must not reveal code details (the integration test does exactly that).
 
 ## Smaller APIs
@@ -264,8 +268,9 @@ mvn -q compile && java --enable-preview -cp target/classes \
 
 ## Upgrading from Java 14
 
-* Text blocks: drop `--enable-preview` for them; `\s` and `\<newline>` are new escapes.
-* Records / pattern matching changed slightly between previews (local records added; compact
+* Text blocks: drop `--enable-preview` for them. The escapes `\s` and `\<newline>`, added in the 14 preview,
+  are standard too.
+* Records / pattern matching changed slightly between previews (local enums and interfaces added; compact
   constructors can no longer assign fields). Preview code compiled for 14 must be recompiled for 15.
 * Nashorn is gone: code using `ScriptEngineManager().getEngineByName("nashorn")` now gets `null`.
 * `-XX:+UseBiasedLocking` must be set explicitly if an old, uncontended-lock-heavy application really

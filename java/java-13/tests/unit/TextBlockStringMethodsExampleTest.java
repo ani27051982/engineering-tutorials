@@ -39,7 +39,8 @@ class TextBlockStringMethodsExampleTest {
     /** formatted is String.format on the receiver. */
     @Test
     void formatted() {
-        assertEquals("7 items, 1.50 each", TextBlockStringMethodsExample.formatted("%d items, %.2f each", 7, 1.5));
+        // Both use the default locale, so the decimal separator is the machine's in both.
+        assertEquals(String.format("%d items, %.2f each", 7, 1.5), TextBlockStringMethodsExample.formatted("%d items, %.2f each", 7, 1.5));
         assertEquals("no args", TextBlockStringMethodsExample.formatted("no args"));
     }
 }

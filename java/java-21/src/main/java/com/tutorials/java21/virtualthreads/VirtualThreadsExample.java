@@ -68,7 +68,7 @@ public final class VirtualThreadsExample {
      *
      * <p>With a platform thread pool of, say, 200 threads, 10&nbsp;000 tasks sleeping 50 ms would
      * take 10&nbsp;000 / 200 * 50 ms = 2.5 s. With one virtual thread per task they all sleep at the
-     * same time, so the batch takes a little over 50 ms.
+     * same time, so the batch takes a fraction of a second (most of it starting the threads).
      *
      * @param tasks number of tasks to submit (must be positive)
      * @param sleep how long each task blocks

@@ -10,9 +10,10 @@ import java.io.PrintStream;
  * <ul>
  *   <li>guards are written with the contextual keyword {@code when}
  *       ({@code case Neg n when n.operand() instanceof Const c}) instead of {@code &&};</li>
- *   <li>a pattern switch without {@code case null} throws {@link NullPointerException} for a
- *       null selector, exactly like a classic switch, and {@code default} does not match null;
- *       write {@code case null, default ->} to handle both together.</li>
+ *   <li>a pattern switch without {@code case null} always throws {@link NullPointerException}
+ *       for a null selector, exactly like a classic switch: in Java 18 a type pattern that covers
+ *       the whole selector type ({@code case Object o}) still matched null. {@code default} does
+ *       not match null; write {@code case null, default ->} to handle both together.</li>
  * </ul>
  * Still the same: exhaustiveness over sealed types (no default needed), dominance checks, and
  * the compile error for a case that can never be reached. This lesson evaluates and simplifies

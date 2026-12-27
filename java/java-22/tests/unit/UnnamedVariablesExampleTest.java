@@ -8,6 +8,7 @@ import com.tutorials.java22.unnamedvariables.UnnamedVariablesExample.KeyPress;
 import com.tutorials.java22.unnamedvariables.UnnamedVariablesExample.Sale;
 import com.tutorials.java22.unnamedvariables.UnnamedVariablesExample.Scroll;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -62,5 +63,17 @@ class UnnamedVariablesExampleTest {
         assertEquals("a,b,c", UnnamedVariablesExample.keysOf(Map.of("c", 0, "a", 0, "b", 0)));
         assertEquals("HI", UnnamedVariablesExample.firstOnly().apply("hi", null));
         assertEquals("lengths: 1 3", UnnamedVariablesExample.distinctLengths(List.of("x", "abc", "y")));
+    }
+
+    /** Turkish has its own capital of "i" (a dotted one); the result must not follow the machine. */
+    @Test
+    void upperCaseDoesNotDependOnTheDefaultLocale() {
+        Locale original = Locale.getDefault();
+        Locale.setDefault(Locale.of("tr", "TR"));
+        try {
+            assertEquals("HI", UnnamedVariablesExample.firstOnly().apply("hi", null));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 }

@@ -35,7 +35,7 @@ Class-Data Sharing and a parallel full GC for G1. Every feature below has a pack
 | Root CA certificates in OpenJDK's `cacerts` | JEP 319 | JVM / tooling | none | `JvmToolingIntegrationTest` |
 | Garbage-collector interface, thread-local handshakes, heap on alternative memory devices (`-XX:AllocateHeapAt`), experimental Graal JIT (`-XX:+UseJVMCICompiler`), consolidated JDK repository | JEPs 304, 312, 316, 317, 296 | JVM / tooling, no code | README only | none |
 
-Test counts (JDK 11 with `--release 10`, `make test`): unit 41, integration 22, regression 24.
+Test counts (JDK 11 with `--release 10`, `make test`): unit 41, integration 22, regression 33.
 
 ---
 
@@ -210,8 +210,8 @@ java -XX:+UseAppCDS -Xshare:on -XX:SharedArchiveFile=app.jsa -cp app.jar Main
 `AppCdsIntegrationTest` runs exactly these steps against this module's classes and checks the
 `-Xlog:class+load` line `... source: shared objects file`.
 **Mistakes:** classes from directories are not archived (use jars); the class path at run time
-must match the one used for the dump; `-XX:+UseAppCDS` is needed on 10 only (JDK 11 removed the
-flag, JDK 12 ships a default CDS archive, JDK 13 adds `-XX:ArchiveClassesAtExit`).
+must match the one used for the dump; `-XX:+UseAppCDS` is needed on 10 only (JDK 11 ignores the
+flag with a warning, JDK 12 refuses it and ships a default CDS archive, JDK 13 adds `-XX:ArchiveClassesAtExit`).
 
 ## Parallel full GC for G1 (JEP 307, JVM / tooling)
 
@@ -248,6 +248,9 @@ Oracle Java SE root CAs, so TLS to public sites works out of the box (the test o
   which makes javac accept only the Java 10 language and API:
   `JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 make test` (the pom sets
   `maven.compiler.release=10`).
+* On a CPU with AVX-512 the JIT compiler of JDK 10 (from 2018) generates wrong code: javac crashes and
+  equal strings compare as different, so tests fail at random. Limit it to AVX2, as this repo's CI does:
+  `JAVA_TOOL_OPTIONS=-XX:UseAVX=2 make test`.
 * `make test-unit`, `make test-integration`, `make test-regression`, `make test` (all three),
   `make golden` (rewrite `tests/regression/golden/*.txt`, then review the diff), `make clean`.
 * One demo: `mvn -q compile && java -cp target/classes com.tutorials.java10.localvariabletypeinference.VarExample`
@@ -294,9 +297,9 @@ mvn -q compile && java -cp target/classes com.tutorials.java10.localvariabletype
 * `javah` was removed: use `javac -h`.
 * `-XX:+UseAppCDS` is no longer a commercial flag. Container support changes default heap and
   thread counts inside containers; check memory settings when moving images to Java 10.
-* Removed or deprecated APIs: `SecurityManager.checkTopLevelWindow`, `checkAwtEventQueueAccess`,
-  `checkMemberAccess`, `checkSystemClipboardAccess` and the `Runtime.getLocalizedInputStream/OutputStream`
-  methods were removed; the `policytool` tool was removed; `java.security.acl` and
+* Removed or deprecated APIs: `SecurityManager.inClass`, `inClassLoader`, `classDepth`,
+  `currentLoadedClass` and their kin (`checkTopLevelWindow` and friends followed in 11) and the
+  `Runtime.getLocalizedInputStream/OutputStream` methods were removed; the `policytool` tool was removed; `java.security.acl` and
   `java.security.{Certificate,Identity,IdentityScope,Signer}` are deprecated for removal.
 * The `java.se.ee` aggregate and its Java EE/CORBA modules are still present but deprecated for
   removal (they disappear in Java 11): add JAXB/JAX-WS as libraries now.

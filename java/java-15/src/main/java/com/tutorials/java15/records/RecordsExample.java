@@ -19,9 +19,10 @@ import java.util.stream.Collectors;
  * boilerplate of "data classes" and, more importantly, states the intent: the state is exactly the
  * components, nothing hidden.
  *
- * <p>What the second preview (Java 15) added over the first (Java 14): local records, local
- * enums and local interfaces; records may not assign the fields in a compact constructor any more
- * (they are assigned automatically at its end). Records became standard in Java 16 (JEP 395),
+ * <p>What the second preview (Java 15) changed over the first (Java 14): local enums and local
+ * interfaces are allowed too (local records already were); a compact constructor may not assign
+ * the fields any more (they are assigned automatically at its end); and the canonical constructor
+ * no longer has to be public. Records became standard in Java 16 (JEP 395),
  * which also allowed static members in inner classes.
  *
  * <p><b>PREVIEW in Java 15:</b> compile and run with {@code --enable-preview} on JDK 15 exactly.
@@ -143,7 +144,7 @@ public final class RecordsExample {
     }
 
     /**
-     * Uses a LOCAL record (new in the second preview) to hold an intermediate result inside one
+     * Uses a LOCAL record (allowed since the first preview) to hold an intermediate result inside one
      * method, instead of a {@code Map.Entry} or a throw-away class.
      *
      * @param words some words

@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  *   <li>which packages it {@code opens} for deep reflection (frameworks such as JPA, Jackson),</li>
  *   <li>which services it {@code uses} or {@code provides ... with ...} for {@link java.util.ServiceLoader}.</li>
  * </ul>
- * The JDK itself was split into ~90 modules ({@code java.base}, {@code java.sql}, ...), which is
+ * The JDK itself was split into about 75 modules ({@code java.base}, {@code java.sql}, ...), which is
  * what makes {@code jlink} custom runtimes possible.
  *
  * <p>This tutorial module is a plain class-path project (code on the class path lives in the

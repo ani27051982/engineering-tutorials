@@ -43,7 +43,7 @@ class ToolingUnitTest {
 
     @Test
     void productionRunInsistsOnTheCache() {
-        // AOTMode=on turns "cache silently ignored" into a start-up error, good for tests and CI.
+        // AOTMode=on turns "start without the cache" into a start-up error, good for tests and CI.
         assertTrue(AotCacheExample.runWithCache(JAR, Path.of("app.aot"), "Main").contains("-XX:AOTMode=on"));
     }
 

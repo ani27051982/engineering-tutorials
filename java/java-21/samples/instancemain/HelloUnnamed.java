@@ -18,7 +18,7 @@ String greeting = "Hello from an unnamed class";
 
 /** A helper method; methods can call each other as usual. */
 String shout(String text) {
-    return text.toUpperCase() + "!";
+    return text.toUpperCase(java.util.Locale.ROOT) + "!";
 }
 
 /** Instance main: no public, no static, no String[] parameter needed. */

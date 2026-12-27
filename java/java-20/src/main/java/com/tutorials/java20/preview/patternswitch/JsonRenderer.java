@@ -21,8 +21,7 @@ import java.util.TreeMap;
  *       the same exception as for sealed hierarchies;</li>
  *   <li>the grammar for switch labels was simplified;</li>
  *   <li>type arguments of generic record patterns are inferred in switches too
- *       ({@code case Result.Ok(var value)} for a {@code Result<String>}); {@link #unwrap}
- *       avoids that form because javac 20.0.2 crashes on it (fixed in JDK 21).</li>
+ *       ({@code case Result.Ok(var value)} for a {@code Result<String>}, see {@link #unwrap}).</li>
  * </ul>
  * Preview: compile and run with {@code --enable-preview} on JDK 20. Final in Java 21.
  *
@@ -87,10 +86,11 @@ public final class JsonRenderer {
         return switch (json) {
             case JNull n -> "null";
             case JBool(var b) -> Boolean.toString(b);
-            // Whole numbers print without ".0"; the guard picks them out.
-            case JNumber(var d) when d == Math.rint(d) && !Double.isInfinite(d) -> Long.toString((long) d);
+            // Whole numbers print without ".0"; the guard picks out those that fit a long
+            // (a cast of a larger double would stop at Long.MAX_VALUE).
+            case JNumber(var d) when d == Math.rint(d) && d >= -0x1p63 && d < 0x1p63 -> Long.toString((long) d);
             case JNumber(var d) -> Double.toString(d);
-            case JString(var s) -> '"' + s.replace("\"", "\\\"") + '"';
+            case JString(var s) -> quote(s);
             case JArray(var items) -> {
                 StringJoiner joiner = new StringJoiner(",", "[", "]");
                 items.forEach(item -> joiner.add(render(item)));
@@ -98,10 +98,25 @@ public final class JsonRenderer {
             }
             case JObject(var members) -> {
                 StringJoiner joiner = new StringJoiner(",", "{", "}");
-                members.forEach((name, value) -> joiner.add('"' + name + "\":" + render(value)));
+                members.forEach((name, value) -> joiner.add(quote(name) + ":" + render(value)));
                 yield joiner.toString();
             }
         };
+    }
+
+    /** A JSON string literal: the quote, the backslash and control characters must be escaped (RFC 8259). */
+    private static String quote(String text) {
+        StringBuilder quoted = new StringBuilder("\"");
+        for (char c : text.toCharArray()) {
+            if (c == '"' || c == '\\') {
+                quoted.append('\\').append(c);
+            } else if (c < ' ') {
+                quoted.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c));
+            } else {
+                quoted.append(c);
+            }
+        }
+        return quoted.append('"').toString();
     }
 
     /**
@@ -140,15 +155,14 @@ public final class JsonRenderer {
     }
 
     /**
-     * Exhaustive switch over a generic sealed type. The language lets you write
-     * {@code case Result.Ok(var value)} and infers {@code Result.Ok<String>}, but javac 20.0.2
-     * crashes on a nested pattern over a generic component in a switch, so here the cases match
-     * the record type and call its accessor. Both forms work on JDK 21.
+     * Exhaustive switch over a generic sealed type. The compiler infers
+     * {@code Result.Ok<String>} for {@code case Result.Ok(var value)}, so {@code value} is a
+     * String.
      */
     public static String unwrap(Result<String> result) {
         return switch (result) {
-            case Result.Ok<String> ok -> "ok: " + ok.value();
-            case Result.Err<String> err -> "error: " + err.message();
+            case Result.Ok(var value) -> "ok: " + value;
+            case Result.Err(var message) -> "error: " + message;
         };
     }
 

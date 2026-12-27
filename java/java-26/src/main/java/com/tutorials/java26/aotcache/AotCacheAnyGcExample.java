@@ -84,7 +84,7 @@ public final class AotCacheAnyGcExample {
 
     /**
      * Production run with the cache. {@code -XX:AOTMode=on} makes the JVM fail if the cache
-     * cannot be used, instead of silently starting without it, which is what a test wants.
+     * cannot be used, instead of starting without it, which is what a test wants.
      *
      * @param gcOptions e.g. {@code ["-XX:+UseZGC"]}
      * @param jar the application JAR (same class path as in training)

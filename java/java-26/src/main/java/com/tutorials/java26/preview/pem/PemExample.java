@@ -39,8 +39,8 @@ import java.util.HexFormat;
  *       understand, plus any text before the BEGIN line ("leading data"); its {@code decode()}
  *       returns the Base64-decoded bytes and {@code decode(text, PEM.class)} gives the raw PEM
  *       of any type, known or not;</li>
- *   <li>new in the second preview: a {@link KeyPair} can be encoded in one go (as a PKCS#8 v2
- *       "PRIVATE KEY" that also carries the public key).</li>
+ *   <li>a {@link KeyPair} is encoded in one go (as a PKCS#8 v2 "PRIVATE KEY" that also carries
+ *       the public key); new in the second preview: {@code withEncryption} accepts it too.</li>
  * </ul>
  * The encoder separates lines with {@code \r\n}, so compare PEM text line by line.
  * The demo uses a fixed Ed25519 key pair (RFC 8032, test 1), so its PEM text is reproducible.

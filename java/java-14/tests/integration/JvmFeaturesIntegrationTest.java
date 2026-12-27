@@ -70,7 +70,7 @@ class JvmFeaturesIntegrationTest {
 
     /**
      * JEP 363: in Java 14 the CMS flag is "obsolete": ignored with a warning, and the JVM still
-     * starts. HotSpot later "expires" obsolete flags (JDK 17 rejects this one as unrecognized and
+     * starts. HotSpot later "expires" obsolete flags (JDK 15 already rejects this one as unrecognized and
      * refuses to start), so outside Java 14 the test accepts either outcome.
      */
     @Test

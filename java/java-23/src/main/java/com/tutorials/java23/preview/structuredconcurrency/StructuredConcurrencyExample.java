@@ -33,7 +33,7 @@ import java.util.concurrent.StructuredTaskScope.Subtask;
  * failures ("best effort").
  * In Java 21 {@code fork} returns a {@link Subtask} (in Java 20 it returned a {@code Future}).
  * The API changed again in Java 25 ({@code StructuredTaskScope.open(Joiner)}), so this code is
- * tied to Java 21-23.
+ * tied to Java 21-24.
  *
  * @author Animesh Kumar Dubey
  */

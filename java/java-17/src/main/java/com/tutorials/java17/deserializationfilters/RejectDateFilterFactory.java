@@ -9,10 +9,12 @@ import java.util.function.BinaryOperator;
  * {@code -Djdk.serialFilterFactory=com.tutorials.java17.deserializationfilters.RejectDateFilterFactory}.
  *
  * <p>The JVM calls {@link #apply} once when an {@code ObjectInputStream} is created
- * ({@code current} = the JVM-wide filter or null, {@code requested} = null) and again whenever code
- * calls {@code setObjectInputFilter} on the stream ({@code current} = the filter chosen so far,
- * {@code requested} = the new one). Whatever it returns is the stream's effective filter.
- * This factory adds "reject java.util.Date" to every stream, whatever else the stream asks for.
+ * ({@code current} = null, {@code requested} = the JVM-wide filter from {@code jdk.serialFilter} or
+ * null) and again whenever code calls {@code setObjectInputFilter} on the stream ({@code current} =
+ * the filter chosen so far, {@code requested} = the new one). Whatever it returns is the stream's
+ * effective filter. This factory adds "reject java.util.Date" to every stream and merges both
+ * parameters. Returning only {@code requested}, as the built-in factory does, would let any code
+ * that sets a stream filter switch off the JVM-wide one.
  * The class needs a public no-arg constructor to be usable from the system property.
  *
  * @author Animesh Kumar Dubey
@@ -35,7 +37,7 @@ public final class RejectDateFilterFactory implements BinaryOperator<ObjectInput
         // rejectFilter(predicate, otherStatus): REJECTED when the predicate holds, otherStatus otherwise.
         ObjectInputFilter noDates = ObjectInputFilter.rejectFilter(Date.class::isAssignableFrom,
                 ObjectInputFilter.Status.UNDECIDED);
-        ObjectInputFilter other = requested != null ? requested : current;
-        return other == null ? noDates : ObjectInputFilter.merge(noDates, other);
+        // merge accepts null as its second argument and then returns the first filter alone.
+        return ObjectInputFilter.merge(ObjectInputFilter.merge(noDates, requested), current);
     }
 }

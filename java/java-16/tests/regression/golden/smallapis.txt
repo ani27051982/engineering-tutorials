@@ -1,6 +1,6 @@
 == Smaller Java 16 APIs ==
 checkedOffset(4 GiB, 5 GiB)        = 4294967296
-checkedOffset(5 GiB, 5 GiB)        -> Index 5368709120 out of bounds for length 5368709120
+checkedOffset(5 GiB, 5 GiB)        -> IndexOutOfBoundsException
 checkedRange(10, 20, 100)          = 10
 new IndexOutOfBoundsException(7L)  = Index out of range: 7
 weak reference: refersTo(cached)=true, refersTo(other)=false, after clear refersTo(null)=true

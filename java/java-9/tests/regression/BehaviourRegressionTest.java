@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.java9.flow.FlowExample;
 import com.tutorials.java9.streams.StreamAdditionsExample;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -14,6 +15,7 @@ import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,8 +25,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.lang.model.SourceVersion;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import support.Golden;
 
 /**
  * Regression suite, part 2: named tests that pin Java 9 behaviour which is easy to break or
@@ -70,7 +74,7 @@ class BehaviourRegressionTest {
     }
 
     @Test
-    void takeWhileOnUnorderedSourceStillStopsAtFirstFailure() {
+    void takeWhileStopsAtTheFirstFailureAndIgnoresLaterMatches() {
         assertEquals(List.of(1, 2), Stream.of(1, 2, 9, 3).takeWhile(x -> x < 5).collect(Collectors.toList()));
         assertEquals(List.of(), StreamAdditionsExample.takeWhileBelow30(List.of()));
     }
@@ -113,9 +117,9 @@ class BehaviourRegressionTest {
 
     @Test
     void underscoreAloneIsAKeywordSinceJava9() {
-        // Checked by compiling in integration.CompilerChecksIntegrationTest; here we pin that the
-        // runtime version this module targets is at least 9, so that rule applies.
-        assertTrue(Runtime.version().major() >= 9);
+        // The compiler's verdict is checked in integration.CompilerChecksIntegrationTest.
+        assertFalse(SourceVersion.isKeyword("_", SourceVersion.RELEASE_8));
+        assertTrue(SourceVersion.isKeyword("_", SourceVersion.RELEASE_9));
     }
 
     @Test
@@ -128,9 +132,26 @@ class BehaviourRegressionTest {
 
     @Test
     void stackWalkerSkipsReflectionFramesByDefault() {
-        List<String> names = StackWalker.getInstance().walk(s -> s.map(StackWalker.StackFrame::getMethodName)
-                .limit(1).collect(Collectors.toList()));
-        assertEquals(List.of("stackWalkerSkipsReflectionFramesByDefault"), names);
+        // JUnit calls this method through reflection, so Method.invoke is on the stack.
+        String method = "java.lang.reflect.Method";
+        assertFalse(classesOnTheStack(StackWalker.getInstance()).contains(method));
+        assertTrue(classesOnTheStack(StackWalker.getInstance(StackWalker.Option.SHOW_REFLECT_FRAMES)).contains(method));
+    }
+
+    private static List<String> classesOnTheStack(StackWalker walker) {
+        return walker.walk(s -> s.map(StackWalker.StackFrame::getClassName).collect(Collectors.toList()));
+    }
+
+    @Test
+    void flowDemoPrintsTheSameTextUnderATurkishDefaultLocale() {
+        // In Turkish the upper case of "i" is a dotted capital I, so "is" would not become "IS".
+        Locale original = Locale.getDefault();
+        Locale.setDefault(new Locale("tr", "TR"));
+        try {
+            Golden.assertMatches("flow", Golden.capture(FlowExample::demo));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     @Test

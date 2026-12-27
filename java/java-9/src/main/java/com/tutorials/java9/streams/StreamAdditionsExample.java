@@ -28,8 +28,8 @@ import java.util.stream.Stream;
  *       {@code groupingBy}, so groups with no matching elements still appear (with an empty value),
  *       which a filter before the grouping cannot do.</li>
  * </ul>
- * On an <em>unordered</em> stream (e.g. from a {@code HashSet}) takeWhile/dropWhile may return any
- * subset of the matching prefix, so use them on ordered streams.
+ * On an <em>unordered</em> stream (e.g. from a {@code HashSet}) takeWhile may keep, and dropWhile may
+ * drop, any subset of the matching elements, so use them on ordered streams.
  *
  * @author Animesh Kumar Dubey
  */

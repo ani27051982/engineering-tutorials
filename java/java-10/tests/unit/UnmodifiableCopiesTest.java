@@ -8,6 +8,7 @@ import com.tutorials.java10.unmodifiablecopies.UnmodifiableCopiesExample;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,12 +54,17 @@ class UnmodifiableCopiesTest {
     }
 
     @Test
-    void setAndMapCopyOfDeduplicateQuietly() {
+    void setCopyOfDeduplicatesQuietlyAndMapCopyOfDoesNot() {
         assertEquals(Set.of("x", "y"), Set.copyOf(Arrays.asList("x", "y", "x")));
         assertEquals("Set.copyOf[x, y, x] -> [x, y], Map.copyOf -> {one=1, two=2}", UnmodifiableCopiesExample.setAndMapCopies());
         var source = new HashMap<String, Integer>();
         source.put("k", null);
         assertThrows(NullPointerException.class, () -> Map.copyOf(source)); // null values rejected too
+        // An IdentityHashMap may hold two equal keys: copyOf refuses them instead of dropping one.
+        var twins = new IdentityHashMap<String, Integer>();
+        twins.put(new String("k"), 1);
+        twins.put(new String("k"), 2);
+        assertThrows(IllegalArgumentException.class, () -> Map.copyOf(twins));
     }
 
     @Test

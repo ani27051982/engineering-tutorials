@@ -78,7 +78,7 @@ bug.
 ## `String.indent` and `String.transform`
 
 **What it is.** `indent(n)` adds or removes leading spaces on every line, normalises line endings
-to `\n` and always ends with `\n`; `transform(f)` returns `f.apply(this)`.
+to `\n` and always ends with `\n` (only an empty string stays empty); `transform(f)` returns `f.apply(this)`.
 
 ```java
 "a\nb".indent(2);                        // "  a\n  b\n"

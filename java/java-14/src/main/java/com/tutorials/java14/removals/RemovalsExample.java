@@ -61,7 +61,7 @@ public final class RemovalsExample {
 
     /**
      * The warning a Java 14 JVM prints for the CMS flag (it names the release that removed it).
-     * Obsolete flags expire a few releases later: JDK 17 refuses to start with this flag.
+     * Obsolete flags expire later: JDK 15 already refuses to start with this one.
      */
     public static String expectedCmsWarning() {
         return "Ignoring option UseConcMarkSweepGC; support was removed in 14.0";

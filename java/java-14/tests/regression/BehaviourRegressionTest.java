@@ -10,6 +10,7 @@ import com.tutorials.java14.helpfulnpe.HelpfulNullPointerExample;
 import com.tutorials.java14.jfrstreaming.EventStreamingExample;
 import com.tutorials.java14.jfrstreaming.EventStreamingExample.Order;
 import com.tutorials.java14.removals.RemovalsExample;
+import com.tutorials.java14.serial.SerialAnnotationExample;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.math.BigDecimal;
@@ -78,6 +79,18 @@ class BehaviourRegressionTest {
     @Test
     void plainUsLocaleStillUsesMinusSign() {
         assertEquals("-$1.00", AccountingCurrencyExample.standard(new BigDecimal("-1"), Locale.US));
+    }
+
+    /** %d follows the default locale too: Egyptian Arabic has its own digits, a price must not get them. */
+    @Test
+    void moneyTextIgnoresTheDefaultLocale() {
+        Locale original = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+        try {
+            assertEquals("19.05 EUR", new SerialAnnotationExample.Money(1905, "EUR").toString());
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     /** The accounting style wraps negatives in parentheses. */

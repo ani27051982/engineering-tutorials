@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java26.newapis.NewApisExample;
+import java.io.IOException;
 import java.nio.ByteOrder;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -85,6 +87,15 @@ class NewApisTest {
         assertEquals("exit=0, alive after close=false", NewApisExample.runAndClose());
     }
 
+    /** Nobody calls waitFor() here: close() itself waits for the child to end. */
+    @Test
+    void processCloseWaitsForAChildThatIsStillRunning() throws IOException {
+        Process child = new ProcessBuilder(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-version").start();
+        child.close();
+        assertFalse(child.isAlive());
+    }
+
     @Test
     void byteOrderIsAnEnumUsableInSwitch() {
         assertTrue(ByteOrder.class.isEnum());
@@ -96,6 +107,7 @@ class NewApisTest {
     void gcCpuTimeIsNanosecondsOrMinusOne() {
         System.gc(); // make sure at least one collection happened
         long nanos = NewApisExample.gcCpuTimeNanos();
-        assertTrue(nanos == -1 || nanos >= 0, "got " + nanos);
+        // After a collection a JVM that can measure it reports more than zero.
+        assertTrue(nanos == -1 || nanos > 0, "got " + nanos);
     }
 }

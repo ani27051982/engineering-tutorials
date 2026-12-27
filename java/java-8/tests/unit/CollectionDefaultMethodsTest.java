@@ -40,8 +40,8 @@ class CollectionDefaultMethodsTest {
         Map<String, Integer> stock = new TreeMap<>();
         stock.put("pen", 1);
         assertEquals("{}", CollectionDefaultMethodsExample.takeOne(stock, "pen").toString());
-        // merge on an absent key just inserts the given value (1), the function is not called.
-        assertEquals("{ink=1}", CollectionDefaultMethodsExample.takeOne(new TreeMap<String, Integer>(), "ink").toString());
+        // merge on an absent key would insert the given value (1) and create stock out of nothing.
+        assertEquals("{}", CollectionDefaultMethodsExample.takeOne(new TreeMap<String, Integer>(), "ink").toString());
     }
 
     @Test

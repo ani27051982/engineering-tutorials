@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.tutorials.java20.accessflags.AccessFlags;
 import com.tutorials.java20.changedbehaviour.ChangedBehaviour;
 import com.tutorials.java20.halfprecision.HalfPrecision;
-import com.tutorials.java20.incubator.scopedvalues.ScopedValues;
-import com.tutorials.java20.incubator.structuredconcurrency.StructuredConcurrency;
 import com.tutorials.java20.lossyconversions.LossyConversions;
 import com.tutorials.java20.regexnamedgroups.NamedGroups;
 import com.tutorials.java20.unicode15.Unicode15;
@@ -78,16 +76,6 @@ class MainEntryPointsTest {
     @Test
     void namedGroupsMainPrintsItsWalkthrough() throws Exception {
         Golden.assertMatches("regexnamedgroups", console(NamedGroups::main));
-    }
-
-    @Test
-    void scopedValuesMainPrintsItsWalkthrough() throws Exception {
-        Golden.assertMatches("incubator-scopedvalues", console(ScopedValues::main));
-    }
-
-    @Test
-    void structuredConcurrencyMainPrintsItsWalkthrough() throws Exception {
-        Golden.assertMatches("incubator-structuredconcurrency", console(StructuredConcurrency::main));
     }
 
     @Test

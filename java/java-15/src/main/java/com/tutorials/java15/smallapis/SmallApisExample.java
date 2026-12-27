@@ -135,7 +135,8 @@ public final class SmallApisExample {
      */
     public static boolean initializeOnPurpose() {
         try {
-            // The lookup needs full privilege access to the class (same package here).
+            // The class must be accessible to the lookup: a public class of an exported package, or
+            // (as here) a class of the same package. Otherwise IllegalAccessException.
             MethodHandles.lookup().ensureInitialized(LazyConfig.class);
             return LazyConfig.loaded;
         } catch (IllegalAccessException e) {

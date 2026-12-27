@@ -15,8 +15,8 @@ import java.util.Objects;
  *       The default itself must not be null.</li>
  *   <li>{@code requireNonNullElseGet(x, supplier)}: same, computing the default lazily.</li>
  *   <li>{@code checkIndex(i, length)} and friends: the JDK's own bounds checks, made public. They
- *       throw {@link IndexOutOfBoundsException} with a clear message and are JIT intrinsics, so
- *       custom collections get correct and fast checks.</li>
+ *       throw {@link IndexOutOfBoundsException} with a clear message, and {@code checkIndex} is a
+ *       JIT intrinsic, so custom collections get correct and fast checks.</li>
  * </ul>
  *
  * @author Animesh Kumar Dubey

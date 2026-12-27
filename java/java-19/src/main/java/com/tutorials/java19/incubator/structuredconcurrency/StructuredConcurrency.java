@@ -26,9 +26,9 @@ import jdk.incubator.concurrent.StructuredTaskScope;
  * </ul>
  * In Java 19 this is an incubator API: compile and run with
  * {@code --add-modules jdk.incubator.concurrent}, plus {@code --enable-preview} because the
- * default thread factory makes virtual threads. The API changed a lot before it became final
- * (Java 21 moved it to {@code java.util.concurrent} as a preview, {@code fork} now returns a
- * {@code Subtask}).
+ * default thread factory makes virtual threads. The API changed a lot later and is still a
+ * preview in Java 26 (Java 21 moved it to {@code java.util.concurrent}, {@code fork} now returns
+ * a {@code Subtask}).
  *
  * @author Animesh Kumar Dubey
  */

@@ -23,8 +23,9 @@ import java.util.function.Supplier;
  *   <li>{@link java.lang.ref.Reference#refersTo(Object)}: ask a weak/soft reference whether it
  *       points to an object WITHOUT calling {@code get()} (which would create a strong reference and
  *       could keep the object alive).</li>
- *   <li>Absolute bulk {@code put(int index, ByteBuffer src, int offset, int length)} (and
- *       {@code get}) on all buffers: copy without moving either buffer's position.</li>
+ *   <li>Absolute bulk {@code put(int index, ByteBuffer src, int offset, int length)}, and the same
+ *       on the other buffer types: copy without moving either buffer's position. (The absolute
+ *       bulk {@code get} and {@code put} with an array came earlier, in Java 13.)</li>
  *   <li>{@code Lookup.defineHiddenClassWithClassData} + {@code MethodHandles.classData}: attach a
  *       live object to a hidden class (frameworks pass constants this way instead of static fields).</li>
  * </ul>
@@ -141,7 +142,8 @@ public final class SmallApisExample {
         try {
             checkedOffset(fiveGiB, fiveGiB);
         } catch (IndexOutOfBoundsException e) {
-            out.println("checkedOffset(5 GiB, 5 GiB)        -> " + e.getMessage());
+            // The message is not printed: the JDK formats its numbers in the default locale.
+            out.println("checkedOffset(5 GiB, 5 GiB)        -> " + e.getClass().getSimpleName());
         }
         out.println("checkedRange(10, 20, 100)          = " + checkedRange(10, 20, 100));
         out.println("new IndexOutOfBoundsException(7L)  = " + new IndexOutOfBoundsException(7L).getMessage());

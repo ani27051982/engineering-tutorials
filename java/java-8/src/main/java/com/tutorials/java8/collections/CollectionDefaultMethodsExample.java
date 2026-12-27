@@ -72,15 +72,20 @@ public final class CollectionDefaultMethodsExample {
     }
 
     /**
-     * merge returning null removes the key: here, consuming stock until it reaches zero.
+     * merge returning null removes the key: here, consuming stock until it reaches zero. An item
+     * that is not in stock is left alone.
      *
      * @param stock stock levels (modified)
      * @param item the item to take
      * @return the stock map after the change
      */
     public static Map<String, Integer> takeOne(Map<String, Integer> stock, String item) {
-        // When the result would be 0 we return null, and merge deletes the entry.
-        stock.merge(item, 1, (old, one) -> old - one == 0 ? null : old - one);
+        // For an absent key merge stores the given value without calling the function, so without
+        // this check, taking an item that is out of stock would put 1 of it in stock.
+        if (stock.containsKey(item)) {
+            // When the result would be 0 we return null, and merge deletes the entry.
+            stock.merge(item, 1, (old, one) -> old - one == 0 ? null : old - one);
+        }
         return stock;
     }
 

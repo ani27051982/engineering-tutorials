@@ -2,10 +2,12 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.java17.smallapis.SmallApisExample;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,5 +81,20 @@ class SmallApisExampleTest {
         stock.put("pears", 5);
         assertEquals(Map.entry("pears", 5), SmallApisExample.snapshot(stock, "pears"));
         assertThrows(IllegalArgumentException.class, () -> SmallApisExample.snapshot(stock, "plums"));
+    }
+
+    /** A child that also fills the OTHER stream must not block for ever on a full pipe. */
+    @Test
+    void readersDoNotHangWhenTheOtherStreamIsFull() {
+        String java = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
+        // PrintFlagsFinal writes about 100 KB to stdout (more than a pipe holds), -version goes to stderr.
+        List<String> version = assertTimeoutPreemptively(Duration.ofSeconds(60),
+                () -> SmallApisExample.stderrLines(List.of(java, "-XX:+UnlockDiagnosticVMOptions",
+                        "-XX:+UnlockExperimentalVMOptions", "-XX:+PrintFlagsFinal", "-version")));
+        assertTrue(version.stream().anyMatch(l -> l.contains("\"17")), version.toString());
+        // The class-loading log goes to stderr here, --version goes to stdout.
+        List<String> stdout = assertTimeoutPreemptively(Duration.ofSeconds(60),
+                () -> SmallApisExample.stdoutLines(List.of(java, "-Xlog:class+load*=debug:stderr", "--version")));
+        assertTrue(stdout.stream().anyMatch(l -> l.contains(" 17")), stdout.toString());
     }
 }

@@ -55,9 +55,10 @@ of concurrent tasks.
 ```java
 try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
     for (int i = 0; i < 10_000; i++) {
-        executor.submit(() -> { Thread.sleep(Duration.ofMillis(50)); return i; });
+        int request = i;    // a lambda can only use a variable that never changes
+        executor.submit(() -> { Thread.sleep(Duration.ofMillis(50)); return request; });
     }
-} // close() waits for all tasks; 10 000 sleeps overlap, so this takes ~50 ms
+} // close() waits for all tasks; 10 000 sleeps overlap, so this takes a fraction of a second
 Thread t = Thread.ofVirtual().name("worker-", 0).start(task);
 ```
 
@@ -164,8 +165,9 @@ derived key with a fixed IV for more than one message.
 - **Emoji** (`emoji`): `Character.isEmoji`, `isEmojiPresentation`, `isEmojiModifier`,
   `isEmojiModifierBase`, `isEmojiComponent`, `isExtendedPictographic`, and the same properties in
   regex (`\p{IsEmoji_Presentation}`). Mistake to avoid: digits, `#` and `*` *are* emoji.
-- **`Math.clamp`** (`mathclamp`): `Math.clamp(value, min, max)` for int, long, float, double, and
-  `clamp(long, int, int)` for safe narrowing; throws if `min > max`.
+- **`Math.clamp`** (`mathclamp`): `Math.clamp(value, min, max)` for long, float and double, and
+  `clamp(long, int, int)`, which returns an int: it serves int values (they widen to long) and safe
+  narrowing. All throw if `min > max`.
 - **`Collections.shuffle(List, RandomGenerator)`** (`shuffle`): shuffle with the Java 17 generators
   (e.g. a seeded `SplittableRandom`) for reproducible results.
 - **`HttpClient` is `AutoCloseable`** (`httpclient`): `close()`, `shutdown()`, `shutdownNow()`,

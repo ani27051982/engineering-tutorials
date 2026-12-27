@@ -30,7 +30,7 @@ import support.Jdk;
  *
  * <p>Java 10 opened CDS to application classes (it was JDK-classes-only, or a commercial feature).
  * On JDK 10 the {@code -XX:+UseAppCDS} flag is still required; JDK 11 made it the default and
- * removed the flag, so the test adds it only on 10. CDS archives only classes from jar files,
+ * ignores the flag with a warning, so the test adds it only on 10. CDS archives only classes from jar files,
  * which is why the test packs {@code target/classes} into a jar first.
  *
  * @author Animesh Kumar Dubey

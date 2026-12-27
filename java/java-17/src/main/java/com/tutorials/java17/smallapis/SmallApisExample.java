@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  *       {@code getInputStream()} in an {@code InputStreamReader} yourself. Without an argument they
  *       use the {@code native.encoding} charset, i.e. what the child process most likely writes.</li>
  *   <li>{@link MethodHandles#tableSwitch(MethodHandle, MethodHandle...)}: a method handle that
- *       selects a target by an int index, the building block behind pattern-switch bootstraps.</li>
+ *       selects a target by an int index, a building block for language runtimes.</li>
  *   <li>Also new: {@code Console.charset()}, {@code ThreadLocalRandom.nextFloat(bound)},
  *       {@code ForkJoinPool.invokeAny/invokeAll} with timeouts, {@code DatagramSocket.joinGroup},
  *       {@code jdk.jfr.consumer.RecordingStream.dump(Path)}.</li>
@@ -61,7 +61,10 @@ public final class SmallApisExample {
      */
     public static List<String> stdoutLines(List<String> command) {
         try {
-            Process process = new ProcessBuilder(command).redirectErrorStream(false).start();
+            // Nobody reads stderr here. Left as a pipe, a child that writes more than the pipe holds
+            // (64 KB on Linux) would block, and this method would wait for ever.
+            Process process = new ProcessBuilder(command)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
             try (BufferedReader out = process.inputReader()) {
                 List<String> lines = out.lines().collect(Collectors.toList());
                 process.waitFor();
@@ -83,7 +86,8 @@ public final class SmallApisExample {
      */
     public static List<String> stderrLines(List<String> command) {
         try {
-            ProcessBuilder builder = new ProcessBuilder(command);
+            ProcessBuilder builder = new ProcessBuilder(command)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD); // nobody reads stdout here
             builder.environment().remove("JAVA_TOOL_OPTIONS"); // avoid "Picked up ..." noise from the JVM
             Process process = builder.start();
             try (BufferedReader err = process.errorReader()) {

@@ -75,6 +75,13 @@ class HttpClientExampleTest {
         assertEquals("5", response.headers().firstValue("X-Length").orElseThrow());
     }
 
+    /** Every request of the lesson carries its own timeout, the POST too. */
+    @Test
+    void everyRequestHasATimeout() throws Exception {
+        assertTrue(HttpClientExample.get(client, base.resolve("/hello")).request().timeout().isPresent());
+        assertTrue(HttpClientExample.post(client, base.resolve("/echo"), "x").request().timeout().isPresent());
+    }
+
     /** POST with an empty body is allowed (Content-Length: 0). */
     @Test
     void postEmptyBody() throws Exception {

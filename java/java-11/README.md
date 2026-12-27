@@ -69,6 +69,9 @@ CompletableFuture<String> body = client.sendAsync(request, HttpResponse.BodyHand
 - Creating a new `HttpClient` per request: it owns a connection pool and threads; share one.
 - Expecting an exception for 404 or 500: only network failures throw; check `statusCode()`.
 - Forgetting the request `timeout`: `connectTimeout` covers connecting only.
+- Trusting the request `timeout` to limit the whole call: until Java 26 it ends when the response
+  headers arrive, so a server that stalls in the middle of the body blocks `send` for ever. Limit the
+  whole call with `sendAsync(...).get(30, SECONDS)` (a regression test shows both).
 - The default version is HTTP/2. Against an HTTP/1.1-only server the client falls back, but set
   `version(HTTP_1_1)` when you know the server, as the example does.
 
@@ -95,8 +98,8 @@ with `javax.tools` to prove it.
 **What it is.** `isBlank()`, `lines()`, `strip()`, `stripLeading()`, `stripTrailing()`,
 `repeat(int)`, and `Character.toString(int codePoint)`.
 
-**The problem it solves.** `trim()` only removes characters up to U+0020, so text with a
-non-breaking or em space keeps its padding. `strip` and `isBlank` use `Character.isWhitespace`,
+**The problem it solves.** `trim()` only removes characters up to U+0020, so text with an
+em space keeps its padding. `strip` and `isBlank` use `Character.isWhitespace`,
 which knows Unicode spaces. `lines()` splits on `\n`, `\r` and `\r\n` lazily; `repeat` replaces
 hand-written loops.
 
@@ -109,7 +112,8 @@ hand-written loops.
 **When to use it.** Prefer `strip()` over `trim()` for user input; `lines()` for multi-line text.
 
 **Common mistakes.** `trim()` and `strip()` differ in both directions: `trim()` also removes
-control characters such as `\u0007` that `strip()` keeps. `repeat(-1)` throws.
+control characters such as `\u0007` that `strip()` keeps. Neither removes a non-breaking space
+(U+00A0), because `Character.isWhitespace` is false for it. `repeat(-1)` throws.
 
 ## `Files.readString` / `writeString`, `Path.of`
 
@@ -346,4 +350,5 @@ mvn -q compile && java -cp target/classes com.tutorials.java11.httpclient.HttpCl
 - **Unicode 10** data changes `Character.isDefined`, `getType` and regex classes for new code points.
 - The Oracle JDK became a commercial-license build that matches OpenJDK; free builds come from
   OpenJDK vendors. Flight Recorder and Mission Control are open source now.
-- `Thread.destroy()` and `Thread.stop(Throwable)` were removed (they had always thrown).
+- `Thread.destroy()` and `Thread.stop(Throwable)` were removed (`destroy` had never been
+  implemented, and `stop(Throwable)` had thrown `UnsupportedOperationException` since Java 8).

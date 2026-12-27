@@ -22,7 +22,7 @@ import javax.net.ssl.SSLContext;
  *   <li><b>JEP 324, Curve25519 and Curve448 key agreement</b>: {@code KeyPairGenerator} and
  *       {@code KeyAgreement} with the algorithm names {@code "X25519"} and {@code "X448"}. These
  *       curves are fast and designed to be hard to implement wrongly (no special cases that leak
- *       timing), which is why TLS 1.3 prefers them.</li>
+ *       timing), and TLS 1.3 lists both for its key exchange.</li>
  *   <li><b>JEP 329, ChaCha20 and Poly1305</b>: the {@code "ChaCha20-Poly1305"} cipher, an
  *       authenticated (AEAD) stream cipher that is fast in software, a good alternative to
  *       AES-GCM on CPUs without AES instructions. It takes a 256-bit key and a 96-bit nonce that

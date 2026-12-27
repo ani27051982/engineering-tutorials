@@ -82,19 +82,19 @@ public final class SwitchExpressionsExample {
 
     /**
      * A switch expression over a String with old-style colon labels. Each group must end with
-     * {@code yield} (or throw); "PATCH" deliberately falls through into "PUT"'s group.
+     * {@code yield} (or throw); "PATCH" deliberately falls through into "POST"'s group.
      */
     public static String httpVerbKind(String verb) {
         return switch (verb) {
             case "GET":
             case "HEAD":
                 yield "safe";
-            case "PATCH":
             case "PUT":
             case "DELETE":
-                yield "idempotent-ish";
+                yield "idempotent"; // sending it twice has the same effect as sending it once
+            case "PATCH":
             case "POST":
-                yield "unsafe";
+                yield "not idempotent";
             default:
                 yield "unknown";
         };

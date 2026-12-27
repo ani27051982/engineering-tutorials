@@ -11,25 +11,25 @@ release changed.
 
 | Folder | Released | LTS | Headline features | Tests (unit / integration / regression) |
 |---|---|---|---|---|
-| [`java-8`](java-8/README.md) | Mar 2014 | yes | lambdas, streams, `Optional`, `java.time`, default methods, `CompletableFuture` | 113 / 12 / 48 |
-| [`java-9`](java-9/README.md) | Sep 2017 | | modules (JPMS), `List.of`, stream and `Optional` additions, `Flow`, `ProcessHandle`, `VarHandle`, `StackWalker` | 55 / 16 / 40 |
-| [`java-10`](java-10/README.md) | Mar 2018 | | `var`, `copyOf`, unmodifiable collectors, `orElseThrow()`, AppCDS | 41 / 22 / 24 |
-| [`java-11`](java-11/README.md) | Sep 2018 | yes | `HttpClient`, new `String` methods, `Files.readString`, single-file source launch | 74 / 15 / 31 |
-| [`java-12`](java-12/README.md) | Mar 2019 | | `Collectors.teeing`, `String.indent/transform`, compact numbers, switch expressions (preview) | 49 / 7 / 25 |
-| [`java-13`](java-13/README.md) | Sep 2019 | | text blocks (preview), `yield` (preview), zip file systems, `ByteBuffer` bulk access | 38 / 8 / 29 |
-| [`java-14`](java-14/README.md) | Mar 2020 | | switch expressions, helpful NPEs, JFR streaming, records and `instanceof` patterns (preview) | 64 / 11 / 25 |
-| [`java-15`](java-15/README.md) | Sep 2020 | | text blocks, hidden classes, EdDSA, sealed classes (preview) | 76 / 11 / 23 |
-| [`java-16`](java-16/README.md) | Mar 2021 | | records, `instanceof` patterns, `Stream.toList`, `mapMulti`, Unix-domain sockets | 64 / 13 / 23 |
-| [`java-17`](java-17/README.md) | Sep 2021 | yes | sealed classes, `RandomGenerator`, `HexFormat`, deserialization filters, strong encapsulation | 61 / 20 / 25 |
-| [`java-18`](java-18/README.md) | Mar 2022 | | UTF-8 by default, simple web server, `@snippet` in Javadoc, address resolution SPI | 82 / 8 / 28 |
-| [`java-19`](java-19/README.md) | Sep 2022 | | virtual threads and record patterns (preview), structured concurrency (incubator), `Future.state` | 81 / 6 / 35 |
-| [`java-20`](java-20/README.md) | Mar 2023 | | scoped values (incubator), record patterns and virtual threads (2nd preview), named regex groups | 83 / 10 / 34 |
-| [`java-21`](java-21/README.md) | Sep 2023 | yes | virtual threads, record patterns, pattern matching for switch, sequenced collections | 93 / 12 / 33 |
-| [`java-22`](java-22/README.md) | Mar 2024 | | unnamed variables, Foreign Function & Memory API, multi-file source launch, gatherers (preview) | 66 / 9 / 26 |
-| [`java-23`](java-23/README.md) | Sep 2024 | | Markdown doc comments, generational ZGC by default, primitive patterns (preview) | 84 / 17 / 28 |
-| [`java-24`](java-24/README.md) | Mar 2025 | | stream gatherers, class-file API, ML-KEM and ML-DSA, no pinning on `synchronized` | 103 / 34 / 36 |
-| [`java-25`](java-25/README.md) | Sep 2025 | yes | compact source files, module imports, flexible constructors, scoped values, KDF API | 100 / 15 / 37 |
-| [`java-26`](java-26/README.md) | Mar 2026 | | final means final (warnings), HTTP/3 client, AOT cache with any GC, lazy constants (preview) | 74 / 17 / 28 |
+| [`java-8`](java-8/README.md) | Mar 2014 | yes | lambdas, streams, `Optional`, `java.time`, default methods, `CompletableFuture` | 113 / 12 / 77 |
+| [`java-9`](java-9/README.md) | Sep 2017 | | modules (JPMS), `List.of`, stream and `Optional` additions, `Flow`, `ProcessHandle`, `VarHandle`, `StackWalker` | 55 / 19 / 65 |
+| [`java-10`](java-10/README.md) | Mar 2018 | | `var`, `copyOf`, unmodifiable collectors, `orElseThrow()`, AppCDS | 41 / 22 / 33 |
+| [`java-11`](java-11/README.md) | Sep 2018 | yes | `HttpClient`, new `String` methods, `Files.readString`, single-file source launch | 77 / 15 / 47 |
+| [`java-12`](java-12/README.md) | Mar 2019 | | `Collectors.teeing`, `String.indent/transform`, compact numbers, switch expressions (preview) | 51 / 8 / 36 |
+| [`java-13`](java-13/README.md) | Sep 2019 | | text blocks (preview), `yield` (preview), zip file systems, `ByteBuffer` bulk access | 43 / 8 / 38 |
+| [`java-14`](java-14/README.md) | Mar 2020 | | switch expressions, helpful NPEs, JFR streaming, records and `instanceof` patterns (preview) | 66 / 13 / 37 |
+| [`java-15`](java-15/README.md) | Sep 2020 | | text blocks, hidden classes, EdDSA, sealed classes (preview) | 76 / 11 / 35 |
+| [`java-16`](java-16/README.md) | Mar 2021 | | records, `instanceof` patterns, `Stream.toList`, `mapMulti`, Unix-domain sockets | 73 / 13 / 35 |
+| [`java-17`](java-17/README.md) | Sep 2021 | yes | sealed classes, `RandomGenerator`, `HexFormat`, deserialization filters, strong encapsulation | 67 / 20 / 35 |
+| [`java-18`](java-18/README.md) | Mar 2022 | | UTF-8 by default, simple web server, `@snippet` in Javadoc, address resolution SPI | 91 / 8 / 40 |
+| [`java-19`](java-19/README.md) | Sep 2022 | | virtual threads and record patterns (preview), structured concurrency (incubator), `Future.state` | 84 / 6 / 47 |
+| [`java-20`](java-20/README.md) | Mar 2023 | | scoped values (incubator), record patterns and virtual threads (2nd preview), named regex groups | 87 / 10 / 47 |
+| [`java-21`](java-21/README.md) | Sep 2023 | yes | virtual threads, record patterns, pattern matching for switch, sequenced collections | 95 / 13 / 51 |
+| [`java-22`](java-22/README.md) | Mar 2024 | | unnamed variables, Foreign Function & Memory API, multi-file source launch, gatherers (preview) | 67 / 10 / 39 |
+| [`java-23`](java-23/README.md) | Sep 2024 | | Markdown doc comments, generational ZGC by default, primitive patterns (preview) | 88 / 17 / 42 |
+| [`java-24`](java-24/README.md) | Mar 2025 | | stream gatherers, class-file API, ML-KEM and ML-DSA, no pinning on `synchronized` | 113 / 35 / 54 |
+| [`java-25`](java-25/README.md) | Sep 2025 | yes | compact source files, module imports, flexible constructors, scoped values, KDF API | 110 / 16 / 56 |
+| [`java-26`](java-26/README.md) | Mar 2026 | | final means final (warnings), HTTP/3 client, AOT cache with any GC, lazy constants (preview) | 83 / 17 / 39 |
 
 Counts are test methods (a parameterised test counts once). Each folder's README has the full
 feature table with JEP numbers and the status of every feature in that release: **Standard**,

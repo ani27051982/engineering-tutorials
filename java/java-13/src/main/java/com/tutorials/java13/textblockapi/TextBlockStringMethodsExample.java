@@ -67,9 +67,9 @@ public final class TextBlockStringMethodsExample {
         String raw = "col1\\tcol2\\nnext line, octal \\101 is A";
         out.println("raw text:         " + raw);
         out.println("translateEscapes: " + visible(translateEscapes(raw)));
-        // formatted uses the default locale, like String.format: %d and %s print the same
-        // everywhere, while %f would print "12,5" on a German machine, so the demo avoids it.
-        out.println("formatted: " + formatted("%s has %d previews (%d%% language features)", "Java 13", 2, 100));
+        // formatted uses the default locale, like String.format: %f would print "12,5" on a German
+        // machine, and %d other digits on an Egyptian one, so the demo only uses %s.
+        out.println("formatted: " + formatted("%s has %s previews (%s%% language features)", "Java 13", 2, 100));
         try {
             translateEscapes("bad \\q escape");
         } catch (IllegalArgumentException e) {

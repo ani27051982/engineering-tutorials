@@ -1,10 +1,11 @@
 package com.tutorials.java11.unicode;
 
 import java.io.PrintStream;
+import java.util.Locale;
 
 /**
  * Unicode 10 support (JEP 327, Java 11): {@code Character}, {@code String}, regular expressions
- * and {@code java.text} know the 8,518 characters added in Unicode 9 and 10.
+ * and {@code java.text} know the 16,018 characters added in Unicode 9 and 10.
  *
  * <p>Java 10 understood Unicode 8. Java 11 jumps to Unicode 10, which added, for example,
  * U+20BF BITCOIN SIGN and emoji such as U+1F9D0 FACE WITH MONOCLE. On an older JDK
@@ -29,7 +30,7 @@ public final class Unicode10Example {
 
     /** One line about a code point: defined?, official name, category, UTF-16 length. */
     public static String describe(int codePoint) {
-        return String.format("U+%04X defined=%b name=%s type=%d utf16Length=%d",
+        return String.format(Locale.ROOT, "U+%04X defined=%b name=%s type=%d utf16Length=%d",
                 codePoint,
                 Character.isDefined(codePoint),
                 Character.getName(codePoint), // the name from the Unicode database, or null

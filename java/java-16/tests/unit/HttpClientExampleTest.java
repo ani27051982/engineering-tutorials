@@ -105,4 +105,20 @@ class HttpClientExampleTest {
             Thread.interrupted(); // leave the JUnit thread clean
         }
     }
+
+    /** Without a timeout a server that never answers would block send() for ever; the copy keeps it. */
+    @Test
+    void requestAndCopyHaveATimeout() {
+        HttpRequest original = HttpClientExample.original(target, "b");
+        assertTrue(original.timeout().isPresent());
+        assertEquals(original.timeout(),
+                HttpClientExample.copyWithoutCredentials(original, URI.create("http://other/y")).timeout());
+    }
+
+    /** A long body arrives in several buffers, and a two-byte character may be cut between two of them. */
+    @Test
+    void drainKeepsCharactersThatAreSplitBetweenBuffers() {
+        String text = "x" + "\u00e9".repeat(20_000);
+        assertEquals(text, HttpClientExample.drain(HttpRequest.BodyPublishers.ofString(text)));
+    }
 }

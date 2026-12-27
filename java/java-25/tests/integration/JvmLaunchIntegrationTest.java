@@ -58,7 +58,7 @@ class JvmLaunchIntegrationTest {
         assertEquals(0, training.exitCode(), training.allOutput());
         assertTrue(Files.isRegularFile(cache), "cache file written");
 
-        // -Xlog:aot proves the cache was actually opened, not silently ignored.
+        // -Xlog:aot proves the cache was actually opened, not left out.
         List<String> production = new java.util.ArrayList<>(List.of("-Xlog:aot"));
         production.addAll(AotCacheExample.runWithCache(jar, cache, main));
         JavaLauncher.Result run = JavaLauncher.run(dir, production);

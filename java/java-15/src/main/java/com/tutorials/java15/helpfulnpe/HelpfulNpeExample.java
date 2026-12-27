@@ -17,7 +17,8 @@ import java.util.function.Supplier;
  *   <li>Only NPEs created <b>by the JVM</b> get a computed message. {@code new NullPointerException()}
  *       and {@code Objects.requireNonNull(x)} keep a null message (pass your own text instead).</li>
  *   <li>Local variable and parameter names appear only if the class was compiled with debug
- *       information ({@code javac -g}, Maven's default); otherwise you see {@code "<local1>"}.</li>
+ *       information ({@code javac -g}, Maven's default); otherwise you see
+ *       {@code "<local1>"} or {@code "<parameter1>"}.</li>
  *   <li>The message is computed lazily, when {@code getMessage()} is first called, so the feature
  *       costs nothing for NPEs that are caught and ignored.</li>
  *   <li>Messages can include names of local variables, which is why some teams disable it

@@ -53,5 +53,7 @@ class NumbersAndLocaleTest {
         assertEquals(Arrays.asList("fr-FR", "en-US", "en-GB"), LocaleMatchingExample.filter("fr-CH,fr;q=0.9,en;q=0.8"));
         assertEquals("en-GB", LocaleMatchingExample.lookup("en-GB,en;q=0.5"));
         assertEquals("none", LocaleMatchingExample.lookup("ja"));
+        // Lookup only shortens the request (fr-CH, then fr); it never extends fr to the supported fr-FR.
+        assertEquals("none", LocaleMatchingExample.lookup("fr-CH,fr;q=0.9,en;q=0.8"));
     }
 }

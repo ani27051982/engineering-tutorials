@@ -87,7 +87,8 @@ public final class MethodReferencesExample {
      * @return upper-cased words
      */
     public static List<String> upperAll(List<String> words) {
-        // String::toUpperCase  ==  w -> w.toUpperCase()
+        // String::toUpperCase  ==  w -> w.toUpperCase(), which uses the JVM's default locale: under a
+        // Turkish one "filter" becomes "F\u0130LTER". A fixed locale needs the lambda: w -> w.toUpperCase(Locale.ROOT).
         return words.stream().map(String::toUpperCase).collect(Collectors.toList());
     }
 
@@ -155,7 +156,7 @@ public final class MethodReferencesExample {
         out.println("== Method and constructor references (JEP 126, Standard in Java 8) ==");
         out.println("static     Integer::parseInt      -> " + parseAll(Arrays.asList("1", "22", "333")));
         out.println("bound      \"pre-\"::concat         -> " + prefixAll("pre-", Arrays.asList("view", "fix")));
-        out.println("unbound    String::toUpperCase    -> " + upperAll(Arrays.asList("map", "filter")));
+        out.println("unbound    String::toUpperCase    -> " + upperAll(Arrays.asList("map", "reduce")));
         out.println("unbound 2-arg compareToIgnoreCase(\"JAVA\",\"java\") -> " + compareIgnoringCase("JAVA", "java"));
         out.println("constructors -> " + constructorReferences());
         out.println("toArray(String[]::new) -> " + Arrays.toString(toTypedArray(Arrays.asList("x", "y"))));

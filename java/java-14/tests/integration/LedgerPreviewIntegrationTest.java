@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.tutorials.java14.serial.SerialAnnotationExample;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -85,7 +86,7 @@ class LedgerPreviewIntegrationTest {
         long balance = 0;
         for (Object transaction : transactions) {
             balance = apply(balance, transaction);
-            text.append(String.format("%-4s %8d%n", code(transaction), balance).replace(System.lineSeparator(), "\n"));
+            text.append(String.format(Locale.ROOT, "%-4s %8d%n", code(transaction), balance).replace(System.lineSeparator(), "\n"));
         }
         return text.toString();
     }

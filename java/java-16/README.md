@@ -56,8 +56,8 @@ public record User(String email, String display) {
 ```
 
 Also new in 16: inner classes may declare static members (so a record can live inside an inner class),
-`Class.isRecord()` / `getRecordComponents()` are standard, and record deserialization always runs the
-canonical constructor (the demo shows a tampered stream being rejected).
+and `Class.isRecord()` / `getRecordComponents()` are standard. As in the previews, record deserialization
+always runs the canonical constructor (the demo shows a tampered stream being rejected).
 
 **When to use:** DTOs, value objects, keys, multiple return values, local intermediate types in streams.
 **Common mistakes:** array or mutable-list components (copy them; equals compares arrays by reference);
@@ -75,7 +75,9 @@ Changes from the previews: binding variables are **not** implicitly final any mo
 `expr instanceof T t` is a **compile error** when `expr`'s type is already a subtype of `T` (always true,
 so a bug). Both are checked by compiling snippets in `CompilerAndJvmIntegrationTest`.
 **When to use:** `equals`, conversion of loosely typed data, tree walking.
-**Common mistakes:** expecting the binding after `||`; matching `List<String>` (use `List<?>`).
+**Common mistakes:** using the binding to the right of `x instanceof String s ||` (not in scope there; it is
+after the negated `!(x instanceof String s) ||`, as above); matching an `Object` against `List<String>`
+(compile error, use `List<?>`).
 
 ## Sealed classes (JEP 397, preview 2)
 
@@ -158,7 +160,8 @@ and lock on a private `Object`.
 
 `HttpRequest.newBuilder(original, (name, value) -> !name.equalsIgnoreCase("Authorization"))` copies a
 request (URI, method, body, headers you keep, timeout); `BodyPublishers.concat(a, b, c)` sends several
-publishers as one body. Both are exercised against a local `HttpServer` on port 0.
+publishers as one body. Set a `timeout` on every request, because the default is to wait for ever.
+Both are exercised against a local `HttpServer` on port 0.
 
 ## Smaller APIs
 

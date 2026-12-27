@@ -8,8 +8,9 @@ import java.io.PrintStream;
  * <p>The usual hand-written version {@code Math.max(min, Math.min(max, value))} is easy to get
  * backwards (swap min/max and you silently get a constant). {@link Math#clamp} names the intent and
  * validates the range: it throws {@link IllegalArgumentException} if {@code min > max}.
- * Overloads exist for {@code int}, {@code long}, {@code float} and {@code double}, plus
- * {@link Math#clamp(long, int, int)} which narrows a {@code long} to an {@code int} safely
+ * There are four overloads: {@code long}, {@code float}, {@code double} and
+ * {@link Math#clamp(long, int, int)}, which returns an {@code int}. The last one serves
+ * {@code int} values too (they widen to {@code long}) and narrows a {@code long} safely
  * (no overflow surprise like {@code (int) 3_000_000_000L}).
  *
  * @author Animesh Kumar Dubey

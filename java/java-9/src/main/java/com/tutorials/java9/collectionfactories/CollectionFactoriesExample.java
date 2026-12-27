@@ -89,7 +89,7 @@ public final class CollectionFactoriesExample {
 
     /**
      * Contrast: an unmodifiable <em>view</em> changes when its backing list changes; List.of
-     * copies nothing because it owns its data.
+     * has no backing collection: it keeps its own copy of what it was given.
      *
      * @return the view before and after the backing list changes
      */

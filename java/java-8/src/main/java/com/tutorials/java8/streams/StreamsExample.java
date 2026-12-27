@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,7 +47,7 @@ public final class StreamsExample {
     public static List<String> longWordsUpperSorted(List<String> words) {
         return words.stream()
                 .filter(w -> w.length() > 3)   // keep some elements
-                .map(String::toUpperCase)       // transform each element
+                .map(w -> w.toUpperCase(Locale.ROOT)) // transform each element, the same way on every machine
                 .sorted()                       // stateful: needs to see all elements first
                 .collect(Collectors.toList());  // terminal: build the result
     }
@@ -61,7 +62,7 @@ public final class StreamsExample {
         List<String> result = new ArrayList<>();
         for (String w : words) {
             if (w.length() > 3) {
-                result.add(w.toUpperCase());
+                result.add(w.toUpperCase(Locale.ROOT));
             }
         }
         java.util.Collections.sort(result);
@@ -99,7 +100,7 @@ public final class StreamsExample {
     public static List<String> distinctWords(List<String> sentences) {
         return sentences.stream()
                 .flatMap(s -> Arrays.stream(s.split(" "))) // Stream<String[]> would be wrong; flatMap flattens
-                .map(String::toLowerCase)
+                .map(w -> w.toLowerCase(Locale.ROOT))
                 .distinct()
                 .sorted()
                 .collect(Collectors.toList());

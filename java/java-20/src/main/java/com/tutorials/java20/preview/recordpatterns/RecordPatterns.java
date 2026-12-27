@@ -81,8 +81,9 @@ public final class RecordPatterns {
             case Line l -> "a slanted line";
             case Point(var x, var y) -> "a point at " + x + "," + y;
             // On JDK 21 these two read "case Box<?>(String s)" and "case Box<?>(var other)". javac
-            // 20.0.2 crashes on a nested pattern over a generic component in a switch, so here the
-            // case takes the whole box and tests its content in the guard instead.
+            // 20.0.2 crashes when two cases of a switch take the same generic record apart with
+            // different component patterns, so here the case takes the whole box and tests its
+            // content in the guard instead.
             case Box<?> box when box.content() instanceof String s -> "a box with the text " + s;
             case Box<?> box -> "a box with " + box.content();
             default -> "something else";

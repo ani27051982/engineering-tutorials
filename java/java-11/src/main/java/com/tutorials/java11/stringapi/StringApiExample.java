@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
  * <p>Key idea: the old {@code trim()} only removes characters {@code <= ' '} (ASCII control
  * characters and the space). The new {@code strip*} methods and {@code isBlank} use
  * {@link Character#isWhitespace(int)}, which also knows Unicode spaces such as U+2003 EM SPACE
- * or U+3000 IDEOGRAPHIC SPACE. For text that may come from anywhere, prefer {@code strip()}.
+ * or U+3000 IDEOGRAPHIC SPACE (but not the non-breaking U+00A0, which all of them keep). For text
+ * that may come from anywhere, prefer {@code strip()}.
  *
  * <p>Status: Standard (new API in Java 11).
  *

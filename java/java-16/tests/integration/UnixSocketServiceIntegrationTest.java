@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -66,7 +67,7 @@ class UnixSocketServiceIntegrationTest {
                         String[] parts = readAll(connection).split(" ", 2);
                         String answer;
                         if (parts[0].equals("upper")) {
-                            answer = parts[1].toUpperCase();
+                            answer = parts[1].toUpperCase(Locale.ROOT);
                         } else if (parts[0].equals("reverse")) {
                             answer = new StringBuilder(parts[1]).reverse().toString();
                         } else {

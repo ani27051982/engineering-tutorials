@@ -70,5 +70,8 @@ class HexFormatExampleTest {
         String dump = HexFormatExample.dump("AB\n".getBytes(StandardCharsets.US_ASCII));
         assertEquals("0000  41 42 0a                 |AB.|\n", dump);
         assertEquals("", HexFormatExample.dump(new byte[0]));
+        // DEL (0x7f) and bytes above ASCII are not printable either
+        assertEquals("0000  7e 7f e9                 |~..|\n",
+                HexFormatExample.dump(new byte[] {0x7e, 0x7f, (byte) 0xe9}));
     }
 }

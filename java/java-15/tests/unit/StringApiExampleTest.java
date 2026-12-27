@@ -22,7 +22,7 @@ class StringApiExampleTest {
     @Test
     void formattedPadsLikeStringFormat() {
         assertEquals("book     x  3", StringApiExample.orderLine("book", 3));
-        assertEquals(String.format("%-8s x%3d", "pen", 7), StringApiExample.orderLine("pen", 7));
+        assertEquals(String.format("%-8s x%3s", "pen", 7), StringApiExample.orderLine("pen", 7));
     }
 
     @Test
@@ -61,15 +61,15 @@ class StringApiExampleTest {
 
     @Test
     void isEmptyWorksForEveryCharSequence() {
-        assertTrue(StringApiExample.isBlankInput(""));
-        assertTrue(StringApiExample.isBlankInput(new StringBuilder()));
-        assertFalse(StringApiExample.isBlankInput(new StringBuilder("x")));
-        assertFalse(StringApiExample.isBlankInput(CharBuffer.wrap("abc")));
+        assertTrue(StringApiExample.isEmptyInput(""));
+        assertTrue(StringApiExample.isEmptyInput(new StringBuilder()));
+        assertFalse(StringApiExample.isEmptyInput(new StringBuilder("x")));
+        assertFalse(StringApiExample.isEmptyInput(CharBuffer.wrap("abc")));
     }
 
     /** isEmpty is about length, not about whitespace: a blank string is not empty. */
     @Test
     void isEmptyIsNotIsBlank() {
-        assertFalse(StringApiExample.isBlankInput("   "));
+        assertFalse(StringApiExample.isEmptyInput("   "));
     }
 }

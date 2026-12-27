@@ -11,6 +11,7 @@ import com.tutorials.java26.preview.vectorapi.VectorApiExample;
 import java.security.KeyPair;
 import java.security.PEM;
 import java.security.PEMDecoder;
+import java.security.PEMEncoder;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Random;
@@ -88,6 +89,17 @@ class PemAndVectorTest {
         void keyPairEncodesAsOnePrivateKeyBlock() throws Exception {
             String pem = PemExample.toPem(new KeyPair(PemExample.samplePublicKey(), PemExample.samplePrivateKey()));
             assertEquals("-----BEGIN PRIVATE KEY-----", pem.lines().findFirst().orElseThrow());
+        }
+
+        /** New in the second preview; Java 25 answers "Can only encrypt a PrivateKey". */
+        @Test
+        void keyPairCanBeEncrypted() throws Exception {
+            String pem = PEMEncoder.of().withEncryption("pw".toCharArray())
+                    .encodeToString(new KeyPair(PemExample.samplePublicKey(), PemExample.samplePrivateKey()));
+            assertTrue(pem.startsWith("-----BEGIN ENCRYPTED PRIVATE KEY-----"), pem);
+            KeyPair back = PEMDecoder.of().withDecryption("pw".toCharArray()).decode(pem, KeyPair.class);
+            assertEquals(PemExample.samplePublicKey(), back.getPublic());
+            assertEquals(PemExample.samplePrivateKey().getAlgorithm(), back.getPrivate().getAlgorithm());
         }
 
         @Test

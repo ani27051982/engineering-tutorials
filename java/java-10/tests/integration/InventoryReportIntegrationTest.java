@@ -78,8 +78,9 @@ class InventoryReportIntegrationTest {
         try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
             for (var sku : new TreeMap<>(bySku).keySet()) {
                 var item = stock.stream().filter(i -> i.sku.equals(sku)).findFirst().orElseThrow();
-                out.println(sku + " " + item.name + " x" + item.quantity + " = "
-                        + money.format(item.quantity * item.cents / 100.0));
+                // '\n', not println: the expected text is the same on every operating system.
+                out.print(sku + " " + item.name + " x" + item.quantity + " = "
+                        + money.format(item.quantity * item.cents / 100.0) + "\n");
             }
             var total = stock.stream().mapToLong(i -> i.quantity * i.cents).sum();
             out.print("total " + money.format(total / 100.0) + " (" + money.getCurrency().getCurrencyCode() + ")");

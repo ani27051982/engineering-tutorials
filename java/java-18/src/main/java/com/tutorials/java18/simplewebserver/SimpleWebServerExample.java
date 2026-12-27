@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  *   <li>the {@link SimpleFileServer} API in the {@code jdk.httpserver} module, which builds the
  *       same server (or just its file handler) inside your program, as done here.</li>
  * </ul>
- * It only serves files: GET and HEAD, HTTP/1.1, no HTTPS, no uploads, no caching. That is the
+ * It only serves files: GET and HEAD, HTTP/1.1, no HTTPS, no uploads, no cache control. That is the
  * point: it is for prototyping, testing and teaching, not for production.
  *
  * <p>Java 18 also added small helpers to the same module, shown in {@link #greetingServer}:

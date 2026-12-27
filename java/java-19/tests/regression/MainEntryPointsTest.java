@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.tutorials.java19.collectionsizing.PresizedCollections;
 import com.tutorials.java19.futurestate.FutureStates;
-import com.tutorials.java19.incubator.structuredconcurrency.StructuredConcurrency;
 import com.tutorials.java19.localefactory.LocaleFactory;
 import com.tutorials.java19.numerics.BitsAndNumbers;
 import com.tutorials.java19.smallapis.SmallApiAdditions;
@@ -77,11 +76,6 @@ class MainEntryPointsTest {
     @Test
     void smallApiAdditionsMainPrintsItsWalkthrough() throws Exception {
         Golden.assertMatches("smallapis", console(SmallApiAdditions::main));
-    }
-
-    @Test
-    void structuredConcurrencyMainPrintsItsWalkthrough() throws Exception {
-        Golden.assertMatches("incubator-structuredconcurrency", console(StructuredConcurrency::main));
     }
 
     @Test

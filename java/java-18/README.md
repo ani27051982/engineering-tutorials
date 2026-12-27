@@ -78,7 +78,8 @@ server.start();
 ```
 
 **When to use it.** Prototypes, tests that need a file to download, quick local previews.
-It is not a production server: GET/HEAD only (others get 405), no HTTPS, no caching headers.
+It is not a production server: GET/HEAD only (`POST`, `PUT` and the other standard methods get 405, an unknown one 501), no
+HTTPS, no caching headers beyond `Last-Modified`.
 
 **Common mistakes.** Passing a relative path (`IllegalArgumentException`: the root must be an
 absolute directory). Binding to all interfaces (`-b 0.0.0.0`) on a laptop and exposing files.
@@ -322,7 +323,7 @@ your OS locale; add `-Dfile.encoding=COMPAT` by hand to see the pre-18 default.
 * **Core reflection** goes through method handles: deeper stack traces through
   `Method.invoke`; `-Djdk.reflect.useDirectMethodHandle=false` restores the old code until Java 22.
 * **javac** omits unused `this$0` fields in inner classes, so enclosing instances can be
-  collected earlier (serialized forms of such classes change).
+  collected earlier (serializable inner classes keep the field).
 
 ## Previews in this release
 

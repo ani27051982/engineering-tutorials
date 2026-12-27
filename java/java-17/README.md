@@ -83,7 +83,8 @@ compiler cannot check for completeness, and the `NullPointerException` of every 
 guard `&&` became `when` in Java 19, and the feature became standard in Java 21 (JEP 441).
 **Common mistakes:** putting `case Integer i` before `case Integer i && i > 100` (the guarded case is
 then dominated, a compile error); forgetting that a pattern switch without `case null` still throws
-`NullPointerException`; shipping preview code to production.
+`NullPointerException`, except that in 17 and 18 a total pattern such as `case Object o` also receives
+`null` (since 19 it does not); shipping preview code to production.
 
 ## Enhanced pseudo-random number generators (JEP 356)
 
@@ -139,7 +140,9 @@ in.setObjectInputFilter(ObjectInputFilter.rejectUndecidedClass(ObjectInputFilter
 (gadget-chain attacks). One global filter could not fit every library in an application; the factory
 lets each context get its own filter.
 **When to use:** whenever you still read Java serialization from outside the process.
-**Common mistakes:** setting the factory twice (the second call throws `IllegalStateException`);
+**Common mistakes:** setting the factory twice, or after the first `ObjectInputStream` was created (both
+throw `IllegalStateException`); a factory that returns only the requested filter, so that code setting its
+own stream filter switches the JVM-wide one off (merge both);
 allow-listing a `HashMap` but not the `Map.Entry[]` it asks about while reading
 (`TokenServiceIntegrationTest` shows this); expecting `String` to be checked as a class (it is written
 without a class descriptor, so a class filter never sees it).
@@ -164,7 +167,7 @@ every upgrade risky and blocked security fixes.
 ## Always-strict floating point (JEP 306)
 
 **What:** all floating-point arithmetic is strict IEEE 754 again, as it was before Java 1.2. The
-`strictfp` modifier is now redundant (`javac -Xlint:strictfp` warns).
+`strictfp` modifier is now redundant, and `javac` 17 warns about it by default (lint category `strictfp`).
 
 ```java
 double x = Double.MAX_VALUE * 2 / 2;   // Infinity, on every JVM and CPU, with or without strictfp
@@ -197,9 +200,10 @@ new Session(InstantSource.fixed(Instant.parse("2021-09-14T10:00:00Z")), Duration
 
 * `Map.Entry.copyOf(entry)`: an unmodifiable snapshot of an entry (live `HashMap` entries change with the map).
 * `Process.inputReader()`, `errorReader()`, `outputWriter()`: `BufferedReader`/`Writer` for a child process
-  without the `InputStreamReader` boilerplate (charset defaults to `native.encoding`).
+  without the `InputStreamReader` boilerplate (charset defaults to `native.encoding`). Read or discard BOTH
+  output streams: a child blocks once an unread pipe is full (64 KB on Linux).
 * `MethodHandles.tableSwitch(default, cases...)`: a method handle that dispatches on an int index (a
-  building block for language runtimes and the pattern-switch bootstraps).
+  building block for language runtimes).
 
 ## JVM / tooling changes
 
@@ -292,7 +296,7 @@ java --enable-preview -Djdk.serialFilterFactory=com.tutorials.java17.deserializa
   package. Upgrade libraries that relied on it (old versions of mocking, serialization and bytecode tools).
 * Code using the Security Manager still works but warns; plan its replacement.
 * `java.rmi.activation` and the `jaotc`/`-XX:+UseAOT` options are gone.
-* `strictfp` is redundant; `-Xlint:strictfp` reports it.
+* `strictfp` is redundant; `javac` reports it (silence with `-Xlint:-strictfp` or remove the modifier).
 * As an LTS, 17 is the usual upgrade target from 11: also read the Java 12–16 folders (switch
   expressions, text blocks, records, `instanceof` patterns, `Stream.toList`, helpful NPE messages).
 

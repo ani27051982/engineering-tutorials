@@ -38,6 +38,8 @@ class ImportPipelineIntegrationTest {
     }
 
     static Report importCsv(List<String> lines, List<String> warnings, List<String> errors) {
+        // The lambda also writes to two plain lists. That is safe only because this stream is
+        // sequential; with parallel() the lists would need locking and would lose the line order.
         List<Entry> entries = lines.stream()
                 .<Entry>mapMulti((line, downstream) -> {
                     String[] cells = line.split(",", -1);

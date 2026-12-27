@@ -115,9 +115,9 @@ own class (`RecordPatternsInLoops`) here. A record pattern never matches `null` 
 return switch (json) {               // Json is sealed: no default needed
     case JNull n -> "null";
     case JBool(var b) -> Boolean.toString(b);
-    case JNumber(var d) when d == Math.rint(d) && !Double.isInfinite(d) -> Long.toString((long) d);
+    case JNumber(var d) when d == Math.rint(d) && d >= -0x1p63 && d < 0x1p63 -> Long.toString((long) d);
     case JNumber(var d) -> Double.toString(d);
-    case JString(var s) -> '"' + s + '"';
+    case JString(var s) -> quote(s);
     case JArray(var items) -> ...;
     case JObject(var members) -> ...;
 };
@@ -127,8 +127,10 @@ return switch (json) {               // Json is sealed: no default needed
 after compilation throws `MatchException` (it used to be `IncompatibleClassChangeError`); type
 arguments of generic record patterns are inferred in `case` labels too
 (`case Result.Ok(var value)` for a `Result<String>`); the label grammar was simplified.
-javac 20.0.2 crashes on a nested pattern over a generic record component inside a `switch`, so
-the examples match the record and call its accessor there (`case Result.Ok<String> ok`).
+javac 20.0.2 crashes when two cases of one `switch` take the same generic record apart with
+different component patterns (`case Box<?>(String s)` and `case Box<?>(var other)`), so
+`RecordPatterns.classify` matches the whole box there and tests its content in the guard. Java 21
+compiles both.
 Parenthesized patterns still exist in Java 20 but were removed in 21, so they are not used here.
 
 **Common mistakes.** An unguarded case before the guarded case of the same type (compile error:
@@ -145,7 +147,8 @@ that came with the first preview (`Thread.join(Duration)`, `Future.resultNow()`,
 ```java
 try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
     for (int i = 0; i < 10_000; i++) {
-        executor.submit(() -> { Thread.sleep(Duration.ofMillis(100)); return i; });
+        int request = i;    // a lambda can only use a variable that never changes
+        executor.submit(() -> { Thread.sleep(Duration.ofMillis(100)); return request; });
     }
 }   // 10,000 blocking calls overlap: well under a second
 ```

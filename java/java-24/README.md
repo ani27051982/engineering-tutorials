@@ -182,9 +182,11 @@ java -XX:AOTCache=app.aot -cp app.jar com.example.App                           
 
 `JvmLaunchIntegrationTest.threeStepAotCacheWorkflow` runs all three steps for real.
 
-**Common mistakes.** The class path must contain only JAR files and be the same in all steps;
-otherwise the cache is silently not used. Add `-XX:AOTMode=on` in tests so an unusable cache fails
-the start instead. Java 25 simplifies this to one step (`-XX:AOTCacheOutput`).
+**Common mistakes.** The class path must contain only JAR files (with a directory of classes on it,
+step 2 stops with "Cannot have non-empty directory in paths") and be the same in all steps; step 3
+may only add entries at the end. With another class path the JVM prints a warning, "shared class
+paths mismatch", and starts without the cache; a missing cache file is ignored without a word. Add
+`-XX:AOTMode=on` in tests so an unusable cache fails the start instead. Java 25 simplifies this to one step (`-XX:AOTCacheOutput`).
 
 ## JVM changes: compact object headers (JEP 450), ZGC (JEP 490), generational Shenandoah (JEP 404)
 
@@ -401,6 +403,9 @@ it yourself with
 * **Gatherers and Class-File API** are final: drop `--enable-preview` for them.
 * **Scoped values**: `ScopedValue.runWhere` and `callWhere` were removed; write
   `ScopedValue.where(key, value).run(...)` / `.call(...)`.
+* **TLS**: the `TLS_RSA_*` cipher suites (RSA key exchange, no forward secrecy) are disabled by
+  default through `jdk.tls.disabledAlgorithms`; a peer that offers nothing else can no longer connect.
+* **Locale data**: Unicode 16 and CLDR 46; formatted dates and numbers can differ from Java 23.
 * **Removed**: the Windows 32-bit x86 port (JEP 479); the Linux 32-bit x86 port is deprecated for
   removal (JEP 501).
 

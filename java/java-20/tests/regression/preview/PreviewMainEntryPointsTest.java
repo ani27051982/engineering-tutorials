@@ -2,6 +2,8 @@ package regression.preview;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.tutorials.java20.incubator.scopedvalues.ScopedValues;
+import com.tutorials.java20.incubator.structuredconcurrency.StructuredConcurrency;
 import com.tutorials.java20.preview.foreign.ForeignMemory;
 import com.tutorials.java20.preview.patternswitch.JsonRenderer;
 import com.tutorials.java20.preview.recordpatterns.RecordPatterns;
@@ -68,5 +70,15 @@ class PreviewMainEntryPointsTest {
     @Test
     void virtualThreadsMainPrintsItsWalkthrough() throws Exception {
         Golden.assertMatches("preview-virtualthreads", console(VirtualThreads::main));
+    }
+
+    @Test
+    void scopedValuesMainPrintsItsWalkthrough() throws Exception {
+        Golden.assertMatches("incubator-scopedvalues", console(ScopedValues::main));
+    }
+
+    @Test
+    void structuredConcurrencyMainPrintsItsWalkthrough() throws Exception {
+        Golden.assertMatches("incubator-structuredconcurrency", console(StructuredConcurrency::main));
     }
 }

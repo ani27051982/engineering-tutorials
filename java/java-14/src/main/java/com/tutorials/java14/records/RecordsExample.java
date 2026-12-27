@@ -76,7 +76,7 @@ public final class RecordsExample {
          */
         public Range {
             if (lo > hi) {
-                throw new IllegalArgumentException(String.format("(%d,%d)", lo, hi));
+                throw new IllegalArgumentException("(" + lo + "," + hi + ")");
             }
         }
 

@@ -2,6 +2,7 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,6 +16,10 @@ import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.DataFormatException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -159,8 +164,51 @@ class SmallApisTest {
         }
 
         @Test
+        void failingTaskIsReportedAsFailedNotCancelled() throws Exception {
+            // Thread.sleep refuses a negative time, so the task itself fails before the timeout.
+            String result = ForkJoinSchedulingExample.runWithTimeout(-1, 5_000);
+            assertTrue(result.startsWith("failed: java.lang.IllegalArgumentException"), result);
+        }
+
+        @Test
         void timeoutActionCanCompleteWithAFallback() throws Exception {
             assertEquals("cached value", ForkJoinSchedulingExample.runWithFallback(5_000, 50));
+        }
+
+        /** The code behind a completed task is interrupted too, it does not run to its end. */
+        @Test
+        void timeoutActionAlsoInterruptsTheRunningTask() throws Exception {
+            CountDownLatch interrupted = new CountDownLatch(1);
+            try (ForkJoinPool pool = new ForkJoinPool(1)) {
+                assertEquals("cached", pool.submitWithTimeout(() -> {
+                    try {
+                        Thread.sleep(30_000);
+                    } catch (InterruptedException e) {
+                        interrupted.countDown();
+                        throw e;
+                    }
+                    return "fresh";
+                }, 50, TimeUnit.MILLISECONDS, task -> task.complete("cached")).get());
+                assertTrue(interrupted.await(10, TimeUnit.SECONDS), "the sleeping task was interrupted");
+            }
+        }
+
+        /** Closing a pool runs a delayed task that is still waiting, unless it is told to drop them. */
+        @Test
+        void closeRunsDelayedTasksUnlessTheyAreCancelled() {
+            assertTrue(delayedTaskRunsAtClose(false));
+            assertFalse(delayedTaskRunsAtClose(true));
+        }
+
+        private boolean delayedTaskRunsAtClose(boolean cancelDelayed) {
+            AtomicBoolean ran = new AtomicBoolean();
+            try (ForkJoinPool pool = new ForkJoinPool(1)) {
+                if (cancelDelayed) {
+                    pool.cancelDelayedTasksOnShutdown();
+                }
+                pool.schedule(() -> ran.set(true), 500, TimeUnit.MILLISECONDS);
+            }
+            return ran.get();
         }
     }
 

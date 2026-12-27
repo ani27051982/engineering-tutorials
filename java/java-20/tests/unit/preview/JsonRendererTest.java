@@ -43,6 +43,23 @@ class JsonRendererTest {
                 JsonRenderer.render(new JObject(Map.of("b", new JObject(Map.of()), "a", new JNumber(1)))));
     }
 
+    /** A cast to long stops at Long.MAX_VALUE, so whole numbers beyond it keep Double.toString. */
+    @Test
+    void wholeNumbersBeyondLongKeepTheirValue() {
+        assertEquals("1.0E300", JsonRenderer.render(new JNumber(1e300)));
+        assertEquals("-1.0E20", JsonRenderer.render(new JNumber(-1e20)));
+        assertEquals("-9223372036854775808", JsonRenderer.render(new JNumber(Long.MIN_VALUE)));
+        assertEquals("9.223372036854776E18", JsonRenderer.render(new JNumber(0x1p63)));
+    }
+
+    /** RFC 8259: the backslash and the control characters must be escaped too, also in names. */
+    @Test
+    void stringsAndNamesAreEscaped() {
+        assertEquals("\"C:\\\\tmp\"", JsonRenderer.render(new JString("C:\\tmp")));
+        assertEquals("\"a\\u000ab\\u0009c\"", JsonRenderer.render(new JString("a\nb\tc")));
+        assertEquals("{\"x\\\"y\":null}", JsonRenderer.render(new JObject(Map.of("x\"y", new JNull()))));
+    }
+
     @Test
     void infinityIsNotTreatedAsAWholeNumber() {
         // Edge case for the guard: rint(Infinity) == Infinity, so the guard excludes it explicitly.

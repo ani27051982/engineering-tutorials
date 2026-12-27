@@ -12,12 +12,14 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import support.Golden;
 
 /**
  * Regression suite, part 2: named tests that pin behaviour which is easy to get wrong or which
@@ -90,6 +92,18 @@ class BehaviourRegressionTest {
     void compactNumberDefaultHasNoFractionDigits() {
         assertEquals("2M", CompactNumberExample.format(1_750_000, NumberFormat.Style.SHORT));
         assertEquals("1.8M", CompactNumberExample.format(1_750_000, 1));
+    }
+
+    /** Every number in the demo goes through Locale.US, also the plain "1,000" on the left. */
+    @Test
+    void compactNumberDemoIgnoresTheDefaultLocale() {
+        Locale original = Locale.getDefault();
+        Locale.setDefault(Locale.GERMANY); // would print 1.000
+        try {
+            Golden.assertMatches("compactnumber", Golden.capture(CompactNumberExample::demo));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     /** exceptionallyCompose flattens the recovery stage (no nested future). */

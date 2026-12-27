@@ -12,8 +12,8 @@ import java.io.PrintStream;
  * makes ALL floating-point operations strict again, everywhere:
  * <ul>
  *   <li>results are now the same on every platform, as Java originally promised;</li>
- *   <li>{@code strictfp} still compiles but has no effect; javac warns with
- *       {@code -Xlint:strictfp} ("as of release 17, all floating-point expressions are evaluated
+ *   <li>{@code strictfp} still compiles but has no effect; javac 17 warns by
+ *       default, lint category {@code strictfp} ("as of release 17, all floating-point expressions are evaluated
  *       strictly and 'strictfp' is not required");</li>
  *   <li>{@code Math} vs {@code StrictMath} is unaffected: that is about library algorithms, not
  *       expression evaluation.</li>

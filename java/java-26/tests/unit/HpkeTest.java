@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.util.Arrays;
+import javax.crypto.Cipher;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,25 @@ class HpkeTest {
         Sealed sealed = HpkeExample.seal(keys.getPublic(), INFO, MESSAGE);
         assertThrows(GeneralSecurityException.class,
                 () -> HpkeExample.open(keys.getPrivate(), "other".getBytes(StandardCharsets.UTF_8), sealed));
+    }
+
+    /** One initialised cipher seals several messages; the receiver must open them in that order. */
+    @Test
+    void oneCipherSealsSeveralMessagesThatOpenInTheSameOrder() throws GeneralSecurityException {
+        Cipher sender = Cipher.getInstance("HPKE");
+        sender.init(Cipher.ENCRYPT_MODE, keys.getPublic(), HpkeExample.SUITE.withInfo(INFO));
+        byte[] encapsulation = sender.getIV();
+        byte[] first = sender.doFinal("first".getBytes(StandardCharsets.UTF_8));
+        byte[] second = sender.doFinal("second".getBytes(StandardCharsets.UTF_8));
+
+        Cipher receiver = Cipher.getInstance("HPKE");
+        var opening = HpkeExample.SUITE.withInfo(INFO).withEncapsulation(encapsulation);
+        receiver.init(Cipher.DECRYPT_MODE, keys.getPrivate(), opening);
+        assertEquals("first", new String(receiver.doFinal(first), StandardCharsets.UTF_8));
+        assertEquals("second", new String(receiver.doFinal(second), StandardCharsets.UTF_8));
+
+        receiver.init(Cipher.DECRYPT_MODE, keys.getPrivate(), opening);
+        assertThrows(GeneralSecurityException.class, () -> receiver.doFinal(second));
     }
 
     @Test

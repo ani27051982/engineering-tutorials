@@ -3,6 +3,7 @@ package com.tutorials.java22.unnamedvariables;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
@@ -142,7 +143,7 @@ public final class UnnamedVariablesExample {
      * @return a function returning the first argument in upper case
      */
     public static BiFunction<String, Integer, String> firstOnly() {
-        return (s, _) -> s.toUpperCase();
+        return (s, _) -> s.toUpperCase(Locale.ROOT);
     }
 
     /**

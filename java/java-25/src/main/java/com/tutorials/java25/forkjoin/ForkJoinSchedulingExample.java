@@ -19,8 +19,9 @@ import java.util.concurrent.TimeUnit;
  * done in time, cancels it (or runs a custom timeout action), replacing hand-made
  * "schedule a canceller" code.
  *
- * <p>Note: when you use the common pool, delayed tasks are cancelled at shutdown only if you
- * call {@link ForkJoinPool#cancelDelayedTasksOnShutdown()}; the examples use their own pools and
+ * <p>Note: {@code shutdown()} and {@code close()} still run delayed tasks whose time has not come
+ * yet, so {@code close()} waits for them; call {@link ForkJoinPool#cancelDelayedTasksOnShutdown()}
+ * to drop them instead. The common pool never shuts down. The examples use their own pools and
  * close them.
  *
  * @author Animesh Kumar Dubey
@@ -83,20 +84,15 @@ public final class ForkJoinSchedulingExample {
      * @throws ExecutionException if the task failed
      */
     public static String runWithFallback(long workMillis, long timeoutMillis) throws InterruptedException, ExecutionException {
-        ForkJoinPool pool = new ForkJoinPool(2);
-        try {
+        try (ForkJoinPool pool = new ForkJoinPool(2)) {
+            // After the timeout action the pool also interrupts the code that is still running
+            // inside the task, so the sleep below ends early and close() does not wait for it.
+            // Work that ignores interruption would keep its worker, and close(), waiting.
             ForkJoinTask<String> task = pool.submitWithTimeout(() -> {
                 Thread.sleep(workMillis);
                 return "fresh value";
             }, timeoutMillis, TimeUnit.MILLISECONDS, t -> t.complete("cached value"));
             return task.get();
-        } finally {
-            // Completing a task does NOT stop the code that is still running inside it: the
-            // worker would keep sleeping, and close() would wait for it. shutdownNow()
-            // interrupts the leftover work so the pool ends promptly. In real code make the
-            // task itself responsive to interruption or cancellation.
-            pool.shutdownNow();
-            pool.awaitTermination(5, TimeUnit.SECONDS);
         }
     }
 

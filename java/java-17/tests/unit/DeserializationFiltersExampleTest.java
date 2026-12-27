@@ -43,6 +43,8 @@ class DeserializationFiltersExampleTest {
         ObjectInputFilter filter = DeserializationFiltersExample.allowListFilter();
         assertEquals("ok: String", DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize("text"), filter));
         assertEquals("ok: byte[]", DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new byte[2]), filter));
+        // an array of objects is not a primitive array, even when its elements are Strings
+        assertEquals("rejected", DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new String[] {"a"}), filter));
         assertEquals("rejected", DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new ArrayList<>(List.of(1))), filter));
     }
 
@@ -114,5 +116,18 @@ class DeserializationFiltersExampleTest {
                 "Date -> " + DeserializationFiltersExample.readWith(DeserializationFiltersExample.serialize(new Date(0)), null),
                 "");
         assertEquals(expected, bytes.toString(StandardCharsets.UTF_8));
+    }
+
+    /** A stream that sets its own filter must not lose the filter that was already in force. */
+    @Test
+    void settingAStreamFilterKeepsTheEarlierLimits() {
+        byte[] bigArray = DeserializationFiltersExample.serialize(new int[5000]);
+        ObjectInputFilter jvmWide = DeserializationFiltersExample.limits();
+        ObjectInputFilter allowsAll = info -> ObjectInputFilter.Status.ALLOWED;
+
+        assertEquals("rejected", DeserializationFiltersExample.readWith(bigArray,
+                DeserializationFiltersExample.combine(jvmWide, allowsAll)));
+        assertEquals("rejected", DeserializationFiltersExample.readWith(bigArray,
+                new RejectDateFilterFactory().apply(jvmWide, allowsAll)));
     }
 }

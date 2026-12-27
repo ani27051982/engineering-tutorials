@@ -15,9 +15,11 @@ import java.util.List;
  * }</pre>
  * With a <em>type pattern</em> the test declares a binding variable that is only in scope where
  * the test is known to be true: {@code if (obj instanceof String s) { s.length(); }}.
- * The scope follows the flow of the code ("flow scoping"): after {@code &&} the binding exists,
- * after {@code ||} it does not, and after {@code if (!(obj instanceof String s)) return;} it exists
- * for the rest of the method.
+ * The scope follows the flow of the code ("flow scoping"). To the right of
+ * {@code obj instanceof String s &&} the binding exists, to the right of
+ * {@code obj instanceof String s ||} it does not. A negated test turns this round: the binding
+ * exists to the right of {@code !(obj instanceof String s) ||} (see {@link #initial(Object)}), and
+ * after {@code if (!(obj instanceof String s)) return;} it exists for the rest of the method.
  *
  * <p><b>PREVIEW in Java 15</b> (same design as the first preview in 14): compile and run with
  * {@code --enable-preview} on JDK 15 exactly. In Java 15 binding variables are implicitly final;

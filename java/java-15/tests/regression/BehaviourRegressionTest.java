@@ -10,6 +10,7 @@ import com.tutorials.java15.eddsa.EdDsaExample;
 import com.tutorials.java15.helpfulnpe.HelpfulNpeExample;
 import com.tutorials.java15.hiddenclasses.HiddenClassesExample;
 import com.tutorials.java15.records.RecordsExample.Point;
+import com.tutorials.java15.stringapi.StringApiExample;
 import com.tutorials.java15.textblocks.TextBlocksExample;
 import java.lang.reflect.Method;
 import java.net.URL;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Tag;
@@ -134,5 +136,20 @@ class BehaviourRegressionTest {
     @Test
     void recordsInListsCompareByValue() {
         assertEquals(List.of(new Point(1, 1)), List.of(Point.diagonal(1)));
+    }
+
+    /** {@code %d} prints the digits of the default locale; the lesson's templates must not depend on it. */
+    @Test
+    void templatesPrintTheSameDigitsUnderAnArabicDefaultLocale() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+        try {
+            assertNotEquals("3", "%d".formatted(3), "ar-EG prints Arabic-Indic digits");
+            assertEquals("book     x  3", StringApiExample.orderLine("book", 3));
+            assertTrue(TextBlocksExample.sqlQuery("users", 5).endsWith("LIMIT 5"),
+                    TextBlocksExample.sqlQuery("users", 5));
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 }

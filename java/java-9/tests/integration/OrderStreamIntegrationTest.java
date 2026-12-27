@@ -63,10 +63,12 @@ class OrderStreamIntegrationTest {
 
     /** Prices an order asynchronously; "slow" customers never answer, so the fallback kicks in. */
     private static CompletableFuture<Long> price(Order o) {
-        CompletableFuture<Long> lookup = o.customer.startsWith("slow")
-                ? new CompletableFuture<>() // never completed: simulates a hung pricing service
-                : CompletableFuture.supplyAsync(() -> o.cents);
-        return lookup.completeOnTimeout(0L, 100, TimeUnit.MILLISECONDS);
+        if (o.customer.startsWith("slow")) {
+            // never completed: simulates a hung pricing service, so a short deadline is enough
+            return new CompletableFuture<Long>().completeOnTimeout(0L, 100, TimeUnit.MILLISECONDS);
+        }
+        // A generous deadline: on a busy machine a real price must not lose to the fallback.
+        return CompletableFuture.supplyAsync(() -> o.cents).completeOnTimeout(0L, 30, TimeUnit.SECONDS);
     }
 
     /** Subscriber that collects orders one at a time (back-pressure) until the publisher closes. */

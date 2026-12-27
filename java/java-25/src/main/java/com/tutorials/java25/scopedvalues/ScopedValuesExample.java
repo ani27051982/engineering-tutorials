@@ -12,8 +12,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * without passing it as a parameter.
  *
  * <p>The problem it solves: {@link ThreadLocal} is mutable ({@code set} anywhere), lives until
- * {@code remove} is called (leaks in thread pools), and is copied into every child thread
- * (expensive with millions of virtual threads). A {@link ScopedValue} is bound with
+ * {@code remove} is called (leaks in thread pools), and reaches child threads only as an
+ * {@link InheritableThreadLocal}, which copies its values into every child thread (expensive with
+ * millions of virtual threads). A {@link ScopedValue} is bound with
  * {@code ScopedValue.where(KEY, value).run(...)}: the binding cannot be changed, it disappears when
  * {@code run} returns, and it is shared (not copied) with subtasks of a structured task scope.
  *

@@ -8,6 +8,7 @@ import com.tutorials.java13.switchexpressions.SwitchYieldExample.Size;
 import com.tutorials.java13.xml.NamespaceAwareXmlExample;
 import com.tutorials.java13.zipfs.ZipFileSystemExample;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Tag;
@@ -74,7 +75,7 @@ class OrderTemplatesPreviewIntegrationTest {
         for (Size size : sizes) {
             total += SwitchYieldExample.priceInCents(size, member);
         }
-        return MAIL_TEMPLATE.formatted(customer, total / 100, total % 100, shipping(total));
+        return String.format(Locale.ROOT, MAIL_TEMPLATE, customer, total / 100, total % 100, shipping(total));
     }
 
     /** Manifest text block filled, zipped, then read back by namespace. */
