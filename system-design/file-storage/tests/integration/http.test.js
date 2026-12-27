@@ -130,9 +130,8 @@ describe('file storage over HTTP', () => {
     const hash = sha256(block);
     const before = s.files.blocks.stats();
     const results = await Promise.all(Array.from({ length: 20 }, (_, i) => s.call(`user${i}`, 'PUT', `/blocks/${hash}`, { bytes: block })));
-    const statuses = results.map((r) => r.status);
-    assert.equal(statuses.filter((x) => x === 201).length, 1);
-    assert.equal(statuses.filter((x) => x === 200).length, 19);
+    // Each user is told "new to you"; that nineteen of them were duplicates stays inside.
+    assert.deepEqual(results.map((r) => r.status), Array(20).fill(201));
     const after = s.files.blocks.stats();
     assert.equal(after.blocks - before.blocks, 1);
     assert.equal(after.duplicatePuts - before.duplicatePuts, 19);

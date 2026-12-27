@@ -101,5 +101,74 @@
     "transitions": 4,
     "duplicates": 1,
     "refused": 2
-  }
+  },
+  "removedContent": [
+    {
+      "step": "upload a file",
+      "video": "v1",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 0
+    },
+    {
+      "step": "upload the same file again",
+      "video": "v2",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 0
+    },
+    {
+      "step": "take the first video down",
+      "video": "v1",
+      "publishState": "blocked",
+      "playable": false,
+      "blockedFiles": 1,
+      "liveCopies": [
+        "v2"
+      ]
+    },
+    {
+      "step": "upload the same file again",
+      "video": "v3",
+      "publishState": "blocked",
+      "playable": false,
+      "blockedFiles": 1
+    },
+    {
+      "step": "upload it with one byte changed",
+      "video": "v4",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 1
+    },
+    {
+      "step": "reinstate the first video",
+      "video": "v1",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 0,
+      "liveCopies": [
+        "v2"
+      ]
+    },
+    {
+      "step": "upload the same file again",
+      "video": "v5",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 0
+    },
+    {
+      "step": "reinstate the one blocked on arrival",
+      "video": "v3",
+      "publishState": "ready",
+      "playable": true,
+      "blockedFiles": 0,
+      "liveCopies": [
+        "v1",
+        "v2",
+        "v5"
+      ]
+    }
+  ]
 }

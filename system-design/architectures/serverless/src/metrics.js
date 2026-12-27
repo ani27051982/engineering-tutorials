@@ -120,6 +120,15 @@ export class Gauge extends Metric {
     this._state(labels, () => ({ value: 0 })).value += n;
   }
 
+  /**
+   * Drops a series whose subject is gone (a limit that was removed, a queue
+   * that was deleted). Without this the last value stays on every scrape.
+   * @param {object} labels
+   */
+  remove(labels) {
+    this.series.delete(labelText(labels));
+  }
+
   /** @param {object} [labels] @returns {number} */
   get(labels = {}) {
     return this.series.get(labelText(labels))?.value ?? 0;

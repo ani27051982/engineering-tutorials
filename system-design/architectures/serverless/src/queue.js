@@ -115,6 +115,7 @@ export class MessageQueue {
     this.lanes = Array.from({ length: this.laneCount }, () => ({ q: [], head: 0, busy: false, token: 0, timer: null }));
     this.ready = [];
     this.readyHead = 0;
+    this.live = new Set(); // unordered mode: every message not yet deleted, oldest first
     this.keySeq = new Map();
     this.listeners = [];
     this.nextId = 1;
@@ -164,7 +165,10 @@ export class MessageQueue {
     this.stats.perPartition[partition]++;
     this.stats.perLane[lane]++;
     if (this.ordered) this.lanes[lane].q.push(msg);
-    else this.ready.push(msg);
+    else {
+      this.ready.push(msg);
+      this.live.add(msg);
+    }
     this.#notify();
     return msg;
   }
@@ -335,6 +339,7 @@ export class MessageQueue {
     if (m.state === 'done' || m.state === 'dead') return;
     if (m.state === 'inflight' && !this.ordered) this.inflight--;
     m.state = 'done';
+    this.live.delete(m);
     this.stats.deleted++;
     this.stats.lastDeleteAt = now;
     this.ages.push(now - m.sentAt);
@@ -343,6 +348,7 @@ export class MessageQueue {
   #deadLetter(m, reason) {
     if (m.state === 'inflight' && !this.ordered) this.inflight--;
     m.state = 'dead';
+    this.live.delete(m);
     this.stats.deadLettered++;
     this.dlq.add({ id: m.id, key: m.key, seq: m.seq, body: m.body, receives: m.receives, failures: m.failures, ageMs: this.clock.now() - m.sentAt }, reason);
   }
@@ -352,7 +358,12 @@ export class MessageQueue {
     return this.stats.sent - this.stats.deleted - this.stats.deadLettered;
   }
 
-  /** @returns {number} age in ms of the oldest message not yet deleted (0 if none) */
+  /**
+   * Counts a message until it is deleted or dead-lettered, wherever it is:
+   * ready, in flight or waiting for a retry. Looking only at the ready ones
+   * would show 0 for a queue that does nothing but fail and retry.
+   * @returns {number} age in ms of the oldest message not yet deleted (0 if none)
+   */
   oldestAgeMs() {
     const now = this.clock.now();
     let oldest = Infinity;
@@ -365,11 +376,10 @@ export class MessageQueue {
         }
       }
     } else {
-      for (let i = this.readyHead; i < this.ready.length; i++) {
-        if (this.ready[i].state === 'ready') {
-          oldest = Math.min(oldest, this.ready[i].sentAt);
-          break;
-        }
+      // A Set keeps the order of sending, so the first one left is the oldest.
+      for (const m of this.live) {
+        oldest = m.sentAt;
+        break;
       }
     }
     return oldest === Infinity ? 0 : now - oldest;

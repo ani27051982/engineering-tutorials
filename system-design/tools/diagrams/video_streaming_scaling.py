@@ -57,7 +57,8 @@ def scaling() -> Canvas:
     cr = box(c, 40, 200, 210, 300, "Creator", ["one big file"], "gray")
     up = box(c, 250, 180, 560, 330, "Resumable upload", ["PATCH at Upload-Offset", "409 gives the real offset",
                                                          "a retried chunk is a no-op"], "blue", title_size=20, line_size=16)
-    fp = box(c, 250, 400, 560, 500, "Fingerprint check", ["SHA-256 of the file;", "content on the block list: refused"],
+    fp = box(c, 250, 390, 560, 510, "Fingerprint check", ["SHA-256 of the file;", "content on the block list: refused;",
+                                                          "every takedown adds its file"],
              "red", title_size=20, line_size=16)
 
     c.rect(600, 170, 1430, 592, 16, WHITE, PAL["amber"][0], 1.6)

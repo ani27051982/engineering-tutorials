@@ -14,6 +14,10 @@
  *        names to retry, such as 'throttled' or 'timeout'; without it every non-ok outcome is retried)
  * catch: { next }                                    (after the retries run out)
  *
+ * Every task gets the workflow's data plus `executionId`, which the caller's
+ * input cannot set: a step uses it to mark what it did as this execution's
+ * (the charge does, so that a compensation pays back only its own charge).
+ *
  * Every state entered is one *transition* (the unit a standard workflow is
  * billed by). The execution keeps a history, the GB-seconds of the
  * invocations it made and how many of them were cold.
@@ -45,26 +49,38 @@ export class Orchestrator {
   constructor({ platform, clock, logger = silentLogger, maxHistory = 10_000 }) {
     Object.assign(this, { platform, clock, logger, maxHistory });
     this.executions = new Map();
+    this.byKey = new Map(); // dedupe key -> its latest execution
     this.next = 1;
     this.timers = new Set();
-    this.stats = { started: 0, succeeded: 0, failed: 0, transitions: 0 };
+    this.stats = { started: 0, succeeded: 0, failed: 0, transitions: 0, failedIn: {} };
   }
 
   /**
-   * Starts an execution.
+   * Starts an execution. With a `dedupeKey`, a start that repeats the key of
+   * an execution that is running or has succeeded returns that one instead
+   * (as naming an execution does on a managed service), so a client that
+   * retries a start cannot run the steps, or their compensation, twice. A
+   * failed one may be started again.
    * @param {object} machine { name, startAt, states }
    * @param {object} input
-   * @param {{executionId?: string, parentMemoryMb?: number, onDone?: (exec: object) => void}} [opts]
+   * @param {{executionId?: string, dedupeKey?: string|null, parentMemoryMb?: number, onDone?: (exec: object) => void}} [opts]
    * @returns {object} the execution (filled in as it runs)
    */
-  start(machine, input, { executionId, parentMemoryMb = 0, onDone = null } = {}) {
+  start(machine, input, { executionId, dedupeKey = null, parentMemoryMb = 0, onDone = null } = {}) {
+    const same = dedupeKey === null ? null : this.byKey.get(dedupeKey);
+    if (same && same.status !== 'FAILED') return same;
     const id = executionId ?? `exec-${String(this.next++).padStart(6, '0')}`;
     const exec = {
       id, workflow: machine.name, status: 'RUNNING', input, data: { ...input }, history: [], startedAt: this.clock.now(), endedAt: null,
-      transitions: 0, invocations: 0, coldStarts: 0, throttles: 0, retries: 0, gbSeconds: 0, maxParallel: 0, running: 0, parentMemoryMb, onDone, error: null,
+      transitions: 0, invocations: 0, coldStarts: 0, throttles: 0, retries: 0, gbSeconds: 0, maxParallel: 0, running: 0, parentMemoryMb, onDone, dedupeKey, error: null,
     };
     this.executions.set(id, exec);
-    if (this.executions.size > this.maxHistory) this.executions.delete(this.executions.keys().next().value);
+    if (dedupeKey !== null) this.byKey.set(dedupeKey, exec);
+    if (this.executions.size > this.maxHistory) {
+      const [oldId, old] = this.executions.entries().next().value;
+      this.executions.delete(oldId);
+      if (this.byKey.get(old.dedupeKey) === old) this.byKey.delete(old.dedupeKey);
+    }
     this.stats.started++;
     this.#event(exec, 'ExecutionStarted', null);
     this.#enter(exec, machine, machine.startAt);
@@ -84,7 +100,7 @@ export class Orchestrator {
 
   /** The public view of an execution. */
   view(exec) {
-    const { onDone, data, running, ...rest } = exec;
+    const { onDone, data, running, dedupeKey, ...rest } = exec;
     return { ...rest, output: exec.status === 'RUNNING' ? null : data, durationMs: exec.endedAt === null ? null : r2(exec.endedAt - exec.startedAt) };
   }
 
@@ -102,7 +118,8 @@ export class Orchestrator {
     this.timers.add(t);
   }
 
-  #end(exec, status, error = null) {
+  /** `state` is where a failed execution ended (a fixed set of names, so it can label a metric). */
+  #end(exec, status, error = null, state = null) {
     if (exec.status !== 'RUNNING') return;
     exec.status = status;
     exec.endedAt = this.clock.now();
@@ -110,13 +127,14 @@ export class Orchestrator {
     if (exec.parentMemoryMb) exec.parentGbSeconds = r2(((exec.endedAt - exec.startedAt) / 1000) * (exec.parentMemoryMb / 1024));
     exec.gbSeconds = r2(exec.gbSeconds);
     this.stats[status === 'SUCCEEDED' ? 'succeeded' : 'failed']++;
+    if (status === 'FAILED') this.stats.failedIn[state] = (this.stats.failedIn[state] ?? 0) + 1;
     this.#event(exec, status === 'SUCCEEDED' ? 'ExecutionSucceeded' : 'ExecutionFailed', null, error ?? undefined);
     exec.onDone?.(exec);
   }
 
   #enter(exec, machine, name) {
     const s = machine.states[name];
-    if (!s) return this.#end(exec, 'FAILED', `no state ${name}`);
+    if (!s) return this.#end(exec, 'FAILED', `no state ${name}`, name);
     exec.transitions++;
     this.stats.transitions++;
     this.#event(exec, 'StateEntered', name);
@@ -131,13 +149,13 @@ export class Orchestrator {
         this.#event(exec, 'CatchTaken', name, error);
         return this.#enter(exec, machine, s.catch.next);
       }
-      return this.#end(exec, 'FAILED', error);
+      return this.#end(exec, 'FAILED', error, name);
     };
     if (s.type === 'succeed') return this.#end(exec, 'SUCCEEDED');
-    if (s.type === 'fail') return this.#end(exec, 'FAILED', s.error ?? 'failed');
-    if (s.type === 'task') return this.#task(exec, name, s.fn, { ...exec.data }, s.retry, (ok, v, e) => after(ok, v, e));
+    if (s.type === 'fail') return this.#end(exec, 'FAILED', s.error ?? 'failed', name);
+    if (s.type === 'task') return this.#task(exec, name, s.fn, { ...exec.data, executionId: exec.id }, s.retry, (ok, v, e) => after(ok, v, e));
     if (s.type === 'map') return this.#map(exec, name, s, after);
-    return this.#end(exec, 'FAILED', `unknown state type ${s.type}`);
+    return this.#end(exec, 'FAILED', `unknown state type ${s.type}`, name);
   }
 
   /** One invocation with the state's retry policy. */
@@ -146,7 +164,8 @@ export class Orchestrator {
     exec.running++;
     if (exec.running > exec.maxParallel) exec.maxParallel = exec.running;
     this.#event(exec, 'TaskScheduled', label, attempt > 1 ? { attempt } : undefined);
-    const requestId = `${exec.id}.${label}.${attempt}`;
+    // `Reserve[0]` in the history, `Reserve.0` in the id: a request id must survive a URL and a shell as it is.
+    const requestId = `${exec.id}.${label.replace(/\[(\d+)\]/, '.$1')}.${attempt}`;
     this.platform.invoke(fn, event, { requestId, source: 'workflow', attempt }, (r) => {
       exec.running--;
       if (r.coldStart) exec.coldStarts++;
@@ -195,7 +214,7 @@ export class Orchestrator {
         inFlight++;
         exec.transitions++; // each item enters its own task state, and is billed as a transition
         this.stats.transitions++;
-        const event = { item: items[i], index: i, orderId: exec.data.orderId };
+        const event = { item: items[i], index: i, orderId: exec.data.orderId, executionId: exec.id };
         this.#task(exec, name, s.fn, event, s.retry, (ok, value, error) => {
           inFlight--;
           if (failed) return settleFailure();

@@ -199,6 +199,7 @@
 <text x="1230" y="844" font-size="13" fill="#4b5563" xml:space="preserve">in flight finish: stock 1000 -&gt; 1000, charged 0.</text>
 <text x="1230" y="869" font-size="13" fill="#4b5563" xml:space="preserve">100 checkouts, map at most 10: reserve-stock peak 800, p99 1810.34 ms</text>
 <text x="1230" y="893" font-size="13" fill="#4b5563" xml:space="preserve">100 checkouts, map at most 2: reserve-stock peak 200, p99 1826.76 ms</text>
+<text x="1230" y="921" font-size="13" fill="#4b5563" xml:space="preserve">If Notify never works the card goes back first: charged 1, refunded 1, stock 1000.</text>
 <rect x="20" y="1016" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1046" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1029" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>

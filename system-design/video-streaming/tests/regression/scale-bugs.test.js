@@ -66,6 +66,71 @@ describe('scale bug regressions', () => {
     assert.equal(app.takedown(id, 't').publishState, 'blocked');
   });
 
+  /** Uploads `body` in one chunk and returns the video it became. */
+  const send = (app, body = bytes) => app.appendUpload(app.createUpload({ ...META, sizeBytes: body.length }).id, 0, body).video;
+  const moderated = (options = {}) => buildApp({ clock: new ManualClock(START_MS), adminToken: 't', ...options });
+
+  it('taken_down_file_can_be_uploaded_again', () => {
+    // A takedown blocked the video but not its fingerprint: the same file came back under a new id.
+    const app = moderated();
+    const first = send(app);
+    assert.equal(first.publishState, 'ready');
+    app.takedown(first.id, 't');
+    const again = send(app);
+    assert.notEqual(again.id, first.id);
+    assert.equal(again.publishState, 'blocked', 'the same bytes are blocked on arrival');
+    assert.equal(again.playable, false);
+    assert.equal(send(app, Buffer.from(bytes).fill(7, 0, 1)).publishState, 'ready', 'another file is not affected');
+  });
+
+  it('taken_down_file_slips_in_through_an_upload_that_was_already_open', () => {
+    const app = moderated();
+    const open = app.createUpload({ ...META, sizeBytes: 2000 });
+    app.appendUpload(open.id, 0, bytes.subarray(0, 1000));
+    app.takedown(send(app).id, 't');
+    assert.equal(app.appendUpload(open.id, 1000, bytes.subarray(1000)).video.publishState, 'blocked');
+  });
+
+  it('reinstated_video_stays_blocked_for_new_uploads', () => {
+    // The appeal was granted: the video plays again, and its file may be uploaded again.
+    const app = moderated();
+    const { id } = send(app);
+    app.takedown(id, 't');
+    const r = app.reinstate(id, 't');
+    assert.deepEqual([r.publishState, r.status, r.playable], ['ready', 'ready', true]);
+    assert.ok(app.master(id).startsWith('#EXTM3U'));
+    assert.equal(send(app).publishState, 'ready');
+  });
+
+  it('second_takedown_after_a_reinstatement_is_swallowed_as_a_duplicate', () => {
+    // With one step id per video ("takedown:v1") the state machine took the second takedown for a redelivery.
+    const app = moderated();
+    const { id } = send(app);
+    app.takedown(id, 't');
+    app.reinstate(id, 't');
+    assert.equal(app.takedown(id, 't').publishState, 'blocked');
+    assert.equal(send(app).publishState, 'blocked');
+    assert.equal(app.reinstate(id, 't').publishState, 'ready');
+  });
+
+  it('reinstating_a_video_that_was_never_transcoded_publishes_an_empty_one', () => {
+    // Blocked on arrival, its jobs were cancelled: "ready" would be a video without a single rendition.
+    const app = moderated();
+    app.takedown(send(app).id, 't');
+    const { id } = send(app);
+    const r = app.reinstate(id, 't');
+    assert.deepEqual([r.publishState, r.playable], ['ready', true]);
+    assert.ok(r.renditions.every((x) => x.status === 'done' && x.segments > 0));
+    // And one taken down half way goes on where it was, instead of being called ready too early.
+    const slow = moderated({ autoTranscode: false });
+    const v = slow.upload(META);
+    slow.pipeline.runNext();
+    slow.takedown(v.id, 't');
+    assert.equal(slow.reinstate(v.id, 't').publishState, 'processing');
+    slow.pipeline.runUntilIdle();
+    assert.equal(slow.status(v.id).publishState, 'ready');
+  });
+
   it('stale_worker_completion_after_lease_expiry_is_fenced', () => {
     // A paused worker came back after its lease expired and its "done"
     // overwrote the result of the worker that re-ran the task.

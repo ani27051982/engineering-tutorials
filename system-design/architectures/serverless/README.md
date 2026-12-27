@@ -58,7 +58,8 @@ itself, locally, in plain Node.js 22 with no dependencies:
   (per-key order), and a sticky lane-to-consumer assignment that moves as
   few lanes as possible when consumers are added;
 * the **double-charge bug** and its fix ([src/idempotency.js](src/idempotency.js)):
-  four causes of duplicate deliveries against four handler designs;
+  four causes of duplicate deliveries against four handler designs, and
+  the **refund** that takes a charge back exactly once;
 * **database connections** ([src/db.js](src/db.js)): a pool per instance
   against a **connection proxy**;
 * a **step-functions-style orchestrator** ([src/orchestrator.js](src/orchestrator.js)):
@@ -131,11 +132,14 @@ same code runs on real timers behind HTTP.
   charges each order **exactly once** at the card provider, whatever the
   queue redelivers.
 * `POST /api/checkout` starts a workflow: validate, reserve stock for
-  every item in parallel, charge, notify; if a reservation fails it
-  releases the stock that was reserved and charges nothing. A charge step
-  that fails also releases the stock, but a card charged just before a
-  timeout stays charged; a failed `notify` leaves the order charged and
-  the stock reserved.
+  every item in parallel, charge, notify. A failed checkout leaves
+  nothing behind: if a reservation fails it releases the stock that was
+  reserved and charges nothing; if the charge step or `notify` fails for
+  good it **refunds** the card first (also when the charge step timed out
+  after the card network had charged) and then releases the stock. The
+  refund happens **once**, however often it is retried, and closes the
+  order id. A repeated `POST` with the same `orderId` returns the
+  execution that is running or has succeeded.
 * `POST /functions/{name}/invocations` with `X-Invocation-Type: Event`
   queues an asynchronous invocation (202) that is retried and
   dead-lettered by the platform.
@@ -190,7 +194,7 @@ flowchart LR
     GP[get-product]
     CO[create-order]
     CH[charge]
-    WF["validate, reserve, release, notify"]
+    WF["validate, reserve, notify, refund, release"]
     RP[report]
   end
   AI["Async invoker: retries, max event age, DLQ"]
@@ -226,6 +230,8 @@ flowchart LR
   PX --> DB
   CH --> IDEM
   CH --> PSP
+  WF -->|refund closes the order| IDEM
+  WF -->|refund with its own key| PSP
   AI --> DLQ
   Q --> DLQ
 ```
@@ -247,7 +253,8 @@ The functions, with their memory size and timeout:
 | `get-product` | `GET /api/products/{id}` | 512 MB | 3 s | one read from the database |
 | `create-order` | `POST /api/orders` | 512 MB | 3 s | validate, store, queue the payment (idempotent on `orderId`) |
 | `charge` | payments queue, workflow step | 256 MB | 6 s | charge the card exactly once |
-| `validate-order`, `reserve-stock`, `release-stock`, `notify` | checkout workflow | 256 MB | 3 s | the workflow steps (reserve runs once per item) |
+| `refund` | checkout workflow, compensation | 256 MB | 6 s | pay back what this checkout charged, once, and close the order |
+| `validate-order`, `reserve-stock`, `release-stock`, `notify` | checkout workflow | 256 MB | 3 s | the other workflow steps (reserve and release run once per item) |
 | `report` | `POST /api/reports` (async) | 1,024 MB | 15 s | a heavy batch job, the noisy neighbour |
 
 ## How it works
@@ -377,6 +384,53 @@ retry charged again. With the key, the provider recognises the second
 call and returns the first charge. The rule: **the idempotency key must
 reach the system that has the side effect**, not stop at your own table.
 
+### Paying back, exactly once
+
+The other direction has the same problem. When a checkout fails after the
+card was charged, the `refund` step (`refundOne`) must give the money back,
+and it too can time out after it worked and be run again. Four rules make
+that safe:
+
+1. **Refund whenever a charge was tried, not only when it succeeded.** A
+   charge step that failed on a timeout may have charged the card. The
+   workflow cannot know, so it asks: the refund looks at the provider's
+   own list of charges for the order and pays back what is there, which
+   may be nothing.
+2. **The refund has an idempotency key of its own**
+   (`refund:<order>:<execution>`). The second try gets the first answer
+   back, and the money moves once.
+3. **Close the order first, then pay back.** The step writes `CLOSED` over
+   the order's record in the idempotency store before it calls the
+   provider, and the provider refuses later charges of that order too.
+   Without this a new delivery would find the old result, "charged", and
+   ship the goods for money that has gone back; or a charge that was still
+   on its way would arrive after the refund and stay. In the opposite
+   order, a crash between the two writes would leave exactly that first
+   gap. The price is that a refunded order id cannot be used again: buying
+   once more needs a new one, and a queue message for a closed order is
+   deleted, not retried (an error would send the whole batch round again
+   and take its good neighbours to the DLQ).
+4. **Take back only your own charge.** Each charge carries the id of the
+   execution that made it (payment APIs call this metadata). An order that
+   was also paid through the payments queue keeps that payment, and stays
+   open.
+
+`POST /api/checkout` also starts **one execution per order**: a client that
+lost the answer and asks again gets the execution that is there. Without
+that, the second run would find the card already charged, and if its
+`notify` failed it would undo the first run's finished order.
+
+If the refund itself fails five times over about 15 seconds, the stock is still
+released and the execution ends in the state `RefundOwed`, which pages a
+person (`workflow_failures_total{state="RefundOwed"}`). A real shop would
+keep trying for days from a queue before it asks anyone.
+
+One choice here is worth arguing about: a checkout whose `notify` fails is
+cancelled and refunded. That keeps the promise simple (a `FAILED` checkout
+costs the customer nothing), but it loses a sale to a mail server. The
+common alternative is to let the order stand and send the notice from a
+queue with its own retries.
+
 ### Queues, partitions, lanes and ordering
 
 The running app's payments queue has **4 partitions** (shards) and is
@@ -388,6 +442,17 @@ that succeeded and leaves the failed ones (a **partial batch failure**)
 to be delivered again. A received message is invisible for the **visibility
 timeout**; if it is not deleted by then, it is delivered again. After
 `maxReceives` deliveries it goes to the queue's DLQ.
+
+The visibility timeout of the payments queue is **36 s, six times the 6 s
+timeout of `charge`**, the usual guideline: it leaves room for a batch that
+is throttled and tried again before the queue takes it for lost.
+[src/app.js](src/app.js) computes it from the function's own timeout, so
+raising one cannot leave the other behind.
+
+The queue's **age of the oldest message** counts a message until it is
+deleted or dead-lettered: ready, in flight, or waiting for its retry. A
+queue on which everything fails has no ready messages most of the time; an
+age that looked only at those would read 0 while the money waits.
 
 * **Unordered** (a standard queue): any poller takes any visible message,
   so many batches of one key run at once and a later update can finish
@@ -441,7 +506,9 @@ style of AWS Step Functions or Durable Functions) runs a state machine:
 `task` states invoke a function, a `map` state invokes one per item in
 parallel up to `maxConcurrency`, `retry` and `retryOn` retry named errors
 with backoff, `catch` moves to a compensation state, `fail` and
-`succeed` end it. A map that fails waits for the items still running
+`succeed` end it. The checkout undoes its steps last one first: a failed
+reservation goes to `Release`; a failed `Charge` or `Notify` goes to
+`Refund` and then to `Release`. A map that fails waits for the items still running
 before it moves to the catch, so the release step never races a
 reservation that is still in flight
 (`bug_compensation_races_running_reservation`). Every state entered and
@@ -614,6 +681,10 @@ A checkout of 8 items, warm (a warm-up execution runs first):
   one step at a time, a function waiting on each   813.37 ms, 12 invocations, 0 transitions, 0.41 GB-s spent waiting, $12.57 per million checkouts (0 of it transitions)
   sold-out item: FAILED, StateEntered Validate +0 ms > StateEntered Reserve +316.38 ms > MapFailed Reserve +678.46 ms > CatchTaken Reserve +678.46 ms > StateEntered Release +678.46 ms > StateEntered Failed +997.21 ms > ExecutionFailed +997.21 ms; stock 1000 -> 1000, charged 0
   card network down 1.5 s: SUCCEEDED after 1 retry, charged 1
+  notify never works:                                    FAILED, last state Failed, after 3.65 s; charged 1 (10053 cents), refunded 1 (10053 cents) in 1 try, stock 1000
+  every charge times out (after the card was charged):   FAILED, last state Failed, after 11.44 s; charged 1 (10053 cents), refunded 1 (10053 cents) in 1 try, stock 1000
+  refund times out for 20 s (after it paid back):        FAILED, last state Failed, after 29.30 s; charged 1 (10053 cents), refunded 1 (10053 cents) in 4 tries, stock 1000
+  refund never works:                                    FAILED, last state RefundOwed, after 20.01 s; charged 1 (10053 cents), refunded 0 (0 cents) in 5 tries, stock 1000
   100 checkouts, map maxConcurrency 10: reserve-stock peak concurrency 800, p50 1557.09 ms, p99 1810.34 ms
   100 checkouts, map maxConcurrency 2: reserve-stock peak concurrency 200, p50 1618.49 ms, p99 1826.76 ms
 ```
@@ -626,6 +697,11 @@ A checkout of 8 items, warm (a warm-up execution runs first):
   single function exist for that reason.
 * The sold-out checkout releases every reservation (stock back to 1,000)
   and charges nothing. The card outage is absorbed by one retry.
+* Past the charge, a failure sends the money back before the stock. In the
+  second row no charge step ever succeeded, yet the card had been charged
+  on the first try, and the refund found it. In the third the refund step
+  ran four times and paid back once. Only a refund that never works leaves
+  the customer out of pocket, and that one ends in a state of its own.
 * `maxConcurrency` is how a fan-out protects what is behind it: 100
   checkouts at once with 10 per map need 800 concurrent `reserve-stock`
   instances (800 cold starts); with 2 per map, 200, for 4% more median
@@ -770,8 +846,15 @@ From [cost.json](tests/regression/golden/cost.json) and
   redelivery. Mitigate with a conditional-write idempotency store plus the
   idempotency key at the provider; set the visibility timeout to at least
   six times the function timeout (a common guideline; the running app has
-  30 s for the 6 s `charge`, five times); alert on
-  `payments_extra_charges` above 0.
+  36 s for the 6 s `charge`); alert on `payments_extra_charges` above 0.
+* **Money kept for an order that failed.** A step after the charge fails,
+  or the charge step times out after charging. Refund as a compensation
+  with its own idempotency key, close the order so that nothing can charge
+  or replay it, and give a refund that will not go through a state of its
+  own (`RefundOwed`) that pages a person.
+* **A stuck queue that looks healthy.** Every message fails and waits for
+  its retry, so none is ready. Measure the age of the oldest message not
+  yet deleted, wherever it is.
 * **Connection exhaustion.** Pools per instance exceed the database's
   limit; inits fail and create more instances. Use a proxy, one
   connection per instance at most, or a database with an HTTP or
@@ -842,7 +925,9 @@ From [cost.json](tests/regression/golden/cost.json) and
   across keys and in unordered mode, handlers must tolerate any order
   (version checks or commutative updates).
 * **No distributed transaction.** The checkout is a saga: reserve, charge,
-  and release on failure. The orchestrator holds its history.
+  and on failure refund, then release. The orchestrator holds its history.
+  Between the charge and the refund the customer does see the money gone:
+  a compensation repairs, it does not hide.
 
 ### 3. Failure handling
 
@@ -864,6 +949,11 @@ From [cost.json](tests/regression/golden/cost.json) and
 | Poison head blocks a lane | `queue_oldest_message_age_seconds` rising on one queue | `maxReceives`, then DLQ | `dead-letters a poison head after maxReceives failures so the lane moves on` |
 | Memory leak across warm calls | `function_invocations_total{outcome="oom"}`, destroyed `oom` | Bound module caches; memory alarm on `maxMemoryUsedMb` | `bug_memory_leak_across_warm_invocations_ooms` |
 | Compensation races a running step | executions with released stock and a later reservation | Map fails only after in-flight items finish | `bug_compensation_races_running_reservation`, `compensates when one item fails ...` |
+| A step after the charge fails | `payments_refunds_total`, `workflow_failures_total{state="Failed"}` | Refund, then release; one refund key per checkout | `bug_failed_checkout_keeps_the_charge`, `bug_charge_that_timed_out_is_never_refunded`, `bug_refund_retried_pays_back_twice` |
+| Refund does not go through | `workflow_failures_total{state="RefundOwed"}` | Five tries, then a person | `ends in RefundOwed when the refund itself never goes through ...` |
+| Refunded order charged or shipped again | a `FAILED` checkout with `PaymentClosed` in its history | Close the order in the store and at the provider before paying back | `bug_refunded_order_counts_as_paid`, `a charge that finishes late cannot reopen a closed order` |
+| Refund of a payment that is not this checkout's | `payments_refunds_total` above the failed checkouts | The charge carries the execution id; one execution per order | `bug_refund_takes_back_someone_elses_payment`, `bug_checkout_posted_twice_runs_twice` |
+| Every message fails and waits for a retry | `queue_oldest_message_age_seconds` | Count messages until they are deleted, not only ready ones | `bug_oldest_message_age_hides_messages_waiting_for_a_retry` |
 | Provisioned capacity lost after idle | cold starts after a quiet period on a provisioned function | Provisioned instances never scale to zero | `bug_scale_to_zero_drops_provisioned_capacity`, `counts provisioned units against the limit even when idle ...` |
 
 ### 4. Observability
@@ -882,15 +972,15 @@ state, route, status, queue, dlq, kind), never a request or order id.
 | `function_cold_starts_total{function}` | counter | Invocations that ran an init phase |
 | `function_instances{function,state}`, `function_instances_destroyed_total{function,reason}` | gauge, counter | `init`, `idle`, `busy`; destroyed `idle` (scale to zero), `timeout`, `oom`, `init_error`, `retired` |
 | `function_concurrent_executions{function}`, `account_concurrent_executions`, `account_concurrency_limit` | gauge | Concurrency in use and the limit |
-| `function_reserved_concurrency{function}`, `function_provisioned_concurrency{function}` | gauge | Configuration (the reserved gauge keeps its last value after a reservation is removed) |
+| `function_reserved_concurrency{function}`, `function_provisioned_concurrency{function}` | gauge | Configuration (a function without a reservation has no reserved series; removing the reservation removes it) |
 | `function_init_duration_seconds`, `function_duration_seconds`, `function_latency_seconds` | histogram | Init, handler, and arrival to answer (the cold-start tail shows in the last) |
 | `function_billed_gb_seconds_total{function}` | counter | Billed GB-seconds on demand, init included (provisioned not counted) |
 | `async_events_total{outcome}`, `async_queue_depth` | counter, gauge | `accepted`, `succeeded`, `retried`, `throttle_retried`, `dead_lettered` |
-| `queue_messages_sent_total`, `queue_deliveries_total`, `queue_redeliveries_total`, `queue_depth`, `queue_oldest_message_age_seconds` | counter, gauge | Per queue; on an unordered queue the age covers only messages ready to be delivered, not those in flight or waiting for a retry |
+| `queue_messages_sent_total`, `queue_deliveries_total`, `queue_redeliveries_total`, `queue_depth`, `queue_oldest_message_age_seconds` | counter, gauge | Per queue; the age covers every message not yet deleted: ready, in flight or waiting for a retry |
 | `dlq_depth{dlq}` | gauge | The async DLQ and the payments DLQ |
 | `db_connections_open`, `db_connections_refused_total`, `db_proxy_borrow_waits_total`, `db_proxy_borrow_timeouts_total` | gauge, counter | The database and the proxy |
-| `payments_charges_total`, `payments_extra_charges`, `idempotency_replays_total{kind}` | counter, gauge, counter | Charges, double charges (must be 0), duplicates absorbed |
-| `workflow_executions_total{status}`, `workflow_transitions_total` | counter | The orchestrator and its billing unit |
+| `payments_charges_total`, `payments_refunds_total`, `payments_extra_charges`, `idempotency_replays_total{kind}` | counter, counter, gauge, counter | Charges, charges paid back, double charges (must be 0), duplicates absorbed |
+| `workflow_executions_total{status}`, `workflow_failures_total{state}`, `workflow_transitions_total` | counter | The orchestrator, the state in which failed executions ended, and its billing unit |
 | `http_requests_total{route,status}`, `http_request_duration_seconds{route}` | counter, histogram | The gateway |
 
 A real scrape after the curl session in How to run (lines picked): one
@@ -907,8 +997,8 @@ function_throttles_total{function="get-product",reason="burst"} 0
 ```
 
 Every invocation that runs writes one `REPORT` JSON line, a throttled one
-a `THROTTLED` line, and every gateway request one `request` line, with
-the request id. `GET /logs/{requestId}` returns
+a `THROTTLED` line, and every `/api/`, invocation and admin request one
+`request` line, with the request id. `GET /logs/{requestId}` returns
 them (real output; `LOG=1 make run` also prints every line on stdout):
 
 ```json
@@ -917,7 +1007,12 @@ them (real output; `LOG=1 make run` also prints every line on stdout):
 
 A client id in `X-Request-Id` is kept only if it is 1 to 64 safe
 characters; otherwise a new one is made, so nobody can inject lines into
-the logs. Tests that check metrics and logs: `exposes platform, queue,
+the logs. The steps of a workflow get ids made from the execution's:
+`exec-demo-wf.Charge.1` is the first try of the charge, and
+`exec-demo-wf.Reserve.0.1` the first try for the first item of the map (its
+label in the history is `Reserve[0]`; brackets in an id would need escaping
+in a URL and in a shell). Ids up to 128 characters can be looked up, so
+the ones made from a long client id can be too. Tests that check metrics and logs: `exposes platform, queue,
 database and payment metrics in Prometheus text`, `writes one REPORT line
 per invocation with the request id`, `finds the log lines of a request id
 and refuses an unsafe one`, and the HTTP load test, which checks that
@@ -934,11 +1029,13 @@ every sampled request has its `REPORT` line and that
 | API availability | `1 - sum(rate(http_requests_total{route=~"api_.*",status=~"5..\|429"}[5m])) / sum(rate(http_requests_total{route=~"api_.*"}[5m]))` | 99.9% over 30 days |
 | Payment freshness | `max(queue_oldest_message_age_seconds{queue="payments"})` | under 5 s for 99.9% of minutes |
 | Charged exactly once | `max(payments_extra_charges)` | 0, always |
+| Refunds owed | `increase(workflow_failures_total{state="RefundOwed"}[1h])` | 0, always |
 | Dead letters | `delta(dlq_depth[1h])` | 0 outside a known incident |
 | Database headroom | `max(db_connections_open) / 100` | under 80% |
 
 **Alerts that page:** `payments_extra_charges` above 0 (someone was
-charged twice); API throttles above 1% for 5 minutes, or any
+charged twice); any `workflow_failures_total{state="RefundOwed"}` (someone
+paid for a checkout that failed, and the refund did not go through); API throttles above 1% for 5 minutes, or any
 `reason="account"` throttles on an API function (a neighbour or the limit
 is too low); API p99 above 300 ms for 10 minutes; payments queue oldest
 message above 60 s; `db_connections_refused_total` rising.
@@ -1124,8 +1221,8 @@ At **100x** (463,000 requests a second at peak):
 
 ## API
 
-JSON answers carry `Cache-Control: no-store`; the `/api/` and invocation
-answers also carry `X-Request-Id`. The server listens on `PORT` (18124
+JSON answers carry `Cache-Control: no-store`; every answer carries
+`X-Request-Id`. The server listens on `PORT` (18124
 with `make run`).
 
 | Method and path | Answer |
@@ -1133,7 +1230,7 @@ with `make run`).
 | `GET /api/products/{id}` | Runs `get-product`: `200` with the product and `X-Cold-Start`, `X-Init-Duration-Ms`, `X-Duration-Ms`, `X-Billed-Duration-Ms`, `X-Instance-Id`; `404` unknown product; `400` bad id |
 | `POST /api/orders` | Body `{orderId, customerId, items: [{sku, qty}]}`; runs `create-order`: `201` with the order and `replayed: false`, then `200` with `replayed: true` for the same `orderId`; `400` with `problems` |
 | `POST /api/reports` | Runs `report` asynchronously: `202 {requestId, status: "accepted"}` |
-| `POST /api/checkout` | Body `{orderId, customerId, items}`; starts the workflow: `202 {executionId, status, links}` with `Location` |
+| `POST /api/checkout` | Body `{orderId, customerId, items}`; starts the workflow: `202 {executionId, status, replayed: false, links}` with `Location`; `200` with `replayed: true` and the same execution for an `orderId` whose checkout is running or has succeeded |
 | `GET /api/checkout/{executionId}` | Status, input, history, output or error |
 | `POST /functions/{name}/invocations` | `X-Invocation-Type: RequestResponse` (default) runs it and answers; `Event` answers `202` and runs it through the async invoker |
 | `GET /functions`, `GET /functions/{name}` | Configuration, account concurrency, per-function stats |
@@ -1141,8 +1238,8 @@ with `make run`).
 | `PUT /functions/{name}/fault` | Body `{errorRate: 0..1, extraMs: 0..60000}`: inject failures or latency |
 | `GET /queues/payments` | Depth, oldest age, per-partition counts, poller stats, DLQ size |
 | `GET /dlq` | The async DLQ and the payments DLQ, by reason, with the last 20 entries |
-| `GET /payments/{orderId}` | Charges for that order and the provider's totals (`doubleCharged` must be 0) |
-| `GET /logs/{requestId}` | Every log line of a request id (`400` for the ids of parallel workflow steps, such as `exec-demo-wf.Reserve[0].1`) |
+| `GET /payments/{orderId}` | Charges and refunds for that order and the provider's totals (`doubleCharged` must be 0) |
+| `GET /logs/{requestId}` | Every log line of a request id, also of one workflow step, such as `exec-demo-wf.Reserve.0.1`; `404` if there is none, `400` for an unsafe id |
 | `GET /health` | Account concurrency, instances per function, async depth, queue and DLQ depths, database connections |
 | `GET /metrics` | Prometheus text |
 
@@ -1199,6 +1296,15 @@ sleep 1; curl -s $B/logs/demo-async-1
 curl -s -X POST -H 'content-type: application/json' -H 'X-Request-Id: demo-wf' \
   -d '{"orderId":"ord-demo-2","customerId":"c-42","items":[{"sku":"p-0001","qty":1},{"sku":"p-0002","qty":3}]}' $B/api/checkout
 sleep 1; curl -s $B/api/checkout/exec-demo-wf
+curl -s $B/logs/exec-demo-wf.Reserve.0.1
+
+# A checkout that fails after the charge: notify is broken, so the card is refunded
+curl -s -X PUT -H "$T" -d '{"errorRate":1}' $B/functions/notify/fault
+curl -s -X POST -H 'content-type: application/json' -H 'X-Request-Id: demo-refund' \
+  -d '{"orderId":"ord-demo-3","customerId":"c-42","items":[{"sku":"p-0003","qty":1}]}' $B/api/checkout
+sleep 2; curl -s $B/api/checkout/exec-demo-refund
+curl -s $B/payments/ord-demo-3
+curl -s -X PUT -H "$T" -d '{"errorRate":0}' $B/functions/notify/fault
 
 curl -s $B/health
 curl -s $B/metrics | grep -E '^function_(cold_starts|throttles)_total'
@@ -1228,7 +1334,7 @@ The order placed twice, and its payment:
 ```text
 {"orderId":"ord-demo-1","amountCents":4108,"status":"PAYMENT_PENDING","replayed":false}
 {"orderId":"ord-demo-1","amountCents":4108,"status":"PAYMENT_PENDING","replayed":true}
-{"orderId":"ord-demo-1","charges":1,"totals":{"calls":1,"charges":1,"keyReplays":0,"amountCents":4108,"orders":1,"doubleCharged":0,"extraCharges":0}}
+{"orderId":"ord-demo-1","charges":1,"refunds":0,"totals":{"calls":1,"charges":1,"keyReplays":0,"amountCents":4108,"refunds":0,"refundedCents":0,"orders":1,"doubleCharged":0,"extraCharges":0}}
 ```
 
 The throttle (one instance allowed, each call held 500 ms), and a 429
@@ -1242,6 +1348,7 @@ with its headers:
 200
 
 HTTP/1.1 429 Too Many Requests
+x-request-id: demo-429
 content-type: application/json; charset=utf-8
 cache-control: no-store
 retry-after: 1
@@ -1262,7 +1369,7 @@ part, some events left out: the two reservations run in parallel, and
 `charge` is warm from the order above):
 
 ```text
-{"executionId":"exec-demo-wf","status":"RUNNING","links":{"self":"/api/checkout/exec-demo-wf"}}
+{"executionId":"exec-demo-wf","status":"RUNNING","replayed":false,"links":{"self":"/api/checkout/exec-demo-wf"}}
 {"id":"exec-demo-wf","workflow":"checkout","status":"SUCCEEDED","input":{...},"history":[
  {"atMs":0.06,"type":"ExecutionStarted"},
  {"atMs":0.17,"type":"StateEntered","state":"Validate"},
@@ -1277,15 +1384,37 @@ part, some events left out: the two reservations run in parallel, and
  {"atMs":76.84,"type":"TaskSucceeded","state":"Charge","detail":{"coldStart":false,"ms":15.34}}, ...
 ```
 
+The log of one of the two parallel reservations, by its own request id:
+
+```json
+{"requestId":"exec-demo-wf.Reserve.0.1","lines":[{"ts":"2026-12-27T09:28:23.977Z","level":"info","msg":"REPORT","service":"faas","requestId":"exec-demo-wf.Reserve.0.1","function":"reserve-stock","instanceId":"reserve-stock#7","provisioned":false,"coldStart":true,"initMs":15.67,"initBilledMs":16,"durationMs":8.93,"billedMs":9,"waitMs":0,"memoryMb":256,"maxMemoryUsedMb":70,"outcome":"ok","source":"workflow","attempt":1,"latencyMs":24.36}]}
+```
+
+The checkout that cannot notify (some events left out): three tries, then
+the refund, then the stock, and one charge with one refund:
+
+```text
+{"id":"exec-demo-refund","workflow":"checkout","status":"FAILED","input":{...},"history":[ ...
+ {"atMs":37.98,"type":"TaskSucceeded","state":"Charge","detail":{"coldStart":false,"ms":16.39}},
+ {"atMs":38,"type":"StateEntered","state":"Notify"}, ...
+ {"atMs":666.02,"type":"CatchTaken","state":"Notify","detail":"error: injected fault: downstream unavailable"},
+ {"atMs":666.03,"type":"StateEntered","state":"Refund"},
+ {"atMs":741.62,"type":"TaskSucceeded","state":"Refund","detail":{"coldStart":true,"ms":75.25}},
+ {"atMs":741.65,"type":"StateEntered","state":"Release"}, ...
+ {"atMs":770.03,"type":"ExecutionFailed","detail":"checkout failed; reserved stock released"}], ...
+ "output":{ ... "refund":{"orderId":"ord-demo-3","refundedCents":611,"closed":true,"replayed":false}}, ...
+{"orderId":"ord-demo-3","charges":1,"refunds":1,"totals":{"calls":4,"charges":3,"keyReplays":0,"amountCents":6978,"refunds":1,"refundedCents":611,"orders":3,"doubleCharged":0,"extraCharges":0}}
+```
+
 `GET /health` at the end:
 
 ```json
-{"status":"ok","account":{"inUse":0,"limit":1000},"instances":{"get-product":1,"create-order":1,"charge":2,"validate-order":1,"reserve-stock":2,"release-stock":0,"notify":1,"report":0},"asyncDepth":0,"payments":{"depth":0,"dlq":0},"asyncDlq":0,"db":{"open":1,"max":100}}
+{"status":"ok","account":{"inUse":0,"limit":1000},"instances":{"get-product":1,"create-order":1,"charge":2,"refund":1,"validate-order":1,"reserve-stock":2,"release-stock":1,"notify":1,"report":0},"asyncDepth":0,"payments":{"depth":0,"dlq":0},"asyncDlq":0,"db":{"open":1,"max":100}}
 ```
 
 ## Tests
 
-`make test` runs 108 tests in about 10 s. Every timing test runs on the
+`make test` runs 132 tests in about 10 s. Every timing test runs on the
 virtual clock (`SimClock`) with seeded randomness, so nothing depends on
 the speed of the machine; HTTP tests bind port 0.
 
@@ -1303,10 +1432,13 @@ the speed of the machine; HTTP tests bind port 0.
   redelivery, `maxReceives`, partial batch failures, ordered lanes with
   failures and concurrency, poller concurrency and rebalancing; the
   payment provider and idempotency keys, the store's claim, lease and
-  takeover, eventual reads, all four charge modes; the database limit,
+  takeover, eventual reads, all four charge modes; refunds (once however
+  often they run, nothing when the card was never charged, only this
+  checkout's own charge, a closed order in every charge mode); the database limit,
   pools per instance, the proxy (ordering, timeouts, 50 instances); the
-  orchestrator (parallel map, compensation, retries, `maxConcurrency`,
-  `retryOn`); cost (GB-seconds, linear against step growth, break-even,
+  orchestrator (parallel map, compensation with and without a refund, a
+  refund that never works, retries, `maxConcurrency`, `retryOn`, one
+  execution per key); cost (GB-seconds, linear against step growth, break-even,
   memory tuning, provisioned pricing); capacity; metrics, percentiles,
   logs and request ids; determinism of the worked examples.
 * **Integration** ([tests/integration/](tests/integration/)): the HTTP API
@@ -1314,10 +1446,11 @@ the speed of the machine; HTTP tests bind port 0.
   headers, 400/404/405, an order created once and charged once on a
   repeated `POST`, validation, async invocation, 429 with `Retry-After`,
   504 on a timeout, the checkout workflow, functions, queues, DLQs,
-  health, metrics and logs; and a small real load run (8 clients).
+  health, metrics and logs, a request id on every answer, the logs of
+  parallel steps; and a small real load run (8 clients).
 * **Regression** ([tests/regression/](tests/regression/)): every worked
   example and the load simulation against the golden files, the README's
-  headline claims, and 12 named bugs:
+  headline claims, and 20 named bugs:
   `bug_timeout_after_charge_charges_twice`,
   `bug_visibility_timeout_shorter_than_function_redelivers`,
   `bug_check_then_act_idempotency_charges_twice_under_concurrency`,
@@ -1329,7 +1462,18 @@ the speed of the machine; HTTP tests bind port 0.
   `bug_compensation_races_running_reservation`,
   `bug_low_max_receives_dead_letters_throttled_messages`,
   `bug_scale_to_zero_drops_provisioned_capacity`,
-  `bug_db_proxy_hides_connection_errors_behind_queueing`.
+  `bug_db_proxy_hides_connection_errors_behind_queueing`,
+  `bug_failed_checkout_keeps_the_charge`,
+  `bug_charge_that_timed_out_is_never_refunded`,
+  `bug_refund_retried_pays_back_twice`,
+  `bug_refunded_order_counts_as_paid`,
+  `bug_refund_takes_back_someone_elses_payment`,
+  `bug_oldest_message_age_hides_messages_waiting_for_a_retry`,
+  `bug_payments_visibility_timeout_below_six_function_timeouts`,
+  `bug_removed_reservation_stays_in_metrics`. Three more run over HTTP, in
+  the integration tests: `bug_parallel_step_logs_cannot_be_fetched`,
+  `bug_admin_answers_carry_no_request_id` and
+  `bug_checkout_posted_twice_runs_twice`.
 
 ## Further reading
 

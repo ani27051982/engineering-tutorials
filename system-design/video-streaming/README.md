@@ -132,9 +132,9 @@ sequenceDiagram
 | 3 | Adaptive bitrate | [src/abr.js](src/abr.js) | Throughput from two moving averages (the smaller wins), buffer-aware rules, step up one rung at a time. |
 | 4 | CDN edge cache + origin shield | [src/cdn.js](src/cdn.js) | Byte-bounded LRUs per PoP and one shield; hit ratios and origin traffic counted. |
 | 5 | Byte ranges over HTTP | [src/range.js](src/range.js), [src/service.js](src/service.js) | `206 Partial Content`, suffix ranges, `416`, `HEAD`, `ETag`, immutable caching. |
-| 6 | Resumable chunked upload | [src/upload.js](src/upload.js) | Server-authoritative offsets, 409 with the real offset, retries matched by SHA-256, checksums, a fingerprint for blocked content. See [Going deeper](#going-deeper-running-it-at-scale). |
+| 6 | Resumable chunked upload | [src/upload.js](src/upload.js) | Server-authoritative offsets, 409 with the real offset, retries matched by SHA-256, checksums, a fingerprint that keeps removed content out. See [Going deeper](#going-deeper-running-it-at-scale). |
 | 7 | Transcode DAG on a worker pool | [src/dag.js](src/dag.js) | Split, chunk encodes per rendition, stitch, thumbnail, metadata; leases, heartbeats, fencing tokens, retries with jitter, priority classes. |
-| 8 | Publishing state machine | [src/publish.js](src/publish.js) | `uploaded`, `processing`, `ready`, `failed`, `blocked`; idempotent steps, compare and set, a takedown that late messages cannot undo. |
+| 8 | Publishing state machine | [src/publish.js](src/publish.js) | `uploaded`, `processing`, `ready`, `failed`, `blocked`; idempotent steps, compare and set, a takedown that late messages cannot undo and a reinstatement that can. |
 | 9 | View counting | [src/views.js](src/views.js), [src/partition.js](src/partition.js) | Dedupe per event and per user, sharded counters on a hash ring, hot-video fan-out, periodic aggregation, eventual and strong reads. |
 | 10 | Multi-tier CDN | [src/tiered-cdn.js](src/tiered-cdn.js) | Edge, regional, shield, origin on a clock: cache-fill storms, request collapsing, popularity-based placement, origin load shedding. |
 | 11 | Home feed and up next | [src/feed.js](src/feed.js) | Subscriptions plus popular in a category, an 80 ms budget per source, fallback so the page is never empty. |
@@ -283,11 +283,13 @@ curl -s localhost:18019/cdn/stats
 | `PATCH /uploads/:id` (`Content-Type: application/offset+octet-stream`, `Upload-Offset`, optional `Upload-Checksum: sha256 <base64>`) | 204 with the new `Upload-Offset`; 201 with the video and `Location: /videos/:id` for the last chunk (also when it is retried); 409 with the real offset; 460 bad checksum |
 | `GET /videos/:id?consistency=strong` | status with `publishState`, `views`, `watchTimeMs`; strong reads every view sub-counter |
 | `POST /videos/:id/views` `{userId, watchMs, eventId?}` | 202 `{counted, reason, eventId}`; reason `counted`, `repeat`, `duplicate_event` or `too_short` |
-| `POST /videos/:id/takedown` with `X-Admin-Token` | 200 status `blocked` (route exists only when `ADMIN_TOKEN` is set) |
+| `POST /videos/:id/takedown` with `X-Admin-Token` | 200 status `blocked`, `contentBlocked` (new uploads of the same file are blocked on arrival; `false` for a video made with `POST /videos`, which has no file here) and `liveCopies` (other live videos with the same file) |
+| `POST /videos/:id/reinstate` with `X-Admin-Token` | 200, undoes a takedown: status `ready` (or `processing` if the transcode was not finished) and the file may be uploaded again |
 | `PUT /users/:user/subscriptions/:channel` | 204 |
 | `GET /feed?user=&category=` | home feed `{items: [{videoId, reason}], degraded, sources}` |
 | `GET /videos/:id/next?user=` | up next, same shape |
 
+Both moderation routes exist only when `ADMIN_TOKEN` is set.
 Errors are JSON `{error}` with 400, 403, 404, 405, 409, 410, 413 (body over 8 KB, chunk over 8 MiB, upload over 64 MiB), 415, 451 (taken down) or 460 (chunk checksum).
 Every response carries `X-Request-Id`.
 
@@ -306,12 +308,14 @@ moderation, a CDN that survives a viral video, view counts and the home feed.
 ```mermaid
 flowchart LR
     CR[Creator] -->|"POST /uploads, PATCH chunks"| UP[Resumable upload<br/>upload.js]
-    UP -->|"last chunk: fingerprint"| PS{{Publish state machine<br/>publish.js}}
+    UP -->|"last chunk: fingerprint"| BL[(Block list<br/>SHA-256 of removed files)]
+    BL -->|"on the list: blocked, else processing"| PS{{Publish state machine<br/>publish.js}}
     UP --> DAG[Transcode DAG<br/>dag.js]
     DAG -->|"split, chunk x rendition,<br/>stitch, thumbnail, metadata"| WP[Worker pool<br/>leases + fencing]
     WP --> OS[(Object storage)]
     DAG -->|"ready / failed"| PS
-    MOD[Moderation] -->|takedown| PS
+    MOD[Moderation] -->|takedown, reinstate| PS
+    MOD -->|"takedown adds the file, reinstate removes it"| BL
     V[Viewers] --> E[12 edge PoPs<br/>admit on 2nd request]
     E -->|miss| R[3 regional caches]
     R -->|miss| SH[Origin shield<br/>request collapsing]
@@ -367,6 +371,40 @@ redelivered `transcode_finished` is a no-op (same step id), a takedown moves
 `ready -> blocked`, a late `transcode_finished` after it is refused (409),
 and a reinstatement with a stale `expectedVersion` 3 is refused (the version
 is 4).
+
+**Removed content stays removed** (`publish.json`, `removedContent`). A
+takedown acts on two things: the video, and the **file** it was made from.
+The service keeps the SHA-256 of every completed upload; the takedown puts
+it on the block list, and a new upload of the same bytes is blocked the
+moment its last chunk arrives, before any transcoding (also when the upload
+was already open at the time). In the worked example:
+
+| Step | Video | State | Files blocked |
+|---|---|---|---|
+| Upload a file | `v1` | ready | 0 |
+| Upload the same file again | `v2` | ready | 0 |
+| Take `v1` down (the answer lists the live copy `v2`) | `v1` | blocked | 1 |
+| Upload the same file again | `v3` | blocked on arrival | 1 |
+| Upload it with one byte changed | `v4` | ready | 1 |
+| Reinstate `v1` (an appeal was granted) | `v1` | ready | 0 |
+| Upload the same file again | `v5` | ready | 0 |
+| Reinstate `v3`, which was never transcoded | `v3` | transcoded now, ready | 0 |
+
+Three details are easy to get wrong. Every takedown needs a **new step id**
+(here with the version in it): with one id per video, the second takedown
+after an appeal looks like a redelivery and is swallowed. A video blocked on
+arrival has no renditions, so a reinstatement must finish the transcode
+before it says `ready`. And copies that are **already live** are listed for
+the moderator, not removed: when a stolen copy is taken down, one of the
+others may be the original.
+
+The limit is the fourth upload: a SHA-256 matches bytes, not pictures. One
+changed byte, a trim or a re-encode gives a new file. Large platforms add a
+**perceptual fingerprint** (features of the frames and the sound, matched by
+similarity) for that, which finds re-encodes and also makes mistakes, so it
+needs a review and an appeal. The exact hash stays as the first, cheap check.
+Here the list is in memory and starts from `blockedFingerprints`; in
+production it is a table keyed by the hash, read once per completed upload.
 
 **Multi-tier CDN** (`cdn_tiers.json`). 240 viewers on 12 edges ask for the
 first segment of a viral video within 120 ms, while the first fetch is still
@@ -447,7 +485,9 @@ shown.
 | Worker paused (GC, network) and comes back late | its token is no longer current | late result refused (`staleRejected`) | `scale-bugs.test.js` `stale_worker_completion_after_lease_expiry_is_fenced` |
 | Encoder error on one chunk | worker calls `fail` | retry with full-jitter exponential backoff, up to 4 attempts | `dag.test.js` "retries a failed attempt after a jittered backoff" |
 | A rendition keeps failing | attempts exhausted, `rendition_failed` event | the rendition is dropped, the video ships without it; the video fails only if every rendition fails, or the split or metadata step does | `dag.test.js`, `scale-bugs.test.js` `second_failed_chunk_of_a_dropped_rendition_does_not_release_metadata_early` |
-| Re-upload of removed content | fingerprint (SHA-256) in `blockedFingerprints`, a list the operator passes in (a takedown does not add to it by itself) | blocked on arrival, transcode jobs cancelled, 451 on every playback URL | `service-scale.test.js` |
+| Re-upload of removed content | fingerprint (SHA-256) on the block list; every takedown adds its file, `blocked_fingerprints` counts them | blocked on arrival, transcode jobs cancelled, 451 on every playback URL | `scale-bugs.test.js` `taken_down_file_can_be_uploaded_again`, `taken_down_file_slips_in_through_an_upload_that_was_already_open` |
+| Takedown by mistake, or an appeal | a moderator reinstates it | the video and its file are allowed again; an unfinished transcode is resumed first | `scale-bugs.test.js` `reinstated_video_stays_blocked_for_new_uploads`, `reinstating_a_video_that_was_never_transcoded_publishes_an_empty_one` |
+| Second takedown after an appeal | step id already seen | a step id per version, so only a real redelivery is a duplicate | `scale-bugs.test.js` `second_takedown_after_a_reinstatement_is_swallowed_as_a_duplicate` |
 | Late pipeline message after a takedown | illegal transition, 409 | refused by the state machine | `scale-bugs.test.js` `late_transcode_finished_after_takedown_does_not_republish` |
 | Viral video: cache-fill storm | `cdn_requests_total{tier="origin"}`, `refused` in `TieredCdn.stats()` | request collapsing at the shield; origin limited to 40 concurrent fetches, 503 instead of slowing down; player retries with backoff | `cdn-feed.test.js`, load test: 2,214 origin fetches of the viral video without the tiers, 57 with collapsing |
 | One-off videos evicting popular ones at the edge | edge hit ratio drops | edge stores an object only on its second request in a minute | `cdn-feed.test.js`, `cdn_tiers.json` |
@@ -461,7 +501,7 @@ shown.
 `GET /metrics` returns Prometheus text ([src/metrics.js](src/metrics.js)):
 `http_requests_total{route,status}`, `http_request_duration_seconds` (histogram
 by route), `uploads_total{event}`, `upload_chunks_total{result}`,
-`upload_bytes_total`, `upload_sessions`, `transcode_jobs_pending`,
+`upload_bytes_total`, `upload_sessions`, `blocked_fingerprints`, `transcode_jobs_pending`,
 `publish_transitions_total{to}`, `cdn_requests_total{tier}`,
 `cdn_hit_ratio{tier}`, `cdn_origin_bytes_total`, `video_views_total{result}`,
 `view_counter_pending_views`, `view_count_lag_seconds` and
@@ -659,6 +699,18 @@ curl -s 'localhost:18019/videos/v1?consistency=strong'
 curl -s localhost:18019/metrics | grep -E 'upload_chunks|video_views'
 ```
 
+Then take it down and try the same file again (the server started with
+`ADMIN_TOKEN=secret make run`):
+
+```bash
+curl -s -XPOST localhost:18019/videos/v1/takedown -H 'x-admin-token: secret'     # blocked, "contentBlocked":true
+curl -s -XPOST localhost:18019/uploads -H 'content-type: application/json' \
+     -d '{"title":"Clip again","width":1280,"height":720,"durationMs":60000,"sizeBytes":3000}'
+curl -s -XPATCH localhost:18019/uploads/up2 -H 'content-type: application/offset+octet-stream' \
+     -H 'upload-offset: 0' --data-binary @/tmp/clip.bin                          # v2: "publishState":"blocked"
+curl -s -XPOST localhost:18019/videos/v1/reinstate -H 'x-admin-token: secret'    # ready again, "contentBlocked":false
+```
+
 ## Tests
 
 ```
@@ -688,7 +740,8 @@ make load-test          # the load test of section 5 (about 10 s)
   real HTTP.
   [scaled-http.test.js](tests/integration/scaled-http.test.js) interrupts and
   resumes an upload with `HEAD`, gets 409, 415 and 460, reports views, reads
-  the feed and up next, takes a video down (451) and checks `/metrics`,
+  the feed and up next, takes a video down (451), sees its file blocked on
+  arrival and accepted again after a reinstatement, and checks `/metrics`,
   `X-Request-Id` and the request log lines.
 * Regression ([tests/regression](tests/regression)):
   [golden.test.js](tests/regression/golden.test.js) re-runs
@@ -704,7 +757,10 @@ make load-test          # the load test of section 5 (about 10 s)
   [scale-bugs.test.js](tests/regression/scale-bugs.test.js) holds those of
   the scaled parts (a retried last chunk creating two videos, retries matched
   by offset alone, a late "finished" republishing a taken-down video, a
-  takedown refused while processing, stale worker results, a dropped
+  takedown refused while processing, a taken-down file uploaded again, also
+  through an open upload, a reinstated file that stays blocked, a second
+  takedown taken for a redelivery, an empty video published by a
+  reinstatement, stale worker results, a dropped
   rendition releasing metadata early, stale lease deadlines, redelivered
   view reports, a shrinking fan-out, an empty feed, cached upload offsets,
   raw paths as metric labels). The golden test also re-runs the load-test

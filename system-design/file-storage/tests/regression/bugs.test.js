@@ -171,6 +171,23 @@ describe('bug regressions', () => {
     }
   });
 
+  it('sender_learns_that_a_block_outlived_garbage_collection_because_somebody_else_uses_it', () => {
+    const HOUR = 3_600_000;
+    const answers = [true, false].map((anaStoresIt) => {
+      const clock = new ManualClock(START_MS);
+      const files = buildApp({ clock });
+      const block = Buffer.from('salary list, final version');
+      const hash = sha256(block);
+      if (anaStoresIt) files.create('ana', { name: 'pay.csv', blocks: [files.putBlock('ana', block).hash], size: block.length });
+      files.putBlock('eve', block); // never committed
+      clock.advance(HOUR);
+      files.collectGarbage({ graceMs: HOUR });
+      return [files.missingBlocks('eve', [hash]), files.putBlock('eve', block).created];
+    });
+    assert.deepEqual(answers[0], answers[1], 'the same answers whether or not ana has the file');
+    assert.equal(answers[0][1], true);
+  });
+
   it('simple_upload_by_a_viewer_stores_no_blocks', async () => {
     // Checking the role only at commit time would let a viewer fill the
     // block store (and their own "uploaded" set) before being refused.

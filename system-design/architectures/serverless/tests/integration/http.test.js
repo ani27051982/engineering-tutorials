@@ -142,4 +142,40 @@ describe('HTTP API', () => {
     assert.ok(r.json.lines.some((l) => l.msg === 'REPORT' && l.coldStart === true));
     assert.equal((await call('GET', '/logs/a%20b')).status, 400);
   });
+
+  it('bug_parallel_step_logs_cannot_be_fetched: every invocation of a workflow can be looked up by its request id', async () => {
+    // The longest id a client may send, so the ids made from it are the longest too.
+    const rid = 'w'.repeat(64);
+    const r = await call('POST', '/api/checkout', { orderId: 'it-wf-logs', customerId: 'c', items: [{ sku: 'p-0005', qty: 1 }, { sku: 'p-0006', qty: 1 }] }, { 'x-request-id': rid });
+    await until(async () => (await call('GET', r.json.links.self)).json.status !== 'RUNNING');
+    const ids = s.logStore.lines.map((l) => JSON.parse(l.line)).filter((l) => l.msg === 'REPORT' && l.requestId.startsWith(`exec-${rid}.`)).map((l) => l.requestId);
+    assert.equal(ids.length, 5, 'validate, two reservations, charge, notify');
+    assert.equal(ids.filter((id) => id.includes('Reserve')).length, 2);
+    for (const id of ids) {
+      const l = await call('GET', `/logs/${encodeURIComponent(id)}`);
+      assert.equal(l.status, 200, id);
+      assert.equal(l.json.lines[0].requestId, id);
+      assert.match(id, /^[A-Za-z0-9._:-]+$/, 'and typed into a shell or a URL as it is');
+    }
+  });
+
+  it('bug_admin_answers_carry_no_request_id: every answer has X-Request-Id, and an admin change can be found in the logs', async () => {
+    const paths = ['/functions', '/functions/charge', '/functions/nope', '/queues/payments', '/queues/nope', '/dlq', '/payments/none', '/logs/nope', '/health', '/metrics', '/nope'];
+    for (const p of paths) assert.equal((await call('GET', p, undefined, { 'x-request-id': 'it-rid-1' })).headers.get('x-request-id'), 'it-rid-1', p);
+    for (const [headers, body, status] of [[{}, {}, 401], [admin, { extraMs: -1 }, 400], [admin, { extraMs: 0 }, 200]]) {
+      const r = await call('PUT', '/functions/report/fault', body, { ...headers, 'x-request-id': `it-admin-${status}` });
+      assert.equal(r.status, status);
+      assert.equal(r.headers.get('x-request-id'), `it-admin-${status}`);
+      assert.equal((await call('GET', `/logs/it-admin-${status}`)).json.lines[0].route, 'admin');
+    }
+  });
+
+  it('bug_checkout_posted_twice_runs_twice: a client that retries POST /api/checkout gets the execution that is already there', async () => {
+    const body = { orderId: 'it-wf-twice', customerId: 'c', items: [{ sku: 'p-0008', qty: 1 }] };
+    const [a, b] = [await call('POST', '/api/checkout', body), await call('POST', '/api/checkout', body)];
+    assert.equal(a.status, 202);
+    assert.equal(b.status, 200);
+    assert.equal(b.json.executionId, a.json.executionId);
+    assert.equal(b.json.replayed, true);
+  });
 });

@@ -99,8 +99,8 @@
 <text x="1527.5" y="327.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">create-order</text>
 <text x="1527.5" y="352.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">512 MB, sends to the payments queue</text>
 <rect x="1360" y="404" width="335" height="82" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1527.5" y="439.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charge</text>
-<text x="1527.5" y="464.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 MB, batches of 10, idempotent</text>
+<text x="1527.5" y="439.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">charge, refund</text>
+<text x="1527.5" y="464.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 MB; each acts once per order</text>
 <rect x="1360" y="516" width="335" height="82" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1527.5" y="551.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">validate / reserve / release</text>
 <text x="1527.5" y="576.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">256 MB, the workflow's steps</text>
@@ -113,15 +113,16 @@
 <rect x="20" y="920" width="1080" height="224" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="948" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Workflow and queue: they invoke functions too</text>
 <rect x="35" y="965" width="590" height="164" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="330" y="1017.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Checkout workflow</text>
-<text x="330" y="1042.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Validate -&gt; Reserve (map, at most 10 at once) -&gt; Charge -&gt; Notify;</text>
-<text x="330" y="1066.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a failed Reserve or Charge releases the stock; retries per state;</text>
-<text x="330" y="1090.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">billed per state transition</text>
+<text x="330" y="1005.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Checkout workflow</text>
+<text x="330" y="1030.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Validate -&gt; Reserve (map, at most 10 at once) -&gt; Charge -&gt; Notify;</text>
+<text x="330" y="1054.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a failed Reserve releases the stock; a failed Charge or Notify</text>
+<text x="330" y="1078.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refunds the card first, then releases; retries per state;</text>
+<text x="330" y="1102.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">billed per state transition</text>
 <rect x="720" y="965" width="365" height="164" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="902.5" y="993.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Payments queue</text>
 <text x="902.5" y="1018.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 partitions, poller</text>
 <text x="902.5" y="1042.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">batch 10, concurrency 10</text>
-<text x="902.5" y="1066.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">visibility 30 s</text>
+<text x="902.5" y="1066.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">visibility 36 s = 6 x 6 s</text>
 <text x="902.5" y="1090.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">partial batch failures</text>
 <text x="902.5" y="1114.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 receives -&gt; DLQ</text>
 <rect x="1150" y="920" width="630" height="224" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
@@ -129,10 +130,10 @@
 <rect x="1165" y="965" width="283" height="164" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1306.5" y="993.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Charging once</text>
 <text x="1306.5" y="1018.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a delivery claims the order</text>
-<text x="1306.5" y="1042.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(conditional write, lease),</text>
-<text x="1306.5" y="1066.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the card call carries an</text>
-<text x="1306.5" y="1090.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key, the result</text>
-<text x="1306.5" y="1114.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">is stored for 24 h</text>
+<text x="1306.5" y="1042.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(conditional write, lease);</text>
+<text x="1306.5" y="1066.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the card call has a key;</text>
+<text x="1306.5" y="1090.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">result kept 24 h; a refund</text>
+<text x="1306.5" y="1114.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">closes the order for good</text>
 <rect x="1467" y="965" width="298" height="164" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1616" y="1005.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database behind a proxy</text>
 <text x="1616" y="1030.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100 connections allowed;</text>

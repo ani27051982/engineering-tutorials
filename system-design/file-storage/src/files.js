@@ -31,7 +31,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { BlockStore, HASH_PATTERN } from './blockstore.js';
+import { BlockStore, HASH_PATTERN, dropOldClaims } from './blockstore.js';
 import { systemClock } from './clock.js';
 import { StorageError, counterIds } from './errors.js';
 
@@ -79,7 +79,7 @@ function checkUser(user, what = 'user id') {
 export class FileService {
   /** @type {Map<string, {id: string, name: string, owner: string, shares: Map<string, string>, versions: object[], conflictOf: string|null}>} */
   #files = new Map();
-  /** @type {Map<string, Set<string>>} user -> hashes of blocks they uploaded */
+  /** @type {Map<string, Map<string, number>>} user -> hash of a block they sent -> when they last sent it */
   #uploaded = new Map();
 
   /**
@@ -89,7 +89,7 @@ export class FileService {
    * @param {BlockStore} [options.blocks]
    * @param {number} [options.maxBlockBytes=4 MiB] largest accepted block
    */
-  constructor({ clock = systemClock, ids = counterIds('f'), blocks = new BlockStore(), maxBlockBytes = 4 * 1024 * 1024 } = {}) {
+  constructor({ clock = systemClock, ids = counterIds('f'), blocks = new BlockStore({ clock }), maxBlockBytes = 4 * 1024 * 1024 } = {}) {
     Object.assign(this, { clock, ids, blocks, maxBlockBytes });
   }
 
@@ -97,6 +97,10 @@ export class FileService {
 
   /**
    * Accepts one block upload.
+   *
+   * `created` answers from the caller's own history ("you had not sent this
+   * one"), never from the whole store: if it said "somebody already has it",
+   * anyone holding a file could find out whether another user has it too.
    * @param {string} user
    * @param {Uint8Array} data
    * @param {string} [claimedHash]
@@ -108,11 +112,12 @@ export class FileService {
     if (data.length > this.maxBlockBytes) throw new StorageError(413, `blocks are at most ${this.maxBlockBytes} bytes`);
     if (data.length === 0) throw new StorageError(400, 'empty block');
     if (claimedHash !== undefined && !HASH_PATTERN.test(claimedHash)) throw new StorageError(400, 'block hash must be 64 lower-case hex digits');
-    const result = this.blocks.put(data, claimedHash);
+    const { hash } = this.blocks.put(data, claimedHash);
     let mine = this.#uploaded.get(user);
-    if (!mine) this.#uploaded.set(user, (mine = new Set()));
-    mine.add(result.hash);
-    return result;
+    if (!mine) this.#uploaded.set(user, (mine = new Map()));
+    const created = !mine.has(hash);
+    mine.set(hash, this.clock.now());
+    return { hash, created };
   }
 
   /**
@@ -175,6 +180,19 @@ export class FileService {
   readBlock(user, hash) {
     if (!this.canUseBlock(user, hash)) throw new StorageError(404, 'block not found');
     return this.blocks.get(hash);
+  }
+
+  /**
+   * Removes blocks no version uses once they have had no reference for
+   * `graceMs` (uploads that were never committed). A user's own claim on a
+   * block they sent ends after the same time. Without that, a sender whose
+   * block outlived the collector would learn that somebody else uses it.
+   * @param {{graceMs?: number}} [options]
+   * @returns {number} blocks removed
+   */
+  collectGarbage({ graceMs = 3_600_000 } = {}) {
+    dropOldClaims(this.#uploaded, this.clock.now() - graceMs);
+    return this.blocks.collectGarbage({ graceMs });
   }
 
   // -- files and versions -------------------------------------------------------

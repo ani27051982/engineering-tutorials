@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SimClock } from '../../src/clock.js';
-import { chargeBatchHandler, chargeOne, IdempotencyStore, PaymentProvider } from '../../src/idempotency.js';
+import { CHARGE_MODES, chargeBatchHandler, chargeOne, IdempotencyStore, PaymentClosed, PaymentProvider, refundOne } from '../../src/idempotency.js';
 import { RetryableError } from '../../src/platform.js';
 
 /** A handler context whose deferred work runs when `finish()` is called. */
@@ -112,7 +112,65 @@ describe('charge modes', () => {
     assert.equal(out.charged.length, 1);
   });
 
+  it('the batch handler finishes the record of a cancelled order and still charges its neighbours', () => {
+    const d = deps('store+key');
+    refundOne({ orderId: 'o1', checkoutId: 'exec-1' }, ctxFor('r0'), d);
+    const out = chargeBatchHandler(d)({ Records: [{ messageId: 'm1', body: order }, { messageId: 'm2', body: { orderId: 'o2', amountCents: 10 } }] }, ctxFor('r1'));
+    assert.deepEqual(out, { charged: ['ch_000001'], closed: ['o1'], batchItemFailures: [] });
+    assert.equal(d.provider.chargesFor('o1'), 0);
+  });
+
   it('rejects a bad order', () => {
     assert.throws(() => chargeOne({ orderId: 'o1', amountCents: -1 }, ctxFor('r'), deps('store')), TypeError);
+  });
+});
+
+describe('refunds', () => {
+  const deps = (mode = 'store+key', clock = new SimClock()) => ({ store: new IdempotencyStore({ clock, replicaLagMs: 0 }), provider: new PaymentProvider(), mode, clock });
+  const order = { orderId: 'o1', amountCents: 500, checkoutId: 'exec-1' };
+
+  for (const mode of CHARGE_MODES) {
+    it(`${mode}: after a refund no delivery can charge the order, or be told that it is paid`, () => {
+      const d = deps(mode);
+      const c = ctxFor('r1');
+      chargeOne(order, c, d);
+      c.finish();
+      assert.equal(refundOne(order, ctxFor('r2'), d).refundedCents, 500);
+      assert.throws(() => chargeOne(order, ctxFor('r3'), d), PaymentClosed);
+      assert.equal(d.provider.stats.charges, 1);
+      assert.equal(d.provider.refundsFor('o1'), 1);
+    });
+  }
+
+  it('pays back once however often it runs, and nothing when the card was never charged', () => {
+    const d = deps();
+    chargeOne(order, ctxFor('r1'), d); // timed out: never recorded in the store
+    const [a, b] = [refundOne(order, ctxFor('r2'), d), refundOne(order, ctxFor('r3'), d)];
+    assert.deepEqual([a.refundedCents, a.replayed, b.refundedCents, b.replayed], [500, false, 500, true]);
+    assert.deepEqual([d.provider.stats.refunds, d.provider.stats.refundedCents], [1, 500]);
+    assert.equal(refundOne({ orderId: 'o2', checkoutId: 'exec-2' }, ctxFor('r4'), d).refundedCents, 0);
+    assert.equal(d.provider.stats.refunds, 1);
+  });
+
+  it('a charge that finishes late cannot reopen a closed order', () => {
+    const d = deps();
+    const late = ctxFor('r1');
+    chargeOne(order, late, d);
+    refundOne(order, ctxFor('r2'), d);
+    late.finish(); // the handler of the first delivery gets to its last line only now
+    assert.equal(d.store.begin('o1', 'r3').status, 'closed');
+  });
+
+  it('takes back only what this checkout charged: a second payment for the order stays, and the order stays open', () => {
+    const d = deps('naive');
+    chargeOne({ orderId: 'o1', amountCents: 500 }, ctxFor('r1'), d); // through the payments queue
+    chargeOne(order, ctxFor('r2'), d); // charged again by the checkout
+    const r = refundOne(order, ctxFor('r3'), d);
+    assert.deepEqual([r.refundedCents, r.closed], [500, false]);
+    assert.deepEqual(d.provider.charges.map((c) => [c.checkoutId, c.refunded]), [[null, false], ['exec-1', true]]);
+  });
+
+  it('needs an order id', () => {
+    assert.throws(() => refundOne({}, ctxFor('r'), deps()), TypeError);
   });
 });

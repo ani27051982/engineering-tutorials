@@ -153,7 +153,7 @@ def algorithms() -> Canvas:
                       f"The first block is", 16, bold=True)
     c.text(40, y + 28, f"referenced {dd['refsOfFirstBlock']} times. Bob's upload still crosses the network: the "
                        "server never tells", 16, color=QUIET)
-    c.text(40, y + 50, "one user, from a hash alone, which blocks another user has.", 16, color=QUIET)
+    c.text(40, y + 50, "a user, by any answer, what another user has stored.", 16, color=QUIET)
 
     # 5. Conflict ---------------------------------------------------------------------------
     cf = golden(PATTERN, "conflicts.json")

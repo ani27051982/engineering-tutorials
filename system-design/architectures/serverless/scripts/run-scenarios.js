@@ -38,6 +38,7 @@ const sections = [
     ...r.runs.map((x) => `${x.style.padEnd(48)} ${x.durationMs} ms, ${x.invocations} invocations, ${x.transitions} transitions, ${x.waitingGbSeconds} GB-s spent waiting, $${x.usdPerMillion.total} per million checkouts (${x.usdPerMillion.transitions} of it transitions)`),
     `sold-out item: ${r.failure.status}, ${r.failure.events.join(' > ')}; stock ${r.failure.stockBefore} -> ${r.failure.stockAfter}, charged ${r.failure.charged}`,
     `card network down 1.5 s: ${r.retried.status} after ${r.retried.retries} retry, charged ${r.retried.charged}`,
+    ...r.compensated.map((x) => `${`${x.fault}:`.padEnd(54)} ${x.status}, last state ${x.endedIn}, after ${(x.durationMs / 1000).toFixed(2)} s; charged ${x.charges} (${x.chargedCents} cents), refunded ${x.refunds} (${x.refundedCents} cents) in ${x.refundTries} ${x.refundTries === 1 ? 'try' : 'tries'}, stock ${x.stockAfter}`),
     ...r.fanout.map((x) => `100 checkouts, map maxConcurrency ${x.maxConcurrency}: reserve-stock peak concurrency ${x.reservePeakConcurrency}, p50 ${x.p50Ms} ms, p99 ${x.p99Ms} ms`),
   ]],
   ['6. Partitions, rebalancing, per-key order', partitionsScenario, (r) => [

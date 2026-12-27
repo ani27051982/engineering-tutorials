@@ -18,13 +18,18 @@
  *   GET    /drive/ns/:ns/nodes/:id/versions           version history
  *   GET    /drive/ns/:ns/nodes/:id/content?version=   bytes (ETag = content hash)
  *   GET    /drive/ns/:ns/nodes/:id/blocks/:hash       one block (permission checked)
+ *   GET    /drive/ns/:ns/nodes/:id/comments           the comments (commenter and up)
  *   POST   /drive/ns/:ns/nodes/:id/comments           {text}
  *   GET    /drive/ns/:ns/nodes/:id/permissions        grants, own and inherited
  *   PUT    /drive/ns/:ns/nodes/:id/permissions/:user  {role}
  *   DELETE /drive/ns/:ns/nodes/:id/permissions/:user
  *   POST   /drive/ns/:ns/nodes/:id/links              {role} -> 201 {token}
  *   GET    /drive/links/:token                        metadata through a link (no identity needed)
- *   GET    /drive/links/:token/content                bytes through a link
+ *   GET    /drive/links/:token/content                bytes, when the link is on a file
+ *   GET    /drive/links/:token/children               listing, when the link is on a folder
+ *   GET    /drive/links/:token/comments               the comments (commenter links)
+ *   POST   /drive/links/:token/comments               {text} (commenter links)
+ *   *      /drive/links/:token/nodes/:id[/...]        the same five for an item under the linked folder
  *   DELETE /drive/links/:token                        turn the link off
  *   POST   /drive/uploads                             start a resumable upload -> 201 status
  *   GET    /drive/uploads/:id                         status: which parts are missing
@@ -66,7 +71,7 @@ export function driveRoute(p, method) {
     return pick({ blocks: 'read_block', content: 'read_content', children: 'list', permissions: 'share', links: 'link', restore: 'restore', permanent: 'purge', versions: 'versions', comments: 'comment' }, p[4], 'node_other');
   }
   if (p[0] === 'ns') return p[2] === 'snapshot' ? 'snapshot' : 'folders';
-  if (p[0] === 'links') return 'link_read';
+  if (p[0] === 'links') return pick({ children: 'link_list', comments: 'link_comment' }, p[p[2] === 'nodes' ? 4 : 2], 'link_read');
   return pick({ journal: 'journal', notify: 'notify', namespaces: 'namespaces', quota: 'quota' }, p[0], 'drive_other');
 }
 
@@ -87,6 +92,35 @@ function sendFile(req, res, file) {
 }
 
 /**
+ * Handles /drive/links/:token and everything it opens: the linked item and,
+ * when that is a folder, the items under it. The service checks every item
+ * against the link, so an id from elsewhere in the drive is a 404.
+ */
+async function handleLink(drive, req, res, p, identity) {
+  const method = req.method;
+  const link = p[1];
+  const { ns, nodeId } = drive.resolveLink(link);
+  if (p.length === 2 && method === 'DELETE') {
+    drive.removeLink(identity(), link);
+    res.writeHead(204);
+    return res.end();
+  }
+  const below = p[2] === 'nodes' && p.length >= 4;
+  const id = below ? p[3] : nodeId;
+  const rest = p.slice(below ? 4 : 2);
+  if (rest.length === 0 && method === 'GET') return sendJson(res, 200, drive.stat(null, ns, id, { link }));
+  if (rest.length === 1 && rest[0] === 'content' && method === 'GET') return sendFile(req, res, drive.readFile(null, ns, id, { link }));
+  if (rest.length === 1 && rest[0] === 'children' && method === 'GET') return sendJson(res, 200, { children: drive.list(null, ns, id, { link }) });
+  if (rest.length === 1 && rest[0] === 'comments' && method === 'GET') return sendJson(res, 200, { comments: drive.comments(null, ns, id, { link }) });
+  if (rest.length === 1 && rest[0] === 'comments' && method === 'POST') {
+    // Signed in, the comment carries the name; without an identity it is "anonymous".
+    const user = req.headers['x-user-id'] === undefined ? null : identity();
+    return sendJson(res, 201, drive.comment(user, ns, id, (await readJson(req)).text, { link }));
+  }
+  throw new StorageError(405, 'method not allowed');
+}
+
+/**
  * Handles one /drive request.
  * @param {import('./drive.js').DriveService} drive
  * @param {import('node:http').IncomingMessage} req
@@ -99,17 +133,7 @@ export async function handleDrive(drive, req, res, url, p, identity) {
   const method = req.method;
   const q = url.searchParams;
 
-  if (p[0] === 'links' && p.length >= 2) {
-    const { ns, nodeId } = drive.resolveLink(p[1]);
-    if (p.length === 2 && method === 'GET') return sendJson(res, 200, drive.stat(null, ns, nodeId, { link: p[1] }));
-    if (p.length === 3 && p[2] === 'content' && method === 'GET') return sendFile(req, res, drive.readFile(null, ns, nodeId, { link: p[1] }));
-    if (p.length === 2 && method === 'DELETE') {
-      drive.removeLink(identity(), p[1]);
-      res.writeHead(204);
-      return res.end();
-    }
-    throw new StorageError(405, 'method not allowed');
-  }
+  if (p[0] === 'links' && p.length >= 2) return handleLink(drive, req, res, p, identity);
 
   const user = identity();
   drive.ensureUser(user); // the account (its "My Drive" namespace) exists from the first request
@@ -132,7 +156,7 @@ export async function handleDrive(drive, req, res, url, p, identity) {
     res.on('close', () => {
       if (!res.writableEnded) ac.abort();
     });
-    const result = await drive.waitForChanges(user, q.getAll('cursor'), timeoutMs, { device: req.headers['x-device-id'] ?? user, signal: ac.signal });
+    const result = await drive.waitForChanges(user, q.getAll('cursor'), timeoutMs, { device: req.headers['x-device-id']?.slice(0, 64), signal: ac.signal });
     if (ac.signal.aborted) return undefined;
     return sendJson(res, 200, result);
   }
@@ -184,6 +208,7 @@ export async function handleDrive(drive, req, res, url, p, identity) {
       if (p.length === 6 && sub === 'blocks' && method === 'GET') {
         return sendBytes(res, drive.readBlock(user, ns, id, p[5]), { 'Cache-Control': 'private, max-age=31536000, immutable', ETag: `"${p[5]}"` });
       }
+      if (p.length === 5 && sub === 'comments' && method === 'GET') return sendJson(res, 200, { comments: drive.comments(user, ns, id) });
       if (p.length === 5 && sub === 'comments' && method === 'POST') return sendJson(res, 201, drive.comment(user, ns, id, (await readJson(req)).text));
       if (p.length === 5 && sub === 'permissions' && method === 'GET') return sendJson(res, 200, { grants: drive.grants(user, ns, id) });
       if (p.length === 6 && sub === 'permissions') {

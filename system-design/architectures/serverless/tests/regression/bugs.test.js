@@ -8,11 +8,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createApp } from '../../src/app.js';
 import { AsyncInvoker } from '../../src/async.js';
 import { mulberry32, SimClock } from '../../src/clock.js';
 import { ConnectionProxy, Database } from '../../src/db.js';
 import { createServices, functionDefs, productId } from '../../src/functions.js';
 import { chargeBatchHandler, chargeHandler } from '../../src/idempotency.js';
+import { Registry } from '../../src/metrics.js';
+import { attachApp, createMetrics } from '../../src/observability.js';
 import { Orchestrator } from '../../src/orchestrator.js';
 import { Platform } from '../../src/platform.js';
 import { EventSourceMapping, MessageQueue } from '../../src/queue.js';
@@ -206,4 +209,116 @@ test('bug_db_proxy_hides_connection_errors_behind_queueing: past its connections
   clock.run(60_000);
   assert.equal(db.stats.peak, 5);
   assert.ok(out.some((r) => r.errorType === 'BorrowTimeout'), 'waiters past the borrow timeout fail visibly');
+});
+
+/** The shop on a virtual clock, with a way to run one checkout to its end. */
+function checkoutWorld({ seed = 4, chargeMode = 'store+key' } = {}) {
+  const clock = new SimClock();
+  const app = createApp({ clock, profile: 'sim', seed, chargeMode });
+  const { services } = app;
+  const net = (id) => services.provider.charges.filter((c) => c.orderId === id && !c.refunded).length;
+  const checkout = (orderId, opts = {}) => app.orchestrator.start(app.workflows.checkout, { orderId, customerId: 'c', items: [{ sku: productId(1), qty: 2 }, { sku: productId(2), qty: 1 }] }, opts);
+  return { clock, app, services, provider: services.provider, net, checkout, run: (ms = 120_000) => clock.run(clock.now() + ms) };
+}
+
+test('bug_failed_checkout_keeps_the_charge: a step after the charge fails for good; the card is refunded, once, and the stock comes back', () => {
+  const w = checkoutWorld();
+  w.app.platform.setFault('notify', { errorRate: 1 });
+  const ex = w.checkout('ord-paid');
+  w.run();
+  assert.equal(ex.status, 'FAILED');
+  assert.equal(w.provider.stats.charges, 1, 'the card was charged before notify failed');
+  assert.equal(w.provider.stats.refunds, 1, 'and refunded once');
+  assert.equal(w.provider.stats.refundedCents, w.provider.stats.amountCents, 'in full');
+  assert.equal(w.net('ord-paid'), 0);
+  assert.equal(w.services.stock.get(productId(1)), 1000);
+  assert.equal(w.services.stock.get(productId(2)), 1000);
+});
+
+test('bug_charge_that_timed_out_is_never_refunded: the card is charged, then every try of the charge step times out; the checkout fails, so the charge must go back', () => {
+  const w = checkoutWorld();
+  w.app.platform.setFault('charge', { extraMs: 8000 }); // past the 6 s timeout, after the card network has charged
+  const ex = w.checkout('ord-slow');
+  w.run();
+  assert.equal(ex.status, 'FAILED');
+  assert.equal(w.provider.stats.charges, 1);
+  assert.equal(w.provider.stats.refunds, 1);
+  assert.equal(w.net('ord-slow'), 0);
+});
+
+test('bug_refund_retried_pays_back_twice: the refund step times out after the card network has paid the money back; its retries pay nothing more', () => {
+  const w = checkoutWorld();
+  w.app.platform.setFault('notify', { errorRate: 1 });
+  w.app.platform.setFault('refund', { extraMs: 8000 });
+  w.clock.after(20_000, () => w.app.platform.setFault('refund', {}));
+  const ex = w.checkout('ord-retry');
+  w.run();
+  assert.equal(ex.status, 'FAILED');
+  assert.ok(ex.history.filter((h) => h.type === 'TaskRetry' && h.state === 'Refund').length >= 2, 'the refund step was retried');
+  assert.equal(w.provider.stats.refunds, 1);
+  assert.equal(w.provider.stats.refundedCents, w.provider.stats.amountCents);
+});
+
+test('bug_refunded_order_counts_as_paid: buying again with the id of a refunded order must not get the goods on the old, refunded charge', () => {
+  const w = checkoutWorld();
+  w.app.platform.setFault('notify', { errorRate: 1 });
+  w.checkout('ord-again');
+  w.run();
+  w.app.platform.setFault('notify', { errorRate: 0 });
+  const again = w.checkout('ord-again');
+  w.run();
+  assert.equal(again.status, 'FAILED', 'the order id is closed; a new order needs a new id');
+  assert.equal(w.provider.stats.charges, 1);
+  assert.equal(w.provider.stats.refunds, 1);
+  assert.equal(w.services.stock.get(productId(1)), 1000);
+});
+
+test('bug_refund_takes_back_someone_elses_payment: an order paid through the queue stays paid when a checkout with the same order id fails', () => {
+  const w = checkoutWorld();
+  w.app.platform.invoke('create-order', { orderId: 'ord-queue', customerId: 'c', items: [{ sku: productId(1), qty: 2 }] });
+  w.run(10_000);
+  assert.equal(w.provider.chargesFor('ord-queue'), 1);
+  w.app.platform.setFault('notify', { errorRate: 1 });
+  w.checkout('ord-queue');
+  w.run();
+  assert.equal(w.provider.stats.refunds, 0);
+  assert.equal(w.net('ord-queue'), 1);
+});
+
+test('bug_oldest_message_age_hides_messages_waiting_for_a_retry: a message that fails again and again is the oldest one; its age must keep growing while it waits', () => {
+  const clock = new SimClock();
+  const q = new MessageQueue({ name: 'payments', clock, visibilityTimeoutMs: 30_000, maxReceives: 10 });
+  q.send('k', {});
+  clock.run(1000);
+  const b = q.receive(1);
+  assert.equal(q.oldestAgeMs(), 1000, 'in flight');
+  clock.run(5000);
+  q.complete(b, { failed: 'all', retryDelayMs: 60_000 });
+  clock.run(50_000);
+  q.send('k2', {});
+  assert.equal(q.oldestAgeMs(), 50_000, 'waiting for its retry, behind a newer message that is ready');
+  q.complete(q.receive(1));
+  assert.equal(q.oldestAgeMs(), 50_000);
+  clock.run(65_000);
+  q.complete(q.receive(1));
+  assert.equal(q.oldestAgeMs(), 0, 'all deleted');
+});
+
+test('bug_payments_visibility_timeout_below_six_function_timeouts: the running app follows the rule its guide gives', () => {
+  const { app } = checkoutWorld();
+  assert.ok(app.queues.payments.visibilityTimeoutMs >= 6 * app.platform.fn('charge').timeoutMs, `${app.queues.payments.visibilityTimeoutMs} ms for a ${app.platform.fn('charge').timeoutMs} ms function`);
+});
+
+test('bug_removed_reservation_stays_in_metrics: after the reservation is removed, /metrics must not show it any more', () => {
+  const registry = new Registry();
+  const m = createMetrics(registry);
+  const { app } = checkoutWorld();
+  attachApp(registry, m, app);
+  app.platform.setConcurrency('charge', { reserved: 7 });
+  app.platform.setConcurrency('notify', { reserved: 3 });
+  assert.match(registry.render(), /function_reserved_concurrency\{function="charge"\} 7/);
+  app.platform.setConcurrency('charge', { reserved: null });
+  const text = registry.render();
+  assert.doesNotMatch(text, /function_reserved_concurrency\{function="charge"\}/);
+  assert.match(text, /function_reserved_concurrency\{function="notify"\} 3/, 'the other reservation is still there');
 });

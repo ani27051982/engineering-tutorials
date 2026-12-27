@@ -6,6 +6,7 @@
  *   charge          consumes the payments queue (batches) or runs as a workflow step: charges a card
  *   validate-order  checkout workflow: prices the items
  *   reserve-stock   checkout workflow, fan-out: one call per item
+ *   refund          checkout workflow, compensation: pays back what the checkout charged, once
  *   release-stock   checkout workflow, compensation
  *   notify          checkout workflow: tells the customer
  *   report          POST /api/reports (asynchronous): a heavy batch job
@@ -22,7 +23,7 @@
  */
 
 import { expSample } from './clock.js';
-import { chargeBatchHandler, chargeHandler, IdempotencyStore, PaymentProvider } from './idempotency.js';
+import { chargeBatchHandler, chargeHandler, IdempotencyStore, PaymentProvider, refundOne } from './idempotency.js';
 
 /** Durations of each profile, in ms. */
 export const PROFILES = Object.freeze({
@@ -137,7 +138,12 @@ export function functionDefs({ profile = 'sim', services }) {
         const n = event.Records?.length ?? 1;
         return { cpuMs: 1 + 0.5 * n, ioMs: P.cardMs + expSample(rand, P.cardTailMs), memMb: 20 + 2 * n };
       },
-      handler: (event, ctx) => (event.Records ? batch(event, ctx) : single({ orderId: event.orderId, amountCents: event.amountCents }, ctx)),
+      handler: (event, ctx) => (event.Records ? batch(event, ctx) : single({ orderId: event.orderId, amountCents: event.amountCents, checkoutId: event.executionId ?? null }, ctx)),
+    },
+    {
+      name: 'refund', memoryMb: 256, timeoutMs: 6000, idleTimeoutMs: P.idleTimeoutMs, initMs: init(40),
+      model: (_e, rand) => ({ cpuMs: 1.5, ioMs: P.cardMs + expSample(rand, P.cardTailMs), memMb: 20 }),
+      handler: (event, ctx) => refundOne({ orderId: event.orderId, checkoutId: event.executionId ?? null }, ctx, chargeDeps),
     },
     {
       name: 'validate-order', memoryMb: 256, timeoutMs: 3000, idleTimeoutMs: P.idleTimeoutMs, initMs: init(),
@@ -193,7 +199,16 @@ export function functionDefs({ profile = 'sim', services }) {
   ];
 }
 
-/** The checkout workflow: validate, reserve every item in parallel, charge, notify; release on failure. */
+/**
+ * The checkout workflow: validate, reserve every item in parallel, charge,
+ * notify. A failure undoes the steps before it, last one first: before the
+ * charge there is only stock to release; from the charge on, the card is
+ * refunded first. A charge step that failed may have charged all the same
+ * (it timed out after the card network had answered), so it goes through the
+ * refund too, which finds out. If even the refund fails for good, the stock
+ * is still released and the execution ends in RefundOwed, which must page a
+ * person: somebody is waiting for their money.
+ */
 export const CHECKOUT = Object.freeze({
   name: 'checkout',
   startAt: 'Validate',
@@ -203,10 +218,13 @@ export const CHECKOUT = Object.freeze({
       type: 'map', itemsKey: 'items', fn: 'reserve-stock', maxConcurrency: 10, next: 'Charge', resultKey: 'reservations',
       retry: { maxAttempts: 3, intervalMs: 200, backoffRate: 2, retryOn: ['throttled', 'timeout'] }, catch: { next: 'Release' },
     },
-    Charge: { type: 'task', fn: 'charge', next: 'Notify', resultKey: 'charge', retry: { maxAttempts: 3, intervalMs: 1000, backoffRate: 2 }, catch: { next: 'Release' } },
-    Notify: { type: 'task', fn: 'notify', end: true, retry: { maxAttempts: 3, intervalMs: 200, backoffRate: 2 } },
+    Charge: { type: 'task', fn: 'charge', next: 'Notify', resultKey: 'charge', retry: { maxAttempts: 3, intervalMs: 1000, backoffRate: 2 }, catch: { next: 'Refund' } },
+    Notify: { type: 'task', fn: 'notify', end: true, retry: { maxAttempts: 3, intervalMs: 200, backoffRate: 2 }, catch: { next: 'Refund' } },
+    Refund: { type: 'task', fn: 'refund', next: 'Release', resultKey: 'refund', retry: { maxAttempts: 5, intervalMs: 1000, backoffRate: 2 }, catch: { next: 'ReleaseUnrefunded' } },
     Release: { type: 'map', itemsKey: 'items', fn: 'release-stock', maxConcurrency: 10, next: 'Failed', retry: { maxAttempts: 5, intervalMs: 200, backoffRate: 2 } },
     Failed: { type: 'fail', error: 'checkout failed; reserved stock released' },
+    ReleaseUnrefunded: { type: 'map', itemsKey: 'items', fn: 'release-stock', maxConcurrency: 10, next: 'RefundOwed', retry: { maxAttempts: 5, intervalMs: 200, backoffRate: 2 } },
+    RefundOwed: { type: 'fail', error: 'checkout failed; reserved stock released, but the refund did not go through: pay it back by hand' },
   },
 });
 
@@ -214,5 +232,5 @@ export const CHECKOUT = Object.freeze({
 export const CHECKOUT_SEQUENTIAL = Object.freeze({
   ...CHECKOUT,
   name: 'checkout-sequential',
-  states: { ...CHECKOUT.states, Reserve: { ...CHECKOUT.states.Reserve, maxConcurrency: 1 }, Release: { ...CHECKOUT.states.Release, maxConcurrency: 1 } },
+  states: Object.fromEntries(Object.entries(CHECKOUT.states).map(([name, s]) => [name, s.type === 'map' ? { ...s, maxConcurrency: 1 } : s])),
 });

@@ -86,7 +86,7 @@ flowchart LR
     API --> MD[(File metadata<br/>files.js: versions, shares)]
     CH -->|putBlock| MD
     MD -->|"put, read, retain: a version = list of block hashes"| BS[(Block store<br/>blockstore.js: SHA-256 -> bytes, refcounts)]
-    GC[collectGarbage<br/>a background job in production] -->|"refcount 0"| BS
+    GC[Maintenance timer<br/>every minute: collectGarbage] -->|"refcount 0 for 1 h"| BS
 ```
 
 ### Saving a change (delta sync)
@@ -103,7 +103,7 @@ sequenceDiagram
     S-->>C: {missing: [1 hash]}
     C->>S: PUT /blocks/:hash (one block)
     S->>B: recompute SHA-256, store once
-    S-->>C: 201
+    S-->>C: 201 (this user had not sent it before)
     C->>S: POST /files/f1/versions {baseVersion: 1, blocks, size}
     S->>M: base is still the head -> version 2
     S-->>C: 201 {status: "saved", file: {version: 2}}
@@ -137,6 +137,7 @@ flowchart LR
     MC --> M0[(m0: primary + 2 followers<br/>namespaces, journals)]
     MC --> M1[(m1 ...)]
     DS --> NT[Notifier<br/>notify.js: long poll,<br/>optional coalescing + jitter]
+    TM[Maintenance timer<br/>index.js: GC every minute,<br/>retention every hour] --> DS
     DS --> QS[QuotaService<br/>quota.js]
     DS --> BS[(DurableBlockStore<br/>durability.js: 6+3 over 12 racks)]
 ```
@@ -152,13 +153,27 @@ two, so every write is a single-shard transaction.
 `make run` keeps blocks in the simple in-memory `BlockStore`. The
 erasure-coded `DurableBlockStore` has the same interface and is what the
 load simulation and the durability tests run on; `buildDrive({ blocks: new
-DurableBlockStore() })` serves from it instead. The server signals devices
-without coalescing (`coalesceMs` is 0 by default, the load test sets 1 s).
-Once a minute it expires idle uploads and collects the Drive layer's
-unreferenced blocks. Version and trash retention (`drive.sweep()`), scrub and
-repair (`repair()`) and rebalancing (`planRebalance`) are functions that the
-tests, the scenarios or the load simulation call; a production service runs
-them as background jobs.
+DurableBlockStore() })` serves from it instead.
+
+The server signals devices without coalescing unless you ask for it:
+`NOTIFY_COALESCE_MS=1000 make run` (or `buildDrive({ notifyCoalesceMs: 1000
+})`) signals each device at most about once a second, as the load test does.
+
+A **maintenance timer** in [src/index.js](src/index.js) runs the background
+jobs of the server, `maintain()`:
+
+| Job | How often | What it does |
+|---|---|---|
+| Retention, `drive.sweep()` | every hour (it looks at every file) | drops versions beyond the newest 100 or older than 30 days, never the newest one; deletes what has been in the trash for 30 days; gives the bytes back to the owner's quota |
+| Drive garbage collection, `drive.collectGarbage()` | every minute | expires idle uploads, then removes blocks that nothing has referenced for an hour, those of dropped versions included |
+| Core garbage collection, `files.collectGarbage()` | every minute | the same for blocks of the core that were sent and never committed |
+
+`buildDrive({ retention: { maxVersions, versionMs, trashMs } })` sets other
+limits. A job that fails is logged and stops neither the server nor the other
+jobs, and a namespace that is just being moved waits for the next round.
+Scrub and repair (`repair()`) and rebalancing (`planRebalance`) are functions
+that the tests, the scenarios or the load simulation call; a production
+service runs them as background jobs too.
 
 ### A resumable upload, cut and resumed
 
@@ -261,6 +276,25 @@ anyone who knew a hash could learn that someone stores that content, and
 then reference it in their own file without having the bytes. Missing-block
 checks and commits only count blocks the caller uploaded or can read.
 
+Eve may also *hold* a file and want to know whether Ana has it too (a leaked
+price list, a tax form with one field left to guess). So no answer may depend
+on what other users store, and three quiet ways to find out are closed:
+
+* **`PUT /blocks/:hash`** answers 201 or 200 from the caller's own history. A
+  200 means "you sent this before", never "somebody has it".
+* **`GET /health`** says only `{"status":"ok"}`. A public block counter that
+  stands still after an upload gives the same answer away. The counts are on
+  `/metrics`, which belongs on an internal port.
+* **After garbage collection.** Eve sends a block, commits nothing, and asks
+  again later. If the block were still there only because Ana's file uses it,
+  "not missing" would tell her so. Her own claim on the block therefore ends
+  after the same grace period as an unused block (1 hour): from then on she
+  must send it again, whoever else has it. The Drive layer's upload sessions
+  follow the same rule.
+
+What is left is timing: storing a new block takes a little longer than
+finding it. This lesson does not hide that.
+
 ### 4. Versions and delta sync
 
 From `delta_sync.json`: a laptop uploads a 1 MiB document (109 blocks,
@@ -360,6 +394,15 @@ period, because a block with no reference may be about to be committed by a
 slow client (or re-uploaded by another session, which restarts its grace
 period).
 
+A commit can also be refused for good: the name is taken and `onConflict` is
+`"fail"`, or the caller's role was taken away. Nothing was saved, but the
+session is still open and holds its quota, so that a client may free the name
+and commit again. `DriveClient` does not do that: it aborts the session,
+which gives the quota back at once, and throws the error. Over HTTP it has to
+tell two answers apart that both come as **409**: with `status: "conflict"`
+the bytes were kept as a conflicted copy, a result; with only `error` nothing
+was saved.
+
 ### 8. Durability: replication vs erasure coding
 
 From `durability.json`: 300 blocks of 6,144 B on 12 racks of 2 nodes.
@@ -397,7 +440,11 @@ Bob saves `plan.txt` online meanwhile. When the laptop comes back the
 queue replays in order: the edit becomes a **conflict** (Bob's version
 stays the head, Ana's becomes "plan (ana's conflicted copy
 2026-03-02).txt") and the new file is **created** as `plan (1).txt`. Bob's
-device ends with all three files; nothing was lost. The laptop's client
+device ends with all three files; nothing was lost. An edit the server
+refuses (say, a taken name with `onConflict: "fail"`) comes back as
+`{status: "refused", error, code}` and the edits after it still go out; if
+the server cannot be reached, the edit stays first in the queue and the
+client stays offline. The laptop's client
 also had a part dropped on each of its 3 uploads and resumed each one.
 
 **Expired cursor:** a device offline so long that its cursor (`u.ana:5`) is
@@ -422,8 +469,14 @@ applies to everything under it; the strongest grant on the path wins.
 
 No access at all is 404 (the same as "does not exist", so ids cannot be
 probed); access with too low a role is 403. The table calls `DriveService`
-directly. Over HTTP a link opens only the linked item itself: its metadata,
-and the bytes if it is a file. Only a grant on a namespace's root makes it
+directly. Over HTTP a link on a folder opens everything under it: list it,
+open an item by its id, download it. A commenter link also reads and adds
+comments (as "anonymous", or under the caller's name when the request has an
+identity). Every item is checked against the link, so an id from elsewhere in
+the drive is 404, and paths start at the linked folder: the holder of a link
+to `Specs` sees `/Specs/design.md`, not that it lies in `Engineering`. Version
+history and single blocks need a grant. Only a grant on a namespace's root
+makes it
 syncable (a shared drive's members); people with grants inside it open those
 items by id (a "Shared with me" list would need an index of grants per user,
 not built here). A block read checks the role **and** that the block belongs
@@ -503,7 +556,7 @@ user's blocks with their own key removes cross-user de-duplication.
 
 In every case **the signal is only a hint**: the journal is the truth, so a
 lost signal costs latency, never data. Coalescing signals per device (1 s
-in the load test, off by default) trades latency for far fewer pulls on busy
+in the load test, off by default, `NOTIFY_COALESCE_MS` turns it on) trades latency for far fewer pulls on busy
 shared folders (section 5).
 
 **Partitioning metadata**
@@ -531,9 +584,8 @@ shared folders (section 5).
 * **Two devices save identical bytes from the same base:** the second is
   "unchanged", not a conflict.
 * **Upload interrupted:** in the core, blocks without a committed version
-  have refcount zero and `BlockStore.collectGarbage` removes them (a
-  background job in production; `make run` collects only the Drive layer's
-  blocks). In the Drive layer an upload
+  have refcount zero, and the server's timer removes them after an hour
+  without a reference (`FileService.collectGarbage`). In the Drive layer an upload
   session keeps the parts that arrived, the client resumes, an abandoned
   session expires and its blocks are collected only after a grace period
   (example 7).
@@ -541,7 +593,7 @@ shared folders (section 5).
   using it.
 * **Probing file ids:** no access is 404, the same as a missing file.
 * **Revoked access:** blocks become unreadable along with the file (in the
-  core, except blocks that user uploaded).
+  core, a block that user sent stays readable to them for up to an hour).
 * **Huge files:** at most 100,000 blocks per version, 4 MiB per block,
   8 MiB of JSON and 32 MiB per simple upload; larger simple uploads must
   use the block protocol. A Drive upload lists hash and size per block, so
@@ -577,6 +629,7 @@ flowchart LR
     RING --> M3[(m3 ...)]
     API -->|fragments| R[(12 racks<br/>6 data + 3 parity per block)]
     GC[Expiry + GC<br/>grace period] --> R
+    RT[Retention<br/>old versions, trash] --> RING
     SC[Scrub + repair] --> R
 ```
 
@@ -648,6 +701,9 @@ as the head.
 |---|---|---|---|
 | Connection drops in the middle of a part | `http_client_aborts_total{route="upload_part"}` (logged as status 499) | The session keeps the parts that arrived; the client asks for the status and sends only `missing` | `drive-http.test.js` "a resumable upload survives a connection cut", `drive-client.test.js` "a dropped part is resumed", load test (about 130 drops per run) |
 | Client gives up half-way | `drive_upload_sessions_open`, `drive_uploads_total{result="expired"}` | Sliding TTL; expiry releases quota at once and blocks after a grace period | `drive.test.js` "an idle session expires", `drive-bugs.test.js` "expired_upload_session_leaks_its_quota_reservation", load test `orphanBlocks` = 0 |
+| Commit refused: the name is taken, or the role is gone | 409 or 404 on `upload_commit`, `drive_uploads_total{result="aborted"}` | `DriveClient` aborts the session, so its quota is free at once, and throws the error; a client that just leaves is covered by the TTL | `server-bugs.test.js` "http_client_reports_a_name_clash_as_a_saved_file", "refused_upload_stays_open_and_keeps_its_quota" |
+| Old versions and trash fill the quota | `drive_retention_versions_dropped_total`, `drive_retention_trash_purged_total` standing still | The maintenance timer applies retention every hour and collects the blocks a grace period later | `server-bugs.test.js` "server_timer_never_empties_the_trash_or_drops_old_versions", "server_timer_never_collects_the_core_stores_unused_blocks" |
+| A maintenance job throws | `maintenance failed` in the log, with the job's name | Caught per job: the server and the other jobs go on, the next round tries again | `server-options.test.js` "one failing job is logged and the others still run" |
 | Commit answer lost, client retries | (nothing to see: by design) | Commit is idempotent: the session stores its result | `drive-bugs.test.js` "commit_retry_after_a_lost_answer_creates_a_second_file" |
 | Part corrupted in transit | `drive_upload_parts_total{result="bad_hash"}` | SHA-256 of every part checked before storing; 400, client resends | `drive.test.js` "a part with the wrong size or hash" |
 | A rack (or disk) is lost | `blockstore_degraded_reads_total` | 6+3 decode from any 6 fragments; `repair()` rebuilds onto racks that hold none of the block | `durability.test.js` "survives a rack failure", load test (rack r3 lost at 10 s, about 1,250 fragments rebuilt) |
@@ -660,6 +716,7 @@ as the head.
 | Access revoked while bytes are on the way | `drive_permission_denied_total{action}` | Permission checked again at commit and on every block read | `drive.test.js` "a revoked grant stops block reads and an upload in flight" |
 | Long-poll client hangs up | `drive_notify_waiting` | Subscription cancelled on socket close | `drive-http.test.js` "a client that hangs up is forgotten" |
 | Everyone woken at the same instant | `drive_notify_signals_total` spikes | Jitter on coalesced signals | `drive-bugs.test.js` "coalesced_signals_without_jitter..." |
+| Somebody sends another user's device name, or a new one each time, in `X-Device-Id` | (nothing to see) | The user is part of the name, so nobody can hold back another user's signals; a name is forgotten when its waiting time is over | `drive-bugs.test.js` "one_user_holds_back_the_signals...", `quota-notify.test.js` "forgets a device" |
 | A path segment used as a metric label | number of `http_requests_total` series | Route labels from a fixed table (own keys only) | `drive-bugs.test.js` "metrics_route_label_takes_any_path_segment..." |
 
 ### 4. Observability
@@ -673,10 +730,14 @@ bad_size), `drive_upload_bytes_total{kind}` (uploaded, deduplicated),
 `drive_upload_sessions_open`, `drive_journal_entries_read_total`,
 `drive_notify_waiting`, `drive_notify_signals_total`,
 `drive_permission_denied_total{action}`, `drive_quota_rejections_total`,
-`drive_gc_blocks_collected_total`, `metadata_ops_total{node}`,
+`drive_gc_blocks_collected_total`, `drive_retention_versions_dropped_total`,
+`drive_retention_trash_purged_total`, `metadata_ops_total{node}`,
 `metadata_primary_fallbacks_total`, `metadata_replication_lag_entries`,
 `blockstore_bytes{kind}` (logical, raw), `blockstore_blocks`,
-`blockstore_degraded_reads_total`, `blockstore_corrupt_fragments_total`.
+`blockstore_degraded_reads_total`, `blockstore_corrupt_fragments_total`, and
+for the core `files_blocks` and `files_gc_blocks_collected_total`. Keep
+`/metrics` on an internal port: its block counts say more than a user may
+know ([example 3](#3-de-duplication)).
 
 Every response carries `X-Request-Id` (the caller's when well formed, else
 a new one), and every request writes one JSON line. Lines logged deeper in
@@ -828,16 +889,16 @@ cheaply when cursors expire.
 
 ## API
 
-Every request except `/health`, `/metrics` and reads through a link (`GET
-/drive/links/...`) carries `X-User-Id` (letters, digits, `_`, `-`), standing
+Every request except `/health`, `/metrics` and what a link opens
+(`/drive/links/...`, except turning the link off) carries `X-User-Id` (letters, digits, `_`, `-`), standing
 in for authentication: a real service derives the user from a verified
 token.
 
 | Method and path | Body | Answer |
 |---|---|---|
-| `GET /health` | | `{status}` plus block store counters |
+| `GET /health` | | `{status}` and nothing else |
 | `POST /blocks/missing` | `{hashes}` | `{missing}`, counting only blocks this user may use |
-| `PUT /blocks/:hash` | raw bytes | 201 stored, 200 already stored; 400 if the hash does not match |
+| `PUT /blocks/:hash` | raw bytes | 201, or 200 if this user sent the same block before (within about an hour), whatever other users store; 400 if the hash does not match |
 | `GET /blocks/:hash` | | raw bytes, `Cache-Control: immutable` (only blocks the caller may read) |
 | `GET /files` | | files the caller can read, with their role |
 | `POST /files` | `{name, blocks, size}` | 201 the new file |
@@ -863,7 +924,7 @@ the id of every namespace's top folder, and a cursor is `<ns>:<seq>`.
 | `GET /drive/quota` | | `{limit, used, reserved, free}` |
 | `GET /drive/ns/:ns/snapshot` | | every live node and the cursor to continue from (first sync, or after 410) |
 | `GET /drive/journal?cursor=&limit=&minSeq=` | | `{entries, cursor, hasMore, servedBy}`; 410 if the cursor is older than the kept journal |
-| `GET /drive/notify?cursor=...&cursor=...&timeoutMs=` | | long poll: `{changed: [ns...], timedOut}` (at most 120 s; `X-Device-Id` names the device when coalescing is on) |
+| `GET /drive/notify?cursor=...&cursor=...&timeoutMs=` | | long poll: `{changed: [ns...], timedOut}` (at most 120 s; `X-Device-Id` names the device when coalescing is on; without it all devices of a user count as one) |
 | `POST /drive/ns/:ns/folders` | `{parentId, name, onConflict}` | 201 the folder; 409 if the name is taken (or `"rename"`) |
 | `GET /drive/ns/:ns/nodes/:id` | | metadata, path and the caller's role |
 | `PATCH /drive/ns/:ns/nodes/:id` | `{parentId?, name?, ifRev?}` | move or rename (metadata only); 409 on a stale `ifRev` or a taken name |
@@ -874,17 +935,23 @@ the id of every namespace's top folder, and a cursor is `<ns>:<seq>`.
 | `GET /drive/ns/:ns/nodes/:id/versions` | | version history |
 | `GET /drive/ns/:ns/nodes/:id/content?version=` | | the bytes; `ETag`, 304 on `If-None-Match` |
 | `GET /drive/ns/:ns/nodes/:id/blocks/:hash` | | one block, only if it belongs to a kept version of that file |
+| `GET /drive/ns/:ns/nodes/:id/comments` | | the comments, oldest first (commenter and up) |
 | `POST /drive/ns/:ns/nodes/:id/comments` | `{text}` | 201 (commenter and up) |
 | `GET /drive/ns/:ns/nodes/:id/permissions` | | grants on the node and inherited ones |
 | `PUT /drive/ns/:ns/nodes/:id/permissions/:user` | `{role}` | viewer, commenter or editor (editors can share, never above their own role) |
 | `DELETE /drive/ns/:ns/nodes/:id/permissions/:user` | | revoke |
 | `POST /drive/ns/:ns/nodes/:id/links` | `{role}` | 201 `{token}`; viewer or commenter only |
-| `GET /drive/links/:token`, `GET /drive/links/:token/content` | | metadata or bytes through a link (no `X-User-Id` needed) |
+| `GET /drive/links/:token` | | metadata of the linked item (no `X-User-Id` needed for this and the next five) |
+| `GET /drive/links/:token/content` | | the bytes, when the link is on a file |
+| `GET /drive/links/:token/children` | | the listing, when the link is on a folder |
+| `GET /drive/links/:token/comments` | | the comments (commenter links) |
+| `POST /drive/links/:token/comments` | `{text}` | 201 (commenter links); by `anonymous`, or by the caller if `X-User-Id` is sent |
+| `/drive/links/:token/nodes/:id`, `.../content`, `.../children`, `.../comments` | | the same for an item under the linked folder; 404 for anything outside it |
 | `DELETE /drive/links/:token` | | turn the link off (editor) |
 | `POST /drive/uploads` | `{ns, parentId, name, onConflict}` or `{ns, fileId, baseVersion}`, plus `blocks: [{hash, size}]` | 201 the session: `uploadId`, parts with offsets, `missing`, `deduplicatedBytes`; 507 if over quota |
 | `GET /drive/uploads/:id` | | which parts arrived (resume from `missing`) |
 | `PUT /drive/uploads/:id/parts/:index` | raw bytes of one block | stored, or `stored: false` if it was already there; 400 on a wrong size or hash; 410 if expired |
-| `POST /drive/uploads/:id/commit` | | 201 created or saved, 200 unchanged, 409 with `conflictedCopy` when the base was old; the same answer when retried. 409 with only `{error}` if the name is taken and `onConflict` is `"fail"` (the default), 400 if parts are missing, 410 if expired |
+| `POST /drive/uploads/:id/commit` | | 201 created or saved, 200 unchanged, 409 with `conflictedCopy` when the base was old; the same answer when retried. 409 with only `{error}` if the name is taken and `onConflict` is `"fail"` (the default): nothing was saved and the session stays open, so abort it or free the name; 400 if parts are missing, 410 if expired |
 | `DELETE /drive/uploads/:id` | | abort (quota released) |
 
 Errors are JSON `{error}` with 400 (bad input), 401 (no identity), 403
@@ -895,8 +962,8 @@ block is unavailable; retry) or 507 (over quota).
 ## How to run
 
 `make run` starts the server in [src/index.js](src/index.js) on **port
-18018** with both the core API and the Drive layer (`PORT` changes it; `npm
-start` does the same), see [API](#api) for every route; there is no demo
+18018** with both the core API and the Drive layer (`PORT` changes it,
+`NOTIFY_COALESCE_MS` groups change signals; `npm start` does the same), see [API](#api) for every route; there is no demo
 that finishes on its own, so `make run-all` starts the same server, waits
 for `/health` and stops it. `make load-test` runs the simulation and the
 real HTTP run of [Going deeper, section 5](#5-load-test) in about 10 s
@@ -905,6 +972,7 @@ real HTTP run of [Going deeper, section 5](#5-load-test) in about 10 s
 ```bash
 make run                # PORT=18018 node src/index.js (Ctrl-C to stop); also: npm start
 make run PORT=9000      # another port
+NOTIFY_COALESCE_MS=1000 make run   # signal each device at most about once a second
 make run-all            # starts the server, waits up to 20 s for /health, prints OK and stops it
 make load-test          # (a) virtual-clock simulation checked against its golden file, (b) real HTTP run
 
@@ -926,6 +994,15 @@ curl -s -XPOST localhost:18018/drive/uploads/up1/commit -H 'x-user-id: ana'
 curl -s 'localhost:18018/drive/journal?cursor=u.ana:0' -H 'x-user-id: ana'
 curl -s 'localhost:18018/drive/notify?cursor=u.ana:2&timeoutMs=30000' -H 'x-user-id: ana'   # waits for the next change
 curl -s localhost:18018/metrics | grep drive_
+
+# A link: anybody who has it opens the folder, without an account
+curl -s -XPOST localhost:18018/drive/ns/u.ana/nodes/root/links -H 'x-user-id: ana' \
+     -H 'content-type: application/json' -d '{"role":"commenter"}'      # {"token":"...", ...}
+TOKEN=...                                                               # the token from that answer
+curl -s localhost:18018/drive/links/$TOKEN/children
+curl -s localhost:18018/drive/links/$TOKEN/nodes/n2/content             # hello drive
+curl -s -XPOST localhost:18018/drive/links/$TOKEN/nodes/n2/comments \
+     -H 'content-type: application/json' -d '{"text":"looks good"}'     # {"id":1,"by":"anonymous",...}
 ```
 
 ## Tests
@@ -949,7 +1026,9 @@ make load-test          # simulation + real HTTP run (about 10 s)
   uploads, GC, de-duplication rules and permissions
   ([drive.test.js](tests/unit/drive.test.js)), the Drive client
   ([drive-client.test.js](tests/unit/drive-client.test.js)), metrics and
-  logs ([observability.test.js](tests/unit/observability.test.js)) and the
+  logs ([observability.test.js](tests/unit/observability.test.js)), the
+  server's maintenance rounds and options
+  ([server-options.test.js](tests/unit/server-options.test.js)) and the
   simulation on a small workload ([simulation.test.js](tests/unit/simulation.test.js)).
 * Integration ([tests/integration](tests/integration)):
   [http.test.js](tests/integration/http.test.js) for the core (two devices
@@ -975,7 +1054,13 @@ make load-test          # simulation + real HTTP run (about 10 s)
   access to blocks, conflicted-copy names, repeated blocks, the client's
   base after a conflict, garbage collection of old versions, strict version
   parsing, a viewer's simple upload storing nothing, identical blocks of two
-  users stored once) and
+  users stored once, a sender learning from a collected block that somebody
+  else has it),
+  [server-bugs.test.js](tests/regression/server-bugs.test.js) those of the
+  running server (block uploads and `/health` telling what others store, a
+  name clash taken for a success, a refused upload keeping its quota, a timer
+  that skipped retention and the core's blocks, no option to group
+  notifications, links that opened neither folders nor comments) and
   [drive-bugs.test.js](tests/regression/drive-bugs.test.js) those of the
   Drive layer (GC without a grace period, an orphan block uploaded again,
   a leaked quota reservation, a retried commit, de-duplication by hash
@@ -983,8 +1068,10 @@ make load-test          # simulation + real HTTP run (about 10 s)
   outside the file, case-only renames, a folder moved into itself, check on
   a stale replica then insert, follower reads without `minSeq`, a cursor
   ahead of the journal, quota without reservation, edit links, erasure
-  coding of blocks shorter than k bytes, coalescing without jitter, path
-  segments as metric labels).
+  coding of blocks shorter than k bytes, coalescing without jitter, an
+  aborted upload that tells whether somebody else stores the block, one
+  user's device name holding back another's signals, retention stopped by a
+  namespace on the move, path segments as metric labels).
 
 ## Further reading
 

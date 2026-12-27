@@ -76,6 +76,57 @@ describe('DriveClient', () => {
     assert.deepEqual(texts, ['v1 + ana', 'v1 + bob']);
   });
 
+  it('coming back online: a refused edit is reported and does not hold up the ones after it', async () => {
+    const { drive } = makeDrive();
+    const c = client(drive, 'ana');
+    await c.start();
+    await c.upload('u.ana', ROOT, 'plan.txt', Buffer.from('v1'));
+    c.goOffline();
+    await c.upload('u.ana', ROOT, 'plan.txt', Buffer.from('other'), { onConflict: 'fail' });
+    await c.upload('u.ana', ROOT, 'notes.txt', Buffer.from('notes'));
+    const results = await c.goOnline();
+    assert.deepEqual(results.map((r) => r.status), ['refused', 'created']);
+    assert.deepEqual([results[0].code, results[0].error], [409, '"plan.txt" already exists in this folder']);
+    assert.equal(drive.openUploads(), 0);
+    assert.equal(drive.quota.get('ana').reserved, 0);
+    assert.equal(c.nodes('u.ana').length, 2);
+  });
+
+  it('coming back online too early: the edit stays queued and the client stays offline', async () => {
+    const { drive } = makeDrive();
+    const down = { now: false };
+    const local = new LocalDriveTransport(drive, 'ana');
+    const transport = new Proxy(local, {
+      get: (t, prop) => async (...args) => {
+        if (down.now) throw Object.assign(new Error('no route to host'), { code: 'EHOSTUNREACH' });
+        return t[prop](...args);
+      },
+    });
+    const c = new DriveClient({ transport, sleep: async () => {}, rand: mulberry32(1) });
+    await c.start();
+    c.goOffline();
+    await c.upload('u.ana', ROOT, 'a.txt', Buffer.from('a'));
+    down.now = true;
+    await assert.rejects(c.goOnline(), /no route/);
+    assert.deepEqual(await c.upload('u.ana', ROOT, 'b.txt', Buffer.from('b')), { status: 'queued', pending: 2 });
+    down.now = false;
+    assert.deepEqual((await c.goOnline()).map((r) => r.file.name), ['a.txt', 'b.txt']);
+  });
+
+  it('an upload that keeps failing gives its quota back, and a failing abort does not hide the error', async () => {
+    const { drive } = makeDrive();
+    const c = client(drive, 'ana', { drop: () => true });
+    await c.start();
+    await assert.rejects(c.upload('u.ana', ROOT, 'a', Buffer.from('a')), /did not complete/);
+    assert.equal(drive.quota.get('ana').reserved, 0);
+    const base = new LocalDriveTransport(drive, 'ana');
+    base.commitUpload = async () => { throw new StorageError(404, 'not found'); };
+    base.abortUpload = async () => { throw new Error('gone too'); };
+    const d = new DriveClient({ transport: base, sleep: async () => {} });
+    await d.start();
+    await assert.rejects(d.upload('u.ana', ROOT, 'b', Buffer.from('b')), { status: 404 });
+  });
+
   it('a cursor expired by compaction triggers a fresh listing (410 -> resync)', async () => {
     const { drive } = makeDrive();
     const c = client(drive, 'ana');

@@ -70,6 +70,26 @@ describe('Drive bug regressions', () => {
     assert.throws(() => drive.commitUpload('eve', eve.uploadId), { status: 400 });
   });
 
+  it('aborted_upload_tells_its_sender_later_whether_somebody_else_stores_the_block', () => {
+    const missing = [true, false].map((anaStoresIt) => {
+      const { drive, clock } = makeDrive({ gcGraceMs: HOUR });
+      const block = Buffer.from('salary list, final version');
+      if (anaStoresIt) uploadNow(drive, 'ana', { ns: drive.ensureUser('ana'), parentId: ROOT, name: 'pay.csv' }, [block]);
+      const ns = drive.ensureUser('eve');
+      const probe = () => drive.startUpload('eve', { ns, parentId: ROOT, name: 'x', blocks: blocksOf([block]) });
+      const first = probe();
+      drive.putPart('eve', first.uploadId, 0, block);
+      drive.abortUpload('eve', first.uploadId);
+      const again = probe();
+      assert.deepEqual(again.missing, [], 'within the grace period she need not send it again');
+      drive.abortUpload('eve', again.uploadId);
+      clock.advance(HOUR);
+      drive.collectGarbage();
+      return probe().missing;
+    });
+    assert.deepEqual(missing, [[0], [0]], 'the same answer whether or not ana has the file');
+  });
+
   it('dedup_claims_a_stored_block_with_a_different_size', () => {
     const { drive } = makeDrive();
     const ns = drive.ensureUser('ana');
@@ -181,6 +201,29 @@ describe('Drive bug regressions', () => {
     n.publish('s1', 2); // all 20 delayed: they must not share one wake-up time
     assert.equal(fired.length, 20);
     assert.ok(new Set(fired.map((f) => f.at)).size > 10);
+  });
+
+  it('one_user_holds_back_the_signals_of_another_users_device', async () => {
+    const clock = new ManualClock(0);
+    const cluster = new MetadataCluster({ shards: 1, clock, blocks: new BlockStore({ clock }) });
+    const notifier = new Notifier({ head: (ns) => cluster.get(ns).seq, clock, coalesceMs: 60_000 });
+    const { drive } = makeDrive({ clock, cluster, blocks: cluster.blocks, notifier });
+    for (const u of ['ana', 'eve']) drive.mkdir(u, drive.ensureUser(u), ROOT, 'd');
+    assert.deepEqual((await drive.waitForChanges('eve', ['u.eve:0'], 20, { device: 'anas-phone' })).changed, ['u.eve']);
+    assert.deepEqual((await drive.waitForChanges('ana', ['u.ana:0'], 20, { device: 'anas-phone' })).changed, ['u.ana']);
+  });
+
+  it('retention_stops_at_a_namespace_that_is_being_moved', () => {
+    const { drive, clock } = makeDrive({ retention: { trashMs: HOUR } });
+    for (const u of ['ana', 'bob']) {
+      const ns = drive.ensureUser(u);
+      drive.trash(u, ns, drive.mkdir(u, ns, ROOT, 'old').id);
+    }
+    clock.advance(2 * HOUR);
+    drive.cluster.beginMove('u.ana'); // its writes answer 503 now
+    assert.equal(drive.sweep().trashPurged, 1, "bob's trash is emptied all the same");
+    drive.cluster.finishMove('u.ana', drive.cluster.shardFor('u.ana'));
+    assert.equal(drive.sweep().trashPurged, 1, "ana's goes in the next pass");
   });
 
   it('metrics_route_label_takes_any_path_segment_unbounded_cardinality', () => {

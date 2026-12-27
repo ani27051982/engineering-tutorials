@@ -13,6 +13,7 @@ import { TranscodeScheduler } from '../src/dag.js';
 import { VideoError, mulberry32 } from '../src/errors.js';
 import { Catalog, FeedService } from '../src/feed.js';
 import { PublishStateMachine } from '../src/publish.js';
+import { buildApp } from '../src/index.js';
 import { runAll } from '../src/simulation.js';
 import { TieredCdn } from '../src/tiered-cdn.js';
 import { UploadStore } from '../src/upload.js';
@@ -121,7 +122,29 @@ export function publishScenario() {
   step('transcode_finished', 'finished:v1:retry-2'); // a late message from a second run
   step('reinstate', 'appeal:v1', { expectedVersion: 3 }); // a moderator on a stale screen
   step('reinstate', 'appeal:v1:2', { expectedVersion: 4 });
-  return { steps, final: m.get('v1'), stats: m.stats };
+  return { steps, final: m.get('v1'), stats: m.stats, removedContent: removedContent() };
+}
+
+/** One file through a takedown, new uploads of it, and an appeal (the in-process service, no HTTP). */
+function removedContent() {
+  const app = buildApp({ clock: new ManualClock(START), adminToken: 'admin' });
+  const file = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 256));
+  const oneByteOff = Buffer.from(file).fill(1, 0, 1);
+  const upload = (body) => app.appendUpload(app.createUpload({ title: 'Clip', width: 640, height: 360, durationMs: 20_000, sizeBytes: body.length }).id, 0, body).video;
+  const steps = [];
+  const step = (what, fn) => {
+    const v = fn();
+    steps.push({ step: what, video: v.id, publishState: v.publishState, playable: v.playable, blockedFiles: app.blocked.size, ...(v.liveCopies ? { liveCopies: v.liveCopies } : {}) });
+  };
+  step('upload a file', () => upload(file));
+  step('upload the same file again', () => upload(file));
+  step('take the first video down', () => app.takedown('v1', 'admin'));
+  step('upload the same file again', () => upload(file));
+  step('upload it with one byte changed', () => upload(oneByteOff));
+  step('reinstate the first video', () => app.reinstate('v1', 'admin'));
+  step('upload the same file again', () => upload(file));
+  step('reinstate the one blocked on arrival', () => app.reinstate('v3', 'admin'));
+  return steps;
 }
 
 /** Dedupe rules, the displayed count before and after aggregation, hot-key fanout, adding a node. */

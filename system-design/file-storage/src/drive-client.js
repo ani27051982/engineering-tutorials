@@ -12,6 +12,9 @@
  *   a part fails (dropped connection, 5xx), it waits with exponential
  *   backoff and full jitter, asks the server which parts arrived, and goes
  *   on from there. A commit whose answer was lost is retried safely.
+ *   When the server refuses an upload (a taken name, a revoked role), the
+ *   client aborts it, so that it does not hold its quota until it expires,
+ *   and throws the error.
  * - Offline: while offline, saves are queued with the version they were
  *   based on; when the client comes back, they are replayed. A file that
  *   changed on the server meanwhile gets a conflicted copy, never a silent
@@ -71,6 +74,10 @@ export class LocalDriveTransport {
 
   async commitUpload(id) {
     return this.drive.commitUpload(this.user, id);
+  }
+
+  async abortUpload(id) {
+    this.drive.abortUpload(this.user, id);
   }
 
   async readBlock(ns, fileId, hash) {
@@ -137,8 +144,16 @@ export class HttpDriveTransport {
   }
 
   async commitUpload(id) {
-    // 409 is not an error for the client: its bytes are a conflicted copy.
-    return (await this.#call('POST', `/drive/uploads/${encodeURIComponent(id)}/commit`, { ok: [409] })).json();
+    // Two different answers come as 409. With a conflicted copy the bytes were
+    // kept, so it is a result. A name that is taken means nothing was saved.
+    const res = await this.#call('POST', `/drive/uploads/${encodeURIComponent(id)}/commit`, { ok: [409] });
+    const body = await res.json();
+    if (res.status === 409 && body.status !== 'conflict') throw new StorageError(409, body.error);
+    return body;
+  }
+
+  async abortUpload(id) {
+    await this.#call('DELETE', `/drive/uploads/${encodeURIComponent(id)}`);
   }
 
   async readBlock(ns, fileId, hash) {
@@ -307,6 +322,23 @@ export class DriveClient {
     const blocks = pieces.map((p) => ({ hash: sha256(p), size: p.length }));
     let status = await this.#retry(() => this.transport.startUpload({ ...input, blocks }));
     this.stats.deduplicatedBytes += status.deduplicatedBytes;
+    let result;
+    try {
+      result = await this.#sendAndCommit(status, pieces);
+    } catch (err) {
+      // Nothing was saved. Give the reserved quota back now, not when the
+      // session expires. If that fails too, expiry still does it.
+      await this.transport.abortUpload(status.uploadId).catch(() => {});
+      throw err;
+    }
+    const view = this.#views.get(input.ns);
+    if (view) view.lastWrite = Math.max(view.lastWrite, result.seq);
+    pieces.forEach((p, i) => this.#local.set(blocks[i].hash, Buffer.from(p)));
+    return result;
+  }
+
+  /** Sends the missing parts, resuming after drops, and commits. */
+  async #sendAndCommit(status, pieces) {
     for (let round = 0; status.missing.length > 0; round++) {
       if (round > this.maxRetries) throw new Error('upload did not complete');
       for (const index of status.missing) {
@@ -324,11 +356,7 @@ export class DriveClient {
       }
       status = await this.#retry(() => this.transport.uploadStatus(status.uploadId));
     }
-    const result = await this.#retry(() => this.transport.commitUpload(status.uploadId));
-    const view = this.#views.get(input.ns);
-    if (view) view.lastWrite = Math.max(view.lastWrite, result.seq);
-    pieces.forEach((p, i) => this.#local.set(blocks[i].hash, Buffer.from(p)));
-    return result;
+    return this.#retry(() => this.transport.commitUpload(status.uploadId));
   }
 
   /**
@@ -367,13 +395,27 @@ export class DriveClient {
   }
 
   /**
-   * Replays queued edits in order, then syncs.
-   * @returns {Promise<object[]>} the commit results
+   * Replays queued edits in order, then syncs. An edit the server refuses
+   * does not stop the ones after it: its result is `{status: 'refused'}`
+   * with the error. When the server cannot be reached, the edit stays first
+   * in the queue and the client stays offline.
+   * @returns {Promise<object[]>} one result per queued edit
    */
   async goOnline() {
     this.#offline = false;
     const results = [];
-    while (this.#queue.length > 0) results.push(await this.#queue.shift()());
+    while (this.#queue.length > 0) {
+      try {
+        results.push(await this.#queue[0]());
+      } catch (err) {
+        if (retryable(err)) {
+          this.#offline = true;
+          throw err;
+        }
+        results.push({ status: 'refused', error: err.message, code: err.status });
+      }
+      this.#queue.shift();
+    }
     await this.sync();
     return results;
   }

@@ -42,15 +42,17 @@ export function createMetrics(registry) {
     queueDeliveries: registry.counter('queue_deliveries_total', 'Deliveries to consumers (redeliveries included).'),
     queueRedeliveries: registry.counter('queue_redeliveries_total', 'Deliveries of a message already delivered (at least once).'),
     queueDepth: registry.gauge('queue_depth', 'Messages not yet deleted.'),
-    queueAge: registry.gauge('queue_oldest_message_age_seconds', 'Age of the oldest message not yet deleted.'),
+    queueAge: registry.gauge('queue_oldest_message_age_seconds', 'Age of the oldest message not yet deleted (ready, in flight or waiting for a retry).'),
     dbOpen: registry.gauge('db_connections_open', 'Connections open on the database.'),
     dbRefused: registry.counter('db_connections_refused_total', 'Connections the database refused (too many clients).'),
     proxyWaits: registry.counter('db_proxy_borrow_waits_total', 'Invocations that waited for a proxy connection.'),
     proxyTimeouts: registry.counter('db_proxy_borrow_timeouts_total', 'Invocations that gave up waiting for a proxy connection.'),
     charges: registry.counter('payments_charges_total', 'Cards charged.'),
     extraCharges: registry.gauge('payments_extra_charges', 'Charges beyond the first for an order (must be 0).'),
+    refunds: registry.counter('payments_refunds_total', 'Charges paid back after a failed checkout.'),
     replays: registry.counter('idempotency_replays_total', 'Deliveries answered from the idempotency store, by kind (stored_result, in_progress, provider_key).'),
     workflows: registry.counter('workflow_executions_total', 'Workflow executions by status.'),
+    workflowFailures: registry.counter('workflow_failures_total', 'Failed workflow executions by the state they ended in (RefundOwed = a charge that must be paid back by hand).'),
     transitions: registry.counter('workflow_transitions_total', 'Workflow state transitions (the billing unit of a standard workflow).'),
     http: registry.counter('http_requests_total', 'HTTP requests by route and status.'),
     httpLatency: registry.histogram('http_request_duration_seconds', 'HTTP latency by route.', { buckets: BUCKETS }),
@@ -89,6 +91,7 @@ export function attachApp(registry, m, app) {
       m.concurrency.set(fl, b.running);
       m.provisioned.set(fl, f.provisioned);
       if (f.reserved !== null) m.reserved.set(fl, f.reserved);
+      else m.reserved.remove(fl);
     }
     m.account.set({}, c.account);
     m.accountLimit.set({}, c.limit);
@@ -116,6 +119,7 @@ export function attachApp(registry, m, app) {
     m.proxyTimeouts.sync({}, ds.timeouts ?? 0);
     const pay = app.services.provider;
     m.charges.sync({}, pay.stats.charges);
+    m.refunds.sync({}, pay.stats.refunds);
     m.extraCharges.set({}, pay.summary().extraCharges);
     const st = app.services.store.stats;
     m.replays.sync({ kind: 'stored_result' }, st.hits);
@@ -125,6 +129,7 @@ export function attachApp(registry, m, app) {
     m.workflows.sync({ status: 'started' }, o.started);
     m.workflows.sync({ status: 'succeeded' }, o.succeeded);
     m.workflows.sync({ status: 'failed' }, o.failed);
+    for (const [state, n] of Object.entries(o.failedIn)) m.workflowFailures.sync({ state }, n);
     m.transitions.sync({}, o.transitions);
   });
 }

@@ -14,7 +14,9 @@
  *   GET   /videos/:id/next?user=u1                 up next
  *   GET   /feed?user=u1                            home feed
  *   PUT   /users/:user/subscriptions/:channel      subscribe -> 204
- *   POST  /videos/:id/takedown                     X-Admin-Token required (only when an admin token is set)
+ *   POST  /videos/:id/takedown                     X-Admin-Token required (only when an admin token is set);
+ *                                                  also blocks new uploads of the same file
+ *   POST  /videos/:id/reinstate                    the same, undoes a takedown and unblocks the file
  *   GET   /cdn/stats                               hit ratios per tier, origin requests
  *   GET   /metrics                                 Prometheus text format
  *   GET   /health
@@ -68,7 +70,8 @@ export class VideoService {
    * @param {UploadStore} [options.uploads]
    * @param {ViewCounter} [options.views]
    * @param {string[]} [options.blockedFingerprints] SHA-256 (hex) of content that was taken down
-   * @param {string|null} [options.adminToken] enables POST /videos/:id/takedown
+   *   before this process started; every takedown adds to the list, a reinstatement removes from it
+   * @param {string|null} [options.adminToken] enables POST /videos/:id/takedown and /reinstate
    * @param {number} [options.feedBudgetMs]
    * @param {(source: string, userId: string) => number} [options.feedLatency]
    */
@@ -91,7 +94,9 @@ export class VideoService {
     this.metrics = metrics;
     this.logger = logger;
     this.adminToken = adminToken;
+    // In production both are tables: the block list keyed by fingerprint, and the fingerprint a column of the video.
     this.blocked = new Set(blockedFingerprints);
+    this.fingerprints = new Map(); // video id -> SHA-256 of its file
     this.uploads = uploads ?? new UploadStore({ clock: this.clock });
     this.views = views ?? new ViewCounter({ clock: this.clock });
     this.catalog = new Catalog();
@@ -122,6 +127,7 @@ export class VideoService {
     const viewsPending = reg.gauge('view_counter_pending_views', 'Views counted but not yet aggregated into the displayed count.');
     const lag = reg.gauge('view_count_lag_seconds', 'Age of the oldest view not yet visible on the page.');
     const feedReq = reg.counter('feed_requests_total', 'Feed and up-next requests, by result.');
+    const blocked = reg.gauge('blocked_fingerprints', 'Files that may not be uploaded, because a video made from them was taken down.');
     const sessions = reg.gauge('upload_sessions', 'Upload sessions held (open and completed).');
     reg.onCollect(() => {
       const s = this.cdn.stats();
@@ -144,6 +150,7 @@ export class VideoService {
       feedReq.sync({ result: 'full' }, f.requests - f.degraded);
       feedReq.sync({ result: 'degraded' }, f.degraded);
       sessions.set({}, this.uploads.size);
+      blocked.set({}, this.blocked.size);
     });
   }
 
@@ -153,6 +160,7 @@ export class VideoService {
     const category = input.category ?? 'general';
     this.catalog.add({ videoId: id, title: input.title.trim(), channel, category, publishedAt: this.clock.now() });
     this.publish.create(id);
+    if (fingerprint !== null) this.fingerprints.set(id, fingerprint);
     if (fingerprint !== null && this.blocked.has(fingerprint)) {
       // A re-upload of removed content: never transcoded, never served.
       this.pipeline.cancel(id);
@@ -222,9 +230,10 @@ export class VideoService {
 
   /** Moves the publish state forward from what the pipeline finished (idempotent steps). */
   #reconcile(id, base) {
-    const state = this.publish.get(id).state;
-    if (state === 'processing' && base.status === 'ready') this.publish.apply(id, { event: 'transcode_finished', stepId: `finished:${id}` });
-    else if (state === 'processing' && base.status === 'failed') this.publish.apply(id, { event: 'transcode_failed', stepId: `failed:${id}` });
+    // The version makes the step id new for every run: a video that was blocked and resumed can finish a second time.
+    const { state, version } = this.publish.get(id);
+    if (state === 'processing' && base.status === 'ready') this.publish.apply(id, { event: 'transcode_finished', stepId: `finished:${id}:${version}` });
+    else if (state === 'processing' && base.status === 'failed') this.publish.apply(id, { event: 'transcode_failed', stepId: `failed:${id}:${version}` });
   }
 
   /**
@@ -332,21 +341,65 @@ export class VideoService {
     return this.views.aggregate();
   }
 
-  /**
-   * Takes a video down (moderation).
-   * @param {string} id
-   * @param {string|undefined} token
-   * @returns {object} status
-   */
-  takedown(id, token) {
+  #requireAdmin(token) {
     if (!this.adminToken) throw new VideoError(404, 'not found');
     if (token !== this.adminToken) throw new VideoError(403, 'admin token required');
+  }
+
+  /** A video's status for a moderator: may its file come in again, and which other live videos hold the same file? */
+  #moderationView(id) {
+    const fp = this.fingerprints.get(id);
+    const copies = [];
+    if (fp !== undefined) {
+      for (const [other, f] of this.fingerprints) if (other !== id && f === fp && this.publish.get(other).state !== 'blocked') copies.push(other);
+    }
+    return { ...this.status(id), contentBlocked: fp !== undefined && this.blocked.has(fp), liveCopies: copies };
+  }
+
+  /**
+   * Takes a video down (moderation) and remembers its fingerprint, so that
+   * the same file is blocked when it is uploaded again. Copies that are
+   * already live are listed, not blocked: one of them may be the original.
+   * A video made with POST /videos has no file here, so no fingerprint.
+   * @param {string} id
+   * @param {string|undefined} token
+   * @returns {object} status, `contentBlocked` and `liveCopies`
+   */
+  takedown(id, token) {
+    this.#requireAdmin(token);
     const { publishState } = this.status(id); // 404 for an unknown video, and reconcile first
-    if (publishState === 'blocked') return this.status(id); // already down: idempotent
-    // A published video is taken down; one still processing is blocked before it ever goes live.
-    const event = publishState === 'ready' ? 'takedown' : 'policy_blocked';
-    this.publish.apply(id, { event, stepId: `takedown:${id}` });
-    return this.status(id);
+    const fp = this.fingerprints.get(id);
+    // The file first: an upload that finishes between the two steps must not get through.
+    if (fp !== undefined) this.blocked.add(fp);
+    if (publishState !== 'blocked') { // already down: idempotent
+      // A published video is taken down; one still processing is blocked before it ever goes live.
+      const event = publishState === 'ready' ? 'takedown' : 'policy_blocked';
+      // One step id per version: with one per video, a second takedown after an appeal would look like a redelivery.
+      this.publish.apply(id, { event, stepId: `takedown:${id}:${this.publish.get(id).version}` });
+    }
+    return this.#moderationView(id);
+  }
+
+  /**
+   * Undoes a takedown (an appeal was granted, or it was a mistake): the file
+   * may be uploaded again, and the video goes live, or back to processing if
+   * its transcode was never finished. Other videos that were blocked for the
+   * same file stay blocked until they are reinstated themselves.
+   * @param {string} id
+   * @param {string|undefined} token
+   * @returns {object} status, `contentBlocked` and `liveCopies`
+   */
+  reinstate(id, token) {
+    this.#requireAdmin(token);
+    const { publishState } = this.status(id);
+    if (publishState === 'blocked') { // otherwise there is nothing to undo: idempotent
+      this.blocked.delete(this.fingerprints.get(id));
+      this.pipeline.resume(id);
+      const done = this.pipeline.status(id).status === 'ready';
+      this.publish.apply(id, { event: done ? 'reinstate' : 'retry', stepId: `reinstate:${id}:${this.publish.get(id).version}` });
+      if (!done && this.autoTranscode) this.pipeline.runUntilIdle();
+    }
+    return this.#moderationView(id);
   }
 }
 
@@ -437,7 +490,7 @@ export function routeOf(method, parts) {
   if (a === 'users') return 'subscribe';
   if (a !== 'videos') return 'other';
   if (parts.length === 2) return 'video_status';
-  if (parts.length === 3) return { 'master.m3u8': 'master', views: 'views', next: 'next', takedown: 'takedown' }[c] ?? 'other';
+  if (parts.length === 3) return { 'master.m3u8': 'master', views: 'views', next: 'next', takedown: 'takedown', reinstate: 'reinstate' }[c] ?? 'other';
   if (parts.length === 4) return d === 'index.m3u8' ? 'media' : 'segment';
   return 'other';
 }
@@ -524,9 +577,9 @@ export function createHandler(app, { requestIds } = {}) {
           if (req.method !== 'POST') throw new VideoError(405, 'use POST');
           return reply(202, app.recordView(id, await readJson(req)));
         }
-        if (parts.length === 3 && parts[2] === 'takedown') {
+        if (parts.length === 3 && (parts[2] === 'takedown' || parts[2] === 'reinstate')) {
           if (req.method !== 'POST') throw new VideoError(405, 'use POST');
-          return reply(200, app.takedown(id, req.headers['x-admin-token']));
+          return reply(200, app[parts[2]](id, req.headers['x-admin-token']));
         }
         if (!read) throw new VideoError(405, 'use GET or HEAD');
         if (parts.length === 2) return reply(200, app.status(id, { strong: url.searchParams.get('consistency') === 'strong' }));

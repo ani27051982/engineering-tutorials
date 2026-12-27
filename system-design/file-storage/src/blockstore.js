@@ -38,6 +38,21 @@ export function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
 
+/**
+ * Forgets who sent which block for everything sent at or before `cutoff`.
+ * Both services use it with the collector's own cutoff. A block sent later
+ * than that is always still stored, so "you sent this, no need to send it
+ * again" stays true and depends on nobody else.
+ * @param {Map<string, Map<string, number>>} claims user -> hash -> time last sent
+ * @param {number} cutoff
+ */
+export function dropOldClaims(claims, cutoff) {
+  for (const [user, mine] of claims) {
+    for (const [hash, at] of mine) if (at <= cutoff) mine.delete(hash);
+    if (mine.size === 0) claims.delete(user);
+  }
+}
+
 /** Stores each distinct block once, with a reference count. */
 export class BlockStore {
   /** @type {Map<string, {data: Buffer, refs: number, zeroSince: number}>} */

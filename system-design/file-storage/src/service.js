@@ -8,13 +8,14 @@
  *   - *simple upload* (a browser, a script): send the whole file; the
  *     server chunks it the same way. Easy for the client, no delta.
  *
- * Identity: every request except /health carries `X-User-Id`. That stands
+ * Identity: every request except /health, /metrics and what a link opens
+ * (/drive/links/...) carries `X-User-Id`. That stands
  * in for authentication; a real service derives the user from a verified
  * token and never trusts a header the client sets.
  *
  *   GET    /health
  *   POST   /blocks/missing                    {hashes} -> {missing}
- *   PUT    /blocks/:hash                      raw bytes -> 201 new / 200 already stored
+ *   PUT    /blocks/:hash                      raw bytes -> 201, or 200 if this user sent it before
  *   GET    /blocks/:hash                      raw bytes (only blocks the caller may read)
  *   GET    /files                             files the caller can read
  *   POST   /files                             {name, blocks, size} -> 201
@@ -158,7 +159,9 @@ export function createHandler(files, { chunking = DEFAULT_CHUNKING, drive = null
     const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
     const method = req.method;
     setRoute(routeOf(parts, method));
-    if (url.pathname === '/health' && method === 'GET') return sendJson(res, 200, { status: 'ok', ...files.blocks.stats() });
+    // No block counts here: anybody can ask, and a count that stays the same
+    // after an upload says that somebody already stored that block.
+    if (url.pathname === '/health' && method === 'GET') return sendJson(res, 200, { status: 'ok' });
     if (url.pathname === '/metrics' && method === 'GET') {
       const body = metrics.render();
       res.writeHead(200, { 'Content-Type': PROMETHEUS_CONTENT_TYPE, 'Content-Length': Buffer.byteLength(body) });

@@ -33,8 +33,14 @@ export function idFrom(header, make = randomUUID) {
   return typeof value === 'string' && SAFE_ID.test(value) ? value : make();
 }
 
+/**
+ * Ids that may be looked up. Longer than the ones a client may send, because
+ * the platform makes ids from them (`exec-<id>.<step>.<attempt>`).
+ */
+const LOOKUP_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+
 /** @param {string} id @returns {boolean} */
-export const isSafeId = (id) => typeof id === 'string' && SAFE_ID.test(id);
+export const isSafeId = (id) => typeof id === 'string' && LOOKUP_ID.test(id);
 
 /**
  * @param {object} [options]

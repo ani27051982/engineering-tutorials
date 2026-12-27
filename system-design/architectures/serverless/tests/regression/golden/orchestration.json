@@ -75,6 +75,56 @@
     ],
     "charged": 1
   },
+  "compensated": [
+    {
+      "fault": "notify never works",
+      "status": "FAILED",
+      "endedIn": "Failed",
+      "refundTries": 1,
+      "durationMs": 3648.43,
+      "charges": 1,
+      "chargedCents": 10053,
+      "refunds": 1,
+      "refundedCents": 10053,
+      "stockAfter": 1000
+    },
+    {
+      "fault": "every charge times out (after the card was charged)",
+      "status": "FAILED",
+      "endedIn": "Failed",
+      "refundTries": 1,
+      "durationMs": 11437.7,
+      "charges": 1,
+      "chargedCents": 10053,
+      "refunds": 1,
+      "refundedCents": 10053,
+      "stockAfter": 1000
+    },
+    {
+      "fault": "refund times out for 20 s (after it paid back)",
+      "status": "FAILED",
+      "endedIn": "Failed",
+      "refundTries": 4,
+      "durationMs": 29299.16,
+      "charges": 1,
+      "chargedCents": 10053,
+      "refunds": 1,
+      "refundedCents": 10053,
+      "stockAfter": 1000
+    },
+    {
+      "fault": "refund never works",
+      "status": "FAILED",
+      "endedIn": "RefundOwed",
+      "refundTries": 5,
+      "durationMs": 20008.36,
+      "charges": 1,
+      "chargedCents": 10053,
+      "refunds": 0,
+      "refundedCents": 0,
+      "stockAfter": 1000
+    }
+  ],
   "fanout": [
     {
       "maxConcurrency": 10,

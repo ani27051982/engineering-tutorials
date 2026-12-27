@@ -115,8 +115,24 @@ export class Notifier {
     const changed = this.#changed(w);
     if (changed.length === 0) return;
     this.signals++;
-    if (w.device) this.#lastSignal.set(w.device, this.clock.now());
+    if (this.coalesceMs > 0 && w.device) this.#remember(w.device);
     this.#finish(w, { changed, timedOut: false });
+  }
+
+  /** Notes a device's signal, and forgets devices whose waiting time is over. */
+  #remember(device) {
+    const now = this.clock.now();
+    this.#lastSignal.delete(device); // set again below, so the map stays ordered by time
+    this.#lastSignal.set(device, now);
+    for (const [d, at] of this.#lastSignal) {
+      if (at + this.coalesceMs > now) break;
+      this.#lastSignal.delete(d);
+    }
+  }
+
+  /** @returns {number} devices whose last signal is remembered */
+  remembered() {
+    return this.#lastSignal.size;
   }
 
   #finish(w, result) {

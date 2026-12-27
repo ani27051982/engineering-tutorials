@@ -43,14 +43,14 @@ def scaling() -> Canvas:
     dev = box(c, 45, 200, 245, 310, "Devices", ["laptop, phone:", "chunk + SHA-256"], "gray", title_size=20,
               line_size=17)
     lb = box(c, 45, 380, 245, 470, "Load balancer", ["spreads requests"], "gray", title_size=20, line_size=17)
-    web = box(c, 45, 540, 245, 630, "Link viewers", ["no account"], "gray", title_size=20, line_size=17)
+    web = box(c, 45, 540, 245, 630, "Link viewers", ["no account: open", "a folder, comment"], "gray", title_size=20, line_size=17)
 
     c.rect(330, 180, 1060, 742, 16, WHITE, PAL["gray"][0], 1.6)
     c.text(347, 190, "API server (one of N, only open upload sessions in memory)", 18, bold=True, color=QUIET)
     pm = box(c, 350, 225, 560, 520, "Permission check",
              ["each read or change,", "each block read,", "and again at commit", "", "roles come from the",
               "metadata primary"], "purple", title_size=18, line_size=17)
-    nt = box(c, 670, 280, 1030, 350, "Long-poll notifier", ["coalesce 1 s + jitter (load test)"], "teal",
+    nt = box(c, 670, 280, 1030, 350, "Long-poll notifier", ["grouping (option): 1 s in load test"], "teal",
              title_size=19, line_size=17)
     us = box(c, 670, 415, 1030, 520, "Upload sessions", ["parts by offset, resume,", "commit when complete"],
              "amber", title_size=19, line_size=17)
@@ -71,9 +71,10 @@ def scaling() -> Canvas:
     c.text(1170, 336, "Writes and permission checks on the primary; journal reads", 17, color=QUIET)
     c.text(1170, 361, "on a follower that has the client's own last write (minSeq).", 17, color=QUIET)
     a, rb = shard["addShard"], shard["rebalance"]
-    c.text(1170, 392, f"Add a shard: {a['movedPct']:g}% of namespaces move.", 17, color=QUIET)
-    c.text(1170, 417, f"Rebalance: max/mean {rb['maxOverMeanBefore']:g} -> {rb['maxOverMeanAfter']:g}", 17, color=QUIET)
-    c.text(1170, 442, "(a hot shared drive is moved whole, never split).", 17, color=QUIET)
+    c.text(1170, 392, f"Add a shard: {a['movedPct']:g}% move. Rebalance: max/mean {rb['maxOverMeanBefore']:g} -> "
+           f"{rb['maxOverMeanAfter']:g}", 17, color=QUIET)
+    c.text(1170, 417, "(a hot shared drive is moved whole, never split).", 17, color=QUIET)
+    c.text(1170, 442, "Hourly retention: 100 versions, 30 days, trash 30 days.", 17, color=QUIET)
 
     # Block store.
     c.rect(1150, 505, 1760, 742, 16, WHITE, PAL["green"][0], 1.6)

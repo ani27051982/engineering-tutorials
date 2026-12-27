@@ -385,6 +385,24 @@ export function orchestrationScenario() {
   r.clock.run(60_000);
   const rv = r.orch.view(rex);
   const retried = { status: rv.status, retries: rv.retries, charge: rv.history.filter((h) => h.state === 'Charge' && h.type !== 'StateEntered').map((h) => `${h.type} +${h.atMs} ms`), charged: r.services.provider.stats.charges };
+  // The same checkout with a fault past the charge, or in it: how each one ends, and who has the money.
+  const compensated = [
+    ['notify never works', { notify: { errorRate: 1 } }, null],
+    ['every charge times out (after the card was charged)', { charge: { extraMs: 8000 } }, null],
+    ['refund times out for 20 s (after it paid back)', { notify: { errorRate: 1 }, refund: { extraMs: 8000 } }, 20_000],
+    ['refund never works', { notify: { errorRate: 1 }, refund: { errorRate: 1 } }, null],
+  ].map(([fault, faults, refundBackMs]) => {
+    const w = workflowWorld();
+    for (const [fn, f2] of Object.entries(faults)) w.platform.setFault(fn, f2);
+    if (refundBackMs) w.clock.after(refundBackMs, () => w.platform.setFault('refund', {}));
+    const cx = w.orch.start(CHECKOUT, order('ord-103'));
+    w.clock.run(120_000);
+    const p = w.services.provider.stats;
+    return {
+      fault, status: cx.status, endedIn: Object.keys(w.orch.stats.failedIn)[0], refundTries: cx.history.filter((h) => h.type === 'TaskScheduled' && h.state === 'Refund').length,
+      durationMs: r2(cx.endedAt - cx.startedAt), charges: p.charges, chargedCents: p.amountCents, refunds: p.refunds, refundedCents: p.refundedCents, stockAfter: w.services.stock.get(productId(1)),
+    };
+  });
   // 100 checkouts at once: the map's maxConcurrency bounds the burst on reserve-stock.
   const fanout = [10, 2].map((mc) => {
     const w = workflowWorld();
@@ -396,7 +414,7 @@ export function orchestrationScenario() {
     const rs = w.platform.stats('reserve-stock');
     return { maxConcurrency: mc, executions: 100, succeeded: exs.filter((e) => e.status === 'SUCCEEDED').length, reservePeakConcurrency: rs.peakConcurrency, reserveColdStarts: rs.coldStarts, p50Ms: r2(percentile(durations, 50)), p99Ms: r2(percentile(durations, 99)) };
   });
-  return { runs, failure, retried, fanout };
+  return { runs, failure, retried, compensated, fanout };
 }
 
 // ---------------------------------------------------------------------------

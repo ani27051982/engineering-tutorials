@@ -153,6 +153,21 @@ describe('Notifier', () => {
     assert.deepEqual(fireTimes, [1000, 1250, 1495]);
   });
 
+  it('forgets a device once its waiting time is over, so made-up device names do not pile up', () => {
+    const { n, heads, clock } = setup({ coalesceMs: 1000, jitter: 0 });
+    heads.set('a', 1);
+    const signal = (device) => n.subscribe({ cursors: new Map([['a', 0]]), timeoutMs: 60_000, device, onChange: () => {} });
+    for (let i = 0; i < 100; i++) signal(`d${i}`);
+    assert.equal(n.remembered(), 100);
+    clock.advance(1000);
+    signal('late');
+    assert.equal(n.remembered(), 1);
+    const plain = setup();
+    plain.heads.set('a', 1);
+    plain.n.subscribe({ cursors: new Map([['a', 0]]), timeoutMs: 60_000, device: 'd', onChange: () => {} });
+    assert.equal(plain.n.remembered(), 0, 'nothing to remember while grouping is off');
+  });
+
   it('cancel drops a subscription without calling it', () => {
     const { n, bump } = setup();
     let called = false;

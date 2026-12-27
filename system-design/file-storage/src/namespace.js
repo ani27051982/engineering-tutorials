@@ -200,11 +200,17 @@ export class Namespace {
     return n.trashed || this.ancestors(id).some((a) => a.trashed);
   }
 
-  /** @param {string} id @returns {string} "/Projects/plan.md" */
-  path(id) {
+  /**
+   * @param {string} id
+   * @param {string} [from] start at this ancestor (or at the node itself) instead of the root
+   * @returns {string} "/Projects/plan.md"
+   */
+  path(id, from = ROOT) {
     const n = this.node(id);
     if (n.id === ROOT) return '/';
-    return '/' + [n, ...this.ancestors(id)].reverse().slice(1).map((x) => x.name).join('/');
+    const chain = [n, ...this.ancestors(id)].reverse();
+    const start = Math.max(1, chain.findIndex((x) => x.id === from)); // the root itself has no name
+    return '/' + chain.slice(start).map((x) => x.name).join('/');
   }
 
   /** A live folder to put something in. */
@@ -470,6 +476,11 @@ export class Namespace {
     n.comments.push(c);
     this.#append('comment', n, by, { comment: c.id });
     return c;
+  }
+
+  /** @param {string} id @returns {{id: number, by: string, text: string, at: string}[]} oldest first */
+  comments(id) {
+    return (this.node(id).comments ?? []).map((c) => ({ ...c }));
   }
 
   // -- sharing ------------------------------------------------------------------

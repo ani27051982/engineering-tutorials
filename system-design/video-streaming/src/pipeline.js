@@ -172,6 +172,22 @@ export class TranscodePipeline {
   }
 
   /**
+   * Queues the cancelled renditions of a video again (it was unblocked).
+   * @param {string} id
+   * @returns {number} jobs queued
+   */
+  resume(id) {
+    let n = 0;
+    for (const r of this.#require(id).renditions.values()) {
+      if (r.status !== 'cancelled') continue;
+      r.status = 'queued';
+      this.#queue.push({ videoId: id, rendition: r.name });
+      n++;
+    }
+    return n;
+  }
+
+  /**
    * Runs jobs until the queue is empty.
    * @returns {number} jobs run (attempts, including failed ones)
    */

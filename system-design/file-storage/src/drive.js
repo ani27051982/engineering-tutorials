@@ -38,7 +38,7 @@
  */
 
 import { randomBytes as cryptoRandomBytes } from 'node:crypto';
-import { BlockStore, HASH_PATTERN } from './blockstore.js';
+import { BlockStore, HASH_PATTERN, dropOldClaims } from './blockstore.js';
 import { systemClock } from './clock.js';
 import { StorageError, counterIds } from './errors.js';
 import { silentLogger } from './log.js';
@@ -83,7 +83,7 @@ function checkUser(user) {
 export class DriveService {
   /** @type {Map<string, object>} upload id -> session */
   #uploads = new Map();
-  /** @type {Map<string, Set<string>>} user -> hashes of blocks they sent */
+  /** @type {Map<string, Map<string, number>>} user -> hash of a block they sent -> when they last sent it */
   #sent = new Map();
   /** @type {Map<string, Set<string>>} user -> namespaces they own or are a member of */
   #memberships = new Map();
@@ -127,6 +127,8 @@ export class DriveService {
       journal: metrics.counter('drive_journal_entries_read_total', 'Journal entries returned to sync clients.'),
       denied: metrics.counter('drive_permission_denied_total', 'Requests refused for lack of permission, by action.'),
       gc: metrics.counter('drive_gc_blocks_collected_total', 'Blocks removed by garbage collection.'),
+      versionsDropped: metrics.counter('drive_retention_versions_dropped_total', 'Old file versions removed by retention.'),
+      trashPurged: metrics.counter('drive_retention_trash_purged_total', 'Items deleted for good after their time in the trash.'),
     };
     const sessions = metrics.gauge('drive_upload_sessions_open', 'Upload sessions open now.');
     const waiting = metrics.gauge('drive_notify_waiting', 'Long-poll subscriptions waiting now.');
@@ -247,10 +249,17 @@ export class DriveService {
     return this.cluster.read(ns, (n) => n.children(folderId));
   }
 
-  /** A node's metadata, path and the caller's role. */
+  /**
+   * A node's metadata, path and the caller's role. Through a link the path
+   * starts at the linked item: the names of the folders above it were never
+   * shared.
+   */
   stat(user, ns, nodeId, { link } = {}) {
     const { n, node, role } = this.#require(user, ns, nodeId, 'viewer', 'read', { link });
-    return { ...n.view(node), path: n.path(nodeId), role, namespace: ns };
+    const out = { ...n.view(node), path: n.path(nodeId), role, namespace: ns };
+    if (link === undefined) return out;
+    const top = this.resolveLink(link).nodeId;
+    return { ...out, path: n.path(nodeId, top), parentId: nodeId === top ? null : out.parentId };
   }
 
   /** Renames and / or moves. Needs editor on the node and on the new parent. */
@@ -285,6 +294,12 @@ export class DriveService {
   comment(user, ns, nodeId, text, { link } = {}) {
     this.#require(user, ns, nodeId, 'commenter', 'comment', { link });
     return this.#published(ns, this.cluster.write(ns, (n) => n.comment(nodeId, text, { by: user ?? 'anonymous' })));
+  }
+
+  /** A node's comments, oldest first. Needs commenter. */
+  comments(user, ns, nodeId, { link } = {}) {
+    this.#require(user, ns, nodeId, 'commenter', 'comment', { link });
+    return this.cluster.read(ns, (n) => n.comments(nodeId));
   }
 
   /** Version history of a file. Needs viewer. */
@@ -388,7 +403,8 @@ export class DriveService {
    * @param {string} user
    * @param {string[]} cursors
    * @param {number} timeoutMs
-   * @param {{device?: string, signal?: AbortSignal}} [options]
+   * @param {{device?: string, signal?: AbortSignal}} [options] device: which of the
+   *   user's devices this is, for coalescing (none given: they count as one)
    * @returns {Promise<{changed: string[], timedOut: boolean}>}
    */
   waitForChanges(user, cursors, timeoutMs, { device, signal } = {}) {
@@ -399,26 +415,27 @@ export class DriveService {
       this.#requireSync(user, ns);
       map.set(ns, seq);
     }
-    return this.notifier.wait(map, timeoutMs, device ?? `${user}`, signal);
+    // The user is part of the name, so nobody can hold back somebody else's device.
+    return this.notifier.wait(map, timeoutMs, `${user}/${device ?? ''}`, signal);
   }
 
   // -- uploads --------------------------------------------------------------------------
 
   #sentBy(user) {
-    let set = this.#sent.get(user);
-    if (!set) this.#sent.set(user, (set = new Set()));
-    return set;
+    let mine = this.#sent.get(user);
+    if (!mine) this.#sent.set(user, (mine = new Map()));
+    return mine;
   }
 
   /**
    * May the user use this stored block without sending it? Only if they
-   * sent it before, or it is in a namespace they are a member of. Answering
+   * sent it within the grace period, or it is in a namespace they are a member of. Answering
    * for any stored block would tell anybody who knows a hash that some user
    * stores that content, and let them claim it without having the bytes.
    */
   #usable(user, hash) {
     if (!this.blocks.has(hash)) return false;
-    if (this.#sentBy(user).has(hash)) return true;
+    if (this.#sent.get(user)?.has(hash)) return true;
     for (const ns of this.#memberships.get(user) ?? []) if (this.cluster.get(ns).blockRefs.has(hash)) return true;
     return false;
   }
@@ -533,7 +550,7 @@ export class DriveService {
     s.retained.add(part.hash);
     s.present.add(part.hash);
     s.sentBytes += part.size;
-    this.#sentBy(user).add(part.hash);
+    this.#sentBy(user).set(part.hash, this.clock.now());
     this.stats.uploadedBytes += part.size;
     this.m.parts.inc({ result: 'stored' });
     this.m.bytes.inc({ kind: 'uploaded' }, part.size);
@@ -619,6 +636,7 @@ export class DriveService {
       // Finished sessions are kept a TTL longer, so a retried commit still finds its result.
       if (s.state !== 'open' && now >= s.expiresAt + this.uploadTtlMs) this.#uploads.delete(id);
     }
+    dropOldClaims(this.#sent, now - this.gcGraceMs);
     const blocksCollected = this.blocks.collectGarbage({ graceMs: this.gcGraceMs });
     this.m.gc.inc({}, blocksCollected);
     return { expired, blocksCollected };
@@ -631,17 +649,21 @@ export class DriveService {
 
   /**
    * Applies version and trash retention to every namespace and gives the
-   * freed bytes back to each owner's quota.
+   * freed bytes back to each owner's quota. A namespace that is being moved
+   * to another shard takes no writes; the next pass gets it.
    * @returns {{versionsDropped: number, trashPurged: number, bytesFreed: number}}
    */
   sweep() {
     const total = { versionsDropped: 0, trashPurged: 0, bytesFreed: 0 };
     for (const ns of this.cluster.namespaceIds()) {
+      if (this.cluster.moving.has(ns)) continue;
       const r = this.cluster.write(ns, (n) => n.sweep(this.retention));
       this.quota.adjust(this.cluster.get(ns).owner, -r.bytesFreed);
       for (const k of Object.keys(total)) total[k] += r[k];
       if (r.trashPurged > 0 || r.versionsDropped > 0) this.#published(ns, null);
     }
+    this.m.versionsDropped.inc({}, total.versionsDropped);
+    this.m.trashPurged.inc({}, total.trashPurged);
     return total;
   }
 

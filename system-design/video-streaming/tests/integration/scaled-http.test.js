@@ -114,6 +114,25 @@ describe('YouTube style API over HTTP', () => {
     assert.equal((await fetch(`${base}/videos/${videoId}/240p/segment-0.ts`)).status, 451);
   });
 
+  it('blocks the file of the video that was taken down, and lets it in again after a reinstatement', async () => {
+    const send = async () => {
+      const { headers } = await json('POST', '/uploads', { ...META, sizeBytes: file.length });
+      return patch(headers.get('location'), 0, file);
+    };
+    const blocked = await send();
+    assert.equal(blocked.status, 201);
+    const copy = await blocked.json();
+    assert.equal(copy.publishState, 'blocked');
+    assert.equal((await fetch(`${base}/videos/${copy.id}/master.m3u8`)).status, 451);
+    assert.match(await (await fetch(`${base}/metrics`)).text(), /^blocked_fingerprints 1$/m);
+    assert.equal((await json('POST', `/videos/${videoId}/reinstate`, {})).status, 403);
+    assert.equal((await fetch(`${base}/videos/${videoId}/reinstate`)).status, 405);
+    const r = await (await json('POST', `/videos/${videoId}/reinstate`, {}, { 'x-admin-token': 'admin-secret' })).json();
+    assert.deepEqual([r.publishState, r.contentBlocked, r.liveCopies], ['ready', false, []]);
+    assert.equal((await fetch(`${base}/videos/${videoId}/master.m3u8`)).status, 200);
+    assert.equal((await (await send()).json()).publishState, 'ready');
+  });
+
   it('exposes Prometheus metrics with bounded route labels', async () => {
     const r = await fetch(`${base}/metrics`);
     assert.equal(r.headers.get('content-type'), PROMETHEUS_CONTENT_TYPE);
@@ -121,7 +140,7 @@ describe('YouTube style API over HTTP', () => {
     assert.match(text, /http_requests_total\{route="upload_patch",status="409"\} 1/);
     assert.match(text, /upload_chunks_total\{result="duplicate"\} 1/);
     assert.match(text, /video_views_total\{result="duplicate_event"\} 1/);
-    assert.match(text, /publish_transitions_total\{to="blocked"\} 1/);
+    assert.match(text, /publish_transitions_total\{to="blocked"\} 2/);
     assert.match(text, /cdn_hit_ratio\{tier="edge"\}/);
     assert.doesNotMatch(text, new RegExp(`route="[^"]*${videoId}`), 'no video id in a label');
   });

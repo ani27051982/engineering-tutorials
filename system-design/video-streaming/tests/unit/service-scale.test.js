@@ -78,10 +78,42 @@ describe('publishing and takedowns', () => {
     assert.throws(() => a.master(id), status(451));
   });
 
-  it('without an admin token the takedown route does not exist', () => {
+  it('without an admin token the moderation routes do not exist', () => {
     const a = app({ adminToken: null });
     const { id } = a.upload(META);
     assert.throws(() => a.takedown(id, 'secret'), status(404));
+    assert.throws(() => a.reinstate(id, 'secret'), status(404));
+  });
+
+  it('a takedown says whether the file is blocked and which live videos hold the same one', () => {
+    const a = app();
+    const [first, copy] = [uploadWhole(a).last.video, uploadWhole(a).last.video];
+    const r = a.takedown(first.id, 'secret');
+    assert.deepEqual([r.contentBlocked, r.liveCopies], [true, [copy.id]]);
+    assert.equal(a.status(copy.id).publishState, 'ready', 'listed for the moderator, not taken down on its own');
+    assert.deepEqual(a.takedown(copy.id, 'secret').liveCopies, []);
+    const typed = a.upload(META); // metadata only: there is no file to remember
+    assert.equal(a.takedown(typed.id, 'secret').contentBlocked, false);
+  });
+
+  it('a reinstatement lifts a block the operator passed in, and does nothing to a video that is live', () => {
+    const a = app({ blockedFingerprints: [createHash('sha256').update(file).digest('hex')] });
+    const { id } = uploadWhole(a).last.video;
+    assert.throws(() => a.reinstate(id, 'wrong'), status(403));
+    assert.throws(() => a.reinstate('v99', 'secret'), status(404));
+    assert.equal(a.reinstate(id, 'secret').publishState, 'ready');
+    const { version } = a.publish.get(id);
+    assert.equal(a.reinstate(id, 'secret').publishState, 'ready');
+    assert.equal(a.publish.get(id).version, version);
+    assert.equal(uploadWhole(a).last.video.publishState, 'ready');
+  });
+
+  it('a video whose every rendition failed can be blocked, reinstated and fail again', () => {
+    const a = app({ fails: () => true });
+    const { id } = a.upload(META);
+    assert.equal(a.status(id).publishState, 'failed');
+    a.takedown(id, 'secret');
+    assert.equal(a.reinstate(id, 'secret').publishState, 'failed');
   });
 });
 

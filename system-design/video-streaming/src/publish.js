@@ -6,6 +6,7 @@
  *   processing --transcode_failed-->   failed  --retry--> processing
  *   uploaded, processing, failed --policy_blocked--> blocked  (content match)
  *   ready      --takedown-->           blocked --reinstate--> ready
+ *                                      blocked --retry-->     processing  (reinstated before its transcode was done)
  *
  * Every step is driven by a message (a worker finished, a policy check
  * matched, a moderator acted), and messages are delivered at least once
@@ -36,7 +37,7 @@ export const TRANSITIONS = Object.freeze({
   processing: Object.freeze({ transcode_finished: 'ready', transcode_failed: 'failed', policy_blocked: 'blocked' }),
   ready: Object.freeze({ takedown: 'blocked' }),
   failed: Object.freeze({ retry: 'processing', policy_blocked: 'blocked' }),
-  blocked: Object.freeze({ reinstate: 'ready' }),
+  blocked: Object.freeze({ reinstate: 'ready', retry: 'processing' }),
 });
 
 /** All states. */

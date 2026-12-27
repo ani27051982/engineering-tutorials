@@ -100,7 +100,7 @@ def architecture() -> Canvas:
 
     zone(c, 1320, 130, 1780, 858, "Functions (one request per instance)", "teal")
     fns = [("get-product", "512 MB, reads the database"), ("create-order", "512 MB, sends to the payments queue"),
-           ("charge", "256 MB, batches of 10, idempotent"),
+           ("charge, refund", "256 MB; each acts once per order"),
            ("validate / reserve / release", "256 MB, the workflow's steps"),
            ("notify", "256 MB, the workflow's last step"), ("report", "1,024 MB, async, 15 s timeout")]
     fb = [box(c, 1360, 180 + i * 112, 1695, 262 + i * 112, name, [what], "teal", **small)
@@ -109,14 +109,15 @@ def architecture() -> Canvas:
     zone(c, 20, 920, 1100, 1144, "Workflow and queue: they invoke functions too", "purple")
     wf = box(c, 35, 965, 625, 1129, "Checkout workflow",
              ["Validate -> Reserve (map, at most 10 at once) -> Charge -> Notify;",
-              "a failed Reserve or Charge releases the stock; retries per state;", "billed per state transition"],
+              "a failed Reserve releases the stock; a failed Charge or Notify",
+              "refunds the card first, then releases; retries per state;", "billed per state transition"],
              "purple", **small)
-    q = box(c, 720, 965, 1085, 1129, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10", "visibility 30 s",
+    q = box(c, 720, 965, 1085, 1129, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10", "visibility 36 s = 6 x 6 s",
                                                         "partial batch failures", "5 receives -> DLQ"],
             "purple", **small)
     zone(c, 1150, 920, 1780, 1144, "State", "green")
-    once = box(c, 1165, 965, 1448, 1129, "Charging once", ["a delivery claims the order", "(conditional write, lease),", "the card call carries an",
-                                                           "idempotency key, the result", "is stored for 24 h"], "green", **small)
+    once = box(c, 1165, 965, 1448, 1129, "Charging once", ["a delivery claims the order", "(conditional write, lease);", "the card call has a key;",
+                                                           "result kept 24 h; a refund", "closes the order for good"], "green", **small)
     db = box(c, 1467, 965, 1765, 1129, "Database behind a proxy", ["100 connections allowed;", "the proxy opens up to 20, lends",
                                                                    "one per invocation; a pool per", "instance would need 10 each"], "green", **small)
 
@@ -312,6 +313,9 @@ def _workflow_panel(c: Canvas) -> None:
         c.text(1230, y + 6, f"100 checkouts, map at most {r['maxConcurrency']}: reserve-stock peak "
                             f"{r['reservePeakConcurrency']}, p99 {r['p99Ms']:g} ms", 13, color=QUIET)
         y += 24
+    n = next(r for r in o["compensated"] if r["fault"] == "notify never works")
+    _para(c, 1230, y + 10, f"If Notify never works the card goes back first: charged {n['charges']}, refunded "
+                           f"{n['refunds']}, stock {n['stockAfter']}.", 530, 13, step=19)
 
 
 def algorithms() -> Canvas:

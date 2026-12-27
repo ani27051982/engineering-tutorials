@@ -30,6 +30,7 @@ import { EventSourceMapping, MessageQueue } from './queue.js';
  * @param {number} [o.poolSize] direct mode
  * @param {string} [o.chargeMode] naive | eventual | store | store+key
  * @param {object} [o.payments] the payments queue and poller: partitions, visibilityTimeoutMs, maxReceives, batchSize, maxConcurrency,
+ *   (the visibility timeout is six times the charge function's timeout unless given),
  *   retryDelayMs (when a failed record is retried; null = after the visibility timeout)
  * @param {object} [o.asyncOptions] AsyncInvoker options (maxRetries, retryDelaysMs, maxEventAgeMs)
  * @param {object} [o.logger]
@@ -48,7 +49,9 @@ export function createApp({
   for (const def of functionDefs({ profile, services })) platform.register(def);
   const dlq = new DeadLetterQueue('async.dlq');
   const invoker = new AsyncInvoker({ platform, clock, rand: mulberry32(seed + 1), dlq, ...asyncOptions });
-  const p = { partitions: 4, visibilityTimeoutMs: 30_000, maxReceives: 5, batchSize: 10, maxConcurrency: 10, retryDelayMs: 1000, ...payments };
+  // Six times the function's timeout: room for the batch to be throttled and retried before the queue
+  // takes it for lost. Read from the function, so that a longer timeout cannot leave this one behind.
+  const p = { partitions: 4, visibilityTimeoutMs: 6 * platform.fn('charge').timeoutMs, maxReceives: 5, batchSize: 10, maxConcurrency: 10, retryDelayMs: 1000, ...payments };
   const paymentsQueue = new MessageQueue({ name: 'payments', clock, partitions: p.partitions, visibilityTimeoutMs: p.visibilityTimeoutMs, maxReceives: p.maxReceives });
   services.queues.payments = paymentsQueue;
   const esm = new EventSourceMapping({ queue: paymentsQueue, platform, functionName: 'charge', clock, rand: mulberry32(seed + 2), batchSize: p.batchSize, maxConcurrency: p.maxConcurrency, retryDelayMs: p.retryDelayMs }).start();

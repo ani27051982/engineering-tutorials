@@ -55,6 +55,58 @@ describe('orchestrator', () => {
     assert.ok(v.retries >= 1);
   });
 
+  it('refunds before it releases when notify fails for good, and says so in the output', () => {
+    const w = shop();
+    w.platform.setFault('notify', { errorRate: 1 });
+    const ex = w.orch.start(CHECKOUT, { orderId: 'ord-4', customerId: 'c', items: items(2) });
+    w.run();
+    const v = w.orch.view(ex);
+    assert.equal(v.status, 'FAILED');
+    assert.deepEqual(v.history.filter((h) => h.type === 'StateEntered').map((h) => h.state), ['Validate', 'Reserve', 'Charge', 'Notify', 'Refund', 'Release', 'Failed']);
+    assert.equal(v.output.refund.refundedCents, v.output.amountCents);
+  });
+
+  it('ends in RefundOwed when the refund itself never goes through, with the stock back', () => {
+    const w = shop();
+    w.platform.setFault('notify', { errorRate: 1 });
+    w.platform.setFault('refund', { errorRate: 1 });
+    const ex = w.orch.start(CHECKOUT, { orderId: 'ord-5', customerId: 'c', items: items(2) });
+    w.run();
+    assert.equal(ex.status, 'FAILED');
+    assert.match(ex.error, /pay it back by hand/);
+    assert.deepEqual(w.orch.stats.failedIn, { RefundOwed: 1 });
+    assert.equal(w.services.provider.stats.refunds, 0);
+    assert.equal(w.services.stock.get(productId(1)), 1000);
+  });
+
+  it('starts one execution per dedupe key, unless the last one failed, and forgets the key with the execution', () => {
+    const w = shop();
+    const orch = new Orchestrator({ platform: w.platform, clock: w.clock, maxHistory: 2 });
+    const go = (key, list = items(1)) => orch.start(CHECKOUT, { orderId: `ord-${key}`, customerId: 'c', items: list }, { dedupeKey: key });
+    const a = go('a');
+    assert.equal(go('a'), a, 'while it runs');
+    w.run();
+    assert.equal(go('a'), a, 'and after it succeeded');
+    assert.equal(orch.stats.started, 1);
+    const b = go('b', [{ sku: 'sold-out', qty: 1 }]);
+    w.run();
+    assert.notEqual(go('b'), b, 'a failed one may be tried again');
+    w.run();
+    assert.equal(orch.byKey.has('a'), false, 'execution a was dropped from the history');
+    assert.equal(orch.byKey.size, 1);
+    assert.equal('dedupeKey' in orch.view(b), false);
+  });
+
+  it('gives every task the execution id, and the input cannot set it', () => {
+    const w = simPlatform();
+    const seen = [];
+    w.platform.register(fixedFn('t', { handler: (e) => seen.push(e.executionId) }));
+    const orch = new Orchestrator({ platform: w.platform, clock: w.clock });
+    orch.start({ name: 'm', startAt: 'One', states: { One: { type: 'task', fn: 't', next: 'Each' }, Each: { type: 'map', itemsKey: 'xs', fn: 't', maxConcurrency: 1, end: true } } }, { xs: [1], executionId: 'exec-of-somebody-else' }, { executionId: 'exec-mine' });
+    w.run();
+    assert.deepEqual(seen, ['exec-mine', 'exec-mine']);
+  });
+
   it('bounds the fan-out with maxConcurrency', () => {
     const w = simPlatform();
     w.platform.register(fixedFn('item'));

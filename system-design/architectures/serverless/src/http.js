@@ -6,6 +6,7 @@
  *   POST /api/orders               create-order, synchronous (queues the payment)
  *   POST /api/reports              report, asynchronous: 202 with the request id
  *   POST /api/checkout             starts the checkout workflow: 202 with the execution id
+ *                                  (a repeated orderId: 200 with the execution there is)
  *   GET  /api/checkout/{id}        the execution: status, history, cost
  *
  * The platform API:
@@ -127,7 +128,7 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
     async api_products(req, res, url, rid) {
       const id = decodeURIComponent(url.pathname.slice('/api/products/'.length));
       if (!PRODUCT.test(id)) {
-        json(res, 400, { error: 'bad product id' }, { 'x-request-id': rid });
+        json(res, 400, { error: 'bad product id' });
         return 400;
       }
       return sync(res, 'get-product', { productId: id }, rid);
@@ -138,40 +139,45 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
     async api_reports(req, res, _url, rid) {
       const body = await readJson(req);
       invoker.invoke('report', body, { requestId: rid });
-      json(res, 202, { requestId: rid, status: 'accepted' }, { 'x-request-id': rid });
+      json(res, 202, { requestId: rid, status: 'accepted' });
       return 202;
     },
     async api_checkout_start(req, res, _url, rid) {
       const body = await readJson(req);
-      const ex = orchestrator.start(app.workflows.checkout, body, { executionId: `exec-${rid}` });
-      json(res, 202, { executionId: ex.id, status: ex.status, links: { self: `/api/checkout/${ex.id}` } }, { 'x-request-id': rid, location: `/api/checkout/${ex.id}` });
-      return 202;
+      // One execution per order: a client that lost the answer and asks again gets the one that is there.
+      const dedupeKey = typeof body?.orderId === 'string' ? `checkout:${body.orderId}` : null;
+      const known = orchestrator.byKey.get(dedupeKey);
+      const ex = orchestrator.start(app.workflows.checkout, body, { executionId: `exec-${rid}`, dedupeKey });
+      const replayed = ex === known;
+      const status = replayed ? 200 : 202;
+      json(res, status, { executionId: ex.id, status: ex.status, replayed, links: { self: `/api/checkout/${ex.id}` } }, { location: `/api/checkout/${ex.id}` });
+      return status;
     },
     async api_checkout_get(_req, res, url, rid) {
       const id = decodeURIComponent(url.pathname.slice('/api/checkout/'.length));
       const ex = orchestrator.get(id);
       if (!ex) {
-        json(res, 404, { error: 'no such execution' }, { 'x-request-id': rid });
+        json(res, 404, { error: 'no such execution' });
         return 404;
       }
-      json(res, 200, orchestrator.view(ex), { 'x-request-id': rid });
+      json(res, 200, orchestrator.view(ex));
       return 200;
     },
     async invoke(req, res, url, rid) {
       const name = url.pathname.split('/')[2];
       if (!NAME.test(name) || !platform.fns.has(name)) {
-        json(res, 404, { error: 'no such function' }, { 'x-request-id': rid });
+        json(res, 404, { error: 'no such function' });
         return 404;
       }
       const type = req.headers['x-invocation-type'] ?? 'RequestResponse';
       const event = await readJson(req);
       if (type === 'Event') {
         invoker.invoke(name, event, { requestId: rid });
-        json(res, 202, { requestId: rid, status: 'accepted' }, { 'x-request-id': rid });
+        json(res, 202, { requestId: rid, status: 'accepted' });
         return 202;
       }
       if (type !== 'RequestResponse') {
-        json(res, 400, { error: 'X-Invocation-Type must be RequestResponse or Event' }, { 'x-request-id': rid });
+        json(res, 400, { error: 'X-Invocation-Type must be RequestResponse or Event' });
         return 400;
       }
       return sync(res, name, event, rid);
@@ -242,7 +248,7 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
     async payments(_req, res, url) {
       const orderId = decodeURIComponent(url.pathname.slice('/payments/'.length));
       const p = app.services.provider;
-      json(res, 200, { orderId, charges: p.chargesFor(orderId), totals: { ...p.stats, ...p.summary() } });
+      json(res, 200, { orderId, charges: p.chargesFor(orderId), refunds: p.refundsFor(orderId), totals: { ...p.stats, ...p.summary() } });
       return 200;
     },
     async logs(_req, res, url) {
@@ -276,23 +282,24 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
     const url = new URL(req.url, 'http://local');
     const route = routeOf(req.method, url.pathname);
     const rid = idFrom(req.headers['x-request-id'], () => platform.makeId());
+    res.setHeader('x-request-id', rid); // on every answer, whatever route writes it
     let status = 500;
     try {
       const fn = routes[route];
       if (!fn || METHODS[route] !== req.method) {
         status = fn ? 405 : 404;
-        json(res, status, { error: fn ? `${METHODS[route]} only` : 'not found' }, { 'x-request-id': rid });
+        json(res, status, { error: fn ? `${METHODS[route]} only` : 'not found' });
       } else status = await fn(req, res, url, rid);
     } catch (err) {
       status = err.status ?? 500;
-      if (!res.headersSent) json(res, status, { error: status === 500 ? 'internal error' : err.message }, { 'x-request-id': rid });
+      if (!res.headersSent) json(res, status, { error: status === 500 ? 'internal error' : err.message });
       else res.destroy();
       if (status === 500) logger.error('request failed', { requestId: rid, route, error: err.message });
     } finally {
       const s = (performance.now() - started) / 1000;
       metrics.http.inc({ route, status: String(status) });
       metrics.httpLatency.observe({ route }, s);
-      if (route.startsWith('api_') || route === 'invoke') logger.info('request', { requestId: rid, method: req.method, route, status, ms: Math.round(s * 100_000) / 100 });
+      if (route.startsWith('api_') || route === 'invoke' || route === 'admin') logger.info('request', { requestId: rid, method: req.method, route, status, ms: Math.round(s * 100_000) / 100 });
     }
   };
 }
