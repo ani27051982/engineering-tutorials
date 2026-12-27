@@ -66,14 +66,16 @@ itself, locally, in plain Node.js 22 with no dependencies:
   compensation, and transitions counted as the billing unit;
 * a **cost model** ([src/cost.js](src/cost.js)) per request and per
   GB-second against an always-on container fleet, with the break-even;
-* JSON logs with one `REPORT` line per invocation and a request id,
-  `GET /metrics` in Prometheus text, a deterministic **virtual-clock load
-  test** (spiky traffic, cold starts, throttles, cost, queue consumers),
-  a short real HTTP load run, and a capacity plan at 1x, 10x and 100x.
+* JSON logs with one `REPORT` line per invocation that runs and a
+  request id, `GET /metrics` in Prometheus text, a deterministic
+  **virtual-clock load test** (spiky traffic, cold starts, throttles,
+  cost, queue consumers), a short real HTTP load run, and a capacity plan
+  at 1x, 10x and 100x.
 
-Every timing in the tests and the worked examples comes from a seeded
-model on a virtual clock (`SimClock`), so every number in this README is
-the same on every machine. The same code runs on real timers behind HTTP.
+Every timing in the worked examples and the simulation comes from a
+seeded model on a virtual clock (`SimClock`), so those numbers are the
+same on every machine; the real HTTP runs and the curl output differ. The
+same code runs on real timers behind HTTP.
 
 ## When to use it, and when not to
 
@@ -129,8 +131,11 @@ the same on every machine. The same code runs on real timers behind HTTP.
   charges each order **exactly once** at the card provider, whatever the
   queue redelivers.
 * `POST /api/checkout` starts a workflow: validate, reserve stock for
-  every item in parallel, charge, notify; on a failure it releases the
-  stock that was reserved and charges nothing.
+  every item in parallel, charge, notify; if a reservation fails it
+  releases the stock that was reserved and charges nothing. A charge step
+  that fails also releases the stock, but a card charged just before a
+  timeout stays charged; a failed `notify` leaves the order charged and
+  the stock reserved.
 * `POST /functions/{name}/invocations` with `X-Invocation-Type: Event`
   queues an asynchronous invocation (202) that is retried and
   dead-lettered by the platform.
@@ -150,8 +155,9 @@ the same on every machine. The same code runs on real timers behind HTTP.
 * **Zero** double charges across all four causes of duplicate delivery.
 * The database (100 connections) is never asked for more than it has:
   **0** connection errors at 1,500 requests a second through the proxy.
-* Per-key order on the payments queue: **0** inversions; oldest message
-  under **300 ms** at p99 at 2,000 messages a second (247.32 ms).
+* Per-key order on an ordered queue (load test, 8 partitions x 4 lanes):
+  **0** inversions; message age under **300 ms** at p99 at 2,000 messages
+  a second (247.32 ms).
 * At 1x (100 million requests a day, peak 4,630 a second): account
   concurrency limit of at least **1,374**, database connections **167**
   through a proxy, cost about **$5,000 a month**.
@@ -160,7 +166,7 @@ the same on every machine. The same code runs on real timers behind HTTP.
 
 ![Architecture of the local serverless platform: callers (producers, on call, the shop app) reach the HTTP front door (platform API and API gateway); the scheduler finds a concurrency unit, takes a warm instance or cold-starts one, enforces the account, reserved and burst limits, and the idle reaper scales to zero, with the measured noisy neighbour beside the limits; the async invoker retries and dead-letters; the shop's functions run on instances; below, the checkout workflow and the payments queue with its poller, which invoke functions too, and the state: charging exactly once and the database behind a proxy](docs/architecture.png)
 
-*Every number in the images is read from the golden files in
+*Every measured number in the images is read from the golden files in
 [tests/regression/golden/](tests/regression/golden/) by
 [architectures_serverless.py](../../tools/diagrams/architectures_serverless.py).*
 
@@ -188,10 +194,10 @@ flowchart LR
     RP[report]
   end
   AI["Async invoker: retries, max event age, DLQ"]
-  Q[("payments queue: 8 partitions, lanes")]
+  Q[("payments queue: 4 partitions, unordered")]
   ESM["Event source mapping: batches, partial failures"]
   ORC["Orchestrator: map, retry, catch"]
-  PX["Connection proxy: 80 connections"]
+  PX["Connection proxy: up to 20 connections"]
   DB[("Database: 100 connections")]
   IDEM[("Idempotency store")]
   PSP["Card provider: idempotency keys"]
@@ -202,6 +208,7 @@ flowchart LR
   GW --> SCH
   PA --> SCH
   PA --> AI
+  GW --> AI
   AI --> SCH
   SCH --> WARM
   SCH --> COLD
@@ -345,7 +352,7 @@ invoker's queue and answers **202** at once. The invoker then runs it:
 ### At least once, and charging exactly once
 
 Every trigger here delivers **at least once**. Duplicates come from four
-places, and each fixes a different handler design:
+places, and each breaks different handler designs:
 
 1. **The client retried** the request (a lost response, a double click).
 2. **Two deliveries at once** (a redelivery while the first is still
@@ -372,11 +379,13 @@ reach the system that has the side effect**, not stop at your own table.
 
 ### Queues, partitions, lanes and ordering
 
-The payments queue has **8 partitions** (shards); a message's key (the
-customer) picks its partition by hash. The **event source mapping** polls
-it, invokes `charge` with batches of 10, deletes the records that
-succeeded and leaves the failed ones (a **partial batch failure**) to be
-delivered again. A received message is invisible for the **visibility
+The running app's payments queue has **4 partitions** (shards) and is
+unordered; the load test uses a queue of 8 partitions, with and without
+ordered lanes. A message's key (the order id in the app, the customer in
+the load test) picks its partition by hash. The **event source mapping**
+polls the queue, invokes `charge` with batches of 10, deletes the records
+that succeeded and leaves the failed ones (a **partial batch failure**)
+to be delivered again. A received message is invisible for the **visibility
 timeout**; if it is not deleted by then, it is delivered again. After
 `maxReceives` deliveries it goes to the queue's DLQ.
 
@@ -394,8 +403,9 @@ Each lane is owned by one consumer. When consumers are added or removed,
 `assignLanes` rebalances. **Sticky** assignment keeps every consumer at
 `floor(L / n)` or one more lane and moves only lanes whose owner has more
 than its share or is gone, which is the least possible. **Modulo**
-(`lane % n`) moves most lanes on every change, and every moved lane is a
-pause and a chance of a duplicate.
+(`lane % n`) often moves far more (24 of 32 lanes from 8 to 10 consumers,
+where 6 are enough), and every moved lane is a pause and a chance of a
+duplicate.
 
 A throttled poll returns its batch to the queue and **counts as a
 receive**, as on real queues; so a consumer starved of concurrency can
@@ -413,9 +423,10 @@ they scale to zero, holding connections that serve nobody. An instance
 whose init cannot connect fails, and the next request creates yet another
 instance that also fails.
 
-A **connection proxy** (`ConnectionProxy`) holds a fixed set of
-connections (80, below the database's limit) and lends one per
-invocation for the duration of its query. Borrowers wait in order when
+A **connection proxy** (`ConnectionProxy`) opens connections as they are
+needed, up to a fixed number below the database's limit (20 in the
+running app, 80 in worked example 4), and lends one per invocation for
+the whole invocation. Borrowers wait in order when
 all are busy, and give up after a timeout; the proxy never opens more
 than its limit. The cost is a wait in the queue at peak instead of an
 error, and it shows in p99.
@@ -590,7 +601,8 @@ with 100 connections (25 ms to open one):
 * A pool of 1 is better but still fails 2.49%, and after the load all 100
   connections are held by idle instances that serve nobody.
 * The proxy never asks for more than 80. 4,499 invocations waited for a
-  connection (at most 198.16 ms), which is the p99 of 429.58 ms: a
+  connection (at most 198.16 ms). The p99 of 429.58 ms is a cold start
+  that also waited (without the waits the p99 would be about 334 ms): a
   slower tail instead of errors.
 
 ### 5. Fan-out with an orchestrator (`orchestration.json`)
@@ -757,7 +769,8 @@ From [cost.json](tests/regression/golden/cost.json) and
   timeout shorter than the function, a client retry, a concurrent
   redelivery. Mitigate with a conditional-write idempotency store plus the
   idempotency key at the provider; set the visibility timeout to at least
-  six times the function timeout (a common guideline); alert on
+  six times the function timeout (a common guideline; the running app has
+  30 s for the 6 s `charge`, five times); alert on
   `payments_extra_charges` above 0.
 * **Connection exhaustion.** Pools per instance exceed the database's
   limit; inits fail and create more instances. Use a proxy, one
@@ -765,7 +778,8 @@ From [cost.json](tests/regression/golden/cost.json) and
   connectionless API.
 * **Retry storms and poison events.** A failing dependency multiplies
   load by the retry count; a bad event is retried and then sits in a DLQ.
-  Async retries back off by minutes; queues back off per batch; watch
+  Async retries back off by minutes; a failed queue batch comes back
+  after a fixed delay, a throttled one after a growing backoff; watch
   `dlq_depth` and redrive after the fix.
 * **Head-of-line blocking.** In ordered mode one failing batch stops its
   lane, and a hot key gets no more than one lane (the load test's hot
@@ -787,7 +801,7 @@ From [cost.json](tests/regression/golden/cost.json) and
 
 ## Going deeper: running it at scale
 
-![Running it at scale: the spiky load over 12 minutes (requests a second, live instances and cold starts per second), the results of the seven API configurations from the virtual-clock load test, monthly cost against requests a second on log scales with the break-even at 20.69 requests a second, and the capacity plan at 1x, 10x and 100x with the memory tuning table](docs/scaling.png)
+![Running it at scale: the spiky load over 12 minutes (requests a second, live instances and cold starts per 5 s bucket), the results of the seven API configurations from the virtual-clock load test, monthly cost against requests a second on log scales with the break-even at 20.69 requests a second, and the capacity plan at 1x, 10x and 100x with the memory tuning table](docs/scaling.png)
 
 *Every number in this image is read from [load_test.json](tests/regression/golden/load_test.json), [cost.json](tests/regression/golden/cost.json) and [capacity.json](tests/regression/golden/capacity.json).*
 
@@ -795,9 +809,9 @@ From [cost.json](tests/regression/golden/cost.json) and
 
 * **The unit of scale is one concurrent execution.** Plan with Little's
   law, then add the spike factor: 820 instances at the peak of a 3,000
-  requests a second spike that steady-state math puts at 180. Every
-  instance counts against the account limit, so the limit is a capacity
-  plan, not a formality (see [auto-scaling](../../scalability/auto-scaling/)
+  requests a second spike that needs about 180 once the instances are
+  warm. Every instance counts against the account limit, so the limit is
+  a capacity plan, not a formality (see [auto-scaling](../../scalability/auto-scaling/)
   for the same question with servers).
 * **Partition the limit.** Give latency-critical functions a reservation
   (a guarantee) and give batch work a reservation too (a cap). The
@@ -817,7 +831,7 @@ From [cost.json](tests/regression/golden/cost.json) and
 
 ### 2. Consistency model
 
-* **At least once, everywhere**: gateway retries, async retries, queue
+* **At least once, everywhere**: client retries, async retries, queue
   redeliveries, workflow retries. Exactly-once effects come from the
   handler: a strongly consistent conditional write (put if absent) for
   the claim, and the key passed to the system with the side effect.
@@ -843,7 +857,7 @@ From [cost.json](tests/regression/golden/cost.json) and
 | Concurrent duplicate deliveries | `idempotency_replays_total{kind="in_progress"}` | Conditional write with a lease | `bug_check_then_act_idempotency_charges_twice_under_concurrency`, `store: a second delivery while the first runs ...` |
 | Failing dependency (async) | `async_events_total{outcome="retried"}`, `dlq_depth` | Two retries at 1 and 2 minutes, then DLQ | `retries a failing event twice, 1 then 2 minutes later, then dead-letters it ...`, `carries events through a short outage with the retries` |
 | Event too old | `dlq_depth`, DLQ reason `MaxEventAgeExceeded` | Maximum event age, redrive after the fix | `dead-letters an event that gets older than the maximum event age` |
-| Throttled consumer dead-letters good messages | `dlq_depth{queue="payments"}` while the handler has no errors | Reserve the consumer, raise `maxReceives` | `bug_low_max_receives_dead_letters_throttled_messages` |
+| Throttled consumer dead-letters good messages | `dlq_depth{dlq="payments.dlq"}` while the handler has no errors | Reserve the consumer, raise `maxReceives` | `bug_low_max_receives_dead_letters_throttled_messages` |
 | Database connection exhaustion | `db_connections_refused_total`, `function_instances_destroyed_total{reason="init_error"}` | Connection proxy | `bug_direct_pool_per_instance_exhausts_database`, `keeps the database under its limit with 50 instances running at once` |
 | Proxy saturated | `db_proxy_borrow_waits_total`, `db_proxy_borrow_timeouts_total` | More proxy connections up to the database limit, fewer concurrent callers | `bug_db_proxy_hides_connection_errors_behind_queueing`, `times out a borrower that waits too long` |
 | Out-of-order updates | per-key inversions in the simulation | Ordered lanes keyed by entity | `bug_unordered_consumers_apply_stale_update`, `keeps per-key order in ordered mode even with failures and concurrency` |
@@ -855,10 +869,11 @@ From [cost.json](tests/regression/golden/cost.json) and
 ### 4. Observability
 
 [src/metrics.js](src/metrics.js) is a small Prometheus text module;
-[src/observability.js](src/observability.js) updates counters from every
-`REPORT` and copies platform, queue, database and payment state into
-gauges at scrape time. Labels come from fixed sets (function, outcome,
-reason, route, queue), never a request or order id.
+[src/observability.js](src/observability.js) observes three histograms
+(init, handler, latency) from every invocation report and copies the
+platform, queue, database and payment counts into counters and gauges at
+scrape time. Labels come from fixed sets (function, outcome, reason,
+state, route, status, queue, dlq, kind), never a request or order id.
 
 | Metric | Type | Meaning |
 |---|---|---|
@@ -867,36 +882,37 @@ reason, route, queue), never a request or order id.
 | `function_cold_starts_total{function}` | counter | Invocations that ran an init phase |
 | `function_instances{function,state}`, `function_instances_destroyed_total{function,reason}` | gauge, counter | `init`, `idle`, `busy`; destroyed `idle` (scale to zero), `timeout`, `oom`, `init_error`, `retired` |
 | `function_concurrent_executions{function}`, `account_concurrent_executions`, `account_concurrency_limit` | gauge | Concurrency in use and the limit |
-| `function_reserved_concurrency{function}`, `function_provisioned_concurrency{function}` | gauge | Configuration |
+| `function_reserved_concurrency{function}`, `function_provisioned_concurrency{function}` | gauge | Configuration (the reserved gauge keeps its last value after a reservation is removed) |
 | `function_init_duration_seconds`, `function_duration_seconds`, `function_latency_seconds` | histogram | Init, handler, and arrival to answer (the cold-start tail shows in the last) |
-| `function_billed_gb_seconds_total{function}` | counter | The bill |
+| `function_billed_gb_seconds_total{function}` | counter | Billed GB-seconds on demand, init included (provisioned not counted) |
 | `async_events_total{outcome}`, `async_queue_depth` | counter, gauge | `accepted`, `succeeded`, `retried`, `throttle_retried`, `dead_lettered` |
-| `queue_messages_sent_total`, `queue_deliveries_total`, `queue_redeliveries_total`, `queue_depth`, `queue_oldest_message_age_seconds` | counter, gauge | Per queue |
-| `dlq_depth{queue}` | gauge | The async DLQ and the payments DLQ |
+| `queue_messages_sent_total`, `queue_deliveries_total`, `queue_redeliveries_total`, `queue_depth`, `queue_oldest_message_age_seconds` | counter, gauge | Per queue; on an unordered queue the age covers only messages ready to be delivered, not those in flight or waiting for a retry |
+| `dlq_depth{dlq}` | gauge | The async DLQ and the payments DLQ |
 | `db_connections_open`, `db_connections_refused_total`, `db_proxy_borrow_waits_total`, `db_proxy_borrow_timeouts_total` | gauge, counter | The database and the proxy |
 | `payments_charges_total`, `payments_extra_charges`, `idempotency_replays_total{kind}` | counter, gauge, counter | Charges, double charges (must be 0), duplicates absorbed |
 | `workflow_executions_total{status}`, `workflow_transitions_total` | counter | The orchestrator and its billing unit |
 | `http_requests_total{route,status}`, `http_request_duration_seconds{route}` | counter, histogram | The gateway |
 
 A real scrape after the curl session in How to run (lines picked): one
-cold start, four successful calls and three throttles while the
+cold start, three successful calls and two throttles while the
 reservation was 1:
 
 ```text
 function_cold_starts_total{function="get-product"} 1
-function_invocations_total{function="get-product",outcome="ok"} 4
-function_invocations_total{function="get-product",outcome="throttled"} 3
-function_throttles_total{function="get-product",reason="function"} 3
+function_invocations_total{function="get-product",outcome="ok"} 3
+function_invocations_total{function="get-product",outcome="throttled"} 2
+function_throttles_total{function="get-product",reason="function"} 2
 function_throttles_total{function="get-product",reason="account"} 0
 function_throttles_total{function="get-product",reason="burst"} 0
 ```
 
-Every invocation writes one `REPORT` JSON line and every gateway request
-one `request` line, with the request id. `GET /logs/{requestId}` returns
+Every invocation that runs writes one `REPORT` JSON line, a throttled one
+a `THROTTLED` line, and every gateway request one `request` line, with
+the request id. `GET /logs/{requestId}` returns
 them (real output; `LOG=1 make run` also prints every line on stdout):
 
 ```json
-{"requestId":"demo-1","lines":[{"ts":"2026-12-18T01:32:35.674Z","level":"info","msg":"REPORT","service":"faas","requestId":"demo-1","function":"get-product","instanceId":"get-product#1","provisioned":false,"coldStart":true,"initMs":23.27,"initBilledMs":24,"durationMs":2.97,"billedMs":3,"waitMs":0,"memoryMb":512,"maxMemoryUsedMb":90,"outcome":"ok","source":"gateway","attempt":1,"latencyMs":27.11},{"ts":"2026-12-18T01:32:35.676Z","level":"info","msg":"request","service":"gateway","requestId":"demo-1","method":"GET","route":"api_products","status":200,"ms":30.3}]}
+{"requestId":"demo-1","lines":[{"ts":"2026-12-27T08:51:20.044Z","level":"info","msg":"REPORT","service":"faas","requestId":"demo-1","function":"get-product","instanceId":"get-product#1","provisioned":false,"coldStart":true,"initMs":23.27,"initBilledMs":24,"durationMs":2.81,"billedMs":3,"waitMs":0,"memoryMb":512,"maxMemoryUsedMb":90,"outcome":"ok","source":"gateway","attempt":1,"latencyMs":26.76},{"ts":"2026-12-27T08:51:20.046Z","level":"info","msg":"request","service":"gateway","requestId":"demo-1","method":"GET","route":"api_products","status":200,"ms":29.09}]}
 ```
 
 A client id in `X-Request-Id` is kept only if it is 1 to 64 safe
@@ -918,7 +934,7 @@ every sampled request has its `REPORT` line and that
 | API availability | `1 - sum(rate(http_requests_total{route=~"api_.*",status=~"5..\|429"}[5m])) / sum(rate(http_requests_total{route=~"api_.*"}[5m]))` | 99.9% over 30 days |
 | Payment freshness | `max(queue_oldest_message_age_seconds{queue="payments"})` | under 5 s for 99.9% of minutes |
 | Charged exactly once | `max(payments_extra_charges)` | 0, always |
-| Dead letters | `increase(dlq_depth[1h])` | 0 outside a known incident |
+| Dead letters | `delta(dlq_depth[1h])` | 0 outside a known incident |
 | Database headroom | `max(db_connections_open) / 100` | under 80% |
 
 **Alerts that page:** `payments_extra_charges` above 0 (someone was
@@ -947,7 +963,7 @@ second, 6 quiet minutes (everything scales to zero), a second spike, then
 200 a second (Poisson arrivals). `get-product` at 512 MB with a 180 to
 340 ms init and about 50 ms of handler; 0.2% of calls hit a dependency
 that takes 5 s more, past the 3 s timeout. Account limit 1,000. In the
-noisy rows a `report` job (1,024 MB, about 2.6 s each) is invoked
+noisy rows a `report` job (1,024 MB, about 2.7 s each) is invoked
 asynchronously at 600 a second in two 60 s windows that cover the spikes.
 The fleets are 1 vCPU containers that shed a request queued more than 3 s.
 Latency percentiles are over successful requests. Same seed, same
@@ -1006,19 +1022,21 @@ retried after 200 ms):
   and falls 7.37 s behind at p99. **Four lanes** keep order with 32
   batches at once and a p99 of 247 ms.
 * **Starting with 8 consumers** builds a backlog for 20 s (p99 10.1 s);
-  the rebalance to 32 moves 24 lanes (the least possible), and the
-  backlog drains 0.23 s after the producers stop.
+  the rebalance to 32 moves 24 lanes (the least possible), the backlog
+  is gone about 22 s later, and the last message is done 0.23 s after the
+  producers stop.
 * **One hot customer** with 25% of the traffic is 26.97% of the work on
   one lane, which cannot go faster than one consumer: it finishes 37.97 s
-  after the others.
+  after the producers stop.
 
 **(b) Real HTTP** on 127.0.0.1, port 0: the whole platform in one process
 on real timers (short init and handler times, 60 s idle timeout). 16
 concurrent clients send 3,000 requests: 70% `GET /api/products/{id}`,
 30% `POST /api/orders`, 10% of the orders sent twice. Then a burst of 12
-`GET` on a function reserved at 2 with 1 s of injected latency, and one
-checkout workflow. It checks correctness only: every status, every
-repeated order answered with `replayed: true`, the payments queue drained
+`POST /functions/notify/invocations` with `notify` reserved at 2 and 1 s
+of injected latency, and one checkout workflow. It checks correctness
+only: every status, every repeated order answered once with `201` and
+once with `200`, the payments queue drained
 with an empty DLQ, every sampled order charged exactly once, a `REPORT`
 line for every sampled request id, 429 with `Retry-After` in the burst,
 the checkout `SUCCEEDED`, and `/metrics` adding up. One sample run
@@ -1055,9 +1073,9 @@ requests a day (peak 4 times the average) and 2 million queued payments:
 | Serverless $/month (compute + gateway) | 1,997 + 3,042 = 5,039 | 19,969 + 30,417 = 50,385 | 199,686 + 304,167 = 503,852 |
 | Always-on fleet (containers, $/month) | 70, 2,539 | 695, 25,064 | 6,945, 250,315 |
 
-The fleet column has no gateway: compare it with the compute part of the
-serverless bill plus whatever load balancer or gateway you would run in
-front of the fleet.
+The fleet column includes a load balancer's fixed price but no gateway:
+compare it with the compute part of the serverless bill plus whatever
+gateway you would run in front of the fleet.
 
 **What changes at 10x and 100x**
 
@@ -1106,8 +1124,9 @@ At **100x** (463,000 requests a second at peak):
 
 ## API
 
-JSON answers carry `Cache-Control: no-store` and `X-Request-Id`. The server
-listens on `PORT` (18124 with `make run`).
+JSON answers carry `Cache-Control: no-store`; the `/api/` and invocation
+answers also carry `X-Request-Id`. The server listens on `PORT` (18124
+with `make run`).
 
 | Method and path | Answer |
 |---|---|
@@ -1123,7 +1142,7 @@ listens on `PORT` (18124 with `make run`).
 | `GET /queues/payments` | Depth, oldest age, per-partition counts, poller stats, DLQ size |
 | `GET /dlq` | The async DLQ and the payments DLQ, by reason, with the last 20 entries |
 | `GET /payments/{orderId}` | Charges for that order and the provider's totals (`doubleCharged` must be 0) |
-| `GET /logs/{requestId}` | Every log line of a request id |
+| `GET /logs/{requestId}` | Every log line of a request id (`400` for the ids of parallel workflow steps, such as `exec-demo-wf.Reserve[0].1`) |
 | `GET /health` | Account concurrency, instances per function, async depth, queue and DLQ depths, database connections |
 | `GET /metrics` | Prometheus text |
 
@@ -1164,7 +1183,7 @@ curl -s -X POST -H 'content-type: application/json' \
   -d '{"orderId":"ord-demo-1","customerId":"c-1","items":[{"sku":"p-0042","qty":2}]}' $B/api/orders
 curl -s -X POST -H 'content-type: application/json' \
   -d '{"orderId":"ord-demo-1","customerId":"c-1","items":[{"sku":"p-0042","qty":2}]}' $B/api/orders
-curl -s $B/payments/ord-demo-1
+sleep 1; curl -s $B/payments/ord-demo-1
 
 # Throttle: reserve 1, slow it down, send 3 at once
 curl -s -X PUT -H "$T" -d '{"reserved":1}' $B/functions/get-product/concurrency
@@ -1176,10 +1195,10 @@ curl -s -X PUT -H "$T" -d '{"extraMs":0}' $B/functions/get-product/fault
 # Asynchronous invocation and a checkout workflow
 curl -s -X POST -H 'X-Invocation-Type: Event' -H 'X-Request-Id: demo-async-1' \
   -d '{"orderId":"ord-demo-1"}' $B/functions/notify/invocations
-curl -s $B/logs/demo-async-1
+sleep 1; curl -s $B/logs/demo-async-1
 curl -s -X POST -H 'content-type: application/json' -H 'X-Request-Id: demo-wf' \
   -d '{"orderId":"ord-demo-2","customerId":"c-42","items":[{"sku":"p-0001","qty":1},{"sku":"p-0002","qty":3}]}' $B/api/checkout
-curl -s $B/api/checkout/exec-demo-wf
+sleep 1; curl -s $B/api/checkout/exec-demo-wf
 
 curl -s $B/health
 curl -s $B/metrics | grep -E '^function_(cold_starts|throttles)_total'
@@ -1193,7 +1212,7 @@ HTTP/1.1 200 OK
 x-request-id: demo-1
 x-cold-start: true
 x-init-duration-ms: 23.27
-x-duration-ms: 2.8
+x-duration-ms: 2.81
 x-billed-duration-ms: 3
 x-instance-id: get-product#1
 
@@ -1201,7 +1220,7 @@ x-instance-id: get-product#1
 
 x-cold-start: false
 x-init-duration-ms: 0
-x-duration-ms: 8.27
+x-duration-ms: 8.28
 ```
 
 The order placed twice, and its payment:
@@ -1235,32 +1254,33 @@ a cold `notify` with `source: "async"`):
 
 ```text
 {"requestId":"demo-async-1","status":"accepted"}
-{"requestId":"demo-async-1","lines":[{"ts":"2026-12-18T01:32:37.261Z","level":"info","msg":"request","service":"gateway","requestId":"demo-async-1","method":"POST","route":"invoke","status":202,"ms":0.72},{"ts":"2026-12-18T01:32:37.294Z","level":"info","msg":"REPORT","service":"faas","requestId":"demo-async-1","function":"notify","instanceId":"notify#2","provisioned":false,"coldStart":true,"initMs":24.95,"initBilledMs":25,"durationMs":8.39,"billedMs":9,"waitMs":0,"memoryMb":256,"maxMemoryUsedMb":70,"outcome":"ok","source":"async","attempt":1,"latencyMs":32.96}]}
+{"requestId":"demo-async-1","lines":[{"ts":"2026-12-27T08:51:21.667Z","level":"info","msg":"request","service":"gateway","requestId":"demo-async-1","method":"POST","route":"invoke","status":202,"ms":0.76},{"ts":"2026-12-27T08:51:21.691Z","level":"info","msg":"REPORT","service":"faas","requestId":"demo-async-1","function":"notify","instanceId":"notify#5","provisioned":false,"coldStart":true,"initMs":16.54,"initBilledMs":17,"durationMs":8.52,"billedMs":9,"waitMs":0,"memoryMb":256,"maxMemoryUsedMb":70,"outcome":"ok","source":"async","attempt":1,"latencyMs":24.03}]}
 ```
 
 The checkout: `202` at once, then the execution with its history (first
-part shown: the two reservations run in parallel):
+part, some events left out: the two reservations run in parallel, and
+`charge` is warm from the order above):
 
 ```text
 {"executionId":"exec-demo-wf","status":"RUNNING","links":{"self":"/api/checkout/exec-demo-wf"}}
 {"id":"exec-demo-wf","workflow":"checkout","status":"SUCCEEDED","input":{...},"history":[
  {"atMs":0.06,"type":"ExecutionStarted"},
- {"atMs":0.19,"type":"StateEntered","state":"Validate"},
- {"atMs":34.83,"type":"TaskSucceeded","state":"Validate","detail":{"coldStart":true,"ms":34.21}},
- {"atMs":35.01,"type":"MapStarted","state":"Reserve","detail":{"items":2,"maxConcurrency":10}},
- {"atMs":35.07,"type":"TaskScheduled","state":"Reserve[0]"},
- {"atMs":35.25,"type":"TaskScheduled","state":"Reserve[1]"},
- {"atMs":60.24,"type":"TaskSucceeded","state":"Reserve[1]","detail":{"coldStart":true,"ms":24.86}},
- {"atMs":61.55,"type":"TaskSucceeded","state":"Reserve[0]","detail":{"coldStart":true,"ms":26.39}},
- {"atMs":61.57,"type":"MapSucceeded","state":"Reserve"},
- {"atMs":61.59,"type":"StateEntered","state":"Charge"},
- {"atMs":135.27,"type":"TaskSucceeded","state":"Charge","detail":{"coldStart":true,"ms":73.51}}, ...
+ {"atMs":0.17,"type":"StateEntered","state":"Validate"},
+ {"atMs":33.61,"type":"TaskSucceeded","state":"Validate","detail":{"coldStart":true,"ms":33.01}},
+ {"atMs":33.76,"type":"MapStarted","state":"Reserve","detail":{"items":2,"maxConcurrency":10}},
+ {"atMs":33.8,"type":"TaskScheduled","state":"Reserve[0]"},
+ {"atMs":33.88,"type":"TaskScheduled","state":"Reserve[1]"},
+ {"atMs":57.92,"type":"TaskSucceeded","state":"Reserve[0]","detail":{"coldStart":true,"ms":23.99}},
+ {"atMs":61.3,"type":"TaskSucceeded","state":"Reserve[1]","detail":{"coldStart":true,"ms":27.32}},
+ {"atMs":61.33,"type":"MapSucceeded","state":"Reserve"},
+ {"atMs":61.35,"type":"StateEntered","state":"Charge"},
+ {"atMs":76.84,"type":"TaskSucceeded","state":"Charge","detail":{"coldStart":false,"ms":15.34}}, ...
 ```
 
 `GET /health` at the end:
 
 ```json
-{"status":"ok","account":{"inUse":0,"limit":1000},"instances":{"get-product":1,"create-order":0,"charge":1,"validate-order":1,"reserve-stock":2,"release-stock":0,"notify":1,"report":0},"asyncDepth":0,"payments":{"depth":0,"dlq":0},"asyncDlq":0,"db":{"open":1,"max":100}}
+{"status":"ok","account":{"inUse":0,"limit":1000},"instances":{"get-product":1,"create-order":1,"charge":2,"validate-order":1,"reserve-stock":2,"release-stock":0,"notify":1,"report":0},"asyncDepth":0,"payments":{"depth":0,"dlq":0},"asyncDlq":0,"db":{"open":1,"max":100}}
 ```
 
 ## Tests

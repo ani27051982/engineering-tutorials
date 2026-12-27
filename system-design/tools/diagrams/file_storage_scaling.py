@@ -1,6 +1,6 @@
 """Scaling diagram of system-design/file-storage (Node.js): docs/scaling.{svg,png}.
 
-Shows the Drive-scale layer (stateless API servers with upload sessions,
+Shows the Drive-scale layer (API servers with open upload sessions,
 permission checks and the long-poll notifier; metadata sharded by namespace
 with a journal each; blocks erasure-coded 6+3 over 12 racks; garbage
 collection and quotas) and the load-test results. Every number is read from
@@ -38,19 +38,19 @@ def scaling() -> Canvas:
                "Drive layer of file-storage/ (buildDrive). Numbers come from tests/regression/golden/*.json.")
 
     # 1. Request paths -------------------------------------------------------------
-    zone(c, 20, 130, 1780, 872, "1. Request paths: stateless API servers, metadata sharded by namespace, "
+    zone(c, 20, 130, 1780, 872, "1. Request paths: API servers, metadata sharded by namespace, "
          "blocks erasure-coded across racks", "gray")
     dev = box(c, 45, 200, 245, 310, "Devices", ["laptop, phone:", "chunk + SHA-256"], "gray", title_size=20,
               line_size=17)
-    lb = box(c, 45, 380, 245, 470, "Load balancer", ["any server"], "gray", title_size=20, line_size=17)
+    lb = box(c, 45, 380, 245, 470, "Load balancer", ["spreads requests"], "gray", title_size=20, line_size=17)
     web = box(c, 45, 540, 245, 630, "Link viewers", ["no account"], "gray", title_size=20, line_size=17)
 
     c.rect(330, 180, 1060, 742, 16, WHITE, PAL["gray"][0], 1.6)
-    c.text(347, 190, "API server (one of N, no state of its own)", 18, bold=True, color=QUIET)
+    c.text(347, 190, "API server (one of N, only open upload sessions in memory)", 18, bold=True, color=QUIET)
     pm = box(c, 350, 225, 560, 520, "Permission check",
-             ["on every request,", "on every block read,", "and again at commit", "", "roles come from the",
+             ["each read or change,", "each block read,", "and again at commit", "", "roles come from the",
               "metadata primary"], "purple", title_size=18, line_size=17)
-    nt = box(c, 670, 280, 1030, 350, "Long-poll notifier", ["coalesce 1 s + jitter"], "teal",
+    nt = box(c, 670, 280, 1030, 350, "Long-poll notifier", ["coalesce 1 s + jitter (load test)"], "teal",
              title_size=19, line_size=17)
     us = box(c, 670, 415, 1030, 520, "Upload sessions", ["parts by offset, resume,", "commit when complete"],
              "amber", title_size=19, line_size=17)

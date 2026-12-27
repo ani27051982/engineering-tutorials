@@ -42,12 +42,12 @@
 <text x="1570" y="295.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">ACLs, block lists</text>
 <rect x="1400" y="520" width="340" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="1570" y="560.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
-<text x="1570" y="588.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">blocks by hash, replicated</text>
-<text x="1570" y="615.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">or erasure-coded</text>
+<text x="1570" y="588.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">blocks by hash, replicated or</text>
+<text x="1570" y="615.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">erasure-coded (durability.js)</text>
 <rect x="1400" y="360" width="340" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="1570" y="400.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Change notifications</text>
-<text x="1570" y="428.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">long poll / push: 'file f1</text>
-<text x="1570" y="455.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">has version 3'</text>
+<text x="1570" y="428.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">Drive layer: notify.js, long poll:</text>
+<text x="1570" y="455.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">'namespace u.ana changed'</text>
 <polyline points="300,230 390,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="400,230 385.4,236.5 385.4,223.5" fill="#646e7d"/>
 <rect x="323.3" y="199" width="23.5" height="26" rx="6" fill="#ffffff"/>
@@ -86,8 +86,8 @@
 <polygon points="1400,420 1385.4,426.5 1385.4,413.5" fill="#646e7d"/>
 <polyline points="1740,420 1772,420 1772,840 25,840 25,270 40,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="50,270 35.4,276.5 35.4,263.5" fill="#646e7d"/>
-<rect x="626.3" y="827.5" width="547.5" height="25" rx="6" fill="#ffffff"/>
-<text x="900" y="845.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">production: other devices learn about a new version and pull it</text>
+<rect x="607.6" y="827.5" width="584.9" height="25" rx="6" fill="#ffffff"/>
+<text x="900" y="845.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">Drive layer: other devices learn that something changed and pull it</text>
 <rect x="20" y="876" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="906" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="889" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
@@ -97,11 +97,11 @@
 <rect x="500.1" y="889" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="542.1" y="906" font-size="18" fill="#4b5563" xml:space="preserve">block storage</text>
 <rect x="693.9" y="889" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="735.9" y="906" font-size="18" fill="#4b5563" xml:space="preserve">client / production only</text>
-<polyline points="973.3,900 1009.3,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1019.3,900 1004.7,906.5 1004.7,893.5" fill="#646e7d"/>
-<text x="1031.3" y="906" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
-<polyline points="1129.8,900 1165.8,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1175.8,900 1161.1,906.5 1161.1,893.5" fill="#646e7d"/>
-<text x="1187.8" y="906" font-size="18" fill="#4b5563" xml:space="preserve">production-only path</text>
+<text x="735.9" y="906" font-size="18" fill="#4b5563" xml:space="preserve">client / outside the core</text>
+<polyline points="979.2,900 1015.2,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1025.2,900 1010.6,906.5 1010.6,893.5" fill="#646e7d"/>
+<text x="1037.2" y="906" font-size="18" fill="#4b5563" xml:space="preserve">request</text>
+<polyline points="1135.6,900 1171.6,900" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1181.6,900 1167,906.5 1167,893.5" fill="#646e7d"/>
+<text x="1193.6" y="906" font-size="18" fill="#4b5563" xml:space="preserve">not in the core</text>
 </svg>

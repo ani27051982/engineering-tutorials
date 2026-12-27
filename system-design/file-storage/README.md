@@ -84,10 +84,9 @@ flowchart LR
     B[Browser / script] -->|"simple upload"| API
     API --> CH[Chunker<br/>chunking.js]
     API --> MD[(File metadata<br/>files.js: versions, shares)]
-    API --> BS[(Block store<br/>blockstore.js: SHA-256 -> bytes, refcounts)]
     CH -->|putBlock| MD
-    MD -->|"version = list of block hashes"| BS
-    GC[Garbage collector] -->|"refcount 0"| BS
+    MD -->|"put, read, retain: a version = list of block hashes"| BS[(Block store<br/>blockstore.js: SHA-256 -> bytes, refcounts)]
+    GC[collectGarbage<br/>a background job in production] -->|"refcount 0"| BS
 ```
 
 ### Saving a change (delta sync)
@@ -102,12 +101,12 @@ sequenceDiagram
     C->>S: POST /blocks/missing {hashes: 109}
     S->>M: blocks this user may use
     S-->>C: {missing: [1 hash]}
-    C->>S: PUT /blocks/<hash> (one block)
+    C->>S: PUT /blocks/:hash (one block)
     S->>B: recompute SHA-256, store once
     S-->>C: 201
     C->>S: POST /files/f1/versions {baseVersion: 1, blocks, size}
     S->>M: base is still the head -> version 2
-    S-->>C: 201 {version: 2}
+    S-->>C: 201 {status: "saved", file: {version: 2}}
 ```
 
 ### Two editors, one base
@@ -137,7 +136,7 @@ flowchart LR
     DS --> MC{{MetadataCluster<br/>metadata.js: ring + directory}}
     MC --> M0[(m0: primary + 2 followers<br/>namespaces, journals)]
     MC --> M1[(m1 ...)]
-    DS --> NT[Notifier<br/>notify.js: long poll,<br/>coalescing + jitter]
+    DS --> NT[Notifier<br/>notify.js: long poll,<br/>optional coalescing + jitter]
     DS --> QS[QuotaService<br/>quota.js]
     DS --> BS[(DurableBlockStore<br/>durability.js: 6+3 over 12 racks)]
 ```
@@ -153,7 +152,13 @@ two, so every write is a single-shard transaction.
 `make run` keeps blocks in the simple in-memory `BlockStore`. The
 erasure-coded `DurableBlockStore` has the same interface and is what the
 load simulation and the durability tests run on; `buildDrive({ blocks: new
-DurableBlockStore() })` serves from it instead.
+DurableBlockStore() })` serves from it instead. The server signals devices
+without coalescing (`coalesceMs` is 0 by default, the load test sets 1 s).
+Once a minute it expires idle uploads and collects the Drive layer's
+unreferenced blocks. Version and trash retention (`drive.sweep()`), scrub and
+repair (`repair()`) and rebalancing (`planRebalance`) are functions that the
+tests, the scenarios or the load simulation call; a production service runs
+them as background jobs.
 
 ### A resumable upload, cut and resumed
 
@@ -188,7 +193,7 @@ sequenceDiagram
     Note over P,S: the request waits (long poll)
     S-->>P: {changed: ["u.ana"]} as soon as seq 57 exists
     P->>S: GET /drive/journal?cursor=u.ana:56
-    S->>F: entries after 56 (a follower that has them)
+    S->>F: entries after 56 (a follower at 56 or later)
     S-->>P: [{seq 57, create, file, blocks}], cursor u.ana:57
     P->>S: GET blocks it does not have (permission checked per block)
 ```
@@ -314,8 +319,9 @@ upload named `Report.PDF` into the same folder is **409**, a third with
 3,000 B de-duplicated, the content was Ana's already). Renaming
 `report.pdf` to `Report.pdf` (case only) is allowed. The uniqueness check is
 an index on the namespace's primary, inside the same write as the insert,
-so two racing creates cannot both pass it (section 2). The journal ends at
-cursor `u.ana:56` with 54 `create` and 2 `move` entries.
+so two racing creates cannot both pass it (section 2). Before that last
+rename the journal stands at cursor `u.ana:56` with 54 `create` and 2 `move`
+entries.
 
 How namespaces spread (`metadata_sharding.json`): 4,001 namespaces on 8
 shards land 398 to 552 per shard (64 virtual nodes each); adding a ninth
@@ -371,8 +377,8 @@ k = 6 data fragments and computes m = 3 parity fragments with a Cauchy
 matrix over GF(256); any 6 of the 9 rebuild the block, so it survives any 3
 lost racks for half the raw storage of 3 copies. The price is repair:
 rebuilding a lost fragment reads 6 others, so repair reads 6 bytes for every
-byte it writes (replication reads 1), and a degraded read touches 6 nodes
-instead of 1. Each block's
+byte it writes (replication reads 1), and every block read touches 6 nodes
+instead of 1 (a degraded one also has to decode). Each block's
 9 fragments go to 9 different racks chosen by rendezvous hashing, so a rack
 (power, switch) is the failure domain. Production systems keep fresh, hot
 data replicated (cheap reads, cheap repair) and move it to erasure coding
@@ -415,12 +421,13 @@ applies to everything under it; the strongest grant on the path wins.
 | eve (no access) | 404 | 404 | 404 | 404 | 404 | 404 | 404 |
 
 No access at all is 404 (the same as "does not exist", so ids cannot be
-probed); access with too low a role is 403. Only a grant on a namespace's
-root makes it syncable (a shared drive's members); people with grants
-inside it open those items by id (a "Shared with me" list would need an
-index of grants per user, not built here). A block
-read checks the role **and** that the block belongs to a kept version of
-that file: asking Dan's file for another file's block is 404. After the
+probed); access with too low a role is 403. The table calls `DriveService`
+directly. Over HTTP a link opens only the linked item itself: its metadata,
+and the bytes if it is a file. Only a grant on a namespace's root makes it
+syncable (a shared drive's members); people with grants inside it open those
+items by id (a "Shared with me" list would need an index of grants per user,
+not built here). A block read checks the role **and** that the block belongs
+to a kept version of that file: asking Dan's file for another file's block is 404. After the
 grant is revoked, Bob's block reads are 404; after the link is removed, so
 are the link holder's. Links can give viewer or commenter, never editor.
 
@@ -496,7 +503,8 @@ user's blocks with their own key removes cross-user de-duplication.
 
 In every case **the signal is only a hint**: the journal is the truth, so a
 lost signal costs latency, never data. Coalescing signals per device (1 s
-here) trades latency for far fewer pulls on busy shared folders (section 5).
+in the load test, off by default) trades latency for far fewer pulls on busy
+shared folders (section 5).
 
 **Partitioning metadata**
 
@@ -510,7 +518,7 @@ here) trades latency for far fewer pulls on busy shared folders (section 5).
 | 3 replicas | Erasure 6+3 | Erasure with wider stripes (for example 17+3) |
 |---|---|---|
 | 3x raw, tolerates 2 lost racks | 1.5x raw, tolerates 3 | 1.18x raw, tolerates 3 |
-| Read 1 node, repair reads 1x | Degraded read and repair read 6 nodes | Repair reads 17 |
+| Read 1 node, repair reads 1x | Every block read and every repair reads 6 nodes | Repair reads 17 |
 | Hot, recently written data | Warm and cold data (most bytes) | Cold archives |
 
 ## Failure modes
@@ -523,17 +531,21 @@ here) trades latency for far fewer pulls on busy shared folders (section 5).
 * **Two devices save identical bytes from the same base:** the second is
   "unchanged", not a conflict.
 * **Upload interrupted:** in the core, blocks without a committed version
-  have refcount zero and are collected later. In the Drive layer an upload
+  have refcount zero and `BlockStore.collectGarbage` removes them (a
+  background job in production; `make run` collects only the Drive layer's
+  blocks). In the Drive layer an upload
   session keeps the parts that arrived, the client resumes, an abandoned
   session expires and its blocks are collected only after a grace period
   (example 7).
 * **Corrupt download:** the client checks each block's SHA-256 before
   using it.
 * **Probing file ids:** no access is 404, the same as a missing file.
-* **Revoked access:** blocks become unreadable along with the file.
+* **Revoked access:** blocks become unreadable along with the file (in the
+  core, except blocks that user uploaded).
 * **Huge files:** at most 100,000 blocks per version, 4 MiB per block,
   8 MiB of JSON and 32 MiB per simple upload; larger simple uploads must
-  use the block protocol.
+  use the block protocol. A Drive upload lists hash and size per block, so
+  it reaches the JSON limit first, near 92,000 blocks.
 * **Losing a block store node or rack:** the core's `BlockStore` is one
   process; the Drive layer's `DurableBlockStore` spreads 6+3 fragments over
   racks, reads through a lost rack and repairs onto others (example 8).
@@ -543,7 +555,7 @@ here) trades latency for far fewer pulls on busy shared folders (section 5).
 
 ## Going deeper: running it at scale
 
-![File storage at Drive scale: devices and link viewers through a load balancer to stateless API servers holding upload sessions, quota, permission checks, the long-poll notifier and expiry plus GC; metadata on 4 shards of a primary and 2 followers with journals; blocks erasure-coded 6+3 over 12 racks; the Drive-scale capacity numbers; and bar charts of journal reads, the busiest metadata node, shed requests and change-to-pull p99 for the four load-test configurations](docs/scaling.png)
+![File storage at Drive scale: devices and link viewers through a load balancer to API servers holding only the open upload sessions, quota, permission checks, the long-poll notifier and expiry plus GC; metadata on 4 shards of a primary and 2 followers with journals; blocks erasure-coded 6+3 over 12 racks; the Drive-scale capacity numbers; and bar charts of journal reads, the busiest metadata node, shed requests and change-to-pull p99 for the four load-test configurations](docs/scaling.png)
 
 *Every number in this image is read from `tests/regression/golden/*.json`, which the code writes.*
 
@@ -552,12 +564,12 @@ flowchart LR
     D[Devices x 2 per user] --> LB[Load balancer]
     L[Link viewers] --> LB
     LB --> API
-    subgraph API[API server x N, no state of its own]
+    subgraph API[API server x N, only open upload sessions in memory]
         direction TB
         US[Upload sessions<br/>offsets, resume, idempotent commit]
         Q[Quota: reserve / commit / release]
-        P[Permission check<br/>every request, every block]
-        N[Long-poll notifier<br/>coalesce 1 s + jitter]
+        P[Permission check<br/>every read and commit, every block]
+        N[Long-poll notifier<br/>coalesce 1 s + jitter in the load test]
     end
     API --> RING{{Namespace -> shard<br/>hash ring + directory}}
     RING --> M0[(m0 primary<br/>+ f1, f2 followers)]
@@ -592,9 +604,9 @@ are all in the code; the simulation in section 5 runs them together.
   backoff) and a directory flip (`metadata_sharding.json`).
 * **Rebalancing by load, not by count.** `planRebalance` moves the busiest
   namespaces from the hottest shard to the coldest while that lowers the
-  maximum. With Zipf-skewed users and one shared drive as busy as 600
-  users, the busiest shard goes from **2.54x** the mean to **1.73x**, and
-  there it stops: the hot shared drive now has a shard to itself, and a
+  maximum. With Zipf-skewed users and one shared drive as busy as about 950
+  average users, the busiest shard goes from **2.54x** the mean to
+  **1.73x**, and there it stops: the hot shared drive now has a shard to itself, and a
   namespace cannot be split.
 * **Hot namespaces (skew).** A 400-member shared folder where half of every
   member's uploads land is the hot key here. Moving it is not enough, so
@@ -604,8 +616,10 @@ are all in the code; the simulation in section 5 runs them together.
   and the namespace is moved off shards it shares with other busy ones.
   Section 5 measures each step.
 * **Blocks** are partitioned by hash: a block's 9 fragments go to 9 racks
-  chosen by rendezvous hashing of the hash, so placement needs no directory
-  and spreads evenly. API servers keep no state but open upload sessions,
+  chosen by rendezvous hashing of the hash, so placing a block needs no
+  coordinator and spreads evenly. The block index still records where each
+  fragment is, because repair moves fragments to other racks. API servers
+  keep no state but open upload sessions,
   which in production live in a small replicated store so any server can
   take the next part.
 
@@ -617,7 +631,7 @@ are all in the code; the simulation in section 5 runs them together.
 | File content | **Optimistic concurrency** on `baseVersion`; a stale save becomes a conflicted copy | Nothing is lost, and no lock blocks offline work | Last writer wins drops Bob's or Ana's edit (`consistency.json` lostUpdate, `namespace.test.js` "saveVersion") |
 | Journal reads (sync) | **Read-your-writes per device**: a follower is used only if it has the device's last write (`minSeq`), else the primary | Followers take most of the read load; a device must never "lose" its own upload | Reading any follower: the device does not see the file it just created (`metadata.test.js` "policy any", `drive-bugs.test.js` "follower_read_misses_the_clients_own_write_without_minSeq") |
 | Quota | **Atomic reserve** at upload start, commit or release later | Concurrent uploads must not overshoot | Check-then-charge lets two 60 B uploads into a 100 B quota (`quota-notify.test.js` "the naive check", `drive-bugs.test.js` "quota_checked_without_a_reservation...") |
-| Permissions | **Strong, on every request**: primary ACL, checked again at commit and on every block read | A revoke must take effect now | Checking only at upload start lets a revoked editor commit (`drive-bugs.test.js` "revoked_editor_can_still_commit..."); caching ACLs in signed URLs would serve blocks until they expire |
+| Permissions | **Strong, on every request that reads or changes a namespace**: primary ACL, checked again at commit and on every block read (sending a part checks only that the session is the caller's) | A revoke must take effect now | Checking only at upload start lets a revoked editor commit (`drive-bugs.test.js` "revoked_editor_can_still_commit..."); caching ACLs in signed URLs would serve blocks until they expire |
 | Notifications | **Best-effort hint**; the journal is the truth | Signals may be lost, coalesced or duplicated without harm | Pushing content in the signal instead would lose changes whenever a signal is lost |
 | Blocks | **Immutable, content-addressed**: any fragment set whose bytes match the hash is correct | No update ever happens in place, so replicas cannot diverge | (none: a mismatching fragment is detected by its checksum and rebuilt) |
 
@@ -638,7 +652,7 @@ as the head.
 | Part corrupted in transit | `drive_upload_parts_total{result="bad_hash"}` | SHA-256 of every part checked before storing; 400, client resends | `drive.test.js` "a part with the wrong size or hash" |
 | A rack (or disk) is lost | `blockstore_degraded_reads_total` | 6+3 decode from any 6 fragments; `repair()` rebuilds onto racks that hold none of the block | `durability.test.js` "survives a rack failure", load test (rack r3 lost at 10 s, about 1,250 fragments rebuilt) |
 | Bit rot | `blockstore_corrupt_fragments_total` | Checksum per fragment; reads skip bad ones; the scrub rebuilds them | `durability.test.js` "a corrupted fragment is detected" |
-| Metadata primary overloaded (hot shared folder) | `metadata_ops_total{node}` skew, 503s in `http_requests_total` | Load shedding (refuse at once rather than queue), retries with exponential backoff and full jitter, follower reads, coalescing, rebalancing | `simulation.test.js`, `load-test.test.js`, the table in section 5 |
+| Metadata primary overloaded (hot shared folder) | `metadata_ops_total{node}` skew, 503s in `http_requests_total` | Load shedding (refuse at once rather than queue; in the simulation, not in this HTTP server), retries with exponential backoff and full jitter, follower reads, coalescing, rebalancing | `simulation.test.js`, `load-test.test.js`, the table in section 5 |
 | Follower behind | `metadata_replication_lag_entries`, `metadata_primary_fallbacks_total` | `minSeq` routes the device's reads to the primary until a follower catches up | `metadata.test.js` "with minSeq the read falls back" |
 | Namespace being moved | 503 on its writes | Short freeze, directory flip; client retries | `metadata.test.js` "a namespace being moved refuses writes with 503" |
 | Device offline longer than the kept journal | 410 on `GET /drive/journal` | Client lists the namespace again (snapshot) and continues from its cursor | `drive-client.test.js` "a cursor expired by compaction", `namespace.test.js` |
@@ -701,8 +715,8 @@ retried with backoff and full jitter); a 20 ms round trip; 4 MiB block
 transfers at 40 Mbit/s, 3% of which drop part-way; follower lag of 30 ms.
 
 Workload: **2,000 users, 2 devices each, Zipf-skewed activity (s = 0.8), 100
-uploads/s for 20 s** (new files, edits that change about 3 blocks, copies
-that de-duplicate fully), 2% of uploads abandoned half-way, a **shared
+uploads/s for 20 s** (new files of about 3 blocks, edits that change one
+block, copies that de-duplicate fully), 2% of uploads abandoned half-way, a **shared
 folder with 400 members** that receives half of every member's uploads,
 **rack r3 lost at 10 s**. The arrivals are identical in every
 configuration; which file an edit targets depends on what that device has
@@ -814,9 +828,10 @@ cheaply when cursors expire.
 
 ## API
 
-Every request except `/health` carries `X-User-Id` (letters, digits, `_`,
-`-`), standing in for authentication: a real service derives the user from
-a verified token.
+Every request except `/health`, `/metrics` and reads through a link (`GET
+/drive/links/...`) carries `X-User-Id` (letters, digits, `_`, `-`), standing
+in for authentication: a real service derives the user from a verified
+token.
 
 | Method and path | Body | Answer |
 |---|---|---|
@@ -848,7 +863,7 @@ the id of every namespace's top folder, and a cursor is `<ns>:<seq>`.
 | `GET /drive/quota` | | `{limit, used, reserved, free}` |
 | `GET /drive/ns/:ns/snapshot` | | every live node and the cursor to continue from (first sync, or after 410) |
 | `GET /drive/journal?cursor=&limit=&minSeq=` | | `{entries, cursor, hasMore, servedBy}`; 410 if the cursor is older than the kept journal |
-| `GET /drive/notify?cursor=...&cursor=...&timeoutMs=` | | long poll: `{changed: [ns...], timedOut}` (at most 120 s; `X-Device-Id` for coalescing) |
+| `GET /drive/notify?cursor=...&cursor=...&timeoutMs=` | | long poll: `{changed: [ns...], timedOut}` (at most 120 s; `X-Device-Id` names the device when coalescing is on) |
 | `POST /drive/ns/:ns/folders` | `{parentId, name, onConflict}` | 201 the folder; 409 if the name is taken (or `"rename"`) |
 | `GET /drive/ns/:ns/nodes/:id` | | metadata, path and the caller's role |
 | `PATCH /drive/ns/:ns/nodes/:id` | `{parentId?, name?, ifRev?}` | move or rename (metadata only); 409 on a stale `ifRev` or a taken name |
@@ -869,7 +884,7 @@ the id of every namespace's top folder, and a cursor is `<ns>:<seq>`.
 | `POST /drive/uploads` | `{ns, parentId, name, onConflict}` or `{ns, fileId, baseVersion}`, plus `blocks: [{hash, size}]` | 201 the session: `uploadId`, parts with offsets, `missing`, `deduplicatedBytes`; 507 if over quota |
 | `GET /drive/uploads/:id` | | which parts arrived (resume from `missing`) |
 | `PUT /drive/uploads/:id/parts/:index` | raw bytes of one block | stored, or `stored: false` if it was already there; 400 on a wrong size or hash; 410 if expired |
-| `POST /drive/uploads/:id/commit` | | 201 created or saved, 200 unchanged, 409 conflicted copy; the same answer when retried |
+| `POST /drive/uploads/:id/commit` | | 201 created or saved, 200 unchanged, 409 with `conflictedCopy` when the base was old; the same answer when retried. 409 with only `{error}` if the name is taken and `onConflict` is `"fail"` (the default), 400 if parts are missing, 410 if expired |
 | `DELETE /drive/uploads/:id` | | abort (quota released) |
 
 Errors are JSON `{error}` with 400 (bad input), 401 (no identity), 403
@@ -959,7 +974,8 @@ make load-test          # simulation + real HTTP run (about 10 s)
   never held, stale saves, identical concurrent edits, 403 vs 404, revoked
   access to blocks, conflicted-copy names, repeated blocks, the client's
   base after a conflict, garbage collection of old versions, strict version
-  parsing, a viewer's simple upload storing nothing) and
+  parsing, a viewer's simple upload storing nothing, identical blocks of two
+  users stored once) and
   [drive-bugs.test.js](tests/regression/drive-bugs.test.js) those of the
   Drive layer (GC without a grace period, an orphan block uploaded again,
   a leaked quota reservation, a retried commit, de-duplication by hash

@@ -32,8 +32,8 @@ def architecture() -> Canvas:
            color=QUIET)
     c.text(400, 726, "uploaded or can already read (de-duplication must not leak other users' files).", 17, color=QUIET)
     md = box(c, 1400, 200, 1740, 320, "Metadata database", ["sharded SQL: files, versions,", "ACLs, block lists"], "gray")
-    ob = box(c, 1400, 520, 1740, 640, "Object storage", ["blocks by hash, replicated", "or erasure-coded"], "gray")
-    nt = box(c, 1400, 360, 1740, 480, "Change notifications", ["long poll / push: 'file f1", "has version 3'"], "gray")
+    ob = box(c, 1400, 520, 1740, 640, "Object storage", ["blocks by hash, replicated or", "erasure-coded (durability.js)"], "gray")
+    nt = box(c, 1400, 360, 1740, 480, "Change notifications", ["Drive layer: notify.js, long poll:", "'namespace u.ana changed'"], "gray")
 
     c.arrow([(dc.x1, 230), (hd.x0, 230)], "1", at=(335, 212))
     c.arrow([(dc.x1, 275), (hd.x0, 275)], "2", at=(335, 257))
@@ -47,9 +47,9 @@ def architecture() -> Canvas:
     c.arrow([(bs.x1, 580), (ob.x0, 580)], dash=True)
     c.arrow([(fs.x1, 340), (1365, 340), (1365, 420), (nt.x0, 420)], dash=True)
     c.arrow([(nt.x1, 420), (1772, 420), (1772, 840), (25, 840), (25, 270), (dc.x0, 270)], dash=True)
-    c.text_c(900, 840, "production: other devices learn about a new version and pull it", 17, color=QUIET, bg=WHITE)
+    c.text_c(900, 840, "Drive layer: other devices learn that something changed and pull it", 17, color=QUIET, bg=WHITE)
     legend(c, [("blue", "metadata / API"), ("amber", "chunking"), ("green", "block storage"),
-               ("gray", "client / production only"), ("arrow", "request"), ("dash", "production-only path")])
+               ("gray", "client / outside the core"), ("arrow", "request"), ("dash", "not in the core")])
     return c
 
 
@@ -88,8 +88,10 @@ def algorithms() -> Canvas:
             changed = {next(i for i, e in enumerate(ends) if e > 100)}
         c.text(40, y + 8, label, 18, bold=True)
         _strip(c, x0, y, width, lengths, size, changed)
-        c.text(x0, y + 50, f"{res['newBlocks']} of {res['blocksAfter']} blocks are new after the edit: "
-                           f"{res['uploadBytes']:,} bytes to upload", 17,
+        note = (f"{res['newBlocks']} of {res['blocksAfter']} blocks are new after the edit"
+                if res["blocksBefore"] == res["blocksAfter"] else
+                f"{res['blocksBefore']} blocks become {res['blocksAfter']} after the edit, {res['newBlocks']} of them new")
+        c.text(x0, y + 50, f"{note}: {res['uploadBytes']:,} bytes to upload", 17,
                color=PAL["red"][0] if res["newBlocks"] > 1 else PAL["green"][0], bold=True)
         y += 120
     stats = ck["cdcBlockStats"]
@@ -151,7 +153,7 @@ def algorithms() -> Canvas:
                       f"The first block is", 16, bold=True)
     c.text(40, y + 28, f"referenced {dd['refsOfFirstBlock']} times. Bob's upload still crosses the network: the "
                        "server never tells", 16, color=QUIET)
-    c.text(40, y + 50, "one user which blocks another user has.", 16, color=QUIET)
+    c.text(40, y + 50, "one user, from a hash alone, which blocks another user has.", 16, color=QUIET)
 
     # 5. Conflict ---------------------------------------------------------------------------
     cf = golden(PATTERN, "conflicts.json")

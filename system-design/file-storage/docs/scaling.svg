@@ -4,30 +4,30 @@
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">File storage at Drive scale: namespaces, blocks, sync and the load test</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Drive layer of file-storage/ (buildDrive). Numbers come from tests/regression/golden/*.json.</text>
 <rect x="20" y="130" width="1760" height="742" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">1. Request paths: stateless API servers, metadata sharded by namespace, blocks erasure-coded across racks</text>
+<text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">1. Request paths: API servers, metadata sharded by namespace, blocks erasure-coded across racks</text>
 <rect x="45" y="200" width="200" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="236" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Devices</text>
 <text x="145" y="262" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">laptop, phone:</text>
 <text x="145" y="288" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">chunk + SHA-256</text>
 <rect x="45" y="380" width="200" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="419" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Load balancer</text>
-<text x="145" y="445" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">any server</text>
+<text x="145" y="445" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">spreads requests</text>
 <rect x="45" y="540" width="200" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="579" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Link viewers</text>
 <text x="145" y="605" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">no account</text>
 <rect x="330" y="180" width="730" height="562" rx="16" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
-<text x="347" y="207" font-size="18" fill="#4b5563" font-weight="bold" xml:space="preserve">API server (one of N, no state of its own)</text>
+<text x="347" y="207" font-size="18" fill="#4b5563" font-weight="bold" xml:space="preserve">API server (one of N, only open upload sessions in memory)</text>
 <rect x="350" y="225" width="210" height="295" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="455" y="300.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Permission check</text>
-<text x="455" y="326.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">on every request,</text>
-<text x="455" y="352.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">on every block read,</text>
+<text x="455" y="326.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each read or change,</text>
+<text x="455" y="352.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each block read,</text>
 <text x="455" y="378.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">and again at commit</text>
 <text x="455" y="404.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
 <text x="455" y="430.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">roles come from the</text>
 <text x="455" y="456.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">metadata primary</text>
 <rect x="670" y="280" width="360" height="70" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="850" y="308.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Long-poll notifier</text>
-<text x="850" y="334.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">coalesce 1 s + jitter</text>
+<text x="850" y="334.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">coalesce 1 s + jitter (load test)</text>
 <rect x="670" y="415" width="360" height="105" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="850" y="448" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Upload sessions</text>
 <text x="850" y="474" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">parts by offset, resume,</text>

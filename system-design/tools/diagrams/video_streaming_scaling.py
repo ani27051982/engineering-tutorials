@@ -57,13 +57,13 @@ def scaling() -> Canvas:
     cr = box(c, 40, 200, 210, 300, "Creator", ["one big file"], "gray")
     up = box(c, 250, 180, 560, 330, "Resumable upload", ["PATCH at Upload-Offset", "409 gives the real offset",
                                                          "a retried chunk is a no-op"], "blue", title_size=20, line_size=16)
-    fp = box(c, 250, 400, 560, 500, "Fingerprint check", ["SHA-256 of the file;", "taken-down content: blocked"],
+    fp = box(c, 250, 400, 560, 500, "Fingerprint check", ["SHA-256 of the file;", "content on the block list: refused"],
              "red", title_size=20, line_size=16)
 
     c.rect(600, 170, 1430, 592, 16, WHITE, PAL["amber"][0], 1.6)
     c.text(617, 180, "Transcode DAG on a leased worker pool (dag.js)", 18, bold=True, color=PAL["amber"][0])
     c.rect(612, 208, 1420, 440, 12, ZONE_FILL, PAL["amber"][0], 1.4)
-    sp = box(c, 624, 246, 732, 332, "split", [f"{dag['plan']['chunks']} x 30 s"], "amber", title_size=19, line_size=16)
+    sp = box(c, 624, 246, 732, 332, "split", [f"{dag['plan']['chunks']} chunks,", "30 s max"], "amber", title_size=19, line_size=16)
     md = box(c, 1276, 246, 1408, 332, "metadata", ["then ready"], "green", title_size=19, line_size=16)
     th = box(c, 820, 380, 1050, 428, "thumbnail", [], "amber", title_size=18)
     rows_y = [237, 289, 341]
@@ -93,7 +93,8 @@ def scaling() -> Canvas:
 
     ps = box(c, 1470, 180, 1760, 330, "Publish states", ["uploaded, processing,", "ready, failed, blocked;",
                                                           "idempotent step ids"], "purple", title_size=20, line_size=16)
-    st = box(c, 1470, 380, 1760, 580, "Object storage", ["segments of every rung;", f"{cap['ladderGbPerHour']:g} GB per hour",
+    st = box(c, 1470, 380, 1760, 580, "Object storage", ["every rung + source, x1.5;",
+                                                         f"{cap['storedGbPerHourWithSourceAndCoding']:g} GB per hour",
                                                          f"{cap['storagePBPerDay']:g} PB a day at scale"],
              "green", title_size=20, line_size=16)
 

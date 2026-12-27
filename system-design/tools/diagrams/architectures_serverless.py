@@ -1,7 +1,8 @@
 """Diagrams of system-design/architectures/serverless (Node.js): architecture, algorithms, scaling.
 
-Every number drawn is read from
-architectures/serverless/tests/regression/golden/*.json, so the images show
+Every measured number drawn is read from
+architectures/serverless/tests/regression/golden/*.json (the running app's
+settings, such as 4 partitions, are written here), so the images show
 what the lesson code produced: cold and warm starts on a timeline,
 throttling by the account limit, reserved concurrency, the retry schedule of
 an async event, the double-charge matrix, database connections with and
@@ -61,13 +62,14 @@ def architecture() -> Canvas:
                "gray", **small)
     ops = box(c, 35, 350, 275, 505, "On call", ["GET /metrics, /health", "GET /logs/{requestId}", "PUT .../concurrency",
                                                 "PUT .../fault"], "gray", **small)
-    shop = box(c, 35, 600, 275, 780, "Shop app", ["GET /api/products/{id}", "POST /api/orders", "POST /api/checkout"],
+    shop = box(c, 35, 600, 275, 780, "Shop app", ["GET /api/products/{id}", "POST /api/orders", "POST /api/checkout",
+                                                "POST /api/reports (async)"],
                "gray", **small)
 
     zone(c, 350, 130, 640, 858, "HTTP front door", "amber")
     api = box(c, 365, 180, 625, 330, "Platform API", ["async invoke: 202 at once,", "runs later; metrics, logs,",
                                                       "concurrency, faults"], "amber", **small)
-    ans = box(c, 365, 376, 625, 512, "Every answer", ["X-Request-Id", "X-Cold-Start", "X-Init-Duration-Ms",
+    ans = box(c, 365, 376, 625, 512, "Invocation's answer", ["X-Request-Id; if it ran:", "X-Cold-Start", "X-Init-Duration-Ms",
                                                       "X-Billed-Duration-Ms"], "amber", **small)
     gw = box(c, 365, 552, 625, 838, "API gateway", ["route to a function", "sync: wait for it", "ok -> its statusCode",
                                                     "throttled -> 429,", "Retry-After: 1", "timeout -> 504",
@@ -91,8 +93,8 @@ def architecture() -> Canvas:
                                                            "then the handler"], "blue", **small)
     pool = box(c, 1014, 346, 1238, 486, "2b. Warm start", ["reuse an idle instance", "(most recent first);",
                                                            "module state kept"], "blue", **small)
-    reap = box(c, 1014, 536, 1238, 676, "3. Idle reaper", ["no call for 5 min:", "scale to zero; billed:",
-                                                           "init + handler,", "whole ms x GB"], "blue", **small)
+    reap = box(c, 1014, 536, 1238, 676, "3. Idle reaper", ["no call for 60 s (5 min in", "the simulation): scale to",
+                                                           "zero; billed: init +", "handler, whole ms x GB"], "blue", **small)
     kill = box(c, 1014, 702, 1238, 842, "4. Limits", ["timeout or memory", "over the limit (OOM):", "the instance dies;",
                                                       "CPU grows with memory"], "red", **small)
 
@@ -107,7 +109,7 @@ def architecture() -> Canvas:
     zone(c, 20, 920, 1100, 1144, "Workflow and queue: they invoke functions too", "purple")
     wf = box(c, 35, 965, 625, 1129, "Checkout workflow",
              ["Validate -> Reserve (map, at most 10 at once) -> Charge -> Notify;",
-              "a failure releases what was reserved; retries per state;", "billed per state transition"],
+              "a failed Reserve or Charge releases the stock; retries per state;", "billed per state transition"],
              "purple", **small)
     q = box(c, 720, 965, 1085, 1129, "Payments queue", ["4 partitions, poller", "batch 10, concurrency 10", "visibility 30 s",
                                                         "partial batch failures", "5 receives -> DLQ"],
@@ -115,7 +117,7 @@ def architecture() -> Canvas:
     zone(c, 1150, 920, 1780, 1144, "State", "green")
     once = box(c, 1165, 965, 1448, 1129, "Charging once", ["a delivery claims the order", "(conditional write, lease),", "the card call carries an",
                                                            "idempotency key, the result", "is stored for 24 h"], "green", **small)
-    db = box(c, 1467, 965, 1765, 1129, "Database behind a proxy", ["100 connections allowed;", "the proxy holds 20 and lends",
+    db = box(c, 1467, 965, 1765, 1129, "Database behind a proxy", ["100 connections allowed;", "the proxy opens up to 20, lends",
                                                                    "one per invocation; a pool per", "instance would need 10 each"], "green", **small)
 
     # Requests.
@@ -136,6 +138,7 @@ def architecture() -> Canvas:
 
     # Asynchronous events, messages and workflow steps.
     c.arrow([(api.x1, 255), (inv.x0, 255)], color=purple)
+    c.arrow([(gw.x1, 564), (670, 564), (670, 300), (inv.x0, 300)], color=purple)
     c.arrow([(inv.cx, inv.y1), (inv.cx, lim.y0)], color=purple)
     c.arrow([(590, gw.y1), (590, wf.y0)], color=purple)
     c.text(578, 878, "POST /api/checkout", 17, color=QUIET, anchor="r")
@@ -298,7 +301,7 @@ def _workflow_panel(c: Canvas) -> None:
         c.text(1230, y, label, 13, bold=True)
         _bar(c, 1230, y + 22, r["durationMs"] / 2.5, 16, "blue" if r["transitions"] else "amber")
         c.text(1230 + r["durationMs"] / 2.5 + 10, y + 22, f"{r['durationMs']:g} ms", 13, color=QUIET)
-        c.text(1230, y + 44, f"${r['usdPerMillion']['total']:g} per M checkouts ({r['usdPerMillion']['transitions']:g} "
+        c.text(1230, y + 44, f"${r['usdPerMillion']['total']:g} per M checkouts (${r['usdPerMillion']['transitions']:g} of it "
                              f"transitions, {r['waitingGbSeconds']:g} GB-s waiting)", 12, color=QUIET)
         y += 76
     f = o["failure"]
@@ -408,7 +411,16 @@ def _breakeven_panel(c: Canvas) -> None:
     for v in (1, 10, 100, 1000):
         c.text(x0 - 8, Y(v) - 8, f"${v:,}", 12, anchor="r", color=QUIET)
     c.line([(X(r["rps"]), Y(r["serverless"])) for r in rows], PAL["amber"][0], 3)
-    c.line([(X(r["rps"]), Y(r["fleet"])) for r in rows], PAL["teal"][0], 3)
+    # The fleet's cost is a staircase (src/cost.js): one step up per container, so the lines cross at the break-even.
+    f, pr = cost["profiles"]["fleet"], cost["prices"]
+    per = f["vcpu"] * 1000 * f["targetUtil"] / f["cpuMs"] / f["peakFactor"]
+    month = (f["vcpu"] * pr["containerVcpuHour"] + f["memoryGb"] * pr["containerGbHour"]) * 730
+    stair, n = [(rows[0]["rps"], rows[0]["fleet"])], f["minContainers"]
+    while n * per < rows[-1]["rps"] - 1e-6:
+        stair += [(n * per, k * month + pr["loadBalancerMonthly"]) for k in (n, n + 1)]
+        n += 1
+    stair.append((rows[-1]["rps"], rows[-1]["fleet"]))
+    c.line([(X(v), Y(usd)) for v, usd in stair], PAL["teal"][0], 3)
     be = cost["breakEvenRps"]["api"]
     bx = X(be)
     c.line([(bx, y0), (bx, y1)], PAL["red"][0], 1.5, dash=True)
