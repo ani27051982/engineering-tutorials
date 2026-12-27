@@ -1007,6 +1007,7 @@ time), and the real load run checks counts, not speed.
 
 ## Further reading
 
+* Next lesson here: [Tenant placement](../tenant-placement/README.md), placing customers of very different sizes instead of key ranges that look alike.
 * Next lesson here: [Cell-based architecture](../cell-based-architecture/README.md), moves a customer between two whole products behind a router, with a journal and one point of no return.
 * Martin Kleppmann, *Designing Data-Intensive Applications* (2017),
   chapter 6, "Partitioning", and chapter 8 on leases and fencing tokens.

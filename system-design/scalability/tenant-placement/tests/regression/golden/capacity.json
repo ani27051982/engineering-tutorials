@@ -1,0 +1,65 @@
+{
+ "assumed": {
+  "requestsPerCustomerAndDay": 22464,
+  "gatewayRequestsPerSecond": 2000,
+  "peakFactor": 2.5,
+  "tables": 20,
+  "poolPerGateway": 10,
+  "moveGbPerCustomerAndDay": 0.134,
+  "copyMbPerSecond": 200
+ },
+ "mapBytesPerCustomer": 107,
+ "plans": [
+  {
+   "factor": 1,
+   "customers": 1000,
+   "peakRequestsPerSecond": 650,
+   "gateways": 2,
+   "sharedServers": 14,
+   "ownServers": 2,
+   "monthly": 5920,
+   "oneEachMonthly": 130640,
+   "mapMb": 0.11,
+   "mapMbitPerSecond": 0.2,
+   "movedGbPerDay": 134,
+   "copyHoursPerDay": 0.2,
+   "connectionsPerServer": 20,
+   "tablesPerServerWithSchemas": 1429,
+   "tablesInAllWithSchemas": 20000
+  },
+  {
+   "factor": 10,
+   "customers": 10000,
+   "peakRequestsPerSecond": 6500,
+   "gateways": 4,
+   "sharedServers": 140,
+   "ownServers": 20,
+   "monthly": 59200,
+   "oneEachMonthly": 1306400,
+   "mapMb": 1.07,
+   "mapMbitPerSecond": 3.4,
+   "movedGbPerDay": 1340,
+   "copyHoursPerDay": 1.9,
+   "connectionsPerServer": 40,
+   "tablesPerServerWithSchemas": 1429,
+   "tablesInAllWithSchemas": 200000
+  },
+  {
+   "factor": 100,
+   "customers": 100000,
+   "peakRequestsPerSecond": 65000,
+   "gateways": 33,
+   "sharedServers": 1400,
+   "ownServers": 200,
+   "monthly": 592000,
+   "oneEachMonthly": 13064000,
+   "mapMb": 10.75,
+   "mapMbitPerSecond": 283.7,
+   "movedGbPerDay": 13400,
+   "copyHoursPerDay": 18.6,
+   "connectionsPerServer": 330,
+   "tablesPerServerWithSchemas": 1429,
+   "tablesInAllWithSchemas": 2000000
+  }
+ ]
+}

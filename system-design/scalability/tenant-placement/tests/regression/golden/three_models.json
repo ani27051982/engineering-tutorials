@@ -1,0 +1,144 @@
+{
+ "customers": 1000,
+ "top": [
+  {
+   "id": "t1",
+   "sharePct": 58.2
+  },
+  {
+   "id": "t2",
+   "sharePct": 46.9
+  },
+  {
+   "id": "t3",
+   "sharePct": 27.2
+  }
+ ],
+ "topTenOfWorkPct": 23.1,
+ "prices": {
+  "S": 90,
+  "M": 170,
+  "L": 330,
+  "XL": 650
+ },
+ "models": [
+  {
+   "name": "all shared",
+   "servers": 15,
+   "shared": 15,
+   "own": 0,
+   "monthly": 5550,
+   "perTenant": 5.55,
+   "usePct": 21.7,
+   "hitWorst": 186,
+   "hitMean": 66.7,
+   "largest": 283.16,
+   "smallest": 2.79
+  },
+  {
+   "name": "one server each",
+   "servers": 1000,
+   "shared": 0,
+   "own": 1000,
+   "monthly": 130640,
+   "perTenant": 130.64,
+   "usePct": 1.3,
+   "hitWorst": 1,
+   "hitMean": 1,
+   "largest": 370,
+   "smallest": 130
+  },
+  {
+   "name": "mixed",
+   "servers": 16,
+   "shared": 14,
+   "own": 2,
+   "monthly": 5920,
+   "perTenant": 5.92,
+   "usePct": 20.3,
+   "hitWorst": 186,
+   "hitMean": 62.5,
+   "largest": 370,
+   "smallest": 1.92
+  }
+ ],
+ "line": [
+  {
+   "linePct": 1,
+   "own": 278,
+   "shared": 5,
+   "monthly": 38630,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 2,
+   "own": 170,
+   "shared": 7,
+   "monthly": 25330,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 5,
+   "own": 59,
+   "shared": 10,
+   "monthly": 12010,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 10,
+   "own": 9,
+   "shared": 12,
+   "monthly": 6250,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 15,
+   "own": 5,
+   "shared": 13,
+   "monthly": 6100,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 20,
+   "own": 4,
+   "shared": 13,
+   "monthly": 5970,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 25,
+   "own": 3,
+   "shared": 13,
+   "monthly": 5760,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 30,
+   "own": 2,
+   "shared": 14,
+   "monthly": 5920,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 40,
+   "own": 2,
+   "shared": 14,
+   "monthly": 5920,
+   "oneDoublingAway": 0
+  },
+  {
+   "linePct": 50,
+   "own": 1,
+   "shared": 14,
+   "monthly": 5550,
+   "oneDoublingAway": 3
+  },
+  {
+   "linePct": 60,
+   "own": 0,
+   "shared": 15,
+   "monthly": 5550,
+   "oneDoublingAway": 6
+  }
+ ]
+}

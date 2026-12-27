@@ -1,0 +1,494 @@
+{
+ "customers": 1000,
+ "lowerBound": 15,
+ "rules": [
+  {
+   "rule": "first fit",
+   "as they came": 15,
+   "sorted by size": 19
+  },
+  {
+   "rule": "best fit",
+   "as they came": 15,
+   "sorted by size": 19
+  },
+  {
+   "rule": "first fit, big ones first",
+   "as they came": 19,
+   "sorted by size": 19
+  },
+  {
+   "rule": "match the free room",
+   "as they came": 15,
+   "sorted by size": 15
+  }
+ ],
+ "small": {
+  "customers": 12,
+  "shown": {
+   "lowerBound": 4,
+   "optimum": 5,
+   "waysTried": 311,
+   "rules": [
+    {
+     "rule": "first fit",
+     "servers": 6
+    },
+    {
+     "rule": "best fit",
+     "servers": 6
+    },
+    {
+     "rule": "first fit, big ones first",
+     "servers": 6
+    },
+    {
+     "rule": "match the free room",
+     "servers": 5
+    }
+   ]
+  },
+  "cases": 100,
+  "optimumInAll": 421,
+  "rules": [
+   {
+    "rule": "first fit",
+    "foundTheOptimum": 57,
+    "serversInAll": 464
+   },
+   {
+    "rule": "best fit",
+    "foundTheOptimum": 55,
+    "serversInAll": 466
+   },
+   {
+    "rule": "first fit, big ones first",
+    "foundTheOptimum": 11,
+    "serversInAll": 533
+   },
+   {
+    "rule": "match the free room",
+    "foundTheOptimum": 73,
+    "serversInAll": 448
+   }
+  ]
+ },
+ "onlyCpu": {
+  "servers": 15,
+  "over100PctInAnother": 3,
+  "worst": {
+   "cpu": 70,
+   "memory": 61,
+   "disk": 36,
+   "connections": 174
+  }
+ },
+ "fullOnConnections": {
+  "customers": 4,
+  "cpu": 3,
+  "memory": 6,
+  "disk": 2,
+  "connections": 70
+ },
+ "servers": {
+  "match the free room": [
+   {
+    "cpu": 70,
+    "memory": 32,
+    "disk": 20,
+    "connections": 18
+   },
+   {
+    "cpu": 70,
+    "memory": 24,
+    "disk": 19,
+    "connections": 19
+   },
+   {
+    "cpu": 70,
+    "memory": 29,
+    "disk": 17,
+    "connections": 24
+   },
+   {
+    "cpu": 70,
+    "memory": 22,
+    "disk": 16,
+    "connections": 56
+   },
+   {
+    "cpu": 70,
+    "memory": 23,
+    "disk": 23,
+    "connections": 66
+   },
+   {
+    "cpu": 70,
+    "memory": 28,
+    "disk": 23,
+    "connections": 63
+   },
+   {
+    "cpu": 70,
+    "memory": 30,
+    "disk": 26,
+    "connections": 63
+   },
+   {
+    "cpu": 70,
+    "memory": 29,
+    "disk": 24,
+    "connections": 67
+   },
+   {
+    "cpu": 70,
+    "memory": 32,
+    "disk": 26,
+    "connections": 66
+   },
+   {
+    "cpu": 70,
+    "memory": 35,
+    "disk": 24,
+    "connections": 69
+   },
+   {
+    "cpu": 70,
+    "memory": 40,
+    "disk": 27,
+    "connections": 51
+   },
+   {
+    "cpu": 70,
+    "memory": 45,
+    "disk": 29,
+    "connections": 46
+   },
+   {
+    "cpu": 70,
+    "memory": 51,
+    "disk": 31,
+    "connections": 60
+   },
+   {
+    "cpu": 67,
+    "memory": 54,
+    "disk": 27,
+    "connections": 70
+   },
+   {
+    "cpu": 33,
+    "memory": 34,
+    "disk": 15,
+    "connections": 50
+   }
+  ],
+  "first fit, big ones first": [
+   {
+    "cpu": 70,
+    "memory": 29,
+    "disk": 18,
+    "connections": 12
+   },
+   {
+    "cpu": 70,
+    "memory": 24,
+    "disk": 18,
+    "connections": 7
+   },
+   {
+    "cpu": 70,
+    "memory": 29,
+    "disk": 15,
+    "connections": 7
+   },
+   {
+    "cpu": 70,
+    "memory": 21,
+    "disk": 20,
+    "connections": 7
+   },
+   {
+    "cpu": 70,
+    "memory": 23,
+    "disk": 16,
+    "connections": 13
+   },
+   {
+    "cpu": 70,
+    "memory": 24,
+    "disk": 20,
+    "connections": 25
+   },
+   {
+    "cpu": 70,
+    "memory": 25,
+    "disk": 22,
+    "connections": 16
+   },
+   {
+    "cpu": 70,
+    "memory": 29,
+    "disk": 25,
+    "connections": 19
+   },
+   {
+    "cpu": 70,
+    "memory": 33,
+    "disk": 24,
+    "connections": 37
+   },
+   {
+    "cpu": 70,
+    "memory": 35,
+    "disk": 24,
+    "connections": 69
+   },
+   {
+    "cpu": 67,
+    "memory": 37,
+    "disk": 23,
+    "connections": 70
+   },
+   {
+    "cpu": 65,
+    "memory": 41,
+    "disk": 27,
+    "connections": 70
+   },
+   {
+    "cpu": 39,
+    "memory": 27,
+    "disk": 17,
+    "connections": 70
+   },
+   {
+    "cpu": 26,
+    "memory": 19,
+    "disk": 12,
+    "connections": 70
+   },
+   {
+    "cpu": 37,
+    "memory": 30,
+    "disk": 20,
+    "connections": 70
+   },
+   {
+    "cpu": 27,
+    "memory": 25,
+    "disk": 15,
+    "connections": 70
+   },
+   {
+    "cpu": 24,
+    "memory": 25,
+    "disk": 13,
+    "connections": 70
+   },
+   {
+    "cpu": 22,
+    "memory": 28,
+    "disk": 16,
+    "connections": 70
+   },
+   {
+    "cpu": 2,
+    "memory": 5,
+    "disk": 3,
+    "connections": 15
+   }
+  ]
+ },
+ "picture": [
+  [
+   58.2,
+   11.5,
+   0.3,
+   0.1
+  ],
+  [
+   46.9,
+   21.6,
+   1,
+   0.4
+  ],
+  [
+   27.2,
+   17.3,
+   12.8,
+   7,
+   4.2,
+   1.2,
+   0.2
+  ],
+  [
+   11.7,
+   11.4,
+   9.4,
+   8.4,
+   6.6,
+   6.1,
+   5.6,
+   3.8,
+   3.1,
+   1,
+   0.9,
+   0.8
+  ],
+  [
+   9.5,
+   7,
+   6.8,
+   6.2,
+   6,
+   5.8,
+   5.5,
+   4.4,
+   4.3,
+   4,
+   4,
+   1.2
+  ],
+  [
+   5.8,
+   5.7,
+   5.2,
+   5,
+   4.8,
+   4.7,
+   4.1,
+   3.8,
+   3.8,
+   3.6,
+   3,
+   2.9
+  ],
+  [
+   4.7,
+   3.6,
+   3.4,
+   3.4,
+   3.3,
+   3.2,
+   3,
+   2.7,
+   2.6,
+   2.5,
+   2.5,
+   2.3
+  ],
+  [
+   3.3,
+   3.1,
+   3,
+   2.6,
+   2.6,
+   2.5,
+   2.5,
+   2.4,
+   2.3,
+   2.3,
+   2.3,
+   2.2
+  ],
+  [
+   2.6,
+   2.5,
+   2.2,
+   2.2,
+   2.1,
+   1.9,
+   1.8,
+   1.6,
+   1.6,
+   1.6,
+   1.6,
+   1.6
+  ],
+  [
+   1.8,
+   1.7,
+   1.7,
+   1.6,
+   1.6,
+   1.6,
+   1.5,
+   1.5,
+   1.5,
+   1.4,
+   1.4,
+   1.4
+  ],
+  [
+   1.5,
+   1.4,
+   1.3,
+   1.2,
+   1.2,
+   1.2,
+   1.2,
+   1.1,
+   1.1,
+   1.1,
+   1.1,
+   1.1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9
+  ],
+  [
+   0.8,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.6,
+   0.6,
+   0.6,
+   0.6
+  ],
+  [
+   0.7,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ],
+  [
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4,
+   0.4
+  ]
+ ]
+}

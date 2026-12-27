@@ -1,0 +1,99 @@
+{
+ "customers": 998,
+ "limitPct": 90,
+ "ways": [
+  {
+   "way": "no copies",
+   "servers": 11,
+   "monthly": 4070,
+   "bookedPct": 85,
+   "homeless": 117,
+   "fullestSurvivorPct": 90,
+   "squeezedPct": 90
+  },
+  {
+   "way": "one partner per server",
+   "servers": 22,
+   "monthly": 8140,
+   "bookedPct": 43,
+   "homeless": 0,
+   "fullestSurvivorPct": 88,
+   "squeezedPct": 43
+  },
+  {
+   "way": "spread over all servers",
+   "servers": 13,
+   "monthly": 4810,
+   "bookedPct": 71,
+   "homeless": 0,
+   "fullestSurvivorPct": 90,
+   "squeezedPct": 75
+  }
+ ],
+ "own": {
+  "mixed": {
+   "own": 2,
+   "monthly": 740,
+   "twins": {
+    "servers": 2,
+    "monthly": 740
+   },
+   "pool": {
+    "servers": 2,
+    "size": "L",
+    "monthly": 740
+   }
+  },
+  "oneEach": {
+   "own": 1000,
+   "monthly": 130640,
+   "twins": {
+    "servers": 1000,
+    "monthly": 130640
+   },
+   "pool": {
+    "servers": 2,
+    "size": "L",
+    "monthly": 740
+   }
+  }
+ },
+ "filledPct": 70,
+ "after": [
+  {
+   "servers": 2,
+   "loadPct": 140,
+   "failedPct": 77.9,
+   "p50": 2000,
+   "p99": 2000
+  },
+  {
+   "servers": 3,
+   "loadPct": 105,
+   "failedPct": 69.7,
+   "p50": 2000,
+   "p99": 2000
+  },
+  {
+   "servers": 4,
+   "loadPct": 93,
+   "failedPct": 0.1,
+   "p50": 151,
+   "p99": 1126
+  },
+  {
+   "servers": 6,
+   "loadPct": 84,
+   "failedPct": 0,
+   "p50": 107,
+   "p99": 455
+  },
+  {
+   "servers": 11,
+   "loadPct": 77,
+   "failedPct": 0,
+   "p50": 97,
+   "p99": 371
+  }
+ ]
+}

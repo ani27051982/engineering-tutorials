@@ -885,6 +885,7 @@ the databases afterwards, and shares no logic with the code. A property test can
 
 ## Further reading
 
+* Next lesson here: [Tenant placement](../tenant-placement/README.md), who lives on which server inside a cell: sizes in four resources, a planner that comes to an end, and room for a dead server.
 * Next lesson here: [Control plane and data plane](../control-plane-data-plane/README.md), how a file like the cell map is written, checked and kept, down to a cold start without its store.
 * AWS Well-Architected, *Reducing the scope of impact with cell-based architecture*, also on [the
   why](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/why-to-use-a-cell-based-architecture.html),

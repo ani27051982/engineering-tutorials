@@ -1,0 +1,254 @@
+{
+ "scene": {
+  "seconds": 60,
+  "growsAt": 9,
+  "factor": 4,
+  "growing": [
+   5,
+   8,
+   11,
+   14,
+   21,
+   33
+  ],
+  "large": 10,
+  "medium": 100,
+  "customers": 1000
+ },
+ "runs": [
+  {
+   "name": "all shared",
+   "planner": false,
+   "serversAtStart": 15,
+   "serversAtEnd": 15,
+   "monthly": 5550,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 85,
+    "p95": 239,
+    "p99": 334
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 88,
+    "p95": 250,
+    "p99": 356
+   },
+   "busiestPct": 83,
+   "overloadedServerHours": 0,
+   "moves": 0,
+   "gbMoved": 0
+  },
+  {
+   "name": "all shared",
+   "planner": true,
+   "serversAtStart": 15,
+   "serversAtEnd": 18,
+   "monthly": 6660,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 85,
+    "p95": 238,
+    "p99": 334
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 88,
+    "p95": 248,
+    "p99": 350
+   },
+   "busiestPct": 78,
+   "overloadedServerHours": 0,
+   "moves": 6,
+   "gbMoved": 91
+  },
+  {
+   "name": "one server each",
+   "planner": false,
+   "serversAtStart": 1000,
+   "serversAtEnd": 1000,
+   "monthly": 130640,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 410,
+    "refusedPct": 0.3,
+    "failedPct": 1,
+    "p50": 96,
+    "p95": 429,
+    "p99": 1872
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 11797,
+    "refusedPct": 10.1,
+    "failedPct": 18.4,
+    "p50": 111,
+    "p95": 2000,
+    "p99": 2000
+   },
+   "busiestPct": 233,
+   "overloadedServerHours": 20,
+   "moves": 0,
+   "gbMoved": 0
+  },
+  {
+   "name": "one server each",
+   "planner": true,
+   "serversAtStart": 1000,
+   "serversAtEnd": 1000,
+   "monthly": 131120,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 89,
+    "p95": 258,
+    "p99": 386
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 803,
+    "refusedPct": 0.7,
+    "failedPct": 1.6,
+    "p50": 89,
+    "p95": 278,
+    "p99": 1963
+   },
+   "busiestPct": 153,
+   "overloadedServerHours": 2,
+   "moves": 4,
+   "gbMoved": 81
+  },
+  {
+   "name": "mixed",
+   "planner": false,
+   "serversAtStart": 16,
+   "serversAtEnd": 16,
+   "monthly": 5920,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 85,
+    "p95": 240,
+    "p99": 335
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 88,
+    "p95": 252,
+    "p99": 366
+   },
+   "busiestPct": 87,
+   "overloadedServerHours": 0,
+   "moves": 0,
+   "gbMoved": 0
+  },
+  {
+   "name": "mixed",
+   "planner": true,
+   "serversAtStart": 16,
+   "serversAtEnd": 20,
+   "monthly": 6920,
+   "requests": 432524,
+   "small": {
+    "sent": 181232,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 84,
+    "p95": 238,
+    "p99": 332
+   },
+   "medium": {
+    "sent": 134546,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 85,
+    "p95": 239,
+    "p99": 333
+   },
+   "large": {
+    "sent": 116746,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 86,
+    "p95": 242,
+    "p99": 338
+   },
+   "busiestPct": 71,
+   "overloadedServerHours": 0,
+   "moves": 7,
+   "gbMoved": 134
+  }
+ ]
+}

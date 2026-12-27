@@ -1,0 +1,247 @@
+{
+ "when": [
+  {
+   "rule": "act above 70%, fill up to 70%",
+   "opened": 14,
+   "closed": 14,
+   "moves": 90,
+   "gb": 360,
+   "oneCustomerAtMost": 5
+  },
+  {
+   "rule": "act above 85%, fill up to 70%",
+   "opened": 1,
+   "closed": 1,
+   "moves": 6,
+   "gb": 24,
+   "oneCustomerAtMost": 2
+  },
+  {
+   "rule": "the same, but only after two rounds in a row, and then a day of rest",
+   "opened": 0,
+   "closed": 0,
+   "moves": 0,
+   "gb": 0,
+   "oneCustomerAtMost": 0
+  }
+ ],
+ "whom": [
+  {
+   "bigGb": 10,
+   "options": [
+    {
+     "who": "the big one",
+     "moves": 1,
+     "gb": 10,
+     "cost": 15
+    },
+    {
+     "who": "four small ones",
+     "moves": 4,
+     "gb": 12,
+     "cost": 32
+    }
+   ],
+   "planner": [
+    "big to s2",
+    "another to new-1",
+    "other to new-2"
+   ]
+  },
+  {
+   "bigGb": 60,
+   "options": [
+    {
+     "who": "the big one",
+     "moves": 1,
+     "gb": 60,
+     "cost": 65
+    },
+    {
+     "who": "four small ones",
+     "moves": 4,
+     "gb": 12,
+     "cost": 32
+    }
+   ],
+   "planner": [
+    "small-1 to s2",
+    "small-10 to s2",
+    "small-11 to s2",
+    "small-12 to s2",
+    "another to new-1",
+    "other to new-2"
+   ]
+  }
+ ],
+ "move": {
+  "rows": 5000,
+  "steps": [
+   {
+    "ms": 0,
+    "step": "claim",
+    "what": "the move is in the journal",
+    "map": "s1",
+    "rowsOld": 5228,
+    "rowsNew": 0,
+    "accepts": "s1",
+    "acknowledged": 0
+   },
+   {
+    "ms": 2,
+    "step": "stage",
+    "what": "1. copy: room is made",
+    "map": "s1",
+    "rowsOld": 5231,
+    "rowsNew": 0,
+    "accepts": "s1",
+    "acknowledged": 3
+   },
+   {
+    "ms": 4,
+    "step": "follow",
+    "what": "1. copy: the snapshot is taken",
+    "map": "s1",
+    "rowsOld": 5234,
+    "rowsNew": 0,
+    "accepts": "s1",
+    "acknowledged": 5
+   },
+   {
+    "ms": 8,
+    "step": "import",
+    "what": "1. copy: the first page has arrived",
+    "map": "s1",
+    "rowsOld": 5236,
+    "rowsNew": 500,
+    "accepts": "s1",
+    "acknowledged": 9
+   },
+   {
+    "ms": 52,
+    "step": "journal: switching",
+    "what": "2. caught up: time to switch",
+    "map": "s1",
+    "rowsOld": 5282,
+    "rowsNew": 5281,
+    "accepts": "s1",
+    "acknowledged": 55
+   },
+   {
+    "ms": 54,
+    "step": "fence",
+    "what": "3. the old server is fenced",
+    "map": "s1",
+    "rowsOld": 5284,
+    "rowsNew": 5281,
+    "accepts": "nobody",
+    "acknowledged": 57
+   },
+   {
+    "ms": 62,
+    "step": "switch",
+    "what": "3. the map has changed",
+    "map": "s3",
+    "rowsOld": 5284,
+    "rowsNew": 5284,
+    "accepts": "nobody",
+    "acknowledged": 57
+   },
+   {
+    "ms": 64,
+    "step": "open",
+    "what": "3. the new server is open",
+    "map": "s3",
+    "rowsOld": 5284,
+    "rowsNew": 5284,
+    "accepts": "s3",
+    "acknowledged": 57
+   },
+   {
+    "ms": 66,
+    "step": "leave",
+    "what": "4. the old server forwards",
+    "map": "s3",
+    "rowsOld": 0,
+    "rowsNew": 5284,
+    "accepts": "s3",
+    "acknowledged": 57
+   },
+   {
+    "ms": 66,
+    "step": "journal: done",
+    "what": "done",
+    "map": "s3",
+    "rowsOld": 0,
+    "rowsNew": 5284,
+    "accepts": "s3",
+    "acknowledged": 57
+   }
+  ],
+  "outcome": "done",
+  "slowestBefore": 10,
+  "slowestDuring": 10,
+  "pauseMs": 10,
+  "refused": 0,
+  "acknowledged": 509,
+  "lost": 0,
+  "doubled": 0,
+  "wrong": 0,
+  "foreign": 0,
+  "owners": 0
+ },
+ "crashes": {
+  "deaths": 18,
+  "leaseMs": 1000,
+  "groups": [
+   {
+    "journal": "copying",
+    "after": "claim, stage, follow, page, import, changes",
+    "deaths": 9,
+    "ends": "done",
+    "livesOn": "s3",
+    "slowest": 22,
+    "refused": 0,
+    "lost": 0,
+    "doubled": 0,
+    "owners": 0
+   },
+   {
+    "journal": "switching",
+    "after": "journal: switching, fence, changes, digest",
+    "deaths": 5,
+    "ends": "called_off",
+    "livesOn": "s1",
+    "slowest": 1040,
+    "refused": 0,
+    "lost": 0,
+    "doubled": 0,
+    "owners": 0
+   },
+   {
+    "journal": "switched",
+    "after": "switch, open, leave",
+    "deaths": 3,
+    "ends": "done",
+    "livesOn": "s3",
+    "slowest": 1058,
+    "refused": 0,
+    "lost": 0,
+    "doubled": 0,
+    "owners": 0
+   },
+   {
+    "journal": "finished",
+    "after": "journal: done",
+    "deaths": 1,
+    "ends": "done",
+    "livesOn": "s3",
+    "slowest": 22,
+    "refused": 0,
+    "lost": 0,
+    "doubled": 0,
+    "owners": 0
+   }
+  ]
+ }
+}

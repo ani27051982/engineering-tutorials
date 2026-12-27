@@ -854,6 +854,7 @@ not speed.
 
 ## Further reading
 
+* Next lesson here: [Tenant placement](../../scalability/tenant-placement/README.md), what comes after the cap: measuring the customer who is held back and moving them to a place that is large enough.
 * Next lesson here: [Cell-based architecture](../../scalability/cell-based-architecture/README.md), bulkheads taken further, with the whole product in each cell, a tested size, live moves and releases cell by cell.
 * Michael T. Nygard, *Release It!* (2nd edition, 2018): the chapters on
   stability patterns, where bulkheads and circuit breakers come from.

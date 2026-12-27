@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1675" viewBox="0 0 1800 1675" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Tenant placement: what it costs, and one night with ten times the load">
+<title>Tenant placement: what it costs, and one night with ten times the load</title>
+<rect x="0" y="0" width="1800" height="1675" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Tenant placement: what it costs, and one night with ten times the load</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/tenant-placement/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="124" width="870" height="516" rx="16" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="20" y="124" width="870" height="42" rx="16" fill="#2563eb"/>
+<rect x="20" y="150" width="870" height="16" rx="0" fill="#2563eb"/>
+<text x="40" y="151" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">1. Money and the slowest 1%, for 1,000 customers</text>
+<text x="40" y="192" font-size="15" fill="#4b5563" xml:space="preserve">three_models.json; p99 of the simulated day in day.json</text>
+<text x="40" y="223" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">all shared</text>
+<text x="230" y="222" font-size="16" fill="#4b5563" xml:space="preserve">15 servers, CPU used 21.7%</text>
+<rect x="40" y="236" width="23.8" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="73.8" y="255" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">$5,550 a month</text>
+<text x="40" y="287" font-size="16" fill="#4b5563" xml:space="preserve">p99 small 332 ms, medium 334 ms, large 350 ms</text>
+<text x="40" y="329" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">one server each</text>
+<text x="230" y="328" font-size="16" fill="#4b5563" xml:space="preserve">1,000 servers, CPU used 1.3%</text>
+<rect x="40" y="342" width="560" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="610" y="361" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">$130,640 a month</text>
+<text x="40" y="393" font-size="16" fill="#4b5563" xml:space="preserve">p99 small 332 ms, medium 386 ms, large 1,963 ms</text>
+<text x="40" y="435" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">mixed</text>
+<text x="230" y="434" font-size="16" fill="#4b5563" xml:space="preserve">16 servers, CPU used 20.3%</text>
+<rect x="40" y="448" width="25.4" height="28" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="75.4" y="467" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">$5,920 a month</text>
+<text x="40" y="499" font-size="16" fill="#4b5563" xml:space="preserve">p99 small 332 ms, medium 333 ms, large 338 ms</text>
+<text x="40" y="543" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Where to draw the line: an own server from this share of a shared one</text>
+<text x="40" y="567" font-size="14" fill="#4b5563" xml:space="preserve">line</text>
+<text x="40" y="593" font-size="14" fill="#4b5563" xml:space="preserve">$</text>
+<text x="40" y="619" font-size="14" fill="#4b5563" xml:space="preserve">risk</text>
+<text x="115" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1%</text>
+<text x="115" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">38.6k</text>
+<text x="115" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="189" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2%</text>
+<text x="189" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">25.3k</text>
+<text x="189" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="263" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5%</text>
+<text x="263" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">12.0k</text>
+<text x="263" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="337" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10%</text>
+<text x="337" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6.2k</text>
+<text x="337" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="411" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15%</text>
+<text x="411" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6.1k</text>
+<text x="411" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="485" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20%</text>
+<text x="485" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6.0k</text>
+<text x="485" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="559" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">25%</text>
+<text x="559" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.8k</text>
+<text x="559" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="633" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">30%</text>
+<text x="633" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.9k</text>
+<text x="633" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="707" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">40%</text>
+<text x="707" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.9k</text>
+<text x="707" y="619" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0</text>
+<text x="781" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">50%</text>
+<text x="781" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.5k</text>
+<text x="781" y="619" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<text x="855" y="567" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">60%</text>
+<text x="855" y="593" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.5k</text>
+<text x="855" y="619" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="910" y="124" width="870" height="516" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<rect x="910" y="124" width="870" height="42" rx="16" fill="#059669"/>
+<rect x="910" y="150" width="870" height="16" rx="0" fill="#059669"/>
+<text x="930" y="151" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">2. Few good moves, and room for a dead server</text>
+<text x="930" y="193" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">After customers have left: GB to copy, for the same number of servers (repacking.json)</text>
+<text x="930" y="237" font-size="16" fill="#1f2937" xml:space="preserve">10% left: 15 to 14</text>
+<rect x="1130" y="210" width="330" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1470" y="224" font-size="15" fill="#4b5563" xml:space="preserve">1,605 GB, new plan for all</text>
+<rect x="1130" y="234" width="23.6" height="20" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1163.6" y="248" font-size="15" fill="#4b5563" xml:space="preserve">115 GB, one server after the other</text>
+<text x="930" y="299" font-size="16" fill="#1f2937" xml:space="preserve">20% left: 15 to 13</text>
+<rect x="1130" y="272" width="296.3" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1436.3" y="286" font-size="15" fill="#4b5563" xml:space="preserve">1,441 GB, new plan for all</text>
+<rect x="1130" y="296" width="43.4" height="20" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1183.4" y="310" font-size="15" fill="#4b5563" xml:space="preserve">211 GB, one server after the other</text>
+<text x="930" y="361" font-size="16" fill="#1f2937" xml:space="preserve">35% left: 15 to 10</text>
+<rect x="1130" y="334" width="235.4" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1375.4" y="348" font-size="15" fill="#4b5563" xml:space="preserve">1,145 GB, new plan for all</text>
+<rect x="1130" y="358" width="75.9" height="20" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1215.9" y="372" font-size="15" fill="#4b5563" xml:space="preserve">369 GB, one server after the other</text>
+<text x="930" y="419" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Room for the customers of any one server that dies (spare_room.json)</text>
+<text x="1075" y="448.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">room for copies</text>
+<text x="1291" y="448.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">servers</text>
+<text x="1427" y="448.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">booked</text>
+<text x="1623" y="448.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">without a place</text>
+<rect x="930" y="460" width="290" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1075" y="480" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no copies</text>
+<rect x="1226" y="460" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1291" y="480" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1362" y="460" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1427" y="480" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">85%</text>
+<rect x="1498" y="460" width="250" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1623" y="480" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">117</text>
+<rect x="930" y="496" width="290" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1075" y="516" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one partner per server</text>
+<rect x="1226" y="496" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1291" y="516" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">22</text>
+<rect x="1362" y="496" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1427" y="516" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">43%</text>
+<rect x="1498" y="496" width="250" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1623" y="516" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="930" y="532" width="290" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1075" y="552" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">spread over all servers</text>
+<rect x="1226" y="532" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1291" y="552" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">13</text>
+<rect x="1362" y="532" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1427" y="552" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">71%</text>
+<rect x="1498" y="532" width="250" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1623" y="552" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<text x="930" y="591" font-size="16" fill="#4b5563" xml:space="preserve">With nothing kept free, 3 servers at 70% become 2 at 105%, and 69.7% of the requests fail. With 11</text>
+<text x="930" y="613" font-size="16" fill="#4b5563" xml:space="preserve">servers it is 77%, and nobody notices.</text>
+<rect x="20" y="670" width="1760" height="570" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<rect x="20" y="670" width="1760" height="42" rx="16" fill="#dc2626"/>
+<rect x="20" y="696" width="1760" height="16" rx="0" fill="#dc2626"/>
+<text x="40" y="697" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">3. The largest customer grows tenfold, minute by minute (night.json, a model)</text>
+<polyline points="40,738 80,738" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="742" font-size="17" fill="#1f2937" xml:space="preserve">all shared, no protection</text>
+<polyline points="337.5,738 377.5,738" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="387.5" y="742" font-size="17" fill="#1f2937" xml:space="preserve">all shared, limit and fair queue</text>
+<polyline points="688.4,738 728.4,738" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="738.4" y="742" font-size="17" fill="#1f2937" xml:space="preserve">the same, and may get an own server</text>
+<polyline points="1103,738 1143,738" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1153" y="742" font-size="17" fill="#1f2937" xml:space="preserve">mixed</text>
+<polyline points="110,936 1330,936" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="939" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="110,861 1330,861" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="864" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">80</text>
+<polyline points="110,786 1330,786" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="789" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">160</text>
+<polyline points="125.2,921 155.8,920.1 186.2,921 216.8,921.9 247.2,921 277.8,931.3 308.2,936 338.8,936 369.2,936 399.8,936 430.2,936 460.8,936 491.2,936 521.8,936 552.2,936 582.8,936 613.2,936 643.8,936 674.2,936 704.8,936 735.2,936 765.8,936 796.2,936 826.8,936 857.2,936 887.8,936 918.2,936 948.8,936 979.2,936 1009.8,936 1040.2,936 1070.8,936 1101.2,936 1131.8,936 1162.2,936 1192.8,936 1223.2,936 1253.8,936 1284.2,936 1314.8,936" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,921 155.8,920.1 186.2,921 216.8,921.9 247.2,921 277.8,879.8 308.2,880.7 338.8,880.7 369.2,879.8 399.8,879.8 430.2,879.8 460.8,879.8 491.2,879.8 521.8,880.7 552.2,879.8 582.8,880.7 613.2,879.8 643.8,879.8 674.2,879.8 704.8,879.8 735.2,879.8 765.8,880.7 796.2,880.7 826.8,879.8 857.2,879.8 887.8,880.7 918.2,880.7 948.8,880.7 979.2,879.8 1009.8,879.8 1040.2,879.8 1070.8,880.7 1101.2,879.8 1131.8,880.7 1162.2,879.8 1192.8,879.8 1223.2,879.8 1253.8,880.7 1284.2,880.7 1314.8,879.8" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,921 155.8,920.1 186.2,921 216.8,921.9 247.2,921 277.8,879.8 308.2,880.7 338.8,880.7 369.2,879.8 399.8,879.8 430.2,879.8 460.8,879.8 491.2,879.8 521.8,880.7 552.2,879.8 582.8,880.7 613.2,879.8 643.8,879.8 674.2,879.8 704.8,879.8 735.2,812.2 765.8,790.7 796.2,786.9 826.8,790.7 857.2,791.6 887.8,788.8 918.2,793.5 948.8,790.7 979.2,792.6 1009.8,793.5 1040.2,794.4 1070.8,791.6 1101.2,790.7 1131.8,790.7 1162.2,790.7 1192.8,793.5 1223.2,793.5 1253.8,791.6 1284.2,792.6 1314.8,790.7" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,921 155.8,920.1 186.2,921 216.8,921.9 247.2,921 277.8,860.1 308.2,861 338.8,861 369.2,861 399.8,861 430.2,861 460.8,869.4 491.2,870.4 521.8,870.4 552.2,868.5 582.8,871.3 613.2,871.3 643.8,869.4 674.2,870.4 704.8,869.4 735.2,810.4 765.8,790.7 796.2,786.9 826.8,790.7 857.2,791.6 887.8,788.8 918.2,793.5 948.8,790.7 979.2,792.6 1009.8,793.5 1040.2,794.4 1070.8,791.6 1101.2,790.7 1131.8,790.7 1162.2,790.7 1192.8,793.5 1223.2,793.5 1253.8,791.6 1284.2,792.6 1314.8,790.7" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="773" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">answers a second for the one that grew</text>
+<polyline points="110,1166 1330,1166" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="1169" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="110,1091 1330,1091" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="1094" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">1,000</text>
+<polyline points="110,1016 1330,1016" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="1019" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">2,000</text>
+<polyline points="125.2,1148.5 155.8,1136.2 186.2,1138 216.8,1144.5 247.2,1139.3 277.8,1016 308.2,1016 338.8,1016 369.2,1016 399.8,1016 430.2,1016 460.8,1016 491.2,1016 521.8,1016 552.2,1016 582.8,1016 613.2,1016 643.8,1016 674.2,1016 704.8,1016 735.2,1016 765.8,1016 796.2,1016 826.8,1016 857.2,1016 887.8,1016 918.2,1016 948.8,1016 979.2,1016 1009.8,1016 1040.2,1016 1070.8,1016 1101.2,1016 1131.8,1016 1162.2,1016 1192.8,1016 1223.2,1016 1253.8,1016 1284.2,1016 1314.8,1016" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,1148.5 155.8,1136.2 186.2,1138 216.8,1144.5 247.2,1139.3 277.8,1132.8 308.2,1143.9 338.8,1146.3 369.2,1141.2 399.8,1147.5 430.2,1143.6 460.8,1138.7 491.2,1138.8 521.8,1140.9 552.2,1144.3 582.8,1138.4 613.2,1140.1 643.8,1142.4 674.2,1132.8 704.8,1143 735.2,1141 765.8,1136 796.2,1136.8 826.8,1142.4 857.2,1142.1 887.8,1140.5 918.2,1140.9 948.8,1139.2 979.2,1137.2 1009.8,1146.6 1040.2,1146 1070.8,1141.3 1101.2,1128.9 1131.8,1142.3 1162.2,1129 1192.8,1143.3 1223.2,1137.6 1253.8,1146.5 1284.2,1140.4 1314.8,1142.3" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,1148.5 155.8,1136.2 186.2,1138 216.8,1144.5 247.2,1139.3 277.8,1132.8 308.2,1143.9 338.8,1146.3 369.2,1141.2 399.8,1147.5 430.2,1143.6 460.8,1138.7 491.2,1138.8 521.8,1140.3 552.2,1144.2 582.8,1138.4 613.2,1140.1 643.8,1142.4 674.2,1132.8 704.8,1143 735.2,1141 765.8,1136 796.2,1136.8 826.8,1142.4 857.2,1142.1 887.8,1140.5 918.2,1140.9 948.8,1139.2 979.2,1137.2 1009.8,1146.6 1040.2,1146 1070.8,1141.3 1101.2,1128.9 1131.8,1142.3 1162.2,1129 1192.8,1143.3 1223.2,1137.6 1253.8,1147 1284.2,1140.4 1314.8,1142.3" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.2,1142 155.8,1139.9 186.2,1138.4 216.8,1140 247.2,1139.1 277.8,1139.9 308.2,1141.5 338.8,1141.3 369.2,1140.9 399.8,1141.3 430.2,1142.4 460.8,1139.7 491.2,1141.8 521.8,1140 552.2,1142.5 582.8,1139.5 613.2,1140.9 643.8,1142.1 674.2,1139.1 704.8,1141.9 735.2,1142.5 765.8,1140.6 796.2,1141 826.8,1141.5 857.2,1140 887.8,1143 918.2,1141 948.8,1141.9 979.2,1142.2 1009.8,1141.1 1040.2,1142.5 1070.8,1140.1 1101.2,1140 1131.8,1140.5 1162.2,1141.5 1192.8,1142.2 1223.2,1141.8 1253.8,1141.7 1284.2,1141.8 1314.8,1142.6" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="1003" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 of its small neighbours, ms</text>
+<polyline points="262.5,936 262.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="262.5,1166 262.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="323.5,936 323.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="323.5,1166 323.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="445.5,936 445.5,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="445.5,1166 445.5,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="727,936 727,786" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="727,1166 727,1016" fill="none" stroke="#969eaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="110" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0</text>
+<text x="262.5" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">5</text>
+<text x="415" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10</text>
+<text x="567.5" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">15</text>
+<text x="720" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20</text>
+<text x="872.5" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">25</text>
+<text x="1025" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">30</text>
+<text x="1177.5" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">35</text>
+<text x="1330" y="1184.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">40</text>
+<text x="1330" y="1207" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">minutes</text>
+<text x="1370" y="743" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">The green line</text>
+<rect x="1370" y="760" width="29.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1384.8" y="779" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<text x="1446" y="776" font-size="15" fill="#4b5563" xml:space="preserve">t1 sends ten times as much</text>
+<rect x="1370" y="796" width="53.4" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1396.7" y="815" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.05</text>
+<text x="1446" y="812" font-size="15" fill="#4b5563" xml:space="preserve">the burst is used up, the limit acts</text>
+<rect x="1370" y="832" width="29.5" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1384.8" y="851" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<text x="1446" y="848" font-size="15" fill="#4b5563" xml:space="preserve">the planner moves t1 to 2 own servers</text>
+<text x="1446" y="868" font-size="15" fill="#4b5563" xml:space="preserve">(XL, XL)</text>
+<rect x="1370" y="888" width="39.1" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1389.5" y="907" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">11</text>
+<text x="1446" y="904" font-size="15" fill="#4b5563" xml:space="preserve">copy of 111 GB begins</text>
+<rect x="1370" y="924" width="63" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1401.5" y="943" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">20.23</text>
+<text x="1446" y="940" font-size="15" fill="#4b5563" xml:space="preserve">switched</text>
+<text x="1370" y="979" font-size="16" fill="#4b5563" xml:space="preserve">21 neighbours, none refused at any moment.</text>
+<text x="1370" y="1001" font-size="16" fill="#4b5563" xml:space="preserve">Until the switch 61.5% of the requests of the</text>
+<text x="1370" y="1023" font-size="16" fill="#4b5563" xml:space="preserve">large one are refused; without an own server</text>
+<text x="1370" y="1045" font-size="16" fill="#4b5563" xml:space="preserve">that never ends.</text>
+<rect x="20" y="1270" width="1760" height="320" rx="16" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="20" y="1270" width="1760" height="42" rx="16" fill="#7c3aed"/>
+<rect x="20" y="1296" width="1760" height="16" rx="0" fill="#7c3aed"/>
+<text x="40" y="1297" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">4. Capacity plan (capacity.json)</text>
+<text x="190" y="1341" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve"></text>
+<text x="436" y="1341" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1x</text>
+<text x="627" y="1341" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10x</text>
+<text x="833" y="1341" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100x</text>
+<rect x="40" y="1352" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1372.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">customers</text>
+<rect x="346" y="1352" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1372.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,000</text>
+<rect x="532" y="1352" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1372.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,000</text>
+<rect x="728" y="1352" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1372.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100,000</text>
+<rect x="40" y="1388" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1408.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">servers: shared, own</text>
+<rect x="346" y="1388" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1408.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">14, 2</text>
+<rect x="532" y="1388" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1408.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">140, 20</text>
+<rect x="728" y="1388" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1408.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,400, 200</text>
+<rect x="40" y="1424" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1444.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">money, mixed</text>
+<rect x="346" y="1424" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1444.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">$5,920</text>
+<rect x="532" y="1424" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1444.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">$59,200</text>
+<rect x="728" y="1424" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1444.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">$592,000</text>
+<rect x="40" y="1460" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1480.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the map of a router</text>
+<rect x="346" y="1460" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1480.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.11 MB</text>
+<rect x="532" y="1460" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1480.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1.07 MB</text>
+<rect x="728" y="1460" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1480.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10.75 MB</text>
+<rect x="40" y="1496" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1516.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">moved a day</text>
+<rect x="346" y="1496" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1516.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">134 GB</text>
+<rect x="532" y="1496" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1516.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,340 GB</text>
+<rect x="728" y="1496" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1516.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">13,400 GB</text>
+<rect x="40" y="1532" width="300" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="190" y="1552.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tables, with a schema each</text>
+<rect x="346" y="1532" width="180" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="436" y="1552.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">20,000</text>
+<rect x="532" y="1532" width="190" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="627" y="1552.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">200,000</text>
+<rect x="728" y="1532" width="210" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="833" y="1552.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2,000,000</text>
+<rect x="1000" y="1332" width="58.6" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1029.3" y="1353.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10x</text>
+<text x="1084" y="1349" font-size="16" fill="#4b5563" xml:space="preserve">Nothing new: more servers, more gateways. Move several customers at once, in</text>
+<text x="1084" y="1371" font-size="16" fill="#4b5563" xml:space="preserve">different zones. With a schema each, one new column means changing 200,000</text>
+<text x="1084" y="1393" font-size="16" fill="#4b5563" xml:space="preserve">tables.</text>
+<rect x="1000" y="1414" width="70.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1035.2" y="1435.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100x</text>
+<text x="1084" y="1431" font-size="16" fill="#4b5563" xml:space="preserve">The map is 10.75 MB in every router, and one planner looks at 100,000 customers.</text>
+<text x="1084" y="1453" font-size="16" fill="#4b5563" xml:space="preserve">Cut the whole system into cells of the size 1x or 10x, each with its own map,</text>
+<text x="1084" y="1475" font-size="16" fill="#4b5563" xml:space="preserve">planner and mover.</text>
+<rect x="20" y="1611" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1641" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1624" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">good</text>
+<rect x="257.3" y="1624" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="299.3" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">expensive, or failing</text>
+<rect x="511.6" y="1624" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="553.6" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">protected, but stuck</text>
+<rect x="765.8" y="1624" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="807.8" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">mixed from the start</text>
+<polyline points="1023.5,1635 1059.5,1635" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1069.5,1635 1054.9,1641.5 1054.9,1628.5" fill="#646e7d"/>
+<text x="1081.5" y="1641" font-size="18" fill="#4b5563" xml:space="preserve">events</text>
+</svg>

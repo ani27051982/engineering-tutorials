@@ -1,0 +1,2954 @@
+{
+ "scene": {
+  "minutes": 40,
+  "growsAt": 5,
+  "factor": 10,
+  "hour": 9,
+  "startMinutes": 4,
+  "copyMbPerSecond": 200,
+  "copyWorkers": 1,
+  "pauseMs": 50,
+  "branches": {
+   "berlin": 0.3,
+   "paris": 0.2,
+   "madrid": 0.15,
+   "rome": 0.12,
+   "vienna": 0.1,
+   "oslo": 0.08,
+   "lisbon": 0.05
+  },
+  "customer": "t1",
+  "coresBefore": 1.54,
+  "gb": 111
+ },
+ "runs": [
+  {
+   "name": "all shared, no protection",
+   "neighbours": 21,
+   "watched": 21,
+   "events": [
+    {
+     "minute": 5,
+     "event": "t1 sends ten times as much"
+    },
+    {
+     "minute": 8,
+     "event": "planner: t1 is too big for a shared server, and nobody may have their own here"
+    }
+   ],
+   "phases": [
+    {
+     "phase": "before",
+     "small": {
+      "sent": 821,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 246,
+      "p99": 338
+     },
+     "big": {
+      "sent": 4773,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 234,
+      "p99": 337
+     }
+    },
+    {
+     "phase": "flooded",
+     "small": {
+      "sent": 5542,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 99.8,
+      "p50": 2000,
+      "p95": 2000,
+      "p99": 2000
+     },
+     "big": {
+      "sent": 322838,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 99.9,
+      "p50": 2000,
+      "p95": 2000,
+      "p99": 2000
+     }
+    }
+   ],
+   "minutes": [
+    {
+     "minute": 0,
+     "small": {
+      "p99": 233,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 1,
+     "small": {
+      "p99": 397,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 17
+     }
+    },
+    {
+     "minute": 2,
+     "small": {
+      "p99": 373,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 3,
+     "small": {
+      "p99": 287,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 337,
+      "failedPct": 0,
+      "servedPerSecond": 15
+     }
+    },
+    {
+     "minute": 4,
+     "small": {
+      "p99": 356,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 347,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 5,
+     "small": {
+      "p99": 2000,
+      "failedPct": 94.7
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 96.6,
+      "servedPerSecond": 5
+     }
+    },
+    {
+     "minute": 6,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 7,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 8,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 9,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 10,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 11,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 12,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 13,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 14,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 15,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 16,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 17,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 18,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 19,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 20,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 21,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 22,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 23,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 24,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 25,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 26,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 27,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 28,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 29,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 30,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 31,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 32,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 33,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 34,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 35,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 36,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 37,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 38,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    },
+    {
+     "minute": 39,
+     "small": {
+      "p99": 2000,
+      "failedPct": 100
+     },
+     "big": {
+      "p99": 2000,
+      "failedPct": 100,
+      "servedPerSecond": 0
+     }
+    }
+   ],
+   "servers": 15,
+   "places": [
+    "t1 on shared L"
+   ]
+  },
+  {
+   "name": "all shared, limit and fair queue",
+   "neighbours": 21,
+   "watched": 21,
+   "events": [
+    {
+     "minute": 5,
+     "event": "t1 sends ten times as much"
+    },
+    {
+     "minute": 5.05,
+     "event": "the burst is used up, the limit acts"
+    },
+    {
+     "minute": 7,
+     "event": "planner: t1 is too big for a shared server, and nobody may have their own here"
+    }
+   ],
+   "phases": [
+    {
+     "phase": "before",
+     "small": {
+      "sent": 821,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 246,
+      "p99": 338
+     },
+     "big": {
+      "sent": 4773,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 234,
+      "p99": 337
+     }
+    },
+    {
+     "phase": "until the limit acts",
+     "small": {
+      "sent": 15,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 66,
+      "p95": 294,
+      "p99": 294
+     },
+     "big": {
+      "sent": 403,
+      "refused": 183,
+      "refusedPct": 45.4,
+      "failedPct": 45.4,
+      "p50": 653,
+      "p95": 806,
+      "p99": 861
+     }
+    },
+    {
+     "phase": "limited",
+     "small": {
+      "sent": 5527,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 81,
+      "p95": 234,
+      "p99": 332
+     },
+     "big": {
+      "sent": 322435,
+      "refused": 197539,
+      "refusedPct": 61.3,
+      "failedPct": 61.3,
+      "p50": 454,
+      "p95": 788,
+      "p99": 897
+     }
+    }
+   ],
+   "minutes": [
+    {
+     "minute": 0,
+     "small": {
+      "p99": 233,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 1,
+     "small": {
+      "p99": 397,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 17
+     }
+    },
+    {
+     "minute": 2,
+     "small": {
+      "p99": 373,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 3,
+     "small": {
+      "p99": 287,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 337,
+      "failedPct": 0,
+      "servedPerSecond": 15
+     }
+    },
+    {
+     "minute": 4,
+     "small": {
+      "p99": 356,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 347,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 5,
+     "small": {
+      "p99": 442,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 926,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 6,
+     "small": {
+      "p99": 295,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 910,
+      "failedPct": 61.6,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 7,
+     "small": {
+      "p99": 263,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 933,
+      "failedPct": 60.7,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 8,
+     "small": {
+      "p99": 331,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 794,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 9,
+     "small": {
+      "p99": 246,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 874,
+      "failedPct": 61.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 10,
+     "small": {
+      "p99": 299,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 808,
+      "failedPct": 61.6,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 11,
+     "small": {
+      "p99": 364,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 853,
+      "failedPct": 61.5,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 12,
+     "small": {
+      "p99": 363,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 831,
+      "failedPct": 60.8,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 13,
+     "small": {
+      "p99": 335,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 913,
+      "failedPct": 61.1,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 14,
+     "small": {
+      "p99": 289,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 582,
+      "failedPct": 60.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 15,
+     "small": {
+      "p99": 368,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 943,
+      "failedPct": 61.1,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 16,
+     "small": {
+      "p99": 345,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 842,
+      "failedPct": 61.3,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 17,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 820,
+      "failedPct": 60.1,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 18,
+     "small": {
+      "p99": 442,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 738,
+      "failedPct": 60.3,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 19,
+     "small": {
+      "p99": 306,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 777,
+      "failedPct": 60.9,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 20,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 887,
+      "failedPct": 60.9,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 21,
+     "small": {
+      "p99": 400,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 978,
+      "failedPct": 62,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 22,
+     "small": {
+      "p99": 390,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 954,
+      "failedPct": 63,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 23,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 612,
+      "failedPct": 61.2,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 24,
+     "small": {
+      "p99": 319,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 809,
+      "failedPct": 61,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 25,
+     "small": {
+      "p99": 340,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 926,
+      "failedPct": 62.3,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 26,
+     "small": {
+      "p99": 335,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 921,
+      "failedPct": 61.1,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 27,
+     "small": {
+      "p99": 357,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 917,
+      "failedPct": 61.6,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 28,
+     "small": {
+      "p99": 384,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 829,
+      "failedPct": 61,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 29,
+     "small": {
+      "p99": 259,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 827,
+      "failedPct": 60.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 30,
+     "small": {
+      "p99": 267,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 870,
+      "failedPct": 60.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 31,
+     "small": {
+      "p99": 329,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 935,
+      "failedPct": 61.5,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 32,
+     "small": {
+      "p99": 495,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 902,
+      "failedPct": 61.6,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 33,
+     "small": {
+      "p99": 316,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 963,
+      "failedPct": 62.1,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 34,
+     "small": {
+      "p99": 493,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 860,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 35,
+     "small": {
+      "p99": 302,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 829,
+      "failedPct": 60.6,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 36,
+     "small": {
+      "p99": 379,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 844,
+      "failedPct": 60.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 37,
+     "small": {
+      "p99": 260,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 952,
+      "failedPct": 61.6,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 38,
+     "small": {
+      "p99": 341,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 945,
+      "failedPct": 61.2,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 39,
+     "small": {
+      "p99": 316,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 846,
+      "failedPct": 61.3,
+      "servedPerSecond": 60
+     }
+    }
+   ],
+   "servers": 15,
+   "places": [
+    "t1 on shared L"
+   ]
+  },
+  {
+   "name": "the same, and may get an own server",
+   "neighbours": 21,
+   "watched": 21,
+   "events": [
+    {
+     "minute": 5,
+     "event": "t1 sends ten times as much"
+    },
+    {
+     "minute": 5.05,
+     "event": "the burst is used up, the limit acts"
+    },
+    {
+     "minute": 7,
+     "event": "planner: t1 to 2 own servers (XL, XL)"
+    },
+    {
+     "minute": 11,
+     "event": "copy of 111 GB begins"
+    },
+    {
+     "minute": 20.23,
+     "event": "switched"
+    }
+   ],
+   "phases": [
+    {
+     "phase": "before",
+     "small": {
+      "sent": 821,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 246,
+      "p99": 338
+     },
+     "big": {
+      "sent": 4773,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 234,
+      "p99": 337
+     }
+    },
+    {
+     "phase": "until the limit acts",
+     "small": {
+      "sent": 15,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 66,
+      "p95": 294,
+      "p99": 294
+     },
+     "big": {
+      "sent": 403,
+      "refused": 183,
+      "refusedPct": 45.4,
+      "failedPct": 45.4,
+      "p50": 653,
+      "p95": 806,
+      "p99": 861
+     }
+    },
+    {
+     "phase": "limited",
+     "small": {
+      "sent": 951,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 81,
+      "p95": 231,
+      "p99": 327
+     },
+     "big": {
+      "sent": 55290,
+      "refused": 34023,
+      "refusedPct": 61.5,
+      "failedPct": 61.5,
+      "p50": 435,
+      "p95": 791,
+      "p99": 899
+     }
+    },
+    {
+     "phase": "copying",
+     "small": {
+      "sent": 1418,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 81,
+      "p95": 241,
+      "p99": 353
+     },
+     "big": {
+      "sent": 84477,
+      "refused": 51484,
+      "refusedPct": 60.9,
+      "failedPct": 60.9,
+      "p50": 445,
+      "p95": 776,
+      "p99": 890
+     }
+    },
+    {
+     "phase": "after",
+     "small": {
+      "sent": 3158,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 82,
+      "p95": 234,
+      "p99": 332
+     },
+     "big": {
+      "sent": 182668,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 238,
+      "p99": 332
+     }
+    }
+   ],
+   "minutes": [
+    {
+     "minute": 0,
+     "small": {
+      "p99": 233,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 1,
+     "small": {
+      "p99": 397,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 17
+     }
+    },
+    {
+     "minute": 2,
+     "small": {
+      "p99": 373,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 3,
+     "small": {
+      "p99": 287,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 337,
+      "failedPct": 0,
+      "servedPerSecond": 15
+     }
+    },
+    {
+     "minute": 4,
+     "small": {
+      "p99": 356,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 347,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 5,
+     "small": {
+      "p99": 442,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 926,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 6,
+     "small": {
+      "p99": 295,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 910,
+      "failedPct": 61.6,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 7,
+     "small": {
+      "p99": 263,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 933,
+      "failedPct": 60.7,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 8,
+     "small": {
+      "p99": 331,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 794,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 9,
+     "small": {
+      "p99": 246,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 874,
+      "failedPct": 61.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 10,
+     "small": {
+      "p99": 299,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 809,
+      "failedPct": 61.6,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 11,
+     "small": {
+      "p99": 364,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 879,
+      "failedPct": 61.5,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 12,
+     "small": {
+      "p99": 363,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 871,
+      "failedPct": 60.9,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 13,
+     "small": {
+      "p99": 342,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 923,
+      "failedPct": 61.2,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 14,
+     "small": {
+      "p99": 291,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 657,
+      "failedPct": 60.7,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 15,
+     "small": {
+      "p99": 368,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 987,
+      "failedPct": 61.4,
+      "servedPerSecond": 59
+     }
+    },
+    {
+     "minute": 16,
+     "small": {
+      "p99": 345,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 878,
+      "failedPct": 61.4,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 17,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 843,
+      "failedPct": 60.2,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 18,
+     "small": {
+      "p99": 442,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 742,
+      "failedPct": 60.3,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 19,
+     "small": {
+      "p99": 306,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 799,
+      "failedPct": 61,
+      "servedPerSecond": 60
+     }
+    },
+    {
+     "minute": 20,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 390,
+      "failedPct": 13.5,
+      "servedPerSecond": 132
+     }
+    },
+    {
+     "minute": 21,
+     "small": {
+      "p99": 400,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 22,
+     "small": {
+      "p99": 390,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 159
+     }
+    },
+    {
+     "minute": 23,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 24,
+     "small": {
+      "p99": 319,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 321,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 25,
+     "small": {
+      "p99": 340,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 157
+     }
+    },
+    {
+     "minute": 26,
+     "small": {
+      "p99": 335,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 27,
+     "small": {
+      "p99": 357,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 28,
+     "small": {
+      "p99": 384,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 332,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 29,
+     "small": {
+      "p99": 259,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 323,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 30,
+     "small": {
+      "p99": 267,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 327,
+      "failedPct": 0,
+      "servedPerSecond": 151
+     }
+    },
+    {
+     "minute": 31,
+     "small": {
+      "p99": 329,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 336,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 32,
+     "small": {
+      "p99": 495,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 335,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 33,
+     "small": {
+      "p99": 316,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 34,
+     "small": {
+      "p99": 493,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 344,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 35,
+     "small": {
+      "p99": 302,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 36,
+     "small": {
+      "p99": 379,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 37,
+     "small": {
+      "p99": 253,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 38,
+     "small": {
+      "p99": 341,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 343,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 39,
+     "small": {
+      "p99": 316,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    }
+   ],
+   "servers": 17,
+   "places": [
+    "t1/1 on own XL",
+    "t1/2 on own XL"
+   ]
+  },
+  {
+   "name": "mixed",
+   "neighbours": 0,
+   "watched": 86,
+   "events": [
+    {
+     "minute": 5,
+     "event": "t1 sends ten times as much"
+    },
+    {
+     "minute": 7,
+     "event": "planner: t1 to 2 own servers (XL, XL)"
+    },
+    {
+     "minute": 11,
+     "event": "copy of 111 GB begins"
+    },
+    {
+     "minute": 20.23,
+     "event": "switched"
+    }
+   ],
+   "phases": [
+    {
+     "phase": "before",
+     "small": {
+      "sent": 8553,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 85,
+      "p95": 238,
+      "p99": 347
+     },
+     "big": {
+      "sent": 4773,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 234,
+      "p99": 337
+     }
+    },
+    {
+     "phase": "flooded",
+     "small": {
+      "sent": 10321,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 238,
+      "p99": 329
+     },
+     "big": {
+      "sent": 55693,
+      "refused": 26850,
+      "refusedPct": 48.2,
+      "failedPct": 48.2,
+      "p50": 578,
+      "p95": 751,
+      "p99": 846
+     }
+    },
+    {
+     "phase": "copying",
+     "small": {
+      "sent": 15923,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 239,
+      "p99": 335
+     },
+     "big": {
+      "sent": 84480,
+      "refused": 45484,
+      "refusedPct": 53.8,
+      "failedPct": 53.8,
+      "p50": 648,
+      "p95": 826,
+      "p99": 921
+     }
+    },
+    {
+     "phase": "after",
+     "small": {
+      "sent": 33477,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 235,
+      "p99": 326
+     },
+     "big": {
+      "sent": 182665,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 238,
+      "p99": 332
+     }
+    }
+   ],
+   "minutes": [
+    {
+     "minute": 0,
+     "small": {
+      "p99": 320,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 1,
+     "small": {
+      "p99": 348,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 17
+     }
+    },
+    {
+     "minute": 2,
+     "small": {
+      "p99": 368,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 3,
+     "small": {
+      "p99": 347,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 337,
+      "failedPct": 0,
+      "servedPerSecond": 15
+     }
+    },
+    {
+     "minute": 4,
+     "small": {
+      "p99": 359,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 347,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 5,
+     "small": {
+      "p99": 348,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 853,
+      "failedPct": 47.8,
+      "servedPerSecond": 81
+     }
+    },
+    {
+     "minute": 6,
+     "small": {
+      "p99": 327,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 849,
+      "failedPct": 48.6,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 7,
+     "small": {
+      "p99": 329,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 843,
+      "failedPct": 46.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 8,
+     "small": {
+      "p99": 335,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 853,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 9,
+     "small": {
+      "p99": 329,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 841,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 10,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 844,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 11,
+     "small": {
+      "p99": 351,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 911,
+      "failedPct": 54.3,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 12,
+     "small": {
+      "p99": 322,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 917,
+      "failedPct": 53.9,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 13,
+     "small": {
+      "p99": 346,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 926,
+      "failedPct": 54.2,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 14,
+     "small": {
+      "p99": 314,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 899,
+      "failedPct": 52.9,
+      "servedPerSecond": 72
+     }
+    },
+    {
+     "minute": 15,
+     "small": {
+      "p99": 353,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 938,
+      "failedPct": 54.4,
+      "servedPerSecond": 69
+     }
+    },
+    {
+     "minute": 16,
+     "small": {
+      "p99": 335,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 933,
+      "failedPct": 55,
+      "servedPerSecond": 69
+     }
+    },
+    {
+     "minute": 17,
+     "small": {
+      "p99": 319,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 914,
+      "failedPct": 53.1,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 18,
+     "small": {
+      "p99": 359,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 934,
+      "failedPct": 53.4,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 19,
+     "small": {
+      "p99": 321,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 925,
+      "failedPct": 53.5,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 20,
+     "small": {
+      "p99": 313,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 786,
+      "failedPct": 11.8,
+      "servedPerSecond": 134
+     }
+    },
+    {
+     "minute": 21,
+     "small": {
+      "p99": 339,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 22,
+     "small": {
+      "p99": 334,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 159
+     }
+    },
+    {
+     "minute": 23,
+     "small": {
+      "p99": 326,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 24,
+     "small": {
+      "p99": 347,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 321,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 25,
+     "small": {
+      "p99": 307,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 157
+     }
+    },
+    {
+     "minute": 26,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 27,
+     "small": {
+      "p99": 321,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 28,
+     "small": {
+      "p99": 317,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 332,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 29,
+     "small": {
+      "p99": 332,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 323,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 30,
+     "small": {
+      "p99": 314,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 327,
+      "failedPct": 0,
+      "servedPerSecond": 151
+     }
+    },
+    {
+     "minute": 31,
+     "small": {
+      "p99": 345,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 336,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 32,
+     "small": {
+      "p99": 346,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 335,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 33,
+     "small": {
+      "p99": 340,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 34,
+     "small": {
+      "p99": 327,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 344,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 35,
+     "small": {
+      "p99": 318,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 36,
+     "small": {
+      "p99": 323,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 37,
+     "small": {
+      "p99": 324,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 38,
+     "small": {
+      "p99": 322,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 343,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 39,
+     "small": {
+      "p99": 312,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    }
+   ],
+   "servers": 17,
+   "places": [
+    "t1/1 on own XL",
+    "t1/2 on own XL"
+   ]
+  },
+  {
+   "name": "one server each",
+   "neighbours": 0,
+   "watched": 20,
+   "events": [
+    {
+     "minute": 5,
+     "event": "t1 sends ten times as much"
+    },
+    {
+     "minute": 7,
+     "event": "planner: t1 to 2 own servers (XL, XL)"
+    },
+    {
+     "minute": 11,
+     "event": "copy of 111 GB begins"
+    },
+    {
+     "minute": 20.23,
+     "event": "switched"
+    }
+   ],
+   "phases": [
+    {
+     "phase": "before",
+     "small": {
+      "sent": 2943,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 250,
+      "p99": 334
+     },
+     "big": {
+      "sent": 4773,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 234,
+      "p99": 337
+     }
+    },
+    {
+     "phase": "flooded",
+     "small": {
+      "sent": 3489,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 83,
+      "p95": 231,
+      "p99": 338
+     },
+     "big": {
+      "sent": 55693,
+      "refused": 26850,
+      "refusedPct": 48.2,
+      "failedPct": 48.2,
+      "p50": 578,
+      "p95": 751,
+      "p99": 846
+     }
+    },
+    {
+     "phase": "copying",
+     "small": {
+      "sent": 5483,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 237,
+      "p99": 335
+     },
+     "big": {
+      "sent": 84480,
+      "refused": 45484,
+      "refusedPct": 53.8,
+      "failedPct": 53.8,
+      "p50": 648,
+      "p95": 826,
+      "p99": 921
+     }
+    },
+    {
+     "phase": "after",
+     "small": {
+      "sent": 11501,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 85,
+      "p95": 235,
+      "p99": 328
+     },
+     "big": {
+      "sent": 182665,
+      "refused": 0,
+      "refusedPct": 0,
+      "failedPct": 0,
+      "p50": 84,
+      "p95": 238,
+      "p99": 332
+     }
+    }
+   ],
+   "minutes": [
+    {
+     "minute": 0,
+     "small": {
+      "p99": 368,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 1,
+     "small": {
+      "p99": 382,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 17
+     }
+    },
+    {
+     "minute": 2,
+     "small": {
+      "p99": 317,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 3,
+     "small": {
+      "p99": 352,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 337,
+      "failedPct": 0,
+      "servedPerSecond": 15
+     }
+    },
+    {
+     "minute": 4,
+     "small": {
+      "p99": 321,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 347,
+      "failedPct": 0,
+      "servedPerSecond": 16
+     }
+    },
+    {
+     "minute": 5,
+     "small": {
+      "p99": 334,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 853,
+      "failedPct": 47.8,
+      "servedPerSecond": 81
+     }
+    },
+    {
+     "minute": 6,
+     "small": {
+      "p99": 329,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 849,
+      "failedPct": 48.6,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 7,
+     "small": {
+      "p99": 315,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 843,
+      "failedPct": 46.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 8,
+     "small": {
+      "p99": 321,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 853,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 9,
+     "small": {
+      "p99": 365,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 841,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 10,
+     "small": {
+      "p99": 348,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 844,
+      "failedPct": 48.7,
+      "servedPerSecond": 80
+     }
+    },
+    {
+     "minute": 11,
+     "small": {
+      "p99": 296,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 911,
+      "failedPct": 54.3,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 12,
+     "small": {
+      "p99": 386,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 917,
+      "failedPct": 53.9,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 13,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 926,
+      "failedPct": 54.2,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 14,
+     "small": {
+      "p99": 382,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 899,
+      "failedPct": 52.9,
+      "servedPerSecond": 72
+     }
+    },
+    {
+     "minute": 15,
+     "small": {
+      "p99": 347,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 938,
+      "failedPct": 54.4,
+      "servedPerSecond": 69
+     }
+    },
+    {
+     "minute": 16,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 933,
+      "failedPct": 55,
+      "servedPerSecond": 69
+     }
+    },
+    {
+     "minute": 17,
+     "small": {
+      "p99": 423,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 914,
+      "failedPct": 53.1,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 18,
+     "small": {
+      "p99": 357,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 934,
+      "failedPct": 53.4,
+      "servedPerSecond": 70
+     }
+    },
+    {
+     "minute": 19,
+     "small": {
+      "p99": 331,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 925,
+      "failedPct": 53.5,
+      "servedPerSecond": 71
+     }
+    },
+    {
+     "minute": 20,
+     "small": {
+      "p99": 313,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 786,
+      "failedPct": 11.8,
+      "servedPerSecond": 134
+     }
+    },
+    {
+     "minute": 21,
+     "small": {
+      "p99": 358,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 22,
+     "small": {
+      "p99": 302,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 159
+     }
+    },
+    {
+     "minute": 23,
+     "small": {
+      "p99": 356,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 24,
+     "small": {
+      "p99": 293,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 321,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 25,
+     "small": {
+      "p99": 317,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 157
+     }
+    },
+    {
+     "minute": 26,
+     "small": {
+      "p99": 267,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 331,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 27,
+     "small": {
+      "p99": 306,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 333,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 28,
+     "small": {
+      "p99": 333,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 332,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 29,
+     "small": {
+      "p99": 342,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 323,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 30,
+     "small": {
+      "p99": 332,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 327,
+      "failedPct": 0,
+      "servedPerSecond": 151
+     }
+    },
+    {
+     "minute": 31,
+     "small": {
+      "p99": 340,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 336,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 32,
+     "small": {
+      "p99": 353,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 335,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 33,
+     "small": {
+      "p99": 323,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 326,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 34,
+     "small": {
+      "p99": 309,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 344,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    },
+    {
+     "minute": 35,
+     "small": {
+      "p99": 328,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 330,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 36,
+     "small": {
+      "p99": 339,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 152
+     }
+    },
+    {
+     "minute": 37,
+     "small": {
+      "p99": 281,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 328,
+      "failedPct": 0,
+      "servedPerSecond": 154
+     }
+    },
+    {
+     "minute": 38,
+     "small": {
+      "p99": 359,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 343,
+      "failedPct": 0,
+      "servedPerSecond": 153
+     }
+    },
+    {
+     "minute": 39,
+     "small": {
+      "p99": 337,
+      "failedPct": 0
+     },
+     "big": {
+      "p99": 341,
+      "failedPct": 0,
+      "servedPerSecond": 155
+     }
+    }
+   ],
+   "servers": 1001,
+   "places": [
+    "t1/1 on own XL",
+    "t1/2 on own XL"
+   ]
+  }
+ ]
+}

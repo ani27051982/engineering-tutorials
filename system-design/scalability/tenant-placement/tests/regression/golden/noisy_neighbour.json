@@ -1,0 +1,124 @@
+{
+ "scene": {
+  "workers": 8,
+  "quiet": 20,
+  "quietRate": 2,
+  "noisyRate": 5,
+  "burstRate": 200,
+  "burstFrom": 60,
+  "burstTo": 120,
+  "seconds": 180
+ },
+ "runs": [
+  {
+   "name": "no protection",
+   "quiet": {
+    "sent": 2401,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 61470,
+    "p95": 114107,
+    "p99": 118714
+   },
+   "noisy": {
+    "sent": 12062,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 58589,
+    "p95": 114102,
+    "p99": 119090
+   },
+   "busyPct": 100
+  },
+  {
+   "name": "cap per customer",
+   "quiet": {
+    "sent": 2401,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 121,
+    "p95": 305,
+    "p99": 377
+   },
+   "noisy": {
+    "sent": 12062,
+    "refused": 10202,
+    "refusedPct": 84.6,
+    "failedPct": 84.6,
+    "p50": 1055,
+    "p95": 1353,
+    "p99": 1602
+   },
+   "busyPct": 86
+  },
+  {
+   "name": "fair queue",
+   "quiet": {
+    "sent": 2401,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 109,
+    "p95": 267,
+    "p99": 333
+   },
+   "noisy": {
+    "sent": 12062,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 104445,
+    "p95": 146294,
+    "p99": 149799
+   },
+   "busyPct": 100
+  },
+  {
+   "name": "fair queue and cap",
+   "quiet": {
+    "sent": 2401,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 106,
+    "p95": 259,
+    "p99": 334
+   },
+   "noisy": {
+    "sent": 12062,
+    "refused": 9625,
+    "refusedPct": 79.8,
+    "failedPct": 79.8,
+    "p50": 804,
+    "p95": 1194,
+    "p99": 1434
+   },
+   "busyPct": 99
+  },
+  {
+   "name": "own server",
+   "quiet": {
+    "sent": 2401,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 85,
+    "p95": 232,
+    "p99": 309
+   },
+   "noisy": {
+    "sent": 12062,
+    "refused": 0,
+    "refusedPct": 0,
+    "failedPct": 0,
+    "p50": 44555,
+    "p95": 86403,
+    "p99": 89909
+   },
+   "busyPct": 49
+  }
+ ]
+}

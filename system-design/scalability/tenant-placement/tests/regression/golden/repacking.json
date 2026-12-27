@@ -1,0 +1,123 @@
+{
+ "copyMbPerSecond": 200,
+ "runs": [
+  {
+   "leftPct": 10,
+   "servers": 15,
+   "bookedPct": {
+    "min": 55,
+    "mean": 64,
+    "max": 70
+   },
+   "fromScratch": {
+    "servers": 14,
+    "moves": 795,
+    "gb": 1605,
+    "allGb": 2122
+   },
+   "steps": [
+    {
+     "closed": "s14",
+     "moves": 62,
+     "gb": 115,
+     "servers": 14,
+     "movesInAll": 62,
+     "gbInAll": 115
+    }
+   ],
+   "monthlyPerServer": 370
+  },
+  {
+   "leftPct": 20,
+   "servers": 15,
+   "bookedPct": {
+    "min": 47,
+    "mean": 58,
+    "max": 69
+   },
+   "fromScratch": {
+    "servers": 13,
+    "moves": 687,
+    "gb": 1441,
+    "allGb": 1894
+   },
+   "steps": [
+    {
+     "closed": "s15",
+     "moves": 61,
+     "gb": 96,
+     "servers": 14,
+     "movesInAll": 61,
+     "gbInAll": 96
+    },
+    {
+     "closed": "s1",
+     "moves": 64,
+     "gb": 114,
+     "servers": 13,
+     "movesInAll": 125,
+     "gbInAll": 211
+    }
+   ],
+   "monthlyPerServer": 370
+  },
+  {
+   "leftPct": 35,
+   "servers": 15,
+   "bookedPct": {
+    "min": 11,
+    "mean": 46,
+    "max": 68
+   },
+   "fromScratch": {
+    "servers": 10,
+    "moves": 546,
+    "gb": 1145,
+    "allGb": 1472
+   },
+   "steps": [
+    {
+     "closed": "s4",
+     "moves": 15,
+     "gb": 24,
+     "servers": 14,
+     "movesInAll": 15,
+     "gbInAll": 24
+    },
+    {
+     "closed": "s15",
+     "moves": 53,
+     "gb": 83,
+     "servers": 13,
+     "movesInAll": 68,
+     "gbInAll": 107
+    },
+    {
+     "closed": "s5",
+     "moves": 46,
+     "gb": 84,
+     "servers": 12,
+     "movesInAll": 114,
+     "gbInAll": 191
+    },
+    {
+     "closed": "s2",
+     "moves": 46,
+     "gb": 84,
+     "servers": 11,
+     "movesInAll": 160,
+     "gbInAll": 275
+    },
+    {
+     "closed": "s7",
+     "moves": 52,
+     "gb": 94,
+     "servers": 10,
+     "movesInAll": 212,
+     "gbInAll": 369
+    }
+   ],
+   "monthlyPerServer": 370
+  }
+ ]
+}

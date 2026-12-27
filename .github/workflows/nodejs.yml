@@ -21,6 +21,7 @@ on:
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
       - "system-design/scalability/stateless-services/**"
+      - "system-design/scalability/tenant-placement/**"
       - "system-design/full-systems/ecommerce-checkout/**"
       - "system-design/full-systems/messaging-app/**"
   pull_request:
@@ -42,6 +43,7 @@ on:
       - "system-design/architectures/serverless/**"
       - "system-design/messaging/dead-letter-queues/**"
       - "system-design/scalability/stateless-services/**"
+      - "system-design/scalability/tenant-placement/**"
       - "system-design/full-systems/ecommerce-checkout/**"
       - "system-design/full-systems/messaging-app/**"
   workflow_dispatch:
@@ -74,11 +76,14 @@ jobs:
           - system-design/architectures/serverless
           - system-design/messaging/dead-letter-queues
           - system-design/scalability/stateless-services
+          - system-design/scalability/tenant-placement
           - system-design/full-systems/ecommerce-checkout
           - system-design/full-systems/messaging-app
         # The line-coverage gate is 90% unless a project sets its own here.
         include:
           - project: system-design/caching-layers/query-result-caching
+            gate: 99
+          - project: system-design/scalability/tenant-placement
             gate: 99
     defaults:
       run:

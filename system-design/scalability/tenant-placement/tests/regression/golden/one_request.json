@@ -1,0 +1,135 @@
+{
+ "rows": [
+  {
+   "who": "bolt",
+   "what": "a new invoice, from a shared server",
+   "status": 201,
+   "answer": "{\"id\":\"main-1\",\"branch\":\"main\",\"customer\":\"Mia\",\"cents\":1200,\"state\":\"open\",\"at\":3}",
+   "sentTo": "s1 as bolt, epoch 1",
+   "ms": 4
+  },
+  {
+   "who": "bolt",
+   "what": "the same again, with the same key",
+   "status": 200,
+   "answer": "{\"id\":\"main-1\",\"branch\":\"main\",\"customer\":\"Mia\",\"cents\":1200,\"state\":\"open\",\"at\":3}",
+   "sentTo": "s1 as bolt, epoch 1",
+   "ms": 4
+  },
+  {
+   "who": "acme",
+   "what": "a new invoice, from a server of their own",
+   "status": 201,
+   "answer": "{\"id\":\"main-1\",\"branch\":\"main\",\"customer\":\"Noor\",\"cents\":99000,\"state\":\"open\",\"at\":11}",
+   "sentTo": "s5 as acme, epoch 1",
+   "ms": 4
+  },
+  {
+   "who": "corner",
+   "what": "a new invoice, on the same server as bolt",
+   "status": 201,
+   "answer": "{\"id\":\"main-1\",\"branch\":\"main\",\"customer\":\"Omar\",\"cents\":500,\"state\":\"open\",\"at\":15}",
+   "sentTo": "s1 as corner, epoch 1",
+   "ms": 4
+  },
+  {
+   "who": "bolt",
+   "what": "a header that claims to be corner",
+   "status": 200,
+   "answer": "{\"invoices\":1,\"cents\":1200}",
+   "sentTo": "s1 as bolt, epoch 1",
+   "ms": 6
+  },
+  {
+   "who": "bolt",
+   "what": "a body that claims to be corner",
+   "status": 400,
+   "answer": "bad_request",
+   "sentTo": "",
+   "ms": 0
+  },
+  {
+   "who": "bolt",
+   "what": "a report whose query has forgotten the customer",
+   "status": 200,
+   "answer": "{\"largest\":[{\"customer\":\"Mia\",\"cents\":1200}]}",
+   "sentTo": "s1 as bolt, epoch 1",
+   "ms": 6
+  },
+  {
+   "who": "bolt",
+   "what": "a login that has ended",
+   "status": 401,
+   "answer": "login_expired",
+   "sentTo": "",
+   "ms": 0
+  },
+  {
+   "who": "bolt",
+   "what": "a login in which the name was changed",
+   "status": 401,
+   "answer": "login",
+   "sentTo": "",
+   "ms": 0
+  },
+  {
+   "who": "bolt",
+   "what": "an operator's login",
+   "status": 401,
+   "answer": "login",
+   "sentTo": "",
+   "ms": 0
+  },
+  {
+   "who": "bolt",
+   "what": "after a move; the router has the old map",
+   "status": 200,
+   "answer": "{\"invoices\":1,\"cents\":1200}",
+   "sentTo": "s1 as bolt, epoch 1, then s2 as bolt, epoch 2",
+   "ms": 12
+  },
+  {
+   "who": "bolt",
+   "what": "the next one",
+   "status": 200,
+   "answer": "{\"invoices\":1,\"cents\":1200}",
+   "sentTo": "s2 as bolt, epoch 2",
+   "ms": 6
+  },
+  {
+   "who": "bolt",
+   "what": "30 at once",
+   "status": 429,
+   "answer": "13 answered, 17 refused: rate_limit, retry after 1 s",
+   "sentTo": "s2",
+   "ms": 0
+  },
+  {
+   "who": "somebody",
+   "what": "straight to a server, without a signature",
+   "status": 401,
+   "answer": "unsigned",
+   "sentTo": "s1",
+   "ms": 2
+  },
+  {
+   "who": "somebody",
+   "what": "corner's signed call, changed to bolt",
+   "status": 401,
+   "answer": "unsigned",
+   "sentTo": "s1",
+   "ms": 2
+  },
+  {
+   "who": "somebody",
+   "what": "corner's signed call, sent to another server",
+   "status": 401,
+   "answer": "unsigned",
+   "sentTo": "s2",
+   "ms": 2
+  }
+ ],
+ "storeCalls": 0,
+ "redirects": 1,
+ "withoutRowSecurity": "{\"largest\":[{\"customer\":\"Omar\",\"cents\":500}]}"
+}

@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1580" viewBox="0 0 1800 1580" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Tenant placement: who lives on which server, and who decides">
+<title>Tenant placement: who lives on which server, and who decides</title>
+<rect x="0" y="0" width="1800" height="1580" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Tenant placement: who lives on which server, and who decides</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/tenant-placement/ (Node.js 22, no dependencies). An invoicing service for companies of very different sizes.</text>
+<rect x="20" y="124" width="1760" height="566" rx="16" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="20" y="124" width="1760" height="42" rx="16" fill="#2563eb"/>
+<rect x="20" y="150" width="1760" height="16" rx="0" fill="#2563eb"/>
+<text x="40" y="151" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Serving: the way of every request</text>
+<rect x="40" y="330" width="160" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="369" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customers</text>
+<text x="120" y="393" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">companies,</text>
+<text x="120" y="416" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">large and small</text>
+<rect x="260" y="270" width="280" height="230" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="400" y="344.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API gateway</text>
+<text x="400" y="370.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. signed login: who is it?</text>
+<text x="400" y="394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. limit per customer,</text>
+<text x="400" y="418.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">by plan and place</text>
+<text x="400" y="442.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. body, deadline, request id</text>
+<rect x="600" y="270" width="270" height="230" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="735" y="344.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tenant router</text>
+<text x="735" y="370.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">map in memory:</text>
+<text x="735" y="394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">acme -&gt; s5, bolt -&gt; s1</text>
+<text x="735" y="418.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">branch -&gt; part, if split</text>
+<text x="735" y="442.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">signs each call</text>
+<rect x="1080" y="182" width="685" height="494" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1100" y="206" font-size="17" fill="#0d9488" font-weight="bold" xml:space="preserve">Application servers, each with a database of its own</text>
+<rect x="1100" y="222" width="350" height="126" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1275" y="267" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Server s1, shared, zone a</text>
+<text x="1275" y="292" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fair queue, a cap for each</text>
+<text x="1275" y="316" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hosts bolt, corner, dune ...</text>
+<polygon points="1745,233 1745,337 1744.1,338.4 1741.5,339.8 1737.2,341.2 1731.3,342.5 1723.8,343.7 1715,344.8 1704.9,345.7 1693.8,346.5 1681.7,347.2 1669,347.6 1655.9,347.9 1642.5,348 1629.1,347.9 1616,347.6 1603.3,347.2 1591.2,346.5 1580.1,345.7 1570,344.8 1561.2,343.7 1553.7,342.5 1547.8,341.2 1543.5,339.8 1540.9,338.4 1540,337 1540,233" fill="#ffffff"/>
+<polyline points="1745,233 1745,337 1744.1,338.4 1741.5,339.8 1737.2,341.2 1731.3,342.5 1723.8,343.7 1715,344.8 1704.9,345.7 1693.8,346.5 1681.7,347.2 1669,347.6 1655.9,347.9 1642.5,348 1629.1,347.9 1616,347.6 1603.3,347.2 1591.2,346.5 1580.1,345.7 1570,344.8 1561.2,343.7 1553.7,342.5 1547.8,341.2 1543.5,339.8 1540.9,338.4 1540,337 1540,233" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1745,233 1744.1,234.4 1741.5,235.8 1737.2,237.2 1731.3,238.5 1723.8,239.7 1715,240.8 1704.9,241.7 1693.8,242.5 1681.7,243.2 1669,243.6 1655.9,243.9 1642.5,244 1629.1,243.9 1616,243.6 1603.3,243.2 1591.2,242.5 1580.1,241.7 1570,240.8 1561.2,239.7 1553.7,238.5 1547.8,237.2 1543.5,235.8 1540.9,234.4 1540,233 1540.9,231.6 1543.5,230.2 1547.8,228.8 1553.7,227.5 1561.2,226.3 1570,225.2 1580.1,224.3 1591.2,223.5 1603.3,222.8 1616,222.4 1629.1,222.1 1642.5,222 1655.9,222.1 1669,222.4 1681.7,222.8 1693.8,223.5 1704.9,224.3 1715,225.2 1723.8,226.3 1731.3,227.5 1737.2,228.8 1741.5,230.2 1744.1,231.6 1745,233" fill="#f5f0ff"/>
+<polyline points="1745,233 1744.1,234.4 1741.5,235.8 1737.2,237.2 1731.3,238.5 1723.8,239.7 1715,240.8 1704.9,241.7 1693.8,242.5 1681.7,243.2 1669,243.6 1655.9,243.9 1642.5,244 1629.1,243.9 1616,243.6 1603.3,243.2 1591.2,242.5 1580.1,241.7 1570,240.8 1561.2,239.7 1553.7,238.5 1547.8,237.2 1543.5,235.8 1540.9,234.4 1540,233 1540.9,231.6 1543.5,230.2 1547.8,228.8 1553.7,227.5 1561.2,226.3 1570,225.2 1580.1,224.3 1591.2,223.5 1603.3,222.8 1616,222.4 1629.1,222.1 1642.5,222 1655.9,222.1 1669,222.4 1681.7,222.8 1693.8,223.5 1704.9,224.3 1715,225.2 1723.8,226.3 1731.3,227.5 1737.2,228.8 1741.5,230.2 1744.1,231.6 1745,233" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1642.5" y="266" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database s1</text>
+<text x="1642.5" y="288" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">rows of bolt, corner,</text>
+<text x="1642.5" y="308" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">dune; filter in the store</text>
+<polyline points="1460,285 1530,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1540,285 1525.4,291.5 1525.4,278.5" fill="#646e7d"/>
+<polygon points="1450,285 1464.6,278.5 1464.6,291.5" fill="#646e7d"/>
+<rect x="930" y="256" width="100" height="58" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="980" y="290.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Breaker</text>
+<polyline points="870,385 900,385 900,285 920,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930,285 915.4,291.5 915.4,278.5" fill="#646e7d"/>
+<polyline points="1030,285 1090,285" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,285 1085.4,291.5 1085.4,278.5" fill="#646e7d"/>
+<rect x="1100" y="374" width="350" height="126" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1275" y="419" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Server s2, shared, zone b</text>
+<text x="1275" y="444" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fair queue, a cap for each</text>
+<text x="1275" y="468" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">room for the copies of s1</text>
+<polygon points="1745,385 1745,489 1744.1,490.4 1741.5,491.8 1737.2,493.2 1731.3,494.5 1723.8,495.7 1715,496.8 1704.9,497.7 1693.8,498.5 1681.7,499.2 1669,499.6 1655.9,499.9 1642.5,500 1629.1,499.9 1616,499.6 1603.3,499.2 1591.2,498.5 1580.1,497.7 1570,496.8 1561.2,495.7 1553.7,494.5 1547.8,493.2 1543.5,491.8 1540.9,490.4 1540,489 1540,385" fill="#ffffff"/>
+<polyline points="1745,385 1745,489 1744.1,490.4 1741.5,491.8 1737.2,493.2 1731.3,494.5 1723.8,495.7 1715,496.8 1704.9,497.7 1693.8,498.5 1681.7,499.2 1669,499.6 1655.9,499.9 1642.5,500 1629.1,499.9 1616,499.6 1603.3,499.2 1591.2,498.5 1580.1,497.7 1570,496.8 1561.2,495.7 1553.7,494.5 1547.8,493.2 1543.5,491.8 1540.9,490.4 1540,489 1540,385" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1745,385 1744.1,386.4 1741.5,387.8 1737.2,389.2 1731.3,390.5 1723.8,391.7 1715,392.8 1704.9,393.7 1693.8,394.5 1681.7,395.2 1669,395.6 1655.9,395.9 1642.5,396 1629.1,395.9 1616,395.6 1603.3,395.2 1591.2,394.5 1580.1,393.7 1570,392.8 1561.2,391.7 1553.7,390.5 1547.8,389.2 1543.5,387.8 1540.9,386.4 1540,385 1540.9,383.6 1543.5,382.2 1547.8,380.8 1553.7,379.5 1561.2,378.3 1570,377.2 1580.1,376.3 1591.2,375.5 1603.3,374.8 1616,374.4 1629.1,374.1 1642.5,374 1655.9,374.1 1669,374.4 1681.7,374.8 1693.8,375.5 1704.9,376.3 1715,377.2 1723.8,378.3 1731.3,379.5 1737.2,380.8 1741.5,382.2 1744.1,383.6 1745,385" fill="#f5f0ff"/>
+<polyline points="1745,385 1744.1,386.4 1741.5,387.8 1737.2,389.2 1731.3,390.5 1723.8,391.7 1715,392.8 1704.9,393.7 1693.8,394.5 1681.7,395.2 1669,395.6 1655.9,395.9 1642.5,396 1629.1,395.9 1616,395.6 1603.3,395.2 1591.2,394.5 1580.1,393.7 1570,392.8 1561.2,391.7 1553.7,390.5 1547.8,389.2 1543.5,387.8 1540.9,386.4 1540,385 1540.9,383.6 1543.5,382.2 1547.8,380.8 1553.7,379.5 1561.2,378.3 1570,377.2 1580.1,376.3 1591.2,375.5 1603.3,374.8 1616,374.4 1629.1,374.1 1642.5,374 1655.9,374.1 1669,374.4 1681.7,374.8 1693.8,375.5 1704.9,376.3 1715,377.2 1723.8,378.3 1731.3,379.5 1737.2,380.8 1741.5,382.2 1744.1,383.6 1745,385" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1642.5" y="418" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database s2</text>
+<text x="1642.5" y="440" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">rows of many small</text>
+<text x="1642.5" y="460" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">customers</text>
+<polyline points="1460,437 1530,437" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1540,437 1525.4,443.5 1525.4,430.5" fill="#646e7d"/>
+<polygon points="1450,437 1464.6,430.5 1464.6,443.5" fill="#646e7d"/>
+<rect x="930" y="408" width="100" height="58" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="980" y="442.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Breaker</text>
+<polyline points="870,385 900,385 900,437 920,437" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930,437 915.4,443.5 915.4,430.5" fill="#646e7d"/>
+<polyline points="1030,437 1090,437" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,437 1085.4,443.5 1085.4,430.5" fill="#646e7d"/>
+<rect x="1100" y="526" width="350" height="126" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1275" y="583" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Server s5, own, zone b</text>
+<text x="1275" y="608" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">acme may use all of it</text>
+<polygon points="1745,537 1745,641 1744.1,642.4 1741.5,643.8 1737.2,645.2 1731.3,646.5 1723.8,647.7 1715,648.8 1704.9,649.7 1693.8,650.5 1681.7,651.2 1669,651.6 1655.9,651.9 1642.5,652 1629.1,651.9 1616,651.6 1603.3,651.2 1591.2,650.5 1580.1,649.7 1570,648.8 1561.2,647.7 1553.7,646.5 1547.8,645.2 1543.5,643.8 1540.9,642.4 1540,641 1540,537" fill="#ffffff"/>
+<polyline points="1745,537 1745,641 1744.1,642.4 1741.5,643.8 1737.2,645.2 1731.3,646.5 1723.8,647.7 1715,648.8 1704.9,649.7 1693.8,650.5 1681.7,651.2 1669,651.6 1655.9,651.9 1642.5,652 1629.1,651.9 1616,651.6 1603.3,651.2 1591.2,650.5 1580.1,649.7 1570,648.8 1561.2,647.7 1553.7,646.5 1547.8,645.2 1543.5,643.8 1540.9,642.4 1540,641 1540,537" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1745,537 1744.1,538.4 1741.5,539.8 1737.2,541.2 1731.3,542.5 1723.8,543.7 1715,544.8 1704.9,545.7 1693.8,546.5 1681.7,547.2 1669,547.6 1655.9,547.9 1642.5,548 1629.1,547.9 1616,547.6 1603.3,547.2 1591.2,546.5 1580.1,545.7 1570,544.8 1561.2,543.7 1553.7,542.5 1547.8,541.2 1543.5,539.8 1540.9,538.4 1540,537 1540.9,535.6 1543.5,534.2 1547.8,532.8 1553.7,531.5 1561.2,530.3 1570,529.2 1580.1,528.3 1591.2,527.5 1603.3,526.8 1616,526.4 1629.1,526.1 1642.5,526 1655.9,526.1 1669,526.4 1681.7,526.8 1693.8,527.5 1704.9,528.3 1715,529.2 1723.8,530.3 1731.3,531.5 1737.2,532.8 1741.5,534.2 1744.1,535.6 1745,537" fill="#f5f0ff"/>
+<polyline points="1745,537 1744.1,538.4 1741.5,539.8 1737.2,541.2 1731.3,542.5 1723.8,543.7 1715,544.8 1704.9,545.7 1693.8,546.5 1681.7,547.2 1669,547.6 1655.9,547.9 1642.5,548 1629.1,547.9 1616,547.6 1603.3,547.2 1591.2,546.5 1580.1,545.7 1570,544.8 1561.2,543.7 1553.7,542.5 1547.8,541.2 1543.5,539.8 1540.9,538.4 1540,537 1540.9,535.6 1543.5,534.2 1547.8,532.8 1553.7,531.5 1561.2,530.3 1570,529.2 1580.1,528.3 1591.2,527.5 1603.3,526.8 1616,526.4 1629.1,526.1 1642.5,526 1655.9,526.1 1669,526.4 1681.7,526.8 1693.8,527.5 1704.9,528.3 1715,529.2 1723.8,530.3 1731.3,531.5 1737.2,532.8 1741.5,534.2 1744.1,535.6 1745,537" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1642.5" y="570" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database s5</text>
+<text x="1642.5" y="592" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">rows of acme only</text>
+<polyline points="1460,589 1530,589" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1540,589 1525.4,595.5 1525.4,582.5" fill="#646e7d"/>
+<polygon points="1450,589 1464.6,582.5 1464.6,595.5" fill="#646e7d"/>
+<rect x="930" y="560" width="100" height="58" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="980" y="594.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Breaker</text>
+<polyline points="870,385 900,385 900,589 920,589" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930,589 915.4,595.5 915.4,582.5" fill="#646e7d"/>
+<polyline points="1030,589 1090,589" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1100,589 1085.4,595.5 1085.4,582.5" fill="#646e7d"/>
+<polyline points="200,385 250,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="260,385 245.4,391.5 245.4,378.5" fill="#646e7d"/>
+<polyline points="540,385 590,385" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="600,385 585.4,391.5 585.4,378.5" fill="#646e7d"/>
+<text x="40" y="575" font-size="16" fill="#4b5563" xml:space="preserve">The customer comes from the signed login only,</text>
+<text x="40" y="597" font-size="16" fill="#4b5563" xml:space="preserve">never from a header, a path or a body. A server that</text>
+<text x="40" y="619" font-size="16" fill="#4b5563" xml:space="preserve">does not host the customer does nothing and says so.</text>
+<rect x="20" y="740" width="1760" height="400" rx="16" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="20" y="740" width="1760" height="42" rx="16" fill="#7c3aed"/>
+<rect x="20" y="766" width="1760" height="16" rx="0" fill="#7c3aed"/>
+<text x="40" y="767" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Placing: no request waits for anything in here</text>
+<rect x="1410" y="810" width="305" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1562.5" y="847.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Usage meter</text>
+<text x="1562.5" y="872.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU, memory, disk, connections;</text>
+<text x="1562.5" y="896.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">also what a limit has refused</text>
+<rect x="1100" y="810" width="260" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1230" y="847.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sizer</text>
+<text x="1230" y="872.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">high percentile, not average,</text>
+<text x="1230" y="896.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">plus headroom</text>
+<rect x="760" y="810" width="290" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="905" y="847.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Planner</text>
+<text x="905" y="872.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">who has to move, and where:</text>
+<text x="905" y="896.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">act at 85%, fill to 70%</text>
+<polygon points="690,811 690,919 688.5,920.4 683.9,921.8 676.3,923.2 665.9,924.5 652.8,925.7 637.3,926.8 619.6,927.7 600,928.5 578.9,929.2 556.6,929.6 533.5,929.9 510,930 486.5,929.9 463.4,929.6 441.1,929.2 420,928.5 400.4,927.7 382.7,926.8 367.2,925.7 354.1,924.5 343.7,923.2 336.1,921.8 331.5,920.4 330,919 330,811" fill="#ffffff"/>
+<polyline points="690,811 690,919 688.5,920.4 683.9,921.8 676.3,923.2 665.9,924.5 652.8,925.7 637.3,926.8 619.6,927.7 600,928.5 578.9,929.2 556.6,929.6 533.5,929.9 510,930 486.5,929.9 463.4,929.6 441.1,929.2 420,928.5 400.4,927.7 382.7,926.8 367.2,925.7 354.1,924.5 343.7,923.2 336.1,921.8 331.5,920.4 330,919 330,811" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,811 688.5,812.4 683.9,813.8 676.3,815.2 665.9,816.5 652.8,817.7 637.3,818.8 619.6,819.7 600,820.5 578.9,821.2 556.6,821.6 533.5,821.9 510,822 486.5,821.9 463.4,821.6 441.1,821.2 420,820.5 400.4,819.7 382.7,818.8 367.2,817.7 354.1,816.5 343.7,815.2 336.1,813.8 331.5,812.4 330,811 331.5,809.6 336.1,808.2 343.7,806.8 354.1,805.5 367.2,804.3 382.7,803.2 400.4,802.3 420,801.5 441.1,800.8 463.4,800.4 486.5,800.1 510,800 533.5,800.1 556.6,800.4 578.9,800.8 600,801.5 619.6,802.3 637.3,803.2 652.8,804.3 665.9,805.5 676.3,806.8 683.9,808.2 688.5,809.6 690,811" fill="#f5f0ff"/>
+<polyline points="690,811 688.5,812.4 683.9,813.8 676.3,815.2 665.9,816.5 652.8,817.7 637.3,818.8 619.6,819.7 600,820.5 578.9,821.2 556.6,821.6 533.5,821.9 510,822 486.5,821.9 463.4,821.6 441.1,821.2 420,820.5 400.4,819.7 382.7,818.8 367.2,817.7 354.1,816.5 343.7,815.2 336.1,813.8 331.5,812.4 330,811 331.5,809.6 336.1,808.2 343.7,806.8 354.1,805.5 367.2,804.3 382.7,803.2 400.4,802.3 420,801.5 441.1,800.8 463.4,800.4 486.5,800.1 510,800 533.5,800.1 556.6,800.4 578.9,800.8 600,801.5 619.6,802.3 637.3,803.2 652.8,804.3 665.9,805.5 676.3,806.8 683.9,808.2 688.5,809.6 690,811" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="510" y="844" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Placement map store</text>
+<text x="510" y="866" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">versioned, compare-and-set;</text>
+<text x="510" y="886" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">journal of the moves</text>
+<rect x="760" y="1000" width="290" height="110" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="905" y="1037.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Mover</text>
+<text x="905" y="1062.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one customer at a time: copy,</text>
+<text x="905" y="1086.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">catch up, fence, switch</text>
+<rect x="330" y="1000" width="360" height="110" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="510" y="1037.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API</text>
+<text x="510" y="1062.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own login and roles, audit log;</text>
+<text x="510" y="1086.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">plan, moves by hand, planner off</text>
+<rect x="40" y="1005" width="200" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="140" y="1050" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="140" y="1075" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">viewer, operator</text>
+<polyline points="1540,676 1540,800" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1540,810 1533.5,795.4 1546.5,795.4" fill="#646e7d"/>
+<rect x="1437" y="705" width="206" height="22" rx="6" fill="#ffffff"/>
+<text x="1540" y="721" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">what each customer used</text>
+<polyline points="1410,865 1370,865" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1360,865 1374.6,858.5 1374.6,871.5" fill="#646e7d"/>
+<polyline points="1100,865 1060,865" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1050,865 1064.6,858.5 1064.6,871.5" fill="#646e7d"/>
+<polyline points="760,865 700,865" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,865 704.6,858.5 704.6,871.5" fill="#646e7d"/>
+<polyline points="600,928 600,960 860,960 860,990" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="860,1000 853.5,985.4 866.5,985.4" fill="#646e7d"/>
+<rect x="688.2" y="949" width="63.6" height="22" rx="6" fill="#f5f0ff"/>
+<text x="720" y="965" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">journal</text>
+<polyline points="1050,1055 1748,1055 1748,686" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1748,676 1754.5,690.6 1741.5,690.6" fill="#646e7d"/>
+<rect x="1226.7" y="1044" width="346.5" height="22" rx="6" fill="#f5f0ff"/>
+<text x="1400" y="1060" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">copy, follow, fence, open: signed commands</text>
+<polyline points="240,1055 320,1055" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="330,1055 315.4,1061.5 315.4,1048.5" fill="#646e7d"/>
+<polyline points="450,1000 450,940" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="450,930 456.5,944.6 443.5,944.6" fill="#646e7d"/>
+<polyline points="655,802 655,510" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="655,500 661.5,514.6 648.5,514.6" fill="#646e7d"/>
+<rect x="555.5" y="705" width="199" height="22" rx="6" fill="#ffffff"/>
+<text x="655" y="721" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">new map, once a second</text>
+<rect x="20" y="1170" width="1760" height="330" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<rect x="20" y="1170" width="1760" height="42" rx="16" fill="#d97706"/>
+<rect x="20" y="1196" width="1760" height="16" rx="0" fill="#d97706"/>
+<text x="40" y="1197" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Six requests, and what became of them (one_request.json)</text>
+<text x="95" y="1241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">customer</text>
+<text x="416" y="1241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sends</text>
+<text x="722" y="1241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">status</text>
+<text x="1013" y="1241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">the router asked</text>
+<text x="1509" y="1241" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">what happened</text>
+<rect x="40" y="1252" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1274.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bolt</text>
+<rect x="156" y="1252" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1274.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a new invoice</text>
+<rect x="682" y="1252" width="80" height="34" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1274.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">201</text>
+<rect x="768" y="1252" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1274.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1 as bolt, epoch 1</text>
+<rect x="1264" y="1252" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1274.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">served</text>
+<rect x="40" y="1292" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">acme</text>
+<rect x="156" y="1292" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a new invoice</text>
+<rect x="682" y="1292" width="80" height="34" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1314.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">201</text>
+<rect x="768" y="1292" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s5 as acme, epoch 1</text>
+<rect x="1264" y="1292" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1314.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">served</text>
+<rect x="40" y="1332" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1354.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bolt</text>
+<rect x="156" y="1332" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1354.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /totals, with a header that claims to be corner</text>
+<rect x="682" y="1332" width="80" height="34" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1354.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">200</text>
+<rect x="768" y="1332" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1354.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1 as bolt, epoch 1</text>
+<rect x="1264" y="1332" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1354.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the total of bolt, not of corner</text>
+<rect x="40" y="1372" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bolt</text>
+<rect x="156" y="1372" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a report whose query has forgotten the customer</text>
+<rect x="682" y="1372" width="80" height="34" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1394.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">200</text>
+<rect x="768" y="1372" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1 as bolt, epoch 1</text>
+<rect x="1264" y="1372" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1394.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rows of bolt only: the store adds the filter</text>
+<rect x="40" y="1412" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1434.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bolt</text>
+<rect x="156" y="1412" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1434.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /totals after a move; the router has the old map</text>
+<rect x="682" y="1412" width="80" height="34" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1434.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">200</text>
+<rect x="768" y="1412" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1434.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1 as bolt, epoch 1, then s2 as bolt, epoch 2</text>
+<rect x="1264" y="1412" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1434.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s1 refuses and knows the way</text>
+<rect x="40" y="1452" width="110" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="95" y="1474.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">somebody</text>
+<rect x="156" y="1452" width="520" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="416" y="1474.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a recorded call, sent to another server</text>
+<rect x="682" y="1452" width="80" height="34" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="722" y="1474.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">401</text>
+<rect x="768" y="1452" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1013" y="1474.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">s2</text>
+<rect x="1264" y="1452" width="490" height="34" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1509" y="1474.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused: it was signed for s1</text>
+<rect x="20" y="1516" width="1760" height="48" rx="12" fill="#eff6ff"/>
+<text x="40" y="1546" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1529" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="182.5" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
+<rect x="262.7" y="1529" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="304.7" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">product</text>
+<rect x="403.9" y="1529" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="445.9" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">stores</text>
+<rect x="530.9" y="1529" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="572.9" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">decides, moves</text>
+<rect x="743.2" y="1529" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="785.2" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">measures</text>
+<rect x="903.1" y="1529" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="945.1" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">breaker of a dead server</text>
+<polyline points="1197.1,1540 1233.1,1540" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1243.1,1540 1228.5,1546.5 1228.5,1533.5" fill="#646e7d"/>
+<text x="1255.1" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1316.1,1540 1352.1,1540" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1362.1,1540 1347.5,1546.5 1347.5,1533.5" fill="#646e7d"/>
+<text x="1374.1" y="1546" font-size="18" fill="#4b5563" xml:space="preserve">in the background</text>
+</svg>
