@@ -11,12 +11,13 @@ import (
 	"testing"
 
 	"tutorials/dsa/algorithms/dynamicprogramming/editdistance"
+	"tutorials/dsa/algorithms/dynamicprogramming/knapsack"
 	"tutorials/dsa/algorithms/dynamicprogramming/longestincreasingsubsequence"
 	"tutorials/dsa/algorithms/dynamicprogramming/matrixchainmultiplication"
 )
 
 // Named bug regressions for the newer dynamic-programming lessons (LIS, edit
-// distance, matrix chain). Each test is named after the bug it guards.
+// distance, matrix chain) and the 0/1 knapsack. Each test is named after the bug it guards.
 
 // Bug: a non-strict comparison (or an upper bound in patience sorting) lets
 // equal values extend the subsequence.
@@ -81,5 +82,22 @@ func TestMoreMatrixChainUsesTheSharedDimensionOfTheSplit(t *testing.T) {
 	got, err := matrixchainmultiplication.MatrixChain([]int{40, 20, 30, 10, 30})
 	if err != nil || got.Cost != 26000 || got.Parenthesization != "((A1(A2A3))A4)" {
 		t.Errorf("got %+v, %v; want 26000 ((A1(A2A3))A4)", got, err)
+	}
+}
+
+// Bug: a 32-bit table wraps the total of two items worth 2e9 each and answers
+// 2e9, the value of one item.
+func TestMoreKnapsackTotalAbove32Bits(t *testing.T) {
+	got, err := knapsack.Knapsack([]int{1, 1}, []int{2_000_000_000, 2_000_000_000}, 2)
+	if err != nil || got != 4_000_000_000 {
+		t.Errorf("got %d, %v; want 4000000000", got, err)
+	}
+}
+
+// Bug: a split that costs 2^66 wraps to 0 and is chosen as the cheapest.
+func TestMoreMatrixChainOverflowingSplitIsNotChosen(t *testing.T) {
+	got, err := matrixchainmultiplication.MatrixChain([]int{1, 4_194_304, 4_194_304, 4_194_304})
+	if err != nil || got.Cost != 35_184_372_088_832 || got.Parenthesization != "((A1A2)A3)" {
+		t.Errorf("got %+v, %v; want 35184372088832 ((A1A2)A3)", got, err)
 	}
 }

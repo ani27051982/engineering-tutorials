@@ -1,8 +1,9 @@
 # Dynamic array (`DynamicArray<T>`)
 
 A growable array: elements sit next to each other in one backing array, and when it is full
-the array is replaced by one **twice** as large. This is how `java.util.ArrayList`, Python's
-`list` and Go slices work.
+the array is replaced by one **twice** as large. `java.util.ArrayList`, Python's `list` and Go
+slices use the same idea, but not all with the factor 2 (see
+[below](#how-fast-real-libraries-grow)).
 
 ## When to use it
 - You need fast access by index and mostly add at the end.
@@ -16,11 +17,26 @@ the array is replaced by one **twice** as large. This is how `java.util.ArrayLis
 | `push` | amortised O(1) | an occasional O(n) copy when full |
 | `insert(i, x)`, `remove(i)` | O(n) | shifts the tail |
 | `indexOf`, `toList` | O(n) | |
-| Space | O(capacity) | capacity ≤ 2 × size (once grown) |
+| Space | O(capacity) | once grown, capacity < 2 × the largest size so far; `remove` never gives memory back |
 
 Why doubling gives amortised O(1): to reach n elements we copy 4 + 8 + 16 + … < 2n elements in
 total, so each push pays for at most two copies on average. Growing by a fixed step (+10) would
 make the total copying O(n²).
+
+## How fast real libraries grow
+Any factor above 1 gives amortised O(1), because the copies still form a geometric series; a
+smaller factor copies more often and wastes less memory.
+
+| Library | New capacity when full | Copies per push, at most about |
+|---|---|---|
+| this lesson, Rust `Vec` | old × 2 | 2 |
+| `java.util.ArrayList` | old + old / 2 (10 → 15 → 22 → 33 …) | 3 |
+| Go `append` | old × 2 below 256 elements, then gradually less, towards old × 1.25 | 5 |
+| CPython `list` | needed + needed / 8 + 6, rounded down to a multiple of 4 (4, 8, 16, 24, 32, 40, 52 …) | 9 |
+
+With factor f the copies add up to at most about n · f / (f − 1): 2n for 2, 3n for 1.5, 9n for
+1.125. These numbers are implementation details (OpenJDK 21, Go 1.18 and later, CPython 3.13), not
+promises of the languages.
 
 ## API
 | Method | Behaviour |

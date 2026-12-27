@@ -28,6 +28,7 @@ export function gcd(a, b) {
  * Least common multiple: `|a| / gcd(a, b) * |b|`, dividing FIRST so the intermediate value never
  * exceeds the result (`a * b` first could pass 2^53, or 2^31 in 32-bit languages).
  * `lcm(a, 0) = 0` (and `lcm(0, 0) = 0`, avoiding a division by zero).
+ * Exact while the result is at most 2^53 - 1; a larger one is rounded (use `BigInt` there).
  * Time O(log min(|a|, |b|)), space O(1).
  * @param {number} a integer
  * @param {number} b integer

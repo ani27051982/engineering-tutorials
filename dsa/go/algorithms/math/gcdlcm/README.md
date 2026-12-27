@@ -61,6 +61,10 @@ gcdlcm.GCD(123456, 789012) // 12
 gcdlcm.LCM(123456, 789012) // 8117355456
 ```
 
+Range: `int64`. An LCM above 2^63 - 1 wraps silently (there is no error
+return), and `math.MinInt64` has no absolute value in 64 bits; use `math/big`
+for numbers that large.
+
 ## Common mistakes
 
 * **Negative results** from `%` with negative operands (Go, C, Java, JS).

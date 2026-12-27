@@ -6,6 +6,7 @@ package modularinverse
 
 import (
 	"errors"
+	"math"
 	"testing"
 )
 
@@ -64,6 +65,17 @@ func TestModInverseErrors(t *testing.T) {
 	for _, c := range cases {
 		if _, err := ModInverse(c.a, c.m); !errors.Is(err, c.want) {
 			t.Errorf("ModInverse(%d, %d) error = %v, want %v", c.a, c.m, err, c.want)
+		}
+	}
+}
+
+// (a % m) + m does not fit in an int64 when m is close to the top of the
+// range, so it must not be used to normalise.
+func TestModInverseHugeModulus(t *testing.T) {
+	const m = math.MaxInt64
+	for _, a := range []int64{m - 1, -1} { // (-1) * (-1) = 1
+		if x, err := ModInverse(a, m); err != nil || x != m-1 {
+			t.Errorf("ModInverse(%d, %d) = %d, %v; want %d", a, int64(m), x, err, int64(m-1))
 		}
 	}
 }

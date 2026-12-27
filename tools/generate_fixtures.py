@@ -559,7 +559,9 @@ def dp_cases():
             ("abcde", "ace"), ("abc", "def"), ("", "abc"), ("AGGTAB", "GXTXAYB"), ("same", "same")]],
         "knapsack": [{"weights": w, "values": v, "capacity": c, "expected": knapsack(w, v, c)} for w, v, c in [
             ([1, 3, 4, 5], [1, 4, 5, 7], 7), ([10, 20, 30], [60, 100, 120], 50), ([5], [10], 4), ([], [], 10),
-            ([2, 2, 2], [3, 3, 3], 6)]],
+            ([2, 2, 2], [3, 3, 3], 6),
+            # Past bug: a 32-bit table wrapped these totals and answered with a smaller one.
+            ([1, 1], [2_000_000_000, 2_000_000_000], 2), ([1, 2, 3], [2_147_483_647] * 3, 6)]],
     }
 
 

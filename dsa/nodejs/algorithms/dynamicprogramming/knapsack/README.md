@@ -30,6 +30,8 @@ knapsack([2], [3], 4);                     // 3 (not 6: one copy only)
 ## Common mistakes
 - Scanning capacities upward with a 1-D table: items get reused (that solves the *unbounded* knapsack).
 - Greedy by value/weight ratio: optimal only for the *fractional* knapsack ([fractionalknapsack](../../greedy/fractionalknapsack/README.md)).
+- Totals above 2^53 - 1: doubles do not wrap like 32-bit integers (two items worth 2·10^9 give
+  4·10^9 here), but past 2^53 they round without a warning. The lesson throws `RangeError` instead.
 - Mismatched `weights` and `values` lengths, or a negative capacity: `RangeError`.
 
 ## How to run

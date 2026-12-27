@@ -44,6 +44,15 @@ write finds the array full, and never shrinks.**
 Why doubling gives amortised O(1): after a copy of n elements there are n
 free slots, so the copy cost is spread over the next n pushes.
 
+`append` is less generous for large slices. Since Go 1.18 it doubles the
+capacity while it is below 256 elements; above that each step adds
+`(cap + 3*256) / 4`, which slides from 2x towards 1.25x, and the result is
+rounded up to the allocator's next size class. Any factor above 1 still gives
+amortised O(1): with factor f the copies add up to at most about
+n * f / (f - 1), so 2n for doubling and 5n for 1.25x, in exchange for less
+unused memory. The rule is an implementation detail (`nextslicecap` in
+`runtime/slice.go`), not part of the language specification.
+
 ## API
 
 ```go

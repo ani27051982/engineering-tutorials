@@ -30,6 +30,16 @@ func TestDSSegmentTreeUpdateIsAssignmentNotIncrement(t *testing.T) {
 	}
 }
 
+// Bug (fenwick_update_delta_needs_64_bits): Update computed value - a[i] in
+// 32 bits; the change from -2e9 to 2e9 wrapped and broke every later sum.
+func TestDSFenwickUpdateDeltaNeeds64Bits(t *testing.T) {
+	f := rangequery.NewFenwickTree([]int{-2_000_000_000, 1})
+	f.Update(0, 2_000_000_000)
+	if s, err := f.RangeSum(0, 1); err != nil || s != 2_000_000_001 {
+		t.Fatalf("RangeSum(0, 1) = %d, %v; want 2000000001", s, err)
+	}
+}
+
 // Bug (fenwick_prefix_sum_is_inclusive): PrefixSum(i) returned the sum of
 // the first i values, dropping a[i].
 func TestDSFenwickPrefixSumIsInclusive(t *testing.T) {

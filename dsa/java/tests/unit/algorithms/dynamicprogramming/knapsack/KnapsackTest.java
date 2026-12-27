@@ -36,4 +36,15 @@ class KnapsackTest {
         assertThrows(IllegalArgumentException.class, () -> Knapsack.knapsack(new int[] {1}, new int[] {1}, -1));
         assertThrows(IllegalArgumentException.class, () -> Knapsack.knapsack(new int[] {-1}, new int[] {1}, 3));
     }
+
+    @Test
+    @DisplayName("a total above the int limit is exact, not wrapped")
+    void totalAboveIntLimit() {
+        // Each value fits in an int, their sum (4 * 10^9) does not. An int table wraps the sum to a
+        // negative number and then reports 2 * 10^9, the value of one item alone.
+        assertEquals(4_000_000_000L,
+                Knapsack.knapsack(new int[] {1, 1}, new int[] {2_000_000_000, 2_000_000_000}, 2));
+        assertEquals(3L * Integer.MAX_VALUE, Knapsack.knapsack(new int[] {1, 2, 3},
+                new int[] {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, 6));
+    }
 }

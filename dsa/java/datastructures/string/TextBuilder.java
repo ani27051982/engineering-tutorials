@@ -14,7 +14,8 @@ import java.util.Objects;
  *
  * <p>Capacity starts at 16. When {@code length + k} would exceed it (for {@link #append} AND
  * {@link #insert}), the capacity doubles, repeatedly if needed, until the text fits; doubling
- * makes appends amortised O(k). It never shrinks, not even on {@link #clear}.
+ * makes appends amortised O(k). Only the last step is shorter: a capacity stops at
+ * {@link #MAX_CAPACITY}. It never shrinks, not even on {@link #clear}.
  *
  * <p>Invariants: {@code 0 <= length <= buffer.length}; the text is {@code buffer[0..length)}.
  *
@@ -26,6 +27,9 @@ import java.util.Objects;
 public final class TextBuilder {
 
     private static final int INITIAL_CAPACITY = 16;
+
+    /** The largest capacity. Some JVMs cannot allocate an array of {@code Integer.MAX_VALUE} elements. */
+    public static final int MAX_CAPACITY = Integer.MAX_VALUE - 8;
 
     private char[] buffer = new char[INITIAL_CAPACITY];
     private int length;
@@ -40,7 +44,7 @@ public final class TextBuilder {
      * @param text the characters to add
      */
     public void append(String text) {
-        ensureCapacity(length + text.length());
+        ensureCapacity((long) length + text.length());
         text.getChars(0, text.length(), buffer, length);
         length += text.length();
     }
@@ -56,7 +60,7 @@ public final class TextBuilder {
     public void insert(int index, String text) {
         Objects.checkIndex(index, length + 1);
         int k = text.length();
-        ensureCapacity(length + k);
+        ensureCapacity((long) length + k);
         System.arraycopy(buffer, index, buffer, index + k, length - index); // open a gap
         text.getChars(0, k, buffer, index);
         length += k;
@@ -129,12 +133,30 @@ public final class TextBuilder {
         return new String(buffer, 0, length);
     }
 
-    /** Doubles the capacity until {@code needed} characters fit. */
-    private void ensureCapacity(int needed) {
-        int capacity = buffer.length;
+    /**
+     * The growth rule: {@code current} doubled until {@code needed} characters fit, but never more
+     * than {@link #MAX_CAPACITY}. A function of its own so that its behaviour near the limit can be
+     * tested without a buffer of 2 GB. O(log(needed / current)).
+     *
+     * @param current the capacity now, at least 1
+     * @param needed  the characters that must fit; a {@code long}, because length + k can pass the ints
+     * @return the new capacity, {@code current} itself if that is enough
+     * @throws OutOfMemoryError if no array can hold {@code needed} characters
+     */
+    public static int newCapacity(int current, long needed) {
+        if (needed > MAX_CAPACITY) {
+            throw new OutOfMemoryError("a builder holds at most " + MAX_CAPACITY + " characters, not " + needed);
+        }
+        long capacity = current; // long: as an int, 2^30 doubled twice is 0, and then the loop never ends
         while (capacity < needed) {
             capacity *= 2;
         }
+        return (int) Math.min(capacity, MAX_CAPACITY);
+    }
+
+    /** Makes room for {@code needed} characters (see {@link #newCapacity}). */
+    private void ensureCapacity(long needed) {
+        int capacity = newCapacity(buffer.length, needed);
         if (capacity != buffer.length) {
             buffer = Arrays.copyOf(buffer, capacity);
         }

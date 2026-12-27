@@ -53,7 +53,8 @@ type Result struct {
 	Cost             int    `json:"cost"`
 	Parenthesization string `json:"parenthesization"`
 }
-func MatrixChain(dims []int) (Result, error) // ErrNoMatrix, ErrNonPositiveDimension
+func MatrixChain(dims []int) (Result, error)
+// ErrNoMatrix, ErrNonPositiveDimension, ErrCostOverflow
 ```
 
 ## Usage
@@ -69,6 +70,11 @@ r, _ := matrixchainmultiplication.MatrixChain([]int{10, 20, 30})
   of split `k` is `dims[k]`, the outer ones `dims[i-1]` and `dims[j]`.
 * **Keeping the last minimising `k`** (`<=`): the cost is the same but the
   string differs (`[10, 10, 10, 10]` must give `"(A1(A2A3))"`).
+* **Overflow in a split you do not want**: for `[1, 2^22, 2^22, 2^22]` the best
+  order costs 2^45, but the other split needs 2^66 multiplications for `A2A3`
+  alone. Wrapped to 64 bits that is 0, so the worst order looks like the best.
+  The code saturates instead, and returns `ErrCostOverflow` when no order has a
+  cost that fits.
 * **Filling by `i` instead of by length**: a half may not be computed yet.
 
 ## Related lessons

@@ -6,6 +6,7 @@ package knapsack
 
 import (
 	"errors"
+	"math"
 	"testing"
 )
 
@@ -38,5 +39,24 @@ func TestKnapsackErrors(t *testing.T) {
 	}
 	if _, err := Knapsack([]int{-1}, []int{1}, 3); !errors.Is(err, ErrNegativeInput) {
 		t.Errorf("negative weight error = %v", err)
+	}
+}
+
+// Values that each fit in 32 bits can add up to more; int is 64-bit here.
+func TestKnapsackTotalAbove32Bits(t *testing.T) {
+	got, err := Knapsack([]int{1, 1}, []int{2_000_000_000, 2_000_000_000}, 2)
+	if err != nil || got != 4_000_000_000 {
+		t.Errorf("total = %d, %v; want 4000000000", got, err)
+	}
+}
+
+// A total that does not fit in an int is an error, never a wrapped number.
+func TestKnapsackOverflow(t *testing.T) {
+	if got, err := Knapsack([]int{1, 1}, []int{math.MaxInt, 1}, 2); !errors.Is(err, ErrOverflow) {
+		t.Errorf("Knapsack = %d, %v; want ErrOverflow", got, err)
+	}
+	// Only one of the two items fits, so nothing overflows.
+	if got, err := Knapsack([]int{1, 1}, []int{math.MaxInt, 1}, 1); err != nil || got != math.MaxInt {
+		t.Errorf("Knapsack = %d, %v; want MaxInt", got, err)
 	}
 }

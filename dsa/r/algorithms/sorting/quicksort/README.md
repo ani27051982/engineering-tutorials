@@ -19,7 +19,7 @@ comparison sort in practice.
 ## Complexity
 | Best | Average | Worst | Extra space | Stable |
 |---|---|---|---|---|
-| O(n log n) | O(n log n) | O(n²) (very unlikely with median-of-three) | O(log n) | no |
+| O(n) (all keys equal) | O(n log n) | O(n²) (very unlikely with median-of-three) | O(log n) | no |
 
 ## When to use it
 General-purpose in-memory sorting where stability does not matter. Its

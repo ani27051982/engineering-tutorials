@@ -43,6 +43,10 @@ matrixChain([10, 0, 5]);        // throws RangeError
 - Off-by-one between matrix and dimension indices: the shared dimension of split `k` is `dims[k]`.
 - Iterating `i` and `j` directly instead of by chain length, reading cells not yet computed.
 - Taking the last minimising `k` (`<=`) instead of the first: same cost, different string.
+- Trusting a cost above 2^53 - 1: it is rounded, and two orders with different costs can look equal.
+  The lesson throws `RangeError` when the minimum itself is that large. A *split* that large is
+  harmless here, because it stays large and loses; in 64-bit integers it can wrap to 0 and win
+  (`[1, 2^22, 2^22, 2^22]`: `A2A3` alone costs 2^66).
 - Forgetting that `n` matrices need `n + 1` dimensions.
 
 ## How to run

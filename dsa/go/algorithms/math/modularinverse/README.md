@@ -64,6 +64,8 @@ modularinverse.ModInverse(-3, 11) // 7
 
 * **Returning a negative coefficient**: `-3 mod 11` must give 7, not -4.
 * **Returning 0 or 1 when no inverse exists** (`2 mod 4`) instead of failing.
+* **Normalising with `((a % m) + m) % m`**: the sum overflows `int64` once `m`
+  is above 2^62. Add `m` only when the remainder is negative.
 * **Using Fermat with a non-prime modulus.**
 
 ## Related lessons

@@ -44,9 +44,9 @@ public final class JumpSearch {
         }
         int step = integerSqrt(n);
         int prev = 0;
-        int end = step;
-        while (end < n && sorted.get(end - 1).compareTo(target) < 0) {
-            prev = end;
+        long end = step; // long: end + step can pass Integer.MAX_VALUE on a huge list
+        while (end < n && sorted.get((int) end - 1).compareTo(target) < 0) {
+            prev = (int) end;
             end += step;
         }
         for (int i = prev; i < Math.min(end, n); i++) {

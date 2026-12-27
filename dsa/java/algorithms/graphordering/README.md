@@ -11,7 +11,7 @@ Graph algorithms take plain inputs: `n` (vertices `0..n-1`), `int[][] edges` wit
 | [topologicalsortkahn](topologicalsortkahn/README.md) | Kahn's algorithm, FIFO seeded in ascending id | order, `[]` on a cycle | O(V + E) | O(V + E) | done |
 | [topologicalsortdfs](topologicalsortdfs/README.md) | reverse DFS post-order, starts in ascending id | order, `[]` on a cycle | O(V + E) | O(V + E) | done |
 | [kosaraju](kosaraju/README.md) | SCCs with two DFS passes (second on the transposed graph) | normalised SCCs | O(V + E) | O(V + E) | done |
-| [tarjan](tarjan/README.md) | SCCs with one DFS, low-links and a stack | normalised SCCs | O(V + E) | O(V) | done |
+| [tarjan](tarjan/README.md) | SCCs with one DFS, low-links and a stack | normalised SCCs | O(V + E) | O(V) besides the adjacency lists | done |
 
 "Normalised" means each component ascending and components ordered by their smallest vertex
 (see `GraphGroups` in [`../graphutil`](../graphutil/README.md)). `n = 0` gives `[]` everywhere.

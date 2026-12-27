@@ -1,8 +1,9 @@
 # Dynamic array (`DynamicArray`)
 
 A growable array: a fixed-size backing store that is replaced by one twice as
-large whenever it fills up. This is what `ArrayList` (Java), `list` (Python),
-`Vec` (Rust) and JavaScript's own `Array` do behind the scenes. We pre-allocate
+large whenever it fills up. `ArrayList` (Java), `list` (Python), `Vec` (Rust) and
+JavaScript's own `Array` do the same behind the scenes, though not all of them
+double (see [below](#how-fast-real-arrays-grow)). We pre-allocate
 the backing store so the growth is visible instead of hidden by the engine.
 
 File: [`dynamic-array.js`](dynamic-array.js)
@@ -16,11 +17,25 @@ File: [`dynamic-array.js`](dynamic-array.js)
 
 | Operation | Time | Notes |
 |---|---|---|
-| `push` | O(1) amortized | a resize copies n items, but only after n cheap pushes |
+| `push` | O(1) amortized | a resize copies n items, but only after n/2 cheap pushes |
 | `get`, `set`, `size`, `capacity` | O(1) | |
 | `insert(i, x)`, `remove(i)` | O(n) | shifts the elements after `i` |
 | `indexOf` | O(n) | linear scan, `===` equality |
 | Space | O(capacity) | capacity starts at 4, doubles, never shrinks |
+
+## How fast real arrays grow
+Any growth factor above 1 gives amortized O(1), because the copies form a geometric series:
+with factor f they add up to at most about n · f / (f − 1) over n pushes. A smaller factor
+copies more often and wastes less memory.
+
+- This lesson and Rust's `Vec` double: at most about 2 copies per push.
+- V8 (Node, Chrome) gives a JavaScript array that runs out of room the needed length plus half
+  of it plus 16: the first push reserves 17 slots, the 18th push 43. About 3 copies per push.
+- Java's `ArrayList` grows by half (10, 15, 22, 33 …), also about 3.
+- CPython's `list` grows by about an eighth plus a small constant (4, 8, 16, 24, 32, 40, 52 …),
+  about 9.
+
+These are implementation details of V8, OpenJDK 21 and CPython 3.13, not promises of the languages.
 
 ## API
 

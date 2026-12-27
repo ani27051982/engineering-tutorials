@@ -98,10 +98,20 @@ public final class FenwickTree {
      * @param index the position
      * @param delta the amount to add (may be negative)
      * @throws IndexOutOfBoundsException unless {@code 0 <= index < n}
+     * @throws ArithmeticException       if the new element does not fit in an {@code int}; the tree
+     *                                   is then unchanged
      */
     public void add(int index, int delta) {
         Objects.checkIndex(index, values.length);
-        values[index] += delta;
+        addDelta(index, delta);
+    }
+
+    /**
+     * The delta is a {@code long}: the difference of two {@code int}s needs 33 bits, so
+     * {@link #update} could not express every change in an {@code int}.
+     */
+    private void addDelta(int index, long delta) {
+        values[index] = Math.toIntExact(values[index] + delta); // first, so a failure changes nothing
         for (int i = index + 1; i < tree.length; i += lowbit(i)) {
             tree[i] += delta;
         }
@@ -117,7 +127,7 @@ public final class FenwickTree {
      */
     public void update(int index, int value) {
         Objects.checkIndex(index, values.length);
-        add(index, value - values[index]);
+        addDelta(index, (long) value - values[index]);
     }
 
     /**

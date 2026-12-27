@@ -38,6 +38,8 @@ r.parenthesization(); // "((A1(A2A3))A4)"
 MatrixChainMultiplication.matrixChain(new int[] {10, 10, 10, 10}).parenthesization(); // "(A1(A2A3))"
 ```
 Fewer than two dimensions (no matrix) or a dimension `<= 0` throws `IllegalArgumentException`.
+If even the cheapest order costs more than a `long` can hold, the answer is an
+`ArithmeticException`, not a wrapped number.
 
 ## Common mistakes
 - Off by one between dimension indices and matrix indices: the split cost uses
@@ -45,6 +47,10 @@ Fewer than two dimensions (no matrix) or a dimension `<= 0` throws `IllegalArgum
 - Taking the last minimising `k` (`<=` instead of `<`), which changes the parenthesisation on ties.
 - Filling the table row by row instead of by chain length, reading cells not computed yet.
 - `int` overflow in the cost of long chains; the code uses `long`.
+- Overflow in a split you do **not** want. For `[1, 2²², 2²², 2²²]` the best order costs 2⁴⁵, but
+  the other split needs 2⁶⁶ multiplications for `A2A3` alone. Wrapped to 64 bits that is 0, so the
+  worst order looks like the best. The code saturates at `Long.MAX_VALUE`, so a cost too large to count
+  always loses (named regression test `matrixChainOverflowingSplitIsNotChosen`).
 
 ## How to run
 `MatrixChainMultiplication` has a `main` that demonstrates this lesson and prints each step. From

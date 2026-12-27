@@ -19,7 +19,7 @@ import { ascending } from '../comparators.js';
  * Better sequences (Knuth 1, 4, 13, 40, …; Ciura) give the same output faster.
  * The gapped moves jump elements over equal ones, so it is NOT stable.
  *
- * Time O(n^2) worst with Shell's gaps (around O(n^1.3) in practice).
+ * Time O(n^2) worst with Shell's gaps (around O(n^1.5) on random data).
  * Space O(1) beyond the copy. Not stable. The input is never mutated.
  *
  * @template T

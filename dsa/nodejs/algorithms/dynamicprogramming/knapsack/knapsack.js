@@ -16,7 +16,8 @@
  * @param {readonly number[]} values same length as `weights`
  * @param {number} capacity non-negative integer
  * @returns {number}
- * @throws {RangeError} if the arrays differ in length or capacity/weights are invalid
+ * @throws {RangeError} if the arrays differ in length, capacity/weights are invalid, or the best
+ *   total is above 2^53 - 1 (a larger sum of doubles would be rounded, not exact)
  */
 export function knapsack(weights, values, capacity) {
   if (weights.length !== values.length) throw new RangeError('weights and values must have the same length');
@@ -28,6 +29,7 @@ export function knapsack(weights, values, capacity) {
       best[c] = Math.max(best[c], best[c - w] + values[item]);
     }
   });
+  if (best[capacity] > Number.MAX_SAFE_INTEGER) throw new RangeError('the best total is above 2^53 - 1, so it is not exact');
   return best[capacity];
 }
 

@@ -49,11 +49,11 @@ maps to a **list of cases**, exactly like the existing `"cases"` keys.
 | `trie.json` | `cases` (7) |
 | `graph.json` | `cases` (6), run against BOTH representations |
 | `disjointset.json` | `cases` (7) |
-| `rangequery.json` | `segmenttree` (5), `fenwicktree` (5) |
+| `rangequery.json` | `segmenttree` (5), `fenwicktree` (6) |
 | `string.json` | `builder` (6), `reverse_words` (7), `is_anagram` (9), `rle_encode` (8), `rle_decode` (11), `longest_common_prefix` (9) |
 | `matrix.json` | `add` (8), `multiply` (9), `transpose` (7), `rotate_clockwise` (8), `spiral_order` (10), `search_sorted` (14) |
 
-Total: 263 cases (22 in new keys of existing files, 241 in new files).
+Total: 264 cases (22 in new keys of existing files, 242 in new files).
 
 Replaying the new keys of `linkedlist.json` / `queue.json` belongs in a NEW regression
 test file per variant (e.g. "doubly linked list fixtures"), so the existing test file
@@ -467,6 +467,8 @@ Folder: `datastructures/rangequery/`, types `segment_tree` and `fenwick_tree`;
 constructor `(values: list of ints)`, possibly empty. Fixture: `rangequery.json`
 keys `segmenttree`, `fenwicktree`, `args = [values]`.
 Ranges are **inclusive** `[l, r]`, 0-based; `l > r`, `l < 0` or `r >= n` is an error.
+Elements in the fixtures fit in 32 bits, but sums do not have to, and neither does the
+difference of two elements that `update` adds to the Fenwick tree: use 64 bits for both.
 
 segment_tree (range sum AND range min are both required):
 
@@ -493,6 +495,8 @@ O(n) (or O(n log n) by repeated add; not observable), prefix/range/add/update O(
 Named bugs:
 * `segment_tree_update_is_assignment_not_increment` (update the same index twice).
 * `fenwick_prefix_sum_is_inclusive`.
+* `fenwick_update_delta_needs_64_bits`: `value − a[i]` in 32 bits wraps (from −2·10^9 to 2·10^9 is
+  4·10^9), so every later sum is wrong although `get(i)` looks right.
 * `range_query_non_power_of_two_length` (n = 7 and n = 11 cases).
 
 ---------------------------------------------------------------------------------

@@ -15,7 +15,7 @@ Each algorithm has its own folder with code and a README.
 | [countingsort](countingsort/README.md) | ready | `counting_sort`: count keys, prefix sums, place right to left | O(n + k) | O(n + k) | yes |
 | [radixsort](radixsort/README.md) | ready | `radix_sort`: stable distribution digit by digit (LSD, base 10, shift by min) | O(d · (n + b)) | O(n + b) | yes |
 | [bucketsort](bucketsort/README.md) | ready | `bucket_sort`: n buckets over [min, max], insertion sort inside | O(n) avg, O(n²) worst | O(n) | yes* |
-| [shellsort](shellsort/README.md) | ready | `shell_sort`: insertion sort over shrinking gaps n/2, n/4, ..., 1 | depends on gaps, about O(n^1.5) | O(1) | no |
+| [shellsort](shellsort/README.md) | ready | `shell_sort`: insertion sort over shrinking gaps n/2, n/4, ..., 1 | O(n log n) / about O(n^1.5) / O(n²) | O(1) | no |
 | [timsort](timsort/README.md) | ready | `tim_sort`: natural runs, binary insertion to MIN_RUN, merge on a run stack | O(n) / O(n log n) / O(n log n) | O(n) | yes |
 
 `k` = value range, `d` = digits, `b` = base. \* because each bucket is sorted stably.

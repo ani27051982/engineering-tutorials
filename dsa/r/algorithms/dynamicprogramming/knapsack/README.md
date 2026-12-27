@@ -24,7 +24,8 @@ model for any "take it or leave it" DP.
 
 ## API
 `knapsack(weights, values, capacity)`: best total value. `weights` and
-`values` must have the same length (`tutorial_value_error` otherwise).
+`values` must have the same length, and the best total must be at most
+2^53 - 1 (`tutorial_value_error` otherwise).
 
 ## Usage
 ```r
@@ -37,6 +38,9 @@ knapsack(c(2), c(3), 10)                    # 3, not 15: one copy only
 * Walking the capacity upwards: each item can then be taken many times
   (that is the unbounded knapsack).
 * Greedy by value/weight ratio: correct only for the fractional knapsack.
+* Integer arithmetic for the totals: in R `2000000000L + 2000000000L` is `NA`
+  with a warning, and in most other languages it wraps to a wrong number. The
+  table here is `numeric` (double), exact up to 2^53.
 * Allocating a 2-D table when one row is enough.
 
 ## How to run

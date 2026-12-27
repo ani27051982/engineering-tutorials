@@ -18,7 +18,7 @@ File: [`quick-sort.js`](quick-sort.js) · API: `quickSort(xs, compare?)` → new
 ## Complexity
 | Best | Average | Worst | Extra space | Stable |
 |---|---|---|---|---|
-| O(n log n) | O(n log n) | O(n^2) (very unlikely here) | O(log n) stack | no |
+| O(n) (all keys equal) | O(n log n) | O(n^2) (very unlikely here) | O(log n) stack | no |
 
 ## When to use it
 - General-purpose in-memory sorting where stability does not matter; usually the fastest in practice.

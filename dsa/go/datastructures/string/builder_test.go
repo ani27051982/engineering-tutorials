@@ -6,9 +6,11 @@ package string
 
 import (
 	"errors"
+	"math"
 	"math/rand"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestBuilderStartsAt16(t *testing.T) {
@@ -35,6 +37,29 @@ func TestBuilderGrowthDoublesUntilItFits(t *testing.T) {
 	b.Clear()
 	if b.Capacity() != 128 || b.Length() != 0 {
 		t.Fatal("Clear must keep the capacity")
+	}
+}
+
+func TestNewCapacityStopsWhereDoublingWouldWrap(t *testing.T) {
+	half := math.MaxInt/2 + 1 // the largest power of two: doubled, it wraps
+	for _, c := range []struct{ current, needed, want int }{
+		{16, 0, 16},
+		{16, 16, 16},
+		{16, 17, 32},
+		{16, half, half},
+		{16, half + 1, half + 1}, // not half*2, which is negative, nor then 0 for ever
+		{half, math.MaxInt, math.MaxInt},
+	} {
+		got := make(chan int, 1)
+		go func() { got <- newCapacity(c.current, c.needed) }()
+		select {
+		case capacity := <-got:
+			if capacity != c.want {
+				t.Errorf("newCapacity(%d, %d) = %d, want %d", c.current, c.needed, capacity, c.want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("newCapacity(%d, %d) never returns", c.current, c.needed)
+		}
 	}
 }
 

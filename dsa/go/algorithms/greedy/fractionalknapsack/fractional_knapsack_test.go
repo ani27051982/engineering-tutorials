@@ -51,3 +51,15 @@ func TestFractionalKnapsackErrors(t *testing.T) {
 		}
 	}
 }
+
+// 4e9 * 4e9 does not fit in 64 bits. A wrapped product put the item with half
+// the ratio first and lost half of the value.
+func TestFractionalKnapsackRatioProductsAbove64Bits(t *testing.T) {
+	w := []int{4_000_000_000, 4_000_000_000}
+	for _, v := range [][]int{{4_000_000_000, 2_000_000_000}, {2_000_000_000, 4_000_000_000}} {
+		got, err := FractionalKnapsack(w, v, 4_000_000_000)
+		if err != nil || got != 4e9 {
+			t.Errorf("FractionalKnapsack(%v, %v) = %v, %v; want 4e9", w, v, got, err)
+		}
+	}
+}

@@ -44,6 +44,7 @@ A `char[]` with spare room at the end plus a `length`.
 |---|---|
 | `append(s)`, `insert(i, s)`, `delete(start, end)` | `IndexOutOfBoundsException` unless `0 ≤ i ≤ length`, `0 ≤ start ≤ end ≤ length` |
 | `charAt(i)` | `IndexOutOfBoundsException` unless `0 ≤ i < length` |
+| `newCapacity(current, needed)` | static, the growth rule; `OutOfMemoryError` if `needed > MAX_CAPACITY` |
 | `reverse()`, `clear()`, `length()`, `capacity()`, `toString()` | |
 | `StringFunctions.*` | static; RLE errors are `IllegalArgumentException` |
 
@@ -63,6 +64,11 @@ StringFunctions.longestCommonPrefix(List.of("flower", "flow", "flight"));  // "f
 
 ## Common mistakes
 - Checking for growth only in `append`, so a long `insert` overflows the buffer.
+- Doubling an `int` without a limit. 2^30 doubled is −2^31, doubled again it is 0, and 0 never reaches
+  the length you need, so the loop runs for ever: a text of a little over 1,073,741,824 characters
+  freezes the program instead of failing. `newCapacity` doubles a `long`, stops at `MAX_CAPACITY` and
+  throws `OutOfMemoryError` above it, as `StringBuilder` does. It is a function of its own, so the
+  tests check the limit without a 2 GB buffer.
 - `s.split(" ")` keeps empty strings between repeated spaces (and `split` takes a regex).
 - RLE: dropping counts of 1 ("3ab2c" is ambiguous), reading only one digit per count, accepting
   `"0a"` or `"03a"`, or accepting trailing digits.

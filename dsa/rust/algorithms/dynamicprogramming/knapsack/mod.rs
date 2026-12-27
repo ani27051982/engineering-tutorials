@@ -17,7 +17,8 @@ use crate::DsaError;
 /// *unbounded* knapsack). O(items × capacity) time, O(capacity) space.
 ///
 /// # Errors
-/// [`DsaError::LengthMismatch`] if `weights` and `values` differ in length.
+/// [`DsaError::LengthMismatch`] if `weights` and `values` differ in length;
+/// [`DsaError::Overflow`] if the best total does not fit in a `u64`.
 ///
 /// ```
 /// use dsa::algorithms::dynamicprogramming::knapsack::knapsack;
@@ -34,7 +35,10 @@ pub fn knapsack(weights: &[usize], values: &[u64], capacity: usize) -> Result<u6
     for (&weight, &value) in weights.iter().zip(values) {
         // Descending, so best[c - weight] still excludes this item.
         for c in (weight..=capacity).rev() {
-            best[c] = best[c].max(best[c - weight] + value);
+            let with_item = best[c - weight]
+                .checked_add(value)
+                .ok_or(DsaError::Overflow)?;
+            best[c] = best[c].max(with_item);
         }
     }
     Ok(best[capacity])
@@ -59,6 +63,26 @@ mod tests {
             Ok(5),
             "a weightless item always fits"
         );
+    }
+
+    #[test]
+    fn totals_above_32_bits_are_exact() {
+        assert_eq!(
+            knapsack(&[1, 1], &[2_000_000_000, 2_000_000_000], 2),
+            Ok(4_000_000_000)
+        );
+    }
+
+    #[test]
+    fn a_total_above_u64_is_an_error_in_every_build_profile() {
+        // With a plain `+` this panics in a debug build and wraps to Ok(u64::MAX) in a release
+        // build: the wrapped total 0 loses the maximum against one item alone.
+        assert_eq!(
+            knapsack(&[1, 1], &[u64::MAX, 1], 2),
+            Err(DsaError::Overflow)
+        );
+        // Only one of the two items fits, so nothing overflows.
+        assert_eq!(knapsack(&[1, 1], &[u64::MAX, 1], 1), Ok(u64::MAX));
     }
 
     #[test]

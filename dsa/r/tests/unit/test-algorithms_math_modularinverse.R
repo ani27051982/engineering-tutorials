@@ -28,3 +28,11 @@ test_that("mod_inverse times a is 1 for every unit modulo 26", {
     if (gcd(a, 26) == 1) expect_identical((a * mod_inverse(a, 26)) %% 26, 1)
   }
 })
+
+test_that("mod_inverse is exact for moduli up to 2^53 - 1", {
+  m <- 2^53 - 1
+  expect_identical(mod_inverse(m - 1, m), m - 1)   # (-1) * (-1) = 1
+  expect_identical(mod_inverse(-3, m), 3002399751580330)
+  expect_identical(mod_inverse(2, m), 2^52)
+  expect_identical(mod_inverse(5, m), 7205759403792793)
+})

@@ -25,10 +25,15 @@
  * (scan `k` upwards, replace only on a strictly smaller cost). Every product of two or more
  * matrices gets exactly one pair of parentheses.
  *
+ * Large dimensions: a split that costs more than 2^53 is rounded, but it stays large, so it still
+ * loses to an exact cheaper one (in 64-bit integers it could wrap to a small number and win). Only
+ * the final minimum has to be exact, and that is checked.
+ *
  * Time O(n^3), space O(n^2).
  * @param {readonly number[]} dims positive integers, at least two of them
  * @returns {MatrixChainResult}
- * @throws {RangeError} when `dims` has fewer than 2 entries or a dimension is <= 0
+ * @throws {RangeError} when `dims` has fewer than 2 entries, a dimension is <= 0, or the minimum
+ *   cost is above 2^53 - 1
  */
 export function matrixChain(dims) {
   if (dims.length < 2) throw new RangeError(`need at least one matrix (two dimensions), got ${dims.length}`);
@@ -52,6 +57,7 @@ export function matrixChain(dims) {
       }
     }
   }
+  if (cost[1][n] > Number.MAX_SAFE_INTEGER) throw new RangeError('the minimum cost is above 2^53 - 1, so it is not exact');
   /** @type {(i: number, j: number) => string} */
   const paren = (i, j) => (i === j ? `A${i}` : `(${paren(i, split[i][j])}${paren(split[i][j] + 1, j)})`);
   return { cost: cost[1][n], parenthesization: paren(1, n) };

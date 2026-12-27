@@ -11,7 +11,7 @@ ordered by smallest vertex).
 | [topologicalsortkahn](topologicalsortkahn/README.md) | ready | `topological_sort_kahn(n, edges)`: FIFO queue of in-degree-0 vertices, `[]` on a cycle | O(V + E) | O(V + E) |
 | [topologicalsortdfs](topologicalsortdfs/README.md) | ready | `topological_sort_dfs(n, edges)`: reverse post-order of a DFS, cycle detection with colours | O(V + E) | O(V + E) |
 | [kosaraju](kosaraju/README.md) | ready | `kosaraju(n, edges)`: SCCs with two DFS passes (graph, then its transpose) | O(V + E) | O(V + E) |
-| [tarjan](tarjan/README.md) | ready | `tarjan(n, edges)`: SCCs in one DFS with low-link values | O(V + E) | O(V) |
+| [tarjan](tarjan/README.md) | ready | `tarjan(n, edges)`: SCCs in one DFS with low-link values | O(V + E) | O(V) besides the adjacency lists |
 
 ## Usage
 ```python

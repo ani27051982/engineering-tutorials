@@ -39,6 +39,9 @@ which is an exact integer and ranks pairs the same way as the real one.
 | this code (strip sorted in every call) | O(n log^2 n) | O(n) |
 | with the y-order merged during the recursion | O(n log n) | O(n) |
 
+The squared distance is an `int` (64 bits): exact while every |coordinate| is below 2^30. Larger
+coordinates can overflow it.
+
 ## When to use it
 
 Collision detection, clustering seeds, nearest facilities, when n is large

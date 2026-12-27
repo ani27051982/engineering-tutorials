@@ -37,6 +37,9 @@ func GCD(a, b int64) int64 {
 // value no larger than the result; computing |a*b| first can overflow even
 // when the LCM itself fits (123456 * 789012 needs more than 32 bits).
 //
+// Range: the result must fit in an int64. There is no error return: an LCM
+// above 2^63 - 1 wraps silently, so use math/big for inputs that large.
+//
 // Complexity: O(log min(|a|, |b|)) time, O(1) space.
 func LCM(a, b int64) int64 {
 	if a == 0 || b == 0 {

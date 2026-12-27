@@ -25,6 +25,12 @@ def test_matrix_chain_uses_dims_k_as_the_shared_dimension() -> None:
     assert matrix_chain([30, 35, 15, 5, 10, 20, 25])["cost"] == 15125
 
 
+def test_matrix_chain_overflowing_split_is_not_chosen() -> None:
+    """In 64-bit integers the 2^66 of A2A3 wraps to 0, so the worst order looks cheapest."""
+    d = 2**22
+    assert matrix_chain([1, d, d, d]) == {"cost": 2**45, "parenthesization": "((A1A2)A3)"}
+
+
 def test_matrix_chain_rejects_zero_dimension() -> None:
     """A zero dimension would silently give cost 0."""
     with pytest.raises(ValueError):

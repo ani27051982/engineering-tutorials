@@ -5,10 +5,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
  * Unit tests for {@link TextBuilder}.
@@ -74,6 +76,31 @@ class TextBuilderTest {
         b.clear();
         assertEquals(0, b.length());
         assertEquals(128, b.capacity());
+    }
+
+    @Test
+    @DisplayName("the growth rule stops at the largest array instead of wrapping to 0")
+    void growthNearTheLargestArray() {
+        assertEquals(16, TextBuilder.newCapacity(16, 0));
+        assertEquals(16, TextBuilder.newCapacity(16, 16));
+        assertEquals(32, TextBuilder.newCapacity(16, 17));
+        assertEquals(1 << 30, TextBuilder.newCapacity(16, 1 << 30));
+        // Doubling 2^30 as an int gives -2^31, then 0, and 0 * 2 stays 0: the loop would never end.
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            assertEquals(TextBuilder.MAX_CAPACITY, TextBuilder.newCapacity(16, (1 << 30) + 1));
+            assertEquals(TextBuilder.MAX_CAPACITY, TextBuilder.newCapacity(1 << 30, TextBuilder.MAX_CAPACITY));
+            assertEquals(TextBuilder.MAX_CAPACITY,
+                    TextBuilder.newCapacity(TextBuilder.MAX_CAPACITY, TextBuilder.MAX_CAPACITY));
+        });
+    }
+
+    @Test
+    @DisplayName("text longer than any array is refused, also when the length no longer fits an int")
+    void tooLongForAnyArray() {
+        for (long needed : new long[] {TextBuilder.MAX_CAPACITY + 1L, 1L << 31, 2L * Integer.MAX_VALUE}) {
+            assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
+                    assertThrows(OutOfMemoryError.class, () -> TextBuilder.newCapacity(16, needed)));
+        }
     }
 
     @Test

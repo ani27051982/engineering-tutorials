@@ -48,6 +48,7 @@ If items can be split, the greedy fractional knapsack is optimal instead.
 use dsa::algorithms::dynamicprogramming::knapsack::knapsack;
 
 assert_eq!(knapsack(&[10, 20, 30], &[60, 100, 120], 50)?, 220);
+assert_eq!(knapsack(&[1, 1], &[2_000_000_000, 2_000_000_000], 2)?, 4_000_000_000);
 assert!(knapsack(&[1, 2], &[1], 5).is_err()); // LengthMismatch
 ```
 
@@ -55,6 +56,10 @@ assert!(knapsack(&[1, 2], &[1], 5).is_err()); // LengthMismatch
 
 * Looping capacities upwards (guarded by `knapsack_counts_each_item_once`).
 * Greedy by value/weight ratio: optimal only for the fractional version.
+* Adding values in 32 bits, or with a plain `+`: in a release build an overflow wraps, the wrapped
+  total loses the `max`, and a smaller total comes back as if it were the answer (a debug build
+  panics). Totals here are `u64` and use `checked_add`; one that does not fit is
+  `DsaError::Overflow`.
 * Forgetting it is pseudo-polynomial: a capacity of 10⁹ needs a 10⁹-entry table.
 * Mismatched `weights`/`values` lengths silently truncated by `zip`; this version returns
   `DsaError::LengthMismatch`.

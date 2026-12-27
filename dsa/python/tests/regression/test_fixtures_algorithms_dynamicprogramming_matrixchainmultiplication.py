@@ -19,7 +19,7 @@ CASES = load_fixture("algorithms/dynamicprogramming.json")["matrix_chain"]
 
 
 def test_fixture_has_cases() -> None:
-    assert len(CASES) == 10
+    assert len(CASES) == 11
 
 
 @pytest.mark.parametrize("case", CASES, ids=case_id)

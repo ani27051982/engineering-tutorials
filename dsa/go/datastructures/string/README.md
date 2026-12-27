@@ -123,6 +123,10 @@ fmt.Println(dsstring.ReverseWords(" a  b")) // b a
 * **Checking capacity only in `Append`**: `Insert` lengthens the text too.
 * **Growing by a fixed amount** instead of doubling: n appends become
   O(n^2) again.
+* **Doubling an `int` without a limit**: where `int` has 32 bits, 2^30
+  doubled is -2^31, doubled again it is 0, and the loop that waits for the
+  capacity to be large enough never ends. `newCapacity` checks before it
+  doubles.
 * **`strings.Split` on " " without dropping empty fields**: runs of spaces
   turn into extra spaces in `ReverseWords` (or use `strings.Fields`, which
   also splits on tabs and newlines, a different contract).

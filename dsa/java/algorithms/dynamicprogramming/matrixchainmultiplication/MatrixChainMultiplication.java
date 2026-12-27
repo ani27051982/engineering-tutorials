@@ -12,6 +12,9 @@ import java.util.Arrays;
  */
 public final class MatrixChainMultiplication {
 
+    /** Marks a cost that does not fit in a {@code long}. */
+    private static final long TOO_LARGE = Long.MAX_VALUE;
+
     private MatrixChainMultiplication() {
         // static helpers only
     }
@@ -39,10 +42,16 @@ public final class MatrixChainMultiplication {
      * so the smallest optimal split wins ({@code [10, 10, 10, 10]} gives {@code "(A1(A2A3))"}).
      * O(n^3) time, O(n^2) space.
      *
+     * <p>Large dimensions: three {@code int} dimensions multiply to as much as 2^93. Wrapped
+     * {@code long} arithmetic would turn such a cost into a small or negative number that wins the
+     * minimum, so costs saturate at {@code Long.MAX_VALUE} instead. A split that is too expensive
+     * to count then simply loses to one that is not.
+     *
      * @param dims the chain's dimensions, length {@code >= 2}, all positive
      * @return the minimum cost and the matching parenthesisation (every product of two or more
      *         matrices wrapped in one pair of parentheses, one matrix is {@code "A1"})
      * @throws IllegalArgumentException if there is no matrix or a dimension is not positive
+     * @throws ArithmeticException      if even the cheapest order costs too much for a {@code long}
      */
     public static Result matrixChain(int[] dims) {
         if (dims.length < 2) {
@@ -59,9 +68,10 @@ public final class MatrixChainMultiplication {
         for (int length = 2; length <= n; length++) {
             for (int i = 1; i + length - 1 <= n; i++) {
                 int j = i + length - 1;
-                cost[i][j] = Long.MAX_VALUE;
+                cost[i][j] = TOO_LARGE;
                 for (int k = i; k < j; k++) {
-                    long candidate = cost[i][k] + cost[k + 1][j] + (long) dims[i - 1] * dims[k] * dims[j];
+                    long candidate = add(add(cost[i][k], cost[k + 1][j]),
+                            multiplyCost(dims[i - 1], dims[k], dims[j]));
                     if (candidate < cost[i][j]) { // strict: keep the smallest optimal k
                         cost[i][j] = candidate;
                         split[i][j] = k;
@@ -69,9 +79,23 @@ public final class MatrixChainMultiplication {
                 }
             }
         }
+        if (cost[1][n] == TOO_LARGE) {
+            throw new ArithmeticException("the cheapest order needs more than 2^63 - 2 multiplications");
+        }
         StringBuilder out = new StringBuilder();
         writeParens(split, 1, n, out);
         return new Result(cost[1][n], out.toString());
+    }
+
+    /** {@code p * q * r} for positive dimensions, or {@link #TOO_LARGE} if a {@code long} is too small. */
+    private static long multiplyCost(int p, int q, int r) {
+        long pq = (long) p * q; // below 2^62, always fits
+        return pq > TOO_LARGE / r ? TOO_LARGE : pq * r;
+    }
+
+    /** {@code a + b} for costs {@code >= 0}, staying at {@link #TOO_LARGE} instead of wrapping. */
+    private static long add(long a, long b) {
+        return a > TOO_LARGE - b ? TOO_LARGE : a + b;
     }
 
     /** Appends the parenthesisation of {@code Ai..Aj} using the recorded best splits. */

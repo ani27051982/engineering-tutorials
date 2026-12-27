@@ -40,6 +40,8 @@ assert knapsack([1], [5], 10) == 5                         # each item once
 ## Common mistakes
 * Looping capacities **upward** in the one-row version: an item can be taken twice.
 * Greedy by value/weight ratio: optimal only for the fractional version.
+* A 32-bit table in other languages (or a NumPy `int32` row): two items worth 2·10^9 each add up to
+  4·10^9, which wraps, and `max` then quietly keeps a smaller total. Python integers do not overflow.
 * Huge capacities (say 10^9): the table does not fit; use a different formulation.
 
 ## How to run

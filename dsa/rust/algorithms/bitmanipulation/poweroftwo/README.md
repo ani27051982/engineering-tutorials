@@ -52,8 +52,8 @@ assert!(!is_power_of_two(-8));
 ## Common mistakes
 
 * `n & (n − 1) == 0` alone, which says 0 is a power of two.
-* Operator precedence: in C, Java, JavaScript and Go `n & (n − 1) == 0` parses as
-  `n & ((n − 1) == 0)` (Rust gives `&` higher precedence, but parenthesise anyway).
+* Operator precedence: in C, Java and JavaScript `n & (n − 1) == 0` parses as
+  `n & ((n − 1) == 0)` (Rust and Go give `&` higher precedence, but parenthesise anyway).
 * Computing `n − 1` before checking the sign (overflow at the minimum value).
 
 ## Related lessons

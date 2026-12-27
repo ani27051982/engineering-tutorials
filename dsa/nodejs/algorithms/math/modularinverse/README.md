@@ -37,6 +37,9 @@ modInverse(2, 4);     // throws RangeError (gcd 2, no inverse)
 - Returning the raw Bézout coefficient, which may be negative.
 - Returning 0 or 1 when no inverse exists instead of failing.
 - Forgetting to reduce a negative `a` first (JS `%` keeps the sign).
+- Reducing it with `((a % m) + m) % m` when `m` is above 2^52: the sum passes 2^53 and is rounded, so
+  the answer is wrong by a little. Add `m` only when the remainder is negative. `m` can then go up
+  to 2^53 - 1.
 - Using Fermat's theorem with a non-prime modulus.
 
 ## How to run

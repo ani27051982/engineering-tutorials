@@ -51,7 +51,11 @@ radix_sort_by_key(list(list(10, "a"), list(-5, "b"), list(10, "c")))   # (-5,b) 
 * A pass that is not stable (e.g. placing left to right into end slots): the
   previous digits' order is lost.
 * 32-bit overflow of `max - min` (up to 2·10^9 here). R doubles are exact to
-  2^53, so this R version is safe.
+  2^53, so this R version is safe there.
+* Rounding once `max - min` passes 2^53 (keys near -2^53 and 2^53 together):
+  the shifted keys of neighbours become equal and they can come out in the wrong
+  order. For such a span the lesson sorts the negatives and the rest
+  separately and joins them.
 
 ## How to run
 [`radix_sort.R`](radix_sort.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:

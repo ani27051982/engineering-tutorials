@@ -18,6 +18,10 @@ its own folder `dsa/<lang>/algorithms/<category>/<algorithm>/` (folder names fro
 * **Numbers.** Every integer in the fixtures fits in ±2^53, so R doubles are exact. Use 64-bit
   integers in Java/Go/Rust (`long`/`int64`/`i64`) unless noted. The only float output is
   `fractional_knapsack` (compare with absolute tolerance 1e-6).
+* **Never a wrapped or rounded answer.** Inputs that fit do not mean that totals, or the
+  intermediate values on the way to a small answer, fit too. Where an item below says so, an
+  answer above the language's exact range (64-bit integers, 2^53 - 1 in JS and R) is an error,
+  or is documented in the lesson.
 * **Strings** are ASCII. Characters are compared case-sensitively by their byte value. "Character
   code" means the ASCII code (`ord`, `charCodeAt`, `utf8ToInt`, `b as u64`...).
 * **Lists of lists.** An empty list is `[]`; a list containing only the empty list is `[[]]`
@@ -32,7 +36,7 @@ Fixture files touched by this part (paths relative to `dsa/fixtures/regression/`
 
 | file | keys | status |
 |---|---|---|
-| `algorithms/dynamicprogramming.json` | `fibonacci`, `coin_change`, `lcs`, `knapsack` (existing, unchanged); `lis`, `edit_distance`, `matrix_chain` (NEW) | extended |
+| `algorithms/dynamicprogramming.json` | `fibonacci`, `coin_change`, `lcs`, `knapsack` (existing); `lis`, `edit_distance`, `matrix_chain` (NEW) | extended |
 | `algorithms/twopointers.json` | `pair_sum`, `remove_duplicates`, `is_palindrome`, `max_area` (existing, unchanged); `three_sum` (NEW) | extended |
 | `algorithms/greedy.json` | `activity_selection`, `fractional_knapsack`, `huffman`, `job_sequencing` | new |
 | `algorithms/backtracking.json` | `n_queens`, `sudoku`, `permutations`, `subsets`, `rat_in_maze` | new |
@@ -42,7 +46,7 @@ Fixture files touched by this part (paths relative to `dsa/fixtures/regression/`
 | `algorithms/bitmanipulation.json` | `count_set_bits`, `is_power_of_two`, `single_number`, `bitmask_subsets` | new |
 | `algorithms/math.json` | `gcd_lcm`, `sieve`, `fast_power`, `mod_inverse` | new |
 
-Each key holds a list of case objects. 330 new cases in total.
+Each key holds a list of case objects. 331 new cases in total.
 
 ---
 
@@ -57,8 +61,14 @@ Each key holds a list of case objects. 330 new cases in total.
 ### 1.2 knapsack (existing) — `algorithms/dynamicprogramming/knapsack/`
 * `knapsack(weights, values, capacity) -> int`, 0/1 knapsack, each item at most once.
 * O(n·C) time, O(C) space (inner loop over capacity runs DOWNWARDS).
+* **Totals need 64 bits.** Values that each fit in 32 bits can add up to more: keep the table and
+  the result in 64 bits (doubles in JS and R). A best total outside the exact range is an error
+  (Java takes `int` values, whose `long` total cannot overflow).
 * Fixture: `knapsack[]` `{weights, values, capacity, expected}`, exact.
-* Named bugs: ascending inner loop turns it into unbounded knapsack (case `[2,2,2]/[3,3,3]/6`).
+* Named bugs: ascending inner loop turns it into unbounded knapsack (case `[2,2,2]/[3,3,3]/6`);
+  `knapsack_total_above_32_bits`: a 32-bit table wraps the total to a negative number, the maximum
+  then keeps a smaller total, and the answer looks plausible (case
+  `[1,1]/[2000000000,2000000000]/2` answers 2000000000 instead of 4000000000).
 
 ### 1.3 longestcommonsubsequence (existing) — `algorithms/dynamicprogramming/longestcommonsubsequence/`
 * `lcs(a, b) -> int` length only. O(|a|·|b|).
@@ -107,12 +117,18 @@ Each key holds a list of case objects. 330 new cases in total.
 * **Tie-break:** for every sub-chain `i..j` use the **smallest** split `k` (k from i to j-1)
   that reaches the minimum: scan k upwards and replace only on a strictly smaller cost.
   E.g. `[10,10,10,10]` -> `"(A1(A2A3))"` (k=1), `[2,2,2,2,2]` -> `"(A1(A2(A3A4)))"`.
-* Errors: `len(dims) < 2` (no matrix, includes `[]`), or any dimension `<= 0`.
+* Errors: `len(dims) < 2` (no matrix, includes `[]`), or any dimension `<= 0`; also a minimum cost
+  outside the exact range (Rust reports it as `u64::MAX` instead, not in the fixtures).
+* **A split that is too expensive to count must lose.** Three dimensions can multiply past 64 bits
+  although the best order is cheap, so saturate (Java, Go, Rust) or use doubles or big integers;
+  never compare a wrapped cost.
 * O(n^3) time, O(n^2) space.
 * Fixture: `matrix_chain[]` `{name, dims, cost, parenthesization}`; for error cases both
   `cost` and `parenthesization` are `"error"`. Exact (string compare).
 * Named bugs: off-by-one between dims index and matrix index (`dims[k]` is the shared dimension
-  of split k); taking the last minimising k instead of the first (tie cases).
+  of split k); taking the last minimising k instead of the first (tie cases);
+  `matrix_chain_overflowing_split_is_not_chosen`: in case `the losing split costs 2^66` the cost of
+  `A2A3` wraps to 0 in 64 bits, and the worst order is reported as the best.
 
 ---
 
@@ -137,7 +153,8 @@ Each key holds a list of case objects. 330 new cases in total.
 * `fractional_knapsack(weights: list[int], values: list[int], capacity: int) -> float` —
   maximum value when any fraction of an item may be taken.
 * Greedy by value/weight ratio descending (ties: lower index first; the total does not depend
-  on it). Compare ratios by cross-multiplication `v_i*w_j` vs `v_j*w_i` to avoid float error.
+  on it). Compare ratios by cross-multiplication `v_i*w_j` vs `v_j*w_i` to avoid float error. The
+  product of two 64-bit inputs needs 128 bits (Go, Rust); two 32-bit inputs need 64 (Java).
   Take `min(w_i, room)` of each item; contribution `v_i * take / w_i`.
 * Errors: `len(weights) != len(values)`, `capacity < 0`, any weight `<= 0`, any value `< 0`.
   Empty input or capacity 0 -> `0.0`.
@@ -285,6 +302,9 @@ Each key holds a list of case objects. 330 new cases in total.
   cols(a), cols(b)); recurse down to 1x1 (a cut-over to the naive product below a threshold is
   allowed and must be documented); then cut the result back to rows(a) x cols(b).
 * Errors: empty matrix (`[]` or `[[]]`), ragged rows, `cols(a) != rows(b)`.
+* Intermediate values are larger than the entries of the answer: `M1` multiplies two sums, and large
+  terms cancel later. Wrapping 64-bit integers still give the exact product (the wrap cancels too);
+  doubles would be rounded, so JS and R treat an intermediate value above 2^53 - 1 as an error.
 * O(n^log2(7)) ≈ O(n^2.81).
 * Fixture: `strassen[]` `{name, a, b, expected}`, exact.
 * Named bugs: not stripping the padding (`3x3 padded to 4`, rectangular cases); sign error in
@@ -430,7 +450,8 @@ operation as stated below.
 * O(1).
 * Fixture: `is_power_of_two[]` `{n, expected}`, exact.
 * Named bug: `n & (n-1) == 0` alone says 0 is a power of two; operator precedence in C-like
-  languages (`n & (n - 1) == 0` parses as `n & ((n-1) == 0)` in Java/JS/Go-style code).
+  languages (`n & (n - 1) == 0` parses as `n & ((n-1) == 0)` in C, Java and JavaScript; Go and
+  Rust bind `&` tighter than `==`).
 
 ### 8.3 singlenumber — `algorithms/bitmanipulation/singlenumber/`
 * `single_number(nums) -> int`: XOR of all values. Precondition: every value appears exactly
@@ -493,7 +514,7 @@ operation as stated below.
 
 | file / key | cases |
 |---|---|
-| dynamicprogramming: lis 11, edit_distance 12, matrix_chain 10 | 33 |
+| dynamicprogramming: lis 11, edit_distance 12, matrix_chain 11 | 34 |
 | twopointers: three_sum | 9 |
 | greedy: activity_selection 10, fractional_knapsack 13, huffman 11, job_sequencing 10 | 44 |
 | backtracking: n_queens 10, sudoku 7, permutations 7, subsets 6, rat_in_maze 11 | 41 |
@@ -502,4 +523,4 @@ operation as stated below.
 | stringmatching: search 12, prefix_function 8, rabin_karp_hash 7, z_array 7, manacher 10 | 44 |
 | bitmanipulation: 13 + 13 + 8 + 6 | 40 |
 | math: gcd_lcm 13, sieve 9, fast_power 14, mod_inverse 12 | 48 |
-| **total** | **330** |
+| **total** | **331** |

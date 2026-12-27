@@ -51,7 +51,7 @@ class DynamicProgrammingFixturesTest {
     @TestFactory
     Stream<DynamicTest> knapsack() {
         return Fixtures.each(DOC.get("knapsack")).map(c -> DynamicTest.dynamicTest("knapsack " + c.get("weights") + " cap " + c.get("capacity"), () ->
-                assertEquals(c.get("expected").asInt(), Knapsack.knapsack(
+                assertEquals(c.get("expected").asLong(), Knapsack.knapsack(
                         intArray(c.get("weights")), intArray(c.get("values")), c.get("capacity").asInt()))));
     }
 }

@@ -25,6 +25,14 @@ describe('DS range queries: known bugs', () => {
     assert.equal(tree.rangeSum(1, 1), 1);
   });
 
+  it('fenwick_update_delta_needs_64_bits', () => {
+    // Broken version: value - a[i] in 32 bits (`| 0`) wraps from -2e9 to 2e9 and breaks every sum.
+    const tree = new FenwickTree([-2_000_000_000, 1]);
+    tree.update(0, 2_000_000_000);
+    assert.equal(tree.prefixSum(0), 2_000_000_000);
+    assert.equal(tree.rangeSum(0, 1), 2_000_000_001);
+  });
+
   it('range_query_non_power_of_two_length', () => {
     // Broken version: a tree sized 2n (or rounded to the next power of two wrongly) misses
     // leaves when n is not a power of two.

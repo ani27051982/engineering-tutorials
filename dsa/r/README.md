@@ -17,7 +17,7 @@ dsa/r/
 ├── common/                    shared helpers (not a lesson)
 │   ├── errors.R               classed conditions: tutorial_index_error, tutorial_empty_error, tutorial_value_error
 │   ├── equality.R             values_equal(): 1L equals 1.0
-│   └── inputs.R               as_numeric_vector(), as_whole_count(): input checking
+│   └── inputs.R               as_numeric_vector(), as_whole_count(), require_exact(): number checks
 ├── datastructures/
 │   ├── array/                 DynamicArray
 │   ├── linkedlist/            LinkedList (singly), DoublyLinkedList, CircularLinkedList
@@ -162,7 +162,10 @@ instead of listing them, in this order: `common/*.R`, every `.R` file under
   backing list so writes are O(1); the in-place sorts write to a local vector
   with `<<-`. Comments at the top of `dynamic_array.R` and `quick_sort.R` explain both.
 * **Numbers are doubles.** R integers are 32-bit; DP results such as
-  `fibonacci(70)` are doubles, exact up to 2^53.
+  `fibonacci(70)` are doubles, exact up to 2^53. Past that a sum or product is
+  rounded without a warning. `knapsack`, `matrix_chain` and `strassen` check it
+  (`require_exact()`) and stop; elsewhere keep inputs small enough that every
+  sum and product a lesson forms stays below 2^53.
 * **Graph algorithms take plain inputs** `(n, edges, directed, source)`,
   e.g. `dijkstra(5, list(c(0, 1, 4), c(1, 2, 1)), directed = TRUE, source = 0)`,
   and build adjacency lists with `algorithms/graphutil`. The graph *data

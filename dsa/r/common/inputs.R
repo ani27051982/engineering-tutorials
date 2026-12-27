@@ -1,6 +1,6 @@
 # common/inputs.R
 #
-# Input checking shared by the algorithm topics.
+# Input checking (and one check of results) shared by the algorithm topics.
 #
 # Author: Animesh Kumar Dubey
 
@@ -37,4 +37,20 @@ as_whole_count <- function(x, name) {
     raise_value_error(sprintf("%s must be a single non-negative whole number", name))
   }
   as.numeric(x)
+}
+
+#' Check that whole-number results are still exact, or fail clearly.
+#'
+#' A double holds every whole number up to 2^53. Past that, sums and products
+#' are rounded without a warning (unlike 32-bit integers, which become NA), so
+#' a lesson whose values can grow that large passes them through this check.
+#'
+#' @param x Numeric vector or matrix of whole numbers.
+#' @param what Name used in the error message (e.g. "the best total").
+#' @return `x` unchanged; `tutorial_value_error` if any |x| is above 2^53 - 1.
+require_exact <- function(x, what) {
+  if (any(abs(x) > 2^53 - 1)) {
+    raise_value_error(sprintf("%s is above 2^53 - 1, so a double cannot hold it exactly", what))
+  }
+  x
 }

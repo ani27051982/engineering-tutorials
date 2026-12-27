@@ -34,4 +34,14 @@ describe('strassen', () => {
     assert.throws(() => strassen([[1, 2], [3]], [[1], [2]]), RangeError);
     assert.throws(() => strassen([[1, 2]], [[1, 2]]), RangeError);
   });
+  it('refuses to round: intermediate values above 2^53 - 1 throw', () => {
+    // Every entry of the true product fits (the last one is -506014963777119), but M1 multiplies
+    // two sums of about 1.3 * 10^8 and 7.5 * 10^7 and passes 2^53.
+    const a = [[66605591, 64311567], [-31047581, 62915425]];
+    const b = [[57947497, 50193224], [-5607685, 16726633]];
+    assert.throws(() => strassen(a, b), RangeError);
+    // Entries up to 3 * 10^7 are always safe for a 2 x 2 product.
+    const m = 3e7;
+    assert.deepEqual(strassen([[m, m], [m, m]], [[m, m], [m, m]]), [[2 * m * m, 2 * m * m], [2 * m * m, 2 * m * m]]);
+  });
 });

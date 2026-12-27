@@ -23,6 +23,12 @@ Doubling is the important choice: a resize that moves `n` elements happens only 
 `n/2` cheap pushes, so the cost per push averages out to O(1) ("amortised O(1)"). Growing by a
 constant (say +4) would make `n` pushes cost O(n²).
 
+`Vec` doubles too: a full `Vec` gets `max(2 × capacity, needed length)`, and its first allocation
+holds 4 elements (8 for one-byte types, 1 for types over 1 KiB). The standard library documents
+only that `push` is amortised O(1), not the factor. Any factor above 1 gives that, and others are in
+use: Java's `ArrayList` grows by half, CPython's `list` by about an eighth. With factor f the copies
+add up to at most about n · f / (f − 1): 2n for 2, 3n for 1.5, 9n for 1.125.
+
 The buffer is a `Box<[Option<T>]>`: unused slots are `None`, so no `unsafe` is needed to leave
 them uninitialised, and moving an element out is a plain `Option::take`.
 
@@ -41,7 +47,8 @@ is why `Vec` is Rust's default collection. Avoid it when you insert or remove at
 | `insert(i, x)`, `remove(i)` | O(n − i): later elements shift |
 | `index_of` | O(n) |
 
-Space: O(capacity) ≤ 2 × len once it has grown past 4.
+Space: O(capacity). Once grown past 4, the capacity is below 2 × the largest length so far; it does
+not come back down after `remove`.
 
 ## API
 

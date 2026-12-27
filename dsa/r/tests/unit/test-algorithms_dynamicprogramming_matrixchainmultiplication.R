@@ -26,3 +26,12 @@ test_that("matrix_chain accepts a list and rejects too few or non-positive dimen
   expect_error(matrix_chain(c(10, -2, 5)), class = "tutorial_value_error")
   expect_error(matrix_chain(c(10, 2.5, 5)), class = "tutorial_value_error")
 })
+
+test_that("matrix_chain keeps the cheap order when another split costs far more than 2^53", {
+  d <- 2^22   # A2A3 alone would cost 2^66
+  expect_identical(matrix_chain(c(1, d, d, d)), list(cost = 2^45, parenthesization = "((A1A2)A3)"))
+})
+
+test_that("matrix_chain refuses a minimum cost above 2^53 - 1 instead of rounding it", {
+  expect_error(matrix_chain(c(300007, 300007, 300007)), class = "tutorial_value_error")
+})

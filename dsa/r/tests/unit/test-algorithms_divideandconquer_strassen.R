@@ -34,3 +34,13 @@ test_that("strassen rejects empty, ragged and mismatched matrices", {
   expect_error(strassen(list(c(1, 2)), list(c(1, 2))), class = "tutorial_value_error")
   expect_error(strassen(matrix(1, 0, 2), matrix(1, 2, 2)), class = "tutorial_value_error")
 })
+
+test_that("strassen refuses to round: intermediate values above 2^53 - 1 are an error", {
+  # Every entry of the true product fits (the last one is -506014963777119), but M1 multiplies
+  # two sums of about 1.3 * 10^8 and 7.5 * 10^7 and passes 2^53.
+  a <- rbind(c(66605591, 64311567), c(-31047581, 62915425))
+  b <- rbind(c(57947497, 50193224), c(-5607685, 16726633))
+  expect_error(strassen(a, b), class = "tutorial_value_error")
+  m <- 3e7   # entries up to 3 * 10^7 are always safe for a 2 x 2 product
+  expect_identical(strassen(matrix(m, 2, 2), matrix(m, 2, 2)), matrix(2 * m * m, 2, 2))
+})

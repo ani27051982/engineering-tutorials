@@ -33,7 +33,7 @@ public final class ModularInverse {
         if (m < 2) {
             throw new IllegalArgumentException("modulus must be >= 2, got " + m);
         }
-        long oldR = ((a % m) + m) % m;
+        long oldR = Math.floorMod(a, m); // in [0, m); (a % m) + m could overflow for a large m
         long r = m;
         long oldS = 1; // oldR = oldS * a (mod m)
         long s = 0;    // r    = s    * a (mod m)
@@ -49,7 +49,7 @@ public final class ModularInverse {
         if (oldR != 1) {
             throw new IllegalArgumentException(a + " has no inverse modulo " + m + " (gcd is " + oldR + ")");
         }
-        return ((oldS % m) + m) % m;
+        return Math.floorMod(oldS, m);
     }
 
     /**

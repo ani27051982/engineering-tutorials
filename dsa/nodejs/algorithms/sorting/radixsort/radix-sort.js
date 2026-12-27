@@ -28,7 +28,10 @@ const BASE = 10;
  * JavaScript, a classic source of bucket index -5.
  * Passes continue while `place <= max - min` (always at least one pass).
  * `max - min` reaches 2·10^9 for keys in [-10^9, 10^9]: fine for JS numbers,
- * which are exact up to 2^53.
+ * which are exact up to 2^53. Safe integers of opposite sign can be up to 2^54
+ * apart, where shifted keys would be rounded and neighbours would tie. Then the
+ * negatives and the rest are sorted on their own (each part spans less than
+ * 2^53) and joined, which keeps the sort stable.
  *
  * Time O(d·(n + BASE)), d = number of digits of `max - min`. Space O(n + BASE).
  * Stable. The input is never mutated.
@@ -43,6 +46,9 @@ export function radixSort(input, keyOf = /** @type {KeyOf<T>} */ (identityKey)) 
   if (input.length === 0) return [];
   const { keys, min, max } = integerKeys(input, keyOf, 'radixSort');
   const span = max - min;
+  if (!Number.isSafeInteger(span)) {
+    return [...radixSort(input.filter((_, i) => keys[i] < 0), keyOf), ...radixSort(input.filter((_, i) => keys[i] >= 0), keyOf)];
+  }
   // Pair each element with its shifted key so the key is computed only once.
   let entries = input.map((item, i) => ({ item, shifted: keys[i] - min }));
   let place = 1;

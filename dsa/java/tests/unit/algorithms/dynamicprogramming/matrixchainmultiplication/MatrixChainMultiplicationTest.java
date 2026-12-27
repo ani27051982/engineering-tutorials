@@ -51,4 +51,22 @@ class MatrixChainMultiplicationTest {
         assertThrows(IllegalArgumentException.class, () -> MatrixChainMultiplication.matrixChain(new int[] {5, 0, 3}));
         assertThrows(IllegalArgumentException.class, () -> MatrixChainMultiplication.matrixChain(new int[] {5, -1}));
     }
+
+    @Test
+    @DisplayName("a split whose cost overflows long never beats one that fits")
+    void overflowingSplitIsNotChosen() {
+        // The split (A1(A2A3)) needs 2^66 multiplications for A2A3 alone. In plain long arithmetic
+        // that wraps to 0, and the worst order looks like the best.
+        assertEquals(new Result(1L << 45, "((A1A2)A3)"),
+                MatrixChainMultiplication.matrixChain(new int[] {1, 1 << 22, 1 << 22, 1 << 22}));
+    }
+
+    @Test
+    @DisplayName("a minimum cost that does not fit in a long is an error, not a wrapped number")
+    void costAboveLongIsAnError() {
+        assertThrows(ArithmeticException.class,
+                () -> MatrixChainMultiplication.matrixChain(new int[] {3_000_000, 3_000_000, 3_000_000}));
+        assertThrows(ArithmeticException.class, () -> MatrixChainMultiplication.matrixChain(
+                new int[] {2_000_000, 2_000_000, 1_000_000, 2_000_000, 2_000_000}));
+    }
 }

@@ -40,6 +40,8 @@ Works on any `Comparable`; the list must be ascending.
 - Using `Math.sqrt` and casting: fine for small n, but an exact integer root avoids rounding
   surprises and the step must never be 0.
 - Scanning past the block end or past `n`.
+- Keeping `end` in an `int`: on a list of close to 2³¹ elements the last `end += step` wraps to a
+  negative index. This lesson uses a `long`, like the bound in exponential search.
 
 ## How to run
 `JumpSearch` has a `main` that demonstrates this lesson and prints each step. From the repository

@@ -47,7 +47,9 @@ The public `prefixSum(i)` is **inclusive**: `a[0] + … + a[i]`.
 | point update / add | O(log n) | O(log n) |
 | `get`, `size` | O(1) | O(1) |
 | Space | O(4n) | O(n) |
-Sums are `long`, so adding many `int`s cannot overflow.
+Sums are `long`, so adding many `int`s cannot overflow. The delta inside `FenwickTree.update` is a
+`long` too: going from -2·10⁹ to 2·10⁹ is a change of 4·10⁹, which an `int` would wrap, and every
+later sum would be off by 2³² although `get(i)` still looked right.
 
 ## When to use which
 - **Fenwick**: sums (or anything invertible, like XOR) with point updates; less code, less memory.
@@ -63,7 +65,8 @@ Sums are `long`, so adding many `int`s cannot overflow.
 | `update(i, value)` (assignment) | `add(i, delta)`, `update(i, value)` |
 | `get(i)`, `size()`, `toList()` | `get(i)`, `size()`, `toList()` |
 Bad indices or ranges (`l > r`, `l < 0`, `r ≥ n`, any range on an empty array) throw
-`IndexOutOfBoundsException`.
+`IndexOutOfBoundsException`. `add` throws `ArithmeticException`, and changes nothing, when the
+element would leave the `int` range.
 
 ## Usage
 ```java
@@ -83,7 +86,8 @@ ft.rangeSum(0, 1);       // 4
 - Off-by-one between 0-based public indices and the Fenwick tree's 1-based slots; exclusive
   instead of inclusive prefix sums.
 - Allocating `2n` segment-tree slots for an n that is not a power of two (needs up to 4n).
-- `int` sums that overflow.
+- `int` sums, or an `int` delta in `update`, that overflow (named regression test
+  `fenwickUpdateDeltaNeeds64Bits`).
 
 ## How to run
 `SegmentTree` has a `main` that demonstrates this lesson (it covers `FenwickTree` too) and prints

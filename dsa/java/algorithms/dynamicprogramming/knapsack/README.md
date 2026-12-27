@@ -11,6 +11,11 @@ total weight fits and the total value is as large as possible.
    the remaining capacity).
 3. The answer is `dp[capacity]`.
 
+The table and the result are `long`. Values that each fit in an `int` can add up to more than
+2³¹ - 1, and an `int` table would not fail: the sum wraps to a negative number, `max` then
+prefers a smaller total that did not wrap, and the answer looks plausible but is wrong. Two items
+worth 2·10⁹ each must give 4·10⁹, not 2·10⁹.
+
 Iterating capacity downwards is what makes it 0/1: `dp[c - w]` still holds the value from
 *before* this item, so the item cannot be counted twice.
 
@@ -38,6 +43,8 @@ Mismatched array lengths, a negative capacity or a negative weight throw `Illega
 - Looping capacity **upwards** in the 1-D version: an item can be taken many times (that is the
   unbounded knapsack).
 - Greedy by value/weight ratio: not optimal for the 0/1 version.
+- Adding `int` values in an `int` table: the total wraps silently (named regression test
+  `knapsackTotalAbove32Bits`).
 - A 2-D table of size n × capacity when only the previous row is needed.
 
 ## How to run

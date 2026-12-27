@@ -29,6 +29,14 @@ def test_fenwick_prefix_sum_is_inclusive() -> None:
     assert tree.range_sum(0, 0) == 5 and tree.range_sum(2, 2) == 4
 
 
+def test_fenwick_update_delta_needs_64_bits() -> None:
+    """``value - a[i]`` in 32 bits wraps from -2e9 to 2e9 and breaks every later sum."""
+    tree = FenwickTree([-2_000_000_000, 1])
+    tree.update(0, 2_000_000_000)
+    assert tree.prefix_sum(0) == 2_000_000_000
+    assert tree.range_sum(0, 1) == 2_000_000_001
+
+
 @pytest.mark.parametrize("n", [7, 11])
 def test_range_query_non_power_of_two_length(n: int) -> None:
     """Lengths that are not powers of two need the 4n bound and careful 1-based indexing."""

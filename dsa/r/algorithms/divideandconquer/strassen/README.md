@@ -39,7 +39,8 @@ optimised BLAS and is much faster in practice.
 `strassen(a, b)`: the product as a numeric matrix with `nrow(a)` rows and
 `ncol(b)` columns. `a` and `b` are matrices or lists of rows.
 `tutorial_value_error` for an empty (`list()`, `list(list())`) or ragged
-matrix, or when `ncol(a) != nrow(b)`.
+matrix, when `ncol(a) != nrow(b)`, or when an intermediate value passes
+2^53 - 1 (see the last common mistake).
 
 ## Usage
 ```r
@@ -55,6 +56,11 @@ strassen(matrix(1:6, 2), matrix(1:6, 3))   # same as matrix(1:6, 2) %*% matrix(1
 * Not cutting off the padding (a 3×3 product comes back 4×4).
 * A sign error in `C22 = M1 − M2 + M3 + M6`.
 * Padding only to `max(nrow(a), ncol(b))` and forgetting the inner dimension.
+* Expecting the exact range of the schoolbook product. `M1` multiplies two
+  *sums* and the large terms cancel later, so an intermediate value can pass
+  2^53 and be rounded while the true answer is small. With entries around
+  6.7·10^7 a 2×2 product came out wrong by 1. The lesson checks every sum and
+  product and stops instead.
 
 ## How to run
 [`strassen.R`](strassen.R) ends with a demo that runs this lesson on a small example and prints each step, including an edge case and a caught error; run it from the language folder:

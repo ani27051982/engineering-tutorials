@@ -65,7 +65,10 @@ best, _ := fractionalknapsack.FractionalKnapsack([]int{10, 20, 30}, []int{60, 10
 * **Integer division** of the fraction: one third of value 10 must be
   3.333..., not 3.
 * **Sorting by value or by weight** instead of by ratio.
-* **Comparing float ratios** for the order: cross-multiplying is exact.
+* **Comparing float ratios** for the order: cross-multiplying is exact, as
+  long as the product fits. Values and weights of 4*10^9 multiply to 1.6*10^19,
+  above 2^63; a wrapped product sorts the better item last. The lesson
+  compares full 128-bit products (`bits.Mul64`).
 * **Using this greedy for the 0/1 knapsack.**
 
 ## Related lessons

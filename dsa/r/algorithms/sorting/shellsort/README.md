@@ -20,7 +20,7 @@ the earlier passes only make that last pass cheap.
 ## Complexity
 | Best | Average | Worst | Extra space | Stable |
 |---|---|---|---|---|
-| O(n log n) | depends on the gaps | O(n²) with Shell's gaps | O(1) | no |
+| O(n log n) | about O(n^1.5) on random data | O(n²) with Shell's gaps | O(1) | no |
 
 Better gap sequences (Knuth's 1, 4, 13, 40, ...; Ciura's 1, 4, 10, 23, 57,
 ...) reach about O(n^1.5) or better; any sequence ending in 1 gives the same

@@ -26,3 +26,11 @@ test_that("radix_sort_by_key is stable", {
   expect_identical(radix_sort_by_key(records), list(list(-5, "d"), list(-5, "a"), list(45, "e"), list(45, "b")))
   expect_identical(radix_sort_by_key(NULL), list())
 })
+
+test_that("radix_sort sorts keys whose range is wider than 2^53", {
+  # max - min reaches 2^54, where neighbouring whole numbers share one double.
+  big <- 2^53 - 1
+  expect_identical(radix_sort(c(big, big - 1, -big, 0, big - 3, 1 - big)), c(-big, 1 - big, 0, big - 3, big - 1, big))
+  records <- list(list(big, "b"), list(-big, "z"), list(big, "a"), list(-big, "y"))
+  expect_identical(radix_sort_by_key(records), records[c(2, 4, 1, 3)])
+})

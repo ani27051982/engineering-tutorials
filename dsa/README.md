@@ -21,14 +21,14 @@ Variants (a doubly linked list, a deque, ...) are separate files inside their to
 |---|---|---|---|---|
 | `array` | A resizable array that starts at capacity 4 and doubles when full | Indexed access plus appends; the default list | get/set O(1), push amortised O(1), insert/remove O(n) | [J](java/datastructures/array/README.md) · [Py](python/datastructures/array/README.md) · [JS](nodejs/datastructures/array/README.md) · [Go](go/datastructures/array/README.md) · [Rs](rust/datastructures/array/README.md) · [R](r/datastructures/array/README.md) |
 | `linkedlist` | Singly linked list (head + tail, in-place reverse), doubly linked list, circular list | Many inserts/removals at known nodes or the ends; no random access needed | push/pop at the ends O(1) (singly pop back O(n)), find O(n) | [J](java/datastructures/linkedlist/README.md) · [Py](python/datastructures/linkedlist/README.md) · [JS](nodejs/datastructures/linkedlist/README.md) · [Go](go/datastructures/linkedlist/README.md) · [Rs](rust/datastructures/linkedlist/README.md) · [R](r/datastructures/linkedlist/README.md) |
-| `stack` | LIFO on top of a dynamic array | Undo, bracket matching, iterative DFS, expression evaluation | push, pop, peek O(1) | [J](java/datastructures/stack/README.md) · [Py](python/datastructures/stack/README.md) · [JS](nodejs/datastructures/stack/README.md) · [Go](go/datastructures/stack/README.md) · [Rs](rust/datastructures/stack/README.md) · [R](r/datastructures/stack/README.md) |
+| `stack` | LIFO on top of a dynamic array | Undo, bracket matching, iterative DFS, expression evaluation | push amortised O(1), pop and peek O(1) | [J](java/datastructures/stack/README.md) · [Py](python/datastructures/stack/README.md) · [JS](nodejs/datastructures/stack/README.md) · [Go](go/datastructures/stack/README.md) · [Rs](rust/datastructures/stack/README.md) · [R](r/datastructures/stack/README.md) |
 | `queue` | FIFO queue on a circular buffer that grows by doubling, and a double-ended queue on the same idea | BFS, task scheduling, sliding-window maxima (deque) | enqueue/push amortised O(1), dequeue/pop O(1) | [J](java/datastructures/queue/README.md) · [Py](python/datastructures/queue/README.md) · [JS](nodejs/datastructures/queue/README.md) · [Go](go/datastructures/queue/README.md) · [Rs](rust/datastructures/queue/README.md) · [R](r/datastructures/queue/README.md) |
 | `binarysearchtree` | An unbalanced BST: insert, search, the three delete cases, traversals | Ordered data when inputs are random; the base for balanced trees | O(h) per operation; h = log n when balanced, n when not | [J](java/datastructures/binarysearchtree/README.md) · [Py](python/datastructures/binarysearchtree/README.md) · [JS](nodejs/datastructures/binarysearchtree/README.md) · [Go](go/datastructures/binarysearchtree/README.md) · [Rs](rust/datastructures/binarysearchtree/README.md) · [R](r/datastructures/binarysearchtree/README.md) |
 | `hashtable` | Key/value maps with separate chaining and with open addressing (linear probing, tombstones), resized at a load factor | Fast lookup by key when order does not matter | get/put/remove O(1) expected, O(n) worst | [J](java/datastructures/hashtable/README.md) · [Py](python/datastructures/hashtable/README.md) · [JS](nodejs/datastructures/hashtable/README.md) · [Go](go/datastructures/hashtable/README.md) · [Rs](rust/datastructures/hashtable/README.md) · [R](r/datastructures/hashtable/README.md) |
 | `heap` | Binary min-heap and max-heap in an array, and a priority queue of (priority, value) that is FIFO on ties | Repeatedly take the smallest/largest: schedulers, Dijkstra, top-k | push/pop O(log n), peek O(1), heapify O(n) | [J](java/datastructures/heap/README.md) · [Py](python/datastructures/heap/README.md) · [JS](nodejs/datastructures/heap/README.md) · [Go](go/datastructures/heap/README.md) · [Rs](rust/datastructures/heap/README.md) · [R](r/datastructures/heap/README.md) |
 | `binarytree` | A binary tree built from a level-order list with nulls: pre/in/post/level order (recursive and iterative), height, size, mirror, lowest common ancestor | Learning tree recursion; parse trees and hierarchies with no ordering rule | traversals O(n), height/size/mirror/LCA O(n) | [J](java/datastructures/binarytree/README.md) · [Py](python/datastructures/binarytree/README.md) · [JS](nodejs/datastructures/binarytree/README.md) · [Go](go/datastructures/binarytree/README.md) · [Rs](rust/datastructures/binarytree/README.md) · [R](r/datastructures/binarytree/README.md) |
 | `balancedtree` | Self-balancing BSTs: AVL tree and classic (CLRS) red-black tree | Ordered maps/sets that must stay fast on sorted or adversarial input | insert/delete/search O(log n) worst case | [J](java/datastructures/balancedtree/README.md) · [Py](python/datastructures/balancedtree/README.md) · [JS](nodejs/datastructures/balancedtree/README.md) · [Go](go/datastructures/balancedtree/README.md) · [Rs](rust/datastructures/balancedtree/README.md) · [R](r/datastructures/balancedtree/README.md) |
-| `trie` | Prefix tree: insert, search, starts_with, delete, sorted autocomplete, count prefix | Autocomplete, prefix counting, dictionaries of words | O(length of the word) per operation | [J](java/datastructures/trie/README.md) · [Py](python/datastructures/trie/README.md) · [JS](nodejs/datastructures/trie/README.md) · [Go](go/datastructures/trie/README.md) · [Rs](rust/datastructures/trie/README.md) · [R](r/datastructures/trie/README.md) |
+| `trie` | Prefix tree: insert, search, starts_with, delete, sorted autocomplete, count prefix | Autocomplete, prefix counting, dictionaries of words | O(length of the word) per operation; autocomplete also visits the subtree below the prefix | [J](java/datastructures/trie/README.md) · [Py](python/datastructures/trie/README.md) · [JS](nodejs/datastructures/trie/README.md) · [Go](go/datastructures/trie/README.md) · [Rs](rust/datastructures/trie/README.md) · [R](r/datastructures/trie/README.md) |
 | `graph` | Adjacency list and adjacency matrix with the same interface (add_edge, neighbors, has_edge, degree, edges) | List for sparse graphs, matrix for dense graphs or O(1) edge checks | list: has_edge O(deg), space O(V + E); matrix: has_edge O(1), space O(V^2) | [J](java/datastructures/graph/README.md) · [Py](python/datastructures/graph/README.md) · [JS](nodejs/datastructures/graph/README.md) · [Go](go/datastructures/graph/README.md) · [Rs](rust/datastructures/graph/README.md) · [R](r/datastructures/graph/README.md) |
 | `disjointset` | Union-find over 0..n-1 with union by rank and path compression | Connectivity questions, Kruskal's MST, grouping equivalent items | find/union O(α(n)) amortised | [J](java/datastructures/disjointset/README.md) · [Py](python/datastructures/disjointset/README.md) · [JS](nodejs/datastructures/disjointset/README.md) · [Go](go/datastructures/disjointset/README.md) · [Rs](rust/datastructures/disjointset/README.md) · [R](r/datastructures/disjointset/README.md) |
 | `rangequery` | Segment tree (range sum and range min, point update) and Fenwick tree (prefix sum, point update, range sum) | Many range aggregates over an array that also changes | query/update O(log n), build O(n) | [J](java/datastructures/rangequery/README.md) · [Py](python/datastructures/rangequery/README.md) · [JS](nodejs/datastructures/rangequery/README.md) · [Go](go/datastructures/rangequery/README.md) · [Rs](rust/datastructures/rangequery/README.md) · [R](r/datastructures/rangequery/README.md) |
@@ -67,12 +67,12 @@ Each category folder has a README that indexes its algorithms:
 | `selectionsort` | Selection sort: swap the suffix minimum to the front | When writes are expensive (at most n-1 swaps) | O(n²) |
 | `insertionsort` | Insertion sort: grow a sorted prefix | Small or nearly sorted arrays; inside hybrid sorts | O(n²), best O(n) |
 | `mergesort` | Merge sort: split, sort, merge; stable | Stable sort, linked lists, external sorting | O(n log n) |
-| `quicksort` | Quick sort: median-of-three, 3-way partition, O(log n) stack | Fast in-place general-purpose sort | O(n log n) expected |
+| `quicksort` | Quick sort: median-of-three, 3-way partition, O(log n) stack | Fast in-place general-purpose sort | O(n log n) expected, O(n²) worst |
 | `heapsort` | Heap sort: max-heap in place | In-place with a guaranteed O(n log n) | O(n log n) |
 | `countingsort` | Counting sort: count each value, write in order | Small integer key ranges | O(n + k) |
 | `radixsort` | Radix sort: stable LSD digit passes | Integers or fixed-width keys | O(d·(n + b)) |
-| `bucketsort` | Bucket sort: equal-width buckets, sort each | Uniformly spread values | O(n) average |
-| `shellsort` | Shell sort: gapped insertion sort | Simple in-place sort for medium input | about O(n^1.5) |
+| `bucketsort` | Bucket sort: equal-width buckets, sort each | Uniformly spread values | O(n) expected, O(n²) worst |
+| `shellsort` | Shell sort: gapped insertion sort | Simple in-place sort for medium input | O(n²) worst with the gaps n/2, n/4, …, 1; about O(n^1.5) on random data, best O(n log n) |
 | `timsort` | Timsort: natural runs + binary insertion + merges | Real-world data with existing runs (Python, Java objects) | O(n log n), best O(n) |
 
 ### Searching (`searching/`)
@@ -82,7 +82,7 @@ Each category folder has a README that indexes its algorithms:
 | `linearsearch` | Linear search: works on unsorted data | Unsorted or tiny data, one-off searches | O(n) |
 | `binarysearch` | Binary search: leftmost match, lower bound, rotated arrays | Sorted arrays | O(log n) |
 | `jumpsearch` | Jump search: jump √n blocks, scan one | Sorted data where stepping back is costly | O(√n) |
-| `interpolationsearch` | Interpolation search: probe where the value should be | Sorted, uniformly distributed numbers | O(log log n) expected |
+| `interpolationsearch` | Interpolation search: probe where the value should be | Sorted, uniformly distributed numbers | O(log log n) expected, O(n) worst |
 | `exponentialsearch` | Exponential search: double a bound, then binary search | Unbounded or huge sorted sequences, target near the front | O(log i) |
 | `ternarysearch` | Ternary search: peak of a unimodal array | Maximum of a unimodal function or array | O(log n) |
 | `binarysearchonanswer` | Binary search on the answer: search where a monotonic predicate flips | Minimise/maximise a value with a yes/no feasibility test | O(log range) checks |
@@ -111,7 +111,7 @@ Each category folder has a README that indexes its algorithms:
 | Algorithm | What it is | When to use it | Cost |
 |---|---|---|---|
 | `kruskal` | Kruskal: sort edges, join trees with union-find | Sparse graphs given as edge lists | O(E log E) |
-| `prim` | Prim: grow one tree with a heap | Dense graphs or adjacency lists | O(E log E) |
+| `prim` | Prim: grow one tree with a heap | Adjacency lists, growing from one vertex (very dense graphs: the O(V²) array version) | O(E log E) |
 
 ### Graph ordering (`graphordering/`)
 
@@ -129,7 +129,7 @@ Each category folder has a README that indexes its algorithms:
 | `fibonacci` | Fibonacci: memoisation vs tabulation | The first DP example | O(n) |
 | `knapsack` | 0/1 knapsack: capacity loop runs downwards | Choose items under a weight budget | O(n·W) |
 | `longestcommonsubsequence` | Longest common subsequence: 2-D table over prefixes | Diffs, sequence alignment | O(n·m) |
-| `longestincreasingsubsequence` | Longest increasing subsequence: patience sorting | Longest ordered chain in a sequence | O(n log n) |
+| `longestincreasingsubsequence` | Longest increasing subsequence: patience sorting | Longest ordered chain in a sequence | length O(n log n), the sequence itself O(n²) |
 | `editdistance` | Edit distance: Levenshtein table, rolling rows | Spell checking, fuzzy matching | O(n·m) |
 | `coinchange` | Coin change: min over the last coin | Fewest coins, unbounded item choices | O(n·amount) |
 | `matrixchainmultiplication` | Matrix chain multiplication: interval DP over split points | Cheapest order for associative operations | O(n³) |
@@ -150,7 +150,7 @@ Each category folder has a README that indexes its algorithms:
 | `nqueens` | N-queens: place row by row, prune attacked columns and diagonals | Constraint placement puzzles | O(n!) |
 | `sudokusolver` | Sudoku solver: try digits cell by cell, undo on conflict | Constraint satisfaction | O(9^empty) |
 | `permutations` | Permutations: choose an unused element, recurse, undo | Enumerating orderings | O(n·n!) |
-| `subsets` | Subsets: include or skip each element | Enumerating combinations | O(n·2ⁿ) |
+| `subsets` | Subsets: record the current subset, then extend it with each later element | Enumerating combinations | O(n·2ⁿ) |
 | `ratinamaze` | Rat in a maze: DFS over grid moves, unmark on return | All paths through a grid | O(4^(rc)) |
 
 ### Divide and conquer (`divideandconquer/`)
@@ -158,8 +158,8 @@ Each category folder has a README that indexes its algorithms:
 | Algorithm | What it is | When to use it | Cost |
 |---|---|---|---|
 | `mergesort` | Merge sort (inversion counting): count split inversions while merging | Measuring how unsorted a sequence is | O(n log n) |
-| `quickselect` | Quickselect: partition, recurse into one side | k-th smallest without a full sort | O(n) average |
-| `closestpair` | Closest pair of points: split by x, check the middle strip | Nearest pair among many points | O(n log n) |
+| `quickselect` | Quickselect: partition, recurse into one side | k-th smallest without a full sort | O(n) average, O(n²) worst |
+| `closestpair` | Closest pair of points: split by x, check the middle strip | Nearest pair among many points | O(n log n); the Go version re-sorts the strip, O(n log² n) |
 | `strassen` | Strassen multiplication: 7 recursive products instead of 8 | Large matrix multiplication | O(n^2.81) |
 
 ### Two pointers (`twopointers/`)
@@ -186,7 +186,7 @@ Each category folder has a README that indexes its algorithms:
 |---|---|---|---|
 | `naive` | Naive search: try every start | Short patterns, the baseline | O(n·m) |
 | `kmp` | Knuth-Morris-Pratt: prefix function, never re-read the text | Guaranteed linear search, streams | O(n + m) |
-| `rabinkarp` | Rabin-Karp: rolling hash, verify hits | Many patterns, plagiarism detection | O(n + m) expected |
+| `rabinkarp` | Rabin-Karp: rolling hash, verify hits | Many patterns, plagiarism detection | O(n + m) expected, O(n·m) worst |
 | `zalgorithm` | Z-algorithm: Z-array of pattern + text | Linear matching and prefix analysis | O(n + m) |
 | `manacher` | Manacher: mirrored palindrome radii | Longest palindromic substring | O(n) |
 
@@ -195,7 +195,7 @@ Each category folder has a README that indexes its algorithms:
 | Algorithm | What it is | When to use it | Cost |
 |---|---|---|---|
 | `countsetbits` | Count set bits: n &= n - 1 clears the lowest set bit | Popcount, Hamming weight | O(set bits) |
-| `poweroftwo` | Power of two: n > 0 && n & (n - 1) == 0 | Alignment and capacity checks | O(1) |
+| `poweroftwo` | Power of two: `n > 0 && (n & (n - 1)) == 0` | Alignment and capacity checks | O(1) |
 | `singlenumber` | Single number: XOR cancels the pairs | Find the unpaired element in O(1) space | O(n) |
 | `bitmasksubsets` | Bitmask subsets: mask i selects element j when bit j is set | Enumerate subsets of small sets, bitmask DP | O(n·2ⁿ) |
 

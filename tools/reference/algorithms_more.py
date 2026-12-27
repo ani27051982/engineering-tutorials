@@ -886,6 +886,8 @@ def dp_new_keys():
         ("CLRS six", [30, 35, 15, 5, 10, 20, 25]), ("tie picks smallest split", [10, 10, 10, 10]),
         ("tie everywhere", [2, 2, 2, 2, 2]), ("too short", [5]), ("empty", []),
         ("zero dimension", [10, 0, 5]),
+        # Past bug: A2A3 alone costs 2^66, which wraps to 0 in 64 bits and then looks cheapest.
+        ("the losing split costs 2^66", [1, 4_194_304, 4_194_304, 4_194_304]),
     ]
     mc_cases = []
     for name, dims in mc_inputs:

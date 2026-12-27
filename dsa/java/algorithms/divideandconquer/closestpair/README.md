@@ -25,6 +25,9 @@ Duplicate points give 0.
 Sorting the strip at every level instead of merging gives O(n log² n), still far better than
 the O(n²) brute force.
 
+The squared distance is a `long`: exact while every |coordinate| is below 2³⁰. Larger coordinates
+can overflow it.
+
 ## When to use it
 - Collision checks, clustering seeds, nearest facilities among many points in 2-D.
 - For repeated nearest-neighbour queries build a k-d tree or a grid instead; in high dimensions

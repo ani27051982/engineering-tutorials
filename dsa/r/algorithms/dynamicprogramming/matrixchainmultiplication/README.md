@@ -36,8 +36,9 @@ O(n log n). For two or three matrices just compare the options by hand.
 
 ## API
 `matrix_chain(dims)` returns `list(cost = <double>, parenthesization = <string>)`.
-`tutorial_value_error` for fewer than 2 dimensions (no matrix), or a
-dimension that is not a positive whole number.
+`tutorial_value_error` for fewer than 2 dimensions (no matrix), a dimension
+that is not a positive whole number, or a minimum cost above 2^53 - 1 (a
+double would round it).
 
 ## Usage
 ```r
@@ -53,6 +54,11 @@ matrix_chain(c(10, 10, 10, 10))$parenthesization  # "(A1(A2A3))" (smallest split
   split `k` is `dims[k]` (0-based), `d[k + 1]` in R.
 * Filling the table in the wrong order (by `i` instead of by length), so
   `cost[k+1, j]` is read before it is computed.
+* Overflow in a split you do *not* want, in languages with 64-bit integers:
+  for `c(1, 2^22, 2^22, 2^22)` the best order costs 2^45, but the other split
+  needs 2^66 multiplications for `A2A3` alone, which wraps to 0 and looks
+  cheapest. A double rounds instead of wrapping, so here that split stays
+  expensive and loses.
 * Using `<=` when scanning `k`: the last minimum wins and the
   parenthesisation differs from the other languages.
 

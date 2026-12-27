@@ -18,7 +18,7 @@ version that sorts any objects by an integer key. Each algorithm lives in its ow
 | [countingsort](countingsort/README.md) | count small integer keys, prefix sums, place right to left | O(n + k), k = key range | O(n + k) | yes | done |
 | [radixsort](radixsort/README.md) | LSD base 10, a stable distribution per digit; negatives via a shift | O(d · (n + 10)) | O(n) | yes | done |
 | [bucketsort](bucketsort/README.md) | n buckets over [min, max], insertion sort inside | O(n) expected / O(n²) worst | O(n) | yes | done |
-| [shellsort](shellsort/README.md) | insertion sort over gaps n/2, n/4, ..., 1 | O(n log n) / – / O(n²) | O(1) | no | done |
+| [shellsort](shellsort/README.md) | insertion sort over gaps n/2, n/4, ..., 1 | O(n log n) / about O(n^1.5) / O(n²) | O(1) | no | done |
 | [timsort](timsort/README.md) | natural runs + binary insertion + balanced merging | O(n) / O(n log n) / O(n log n) | O(n) | yes | done |
 
 **Stable** means equal elements keep their original relative order, which matters when you

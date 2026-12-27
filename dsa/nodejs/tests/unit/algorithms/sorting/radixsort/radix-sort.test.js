@@ -28,4 +28,11 @@ describe('radixSort', () => {
     assert.throws(() => radixSort([1, 2.5]), TypeError);
     assert.throws(() => radixSort([1, Number.NaN]), TypeError);
   });
+  it('sorts keys whose range is wider than 2^53', () => {
+    // max - min reaches 2^54, where neighbouring integers share one double.
+    const max = Number.MAX_SAFE_INTEGER;
+    assert.deepEqual(radixSort([max, max - 1, -max, 0, max - 3, 1 - max]), [-max, 1 - max, 0, max - 3, max - 1, max]);
+    const records = [[max, 'b'], [-max, 'z'], [max, 'a'], [-max, 'y']];
+    assert.deepEqual(radixSort(records, (r) => r[0]), [[-max, 'z'], [-max, 'y'], [max, 'b'], [max, 'a']]);
+  });
 });

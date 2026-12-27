@@ -21,9 +21,14 @@
 #' pair of parentheses: "A1", "(A1A2)", "((A1A2)A3)".
 #' O(n^3) time, O(n^2) space.
 #'
+#' Large dimensions: a split that costs more than 2^53 is rounded, but it stays
+#' large, so it still loses to an exact cheaper one (in 64-bit integers it could
+#' wrap to a small number and win). Only the final minimum has to be exact.
+#'
 #' @param dims Numeric vector of at least 2 positive whole dimensions.
 #' @return `list(cost = <double>, parenthesization = <string>)`.
-#'   `tutorial_value_error` for fewer than 2 dimensions or any dimension <= 0.
+#'   `tutorial_value_error` for fewer than 2 dimensions, any dimension <= 0, or
+#'   a minimum cost above 2^53 - 1.
 #' @examples
 #' matrix_chain(c(40, 20, 30, 10, 30))  # cost 26000, "((A1(A2A3))A4)"
 matrix_chain <- function(dims) {
@@ -54,7 +59,7 @@ matrix_chain <- function(dims) {
     k <- split[i, j]
     paste0("(", paren(i, k), paren(k + 1L, j), ")")
   }
-  list(cost = cost[1L, n], parenthesization = paren(1L, n))
+  list(cost = require_exact(cost[1L, n], "the minimum cost"), parenthesization = paren(1L, n))
 }
 
 # ---- Demo -------------------------------------------------------------------

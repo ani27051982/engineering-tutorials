@@ -21,7 +21,7 @@ File: [`shell-sort.js`](shell-sort.js) · API: `shellSort(xs, compare?)` → new
 ## Complexity
 | Gap sequence | Worst time | Typical | Extra space | Stable |
 |---|---|---|---|---|
-| Shell (n/2^k), used here | O(n^2) | about O(n^1.3) | O(1)* | no |
+| Shell (n/2^k), used here | O(n^2) | about O(n^1.5) | O(1)* | no |
 | Knuth (1, 4, 13, 40, …) | O(n^1.5) | better | O(1)* | no |
 | Ciura (1, 4, 10, 23, 57, 132, …) | unknown | best known in practice | O(1)* | no |
 

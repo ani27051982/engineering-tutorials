@@ -46,6 +46,9 @@ pub enum DsaError {
         /// The largest range the function accepts.
         limit: u128,
     },
+    /// The exact answer does not fit in the return type. Reported instead of a
+    /// panic (debug build) or a wrapped number (release build).
+    Overflow,
 }
 
 impl fmt::Display for DsaError {
@@ -70,6 +73,7 @@ impl fmt::Display for DsaError {
             DsaError::RangeTooLarge { range, limit } => {
                 write!(f, "value range {range} exceeds the limit of {limit}")
             }
+            DsaError::Overflow => write!(f, "the result does not fit in the return type"),
         }
     }
 }
@@ -90,6 +94,8 @@ mod tests {
             vertex_count: 3,
         };
         assert_eq!(e.to_string(), "vertex 9 is not in 0..3");
+        let text = DsaError::Overflow.to_string();
+        assert_eq!(text, "the result does not fit in the return type");
     }
 
     #[test]

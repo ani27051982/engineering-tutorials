@@ -2595,6 +2595,10 @@ def rangequery_cases():
             script_case("power-of-two length", fen, [
                 ["prefix_sum", 7], ["range_sum", 3, 6], ["add", 7, 5], ["prefix_sum", 7], ["prefix_sum", 6],
                 ["add", 0, 2], ["range_sum", 0, 0], ["range_sum", 1, 7], ["size"]], args=[[1] * 8]),
+            # Past bug: the delta (4 * 10^9) was computed in 32 bits, so every later sum was wrong.
+            script_case("update by more than 32 bits", fen, [
+                ["update", 0, 2_000_000_000], ["get", 0], ["prefix_sum", 0], ["range_sum", 0, 2],
+                ["update", 0, -2_000_000_000], ["prefix_sum", 2]], args=[[-2_000_000_000, 1, 2_000_000_000]]),
         ],
     }
 

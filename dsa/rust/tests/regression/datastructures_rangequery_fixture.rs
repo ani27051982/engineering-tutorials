@@ -57,5 +57,5 @@ fn fenwick_tree_fixture() {
             other => panic!("unknown Fenwick tree operation {other}"),
         },
     );
-    assert_eq!(cases, 5);
+    assert_eq!(cases, 6);
 }

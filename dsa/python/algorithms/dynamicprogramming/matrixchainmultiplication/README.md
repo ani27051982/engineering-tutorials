@@ -50,6 +50,9 @@ assert matrix_chain([10, 20])["parenthesization"] == "A1"
 * Off-by-one between the dims index and the matrix index: the shared dimension of
   split `k` is `dims[k]`, the outer ones are `dims[i-1]` and `dims[j]`.
 * Filling the table by `i` instead of by chain length, reading halves not computed yet.
+* In fixed-width languages, overflow in a split you do *not* want: for `[1, 2^22, 2^22, 2^22]` the
+  best order costs 2^45, but `A2A3` alone needs 2^66 multiplications, which wraps to 0 in 64 bits, so
+  the worst order looks like the best. Python integers do not overflow.
 * `<=` when comparing costs: keeps the *last* optimal `k` and changes the bracketing.
 
 ## How to run

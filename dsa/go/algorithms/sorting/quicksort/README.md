@@ -34,6 +34,7 @@ slice and sorts the copy in place.
 
 | Case | Time | Stack depth |
 |---|---|---|
+| Best (all keys equal) | O(n) | O(1) |
 | Average | O(n log n) | O(log n) |
 | Worst (very unlikely with median-of-three) | O(n^2) | O(log n) thanks to step 4 |
 

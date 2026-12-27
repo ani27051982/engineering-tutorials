@@ -41,6 +41,7 @@ lcm(0, 0);             // 0
 ## Common mistakes
 - A negative gcd from `%` on negative numbers (JS, Java, C, Go keep the dividend's sign).
 - `a * b / gcd` overflowing (32-bit) or losing precision (beyond 2^53).
+- An lcm that is itself above 2^53 - 1: this version rounds it without an error. Use `BigInt` there.
 - Dividing by `gcd(0, 0) = 0` in the LCM.
 
 ## How to run

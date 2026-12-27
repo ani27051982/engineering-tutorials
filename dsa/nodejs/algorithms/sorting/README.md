@@ -12,12 +12,12 @@ comparator sorts as **strings**.
 | Selection sort | [selectionsort](selectionsort/README.md) | repeatedly select the minimum | O(n^2) all cases | O(1) | no |
 | Insertion sort | [insertionsort](insertionsort/README.md) | grow a sorted prefix | O(n) / O(n^2) / O(n^2) | O(1)* | yes |
 | Merge sort | [mergesort](mergesort/README.md) | split, sort halves, merge | O(n log n) all cases | O(n) | yes |
-| Quick sort | [quicksort](quicksort/README.md) | median-of-three, 3-way partition, smaller side first | O(n log n) / O(n log n) / O(n^2) | O(log n) | no |
+| Quick sort | [quicksort](quicksort/README.md) | median-of-three, 3-way partition, smaller side first | O(n) / O(n log n) / O(n^2) | O(log n) | no |
 | Heap sort | [heapsort](heapsort/README.md) | in-place max-heap, extract max | O(n log n) all cases | O(1)* | no |
 | Counting sort | [countingsort](countingsort/README.md) | counts, prefix sums, place right to left | O(n + k) | O(n + k) | yes |
 | Radix sort | [radixsort](radixsort/README.md) | LSD base 10, keys shifted by min, stable pass per digit | O(d (n + b)) | O(n + b) | yes |
 | Bucket sort | [bucketsort](bucketsort/README.md) | n buckets over [min, max], insertion sort each | O(n) avg / O(n^2) worst | O(n) | yes |
-| Shell sort | [shellsort](shellsort/README.md) | insertion sort over Shell's gaps n/2, n/4, ..., 1 | O(n^1.3) typical / O(n^2) worst | O(1) | no |
+| Shell sort | [shellsort](shellsort/README.md) | insertion sort over Shell's gaps n/2, n/4, ..., 1 | O(n log n) / about O(n^1.5) / O(n^2) | O(1) | no |
 | TimSort | [timsort](timsort/README.md) | natural runs, binary insertion to 32, balanced merges | O(n) / O(n log n) / O(n log n) | O(n) | yes |
 
 \* plus the O(n) copy made so the input is never mutated.

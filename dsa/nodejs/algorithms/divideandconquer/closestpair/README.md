@@ -26,6 +26,9 @@ The lesson returns the squared distance so integer inputs give an exact integer 
 | divide and conquer | O(n log n) | O(n) |
 | brute force | O(n^2) | O(1) |
 
+The squared distance is a JavaScript number: exact for integer coordinates while every
+|coordinate| is at most 2^25 (the result then stays within 2^53). Beyond that it can be rounded.
+
 ## When to use it
 - Collision detection, clustering seeds, nearest facilities, any "which two are nearest" question
   on a static set of points.

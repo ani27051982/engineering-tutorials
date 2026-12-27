@@ -48,3 +48,25 @@ func TestMatrixChainErrors(t *testing.T) {
 		}
 	}
 }
+
+// The split (A1(A2A3)) needs 2^66 multiplications for A2A3 alone. In plain
+// int arithmetic that wraps to 0, and the worst order looks like the best.
+func TestMatrixChainOverflowingSplitIsNotChosen(t *testing.T) {
+	dims := []int{1, 1 << 22, 1 << 22, 1 << 22}
+	got, err := MatrixChain(dims)
+	if want := (Result{Cost: 1 << 45, Parenthesization: "((A1A2)A3)"}); err != nil || got != want {
+		t.Errorf("MatrixChain(%v) = %+v, %v; want %+v", dims, got, err, want)
+	}
+}
+
+func TestMatrixChainCostOverflow(t *testing.T) {
+	for _, dims := range [][]int{
+		{3_000_000, 3_000_000, 3_000_000},                       // one product of 2.7e19
+		{1 << 40, 1 << 40, 1},                                   // dims[0]*dims[1] alone is 2^80
+		{2_000_000, 2_000_000, 1_000_000, 2_000_000, 2_000_000}, // each product fits, the sum does not
+	} {
+		if got, err := MatrixChain(dims); !errors.Is(err, ErrCostOverflow) {
+			t.Errorf("MatrixChain(%v) = %+v, %v; want ErrCostOverflow", dims, got, err)
+		}
+	}
+}

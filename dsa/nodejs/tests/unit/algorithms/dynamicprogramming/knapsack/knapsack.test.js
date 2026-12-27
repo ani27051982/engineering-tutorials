@@ -18,4 +18,12 @@ describe('knapsack', () => {
     assert.throws(() => knapsack([1], [], 3), RangeError);
     assert.throws(() => knapsack([1], [1], -1), RangeError);
   });
+  it('adds values past 32 bits exactly', () => {
+    assert.equal(knapsack([1, 1], [2_000_000_000, 2_000_000_000], 2), 4_000_000_000);
+    assert.equal(knapsack([1, 1], [Number.MAX_SAFE_INTEGER - 1, 1], 2), Number.MAX_SAFE_INTEGER);
+  });
+  it('refuses a total above 2^53 - 1 instead of rounding it', () => {
+    // 2^53 - 1 + 2 = 2^53 + 1 is not a double: the sum silently becomes 2^53.
+    assert.throws(() => knapsack([1, 1], [Number.MAX_SAFE_INTEGER, 2], 2), RangeError);
+  });
 });

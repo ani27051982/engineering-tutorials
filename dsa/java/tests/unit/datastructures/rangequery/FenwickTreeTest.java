@@ -110,4 +110,23 @@ class FenwickTreeTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("update between far apart ints keeps the sums right (the delta needs a long)")
+    void updateDeltaDoesNotOverflow() {
+        FenwickTree t = new FenwickTree(new int[] {-2_000_000_000, 1});
+        t.update(0, 2_000_000_000); // delta = 4 * 10^9
+        assertEquals(2_000_000_000, t.get(0));
+        assertEquals(2_000_000_000L, t.prefixSum(0));
+        assertEquals(2_000_000_001L, t.rangeSum(0, 1));
+    }
+
+    @Test
+    @DisplayName("add past the int range of an element throws and changes nothing")
+    void addOutOfIntRange() {
+        FenwickTree t = new FenwickTree(new int[] {2_000_000_000, 1});
+        assertThrows(ArithmeticException.class, () -> t.add(0, 2_000_000_000));
+        assertEquals(List.of(2_000_000_000, 1), t.toList());
+        assertEquals(2_000_000_001L, t.rangeSum(0, 1));
+    }
 }

@@ -1,6 +1,7 @@
 package regression.algorithms;
 
 import algorithms.dynamicprogramming.editdistance.EditDistance;
+import algorithms.dynamicprogramming.knapsack.Knapsack;
 import algorithms.dynamicprogramming.longestincreasingsubsequence.LongestIncreasingSubsequence;
 import algorithms.dynamicprogramming.matrixchainmultiplication.MatrixChainMultiplication;
 import org.junit.jupiter.api.Tag;
@@ -11,7 +12,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Named regressions for the dynamic-programming lessons added by the expansion.
+ * Named regressions for the dynamic-programming lessons: the ones added by the expansion, plus
+ * the 0/1 knapsack.
  *
  * @author Animesh Kumar Dubey
  */
@@ -60,5 +62,19 @@ class DynamicProgrammingNamedBugsTest {
     @Test
     void matrixChainUsesTheSharedDimension() {
         assertEquals(4500, MatrixChainMultiplication.matrixChain(new int[] {10, 30, 5, 60}).cost());
+    }
+
+    /** An int table wrapped the total of two items worth 2 * 10^9 each and answered 2 * 10^9. */
+    @Test
+    void knapsackTotalAbove32Bits() {
+        assertEquals(4_000_000_000L,
+                Knapsack.knapsack(new int[] {1, 1}, new int[] {2_000_000_000, 2_000_000_000}, 2));
+    }
+
+    /** A split costing 2^66 wrapped to 0 and was chosen as the cheapest. */
+    @Test
+    void matrixChainOverflowingSplitIsNotChosen() {
+        assertEquals(new MatrixChainMultiplication.Result(35_184_372_088_832L, "((A1A2)A3)"),
+                MatrixChainMultiplication.matrixChain(new int[] {1, 4_194_304, 4_194_304, 4_194_304}));
     }
 }

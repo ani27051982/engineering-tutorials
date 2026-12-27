@@ -5,7 +5,10 @@
 
 package string
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // InitialBuilderCapacity is the capacity of a new Builder.
 const InitialBuilderCapacity = 16
@@ -19,7 +22,8 @@ const InitialBuilderCapacity = 16
 //   - len(buf) is the length and cap(buf) the capacity;
 //   - the capacity is InitialBuilderCapacity times a power of two: when
 //     length + k would exceed it, it doubles (repeatedly) until the text
-//     fits. It never shrinks; Clear keeps it.
+//     fits (newCapacity has the one exception). It never shrinks; Clear
+//     keeps it.
 //
 // The zero value is not ready to use; call NewBuilder.
 type Builder struct {
@@ -31,14 +35,25 @@ func NewBuilder() *Builder {
 	return &Builder{buf: make([]byte, 0, InitialBuilderCapacity)}
 }
 
+// newCapacity is the growth rule: current doubled until needed characters
+// fit. Where doubling would pass math.MaxInt it returns needed itself. An int
+// that wraps becomes negative, then 0, and 0 doubled stays 0, so the loop
+// would never end. Only a 32-bit build can get there (a text over 1 GiB).
+func newCapacity(current, needed int) int {
+	for current < needed {
+		if current > math.MaxInt/2 {
+			return needed
+		}
+		current *= 2
+	}
+	return current
+}
+
 // reserve makes room for extra more bytes, doubling the capacity until they
 // fit. It must run before EVERY operation that lengthens the text (Insert as
 // well as Append).
 func (b *Builder) reserve(extra int) {
-	capacity := cap(b.buf)
-	for len(b.buf)+extra > capacity {
-		capacity *= 2
-	}
+	capacity := newCapacity(cap(b.buf), len(b.buf)+extra)
 	if capacity != cap(b.buf) {
 		bigger := make([]byte, len(b.buf), capacity)
 		copy(bigger, b.buf)

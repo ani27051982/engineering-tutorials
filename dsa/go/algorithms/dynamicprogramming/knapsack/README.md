@@ -47,7 +47,7 @@ optimal instead (see `greedy`).
 ## API
 
 ```go
-var ErrNegativeInput, ErrLengthMismatch error
+var ErrNegativeInput, ErrLengthMismatch, ErrOverflow error
 func Knapsack(weights, values []int, capacity int) (int, error)
 ```
 
@@ -62,4 +62,7 @@ best, _ := knapsack.Knapsack([]int{1, 3, 4}, []int{15, 20, 30}, 4) // 35
 * **Inner loop running upwards** with a 1-D table: an item can then be used
   several times, which solves the *unbounded* knapsack.
 * **Greedy by value/weight ratio**: optimal only for the fractional version.
+* **32-bit totals**: two items worth 2*10^9 each give 4*10^9, which wraps in
+  32 bits, and `max` then quietly prefers a smaller total. Go's `int` is 64
+  bits on 64-bit platforms; a total above `math.MaxInt` returns `ErrOverflow`.
 * **Huge capacities**: the table has `capacity + 1` entries.

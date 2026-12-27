@@ -200,7 +200,10 @@ folders and test files, and `tests/regression/algorithms-sorting.test.js`
   "expected error".
 - **Private fields** (`#size`) enforce invariants: callers cannot corrupt the internals.
 - **Numbers.** JavaScript numbers are 64-bit floats, exact for integers up to 2^53 - 1.
-  That is why `fibonacci` stops at n = 78; use `BigInt` beyond it.
+  Past that a sum or product is rounded without a warning. That is why `fibonacci` stops at
+  n = 78 and why `knapsack`, `matrixChain` and `strassen` throw a `RangeError` instead of
+  returning a rounded number. Elsewhere keep inputs small enough that every sum and product a
+  lesson forms stays below 2^53, or use `BigInt`.
 - **Recursion depth.** Node's default stack holds roughly 10,000 frames. Quick sort
   recurses only on the smaller side and the BST is fully iterative so neither can
   overflow; `dfs` is recursive on purpose (it is the textbook form).

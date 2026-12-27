@@ -7,6 +7,7 @@ package matrixchainmultiplication
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -18,7 +19,13 @@ var (
 	ErrNoMatrix = errors.New("need at least two dimensions (one matrix)")
 	// ErrNonPositiveDimension is returned for a dimension <= 0.
 	ErrNonPositiveDimension = errors.New("dimensions must be positive")
+	// ErrCostOverflow is returned when even the cheapest order needs more
+	// multiplications than an int can count.
+	ErrCostOverflow = errors.New("the minimum cost does not fit in an int")
 )
+
+// tooLarge marks a cost that does not fit in an int.
+const tooLarge = math.MaxInt
 
 // Result is the answer of MatrixChain. The JSON tags match the shared
 // fixtures.
@@ -45,6 +52,11 @@ type Result struct {
 // cost, so the SMALLEST optimal split is kept; this makes the string unique
 // ([10, 10, 10, 10] gives "(A1(A2A3))").
 //
+// Large dimensions: a wrapped product could turn the most expensive split
+// into the cheapest-looking one, so costs saturate at tooLarge. A split too
+// expensive to count then loses to one that is not; if every order is too
+// expensive the error is ErrCostOverflow.
+//
 // Complexity: O(n^3) time, O(n^2) space, n = len(dims) - 1.
 func MatrixChain(dims []int) (Result, error) {
 	if len(dims) < 2 {
@@ -65,18 +77,37 @@ func MatrixChain(dims []int) (Result, error) {
 	for length := 2; length <= n; length++ {
 		for i := 1; i+length-1 <= n; i++ {
 			j := i + length - 1
-			cost[i][j] = -1 // "not set yet"; real costs are >= 0
+			cost[i][j] = tooLarge
 			for k := i; k < j; k++ {
-				c := cost[i][k] + cost[k+1][j] + dims[i-1]*dims[k]*dims[j]
-				if cost[i][j] < 0 || c < cost[i][j] { // strict: keep the first k
+				c := add(add(cost[i][k], cost[k+1][j]), mul(mul(dims[i-1], dims[k]), dims[j]))
+				if c < cost[i][j] { // strict: keep the first k
 					cost[i][j], split[i][j] = c, k
 				}
 			}
 		}
 	}
+	if cost[1][n] == tooLarge {
+		return Result{}, fmt.Errorf("%w: dims = %v", ErrCostOverflow, dims)
+	}
 	var sb strings.Builder
 	writeParen(&sb, split, 1, n)
 	return Result{Cost: cost[1][n], Parenthesization: sb.String()}, nil
+}
+
+// add returns a + b for a, b >= 0, or tooLarge if the sum does not fit.
+func add(a, b int) int {
+	if a > tooLarge-b {
+		return tooLarge
+	}
+	return a + b
+}
+
+// mul returns a * b for a, b > 0, or tooLarge if the product does not fit.
+func mul(a, b int) int {
+	if a > tooLarge/b {
+		return tooLarge
+	}
+	return a * b
 }
 
 // writeParen appends the parenthesisation of Ai..Aj to sb, following the

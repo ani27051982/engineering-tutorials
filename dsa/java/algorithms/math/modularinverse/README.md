@@ -37,6 +37,8 @@ ModularInverse.modInverse(2, 4);   // throws: gcd(2, 4) = 2
 - Returning the raw, possibly negative, coefficient (`-3 mod 11` must give 7).
 - Returning 0 or 1 when no inverse exists instead of failing (`2 mod 4`).
 - Forgetting to reduce a negative `a` first.
+- Reducing it with `((a % m) + m) % m`: the sum overflows a `long` once `m` is above 2⁶².
+  `Math.floorMod(a, m)` gives the same value without the addition.
 
 ## How to run
 `ModularInverse` has a `main` that demonstrates this lesson and prints each step. From the

@@ -14,7 +14,8 @@
 # positions), never rebuild numbers from digits, so nothing has to be
 # un-shifted afterwards. R doubles hold the shifted keys exactly (up to
 # 2^53), so keys in [-10^9, 10^9] (a shifted range of 2 * 10^9, more than a
-# 32-bit integer holds) are no problem.
+# 32-bit integer holds) are no problem. Exact keys of opposite sign can be up
+# to 2^54 apart, though; then the negatives and the rest are sorted separately.
 #
 # Author: Animesh Kumar Dubey
 
@@ -36,6 +37,12 @@ core_radix_sort_order <- function(keys) {
   if (n == 0L) return(pos)
   low <- min(keys)
   span <- max(keys) - low
+  if (span > 2^53 - 1 && low < 0 && max(keys) >= 0) {
+    # keys - low would be rounded and neighbours would tie; each part alone spans at most 2^53
+    negative <- which(keys < 0)
+    rest <- which(keys >= 0)
+    return(c(negative[core_radix_sort_order(keys[negative])], rest[core_radix_sort_order(keys[rest])]))
+  }
   place <- 1
   repeat {
     # Digit (0..9) of each element's shifted key, in the current order.

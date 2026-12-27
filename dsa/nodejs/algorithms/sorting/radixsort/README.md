@@ -48,6 +48,9 @@ radixSort([[2, 'b'], [1, 'x'], [2, 'a']], (r) => r[0]);
 - Making a pass unstable (e.g. placing left to right with end positions): later passes then scramble earlier ones.
 - Starting from the most significant digit without recursion: MSD needs a different algorithm.
 - Overflow in typed languages: `max - min` reaches 2·10^9 for keys in ±10^9; use 64-bit integers.
+- Rounding in JavaScript: for safe integers of opposite sign `max - min` can reach 2^54, where
+  `key - min` is rounded and neighbouring keys come out in the wrong order. When the span is not a
+  safe integer the lesson sorts the negatives and the rest separately and joins them.
 
 ## How to run
 `radix-sort.js` ends with a small `main()` demo that prints each step. It runs only when the

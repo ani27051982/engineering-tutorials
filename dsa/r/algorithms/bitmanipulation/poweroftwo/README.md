@@ -40,7 +40,7 @@ is_power_of_two(-8)     # FALSE
 
 ## Common mistakes
 * Testing `n & (n − 1) == 0` alone: 0 passes.
-* Operator precedence in C, Java, JS, Go: `n & (n - 1) == 0` parses as
+* Operator precedence in C, Java and JS: `n & (n - 1) == 0` parses as
   `n & ((n - 1) == 0)`; write `(n & (n - 1)) == 0`.
 
 ## How to run

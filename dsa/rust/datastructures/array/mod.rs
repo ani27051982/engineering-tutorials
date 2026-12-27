@@ -16,8 +16,9 @@
 //! | `insert` / `remove` at index `i` | O(n - i) (elements after `i` shift) |
 //! | `index_of` | O(n) |
 //!
-//! Space is O(capacity), and capacity is at most `2 * len` once the array has
-//! grown past its initial 4 slots, because the array never shrinks.
+//! Space is O(capacity). Once the array has grown past its initial 4 slots,
+//! capacity is below twice the largest `len` so far; it never shrinks, so
+//! removing elements does not bring it down.
 //!
 //! Author: Animesh Kumar Dubey
 

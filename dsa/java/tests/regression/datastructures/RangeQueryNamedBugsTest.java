@@ -39,6 +39,15 @@ class RangeQueryNamedBugsTest {
         assertEquals(1, f.rangeSum(1, 1));
     }
 
+    /** update() computed its delta in an int: -2 * 10^9 to 2 * 10^9 wrapped and broke every later sum. */
+    @Test
+    void fenwickUpdateDeltaNeeds64Bits() {
+        FenwickTree f = new FenwickTree(new int[] {-2_000_000_000, 1});
+        f.update(0, 2_000_000_000);
+        assertEquals(2_000_000_000L, f.prefixSum(0));
+        assertEquals(2_000_000_001L, f.rangeSum(0, 1));
+    }
+
     /** Trees that assumed a power-of-two length lost or double-counted the tail (n = 7, n = 11). */
     @Test
     void rangeQueryNonPowerOfTwoLength() {

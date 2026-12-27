@@ -62,6 +62,11 @@ assert!(matrix_chain(&[10, 0, 5]).is_err()); // dimension 0
   `dims[k]`.
 * Taking the last minimising split (`<=`) instead of the first: different string on ties.
 * Filling the table row by row instead of by chain length, reading halves not computed yet.
+* Overflow in a split you do *not* want. For `[1, 2²², 2²², 2²²]` the best order costs 2⁴⁵, but the
+  other split needs 2⁶⁶ multiplications for `A2A3` alone. Wrapped to 64 bits that is 0, so the worst
+  order looks like the best. The code uses `saturating_mul` and `saturating_add`: a cost too large
+  to count becomes `u64::MAX` and loses to any that fits (if every order is that expensive, the
+  reported cost is `u64::MAX`).
 * Accepting zero or negative dimensions; they are errors (`MatrixChainError`).
 
 ## Related lessons

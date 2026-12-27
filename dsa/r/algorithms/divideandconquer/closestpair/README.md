@@ -25,6 +25,9 @@ exact whole number, while a square root would round. Duplicate points give 0.
 | `closest_pair` | O(n log n) | O(n), recursion depth O(log n) |
 | brute force | O(n²) | O(1) |
 
+The squared distance is a double: exact for whole-number coordinates while every |coordinate| is
+at most 2^25 (the result then stays within 2^53). Beyond that it can be rounded.
+
 ## When to use it
 Collision detection, clustering seeds, finding near-duplicate records in two
 numeric features, the classic demonstration of a non-trivial "combine" step.

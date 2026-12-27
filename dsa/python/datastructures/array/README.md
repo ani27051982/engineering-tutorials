@@ -25,6 +25,13 @@ when a write would overflow, and **never shrinks**.
 Why amortised O(1)? With doubling, n pushes copy at most 4 + 8 + ... + n < 2n
 elements in total, i.e. a constant amount of copying per push.
 
+Python's own `list` does not double. CPython reserves the needed length plus an
+eighth of it plus 6, rounded down to a multiple of 4, so appending one by one gives
+capacities 4, 8, 16, 24, 32, 40, 52, 64, 76, ... (`list_resize` in
+`Objects/listobject.c`). Any factor above 1 gives amortised O(1); with factor f the
+copies add up to at most about n · f / (f - 1), so 2n here and about 9n for a
+factor of 1.125. The smaller factor copies more often and wastes less memory.
+
 ## API
 | Method | Returns | Errors |
 |---|---|---|

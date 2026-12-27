@@ -51,7 +51,10 @@ more_strassen_matrix <- function(m, name) {
 #' @keywords internal
 more_strassen_square <- function(x, y) {
   n <- nrow(x)
-  if (n == 1L) return(x * y)
+  # Checked after every step: Strassen multiplies SUMS and lets large terms cancel, so an
+  # intermediate value can be rounded although the true answer is small.
+  ex <- function(m) require_exact(m, "an intermediate value of strassen")
+  if (n == 1L) return(ex(x * y))
   h <- n %/% 2L
   top <- seq_len(h)
   bottom <- top + h
@@ -59,18 +62,18 @@ more_strassen_square <- function(x, y) {
   a21 <- x[bottom, top, drop = FALSE]; a22 <- x[bottom, bottom, drop = FALSE]
   b11 <- y[top, top, drop = FALSE];    b12 <- y[top, bottom, drop = FALSE]
   b21 <- y[bottom, top, drop = FALSE]; b22 <- y[bottom, bottom, drop = FALSE]
-  m1 <- more_strassen_square(a11 + a22, b11 + b22)
-  m2 <- more_strassen_square(a21 + a22, b11)
-  m3 <- more_strassen_square(a11, b12 - b22)
-  m4 <- more_strassen_square(a22, b21 - b11)
-  m5 <- more_strassen_square(a11 + a12, b22)
-  m6 <- more_strassen_square(a21 - a11, b11 + b12)
-  m7 <- more_strassen_square(a12 - a22, b21 + b22)
+  m1 <- more_strassen_square(ex(a11 + a22), ex(b11 + b22))
+  m2 <- more_strassen_square(ex(a21 + a22), b11)
+  m3 <- more_strassen_square(a11, ex(b12 - b22))
+  m4 <- more_strassen_square(a22, ex(b21 - b11))
+  m5 <- more_strassen_square(ex(a11 + a12), b22)
+  m6 <- more_strassen_square(ex(a21 - a11), ex(b11 + b12))
+  m7 <- more_strassen_square(ex(a12 - a22), ex(b21 + b22))
   out <- matrix(0, n, n)
-  out[top, top] <- m1 + m4 - m5 + m7
-  out[top, bottom] <- m3 + m5
-  out[bottom, top] <- m2 + m4
-  out[bottom, bottom] <- m1 - m2 + m3 + m6
+  out[top, top] <- ex(ex(ex(m1 + m4) - m5) + m7)
+  out[top, bottom] <- ex(m3 + m5)
+  out[bottom, top] <- ex(m2 + m4)
+  out[bottom, bottom] <- ex(ex(ex(m1 - m2) + m3) + m6)
   out
 }
 
@@ -85,12 +88,13 @@ more_strassen_square <- function(x, y) {
 #' 4. Cut the result back to `nrow(a) x ncol(b)` (keeping the padding is a
 #'    classic bug).
 #' O(n^log2(7)) ~ O(n^2.81) multiplications instead of O(n^3); O(n^2) extra
-#' space per level. Exact for whole numbers below 2^53.
+#' space per level. Exact for whole numbers: a value that passes 2^53 - 1 on the
+#' way is an error, not a rounded product.
 #'
 #' @param a,b Numeric matrices, or lists of rows.
 #' @return The product as a numeric matrix with `nrow(a)` rows and `ncol(b)`
-#'   columns. `tutorial_value_error` for an empty or ragged matrix or when
-#'   `ncol(a) != nrow(b)`.
+#'   columns. `tutorial_value_error` for an empty or ragged matrix, when
+#'   `ncol(a) != nrow(b)`, or when an intermediate value passes 2^53 - 1.
 #' @examples
 #' strassen(list(c(1, 2), c(3, 4)), list(c(5, 6), c(7, 8)))  # 19 22 / 43 50
 strassen <- function(a, b) {

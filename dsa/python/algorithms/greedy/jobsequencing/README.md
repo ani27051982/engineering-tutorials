@@ -32,8 +32,8 @@ Example `a:2/100, b:1/19, c:2/27, d:1/25, e:3/15` → schedule `c, a, e`, profit
 ## Complexity
 | Version | Time | Space |
 |---|---|---|
-| linear slot scan (this code) | O(n log n + n · D) | O(D) |
-| disjoint-set "next free slot" | O(n log n + n · α(n)) | O(D) |
+| linear slot scan (this code) | O(n log n + n · D) | O(n + D) |
+| disjoint-set "next free slot" | O(n log n + n · α(n)) | O(n + D) |
 
 `D` = maximum deadline.
 

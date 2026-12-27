@@ -44,3 +44,12 @@ fn range_query_non_power_of_two_length() {
         }
     }
 }
+
+#[test]
+fn fenwick_update_delta_needs_64_bits() {
+    // Bug: value - a[i] computed in 32 bits; the change from -2e9 to 2e9
+    // wraps and breaks every later sum.
+    let mut tree = FenwickTree::new(&[-2_000_000_000, 1]);
+    tree.update(0, 2_000_000_000).unwrap();
+    assert_eq!(tree.range_sum(0, 1), Ok(2_000_000_001));
+}

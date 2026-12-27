@@ -16,10 +16,23 @@ function checkMatrix(m, name) {
   if (m.some((row) => row.length !== m[0].length)) throw new RangeError(`${name} has rows of different lengths`);
 }
 
+/**
+ * Returns `v`, or throws when it is past the range in which doubles hold every integer.
+ *
+ * Strassen needs this more than the naive product does: it multiplies SUMS of entries and lets
+ * large terms cancel, so an intermediate value can be rounded although the true answer is small.
+ * @param {number} v
+ * @returns {number}
+ */
+function exact(v) {
+  if (Math.abs(v) > Number.MAX_SAFE_INTEGER) throw new RangeError('an intermediate value is above 2^53 - 1, so the product would not be exact');
+  return v;
+}
+
 /** @type {(x: number[][], y: number[][]) => number[][]} */
-const add = (x, y) => x.map((row, i) => row.map((v, j) => v + y[i][j]));
+const add = (x, y) => x.map((row, i) => row.map((v, j) => exact(v + y[i][j])));
 /** @type {(x: number[][], y: number[][]) => number[][]} */
-const sub = (x, y) => x.map((row, i) => row.map((v, j) => v - y[i][j]));
+const sub = (x, y) => x.map((row, i) => row.map((v, j) => exact(v - y[i][j])));
 
 /**
  * The `h x h` quadrant of `m` at block row `r`, block column `c` (each 0 or 1).
@@ -41,7 +54,7 @@ function quadrant(m, r, c, h) {
  */
 function multiplySquare(x, y) {
   const n = x.length;
-  if (n === 1) return [[x[0][0] * y[0][0]]]; // base case: plain scalar product
+  if (n === 1) return [[exact(x[0][0] * y[0][0])]]; // base case: plain scalar product
   const h = n / 2;
   const [a11, a12, a21, a22] = [quadrant(x, 0, 0, h), quadrant(x, 0, 1, h), quadrant(x, 1, 0, h), quadrant(x, 1, 1, h)];
   const [b11, b12, b21, b22] = [quadrant(y, 0, 0, h), quadrant(y, 0, 1, h), quadrant(y, 1, 0, h), quadrant(y, 1, 1, h)];
@@ -78,7 +91,8 @@ function multiplySquare(x, y) {
  * @param {ReadonlyArray<readonly number[]>} a
  * @param {ReadonlyArray<readonly number[]>} b
  * @returns {number[][]}
- * @throws {RangeError} on an empty or ragged matrix, or when cols(a) !== rows(b)
+ * @throws {RangeError} on an empty or ragged matrix, when cols(a) !== rows(b), or when an
+ *   intermediate value is above 2^53 - 1 (it would be rounded)
  */
 export function strassen(a, b) {
   checkMatrix(a, 'a');

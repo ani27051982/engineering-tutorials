@@ -144,7 +144,7 @@ class AlgorithmsMoreDynamicProgrammingBruteForceTest {
             int[] weights = random.ints(n, 1, 10).toArray();
             int[] values = random.ints(n, 0, 20).toArray();
             int capacity = random.nextInt(25);
-            int whole = Knapsack.knapsack(weights, values, capacity);
+            long whole = Knapsack.knapsack(weights, values, capacity);
             double fractional = FractionalKnapsack.fractionalKnapsack(weights, values, capacity);
             assertTrue(fractional + 1e-9 >= whole, "fractional " + fractional + " < 0/1 " + whole);
         }

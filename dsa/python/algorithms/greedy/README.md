@@ -7,7 +7,7 @@ Build the answer one locally best choice at a time, never undoing a choice. Each
 | [activityselection](activityselection/README.md) | ready | `activity_selection(activities)`: most non-overlapping intervals, earliest finish first | O(n log n) | O(n) |
 | [fractionalknapsack](fractionalknapsack/README.md) | ready | `fractional_knapsack(weights, values, capacity)`: best value per weight first, items may be split | O(n log n) | O(n) |
 | [huffmancoding](huffmancoding/README.md) | ready | `huffman_codes(freqs)`, `huffman_total_bits(freqs)`: merge the two rarest trees, canonical tie-break | O(n log n) | O(n) |
-| [jobsequencing](jobsequencing/README.md) | ready | `job_sequencing(jobs)`: most profitable first, each in the latest free slot | O(n log n + n · D) (O(n log n) with union-find) | O(D) |
+| [jobsequencing](jobsequencing/README.md) | ready | `job_sequencing(jobs)`: most profitable first, each in the latest free slot | O(n log n + n · D) (O(n log n) with union-find) | O(n + D) |
 
 `D` = largest deadline.
 

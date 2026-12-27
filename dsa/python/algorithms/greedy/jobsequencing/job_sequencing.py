@@ -37,7 +37,7 @@ def job_sequencing(jobs: Sequence[tuple[str, int, int]]) -> JobSchedule:
         ValueError: if any ``deadline < 1`` or ``profit < 0``.
 
     Complexity: O(n log n + n * D) time with this linear slot scan (D = max deadline),
-    O(D) space. A disjoint-set "next free slot to the left" brings the scan to
+    O(n + D) space. A disjoint-set "next free slot to the left" brings the scan to
     near O(1) per job.
     """
     for _, deadline, profit in jobs:

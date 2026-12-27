@@ -6,9 +6,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,5 +63,24 @@ class JumpSearchTest {
     @Test
     void worksOnAnyComparable() {
         assertEquals(1, JumpSearch.jumpSearch(List.of("ant", "bee", "bee", "cat"), "bee"));
+    }
+
+    @Test
+    @DisplayName("the block end does not overflow int near Integer.MAX_VALUE")
+    void blockEndDoesNotOverflow() {
+        // A list that computes its elements (get(i) = i), so the size costs no memory.
+        List<Integer> huge = new AbstractList<>() {
+            @Override
+            public Integer get(int index) {
+                return Objects.checkIndex(index, size());
+            }
+
+            @Override
+            public int size() {
+                return Integer.MAX_VALUE;
+            }
+        };
+        assertEquals(Integer.MAX_VALUE - 1, JumpSearch.jumpSearch(huge, Integer.MAX_VALUE - 1));
+        assertEquals(-1, JumpSearch.jumpSearch(huge, Integer.MAX_VALUE));
     }
 }

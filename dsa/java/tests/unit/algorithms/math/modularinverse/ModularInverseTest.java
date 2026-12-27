@@ -1,6 +1,7 @@
 package unit.algorithms.math.modularinverse;
 
 import algorithms.math.modularinverse.ModularInverse;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -47,5 +48,16 @@ class ModularInverseTest {
         assertThrows(IllegalArgumentException.class, () -> ModularInverse.modInverse(14, 7));
         assertThrows(IllegalArgumentException.class, () -> ModularInverse.modInverse(3, 1));
         assertThrows(IllegalArgumentException.class, () -> ModularInverse.modInverse(3, 0));
+    }
+
+    @Test
+    @DisplayName("moduli near the top of the long range")
+    void hugeModulus() {
+        // (a % m) + m needs 64 bits plus one here, so normalising by adding m would wrap.
+        long m = Long.MAX_VALUE;
+        assertEquals(m - 1, ModularInverse.modInverse(m - 1, m)); // (-1) * (-1) = 1
+        assertEquals(m - 1, ModularInverse.modInverse(-1, m));
+        assertEquals(BigInteger.valueOf(5).modInverse(BigInteger.valueOf(m)).longValue(),
+                ModularInverse.modInverse(5, m));
     }
 }

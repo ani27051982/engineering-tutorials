@@ -16,13 +16,13 @@
  *
  * Time O(log m), space O(1).
  * @param {number} a integer (may be negative)
- * @param {number} m modulus, integer >= 2
+ * @param {number} m modulus, integer from 2 to 2^53 - 1
  * @returns {number}
- * @throws {RangeError} if `m < 2` or `gcd(a, m) !== 1` (including `a ≡ 0 mod m`)
+ * @throws {RangeError} if `m` is not an integer in that range or `gcd(a, m) !== 1` (including `a ≡ 0 mod m`)
  */
 export function modInverse(a, m) {
-  if (!Number.isInteger(m) || m < 2) throw new RangeError(`modulus must be an integer >= 2, got ${m}`);
-  let oldR = ((a % m) + m) % m; // JS % keeps the sign of a; bring it into [0, m)
+  if (!Number.isSafeInteger(m) || m < 2) throw new RangeError(`modulus must be an integer from 2 to 2^53 - 1, got ${m}`);
+  let oldR = floorMod(a, m);
   let r = m;
   let oldS = 1;
   let s = 0;
@@ -32,7 +32,19 @@ export function modInverse(a, m) {
     [oldS, s] = [s, oldS - q * s];
   }
   if (oldR !== 1) throw new RangeError(`${a} has no inverse modulo ${m} (gcd is ${oldR})`);
-  return ((oldS % m) + m) % m; // the Bezout coefficient may be negative
+  return floorMod(oldS, m); // the Bezout coefficient may be negative
+}
+
+/**
+ * `x mod m` in `[0, m)`; JS `%` keeps the sign of `x`. `m` is added only to a negative remainder:
+ * the shorter `((x % m) + m) % m` adds two numbers of up to 2^53 and rounds for a large `m`.
+ * @param {number} x
+ * @param {number} m
+ * @returns {number}
+ */
+function floorMod(x, m) {
+  const r = x % m;
+  return r < 0 ? r + m : r;
 }
 
 // --- Runnable demo ------------------------------------------------------------

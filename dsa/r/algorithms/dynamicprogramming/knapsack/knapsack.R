@@ -17,7 +17,8 @@
 #' @param weights Positive whole item weights.
 #' @param values Item values (same length as `weights`).
 #' @param capacity Non-negative whole capacity.
-#' @return Maximum total value.
+#' @return Maximum total value as a double; `tutorial_value_error` if it is above
+#'   2^53 - 1, where doubles start to round.
 #' @examples
 #' knapsack(c(1, 3, 4, 5), c(1, 4, 5, 7), 7)  # 9
 knapsack <- function(weights, values, capacity) {
@@ -33,7 +34,7 @@ knapsack <- function(weights, values, capacity) {
       dp[c + 1] <- max(dp[c + 1], dp[c - w + 1] + values[k])
     }
   }
-  dp[capacity + 1]
+  require_exact(dp[capacity + 1], "the best total")
 }
 
 # ---- Demo -------------------------------------------------------------------

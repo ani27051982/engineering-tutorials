@@ -7,6 +7,7 @@ package fractionalknapsack
 import (
 	"errors"
 	"fmt"
+	"math/bits"
 	"sort"
 )
 
@@ -34,8 +35,9 @@ var (
 // needed.)
 //
 // Ratios are compared by cross-multiplication, values[i]*weights[j] versus
-// values[j]*weights[i], so the ORDER is exact integer arithmetic; ties keep
-// the lower index (the total does not depend on it). Only the final
+// values[j]*weights[i], so the ORDER is exact integer arithmetic; the
+// products are computed in 128 bits because two ints can multiply to more
+// than 64. Ties keep the lower index (the total does not depend on it). Only the final
 // contributions values[i]*take/weights[i] are floats.
 //
 // Empty input or capacity 0 gives 0. Complexity: O(n log n) time, O(n) space.
@@ -60,9 +62,13 @@ func FractionalKnapsack(weights, values []int, capacity int) (float64, error) {
 	}
 	sort.Slice(order, func(x, y int) bool {
 		i, j := order[x], order[y]
-		left, right := values[i]*weights[j], values[j]*weights[i]
-		if left != right {
-			return left > right // higher ratio first
+		leftHi, leftLo := bits.Mul64(uint64(values[i]), uint64(weights[j]))
+		rightHi, rightLo := bits.Mul64(uint64(values[j]), uint64(weights[i]))
+		if leftHi != rightHi {
+			return leftHi > rightHi // higher ratio first
+		}
+		if leftLo != rightLo {
+			return leftLo > rightLo
 		}
 		return i < j
 	})

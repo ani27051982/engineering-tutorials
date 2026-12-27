@@ -168,6 +168,32 @@
       ],
       "capacity": 6,
       "expected": 9
+    },
+    {
+      "weights": [
+        1,
+        1
+      ],
+      "values": [
+        2000000000,
+        2000000000
+      ],
+      "capacity": 2,
+      "expected": 4000000000
+    },
+    {
+      "weights": [
+        1,
+        2,
+        3
+      ],
+      "values": [
+        2147483647,
+        2147483647,
+        2147483647
+      ],
+      "capacity": 6,
+      "expected": 6442450941
     }
   ],
   "lis": [
@@ -509,6 +535,17 @@
       ],
       "cost": "error",
       "parenthesization": "error"
+    },
+    {
+      "name": "the losing split costs 2^66",
+      "dims": [
+        1,
+        4194304,
+        4194304,
+        4194304
+      ],
+      "cost": 35184372088832,
+      "parenthesization": "((A1A2)A3)"
     }
   ]
 }

@@ -1,10 +1,11 @@
 //! Named regressions for the phase-2 dynamic programming lessons (LIS, edit
-//! distance, matrix chain). Each test name states the bug it guards
+//! distance, matrix chain) and the 0/1 knapsack. Each test name states the bug it guards
 //! against; the comment says how the buggy version would fail.
 //!
 //! Author: Animesh Kumar Dubey
 
 use dsa::algorithms::dynamicprogramming::editdistance::edit_distance;
+use dsa::algorithms::dynamicprogramming::knapsack::knapsack;
 use dsa::algorithms::dynamicprogramming::longestincreasingsubsequence::{lis_length, lis_sequence};
 use dsa::algorithms::dynamicprogramming::matrixchainmultiplication::matrix_chain;
 
@@ -54,5 +55,23 @@ fn matrix_chain_uses_dims_k_as_the_shared_dimension() {
     // split with the wrong dimension (correct answer 4500, not 27000).
     let best = matrix_chain(&[10, 30, 5, 60]).unwrap();
     assert_eq!(best.cost, 4500);
+    assert_eq!(best.parenthesization, "((A1A2)A3)");
+}
+
+#[test]
+fn knapsack_total_above_32_bits() {
+    // Bug: a 32-bit table wraps the total of two items worth 2e9 each and
+    // answers 2e9, the value of one item.
+    assert_eq!(
+        knapsack(&[1, 1], &[2_000_000_000, 2_000_000_000], 2),
+        Ok(4_000_000_000)
+    );
+}
+
+#[test]
+fn matrix_chain_overflowing_split_is_not_chosen() {
+    // Bug: a split that costs 2^66 wraps to 0 and is chosen as the cheapest.
+    let best = matrix_chain(&[1, 4_194_304, 4_194_304, 4_194_304]).unwrap();
+    assert_eq!(best.cost, 35_184_372_088_832);
     assert_eq!(best.parenthesization, "((A1A2)A3)");
 }

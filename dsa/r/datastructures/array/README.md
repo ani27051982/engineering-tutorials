@@ -10,8 +10,10 @@ replaced by one **twice as large** and the elements are copied across.
 Capacity starts at 4 and never shrinks.
 
 R's own vectors already grow when you assign past the end, so in real R code
-you would just use `c()` or a preallocated vector. Building it by hand shows
-*why* appending is cheap on average.
+you would write `x[length(x) + 1] <- v`, or better, preallocate. Since R 3.4.0
+such an assignment reserves about 5% more than it needs, so a loop of them does
+not copy the vector every time; `x <- c(x, v)` always copies all of it.
+Building the array by hand shows *why* appending is cheap on average.
 
 ## When to use
 * You need fast access by position and mostly add at the end.
@@ -26,7 +28,13 @@ you would just use `c()` or a preallocated vector. Building it by hand shows
 | `insert(i, x)`, `remove(i)` | O(n) | later elements shift by one |
 | `index_of`, `to_list` | O(n) | |
 
-Space: O(capacity) ≤ O(2n).
+Space: O(capacity). Once grown past 4, the capacity is below 2 × the largest
+size so far; it does not come back down after `remove`.
+
+Any growth factor above 1 gives amortised O(1): with factor f the copies add up
+to at most about n · f / (f − 1) over n pushes, so 2n for doubling, 3n for
+Java's `ArrayList` (which grows by half) and 21n for R's own 5%. A smaller factor
+copies more often and wastes less memory.
 
 ## API
 Positions are **0-based** (same as the fixtures and the other languages).

@@ -31,7 +31,7 @@ func ModInverse(a, m int64) (int64, error) {
 	if m < 2 {
 		return 0, fmt.Errorf("%w: %d", ErrModulusTooSmall, m)
 	}
-	a = ((a % m) + m) % m
+	a = floorMod(a, m)
 	// Invariants: oldR ≡ a*oldT and r ≡ a*t (mod m).
 	oldR, r := m, a
 	oldT, t := int64(0), int64(1)
@@ -43,5 +43,16 @@ func ModInverse(a, m int64) (int64, error) {
 	if oldR != 1 { // oldR is gcd(a, m)
 		return 0, fmt.Errorf("%w: gcd(%d, %d) = %d", ErrNotInvertible, a, m, oldR)
 	}
-	return ((oldT % m) + m) % m, nil
+	return floorMod(oldT, m), nil
+}
+
+// floorMod returns x mod m in [0, m). The usual ((x % m) + m) % m overflows
+// an int64 when m is above 2^62; adding m only to a negative remainder never
+// does.
+func floorMod(x, m int64) int64 {
+	r := x % m
+	if r < 0 {
+		r += m
+	}
+	return r
 }

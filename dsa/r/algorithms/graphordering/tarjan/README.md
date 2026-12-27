@@ -26,7 +26,7 @@ and the frame below it is v's parent, which then takes `min(low)`.
 ## Complexity
 | Time | Extra space |
 |---|---|
-| O(V + E) | O(V) |
+| O(V + E) | O(V) besides the adjacency lists |
 
 ## When to use it
 The same problems as Kosaraju (condensation, 2-SAT, cycle groups) with one

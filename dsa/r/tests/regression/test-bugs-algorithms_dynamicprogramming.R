@@ -1,6 +1,6 @@
 # Regression: named bugs in the dynamic programming lessons added with
 # longestincreasingsubsequence, editdistance and matrixchainmultiplication.
-# (fibonacci, knapsack, lcs and coin change bugs live in test-bugs-algorithms.R.)
+# (fibonacci, lcs, coin change and the older knapsack bugs live in test-bugs-algorithms.R.)
 #
 # Author: Animesh Kumar Dubey
 
@@ -37,4 +37,18 @@ test_that("matrix_chain uses dims[k] as the shared dimension of split k", {
 test_that("matrix_chain keeps the FIRST minimising split on ties", {
   # Bug: `<=` while scanning k takes the last minimum: "((A1A2)A3)".
   expect_identical(matrix_chain(c(10, 10, 10, 10))$parenthesization, "(A1(A2A3))")
+})
+
+test_that("knapsack totals go past 32 bits", {
+  # Bug: an integer table makes the total of two items worth 2e9 each NA (or
+  # wraps it in other languages) and answers 2e9, the value of one item.
+  expect_identical(knapsack(c(1L, 1L), c(2000000000L, 2000000000L), 2L), 4e9)
+})
+
+test_that("matrix_chain never picks a split whose cost overflowed", {
+  # Bug: 64-bit integers wrap the 2^66 of A2A3 to 0, so the worst order looks cheapest.
+  expect_identical(
+    matrix_chain(c(1, 4194304, 4194304, 4194304)),
+    list(cost = 35184372088832, parenthesization = "((A1A2)A3)")
+  )
 })

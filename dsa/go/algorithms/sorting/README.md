@@ -12,7 +12,7 @@ Each sort's unit test checks that contract with
 | Selection sort | [`selectionsort/`](selectionsort/README.md) | swap the minimum of the suffix to the front; at most n-1 swaps | O(n^2) all cases | O(1) | no |
 | Insertion sort | [`insertionsort/`](insertionsort/README.md) | grow a sorted prefix, slide each new element left | O(n) / O(n^2) / O(n^2) | O(1) | yes |
 | Merge sort | [`mergesort/`](mergesort/README.md) | sort both halves, merge them | O(n log n) all cases | O(n) | yes |
-| Quick sort | [`quicksort/`](quicksort/README.md) | median-of-three pivot, three-way partition, recurse on the smaller side | O(n log n) / O(n log n) / O(n^2) | O(log n) | no |
+| Quick sort | [`quicksort/`](quicksort/README.md) | median-of-three pivot, three-way partition, recurse on the smaller side | O(n) / O(n log n) / O(n^2) | O(log n) | no |
 | Heap sort | [`heapsort/`](heapsort/README.md) | build a max-heap, move the max to the end | O(n log n) all cases | O(1) | no |
 | Counting sort | [`countingsort/`](countingsort/README.md) | count each integer value, write them out in order | O(n + k) | O(n + k) | yes |
 | Radix sort | [`radixsort/`](radixsort/README.md) | LSD base 10, stable digit passes, negatives shifted by the minimum | O(d (n + 10)) | O(n) | yes |

@@ -23,20 +23,24 @@ public final class Knapsack {
      * this item was considered; running upwards would let one item be taken many times (that
      * is the unbounded knapsack).
      *
+     * <p>The table holds {@code long}s: values that each fit in an {@code int} can add up to more
+     * than an {@code int} holds. An array has fewer than 2^31 items, each worth less than 2^31, so
+     * a {@code long} total (below 2^62) can never overflow.
+     *
      * @param weights  item weights, {@code >= 0}
      * @param values   item values, same length as {@code weights}
      * @param capacity knapsack capacity, {@code >= 0}
      * @return the maximum total value
      * @throws IllegalArgumentException on mismatched lengths or negative inputs
      */
-    public static int knapsack(int[] weights, int[] values, int capacity) {
+    public static long knapsack(int[] weights, int[] values, int capacity) {
         if (weights.length != values.length) {
             throw new IllegalArgumentException("weights and values must have the same length");
         }
         if (capacity < 0) {
             throw new IllegalArgumentException("capacity must be >= 0, got " + capacity);
         }
-        int[] dp = new int[capacity + 1];
+        long[] dp = new long[capacity + 1];
         for (int item = 0; item < weights.length; item++) {
             int w = weights[item];
             if (w < 0) {
