@@ -11,8 +11,9 @@
  * REPLICA_LAG_MS (how far the store's replicas trail; 300 makes the
  * read-your-writes anomaly easy to see with curl),
  * CRON_MS (reminder tick on every instance; 0 = off), ADMIN_TOKEN,
- * TRUST_FORWARDED_FOR=1 (take the client IP from X-Forwarded-For), LOG=1
- * (print every request as a JSON line). All configuration comes from the
+ * TRUST_FORWARDED_FOR=1 (behind one trusted proxy: take the client IP from
+ * the last entry of X-Forwarded-For), LOG=1 (print every request as a JSON
+ * line). An empty variable counts as unset. All configuration comes from the
  * environment (a twelve-factor style habit), so the same build runs
  * anywhere.
  *
@@ -85,7 +86,8 @@ export async function startServer({
     });
     handler(req, res);
   });
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
@@ -145,11 +147,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return v;
   };
   const out = (line) => process.stdout.write(line + '\n');
-  const mode = env.MODE ?? 'stateless';
+  const mode = env.MODE || 'stateless';
   const app = await startServer({
-    port: num('PORT', 18132), host: env.HOST ?? '127.0.0.1', mode, instances: num('INSTANCES', 4), paymentMs: num('PAYMENT_MS', 50),
+    port: num('PORT', 18132), host: env.HOST || '127.0.0.1', mode, instances: num('INSTANCES', 4), paymentMs: num('PAYMENT_MS', 50),
     preStopMs: num('PRESTOP_MS', 2000), drainTimeoutMs: num('DRAIN_TIMEOUT_MS', 10_000), cronMs: num('CRON_MS', 0),
-    config: { rateLimit: num('RATE_LIMIT', 20) }, replicaLagMs: num('REPLICA_LAG_MS', 0), adminToken: env.ADMIN_TOKEN ?? 'dev-admin-token',
+    config: { rateLimit: num('RATE_LIMIT', 20) }, replicaLagMs: num('REPLICA_LAG_MS', 0), adminToken: env.ADMIN_TOKEN || 'dev-admin-token',
     trustForwardedFor: env.TRUST_FORWARDED_FOR === '1', logSink: env.LOG === '1' ? out : null, lifecycleSink: out,
   });
   const log = createLogger({ base: { service: 'shop', mode } });

@@ -1,11 +1,10 @@
 /**
  * Back-of-the-envelope capacity plan for checkout at 1x, 10x and 100x.
  *
- * Inputs are the assumptions below. The per-checkout costs (store
- * operations, starts per order, events per order) are the ones the
- * normal-day simulation measures for the final design (see the comments);
- * the per-partition limits are planning numbers, set well under what one
- * node of a key-value store or a payment account can do.
+ * Inputs are the assumptions below. The per-checkout costs are planning
+ * numbers: what the normal-day simulation measures for the final design,
+ * rounded up (see the comments). The per-partition limits are set well
+ * under what one node of a key-value store or a payment account can do.
  * @module capacity
  *
  * Author: Animesh Kumar Dubey
@@ -14,10 +13,11 @@
 export const ASSUMPTIONS = Object.freeze({
   ordersPerDay: 500_000,
   peakFactor: 6, // the busiest hour runs at 6x the daily average
-  startsPerOrder: 1.4, // simulation: 8,770 checkouts started for 6,245 orders
-  storeOpsPerStart: 6, // simulation: cart read, idempotency claim, holds, saga log writes
-  storeOpsPerOrder: 12, // simulation: promo holds, stock commit, order + outbox, index, saga log, cart clear
-  eventsPerOrder: 3, // OrderCreated, OrderShipped, PaymentCaptured
+  startsPerOrder: 1.4, // simulation: 8,716 checkouts started for 6,250 orders
+  // The simulation spends about 103,000 store operations on those; 6 and 12 plan for 127,000.
+  storeOpsPerStart: 6, // cart read, idempotency claim, holds, saga log write
+  storeOpsPerOrder: 12, // promo holds, stock commit, order + outbox, index, saga log, cart clear
+  eventsPerOrder: 3, // OrderCreated; a full shop also announces the shipment and the capture (this lesson does not)
   cpuMsPerStart: 8, // pricing, promotions (best combination), tax
   cpuMsPerOrder: 6,
   coresPerInstance: 4,
@@ -25,7 +25,7 @@ export const ASSUMPTIONS = Object.freeze({
   zones: 3, // survive losing one zone: run 3/2 of the peak need
   opsPerPartitionPlanned: 5_000, // a partition of a KV store does tens of thousands; plan at a fraction
   paymentTpsPerAccount: 300, // a processor's per-merchant-account rate limit (planning number)
-  authsPerOrder: 1.15, // simulation: retries, status queries and fallbacks per order
+  authsPerOrder: 1.15, // simulation: 1.04 calls per order with retries, status queries and fallbacks
   orderBytes: 2_000, // order + lines + shipments, one replica
   eventBytes: 500,
   sagaBytes: 3_000, // the saga log record (kept 30 days)

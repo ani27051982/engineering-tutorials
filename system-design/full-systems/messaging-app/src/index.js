@@ -7,7 +7,8 @@
  *   PORT=18147 node src/index.js
  *   curl -s localhost:18147/health
  *
- * Environment: PORT, HOST, GATEWAYS, INBOX_SHARDS, ADMIN_TOKEN, LOG (1
+ * Environment: PORT, HOST, GATEWAYS, INBOX_SHARDS, ADMIN_TOKEN (unset or
+ * empty: the public `dev-admin-token`, for this machine only), LOG (1
  * prints every log line: requests with ids, counts and timings, never a
  * body).
  * @module index
@@ -18,7 +19,7 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { realClock, secureBytes } from './clock.js';
-import { createHandler } from './http.js';
+import { createHandler, PUBLIC_ADMIN_TOKEN } from './http.js';
 import { createLogger, silentLogger } from './log.js';
 import { Registry } from './metrics.js';
 import { attachServer, createMetrics } from './observability.js';
@@ -40,7 +41,7 @@ export { Registry, percentile } from './metrics.js';
  * @param {(line: string) => void|null} [o.logSink] where log lines go (null: nowhere)
  * @param {object} [o.serverOptions] anything else for MessengerServer
  */
-export async function startServer({ port = 0, host = '127.0.0.1', gateways = 4, inboxShards = 4, adminToken = 'dev-admin-token', logSink = null, serverOptions = {} } = {}) {
+export async function startServer({ port = 0, host = '127.0.0.1', gateways = 4, inboxShards = 4, adminToken = PUBLIC_ADMIN_TOKEN, logSink = null, serverOptions = {} } = {}) {
   const registry = new Registry();
   const metrics = createMetrics(registry);
   const logger = logSink ? createLogger({ sink: logSink, base: { service: 'messenger' } }) : silentLogger;
@@ -73,7 +74,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = (line) => process.stdout.write(line + '\n');
   const app = await startServer({
     port: Number(process.env.PORT ?? 18147), host: process.env.HOST ?? '127.0.0.1', gateways: Number(process.env.GATEWAYS ?? 4),
-    inboxShards: Number(process.env.INBOX_SHARDS ?? 4), adminToken: process.env.ADMIN_TOKEN ?? 'dev-admin-token', logSink: process.env.LOG === '1' ? out : null,
+    inboxShards: Number(process.env.INBOX_SHARDS ?? 4), adminToken: process.env.ADMIN_TOKEN || PUBLIC_ADMIN_TOKEN, logSink: process.env.LOG === '1' ? out : null,
   });
   createLogger({ base: { service: 'messenger' } }).info('listening', { url: app.url, gateways: app.server.gateways.gateways.size, shards: app.server.inbox.ring.shards.length });
   const stop = async () => {

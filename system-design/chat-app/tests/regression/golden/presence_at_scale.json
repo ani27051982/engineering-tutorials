@@ -17,7 +17,7 @@
   "gatewayRestart": [
     {
       "timeoutMs": 5000,
-      "offlineFlips": 1000,
+      "offlineFlips": 500,
       "onlineFlips": 500
     },
     {

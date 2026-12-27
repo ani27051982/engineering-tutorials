@@ -15,7 +15,10 @@ service (examples 6 to 12, what `make run` starts) is what you need at a
 billion links a month: a key generation service that hands out ID ranges,
 storage sharded by short code with replicas, a TTL cache plus a negative
 cache, abuse protection, an asynchronous click pipeline with at-least-once
-delivery, Prometheus metrics, and a load test that shows the numbers. See
+delivery, Prometheus metrics, and a load test that shows the numbers. The
+database nodes, the key generation service, the broker and the consumer are
+in-memory stand-ins inside the one server process, so a restart forgets
+everything. See
 [Going deeper: running it at scale](#going-deeper-running-it-at-scale).
 
 ![URL-shortener architecture: user, load balancer, a service instance with HTTP handler, Snowflake generator, cache-aside store with LRU and click analytics, and the shared database](docs/architecture.png)
@@ -32,8 +35,8 @@ delivery, Prometheus metrics, and a load test that shows the numbers. See
 | Reject unsafe targets (`javascript:`, `data:`) and junk input | Read-heavy: about 100 redirects per new URL |
 | Custom aliases, unique even when many requests race for one | 99.95% of redirects answered without a 5xx (30-day SLO) |
 | Links can expire (`ttlSeconds`) or be deleted (`DELETE /links/:code`); a code is never reused | p99 redirect latency under 50 ms at 20,000 redirects/s plus a 5,000/s scan (see the load test) |
-| Per-IP rate limits and a blocked domains list | Click counts exact despite retries and redeliveries; visible in `/stats` within about 1 s |
-| `GET /metrics` in Prometheus text format, a request id on every response and log line | Survives the loss of an app server, a database node, the analytics broker or the ID allocator |
+| Per-IP rate limits and a blocked domains list (both kept per app server) | Click events that reached the broker are counted once despite retries and redeliveries; visible in `/stats` within about 1 s |
+| `GET /metrics` in Prometheus text format, a request id on every response and log line | An app server lost: the others go on, up to about 1 s of its clicks are gone. Broker down: clicks wait in a buffer. ID allocator down: creates go on until the server's range is used up. Database node down: **no failover here**, what that node serves gets a 503 (see [Failure handling](#3-failure-handling)) |
 
 ## Capacity estimate
 
@@ -129,12 +132,12 @@ sequenceDiagram
 | 2 | Snowflake ID generator | [src/snowflake.js](src/snowflake.js) | Unique IDs from many instances with no coordination; injected clock, sequence-overflow wait, refuses a backwards clock. |
 | 3 | Storage with cache-aside | [src/lru.js](src/lru.js), [src/store.js](src/store.js) | Read-heavy data that rarely changes: LRU in front of a slow store, with hit/miss counters. |
 | 4 | HTTP service | [src/service.js](src/service.js) | `POST /shorten`, `GET /:code` (301/302), `GET /stats/:code`, `GET /health` on `node:http`. |
-| 5 | Click analytics | [src/analytics.js](src/analytics.js) | Totals, per-UTC-day counts, top referrer hosts (never full referrer URLs). |
+| 5 | Click analytics | [src/analytics.js](src/analytics.js) | Totals, per-UTC-day counts, top referrer hosts (never full referrer URLs; at most 1,000 hosts per link are counted by name, the rest as `other`). |
 | 6 | Key generation: ID ranges, Feistel codes, hash and retry | [src/keygen.js](src/keygen.js) | A central allocator hands each server 10,000 ids at a time; a keyed permutation makes the 7-character codes non-sequential. Hash-and-retry shown for comparison. |
 | 7 | Sharded, replicated store | [src/sharding.js](src/sharding.js) | Consistent hashing by short code (64 vnodes), primary + followers with async replication, follower reads with a primary check on "not found", hot-link copies, online rebalancing. |
-| 8 | TTL cache + negative cache | [src/readcache.js](src/readcache.js) | Positive entries for 5 minutes (never past the link's expiry), "not found" for 10 s in a separate LRU, single flight for concurrent misses. |
-| 9 | Abuse protection | [src/abuse.js](src/abuse.js) | Per-IP token buckets (bounded memory) for creates and redirects; blocked domains checked on create and on every redirect. |
-| 10 | Click pipeline | [src/clicks.js](src/clicks.js) | Batched events, retries with jittered backoff, bounded buffer, at-least-once broker, consumer that dedupes by event id and counts by event time. |
+| 8 | TTL cache + negative cache | [src/readcache.js](src/readcache.js) | Positive entries for 5 minutes (read again when the link expires), "not found" for 10 s in a separate LRU, single flight for concurrent misses, no caching of a read that a create or delete overtook. |
+| 9 | Abuse protection | [src/abuse.js](src/abuse.js) | Per-IP token buckets (bounded memory), one for creates and one for redirects and `/stats`; blocked domains checked on create and on every redirect. |
+| 10 | Click pipeline | [src/clicks.js](src/clicks.js) | Batched events, retries with jittered backoff, bounded buffer, at-least-once broker, consumer that dedupes by event id (instance, process start, counter) and counts by event time. |
 | 11 | Observability | [src/metrics.js](src/metrics.js), [src/log.js](src/log.js) | Counters, gauges, histograms with p50/p95/p99, `GET /metrics`, JSON logs with a request id. |
 | 12 | Load simulation | [src/simulation.js](src/simulation.js), [scripts/load-test.js](scripts/load-test.js) | Zipf redirects and a scan attack on a virtual clock against the real code, plus a real HTTP run. |
 
@@ -143,7 +146,7 @@ service, `buildScaledApp` for the scaled one (the server that `make run`
 starts). The clock abstraction is in [src/clock.js](src/clock.js).
 
 ```bash
-PORT=18003 INSTANCE_ID=i1 ADMIN_TOKEN=secret node src/index.js
+PORT=18003 INSTANCE_ID=i1 ADMIN_TOKEN=secret CODE_KEY=long-random-text node src/index.js
 curl -s -XPOST localhost:18003/shorten -H 'content-type: application/json' -d '{"url":"https://example.com"}'
 curl -si localhost:18003/<code>          # 302 Location: https://example.com/
 curl -s  localhost:18003/stats/<code>    # clicks appear within about 1 s (async pipeline)
@@ -161,7 +164,7 @@ curl -s  localhost:18003/stats/<code>    # clicks appear within about 1 s (async
 | **Amazon Dynamo** (2007 paper) | Dynamo partitions keys with consistent hashing, gives each physical node many virtual nodes so load stays even, and replicates each key on the next nodes of the ring. | [src/sharding.js](src/sharding.js): `HashRing` with 64 virtual nodes per shard; hot links are copied to the next shards on the ring. |
 | **Amazon DynamoDB** conditional writes | A `PutItem` with the condition `attribute_not_exists(pk)` fails if the item already exists, which is how a unique key is claimed without a read first. | `ShardedStore.insert` is a conditional insert, so racing alias claims give exactly one 201 and the rest 409. |
 | **Hibernate** hi/lo and pooled ID generators | The ORM reserves a block of ids with one database call and hands them out from memory, so inserts do not each pay a round trip to a sequence. | `RangeAllocator` and `RangeIdSource` in [src/keygen.js](src/keygen.js): one durable write per 10,000 ids. |
-| **Apache Kafka** consumers | Consumers commit offsets after processing; after a crash they re-read from the last commit, so delivery is at-least-once and processing must be idempotent. | `ClickConsumer` in [src/clicks.js](src/clicks.js) commits after processing and skips event ids it has seen. |
+| **Apache Kafka** consumers | Consumers commit offsets after processing; after a crash they re-read from the last commit, so delivery is at-least-once and processing must be idempotent. | `ClickConsumer` in [src/clicks.js](src/clicks.js) commits after processing and skips event ids it has seen (it keeps them in memory; a real one stores them with its counts and offset). |
 | **Prometheus** histograms | A histogram is exposed as cumulative `_bucket{le="..."}` counters plus `_sum` and `_count`; the server computes quantiles across instances with `histogram_quantile`. | [src/metrics.js](src/metrics.js) renders `http_request_duration_seconds` that way on `GET /metrics`. |
 
 ## Trade-offs
@@ -172,25 +175,28 @@ curl -s  localhost:18003/stats/<code>    # clicks appear within about 1 s (async
 |---|---|---|---|---|
 | Snowflake ID → base62 (basic service) | yes | 9-11 | yes (time-ordered) | Needs a unique worker id per instance |
 | Database auto-increment → base62 | yes | shortest (6-7) | very (sequential) | Single writer becomes a bottleneck / SPOF |
-| Hash (SHA-256) of URL, take 7 chars ([keygen.js](src/keygen.js) `HashCodes`) | no: conditional insert, retry with the next salt on collision | 7 | no | Same URL → same code (free dedup); retries grow with the table |
-| Key generation service with ID ranges + Feistel (scaled service) | yes | 7 | no (keyed permutation) | One allocator write per 10,000 links; a crash leaves a gap, never a duplicate |
+| Hash (SHA-256) of URL, take 7 chars ([keygen.js](src/keygen.js) `HashCodes`) | no: conditional insert, retry with the next salt on collision | 7 | no | Same URL and same options → same code (free dedup); retries grow with the table |
+| Key generation service with ID ranges + Feistel (scaled service) | yes | 7 | no, as long as the key is secret (`CODE_KEY`; the default key is public in this repo) | One allocator write per 10,000 links; a crash leaves a gap, never a duplicate |
 
 The comparison in `tests/regression/golden/id_strategies.json` (3 servers,
 3,000 links, one server crash and one allocator crash): ranges gave 0
 duplicates with 7 durable allocator writes and 1,500 ids lost to the
 crashes; Snowflake gave 0 duplicates with no coordination but 9-character
 codes; hashing into a deliberately tiny 3-character space needed 17 retries
-(and deduplicated the 300 repeated URLs), which is what a full 7-character
-table looks like years later.
+(and deduplicated the 300 repeated URLs). That table is only 1.1% full, about
+as full as the 7-character space gets in a little over three years at 1 billion links a
+month; the retries grow in step with the fill. A generated code can also be
+taken already as a custom alias: then the service tries the next one (up to 5),
+and only a clash on a custom alias is answered with a 409.
 
 **Redirect status**
 
 | | 301 Moved Permanently | 302 Found (default here) |
 |---|---|---|
-| Browser caching | Cached: repeat clicks never reach you | Not cached (`no-store`) |
+| Browser caching | Cached for a day (`max-age=86400`): repeat clicks within it do not reach you | Not cached (`no-store`) |
 | Server load | Lower | Every click hits the service |
 | Analytics | Undercounts repeat clicks | Accurate |
-| Retargeting the link later | Effectively impossible | Possible |
+| Retargeting or taking down the link later | A browser that has it notices up to a day later (without `max-age` it could keep it for good) | At the next click, as soon as the server caches have let go of the old answer |
 
 **Caching**
 
@@ -208,28 +214,30 @@ table looks like years later.
 * **4,096 IDs in one millisecond:** the generator waits for the next
   millisecond instead of wrapping the sequence.
 * **Duplicate worker ids:** two instances with the same id *can* collide;
-  the conditional insert turns that into a 409 instead of overwriting a link.
+  the conditional insert refuses the second link instead of overwriting the
+  first, and the service tries the next id.
   Assign worker ids from config or a lease (ZooKeeper/etcd).
 * **Cache node lost:** only latency suffers; the store is the source of
   truth. A cold cache after a deploy sends a burst of reads to the store.
 * **Hot link (a celebrity tweet):** absorbed by the LRU; across instances
   each one caches it independently. A CDN in front of 301 links helps more.
-* **Abuse:** unsafe schemes rejected, bodies capped at 8 KB, URLs at 2 KB,
-  malformed codes rejected before touching storage. The scaled service adds
-  per-IP rate limits and a blocked domains list ([src/abuse.js](src/abuse.js));
-  a malware URL scanner (such as a safe-browsing lookup) is not covered.
-* **Analytics store down:** the scaled service sends clicks through a
+* **Abuse:** unsafe schemes rejected, bodies capped at 8 KB, URLs at 2 KB
+  (also after percent-encoding), malformed codes rejected before touching
+  storage. The scaled service adds per-IP rate limits and a blocked domains
+  list ([src/abuse.js](src/abuse.js)); a malware URL scanner (such as a safe-browsing lookup) is not covered.
+* **Broker or analytics store down:** the scaled service sends clicks through a
   buffered, retried, deduplicated pipeline ([src/clicks.js](src/clicks.js)),
-  so redirects keep working and no click is double counted.
+  so redirects keep working and no click is double counted. The consumer
+  stops at an event it cannot store and tries it again a second later.
 
 The full table (failure, detection, mitigation, test) for the scaled
 service is in [Going deeper](#3-failure-handling).
 
 ## Going deeper: running it at scale
 
-![Scaled URL shortener: rate limit, blocked domains, TTL and negative caches, range ids, click producer on every app server; 8 shards of primary plus 2 followers on a consistent hash ring; the key generation service, broker and consumer, hot-link replication, adding a shard; and bar charts of database reads, p99 latency and errors for the four load-test configurations](docs/scaling.png)
+![Scaled URL shortener: rate limit, blocked domains, TTL and negative caches, range ids, click producer on every app server; 8 shards of primary plus 2 followers on a consistent hash ring; the key generation service, broker, consumer and click counts, hot-link replication, adding a shard; and bar charts of database reads, p99 latency and errors for the four load-test configurations](docs/scaling.png)
 
-*Every number in this image is read from `tests/regression/golden/*.json`, which the code writes.*
+*Every measured number in this image is read from `tests/regression/golden/*.json`, which the code writes; settings such as the TTLs are the defaults of `buildScaledApp`.*
 
 ```mermaid
 flowchart LR
@@ -245,13 +253,14 @@ flowchart LR
         BL -->|click| CP[Click producer<br/>clicks.js]
     end
     NC -->|miss| RING{{Hash ring<br/>64 vnodes per shard}}
+    RING -->|found| BL
     RID -->|insert| RING
     RING --> S0[(s0: primary + 2 followers)]
     RING --> S1[(s1 ...)]
     RING --> S7[(s7 ...)]
     KGS[Key generation service<br/>durable counter] -->|range of 10,000| RID
     CP -->|batches, retries| BR[(Broker log)]
-    BR --> CO[Consumer<br/>dedupe by event id] --> AN[(Click analytics)]
+    BR --> CO[Consumer<br/>dedupe by event id] --> AN[(Click analytics<br/>read by /stats)]
 ```
 
 The target: **1 billion new links a month, 100 redirects per link**, which is
@@ -269,27 +278,36 @@ about 39,000 redirects/s on average and 116,000/s at peak (section 6).
   shard now owns: 9.0% of them (ideal 1/9 = 11.1%). With `hash % N` the same
   change would move 88.9%. A real migration copies first, then flips
   ownership, then deletes; the test checks that every key is still readable.
-* **App servers are stateless**, so they scale behind the load balancer.
-  Code generation needs no shared state either: each server holds its own
-  range of 10,000 ids.
+* **App servers hold nothing that must survive**, so they scale behind the
+  load balancer and any of them can answer any request. What they do hold in
+  memory is their own: a cache, the rate-limit buckets, the blocked domains
+  list, the rest of a range of 10,000 ids and up to about a second of clicks.
+  So N servers behind a balancer that spreads one client over all of them
+  allow that client N times the per-IP limit. For a limit over all servers,
+  keep the counters in a shared store such as Redis, or give each server 1/N
+  of the limit.
 * **Hot keys (skew).** Link popularity follows a power law (the load test
   uses Zipf s=1: the top link gets 8% of all clicks). Three layers absorb it:
   the in-process cache on every app server (a hot link is cached N times, so
   the cache tier itself replicates it), single flight for concurrent misses,
-  and hot-link replication in storage. A link read more than 500 times a second
-  is copied to the next 2 shards on the ring and its reads are spread over
-  every node holding it: 9,000 reads of one viral link hit 1 node without it
-  and 9 nodes (busiest 1,444 reads) with it (`golden/hot_link.json`).
+  and hot-link replication in storage. A link read from the database 500 times
+  or more within a second is copied to the next 2 shards on the ring and its
+  reads are spread over every node holding it: 9,000 reads of one viral link
+  hit 1 node without it and 9 nodes (busiest 1,444 reads) with it
+  (`golden/hot_link.json`). That run reads the store directly. Behind the
+  caches one viral link costs each app server one database read in 5 minutes,
+  so this third layer only starts when the cache is off, too small or cold on
+  hundreds of servers at once.
 
 ### 2. Consistency choices
 
 | Data | Model chosen | Why | Anomaly the alternative allows (test) |
 |---|---|---|---|
 | Claiming a code or alias | **Strong** (conditional insert on the shard's primary) | Two owners for one alias would send one user's clicks to another's page | Check-then-insert lets both racing requests "win" and the second overwrite the first (`scaled-service.test.js`: "check-then-insert loses an update") |
-| Reading a link | **Read-your-writes** via `replica-fallback`: read a follower, confirm a "not found" on the primary | A link's target never changes, so a follower's positive answer is always right; only its "not found" can be stale | With pure follower reads a just-created link 404s for the replication lag (`sharding.test.js`: "anomaly: reading a follower right after a write") |
-| Cached links on other instances | **Eventual, bounded by the TTL** (5 min positive, 10 s negative) | Invalidation messages to every instance cost more than a short staleness window | A deleted link keeps redirecting on another instance until its entry expires; an alias probed on instance B stays 404 there for up to 10 s after A creates it (both in `scaled-service.test.js`) |
-| Blocked domains, expiry | **Checked on every redirect**, not only at create time | A phishing domain must stop working everywhere at once, even from cache | Checking only on create would keep serving a link whose domain was blocked later |
-| Click counts | **Eventual (about 1 s), exactly once in effect** (at-least-once + dedupe) | Redirects must never wait for analytics | Without dedupe a consumer crash or a lost ack double counts (`clicks.test.js`: "anomaly without dedupe") |
+| Reading a link | **Read-your-writes** via `replica-fallback`: read a follower, confirm a "not found" on the primary | A link's target never changes, so a follower that has the link gives the right target; its "not found" can be stale and is checked. After a delete its "found" can be stale too, so the instance that deleted keeps the tombstone in its cache | With pure follower reads a just-created link 404s for the replication lag (`sharding.test.js`: "anomaly: reading a follower right after a write") |
+| Cached links on other instances | **Eventual, bounded by the TTL** (5 min positive, 10 s negative) | Invalidation messages to every instance cost more than a short staleness window | A deleted link keeps redirecting on another instance until its entry expires (5 min after that instance's last database read, which can still see the link during the replication lag); an alias probed on instance B stays 404 there for up to 10 s after A creates it (both in `scaled-service.test.js`) |
+| Blocked domains, expiry | **Checked on every redirect**, not only at create time | A phishing domain must stop working at once, even from cache. The list is per instance and is given at start (`blockedDomains`): `blocklist.add()` works at once on that instance, and production has to push the change to all of them | Checking only on create would keep serving a link whose domain was blocked later |
+| Click counts | **Eventual (about 1 s), exactly once in effect from the broker on** (at-least-once + dedupe) | Redirects must never wait for analytics. The price: clicks still in the buffer of an app server that dies are lost | Without dedupe a consumer crash or a lost ack double counts (`clicks.test.js`: "anomaly without dedupe") |
 
 `golden/consistency.json` shows the three read policies on a link read before
 replication: `replica` misses it, `replica-fallback` finds it with one extra
@@ -304,19 +322,24 @@ limit matter (section 5).
 
 | Failure | How it is detected | Mitigation in code | Test that proves it |
 |---|---|---|---|
-| Database node overloaded or slow | `StoreUnavailableError`; `redirects_total{status="503"}` | Load shedding: a read that would wait past the timeout is rejected at once; 503 with `Retry-After`; errors are never cached | `scaled-http.test.js` "answers 503 with Retry-After", `simulation.test.js` |
+| Database node overloaded or slow | `StoreUnavailableError`; `redirects_total{status="503"}` | The server answers a `StoreUnavailableError` with 503 and `Retry-After` and never caches it. Timeout and load shedding (a read that would wait past 50 ms is rejected at once) exist only in the load model of `simulation.js`; a real database client has to bring them | `scaled-http.test.js` "answers 503 with Retry-After", `simulation.test.js` "an overloaded database sheds reads" |
+| Database node down | the same | None: no failover. A code is always read from the same follower, so while one of the 16 followers is down about 1 in 16 links that are not cached answers 503, although the other nodes have the row. With a primary down, creates that fall on its shard fail and new or unknown codes answer 503. Production tries the other follower, then the primary, and promotes a follower | `sharding.test.js` "no failover" |
 | Follower behind (replication lag) | `db_replication_lag_ops`, `db_primary_fallbacks_total` | `replica-fallback` read policy | `sharding.test.js`, `bugs.test.js` `follower_miss_is_confirmed_on_primary...` |
+| App server dies with clicks in its buffer | Compare the redirects in its log with the clicks counted | None: up to about 1 s of its clicks are lost, more during a broker outage. A normal stop (SIGTERM) finishes open requests and ships the buffer first, if the broker is up | `scaled-http.test.js` "shutdown ships the clicks", "stops cleanly on SIGTERM" |
+| App server restarts under the same `INSTANCE_ID` | `click_events_total{stage="duplicate"}` | Event ids contain a random part made at each start, so new clicks are not taken for old ones | `bugs.test.js` `restarted_app_server_does_not_reuse...` |
 | App server crashes holding a range | `kgs_ranges_fetched_total` on the new instance | The unused part of the range is simply never issued: a gap, never a duplicate | `keygen.test.js` "a server crash wastes the rest of its range" |
-| Key allocator crashes mid-allocation | the allocate call fails | Write-ahead: the high-water mark is persisted before the range is handed out; the id source retries | `keygen.test.js`, `bugs.test.js` `kgs_allocator_restart_never_reissues_a_range` |
+| Key allocator crashes mid-allocation | the allocate call fails | Write-ahead: the high-water mark is persisted before the range is handed out; the id source tries 3 times | `keygen.test.js`, `bugs.test.js` `kgs_allocator_restart_never_reissues_a_range` |
+| Key allocator down for longer | `kgs_ranges_fetched_total` stops growing | The next range is fetched when 10% is left; if that fails, the last 1,000 ids are still issued and the fetch is tried again now and then. After that, creates without a custom alias answer 503 until it is back; redirects are not affected | `bugs.test.js` `allocator_outage_does_not_waste...` |
 | Clock moves backwards (Snowflake) | `ClockMovedBackwardsError` | Refuse to issue ids instead of risking duplicates | `bugs.test.js` `snowflake_clock_moving_backwards...` |
 | Two requests race for one alias | `DuplicateKeyError` | Conditional insert: one 201, the rest 409 | `scaled-service.test.js` "only one of 50 concurrent requests" |
 | Deleted alias re-registered by someone else | insert of a tombstoned code fails | Tombstones: codes are never reused | `bugs.test.js` `deleted_alias_cannot_be_reregistered...` |
 | Analytics broker down | `click_events_total{stage="send_error"}`, `click_buffer_events` | Buffer, retry with exponential backoff and full jitter; bounded buffer drops the oldest events and counts them | `clicks.test.js` "keeps events through a broker outage", "drops the oldest events" |
 | Ack lost after the broker wrote a batch (duplicate) | `click_events_total{stage="duplicate"}` | Unique event ids, consumer dedupe | `clicks.test.js`, `golden/click_pipeline.json` |
-| Consumer crashes before committing | `click_consumer_lag_events` | Commit after processing, re-read, dedupe | `clicks.test.js`, `bugs.test.js` `redelivered_click_events_are_deduplicated...` |
+| Consumer crashes before committing | `click_consumer_lag_events` | Commit after processing, re-read, dedupe. This needs the seen ids to survive the crash: store them, the counts and the offset in one transaction. Here they live in memory, and the tests keep the consumer object | `clicks.test.js`, `bugs.test.js` `redelivered_click_events_are_deduplicated...` |
+| Analytics store down | `click_events_total{stage="process_error"}`, `click_consumer_lag_events` | The consumer stops at the event it could not store, does not commit it and starts with it at the next poll | `bugs.test.js` `click_is_not_lost_when_the_analytics_store_fails` |
 | Viral link saturates one node | `db_node_reads_total{node=...}` skew | Per-instance cache, single flight, hot-link replication | `sharding.test.js` "spreads a hot link", `readcache.test.js` "coalesces concurrent misses" |
-| Scan of unknown codes | `cache_lookups_total{result="negative_hit"}`, `rate_limited_total` | Negative cache in its own LRU, per-IP rate limit, junk codes rejected before storage | `readcache.test.js`, `simulation.test.js`, load test below |
-| Domain found to be phishing after links exist | `blocked_domain_total{action="redirect"}` | Blocklist checked on every redirect (410) | `scaled-service.test.js` "blocks domains on create and disables existing links" |
+| Scan of unknown codes | `cache_lookups_total{result="negative_hit"}`, `rate_limited_total` | Negative cache in its own LRU, per-IP rate limit (`/stats/:code` takes from the same bucket), junk codes rejected before storage | `readcache.test.js`, `simulation.test.js`, load test below |
+| Domain found to be phishing after links exist | `blocked_domain_total{action="redirect"}` | Blocklist checked on every redirect (410), on each instance that got the new entry | `scaled-service.test.js` "blocks domains on create and disables existing links" |
 | Client retry storm after an outage | 429 and 503 counters | `Retry-After` on 429 and 503; per-IP buckets | `scaled-http.test.js` "rate limits creates per client IP" |
 
 ### 4. Observability
@@ -328,7 +351,8 @@ by route), `redirects_total{status}`, `links_created_total{kind}`,
 `db_node_reads_total{node}`, `db_primary_fallbacks_total`,
 `db_replication_lag_ops`, `click_events_total{stage}`, `click_buffer_events`,
 `click_consumer_lag_events`, `rate_limited_total{action}`,
-`blocked_domain_total{action}`, `kgs_ranges_fetched_total`. Route labels are a
+`blocked_domain_total{action}`, `kgs_ranges_fetched_total`,
+`code_collision_retries_total`. Route labels are a
 fixed set (never the raw path, which would create one time series per code).
 Every response has an `X-Request-Id` (the caller's when well formed) and every
 request writes one JSON log line with it:
@@ -357,23 +381,26 @@ the limits are already handling).
 replication), `RateLimiter` and `ClickProducer`, and models only the database
 time: every node is a FIFO queue with an exponential service time (mean 1 ms,
 so 1,000 reads/s per node, 24 nodes), and a read that would wait more than
-50 ms is rejected at once. Workload: 20,000 redirects/s, Zipf s=1 over
+50 ms is rejected at once. There is **one app server** in the model, so one
+cache and one set of buckets see all the traffic. Workload: 20,000 redirects/s, Zipf s=1 over
 100,000 links, plus a 5,000/s scan from 100 IPs (half replaying a 2,000-code
 wordlist, half fresh random codes), for 6 s. Its numbers are pinned in
 `tests/regression/golden/load_test.json`:
 
-| Config | Served req/s | 503 errors | DB reads/s | Busiest node reads/s | Cache hit ratio | 429s | p50 | p95 | p99 |
+| Config | Answered req/s, without 503s | 503 errors | DB reads/s | Busiest node reads/s | Cache hit ratio | 429s | p50 | p95 | p99 |
 |---|---|---|---|---|---|---|---|---|---|
-| no cache | 16,684 | 33.24% | 20,110 | 1,032 | 0% | 0 | 47.82 ms | 52.19 ms | 53.83 ms |
+| no cache | 16,684 | 33.24% | 20,110 | 1,032 | 0% | 0 | 49.99 ms | 52.61 ms | 54.24 ms |
 | cache | 24,988 | 0.02% | 15,628 | 786 | 57.4% | 0 | 0.3 ms | 7.22 ms | 20.38 ms |
 | cache + negative cache | 24,987 | 0.02% | 11,357 | 635 | 65.9% | 0 | 0.3 ms | 5.19 ms | 14.52 ms |
 | cache + negative + IP limit | 24,987 | 0.02% | 8,980 | 546 | 67.6% | 14,036 | 0.3 ms | 4.73 ms | 14.06 ms |
 
-Latencies are for legitimate redirects. What the table says:
+Latencies are for legitimate redirects that were served (302), not for rejected
+requests. "Answered" includes the 404s and 429s given to the scan. What the
+table says:
 
 * **No cache:** the database needs about 30,000 reads/s (20,000 redirects plus
   two reads per scanned code) and has 24,000; queues fill and a third of all
-  requests are shed. Every request pays the queue (p50 48 ms).
+  requests are shed. Every redirect that is served pays the queue (p50 50 ms).
 * **Cache:** hot links are answered in memory, so p50 drops to the 0.3 ms of
   the app itself. But the scan still costs 10,000 reads/s and keeps the
   primaries busy: p99 is 20 ms. The hit ratio counts scan lookups too; for
@@ -384,6 +411,12 @@ Latencies are for legitimate redirects. What the table says:
 * **Per-IP limit:** each bot IP may make 20 redirects/s (burst 40) against 50
   it tries; 14,036 requests get 429 before any lookup and database reads fall
   to 8,980/s. Legitimate users, a few requests per IP, are never limited.
+  Two things to know before you copy this result. The limits of the model are
+  not those of the server that `make run` starts: that one allows 100
+  redirects/s with a burst of 200 per IP (and 1 create/s, burst 20), because
+  many people can share one address, and these bots would stay under it. And
+  the limit is per app server: spread over 5 servers, each bot asks each one
+  only 10 times a second and is never limited.
 
 **(b)** a short real HTTP run: the scaled service on 127.0.0.1 (port 0), 32
 concurrent clients, 200 links created, 3,000 Zipf redirects. It checks only
@@ -447,7 +480,7 @@ per-ASN limits, since 1% of junk traffic is already 115,000 lookups a second.
 
 ## How to run
 
-`make run` starts the scaled server from [src/index.js](src/index.js) on port **18003** (`PORT` changes it; `npm start` does the same). There is no demo that finishes on its own, so `make run-all` starts the same server, waits for `http://127.0.0.1:18003/health` and stops it. `make load-test` runs the simulation and the real HTTP run (no fixed port: it listens on port 0). Commands run from this folder:
+`make run` starts the scaled server from [src/index.js](src/index.js) on port **18003** (`PORT` changes it; `npm start` does the same). There is no demo that finishes on its own, so `make run-all` starts the same server, waits for `http://127.0.0.1:18003/health` and stops it. `make load-test` runs the simulation and the real HTTP run (no fixed port: it listens on port 0). Everything is kept in memory and is gone after a stop. Commands run from this folder:
 
 ```bash
 make run                         # PORT=18003 node src/index.js (Ctrl-C to stop); also: npm start
@@ -467,7 +500,17 @@ curl -s  localhost:18003/metrics | grep -E '^(http_requests_total|cache_lookups_
 ```
 
 The server's log lines are JSON on stdout, one per request, each with its
-`requestId`.
+`requestId`. Its settings are environment variables; an empty one counts as not
+set:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | 18003 | Port to listen on |
+| `INSTANCE_ID` | `i0` | Name of this app server in logs, click event ids and the allocator's records |
+| `BASE_URL` | `http://localhost:<PORT>` | Public prefix of the short links; links to it are refused |
+| `ADMIN_TOKEN` | not set | Enables `DELETE /links/:code` with `Authorization: Bearer <token>` |
+| `CODE_KEY` | a public development key | Secret key of the code permutation. Without it anyone can turn a code into its number and list the others, so the server logs a warning |
+| `TRUST_PROXY` | not set | `1` or `true` behind a load balancer: the rate limit then uses the last `X-Forwarded-For` entry, the one the balancer added. Without it all users behind the balancer share one bucket. Never set it when clients connect directly |
 
 ## Tests
 
@@ -496,8 +539,9 @@ make load-test          # simulation table + real HTTP run
   two instances with different worker ids);
   [scaled-http.test.js](tests/integration/scaled-http.test.js) covers the
   scaled one (`/metrics`, request ids and JSON logs, `DELETE` with a token,
-  429 with `Retry-After`, 403 and 410, 503 when the database fails, and a
-  short concurrent load run that checks the counts).
+  429 with `Retry-After`, 403 and 410, 503 when the database fails, the
+  environment variables, a clean stop on SIGTERM, and a short concurrent load
+  run that checks the counts).
 * Regression ([tests/regression](tests/regression)):
   [golden.test.js](tests/regression/golden.test.js) re-runs
   [scripts/scenarios.js](scripts/scenarios.js) and
@@ -510,5 +554,11 @@ make load-test          # simulation table + real HTTP run
   a route, cacheable 302s, scans evicting hot links, alias hijacking after
   delete, cached links outliving their expiry, new links 404ing on a stale
   follower, double-counted redelivered clicks, clicks counted on the wrong
-  day, a reissued id range, blocklist bypass with a trailing dot, spoofed
-  `X-Forwarded-For`, and unbounded metric labels).
+  day, a reissued id range, blocklist bypass with a trailing dot or an
+  international name, spoofed `X-Forwarded-For`, unbounded metric labels,
+  click event ids reused after a restart, clicks lost while the analytics
+  store is down, ids wasted while the allocator is down, a Snowflake sequence
+  that starts again after a failed wait, clocks that step back, deleted links
+  revived by a lagging follower or by a read that was under way, expired links
+  read from the database on every click, a 409 for a user who gave no alias,
+  URLs that grow past the limit when encoded, and unbounded referrer lists).

@@ -71,16 +71,19 @@ export class SnowflakeGenerator {
   next() {
     let now = this.clock.now();
     if (now < this.lastMs) throw new ClockMovedBackwardsError(this.lastMs, now);
+    let sequence = 0;
     if (now === this.lastMs) {
-      this.sequence = (this.sequence + 1) & MAX_SEQUENCE;
-      if (this.sequence === 0) {
+      sequence = this.sequence + 1;
+      if (sequence > MAX_SEQUENCE) {
         // 4,096 IDs already issued this millisecond. Wrapping the sequence
         // without waiting would reissue the first ID of this millisecond.
         now = this.#waitForNextMillis(this.lastMs);
+        sequence = 0;
       }
-    } else {
-      this.sequence = 0;
     }
+    // Stored only now: if the wait threw, the state must still say "this
+    // millisecond is used up", or the next call would start it again at 0.
+    this.sequence = sequence;
     this.lastMs = now;
     const elapsed = BigInt(now - this.epochMs);
     if (elapsed < 0n) throw new RangeError('clock is before the generator epoch');

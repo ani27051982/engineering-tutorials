@@ -242,14 +242,14 @@
 <text x="833" y="1552.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2,000,000</text>
 <rect x="1000" y="1332" width="58.6" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1029.3" y="1353.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10x</text>
-<text x="1084" y="1349" font-size="16" fill="#4b5563" xml:space="preserve">Nothing new: more servers, more gateways. Move several customers at once, in</text>
-<text x="1084" y="1371" font-size="16" fill="#4b5563" xml:space="preserve">different zones. With a schema each, one new column means changing 200,000</text>
-<text x="1084" y="1393" font-size="16" fill="#4b5563" xml:space="preserve">tables.</text>
+<text x="1084" y="1349" font-size="16" fill="#4b5563" xml:space="preserve">Nothing new: more servers, more gateways. One move at a time is still enough:</text>
+<text x="1084" y="1371" font-size="16" fill="#4b5563" xml:space="preserve">1.9 hours of copying a day. With a schema each, one new column means changing</text>
+<text x="1084" y="1393" font-size="16" fill="#4b5563" xml:space="preserve">200,000 tables.</text>
 <rect x="1000" y="1414" width="70.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1035.2" y="1435.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100x</text>
-<text x="1084" y="1431" font-size="16" fill="#4b5563" xml:space="preserve">The map is 10.75 MB in every router, and one planner looks at 100,000 customers.</text>
-<text x="1084" y="1453" font-size="16" fill="#4b5563" xml:space="preserve">Cut the whole system into cells of the size 1x or 10x, each with its own map,</text>
-<text x="1084" y="1475" font-size="16" fill="#4b5563" xml:space="preserve">planner and mover.</text>
+<text x="1084" y="1431" font-size="16" fill="#4b5563" xml:space="preserve">One mover would copy for 18.6 hours a day: several moves at once, in different</text>
+<text x="1084" y="1453" font-size="16" fill="#4b5563" xml:space="preserve">zones. The map is 10.75 MB in every router. Cut the whole system into cells of the</text>
+<text x="1084" y="1475" font-size="16" fill="#4b5563" xml:space="preserve">size 1x or 10x, each with its own map, planner and mover.</text>
 <rect x="20" y="1611" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1641" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1624" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

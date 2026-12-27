@@ -1,8 +1,9 @@
 /**
  * Back-of-the-envelope capacity plan for the stateless shop at 1x, 10x and
- * 100x. Inputs are the assumptions below plus two numbers measured by the
- * lesson code: the CPU per request and the store hops per request from the
- * load test, and the token overhead from tokens.js.
+ * 100x. Inputs are the assumptions below (the CPU per request is the one the
+ * load test is given) plus two numbers measured on the lesson code: the
+ * store hops per request in the load test, and the token overhead from
+ * tokens.js.
  * @module capacity
  *
  * Author: Animesh Kumar Dubey
@@ -14,7 +15,7 @@ export const ASSUMPTIONS = Object.freeze({
   dailyActiveUsers: 20_000_000,
   requestsPerUserPerDay: 40,
   peakFactor: 4,
-  cpuMsPerRequest: 2.5, // simulation: 1.5 ms + exp(1 ms)
+  cpuMsPerRequest: 2.5, // what the simulation assumes too: 1.5 ms + exp(1 ms)
   targetCpu: 0.6,
   zones: 3, // survive losing one zone: run 3/2 of the peak need
   storeHopsPerRequest: 2.98, // load test, session store
@@ -60,7 +61,7 @@ export function planAt(multiplier, a = ASSUMPTIONS) {
   const tokenMBps = (peakRps * overhead) / 1e6;
   const cartEventsPerSec = peakRps * a.writeShare;
   const broadcastDeliveries = cartEventsPerSec * instancesZoneSafe;
-  const targetedDeliveries = cartEventsPerSec * Math.min(instancesZoneSafe, ceil(a.connectionsPerActiveUser + 0.5));
+  const targetedDeliveries = cartEventsPerSec * Math.min(instancesZoneSafe, ceil(a.connectionsPerActiveUser)); // whole instances: 1.5 connections count as 2
   const denyEntries = ((dau * a.logoutsPerUserPerDay) / 86_400) * a.peakFactor * a.tokenLifetimeSec;
   const uploadsGBPerDay = (dau * a.uploadShare * a.uploadKB) / 1e6;
   const batch = Math.max(1, ceil(instancesZoneSafe * a.deploySurge));

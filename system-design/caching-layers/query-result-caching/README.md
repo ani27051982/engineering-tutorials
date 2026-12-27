@@ -91,9 +91,9 @@ Non-functional (checked by the code):
 | Wrong answers (older than feed lag plus one read) with range tags | 0 | load_test.json: 0 of 29,689 |
 | Database queries against no cache | under 10% | load_test.json: 2,565 of 29,689 (8.6%) |
 | Entries tested per write, 50,000 cached queries | under 1% of the cache | scaling.json: 41.4 |
-| Connections used during a write burst | at most the cap of 4, of 8 | write_burst.json: 4, queue 0 |
+| Connections used during a write burst | at most the cap of 4, of 8 | write_burst.json: 4, database queue 0 |
 | Age of an answer during the burst | at most 250 ms after the commit | write_burst.json: 238 ms |
-| Wrong answers one second after the burst | 0 | write_burst.json and the HTTP failure test |
+| Wrong answers after the burst | 0 | write_burst.json (one second after) and the HTTP failure test (0.3 s after) |
 
 ## Architecture
 
@@ -149,7 +149,8 @@ where a cache hit takes 0 ms. Several cache nodes exist only as arithmetic (work
 `normaliseQuery` in [src/query.js](src/query.js) fills in every default before it builds the key.
 `?category=shoes` and `?sort=price&category=shoes&offset=0&limit=10` are the same question, so they share an
 entry. A count has no order and no page, so those never reach its key. An unknown parameter is an error,
-because ignoring a mistyped filter would answer a different question and cache it.
+because ignoring a mistyped filter would answer a different question and cache it. For the same reason a
+parameter given twice and an `inStock` that is neither on nor off are errors.
 
 ### The footprint: what a result depends on
 
@@ -185,9 +186,10 @@ queries. Testing every cached query works, and costs as much as the cache is lar
 range is cut into at most 40 aligned blocks and stored at those nodes. A price looks at the 21 nodes from its
 leaf to the root, and finds each range that contains it exactly once.
 
-There is one such index per category and one for queries without a category. A change looks at up to four: old
-and new category, and the any-category index with the old and the new price. The index only proposes
-candidates. `affects` decides.
+There is one such index for each category that has a cached result, and one for queries without a category. It
+goes when its last entry goes. The category comes from the URL, so a cache that keeps an empty index for every
+name it was ever asked for grows without limit. A change looks at up to four: old and new category, and the
+any-category index with the old and the new price. The index only proposes candidates. `affects` decides.
 
 ### Reading, storing and the race
 
@@ -216,8 +218,9 @@ starts a rebuild. Past the bound they wait. Using the commit time makes the boun
 late has already used 80 ms of it.
 
 Rebuilds go through [src/loader.js](src/loader.js): one per key at a time, at most `maxLoads` over all keys,
-and not more often than `rebuildEveryMs` per key. Work that nobody asks for is never done, because only a read
-starts a rebuild.
+and not more often than `rebuildEveryMs` per key. The interval counts from the last attempt, so a rebuild that
+failed waits as well. Otherwise a database in trouble would get one more query for every stale answer. Work
+that nobody asks for is never done, because only a read starts a rebuild.
 
 ### Updating in place
 
@@ -292,9 +295,10 @@ product 10: moves from mugs to shoes
 ```
 
 (The step between the last two, product 7, is in the golden file.) The first write clears nothing, and the
-cached page keeps showing the wrong three shoes. The wrong answers stay through all four steps. Only the TTL
-will end them. Product 6 is instructive: its row was tagged by the count, which did not need clearing, and not
-by the price list that it moved into.
+cached page keeps showing the wrong three shoes. A wrong list stays through all the steps that follow. Only the
+TTL will end it, or luck: a change to a row that the entry does hold. Product 6 is instructive. Its row was
+tagged by the count and not by the price list that it moved into. So the list stayed wrong, and the count was
+cleared for a price change that does not move it. That happened to repair the wrong 5 from the step before.
 
 ### 3. Range tags (`range_tags.json`)
 
@@ -348,9 +352,9 @@ product 10: moves from mugs to shoes                     miss list|shoes|0-10485
 ```
 
 Changing the dearest shoe throws away the page with the 3 cheapest ones. The bag does not, because it belongs
-to another counter. The lower lines replay the same 6,000 reads with writes mixed in. Both strategies are
-always right. The counter pays with its hit ratio, and it leaves a trail of dead entries that only the LRU
-removes.
+to another counter. Each of the lower lines plays 6,000 reads with writes mixed in, the same ones for both
+strategies. Both are always right. The counter pays with its hit ratio, and it leaves a trail of dead entries
+that only the LRU removes.
 
 ### 5. Updating in place (`in_place.json`)
 
@@ -376,9 +380,9 @@ headroom 20: 2,315 updates, 0 requeries, 181 rows kept for 13 pages, 0 wrong
 ```
 
 The first two writes need no query in either run. The third deletes a row of the page. Without headroom the
-cache knows two rows and cannot know the third, because row 3 was never kept. With two extra rows it can go on
-until the last step. The sweep shows how quickly headroom pays: 5 extra rows per page cut the requeries from
-274 to 23. Headroom wears off as rows leave, and a requery fills it again.
+cache knows two rows and cannot know the third, because row 3 was cut off when product 13 came in. With two
+extra rows it can go on until the last step. The sweep shows how quickly headroom pays: 5 extra rows per page
+cut the requeries from 274 to 23. Headroom wears off as rows leave, and a requery fills it again.
 
 ### 6. The store race (`store_race.json`)
 
@@ -414,9 +418,10 @@ pages. The database has 8 connections and needs 10 ms per query.
 | serve stale 250 ms, coalesced and capped | 328 | 4 | 0 | 0 | 2,489 | 238 | 0 |
 
 Dropping entries at once is right in every row, and the first row shows its price: hundreds of readers miss
-together and queue in front of the database. Coalescing and a cap remove the queue. Serving the old answer for
-up to 250 ms halves the queries again and nobody waits. The worst answer was 238 ms old. Latencies are virtual
-time, in which a hit takes 0 ms.
+together and queue in front of the database. Coalescing and a cap move the waiting out of the database and
+into the loader, where at most 9 loads wait and each is shared by all readers of its key. Serving the old
+answer for up to 250 ms halves the queries again and nobody waits. The worst answer was 238 ms old. Latencies
+are virtual time, in which a hit takes 0 ms.
 
 ### 8. Matching cost and several nodes (`scaling.json`)
 
@@ -508,7 +513,7 @@ Each point is something the linked page says.
 | In-place updates | Half the queries of range tags | The most code; every bug writes a wrong answer instead of dropping it; falls back for pages with an `OFFSET` |
 | Headroom | 5 rows cut the requeries from 274 to 23 | More rows per entry, and updates to rows nobody sees |
 | Serving stale answers | No waiting and half the queries in a burst | Answers up to 250 ms old; clients that must see their write send `X-Min-Lsn` |
-| Cap on loads | The database keeps free connections | Misses for rare queries wait behind the rebuilds of popular ones |
+| Cap on loads | The database keeps free connections | Misses for rare queries wait behind the rebuilds of popular ones. The queue has no limit and no deadline here |
 
 A sensible path is to start with a TTL, move to group versions when wrong answers hurt, and to range tags when
 the hit ratio hurts. In-place updates are worth it for counts and first pages that are read all the time.
@@ -532,7 +537,7 @@ are assumptions. Measure them on your own system.
 
 | Failure | What the reader sees | What the cache does | Test that proves it |
 |---|---|---|---|
-| A new row belongs in a cached list | Old list for ever (row tags) | Range tags match the new image | `bug_new_row_missing_from_cached_list` |
+| A new row belongs in a cached list | Old list until the TTL (row tags) | Range tags match the new image | `bug_new_row_missing_from_cached_list` |
 | A row leaves a range | Old row stays on the page | The old image is matched too | `bug_only_new_image_matched_so_a_leaving_row_stays_cached` |
 | An old read is stored after its invalidation | Wrong until the TTL | Store check against the recent log | `bug_old_read_stored_after_its_invalidation` |
 | A change is delivered twice | A count moves twice | Skips an LSN it has applied | `a delivery that comes twice is applied once` |
@@ -540,10 +545,14 @@ are assumptions. Measure them on your own system.
 | A change is lost | Unknown answers are wrong | The next LSN shows a gap; the whole cache is dropped | `a lost message is noticed at the next one, and everything is dropped`; `a lost change is repaired by the gap at the next one` (HTTP) |
 | The feed stalls | Old answers | Nothing can be noticed; the TTL is the bound | `a stalled feed serves old answers for at most the TTL` |
 | A burst of writes to a popular category | Stale by at most 250 ms | One rebuild per key and interval, capped | `a burst of writes to one category: capped rebuilds, bounded staleness, right afterwards` (HTTP) |
-| Many cold keys at once | Some wait | At most `maxLoads` queries | `never runs more than maxLoads at once, over many keys` |
+| Many cold keys at once | Some wait, and nothing here limits how long | At most `maxLoads` queries at a time | `never runs more than maxLoads at once, over many keys` |
+| An invisible change overtakes a loaded answer | A miss that was not needed | Store check skips it, as the engine does | `bug_invisible_change_makes_row_tags_throw_a_right_answer_away` |
+| Rebuilds fail | Old answers up to the bound | One attempt per key and interval | `bug_failed_rebuild_started_again_by_every_reader` |
 | The database is down | Hits and stale answers go on, then `503` | Counts failed rebuilds, stores no error | `hits and stale answers go on; past the bound the error reaches the reader`; `database outage: cached pages answer, others are 503, then it recovers` (HTTP) |
 | A client reads before the feed has its write | Its own write is missing | Goes round the cache when `X-Min-Lsn` asks for it | `goes round a cache that has not seen the write yet`; `read your own writes, while the feed is stalled` (HTTP) |
-| Evicted entries stay in the index | Matching gets slower and slower | `#drop` always removes both | `bug_evicted_entry_left_in_the_range_index` |
+| Every reader of a stale page sends `X-Min-Lsn` | Each one waits for a query of its own | Once the write has arrived, one of them loads the page for all | `bug_readers_of_their_own_write_never_rebuild_a_stale_page` |
+| The feed delivered the write, but a TTL or row tags did nothing with it | Its own write is missing | Those two strategies compare with the LSN of the answer itself | `bug_applied_change_taken_as_visible_by_strategies_that_can_miss_it` |
+| Evicted entries stay in the index | Matching gets slower and slower, memory grows | `#drop` always removes both, and an empty index goes too | `bug_evicted_entry_left_in_the_range_index`, `bug_index_of_every_category_name_ever_asked_for_is_kept` |
 
 ## Going deeper: running it at scale
 
@@ -580,8 +589,12 @@ being right at most `maxStaleMs`, one feed delay or one database read ago, which
 * **Time can seem to go backwards.** A reader can see a new answer and then, on another node or after a
   `bypass`, an older one. Sending the highest `X-Lsn` seen as `X-Min-Lsn` prevents that.
 * **Read your own writes** works the same way. A write returns its LSN. A read with `X-Min-Lsn` accepts a
-  cached answer only if that LSN has been applied or is contained in the answer. Otherwise it goes to the
-  database. This costs only the client that wrote, and only until the feed has caught up.
+  cached answer if the answer contains that LSN, or if the LSN has been applied and the answer is still fresh.
+  The second rule holds only for strategies that find every changed entry, so a TTL and row tags use only the
+  first. Until the feed has delivered the write, a read that finds an older answer goes round the cache, and
+  round the cap on loads, straight to the database. After that it is an ordinary load that renews the entry
+  for all; only when a load from before the write is still running does the reader ask the database itself. So
+  this costs only the client that wrote, and hardly longer than the feed needs to catch up.
 
 The tests show both sides: in `read your own writes, while the feed is stalled` the writer sees the new
 product while another reader still gets the old page.
@@ -595,7 +608,9 @@ Two of them need a decision in production:
 
 * **A gap drops everything.** That is the only safe answer, because a lost change could have touched any
   result. It also sends all readers to the database at once. The cap on loads turns that into a queue instead
-  of an outage. If gaps are frequent, fix the feed first.
+  of an outage. The queue in this lesson has no limit, so with many different queries the last reader waits a
+  long time. In production limit its length and the time a reader waits, and answer `503` beyond that. If gaps
+  are frequent, fix the feed first.
 * **A stalled feed is invisible from the inside.** No message looks the same as no writes. The gauge
   `query_cache_feed_lag_changes` compares the table's LSN with the last one applied, which is easy here
   because both are in one process. In production send a heartbeat through the feed and alert on its age. The
@@ -650,9 +665,9 @@ Each request writes one JSON line with its id. The path is logged without the qu
 | Signal | PromQL | Why |
 |---|---|---|
 | Hit ratio | `sum(rate(query_cache_reads_total{source=~"hit\|stale"}[5m])) / sum(rate(query_cache_reads_total[5m]))` | A sudden fall means a new query shape, or a batch job that writes a popular category |
-| Feed lag | `query_cache_feed_lag_changes` | Every reader is at least this far behind. Page someone when it grows for a minute |
+| Feed lag | `query_cache_feed_lag_changes` | Cached answers may lack this many changes. Page someone when it grows for a minute |
 | Gaps | `increase(query_cache_changes_total{outcome="gap"}[1h])` | Each one emptied the cache. The right number is 0 |
-| Entries hit per write | `rate(query_cache_invalidated_total[5m]) / rate(query_cache_changes_total{outcome="applied"}[5m])` | The fan-out of a write. It grows with the cache |
+| Entries hit per write | `sum(rate(query_cache_invalidated_total[5m])) / sum(rate(query_cache_changes_total{outcome="applied"}[5m]))` | The fan-out of a write. It grows with the cache |
 | Matching precision | `rate(query_cache_match_tested_total[5m])` against the entries dropped or repaired | A growing distance means that the index is not selective: many queries without a price range |
 | Overtaken answers | `rate(query_cache_stores_rejected_total[5m])` | Normal in a burst. High all the time means that reads take longer than the time between two writes |
 
@@ -680,7 +695,7 @@ it arrives, so an answer counts as **wrong** only after more than 100 ms.
 | no cache | 0 | 0 | 43.6 | 29,689 | 27,622 | 6 | 6.1 |
 | TTL only, 10 s | 95.6 | 14,325 | 9,917.9 | 1,282 | 381 | 0 | 4.5 |
 | TTL only, 1 s | 76.3 | 2,750 | 1,027 | 6,907 | 5,232 | 4.5 | 6 |
-| row tags | 89 | 4,005 | 9,766 | 3,114 | 1,354 | 4.6 | 6 |
+| row tags | 89 | 4,005 | 9,766 | 3,108 | 1,349 | 4.6 | 6 |
 | group versions | 62.8 | 0 | 43.6 | 10,677 | 8,628 | 4.9 | 6.1 |
 | range tags, scan | 90.9 | 0 | 43.6 | 2,565 | 533 | 4.3 | 6 |
 | range tags, index | 90.9 | 0 | 43.6 | 2,565 | 533 | 4.3 | 6 |
@@ -709,7 +724,7 @@ Reading it:
 | no cache | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | TTL only, 10 s | 0 | 0 | 0 | 0 | 0 | 443 | 0 |
 | TTL only, 1 s | 0 | 0 | 0 | 0 | 0 | 443 | 0 |
-| row tags | 2,163 | 0 | 91 | 0.6 | 1.8 | 399 | 11,610 |
+| row tags | 2,194 | 0 | 54 | 0.6 | 1.8 | 399 | 11,610 |
 | group versions | 0 | 0 | 0 | 1.3 | 0 | 10,000 | 0 |
 | range tags, scan | 1,654 | 0 | 20 | 0 | 249.6 | 414 | 414 |
 | range tags, index | 1,654 | 0 | 20 | 47.1 | 5.6 | 414 | 414 |
@@ -731,8 +746,8 @@ machine):
 
 | strategy | clients | reads | writes | reqPerSec | p50Ms | p95Ms | p99Ms | hitPct | staleAnswers | dbQueries | answersChecked | ownWriteReads |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ranges | 16 | 3,000 | 143 | 1,376 | 9.11 | 26.29 | 39.59 | 70 | 330 | 821 | 5,101 | 143 |
-| inplace | 16 | 3,000 | 147 | 1,719 | 7.73 | 22.61 | 35.85 | 82.5 | 33 | 506 | 5,475 | 147 |
+| ranges | 16 | 3,000 | 146 | 2,093 | 5.47 | 17.22 | 26.73 | 68.1 | 386 | 841 | 5,044 | 146 |
+| inplace | 16 | 3,000 | 147 | 3,628 | 3 | 13.08 | 16.99 | 80.2 | 53 | 552 | 5,405 | 147 |
 
 ### 6. Capacity planning
 
@@ -783,7 +798,7 @@ are the measured ones.
 
 | Method and path | Answer |
 |---|---|
-| `GET /products` | `{products: [...]}`. Parameters: `category`, `minPrice`, `maxPrice` (cents, inclusive), `inStock=1`, `sort` (`price`, `-price`, `rating`, `-rating`), `limit` (1 to 100, default 10), `offset` |
+| `GET /products` | `{products: [...]}`. Parameters: `category`, `minPrice`, `maxPrice` (cents, inclusive), `inStock` (`1` or `0`), `sort` (`price`, `-price`, `rating`, `-rating`), `limit` (1 to 100, default 10), `offset` (up to 10,000) |
 | `GET /products/count` | `{count}` with the same filters |
 | `POST /products` | Body `{category, price, name?, rating?, stock?}`; `201 {lsn, product}` |
 | `PATCH /products/<id>` | Any of those fields; `{lsn, product}` |
@@ -791,15 +806,16 @@ are the measured ones.
 | `GET /health` | `{status, strategy, entries, lsn, appliedLsn}` |
 | `GET /metrics` | Prometheus text |
 | `GET /_cache/explain?<query>` | What the entry depends on: row ids, price range, boundary; `kind=count` for a count |
-| `GET /_cache/verify` | `{checked, wrong}`: every fresh entry compared with a slow scan |
+| `GET /_cache/verify` | `{checked, wrong}`: every entry that a read would get as fresh, compared with a slow scan |
 | `POST /_cache/faults` | `{"dbDown": true, "stallFeed": true, "loseNextChange": true}`, any of them |
 
 Reads answer with `X-Cache` (the source), `X-Lsn` (the snapshot of the answer), `X-Applied-Lsn` (the last
 change the cache has seen) and `X-Stale-Ms`. Reads accept `X-Min-Lsn`. Every answer has an `X-Request-Id`.
 
-`/_cache/` needs `X-Admin-Token` (`dev-admin-token`, or set `ADMIN_TOKEN`). Errors are `{error}`: `400` for a
-bad query, body or unknown parameter, `401`, `404`, `413` for a body over 10,000 characters, `503` when the
-database is down and nothing usable is cached.
+`/_cache/` needs `X-Admin-Token` (`dev-admin-token`, or set `ADMIN_TOKEN`; the server does not start with an
+empty one). Errors are `{error}`: `400` for a bad query or body and for an unknown or repeated parameter,
+`401`, `404`, `413` for a body over 10,000 characters, `503` when the database is down and nothing usable is
+cached.
 
 ## How to run
 
@@ -850,13 +866,14 @@ curl -s -H "$T" $B/_cache/verify
 curl -s $B/metrics | grep -E '^(query_cache|db_)' | grep -v ' 0$'
 ```
 
-Real output for the stale read, 65 ms after the write:
+Real output for the stale read, 36 ms after the write:
 
 ```text
+x-request-id: 1629e1b3-f6c4-4811-89d8-1da64a729403
 x-cache: stale
 x-lsn: 4000
 x-applied-lsn: 4001
-x-stale-ms: 65
+x-stale-ms: 36
 ```
 
 and for `explain` once the page was rebuilt:
@@ -869,26 +886,31 @@ The category has 201 shoes, and this page depends only on prices up to 5.01.
 
 ## Tests
 
-`make test` runs 153 tests. Timing tests use the virtual clock. HTTP tests bind port 0.
+`make test` runs 166 tests. Timing tests use the virtual clock. HTTP tests bind port 0.
 
-* **Unit** ([tests/unit/](tests/unit/), 102): query keys and order; the table against a slow scan; the
+* **Unit** ([tests/unit/](tests/unit/), 104): query keys and order; the table against a slow scan; the
   range index against a scan; 20 cases of one write and one cached page or count; random shops where the
   oracle checks every cached answer after every write, for each strategy that promises to be right (and one
   test that the oracle does catch row tags); a check that range tags never clear an answer that did not
   change; in-place boundaries and fallbacks; the store check, gaps, duplicates and stalls; bounded staleness;
   the loader; outages; reading your own writes; clock, metrics, logs, placement and the plan.
-* **Integration** ([tests/integration/](tests/integration/), 17): the API over real HTTP, its
+* **Integration** ([tests/integration/](tests/integration/), 22): the API over real HTTP, its
   errors and faults, the failure test with a burst of writes, a load run per strategy, and the program itself
   with `SIGTERM`.
-* **Regression** ([tests/regression/](tests/regression/), 34): every worked example and the
-  simulation against the golden files, the README against the golden files, and 17 named bugs: `bug_new_row_missing_from_cached_list`, `bug_only_new_image_matched_so_a_leaving_row_stays_cached`,
+* **Regression** ([tests/regression/](tests/regression/), 40): every worked example and the
+  simulation against the golden files, the README against the golden files, and 23 named bugs: `bug_new_row_missing_from_cached_list`, `bug_only_new_image_matched_so_a_leaving_row_stays_cached`,
   `bug_only_old_image_matched_so_a_category_move_is_missed`, `bug_short_page_treated_as_having_a_boundary`,
   `bug_tie_at_the_page_boundary_ignored`, `bug_row_before_an_offset_page_ignored`,
   `bug_count_cleared_by_every_price_change`, `bug_front_page_forgotten_by_group_versions`,
   `bug_old_read_stored_after_its_invalidation`, `bug_group_version_read_after_the_database`,
   `bug_change_already_in_the_answer_counted_twice`, `bug_staleness_measured_from_delivery_instead_of_commit`,
+  `bug_age_checked_at_one_moment_and_reported_from_a_later_one`,
+  `bug_invisible_change_makes_row_tags_throw_a_right_answer_away`,
+  `bug_readers_of_their_own_write_never_rebuild_a_stale_page`,
+  `bug_applied_change_taken_as_visible_by_strategies_that_can_miss_it`,
   `bug_top_n_served_one_row_short_after_a_delete`, `bug_row_past_the_known_part_appended_to_top_n`,
-  `bug_evicted_entry_left_in_the_range_index`, `bug_result_keyed_by_raw_parameters_so_one_query_has_many_entries`,
+  `bug_evicted_entry_left_in_the_range_index`, `bug_index_of_every_category_name_ever_asked_for_is_kept`,
+  `bug_failed_rebuild_started_again_by_every_reader`, `bug_result_keyed_by_raw_parameters_so_one_query_has_many_entries`,
   `bug_mutating_a_row_changes_the_cached_answer_and_the_old_image`.
 
 ## Common mistakes

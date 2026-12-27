@@ -155,15 +155,32 @@ it('the loops refresh, plan and sweep until they are stopped, and an error does 
     if (++rounds === 1) throw new Error('on purpose');
     return round();
   };
-  s.platform.run({ refreshMs: 10, roundMs: 100 });
+  let sweeps = 0;
+  s.platform.sweep = async () => sweeps++;
+  s.platform.run({ refreshMs: 10, roundMs: 100, sweepMs: 50 });
   s.platform.signUp('late', { server: 's2' });
   await s.timers.run(s.timers.now() + 350);
   assert.ok(s.gateway.router.map.tenants.late);
-  assert.equal(rounds, 3);
+  assert.deepEqual([rounds, sweeps], [3, 7]);
   assert.ok(lines.some((l) => l.error === 'on purpose'));
   s.platform.stop();
+  const stoppedAt = s.timers.now();
   await s.timers.run();
-  assert.ok(rounds <= 4);
+  assert.deepEqual([rounds, s.timers.now()], [3, stoppedAt], 'no timer is left that would keep the process alive');
+});
+
+it('what the servers cannot measure stays as it was booked', async () => {
+  const s = await busy();
+  s.platform.signUp('holder', { server: 's3', need: { cpu: 2, memory: 4, disk: 40, connections: 700 }, gb: 40 });
+  await s.go(() => s.gateway.router.refresh());
+  for (let hour = 0; hour < 25; hour++) {
+    await s.minute({ holder: 2 });
+    s.platform.measure();
+    await s.timers.run(s.timers.now() + 59 * MINUTE);
+  }
+  const { need } = s.platform.store.map.units.holder;
+  assert.deepEqual([need.memory, need.connections], [4, 700]);
+  assert.ok(need.cpu < 0.1 && need.disk > 0 && need.disk < 1, 'CPU and disk are booked as measured, after a day');
 });
 
 describe('operators', () => {
@@ -204,6 +221,8 @@ describe('operators', () => {
     assert.equal((await move({ unit: 'acme', to: 's3', copy: 's2' })).body.outcome, 'done');
     assert.deepEqual([(await move({ unit: 'acme', to: 's3' })).body.error, (await move({ unit: 'nobody', to: 's3' })).status, (await move({ unit: 'bolt', to: 's9' })).body.error, (await s.operate('operator', 'POST', 'moves', '{')).status], ['same_server', 404, 'no_server', 400]);
     assert.equal((await move(null)).status, 404);
+    for (const names of [{ to: ['s3'] }, { to: 's3', copy: 5 }, {}]) assert.equal((await move({ unit: 'bolt', ...names })).status, 400);
+    assert.equal((await move({ unit: 'constructor', to: 's3' })).status, 404);
   });
 
   it('may switch the planner off, and break servers only in the lab', async () => {
@@ -229,6 +248,14 @@ describe('operators', () => {
     s.admin.audit = Array(1000).fill({});
     await s.operate('operator', 'POST', 'planner/on');
     assert.equal(s.admin.audit.length, 1000);
+  });
+
+  it('strangers cannot push out of the audit log what an operator has done', async () => {
+    const s = await start();
+    await s.operate('operator', 'POST', 'planner/off');
+    for (let i = 0; i < 1100; i++) await s.admin.handle({ method: 'POST', path: `/admin/${i}`, headers: {}, body: '' });
+    const { audit } = (await s.operate('viewer', 'GET', 'audit')).body;
+    assert.deepEqual([audit.length, audit[0].who, audit[0].did, audit.at(-1).did], [51, 'oscar', 'POST /admin/planner/off', 'POST /admin/1099']);
   });
 });
 

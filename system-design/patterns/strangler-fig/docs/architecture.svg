@@ -22,7 +22,7 @@
 <text x="145" y="632" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">the errors of new;</text>
 <text x="145" y="658" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn-rate rollback</text>
 <text x="145" y="684" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s after a bad</text>
-<text x="145" y="710" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">deploy</text>
+<text x="145" y="710" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">deploy (simulation)</text>
 <rect x="20" y="770" width="250" height="175" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="145" y="799.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Metrics and logs</text>
 <text x="145" y="825.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics, JSON logs</text>
@@ -39,9 +39,9 @@
 <rect x="355" y="320" width="520" height="155" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="615" y="356" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2. Decide, on one immutable rule version</text>
 <text x="615" y="381" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">kill switch, then mode (legacy, shadow, canary, new),</text>
-<text x="615" y="405" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then tenant pin, then user bucket:</text>
-<text x="615" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hash(user, salt) mod 10,000: same user, same backend</text>
-<text x="615" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at every stage; a rollback is a new version (v1, v2 ...)</text>
+<text x="615" y="405" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">then tenant pin, then bucket hash(user, salt) mod 10,000:</text>
+<text x="615" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same user, same bucket, so once on new it stays on new</text>
+<text x="615" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">as stages grow; a rollback is a new version (v1, v2 ...)</text>
 <rect x="355" y="520" width="520" height="95" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="615" y="550" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3. Read-your-writes</text>
 <text x="615" y="575" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a read for new whose X-Min-Lsn is newer than what</text>
@@ -54,7 +54,7 @@
 <text x="615" y="840.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5. Shadow (after the answer, bounded)</text>
 <text x="615" y="865.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">mirror to new, compare with the diff engine,</text>
 <text x="615" y="889.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">writes as dry-run (X-Shadow), lag counted apart;</text>
-<text x="615" y="913.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the mismatch rate per route feeds the rollout gate</text>
+<text x="615" y="913.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">mismatches and errors are the gate for a new version</text>
 <rect x="990" y="130" width="790" height="185" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="1008" y="158" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">Legacy monolith (shrinks route by route)</text>
 <rect x="1010" y="175" width="225" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>

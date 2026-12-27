@@ -56,12 +56,23 @@ export class Account {
 }
 
 /**
- * Checks a device list: well formed, signed by its own account key, and
- * (when `pinnedAccountKey` is given) signed by the key we already trust.
+ * What a device signs to show that it holds the private keys behind its
+ * entry on the list. The list itself proves nothing about who sends it: it
+ * is public, everyone who writes to the user has a copy.
+ */
+export const registrationBytes = (deviceId, list) => Buffer.from(`register|${deviceId}|${list.sig}`);
+
+const wellFormed = (list) => Array.isArray(list?.devices) && typeof list.sig === 'string' && Number.isSafeInteger(list.version) && list.version > 0
+  && list.devices.every((d) => typeof d?.deviceId === 'string' && d.deviceId.startsWith(`${list.userId}.`))
+  && new Set(list.devices.map((d) => d.deviceId)).size === list.devices.length;
+
+/**
+ * Checks a device list: well formed (every device once, all of this user),
+ * signed by its own account key, and (when `pinnedAccountKey` is given) signed by the key we already trust.
  * @returns {{ok: boolean, reason?: string}}
  */
 export function checkDeviceList(list, pinnedAccountKey = null) {
-  if (!list || !Array.isArray(list.devices) || typeof list.sig !== 'string') return { ok: false, reason: 'malformed' };
+  if (!wellFormed(list)) return { ok: false, reason: 'malformed' };
   if (pinnedAccountKey !== null && list.accountKey !== pinnedAccountKey) return { ok: false, reason: 'account key changed' };
   if (!verify(unb64(list.accountKey), deviceListBytes(list), unb64(list.sig))) return { ok: false, reason: 'bad signature' };
   return { ok: true };
@@ -88,6 +99,8 @@ export class DeviceIdentity {
  * slightly weaker against replay of the first message), and the device
  * tops it up when it next connects.
  */
+const MAX_PRIVATE_ONE_TIME = 1_000;
+
 export class PreKeys {
   /**
    * @param {DeviceIdentity} identity
@@ -121,6 +134,12 @@ export class PreKeys {
       const kp = x25519(this.rand(32));
       this.oneTime.set(id, kp);
       out.push({ id, pub: b64(kp.pub) });
+    }
+    // Keys that somebody fetched and never used stay here (their first message may be late), but
+    // not without a limit: someone who drains the stock again and again must not fill the phone.
+    for (const id of this.oneTime.keys()) {
+      if (this.oneTime.size <= MAX_PRIVATE_ONE_TIME) break;
+      this.oneTime.delete(id);
     }
     return out;
   }

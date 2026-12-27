@@ -23,7 +23,7 @@
 <text x="495" y="245.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Read API</text>
 <text x="495" y="270.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">what thin events make</text>
 <text x="495" y="294.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every consumer call back</text>
-<text x="495" y="318.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(GET /internal/orders)</text>
+<text x="495" y="318.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(here a method call)</text>
 <rect x="365" y="365" width="260" height="275" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="495" y="449" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Order API (write side)</text>
 <text x="495" y="474" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">validates, stores the order</text>
@@ -84,7 +84,7 @@
 <rect x="953" y="652" width="8" height="6" rx="2" fill="#2563eb"/>
 <rect x="760" y="688" width="310" height="84" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
 <text x="915" y="712.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">&lt;topic&gt;.dlq</text>
-<text x="915" y="737.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after 3 attempts;</text>
+<text x="915" y="737.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 attempts; view, analytics too;</text>
 <text x="915" y="761.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">transient errors retry for ever</text>
 <rect x="760" y="786" width="310" height="84" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="915" y="810.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Schema registry</text>
@@ -133,20 +133,21 @@
 <text x="915" y="1089.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe by (order, event type),</text>
 <text x="915" y="1113.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">commutative: any order works;</text>
 <text x="915" y="1137.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replay rebuilds it from offset 0</text>
-<text x="915" y="1161.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and must match the live copy</text>
+<text x="915" y="1161.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and replaces the live copy</text>
 <rect x="1165" y="1007" width="255" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="1292.5" y="1052.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Support, on call</text>
 <text x="1292.5" y="1077.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /flows/{correlationId}</text>
 <text x="1292.5" y="1101.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /metrics</text>
 <text x="1292.5" y="1125.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /admin/replay</text>
 <rect x="1500" y="967" width="280" height="230" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1640" y="1016.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tracing from logs</text>
-<text x="1640" y="1041.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every publish and handle</text>
-<text x="1640" y="1065.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">logs correlationId,</text>
-<text x="1640" y="1089.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">causationId, offset; GET /flows</text>
-<text x="1640" y="1113.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rebuilds the tree, names the</text>
-<text x="1640" y="1137.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">missing step of a stuck flow</text>
-<text x="1640" y="1161.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and the dead letters</text>
+<text x="1640" y="1004.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Tracing from logs</text>
+<text x="1640" y="1029.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every publish and handle, also</text>
+<text x="1640" y="1053.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in order service, view and</text>
+<text x="1640" y="1077.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">analytics: correlationId,</text>
+<text x="1640" y="1101.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">causationId, offset. GET /flows</text>
+<text x="1640" y="1125.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rebuilds the tree, names the</text>
+<text x="1640" y="1149.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">missing step of a stuck flow</text>
+<text x="1640" y="1173.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">and the dead letters</text>
 <rect x="20" y="967" width="620" height="230" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="330" y="1028.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Baseline results (180 s at 5,000/min)</text>
 <text x="330" y="1053.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">order to delivered p50 99.65 ms, p99 393.97 ms</text>
@@ -219,8 +220,8 @@
 <text x="1485" y="927.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">log lines</text>
 <polyline points="1330,170 1330,142 585,142 585,205" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="585,215 578.5,200.4 591.5,200.4" fill="#d97706"/>
-<rect x="804.2" y="129.5" width="306.6" height="25" rx="6" fill="#ffffff"/>
-<text x="957.5" y="147.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">thin events: call back for the order</text>
+<rect x="699.4" y="129.5" width="516.1" height="25" rx="6" fill="#ffffff"/>
+<text x="957.5" y="147.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">thin events: call back for the order (view and analytics too)</text>
 <polyline points="1545,305 1510,305" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1500,305 1514.6,298.5 1514.6,311.5" fill="#646e7d"/>
 <polyline points="1545,505 1510,505" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>

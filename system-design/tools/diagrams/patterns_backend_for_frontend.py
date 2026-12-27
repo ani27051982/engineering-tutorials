@@ -61,7 +61,7 @@ def architecture() -> Canvas:
     web = box(c, 36, 765, 274, 895, "Browser", ["40 ms RTT, 50 Mbit/s", "rich pages, SEO", home("web BFF")],
               "gray", title_size=20, line_size=16)
     _para(c, 40, 950, f"For comparison: one generic gateway sends {_kb(s[('generic gateway', 'home')]['bytes'])} for "
-                      "the same home screen, to every client.", 232, 16, step=24)
+                      "its home screen (24 full cards), to every client.", 232, 16, step=24)
 
     screens = [
         (130, "blue", "Mobile BFF (mobile team owns it, deploys it, pages for it)",
@@ -74,13 +74,13 @@ def architecture() -> Canvas:
     pipe = [("per-request cache", "same key only once"), ("shared TTL cache", "keeps 1 to 10 s"),
             ("singleflight", "joins a call in flight"), ("DataLoader batch", "one call per tick"),
             ("deadline + budget", "the smaller one wins"), ("bulkhead + breaker", "refuses early"),
-            ("retry budget", "one retry at most"), ("contract check", "the fields it reads")]
+            ("contract check", "the fields it reads"), ("retry budget", "one retry at most")]
     routes, clients = [], []
     for y0, kind, label, lines in screens:
         zone(c, 380, y0, 1320, y0 + 415, label, kind)
         r = box(c, 400, y0 + 45, 850, y0 + 190, "Routes", lines, kind, title_size=19, line_size=16)
         sec = box(c, 400, y0 + 230, 850, y0 + 397, "Sections of a screen",
-                  ["critical: product, price", "(failure = 504 / 502 at the deadline)",
+                  ["critical: product, price", "(failure = 504, 503 or 502)",
                    "optional: rating, similar, for you", "(dropped and listed in \"partial\")",
                    "same code in both, each team chooses"], kind, title_size=19, line_size=16)
         stroke, _ = PAL[kind]
@@ -249,7 +249,7 @@ def _instances_panel(c: Canvas) -> None:
              f"{m['served']} screens" + ("" if m["up"] else " (crashed)"), 14)
         y += 40
     y = _para(c, 40, y + 10, f"Least outstanding requests. {inst['crashAt']}: one instance dies; "
-                             f"{inst['results']['retriedOnAnotherInstance']} in-flight GET retried on another. "
+                             f"{inst['results']['retriedOnAnotherInstance']} GET sent to it is retried on another. "
                              f"{inst['addedAt']}: a new instance takes traffic at once. "
                              f"{inst['results']['ok']} ok, {inst['results']['failed']} failed.", 530, 15, step=21)
 

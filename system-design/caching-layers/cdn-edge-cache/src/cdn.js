@@ -5,7 +5,7 @@
  * America. Links between tiers are modelled as a round trip time plus the
  * time to send the body:
  *
- *   client --(5-25 ms)--> edge PoP --(8-25 ms)--> regional shield --(12/85/160 ms)--> origin
+ *   client --(8-18 ms)--> edge PoP --(8-105 ms)--> regional shield --(12/85/160 ms)--> origin
  *
  * Without the shield tier every PoP goes straight to the origin (the PoP's
  * own path to the origin, about the shield hop plus the shield's). With it,
@@ -62,7 +62,8 @@ export function link(timers, target, rttMs, bytesPerMs = BACKBONE_BYTES_PER_MS) 
  * @param {number} [o.serversPerPop]
  * @param {number} [o.edgeServerBytes] cache size of one edge server
  * @param {number} [o.shieldBytes] cache size of one shield
- * @param {number} [o.upstreamTimeoutMs]
+ * @param {number} [o.upstreamTimeoutMs] of an edge server
+ * @param {number} [o.shieldTimeoutMs] of a shield: shorter, or the edge gives up just before the shield can answer with its stale copy
  * @param {object|null} [o.functions] edge compute (edge tier only)
  * @param {object|null} [o.hotKeys] PoP hot-key spreading
  * @param {Record<string, string>} [o.upstreamHeaders] origin auth
@@ -73,7 +74,7 @@ export function link(timers, target, rttMs, bytesPerMs = BACKBONE_BYTES_PER_MS) 
  */
 export function buildCdn({
   timers, origin, shield = 'regional', collapsing = true, honourSie = true, serversPerPop = 4,
-  edgeServerBytes = 256e6, shieldBytes = 4e9, upstreamTimeoutMs = 3_000, functions = null, hotKeys = null,
+  edgeServerBytes = 256e6, shieldBytes = 4e9, upstreamTimeoutMs = 3_000, shieldTimeoutMs = 0.6 * upstreamTimeoutMs, functions = null, hotKeys = null,
   upstreamHeaders = {}, regions = REGIONS, routing = 'hash', rand = Math.random, forwardHeaders,
 }) {
   const shields = new Map();
@@ -85,7 +86,7 @@ export function buildCdn({
     else if (shield === 'regional' || shield === 'single') {
       sh = new EdgeCache({
         name: shield === 'single' ? 'shield-origin' : `shield-${region.name}`, tier: 'shield', pop: shield === 'single' ? 'shield-origin' : `shield-${region.name}`, timers, maxBytes: shieldBytes,
-        maxObjectBytes: shieldBytes / 8, collapsing, honourSie, upstreamTimeoutMs, upstreamHeaders,
+        maxObjectBytes: shieldBytes / 8, collapsing, honourSie, upstreamTimeoutMs: shieldTimeoutMs, upstreamHeaders,
         upstream: toOrigin(region.shieldToOriginMs),
       });
       shields.set(shield === 'single' ? 'origin' : region.name, sh);

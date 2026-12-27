@@ -74,6 +74,10 @@ describe('ACL: money, time, lines', () => {
     assert.equal(formatLegacyTs('2027-01-01T02:00:00Z'), '20261231200000');
     assert.throws(() => parseLegacyTs('2026-12-11'), AclError);
   });
+  it('a date that does not exist is refused, not moved to another day', () => {
+    for (const ts of ['20260230000000', '20261301000000', '20261201250000']) assert.throws(() => parseLegacyTs(ts), AclError, ts);
+    assert.equal(parseLegacyTs('20280229120000'), '2028-02-29T18:00:00Z', 'a leap day exists');
+  });
   it('parses the packed LINES column', () => {
     assert.deepEqual(parseLines('SKU-1*2@4.35;SKU-9*1@10'), [{ sku: 'SKU-1', qty: 2, priceCents: 435 }, { sku: 'SKU-9', qty: 1, priceCents: 1000 }]);
     assert.throws(() => parseLines('SKU-1x2'), AclError);
@@ -90,6 +94,10 @@ describe('ACL: records', () => {
   it('an unknown status code is an AclError (a poison row), not a silent default', () => {
     assert.throws(() => orderToDomain({ ...row, ORD_STAT: 'Q' }), AclError);
     assert.throws(() => orderToLegacy({ ...orderToDomain(row), status: 'lost' }), AclError);
+  });
+  it('a missing text column is an AclError too', () => {
+    assert.throws(() => orderToDomain({ ...row, TENANT_CD: null }), AclError);
+    assert.throws(() => orderToDomain({ ...row, CUST_NO: undefined }), AclError);
   });
   it('translates a customer both ways', () => {
     const c = { CUST_NO: '00042', TENANT_CD: 'INITECH', NM_FIRST: 'Ana', NM_LAST: 'Silva', EMAIL_ADDR: 'ana@initech.example', STAT_CD: 'S', UPD_TS: '20261201083000' };

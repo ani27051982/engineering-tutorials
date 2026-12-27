@@ -3,7 +3,8 @@
  *
  * Every event carries, besides its data:
  *
- * - `id`: unique; consumers that must not act twice remember it;
+ * - `id`: unique per event; effects name it as their `causationId` (consumers
+ *   dedupe by order and step instead, because a repeated event may get a new id);
  * - `type` and `version`: the schema it was written with;
  * - `key`: the partition key (the order id: all of one order's events go to
  *   one partition of each topic);

@@ -23,6 +23,8 @@
  * key `promo:{code}:{user}` in the store (`PromoLedger`): a checkout
  * holds a use, the order commits it, a failed checkout releases it. The
  * naive check-then-increment lets two concurrent checkouts both pass.
+ * A product's purchase limit ("1 per customer") works the same way
+ * (`PurchaseLedger`, key `limit:{sku}:{user}`).
  * @module promotions
  *
  * Author: Animesh Kumar Dubey
@@ -86,7 +88,7 @@ export function evaluate(codes, ctx, promos = PROMOS) {
 
 /** The codes that apply to this request: what the shopper entered plus the automatic ones. */
 export function candidates(entered, promos = PROMOS) {
-  const set = new Set((entered ?? []).filter((c) => promos[c]));
+  const set = new Set((entered ?? []).filter((c) => Object.hasOwn(promos, c)));
   for (const [c, p] of Object.entries(promos)) if (p.auto) set.add(c);
   return [...set].sort();
 }
@@ -211,5 +213,61 @@ export class PromoLedger {
   uses(code, userId) {
     const v = this.store.peek(PromoLedger.key(code, userId));
     return v ? v.used + Object.keys(v.holds).length : 0;
+  }
+}
+
+/**
+ * Per-user purchase limits of a product, across checkouts. Capping the
+ * cart line is not enough: a shopper who starts a second checkout with a
+ * new key would get a second unit. One record per product and user lists
+ * the units each checkout holds (until `exp`, like the stock they go
+ * with) or has bought (`exp: null`); expired entries are dropped on the
+ * next write, so a record never has more entries than the limit.
+ */
+export class PurchaseLedger {
+  /** @param {{store: import('./store.js').PartitionedStore}} o */
+  constructor({ store }) {
+    this.store = store;
+  }
+
+  static key(sku, userId) {
+    return `limit:${sku}:${userId}`;
+  }
+
+  #write(sku, userId, change, cb) {
+    this.store.update(PurchaseLedger.key(sku, userId), (cur, now) => {
+      const units = cur?.value ?? {};
+      for (const [k, u] of Object.entries(units)) if (u.exp !== null && u.exp <= now) delete units[k];
+      return change(units, now);
+    }, cb);
+  }
+
+  /** Counts `qty` for `checkoutId` if the user stays within `limit`; `ttlMs` null: bought for good. */
+  #take(checkoutId, userId, { sku, qty, limit }, ttlMs, cb) {
+    this.#write(sku, userId, (units, now) => {
+      const others = Object.entries(units).reduce((t, [k, u]) => (k === checkoutId ? t : t + u.qty), 0);
+      if (others + qty > limit) return { result: false };
+      units[checkoutId] = { qty, exp: ttlMs === null || units[checkoutId]?.exp === null ? null : now + ttlMs };
+      return { set: units, result: true };
+    }, cb);
+  }
+
+  /** Holds units for a checkout that starts: `cb(err, ok)`, ok false when the limit is reached. */
+  hold(checkoutId, userId, line, ttlMs, cb) {
+    this.#take(checkoutId, userId, line, ttlMs, cb);
+  }
+
+  /** Turns the hold into a purchase. Like a late stock commit, an expired one is taken again if the limit allows it. */
+  commit(checkoutId, userId, line, cb) {
+    this.#take(checkoutId, userId, line, null, cb);
+  }
+
+  /** Gives the units back, held or bought (the checkout failed); `heldOnly`: a bought one stays. Idempotent. */
+  release(checkoutId, userId, { sku }, cb, heldOnly = false) {
+    this.#write(sku, userId, (units) => {
+      if (!units[checkoutId] || (heldOnly && units[checkoutId].exp === null)) return { result: false };
+      delete units[checkoutId];
+      return Object.keys(units).length ? { set: units, result: true } : { del: true, result: true };
+    }, cb);
   }
 }

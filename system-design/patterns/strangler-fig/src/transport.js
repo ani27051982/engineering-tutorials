@@ -80,6 +80,13 @@ export class LocalBackend {
   }
 }
 
+/**
+ * Headers that belong to one connection, not to the request: the client's
+ * must not travel on to the backend (this call has its own connection and
+ * sets its own length).
+ */
+const HOP_BY_HOP = ['host', 'connection', 'content-length', 'transfer-encoding', 'trailer', 'te', 'upgrade', 'keep-alive', 'proxy-connection', 'expect'];
+
 /** A backend over HTTP with a keep-alive connection pool. */
 export class HttpBackend {
   /**
@@ -109,9 +116,7 @@ export class HttpBackend {
     this.sent++;
     const payload = req.body === undefined ? null : Buffer.from(JSON.stringify(req.body));
     const headers = { ...(req.headers ?? {}) };
-    delete headers.host;
-    delete headers.connection;
-    delete headers['content-length'];
+    for (const h of HOP_BY_HOP) delete headers[h];
     if (payload) {
       headers['content-type'] = 'application/json';
       headers['content-length'] = String(payload.length);

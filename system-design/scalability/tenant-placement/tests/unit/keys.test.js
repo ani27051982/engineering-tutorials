@@ -66,4 +66,5 @@ it('secrets come from the environment, and are random otherwise', () => {
   assert.equal(a.hop, 'given');
   assert.equal(new Set([...Object.values(a), ...Object.values(b)]).size, 8);
   assert.ok(b.hop.length >= 43);
+  assert.ok(secrets({ LOGIN_KEY: '' }).login.length >= 43, 'an empty variable is not a key');
 });

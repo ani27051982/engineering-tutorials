@@ -249,6 +249,20 @@ describe('in-place updates', () => {
   });
 });
 
+describe('the row ids of an entry that is updated in place', () => {
+  it('follow the rows of a page and of a count', async () => {
+    const w = world({ strategy: new InPlace({ headroom: 1 }) });
+    const [list, count] = [shoes({ limit: 3 }), shoes({ kind: 'count', maxPrice: 3000 })];
+    await w.read(list);
+    await w.read(count);
+    w.table.insert({ id: 20, category: 'shoes', price: 1500 });
+    w.table.remove(1);
+    await w.settle();
+    assert.deepEqual(w.cache.entries.get(list.key).ids, [20, 2, 3]);
+    assert.deepEqual(w.cache.entries.get(count.key).ids.toSorted((a, b) => a - b), [2, 3, 20]);
+  });
+});
+
 /** Random products, queries and writes over a tiny domain, where ties and boundaries are common. */
 function randomShop(seed) {
   const rand = mulberry32(seed);

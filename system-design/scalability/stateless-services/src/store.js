@@ -15,6 +15,11 @@
  * The store is in-process and synchronous; the hop latency is recorded on
  * a per-request context (`view(ctx)`), not slept, so the virtual-clock
  * simulation stays exact and the HTTP service stays fast.
+ *
+ * Memory stays bounded however long it runs: every write also looks at two
+ * other keys of its shard and drops them if their TTL is over (Redis runs a
+ * similar cycle), the replication log is trimmed as the replica applies it,
+ * and the per-key counters forget the quiet keys (`MAX_TRACKED_KEYS`).
  * @module store
  *
  * Author: Animesh Kumar Dubey
@@ -51,6 +56,9 @@ export function newCtx() {
   return { hops: 0, storeMs: 0, objectHops: 0, objectMs: 0, primaryReads: 0, replicaReads: 0, staleFallbacks: 0, batchDepth: 0 };
 }
 
+/** Per-key counters kept for hotKeys(); past this the quieter half is dropped. */
+export const MAX_TRACKED_KEYS = 100_000;
+
 const clone = (e) => ({ value: e.value, version: e.version, expiresAt: e.expiresAt });
 
 /** The sharded, replicated key-value store. */
@@ -85,7 +93,7 @@ export class KVStore {
   }
 
   static #shard(id) {
-    return { id, data: new Map(), replica: new Map(), log: [], applied: 0, lsn: 0, appliedLsn: 0, visibleAt: 0, down: false, ops: 0 };
+    return { id, data: new Map(), replica: new Map(), log: [], applied: 0, lsn: 0, appliedLsn: 0, syncLsn: 0, visibleAt: 0, down: false, ops: 0, sweep: null };
   }
 
   /** @param {string} key @returns {string} shard id */
@@ -106,7 +114,7 @@ export class KVStore {
     const s = this.shards.get(this.router.nodeFor(key));
     this.stats.ops++;
     s.ops++;
-    if (this.trackKeys) this.keyOps.set(key, (this.keyOps.get(key) ?? 0) + 1);
+    if (this.trackKeys) this._count(key);
     if (s.down) {
       this.stats.failed++;
       if (ctx) {
@@ -120,6 +128,13 @@ export class KVStore {
       if (this.latency) ctx.storeMs += this.latency();
     }
     return s;
+  }
+
+  /** Counts an operation on a key. A hot key is by definition not in the quieter half. */
+  _count(key) {
+    this.keyOps.set(key, (this.keyOps.get(key) ?? 0) + 1);
+    if (this.keyOps.size <= MAX_TRACKED_KEYS) return;
+    this.keyOps = new Map([...this.keyOps].sort((a, b) => b[1] - a[1]).slice(0, MAX_TRACKED_KEYS / 2));
   }
 
   _live(e) {
@@ -137,12 +152,39 @@ export class KVStore {
     const entry = { value, version: ++s.lsn, expiresAt: ttlMs ? now + ttlMs : null };
     s.data.set(key, entry);
     s.log.push({ at: this._visible(s), key, entry });
+    this._housekeep(s);
     return entry;
   }
 
   _delete(s, key) {
     s.data.delete(key);
     s.log.push({ at: this._visible(s), key, entry: null, version: ++s.lsn });
+    this._housekeep(s);
+  }
+
+  /**
+   * After a write: lets the replica catch up (which trims the log) and
+   * checks the next two keys for a TTL that is over. A write adds at most
+   * one key, so the expired ones cannot pile up.
+   */
+  _housekeep(s) {
+    this._catchUp(s);
+    for (let i = 0; i < 2; i++) {
+      s.sweep ??= s.data.entries();
+      const { value, done } = s.sweep.next();
+      if (done) {
+        s.sweep = null;
+        return;
+      }
+      const [key, entry] = value;
+      if (!this._live(entry)) this._expire(s, key);
+    }
+  }
+
+  /** Frees a key whose TTL is over, on the replica too: the sweep only walks the primary. */
+  _expire(s, key) {
+    s.data.delete(key);
+    if (!this._live(s.replica.get(key))) s.replica.delete(key);
   }
 
   _catchUp(s) {
@@ -150,7 +192,8 @@ export class KVStore {
     while (s.applied < s.log.length && s.log[s.applied].at <= until) {
       const { key, entry, version } = s.log[s.applied++];
       if (entry) {
-        s.replica.set(key, clone(entry));
+        if (this._live(entry)) s.replica.set(key, clone(entry));
+        else s.replica.delete(key); // expired on the way
         s.appliedLsn = entry.version;
       } else {
         s.replica.delete(key);
@@ -168,7 +211,9 @@ export class KVStore {
     const s = this._hop(ctx, key);
     if (replica) {
       this._catchUp(s);
-      if (s.appliedLsn >= minVersion) {
+      // After a resize the replica of a shard that received keys must first
+      // have the whole copy (syncLsn), whatever version the client sends.
+      if (s.appliedLsn >= Math.max(minVersion, s.syncLsn)) {
         if (ctx) ctx.replicaReads++;
         const e = this._live(s.replica.get(key));
         return e ? { value: e.value, version: e.version, from: 'replica', replicaLsn: s.appliedLsn } : null;
@@ -179,7 +224,7 @@ export class KVStore {
     }
     if (ctx) ctx.primaryReads++;
     const e = this._live(s.data.get(key));
-    if (!e && s.data.has(key)) s.data.delete(key);
+    if (!e) this._expire(s, key);
     return e ? { value: e.value, version: e.version, from: 'primary' } : null;
   }
 
@@ -194,10 +239,15 @@ export class KVStore {
     return true;
   }
 
+  /** Atomic read-change-write. When `fn` returns undefined the key is deleted. */
   _update(ctx, key, fn, { ttlMs = 0 } = {}) {
     const s = this._hop(ctx, key);
     const cur = this._live(s.data.get(key));
     const next = fn(cur ? cur.value : undefined);
+    if (next === undefined) {
+      if (cur) this._delete(s, key);
+      return s.lsn;
+    }
     return this._write(s, key, next, ttlMs || (cur?.expiresAt ? cur.expiresAt - this.clock.now() : 0)).version;
   }
 
@@ -280,6 +330,7 @@ export class KVStore {
     const lostKeys = [...new Set(lost.map((l) => l.key))];
     s.data = new Map([...s.replica].map(([k, e]) => [k, clone(e)]));
     s.log = [];
+    s.sweep = null;
     s.applied = 0;
     s.lsn = Math.max(s.lsn, s.appliedLsn) + 1; // versions keep growing
     s.appliedLsn = s.lsn;
@@ -290,28 +341,37 @@ export class KVStore {
   }
 
   /**
-   * Adds a shard and copies every key whose owner changed (a rebalance:
-   * without the copy those sessions and carts would look lost).
+   * Adds a shard: copies every key whose owner changes, and only then
+   * switches the router (without the copy those sessions and carts would
+   * look lost). Nothing else runs in between here; in a live store the
+   * writes that arrive during the copy must go to both owners, or wait.
+   *
+   * A cart version is a position in the log of one shard, and a client
+   * keeps sending the one it got from the old owner. So a shard that
+   * receives keys continues above every position handed out so far, and its
+   * replica is not read before it holds the whole copy.
    * @param {string} id
    * @param {{copy?: boolean}} [o]
    * @returns {{moved: number, total: number, movedPct: number}}
    */
   addShard(id, { copy = true } = {}) {
     const owners = new Map();
-    for (const s of this.shards.values()) for (const k of s.data.keys()) owners.set(k, s.id);
+    for (const s of this.shards.values()) for (const [k, e] of s.data) if (this._live(e)) owners.set(k, [s, e]);
+    const highest = Math.max(...[...this.shards.values()].map((s) => s.lsn));
     this.shards.set(id, KVStore.#shard(id));
-    this.router.add(id);
-    let moved = 0;
-    for (const [k, from] of owners) {
-      const to = this.router.nodeFor(k);
-      if (to === from) continue;
-      moved++;
-      const src = this.shards.get(from);
-      const e = src.data.get(k);
-      src.data.delete(k);
-      if (copy) this._write(this.shards.get(to), k, e.value, e.expiresAt === null ? 0 : Math.max(1, e.expiresAt - this.clock.now()));
+    const nodes = [...this.router.nodes, id];
+    const next = this.routerKind === 'modulo' ? new ModuloRouter(nodes) : new HashRing(nodes, this.router.vnodes);
+    const moves = [...owners].map(([k, [from, e]]) => [k, from, this.shards.get(next.nodeFor(k)), e]).filter(([, from, to]) => from !== to);
+    if (copy) {
+      for (const [k, , to, e] of moves) {
+        to.lsn = Math.max(to.lsn, highest);
+        this._write(to, k, e.value, e.expiresAt === null ? 0 : Math.max(1, e.expiresAt - this.clock.now()));
+        to.syncLsn = to.lsn;
+      }
     }
-    return { moved, total: owners.size, movedPct: owners.size ? Math.round((1000 * moved) / owners.size) / 10 : 0 };
+    this.router = next;
+    for (const [k, from] of moves) this._delete(from, k);
+    return { moved: moves.length, total: owners.size, movedPct: owners.size ? Math.round((1000 * moves.length) / owners.size) / 10 : 0 };
   }
 
   /** Live keys per shard. */
@@ -379,6 +439,8 @@ export class StoreView {
 
   /**
    * Runs several commands as one round trip (a pipeline or a Lua script).
+   * The shop does not use it yet: it shows how the session read and the
+   * cart read could share one hop.
    * @template T @param {() => T} fn @returns {T}
    */
   batch(fn) {

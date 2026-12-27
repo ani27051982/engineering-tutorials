@@ -323,7 +323,8 @@ export function consistency() {
   return {
     setup: 'login, add an item, refresh the cart 2 ms later through the round-robin balancer (another instance); 1,000 users per row',
     rows,
-    failover: { replicaLagMs: 100, writesPerSec: 1000, lostWrites, itemsAcked: 1000, itemsAfterFailover: items, itemsLost: 1000 - items },
+    // Each add writes twice: the cart and the shopper's rate-limit window.
+    failover: { replicaLagMs: 100, cartAddsPerSec: 1000, storeWritesPerSec: 2000, lostWrites, itemsAcked: 1000, itemsAfterFailover: items, itemsLost: 1000 - items },
   };
 }
 

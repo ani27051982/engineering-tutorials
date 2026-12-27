@@ -31,10 +31,11 @@ export class Router {
    * @param {object} o.timers
    * @param {number} [o.holdEveryMs] how often a customer that is being switched is tried again
    * @param {number} [o.mapWaitMs] how long a request may wait for a newer map, when it needs one
+   * @param {number} [o.fairTryMs] a call that had less time than this and got no answer does not count against the server
    * @param {object} [o.breaker] options of Breaker
    */
-  constructor({ fetchMap, net, key, timers, holdEveryMs = 10, mapWaitMs = 200, breaker = {} }) {
-    Object.assign(this, { fetchMap, net, key, timers, holdEveryMs, mapWaitMs, breakerOptions: breaker });
+  constructor({ fetchMap, net, key, timers, holdEveryMs = 10, mapWaitMs = 200, fairTryMs = 200, breaker = {} }) {
+    Object.assign(this, { fetchMap, net, key, timers, holdEveryMs, mapWaitMs, fairTryMs, breakerOptions: breaker });
     this.map = null;
     this.breakers = new Map();
     this.fetching = null;
@@ -47,7 +48,7 @@ export class Router {
       this.stats.fetches++;
       try {
         const next = await this.fetchMap();
-        const why = whyNot(next, this.map);
+        const why = this.#check(next);
         if (why === null) this.map = next;
         else if (why !== 'not newer') this.stats.mapsRefused++;
       } catch {
@@ -56,6 +57,15 @@ export class Router {
       this.fetching = null;
     })();
     return this.fetching;
+  }
+
+  /** A map can be broken in ways that the check has not thought of. That is a bad map too, and somebody has to hear of it. */
+  #check(next) {
+    try {
+      return whyNot(next, this.map);
+    } catch {
+      return 'not a map';
+    }
   }
 
   /**
@@ -143,7 +153,7 @@ export class Router {
       const { server, epoch } = used.units[unit];
       const now = this.timers.now();
       const left = r.deadline - now;
-      if (left <= 0) throw new Refused(504, 'timeout', 'no answer in time, and nothing was done');
+      if (left <= 0) throw Object.assign(new Refused(504, 'timeout', 'no answer in time, and nothing was done'), { server });
       const breaker = this.#breaker(server);
       if (!breaker.allows(now)) throw down(server);
       const call = signCall(this.key, {
@@ -155,7 +165,9 @@ export class Router {
         answer = await this.net.call(server, call, left);
         breaker.answered();
       } catch (err) {
-        breaker.silent(this.timers.now());
+        // A request that was held may have a millisecond left for its last try. That it gets no answer says nothing
+        // about the server, and five of them must not take it away from the neighbours who live there.
+        if (!err.timedOut || left >= this.fairTryMs) breaker.silent(this.timers.now());
         if (err.nothingDone) {
           // Not reached: down, or closed because its last customer has moved away. A newer map knows which.
           if (refreshes++ < 2) await this.#newerMap(used);
@@ -168,7 +180,7 @@ export class Router {
           continue;
         }
         const status = err.timedOut ? 504 : 502;
-        throw Object.assign(new Refused(status, 'no_answer', op.write ? 'we do not know whether this was done: send it again with the same Idempotency-Key' : 'no answer'), { nothingDone: !op.write });
+        throw Object.assign(new Refused(status, 'no_answer', op.write ? 'we do not know whether this was done: send it again with the same Idempotency-Key' : 'no answer'), { nothingDone: !op.write, server });
       }
       const code = answer.nothingDone ? answer.body.error : null;
       if ((code === 'moved' || code === 'not_here') && refreshes < 2) {

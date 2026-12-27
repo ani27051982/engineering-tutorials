@@ -104,6 +104,11 @@ describe('inventory', () => {
     clock.run(clock.now() + 2000);
     const c = settle(clock, (cb) => i.commit('r2', r2.holds, cb));
     assert.deepEqual([c.ok, c.late], [true, 1]);
+
+    i.stock('sku-b', 'w-east', 1);
+    const given = settle(clock, (cb) => i.reserve('r3', [{ wh: 'w-east', lines: [{ sku: 'sku-b', qty: 1 }] }], cb));
+    settle(clock, (cb) => i.release('r3', given.holds, cb));
+    assert.equal(settle(clock, (cb) => i.commit('r3', given.holds, cb)).ok, false, 'a hold that was given back cannot be committed any more');
   });
 
   it('plans one shipment from the nearest warehouse that has everything, else splits', () => {
@@ -136,6 +141,14 @@ describe('cart', () => {
     const r = s((cb) => shop.carts.merge('g', 'u', cb));
     assert.deepEqual(r.conflicts.map((c) => [c.sku, c.result]), [['sku-socks', 10], ['sku-flash', 1]]);
     assert.equal(s((cb) => shop.carts.get({ guestId: 'g' }, cb)).lines.length, 0);
+  });
+
+  it('add and set take 1 to 10 of a product, never more', () => {
+    const { shop, s } = mk();
+    for (const qty of [0, 11, 1.5, '2']) assert.equal(s((cb) => shop.carts.add({ userId: 'u' }, 'sku-mug', qty, cb)).error, 'BAD_QTY', String(qty));
+    s((cb) => shop.carts.add({ userId: 'u' }, 'sku-mug', 10, cb));
+    assert.equal(s((cb) => shop.carts.setQty({ userId: 'u' }, 'sku-mug', 11, cb)).error, 'BAD_QTY');
+    assert.equal(s((cb) => shop.carts.get({ userId: 'u' }, cb)).lines[0].qty, 10);
   });
 
   it('shows the shown price next to the current one', () => {
@@ -179,6 +192,10 @@ describe('promotions and tax', () => {
       const c = { lines, shippingCents: 599 };
       assert.ok(bestCombination(codes, c).totalDiscountCents >= greedyCombination(codes, c).totalDiscountCents);
     }
+  });
+
+  it('a name every object has ("constructor") is not a promotion code', () => {
+    assert.deepEqual(candidates(['constructor', '__proto__', 'SAVE10']), ['SAVE10', 'SOCKS-BOGO']);
   });
 
   it('largest-remainder allocation always adds up to the total', () => {
@@ -229,6 +246,34 @@ describe('payments', () => {
     settle(clock, (cb) => g.capture(auth, 'cap:s1', 600, cb));
     settle(clock, (cb) => g.capture(auth, 'cap:s2', 400, cb));
     assert.equal(g.openHolds().count, 0);
+  });
+
+  it('an authorization lapses after its TTL; capturing it then is refused and logged with the order id', () => {
+    const { shop, s, t, later } = mk();
+    const lines = [];
+    shop.fulfilment.log = { info: () => {}, error: (msg, f) => lines.push([msg, f.orderId, f.reason]) };
+    s((cb) => shop.carts.add({ userId: 'u' }, 'sku-mug', 1, cb));
+    const st = t((cb) => shop.checkout.start({ userId: 'u', idempotencyKey: 'key-00001', address: { region: 'NY', zip: '10001' } }, cb));
+    t((cb) => shop.checkout.pay({ checkoutId: st.checkoutId, userId: 'u' }, cb));
+    later(8 * 24 * 3600_000);
+    assert.equal(shop.providers.reduce((n, p) => n + p.expireAuths(), 0), 1);
+    assert.equal(shop.payments.openHolds().count, 0);
+    shop.fulfilment.shipAll();
+    later(1000);
+    assert.deepEqual(lines, [['capture refused', st.orderId, 'expired']]);
+    assert.deepEqual([shop.fulfilment.stats.captured, shop.fulfilment.stats.captureRefused], [0, 1]);
+  });
+
+  it('a capture whose first answer was lost is counted once', () => {
+    const { shop, s, t, later } = mk({ shipDelayMs: 1000 });
+    s((cb) => shop.carts.add({ userId: 'u' }, 'sku-mug', 1, cb));
+    const st = t((cb) => shop.checkout.start({ userId: 'u', idempotencyKey: 'key-00001', address: { region: 'NY', zip: '10001' } }, cb));
+    t((cb) => shop.checkout.pay({ checkoutId: st.checkoutId, userId: 'u' }, cb));
+    let captures = 0;
+    shop.providers[0].faults = (now, op) => ({ mode: op === 'capture' && captures++ === 0 ? 'lost-response' : 'ok' });
+    later(10_000);
+    assert.equal(captures, 2);
+    assert.deepEqual([shop.fulfilment.stats.captured, shop.fulfilment.stats.capturedCents], [1, st.totalCents]);
   });
 
   it('after a timeout the gateway asks for the status instead of authorizing again', () => {

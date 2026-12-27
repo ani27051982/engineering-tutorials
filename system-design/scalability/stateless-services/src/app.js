@@ -15,10 +15,13 @@
  * | fanout      | `local`: only this process's sockets   | `pubsub`: publish, every instance delivers to its own   |
  * | cache       | `local`: price cache, never told       | `invalidate`: local cache + pub/sub invalidation        |
  * | config      | `baked`: read once at start            | `external`: read from the store, cached 5 s             |
- * | denyList    | (tokens only) `none`                   | `store` (lookup per request) or `pushed` (pub/sub)      |
+ * | denyList    | (tokens only) `none`                   | `store` (lookup per request) or `pushed` (pub/sub,      |
+ * |             |                                        | plus one read of the list when an instance starts)      |
  *
- * `handle(req)` is synchronous and returns the response plus `waitMs`
- * (the payment call of a checkout) and the per-request hop context, so the
+ * `handle(req)` is synchronous and returns the response plus the
+ * per-request hop context. A checkout has to wait for the payment call: it
+ * returns `waitMs` and `complete()`, which the caller runs after the wait
+ * if the instance is still alive, and answers with what that returns. The
  * HTTP server and the virtual-clock simulation run exactly this code.
  * @module app
  *
@@ -27,7 +30,7 @@
 
 import { hash32 } from './hash.js';
 import { newCtx, StoreUnavailable } from './store.js';
-import { SKEW_SEC, signToken, verifyToken } from './tokens.js';
+import { sessionClaims, SKEW_SEC, signToken, verifyToken } from './tokens.js';
 
 /** The stateful starting point. */
 export const STATEFUL = Object.freeze({
@@ -49,6 +52,7 @@ export const PRESETS = Object.freeze({ stateful: STATEFUL, stateless: STATELESS,
 /** Defaults of the shared configuration (the `config:shop` key). */
 export const DEFAULT_CONFIG = Object.freeze({ version: 1, rateLimit: 20, windowMs: 10_000, cacheTtlMs: 60_000 });
 
+const LEASE = 'lease:reminders';
 const USER = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const SKU = /^sku-[0-9a-z]{1,16}$/;
 const FILE_ID = /^[A-Za-z0-9_-]{8,32}$/;
@@ -65,34 +69,39 @@ export function writeConfig(store, cfg) {
   return store.view(newCtx()).set('config:shop', { ...DEFAULT_CONFIG, ...cfg });
 }
 
-/** Records reminder-job runs; with fencing it refuses a stale leader. */
+/**
+ * Records reminder-job runs. With fencing it refuses a stale leader (a
+ * token lower than one it has seen) and a tick it already has: a token
+ * alone does not stop an old leader that wakes up before the new one has
+ * reached the sink.
+ */
 export class ReminderSink {
-  /** @param {{fencing?: boolean}} [o] */
-  constructor({ fencing = true } = {}) {
+  /** @param {{fencing?: boolean, keepTicks?: number}} [o] keepTicks: ticks remembered (a day of minutes) */
+  constructor({ fencing = true, keepTicks = 1440 } = {}) {
     this.fencing = fencing;
+    this.keepTicks = keepTicks;
     this.lastToken = 0;
     this.runs = new Map(); // tick -> [instance ids]
+    this.total = 0;
     this.rejected = 0;
   }
 
   /** @returns {boolean} whether the run was accepted */
   run(instance, tick, token) {
     if (this.fencing && token !== null && token !== undefined) {
-      if (token < this.lastToken) {
+      if (token < this.lastToken || this.runs.has(tick)) {
         this.rejected++;
         return false;
       }
       this.lastToken = token;
     }
-    if (!this.runs.has(tick)) this.runs.set(tick, []);
+    if (!this.runs.has(tick)) {
+      this.runs.set(tick, []);
+      if (this.runs.size > this.keepTicks) this.runs.delete(this.runs.keys().next().value);
+    }
     this.runs.get(tick).push(instance);
+    this.total++;
     return true;
-  }
-
-  get total() {
-    let n = 0;
-    for (const r of this.runs.values()) n += r.length;
-    return n;
   }
 }
 
@@ -126,17 +135,32 @@ export function slidingWindow(s, now, limit, windowMs) {
  * @param {import('./tokens.js').Keyring} o.keyring
  * @param {() => string} o.newId random ids (sessions, token ids, files)
  * @param {ReminderSink} [o.sink]
+ * @param {(order: {id: string, user: string, items: string[]}) => void} [o.onOrder] gets every paid
+ *   order (know it by its id: after a failover of the store the same one can come again)
  * @param {number} [o.sessionTtlMs] store sessions and token lifetime
  * @param {number} [o.cartTtlMs]
  * @param {number} [o.paymentMs] what a checkout waits for the payment call
  * @param {number} [o.leaseMs] leader lease
  * @param {number} [o.configTtlMs] how long an instance caches `config:shop`
  */
-export function createShared({ clock, store, objects, keyring, newId, sink = new ReminderSink(), sessionTtlMs = 15 * 60_000, cartTtlMs = 7 * 24 * 3_600_000, paymentMs = 0, leaseMs = 90_000, configTtlMs = 5_000 }) {
-  return { clock, store, objects, keyring, newId, sink, sessionTtlMs, cartTtlMs, paymentMs, leaseMs, configTtlMs };
+export function createShared({ clock, store, objects, keyring, newId, sink = new ReminderSink(), onOrder = () => {}, sessionTtlMs = 15 * 60_000, cartTtlMs = 7 * 24 * 3_600_000, paymentMs = 0, leaseMs = 90_000, configTtlMs = 5_000 }) {
+  return { clock, store, objects, keyring, newId, sink, onOrder, sessionTtlMs, cartTtlMs, paymentMs, leaseMs, configTtlMs };
 }
 
 const res = (status, body, extra = {}) => ({ status, body, ...extra });
+
+/** Token ids an instance or the store must still refuse (`deny:list`). */
+const DENY_LIST = 'deny:list';
+/** Prices an instance caches at most; expired entries go once a minute. */
+const MAX_CACHED_PRICES = 10_000;
+const SWEEP_MS = 60_000;
+
+/**
+ * What the shopper sees: the items of a checkout that is waiting for its
+ * payment are still in the cart until the payment has come back.
+ * @param {{items: string[], order: {id: string, items: string[]}|null}|undefined} cart
+ */
+export const cartItems = (cart) => (cart ? [...new Set([...(cart.order?.items ?? []), ...cart.items])] : []);
 
 /** One process of the shop. */
 export class ShopInstance {
@@ -157,9 +181,10 @@ export class ShopInstance {
     this.cfgReadAt = -Infinity;
     this.unsubs = [];
     this.up = false;
-    this.leaseToken = null;
+    this.leads = false;
+    this.sweptAt = shared.clock.now();
     this.counts = {
-      requests: 0, unauthorized: 0, rateLimited: 0, storeErrors: 0, notFound: 0,
+      requests: 0, unauthorized: 0, rateLimited: 0, storeErrors: 0, notFound: 0, publishFailed: 0,
       sessions: { hit: 0, miss: 0, revoked: 0, invalid: 0 }, delivered: 0, cronRuns: 0, staleConfig: 0, rateLimitFailOpen: 0,
     };
     this.connSeq = 0;
@@ -177,9 +202,42 @@ export class ShopInstance {
     if (this.o.fanout === 'pubsub') this.unsubs.push(store.subscribe('cart-events', (m) => this.#deliver(m)));
     if (this.o.cache === 'invalidate') this.unsubs.push(store.subscribe('invalidate', (sku) => this.local.cache.delete(sku)));
     if (this.o.sessions === 'token' && this.o.denyList === 'pushed') {
-      this.unsubs.push(store.subscribe('deny', ({ jti, exp }) => this.local.denied.set(jti, exp)));
+      this.unsubs.push(store.subscribe('deny', (e) => this.#deny(e)));
+      // Pub/sub only reaches instances that are running. This one reads the
+      // logouts it missed, after it subscribed: a logout writes the list
+      // before it publishes, so each one is in the list or still to come.
+      for (const e of store.view(newCtx()).get(DENY_LIST)?.value ?? []) this.#deny(e);
     }
     return this;
+  }
+
+  #deny({ jti, exp }) {
+    this.local.denied.set(jti, exp);
+    this.#sweep();
+  }
+
+  /** Forgets denied tokens that have expired and prices past their TTL. */
+  #sweep() {
+    const now = this.shared.clock.now();
+    if (now - this.sweptAt < SWEEP_MS) return;
+    this.sweptAt = now;
+    for (const [jti, exp] of this.local.denied) if ((exp + this.denySkewSec) * 1000 <= now) this.local.denied.delete(jti);
+    for (const [sku, p] of this.local.cache) if (now - p.at >= this.cfg.cacheTtlMs) this.local.cache.delete(sku);
+  }
+
+  /**
+   * Hands the cron lease back on a graceful stop, so another instance runs
+   * the next tick. A killed instance cannot do this: then its lease has to
+   * run out first, and a tick can be missed.
+   */
+  releaseLease() {
+    if (!this.leads) return;
+    this.leads = false;
+    try {
+      this.shared.store.view(newCtx()).update(LEASE, (l) => (l?.holder === this.id ? { ...l, until: 0 } : l));
+    } catch (err) {
+      if (!(err instanceof StoreUnavailable)) throw err; // it runs out by itself
+    }
   }
 
   /**
@@ -284,18 +342,33 @@ export class ShopInstance {
     return `cart:${user}`;
   }
 
-  #readCart(db, user, req, { primary = false } = {}) {
+  #readCart(db, user, req) {
     if (this.o.cart === 'memory') return { items: [...(this.local.carts.get(user) ?? [])], from: 'memory' };
-    const mode = primary ? 'primary' : this.o.cartReads;
+    const mode = this.o.cartReads;
     const opts = mode === 'replica' ? { replica: true } : mode === 'replica-ryw' ? { replica: true, minVersion: Number(req.cartVersion) || 0 } : {};
+    const fromReplica = db.ctx.replicaReads;
     const r = db.get(this.#cartKey(user), opts);
-    return { items: r ? [...r.value] : [], from: r ? r.from : (opts.replica ? 'replica' : 'primary') };
+    return { items: cartItems(r?.value), from: db.ctx.replicaReads > fromReplica ? 'replica' : 'primary' };
   }
 
   #notify(db, user, event) {
     const m = { user, ...event };
-    if (this.o.fanout === 'pubsub') db.publish('cart-events', m);
+    if (this.o.fanout === 'pubsub') this.#publish(db, 'cart-events', m);
     else this.#deliver(m);
+  }
+
+  /**
+   * Publishes after a write that has already succeeded. If the shard that
+   * owns the channel is down, the event is lost (and counted), but the
+   * write must not be reported as failed.
+   */
+  #publish(db, channel, m) {
+    try {
+      db.publish(channel, m);
+    } catch (err) {
+      if (!(err instanceof StoreUnavailable)) throw err;
+      this.counts.publishFailed++;
+    }
   }
 
   #deliver(m) {
@@ -311,6 +384,8 @@ export class ShopInstance {
     if (hit && now - hit.at < cfg.cacheTtlMs) return { price: hit.price, cached: true };
     const row = db.get(`product:${sku}`);
     const price = row ? row.value.price : basePrice(sku);
+    this.#sweep();
+    if (this.local.cache.size >= MAX_CACHED_PRICES) this.local.cache.delete(this.local.cache.keys().next().value);
     this.local.cache.set(sku, { price, at: now });
     return { price, cached: false };
   }
@@ -335,17 +410,20 @@ export class ShopInstance {
     const db = this.shared.store.view(ctx);
     if (this.o.jobs === 'every') return { run: true, token: null };
     if (this.o.jobs === 'once') return { run: db.setNX(`job:reminders:${tick}`, this.id, { ttlMs: 24 * 3_600_000 }), token: null };
-    const key = 'lease:reminders';
-    if (db.setNX(key, this.id, { ttlMs: this.shared.leaseMs })) {
-      this.leaseToken = db.incr(`${key}:token`);
-      return { run: true, token: this.leaseToken };
-    }
-    const holder = db.get(key);
-    if (holder?.value === this.id) {
-      db.set(key, this.id, { ttlMs: this.shared.leaseMs }); // renew
-      return { run: true, token: this.leaseToken };
-    }
-    return { run: false, token: null };
+    // Take, renew or respect the lease in one atomic step on one key (a Lua
+    // script in Redis): the holder and its token can never disagree.
+    const now = this.shared.clock.now();
+    let lease = null;
+    db.update(LEASE, (cur) => {
+      if (cur && cur.until > now && cur.holder !== this.id) lease = cur;
+      else {
+        const renew = cur?.holder === this.id && cur.until > now;
+        lease = { holder: this.id, token: (cur?.token ?? 0) + (renew ? 0 : 1), until: now + this.shared.leaseMs };
+      }
+      return lease;
+    });
+    this.leads = lease.holder === this.id;
+    return this.leads ? { run: true, token: lease.token } : { run: false, token: null };
   }
 
   /** Phase 2: run it (the sink checks the fencing token). */
@@ -356,30 +434,41 @@ export class ShopInstance {
     return ok;
   }
 
-  /** Both phases at once (the normal case). */
+  /** Both phases at once (the normal case). With the store down nobody leads, so nobody runs. */
   cronTick(tick) {
-    return this.cronRun(tick, this.cronCheck(tick));
+    try {
+      return this.cronRun(tick, this.cronCheck(tick));
+    } catch (err) {
+      if (!(err instanceof StoreUnavailable)) throw err;
+      return false;
+    }
   }
 
   // ---- requests -------------------------------------------------------------
   /**
    * @param {{method: string, path: string, session?: string|null, ip?: string, body?: object, cartVersion?: number, admin?: boolean}} req
-   * @returns {{status: number, body: object, session?: string, cartVersion?: number, waitMs: number, ctx: object, instance: string}}
+   * @returns {{status: number, body: object, session?: string, cartVersion?: number, waitMs: number, complete?: () => object, ctx: object, instance: string}}
+   *   with `complete`, the answer to send is what it returns after `waitMs`
    */
   handle(req) {
     const ctx = newCtx();
+    const out = this.#answer(ctx, () => this.#route(req, this.shared.store.view(ctx), ctx));
+    this.counts.requests++;
+    if (out.status === 401) this.counts.unauthorized++;
+    if (out.status === 429) this.counts.rateLimited++;
+    if (out.status === 404) this.counts.notFound++;
+    return out;
+  }
+
+  #answer(ctx, fn) {
     let out;
     try {
-      out = this.#route(req, this.shared.store.view(ctx), ctx);
+      out = fn();
     } catch (err) {
       if (!(err instanceof StoreUnavailable)) throw err;
       this.counts.storeErrors++;
       out = res(503, { error: 'session store unavailable' });
     }
-    this.counts.requests++;
-    if (out.status === 401) this.counts.unauthorized++;
-    if (out.status === 429) this.counts.rateLimited++;
-    if (out.status === 404) this.counts.notFound++;
     return { waitMs: 0, ...out, ctx, instance: this.id };
   }
 
@@ -399,8 +488,8 @@ export class ShopInstance {
       if (!req.admin) return res(403, { error: 'admin only' });
       if (!SKU.test(sku) || !Number.isInteger(body.price) || body.price < 1) return res(400, { error: 'sku and an integer price' });
       db.set(`product:${sku}`, { price: body.price });
-      if (this.o.cache === 'invalidate') db.publish('invalidate', sku);
-      else this.local.cache.delete(sku);
+      this.local.cache.delete(sku);
+      if (this.o.cache === 'invalidate') this.#publish(db, 'invalidate', sku);
       return res(200, { sku, price: body.price });
     }
     if (method === 'POST' && path === '/login') {
@@ -428,22 +517,17 @@ export class ShopInstance {
         count = set.size;
       } else {
         version = db.update(this.#cartKey(who.user), (cur) => {
-          const items = cur ? [...cur] : [];
+          const items = [...(cur?.items ?? [])];
           if (!items.includes(body.sku)) items.push(body.sku);
-          count = items.length;
-          return items;
+          const next = { items, order: cur?.order ?? null };
+          count = cartItems(next).length;
+          return next;
         }, { ttlMs: this.shared.cartTtlMs });
       }
       this.#notify(db, who.user, { type: 'cart', sku: body.sku, items: count });
       return res(200, { items: count, cartVersion: version }, { cartVersion: version });
     }
-    if (method === 'POST' && path === '/checkout') {
-      const c = this.#readCart(db, who.user, req, { primary: true });
-      if (c.items.length === 0) return res(409, { error: 'cart is empty' });
-      if (this.o.cart === 'memory') this.local.carts.delete(who.user);
-      else db.del(this.#cartKey(who.user));
-      return res(200, { ordered: c.items }, { waitMs: this.shared.paymentMs });
-    }
+    if (method === 'POST' && path === '/checkout') return this.#checkout(db, ctx, who.user);
     if (method === 'POST' && path === '/uploads') {
       const name = typeof body.name === 'string' ? body.name.slice(0, 100) : 'file';
       const content = typeof body.content === 'string' ? body.content : '';
@@ -464,6 +548,49 @@ export class ShopInstance {
     return res(404, { error: 'no such route' });
   }
 
+  /**
+   * Checkout in two halves around the payment call. The first one turns the
+   * items of the cart into an order with an id, in one atomic step, and
+   * keeps it under the cart's key. The second one, after the payment, takes
+   * it away. If the instance dies in between nothing is lost: the shopper
+   * still sees the items, and the next checkout finds the unpaid order and
+   * finishes that one. It has the same id, and the id is what a payment
+   * provider takes as the idempotency key, so a retry cannot charge twice.
+   */
+  #checkout(db, ctx, user) {
+    const { newId, onOrder, paymentMs, cartTtlMs } = this.shared;
+    const key = this.#cartKey(user);
+    let order = null;
+    if (this.o.cart === 'memory') {
+      const items = this.local.carts.get(user);
+      if (items) order = { id: newId(), items: [...items] };
+      this.local.carts.delete(user);
+    } else {
+      db.update(key, (cur) => {
+        if (!cur) return undefined;
+        order = cur.order ?? { id: newId(), items: cur.items };
+        return cur.order ? cur : { items: [], order };
+      }, { ttlMs: cartTtlMs });
+    }
+    if (!order) return res(409, { error: 'cart is empty' });
+
+    const complete = () => {
+      let version = 0;
+      let first = this.o.cart === 'memory';
+      if (!first) {
+        version = db.update(key, (cur) => {
+          first = cur?.order?.id === order.id; // else another try of this checkout has finished it
+          if (!first) return cur;
+          return cur.items.length > 0 ? { items: cur.items, order: null } : undefined;
+        });
+      }
+      if (first) onOrder({ id: order.id, user, items: order.items });
+      return res(200, { ordered: order.items, order: order.id }, { cartVersion: version });
+    };
+    if (paymentMs <= 0) return complete();
+    return res(200, { ordered: order.items, order: order.id }, { waitMs: paymentMs, complete: () => this.#answer(ctx, complete) });
+  }
+
   #login(db, user) {
     const { clock, newId, sessionTtlMs, keyring } = this.shared;
     const now = clock.now();
@@ -477,8 +604,8 @@ export class ShopInstance {
       db.set(`sess:${sid}`, { user, at: now }, { ttlMs: sessionTtlMs });
       return res(200, { user, instance: this.id }, { session: sid });
     }
-    const iat = Math.floor(now / 1000);
-    const token = signToken({ sub: user, jti: newId(), iat, exp: iat + Math.floor(sessionTtlMs / 1000) }, keyring);
+    const claims = sessionClaims({ user, jti: newId(), iatSec: Math.floor(now / 1000), lifetimeSec: Math.floor(sessionTtlMs / 1000) });
+    const token = signToken(claims, keyring);
     return res(200, { user, instance: this.id }, { session: token });
   }
 
@@ -492,8 +619,14 @@ export class ShopInstance {
       const ttlMs = Math.max(1, (who.exp + this.denySkewSec) * 1000 - now);
       if (this.o.denyList === 'store') db.set(`deny:${who.jti}`, 1, { ttlMs });
       else {
-        this.local.denied.set(who.jti, who.exp);
-        db.publish('deny', { jti: who.jti, exp: who.exp });
+        // The list is for the instances that start later, the message for
+        // the ones that run now. If either fails the answer is a 503: the
+        // token still works somewhere, so the client must try again.
+        const entry = { jti: who.jti, exp: who.exp };
+        db.update(DENY_LIST, (cur) => [...(cur ?? []).filter((e) => e.jti !== who.jti && (e.exp + this.denySkewSec) * 1000 > now), entry],
+          { ttlMs: this.shared.sessionTtlMs + this.denySkewSec * 1000 });
+        db.publish('deny', entry);
+        this.#deny(entry);
       }
     }
     return res(200, { loggedOut: true, revoked: this.o.sessions !== 'token' || this.o.denyList !== 'none' });

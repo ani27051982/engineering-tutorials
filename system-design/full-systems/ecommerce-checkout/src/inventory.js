@@ -41,13 +41,13 @@
 
 import { REGIONS, WAREHOUSES } from './catalog.js';
 import { hash32 } from './hash.js';
-import { parallel } from './store.js';
+import { parallel, untilDone } from './store.js';
 
 export class Inventory {
   /**
    * @param {object} o
    * @param {import('./store.js').PartitionedStore} o.store
-   * @param {{now(): number}} o.clock
+   * @param {{now(): number, after(ms: number, fn: Function): any}} o.clock
    * @param {number} [o.ttlMs] reservation TTL (Infinity: holds never expire, the leak)
    * @param {'holds'|'naive'} [o.mode]
    * @param {boolean} [o.probe] look in the other buckets when the first is empty
@@ -218,8 +218,10 @@ export class Inventory {
   }
 
   /**
-   * Hard commit on payment. A hold that expired is taken again if the
-   * units are still there; otherwise `{ok: false}` (the caller voids).
+   * Hard commit on payment, all or nothing. A hold that expired is taken
+   * again if the units are still there; otherwise `{ok: false}` (the
+   * caller voids). A hold that was given back is not: its checkout failed,
+   * and only an orchestrator that slept through that would still commit.
    * In naive mode this is the unchecked decrement.
    */
   commit(resKey, holds, cb) {
@@ -234,7 +236,7 @@ export class Inventory {
         v.done[resKey] = 'committed';
         return { set: v, result: 'ok' };
       }
-      if (v.available >= h.qty) {
+      if (v.done[resKey] !== 'released' && v.available >= h.qty) {
         v.available -= h.qty;
         v.committed += h.qty;
         v.done[resKey] = 'committed';
@@ -242,17 +244,18 @@ export class Inventory {
       }
       return { result: 'gone' };
     }, done)), (err, rs) => {
-      if (err) return cb(err);
       const late = rs.filter((r) => r === 'late').length;
       const gone = rs.filter((r) => r === 'gone').length;
       this.stats.lateCommits += late;
       holds.forEach((h, i) => {
         if (rs[i] === 'ok' || rs[i] === 'late') this.#sold(h.sku, h.qty);
       });
-      if (gone) {
+      if (gone || err) {
         this.stats.commitFailures++;
-        // Undo the lines that did commit, so nothing is half sold.
-        return this.uncommit(resKey, holds.filter((_, i) => rs[i] !== 'gone'), () => cb(null, { ok: false }));
+        // Undo the lines that did commit, so nothing is half sold (also
+        // when another line's partition answered BUSY).
+        const committed = holds.filter((_, i) => rs[i] === 'ok' || rs[i] === 'late' || rs[i] === 'replay');
+        return this.uncommit(resKey, committed, () => (err ? cb(err) : cb(null, { ok: false })));
       }
       this.stats.commits++;
       cb(null, { ok: true, late });
@@ -296,10 +299,10 @@ export class Inventory {
     this.soldUnits.set(sku, (this.soldUnits.get(sku) ?? 0) + qty);
   }
 
-  /** Gives holds back (checkout failed or cancelled). Idempotent. */
+  /** Gives holds back (checkout failed or cancelled). Idempotent; a BUSY partition is asked again until it answers. */
   release(resKey, holds, cb) {
     if (this.mode === 'naive') return cb(null, true);
-    parallel(holds.map((h) => (done) => this.store.update(h.key, (cur, now) => {
+    parallel(holds.map((h) => (done) => untilDone(this.clock, (k) => this.store.update(h.key, (cur, now) => {
       const v = cur.value;
       this.#expire(v, now);
       const hold = v.holds[resKey];
@@ -308,16 +311,21 @@ export class Inventory {
       delete v.holds[resKey];
       v.done[resKey] = 'released';
       return { set: v, result: true };
-    }, done)), (err, rs) => {
-      if (!err) this.stats.releases += rs.filter((r) => r === true).length;
+    }, k), done)), (_, rs) => {
+      this.stats.releases += rs.filter((r) => r === true).length;
       this.#forgetEmpty(holds);
-      cb(err, true);
+      cb(null, true);
     });
   }
 
-  /** Puts committed units back (compensation after commit). Idempotent. */
+  /**
+   * Puts committed units back (compensation after commit). Idempotent, and
+   * repeated until every partition answered: a unit left committed without
+   * an order would never be sold. `cb(null, undone)`: false if there was
+   * nothing to undo.
+   */
   uncommit(resKey, holds, cb) {
-    parallel(holds.map((h) => (done) => this.store.update(h.key, (cur) => {
+    parallel(holds.map((h) => (done) => untilDone(this.clock, (k) => this.store.update(h.key, (cur) => {
       const v = cur.value;
       if (this.mode !== 'naive') {
         if (v.done[resKey] !== 'committed') return { result: false };
@@ -326,13 +334,14 @@ export class Inventory {
       v.committed -= h.qty;
       v.available += h.qty;
       return { set: v, result: true };
-    }, done)), (err, rs) => {
-      if (!err) this.stats.uncommits += rs.filter((r) => r === true).length;
+    }, k), done)), (_, rs) => {
+      const undone = rs.filter((r) => r === true).length;
+      this.stats.uncommits += undone;
       holds.forEach((h, i) => {
-        if (rs?.[i] === true) this.#sold(h.sku, -h.qty);
+        if (rs[i] === true) this.#sold(h.sku, -h.qty);
       });
       this.#forgetEmpty(holds);
-      cb(err, true);
+      cb(null, undone > 0);
     });
   }
 

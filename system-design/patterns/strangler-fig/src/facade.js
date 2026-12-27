@@ -13,12 +13,15 @@
  *      happened, and doing it again on legacy is a second order and a
  *      second charge;
  *   6. answers the user, then mirrors the request to the shadow target if
- *      the rules ask for it (after answering, unless shadowSync);
+ *      the rules ask for it (on a later turn of the event loop, unless
+ *      shadowSync);
  *   7. records metrics per route and backend, and the latency it added.
  *
  * It holds no session: the rules are a shared snapshot, the user's
  * stickiness is a hash, and the read-your-writes token travels with the
- * client. So facade instances scale out behind any load balancer.
+ * client. So facade instances scale out behind any load balancer. (The write
+ * gate of the zero-downtime cutover and the count of writes in flight are
+ * per instance: see cutover.js.)
  * @module facade
  *
  * @author Animesh Kumar Dubey
@@ -157,8 +160,10 @@ export class Facade {
     this.metrics.requests.inc({ route: route.name, backend, code: codeClass(res.status) });
 
     let mirror = null;
-    if (d.shadow && backend === 'legacy' && this.shadower && !failure) {
-      mirror = this.shadower.mirror({ route: route.name, req: fwd, legacyRes: res, target: d.shadow });
+    if (d.shadow && backend === 'legacy' && this.shadower && !failure && res.headers?.['idempotent-replayed'] === undefined) {
+      const start = () => this.shadower.mirror({ route: route.name, req: fwd, legacyRes: res, target: d.shadow });
+      // Deferred: the caller writes the user's answer first, then the mirror is sent.
+      mirror = new Promise((resolve) => this.timers.defer(() => resolve(start())));
       if (this.shadowSync) await mirror;
     }
 

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SimClock } from '../../src/clock.js';
-import { FLOW } from '../../src/events.js';
+import { FLOW, makeEvent } from '../../src/events.js';
 import { idFrom, LogStore } from '../../src/log.js';
 import { ValidationError } from '../../src/services.js';
 import { createSystem, SIM_COSTS } from '../../src/system.js';
@@ -80,11 +80,28 @@ test('invalid orders are refused before anything is published', () => {
   assert.throws(() => sys.place(order({ city: 'Atlantis' })), ValidationError);
   assert.throws(() => sys.place(order({ items: [] })), ValidationError);
   assert.throws(() => sys.place(order({ customerId: 'bad id with spaces' })), ValidationError);
+  for (const city of ['constructor', 'toString', '__proto__']) assert.throws(() => sys.place(order({ city })), ValidationError, city);
+  for (const price of [0, 0.001, 0.015, 1000.01]) assert.throws(() => sys.place(order({ items: [{ sku: 'a', qty: 1, price }] })), ValidationError, String(price));
   assert.equal(sys.published().events, 0);
 });
 
 test('orchestration needs the state style', () => {
   assert.throws(() => createSystem({ clock: new SimClock(), style: 'notification', flow: 'orchestration' }), RangeError);
+});
+
+test('an unknown style or flow, or a bad partition count, is refused at start', () => {
+  const make = (o) => () => createSystem({ clock: new SimClock(), ...o });
+  assert.throws(make({ style: 'thin' }), RangeError);
+  assert.throws(make({ flow: 'orchestrated' }), RangeError);
+  for (const partitions of [0, -1, 1.5, NaN]) assert.throws(make({ partitions }), RangeError, String(partitions));
+});
+
+test('a cancel command carries its reason into OrderCancelled', () => {
+  const { sys } = simSystem({ flow: 'orchestration' });
+  const { order: o } = sys.place(order());
+  sys.services.order.handle(makeEvent({ id: 'cmd-1', type: 'CancelOrder', key: o.orderId, correlationId: 'c', producer: 'orchestrator', orderVersion: 1, data: { orderId: o.orderId, reason: 'fraud', customerId: 'c-1' } }));
+  const cancelled = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((p) => sys.bus.read('orders', p, 0, Infinity)).map((r) => r.event).find((e) => e.type === 'OrderCancelled');
+  assert.equal(cancelled.data.reason, 'fraud');
 });
 
 test('a flow is rebuilt from log lines as a causation tree', () => {

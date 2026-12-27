@@ -36,7 +36,7 @@ const sections = [
     ...r.fanout.map((f) => `${String(f.size).padStart(5)} members (${n(f.devices)} devices) ${f.mode.padEnd(11)} ` + f.messages.map((m) => `${m.message}: ${n(m.encryptions)} encryptions, ${n(m.uploadBytes)} B up`).join('; ')),
     `dave removed: sender key ${r.rotation.keyIdBefore} -> ${r.rotation.keyIdAfter}; dave with the new ciphertext: ${r.rotation.removedMemberWithCiphertext}; without rotation dave reads "${r.rotation.removedMemberWithoutRotation}"; dave received nothing: ${r.rotation.removedMemberReceivedNothing}`,
     `eve joins: got ${list(r.newMember.got)}, saw earlier messages: ${r.newMember.sawEarlierMessages}`,
-    `photo ${n(r.media.photoBytes)} B: ${r.media.blobsUploaded} encrypted blob, ${n(r.media.uploadBytes)} B uploaded once; members decrypted ${r.media.membersDecrypted.join(', ')}; plaintext on server ${r.media.plaintextOnServer}`,
+    `photo ${n(r.media.photoBytes)} B: ${r.media.blobsUploaded} encrypted blob, ${n(r.media.uploadBytes)} B up (the blob once, plus the message that carries its key); members decrypted ${r.media.membersDecrypted.join(', ')}; plaintext on server ${r.media.plaintextOnServer}`,
   ]],
   ['4. Delivery: store-and-forward, receipts, order, timers, presence', 'delivery', (r) => [
     `bob offline: ${r.offline.inboxDepth} entries wait, ${r.offline.wakesSent} wake-up sent (${r.offline.wakesCoalesced} coalesced), payload ${JSON.stringify(r.offline.wakePayload)}`,

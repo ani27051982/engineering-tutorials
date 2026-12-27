@@ -31,7 +31,7 @@
 <rect x="350" y="235" width="610" height="145" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="655" y="275.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PoPs iad ord dfw sjc</text>
 <text x="655" y="301.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">load balancer: consistent-hash ring, 160 vnodes per server,</text>
-<text x="655" y="327.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot keys spread over 2 servers, a dead server leaves the ring;</text>
+<text x="655" y="327.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a dead server leaves the ring, hot-key spreading is optional;</text>
 <text x="655" y="353.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each server: byte LRU 256 MB, collapsing, stale rules</text>
 <rect x="1070" y="235" width="300" height="145" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1220" y="288.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shield-na</text>
@@ -52,7 +52,7 @@
 <rect x="350" y="400" width="610" height="145" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="655" y="440.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PoPs fra ams lhr cdg</text>
 <text x="655" y="466.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">load balancer: consistent-hash ring, 160 vnodes per server,</text>
-<text x="655" y="492.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot keys spread over 2 servers, a dead server leaves the ring;</text>
+<text x="655" y="492.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a dead server leaves the ring, hot-key spreading is optional;</text>
 <text x="655" y="518.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each server: byte LRU 256 MB, collapsing, stale rules</text>
 <rect x="1070" y="400" width="300" height="145" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1220" y="453.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shield-eu</text>
@@ -73,7 +73,7 @@
 <rect x="350" y="565" width="610" height="145" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="655" y="605.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PoPs nrt sin syd hkg</text>
 <text x="655" y="631.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">load balancer: consistent-hash ring, 160 vnodes per server,</text>
-<text x="655" y="657.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">hot keys spread over 2 servers, a dead server leaves the ring;</text>
+<text x="655" y="657.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a dead server leaves the ring, hot-key spreading is optional;</text>
 <text x="655" y="683.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">each server: byte LRU 256 MB, collapsing, stale rules</text>
 <rect x="1070" y="565" width="300" height="145" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1220" y="618.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">shield-ap</text>

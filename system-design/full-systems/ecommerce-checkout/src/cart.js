@@ -7,8 +7,8 @@
  * of their devices) and `cart:g:{guestId}` for a guest (the id is in a
  * cookie). A cart record:
  *
- *   {lines: [{sku, qty, shownCents, priceVersion, addedAt}],
- *    mergedGuests: [guestId...], checkedOut: [checkoutId...], updatedAt}
+ *   {id, lines: [{sku, qty, shownCents, priceVersion, addedAt}],
+ *    mergedGuests: [{id, lines: [{sku, qty}]}], checkedOut: [checkoutId...], updatedAt}
  *
  * - every change is one atomic update of that record (two devices adding
  *   at the same moment both keep their item); `casWrites: false` is the
@@ -21,8 +21,11 @@
  *   and at the product's per-user limit; the line keeps the most recently
  *   shown price; at most 50 lines (extra guest lines are dropped and
  *   reported). The merge is idempotent: the user cart records the guest
- *   id inside the same atomic update, so a retried or concurrent login
- *   (two tabs) does not add the quantities twice;
+ *   cart's id and what it took from it inside the same atomic update, so
+ *   a retried or concurrent login (two tabs) does not add the quantities
+ *   twice, and what the guest adds later is not lost. The id belongs to
+ *   one cart, not to the guest: a browser that keeps its guest id fills a
+ *   new cart after signing out, and that one is merged too;
  * - **abandonment**: a sweeper emits one `CartAbandoned` event per cart
  *   version that has items and has not changed for `abandonAfterMs` (a
  *   reminder email, a retargeting audience).
@@ -30,6 +33,8 @@
  *
  * Author: Animesh Kumar Dubey
  */
+
+import { randomUUID } from 'node:crypto';
 
 export const MAX_QTY_PER_LINE = 10;
 export const MAX_LINES = 50;
@@ -41,7 +46,7 @@ export function cartKey(owner) {
   throw new RangeError('a cart needs a user id or a guest id');
 }
 
-const emptyCart = () => ({ lines: [], mergedGuests: [], checkedOut: [], updatedAt: 0 });
+const emptyCart = () => ({ id: randomUUID(), lines: [], mergedGuests: [], checkedOut: [], updatedAt: 0 });
 
 export class CartService {
   /**
@@ -51,18 +56,13 @@ export class CartService {
    * @param {{now(): number}} o.clock
    * @param {(event: object) => void} [o.emit] where CartAbandoned goes
    * @param {boolean} [o.casWrites] atomic updates (false: read, then write the whole cart)
-   * @param {boolean} [o.mergeMarker] record merged guest ids (false: a retried merge adds twice)
+   * @param {boolean} [o.mergeMarker] record merged guest carts (false: a retried merge adds twice)
    * @param {number} [o.abandonAfterMs]
    */
   constructor({ store, catalog, clock, emit = () => {}, casWrites = true, mergeMarker = true, abandonAfterMs = 30 * 60_000 }) {
     Object.assign(this, { store, catalog, clock, emit, casWrites, mergeMarker, abandonAfterMs });
-    this.touched = new Map(); // cart key -> {at, version, notified}
+    this.touched = new Map(); // cart key -> time of the last change
     this.stats = { adds: 0, merges: 0, mergeReplays: 0, conflicts: 0, abandoned: 0 };
-  }
-
-  #touch(key, at) {
-    const t = this.touched.get(key);
-    this.touched.set(key, { at, version: (t?.version ?? 0) + 1, notified: false });
   }
 
   /** Applies `change(cart)` atomically (or read-then-write when casWrites is off). */
@@ -75,7 +75,7 @@ export class CartService {
         const result = change(cart, this.clock.now());
         cart.updatedAt = this.clock.now();
         this.store.put(key, cart, (e) => {
-          if (!e) this.#touch(key, cart.updatedAt);
+          if (!e) this.touched.set(key, cart.updatedAt);
           cb(e, result);
         });
       });
@@ -88,19 +88,20 @@ export class CartService {
       cart.updatedAt = now;
       return { set: cart, result };
     }, (err, result) => {
-      if (!err && !result?.error) this.#touch(key, this.clock.now());
+      if (!err && !result?.error) this.touched.set(key, this.clock.now());
       cb(err, result);
     });
   }
 
   /**
-   * Adds `qty` of `sku` (the shown price is captured now).
+   * Adds `qty` of `sku`, 1 to 10 (the shown price is captured now). The
+   * line is capped at 10 and at the product's purchase limit.
    * @param {{userId?: string, guestId?: string}} owner
    */
   add(owner, sku, qty, cb) {
     const p = this.catalog.get(sku);
     if (!p) return cb(null, { error: 'UNKNOWN_SKU' });
-    if (!Number.isInteger(qty) || qty < 1) return cb(null, { error: 'BAD_QTY' });
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY_PER_LINE) return cb(null, { error: 'BAD_QTY' });
     const cap = Math.min(MAX_QTY_PER_LINE, p.limitPerUser ?? Infinity);
     this.stats.adds++;
     this.#change(owner, (cart, now) => {
@@ -163,9 +164,15 @@ export class CartService {
     this.store.get(gKey, (err, rec) => {
       if (err) return cb(err);
       const guest = rec?.value;
+      const cartId = guest?.id ?? guestId; // a cart written straight to the store may have no id
       if (!guest || guest.lines.length === 0) return cb(null, { merged: false, replay: false, conflicts: [], dropped: [], lines: 0 });
+      let taken = guest.lines.map((l) => ({ sku: l.sku, qty: l.qty }));
       this.#change({ userId }, (cart) => {
-        if (this.mergeMarker && cart.mergedGuests.includes(guestId)) return { merged: false, replay: true, conflicts: [], dropped: [], lines: cart.lines.length };
+        const before = this.mergeMarker && cart.mergedGuests.find((m) => m.id === cartId);
+        if (before) {
+          taken = before.lines;
+          return { merged: false, replay: true, conflicts: [], dropped: [], lines: cart.lines.length };
+        }
         const conflicts = [];
         const dropped = [];
         for (const g of guest.lines) {
@@ -189,7 +196,7 @@ export class CartService {
             cart.lines.push({ ...g, qty: Math.min(g.qty, cap) });
           }
         }
-        cart.mergedGuests.push(guestId);
+        cart.mergedGuests.push({ id: cartId, lines: taken });
         if (cart.mergedGuests.length > 20) cart.mergedGuests.shift();
         return { merged: true, replay: false, conflicts, dropped, lines: cart.lines.length };
       }, (e, r) => {
@@ -199,10 +206,18 @@ export class CartService {
           this.stats.conflicts += r.conflicts.length;
         }
         if (r.replay) this.stats.mergeReplays++;
-        // The guest cart goes away after the user cart has it (a crash in
-        // between is harmless: the next merge is a replay).
-        this.store.del(gKey, (e2) => {
-          this.touched.delete(gKey);
+        // The guest cart goes away after the user cart has it (after a
+        // crash in between, the next merge is a replay and removes it).
+        // What was added after the merge took its lines is not merged yet:
+        // it stays, as a new cart, for the next merge. A replay is that
+        // next merge, so it goes on with the new cart at once.
+        this.store.update(gKey, (cur, now) => {
+          if (!cur || (cur.value.id ?? guestId) !== cartId) return { result: null };
+          const left = cur.value.lines.map((l) => ({ ...l, qty: l.qty - (taken.find((g) => g.sku === l.sku)?.qty ?? 0) })).filter((l) => l.qty > 0);
+          return left.length ? { set: { ...emptyCart(), lines: left, updatedAt: now }, result: left.length } : { del: true, result: 0 };
+        }, (e2, left) => {
+          if (left === 0) this.touched.delete(gKey);
+          if (r.replay && left > 0) return this.merge(guestId, userId, cb);
           cb(e2, r);
         });
       });
@@ -238,14 +253,16 @@ export class CartService {
   sweepAbandoned() {
     const now = this.clock.now();
     let n = 0;
-    for (const [key, t] of this.touched) {
-      if (now - t.at < this.abandonAfterMs) continue;
+    for (const [key, at] of this.touched) {
+      if (now - at < this.abandonAfterMs) continue;
       this.touched.delete(key); // the next change to the cart adds it again
-      const cart = this.store.raw(key)?.value;
+      const rec = this.store.raw(key);
+      const cart = rec?.value;
       if (!cart || cart.lines.length === 0) continue;
       n++;
       this.stats.abandoned++;
-      this.emit({ type: 'CartAbandoned', cartKey: key, version: t.version, items: cart.lines.reduce((s, l) => s + l.qty, 0), idleMs: now - t.at });
+      // The store's version of the cart: a later abandonment is another event.
+      this.emit({ type: 'CartAbandoned', cartKey: key, cartId: cart.id, version: rec.version, items: cart.lines.reduce((s, l) => s + l.qty, 0), idleMs: now - at });
     }
     return n;
   }

@@ -71,7 +71,7 @@ export class HashRing {
   }
 }
 
-/** Counts reads per key over a sliding window and flags the hot ones. */
+/** Counts reads per key in fixed windows, one after the other, and flags the hot ones. */
 export class HotKeyDetector {
   /**
    * @param {{now(): number}} timers
@@ -89,7 +89,9 @@ export class HotKeyDetector {
   #roll() {
     const now = this.timers.now();
     if (now - this.windowStart < this.windowMs) return;
-    this.hot = new Set([...this.counts].filter(([, n]) => n >= this.minReads && n / this.total >= this.share).map(([k]) => k));
+    // After a gap of two windows or more, the last full window had no reads at all.
+    const silent = now - this.windowStart >= 2 * this.windowMs;
+    this.hot = new Set(silent ? [] : [...this.counts].filter(([, n]) => n >= this.minReads && n / this.total >= this.share).map(([k]) => k));
     this.counts = new Map();
     this.total = 0;
     this.windowStart = now - ((now - this.windowStart) % this.windowMs);

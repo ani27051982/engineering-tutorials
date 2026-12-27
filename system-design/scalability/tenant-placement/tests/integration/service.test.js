@@ -72,6 +72,38 @@ describe('customers over HTTP', () => {
     assert.match(answer, /^HTTP\/1\.1 401 /);
   });
 
+  it('an odd target is an answer and no crash, and a body that trickles in ends with the time of the request', async () => {
+    const raw = async (text, port = Number(new URL(s.url).port)) => {
+      const socket = connect(port, '127.0.0.1');
+      socket.write(text);
+      let answer = '';
+      for await (const chunk of socket.setEncoding('utf8')) answer += chunk;
+      return answer;
+    };
+    const auth = `authorization: Bearer ${s.platform.login('acme')}`;
+    for (const target of ['//', '/%', '//[', '/?', '*']) assert.match(await raw(`GET ${target} HTTP/1.1\r\nhost: x\r\n${auth}\r\nconnection: close\r\n\r\n`), /^HTTP\/1\.1 404 /, target);
+    const { timeoutMs } = s.gateway;
+    s.gateway.timeoutMs = 50;
+    try {
+      assert.match(await raw(`POST /invoices HTTP/1.1\r\nhost: x\r\n${auth}\r\ncontent-length: 50\r\n\r\n{`), /^HTTP\/1\.1 408 [^]*connection: close/);
+    } finally {
+      s.gateway.timeoutMs = timeoutMs;
+    }
+    assert.equal((await s.http(s.url, undefined, 'GET', '/health')).status, 200);
+  });
+
+  it('a client that hangs up in the middle of its body is not counted as our error', async () => {
+    const bucket = () => s.gateway.limiter.buckets.get('acme');
+    const before = bucket();
+    const socket = connect(Number(new URL(s.url).port), '127.0.0.1');
+    socket.write(`POST /invoices HTTP/1.1\r\nhost: x\r\nx-request-id: hangs-up\r\nauthorization: Bearer ${s.platform.login('acme')}\r\ncontent-length: 50\r\n\r\n{`);
+    await until('its token is taken, and the body is being read', () => bucket() !== before);
+    socket.destroy();
+    const line = () => s.lines.find((l) => l.msg === 'request' && l.requestId === 'hangs-up');
+    await until('the log line', line);
+    assert.deepEqual([line().status, line().reason], [400, 'aborted']);
+  });
+
   it('the inner doors serve nobody without a signature', async () => {
     const port = s.platform.net.ports.get('s1');
     const post = (path, body) => fetch(`http://127.0.0.1:${port}${path}`, { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json());
@@ -109,6 +141,12 @@ describe('customers over HTTP', () => {
     assert.equal((await s.operate('operator', 'POST', '/admin/servers/s2/restart')).body.state, 'up');
     assert.equal((await s.ask('corner', 'GET', '/totals')).body.invoices, 1);
   });
+
+  it('a restart of a server that runs changes nothing: no second door that nobody closes', async () => {
+    const port = s.platform.net.ports.get('s1');
+    assert.equal((await s.operate('operator', 'POST', '/admin/servers/s1/restart')).body.state, 'up');
+    assert.equal(s.platform.net.ports.get('s1'), port);
+  });
 });
 
 it('a short run under load, with moves and a killed server in the middle', async () => {
@@ -140,11 +178,16 @@ describe('the program', () => {
     const child = spawn(process.execPath, [new URL('../../src/index.js', import.meta.url).pathname], { env: { ...process.env, PORT: '0', HOP_KEY: TEST_KEYS.hop }, stdio: ['ignore', 'pipe', 'inherit'] });
     let out = '';
     child.stdout.setEncoding('utf8').on('data', (d) => (out += d));
-    await until('the four servers', () => out.split('server started').length > 4);
-    const url = await readFile(new URL('../../.run/env', import.meta.url), 'utf8').catch(() => '');
+    const ended = once(child, 'exit');
+    let env = '';
+    await until('the addresses of this process', async () => {
+      env = await readFile(new URL('../../.run/env', import.meta.url), 'utf8').catch(() => '');
+      return env.includes(`SERVER_PID=${child.pid}\n`) && env.includes('OPERATOR=');
+    });
+    // It answers only when everything that comes before the first request is done, the handler of the signal as well.
+    assert.equal((await fetch(`${/^SHOP=(.+)$/m.exec(env)[1]}/health`)).status, 200);
+    assert.equal(out.split('server started').length - 1, 4);
     child.kill('SIGTERM');
-    const [code, signal] = await once(child, 'exit');
-    assert.ok(code === 0 || signal === 'SIGTERM', 'before the handler is there, the signal ends it as well');
-    assert.equal(typeof url, 'string');
+    assert.deepEqual(await ended, [0, null], 'it ends by itself, and not by the signal');
   });
 });

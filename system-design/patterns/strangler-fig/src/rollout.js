@@ -69,6 +69,19 @@ export class BurnRateMonitor {
   }
 }
 
+/**
+ * The gate before a new version leaves shadow mode. A mirror that failed
+ * (`errors`: timeout, connection refused) counts against it like a mismatch,
+ * and too few answers prove nothing: a candidate that never answers must
+ * not pass with "0 mismatches".
+ * @param {{compared: number, mismatches: number, errors: number}} seen counts since the soak began
+ * @param {{maxBad?: number, minCompared?: number}} [limits]
+ * @returns {boolean} true to promote
+ */
+export function shadowGate({ compared, mismatches, errors }, { maxBad = 0.01, minCompared = 100 } = {}) {
+  return compared >= minCompared && (mismatches + errors) / (compared + errors) <= maxBad;
+}
+
 export class RolloutController {
   /**
    * @param {object} o

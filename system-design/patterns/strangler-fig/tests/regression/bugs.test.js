@@ -9,10 +9,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mappings, parseMoney, parseMoneyFloat } from '../../src/acl.js';
 import { VirtualScheduler, mulberry32 } from '../../src/clock.js';
-import { reverseSync } from '../../src/cutover.js';
+import { cutover, reverseSync } from '../../src/cutover.js';
 import { bucketOf } from '../../src/hash.js';
 import { buildWorld } from '../../src/index.js';
-import { DualWriter, backfill, driftKeys, verifyChecksums } from '../../src/migration.js';
+import { LegacyApp } from '../../src/legacy.js';
+import { DualWriter, backfill, driftKeys, repair, verifyChecksums } from '../../src/migration.js';
+import { shadowGate } from '../../src/rollout.js';
 import { decide, makeRules } from '../../src/rules.js';
 import { changeStream, runPartitionedCdc } from '../../src/scaling.js';
 import { Shadower } from '../../src/shadow.js';
@@ -246,5 +248,145 @@ describe('named bug regressions', () => {
     assert.equal(world.cdc.stats.deadLettered, 1);
     assert.equal(world.cdc.lagEvents(), 0, 'the stream moved past the poison row');
     assert.equal(world.newStore.get('orders', 'o-0000011').sourceVersion, world.legacy.get('ORD_HDR', '0000011').version);
+  });
+
+  it('bug_null_column_kills_the_cdc_stream', async () => {
+    const { world } = await migrated();
+    world.legacy.put('CUST_MST', '00010', { ...world.legacy.get('CUST_MST', '00010').value, NM_LAST: null });
+    world.legacy.put('CUST_MST', '00011', { ...world.legacy.get('CUST_MST', '00011').value, EMAIL_ADDR: 'next@acme.example' });
+    await world.cdc.drain();
+    assert.equal(world.cdc.stats.deadLettered, 1);
+    assert.match(world.cdc.deadLetters[0].error, /NM_LAST is null/);
+    assert.equal(world.newStore.get('customers', 'c-00011').value.email, 'next@acme.example');
+  });
+
+  it('bug_repair_stops_at_a_poison_row', async () => {
+    const { world } = await migrated();
+    world.legacy.put('ORD_HDR', '0000010', { ...world.legacy.get('ORD_HDR', '0000010').value, ORD_STAT: 'Q' });
+    await world.cdc.drain();
+    world.newStore.put('orders', 'o-0000900', { ...world.newStore.get('orders', 'o-0000900').value, totalCents: 1 });
+    const check = () => verifyChecksums({ source: world.legacy, target: world.newStore, table: 'ORD_HDR' }).keys;
+    assert.deepEqual(check(), ['o-0000010', 'o-0000900']);
+    assert.equal(repair({ source: world.legacy, target: world.newStore, table: 'ORD_HDR', keys: check() }), 1);
+    assert.deepEqual(check(), ['o-0000010'], 'only the row nobody can translate is left');
+  });
+
+  it('bug_cdc_replay_undoes_a_write_confirmed_by_new', async () => {
+    const { timers, world } = await migrated();
+    Object.assign(world.cdc, { checkpointEvery: 50, batch: 2 });
+    const open = world.legacy.keys('ORD_HDR').find((k) => world.legacy.get('ORD_HDR', k).value.ORD_STAT === 'O');
+    world.legacy.put('ORD_HDR', open, { ...world.legacy.get('ORD_HDR', open).value });
+    for (let i = 1; i <= 3; i++) world.legacy.put('CUST_MST', `0000${i}`, world.legacy.get('CUST_MST', `0000${i}`).value);
+    await world.cdc.step(); // the order's change is applied, the checkpoint is still before it
+    const s = localStack(world, timers, { routes: { orders_get: { mode: 'new' }, orders_cancel: { mode: 'new' } } });
+    const cancelled = await timers.settle(() => s.facade.handle(send('POST', `/orders/o-${open}/cancel`)));
+    assert.deepEqual([cancelled.status, cancelled.headers['x-backend']], [200, 'new']);
+    world.cdc.crash();
+    await world.cdc.drain();
+    assert.ok(world.cdc.stats.duplicate >= 1, 'the change was read a second time');
+    await backfill({ source: world.legacy, target: world.newStore, table: 'ORD_HDR', timers }); // and once more by a backfill
+    assert.equal(world.newStore.get('orders', `o-${open}`).value.status, 'cancelled');
+  });
+
+  for (const [strategy, how, slowMs, timeoutMs] of [['read-only', 'a write still in flight at the flip', 900, 2000], ['zero-downtime', 'a write the facade gave up on', 900, 100]]) {
+    it(`bug_late_legacy_write_overwrites_new_after_cutover (${strategy}: ${how})`, async () => {
+      const { timers, world } = await migrated();
+      world.cdc.start();
+      const slow = (req) => (req.body?.email === 'first@acme.example' ? slowMs : 15);
+      const s = localStack(world, timers, { latencyMs: { legacy: slow, new: 6 }, facade: { timeoutMs: { legacy: timeoutMs, new: 800 } } });
+      const put = (email) => s.facade.handle(send('PUT', '/customers/c-00005', { email }));
+      let first;
+      let second;
+      let report;
+      const t0 = timers.now();
+      timers.setTimeout(async () => { first = await put('first@acme.example'); }, 0);
+      timers.setTimeout(async () => {
+        report = await cutover({ strategy, group: 'customers', facade: s.facade, rules: s.rules, legacy: world.legacy, newStore: world.newStore, cdc: world.cdc, timers });
+      }, 10);
+      timers.setTimeout(async () => { second = await put('second@acme.example'); }, 400);
+      await timers.run(t0 + 3000);
+      assert.deepEqual([second.status, second.headers['x-backend']], [200, 'new']);
+      assert.equal(first.status, strategy === 'read-only' ? 503 : 504, 'the late write is refused, not half accepted');
+      assert.equal(world.newStore.get('customers', 'c-00005').value.email, 'second@acme.example');
+      assert.equal(world.legacy.get('CUST_MST', '00005').value.EMAIL_ADDR, 'second@acme.example', 'reverse sync still writes');
+      if (strategy === 'read-only') assert.equal(report.writesRejected, 1, 'the report counts the late write');
+      // A rollback gives writes back to the monolith.
+      s.rules.rollback('customers', 'after cutover');
+      timers.setTimeout(async () => { first = await put('third@acme.example'); }, 0);
+      await timers.run(t0 + 4000);
+      assert.deepEqual([first.status, first.headers['x-backend']], [200, 'legacy']);
+      assert.equal(world.newStore.get('customers', 'c-00005').value.email, 'third@acme.example');
+      world.cdc.stop();
+      report.reverse.stop();
+    });
+  }
+
+  it('bug_repeated_post_with_the_same_key_charges_twice', async () => {
+    for (const mode of ['legacy', 'new']) {
+      const s = await stack({ orders_create: { mode } });
+      const post = (body, key, user = 'u1') => s.timers.settle(() => s.facade.handle(send('POST', '/orders', body, { 'x-user-id': user, 'idempotency-key': key })));
+      const first = await post(orderBody(1), 'buy-1');
+      const again = await post(orderBody(1), 'buy-1');
+      assert.deepEqual([again.status, again.body, again.headers['idempotent-replayed']], [201, first.body, 'true'], mode);
+      assert.equal(s.world.payments.charges.length, 1);
+      assert.equal((await post(orderBody(2), 'buy-1')).status, 422, 'the key belongs to the first body');
+      assert.notEqual((await post(orderBody(1), 'buy-1', 'u2')).body.id, first.body.id, 'another user may use the same key');
+      assert.equal(s.world.payments.charges.length, 2);
+    }
+  });
+
+  it('bug_checkpoint_stays_behind_on_a_quiet_stream', async () => {
+    const { timers, world } = await migrated();
+    world.cdc.checkpointEvery = 50;
+    const s = localStack(world, timers, { routes: { customers_get: { mode: 'new' } } });
+    const w = await timers.settle(() => s.facade.handle(send('PUT', '/customers/c-00005', { email: 'mine@acme.example' })));
+    await world.cdc.drain();
+    const r = await timers.settle(() => s.facade.handle(get('/customers/c-00005', { 'x-min-lsn': w.headers['x-min-lsn'] })));
+    assert.deepEqual([r.headers['x-backend'], r.body.email], ['new', 'mine@acme.example'], 'the change is applied, so new may answer');
+  });
+
+  it('bug_candidate_that_never_answers_passes_the_shadow_gate', () => {
+    assert.equal(shadowGate({ compared: 0, mismatches: 0, errors: 500 }), false);
+    assert.equal(shadowGate({ compared: 400, mismatches: 0, errors: 100 }), false, 'a fifth of the calls failed');
+    assert.equal(shadowGate({ compared: 20, mismatches: 0, errors: 0 }), false, 'too few answers');
+    assert.equal(shadowGate({ compared: 500, mismatches: 6, errors: 0 }), false);
+    assert.equal(shadowGate({ compared: 500, mismatches: 4, errors: 1 }), true);
+  });
+
+  it('bug_tenant_named_constructor_picks_no_backend', async () => {
+    const s = await stack({ orders_get: { mode: 'canary', percent: 0, tenants: { stark: 'new' } } });
+    for (const tenant of ['constructor', '__proto__', 'toString']) {
+      const r = await s.timers.settle(() => s.facade.handle(get(`/orders/${orderId(1)}`, { 'x-tenant-id': tenant })));
+      assert.deepEqual([r.status, r.headers['x-backend'], r.meta.reason], [200, 'legacy', 'not_in_canary'], tenant);
+    }
+  });
+
+  it('bug_lag_on_a_shadowed_write_counted_as_mismatch', async () => {
+    const s = await stack({ orders_cancel: { mode: 'shadow' }, customers_update: { mode: 'shadow' } });
+    const result = (req) => s.timers.settle(async () => (await s.facade.handle(req)).meta.mirror);
+    const created = await s.timers.settle(() => s.facade.handle(send('POST', '/orders', orderBody(1))));
+    assert.equal(await result(send('POST', `/orders/${created.body.id}/cancel`)), 'lag', 'new does not have the order yet');
+    await result(send('PUT', '/customers/c-00007', { email: 'one@acme.example' }));
+    assert.equal(await result(send('PUT', '/customers/c-00007', { firstName: 'Mia' })), 'lag', 'new still has the old email');
+    // The cancel itself can reach new before its mirror does: 409 there, and new is ahead, not wrong.
+    await s.world.cdc.drain();
+    const again = await s.timers.settle(() => s.facade.handle(send('POST', '/orders', orderBody(2))));
+    await s.world.cdc.drain();
+    const legacyRes = await s.world.legacyApp.handle(send('POST', `/orders/${again.body.id}/cancel`));
+    await s.world.cdc.drain();
+    const req = send('POST', `/orders/${again.body.id}/cancel`, undefined, {});
+    assert.equal(await s.timers.settle(() => s.shadower.mirror({ route: 'orders_cancel', req, legacyRes, target: 'new' })), 'lag');
+    // With the stores in step a wrong answer is still a mismatch.
+    s.world.newStore.put('customers', 'c-00009', { ...s.world.newStore.get('customers', 'c-00009').value, tenant: 'nobody' });
+    assert.equal(await result(send('PUT', '/customers/c-00009', { email: 'nine@acme.example' })), 'mismatch');
+  });
+
+  it('bug_legacy_restart_after_reverse_sync_has_no_order_numbers_left', async () => {
+    const { timers, world } = await migrated();
+    const row = world.legacy.get('ORD_HDR', '0000001').value;
+    world.legacy.put('ORD_HDR', '5000000', { ...row, ORD_NO: '5000000' }, { origin: 'sync', sourceVersion: 1 });
+    const restarted = new LegacyApp({ store: world.legacy, timers, effects: world.legacyApp.effects });
+    const r = await restarted.handle(send('POST', '/orders', orderBody(1)));
+    assert.deepEqual([r.status, r.body.id], [201, 'o-0002001']);
   });
 });

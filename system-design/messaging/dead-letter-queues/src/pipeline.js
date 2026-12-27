@@ -18,12 +18,18 @@
  *     unknown    -> DLQ now (a bug in our code does not fix itself)
  *
  *   Moving a record out breaks per-key order unless later records of the
- *   same key wait too. With `parking` on, the key is held (a compacted
- *   hold table that lives in the broker, so it survives a rebalance): later
+ *   same key wait too. With `parking` on, the key is held (in a hold table
+ *   that is kept outside the consumers, so it survives a crash of one): later
  *   records of a held key go to the parking lot, and are released in order
  *   when the head succeeds (from a tier, or from a redrive). If the head is
  *   dead-lettered the key stays held (`onDeadLetter: 'hold'`, strict order)
  *   or its parked records are let go (`'release'`, availability first).
+ *
+ * The hold table and the parking lot are one Map in this object. It stands in
+ * for what production needs: a table that any instance can read, or a
+ * compacted topic for the holds and an ordinary one for the parked records
+ * (compaction keeps only the last record of a key). Here it survives
+ * `crashMember`, but not the end of the process.
  *
  * The storm breaker pauses consumption when the DLQ rate of failures that a
  * pause can fix rises far above its baseline (a bad deploy); the downstream
@@ -86,8 +92,9 @@ export class Pipeline {
    * @param {object|null} [o.storm] storm alert and breaker options, or null
    * @param {object|null} [o.downstreamBreaker] options, or null
    * @param {number} [o.members] instances in the main consumer group
-   * @param {boolean} [o.durableHolds] keep the hold table and parking lot in the broker (true) or in
-   *   the memory of the member that owns the partition (false: a crash loses them)
+   * @param {boolean} [o.durableHolds] true: the hold table and the parking lot outlive a consumer (as if
+   *   they were in the broker or in a database); false: they are in the memory of the member that owns the partition,
+   *   and `crashMember` loses them
    * @param {(rec: object, outcome: string, kind: string|null, where: string, err: Error|null) => void} [o.onTerminal]
    * @param {(rec: object, ms: number) => void} [o.onCall] after every downstream call, with its duration
    */
@@ -104,7 +111,7 @@ export class Pipeline {
     this.broker.createTopic(REJECTED, partitions);
     this.broker.createTopic(REDRIVE, partitions);
     for (const t of tiers) this.broker.createTopic(tierTopic(t), partitions);
-    this.dlq = new DeadLetterQueue({ broker: this.broker, clock, partitions, consumer, ...dlq });
+    this.dlq = new DeadLetterQueue({ broker: this.broker, clock, partitions, consumer, onDrop: (e) => this.#dropped(e), ...dlq });
     this.downstream = downstream ?? new Downstream({ clock, rand, ...downstreamOptions });
     this.holds = new Map(); // key -> { key, headId, state, since, parked: [], inDrain, dlqId }
     this.releaseQueues = Array.from({ length: partitions }, () => ({ keys: [], busy: false }));
@@ -120,6 +127,7 @@ export class Pipeline {
       redeliveries: 0, lostParked: 0, lostHolds: 0, retried: Object.fromEntries(tiers.map((t) => [t.name, 0])), inPlaceRetries: 0, maxHeldKeys: 0, maxParked: 0, parkedNow: 0,
     };
     this.alerts = [];
+    this.wakePending = false;
     this.breakers = [];
     if (storm) {
       const { pause = true, cooldownMs = 30_000, maxCooldownMs = 240_000, probe = 50, alert = {}, trip = {} } = storm;
@@ -253,11 +261,19 @@ export class Pipeline {
   /**
    * A half-open breaker spent a probe token on a message that will never
    * give it an outcome (parked, poison, a retry that is not terminal):
-   * give the token back, or the probe would wait forever.
+   * give the token back, or the probe would wait forever. If it was the last
+   * one, wake the workers that stopped because there was none left: the one
+   * that gives it back may have nothing more to read.
    * @param {Breaker|undefined} b
    */
   #refund(b) {
-    if (b && b.state === 'half_open' && b.budget < b.probe) b.budget++;
+    if (!b || b.state !== 'half_open' || b.budget >= b.probe) return;
+    if (b.budget++ > 0 || this.wakePending) return;
+    this.wakePending = true;
+    this.clock.after(0, () => {
+      this.wakePending = false;
+      this.#wakeAll();
+    });
   }
 
   #breakerChanged(to, b) {
@@ -404,6 +420,7 @@ export class Pipeline {
     const retrying = kind === 'transient' && tier < this.tiers.length;
     if (rec.headers['redrive-of']) this.jobs.get(rec.headers['redrive-job'])?.outcome(rec.headers['redrive-of'], kind === 'semantic' ? 'rejected' : retrying ? 'retrying' : 'failedAgain');
     if (kind === 'semantic') {
+      if (rec.headers['redrive-of']) this.dlq.markReplayed(rec.headers['redrive-of']); // an answer: nothing left to replay
       this.#reject(rec, err, where);
       this.#resolveHead(rec);
       return;
@@ -435,6 +452,11 @@ export class Pipeline {
     this.#terminal(rec, 'dlq', kind, where, err);
     if (this.parking && this.onDeadLetter === 'hold') this.#hold(rec, 'dlq', entry.dlqId);
     else this.#resolveHead(rec);
+  }
+
+  /** An entry left the DLQ without a replay: a lost message unless someone acts, so it is a log line too. */
+  #dropped(e) {
+    this.logger.warn(`dlq entry ${e.status}`, { requestId: e.headers['x-request-id'], messageId: e.messageId, key: e.key, dlqId: e.dlqId });
   }
 
   #terminal(rec, outcome, kind, where, err = null) {
@@ -587,9 +609,13 @@ export class Pipeline {
     this.jobs.set(job.id, job);
   }
 
-  /** Gate for redrive workers (the same breakers and pause). */
+  /**
+   * Gate for redrive workers (the same breakers and pause). It spends no probe
+   * token: reading a DLQ entry has no outcome, so the token would never come
+   * back. The replay spends one when the processor reads it from orders.redrive.
+   */
   gate() {
-    return this.#gate();
+    return this.#gate(false);
   }
 
   /** Releases the parked records behind a dead letter the operator discarded. */

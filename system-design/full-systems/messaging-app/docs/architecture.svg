@@ -40,7 +40,7 @@
 <text x="455" y="759.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a lease drops a dead</text>
 <text x="455" y="783.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway's devices</text>
 <rect x="735" y="165" width="605" height="691" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="753" y="193" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Services (stateless, port 18147)</text>
+<text x="753" y="193" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Services (port 18147)</text>
 <rect x="755" y="210" width="260" height="96" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="885" y="240.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Directory + keys</text>
 <text x="885" y="265.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">signed device lists,</text>

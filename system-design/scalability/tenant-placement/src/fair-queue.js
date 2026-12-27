@@ -89,7 +89,8 @@ export class FairQueue {
 
   #next() {
     let best = null;
-    for (const line of this.lines.values()) {
+    for (const [tenant, line] of this.lines) {
+      if (this.#idle(line)) this.lines.delete(tenant);
       if (line.head === line.jobs.length || line.running >= this.maxRunning) continue;
       if (best === null || this.#before(line, best)) best = line;
     }
@@ -108,9 +109,17 @@ export class FairQueue {
     return this.order === 'fifo' ? first < 0 : a.used < b.used || (a.used === b.used && first < 0);
   }
 
-  /** Idle customers are forgotten, or a server keeps a line for everybody who ever lived there. */
+  /** Nothing waits, nothing runs, and the others have caught up: whoever comes back starts at the clock, line or no line. */
+  #idle(line) {
+    return line.running === 0 && line.head === line.jobs.length && line.used <= this.clock;
+  }
+
+  /**
+   * Idle customers are forgotten, or a server keeps a line for everybody who ever lived there. Right after a request
+   * its customer is ahead of the clock by that request, so most lines are dropped later, in `#next`.
+   */
   #forget(tenant) {
     const line = this.lines.get(tenant);
-    if (line.running === 0 && line.head === line.jobs.length && line.used <= this.clock) this.lines.delete(tenant);
+    if (line && this.#idle(line)) this.lines.delete(tenant);
   }
 }

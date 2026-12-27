@@ -115,6 +115,10 @@ export class SlowStore {
  * alias someone probed) stay invisible until it is evicted. The scaled
  * read path (readcache.js) does cache "not found", but in a separate LRU,
  * with a short TTL, and clears the entry when this instance creates the code.
+ *
+ * A store read that was under way during an update or delete may carry the
+ * old row. It is not cached: here nothing would ever remove it again except
+ * eviction.
  */
 export class CachedStore {
   /**
@@ -124,6 +128,7 @@ export class CachedStore {
   constructor(store, { capacity = 1000 } = {}) {
     this.store = store;
     this.cache = new LRUCache(capacity);
+    this.loading = new Map(); // code -> { readers }, only while store reads are under way
     this.hits = 0;
     this.misses = 0;
   }
@@ -139,9 +144,21 @@ export class CachedStore {
       return { ...cached };
     }
     this.misses++;
-    const row = await this.store.get(code);
-    if (row) this.cache.set(code, row);
-    return row;
+    const load = this.loading.get(code) ?? { readers: 0 };
+    load.readers++;
+    this.loading.set(code, load);
+    try {
+      const row = await this.store.get(code);
+      if (row && this.loading.get(code) === load) this.cache.set(code, row);
+      return row ? { ...row } : row;
+    } finally {
+      if (--load.readers === 0 && this.loading.get(code) === load) this.loading.delete(code);
+    }
+  }
+
+  #invalidate(code) {
+    this.cache.delete(code);
+    this.loading.delete(code); // reads under way no longer find their entry, so they do not cache
   }
 
   /**
@@ -163,7 +180,7 @@ export class CachedStore {
    */
   async update(code, fields) {
     const ok = await this.store.update(code, fields);
-    this.cache.delete(code);
+    this.#invalidate(code);
     return ok;
   }
 
@@ -174,7 +191,7 @@ export class CachedStore {
    */
   async delete(code) {
     const ok = await this.store.delete(code);
-    this.cache.delete(code);
+    this.#invalidate(code);
     return ok;
   }
 

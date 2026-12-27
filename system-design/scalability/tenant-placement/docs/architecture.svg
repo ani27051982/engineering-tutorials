@@ -93,7 +93,7 @@
 <rect x="90" y="800" width="1690" height="406" rx="16" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <rect x="90" y="800" width="1690" height="42" rx="16" fill="#7c3aed"/>
 <rect x="90" y="826" width="1690" height="16" rx="0" fill="#7c3aed"/>
-<text x="110" y="827" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Placing: no request waits for anything in here</text>
+<text x="110" y="827" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Placing: no request waits, if the map is right</text>
 <rect x="1410" y="872" width="305" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="1562.5" y="909.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Usage meter</text>
 <text x="1562.5" y="934.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU, memory, disk, connections;</text>

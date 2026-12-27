@@ -3,7 +3,7 @@
  * proposes. The map store checks every proposal again, the mover does the work, and no request waits for either.
  *
  * It ends by construction. A server is relieved only when it is above `act`, and no server is filled above `calm` by
- * a move. As long as nobody grows, a move can therefore never be the reason for another one.
+ * a move of the planner. As long as nobody grows, a move can therefore never be the reason for another one.
  * @module planner
  *
  * @author Animesh Kumar Dubey
@@ -109,7 +109,7 @@ export class Planner {
 
   /**
    * Which customers leave a server: one big one or several small ones, whatever brings the server down to `calm` for
-   * the least copying. Every move also counts some GB for itself, so ten tiny moves are not free.
+   * little copying. The group is put together greedily, so a cheaper one may exist. Every move also counts some GB for itself, so ten tiny moves are not free.
    */
   #whoLeaves({ map, ledger, now, busy }, id) {
     const { calm, coolDownMs, moveCostGb, ownFrom } = this.limits;

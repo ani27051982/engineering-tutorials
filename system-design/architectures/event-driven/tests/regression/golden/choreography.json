@@ -24,11 +24,11 @@
       },
       "addFraudCheck": {
         "change": [
-          "kitchen (listen to FraudCleared instead of PaymentAuthorized)",
+          "payment (listen to FraudCleared instead of OrderPlaced)",
           "order (also cancel on FraudRejected)"
         ],
         "add": [
-          "fraud (listen to PaymentAuthorized)"
+          "fraud (listen to OrderPlaced)"
         ]
       },
       "whereIsMyOrder": "rebuild the flow from logs (GET /flows/{correlationId})"

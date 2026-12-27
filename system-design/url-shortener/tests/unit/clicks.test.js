@@ -95,6 +95,23 @@ describe('ClickConsumer (at-least-once + dedupe)', () => {
     assert.equal(analytics.summary('abcd').total, 10);
   });
 
+  it('a trimmed log keeps its offsets, and a consumer that starts late goes on with the oldest event left', () => {
+    const { broker, analytics, producer, consumer } = pipeline();
+    for (let i = 0; i < 20; i++) producer.record('abcd');
+    consumer.poll({ max: 15 });
+    broker.trim(consumer.offset);
+    broker.trim(3); // already gone: nothing happens
+    assert.equal(broker.log.length, 5);
+    assert.equal(broker.end(), 20);
+    assert.equal(consumer.lag(), 5);
+    const late = new ClickConsumer({ broker, analytics: new ClickAnalytics() });
+    assert.equal(late.poll(), 5);
+    consumer.poll();
+    assert.equal(analytics.summary('abcd').total, 20);
+  });
+
+  // The consumer object lives on, and with it the ids it has seen: this is a
+  // consumer that keeps them in a store next to the counts and the offset.
   it('a consumer crash before committing re-reads events; dedupe skips them', () => {
     const { analytics, producer, consumer } = pipeline();
     for (let i = 0; i < 10; i++) producer.record('abcd');

@@ -37,8 +37,8 @@ export function verify(cache) {
   let checked = 0;
   for (const entry of cache.entries.values()) {
     const q = entry.query;
-    // Skip what the cache itself would not serve as fresh: stale entries and keys of an old group version.
-    if (entry.staleSince !== null || cache.strategy.keyOf(q) !== entry.key) continue;
+    // Skip what the cache itself would not serve as fresh: stale entries, entries past their TTL and keys of an old group version.
+    if (entry.staleSince !== null || cache.isExpired(entry) || cache.strategy.keyOf(q) !== entry.key) continue;
     checked++;
     const have = answerText({ rows: entry.rows && entry.rows.slice(0, q.limit), count: entry.count });
     if (have !== answerText(slowRun(cache.db.table.rows.values(), q))) wrong.push(q.key);

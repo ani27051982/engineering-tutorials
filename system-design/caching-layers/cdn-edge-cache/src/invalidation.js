@@ -15,12 +15,13 @@
  *
  * Order matters with tiers: purging the edges before the shield lets an
  * edge refill from a shield that still has the old copy, and then keep it
- * for a whole TTL. `PurgeBus` therefore purges inner tiers first and only
+ * for the rest of its TTL, as if it had not been purged. `PurgeBus` therefore purges inner tiers first and only
  * then the edges (`order: 'inner-first'`); `'parallel'` is the bug.
  *
  * Purge messages can be lost; each delivery is retried every `retryMs`
  * until it is acknowledged, so a purge is eventually applied everywhere,
- * and the TTL bounds staleness even if the control plane is down.
+ * and the TTL (plus the stale windows the origin allows) bounds staleness
+ * even if the control plane is down.
  * @module invalidation
  *
  * @author Animesh Kumar Dubey
@@ -38,7 +39,6 @@ export class PurgeBus {
    */
   constructor({ timers, delayMs, order = 'inner-first', lossRate = 0, retryMs = 500, rand = Math.random }) {
     Object.assign(this, { timers, delayMs, order, lossRate, retryMs, rand });
-    this.log = [];
   }
 
   async #deliver(target, tier, apply) {
@@ -71,9 +71,7 @@ export class PurgeBus {
     } else {
       deliveries = await Promise.all([...targets.shields.map((s) => this.#deliver(s, 'shield', apply)), ...targets.pops.map((p) => this.#deliver(p, 'edge', apply))]);
     }
-    const result = { issuedAt, completedAt: this.timers.now(), removed: deliveries.reduce((t, d) => t + d.removed, 0), deliveries };
-    this.log.push({ what, issuedAt, completedAt: result.completedAt, removed: result.removed });
-    return result;
+    return { issuedAt, completedAt: this.timers.now(), removed: deliveries.reduce((t, d) => t + d.removed, 0), deliveries };
   }
 }
 

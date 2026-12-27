@@ -6,6 +6,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { bucketOf } from '../../src/hash.js';
 import { startStack } from '../../src/index.js';
@@ -83,6 +84,9 @@ describe('facade over HTTP', () => {
     assert.equal((await call('PUT', '/admin/rules/invoices', { mode: 'new' })).status, 400);
     assert.equal((await call('POST', '/admin/kill-switch', { on: 'yes' })).status, 400);
     assert.equal((await call('DELETE', '/admin/rules')).status, 405);
+    const version = (await call('GET', '/admin/rules')).body.current.version;
+    assert.equal((await call('POST', '/admin/rollback', { route: 'orders_get' })).status, 400, 'a misspelt scope does not roll everything back');
+    assert.equal((await call('GET', '/admin/rules')).body.current.version, version);
   });
 
   it('the kill switch sends everything to legacy', async () => {
@@ -94,13 +98,49 @@ describe('facade over HTTP', () => {
   });
 
   it('answers 404, 405, 415, 400 and 413 without reaching a backend', async () => {
+    const sent = () => Object.values(s.pools).reduce((t, p) => t + p.sent, 0);
+    const before = sent();
     assert.equal((await call('GET', '/invoices/1')).status, 404);
     assert.equal((await call('DELETE', '/orders/o-0000001')).status, 405);
     assert.equal((await call('POST', '/orders', 'hello', { 'content-type': 'text/plain' })).status, 415);
     assert.equal((await call('POST', '/orders', '{not json')).status, 400);
+    // Bigger than the socket buffers: the client must still get to read the 413.
+    for (let i = 0; i < 10; i++) assert.equal((await call('POST', '/orders', { pad: 'x'.repeat(200_000) })).status, 413);
+    assert.equal(sent(), before);
+  });
+
+  it('a wrong order body is 400, an unknown customer 422 and an unknown order 404, from the backend', async () => {
     assert.equal((await call('POST', '/orders', { customerId: 'nobody' })).status, 400);
-    assert.equal((await call('POST', '/orders', { pad: 'x'.repeat(20_000) })).status, 413);
+    assert.equal((await call('POST', '/orders', { customerId: 'c-00042', currency: 'USD', lines: [{ sku: ['SKU-7'], qty: 1, priceCents: 100 }] })).status, 400, 'a sku is text, not a list');
+    assert.equal((await call('POST', '/orders', { customerId: 'c-99999', currency: 'USD', lines: [{ sku: 'SKU-7', qty: 1, priceCents: 100 }] })).status, 422);
     assert.equal((await call('GET', '/orders/o-0009999')).status, 404);
+    assert.equal((await call('PUT', '/customers/c-00012', { firstName: '   ' })).status, 400);
+    assert.equal((await call('PUT', '/customers/c-00012', { firstName: ' Ana ' })).body.firstName, 'Ana', 'trimmed as the ACL does');
+  });
+
+  it('a chunked body and headers of one connection do not travel to the backend', async () => {
+    const u = new URL(s.url);
+    const status = (method, path, headers, chunks = []) => new Promise((resolve, reject) => {
+      const r = http.request({ host: u.hostname, port: u.port, method, path, headers }, (res) => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode));
+      });
+      r.on('error', reject);
+      for (const c of chunks) r.write(c);
+      r.end();
+    });
+    const body = JSON.stringify({ customerId: 'c-00042', currency: 'USD', lines: [{ sku: 'SKU-7', qty: 1, priceCents: 100 }] });
+    assert.equal(await status('POST', '/orders', { 'content-type': 'application/json', 'transfer-encoding': 'chunked' }, [body.slice(0, 20), body.slice(20)]), 201);
+    assert.equal(await status('GET', '/orders/o-0000042', { te: 'trailers', 'proxy-connection': 'keep-alive', trailer: 'x-sum', 'transfer-encoding': 'chunked' }), 200);
+  });
+
+  it('a repeated POST with its Idempotency-Key gets the first order back and no second charge', async () => {
+    const order = { customerId: 'c-00042', currency: 'USD', lines: [{ sku: 'SKU-7', qty: 1, priceCents: 100 }] };
+    const before = metricSum(await metrics(), 'effects_payment_charges_total');
+    const first = await call('POST', '/orders', order, { 'idempotency-key': 'again-1' });
+    const second = await call('POST', '/orders', order, { 'idempotency-key': 'again-1' });
+    assert.deepEqual([second.status, second.body, second.headers.get('idempotent-replayed')], [201, first.body, 'true']);
+    assert.equal(metricSum(await metrics(), 'effects_payment_charges_total') - before, 1);
   });
 
   it('POST /orders: 201 on legacy with a read-your-writes token, one charge', async () => {
@@ -152,4 +192,17 @@ describe('facade over HTTP', () => {
     assert.ok(metricSum(text, 'facade_fallbacks_total', { route: 'orders_get' }) >= 1);
     assert.ok(metricSum(text, 'facade_backend_errors_total', { backend: 'new', kind: 'unavailable' }) >= 2);
   });
+});
+
+it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const own = await startStack({ port: 0 });
+  try {
+    for (const url of [`${own.url}/health`]) {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+    }
+  } finally {
+    await own.close();
+  }
 });

@@ -18,11 +18,12 @@ function same(a, b) {
 }
 
 /**
- * The secrets of one installation. What is not given in the environment is random and ends with the process.
+ * The secrets of one installation. What is not given in the environment is random and ends with the process. An empty
+ * variable (`LOGIN_KEY=`) is not given: anybody can sign with an empty key.
  * @param {Record<string, string|undefined>} [env]
  */
 export function secrets(env = {}) {
-  const key = (name) => env[name] ?? randomBytes(32).toString('base64url');
+  const key = (name) => env[name] || randomBytes(32).toString('base64url');
   return { login: key('LOGIN_KEY'), admin: key('ADMIN_KEY'), hop: key('HOP_KEY'), control: key('CONTROL_KEY') };
 }
 

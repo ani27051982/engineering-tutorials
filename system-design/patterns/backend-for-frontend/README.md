@@ -101,13 +101,15 @@ Non-functional (the numbers the code is held to):
 * Server-side budget per screen: **800 ms** mobile, **1000 ms** web. Every
   downstream call has its own deadline inside it (150 to 250 ms mobile).
 * A slow **optional** service (recommendations, ratings) never fails or
-  slows the screen past its section deadline (150 ms mobile, 200 ms web for
-  similar items); a slow **critical** one (catalog, pricing) fails the
-  screen fast at its call deadline instead of holding it.
+  slows the screen past its section deadline (for similar items 250 ms
+  mobile, 300 ms web; the recommendations call inside the section is cut
+  earlier, at 150 and 200 ms); a slow **critical** one (catalog, pricing)
+  fails the screen fast at its call deadline instead of holding it.
 * Identical concurrent calls go out once; keys asked for in the same tick
   go out in one batch of at most 100.
 * A user who just wrote a review sees it on the next screen, whichever BFF
-  instance serves it. Prices may be up to **1 s** stale on browse screens.
+  instance serves it, if the app sends its token back. Prices may be up to
+  **1 s** stale on browse screens (plus the time of the call that read them).
 * p99 screen latency in the simulation (slow recommendations on 8% of
   calls): under **300 ms** for both BFFs, with **0%** errors.
 
@@ -152,7 +154,7 @@ release train.
 | [src/shared/display.js](src/shared/display.js) | The shared library both BFFs import (version 1.5.0) |
 | [src/transport.js](src/transport.js) | `LocalTransport` (virtual clock) and `HttpTransport` (keep-alive `http.Agent` per downstream) |
 | [src/service.js](src/service.js), [src/downstream-http.js](src/downstream-http.js), [src/index.js](src/index.js) | HTTP front, downstream servers with chaos, wiring |
-| [src/scaling.js](src/scaling.js), [src/capacity.js](src/capacity.js) | Instance pool, hash ring, hot-key detector; capacity arithmetic |
+| [src/scaling.js](src/scaling.js), [src/capacity.js](src/capacity.js) | Instance pool, hash ring, hot-key detector (used by the scaling example, not by `make run`); capacity arithmetic |
 | [src/metrics.js](src/metrics.js), [src/log.js](src/log.js), [src/observability.js](src/observability.js) | Prometheus metrics, JSON logs, `runScreen` |
 | [src/simulation.js](src/simulation.js), [src/clock.js](src/clock.js) | Virtual-clock scheduler and the load simulation |
 
@@ -169,20 +171,22 @@ release train.
    formed) that every downstream call will carry.
 2. Five sections start at once: product (critical), price (critical),
    rating (optional, 200 ms), top review (optional, 200 ms) and similar
-   items (optional, 150 ms). Similar items is a dependent wave: the
-   recommendation ids come first, then their cards.
+   items (optional, 250 ms). Similar items is a dependent wave: the
+   recommendation ids come first (that call is cut at 150 ms), then their
+   cards.
 3. Each call goes through its `ServiceClient` pipeline, in this order:
    per-request cache, shared TTL cache, singleflight (another request is
    already fetching it), DataLoader (collect every key asked for in this
    tick, flush once), the call's deadline (the smaller of its own deadline
    and what is left of the budget), the concurrency limit, the circuit
-   breaker, the call, one retry with full jitter if time and the retry
-   budget allow, and the consumer contract check on the answer.
-4. A critical section that fails turns into the status of the screen
-   (`504` out of time, `503` refused by the limiter or breaker, `502` for
-   anything else). An optional section that fails or runs out of time
-   becomes its fallback (an empty list, `null`) and its name goes into
-   `partial` and the `X-Partial` header.
+   breaker, the call, the consumer contract check on the answer, and one
+   retry of a 503 or a network error, with full jitter, if time and the
+   retry budget allow.
+4. A critical section that fails turns into the status of the screen (`504`
+   out of time, `503` refused by the limiter or breaker, `404` for an
+   unknown product, `502` for anything else). An optional section that fails
+   or runs out of time becomes its fallback (an empty list, `null`) and its
+   name goes into `partial` and the `X-Partial` header.
 5. The BFF shapes the answer: formats money once with the shared library,
    picks the 750 px image, truncates the review to 140 characters, and
    adds an `ETag`. A phone that already has this version gets `304` with
@@ -197,12 +201,17 @@ second wave gets a fresh deadline after the first wave already used most of
 the budget, and the screen overruns
 (`bug_dependent_wave_gets_fresh_deadline_and_blows_the_budget`). An
 optional section has a third limit: its section deadline, so one slow
-section cannot take the whole budget.
+section cannot take the whole budget. Sections can be nested: if only the
+ratings of the similar products fail, the web page keeps the twelve cards
+without ratings and names `similarRatings` in `partial`
+(`bug_failed_card_ratings_are_not_reported_as_partial`).
 
-When a deadline fires, the BFF stops waiting and aborts the request (the
-`AbortSignal` reaches the HTTP request and frees the limiter slot). The
-service may still finish the work; that cost is why a concurrency limit
-matters (scaling section).
+When a call's own deadline fires, the BFF stops waiting and aborts the
+request (the `AbortSignal` reaches the HTTP request and frees the limiter
+slot). When the section or the budget runs out first, the screen only stops
+waiting: a call that other screens may have joined goes on, and keeps its
+slot, until its own deadline. In both cases the service may still finish the
+work; that cost is why a concurrency limit matters (scaling section).
 
 ### Coalescing (singleflight) and its two traps
 
@@ -238,23 +247,33 @@ client maps answers back **by id**, never by position
 * **Per request** (`ctx.requestCache`): a key asked twice in one screen is
   fetched once. It lives exactly as long as the request, so it can never
   be stale across requests.
-* **Shared per instance** (`TtlCache`, LRU, 20,000 entries): price 1 s,
-  catalog and review summaries 5 s, similar items 10 s. Only successful
-  answers are stored (`bug_error_answer_is_stored_in_shared_cache`), with
-  the service's version so a read-your-writes token can bypass an older
-  copy.
+* **Shared per instance** (`TtlCache`, LRU, 20,000 entries for each
+  downstream): price 1 s, catalog pages 2 s, single products and reviews
+  5 s, similar items 10 s. Only successful answers are stored
+  (`bug_error_answer_is_stored_in_shared_cache`), with the service's
+  version so a read-your-writes token can bypass an older copy. A copy is
+  never replaced by an older version: a slow read that started before a
+  write can land after a fast one that started later
+  (`bug_slow_old_read_overwrites_a_newer_cached_copy`).
 
 ### Read-your-writes across stateless instances
 
 The review POST goes to instance A; the user's next page load may land on
 instance B, whose shared cache still has the old summary for 5 s. The
 answer to the POST carries `X-Consistency-Token: reviews:p0042:2` (service,
-key, version). The app sends it back on its next reads; a BFF instance
-whose cached copy has a lower version, or whose in-flight read started
-before the write, fetches again. The token is the app's state, so the BFF
-stays stateless. The POST itself carries an `Idempotency-Key`: the reviews
-service stores the first answer per key, so a retried POST returns the
-same review instead of creating a second one.
+key, version). The app sends it back on its next reads, and every screen of
+both BFFs honours it: a BFF instance whose cached copy has a lower version,
+or whose in-flight read started before the write, fetches again. The token
+is the app's state, so the BFF stays stateless. Instance A itself drops its
+own copy, and remembers the new version, so that a read already in flight
+cannot put the old copy back
+(`bug_read_in_flight_undoes_the_invalidation_after_a_write`). The POST
+itself carries an `Idempotency-Key`: the reviews service stores the first
+answer per user and key, so a retried POST returns the same review instead
+of creating a second one. The same key with another product, other stars or
+another text is not a retry; it gets `422` instead of a "duplicate" that
+would silently drop the second review
+(`bug_reused_idempotency_key_drops_a_different_review`).
 
 ## Worked examples
 
@@ -278,8 +297,9 @@ generic gateway      product   24502 bytes  1 round trip(s)
 mobile app, no BFF   product    7534 bytes  7 round trip(s)
 ```
 
-The mobile home screen is 29 times smaller than the gateway's answer for
-the same products, and the phone without a BFF needs 6 round trips in two
+The mobile home screen is 29 times smaller than the gateway's home answer
+(which also has 24 cards and 12 recommendations where the phone shows 10
+and 4), and the phone without a BFF needs 6 round trips in two
 dependent waves (list and recommendations, then prices, ratings and the
 recommended products). A mobile card is
 `{"id":"p0001","name":"Wingtip Warm Shoe","price":"$115.01","off":20,"thumb":"https://img.example.com/p0001/1.jpg?w=200","rating":4}`;
@@ -299,20 +319,20 @@ recommendations 600 ms       generic gateway  200     614 ms  complete
 recommendations 2,000 ms     mobile BFF       200     150 ms  partial: similar
 recommendations 2,000 ms     generic gateway  504    1000 ms  error
 reviews 400 ms               mobile BFF       200     200 ms  partial: rating, topReview
-reviews 400 ms               web BFF          200     250 ms  partial: rating, reviews
+reviews 400 ms               web BFF          200     250 ms  partial: rating, similarRatings, reviews
 catalog 900 ms (critical)    mobile BFF       504     200 ms  error
 catalog 900 ms (critical)    web BFF          504     250 ms  error
 catalog 900 ms (critical)    generic gateway  200   932.1 ms  complete
 ```
 
-The BFFs answer at their section deadline with the section left out and
-named in `partial`; the gateway, which treats every part as required with a
-uniform 1 s timeout, either waits (614 ms) or fails the whole screen (504
-when recommendations take 2 s). When the catalog itself is slow, the BFFs
-fail fast at the call deadline (200 and 250 ms) because a product page
-without the product is useless; the gateway makes the user wait 932 ms.
-Whether a 932 ms success beats a 200 ms error is a product decision; the
-point is that each BFF team makes it for its own screen.
+The BFFs answer as soon as the deadline of the slow call fires, with the
+section left out and named in `partial`; the gateway, which treats every
+part as required with a uniform 1 s timeout, either waits (614 ms) or fails
+the whole screen (504 when recommendations take 2 s). When the catalog
+itself is slow, the BFFs fail fast at the call deadline (200 and 250 ms)
+because a product page without the product is useless; the gateway makes the
+user wait 932 ms. Whether a 932 ms success beats a 200 ms error is a product
+decision; the point is that each BFF team makes it for its own screen.
 
 ### 3. Coalescing, batching and caches (`coalescing_batching.json`)
 
@@ -327,24 +347,26 @@ same page at 11000 ms: 8 calls, 0 keys from the shared cache
 ```
 
 Twenty simultaneous screens make the calls of one screen (7) instead of
-twenty times that. Batching turns 41 per-key calls into 8 (one per service
-and wave), with the same 44 ms latency on the virtual clock because the
+twenty times that. Batching turns 41 per-key calls into 8 (one per
+operation and wave), with the same 44 ms latency on the virtual clock because the
 calls of one wave run in parallel either way; the saving is downstream
 load, not this screen's latency. Within a screen, the per-request cache
 answered 2 of 6 asks for 4 distinct keys with 1 batch call.
 
 ### 4. Consistency (`consistency.json`)
 
-Two web BFF instances, A and B, behind one load balancer:
+Three web BFF instances, A, B and C, behind one load balancer:
 
 ```text
-instance A and B render p0042 (both cache it): {"a":{"reviews":47,"newest":"dev"},"b":{"reviews":47,"newest":"dev"}}
+instances A, B and C render p0042 (each caches it): {"a":{"reviews":47,"newest":"dev"},"b":{"reviews":47,"newest":"dev"},"c":{"reviews":47,"newest":"dev"}}
 zoe posts a review through A: {"consistencyToken":"reviews:p0042:2","duplicate":false}
 zoe reloads, lands on A (local cache invalidated): {"a":{"reviews":48,"newest":"zoe"}}
 zoe reloads, lands on B, no token (anomaly: stale read): {"b":{"reviews":47,"newest":"dev"}}
 zoe reloads, lands on B, sends the token (read-your-writes): {"b":{"reviews":48,"newest":"zoe"}}
+another user lands on B, no token (zoe refreshed B): {"b":{"reviews":48,"newest":"zoe"}}
+another user lands on C, no token (stale until the TTL): {"c":{"reviews":47,"newest":"dev"}}
 the app retries the POST (same Idempotency-Key) through B: {"duplicate":true,"sameReview":true}
-after the 5 s TTL, B without a token: {"b":{"reviews":48,"newest":"zoe"}}
+after the 5 s TTL, C without a token: {"c":{"reviews":48,"newest":"zoe"}}
 price shown at 0 ms after a change: $26.99
 price shown at 500 ms after a change: $26.99
 price shown at 900 ms after a change: $26.99
@@ -352,9 +374,11 @@ price shown at 1100 ms after a change: $19.99
 ```
 
 The fourth line is the anomaly of plain TTL caching across instances: the
-writer does not see their own review. The token fixes it for the writer
-only; other users see the change within the 5 s TTL (bounded staleness).
-Prices on browse screens are allowed to be up to 1 s old; checkout (not
+writer does not see their own review. The token guarantees it for the
+writer only. Its read also stores the fresh answer in B's cache, so
+everyone on B sees the review from then on; on C, where nobody sent a
+token, other users see it when the 5 s TTL ends (bounded staleness).
+Prices on browse screens are allowed to be about 1 s old; checkout (not
 part of this lesson) would read pricing directly, uncached.
 
 ### 5. Ownership, versions, contracts and duplication (`ownership.json`)
@@ -434,7 +458,7 @@ Explained in [Going deeper](#going-deeper-running-it-at-scale).
 | BFF against one generic gateway | Per-screen deadlines and partial responses; 1.8 KB instead of 53 KB | Logic spread over several BFFs; a gateway is one place |
 | BFF against GraphQL | Explicit per-screen decisions (deadlines, critical sections, v1) | GraphQL lets clients choose fields without a deploy; the two combine well (a GraphQL BFF) |
 | Partial responses | The screen survives a slow optional service | The client must render "missing" sections; tests must cover them |
-| Shared TTL cache | 5 to 10 times fewer downstream calls on a Zipf workload | Bounded staleness; needs read-your-writes tokens for writers |
+| Shared TTL cache | About half the downstream calls on the Zipf workload of the load test, on top of batching | Bounded staleness; needs read-your-writes tokens for writers |
 | Singleflight | A stampede costs one call | Waiters share one failure; needs care with deadlines and tokens |
 | DataLoader batching | 41 calls become 8 | One tick of delay; services must offer batch endpoints |
 | Shared library | One implementation of formatting | Version skew during rollouts; a coupling point between teams |
@@ -460,30 +484,33 @@ Explained in [Going deeper](#going-deeper-running-it-at-scale).
   per downstream is enough.
 * **CPU.** JSON parse and stringify dominate: 4 ms per mobile screen and
   9 ms per web screen of CPU (the web answer is 7 times bigger). One 4-core
-  instance at 60% target serves about 600 mobile or 260 web screens/s.
+  instance at 60% target serves about 600 mobile or 267 web screens/s.
 
 ## Failure modes
 
 | What goes wrong | Without care | What the code does |
 |---|---|---|
-| An optional service is slow | The whole screen waits or fails | Section deadline, fallback, name in `partial` and `X-Partial` |
+| An optional service is slow | The whole screen waits or fails | Call and section deadline, fallback, name in `partial` and `X-Partial` |
 | A critical service is slow | The screen waits for it | Call deadline inside the budget; `504` fast |
 | A dependent second wave | Gets a fresh deadline, overruns the budget | `min(own deadline, budget left)` |
 | A stampede on one hot product | 20 identical calls per service | Singleflight per key |
 | An impatient caller in a shared call | Cancels it for everyone | Shared call on its own deadline; each waiter races its own budget |
 | A failed shared call | Remembered forever | Removed from the map when it settles |
 | An error answer | Cached for the TTL | Only successful answers stored |
+| A slow read from before a write lands late | Puts the old copy back in the cache | A cached copy is never replaced by an older version |
 | N+1 calls for cards | 41 calls per page | DataLoader batch per tick, chunks of 100 |
 | Batch answer sorted and sparse | Wrong product on a card | Mapped by id |
 | Transient 503 | Screen fails | One retry with full jitter, if time is left and the retry budget allows |
 | Retry storm during an outage | Load doubles on a sick service | Retry budget: about 10% of first attempts |
 | A sick service | Every caller piles up on it | Concurrency limit (bulkhead) and circuit breaker per downstream |
-| Breaker half-open | All waiting traffic floods in | One probe at a time |
+| Breaker half-open | All waiting traffic floods in | One probe at a time; answers of calls from before the trip are ignored |
 | Aborted waiter in the limiter queue | Keeps its place, wastes a slot | Removed on abort |
 | A provider renames a field | Runtime `undefined` deep in a template | Contract check: a failed call (502) and a counter; provider verification in CI |
 | Retried POST | Two reviews | `Idempotency-Key` stored by the service |
+| The same key on a different review | "Duplicate", the second review is lost | `422`, and it does not count against the breaker |
 | Writer reads from another instance | Does not see their write | `X-Consistency-Token` with the version |
-| Tampered cursor | Reads an arbitrary offset | Cursor decoded and validated (400) |
+| Malformed or out-of-range cursor | Reaches the catalog, or a 500 | Cursor decoded and validated (400). It is not signed, so a client can still ask for any valid offset; sign it (HMAC) where that matters |
+| The server closes an idle connection just as the balancer sends a request on it | The request is lost with a reset connection | The server keeps idle connections for 65 s, longer than a balancer usually does (60 s) |
 | Product id in a metric label | One series per product | Route labels from a fixed list |
 | A deadline fires on an HTTP call | The keep-alive socket is destroyed with the aborted request | Counted in `bff_pool_connections_opened_total`; few in practice because most calls finish in time |
 
@@ -495,17 +522,17 @@ Explained in [Going deeper](#going-deeper-running-it-at-scale).
 
 ### 1. Scaling and partitioning
 
-* **Stateless instances.** A BFF instance holds no session: the budget,
-  the per-request cache and the batches live in the request; the shared
-  cache is an optimisation that can be lost at any time; read-your-writes
-  state travels in the client's token. So instances scale by adding more
-  behind a load balancer. [src/scaling.js](src/scaling.js) `InstancePool`
-  routes with **least outstanding requests**; in the scenario one of three
-  instances crashes at screen 150 of 300, its one in-flight GET is retried
-  on another instance (safe: GETs are idempotent, the POST carries an
-  idempotency key), and a fourth instance added at screen 200 takes
-  traffic at once because there is nothing to copy. Result: 300 ok, 0
-  failed.
+* **Stateless instances.** A BFF instance holds no session: the budget, the
+  per-request cache and the batches live in the request; the shared cache is
+  an optimisation that can be lost at any time; read-your-writes state
+  travels in the client's token. So instances scale by adding more behind a
+  load balancer. [src/scaling.js](src/scaling.js) `InstancePool` routes with
+  **least outstanding requests**; in the scenario one of three instances
+  crashes at screen 150 of 300, the next GET sent to it gets a reset
+  connection and is retried on another instance (safe: GETs are idempotent,
+  the POST carries an idempotency key), and a fourth instance added at
+  screen 200 takes traffic at once because there is nothing to copy. Result:
+  300 ok, 0 failed.
 * **Shared cache partitioning.** Past one instance, the shared cache moves
   out of process (a sharded cache cluster) or stays per instance. The
   `HashRing` (64 virtual nodes per shard) shows why consistent hashing is
@@ -519,7 +546,10 @@ Explained in [Going deeper](#going-deeper-running-it-at-scale).
   keys go into a small near cache in each of 12 BFF instances, so each
   instance asks the shard once per TTL instead of once per read. The
   busiest shard drops to 1,475 reads/s and 9,798 reads/s never leave the
-  instance.
+  instance. (`InstancePool`, `HashRing` and `HotKeyDetector` run in this
+  worked example only: `make run` is one instance with one in-process cache
+  per downstream. The near cache itself is simulated by counting one miss
+  per key and instance.)
 * **Connection pooling.** `HttpTransport` keeps one `http.Agent` with
   keep-alive per downstream (`maxSockets` 32 in `make run`, 64 by default,
   16 idle sockets kept). The real load test opened 55 to 58 connections in
@@ -536,27 +566,30 @@ Explained in [Going deeper](#going-deeper-running-it-at-scale).
 | limit 8 in flight, no queue | 60% | 112 | 0 | 1,092 ms |
 
   Without a limit every call queues at the service, nearly all of them
-  miss the 150 ms section deadline anyway, and the service keeps working
+  miss the 150 ms call deadline anyway, and the service keeps working
   on abandoned calls until 2.5 s. With a limit equal to its capacity the
   BFF refuses the excess at once (the section falls back), 40% of screens
   get recommendations instead of 4%, and the service is idle again at 1.1 s.
 
 ### 2. Consistency choices
 
-The BFF reads with **bounded staleness**: every cached value is at most
-its TTL old (price 1 s, catalog and review summaries 5 s, similar items
-10 s). For the user who just wrote, it gives **read-your-writes** with a
-client-held version token (`X-Consistency-Token`), chosen in
-[src/client.js](src/client.js) (`minVersion` checks in `call` and
-`#loadKey`) and [src/web-bff.js](src/web-bff.js). The alternative, plain
-TTL caching on every instance, has a visible anomaly that the tests show:
-`bug_stale_review_summary_after_own_write_on_another_instance` posts a
-review through instance A and reads through instance B; without the token
-B shows the old count, with it B shows the new one. Writes are
-**idempotent** by key (`bug_duplicate_review_post_creates_two_reviews`).
-Strong consistency (no shared cache, read the service every time) is
-available by setting a TTL to 0; it costs the cache's 5 to 10 times
-reduction in downstream calls.
+The BFF reads with **bounded staleness**: every cached value is at most its
+TTL old (price 1 s, catalog pages 2 s, single products and reviews 5 s,
+similar items 10 s), plus the time of the call that fetched it, because the
+TTL starts when the answer arrives. For the user who just wrote, it gives
+**read-your-writes** with a client-held version token
+(`X-Consistency-Token`), chosen in [src/client.js](src/client.js)
+(`minVersion` checks in `call` and `#loadKey`);
+[src/service.js](src/service.js) passes it to every screen. The alternative,
+plain TTL caching on every instance, has a visible anomaly that the tests
+show: `bug_stale_review_summary_after_own_write_on_another_instance` posts a
+review through instance A and reads through instance B; without the token B
+shows the old count, with it B shows the new one. Writes are **idempotent**
+by key (`bug_duplicate_review_post_creates_two_reviews`). Reading the
+service every time takes a TTL of 0 **and** coalescing switched off, because
+a coalesced read may join a call that started before the write. Without the
+shared cache the load test makes about twice as many downstream calls (6.05
+instead of 3.05 per mobile screen, 7.01 instead of 3.92 per web screen).
 
 ### 3. Failure handling
 
@@ -566,15 +599,15 @@ downstream with `delayMs`, `failRate` or `failNext`).
 
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
-| Optional service slow | Section deadline fires | Fallback, `partial`, `X-Partial` | `a slow recommendations service gives a partial screen with X-Partial` (HTTP), `bug_slow_optional_section_turns_screen_into_504` |
+| Optional service slow | Call or section deadline fires | Fallback, `partial`, `X-Partial` | `a slow recommendations service gives a partial screen with X-Partial` (HTTP), `bug_slow_optional_section_turns_screen_into_504` |
 | Critical service slow | Call deadline fires | `504` at the deadline | `a slow critical service fails the screen fast with 504` |
 | Transient 503 | Status code | One jittered retry inside the budget | `one failed call is retried and the screen still succeeds` (HTTP) |
 | Service down | Every call fails | Breaker opens after 50% failures of 10+ calls; `502` or `503` fast | `the breaker opens after repeated failures`, `a critical service that keeps failing gives 502` |
-| Service overloaded | Limiter full | Refuse at once (`503` or fallback) | `the concurrency limit refuses calls beyond maxInFlight + maxQueue at once` |
+| Service overloaded | Limiter full | Refuse at once when the queue is full too (`503` or fallback) | `the concurrency limit refuses calls beyond maxInFlight + maxQueue at once` |
 | Retry storm | Retry budget empty | Retries capped at about 10% | `bug_retry_storm_without_retry_budget` |
 | Contract broken | Contract check on every answer | Failed call, counter, provider verification | `an answer that breaks the consumer contract is a failed call`, `provider verification` tests |
 | BFF instance crashes | Connection reset | Retry the idempotent request on another instance | `least outstanding picks the idle instance; a dead one is skipped after one retry` |
-| Stampede on a hot key | Many identical calls | Singleflight, near cache | `two requests asking for the same key at once share one call` |
+| Stampede on a hot key | Many identical calls | Singleflight | `two requests asking for the same key at once share one call` |
 
 ### 4. Observability
 
@@ -614,16 +647,18 @@ bff_downstream_keys_total{bff="mobile",downstream="pricing",source="shared_cache
 bff_pool_connections_opened_total{downstream="catalog"} 2
 ```
 
-Every request writes one JSON log line with the request id (from
-`X-Request-Id` if it is 1 to 64 safe characters, otherwise a new UUID),
-the route, status, duration and the dropped sections; the BFF forwards the
-same id to every downstream call, so one id finds the screen and all of
-its fan-out. A dropped section is logged at `warn` with its reason.
+Every request except `/metrics` and `/svc/...` writes one JSON log line with
+the request id (from `X-Request-Id` if it is 1 to 64 safe characters,
+otherwise a new UUID), the route, status, duration and the dropped sections.
+The BFF sends the same id with every downstream call that this screen
+starts. An answer from the shared cache or from a coalesced call was fetched
+under the id of the screen that asked first, and the fake services write no
+log of their own. A dropped section is logged at `warn` with its reason.
 
 ```text
-{"ts":"2026-12-17T22:27:56.720Z","level":"info","msg":"request","requestId":"req-abc-1","method":"GET","route":"web_product","status":200,"ms":56.16}
-{"ts":"2026-12-17T22:27:56.886Z","level":"warn","msg":"section dropped","requestId":"req-abc-2","section":"similar","reason":"deadline","error":"recommendations.similar: deadline of 150 ms exceeded"}
-{"ts":"2026-12-17T22:27:56.888Z","level":"info","msg":"request","requestId":"req-abc-2","method":"GET","route":"mobile_v2_product","status":200,"ms":151.78,"partial":["similar"]}
+{"ts":"2026-12-17T22:27:56.720Z","level":"info","msg":"request","service":"backend-for-frontend","requestId":"req-abc-1","method":"GET","route":"web_product","status":200,"ms":56.16}
+{"ts":"2026-12-17T22:27:56.886Z","level":"warn","msg":"section dropped","service":"backend-for-frontend","requestId":"req-abc-2","section":"similar","reason":"deadline","error":"recommendations.similar: deadline of 150 ms exceeded"}
+{"ts":"2026-12-17T22:27:56.888Z","level":"info","msg":"request","service":"backend-for-frontend","requestId":"req-abc-2","method":"GET","route":"mobile_v2_product","status":200,"ms":151.78,"partial":["similar"]}
 ```
 
 Tests that check them: `runScreen records screens by result, latency, size
@@ -673,8 +708,8 @@ numbers are identical on every run and checked against
 
 | config | client | round trips/screen | bytes/screen | p50 ms | p95 ms | p99 ms | downstream calls/screen | partial % | errors % |
 |---|---|---|---|---|---|---|---|---|---|
-| direct | mobile | 6.46 | 16155 | 298.7 | 1354.3 | 2566.8 | 6.45 | 0 | 0.9 |
-| direct | web | 7.42 | 39356 | 132.3 | 1177.4 | 2484.3 | 7.41 | 0 | 1.3 |
+| direct | mobile | 6.51 | 16261 | 298.7 | 1354.3 | 2566.8 | 6.51 | 0 | 0.9 |
+| direct | web | 7.5 | 39737 | 132.3 | 1177.4 | 2484.3 | 7.5 | 0 | 1.3 |
 | gateway | mobile | 1 | 35824 | 268.4 | 1121 | 1121 | 6.34 | 0 | 6.9 |
 | gateway | web | 1 | 36385 | 98.8 | 1040.1 | 1040.1 | 6.35 | 0 | 6.2 |
 | bff-naive | mobile | 1 | 1661 | 176.5 | 273.6 | 273.6 | 20.63 | 8.9 | 0 |
@@ -691,8 +726,9 @@ What it shows:
   round trips per screen and downloads 16 KB; through the mobile BFF it
   makes 1 and downloads 1.7 KB. Its p50 drops from 299 ms to 167 ms, almost
   all of it radio time.
-* **The slow downstream.** Clients calling directly wait for the slow
-  recommendations (p99 2.5 s) and hit their own timeouts (0.9 to 1.3%
+* **The slow downstream.** Clients calling directly have no timeout and wait
+  for the slow recommendations (p99 2.5 s); nothing retries their calls, so
+  each injected 503 of catalog or pricing fails a screen (0.9 to 1.3%
   errors). The gateway, with one 1 s timeout and every part required,
   fails 6 to 7% of screens and its p95 sits at the timeout. Both BFFs cap
   the slow section at its deadline: p99 274 ms mobile and 242 ms web, 0%
@@ -700,14 +736,15 @@ What it shows:
 * **Downstream calls.** Without batching, coalescing and caches the BFF
   makes 21 (mobile) and 61 (web) calls per screen; with them, 3.1 and 3.9:
   6.8 and 15.4 times fewer. The gateway makes 6.3 because it batches but
-  does not cache. Note that the naive BFF has the same latency as the full
-  one: batching and caching protect the services, not this screen's p99.
+  does not cache. Note that the naive BFF has the same p95 and p99 as the
+  full one (within 3 ms) and a p50 only 10 to 12 ms higher: batching and
+  caching protect the services, not this screen's p99.
 
 **The real HTTP run** ([scripts/http-load.js](scripts/http-load.js))
 starts the whole stack on 127.0.0.1 port 0 (downstreams mounted in the
-same process, call deadlines scaled up 5 times so a busy machine does not
+same process, call deadlines scaled up 30 times so a busy machine does not
 turn into partial screens) and sends 3,000 requests from 16 concurrent
-clients: mobile v1 and v2 home and product, web list and product, gateway
+clients: mobile v2 home and product, mobile v1 home, web list and product, gateway
 product and review POSTs, 30% of which are retries with the same
 `Idempotency-Key`. It checks correctness, not speed: every status and
 shape, screens per BFF equal to `bff_screens_total`, BFF downstream calls
@@ -783,14 +820,18 @@ and sets it).
 | `GET /mobile/v1/home?page=` | `{products: [20 x {id, title, priceCents, imageUrl}], page, hasMore}` |
 | `GET /mobile/v1/products/:id` | `{id, title, priceCents, imageUrl, description}` |
 | `GET /web/products?page=&pageSize=` | `{items: [24 cards], page, pageSize, totalItems, totalPages, recommended: [12], partial?}`; `pageSize` 1 to 48 |
-| `GET /web/products/:id` | `{product, price, rating, reviews, similar: [12], partial?}`; honours `X-Consistency-Token` |
+| `GET /web/products/:id` | `{product, price, rating, reviews, similar: [12], partial?}` |
 | `POST /web/products/:id/reviews` | Body `{stars: 1..5, text}`, header `Idempotency-Key`; answers `{review, duplicate, consistencyToken}` and `X-Consistency-Token` |
 | `GET /gateway/products?page=`, `GET /gateway/products/:id` | The generic gateway's union shape |
 | `GET /metrics`, `GET /health` | Prometheus text; `{status, bffs, downstreams, displayLib, pools}` |
 | `/svc/<service>/...` | The fake services (`/metrics`, `/health`, `POST /_chaos {delayMs, failRate, failNext}`) |
 
-Errors: `400` bad cursor, page, user id or body; `404` unknown product or
-route; `405` wrong method; `413` body over 16 KB; `415` not JSON; `502`,
+Every screen honours `X-Consistency-Token` (comma-separated tokens from
+earlier POSTs).
+
+Errors: `400` bad request target, cursor, page, user id or body; `404`
+unknown product or route; `405` wrong method; `413` body over 16 KB; `415`
+not JSON; `422` `Idempotency-Key` reused for a different review; `502`,
 `503`, `504` when a critical downstream failed, refused or ran out of
 time. A partial answer is `200` with `partial` in the body and
 `X-Partial: similar` in the headers.
@@ -842,9 +883,10 @@ The same screen with recommendations delayed (`X-Partial: similar`):
 
 ## Tests
 
-`make test` runs 108 tests in about 30 s. Every timing test runs on the
-virtual clock (`VirtualScheduler`), so nothing depends on the speed of the
-machine; HTTP tests bind port 0.
+`make test` runs 123 tests in about 30 s. Every unit and regression timing
+test runs on the virtual clock (`VirtualScheduler`), so it does not depend on
+the speed of the machine. The HTTP tests bind port 0 and run in real time,
+with deadlines scaled up 5 to 30 times.
 
 * **Unit** ([tests/unit/](tests/unit/)): resilience primitives (deadlines,
   budget, singleflight, TTL cache, limiter, breaker, retry budget, jitter);
@@ -857,28 +899,33 @@ machine; HTTP tests bind port 0.
   (deterministic, BFF beats the alternatives where it should).
 * **Integration** ([tests/integration/](tests/integration/)): four
   downstream servers and the BFF process over real HTTP: shapes, ETag and
-  304, chaos delay giving `X-Partial`, a retried 503, a 502 when a
-  critical service keeps failing, the request id reaching every downstream,
-  keep-alive reuse, read-your-writes, idempotent POST, `400`, `404`, `405`,
-  `415`; `/metrics` per BFF and per downstream; JSON logs; a short real
-  load run.
+  304, chaos delay giving `X-Partial`, a retried 503, a 502 when a critical
+  service keeps failing, the request id reaching every downstream,
+  keep-alive reuse, an idle time longer than a balancer's, read-your-writes on
+  another instance, idempotent POST, `400`, `404`, `405`, `415`, `422`;
+  `/metrics` per BFF and per downstream; JSON logs; a short real load run.
 * **Regression** ([tests/regression/](tests/regression/)): every worked
-  example and the load simulation against the golden files, and fifteen
+  example and the load simulation against the golden files, and twenty
   named bugs: `bug_batch_answer_mapped_by_position_gives_wrong_product`,
   `bug_impatient_waiter_cancels_shared_call_for_everyone`,
   `bug_failed_call_is_remembered_by_singleflight_forever`,
   `bug_error_answer_is_stored_in_shared_cache`,
   `bug_coalesced_read_ignores_read_your_writes_token`,
+  `bug_slow_old_read_overwrites_a_newer_cached_copy`,
+  `bug_read_in_flight_undoes_the_invalidation_after_a_write`,
   `bug_slow_optional_section_turns_screen_into_504`,
+  `bug_failed_card_ratings_are_not_reported_as_partial`,
   `bug_dependent_wave_gets_fresh_deadline_and_blows_the_budget`,
   `bug_retry_without_time_left_adds_load`,
   `bug_retry_storm_without_retry_budget`,
   `bug_duplicate_review_post_creates_two_reviews`,
+  `bug_reused_idempotency_key_drops_a_different_review`,
   `bug_stale_review_summary_after_own_write_on_another_instance`,
-  `bug_tampered_cursor_reads_arbitrary_offset`,
+  `bug_malformed_cursor_reaches_the_catalog`,
   `bug_product_id_in_metric_labels_explodes_series`,
   `bug_aborted_waiter_keeps_its_place_in_the_limiter_queue`,
-  `bug_half_open_breaker_lets_a_flood_through`.
+  `bug_half_open_breaker_lets_a_flood_through`,
+  `bug_answer_from_before_the_trip_closes_a_half_open_breaker`.
 
 ## Further reading
 

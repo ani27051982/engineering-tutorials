@@ -51,7 +51,7 @@ export function createLogger({ sink = (line) => process.stdout.write(line + '\n'
 /** A logger that drops everything (the simulation and most tests). */
 export const silentLogger = Object.freeze({ enabled: false, info() {}, warn() {}, error() {}, child: () => silentLogger });
 
-/** Collects lines in memory (tests, and `GET /logs` style debugging). */
+/** Collects lines in memory (tests). */
 export class MemorySink {
   /** @param {number} [max] lines kept */
   constructor(max = 10_000) {

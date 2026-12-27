@@ -288,7 +288,7 @@ export function orderingScenario() {
     }
     return inv;
   })();
-  const perKey = { events: 1000, keys: 40, partitions: 4, perKeyInversions: inversions(consumed).inverted, arrivedBeforeAnEarlierPublishedEvent: globalInversions };
+  const perKey = { events: 1000, keys: 40, partitions: 4, perKeyInversions: inversions(consumed).inverted, arrivedAfterALaterPublishedEvent: globalInversions };
 
   // Adding partitions while consumers are behind: keys move, per-key order breaks.
   const repartition = (() => {
@@ -402,6 +402,7 @@ export function consistencyScenario() {
     const foundAfter = Object.fromEntries(delays.map((d) => [`${d}ms`, pct(lags.filter((l) => l <= d).length)]));
     // Without a token, a read RYOW.readAfterMs after the POST finds nothing when the view is behind.
     // With X-Min-Version the server waits up to RYOW.waitMs for the view, then answers from the write model.
+    // These shares are worked out from the measured lags; the HTTP path itself is tested in tests/integration/http.test.js.
     const t = RYOW.readAfterMs;
     const served = {
       readModelPct: pct(lags.filter((l) => l <= t).length),
@@ -443,9 +444,10 @@ export function choreographyScenario() {
       flow, orders: 500, messagesPerOrder: r2((pub.events + pub.commands) / 500), p50Ms: r2(percentile(durations, 50)), p99Ms: r2(percentile(durations, 99)),
       subscriptions: Object.values(subs).reduce((a, t) => a + t.length, 0), serviceEdges: [...edges].sort(),
       whoKnowsTheNextStep: triggerOf,
-      // Insert a fraud check between payment and kitchen: who must change?
+      // Insert a fraud check before the payment: who must change? (Written down, not run.) Its events keep the
+      // order version (step 0, like a command), or the order view would wait for ever for a version it does not know.
       addFraudCheck: flow === 'choreography'
-        ? { change: ['kitchen (listen to FraudCleared instead of PaymentAuthorized)', 'order (also cancel on FraudRejected)'], add: ['fraud (listen to PaymentAuthorized)'] }
+        ? { change: ['payment (listen to FraudCleared instead of OrderPlaced)', 'order (also cancel on FraudRejected)'], add: ['fraud (listen to OrderPlaced)'] }
         : { change: ['orchestrator (one new step)'], add: ['fraud (listen to CheckFraud commands)'] },
       whereIsMyOrder: flow === 'choreography' ? 'rebuild the flow from logs (GET /flows/{correlationId})' : `the orchestrator's state: ${sys.services.orchestrator.flows.get('ord-000001').step}`,
     });

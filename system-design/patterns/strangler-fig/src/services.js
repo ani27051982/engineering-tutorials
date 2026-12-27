@@ -18,6 +18,7 @@
 
 import { dryRunEffects } from './effects.js';
 import { HttpError, response } from './errors.js';
+import { IdempotencyKeys } from './idempotency.js';
 import { NEW_ORDER_START } from './legacy.js';
 import { matchRoute, parseCreateOrder, parseCustomerPatch, totalOf } from './routes.js';
 
@@ -43,6 +44,9 @@ export function customerJson(c, now, servedBy) {
 }
 
 const isoSecond = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+/** The legacy version an answer was computed from, for the shadow comparison. */
+const copyOf = (rec) => ({ 'x-source-version': String(rec.sourceVersion) });
 
 /** Shared plumbing of both services. */
 class NewService {
@@ -95,6 +99,7 @@ export class OrdersService extends NewService {
     let max = NEW_ORDER_START - 1;
     for (const k of this.store.keys('orders')) max = Math.max(max, Number(k.slice(2)));
     this.nextOrderNo = max + 1;
+    this.keys = new IdempotencyKeys({ timers: this.timers });
   }
 
   route(name, id, req, { headers, shadow, effects, now }) {
@@ -102,33 +107,39 @@ export class OrdersService extends NewService {
       case 'orders_get': {
         const rec = this.store.get('orders', id);
         if (!rec) throw new HttpError(404, 'order not found');
-        return response(200, this.#json(rec.value, now), { 'x-source-version': String(rec.sourceVersion) });
+        return response(200, this.#json(rec.value, now), copyOf(rec));
       }
       case 'orders_create': {
         const input = parseCreateOrder(req.body);
-        const cust = this.store.get('customers', input.customerId);
-        if (!cust) throw new HttpError(422, 'unknown customer');
-        // Disjoint id ranges: legacy and the new service can both create
-        // orders during the canary without colliding.
-        const id2 = `o-${String(shadow ? this.nextOrderNo : this.nextOrderNo++).padStart(7, '0')}`;
-        const order = { id: id2, customerId: input.customerId, tenant: cust.value.tenant, status: 'open', currency: input.currency, totalCents: totalOf(input.lines), lines: input.lines, createdAt: isoSecond(now) };
-        const body = this.#json(order, now);
-        const w = this.write('orders', id2, order, shadow);
-        const purchase = headers['idempotency-key'] ?? headers['x-request-id'] ?? id2;
-        effects.charge({ orderId: id2, customerId: order.customerId, amountCents: order.totalCents, currency: order.currency, idempotencyKey: `${this.name}:${id2}`, purchase, by: this.name, shadow });
-        return response(201, body, { 'x-write-lsn': String(w.lsn) });
+        const create = () => this.#create(input, { headers, shadow, effects, now });
+        // A dry run computes a fresh answer: it neither uses up nor reads a key.
+        return shadow ? create() : this.keys.once(headers, input, create);
       }
       case 'orders_cancel': {
         const rec = this.store.get('orders', id);
         if (!rec) throw new HttpError(404, 'order not found');
-        if (rec.value.status !== 'open') throw new HttpError(409, 'only open orders can be cancelled');
+        if (rec.value.status !== 'open') throw new HttpError(409, 'only open orders can be cancelled', copyOf(rec));
         const order = { ...rec.value, status: 'cancelled' };
         const w = this.write('orders', id, order, shadow);
-        return response(200, this.#json(order, now), { 'x-write-lsn': String(w.lsn) });
+        return response(200, this.#json(order, now), { ...copyOf(rec), 'x-write-lsn': String(w.lsn) });
       }
       default:
         throw new HttpError(404, 'not found');
     }
+  }
+
+  #create(input, { headers, shadow, effects, now }) {
+    const cust = this.store.get('customers', input.customerId);
+    if (!cust) throw new HttpError(422, 'unknown customer');
+    // Disjoint id ranges: legacy and the new service can both create
+    // orders during the canary without colliding.
+    const id2 = `o-${String(shadow ? this.nextOrderNo : this.nextOrderNo++).padStart(7, '0')}`;
+    const order = { id: id2, customerId: input.customerId, tenant: cust.value.tenant, status: 'open', currency: input.currency, totalCents: totalOf(input.lines), lines: input.lines, createdAt: isoSecond(now) };
+    const body = this.#json(order, now);
+    const w = this.write('orders', id2, order, shadow);
+    const purchase = headers['idempotency-key'] ?? headers['x-request-id'] ?? id2;
+    effects.charge({ orderId: id2, customerId: order.customerId, amountCents: order.totalCents, currency: order.currency, idempotencyKey: `${this.name}:${id2}`, purchase, by: this.name, shadow });
+    return response(201, body, { 'x-write-lsn': String(w.lsn) });
   }
 
   #json(order, now) {
@@ -151,7 +162,7 @@ export class CustomersService extends NewService {
       case 'customers_get': {
         const rec = this.store.get('customers', id);
         if (!rec) throw new HttpError(404, 'customer not found');
-        return response(200, customerJson(rec.value, now, this.name), { 'x-source-version': String(rec.sourceVersion) });
+        return response(200, customerJson(rec.value, now, this.name), copyOf(rec));
       }
       case 'customers_update': {
         const patch = parseCustomerPatch(req.body);
@@ -163,7 +174,7 @@ export class CustomersService extends NewService {
         if (patch.lastName) c.name.last = patch.lastName;
         const w = this.write('customers', id, c, shadow);
         if (patch.email && patch.email !== rec.value.email) effects.mail({ to: patch.email, template: 'email-changed', by: this.name, shadow });
-        return response(200, customerJson(c, now, this.name), { 'x-write-lsn': String(w.lsn) });
+        return response(200, customerJson(c, now, this.name), { ...copyOf(rec), 'x-write-lsn': String(w.lsn) });
       }
       default:
         throw new HttpError(404, 'not found');

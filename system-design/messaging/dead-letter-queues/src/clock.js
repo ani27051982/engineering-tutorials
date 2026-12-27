@@ -25,9 +25,13 @@ export const systemClock = Object.freeze({
   now: () => Date.now(),
 });
 
-/** Real timers on Node's event loop; `now()` is monotonic. */
+/**
+ * Real timers on Node's event loop. `now()` is monotonic, and counted from
+ * the Unix epoch, so a time in a DLQ envelope is a date that can be matched
+ * with the log lines, also after a restart.
+ */
 export const realClock = Object.freeze({
-  now: () => performance.now(),
+  now: () => performance.timeOrigin + performance.now(),
   after: (ms, fn) => (ms > 0 ? { t: setTimeout(fn, ms) } : { i: setImmediate(fn) }),
   cancel: (h) => {
     if (!h) return;

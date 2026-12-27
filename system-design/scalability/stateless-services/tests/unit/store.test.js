@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mulberry32, SimClock } from '../../src/clock.js';
-import { KVStore, latencyModel, newCtx, ObjectStore, StoreUnavailable } from '../../src/store.js';
+import { KVStore, latencyModel, MAX_TRACKED_KEYS, newCtx, ObjectStore, StoreUnavailable } from '../../src/store.js';
 
 const make = (o = {}) => {
   const clock = new SimClock(1000);
@@ -55,6 +55,17 @@ describe('KVStore basics', () => {
     const v2 = db.update('cart:ann', (cur) => [...(cur ?? []), 'sku-2']);
     assert.ok(v2 > v1);
     assert.deepEqual(db.get('cart:ann').value, ['sku-1', 'sku-2']);
+  });
+
+  it('update deletes the key when the function returns undefined', () => {
+    const { db, clock } = make({ replicaLagMs: 5 });
+    const v1 = db.set('cart:ann', ['sku-1']);
+    const v2 = db.update('cart:ann', () => undefined);
+    assert.ok(v2 > v1, 'a delete is a write with a version');
+    assert.equal(db.get('cart:ann'), null);
+    assert.equal(db.update('cart:ann', () => undefined), v2, 'nothing to delete, nothing written');
+    clock.run(1005);
+    assert.equal(db.get('cart:ann', { replica: true, minVersion: v2 }), null);
   });
 
   it('batch() costs one round trip however many commands it holds', () => {
@@ -138,6 +149,25 @@ describe('operations on the store', () => {
     const [top] = store.hotKeys(1);
     assert.equal(top.key, 'config:shop');
     assert.equal(top.sharePct, 75);
+  });
+
+  it('an expired key that is read once more is freed on the replica too', () => {
+    const { store, db, clock } = make({ shards: 1, replicaLagMs: 1 });
+    for (let i = 0; i < 100; i++) db.set(`sess:${i}`, { user: `u${i}` }, { ttlMs: 100 });
+    clock.run(clock.now() + 50);
+    assert.equal(db.get('sess:7', { replica: true }).value.user, 'u7'); // the replica has them all
+    clock.run(clock.now() + 100);
+    for (let i = 0; i < 100; i++) assert.equal(db.get(`sess:${i}`), null);
+    const [s] = store.shards.values();
+    assert.deepEqual([s.data.size, s.replica.size], [0, 0]);
+  });
+
+  it('the per-key counters stay bounded and keep the hot keys', () => {
+    const { store } = make();
+    for (let i = 0; i < 1000; i++) store._count('config:shop');
+    for (let i = 0; i < 2.5 * MAX_TRACKED_KEYS; i++) store._count(`rl:${i}`);
+    assert.ok(store.keyOps.size <= MAX_TRACKED_KEYS);
+    assert.equal(store.hotKeys(1)[0].ops, 1000);
   });
 
   it('pub/sub delivers to every subscriber, after the configured delay', () => {

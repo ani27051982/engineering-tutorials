@@ -67,13 +67,13 @@ describe('DeviceClient', () => {
 
 describe('OutgoingQueue', () => {
   it('keeps a message until acknowledged and resends it with the same client id', () => {
-    const q = new OutgoingQueue('ana.phone');
+    const q = new OutgoingQueue('ana.phone', { session: 's1' });
     const a = q.enqueue('g1', 'hello', 10);
     const b = q.enqueue('g1', 'again', 20);
-    assert.equal(a.clientMsgId, 'ana.phone-1');
+    assert.equal(a.clientMsgId, 'ana.phone-s1-1');
     assert.equal(q.attempt(a.clientMsgId), 1);
     assert.equal(q.attempt(a.clientMsgId), 2);
-    assert.deepEqual(q.unacked().map((i) => [i.clientMsgId, i.attempts, i.firstAt]), [['ana.phone-1', 2, 10], ['ana.phone-2', 0, 20]]);
+    assert.deepEqual(q.unacked().map((i) => [i.clientMsgId, i.attempts, i.firstAt]), [['ana.phone-s1-1', 2, 10], ['ana.phone-s1-2', 0, 20]]);
     assert.equal(q.ack(a.clientMsgId), true);
     assert.equal(q.ack(a.clientMsgId), false, 'a second ack (from the retry) is harmless');
     assert.equal(q.size, 1);

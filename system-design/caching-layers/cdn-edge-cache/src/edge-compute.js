@@ -19,12 +19,17 @@
  *    expiry BEFORE the cache lookup (a cached copy must not outlive the
  *    link's permission), then the cache key drops `expires` and `sig`, so
  *    every valid link shares one cached copy.
+ *
+ * Every path test uses the normalised path of the cache key. On the path as
+ * typed, `/%70rivate/report.pdf` would not look private here and still find
+ * the copy of `/private/report.pdf` in the cache.
  * @module edge-compute
  *
  * @author Animesh Kumar Dubey
  */
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { normaliseUrl } from './cache-key.js';
 import { systemClock } from './clock.js';
 
 /** Country -> locale of the home page. */
@@ -40,8 +45,11 @@ export function abBucket(userId, experiment = 'landing-2026') {
   return createHash('sha256').update(`${experiment}:${userId}`).digest().readUInt32BE(0) % 100;
 }
 
+/** The path as the cache key has it, whatever its spelling. */
+const canonicalPath = (target) => normaliseUrl('', target).path;
+
 function signature(path, expires, secret) {
-  return createHmac('sha256', secret).update(`${path}\n${expires}`).digest('base64url');
+  return createHmac('sha256', secret).update(`${canonicalPath(path)}\n${expires}`).digest('base64url');
 }
 
 /**
@@ -99,7 +107,7 @@ export function createEdgeFunctions({ secret = 'dev-signing-secret', abSplitPct 
   return {
     counts,
     onRequest(req) {
-      const path = req.url.split('?')[0];
+      const path = canonicalPath(req.url);
       delete req.headers['x-variant'];
       if (path === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
         counts.geoRedirects++;

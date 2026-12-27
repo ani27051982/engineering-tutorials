@@ -104,7 +104,7 @@
     "keys": 40,
     "partitions": 4,
     "perKeyInversions": 0,
-    "arrivedBeforeAnEarlierPublishedEvent": 623
+    "arrivedAfterALaterPublishedEvent": 623
   },
   "repartition": {
     "keys": 100,

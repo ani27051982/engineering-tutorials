@@ -2,15 +2,15 @@
 
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ani27051982/engineering-tutorials/badges/nodejs--system-design-chat-app.json)](https://github.com/ani27051982/engineering-tutorials/actions/workflows/nodejs.yml)
 
-Let people talk one-to-one and in groups, show everyone the same history in
-the same order, tell the sender when a message reached the other phone and
-when it was read, show who is online, and let a laptop that was shut for a
-week catch up in one request. It is the classic "design WhatsApp / Messenger"
-interview question, and it touches ordering, idempotency, fan-out,
-long-lived connections and at-least-once delivery. Everything here is plain
-Node.js 22 with **zero dependencies** (`node:http`, `node:test`); live events
-travel over **Server-Sent Events** (see [WebSockets](#where-websockets-fit)
-for why, and how they would fit).
+Let people talk one-to-one and in groups, show everyone the same history in the
+same order, tell the sender when a message reached the other phone and when it
+was read, show who is online, and let a laptop that was shut for a week catch
+up with one query instead of one per conversation. It is the classic "design
+WhatsApp / Messenger" interview question, and it touches ordering, idempotency,
+fan-out, long-lived connections and at-least-once delivery. Everything here is
+plain Node.js 22 with **zero dependencies** (`node:http`, `node:test`); live
+events travel over **Server-Sent Events** (see
+[WebSockets](#where-websockets-fit) for why, and how they would fit).
 
 ![Chat-app architecture: phone and laptop clients, a service instance with the HTTP handler, connection hub with SSE, the ChatService orchestrator and its four parts, plus the production-only message database, pub/sub and push notifications](docs/architecture.png)
 
@@ -22,7 +22,7 @@ for why, and how they would fit).
 |---|---|
 | One-to-one and group conversations (up to 256 members), add and remove members | Every member sees the same order, whatever order packets arrive in |
 | Send a message; a retry after a lost acknowledgement must not duplicate it | Live delivery in well under a second to connected devices |
-| Receipts per message: sent, delivered, read (group: read only when everyone read it) | No message lost when a device is offline; catch-up costs one request |
+| Receipts per message: sent, delivered, read (group: read only when everyone read it) | No message lost when a device is offline; catch-up is one query over one log (in pages of up to 500 entries), not one per conversation |
 | Presence: online while any device heartbeats, "last seen" otherwise | Several devices per user, each catching up on its own |
 | Offline sync per device, then live push over one stream per device | Deterministic and testable: injected clock, no sleeps |
 
@@ -86,12 +86,16 @@ sequenceDiagram
     A->>S: POST /conversations/g1/messages {body, clientMsgId: "a2"}
     S->>C: append (dedupe "a2", assign seq 5)
     C-->>S: message seq 5
-    S->>I: append to ana's, bob's, dan's inbox
+    Note over S,I: for each member in turn: append to the inbox, then push
+    S->>I: append to ana's inbox
+    S-->>A: event: message, id: ana's inboxSeq (for all her devices)
+    S->>I: append to bob's inbox
     S->>B: event: message, id: bob's inboxSeq
     S->>S: bob's delivered watermark = 5
     S-->>A: event: receipt {user: bob, delivered: 5, read: 4}
-    S-->>A: 201 {message, duplicate: false}
+    S->>I: append to dan's inbox
     Note over D: nothing pushed: no stream
+    S-->>A: 201 {message, duplicate: false}
     D->>S: GET /sync (X-Device-Id: laptop)
     S-->>D: entries after the laptop's cursor (dan's delivered = 5)
     D->>S: POST /sync/ack {cursor}
@@ -101,7 +105,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant L as Bob's laptop (EventSource)
+    participant L as Bob's laptop (SSE client)
     participant S as Service
     participant H as ConnectionHub
     L->>S: GET /events, Last-Event-ID: 41
@@ -110,8 +114,14 @@ sequenceDiagram
     S->>S: heartbeat: bob online, tell contacts
     S-->>L: id: 42 ... id: 47, then live events
     Note over L,S: connection drops (tunnel)
-    L->>S: GET /events, Last-Event-ID: 47 (browser does this by itself)
+    L->>S: GET /events, Last-Event-ID: 47
 ```
+
+A browser's `EventSource` reconnects and sends `Last-Event-ID` by itself, but
+it cannot set other headers, so it cannot send the `X-User-Id` this lesson
+uses in place of a login: the server answers 401 and `EventSource` gives up.
+With a browser client, identify the user by a cookie, or read the stream with
+`fetch` and send `Last-Event-ID` yourself.
 
 ## The examples
 
@@ -152,9 +162,13 @@ From `receipts.json`, ana sends seq 1-3 to bob, cara and dan:
 | bob read 3, cara read 1 | read | read (seq 1 only) | sent | sent |
 | dan synced and read all, cara read all | read | read | read | **read** |
 
-A message's status is its weakest recipient's, so the ticks turn blue only
-when all three have read it. The whole history costs two numbers per member
-(`{delivered: 3, read: 3}`), however many messages there are.
+A message's status is its weakest recipient's, so the ticks turn blue only when
+all three have read it. (Someone added to the group later is not a recipient of
+the earlier messages.) "Delivered" here means that the server wrote the message
+to the device's stream or handed it out in `GET /sync`; see [half-open
+connections](#failure-modes) for what that misses. The whole history costs two
+numbers per member (`{delivered: 3, read: 3}`), however many messages there
+are.
 
 ### 3. Presence with a 30 s timeout
 
@@ -168,8 +182,9 @@ takes her offline at once.
 ### 4. Offline sync with a cursor per device
 
 From `inbox_sync.json`: bob's inbox has 7 entries across two conversations.
-His phone syncs 3 at a time and acks 3, 6 and 7; a late ack for 2 arrives
-afterwards and is ignored (cursors never move back). His laptop syncs all 7,
+His phone syncs 3 at a time and acks 3 and 6; a late ack for 2 arrives then
+and is ignored (cursors never move back), and it acks 7 after the last
+batch. His laptop syncs all 7,
 crashes before acking, and the next sync returns the same 7 again: delivery
 is at least once and the device drops ids it already has.
 
@@ -180,7 +195,9 @@ From `service_flow.json`: bob's phone has a stream and receives
 `receipt bob delivered 1 read 0`, later `delivered 1 read 1`. Bob's laptop
 connects later with `Last-Event-ID: 1` and is replayed exactly one entry
 (`replayed: 1`, `resync: false`); a replay larger than 500 entries sends a
-`resync` event so the device pages through `GET /sync` instead.
+`resync` event so the device pages through `GET /sync` instead. Until it has
+acked that gap, live messages arrive without an `id:`, so `Last-Event-ID`
+stays in front of the gap and a reconnect cannot skip it.
 
 ```bash
 PORT=18017 node src/index.js
@@ -225,7 +242,7 @@ the same `ChatService` methods the REST handler calls. Resume would work the
 same way: the client sends its last inbox sequence when it reconnects, which
 is what `Last-Event-ID` does for SSE. What WebSockets add is cheaper upstream
 traffic (typing indicators, heartbeats) on the same connection; what SSE adds
-is "nothing to install" and free reconnection.
+is "nothing to install" and a standard way to reconnect and resume.
 
 **Fan-out**
 
@@ -259,8 +276,17 @@ is "nothing to install" and free reconnection.
 * **Half-open connections:** presence does not trust the socket; a device
   without a heartbeat for 30 s is offline. A reconnect that replaces an old
   connection is not undone when the old connection's close arrives late.
+  "Delivered" does trust the socket: a message written to a dead connection
+  shows two ticks although the phone does not have it yet (it gets it when it
+  resumes). A production service sets "delivered" when the device
+  acknowledges the message.
+* **Device that reads too slowly, or not at all:** Node keeps the unsent
+  events in memory, so a stream with more than 1 MB of them waiting is
+  closed. The messages are in the inbox; the device reconnects and resumes.
 * **Huge backlog on reconnect:** replay is capped at 500 entries, then a
-  `resync` event tells the device to page through `/sync`.
+  `resync` event tells the device to page through `/sync`. Live messages
+  carry no `id:` and do not count as delivered until the device has acked
+  the gap, so a connection that drops in between resumes before the gap.
 * **Event injection:** event data is JSON-encoded (JSON never contains a raw
   newline) and newlines in the other fields are replaced, so a message body
   containing `\n\nevent: ...` cannot forge a second event.
@@ -268,8 +294,9 @@ is "nothing to install" and free reconnection.
   production the conversation log and inboxes live in a replicated database
   and a restarted connection server only loses its open streams (clients
   reconnect and resume).
-* **Not covered here:** end-to-end encryption, media attachments, rate
-  limiting (see [../rate-limiting](../rate-limiting)). Multi-server routing
+* **Not covered here:** end-to-end encryption, media attachments, blocking
+  people (anybody can open a direct chat with anybody), rate limiting (see
+  [../rate-limiting](../rate-limiting)). Multi-server routing
   (the dashed pub/sub box), partitioned storage and gateway failures are in
   [Going deeper](#going-deeper-running-it-at-scale).
 
@@ -281,8 +308,11 @@ tier of gateway nodes, messages on partitioned and replicated storage, and
 a delivery guarantee that survives a gateway dying in the middle of the
 traffic. (The product on top, with contacts, media and end-to-end flows,
 is the separate lesson [full-systems/messaging-app](../full-systems/messaging-app/);
-this one stays on the backbone.) The code is in seven modules next to the
-five examples:
+this one stays on the backbone.) The code is in ten modules next to the
+five examples. The server that `make run` starts does not use them: it stays
+the single process from above (plus metrics and logs), and the gateways,
+partitions, fan-out, receipts and presence at scale run in the tests and the
+golden scenarios, and most of them in the load simulation (section 5):
 
 | Module | What it adds |
 |---|---|
@@ -296,7 +326,7 @@ five examples:
 
 ![Scaled chat backbone: devices, load balancer and jittered reconnect; four gateways with g1 crashed; session registry, router and presence service; delivery service with fan-out on write and on read; eight partitions each with leader, sync and async follower; numbers for rebalancing, a pinned hot group, receipts and presence; and bar charts of reconnect peak, p99 delivery and inbox writes for the four load-test configurations](docs/scaling.png)
 
-*Every number in this image is read from `tests/regression/golden/*.json`, which the code writes.*
+*Every measured number in this image is read from `tests/regression/golden/*.json`, which the code writes.*
 
 ```mermaid
 flowchart LR
@@ -358,15 +388,16 @@ flowchart LR
   24,766 a second) and raises p50 delivery from 110 to 135 ms, because one
   big-group message holds its partition leader for 20 ms of pointer writes.
   A group that grows past the threshold stays fan-out on read for good: its
-  messages from that period are in no inbox (`bugs`:
+  messages from that period are in no inbox (`scale-bugs`:
   `group_growing_past_threshold_keeps_its_history_reachable_on_resume`).
 * **Hot conversations (skew).** Ordering forbids splitting a conversation,
   so a very busy one is **pinned** to a partition of its own. When one group
   takes 30% of 20,000 messages, its partition takes 7,949 appends and shares
   them with 275 other conversations; pinned to `p-hot`, it shares with 0 and
   the busiest other partition takes 2,214 (`golden/partitioning.json`).
-  Leaders also batch appends (group commit) so a hot conversation is bounded
-  by one replication round per batch, not per message.
+  A production leader also batches appends (group commit, not in this code:
+  here every append is replicated on its own), so a hot conversation is
+  bounded by one replication round per batch, not per message.
 
 ### 2. Consistency choices
 
@@ -384,8 +415,9 @@ flowchart LR
 * **The delivery contract.** A message is stored (2 of 3 replicas) before
   anyone is told about it, so every push is only a hint: a push lost on a
   dead gateway is replayed on the next resume. A device's guarantee comes
-  from its cursors: one inbox position, plus one `(conversation, seq)`
-  cursor per big group. A device reconnecting on another gateway does two
+  from its cursors: one inbox position (which small conversations changed),
+  plus one `(conversation, seq)` cursor per conversation, small or big (what
+  to read after). A device reconnecting on another gateway does two
   things in this order: **register** with the session registry (from now
   on live pushes reach it), then **resume** from its cursors. Resuming
   first would leave a hole between the end of the replay and the
@@ -395,25 +427,31 @@ flowchart LR
   the app sees each conversation in order. On the sending side, an
   unacknowledged message is retried with the same `clientMsgId`, and the
   partition leader answers a retry with the stored message instead of a
-  second copy.
+  second copy. The id has a random part per app start, because a counter
+  that begins at 1 again would make a new message look like an old retry.
 * **Read receipts.** In a 1:1 or small group the per-member watermarks of
   the basic example are fine. In a 1,000-member group where everyone reads
   the same 5 messages, telling every member about every read is 999,000
   events in a minute; telling only the sender is still 4,995. The
   `ReadAggregator` keeps, per conversation, a Fenwick tree over watermarks
   ("how many members have read up to at least seq N" in O(log n)) and
-  sends one "read by 197 / 347 / ... / 1,000" event per conversation per
-  second: 300 events in the same minute, 60 flushes
-  (`golden/receipts_at_scale.json`).
+  sends one "read by N" event per conversation per second: 60 flushes in the
+  same minute, each delivered to the 5 senders, make 300 events (the count
+  reaches 197 after 10 s, 347 after 20 s and 1,000 after 60 s;
+  `golden/receipts_at_scale.json`). When more than 50 messages change in one
+  second, the counts are split into several events.
 * **Presence.** Gateways batch their clients' heartbeats and send one batch
   a second (60,000 heartbeats from 10,000 connections become 60 batches).
   Presence is **lazy**: a device subscribes only to the 20 or so contacts
   on its screen, so 100 flips among 2,000 users with 200 contacts each cost
   624 notifications instead of 5,952. The **presence storm** comes from a
   gateway restart: every client on it drops at once and comes back at
-  once. With a 5 s grace period, 1,000 users flip offline and 500 back
-  online; with 30 s, longer than the jittered reconnect, nobody flips
-  (`golden/presence_at_scale.json`). Jitter matters here too: without it the
+  once. In the scenario half of 1,000 users are back after 2.5 s and half
+  after 6.5 s: with a 5 s grace period those late 500 flip offline and back
+  online; with 30 s, longer than the reconnect, nobody flips
+  (`golden/presence_at_scale.json`). The grace period must also be longer
+  than the heartbeat interval: with a heartbeat every 10 s, 5 s would flip
+  everybody all the time. Jitter matters here too: without it the
   load test's presence subscription reads peak at 43,330 a second, with it
   at 8,360.
 
@@ -421,17 +459,17 @@ flowchart LR
 
 | Failure | How it is detected | Mitigation in code | Test that proves it |
 |---|---|---|---|
-| Gateway process dies | Sockets reset (clients), load balancer health check, failed push RPCs | Clients reconnect elsewhere with jittered backoff, **register first, resume second** from their cursors; registry entries of the dead gateway are dropped by the health check | `simulation.test.js`, `gateway.test.js` "counts pushes to a dead gateway", `bugs` `gateway_crash_loses_no_message_and_delivers_no_duplicate_without_jitter` |
+| Gateway process dies | Sockets reset (clients), load balancer health check, failed push RPCs | Clients reconnect elsewhere with jittered backoff, **register first, resume second** from their cursors; registry entries of the dead gateway are dropped by the health check | `simulation.test.js`, `gateway.test.js` "counts pushes to a dead gateway", `scale-bugs` `gateway_crash_loses_no_message_and_delivers_no_duplicate_without_jitter` |
 | Push routed to a dead gateway | RPC fails (`routedToDeadGateway` in the simulation: about 5,000 per crash) | Nothing to do: the message is already stored and the resume replays it | `golden/gateway_failover.json` |
-| Duplicates (replay overlaps live push, retried send) | Same message id `(conversation, seq)`; same `(sender, clientMsgId)` | Client dedupe by id; store dedupe by client id, no second fan-out | `bugs` `replay_overlapping_live_push_is_delivered_once`, `retry_after_lost_ack_does_not_fan_out_twice` |
-| Reordered delivery (two paths, different delays) | seq above cursor + 1 | Hold back until the gap fills (`DeviceClient.gaps()` lists what to fetch) | `bugs` `message_after_a_gap_is_held_until_the_gap_fills` |
+| Duplicates (replay overlaps live push, retried send) | Same message id `(conversation, seq)`; same `(sender, clientMsgId)` | Client dedupe by id; store dedupe by client id, no second fan-out | `scale-bugs` `replay_overlapping_live_push_is_delivered_once`, `retry_after_lost_ack_does_not_fan_out_twice` |
+| Reordered delivery (two paths, different delays) | seq above cursor + 1 | Hold back until the gap fills (`DeviceClient.gaps()` lists what to fetch) | `scale-bugs` `message_after_a_gap_is_held_until_the_gap_fills` |
 | Ack lost with the connection | Message still in the `OutgoingQueue` after the reconnect | Resend with the same client id; the leader answers with the stored message | `device.test.js`, simulation: 48 to 124 retries, 0 stored twice |
-| Partition leader dies | Replica health check | Promote the sync follower (has every acked entry), bump the epoch, async follower catches up; writes need 2 replicas or get 503 | `partitioning.test.js` "fails over", "refuses writes without a quorum" |
-| Paused leader wakes up (GC pause, network partition) | Its writes carry an old epoch | **Fencing**: replicas refuse stale epochs (`StaleEpochError`) | `bugs` `stale_leader_cannot_assign_a_seq_after_failover` |
-| Late cleanup of an old connection | Session number differs | Unregister only the same session | `bugs` `late_unregister_from_dead_gateway_keeps_the_new_session`, `health_check_does_not_drop_sessions_that_already_moved` |
-| Reconnect storm (retry storm) | Handshake queue length, `rejectedHandshakes` | Admission control (refuse when the queue is over 500 ms) plus **full jitter** on the client | Load test below: peak 9,930 to 610 handshakes/s, 439 to 0 rejected |
-| Presence storm after a restart | Offline flips per second | 30 s grace period (a restart within it flips nobody), lazy subscriptions, jitter | `presence-scale.test.js`, `golden/presence_at_scale.json`: 1,000 offline flips with a 5 s grace, 0 with 30 s |
-| Backlog too big to replay | Resume page cut (`hasMore`) | Keep the old inbox position so the next resume looks again | `bugs` `resume_with_a_cut_page_keeps_the_old_inbox_cursor` |
+| Partition leader dies | Replica health check | Promote the sync follower (has every acked entry), bump the epoch, async follower catches up; writes need 2 replicas or get 503, and a follower that is down is never promoted (503 until `recover`) | `partitioning.test.js` "fails over", "refuses writes without a quorum", `scale-bugs` `failover_never_promotes_a_dead_replica_and_cuts_acknowledged_messages` |
+| Paused leader wakes up (GC pause, network partition) | Its writes carry an old epoch | **Fencing**: replicas refuse stale epochs (`StaleEpochError`) | `scale-bugs` `stale_leader_cannot_assign_a_seq_after_failover` |
+| Late cleanup of an old connection | Session number differs | Unregister only the same session | `scale-bugs` `late_unregister_from_dead_gateway_keeps_the_new_session`, `health_check_does_not_drop_sessions_that_already_moved` |
+| Reconnect storm (retry storm) | Handshake queue length, `rejectedHandshakes` | Admission control (refuse when the queue is over 500 ms; modelled in [src/simulation.js](src/simulation.js), not in the `Gateway` class) plus **full jitter** on the client | Load test below: peak 9,930 to 610 handshakes/s, 439 to 0 rejected |
+| Presence storm after a restart | Offline flips per second | 30 s grace period (a restart within it flips nobody), lazy subscriptions, jitter | `presence-scale.test.js`, `golden/presence_at_scale.json`: 500 of 1,000 users flip offline with a 5 s grace, 0 with 30 s |
+| Backlog too big to replay | Resume page cut (`hasMore`) | Keep the old inbox position so the next resume looks again | `scale-bugs` `resume_with_a_cut_page_keeps_the_old_inbox_cursor` |
 
 ### 4. Observability
 
@@ -439,19 +477,24 @@ flowchart LR
 ([src/metrics.js](src/metrics.js)): `http_requests_total{route,status}`,
 `http_request_duration_seconds{route}` (histogram; for `/events` the time to
 open the stream), `chat_messages_total{result="stored"|"duplicate"}`,
-`chat_events_pushed_total{event}`, `chat_replayed_entries_total`,
-`chat_resync_total`, `chat_open_streams`, `chat_online_users`. Route labels
-are a fixed set (`routeOf` in [src/service.js](src/service.js)), never a
-conversation id. Every response carries `X-Request-Id` (the caller's when
-well formed) and every request writes one JSON line with it:
+`chat_events_pushed_total{event}` (live events; replays and resync are counted
+on their own), `chat_replayed_entries_total`, `chat_resync_total`,
+`chat_open_streams`, `chat_online_users`. Route labels are a fixed set
+(`routeOf` in [src/service.js](src/service.js)), never a conversation id. A
+client that hangs up while it is still sending its body is counted with status
+499, so it does not spend the 5xx error budget. Every response carries
+`X-Request-Id` (the caller's when well formed) and every request writes one
+JSON line with it:
 
 ```json
 {"ts":"2026-12-17T21:19:35.499Z","level":"info","msg":"request","service":"chat-app","requestId":"e1dc9739-5b87-4f01-bd30-44d638ff069e","method":"POST","route":"conversations","status":200,"ms":1.51}
 ```
 
-A gateway tier would add `gateway_connections`, `gateway_handshakes_total{result="accepted"|"rejected"}`,
-`router_rpcs_total{result}`, `resume_reads_total`, `client_duplicates_dropped_total`
-(reported by clients) and `partition_replication_lag_entries`.
+A gateway tier would add `gateway_connections`,
+`gateway_handshakes_total{result="accepted"|"rejected"}`,
+`router_rpcs_total{result}`, `resume_reads_total`,
+`client_duplicates_dropped_total` (reported by clients) and
+`partition_replication_lag_entries`.
 
 | SLI | SLO | Page when |
 |---|---|---|
@@ -495,16 +538,22 @@ another device. Peaks are measured over 100 ms windows. What the table says:
 
 * **No crash:** p99 154 ms is two network hops plus queueing; 31,425 pushes
   a second come mostly from the two 1,000-member groups.
-* **Without jitter** all 993 devices wait the same 2 s and arrive within a
-  few milliseconds: 9,930 handshakes/s, the surviving gateways' queues pass
+* **Without jitter** all 993 devices wait the same 2 s and arrive within less
+  than 100 ms: 9,930 handshakes/s, the surviving gateways' queues pass
   500 ms, 439 handshakes are refused, and the refused devices all come back
-  together 4 s later. Live pushes to everyone else wait behind the
-  handshakes (p95 3.5 s for the whole system), and presence subscriptions
+  together 4 s later. Live pushes between everyone else wait behind the
+  handshakes too, for up to about 0.9 s; the system's p95 of 3.5 s comes
+  from messages to and from the cut-off devices. Presence subscriptions
   spike to 43,330 reads/s.
 * **Full jitter** spreads the same 993 reconnects over 2 s: peak 610/s, none
-  refused, p95 346 ms. The p99 that remains (about 2 s) is the devices of
-  the dead gateway waiting for their reconnect, which no server-side trick
-  removes; a smaller backoff base shortens it at the cost of a higher peak.
+  refused for overload, p95 346 ms. The p99 that remains (about 2 s) is the
+  devices of the dead gateway waiting for their reconnect. Part of it is the
+  health check: 103 early tries were still sent to the dead gateway in the
+  second before it was taken out, and had to back off again
+  (`refusedByDeadGateway` in the golden file). A faster check removes those
+  wasted tries: with 50 ms instead of 1 s, one is left and p99 falls to 1.6 s
+  (`healthCheckSec` in `WORKLOAD`). A smaller backoff base shortens the rest
+  at the cost of a higher peak.
 * **Nothing is lost and nothing is shown twice** in any configuration:
   about 5,000 pushes went to the dead gateway, 48 to 124 sends lost their
   ack and were retried, and clients dropped 44 to 98 duplicates, all
@@ -529,9 +578,10 @@ OK: no errors, every message delivered once and in order, /metrics adds up
 ### 6. Capacity planning
 
 For **100 million daily users** sending 40 messages a day, 3x peak, 5% of
-messages to groups above 100 members (500 members on average), 1.3 devices
-per user and 30% of recipient devices online, 300 bytes per message and 24
-per inbox pointer, 3 copies, 1 year retention, 30% of users connected at
+messages to groups above 100 members (500 members on average) and 2
+recipients in the other conversations, 1.3 devices per user and 30% of
+recipient devices online, 300 bytes per message, 24 per inbox pointer and 400
+per push, 3 copies, a heartbeat every 10 s, 1 year retention, 30% of users connected at
 peak, 100,000 connections per gateway run at 70%, 10-minute mobile
 sessions, 20,000 operations a second per partition leader and 4 TB per
 storage node. Computed by `scaleEstimate` in [src/capacity.js](src/capacity.js)
@@ -581,13 +631,14 @@ payloads are fetched from a CDN.
 
 ## API
 
-Every request except `/health` carries `X-User-Id` (and optionally
-`X-Device-Id`, default `default`). That header stands in for authentication:
+Every request except `/health` and `/metrics` carries `X-User-Id` (and
+optionally `X-Device-Id`, default `default`). That header stands in for authentication:
 a real service derives the user from a verified token.
 
 | Method and path | Body | Answer |
 |---|---|---|
 | `GET /health` | | `{status, connections}` |
+| `GET /metrics` | | Prometheus text (keep it inside your network in production) |
 | `GET /conversations` | | `{conversations}` the caller belongs to |
 | `POST /conversations` | `{type: "direct", with}` or `{type: "group", name, members}` | 200 direct (same id from both sides), 201 group |
 | `GET /conversations/:id` | | the conversation (members only) |
@@ -600,7 +651,7 @@ a real service derives the user from a verified token.
 | `GET /sync?limit=` | | `{entries, nextCursor, hasMore, cursor}` for this device |
 | `POST /sync/ack` | `{cursor}` | `{cursor}` |
 | `POST /presence/heartbeat` | | the caller's presence |
-| `GET /presence/:user` | | `{user, online, devices, lastSeen}` |
+| `GET /presence/:user` | | `{user, online, devices, lastSeen}`, for yourself and people you share a conversation with; anyone else is 404 |
 | `GET /events` | | `text/event-stream`: `message`, `receipt`, `presence`, `resync` events; honours `Last-Event-ID` |
 
 Errors are JSON `{error}` with 400 (bad input), 401 (no identity), 403 (not
@@ -651,7 +702,8 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   helpers in [client.js](tests/integration/client.js)): live delivery and
   blue ticks over real SSE streams, offline sync with two devices, resume
   from `Last-Event-ID`, concurrent senders, retried sends, presence events,
-  group membership and every error status.
+  group membership, every error status, and connections that misbehave (a
+  phone that stops reading, a body cut off half way, a target that is no URL).
 * Regression ([tests/regression](tests/regression)):
   [golden.test.js](tests/regression/golden.test.js) re-runs
   [scripts/scenarios.js](scripts/scenarios.js) against
@@ -660,10 +712,12 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
   [bugs.test.js](tests/regression/bugs.test.js) holds named regressions
   (duplicate retries, watermarks moving backwards, cursor rewinds, the exact
   presence timeout, a late close unregistering a new connection, SSE event
-  injection, a future `Last-Event-ID` skipping messages, and more);
+  injection, a future `Last-Event-ID` skipping messages, a live event hiding
+  the gap after a capped replay, and more);
   [scale-bugs.test.js](tests/regression/scale-bugs.test.js) holds the
   scaled ones (a stale leader after failover, a late unregister from a dead
-  gateway, a replay overlapping a live push, a group growing past the
+  gateway, a replay overlapping a live push, a failover to a dead replica, a
+  new message taken for a retry after an app restart, a group growing past the
   threshold, a gateway crash without jitter, and more). The goldens include
   `load_test.json`, so a change in any simulated number fails the tests.
 * Observability ([tests/integration/observability.test.js](tests/integration/observability.test.js)):

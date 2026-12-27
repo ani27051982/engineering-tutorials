@@ -54,6 +54,26 @@ describe('the front door', () => {
     assert.equal(await readBody(Readable.from([Buffer.from('ab'), Buffer.from('ü')]), 4), 'abü');
     await refused('too_large', () => readBody(Readable.from([Buffer.alloc(3), Buffer.alloc(3)]), 5));
   });
+
+  it('a body that breaks off is no error of ours, and one that never ends is not waited for', async () => {
+    const lines = [];
+    const { platform, gateway, go, timers } = await world({ log: (msg) => lines.push(msg) });
+    platform.signUp('acme', { server: 's1' });
+    await go(() => gateway.router.refresh());
+    const send = (body) => go(() => gateway.handle({ method: 'POST', path: '/invoices', headers: { authorization: `Bearer ${platform.login('acme')}` }, body }));
+    async function* cut() {
+      yield Buffer.from('{');
+      throw new Error('aborted');
+    }
+    async function* slow() {
+      yield Buffer.from('{');
+      await new Promise(() => {});
+    }
+    const answers = [await send(cut()), await send(slow())];
+    assert.deepEqual(answers.map((a) => [a.status, a.body.error]), [[400, 'aborted'], [408, 'slow_body']]);
+    assert.equal(timers.now(), 2000);
+    assert.ok(!lines.includes('error'));
+  });
 });
 
 describe('a server', () => {
@@ -73,18 +93,28 @@ describe('a server', () => {
   });
 
   it('and everybody when it is overloaded as a whole', async () => {
-    const { ask, go } = await start({ workers: 1, queue: { maxWaiting: 1 } });
+    const { ask, go, platform } = await start({ workers: 1, queue: { maxWaiting: 1 } });
+    const wanted = () => platform.meter.recentCpu('acme', 60_000);
+    assert.equal((await go(() => ask('acme', 'GET', '/totals'))).status, 200);
+    const one = wanted();
     const all = await go(() => Promise.all(['acme', 'bolt', 'acme'].map((t) => ask(t, 'GET', '/totals'))));
     assert.deepEqual(all.map((a) => a.status), [200, 200, 503]);
+    assert.ok(Math.abs(wanted() - 3 * one) < 1e-12, 'two were served, and the refused one counts as well');
   });
 
   it('does not begin work that nobody waits for', async () => {
     const { ask, go, platform } = await world({ server: { workMs: { create: 100, totals: 1 }, workers: 1, queue: { maxQueued: 40 } }, gateway: { timeoutMs: 250 } });
     platform.signUp('acme', { server: 's1' });
-    const all = await go(() => Promise.all([1, 2, 3, 4].map((n) => ask('acme', 'POST', '/invoices', { body: invoice(`c${n}`) }))));
-    assert.deepEqual(all.map((a) => a.status), [201, 201, 504, 504]);
+    const server = platform.servers.get('s1');
+    const began = [];
+    const { sleep } = server.timers;
+    server.timers = { now: () => platform.timers.now(), sleep: (ms) => began.push(platform.timers.now()) && sleep.call(platform.timers, ms) };
+    const all = await go(() => Promise.all([1, 2, 3, 4, 5, 6].map((n) => ask('acme', 'POST', '/invoices', { body: invoice(`c${n}`) }))));
+    assert.deepEqual(all.map((a) => a.status), [201, 201, 504, 504, 504, 504]);
     await platform.timers.run();
-    assert.equal(platform.servers.get('s1').db.rows, 2, 'two answers, two rows');
+    assert.equal(server.db.rows, 2, 'two answers, two rows');
+    assert.deepEqual(began, [1, 101, 201], 'the third was begun in time and finished too late; the others were not begun');
+    assert.equal(Math.round(platform.meter.recentCpu('acme', 60_000, 1) * 60_000), 600, 'all six were wanted, 100 ms each');
   });
 
   it('dies: who waits gets no answer, what was committed stays', async () => {

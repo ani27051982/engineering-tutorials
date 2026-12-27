@@ -109,6 +109,15 @@ describe('Replicator (CDC)', () => {
     assert.equal(cdc.stats.duplicate, 5);
     assert.equal(driftKeys({ source: world.legacy, target: world.newStore, table: 'ORD_HDR' }), 0);
   });
+  it('saves the checkpoint every checkpointEvery events, and when it has caught up', async () => {
+    const { world } = await migrated();
+    const start = world.legacy.headLsn;
+    Object.assign(world.cdc, { checkpointEvery: 10, batch: 4 });
+    for (let i = 1; i <= 14; i++) flip(world.legacy, String(i).padStart(7, '0'));
+    const seen = [];
+    while ((await world.cdc.step()) > 0) seen.push(world.newStore.checkpoint('cdc') - start);
+    assert.deepEqual(seen, [0, 0, 10, 14]);
+  });
   it('ignores changes that replication itself wrote (no ping-pong with reverse sync)', async () => {
     const { world } = await migrated();
     world.legacy.put('ORD_HDR', '0009999', { ...world.legacy.get('ORD_HDR', '0000001').value, ORD_NO: '0009999' }, { origin: 'sync', sourceVersion: 1 });

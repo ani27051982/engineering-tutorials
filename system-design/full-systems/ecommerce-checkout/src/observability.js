@@ -33,8 +33,8 @@ export function createMetrics(registry, shop) {
   return {
     requests: registry.counter('http_requests_total', 'HTTP requests, by route and status.'),
     latency: registry.histogram('http_request_duration_seconds', 'HTTP request latency, by route.', { buckets: HTTP_BUCKETS }),
-    funnel: registry.counter('checkout_funnel_total', 'Conversion funnel: carts with items, checkouts started, validated, stock reserved, payment started, authorized, ordered.'),
-    results: registry.counter('checkout_results_total', 'Checkout start and pay answers, by result (ok or the error code).'),
+    funnel: registry.counter('checkout_funnel_total', 'Conversion funnel: items added to carts, checkouts started, validated, stock reserved, payment started, authorized, ordered.'),
+    results: registry.counter('checkout_results_total', 'Checkout start and pay answers, by result (started, ordered, replayed or the error code).'),
     expiries: registry.counter('reservation_expiries_total', 'Checkouts whose stock reservation ran out before payment.'),
     holdsExpired: registry.counter('inventory_holds_expired_total', 'Stock holds returned to their bucket by the TTL.'),
     compensations: registry.counter('checkout_compensations_total', 'Compensating actions run by the saga, by action.'),

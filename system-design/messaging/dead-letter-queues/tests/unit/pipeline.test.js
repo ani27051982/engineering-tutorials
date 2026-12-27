@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { createLogger, MemorySink } from '../../src/log.js';
 import { DEFAULT_TIERS, REJECTED, tierTopic } from '../../src/pipeline.js';
 import { outcomesOf, placeOrder, S, world } from '../helpers.js';
 
@@ -68,6 +69,22 @@ describe('routing by kind (retry topics)', () => {
     assert.equal(w.p.parkedNow, 2, 'its later events wait behind it');
   });
 
+  it('an entry dropped by the size limit is logged; its key stays held until it is discarded by id', () => {
+    const memory = new MemorySink();
+    const w = world({ dlq: { maxEntries: 1 }, logger: createLogger({ sink: memory.sink }) });
+    placeOrder(w, 'ord-p1', { poison: true });
+    placeOrder(w, 'ord-p2', { poison: true, at: 10 });
+    w.run(10 * S);
+    const [line, ...rest] = memory.parsed().filter((l) => l.msg === 'dlq entry evicted');
+    assert.equal(rest.length, 0);
+    assert.equal(line.dlqId, 'dlq-000001');
+    assert.equal(line.key, 'ord-p1');
+    assert.equal(w.p.holds.get('ord-p1').parked.length, 2, 'strict order: nothing overtakes the evicted head');
+    assert.equal(w.p.discard('dlq-000001').status, 'discarded');
+    w.run(10 * S);
+    assert.equal(w.p.downstream.order('ord-p1').status, 'SHIPPED');
+  });
+
   it('a slow call times out and is retried; the downstream absorbs the duplicate', () => {
     let first = true;
     const w = world({ downstreamOptions: { slowWhen: () => (first ? !(first = false) : false), slowMs: 3 * S } });
@@ -77,6 +94,21 @@ describe('routing by kind (retry topics)', () => {
     assert.equal(w.p.stats.lateResponses, 1);
     assert.equal(w.p.downstream.stats.duplicates, 1);
     assert.equal(w.p.downstream.order('ord-s').status, 'SHIPPED');
+  });
+});
+
+describe('head-of-line blocking that retry topics leave', () => {
+  it('a partition waits for one attempt per failing message: 1 ms for a 503, the whole timeout for a hanging call', () => {
+    const healthyDoneAt = (hangs) => {
+      const w = world({ partitions: 1, timeoutMs: S, downstreamOptions: { slowMs: 3 * S, slowWhen: (req) => hangs && req.warehouse === 'w-5' } });
+      if (!hangs) w.p.downstream.setWarehouseDown('w-5', true);
+      for (let i = 0; i < 10; i++) w.p.publish({ orderId: `ord-t${i}`, type: 'OrderCreated', seq: 1, warehouse: 'w-5', items: [{ sku: 'a', quantity: 1 }] });
+      w.p.publish({ orderId: 'ord-ok', type: 'OrderCreated', seq: 1, warehouse: 'w-0', items: [{ sku: 'a', quantity: 1 }] });
+      w.run(60 * S);
+      return w.log.find((x) => x.key === 'ord-ok').at;
+    };
+    assert.ok(healthyDoneAt(false) < 100);
+    assert.ok(healthyDoneAt(true) >= 10 * S);
   });
 });
 
@@ -103,7 +135,7 @@ describe('parking lot', () => {
     assert.equal(w.p.downstream.order('ord-p').lastSeq, 3);
   });
 
-  it('members crash and a new one takes over: the holds and the parking lot survive (kept in the broker)', () => {
+  it('members crash and a new one takes over: the holds and the parking lot survive (kept outside the members)', () => {
     const w = world({ members: 2 });
     w.p.downstream.setWarehouseDown('w-5', true);
     placeOrder(w, 'ord-t', { warehouse: 'w-5' });

@@ -74,18 +74,18 @@ def architecture() -> Canvas:
             for name, y0 in (("i-1", 180), ("i-2", 320), ("i-N", 460))]
     keys = box(c, 650, 635, 1000, 775, "Signed tokens (the other option)",
                ["HS256 with a kid; any instance", "verifies with the keyring, no store hop;",
-                "logout needs a deny list: store", "lookup, or pushed by pub/sub"], "amber", 17, 16)
+                "logout needs a deny list: looked up,", "or pushed + read once at start"], "amber", 17, 16)
     drain = box(c, 650, 815, 1050, 945, "On SIGTERM (graceful drain)",
                 ["1. GET /ready answers 503, keep serving", "2. after pre-stop (5 s) close the listener",
                  "3. finish in-flight requests, then exit 0"], "teal", 18, 16)
 
     zone(c, 1260, 130, 1780, 965, "Shared state (outside every instance)", "purple")
     store = box(c, 1280, 180, 1760, 360, "Session store (Redis-like, simulated)",
-                ["sess:{id}   cart:{user} (versioned)", "rl:{ip} sliding window; 4 shards on a hash ring",
+                ["sess:{id}   cart:{user} (versioned)   deny:list", "rl:{ip} sliding window; 4 shards on a hash ring",
                  "(128 vnodes), primary + async replica;",
                  f"{sl['hopsPerRequest']} hops per request in the load test"], "purple", 19, 16)
     cfg = box(c, 1280, 385, 1760, 500, "config:shop", ["rate limit, version;", "read by every instance"], "purple", 19, 16)
-    lease = box(c, 1280, 525, 1760, 640, "Lease + fencing", ["one cron leader; the reminder sink", "refuses a stale fencing token"],
+    lease = box(c, 1280, 525, 1760, 640, "Lease + fencing", ["one cron leader; the reminder sink refuses", "a stale token and a tick it already has"],
                 "purple", 19, 16)
     objs = box(c, 1280, 665, 1760, 780, "Object storage", ["uploads;", "every instance reads them"], "purple", 19, 16)
     pubs = box(c, 1280, 805, 1760, 945, "Pub/sub", ["cart events, price invalidation,", "deny list"], "purple", 19, 16)
@@ -231,7 +231,7 @@ def _ryw_panel(c: Canvas) -> None:
     y = _para(c, 40, y + 6, "The client sends the cart version it last wrote (X-Cart-Version or the cv cookie); a replica "
                             "that has not reached it is skipped for the primary, so only fresh writers pay the primary read.",
               830, 14, step=20)
-    _para(c, 40, y + 6, f"Failover with {f['replicaLagMs']} ms of lag at {_n(f['writesPerSec'])} writes/s: "
+    _para(c, 40, y + 6, f"Failover with {f['replicaLagMs']} ms of lag at {_n(f['cartAddsPerSec'])} cart adds/s ({_n(f['storeWritesPerSec'])} store writes/s): "
                         f"{f['lostWrites']} writes lost, {f['itemsLost']} of {_n(f['itemsAcked'])} acknowledged items gone "
                         "(async replication).", 830, 14, step=20)
 
@@ -313,7 +313,7 @@ def _load_panel(c: Canvas) -> None:
             c.text(x, y + 6, _n(v) if isinstance(v, (int, float)) else v, 15)
             x += wd
         y += 42
-    _para(c, 40, y + 4, "Round robin with in-process sessions logs people out on most requests; sticky sessions hide it "
+    _para(c, 40, y + 4, "Round robin with in-process sessions logs people out on half of all requests; sticky sessions hide it "
                         "until scale-in destroys the sessions; the stateless versions lose nothing and pay a store hop.",
           1110, 14, step=20)
 
@@ -402,7 +402,7 @@ def _capacity_panel(c: Canvas) -> None:
             c.text(x, y, v, 14)
             x += wd
         y += 30
-    _para(c, 930, y + 10, "Pub/sub broadcast to every instance grows with users times instances; at 100x route each event "
+    _para(c, 930, y + 10, "Pub/sub broadcast to every instance grows with users times instances; from 10x on route each event "
                           "only to the instances that hold the user's sockets. The store needs shards long before the "
                           "instances need anything: they only add copies.", 830, 14, step=20)
 

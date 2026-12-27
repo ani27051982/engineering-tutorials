@@ -14,9 +14,11 @@
  * Errors:
  * - `TransientError` (a dependency is down): the partition stops at that
  *   record and retries it after a jittered exponential backoff, forever.
- *   Skipping would break per-key order; waiting is the price.
+ *   Skipping would break per-key order; waiting is the price. The member
+ *   fetches nothing else while it backs off, so its other partitions wait
+ *   too (a Kafka client can pause just the failing partition).
  * - any other error (a poison event: a bad payload, a bug): the record is
- *   retried `maxAttempts` times, then published to `<topic>.dlq` with the
+ *   tried `maxAttempts` times, then published to `<topic>.dlq` with the
  *   error, committed, and the partition moves on. Without a DLQ one bad
  *   record blocks its partition for ever.
  * @module consumer

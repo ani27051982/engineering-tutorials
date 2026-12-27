@@ -24,7 +24,7 @@ import { ConsumerInstance } from './consumer.js';
 import { COMMAND_TOPICS, EVENT_TOPICS, idGenerator, STATUS } from './events.js';
 import { silentLogger } from './log.js';
 import { AnalyticsProjection, OrderView } from './projections.js';
-import { catalogueRegistry, catalogueUpcasters, EventReader } from './schema.js';
+import { catalogueRegistry, catalogueUpcasters, EventReader, SchemaError } from './schema.js';
 import { DispatchService, KitchenService, NotificationService, Orchestrator, OrderService, PaymentService, Producer } from './services.js';
 
 /** Members per consumer group. */
@@ -99,6 +99,10 @@ export function createSystem({
   dlq = true, producerDuplicateRate = 0, validateAtProducer = true, upcasting = true, writeVersion = 2, failPermille = 20,
   retentionRecords = Infinity, logger = silentLogger, onViewApplied = () => {},
 } = {}) {
+  // A typo here would start a system on which every order stops half way.
+  if (style !== 'state' && style !== 'notification') throw new RangeError(`style must be state or notification, not ${style}`);
+  if (flow !== 'choreography' && flow !== 'orchestration') throw new RangeError(`flow must be choreography or orchestration, not ${flow}`);
+  if (!Number.isInteger(partitions) || partitions < 1) throw new RangeError('partitions must be a positive integer');
   if (flow === 'orchestration' && style !== 'state') throw new RangeError('orchestration is built for the state style only');
   const rand = mulberry32(seed);
   const bus = new EventBus({ clock, retentionRecords });
@@ -240,24 +244,43 @@ export function createSystem({
     },
 
     /**
-     * Throws the analytics read model away and rebuilds it from the log
-     * (every partition of every event topic, from the oldest record).
-     * @returns {{events: number, snapshot: object, matchesLive: boolean}}
+     * Rebuilds the analytics read model from the log (every partition of
+     * every event topic, from the oldest record) and puts it in the place of
+     * the live copy. It runs in one go, and it remembers which events it
+     * counted, so events the live group reads later are not counted twice.
+     * An event that no reader can parse is skipped (its live copy went to
+     * the DLQ). When retention has already removed the start of a partition,
+     * the log is no longer the whole history: the live copy then stays.
+     * @returns {{events: number, skipped: number, snapshot: object, matchesLive: boolean, replaced: boolean}} `matchesLive`: whether the old copy was the same
      */
     rebuildAnalytics() {
       const fresh = new AnalyticsProjection({ details: detailsFor('analytics') });
       let events = 0;
+      let skipped = 0;
+      let whole = true;
       for (const t of EVENT_TOPICS) {
         const n = bus.partitionCount(t);
         for (let p = 0; p < n; p++) {
-          for (const r of bus.read(t, p, bus.startOffset(t, p), Infinity)) {
-            fresh.apply(r.event);
+          const start = bus.startOffset(t, p);
+          if (start > 0) whole = false;
+          for (const r of bus.read(t, p, start, Infinity)) {
             events++;
+            try {
+              fresh.apply(r.event);
+            } catch (err) {
+              if (!(err instanceof SchemaError)) throw err;
+              skipped++;
+            }
           }
         }
       }
       const snapshot = fresh.snapshot();
-      return { events, snapshot, matchesLive: isDeepStrictEqual(snapshot, analytics.snapshot()) };
+      const matchesLive = isDeepStrictEqual(snapshot, analytics.snapshot());
+      if (whole) {
+        analytics.state = fresh.state;
+        analytics.seen = fresh.seen;
+      }
+      return { events, skipped, snapshot, matchesLive, replaced: whole };
     },
   };
 }

@@ -69,6 +69,14 @@ describe('the load simulation matches its golden file', () => {
     assert.ok(d('stateful (sticky), graceful drain').loggedOut > 0, 'draining does not save in-process sessions');
   });
 
+  it('a checkout without an answer keeps its items: nothing is lost in the hard-kill rows', () => {
+    for (const r of [row(sim.results, 'stateless, session store, hard kill'), row(sim.deploy.rows, 'stateless, hard kill')]) {
+      assert.ok(r.unansweredCheckouts > 100);
+      assert.equal(r.itemsLost, 0);
+      assert.equal(r.brokenCheckouts, 0);
+    }
+  });
+
   it('store outage: tokens keep login and browse up; failover after 2 s cuts the errors', () => {
     const o = (c) => row(sim.outage.rows, c);
     const store = o('session store, no failover');

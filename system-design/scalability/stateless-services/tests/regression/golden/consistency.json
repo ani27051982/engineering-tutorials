@@ -112,7 +112,8 @@
   ],
   "failover": {
     "replicaLagMs": 100,
-    "writesPerSec": 1000,
+    "cartAddsPerSec": 1000,
+    "storeWritesPerSec": 2000,
     "lostWrites": 198,
     "itemsAcked": 1000,
     "itemsAfterFailover": 901,

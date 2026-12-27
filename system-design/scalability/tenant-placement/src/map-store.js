@@ -70,7 +70,7 @@ export class MapStore {
 
   /** @param {string} id @param {{zone: string, kind: 'shared'|'own', size: string}} server */
   addServer(id, { zone, kind, size }) {
-    if (this.map.servers[id]) throw no('exists', `there is a server ${id}`);
+    if (Object.hasOwn(this.map.servers, id)) throw no('exists', `there is a server ${id}`);
     if (!Object.hasOwn(SIZES, size)) throw no('size', `there is no size ${size}`);
     return this.#commit(null, (map) => {
       map.servers[id] = { zone, kind, size };
@@ -90,7 +90,7 @@ export class MapStore {
   /** A new customer. @param {string} name @param {{plan: string, server: string, copy?: string|null, need: object, gb: number}} o */
   addTenant(name, { plan, server, copy = null, need, gb }, expected = null) {
     if (!/^[a-z][a-z0-9-]{0,30}$/.test(name)) throw no('name', 'a customer needs a short lower case name');
-    if (this.map.tenants[name]) throw no('exists', `there is a customer ${name}`);
+    if (Object.hasOwn(this.map.tenants, name)) throw no('exists', `there is a customer ${name}`);
     this.#mayLive([{ server, copy, need }], name);
     return this.#commit(expected, (map) => {
       map.tenants[name] = { plan, units: [name], branches: null };
@@ -100,7 +100,7 @@ export class MapStore {
 
   /** A customer has left. The rows are the caller's business. @param {string} name */
   removeTenant(name) {
-    if (!this.map.tenants[name]) throw no('unknown', `there is no customer ${name}`);
+    if (!Object.hasOwn(this.map.tenants, name)) throw no('unknown', `there is no customer ${name}`);
     if (this.openMoves().some((m) => m.tenant === name)) throw no('moving', `${name} is being moved`);
     return this.#commit(null, (map) => {
       for (const u of map.tenants[name].units) delete map.units[u];
@@ -115,15 +115,16 @@ export class MapStore {
    */
   book(sizes) {
     return this.#commit(null, (map) => {
-      for (const [unit, { need, gb }] of Object.entries(sizes)) if (map.units[unit]) Object.assign(map.units[unit], { need, gb });
+      for (const [unit, { need, gb }] of Object.entries(sizes)) if (Object.hasOwn(map.units, unit)) Object.assign(map.units[unit], { need, gb });
     });
   }
 
   /** @param {{server: string, copy: string|null, need: object}[]} targets */
   #mayLive(targets, what) {
     const ledger = new Ledger(this.map, this.openMoves());
+    const known = (server) => Object.hasOwn(this.map.servers, server);
     for (const t of targets) {
-      if (!this.map.servers[t.server] || (t.copy !== null && !this.map.servers[t.copy])) throw no('no_server', `there is no server ${t.server} or ${t.copy}`);
+      if (!known(t.server) || (t.copy !== null && !known(t.copy))) throw no('no_server', `there is no server ${t.server} or ${t.copy}`);
       if (!ledger.allows(t.server, t.copy, t.need)) throw no('no_room', `${what} does not fit on ${t.server} with a copy on ${t.copy}`);
       ledger.add(t.server, t.copy, t.need);
     }
@@ -156,8 +157,8 @@ export class MapStore {
    */
   openMove({ unit, targets, branches = null, reason = '' }, expected) {
     this.#fresh(expected);
+    if (!Object.hasOwn(this.map.units, unit)) throw no('unknown', `there is no unit ${unit}`);
     const from = this.map.units[unit];
-    if (!from) throw no('unknown', `there is no unit ${unit}`);
     if (this.openMoves().some((m) => m.tenant === from.tenant)) throw no('moving', `${from.tenant} is being moved`);
     if (targets.some((t) => t.server === from.server)) throw no('same_server', `${unit} is on ${from.server} already`);
     this.#mayLive(targets, unit);
@@ -188,6 +189,14 @@ export class MapStore {
     m.term++;
     m.leaseUntil = now + this.leaseMs;
     return structuredClone(m);
+  }
+
+  /**
+   * The mover is alive and at work: the lease begins again. A copy takes minutes and a lease seconds, so without this
+   * the next sweep would take every long copy away from its mover and begin it again.
+   */
+  renew(id, term) {
+    this.#mine(id, term).leaseUntil = this.timers.now() + this.leaseMs;
   }
 
   /** The next step, in the journal before it is done. Only for the mover in charge. */

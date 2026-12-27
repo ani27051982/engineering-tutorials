@@ -12,8 +12,8 @@
  *      indexed by watermark, "members with read >= seq" is a prefix sum:
  *      O(log n) per update and per query, whatever the group size.
  *   2. Coalescing. Watermark moves only mark the conversation dirty. Once
- *      per flush interval (1 s) one event per dirty conversation carries
- *      the new counts for the seqs that changed, so 999 reads within a
+ *      per flush interval (1 s) one event per dirty conversation (more
+ *      only when over 50 seqs changed) carries the new counts, so 999 reads within a
  *      minute become at most 60 events per interested sender, not 999.
  *
  * Small groups keep the per-read push (ReceiptTracker in receipts.js).
@@ -125,17 +125,21 @@ export class ReadAggregator {
 
   /**
    * One event per dirty conversation, with the counts of the seqs that
-   * changed (the newest `maxSeqsPerEvent` of them). Clears the dirty marks.
+   * changed, newest last. A longer range (somebody came back and read a
+   * thousand messages) is split into events of at most `maxSeqsPerEvent`
+   * seqs, the newest first; none is left out, or the senders of the older
+   * messages would keep a wrong count. Clears the dirty marks.
    * @returns {{conversationId: string, counts: {seq: number, readBy: number}[]}[]}
    */
   flush() {
     const events = [];
     for (const [conversationId, c] of [...this.#convs].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
       if (c.dirtyTo === 0) continue;
-      const from = Math.max(c.dirtyFrom, c.dirtyTo - this.maxSeqsPerEvent + 1);
-      const counts = [];
-      for (let seq = from; seq <= c.dirtyTo; seq++) counts.push({ seq, readBy: this.readCount(conversationId, seq) });
-      events.push({ conversationId, counts });
+      for (let to = c.dirtyTo; to >= c.dirtyFrom; to -= this.maxSeqsPerEvent) {
+        const counts = [];
+        for (let seq = Math.max(c.dirtyFrom, to - this.maxSeqsPerEvent + 1); seq <= to; seq++) counts.push({ seq, readBy: this.readCount(conversationId, seq) });
+        events.push({ conversationId, counts });
+      }
       c.dirtyFrom = Infinity;
       c.dirtyTo = 0;
     }

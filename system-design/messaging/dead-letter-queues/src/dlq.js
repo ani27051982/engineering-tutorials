@@ -8,7 +8,7 @@
  *
  *   dlqId, messageId, idempotencyKey, key
  *   source        {topic, partition, offset} of the original record
- *   payload       the original body, untouched
+ *   payload       the original body, unchanged (also after a fix-and-replay that failed)
  *   headers       the original headers (x-request-id, producer, schema)
  *   error         {kind, class, message, stackHash} of the last failure
  *   attempts      every failed attempt: {at, where, class, message}
@@ -17,8 +17,12 @@
  *   status        open | replaying | replayed | discarded | evicted | expired
  *
  * Limits: `maxEntries` (size) evicts the oldest open entry to the archive,
- * and `maxAgeMs` (retention) expires open entries; both are counted,
- * because a dead letter that silently disappears is a lost message.
+ * and `maxAgeMs` (retention) expires open entries when `expire()` is called
+ * (the server does it on a timer); both are counted and reported through
+ * `onDrop`, because a dead letter that silently disappears is a lost message.
+ * The limits are on open entries: the index keeps every closed envelope for
+ * the life of the process (a real one would keep them in a store with its own
+ * retention).
  * @module dlq
  *
  * Author: Animesh Kumar Dubey
@@ -40,12 +44,14 @@ export class DeadLetterQueue {
    * @param {number} [o.maxEntries] open entries kept; the oldest beyond this is evicted
    * @param {number} [o.maxAgeMs] retention of open entries
    * @param {{name: string, version: string}} [o.consumer]
+   * @param {(entry: object) => void} [o.onDrop] called with every evicted or expired entry
    */
-  constructor({ broker, clock, partitions = 8, maxEntries = Infinity, maxAgeMs = 14 * DAY, consumer = { name: 'order-processor', version: 'v1' } }) {
-    Object.assign(this, { broker, clock, maxEntries, maxAgeMs, consumer });
+  constructor({ broker, clock, partitions = 8, maxEntries = Infinity, maxAgeMs = 14 * DAY, consumer = { name: 'order-processor', version: 'v1' }, onDrop = () => {} }) {
+    Object.assign(this, { broker, clock, maxEntries, maxAgeMs, consumer, onDrop });
     broker.createTopic(DLQ_TOPIC, partitions);
     this.entries = new Map(); // dlqId -> entry
     this.open = new Map(); // dlqId -> entry, oldest first (Map keeps insertion order)
+    this.claims = new Map(); // dlqId -> id of the redrive job whose replay is on its way
     this.seq = 0;
     this.stats = { added: 0, reopened: 0, replayed: 0, discarded: 0, evicted: 0, expired: 0, byKind: {}, byClass: {} };
   }
@@ -66,7 +72,8 @@ export class DeadLetterQueue {
     // A failed redrive reopens the entry it came from instead of making a new one.
     const again = rec.headers['redrive-of'] && this.entries.get(rec.headers['redrive-of']);
     if (again) {
-      Object.assign(again, { status: 'open', error, attempts, lastFailureAt: now, deadLetteredAt: now, redrives: again.redrives + 1, payload: rec.value });
+      Object.assign(again, { status: 'open', error, attempts, lastFailureAt: now, deadLetteredAt: now, redrives: again.redrives + 1 });
+      this.claims.delete(again.dlqId);
       this.open.delete(again.dlqId);
       this.open.set(again.dlqId, again);
       this.stats.reopened++;
@@ -106,6 +113,7 @@ export class DeadLetterQueue {
       const oldest = this.open.values().next().value;
       this.#close(oldest, 'evicted');
       this.stats.evicted++;
+      this.onDrop(oldest);
     }
   }
 
@@ -122,15 +130,34 @@ export class DeadLetterQueue {
     for (const e of this.open.values()) {
       if (e.deadLetteredAt > cutoff) break; // insertion order is age order: a reopened entry moves to the end
       this.#close(e, 'expired');
+      this.stats.expired++;
+      this.onDrop(e);
       n++;
     }
-    this.stats.expired += n;
     return n;
   }
 
   /** @param {string} id @returns {object|undefined} */
   get(id) {
     return this.entries.get(id);
+  }
+
+  /** May this job replay the entry? Only while it is open and no other job's replay is on its way. */
+  isFree(id, jobId) {
+    const claim = this.claims.get(id);
+    return this.entries.get(id)?.status === 'open' && (claim === undefined || claim === jobId);
+  }
+
+  /**
+   * A job is about to publish a replay. The status is written later, with the
+   * job's commit, so until the replay has its outcome the claim keeps other
+   * jobs away. The same job may claim again: that is a new owner after a crash.
+   * @returns {boolean} false if the entry is not free any more
+   */
+  claim(id, jobId) {
+    if (!this.isFree(id, jobId)) return false;
+    this.claims.set(id, jobId);
+    return true;
   }
 
   /** Marks entries a redrive has published (status written with the redrive's commit). */
@@ -143,9 +170,10 @@ export class DeadLetterQueue {
     }
   }
 
-  /** The replay succeeded. */
+  /** The replay reached its end: it succeeded, or a business rule rejected it. */
   markReplayed(id) {
     const e = this.entries.get(id);
+    this.claims.delete(id);
     if (!e || e.status === 'replayed') return;
     if (e.status === 'open') this.open.delete(id);
     e.status = 'replayed';
@@ -153,10 +181,10 @@ export class DeadLetterQueue {
     this.stats.replayed++;
   }
 
-  /** An operator decided the message is not worth replaying. @returns {object|undefined} */
+  /** An operator decided the message is not worth replaying (too late once a replay is on its way). @returns {object|undefined} */
   discard(id) {
     const e = this.entries.get(id);
-    if (!e || (e.status !== 'open' && e.status !== 'evicted' && e.status !== 'expired')) return undefined;
+    if (!e || this.claims.has(id) || (e.status !== 'open' && e.status !== 'evicted' && e.status !== 'expired')) return undefined;
     this.#close(e, 'discarded');
     this.stats.discarded++;
     return e;

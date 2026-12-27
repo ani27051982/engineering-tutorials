@@ -3,9 +3,9 @@
  * a message and the fields that tie a line to a request: `requestId` (the
  * X-Request-Id header, or a new one), the `checkoutId` and `orderId` of
  * the saga, the step, the route, the status and the latency. A search for
- * one order id shows every saga step, compensation, outbox event and
- * capture that touched it, across the request that created it and the
- * background work that followed.
+ * one order id shows the request that created it, the order, a payment
+ * fallback or a compensation if there was one, and each capture that
+ * followed in the background.
  * @module log
  *
  * Author: Animesh Kumar Dubey

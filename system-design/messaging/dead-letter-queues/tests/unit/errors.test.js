@@ -41,6 +41,13 @@ describe('stackHash', () => {
     assert.equal(stackHash(bug(1)), stackHash(bug(2)), 'same code path, different data');
   });
 
+  it('one producer bug has one fingerprint, however many items the order has', () => {
+    const make = (n) => new SchemaError(validateOrderEvent({ ...orderEvents('ord-1')[0], items: Array.from({ length: n }, () => ({ sku: 'a', qty: 1 })) }));
+    assert.equal(make(5).problems.length, 5);
+    assert.equal(stackHash(make(5)), stackHash(make(1)));
+    assert.notEqual(stackHash(new SchemaError(['seq: integer 1 to 3'])), stackHash(make(1)), 'another problem is another fingerprint');
+  });
+
   it('different classes or code paths give different fingerprints', () => {
     assert.notEqual(stackHash(new SchemaError(['x'])), stackHash(new TypeError('x')));
     assert.notEqual(stackHash(new DownstreamUnavailableError()), stackHash(new TimeoutError(10)));

@@ -7,6 +7,10 @@
  * every redirect so a domain blocked later stops working at once), and as
  * a target for scans and floods (per-IP limits, separate for creating
  * links and for following them).
+ *
+ * Both live in the memory of one app server: N servers together let one IP
+ * through N times as often, and a domain added to the list of one server is
+ * not blocked on the others until the list is pushed there too.
  * @module abuse
  *
  * @author Animesh Kumar Dubey
@@ -44,7 +48,10 @@ export class RateLimiter {
   take(key) {
     const now = this.clock.now();
     const b = this.buckets.get(key) ?? { tokens: this.burst, last: now };
-    b.tokens = Math.min(this.burst, b.tokens + ((now - b.last) / 1000) * this.ratePerSec);
+    // Never negative: a wall clock that steps back (NTP) must not take
+    // tokens away and lock everybody out for as long as the step.
+    const elapsedMs = Math.max(0, now - b.last);
+    b.tokens = Math.min(this.burst, b.tokens + (elapsedMs / 1000) * this.ratePerSec);
     b.last = now;
     let result;
     if (b.tokens >= 1) {
@@ -61,6 +68,18 @@ export class RateLimiter {
 }
 
 /**
+ * The form in which a URL carries its host: lower case, international names
+ * as "xn--...", no dots at the ends. Rules and URLs must go through the same
+ * step, or a rule silently never matches.
+ * @param {string} domain
+ * @returns {string}
+ * @throws {TypeError} if the text cannot be a host name
+ */
+function normaliseDomain(domain) {
+  return new URL(`http://${domain}`).hostname.replace(/^\.+|\.+$/g, '');
+}
+
+/**
  * Domains that may not be shortened. A rule matches the domain itself and
  * every subdomain ("evil.example" blocks "login.evil.example" but not
  * "notevil.example").
@@ -74,12 +93,12 @@ export class DomainBlocklist {
 
   /** @param {string} domain */
   add(domain) {
-    this.domains.add(domain.toLowerCase().replace(/^\.+|\.+$/g, ''));
+    this.domains.add(normaliseDomain(domain));
   }
 
   /** @param {string} domain */
   remove(domain) {
-    this.domains.delete(domain.toLowerCase());
+    this.domains.delete(normaliseDomain(domain));
   }
 
   /**

@@ -29,7 +29,7 @@ describe('what a request is', () => {
   });
 
   for (const [what, body] of [
-    ['no JSON', '{'], ['no object', '[]'], ['null', 'null'], ['no branch', { customer: 'M', cents: 1 }], ['a branch with a path in it', { ...invoice, branch: '../x' }], ['no customer', { branch: 'rome', cents: 1 }],
+    ['no JSON', '{'], ['no object', '[]'], ['null', 'null'], ['no branch', { customer: 'M', cents: 1 }], ['a branch with a path in it', { ...invoice, branch: '../x' }], ['a branch in a list', { ...invoice, branch: ['berlin'] }], ['no customer', { branch: 'rome', cents: 1 }],
     ['a customer without letters', { ...invoice, customer: '' }], ['a customer that is too long', { ...invoice, customer: 'x'.repeat(81) }], ['cents as text', { ...invoice, cents: '5' }], ['nothing to pay', { ...invoice, cents: 0 }],
     ['too much', { ...invoice, cents: 1e10 }], ['a field that claims a customer', { ...invoice, tenant: 'bolt' }],
   ]) it(`${what} is a bad request`, () => refused('bad_request', () => parse(post('/invoices', body))));
@@ -81,6 +81,23 @@ describe('invoices', () => {
     for (let i = 1; i <= 12; i++) ask(post('/invoices', { ...invoice, cents: i % 7 + 1 }));
     const { largest } = ask(get('/reports/largest')).body;
     assert.deepEqual(largest.map((r) => r.cents), [7, 6, 6, 5, 5, 4, 4, 3, 3, 2]);
+  });
+
+  it('a cancelled invoice is not among the largest, and one that changed its branch is there once', () => {
+    const ask = shop();
+    for (const cents of [900, 800, 5]) ask(post('/invoices', { ...invoice, cents }));
+    ask(post('/invoices/berlin-1/move', { branch: 'rome' }));
+    ask(post('/invoices/berlin-2/cancel', ''));
+    assert.deepEqual(ask(get('/reports/largest')).body.largest.map((r) => r.cents), [900, 5]);
+  });
+
+  it('newest first, also within one millisecond', () => {
+    const db = new Database('s1');
+    db.create('acme', 'acme', 1);
+    const ask = (request) => db.transaction({ unit: 'acme', tenant: 'acme', epoch: 1 }, (s) => execute(s, parse(request), { tenant: 'acme', now: 7 }));
+    for (let i = 0; i < 11; i++) ask(post('/invoices', invoice));
+    ask(post('/invoices', { ...invoice, branch: 'rome' }));
+    assert.deepEqual(ask(get('/invoices', 'limit=4')).body.invoices.map((r) => r.id), ['rome-1', 'berlin-11', 'berlin-10', 'berlin-9']);
   });
 });
 

@@ -41,7 +41,8 @@ export async function startServer({ port = 0, host = '127.0.0.1', options = {}, 
   attachShop(registry, metrics, shop);
   const handler = createHandler({ shop, registry, metrics, logger, adminToken });
   const server = http.createServer(handler);
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
@@ -68,7 +69,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   };
   const out = (line) => process.stdout.write(line + '\n');
   const app = await startServer({
-    port: num('PORT', 18145), host: env.HOST ?? '127.0.0.1', adminToken: env.ADMIN_TOKEN ?? 'dev-admin-token',
+    port: num('PORT', 18145), host: env.HOST || '127.0.0.1', adminToken: env.ADMIN_TOKEN || 'dev-admin-token', // an empty variable is an unset one
     options: { reservationTtlMs: num('RESERVATION_TTL_MS', 15 * 60_000), shipDelayMs: num('SHIP_DELAY_MS', Infinity) },
     latency: { relayDelayMs: num('INDEX_LAG_MS', 20) },
     logSink: env.LOG === '1' ? out : null,

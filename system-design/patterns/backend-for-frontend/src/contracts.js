@@ -26,8 +26,8 @@
 const PRODUCT = { id: 'string', name: 'string', brand: 'string', category: 'string', status: 'string', description: 'string', images: ['string'], specs: { material: 'string', color: 'string' } };
 const PRICE = { productId: 'string', currency: 'string', amountCents: 'number', listCents: 'number', version: 'number' };
 const SUMMARY = { productId: 'string', average: 'number', count: 'number', histogram: ['number'], version: 'number' };
-const REVIEW = { id: 'string', stars: 'number', text: 'string', author: 'string', createdAt: 'string' };
-const RECS = { ids: ['string'], model: 'string' };
+const REVIEW = { id: 'string', stars: 'number', title: 'string', text: 'string', author: 'string', createdAt: 'string' };
+const RECS = { ids: ['string'] };
 
 /** What the BFFs read, per `service.op`. */
 export const CONTRACTS = Object.freeze({

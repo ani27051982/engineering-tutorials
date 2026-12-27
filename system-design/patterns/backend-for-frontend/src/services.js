@@ -156,7 +156,13 @@ export function createServices(data = makeData()) {
       if (stars < 1 || stars > 5) throw new ServiceError(400, '"stars" must be 1 to 5');
       const key = `${userId}:${idempotencyKey}`;
       const seen = idempotency.get(key);
-      if (seen) return { review: seen.review, version: seen.version, duplicate: true };
+      if (seen) {
+        // The same key with another review is a client bug, not a retry: answering
+        // "duplicate" would drop the second review without a word.
+        const same = seen.review.productId === productId && seen.review.stars === stars && seen.review.text === text;
+        if (!same) throw new ServiceError(422, 'this Idempotency-Key was already used for a different review');
+        return { review: seen.review, version: seen.version, duplicate: true };
+      }
       const version = (versions.get(productId) ?? 1) + 1;
       versions.set(productId, version);
       const review = { id: `${productId}-u${version}`, productId, stars, title: '', text, author: userId, verifiedPurchase: false, helpfulVotes: 0, images: [], createdAt: '2026-12-17T00:00:00.000Z' };

@@ -36,8 +36,8 @@ and measures it:
 * **in-place retry against retry topics** with tiered delays (5 s, 1 min,
   10 min): head-of-line blocking on an ordered partition, the per-key
   ordering cost of moving a message out, and the **parking lot** that keeps
-  later events of the same key in order (durable in the broker, so a crash
-  does not lose them);
+  later events of the same key in order (kept outside the consumer that owns
+  the partition, so a crash of that consumer does not lose them);
 * **exponential backoff with jitter** (none, full, equal, decorrelated)
   after an outage, measured;
 * a **DLQ envelope** with the original payload and headers, error class,
@@ -74,7 +74,8 @@ Use this design when:
   reasons the consumer cannot fix (bad data, a bug), so "retry until it
   works" would never end;
 * the consumer must keep moving: one bad message must not stop the
-  partition, and one slow warehouse must not stop every other warehouse;
+  partition, and one failing warehouse must not make every other warehouse
+  wait for its retries;
 * someone must be able to see what failed, why, and replay it after a fix,
   without writing a one-off script at 3 a.m.;
 * per-key order matters (an order's `OrderPaid` must not be applied before
@@ -101,9 +102,9 @@ Functional:
 * classify every failure (poison, transient, semantic, unknown) and route
   each kind differently;
 * retry transient failures in three tiers (5 s, 1 min, 10 min) without
-  blocking the partition, then dead-letter them;
+  holding the partition for the delay, then dead-letter them;
 * keep per-key order while a message is away: later events of that key
-  wait in a durable parking lot;
+  wait in a parking lot that survives a consumer crash;
 * write a DLQ envelope with everything needed to understand and replay the
   message; group entries by fingerprint (kind, class, stack hash);
 * redrive: filter, dry run, apply a named fix, replay at a bounded rate,
@@ -116,7 +117,7 @@ Non-functional (the numbers the tests and the simulation check):
 * healthy p50 end-to-end latency under 20 ms with retry topics while one
   partition's key is failing (measured: 10.4 ms; in place: 69.6 s);
 * zero events applied out of order per key, and zero lost on a consumer
-  crash (measured: 0 and 0 with the durable parking lot);
+  crash (measured: 0 and 0 with the parking lot outside the consumer);
 * a poison burst of 200 orders costs no retries: each poison message goes to
   the DLQ on its first attempt;
 * a redrive of 2,000 entries does not push live p99 above 1 s (measured at
@@ -178,7 +179,7 @@ The pieces, all in `src/`:
 
 ## How it works
 
-![How it works: 1. seven orders classified and routed (done, DLQ poison, retry tiers then done, timeout then done, rejected, DLQ unknown, DLQ after all tiers); 2. head-of-line blocking and per-key order: in place the other orders wait 19 s; retry topics without a parking lot end order A as CREATED; with a parking lot SHIPPED; an in-memory parking lot loses 2 events on a crash, the broker one loses none; 3. backoff after an outage: no jitter peaks at 1,000 calls per 100 ms, full jitter at 24; 4. redrive of 2,000 fixed entries: unlimited sends 7,556 calls into 503 and 1,334 entries back to the DLQ, 200/s and 50/s replay all 2,000](docs/algorithms.png)
+![How it works: 1. seven orders classified and routed (done, DLQ poison, retry tiers then done, timeout then done, rejected, DLQ unknown, DLQ after all tiers); 2. head-of-line blocking and per-key order: in place the other orders wait 19 s; retry topics without a parking lot end order A as CREATED; with a parking lot SHIPPED; a parking lot in the consumer's memory loses 2 events on a crash, one outside the consumer loses none; 3. backoff after an outage: no jitter peaks at 1,000 calls per 100 ms, full jitter at 24; 4. redrive of 2,000 fixed entries: unlimited sends 7,556 calls into 503 and 1,334 entries back to the DLQ, 200/s and 50/s replay all 2,000](docs/algorithms.png)
 
 ### Classify, then route
 
@@ -193,9 +194,11 @@ Every failure is turned into one of four kinds by `classify()` in
 | unknown | `TypeError`, anything else | `orders.dlq` on the first attempt | a bug in our code does not fix itself; retrying it only hides a bad deploy |
 
 Each DLQ entry gets a **stack hash**: a short hash of the error class, the
-message with numbers, ids and quoted values replaced by placeholders, and the top two
-stack frames. The same bug on 2,000 different orders has one hash, so the
-DLQ summary shows one line with a count, and one redrive replays them all.
+message with numbers, ids and quoted values replaced by placeholders, and
+the top two stack frames. A schema error counts each kind of problem once,
+so an order with five bad items has the same hash as an order with one. The
+same bug on 2,000 different orders has one hash, so the DLQ summary shows
+one line with a count, and one redrive replays them all.
 
 ### In place against retry topics
 
@@ -206,19 +209,32 @@ every other order in that partition waits for one warehouse. This is
 head-of-line blocking.
 
 With **retry topics** the worker publishes the failing record to
-`orders.retry.5s` with a `not-before` header and moves on at once. The
+`orders.retry.5s` with a `not-before` header and moves on. The
 tier consumer waits until `not-before`, tries again, and on failure
 publishes to the next tier. After the last tier the record goes to the
-DLQ. The partition never waits.
+DLQ. The partition waits for one attempt, never for a retry delay.
 
-Moving a record out breaks per-key order: the next event of the same
-order (`OrderPaid`) is now ahead of the `OrderCreated` that is waiting in
-a tier. The fix is a **hold table** and a **parking lot**. When a record
-leaves for a tier or the DLQ, its key is marked held. Later records of a
-held key go to the parking lot (a topic, so it survives a crash and a
-rebalance) instead of being applied. When the head succeeds (from a tier
-or from a redrive) the key is released and its parked records are applied
-in order. If the head is dead-lettered the key stays held (`onDeadLetter:
+That one attempt is also the limit of the design. A warehouse that answers
+503 in 1 ms costs the partition 1 ms per message. A warehouse that hangs
+costs it the whole timeout per message: ten events for it hold every order
+behind them for 10 s with a timeout of 1 s (the server uses 0.5 s). Keep the
+timeout close to the normal latency of the call, and at scale give each
+warehouse its own breaker, or handle several keys of a partition at the same
+time.
+
+Moving a record out breaks per-key order: the next event of the same order
+(`OrderPaid`) is now ahead of the `OrderCreated` that is waiting in a tier.
+The fix is a **hold table** and a **parking lot**. When a record leaves for
+a tier or the DLQ, its key is marked held. Later records of a held key go to
+the parking lot instead of being applied. Both must survive a crash of the
+consumer that owns the partition. In this lesson they are one `Map` kept
+outside the consumers, next to the in-memory broker (`durableHolds: false`
+plays the version in the consumer's own memory, which a crash wipes). In
+production use a database table for both, or two topics: a compacted one for
+the hold table, and an ordinary one for the parked events, because compaction
+keeps only the last record of each key. When the head succeeds (from a tier
+or from a redrive) the key is released and its parked records are applied in
+order. If the head is dead-lettered the key stays held (`onDeadLetter:
 'hold'`, strict order) until a redrive or a discard; `'release'` lets the
 parked records go on, trading order for availability.
 
@@ -228,17 +244,20 @@ Queues such as SQS do not have partitions to block. A received message is
 hidden for the **visibility timeout**; if the consumer does not delete it
 in time it becomes visible again and is received again. After
 **max receive count** receives it is moved to the DLQ. `src/visibility.js`
-shows the classic bug: work that takes 45 s against a 30 s timeout is
-received twice per attempt, applied six times, and dead-lettered although
-nothing is wrong with it. A **heartbeat** that extends the timeout while
+shows the classic bug: a message whose work takes 45 s against a 30 s timeout
+is received three times (the max receive count), applied three times, and dead-lettered
+although nothing is wrong with it. A **heartbeat** that extends the timeout while
 the work runs fixes it. For poison, the wait before each retry is the
 visibility timeout itself, so a poison message takes 150 s to reach the
 DLQ unless the consumer gives it up at once.
 
 ### Backoff and jitter
 
-The tiers are the long delays. Inside a tier, and for in-place retry,
-`src/backoff.js` computes `min(cap, base * 2^attempt)` and then:
+The tiers are the long delays. Each has one fixed delay and no jitter, on
+purpose: a tier is a log read in order, and with one delay the record at its
+head is always the next one due. For in-place retry, and for any client that
+waits by itself, `src/backoff.js` computes `min(cap, base * 2^(attempt - 1))`
+(attempt 1 is the first retry) and then:
 
 * **full jitter**: a random value between 0 and that;
 * **equal jitter**: half of it plus a random half;
@@ -269,11 +288,14 @@ same moment, every time.
 ```
 
 (From `tests/regression/golden/redrive.json`, times rounded here.) The
-original payload and headers are kept byte for byte, so a replay is the
-same message; the source partition and offset say exactly where it came
-from; the producer header names the bad build; the attempt history says
+original payload and headers are kept unchanged, also when a fixed replay
+fails again, so a replay is the same message and a fix can always start from
+what the producer sent; the source partition and offset say exactly where it
+came from; the producer header names the bad build; the attempt history says
 where it failed each time; the request id ties it to the log line of the
-request that produced it.
+request that produced it. The times here count from the start of the virtual
+clock; on the server they are milliseconds since the Unix epoch, so they can
+be matched with the log lines.
 
 ### Redrive
 
@@ -282,19 +304,24 @@ error class, stack hash, key), an optional named fix from
 `src/messages.js` (`rename-qty-to-quantity`, `default-warehouse`), a rate,
 a number of workers and `dryRun`. The job is a consumer group over the
 partitioned DLQ, so several workers share the partitions and a crashed
-worker's partitions move to another. For each matching entry it:
+worker's partitions move to another. For each matching open entry it:
 
-1. applies the fix and validates the result (still invalid: skip, count);
-2. checks the idempotency key against what was already replayed (dedupe);
-3. waits for a token from a token bucket (`ratePerSec`);
+1. checks the idempotency key against what this job already replayed (a
+   duplicate is discarded: its twin carries the replay);
+2. applies the fix and validates the result (still invalid: skip, count);
+3. waits for a token from a token bucket (`ratePerSec`), then claims the
+   entry, so that a second job running at the same time skips it;
 4. publishes the record to `orders.redrive` with the original headers and
-   an attempt added, and marks the entry `replaying`;
-5. when the processor finishes it, marks the entry `replayed` (and
-   releases the parked records of that key), or `open` again with the new
-   attempt in its history (no second entry).
+   its attempt history, and marks the entry `replaying` with its next commit
+   (every 20 entries of a partition, and at the end);
+5. when the processor finishes it, the entry becomes `replayed` (done, or
+   rejected by a business rule, which is an answer too) and the parked
+   records of that key are released, or it is `open` again with the new
+   attempt in its history (no second entry). It keeps its original payload,
+   so name the same fix in the next redrive.
 
-The dry run reports how many would be replayed and how many are still
-invalid, without publishing.
+The dry run reports how many would be replayed, how many are duplicates and
+how many are still invalid. It publishes nothing and changes nothing.
 
 ### DLQ storm: alert and breaker
 
@@ -303,21 +330,43 @@ buckets over a 10 s window. Its **baseline** is a slow moving average of
 the quiet buckets only, so a storm does not raise its own baseline. The
 alert fires when the window's DLQ ratio is above `max(floor, 10 x
 baseline)` (floor 1%) with at least 50 messages and 10 dead letters. The
-**storm breaker** uses the same signal, but counts only the kinds a pause
-can help (unknown and transient: a bad deploy or an outage). Poison is
-excluded, because a pause does not fix a bad producer, and a poison burst
-must not stop good traffic. When it opens, consumers pause and the
-messages wait in the log (lag grows, the DLQ does not). After the cool
-down it lets a probe of 50 messages through (half open); if they still
-fail it opens again with a doubled cool down. A second, **downstream
-breaker** opens when most calls to fulfilment fail, so a full outage
-pauses consumption instead of filling the retry tiers.
+**storm breaker** has a `RateMonitor` of its own with higher limits, so
+that people hear of it before consumption stops: a ratio above `max(5%, 10
+x baseline)` with at least 50 messages and 20 dead letters. It counts only
+the kinds a pause can help (unknown and transient: a bad deploy or an
+outage). Poison is excluded, because a pause does not fix a bad producer,
+and a poison burst must not stop good traffic. When it opens, consumers
+pause and the messages wait in the log (lag grows, the DLQ does not).
+After the cool down it lets a probe of 50 messages through (half open); if
+they still fail it opens again with a doubled cool down. A probe that
+never gives the breaker an answer (it is parked, or goes to a retry tier)
+gives its place back and wakes the workers that found no place left; a
+redrive job checks the breakers too, but takes no probe place for the
+entries it only reads. A second, **downstream breaker** opens when most
+calls to fulfilment fail, so a full outage pauses consumption instead of
+filling the retry tiers.
 
 ### Retention, size limit and partitions
 
-The DLQ keeps entries for 14 days and at most `maxEntries`; past the
-limit the oldest open entry is **evicted** (counted, logged and visible in
-`/metrics`, never silent). The DLQ topic has the same number of partitions
+The DLQ keeps open entries for 14 days (the server expires older ones once a
+minute) and at most `maxEntries` of them (100,000 on the server); past the
+limit the oldest open entry is **evicted**. Both are counted, logged and
+visible in `/metrics`, never silent, because a redrive takes only open
+entries: a dropped entry is a message that will not be replayed.
+
+The key of a dropped entry **stays held**. Nothing may overtake its lost
+head, so its later events wait in the parking lot (the "alert only" run of
+example 6 ends with 3,479 evicted entries and 8,372 parked events). An
+operator finds them with `GET /dlq?status=evicted` (or `expired`) and lets the
+later events go with a discard by id.
+
+The limits are on open entries only. This lesson keeps closed envelopes, and
+every record of its in-memory topics, until the process ends, so its memory
+grows with every message. A real broker trims its log by age and size (7 days
+in the capacity plan), and a real DLQ index deletes closed entries after a
+while.
+
+The DLQ topic has the same number of partitions
 as `orders` and is keyed like the source (order id), so entries spread
 evenly and a redrive can run one worker per partition.
 
@@ -379,7 +428,7 @@ new order every 300 ms; the downstream answers 503 to order A's
 | retry topics, no parking lot | 6.2 ms | 2 at 1 s, 3 at 2 s, 1 at 65 s | CREATED (wrong) | 0 |
 | retry topics + parking lot | 6.2 ms | 1, 2, 3 at 65 s | SHIPPED | 0 |
 | parking lot in memory, owner crashes at 30 s | 6.2 ms | 1 at 65 s | CREATED (wrong) | 2 |
-| parking lot in the broker, owner crashes at 30 s | 6.2 ms | 1, 2, 3 at 65 s | SHIPPED | 0 |
+| parking lot outside the consumer, owner crashes at 30 s | 6.2 ms | 1, 2, 3 at 65 s | SHIPPED | 0 |
 
 A poison message at the head of a partition: retried in place (4
 attempts) the good messages behind it wait 5.6 s at p50; sent to the DLQ at
@@ -486,7 +535,7 @@ them; check the current documentation before relying on a detail.
 |---|---|---|---|---|
 | in-place retry | kept for free | blocked behind the failing head (p50 69.6 s in the load test) | strong: nothing moves | lag grows; a poison head stalls the partition |
 | retry topics, no parking lot | broken (3,513 events out of order, 1,337 orders end in the wrong status) | fast (10.3 ms p50) | weak: later events overwrite | simple |
-| retry topics + durable parking lot | kept | fast (10.4 ms p50) | strong per key; held keys wait up to the 10 min tier (p99 664 s) | a hold table and a parking topic; up to 7,510 parked events |
+| retry topics + parking lot outside the consumer | kept | fast (10.4 ms p50) | strong per key; held keys wait up to the 10 min tier (p99 664 s) | a hold table and a parking lot to store and run; up to 7,510 parked events |
 | parking lot in memory | kept until a crash | fast | loses parked events on a crash (2 lost in example 3) | cheapest; wrong |
 | head dead-lettered, key held (`hold`) | kept | the key waits until a redrive or discard | strict | a held key needs an operator |
 | head dead-lettered, key released (`release`) | broken for that key | later events go on | availability first; the replayed head may arrive after its successors | no operator needed |
@@ -515,8 +564,8 @@ Other trade-offs:
 With the assumptions in `src/capacity.js` (2,000 messages/s on average,
 peak 4x, 7 ms per message, partitions run at 50% busy):
 
-* per partition: 1000 / 7 x 0.5 = about 71 messages/s, so 8,000/s at peak
-  needs 113 partitions, rounded up to **128**, on **16** instances (8 each);
+* per partition: 1000 / 7 x 0.5 = 71.4 messages/s, so 8,000/s at peak
+  needs 112 partitions, rounded up to **128**, on **16** instances (8 each);
 * retry tiers: 1% transient at peak is **80/s** into the 5 s tier, 30% of
   those (**24/s**) into the 1 min tier, 10% of those (**2/s**) into 10 min;
 * DLQ: 1 in 10,000 messages is 172.8 M x 0.0001 = **17,280** entries a day;
@@ -540,12 +589,19 @@ peak 4x, 7 ms per message, partitions run at 50% busy):
   waits 665 s and lands in the DLQ, where someone replays it, again. Here:
   `BusinessError` goes to `orders.rejected`.
 * **Order broken by a retry topic.** Later events overtake their retried
-  head. Here: the hold table and the durable parking lot.
-* **Parked events lost on a crash.** An in-memory parking lot. Here: it
-  lives in the broker.
+  head. Here: the hold table and the parking lot.
+* **Parked events lost on a crash.** A parking lot in the memory of the
+  consumer. Here: it is kept outside the consumers (in production, in a
+  topic or a table).
 * **Visibility timeout shorter than the work.** Duplicates and good
   messages in the DLQ. Here: a heartbeat.
-* **Synchronised retries.** No jitter. Here: full jitter by default.
+* **Synchronised retries.** No jitter. Here: full jitter by default for
+  in-place retry. The tiers have none, but there one consumer per partition
+  reads the due records one at a time, so they do not arrive all at once.
+* **A dependency that hangs.** Every message for it holds the partition for
+  the whole timeout. Here: a timeout on every call, and the downstream breaker
+  when most calls fail; one slow warehouse in eight stays below that limit and
+  does slow its partitions down.
 * **Redrive overload.** An unlimited replay sends the downstream back into
   503 and the replays back to the DLQ. Here: a token bucket.
 * **Double effects on replay.** Here: the idempotency key, checked in the
@@ -556,6 +612,12 @@ peak 4x, 7 ms per message, partitions run at 50% busy):
   consumption.
 * **A failed replay creating a second entry.** Here: the same entry is
   reopened with the new attempt.
+* **A failed replay that nobody can replay again.** The replay fails before
+  the redrive worker commits, and the late commit marks the reopened entry
+  `replaying` for good. Here: the commit leaves reopened entries open.
+* **A half-open breaker with no probes left.** Something takes a probe token
+  and never gives an answer, and consumption never starts again. Here: tokens
+  come back and wake the waiting workers, and reading the DLQ takes none.
 * **A silent DLQ.** Nobody looks at it, and entries expire. Here: depth,
   oldest age and rate are metrics with alerts, and expiry and eviction are
   counted.
@@ -570,10 +632,14 @@ peak 4x, 7 ms per message, partitions run at 50% busy):
   one partition and are handled in order by one worker. Scaling is by
   partitions (128 at 1x): each worker owns a few; a rebalance moves
   partitions, and the generation number fences a zombie worker's commits.
-* The retry tiers, the parking lot and the DLQ use the **same key and the
-  same partition count**, so the hold table for a key, its parked events
-  and its DLQ entry live in the partition the same worker owns. A
-  rebalance moves them together.
+* The retry tiers, the redrive topic and the DLQ use the **same key and the
+  same partition count**, so everything about one order is in the same
+  partition number of every topic. In production, assign the same partition
+  numbers of all these topics to the same instance, and give the topics of the
+  hold table and the parked events that key and partition count too: then a
+  rebalance moves them together. Here each tier and the redrive topic has a
+  consumer group of its own with one member, all in one process, and they
+  share the hold table in memory.
 * Fewer partitions means more keys share a partition and wait behind each
   other: with 4 partitions instead of 8 the load test's p50 goes from
   10.4 ms to 486 ms.
@@ -590,32 +656,37 @@ peak 4x, 7 ms per message, partitions run at 50% busy):
 * Per-key order is strict while the head is in a tier or the DLQ (`hold`),
   at the price of waiting. A key is never applied out of order in the
   parking-lot designs (0 in every run).
-* The DLQ status of an entry (`open`, `replaying`, `replayed`) is updated
-  when the replayed record is committed, not when it is published, so a
-  crashed redrive worker leaves entries `replaying` and the next worker
-  picks them up (and dedupes).
+* A DLQ entry becomes `replaying` when the redrive worker commits its
+  position, not when it publishes the replay, and `replayed` when the
+  processor has finished the replay. So a worker that crashes between two
+  commits leaves entries it had already replayed as `open`; the next worker
+  of the job replays them again, and the downstream absorbs the second copy
+  by its idempotency key (99 of them in example 5). Another job skips them
+  as long as the first replay is on its way.
 
 ### 3. Failure handling
 
 | failure | how detected | mitigation | test |
 |---|---|---|---|
 | poison message (bad schema) | `SchemaError` on validation | DLQ at once, key held, later events parked | `bug_poison_message_blocks_partition_with_in_place_retry` |
-| downstream 503 or timeout | `DownstreamUnavailableError`, `TimeoutError` | tiers 5 s, 1 min, 10 min with jitter, then DLQ | `pipeline.test.js` transient tests, example 1 |
+| downstream 503 or timeout | `DownstreamUnavailableError`, `TimeoutError` | tiers 5 s, 1 min, 10 min (fixed delays), then DLQ | `pipeline.test.js` transient tests, example 1 |
 | business rule (out of stock) | `BusinessError` | `orders.rejected`, never retried | `bug_business_error_retried_as_transient` |
 | bug in new code | `TypeError` (unknown) | DLQ at once, one stack hash, storm breaker | `bug_dlq_storm_fills_dlq_without_breaker` |
 | later event overtakes its retried head | out-of-order count, wrong final status | hold table and parking lot | `bug_retry_topic_breaks_per_key_order_without_parking_lot` |
-| consumer crash with parked events | lost events | parking lot durable in the broker | `bug_in_memory_parking_lot_loses_messages_on_crash` |
+| consumer crash with parked events | lost events | parking lot kept outside the consumer | `bug_in_memory_parking_lot_loses_messages_on_crash` |
 | visibility timeout shorter than work | duplicate effects, receive count | heartbeat extends the timeout | `bug_visibility_timeout_shorter_than_work_dead_letters_good_message` |
-| synchronised retries | peak calls per 100 ms | full jitter | `bug_retry_without_jitter_synchronises_clients` |
-| redrive overloads downstream | 503 count, live p99, `redrive_replays_per_second` | token bucket, max 2,000/s on the API | `bug_redrive_without_rate_limit_overloads_downstream` |
+| synchronised retries | peak calls per 100 ms | full jitter (in-place retry) | `bug_retry_without_jitter_synchronises_clients` |
+| redrive overloads downstream | 503 count, live p99, `redrive_replays_per_second` | token bucket, max 2,000/s per job on the API | `bug_redrive_without_rate_limit_overloads_downstream` |
 | replay applies an effect twice | duplicate effects | idempotency key in redrive and downstream | `bug_replay_without_idempotency_ships_twice` |
 | producer wrote the same message twice | two DLQ entries for one key | dedupe by idempotency key | `bug_redrive_dedupe_by_idempotency_key_when_a_producer_wrote_twice` |
 | poison burst pauses everyone | breaker state | poison excluded from the storm breaker | `bug_poison_burst_pauses_consumer` |
-| failed replay | entry status | reopen the same entry, attempt added | `bug_failed_replay_creates_a_second_dlq_entry` |
+| failed replay | entry status | reopen the same entry, attempt added; a later commit leaves it open | `bug_failed_replay_creates_a_second_dlq_entry`, `bug_paced_replay_that_fails_again_is_lost_as_replaying` |
+| two redrive jobs at the same time | replays per entry | an entry is claimed until its replay has an outcome | `bug_two_running_jobs_replay_the_same_entry` |
+| half-open breaker without probe tokens | `breaker_state` stays 2, lag grows | tokens come back and wake the workers; reading the DLQ takes none | `bug_redrive_spends_the_probe_budget_of_a_half_open_breaker`, `bug_refunded_probe_token_wakes_nobody` |
 | DLQ storm | DLQ ratio above 10x baseline | alert, storm breaker pauses consumers | `breaker.test.js`, example 6 |
 | full downstream outage | most calls fail | downstream breaker pauses consumption | load test row "+ downstream breaker" |
-| DLQ full | `dlq_evicted_total` | size limit from the capacity plan, alert on eviction | `dlq.test.js` |
-| redrive worker crash | replayed again count | consumer group, dedupe, status on commit | `redrive.test.js`, example 5 |
+| DLQ full | `dlq_evicted_total` | size limit from the capacity plan, alert on eviction, discard by id to free the key | `dlq.test.js`, `pipeline.test.js` |
+| redrive worker crash | replayed again count | consumer group, dedupe, status on commit | `redrive.test.js`, example 5 (golden) |
 
 ### 4. Observability
 
@@ -630,14 +701,16 @@ peak 4x, 7 ms per message, partitions run at 50% busy):
 * `retries_scheduled_total{tier}`, `in_place_retries_total`,
   `parked_messages`, `held_keys`, `consumer_lag_messages{topic}`
 * `breaker_state{breaker}` (0 closed, 1 open, 2 half open),
-  `breaker_opened_total`, `consumer_paused`, `dlq_storm_alert_firing`,
-  `dlq_rate_ratio`, `dlq_rate_baseline`
+  `breaker_opened_total`, `consumer_paused` (1 only for a pause by an
+  operator), `dlq_storm_alert_firing`, `dlq_rate_ratio`, `dlq_rate_baseline`
 * `downstream_calls_total{result}`, `duplicates_absorbed_total`,
   `message_end_to_end_seconds{outcome}` and `downstream_call_seconds`
   histograms, `http_requests_total{route,status}`,
   `http_request_duration_seconds{route}`
 
-Every log line is one JSON object with the request id. The id given to
+Every log line is one JSON object, and every line about a request or a
+message has the request id (a breaker that changes state, the storm alert and
+the start of the server belong to none). The id given to
 `POST /orders` travels in the message headers, so the request, the
 dead-lettering and the replay share it (real output, `LOG=1`):
 
@@ -654,11 +727,11 @@ SLIs, SLOs and alerts:
 |---|---|---|
 | end-to-end latency of healthy messages | p99 under 1 s over 30 days | p99 over 1 s for 10 minutes |
 | messages applied out of order per key | 0 | any |
-| DLQ rate (dead letters / messages) | under 0.01% over a day | ratio above max(1%, 10x baseline) for 10 s (`dlq_storm_alert_firing`): page |
+| DLQ rate (dead letters / messages) | under 0.01% over a day | ratio above max(1%, 10x baseline) over a 10 s window (`dlq_storm_alert_firing`): page |
 | oldest open DLQ entry | under 24 hours | `dlq_oldest_message_age_seconds` over 24 h: ticket; over 10 days (4 days before expiry): page |
 | DLQ depth | under the size limit | over 50% of the limit: page; any `dlq_evicted_total` increase: page |
 | redrive impact on live traffic | live p99 within SLO during a redrive | live p99 over 1 s while `redrive_jobs_running` > 0: lower the rate |
-| consumer paused | under 5 minutes per incident | `consumer_paused` 1 for 5 minutes: page |
+| consumption paused (by an operator or a breaker) | under 5 minutes per incident | `consumer_paused` is 1 or any `breaker_state` is not 0 for 5 minutes: page |
 | held keys | under 1% of active orders | `held_keys` rising for 30 minutes |
 
 ### 5. Load test
@@ -780,9 +853,9 @@ All bodies are JSON. Admin routes need `X-Admin-Token` (default
 | `GET /dlq/{dlqId}` | one envelope, with how many events wait behind it |
 | `GET /health` | strategy, partitions, tiers, breakers, pause state, DLQ depth, lag |
 | `GET /metrics` | Prometheus text format |
-| `POST /admin/redrive` | start a job `{filter, fix, ratePerSec (default 50, max 2000), workers (1 to 16), dryRun, maxMessages}`; 202 with `Location` |
+| `POST /admin/redrive` | start a job `{filter, fix, ratePerSec (default 50, 1 to 2000), workers (1 to 16), dryRun, maxMessages}`; `filter` takes `kind`, `errorClass`, `stackHash`, `key`; 202 with `Location`, 400 for a field it does not know (a typo must not widen the job or make a dry run real) |
 | `GET /admin/redrive/{jobId}` | the job's progress |
-| `POST /admin/dlq/{dlqId}/discard` | drop one entry and release what is parked behind it |
+| `POST /admin/dlq/{dlqId}/discard` | drop one entry (open, evicted or expired) and release what is parked behind it; 404 once a replay of it is on its way |
 | `POST /admin/downstream` | `{"down": true}` or `{"warehouse": "w-3", "down": true}` |
 | `POST /admin/consumers/pause`, `/resume` | pause or resume consumption |
 | `POST /admin/bug` | `{"rate": 0.4}` plays a bad deploy (40% `TypeError`); `{"rate": null}` rolls back |
@@ -834,9 +907,15 @@ curl -s $B/orders/ord-demo2
 curl -s $B/health
 curl -s $B/metrics | grep -E '^(dlq_depth|dlq_oldest|redrive_|parked_messages|consumer_paused)'
 
-# Play a bad deploy and watch the storm breaker (then roll back)
+# Play a bad deploy and watch the storm breaker open (storm: open, lag grows), then roll back
 curl -s -X POST -H "$T" -H 'content-type: application/json' -d '{"rate":0.4}' $B/admin/bug
+for i in $(seq 1 200); do
+  curl -s -o /dev/null -X POST -H 'content-type: application/json' \
+    -d '{"orderId":"ord-storm'$i'","type":"OrderCreated","seq":1,"warehouse":"w-1","items":[{"sku":"sku-1","quantity":1}]}' $B/orders
+done
+curl -s $B/health
 curl -s -X POST -H "$T" -H 'content-type: application/json' -d '{"rate":null}' $B/admin/bug
+sleep 31; curl -s $B/health   # after the 30 s cool-down the probe succeeds: storm closed, lag 0
 ```
 
 Real output (shortened where marked):
@@ -847,7 +926,7 @@ Real output (shortened where marked):
 {"messageId":"msg-000003","requestId":"...","topic":"orders","partition":4,"offset":1}
 
 {"orderId":"ord-demo2","applied":null,"held":{"state":"dlq","head":"msg-000002","parked":1},"dlq":[{"dlqId":"dlq-000001","type":"OrderCreated","kind":"poison","class":"SchemaError"}]}
-{"depth":1,"oldestAgeSec":0.42,"groups":[{"kind":"poison","class":"SchemaError","stackHash":"e160a141","count":1,"oldestAt":157.845115,"sample":"schema: items[0].quantity: required integer 1 to 1000","keys":1}],"stats":{...}}
+{"depth":1,"oldestAgeSec":0.027,"groups":[{"kind":"poison","class":"SchemaError","stackHash":"e160a141","count":1,"oldestAt":1798365246927.549,"sample":"schema: items[0].quantity: required integer 1 to 1000","keys":1}],"stats":{...}}
 {"total":1,"returned":1,"entries":[{"dlqId":"dlq-000001","messageId":"msg-000002",...,"parkedBehind":1}]}
 
 {"id":"job-1","state":"done",...,"dryRun":true,"read":1,"matched":1,"skippedStatus":0,"deduped":0,"stillInvalid":0,"wouldReplay":1,"replayed":0,...}
@@ -858,6 +937,9 @@ Real output (shortened where marked):
 {"status":"ok","strategy":"retry-topics","parking":true,"partitions":8,"tiers":["5s","1m","10m"],"paused":false,"breakers":{"storm":"closed","downstream":"closed"},"dlqDepth":0,"lag":{"orders":0,"orders.retry.5s":0,"orders.retry.1m":0,"orders.retry.10m":0,"orders.redrive":0}}
 consumer_paused 0
 dlq_depth 0
+dlq_depth_by_kind{kind="poison"} 0
+dlq_depth_by_kind{kind="transient"} 0
+dlq_depth_by_kind{kind="unknown"} 0
 dlq_oldest_message_age_seconds 0
 parked_messages 0
 redrive_jobs_running 0
@@ -865,10 +947,18 @@ redrive_rate_limit_per_second 0
 redrive_replayed_total 1
 redrive_replays_per_second 0.1
 redrive_succeeded_total 1
+
+{"bugRate":0.4}
+{"status":"ok",...,"paused":false,"breakers":{"storm":"open","downstream":"closed"},"dlqDepth":21,"lag":{"orders":150,...}}
+{"bugRate":null}
+{"status":"ok",...,"paused":false,"breakers":{"storm":"closed","downstream":"closed"},"dlqDepth":21,"lag":{"orders":0,...}}
 ```
 
 The replayed `OrderCreated` was applied, and the parked `OrderPaid` was
-released after it, so the order ends as `PAID` with `lastSeq` 2.
+released after it, so the order ends as `PAID` with `lastSeq` 2. The bad
+deploy left 21 dead letters before the storm breaker opened (the exact number
+depends on timing); the other events waited in the log and were processed
+after the rollback.
 
 ## Tests
 
@@ -884,12 +974,12 @@ tests/
                  bugs.test.js (one test per bug, named bug_...)
 ```
 
-104 tests, about 9 s. Everything runs on the virtual clock with fixed
+122 tests, about 9 s. Everything runs on the virtual clock with fixed
 seeds except the integration tests, which poll the server's state and
 never assert on wall-clock speed.
 
-The named bug regressions in `tests/regression/bugs.test.js`, each showing
-the bug with the fix turned off and its absence with the fix on:
+The named bug regressions in `tests/regression/bugs.test.js`. The first group
+shows the bug with the fix turned off and its absence with the fix on:
 
 * `bug_poison_message_blocks_partition_with_in_place_retry`
 * `bug_retry_topic_breaks_per_key_order_without_parking_lot`
@@ -897,12 +987,19 @@ the bug with the fix turned off and its absence with the fix on:
 * `bug_visibility_timeout_shorter_than_work_dead_letters_good_message`
 * `bug_redrive_without_rate_limit_overloads_downstream`
 * `bug_replay_without_idempotency_ships_twice`
-* `bug_redrive_dedupe_by_idempotency_key_when_a_producer_wrote_twice`
 * `bug_retry_without_jitter_synchronises_clients`
 * `bug_dlq_storm_fills_dlq_without_breaker`
-* `bug_poison_burst_pauses_consumer`
 * `bug_business_error_retried_as_transient`
+
+The second group has no switch for the bug and checks that it stays away:
+
+* `bug_redrive_dedupe_by_idempotency_key_when_a_producer_wrote_twice`
+* `bug_poison_burst_pauses_consumer`
 * `bug_failed_replay_creates_a_second_dlq_entry`
+* `bug_paced_replay_that_fails_again_is_lost_as_replaying`
+* `bug_two_running_jobs_replay_the_same_entry`
+* `bug_redrive_spends_the_probe_budget_of_a_half_open_breaker`
+* `bug_refunded_probe_token_wakes_nobody`
 
 ## Further reading
 

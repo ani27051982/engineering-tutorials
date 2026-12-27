@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { BUCKETS, bucketOf, hash32 } from '../../src/hash.js';
-import { LEGACY_RULE, RuleStore, decide, makeRules, validateRule } from '../../src/rules.js';
+import { LEGACY_RULE, MAX_HISTORY, RuleStore, decide, makeRules, validateRule } from '../../src/rules.js';
 
 const userIn = (salt, limit, inside) => {
   for (let i = 0; ; i++) if ((bucketOf(`u${i}`, salt) < limit) === inside) return `u${i}`;
@@ -52,10 +52,12 @@ describe('decide', () => {
     const d = decide({ ...rules, killSwitch: true }, 'orders_get', { userId: inside, tenant: 'stark' });
     assert.deepEqual([d.backend, d.reason, d.shadow], ['legacy', 'kill_switch', null]);
   });
-  it('legacy mode is never shadowed, shadow mode always is (shadowPercent 0 means 100)', () => {
+  it('legacy mode is never shadowed, shadow mode always is unless shadowPercent says less', () => {
     const r = makeRules({ routes: { customers_get: { mode: 'shadow' } } });
     for (let i = 0; i < 50; i++) assert.equal(decide(r, 'customers_get', { requestId: `r${i}` }).shadow, 'new');
     for (let i = 0; i < 50; i++) assert.equal(decide(r, 'orders_get', { requestId: `r${i}` }).shadow, null);
+    const off = makeRules({ routes: { customers_get: { mode: 'shadow', shadowPercent: 0 } } });
+    for (let i = 0; i < 50; i++) assert.equal(decide(off, 'customers_get', { requestId: `r${i}` }).shadow, null, 'an explicit 0 is 0');
   });
   it('the shadow sample follows the request id, about shadowPercent of requests', () => {
     const r = makeRules({ routes: { orders_get: { mode: 'canary', percent: 0, shadowPercent: 25 } } });
@@ -114,6 +116,24 @@ describe('RuleStore', () => {
     s.update('customers_get', { mode: 'new' });
     s.rollback('all');
     assert.equal(s.current.routes.customers_get.mode, 'legacy');
+  });
+  it('rollback: a shadowed route stays shadowed, one on legacy stays on legacy', () => {
+    const s = new RuleStore(makeRules({ routes: { customers_get: { mode: 'shadow' }, orders_create: { mode: 'legacy', shadowPercent: 100 } } }));
+    s.rollback('all');
+    assert.equal(s.current.routes.customers_get.mode, 'shadow');
+    assert.equal(s.current.routes.orders_create.mode, 'legacy');
+  });
+  it('the history says which rules were live when, and is bounded', () => {
+    let now = 1000;
+    const s = new RuleStore(makeRules(), { now: () => now });
+    now = 2000;
+    s.update('orders_get', { mode: 'canary', percent: 5 });
+    now = 3000;
+    s.rollback('orders_get');
+    const liveAt = (t) => s.history.filter((h) => h.at <= t).at(-1).rules.routes.orders_get;
+    assert.deepEqual([liveAt(1500).mode, liveAt(2500).percent, liveAt(3500).mode], ['legacy', 5, 'legacy']);
+    for (let i = 0; i < 2 * MAX_HISTORY; i++) s.setKillSwitch(i % 2 === 0);
+    assert.equal(s.history.length, MAX_HISTORY);
   });
   it('the kill switch is part of the snapshot', () => {
     const s = new RuleStore(makeRules({ routes: { orders_get: { mode: 'new' } } }));

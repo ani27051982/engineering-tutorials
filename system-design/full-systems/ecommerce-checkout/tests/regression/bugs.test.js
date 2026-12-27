@@ -153,8 +153,9 @@ describe('regression: load', () => {
   const smallDay = { ...DAY, durationSec: 150, tailSec: 200, brownout: { ...DAY.brownout, fromSec: 40, toSec: 120 } };
 
   it('bug_recommendations_starve_checkout_during_payment_brownout', () => {
-    const without = runDay(DAY_CONFIGS[3].options, smallDay).row;
-    const withDeg = runDay(DAY_CONFIGS[4].options, smallDay).row;
+    // Processor A only: with B behind a working breaker the slots hardly fill.
+    const without = runDay(DAY_CONFIGS[2].options, smallDay).row;
+    const withDeg = runDay(DAY_CONFIGS[3].options, smallDay).row;
     assert.ok(without.serverErrorPct > 2 * withDeg.serverErrorPct, `${without.serverErrorPct}% vs ${withDeg.serverErrorPct}%`);
     assert.ok(withDeg.recsServedPct < without.recsServedPct, 'recommendations are what gives');
   });

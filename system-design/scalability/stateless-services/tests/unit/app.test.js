@@ -8,7 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { basePrice, slidingWindow, STATEFUL, STATELESS, STATELESS_TOKENS, writeConfig } from '../../src/app.js';
+import { basePrice, ReminderSink, slidingWindow, STATEFUL, STATELESS, STATELESS_TOKENS, writeConfig } from '../../src/app.js';
+import { newCtx, StoreUnavailable } from '../../src/store.js';
 import { single, world } from '../helpers.js';
 
 describe('slidingWindow', () => {
@@ -44,6 +45,7 @@ describe('ShopInstance', () => {
       assert.deepEqual(call({ method: 'GET', path: '/cart', session: s, cartVersion: add.cartVersion }).body.items, ['sku-1']);
       const ck = call({ method: 'POST', path: '/checkout', session: s });
       assert.deepEqual(ck.body.ordered, ['sku-1']);
+      assert.match(ck.body.order, /^[A-Za-z0-9_-]{22}$/);
       assert.equal(call({ method: 'POST', path: '/checkout', session: s }).status, 409);
     });
   }
@@ -124,6 +126,43 @@ describe('ShopInstance', () => {
     assert.equal(call({ method: 'GET', path: '/cart', session: s }).status, 200);
   });
 
+  it('GET /cart says where it was read from, also when the cart is empty', () => {
+    const { call, login } = single(STATELESS, { store: { replicaLagMs: 1000 } });
+    const s = login();
+    assert.equal(call({ method: 'GET', path: '/cart', session: s }).body.from, 'replica');
+    assert.equal(call({ method: 'GET', path: '/cart', session: s, cartVersion: 9999 }).body.from, 'primary');
+  });
+
+  it('a price change is saved, and seen here, even if nobody can be told', () => {
+    const { call, store, inst } = single();
+    call({ method: 'GET', path: '/products/sku-1' });
+    store.subs.clear();
+    store._publish = () => { throw new StoreUnavailable('s0'); };
+    assert.equal(call({ method: 'PUT', path: '/products/sku-1', body: { price: 7 }, admin: true }).status, 200);
+    assert.equal(call({ method: 'GET', path: '/products/sku-1' }).body.price, 7);
+    assert.equal(inst.counts.publishFailed, 1);
+  });
+
+  it('a logout that did not reach every instance answers 503 and can be repeated', () => {
+    const { call, login, store } = single(STATELESS_TOKENS);
+    const t = login();
+    const publish = store._publish;
+    store._publish = () => { throw new StoreUnavailable('s0'); };
+    assert.equal(call({ method: 'POST', path: '/logout', session: t }).status, 503);
+    store._publish = publish;
+    assert.equal(call({ method: 'POST', path: '/logout', session: t }).status, 200);
+    assert.equal(call({ method: 'GET', path: '/whoami', session: t }).status, 401);
+    assert.equal(store.view(newCtx()).get('deny:list').value.length, 1);
+  });
+
+  it('the price cache holds at most 10,000 prices', () => {
+    const { call, inst } = single();
+    for (let i = 0; i < 10_050; i++) call({ method: 'GET', path: `/products/sku-${i}`, ip: `c${i}` });
+    assert.equal(inst.local.cache.size, 10_000);
+    assert.equal(call({ method: 'GET', path: '/products/sku-10049' }).body.cached, true);
+    assert.equal(call({ method: 'GET', path: '/products/sku-0' }).body.cached, false, 'the oldest went first');
+  });
+
   it('stop() loses everything held in memory', () => {
     const { login, call, inst } = single(STATEFUL);
     const s = login();
@@ -151,6 +190,29 @@ describe('cron, fan-out and cache across a fleet', () => {
     assert.deepEqual(a.cronCheck(2), { run: true, token: 1 });
     w.clock.run(w.clock.now() + w.shared.leaseMs + 1);
     assert.deepEqual(b.cronCheck(3), { run: true, token: 2 });
+  });
+
+  it('the reminder sink refuses a repeated tick and remembers a bounded number of them', () => {
+    const w = world({ ...STATELESS, jobs: 'leader' });
+    w.cluster.cronTick(1);
+    w.cluster.cronTick(1);
+    assert.equal(w.shared.sink.total, 1);
+    const sink = new ReminderSink({ keepTicks: 3 });
+    for (let t = 1; t <= 5; t++) assert.equal(sink.run('i-1', t, 1), true);
+    assert.deepEqual([...sink.runs.keys()], [3, 4, 5]);
+    assert.equal(sink.total, 5);
+  });
+
+  it('a graceful stop survives a store that is down: the lease then runs out by itself', () => {
+    const w = world({ ...STATELESS, jobs: 'leader' }, { instances: 2 });
+    w.cluster.cronTick(1);
+    w.store.setDown(null, true);
+    w.cluster.remove('i-1', 'close-first');
+    w.store.setDown(null, false);
+    assert.equal(w.cluster.alive().length, 1);
+    assert.equal(w.cluster.alive()[0].inst.cronTick(2), false);
+    w.clock.run(w.clock.now() + w.shared.leaseMs);
+    assert.equal(w.cluster.alive()[0].inst.cronTick(3), true);
   });
 
   it('fan-out: local reaches only this instance\'s connections; pub/sub reaches all', () => {

@@ -62,7 +62,8 @@ export async function startServer({
   attachSystem(registry, metrics, sys);
   const requestLogger = logSink ? createLogger({ sink: logSink, base: { service: 'http' } }) : silentLogger;
   const server = http.createServer(createHandler({ sys, registry, metrics, logStore, logger: requestLogger, adminToken, ryowWaitMs }));
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
@@ -83,7 +84,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = (line) => process.stdout.write(line + '\n');
   const app = await startServer({
     port: Number(process.env.PORT ?? 18122), host: process.env.HOST ?? '127.0.0.1', style: process.env.STYLE ?? 'state',
-    flow: process.env.FLOW ?? 'choreography', partitions: Number(process.env.PARTITIONS ?? 8), adminToken: process.env.ADMIN_TOKEN ?? 'dev-admin-token',
+    flow: process.env.FLOW ?? 'choreography', partitions: Number(process.env.PARTITIONS ?? 8), adminToken: process.env.ADMIN_TOKEN || 'dev-admin-token',
     logSink: process.env.LOG === '1' ? out : null,
   });
   createLogger({ base: { service: 'event-driven' } }).info('listening', { url: app.url, style: app.sys.style, flow: app.sys.flow, partitions: app.sys.bus.partitionCount('orders'), adminToken: process.env.ADMIN_TOKEN ? '(from ADMIN_TOKEN)' : 'dev-admin-token' });

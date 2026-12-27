@@ -16,6 +16,9 @@
  *   affected(change)        the entries this change can alter
  *   touches(entry, change)  the same question for one entry (store check)
  *   update(entry, change)   try to repair the entry; false means drop it
+ *   missesChanges           true when a change can alter an entry that
+ *                           `affected` does not name, so "applied" does not
+ *                           prove that a fresh entry contains it
  *
  * `stats` counts the matching work: index nodes read, entries tested.
  * @module strategies
@@ -31,6 +34,7 @@ import { NODES_PER_STAB, RangeIndex } from './range-index.js';
 export class TtlOnly {
   constructor() {
     this.name = 'ttl';
+    this.missesChanges = true;
     this.stats = { nodesRead: 0, entriesTested: 0, tags: 0 };
   }
 
@@ -117,6 +121,7 @@ export class RangeTags extends TtlOnly {
   constructor({ matcher = 'index' } = {}) {
     super();
     this.name = 'ranges';
+    this.missesChanges = false;
     this.matcher = matcher;
     this.groups = new Map(); // category or ANY -> RangeIndex
     this.entries = new Set();
@@ -134,7 +139,9 @@ export class RangeTags extends TtlOnly {
 
   remove(entry) {
     const { group, lo, hi } = entry.indexed;
-    this.groups.get(group).remove(lo, hi, entry);
+    const index = this.groups.get(group);
+    index.remove(lo, hi, entry);
+    if (index.nodes.size === 0) this.groups.delete(group); // or every category name that a URL ever had keeps an index
     this.entries.delete(entry);
     this.stats.tags--;
   }
@@ -176,6 +183,7 @@ export class GroupVersions extends TtlOnly {
   constructor() {
     super();
     this.name = 'groups';
+    this.missesChanges = false;
     this.versions = new Map();
   }
 
@@ -218,8 +226,10 @@ export class InPlace extends RangeTags {
   update(entry, change) {
     const q = entry.query;
     const now = change.new && matches(q, change.new) ? visible(change.new) : null;
-    if (q.kind === 'count') entry.count += now ? 1 : -1;
-    else if (q.offset > 0 || !this.#updatePage(q, entry, change.id, now)) {
+    if (q.kind === 'count') {
+      entry.count += now ? 1 : -1;
+      entry.ids = now ? [...entry.ids, change.id] : entry.ids.filter((id) => id !== change.id);
+    } else if (q.offset > 0 || !this.#updatePage(q, entry, change.id, now)) {
       this.stats.fallbacks++;
       return false;
     }
@@ -244,6 +254,7 @@ export class InPlace extends RangeTags {
     }
     if (rows.length < q.limit && boundary !== null) return false;
     entry.rows = rows;
+    entry.ids = rows.map((r) => r.id); // nothing here matches by id, but `explain` shows them
     entry.footprint = { ...entry.footprint, boundary };
     return true;
   }

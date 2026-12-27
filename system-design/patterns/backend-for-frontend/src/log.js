@@ -1,8 +1,7 @@
 /**
  * Structured logging: one JSON object per line, always with a timestamp, a
  * level, a message and (for anything about a request) the request id, so a
- * log search for one id shows everything that happened to that request on
- * every service it touched.
+ * log search for one id shows everything the BFF logged about that request.
  * @module log
  *
  * @author Animesh Kumar Dubey

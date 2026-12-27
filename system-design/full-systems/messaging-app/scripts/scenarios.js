@@ -100,7 +100,7 @@ export async function e2eeScenario() {
   const tryWith = (s, entry) => {
     const b = parseBody(entry.own);
     try {
-      return `read: ${JSON.parse(s.decrypt(b.h, b.c).toString()).text}`;
+      return `read: ${JSON.parse(s.decrypt(b.h, b.c, dm).toString()).text}`;
     } catch (err) {
       return err instanceof DecryptError ? 'cannot decrypt' : `unexpected: ${err.message}`;
     }

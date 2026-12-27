@@ -4,8 +4,10 @@
  * The instances keep plain counters; at scrape time they are summed and
  * copied into Prometheus series. Labels come from fixed sets (route,
  * status, instance id, lookup result), never from a session id, a user or
- * a sku, so the number of series stays bounded. The instance label is
- * bounded by the fleet size.
+ * a sku, so the number of series stays bounded. Every scale-out makes new
+ * instance ids, so the instance label covers the live instances and the last
+ * 64 that stopped (their final counts would otherwise be missed when they
+ * stop between two scrapes).
  *
  * What an on-call engineer looks at first for a stateless fleet:
  * `session_lookups_total{result="miss"}` (users logged out),
@@ -34,6 +36,7 @@ export function createMetrics(registry) {
     storeErrors: registry.counter('store_errors_total', 'Requests answered 503 because the session store did not answer.'),
     failOpen: registry.counter('rate_limit_fail_open_total', 'Requests allowed because the shared rate limiter could not be reached.'),
     limited: registry.counter('rate_limited_total', 'Requests answered 429.'),
+    publishFailed: registry.counter('pubsub_publish_failed_total', 'Events lost because the channel was down after the write itself had succeeded.'),
     inflight: registry.gauge('inflight_requests', 'HTTP requests being served right now.'),
     ready: registry.gauge('ready', '1 while this process passes its readiness check, 0 once it is draining.'),
     instances: registry.gauge('instances', 'In-process instances behind the balancer, by state (ready, draining).'),
@@ -63,26 +66,32 @@ export function attachGateway(registry, m, gateway) {
     let failOpen = 0;
     let limited = 0;
     let delivered = 0;
+    let publishFailed = 0;
     const totals = gateway.totals;
     for (const k of Object.keys(sums)) sums[k] += totals.sessions[k];
     storeErrors += totals.storeErrors;
     failOpen += totals.rateLimitFailOpen;
     limited += totals.rateLimited;
     delivered += totals.delivered;
+    publishFailed += totals.publishFailed;
     for (const [k, v] of Object.entries(sums)) m.lookups.sync({ result: k }, v);
     m.storeErrors.sync({}, storeErrors);
     m.failOpen.sync({}, failOpen);
     m.limited.sync({}, limited);
     m.delivered.sync({}, delivered);
+    m.publishFailed.sync({}, publishFailed);
     m.hops.sync({}, gateway.stats.hops);
     m.objectHops.sync({}, gateway.stats.objectHops);
     m.refused.sync({}, gateway.stats.refused);
     m.cut.sync({}, gateway.stats.cut);
     m.drained.sync({}, gateway.stats.drained);
+    m.cron.series.clear();
     for (const [id, n] of Object.entries(gateway.stats.cronRuns)) m.cron.sync({ instance: id }, n);
     m.instances.set({ state: 'ready' }, gateway.members.filter((x) => x.ready).length);
     m.instances.set({ state: 'draining' }, gateway.members.filter((x) => !x.ready).length);
     m.configVersion.series.clear();
+    m.perInstance.series.clear();
+    for (const x of gateway.stopped) m.perInstance.sync({ instance: x.id }, x.served);
     for (const x of gateway.members) {
       m.configVersion.set({ instance: x.id }, x.inst.cfg?.version ?? 0);
       m.perInstance.sync({ instance: x.id }, x.served);

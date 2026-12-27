@@ -24,6 +24,7 @@ import { OPS } from './services.js';
 /** Maps an HTTP status from a downstream to a DownstreamError code. */
 export function codeForStatus(status) {
   if (status === 404) return 'not_found';
+  if (status === 422) return 'key_reused';
   if (status === 503 || status === 502 || status === 504 || status === 429) return 'unavailable';
   return 'bad_status';
 }

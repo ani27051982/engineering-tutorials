@@ -39,6 +39,19 @@ describe('provider verification', () => {
   }
 });
 
+describe('the contract follows what the BFFs read', () => {
+  it('a review title that is renamed breaks the contract (the web page shows it)', () => {
+    const body = JSON.parse(JSON.stringify(createServices(DATA).reviews.handle('list', { productId: 'p0001', limit: 1 })));
+    body.items[0].headline = body.items[0].title;
+    delete body.items[0].title;
+    assert.deepEqual(checkContract('reviews.list', body), ['items[0].title is missing']);
+  });
+
+  it('recommendations may drop the model name, no BFF reads it', () => {
+    assert.deepEqual(checkContract('recommendations.similar', { ids: ['p0001'] }), []);
+  });
+});
+
 describe('checkContract', () => {
   it('reports a renamed field, a retyped field and a missing array', () => {
     assert.deepEqual(checkContract('pricing.getMany', { items: [{ productId: 'p1', currency: 'USD', priceCents: 1, listCents: 1, version: 1 }] }), ['items[0].amountCents is missing']);

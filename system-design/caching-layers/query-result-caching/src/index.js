@@ -39,6 +39,8 @@ import { shopTable } from './workload.js';
 export async function startServer({
   port = 0, strategy = 'ranges', adminToken = 'dev-admin-token', write = () => {}, shop = {}, cache: cacheOptions = {}, database = {}, feedDelayMs = 5,
 } = {}) {
+  // `ADMIN_TOKEN=` in a shell script or a compose file sets it to nothing, and then an empty header would be enough.
+  if (adminToken === '') throw new Error('ADMIN_TOKEN must not be empty; leave it unset for the development token');
   if (!Object.hasOwn(STRATEGIES, strategy)) throw new Error(`STRATEGY must be one of ${Object.keys(STRATEGIES).join(', ')}`);
   const timers = realTimers;
   const table = shopTable({ now: timers.now, ...shop });

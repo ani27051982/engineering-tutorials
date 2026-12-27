@@ -8,6 +8,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { makeData } from '../../src/data.js';
 import { createDownstreamServer } from '../../src/downstream-http.js';
@@ -28,6 +29,16 @@ async function listen(server) {
 const chaos = (service, body) =>
   fetch(`${down[service].url}/_chaos`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
 
+/** Sends a request line as it is (fetch would repair the target) and returns the status. */
+const rawStatus = (base, target) => new Promise((resolve, reject) => {
+  const { hostname, port } = new URL(base);
+  let text = '';
+  const socket = net.connect(Number(port), hostname, () => socket.write(`GET ${target} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n`));
+  socket.on('data', (c) => { text += c; });
+  socket.on('error', reject);
+  socket.on('close', () => resolve(Number(text.split(' ')[1])));
+});
+
 const get = (path, headers = {}) => fetch(stack.url + path, { headers: { 'x-user-id': 'ana', ...headers } });
 
 before(async () => {
@@ -39,8 +50,9 @@ before(async () => {
     urls[name] = await listen(server);
     down[name] = { server, url: urls[name] };
   }
-  // Timeouts x3: the shared CI machine can be slow; injected delays are far above them.
-  stack = await startStack({ port: 0, downstreamUrls: urls, timeoutScale: 3 });
+  // Timeouts x20: the shared CI machine can be slow, and only one test (with its
+  // own stack) is about a deadline that fires.
+  stack = await startStack({ port: 0, downstreamUrls: urls, timeoutScale: 20 });
 });
 
 after(async () => {
@@ -88,15 +100,20 @@ describe('shapes per client over HTTP', () => {
 
 describe('deadlines and failures over HTTP', () => {
   it('a slow recommendations service gives a partial screen with X-Partial, not a slow one', async () => {
-    await chaos('recommendations', { delayMs: 3000 });
-    const started = performance.now();
-    const r = await get('/mobile/v2/products/p0101');
-    const ms = performance.now() - started;
-    assert.equal(r.status, 200);
-    assert.equal(r.headers.get('x-partial'), 'similar');
-    assert.ok(ms < 2500, `took ${ms} ms`);
-    const body = await r.json();
-    assert.deepEqual(body.partial, ['similar']);
+    await chaos('recommendations', { delayMs: 6000 });
+    const impatient = await startStack({ port: 0, downstreamUrls: stack.transport.baseUrls, timeoutScale: 5 });
+    try {
+      const started = performance.now();
+      const r = await fetch(`${impatient.url}/mobile/v2/products/p0101`, { headers: { 'x-user-id': 'ana' } });
+      const ms = performance.now() - started;
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get('x-partial'), 'similar');
+      assert.ok(ms < 5000, `took ${ms} ms`);
+      const body = await r.json();
+      assert.deepEqual(body.partial, ['similar']);
+    } finally {
+      await impatient.close();
+    }
   });
 
   it('one failed call is retried and the screen still succeeds', async () => {
@@ -142,6 +159,31 @@ describe('writes, consistency and HTTP edge cases', () => {
     assert.equal(after.rating.count, before.rating.count + 1);
   });
 
+  it('read-your-writes covers every screen that shows reviews, on any instance and BFF', async () => {
+    const other = await startStack({ port: 0, downstreamUrls: stack.transport.baseUrls, timeoutScale: 20 });
+    try {
+      const counts = async (headers = {}) => {
+        const read = async (path) => (await fetch(other.url + path, { headers: { 'x-user-id': 'zoe', ...headers } })).json();
+        const [list, web, mobile] = [await read('/web/products?page=1&pageSize=1'), await read('/web/products/p0001'), await read('/mobile/v2/products/p0001')];
+        return [list.items[0].rating.count, web.rating.count, mobile.reviews];
+      };
+      const [n] = await counts();
+      const w = await post('/web/products/p0001/reviews', { stars: 5, text: 'seen everywhere' }, { 'idempotency-key': 'it-3' });
+      const token = w.headers.get('x-consistency-token');
+      assert.deepEqual(await counts({ 'x-consistency-token': token }), [n + 1, n + 1, n + 1]);
+    } finally {
+      await other.close();
+    }
+  });
+
+  it('the same Idempotency-Key for another review gives 422, not a silent duplicate', async () => {
+    const first = await post('/web/products/p0708/reviews', { stars: 4, text: 'ok' }, { 'idempotency-key': 'it-4' });
+    assert.equal(first.status, 200);
+    const r = await post('/web/products/p0709/reviews', { stars: 1, text: 'bad' }, { 'idempotency-key': 'it-4' });
+    assert.equal(r.status, 422);
+    assert.match((await r.json()).error, /Idempotency-Key was already used/);
+  });
+
   it('a retried POST with the same Idempotency-Key creates one review', async () => {
     const a = await (await post('/web/products/p0707/reviews', { stars: 4, text: 'ok' }, { 'idempotency-key': 'it-2' })).json();
     const b = await (await post('/web/products/p0707/reviews', { stars: 4, text: 'ok' }, { 'idempotency-key': 'it-2' })).json();
@@ -159,5 +201,19 @@ describe('writes, consistency and HTTP edge cases', () => {
     const r = await fetch(stack.url + '/web/products/p0001/reviews', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: 'x' });
     assert.equal(r.status, 415);
     assert.equal(typeof (await r.json()).error, 'string');
+    assert.equal((await get('/web/products/p0001/reviews')).status, 405);
+    assert.equal((await fetch(stack.url + '/health', { method: 'POST' })).status, 405);
+  });
+
+  it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+    const r = await get('/health');
+    assert.equal(r.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+  });
+
+  it('a request target that is not a URL gives 400 and the servers go on', async () => {
+    for (const base of [stack.url, down.catalog.url]) {
+      assert.equal(await rawStatus(base, '//'), 400);
+      assert.equal((await fetch(`${base}/health`)).status, 200);
+    }
   });
 });

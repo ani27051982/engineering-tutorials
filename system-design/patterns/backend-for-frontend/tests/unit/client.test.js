@@ -90,9 +90,13 @@ describe('ServiceClient deadlines, retries, contracts, limits', () => {
   it('a call slower than its deadline fails with a deadline error at the deadline', async () => {
     const w = world({ latency: { catalog: 500 } });
     const c = make(w, 'catalog');
-    const err = await w.timers.settle(() => c.call(ctxOf(w.timers), 'list', { offset: 0, limit: 1 })).catch((e) => e);
+    let failedAt = null;
+    const err = await w.timers.settle(() => c.call(ctxOf(w.timers), 'list', { offset: 0, limit: 1 }).catch((e) => {
+      failedAt = w.timers.now(); // here, not after settle(): the clock runs on to the last event
+      return e;
+    }));
     assert.equal(err.code, 'deadline');
-    assert.equal(w.timers.now() >= 200, true);
+    assert.equal(failedAt, 200);
   });
 
   it('retries a transient 503 once with jitter and succeeds', async () => {

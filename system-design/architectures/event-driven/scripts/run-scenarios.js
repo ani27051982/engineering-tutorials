@@ -38,10 +38,10 @@ const sections = [
   ['4. Partitions, ordering, duplicates, poison events', orderingScenario, (r) => [
     `${r.partitioning.orders} orders on 8 partitions: keyed by order ${JSON.stringify(r.partitioning.byOrder.counts)} (max/mean ${r.partitioning.byOrder.maxOverMean}), by restaurant ${JSON.stringify(r.partitioning.byRestaurant.counts)} (max/mean ${r.partitioning.byRestaurant.maxOverMean}; ${r.partitioning.hottestRestaurant.id} has ${r.partitioning.hottestRestaurant.sharePct}%)`,
     ...r.rebalances.map((x) => `${x.what.padEnd(34)} generation ${x.generation}, ${x.members} members, ${x.moved} of 8 partitions moved, ${x.idle} idle`),
-    `per key: ${r.perKey.perKeyInversions} inversions in ${r.perKey.events} events; ${r.perKey.arrivedBeforeAnEarlierPublishedEvent} events arrived before an event of another key published earlier`,
+    `per key: ${r.perKey.perKeyInversions} inversions in ${r.perKey.events} events; ${r.perKey.arrivedAfterALaterPublishedEvent} events arrived after an event of another key that was published later`,
     `4 -> 8 partitions with a backlog: ${r.repartition.keysMoved} of ${r.repartition.keys} keys moved, ${r.repartition.eventsOutOfOrder} events out of order on ${r.repartition.keysOutOfOrder} keys; naive view ${r.repartition.naiveDelivered} delivered (${r.repartition.naiveRegressions} regressions), version-checked view ${r.repartition.viewDelivered} delivered (${r.repartition.viewParked} parked)`,
     ...r.crossTopic.map((x) => `arrives ${x.arrives.padEnd(18)} v${x.orderVersion}: ${x.versionCheck.padEnd(9)} view ${x.viewStatus.padEnd(16)} naive ${x.naiveStatus}`),
-    `${r.idempotency.redelivered} records delivered again: charges ${r.idempotency.charges.before} -> ${r.idempotency.charges.after}; analytics value ${JSON.stringify(r.idempotency.analyticsValue.afterDedupe)} with dedupe, ${JSON.stringify(r.idempotency.analyticsValue.afterNaive)} without`,
+    `${r.idempotency.redelivered} records delivered again: charges ${r.idempotency.charges.before} -> ${r.idempotency.charges.after}; analytics value ${JSON.stringify(r.idempotency.analyticsValue.afterDedupe)} with dedupe, ${JSON.stringify(r.idempotency.analyticsValue.afterNaive)} without (cents)`,
     ...r.poison.map((x) => `poison event, DLQ ${x.dlq ? 'on ' : 'off'}: ${x.handled} of 99 good events handled in 10 s, lag ${x.lagAfter10s}, ${x.deadLettered} dead-lettered`),
   ]],
   ['5. Eventual consistency in the UI', consistencyScenario, (r) => [

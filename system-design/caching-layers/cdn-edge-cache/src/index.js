@@ -12,7 +12,7 @@
  * the origin down, slow it down, edit an object or deploy a new release.
  *
  *   PORT=18111 node src/index.js
- *   curl -si localhost:18111/articles/7 -H 'accept-encoding: gzip' | grep -i -E 'x-cache|age|etag'
+ *   curl -si http://127.0.0.1:18111/articles/7 -H 'accept-encoding: gzip' | grep -i -E 'x-cache|age|etag'
  * @module index
  *
  * @author Animesh Kumar Dubey
@@ -46,33 +46,35 @@ export { HashRing, HotKeyDetector, Pop } from './pop.js';
 /**
  * @param {object} [o]
  * @param {number} [o.port] edge port (0 = any)
- * @param {string} [o.host]
+ * @param {string} [o.host] address of the edge; shield and origin always stay on 127.0.0.1, because the shield does not check signed URLs and adds the origin's secret itself
  * @param {object} [o.logger]
  * @param {string} [o.adminToken]
  * @param {string} [o.signingSecret]
  * @param {string} [o.originAuth] secret header the CDN sends to the origin
  * @param {number} [o.edgeServers]
- * @param {number} [o.upstreamTimeoutMs]
+ * @param {number} [o.upstreamTimeoutMs] how long the edge waits for the shield
+ * @param {number} [o.shieldTimeoutMs] how long the shield waits for the origin: shorter, so its stale copy or error still reaches the edge
  * @param {{now(): number}} [o.clock] wall clock for signed URLs
  * @returns {Promise<{url: string, shieldUrl: string, originUrl: string, origin: Origin, pop: Pop, shield: EdgeCache, registry: Registry, functions: object, purge: Function, sign: Function, close: () => Promise<void>}>}
  */
 export async function startStack({
   port = 0, host = '127.0.0.1', logger = silentLogger, adminToken = 'dev-admin-token', signingSecret = 'dev-signing-secret',
-  originAuth = 'dev-origin-auth', edgeServers = 2, upstreamTimeoutMs = 5_000, clock = systemClock,
+  originAuth = 'dev-origin-auth', edgeServers = 2, upstreamTimeoutMs = 5_000, shieldTimeoutMs = 0.6 * upstreamTimeoutMs, clock = systemClock,
 } = {}) {
   const registry = new Registry();
   const origin = new Origin({ timers: realTimers, materialise: true, authToken: originAuth });
   const originServer = createOriginServer(origin);
-  const originUrl = await listen(originServer, 0, host);
+  const originUrl = await listen(originServer);
   const toOrigin = httpUpstream(originUrl);
 
-  const shield = new EdgeCache({ name: 'shield-1', tier: 'shield', pop: 'shield-1', upstream: toOrigin, upstreamTimeoutMs, upstreamHeaders: { 'x-cdn-auth': originAuth }, maxBytes: 256e6 });
+  const shield = new EdgeCache({ name: 'shield-1', tier: 'shield', pop: 'shield-1', upstream: toOrigin, upstreamTimeoutMs: shieldTimeoutMs, upstreamHeaders: { 'x-cdn-auth': originAuth }, maxBytes: 256e6 });
   let pop = null;
   const nodes = () => [...(pop ? pop.servers.values() : []), shield];
   const metrics = registerCdnMetrics(registry, { nodes, origin, pops: () => (pop ? [pop] : []) });
   const shieldServer = http.createServer(createFrontHandler({ handle: (req) => shield.handle(req), registry, metrics, tier: 'shield', logger, health: () => ({ node: shield.name, ...shield.usage() }) }));
-  shieldServer.keepAliveTimeout = 5000;
-  const shieldUrl = await listen(shieldServer, 0, host);
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  shieldServer.keepAliveTimeout = 65_000;
+  const shieldUrl = await listen(shieldServer);
   const toShield = httpUpstream(shieldUrl);
 
   const functions = createEdgeFunctions({ secret: signingSecret, clock });
@@ -110,7 +112,7 @@ export async function startStack({
     sign: (_body, url) => {
       const path = url.searchParams.get('path') ?? '';
       const ttl = Number(url.searchParams.get('ttl') ?? 60);
-      if (!/^\/private\/[a-z0-9-]+\.pdf$/.test(path) || !(ttl > 0 && ttl <= 86400)) return { status: 400, body: { error: 'path /private/<name>.pdf and ttl 1..86400' } };
+      if (!/^\/private\/[a-z0-9-]+\.pdf$/.test(path) || !(Number.isInteger(ttl) && ttl >= 1 && ttl <= 86400)) return { status: 400, body: { error: 'path /private/<name>.pdf and a whole ttl 1..86400' } };
       return { url: sign(path, ttl) };
     },
   };
@@ -118,7 +120,7 @@ export async function startStack({
     handle: (req) => pop.handle(req), registry, metrics, tier: 'edge', logger, admin, adminToken,
     health: () => ({ pop: pop.id, servers: [...pop.ring.nodes], shield: shieldUrl, origin: { up: !origin.down, release: origin.release } }),
   }));
-  edgeServer.keepAliveTimeout = 5000;
+  edgeServer.keepAliveTimeout = 65_000; // see http.js
   const url = await listen(edgeServer, port, host);
   const edgeHost = new URL(url).host;
   return {
@@ -133,10 +135,21 @@ export async function startStack({
   };
 }
 
+/**
+ * What `npm start` reads from the environment. An empty value counts as not
+ * set: an empty secret would sign links that anybody can make.
+ * @param {Record<string, string|undefined>} env
+ */
+export function optionsFromEnv(env) {
+  return {
+    port: Number(env.PORT || 18111), host: env.HOST || undefined, adminToken: env.CDN_ADMIN_TOKEN || undefined,
+    signingSecret: env.CDN_SIGNING_SECRET || undefined, originAuth: env.CDN_ORIGIN_AUTH || undefined,
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 18111);
   const logger = createLogger({ base: { service: 'cdn-edge-cache' } });
-  const stack = await startStack({ port, host: process.env.HOST ?? '127.0.0.1', logger, adminToken: process.env.CDN_ADMIN_TOKEN ?? 'dev-admin-token' });
+  const stack = await startStack({ ...optionsFromEnv(process.env), logger });
   logger.info('listening', { edge: stack.url, shield: stack.shieldUrl, origin: stack.originUrl, adminToken: process.env.CDN_ADMIN_TOKEN ? '(from CDN_ADMIN_TOKEN)' : 'dev-admin-token' });
   const stop = async () => {
     await stack.close();

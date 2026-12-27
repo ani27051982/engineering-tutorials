@@ -68,7 +68,8 @@ export function checkUserId(user, what = 'user id') {
  * conversation row.
  */
 export class ConversationStore {
-  /** @type {Map<string, {id: string, type: 'direct'|'group', name: string|null, creator: string|null, members: Set<string>, createdAt: number, messages: object[], byClientId: Map<string, number>}>} */
+  /** @type {Map<string, {id: string, type: 'direct'|'group', name: string|null, creator: string|null, members: Set<string>, stays: Map<string, number[][]>, createdAt: number, messages: object[], byClientId: Map<string, number>}>} */
+  // stays: user -> [lastSeq when they joined, lastSeq when they left]; the messages in between were sent to them.
   #conversations = new Map();
 
   /**
@@ -115,7 +116,7 @@ export class ConversationStore {
 
   #create(id, type, name, creator, members) {
     this.#conversations.set(id, {
-      id, type, name, creator, members: new Set(members), createdAt: this.clock.now(), messages: [], byClientId: new Map(),
+      id, type, name, creator, members: new Set(members), stays: new Map(members.map((m) => [m, [[0, Infinity]]])), createdAt: this.clock.now(), messages: [], byClientId: new Map(),
     });
     return id;
   }
@@ -161,6 +162,19 @@ export class ConversationStore {
   }
 
   /**
+   * The current members a message was sent to. Someone added after it was
+   * sent is left out: it is not in their inbox, so waiting for them to read
+   * it would turn a "read" message back to "sent".
+   * @param {string} id
+   * @param {number} seq
+   * @returns {string[]} user ids, sorted
+   */
+  membersAt(id, seq) {
+    const c = this.#require(id);
+    return [...c.members].filter((user) => c.stays.get(user).some(([from, to]) => from < seq && seq <= to)).sort();
+  }
+
+  /**
    * @param {string} id
    * @param {string} user
    * @returns {boolean}
@@ -183,7 +197,10 @@ export class ConversationStore {
     const c = this.#require(id);
     if (c.type !== 'group') throw new ChatError(400, 'members can only be added to group conversations');
     if (!c.members.has(user) && c.members.size >= MAX_GROUP_MEMBERS) throw new ChatError(400, `a group has at most ${MAX_GROUP_MEMBERS} members`);
-    c.members.add(user);
+    if (!c.members.has(user)) {
+      c.members.add(user);
+      c.stays.set(user, [...(c.stays.get(user) ?? []), [c.messages.length, Infinity]]);
+    }
     return this.get(id);
   }
 
@@ -203,6 +220,12 @@ export class ConversationStore {
     if (actor !== user && actor !== c.creator) throw new ChatError(403, 'only the creator can remove other members');
     if (!c.members.has(user)) throw new ChatError(404, 'not a member');
     c.members.delete(user);
+    const stays = c.stays.get(user);
+    const last = stays.at(-1);
+    last[1] = c.messages.length;
+    // Nothing was sent meanwhile: forget it, so joining and leaving in a loop does not pile up.
+    if (last[0] === last[1]) stays.pop();
+    if (stays.length === 0) c.stays.delete(user);
     return this.get(id);
   }
 

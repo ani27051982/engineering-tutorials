@@ -72,6 +72,11 @@ describe('/metrics', () => {
     assert.equal(metricSum(text, 'inbox_entries_written_total', { type: 'message' }), 2);
     assert.equal(metricSum(text, 'message_delivery_seconds_count'), 2);
     assert.equal(metricSum(text, 'message_delivery_seconds_sum'), 3, 'both copies waited 1.5 s');
+    assert.equal(metricSum(text, 'message_delivery_seconds_count', { online: 'false' }), 2, 'bob was not connected');
     assert.equal(metricSum(text, 'gateway_up'), 4);
+    w.server.connect(bob.deviceId);
+    await alice.sendText(alice.dm('bob'), 'c');
+    await bob.poll();
+    assert.equal(metricSum(reg.render(), 'message_delivery_seconds_count', { online: 'true' }), 1);
   });
 });

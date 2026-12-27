@@ -182,7 +182,7 @@ export async function simulate(config, w = WORKLOAD) {
     try {
       if (config.name === 'direct') {
         const r = s.screen === 'product' ? await h.product({ id: s.id }) : await h.home({ userId: s.userId, page: s.page });
-        Object.assign(row, { roundTrips: r.roundTrips, bytes: r.bytes + r.roundTrips * link.headerBytes, calls: r.roundTrips, ms: timers.now() - started });
+        Object.assign(row, { cost: { roundTrips: r.roundTrips, bytes: r.bytes }, ms: timers.now() - started });
       } else {
         let method;
         let query;
@@ -194,14 +194,22 @@ export async function simulate(config, w = WORKLOAD) {
         Object.assign(row, { bytes, calls: r.ctx.stats.calls, retries: r.ctx.stats.retries, ms: r.ms + link.rttMs + bytes / link.bytesPerMs, ok: r.status === 200, partial: r.partial.length > 0 });
         for (const k of Object.keys(keys)) keys[k] += r.ctx.stats.keys[k];
       }
-    } catch {
-      row.ok = false;
-      row.ms = timers.now() - started;
+    } catch (err) {
+      if (!err.cost) throw err;
+      Object.assign(row, { cost: err.cost, ok: false, ms: timers.now() - started });
     }
     rows[s.kind].push(row);
   };
   for (const s of plan(w)) timers.setTimeout(() => void run(s), s.t);
   await timers.run();
+  // Direct screens: one call is one round trip. Read the cost now, when the last
+  // calls of failed screens are over too.
+  for (const kind of ['mobile', 'web']) {
+    for (const row of rows[kind].filter((r) => r.cost)) {
+      const { roundTrips, bytes } = row.cost;
+      Object.assign(row, { roundTrips, calls: roundTrips, bytes: bytes + roundTrips * w.links[kind].headerBytes });
+    }
+  }
 
   const summarise = (kind, list) => {
     const ms = list.map((r) => r.ms);

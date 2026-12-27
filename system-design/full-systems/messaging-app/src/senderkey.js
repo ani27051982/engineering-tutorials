@@ -21,7 +21,8 @@
  * removed: every remaining member makes a new sender key and distributes it
  * to the remaining devices, otherwise the removed member, who still has the
  * old chain key, could read new messages from any ciphertext it obtains
- * (bug regression: bug_removed_member_reads_new_group_messages_without_rotation).
+ * (bug regressions: bug_removed_member_reads_new_group_messages_without_rotation
+ * and, for a device, bug_unlinked_device_reads_new_group_messages).
  * @module senderkey
  *
  * Author: Animesh Kumar Dubey
@@ -30,6 +31,7 @@
 import { b64, DecryptError, ed25519, hmac, open, seal, sign, unb64, verify } from './crypto.js';
 
 const MAX_FORWARD = 2_000;
+const MAX_STORED_SKIPPED = 2_000;
 const step = (ck) => [hmac(ck, Buffer.from([2])), hmac(ck, Buffer.from([1]))];
 const ad = (groupId, keyId, n) => Buffer.from(`${groupId}|${keyId}|${n}`);
 
@@ -99,6 +101,10 @@ export class PeerSenderKey {
     [ck, mk] = step(ck);
     const pt = open(mk, c, a); // throws before any state changes
     for (const [i, k] of skipped) this.skipped.set(i, k);
+    for (const i of this.skipped.keys()) {
+      if (this.skipped.size <= MAX_STORED_SKIPPED) break;
+      this.skipped.delete(i); // oldest first, so a member who keeps jumping ahead cannot fill our memory
+    }
     this.chainKey = ck;
     this.n = msg.n + 1;
     return pt;

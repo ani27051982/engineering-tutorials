@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ManualClock } from '../../src/clock.js';
-import { DeviceClient } from '../../src/device.js';
+import { DeviceClient, OutgoingQueue } from '../../src/device.js';
 import { DeliveryService } from '../../src/fanout.js';
 import { Gateway, Router, SessionRegistry } from '../../src/gateway.js';
 import { PartitionedMessageStore, StaleEpochError } from '../../src/partitioning.js';
@@ -124,6 +124,7 @@ describe('scale bug regressions', () => {
     s.failover(from);
     s.recover(from);
     assert.equal(s.conversationsByPartition()[from], 0);
+    assert.deepEqual(s.replicas(from).map((r) => r.conversations), [[], [], []], 'no replica of the old partition holds it');
     assert.equal(s.read('hot').messages.length, 1);
   });
 
@@ -151,5 +152,53 @@ describe('scale bug regressions', () => {
     assert.equal(r.duplicatesToApp, 0);
     assert.equal(r.outOfOrder, 0);
     assert.equal(r.unackedAtEnd, 0);
+  });
+
+  it('adding_an_existing_partition_again_does_not_replace_it_with_an_empty_one', () => {
+    const s = new PartitionedMessageStore({ partitions: 2, clock: new ManualClock(0) });
+    for (let i = 0; i < 20; i++) s.append(`c${i}`, 'a', { body: 'x', clientMsgId: '1' });
+    s.pin('c0', 'p-hot');
+    assert.throws(() => s.addPartition('p1'), /already exists/);
+    assert.throws(() => s.addPartition('p-hot'), /already exists/, 'a pinned partition is not on the ring, but it exists');
+    for (let i = 0; i < 20; i++) assert.equal(s.lastSeq(`c${i}`), 1);
+  });
+
+  it('failover_never_promotes_a_dead_replica_and_cuts_acknowledged_messages', () => {
+    const s = new PartitionedMessageStore({ partitions: 1, clock: new ManualClock(0) });
+    const send = (id) => s.append('g', 'a', { body: id, clientMsgId: id });
+    send('1');
+    s.failover('p0');
+    send('2');
+    send('3');
+    s.failover('p0'); // one replica left, and it has all three messages
+    assert.throws(() => s.failover('p0'), { status: 503 });
+    assert.equal(s.epochOf('p0'), 3, 'nothing changed');
+    s.recover('p0');
+    assert.equal(s.lastSeq('g'), 3);
+  });
+
+  it('message_sent_after_an_app_restart_is_not_taken_for_an_old_retry', () => {
+    // A counter that starts at 1 again gives the new message the id of the
+    // first one: the store answers "duplicate" and the text is never stored.
+    const { service } = backbone();
+    service.createConversation('dm', ['ana', 'bob']);
+    for (const text of ['hello', 'call me, urgent']) {
+      const queue = new OutgoingQueue('ana.phone'); // a new queue per app start
+      const r = service.send('ana', 'ana.phone', 'dm', queue.enqueue('dm', text));
+      assert.equal(r.duplicate, false, text);
+      assert.equal(r.message.body, text);
+    }
+  });
+
+  it('read_counts_of_older_messages_are_sent_when_many_change_at_once', () => {
+    // Sending only the newest 50 seqs and clearing the rest leaves the
+    // senders of the older messages with a wrong count for good.
+    const agg = new ReadAggregator({ clock: new ManualClock(0), maxSeqsPerEvent: 50 });
+    agg.track('big', ['a', 'b']);
+    agg.markRead('big', 'a', 120);
+    const events = agg.flush();
+    assert.deepEqual(events.map((e) => [e.counts[0].seq, e.counts.at(-1).seq]), [[71, 120], [21, 70], [1, 20]]);
+    assert.ok(events.every((e) => e.counts.every((c) => c.readBy === 1)));
+    assert.deepEqual(agg.flush(), []);
   });
 });

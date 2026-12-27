@@ -22,8 +22,8 @@
 <text x="155" y="874" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">home: 16.4 KB, 1 call</text>
 <text x="40" y="965" font-size="16" fill="#4b5563" xml:space="preserve">For comparison: one generic</text>
 <text x="40" y="989" font-size="16" fill="#4b5563" xml:space="preserve">gateway sends 53.1 KB for</text>
-<text x="40" y="1013" font-size="16" fill="#4b5563" xml:space="preserve">the same home screen, to</text>
-<text x="40" y="1037" font-size="16" fill="#4b5563" xml:space="preserve">every client.</text>
+<text x="40" y="1013" font-size="16" fill="#4b5563" xml:space="preserve">its home screen (24 full</text>
+<text x="40" y="1037" font-size="16" fill="#4b5563" xml:space="preserve">cards), to every client.</text>
 <rect x="380" y="130" width="940" height="415" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="398" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Mobile BFF (mobile team owns it, deploys it, pages for it)</text>
 <rect x="400" y="175" width="450" height="145" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
@@ -35,7 +35,7 @@
 <rect x="400" y="360" width="450" height="167" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="625" y="390" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sections of a screen</text>
 <text x="625" y="415" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">critical: product, price</text>
-<text x="625" y="439" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(failure = 504 / 502 at the deadline)</text>
+<text x="625" y="439" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(failure = 504, 503 or 502)</text>
 <text x="625" y="463" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">optional: rating, similar, for you</text>
 <text x="625" y="487" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(dropped and listed in "partial")</text>
 <text x="625" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same code in both, each team chooses</text>
@@ -60,12 +60,12 @@
 <rect x="937" y="413" width="174.7" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
 <text x="1024.4" y="433.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bulkhead + breaker</text>
 <text x="1288" y="433" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">refuses early</text>
-<rect x="937" y="448" width="116.2" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="995.1" y="468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
-<text x="1288" y="468" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">one retry at most</text>
-<rect x="937" y="483" width="134.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="1004.2" y="503.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
-<text x="1288" y="503" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">the fields it reads</text>
+<rect x="937" y="448" width="134.4" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1004.2" y="468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
+<text x="1288" y="468" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">the fields it reads</text>
+<rect x="937" y="483" width="116.2" height="30" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="995.1" y="503.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
+<text x="1288" y="503" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">one retry at most</text>
 <polyline points="625,320 625,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="625,360 618.5,345.4 631.5,345.4" fill="#646e7d"/>
 <polyline points="850,443.5 915,443.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -81,7 +81,7 @@
 <rect x="400" y="945" width="450" height="167" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="625" y="975" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Sections of a screen</text>
 <text x="625" y="1000" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">critical: product, price</text>
-<text x="625" y="1024" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(failure = 504 / 502 at the deadline)</text>
+<text x="625" y="1024" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(failure = 504, 503 or 502)</text>
 <text x="625" y="1048" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">optional: rating, similar, for you</text>
 <text x="625" y="1072" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(dropped and listed in "partial")</text>
 <text x="625" y="1096" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same code in both, each team chooses</text>
@@ -106,12 +106,12 @@
 <rect x="937" y="998" width="174.7" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1024.4" y="1018.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">bulkhead + breaker</text>
 <text x="1288" y="1018" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">refuses early</text>
-<rect x="937" y="1033" width="116.2" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="995.1" y="1053.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
-<text x="1288" y="1053" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">one retry at most</text>
-<rect x="937" y="1068" width="134.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="1004.2" y="1088.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
-<text x="1288" y="1088" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">the fields it reads</text>
+<rect x="937" y="1033" width="134.4" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1004.2" y="1053.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">contract check</text>
+<text x="1288" y="1053" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">the fields it reads</text>
+<rect x="937" y="1068" width="116.2" height="30" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="995.1" y="1088.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget</text>
+<text x="1288" y="1088" font-size="16" fill="#4b5563" text-anchor="end" xml:space="preserve">one retry at most</text>
 <polyline points="625,905 625,935" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="625,945 618.5,930.4 631.5,930.4" fill="#646e7d"/>
 <polyline points="850,1028.5 915,1028.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

@@ -2,9 +2,10 @@
 
 Shows the scaled deployment (rate limits, TTL and negative caches, KGS ranges,
 sharded and replicated storage with hot-link copies, the async click pipeline)
-and the load-test results. Every number is read from the lesson's golden files
+and the load-test results. Every measured number is read from the lesson's golden files
 (load_test.json, sharding.json, hot_link.json, id_strategies.json), so the
-image always matches what the code produced.
+results always match what the code produced. Settings (TTLs, batch size, vnodes)
+are the defaults of buildScaledApp and are typed in here.
 
 Author: Animesh Kumar Dubey
 """
@@ -28,10 +29,10 @@ def scaling() -> Canvas:
     w = load["workload"]
 
     c = Canvas(1504, "URL shortener at scale: paths, partitions and the load test",
-               "Scaled wiring of url-shortener/ (buildScaledApp). Numbers come from tests/regression/golden/*.json.")
+               "Scaled wiring of url-shortener/ (buildScaledApp). Measured numbers come from tests/regression/golden/*.json.")
 
     # 1. Deployment ---------------------------------------------------------------
-    zone(c, 20, 130, 1780, 840, "1. Request paths: N stateless app servers, 8 shards x (primary + 2 followers)", "blue")
+    zone(c, 20, 130, 1780, 840, "1. Request paths: N app servers, 8 shards x (primary + 2 followers)", "blue")
     us = box(c, 45, 325, 200, 435, "Users", ["Zipf traffic"], "gray", line_size=16)
     bots = box(c, 45, 560, 200, 670, "Scanners", ["unknown codes"], "red", line_size=16)
     lb = box(c, 250, 435, 385, 560, "LB", ["trusted proxy"], "gray", line_size=16)
@@ -49,9 +50,10 @@ def scaling() -> Canvas:
 
     # Click pipeline and id ranges, below the app server.
     br = box(c, 450, 705, 670, 815, "Broker log", ["at-least-once", "delivery"], "teal", title_size=19, line_size=16)
-    co = box(c, 739, 705, 938, 815, "Consumer", ["dedupe by event id"], "teal", title_size=19, line_size=16)
+    co = box(c, 240, 705, 420, 815, "Consumer", ["dedupes by", "event id"], "teal", title_size=19, line_size=16)
+    an = box(c, 45, 705, 205, 815, "Click counts", ["read by", "GET /stats/:code"], "teal", title_size=19, line_size=16)
     kgs = ids["kgs-ranges"]
-    ks = box(c, 948, 705, 1221, 815, "Key generation service",
+    ks = box(c, 933, 705, 1206, 815, "Key generation service",
              [f"{kgs['rangesIssued']} ranges, {kgs['coordinationCalls']} durable writes",
               f"{kgs['idsLostToCrashes']:,} ids lost, {kgs['duplicates']} duplicates"], "purple", title_size=19, line_size=16)
 
@@ -85,11 +87,12 @@ def scaling() -> Canvas:
     c.text_c(990, pc.cy - 17, "miss", 17, color=QUIET)
     c.arrow([(nc.x1, nc.cy), (1390, nc.cy)])
     c.text_c(1339, nc.cy - 17, "miss", 17, color=QUIET)
-    c.arrow([(880, pc.y1), (880, bl.y0)])
-    c.text(892, 414, "found", 17, color=QUIET)
+    c.arrow([(847, pc.y1), (847, bl.y0)])
+    c.text(859, 380, "found", 17, color=QUIET)
+    c.arrow([(1390, 425), (900, 425), (900, bl.y0)], "found in the store", at=(1130, 425), label_size=17)
     c.arrow([(bl.x0, bl.cy), (cp.x1, cp.cy)])
     c.text_c(703, bl.cy - 17, "click", 17, color=QUIET)
-    c.arrow([(rl.cx, rl.y1), (rl.cx, 425), (800, 425), (800, bl.y0)], "create", at=(680, 425), color=create, label_size=17)
+    c.arrow([(rl.cx, rl.y1), (rl.cx, 425), (795, 425), (795, bl.y0)], "create", at=(680, 425), color=create, label_size=17)
     c.arrow([(bl.x1, bl.cy), (kg.x0, kg.cy)], color=create)
     c.arrow([(kg.x1, kg.cy), (1390, kg.cy)], color=create)
     c.text_c(1339, kg.cy - 17, "insert", 17, color=QUIET)
@@ -97,14 +100,15 @@ def scaling() -> Canvas:
     c.text(1132, 662, "range of ids", 17, color=QUIET)
     c.arrow([(cp.cx, cp.y1), (cp.cx, br.y0)])
     c.text(cp.cx + 12, 662, "batches", 17, color=QUIET)
-    c.arrow([(br.x1, br.cy), (co.x0, co.cy)])
+    c.arrow([(br.x0, br.cy), (co.x1, co.cy)])
+    c.arrow([(co.x0, co.cy), (an.x1, an.cy)])
     c.arrow([(1440, hb.y0), (1440, 640)], dash=True)
     c.arrow([(rb.cx, rb.y0), (rb.cx, 640)], dash=True)
 
     # 2. Load test -------------------------------------------------------------------
     zone(c, 20, 870, 1780, 1390,
          f"2. make load-test: {w['legitQps']:,} redirects/s (Zipf s={w['zipfS']:g}, {w['links']:,} links) + "
-         f"{w['scanQps']:,}/s scan from {w['botIps']} IPs, {w['durationSec']} s on a virtual clock", "green")
+         f"{w['scanQps']:,}/s scan from {w['botIps']} IPs, {w['durationSec']} s on a virtual clock, one app server", "green")
     rows = load["results"]
     panels = [("Database reads per second", "dbReadsPerSec", 60, 640),
               ("p99 redirect latency (ms), legit users", "p99Ms", 660, 1240),
@@ -130,7 +134,7 @@ def scaling() -> Canvas:
         x = b.x1 + 18
 
     legend(c, [("gray", "users, LB, app server"), ("blue", "read path / cache"), ("amber", "abuse and hot-key protection"), ("purple", "id generation"),
-               ("green", "storage"), ("teal", "click pipeline"), ("red", "attack / errors"), ("arrow", "redirect path"),
+               ("green", "storage"), ("teal", "click pipeline"), ("red", "attack / errors"), ("arrow", "redirect path and its click"),
                ("arrow-purple", "create path"), ("dash", "result measured on")])
     return c
 

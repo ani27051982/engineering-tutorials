@@ -122,7 +122,7 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
     json(res, a.status, a.body, a.headers);
     return a.status;
   };
-  const isAdmin = (req) => req.headers['x-admin-token'] === adminToken;
+  const isAdmin = (req) => Boolean(adminToken) && req.headers['x-admin-token'] === adminToken; // an empty token opens nothing
 
   const routes = {
     async api_products(req, res, url, rid) {
@@ -279,19 +279,21 @@ export function createHandler({ app, registry, metrics, logStore, logger = silen
 
   return async (req, res) => {
     const started = performance.now();
-    const url = new URL(req.url, 'http://local');
-    const route = routeOf(req.method, url.pathname);
+    const target = req.url.startsWith('/') ? `http://local${req.url}` : req.url; // '//x' is a path here, not a host
+    const url = URL.canParse(target) ? new URL(target) : null;
+    const route = url ? routeOf(req.method, url.pathname) : 'other';
     const rid = idFrom(req.headers['x-request-id'], () => platform.makeId());
     res.setHeader('x-request-id', rid); // on every answer, whatever route writes it
     let status = 500;
     try {
+      if (!url) throw Object.assign(new Error('bad request target'), { status: 400 });
       const fn = routes[route];
       if (!fn || METHODS[route] !== req.method) {
         status = fn ? 405 : 404;
         json(res, status, { error: fn ? `${METHODS[route]} only` : 'not found' });
       } else status = await fn(req, res, url, rid);
     } catch (err) {
-      status = err.status ?? 500;
+      status = err instanceof URIError ? 400 : err.status ?? 500; // a path such as /logs/%zz
       if (!res.headersSent) json(res, status, { error: status === 500 ? 'internal error' : err.message });
       else res.destroy();
       if (status === 500) logger.error('request failed', { requestId: rid, route, error: err.message });

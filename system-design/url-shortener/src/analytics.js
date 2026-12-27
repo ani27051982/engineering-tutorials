@@ -16,10 +16,16 @@ import { systemClock } from './clock.js';
 
 /** In-memory click aggregator. */
 export class ClickAnalytics {
-  /** @param {{clock?: {now(): number}, maxReferrers?: number}} [options] */
-  constructor({ clock = systemClock, maxReferrers = 5 } = {}) {
+  /**
+   * @param {object} [options]
+   * @param {{now(): number}} [options.clock]
+   * @param {number} [options.maxReferrers=5] how many a summary lists
+   * @param {number} [options.maxHostsPerLink=1000] how many are counted by name; the rest count as "other"
+   */
+  constructor({ clock = systemClock, maxReferrers = 5, maxHostsPerLink = 1000 } = {}) {
     this.clock = clock;
     this.maxReferrers = maxReferrers;
+    this.maxHostsPerLink = maxHostsPerLink;
     this.byCode = new Map();
   }
 
@@ -46,7 +52,10 @@ export class ClickAnalytics {
     // server regardless of its time zone.
     const day = new Date(now).toISOString().slice(0, 10);
     s.byDay.set(day, (s.byDay.get(day) ?? 0) + 1);
-    const source = host ?? referrerHost(referrer);
+    let source = host ?? referrerHost(referrer);
+    // The client writes the Referer header, so made-up hosts must not be
+    // able to grow this map without end.
+    if (!s.referrers.has(source) && s.referrers.size >= this.maxHostsPerLink) source = 'other';
     s.referrers.set(source, (s.referrers.get(source) ?? 0) + 1);
   }
 

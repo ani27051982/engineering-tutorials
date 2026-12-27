@@ -4,8 +4,9 @@
  * as metric labels (never an order or customer id).
  *
  * A route group ('orders', 'customers') is the unit of migration: the
- * routes of one group share their canary salt, so a user who reads orders
- * from the new service also writes them there once writes move.
+ * routes of one group share their canary salt, so a user has the same
+ * bucket on all of them, and routes with the same rule send that user to
+ * the same side.
  * @module routes
  *
  * @author Animesh Kumar Dubey
@@ -57,7 +58,7 @@ export function parseCreateOrder(body) {
     customerId,
     currency,
     lines: lines.map((l) => {
-      if (!l || !SKU.test(l.sku) || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 99 || !Number.isInteger(l.priceCents) || l.priceCents < 1 || l.priceCents > 10_000_000) {
+      if (!l || typeof l.sku !== 'string' || !SKU.test(l.sku) || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 99 || !Number.isInteger(l.priceCents) || l.priceCents < 1 || l.priceCents > 10_000_000) {
         throw new HttpError(400, 'each line needs sku (SKU-123), qty 1..99 and integer priceCents 1..10000000');
       }
       return { sku: l.sku, qty: l.qty, priceCents: l.priceCents };
@@ -75,8 +76,10 @@ export function parseCustomerPatch(body) {
   }
   for (const f of ['firstName', 'lastName']) {
     if (body[f] === undefined) continue;
-    if (typeof body[f] !== 'string' || body[f].length < 1 || body[f].length > 40) throw new HttpError(400, `"${f}" must be 1 to 40 characters`);
-    out[f] = body[f];
+    // Trimmed here because the ACL trims names: both stores must hold the same text.
+    const name = typeof body[f] === 'string' ? body[f].trim() : '';
+    if (name.length < 1 || name.length > 40) throw new HttpError(400, `"${f}" must be 1 to 40 characters`);
+    out[f] = name;
   }
   if (Object.keys(out).length === 0) throw new HttpError(400, 'nothing to update');
   return out;

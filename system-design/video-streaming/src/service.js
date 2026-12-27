@@ -522,6 +522,7 @@ export function createHandler(app, { requestIds } = {}) {
       res.end();
     };
     try {
+      if (!URL.canParse(req.url, 'http://placeholder')) throw new VideoError(400, 'bad request target');
       const url = new URL(req.url, 'http://placeholder');
       const { pathname } = url;
       const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);

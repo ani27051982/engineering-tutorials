@@ -322,7 +322,7 @@ def _burst_panel(c: Canvas) -> None:
     for r, kind in zip(d["results"], ("red", "amber", "green")):
         c.text(1230, y, r["config"], 15, bold=True)
         _bar(c, 1230, y + 25, 330 * r["dbQueriesDuringBurst"] / top, 22, kind, f"{r['dbQueriesDuringBurst']:,} queries", 14)
-        c.text(1230, y + 54, f"queue {r['dbPeakQueue']}, connections {r['dbPeakInFlight']}, p99 {r['p99Ms']:g} ms, "
+        c.text(1230, y + 54, f"database queue {r['dbPeakQueue']}, connections {r['dbPeakInFlight']}, p99 {r['p99Ms']:g} ms, "
                              f"oldest answer {r['worstOutOfDateMs']:g} ms", 14, color=QUIET)
         y += 98
     _para(c, 1230, y + 4, f"One second after the burst all three had {d['results'][2]['wrongAfterBurst']} wrong answers. "

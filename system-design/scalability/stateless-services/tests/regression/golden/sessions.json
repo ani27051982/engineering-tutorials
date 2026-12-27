@@ -66,24 +66,24 @@
       {
         "cartItems": 0,
         "sessionIdCookie": 30,
-        "tokenCookie": 267,
-        "overhead": 237
+        "tokenCookie": 224,
+        "overhead": 194
       },
       {
         "cartItems": 10,
         "sessionIdCookie": 30,
-        "tokenCookie": 839,
-        "overhead": 809
+        "tokenCookie": 796,
+        "overhead": 766
       },
       {
         "cartItems": 40,
         "sessionIdCookie": 30,
-        "tokenCookie": 2519,
-        "overhead": 2489
+        "tokenCookie": 2476,
+        "overhead": 2446
       }
     ],
     "cookieLimitBytes": 4096,
-    "overheadMBpsAt10kRps": 2.37
+    "overheadMBpsAt10kRps": 1.94
   },
   "rotation": {
     "lifetimeMin": 15,

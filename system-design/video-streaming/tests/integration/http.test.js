@@ -7,6 +7,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { AbrController } from '../../src/abr.js';
 import { ManualClock } from '../../src/clock.js';
@@ -159,5 +160,19 @@ describe('video streaming over HTTP', () => {
     assert.equal((await fetch(`${s.base}/videos/${id}`, { method: 'DELETE' })).status, 405);
     assert.equal((await s.get('/videos/%E0%A4%A')).status, 400);
     assert.equal((await (await s.get('/health')).json()).status, 'ok');
+  });
+
+  it('answers 400 to a request target that is not a URL', async () => {
+    // fetch cleans up odd targets, so this writes the request line itself.
+    const { hostname, port } = new URL(s.base);
+    const answer = await new Promise((resolve, reject) => {
+      const socket = net.connect(port, hostname, () => socket.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'));
+      let text = '';
+      socket.on('data', (d) => { text += d; });
+      socket.on('error', reject);
+      socket.on('close', () => resolve(text));
+    });
+    assert.match(answer, /^HTTP\/1\.1 400 /);
+    assert.match(answer, /bad request target/);
   });
 });

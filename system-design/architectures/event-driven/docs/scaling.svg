@@ -118,8 +118,8 @@
 <text x="82" y="644" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">29,108</text>
 <text x="82" y="932" font-size="12" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
 <text x="408" y="657" font-size="13" fill="#4b5563" xml:space="preserve">lag 29,108 events</text>
-<text x="40" y="975" font-size="13" fill="#4b5563" xml:space="preserve">The group noticed after the session timeout; the restarted member caught up in 11 s and absorbed 1,303 duplicates. Orders</text>
-<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">never waited: p99 396.83 ms.</text>
+<text x="40" y="975" font-size="13" fill="#4b5563" xml:space="preserve">The group noticed after the session timeout; the restarted member caught up in 11 s. All consumers together absorbed 1,303</text>
+<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">duplicates (1,280 without the crash). Orders never waited: p99 396.83 ms.</text>
 <rect x="910" y="580" width="400" height="450" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="928" y="608" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Replay 1 hour</text>
 <text x="930" y="633" font-size="13" fill="#4b5563" xml:space="preserve">300,000 orders, 1,781,904 events, first 20 min as v1;</text>

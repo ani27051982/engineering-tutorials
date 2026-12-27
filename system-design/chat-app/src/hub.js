@@ -24,7 +24,9 @@
 
 /**
  * @typedef {object} Sink
- * @property {(event: {id?: number, event: string, data: unknown}) => void} send
+ * @property {(event: {id?: number, event: string, data: unknown}) => unknown} send
+ *   throws when the connection is gone; returns false when the event was written
+ *   but the device still misses older ones (it then does not count as reached)
  * @property {() => void} close
  */
 
@@ -96,8 +98,7 @@ export class ConnectionHub {
     let reached = 0;
     for (const [device, sink] of [...(this.#connections.get(user) ?? [])]) {
       try {
-        sink.send(event);
-        reached++;
+        if (sink.send(event) !== false) reached++;
         this.pushedByEvent.set(event.event, (this.pushedByEvent.get(event.event) ?? 0) + 1);
       } catch {
         this.disconnect(user, device, sink);

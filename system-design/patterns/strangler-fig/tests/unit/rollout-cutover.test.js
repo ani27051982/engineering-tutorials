@@ -138,6 +138,29 @@ describe('cutover', () => {
     assert.equal(report.aborted, true);
     assert.equal(s.rules.current.routes.orders_create.mode, 'legacy');
   });
+  for (const strategy of ['read-only', 'zero-downtime']) {
+    it(`the kill switch pressed during a ${strategy} cutover does not leave legacy closed`, async () => {
+      const { timers, world } = await migrated();
+      world.legacy.put('ORD_HDR', '0000001', world.legacy.get('ORD_HDR', '0000001').value); // CDC has something to wait for
+      world.cdc.start();
+      const s = localStack(world, timers);
+      const t0 = timers.now();
+      let report;
+      let r;
+      timers.setTimeout(async () => {
+        report = await cutover({ strategy, group: 'orders', facade: s.facade, rules: s.rules, legacy: world.legacy, newStore: world.newStore, cdc: world.cdc, timers });
+      }, 0);
+      timers.setTimeout(() => s.rules.setKillSwitch(true), 10);
+      timers.setTimeout(async () => {
+        r = await s.facade.handle(send('POST', '/orders', orderBody(1)));
+      }, 500);
+      await timers.run(t0 + 1000);
+      world.cdc.stop();
+      report.reverse.stop();
+      assert.ok(report.windowMs > 10, 'the switch was pressed inside the window');
+      assert.deepEqual([r.status, r.headers['x-backend'], r.meta.reason], [201, 'legacy', 'kill_switch']);
+    });
+  }
   it('reverse sync copies orders created on new back into the monolith', async () => {
     const { timers, world } = await migrated();
     const s = localStack(world, timers, { routes: { orders_create: { mode: 'new' } } });

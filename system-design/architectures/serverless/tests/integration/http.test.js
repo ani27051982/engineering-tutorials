@@ -4,6 +4,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { startServer } from '../../src/index.js';
 import { metricSum } from '../../scripts/http-load.js';
@@ -178,4 +179,51 @@ describe('HTTP API', () => {
     assert.equal(b.json.executionId, a.json.executionId);
     assert.equal(b.json.replayed, true);
   });
+});
+
+it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const own = await startServer({ port: 0 });
+  try {
+    for (const url of [`${own.url}/metrics`]) {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+    }
+  } finally {
+    await own.close();
+  }
+});
+
+/** The raw request line, because fetch cleans up odd targets. */
+function rawStatus(url, target) {
+  const { hostname, port } = new URL(url);
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, hostname, () => socket.write(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
+    let text = '';
+    socket.on('data', (d) => { text += d; });
+    socket.on('error', reject);
+    socket.on('close', () => resolve(Number(text.split(' ')[1])));
+  });
+}
+
+it('a request target that is not a URL gets an answer and the server keeps running', { timeout: 20_000 }, async () => {
+  const own = await startServer({ port: 0 });
+  try {
+    assert.equal(await rawStatus(own.url, '//'), 404);
+    assert.equal(await rawStatus(own.url, 'http://'), 400);
+    assert.equal(await rawStatus(own.url, '/logs/%zz'), 400);
+    assert.equal((await fetch(`${own.url}/health`)).status, 200);
+  } finally {
+    await own.close();
+  }
+});
+
+it('an empty admin token opens nothing', async () => {
+  const own = await startServer({ port: 0, adminToken: '' });
+  try {
+    const res = await fetch(`${own.url}/functions/catalog/fault`, { method: 'PUT', headers: { 'x-admin-token': '', 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(res.status, 401);
+  } finally {
+    await own.close();
+  }
 });

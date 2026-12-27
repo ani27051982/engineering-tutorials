@@ -46,7 +46,7 @@ const sections = [
   ]],
   ['6. Scaling the pipeline', scalingScenario, (r) => [
     ...r.cdcPartitions.map((p) => `CDC ${String(p.partitions).padStart(2)} partitions by ${p.keyBy.padEnd(8)}: busiest ${p.busiestPartitionPct}% of events, max lag ${p.maxLagMs} ms`),
-    ...r.repartition.map((p) => `4 -> 8 partitions ${p.barrier ? 'with a barrier   ' : 'without a barrier'}, ${p.guarded ? 'versioned' : 'blind    '} apply: ${p.reordered} events reordered, ${p.wrongFinal} keys wrong at the end${p.barrier ? `, paused ${p.barrierPauseMs} ms` : ''}`),
+    ...r.repartition.map((p) => `4 -> 8 partitions at ${p.applyMs} ms per event ${p.barrier ? 'with a barrier   ' : 'without a barrier'}, ${p.guarded ? 'versioned' : 'blind    '} apply: ${p.reordered} events reordered, ${p.wrongFinal} keys wrong at the end${p.barrier ? `, paused ${p.barrierPauseMs} ms` : ''}`),
     ...r.backfillWorkers.runs.map((b) => `backfill ${String(b.workers).padStart(2)} workers: ${b.rows} rows in ${b.seconds} s (${b.rowsPerSec} rows/s; legacy pace ${r.backfillWorkers.legacyPaceRowsPerSec})`),
   ]],
   ['7. Capacity', capacityScenario, (r) => r.at.map((a) => `${String(a.multiplier).padStart(3)}x: ${a.requestsPerSecPeak.toLocaleString('en-US')} req/s at peak, ${a.facadeInstances} facade instances, ${a.cdcPartitions.forCatchUp} CDC partitions, backfill ${a.backfill.hoursAtOnePace} h at one pace`)],

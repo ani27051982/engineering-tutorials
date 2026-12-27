@@ -52,12 +52,14 @@ describe('Cluster', () => {
   });
 
   it('hard kill: refused until two failed checks take it out; in-flight work is cut', () => {
-    const w = fleet();
+    const w = fleet({ cpu: () => 25 }); // longer than the 20 ms between two requests: one is always in flight
     const st = traffic(w, 5, 6000);
     w.clock.after(2000, () => w.cluster.remove('i-1', 'hard'));
     w.clock.run(w.clock.now() + 8000);
     w.cluster.close();
     assert.ok(st.refused > 50, `${st.refused}`);
+    assert.ok(st.cut >= 1, `${st.cut}`);
+    assert.equal(st.cut, w.cluster.stats.killedInFlight);
     assert.equal(w.cluster.rotation.includes('i-1'), false);
   });
 
@@ -97,6 +99,18 @@ describe('Cluster', () => {
     w.cluster.close();
     assert.equal(done, true);
     assert.deepEqual(w.cluster.rotation.sort(), ['i-7', 'i-8']);
+  });
+
+  it('two checkouts at once (a double click) end in one order', () => {
+    const orders = [];
+    const w = world(STATELESS, { shared: { paymentMs: 80, onOrder: (o) => orders.push(o) } });
+    const session = w.call({ method: 'POST', path: '/login', body: { user: 'ann' } }).session;
+    w.call({ method: 'POST', path: '/cart/items', body: { sku: 'sku-1' }, session });
+    const answers = [];
+    for (let i = 0; i < 2; i++) w.cluster.submit({ method: 'POST', path: '/checkout', session, ip: '198.51.100.7' }, (out) => answers.push(out));
+    w.clock.run(w.clock.now() + 200);
+    assert.deepEqual(answers.map((a) => a.body), [{ ordered: ['sku-1'], order: orders[0].id }, { ordered: ['sku-1'], order: orders[0].id }]);
+    assert.equal(orders.length, 1);
   });
 
   it('a stateful instance that stops takes its sessions with it', () => {

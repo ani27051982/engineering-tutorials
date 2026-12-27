@@ -24,6 +24,7 @@ function pair(seed = 's', { withOneTime = true } = {}) {
   const x = x3dhInitiate(alice, bundle, r);
   const a = RatchetSession.initiator(x.sk, x.ad, x.remoteRatchetKey, r);
   const y = x3dhRespond(bob, prekeys, x.header);
+  if (y.opkId !== null) prekeys.takeOneTime(y.opkId); // as the device does once the first message opened
   const b = RatchetSession.responder(y.sk, y.ad, y.ratchetKey, r);
   return { a, b, x, y, prekeys, r };
 }
@@ -139,6 +140,16 @@ describe('sender keys', () => {
     assert.throws(() => peer.decrypt(m1), DecryptError, 'and never twice');
     const rotated = new OwnSenderKey('g:party', r);
     assert.throws(() => peer.decrypt(rotated.encrypt(txt('new'))), DecryptError);
+  });
+
+  it('keeps a bounded number of skipped message keys, however far a member jumps ahead', () => {
+    const own = new OwnSenderKey('g:party', rand('jump'));
+    const peer = new PeerSenderKey(own.distribution());
+    for (let jump = 0; jump < 3; jump++) {
+      for (let i = 0; i < 1_500; i++) own.encrypt(txt('never sent'));
+      assert.equal(peer.decrypt(own.encrypt(txt('hi'))).toString(), 'hi');
+    }
+    assert.equal(peer.skipped.size, 2_000);
   });
 
   it('a member who joins later gets the chain from its current position, not the past', () => {

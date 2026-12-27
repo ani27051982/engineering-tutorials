@@ -30,6 +30,8 @@
  *
  * Every response carries X-Request-Id; every request is logged as one
  * JSON line with it, plus the checkout id and order id when there is one.
+ * A 503 with Retry-After is worth sending again (with the same
+ * Idempotency-Key); one without it is this checkout's final answer.
  * @module http
  *
  * Author: Animesh Kumar Dubey
@@ -53,7 +55,7 @@ export function createRealShop({ options = {}, latency = {}, logger = silentLogg
   const exp = (mean) => -mean * Math.log(1 - Math.random());
   return createShop({
     clock: realClock, rng: Math.random, logger, newId: (prefix) => `${prefix}-${boot}-${(++seq).toString(36)}`,
-    options: { slots: 64, abandonAfterMs: 10 * 60_000, ...options },
+    options: { slots: 64, ...options },
     latency: { payMs: () => 20 + exp(10), pricingMs: () => 1, taxMs: () => 2, recsMs: 30, relayDelayMs: 20, ...latency },
   });
 }
@@ -74,15 +76,18 @@ const bad = (message) => new HttpError(400, 'BAD_REQUEST', message);
 function readJson(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
-    const chunks = [];
+    let chunks = [];
     req.on('data', (c) => {
       size += c.length;
       if (size > MAX_BODY) {
+        // Keep reading without keeping the bytes: destroying the socket
+        // here would lose the 413. The answer closes the connection.
+        chunks = [];
         reject(new HttpError(413, 'TOO_LARGE', 'body over 64 KB'));
-        req.destroy();
       } else chunks.push(c);
     });
     req.on('end', () => {
+      if (size > MAX_BODY) return undefined;
       if (size === 0) return resolve({});
       try {
         const v = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -96,11 +101,11 @@ function readJson(req) {
   });
 }
 
-/** Callback API to promise; store and checkout errors keep their status. */
 /** Saga times are on the monotonic clock; clients get wall-clock ISO times. */
 const wallTime = (t) => (Number.isFinite(t) ? new Date(Date.now() + (t - realClock.now())).toISOString() : null);
 const withWallTimes = (r) => (r && 'expiresAt' in r ? { ...r, expiresAt: wallTime(r.expiresAt) } : r);
 
+/** Callback API to promise; store and checkout errors keep their status. */
 const call = (fn) => new Promise((resolve, reject) => fn((err, r) => (err ? reject(err) : resolve(r))));
 
 function owner(req, { userOnly = false } = {}) {
@@ -217,7 +222,7 @@ export function createHandler({ shop, registry, metrics, logger = silentLogger, 
       ctx.log.orderId = orderId;
       const order = await call((cb) => shop.orders.get(orderId, cb));
       if (!order || order.userId !== userId) throw new HttpError(404, 'NOT_FOUND', 'no such order');
-      return { status: 200, body: order };
+      return { status: 200, body: { ...order, createdAt: wallTime(order.createdAt) } };
     }],
     ['GET', /^\/orders$/, 'orders', async (ctx) => {
       const { userId } = owner(ctx.req, { userOnly: true });
@@ -278,14 +283,18 @@ export function createHandler({ shop, registry, metrics, logger = silentLogger, 
   return async (req, res) => {
     const t0 = performance.now();
     const requestId = idFrom(req.headers['x-request-id']);
-    const url = new URL(req.url, 'http://localhost');
-    const log = { requestId, method: req.method, path: url.pathname };
+    const log = { requestId, method: req.method, path: req.url.slice(0, 200) };
     let route = 'unknown';
     let status = 500;
     let payload;
     let type = 'application/json';
+    let final = false;
     try {
-      const matches = routes.filter(([, re]) => re.test(url.pathname));
+      // "//" and the like are not a URL: a client error, never a crash.
+      if (!URL.canParse(req.url, 'http://localhost')) throw bad('the request target is not a valid path');
+      const { pathname } = new URL(req.url, 'http://localhost');
+      log.path = pathname;
+      const matches = routes.filter(([, re]) => re.test(pathname));
       const hit = matches.find(([m]) => m === req.method);
       if (!hit) throw matches.length ? new HttpError(405, 'METHOD', 'method not allowed') : new HttpError(404, 'NOT_FOUND', 'no such route');
       const [, re, name, fn] = hit;
@@ -298,7 +307,7 @@ export function createHandler({ shop, registry, metrics, logger = silentLogger, 
           if (req.headers['x-admin-token'] !== adminToken) throw new HttpError(403, 'FORBIDDEN', 'X-Admin-Token required');
         },
       };
-      const r = await fn(ctx, ...re.exec(url.pathname).slice(1));
+      const r = await fn(ctx, ...re.exec(pathname).slice(1));
       status = r.status;
       if (r.text !== undefined) {
         payload = r.text;
@@ -307,6 +316,7 @@ export function createHandler({ shop, registry, metrics, logger = silentLogger, 
     } catch (err) {
       const e = err instanceof HttpError || err instanceof CheckoutError ? err : err?.code === 'SHED' || err?.code === 'BUSY' ? new HttpError(503, err.code, 'overloaded, retry') : null;
       status = e?.status ?? 500;
+      final = e?.final === true;
       payload = JSON.stringify(e ? e.toJSON() : { error: 'INTERNAL', message: 'internal error' });
       log.error = e ? e.code : 'INTERNAL';
       if (!e) logger.error('unhandled', { requestId, err: String(err?.stack ?? err) });
@@ -315,7 +325,9 @@ export function createHandler({ shop, registry, metrics, logger = silentLogger, 
     metrics.requests.inc({ route, status: String(status) });
     metrics.latency.observe({ route }, ms / 1000);
     const headers = { 'content-type': type, 'x-request-id': requestId };
-    if (status === 503) headers['retry-after'] = '1';
+    // A checkout that failed for good answers the same again: no Retry-After.
+    if (status === 503 && !final) headers['retry-after'] = '1';
+    if (status === 413) headers.connection = 'close';
     res.writeHead(status, headers);
     res.end(payload);
     logger.info('request', { ...log, route, status, ms: Math.round(ms * 100) / 100 });

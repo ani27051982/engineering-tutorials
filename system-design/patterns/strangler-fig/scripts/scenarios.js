@@ -18,6 +18,7 @@ import { TENANTS, seedLegacy } from '../src/legacy.js';
 import { get, localStack, send } from '../src/local.js';
 import { percentile } from '../src/metrics.js';
 import { DualWriter, backfill, driftKeys, repair, verifyChecksums } from '../src/migration.js';
+import { routeByName } from '../src/routes.js';
 import { decide, makeRules } from '../src/rules.js';
 import { changeStream, runPartitionedCdc, trafficShareOfUsers } from '../src/scaling.js';
 import { Shadower } from '../src/shadow.js';
@@ -58,9 +59,11 @@ export async function routingScenario() {
     ['orders_create', uIn, 'acme', 'r-5'],
     ['customers_get', uOut, 'acme', 'r-6'],
   ];
-  const decisions = cases.map(([route, userId, tenant, requestId]) => ({ route, userId, tenant, bucket: bucketOf(userId, rules.salts.orders), ...decide(rules, route, { userId, tenant, requestId }) }));
+  // The bucket a rule sees is drawn with the salt of the route's own group.
+  const bucketFor = (route, userId) => bucketOf(userId, rules.salts[routeByName(route).group]);
+  const decisions = cases.map(([route, userId, tenant, requestId]) => ({ route, userId, tenant, bucket: bucketFor(route, userId), ...decide(rules, route, { userId, tenant, requestId }) }));
   const killed = { ...rules, killSwitch: true };
-  decisions.push({ route: 'orders_get', userId: uIn, tenant: 'stark', bucket: bucketOf(uIn, rules.salts.orders), ...decide(killed, 'orders_get', { userId: uIn, tenant: 'stark', requestId: 'r-7' }), note: 'kill switch on' });
+  decisions.push({ route: 'orders_get', userId: uIn, tenant: 'stark', bucket: bucketFor('orders_get', uIn), ...decide(killed, 'orders_get', { userId: uIn, tenant: 'stark', requestId: 'r-7' }), note: 'kill switch on' });
 
   // Stickiness across stages, 10,000 users.
   const users = Array.from({ length: 10_000 }, (_, i) => `u${i}`);
@@ -482,10 +485,13 @@ export async function scalingScenario() {
   const stream = changeStream();
   const partitions = [];
   for (const [p, keyBy] of [[1, 'order'], [4, 'order'], [16, 'order'], [4, 'customer'], [16, 'customer']]) partitions.push(await runPartitionedCdc({ stream, partitions: p, keyBy }));
+  // Slower applies (2.5 ms), so the 4 old partitions have a backlog when the
+  // count changes: with none there is nothing to overtake.
+  const slowMs = 2.5;
   const repartition = [];
   for (const [barrier, guarded] of [[false, false], [false, true], [true, false]]) {
-    const r = await runPartitionedCdc({ stream, partitions: 4, applyMs: 2.5, repartition: { atMs: 5000, partitions: 8, barrier }, guarded });
-    repartition.push({ barrier, guarded, reordered: r.reordered, wrongFinal: r.wrongFinal, barrierPauseMs: r.barrierMs, maxLagMs: r.maxLagMs });
+    const r = await runPartitionedCdc({ stream, partitions: 4, applyMs: slowMs, repartition: { atMs: 5000, partitions: 8, barrier }, guarded });
+    repartition.push({ applyMs: slowMs, barrier, guarded, reordered: r.reordered, wrongFinal: r.wrongFinal, barrierPauseMs: r.barrierMs, maxLagMs: r.maxLagMs });
   }
   // Backfill workers against a paced legacy database: 20,000 orders.
   const workers = [];

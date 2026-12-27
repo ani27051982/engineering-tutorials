@@ -9,7 +9,7 @@
  *
  * Everything works on BigInt so 64-bit IDs survive intact: JavaScript
  * numbers lose precision above 2^53 (9,007,199,254,740,991), and Snowflake
- * IDs pass that within the first second after their epoch.
+ * IDs pass that about 25 days after their epoch (2^53 / 2^22 ms).
  * @module base62
  *
  * @author Animesh Kumar Dubey

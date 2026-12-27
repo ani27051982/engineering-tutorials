@@ -12,8 +12,9 @@
  *   users are logged out early.
  * - **Revocation** is the price of not having a store: a token is valid
  *   until `exp` wherever it is checked. Logout and "log out everywhere"
- *   need a deny list of token ids (`jti`) kept until each token's `exp`,
- *   which is a store lookup again (or a list pushed to every instance).
+ *   need a deny list of token ids (`jti`) kept until each token's `exp`
+ *   plus the clock skew, which is a store lookup again (or a list pushed to
+ *   every running instance and read once by every new one).
  * - The verifier accepts only HS256 with a known kid and compares the MAC
  *   in constant time (an `alg: none` token or a token signed with an
  *   unknown key is rejected).
@@ -82,6 +83,15 @@ export class Keyring {
 }
 
 /**
+ * What the shop puts in a session token, and nothing more: the size on
+ * every request (tokenSize) is measured on exactly these claims.
+ * @param {{user: string, jti: string, iatSec: number, lifetimeSec: number}} o
+ */
+export function sessionClaims({ user, jti, iatSec, lifetimeSec }) {
+  return { sub: user, jti, iat: iatSec, exp: iatSec + lifetimeSec };
+}
+
+/**
  * @param {object} claims (sub, jti, iat, exp in seconds, anything else)
  * @param {Keyring} keyring
  * @returns {string}
@@ -133,13 +143,14 @@ export function unsignedToken(claims) {
 }
 
 /**
- * What it costs to carry the session in the token instead of an id.
+ * What it costs to carry the session in the token instead of an id, for a
+ * 15-character user name (each character more is 4/3 of a byte more).
  * @param {Keyring} keyring
  * @param {{cartItems?: number}} [o] put this many cart lines in the token too (the anti-pattern)
  * @returns {{sessionIdCookie: number, tokenCookie: number, overhead: number}}
  */
 export function tokenSize(keyring, { cartItems = 0 } = {}) {
-  const claims = { sub: 'user-0000123456', jti: 'Qm9yZWQgaGVyZT8gSGk', iat: 1_765_000_000, exp: 1_765_000_900, roles: ['customer'], tier: 'gold' };
+  const claims = sessionClaims({ user: 'user-0000123456', jti: 'Qm9yZWQgaGVyZT8gSGkgeW', iatSec: 1_765_000_000, lifetimeSec: 900 });
   if (cartItems > 0) claims.cart = Array.from({ length: cartItems }, (_, i) => ({ sku: `sku-${String(100000 + i)}`, qty: 1, price: 1999 }));
   const token = signToken(claims, keyring);
   const sessionIdCookie = 'session='.length + 22; // 128 random bits, base64url

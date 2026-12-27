@@ -36,13 +36,15 @@ export function flattenHeaders(raw) {
 /**
  * @param {string} base for example http://127.0.0.1:41234
  * @param {{maxSockets?: number}} [o]
- * @returns {((req: object) => Promise<object>) & {close: () => void, agent: http.Agent}}
+ * @returns {((req: object, o?: {signal?: AbortSignal}) => Promise<object>) & {close: () => void, agent: http.Agent}}
+ *   aborting `signal` closes the connection: a request that nobody waits for
+ *   any more must not keep one of the `maxSockets`
  */
 export function httpUpstream(base, { maxSockets = 64 } = {}) {
   const u = new URL(base);
   const agent = new http.Agent({ keepAlive: true, maxSockets, maxFreeSockets: 16 });
-  const call = (req) => new Promise((resolve, reject) => {
-    const r = http.request({ host: u.hostname, port: u.port, method: req.method, path: req.url, headers: { ...req.headers, host: req.host || u.host }, agent }, (res) => {
+  const call = (req, { signal } = {}) => new Promise((resolve, reject) => {
+    const r = http.request({ host: u.hostname, port: u.port, method: req.method, path: req.url, headers: { ...req.headers, host: req.host || u.host }, agent, signal }, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => resolve({ status: res.statusCode, headers: flattenHeaders(res.headers), body: Buffer.concat(chunks) }));
@@ -59,11 +61,17 @@ export function httpUpstream(base, { maxSockets = 64 } = {}) {
 async function readBody(req, limit = 64 * 1024) {
   const chunks = [];
   let size = 0;
-  for await (const c of req) {
-    size += c.length;
-    if (size > limit) throw Object.assign(new Error('body too large'), { status: 413 });
-    chunks.push(c);
+  try {
+    // Past the limit the rest is read and thrown away: with an unread body in
+    // it the connection could not carry the client's next request.
+    for await (const c of req) {
+      size += c.length;
+      if (size <= limit) chunks.push(c);
+    }
+  } catch {
+    throw Object.assign(new Error('the body broke off'), { status: 400 }); // the client went away, which is not a fault of this server
   }
+  if (size > limit) throw Object.assign(new Error('body too large'), { status: 413 });
   return Buffer.concat(chunks);
 }
 
@@ -72,7 +80,8 @@ function writeResponse(res, out, extra = {}) {
   for (const [k, v] of Object.entries(out.headers ?? {})) if (!HOP.has(k) && v !== undefined) headers[k] = k === 'set-cookie' ? String(v).split('\n') : v;
   const body = out.body == null ? null : Buffer.isBuffer(out.body) ? out.body : Buffer.from(String(out.body));
   Object.assign(headers, extra);
-  if (out.status !== 304 && out.status !== 204) headers['content-length'] = body ? body.length : 0;
+  // A HEAD answer has no body, but its Content-Length is the one a GET would get.
+  if (out.status !== 304 && out.status !== 204) headers['content-length'] = out.contentLength ?? (body ? body.length : 0);
   res.writeHead(out.status, headers);
   res.end(out.status === 304 || out.status === 204 ? undefined : body ?? undefined);
 }
@@ -92,14 +101,27 @@ export function createOriginServer(origin) {
     try {
       const body = req.method === 'GET' || req.method === 'HEAD' ? null : await readBody(req);
       const out = await origin.handle({ method: req.method, host: req.headers.host, url: req.url, headers: flattenHeaders(req.headers), body });
-      writeResponse(res, req.method === 'HEAD' ? { ...out, body: null } : out);
+      writeResponse(res, req.method === 'HEAD' ? { ...out, body: null, contentLength: out.body?.length ?? 0 } : out);
     } catch (err) {
       if (err instanceof UpstreamError) req.socket.destroy();
       else json(res, err.status ?? 500, { error: err.message });
     }
   });
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   return server;
+}
+
+/**
+ * The request target as a URL, or a 400. `new URL` throws on a target such
+ * as `//`, and a Host such as `news.example/articles` could pass for a part
+ * of another page's cache key.
+ */
+function targetOf(req) {
+  const problem = !URL.canParse(req.url, 'http://local') ? 'bad request target'
+    : !/^[A-Za-z0-9._:[\]-]*$/.test(req.headers.host ?? '') ? 'bad Host header' : null;
+  if (problem) throw Object.assign(new Error(problem), { status: 400 });
+  return new URL(req.url, 'http://local');
 }
 
 /** Fixed route labels for metrics (never a URL). */
@@ -120,17 +142,19 @@ export function routeOf(path) {
  * @param {object} [o.logger]
  * @param {() => object} [o.health]
  * @param {Record<string, (body: object, url: URL) => Promise<object>|object>|null} [o.admin] POST/GET /_cdn/<name>
- * @param {string|null} [o.adminToken] required in X-Admin-Token for /_cdn/
+ * @param {string|null} [o.adminToken] required in X-Admin-Token for /_cdn/; without one every admin call is refused
  */
 export function createFrontHandler({ handle, registry, metrics, tier, logger = silentLogger, health = () => ({}), admin = null, adminToken = null }) {
   return async (req, res) => {
     const started = performance.now();
     const requestId = requestIdFrom(req.headers['x-request-id']);
-    const url = new URL(req.url, 'http://local');
-    const route = routeOf(url.pathname);
+    let url = null;
+    let route = 'content';
     let status = 500;
     let cache = '';
     try {
+      url = targetOf(req);
+      route = routeOf(url.pathname);
       if (route === 'health') {
         status = 200;
         return json(res, 200, { status: 'ok', tier, ...health() });
@@ -143,11 +167,11 @@ export function createFrontHandler({ handle, registry, metrics, tier, logger = s
       }
       if (route === 'admin') {
         const name = url.pathname.slice('/_cdn/'.length);
-        if (!admin || !admin[name]) {
+        if (!admin || !Object.hasOwn(admin, name)) {
           status = 404;
           return json(res, 404, { error: 'unknown admin endpoint' });
         }
-        if (adminToken && req.headers['x-admin-token'] !== adminToken) {
+        if (!adminToken || req.headers['x-admin-token'] !== adminToken) {
           status = 401;
           return json(res, 401, { error: 'X-Admin-Token required' });
         }
@@ -159,6 +183,10 @@ export function createFrontHandler({ handle, registry, metrics, tier, logger = s
           } catch {
             status = 400;
             return json(res, 400, { error: 'body must be JSON' });
+          }
+          if (body === null || typeof body !== 'object') {
+            status = 400;
+            return json(res, 400, { error: 'body must be a JSON object' });
           }
         }
         const out = await admin[name](body, url);
@@ -178,10 +206,10 @@ export function createFrontHandler({ handle, registry, metrics, tier, logger = s
       else res.destroy();
     } finally {
       const ms = performance.now() - started;
-      metrics.http.inc({ route, status: String(status) });
+      metrics.http.inc({ tier, route, status: String(status) });
       if (route === 'content') {
         metrics.latency.observe({ tier, cache: cache || 'none' }, ms / 1000);
-        logger.info('request', { requestId, tier, method: req.method, path: url.pathname, status, cache, ms: Math.round(ms * 100) / 100 });
+        logger.info('request', { requestId, tier, method: req.method, path: url ? url.pathname : req.url.split('?')[0], status, cache, ms: Math.round(ms * 100) / 100 });
       }
     }
   };

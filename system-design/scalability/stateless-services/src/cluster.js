@@ -15,9 +15,10 @@
  * - `close-first`: SIGTERM handled by closing the listener at once. In-flight
  *   requests finish, but new ones are refused until the balancer notices.
  * - `graceful`: SIGTERM turns readiness false first and keeps serving for
- *   `preStopMs` (longer than one health-check interval), then stops
- *   accepting, finishes in-flight requests (up to `drainTimeoutMs`) and
- *   exits. Nothing is refused and nothing is cut.
+ *   `preStopMs`, then stops accepting, finishes in-flight requests (up to
+ *   `drainTimeoutMs`) and exits. Nothing is refused as long as `preStopMs`
+ *   covers the whole window above, and nothing is cut as long as every
+ *   request ends within `drainTimeoutMs`.
  *
  * Balancers: `round-robin` over the rotation, or `sticky` (a balancer
  * cookie pins a client to an instance until that instance leaves the
@@ -154,18 +155,25 @@ export class Cluster {
     m.stopping = true;
     m.onStopped = onStopped;
     this.events.push({ at: this.clock.now(), event: `stop-${mode}`, id });
-    if (mode === 'hard') {
+    // An instance that is still booting has no traffic to drain.
+    if (mode === 'hard' || !m.accepting) {
       this.#kill(m);
       return;
     }
     m.ready = false; // the readiness probe fails from now on
     const stopAccepting = () => {
       m.accepting = false;
-      if (m.inflight === 0) this.#kill(m);
-      else m.drainHandle = this.clock.after(this.drainTimeoutMs, () => this.#kill(m));
+      if (m.inflight === 0) this.#exit(m);
+      else m.drainHandle = this.clock.after(this.drainTimeoutMs, () => this.#exit(m));
     };
     if (mode === 'close-first') stopAccepting();
     else this.clock.after(this.preStopMs, stopAccepting);
+  }
+
+  /** The end of a drain: the process can still tidy up before it goes. */
+  #exit(m) {
+    if (m.alive) m.inst.releaseLease();
+    this.#kill(m);
   }
 
   #kill(m) {
@@ -194,9 +202,9 @@ export class Cluster {
   }
 
   /**
-   * Replaces every live instance, `surge` at a time: boot a new one, wait
+   * Replaces every live instance, one at a time: boot a new one, wait
    * until the balancer has it, stop an old one, wait until it is gone.
-   * @param {{mode?: string, surge?: number, onDone?: () => void}} [o]
+   * @param {{mode?: string, onDone?: () => void}} [o]
    */
   rollingDeploy({ mode = this.shutdown, onDone = () => {} } = {}) {
     const old = [...this.members.values()].filter((m) => m.alive && !m.stopping).map((m) => m.id);
@@ -257,7 +265,7 @@ export class Cluster {
         this.stats.served++;
         m.served++;
       }
-      if (m.alive && !m.accepting && m.stopping && m.inflight === 0) this.#kill(m);
+      if (m.alive && !m.accepting && m.stopping && m.inflight === 0) this.#exit(m);
       done(out);
     };
     this.clock.after(start - now, () => {
@@ -268,7 +276,16 @@ export class Cluster {
       const out = m.inst.handle(req);
       const io = out.ctx.storeMs + out.ctx.objectMs + out.waitMs;
       if (this.balancer === 'sticky') out.lb = id;
-      this.clock.after(cpu + io, () => finish(out));
+      this.clock.after(cpu + io, () => {
+        // The second half of a checkout, unless the instance died meanwhile.
+        if (!out.complete || !m.alive) {
+          finish(out);
+          return;
+        }
+        const before = out.ctx.storeMs;
+        const last = { ...out.complete(), lb: out.lb };
+        this.clock.after(last.ctx.storeMs - before, () => finish(last));
+      });
     });
   }
 
@@ -285,7 +302,8 @@ export class Cluster {
       this.stats.refused++;
       return { status: 502, body: { error: 'connection refused' }, instance: id };
     }
-    const out = m.inst.handle(req);
+    let out = m.inst.handle(req);
+    if (out.complete) out = out.complete();
     m.served++;
     if (this.balancer === 'sticky') out.lb = id;
     return out;

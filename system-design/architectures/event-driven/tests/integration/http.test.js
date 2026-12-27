@@ -6,6 +6,7 @@
  */
 
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { startServer } from '../../src/index.js';
@@ -31,6 +32,18 @@ const req = async (method, path, { body, headers = {} } = {}) => {
   return { status: res.status, headers: res.headers, json, text };
 };
 const admin = (path, body = {}) => req('POST', path, { body, headers: { 'x-admin-token': 'test-token' } });
+
+/** A GET with the target sent as it is (fetch would normalise it). */
+const rawGet = (path) => new Promise((resolve, reject) => {
+  const { hostname, port } = new URL(app.url);
+  const r = http.get({ hostname, port, path, timeout: 5000 }, (res) => {
+    let text = '';
+    res.on('data', (d) => (text += d));
+    res.on('end', () => resolve({ status: res.statusCode, json: JSON.parse(text) }));
+  });
+  r.on('timeout', () => r.destroy(new Error('no answer')));
+  r.on('error', reject);
+});
 
 /** Polls until `fn` returns a truthy value (at most `tries` x 10 ms). */
 async function until(fn, tries = 500) {
@@ -93,7 +106,21 @@ test('GET /orders and /flows validate ids and answer 404 for unknown ones', asyn
   assert.equal((await req('GET', '/orders/ord-000001?minVersion=9')).status, 400);
   assert.equal((await req('GET', '/flows/never-seen')).status, 404);
   assert.equal((await req('GET', '/flows/bad%0Aid')).status, 400);
+  assert.equal((await req('GET', '/flows/%')).status, 400);
   assert.equal((await req('GET', '/nowhere')).status, 404);
+});
+
+test('a request target that is not a URL gets 400 and the server keeps running', async () => {
+  const r = await rawGet('//');
+  assert.equal(r.status, 400);
+  assert.deepEqual(r.json, { error: 'bad request target' });
+  assert.equal((await req('GET', '/health')).status, 200);
+});
+
+test('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const res = await fetch(`${app.url}/health`);
+  await res.arrayBuffer();
+  assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
 });
 
 test('read your own write: with the view paused, no token gives 404, X-Min-Version falls back to the write model', async () => {
@@ -119,6 +146,18 @@ test('admin endpoints need the token', async () => {
   assert.equal((await req('POST', '/admin/replay', { headers: { 'x-admin-token': 'wrong' } })).status, 401);
   assert.equal((await admin('/admin/nothing')).status, 404);
   assert.equal((await admin('/admin/order-api', { down: 'yes' })).status, 400);
+  assert.equal((await admin('/admin/order-api', 'null')).status, 400);
+  assert.equal((await admin('/admin/consumers/constructor/pause')).status, 404);
+});
+
+test('an empty admin token opens nothing', async () => {
+  const other = await startServer({ port: 0, adminToken: '' });
+  try {
+    const res = await fetch(`${other.url}/admin/replay`, { method: 'POST', headers: { 'x-admin-token': '' } });
+    assert.equal(res.status, 401);
+  } finally {
+    await other.close();
+  }
 });
 
 test('replay rebuilds analytics from the log and matches the live projection', async () => {

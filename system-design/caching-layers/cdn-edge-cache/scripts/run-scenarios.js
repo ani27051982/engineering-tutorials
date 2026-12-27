@@ -31,7 +31,7 @@ const sections = [
     `purge by URL removed ${r.removed.byUrl.objects} objects, by tag ${r.removed.byTag.objects}`,
     ...r.strategies.map((s) => `${s.strategy.padEnd(44)} ${String(s.staleReads).padStart(3)} of ${s.reads} reads stale, last at ${s.lastStaleMs ?? '-'} ms, done at ${s.completedMs ?? '-'} ms`),
     ...r.deploys.map((d) => `deploy, ${d.mode.padEnd(17)} ${d.oldRelease} pages still on the old release, ${d.broken} broken (HTML and script from different releases)`),
-    ...r.softPurge.map((s) => `${s.mode} purge: ${s.originRequests} origin requests, ${s.originBytes} bytes, ${s.origin304} answered 304, ${s.staleServed} stale answers`),
+    ...r.softPurge.map((s) => `${s.mode} purge of an unchanged article: ${s.originRequests} origin requests, ${s.originBytes} bytes, ${s.origin304} answered 304, ${s.staleServed} stale answers`),
   ]],
   ['5. Edge compute', edgeComputeScenario, (r) => [
     `geo: ${r.geo.map((g) => `${g.country} -> ${g.location}`).join(', ')} (origin requests: ${r.originRequestsForRedirects})`,

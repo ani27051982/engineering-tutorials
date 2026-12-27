@@ -20,10 +20,14 @@
  * OutgoingQueue is the sender side: every message gets a client id once,
  * stays queued until acknowledged, and is resent with the same id after a
  * reconnect, so the store's dedupe turns retries into one stored message.
+ * The id holds a random part per queue: a counter alone starts at 1 again when
+ * the app restarts, and the store would take a new message for an old retry.
  * @module device
  *
  * @author Animesh Kumar Dubey
  */
+
+import { randomBytes } from 'node:crypto';
 
 /** One device's receive side. */
 export class DeviceClient {
@@ -160,9 +164,13 @@ export class OutgoingQueue {
   #pending = new Map();
   #n = 0;
 
-  /** @param {string} device prefix of the client ids, so they are unique per sender */
-  constructor(device) {
+  /**
+   * @param {string} device first part of the client ids, so two devices of a sender never clash
+   * @param {{session?: string}} [options] second part, random per app start (fixed in tests and golden files)
+   */
+  constructor(device, { session = randomBytes(6).toString('hex') } = {}) {
     this.device = device;
+    this.session = session;
   }
 
   /**
@@ -172,7 +180,7 @@ export class OutgoingQueue {
    * @returns {{conversationId: string, body: string, clientMsgId: string}}
    */
   enqueue(conversationId, body, at = 0) {
-    const clientMsgId = `${this.device}-${++this.#n}`;
+    const clientMsgId = `${this.device}-${this.session}-${++this.#n}`;
     const item = { conversationId, body, clientMsgId, attempts: 0, firstAt: at };
     this.#pending.set(clientMsgId, item);
     return { conversationId, body, clientMsgId };

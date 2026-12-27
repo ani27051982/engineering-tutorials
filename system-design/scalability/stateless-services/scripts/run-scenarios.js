@@ -30,7 +30,7 @@ const sections = [
   ['3. Read-your-writes on a lagging replica', 'consistency', (r) => [
     r.setup,
     ...r.rows.map((x) => `replica lag ${String(x.lagMs).padEnd(5)} ms, reads from ${x.cartReads.padEnd(11)}: ${String(x.stalePct).padStart(5)}% stale, ${String(x.primaryPct).padStart(5)}% of reads on the primary`),
-    `failover with ${r.failover.replicaLagMs} ms lag at ${n(r.failover.writesPerSec)} writes/s: ${r.failover.lostWrites} writes lost, ${r.failover.itemsLost} of ${n(r.failover.itemsAcked)} acknowledged cart items gone`,
+    `failover with ${r.failover.replicaLagMs} ms lag at ${n(r.failover.cartAddsPerSec)} cart adds/s (${n(r.failover.storeWritesPerSec)} store writes/s): ${r.failover.lostWrites} writes lost, ${r.failover.itemsLost} of ${n(r.failover.itemsAcked)} acknowledged cart items gone`,
   ]],
   ['4. Sharding the session store, rebalancing and hot keys', 'store_scaling', (r) => [
     `add a 5th shard to 4: ring moves ${r.addOneShard.ring.movedPct}% of 100,000 session keys, hash mod N ${r.addOneShard.modulo.movedPct}%`,

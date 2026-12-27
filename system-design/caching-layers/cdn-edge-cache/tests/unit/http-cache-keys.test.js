@@ -71,6 +71,10 @@ describe('classify: fresh, stale-while-revalidate, stale-if-error', () => {
     assert.equal(classify(e, 3_100).state, 'stale');
   });
 
+  it('without a stale window a copy is not served stale, not even at the instant it expires', () => {
+    assert.deepEqual([classify(entry('max-age=10'), 10_000).state, classify(entry('max-age=10'), 10_000).ifError], ['stale', false]);
+  });
+
   it('must-revalidate and no-cache never serve stale; honourSwr / honourSie can switch the windows off', () => {
     assert.equal(classify(entry('max-age=1, must-revalidate, stale-if-error=60'), 2_000).ifError, false);
     assert.equal(classify(entry('no-cache, max-age=60'), 0).state, 'stale');
@@ -109,6 +113,8 @@ describe('cache keys', () => {
     assert.equal(normaliseAcceptEncoding('br'), 'identity');
     assert.equal(normaliseAcceptEncoding('gzip;q=0, br'), 'identity');
     assert.equal(normaliseAcceptEncoding('*'), 'gzip');
+    assert.equal(normaliseAcceptEncoding('gzip;q=0, *'), 'identity', 'gzip is named, so * does not bring it back');
+    assert.equal(normaliseAcceptEncoding('*;q=0, gzip'), 'gzip');
     assert.equal(normaliseAcceptEncoding(undefined), 'identity');
     assert.equal(variantKey(['accept-encoding', 'x-variant'], { 'accept-encoding': 'GZIP;q=0.5', 'x-variant': 'B' }), 'accept-encoding=gzip&x-variant=B');
     assert.equal(variantKey([], { 'accept-encoding': 'gzip' }), '');

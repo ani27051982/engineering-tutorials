@@ -8,6 +8,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { sha256 } from '../../src/blockstore.js';
 import { ManualClock } from '../../src/clock.js';
@@ -182,5 +183,19 @@ describe('file storage over HTTP', () => {
     const res = await s.call(null, 'GET', '/health');
     assert.equal(res.status, 200);
     assert.equal((await res.json()).status, 'ok');
+  });
+
+  it('answers 400 to a request target that is not a URL', async () => {
+    // fetch cleans up odd targets, so this writes the request line itself.
+    const { hostname, port } = new URL(s.base);
+    const answer = await new Promise((resolve, reject) => {
+      const socket = net.connect(port, hostname, () => socket.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'));
+      let text = '';
+      socket.on('data', (d) => { text += d; });
+      socket.on('error', reject);
+      socket.on('close', () => resolve(text));
+    });
+    assert.match(answer, /^HTTP\/1\.1 400 /);
+    assert.match(answer, /bad request target/);
   });
 });

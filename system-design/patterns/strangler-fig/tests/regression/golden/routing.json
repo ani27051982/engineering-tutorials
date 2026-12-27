@@ -54,7 +54,7 @@
       "route": "customers_get",
       "userId": "u0",
       "tenant": "acme",
-      "bucket": 9491,
+      "bucket": 147,
       "backend": "legacy",
       "reason": "mode_shadow",
       "shadow": "new",

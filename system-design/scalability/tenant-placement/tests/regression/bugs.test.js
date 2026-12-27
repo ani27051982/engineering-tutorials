@@ -7,10 +7,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { VirtualClock } from '../../src/clock.js';
+import { Admin } from '../../src/admin.js';
 import { FairQueue } from '../../src/fair-queue.js';
 import { MapStore } from '../../src/map-store.js';
 import { routerCopy } from '../../src/placement-map.js';
 import { Router } from '../../src/router.js';
+import { secrets, signLogin } from '../../src/keys.js';
+import { MemoryNet } from '../../src/net.js';
 import { needOf } from '../../src/sizer.js';
 import { UsageMeter } from '../../src/usage.js';
 import { runHistory } from '../shared/history.js';
@@ -51,6 +54,32 @@ describe('customers stay apart', () => {
     await go(() => ask('bolt', 'POST', '/invoices', { body: invoice('secret'), key: 'same' }));
     const a = await go(() => ask('acme', 'POST', '/invoices', { body: invoice('mine'), key: 'same' }));
     assert.deepEqual([a.status, a.body.customer], [201, 'mine']);
+  });
+});
+
+describe('what comes from outside', () => {
+  it('bug_branch_in_a_list_overwrites_the_first_invoice', async () => {
+    const { ask, go } = await start();
+    await go(() => ask('acme', 'POST', '/invoices', { body: { branch: 'berlin', customer: 'Mia', cents: 4200 } }));
+    // As text, ["berlin"] is "berlin". As the key of a counter it is a new branch each time, so its invoice is number 1.
+    assert.equal((await go(() => ask('acme', 'POST', '/invoices', { body: { branch: ['berlin'], customer: 'Noor', cents: 1 } }))).status, 400);
+    assert.equal((await go(() => ask('acme', 'POST', '/invoices/berlin-1/move', { body: { branch: ['rome'] } }))).status, 400);
+    assert.deepEqual((await go(() => ask('acme', 'GET', '/totals'))).body, { invoices: 1, cents: 4200 });
+  });
+
+  it('bug_empty_variable_is_a_key_that_everybody_knows', async () => {
+    const { ask, go, timers } = await start({ keys: secrets({ LOGIN_KEY: '', ADMIN_KEY: '', HOP_KEY: '', CONTROL_KEY: '' }) });
+    const forged = signLogin('', { sub: 'bolt', aud: 'customer', exp: timers.now() + 1e6 });
+    assert.equal((await go(() => ask('bolt', 'GET', '/totals', { token: forged }))).status, 401);
+  });
+
+  it('bug_unit_in_a_list_opens_a_move_that_never_ends', async () => {
+    const s = await start();
+    const admin = new Admin(s.platform);
+    const post = (body) => s.go(() => admin.handle({ method: 'POST', path: '/admin/moves', headers: { authorization: `Bearer ${s.platform.adminLogin('oscar', 'operator')}` }, body: JSON.stringify(body) }));
+    assert.equal((await post({ unit: ['acme'], to: 's3' })).status, 404);
+    assert.deepEqual(s.platform.store.unfinished(), []);
+    assert.equal((await post({ unit: 'acme', to: 's3' })).body.outcome, 'done');
   });
 });
 
@@ -122,6 +151,57 @@ describe('moves', () => {
     const elsewhere = s.move({ targets: [{ unit: 'acme', server: 's2', copy: 's1', need: shareOf(0.01), gb: 1 }] });
     assert.equal((await s.go(() => s.platform.carryOut(elsewhere))).outcome, 'done', 'while s3 is still dead');
   });
+
+  it('bug_long_copy_taken_away_from_a_mover_that_is_alive', async () => {
+    const slow = (p) => new MemoryNet({ servers: p.servers, timers: p.timers, controlKey: p.keys.control, delay: () => 50 });
+    const s = await start({ net: slow, mover: { pageSize: 10 }, store: { leaseMs: 1000 } });
+    s.platform.servers.get('s1').db.transaction({ unit: 'acme', tenant: 'acme', epoch: 1 }, (x) => {
+      for (let i = 1; i <= 300; i++) x.put({ tenant: 'acme', id: `berlin-${i}`, branch: 'berlin', customer: 'old', cents: 1, state: 'open', at: 0 });
+    });
+    let copies = 0;
+    s.platform.mover.after = (step) => (copies += step === 'follow' ? 1 : 0);
+    s.platform.run({ sweepMs: 500 });
+    const began = s.timers.now();
+    assert.equal((await s.go(() => s.platform.carryOut(s.move()))).outcome, 'done');
+    assert.ok(s.timers.now() - began > 5000, 'five times as long as the lease');
+    assert.deepEqual([copies, s.platform.store.moves.get(1).term], [1, 1]);
+    s.platform.stop();
+  });
+
+  it('bug_pause_grows_with_the_rows_because_they_are_counted_behind_the_fence', async () => {
+    const s = await start();
+    const rows = Array.from({ length: 2000 }, (_, i) => ({ tenant: 'acme', id: `berlin-${i + 1}`, branch: 'berlin', customer: 'old', cents: 1, state: 'open', at: 0 }));
+    s.platform.servers.get('s1').db.transaction({ unit: 'acme', tenant: 'acme', epoch: 1 }, (x) => rows.forEach((r) => x.put(r)));
+    let read = 0;
+    s.platform.mover.after = (step) => {
+      if (step !== 'fence') return;
+      for (const id of ['s1', 's3']) {
+        const table = s.platform.servers.get(id).db.invoices.get('acme');
+        table.values = () => (read += table.size) && Map.prototype.values.call(table);
+      }
+    };
+    assert.equal((await s.go(() => s.platform.carryOut(s.move()))).outcome, 'done');
+    assert.equal(read, 0, 'nobody goes through the rows while the customer waits');
+  });
+
+  it('bug_held_requests_open_the_breaker_for_the_neighbours', async () => {
+    const s = await start({ gateway: { plans: { starter: { shared: { rate: 1e6, burst: 1e6 }, own: { rate: 1e6, burst: 1e6 } } } } });
+    s.platform.servers.get('s1').db.fence({ unit: 'acme', tenant: 'acme', token: [1, 1, 1] }); // and then the mover dies
+    const [bolt, acme] = await s.go(async () => {
+      const held = Array.from({ length: 40 }, async (_, i) => {
+        await s.timers.sleep(i); // so that some of them have a millisecond left for the last try
+        return s.ask('acme', 'GET', '/totals');
+      });
+      const seen = [];
+      for (let i = 0; i < 250; i++) {
+        seen.push((await s.ask('bolt', 'GET', '/totals')).status);
+        await s.timers.sleep(10);
+      }
+      return [seen, (await Promise.all(held)).map((a) => a.status)];
+    });
+    assert.deepEqual([...new Set(bolt)], [200], 'the server is up and answers');
+    assert.deepEqual([...new Set(acme)], [504]);
+  });
 });
 
 describe('split customers', () => {
@@ -145,6 +225,26 @@ describe('split customers', () => {
 });
 
 describe('planning', () => {
+  it('bug_one_bad_minute_seen_twice_moves_a_customer', async () => {
+    const open = { rate: 1e6, burst: 1e6 };
+    const s = await start({ server: { workMs: { create: 1000 } }, gateway: { plans: { starter: { shared: open, own: open } }, timeoutMs: 1e6 } });
+    const [MINUTE, DAY] = [60_000, 24 * 3_600_000];
+    const send = (from, minutes, perSecond) => {
+      for (let i = 0; i < minutes * 60 * perSecond; i++) s.timers.after(from + (i * 1000) / perSecond - s.timers.now(), () => s.ask('acme', 'POST', '/invoices', { body: invoice(`c${from} ${i}`) }));
+    };
+    const home = () => s.platform.store.map.servers[s.platform.store.map.units.acme.server].kind;
+    s.platform.run({ refreshMs: DAY, sweepMs: DAY }); // the rounds are as far apart as in the service
+    const after = DAY + 90 * MINUTE; // on the first day nothing is booked smaller again
+    send(after, 1, 6); // six of eight cores, for one minute
+    await s.timers.run(after + 15 * MINUTE);
+    assert.equal(home(), 'shared');
+    assert.equal(s.platform.planner.seen.size, 0);
+    send(after + 15 * MINUTE, 10, 5); // and this is no accident
+    await s.timers.run(after + 30 * MINUTE);
+    assert.equal(home(), 'own');
+    s.platform.stop();
+  });
+
   it('bug_limited_customer_looks_small_and_is_never_moved', () => {
     const meter = new UsageMeter();
     for (let i = 0; i < 100; i++) (i < 30 ? meter.request('acme', { cpuMs: 1500 }, 1) : meter.refused('acme', 1));
@@ -198,6 +298,8 @@ describe('queue and router', () => {
   it('bug_customer_called_constructor_finds_something_in_the_map', async () => {
     const s = await start();
     for (const name of ['constructor', 'toString', '__proto__']) assert.equal((await s.go(() => s.ask(name, 'GET', '/totals'))).status, 404, name);
+    s.platform.signUp('constructor', { server: 's1', copy: 's2' }); // and a company may be called that
+    assert.equal((await s.go(() => s.ask('constructor', 'GET', '/totals'))).status, 200);
   });
 });
 

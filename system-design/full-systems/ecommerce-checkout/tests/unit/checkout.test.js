@@ -58,6 +58,11 @@ describe('checkout saga', () => {
     const env = mk();
     assert.equal(env.t((cb) => env.shop.checkout.start({ userId: 'u', idempotencyKey: 'key-empty1', address: NY }, cb)).error, 'EMPTY_CART');
     assert.equal(env.t((cb) => env.shop.checkout.start({ userId: 'u', idempotencyKey: 'key-bad001', address: { region: 'ZZ', zip: '1' } }, cb)).error, 'BAD_REQUEST');
+    // Names that every JavaScript object has, and the wrong types: a 400, not an exception.
+    for (const extra of [
+      { address: { region: 'constructor', zip: '10001' } }, { address: { region: '__proto__', zip: '10001' } }, { address: { region: ['NY'], zip: '10001' } },
+      { shippingOption: 'toString' }, { shippingOption: '' }, { promoCodes: '' }, { promoCodes: 0 }, { promoCodes: 'SAVE10' }, { acceptedTotalCents: '100' },
+    ]) assert.equal(env.t((cb) => env.shop.checkout.start({ userId: 'u', idempotencyKey: 'key-bad002', address: NY, ...extra }, cb)).error, 'BAD_REQUEST', JSON.stringify(extra));
     assert.equal(env.t((cb) => env.shop.checkout.pay({ checkoutId: 'u.nope', userId: 'u' }, cb)).error, 'NOT_FOUND');
     const st = started(env);
     assert.equal(env.t((cb) => env.shop.checkout.pay({ checkoutId: st.checkoutId, userId: 'mallory' }, cb)).error, 'NOT_FOUND');
@@ -75,6 +80,28 @@ describe('checkout saga', () => {
     assert.equal(env.shop.promoLedger.uses('WELCOME5', 'u'), 0);
     assert.equal(env.shop.payments.openHolds().count, 0);
     assert.ok(env.shop.checkout.compensations.release_stock >= 1);
+  });
+
+  it('undoes the steps in reverse order when the stock is gone after the card was authorized', () => {
+    let calls = 0; // the first authorization outlasts the hold
+    const env = mk({ reservationTtlMs: 1000, stock: [['sku-lamp', 'w-east', 1, 1]] }, { payMs: () => (calls++ === 0 ? 1500 : 100) });
+    const a = started(env, 'a', 'key-late01', [['sku-lamp', 1]], { promoCodes: ['WELCOME5'] });
+    const undone = [];
+    for (const [service, name] of [[env.shop.payments, 'void'], [env.shop.promoLedger, 'release'], [env.shop.inventory, 'release']]) {
+      const real = service[name].bind(service);
+      service[name] = (...args) => (undone.push(`${service.constructor.name}.${name}`), real(...args));
+    }
+    let first;
+    env.later(900);
+    env.shop.checkout.pay({ checkoutId: a.checkoutId, userId: 'a' }, (err) => { first = err.code; });
+    env.later(200);
+    env.shop.inventory.sweep();
+    const b = started(env, 'b', 'key-late02', [['sku-lamp', 1]]);
+    assert.equal(env.t((cb) => env.shop.checkout.pay({ checkoutId: b.checkoutId, userId: 'b' }, cb)).state, 'confirmed');
+    env.later(5000);
+    assert.equal(first, 'OUT_OF_STOCK');
+    assert.deepEqual(undone, ['PaymentGateway.void', 'PromoLedger.release', 'Inventory.release']);
+    assert.deepEqual([env.shop.inventory.totals('sku-lamp').sold, env.shop.payments.openHolds().count], [1, 1]);
   });
 
   it('a reservation past its TTL cannot be paid (410) and its stock is back', () => {

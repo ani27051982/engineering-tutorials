@@ -7,7 +7,10 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import net from 'node:net';
 import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { startServer } from '../../src/index.js';
 
 const ADMIN = 'test-admin-token';
@@ -84,6 +87,55 @@ describe('HTTP API', () => {
     assert.equal((await req('POST', '/admin/faults', { admin: ADMIN, body: { error: 2 } })).status, 400);
   });
 
+  it('no single request stops the server: a target that is not a URL, inherited names, wrong types, a large body', async () => {
+    const raw = (target) => new Promise((resolve, reject) => {
+      const socket = net.connect(new URL(app.url).port, '127.0.0.1', () => socket.write(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`));
+      let text = '';
+      socket.on('data', (d) => (text += d));
+      socket.on('end', () => resolve(text));
+      socket.on('error', reject);
+    });
+    for (const target of ['//', '//[']) assert.match(await raw(target), /^HTTP\/1.1 400 [^]*"error":"BAD_REQUEST"/, target);
+    const user = fresh();
+    await req('POST', '/cart/items', { user, body: { sku: 'sku-mug' } });
+    const hostile = [
+      { address: { region: 'constructor', zip: '10001' } }, { address: ADDRESS, shippingOption: 'constructor' }, { address: ADDRESS, shippingOption: '' },
+      { address: ADDRESS, promoCodes: '' }, { address: ADDRESS, promoCodes: 0 },
+    ];
+    for (const body of hostile) assert.equal((await req('POST', '/checkout', { user, key: key(), body })).status, 400, JSON.stringify(body));
+    const big = await req('POST', '/cart/items', { user, body: { sku: 'x'.repeat(70_000) } });
+    assert.deepEqual([big.status, big.body.error], [413, 'TOO_LARGE']);
+    assert.equal((await req('GET', '/health')).status, 200);
+    assert.equal((await req('POST', '/checkout', { user, key: key(), body: { address: ADDRESS } })).status, 201);
+  });
+
+  it('a checkout call that throws gives its slot back', () => {
+    const before = app.shop.pool.inUse;
+    assert.throws(() => app.shop.withSlot(() => {
+      throw new Error('a bug');
+    }, () => {}), /a bug/);
+    assert.equal(app.shop.pool.inUse, before);
+  });
+
+  it('an empty ADMIN_TOKEN is an unset one: an empty X-Admin-Token does not open the admin routes', async () => {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('../../src/index.js', import.meta.url))], { env: { ...process.env, PORT: '0', ADMIN_TOKEN: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      const url = await new Promise((resolve, reject) => {
+        let out = '';
+        child.stdout.on('data', (d) => {
+          out += d;
+          const m = /"url":"([^"]+)"/.exec(out);
+          if (m) resolve(m[1]);
+        });
+        child.on('exit', (code) => reject(new Error(`exited with ${code}`)));
+      });
+      assert.equal((await fetch(`${url}/admin/audit`, { headers: { 'x-admin-token': '' } })).status, 403);
+      assert.equal((await fetch(`${url}/admin/audit`, { headers: { 'x-admin-token': 'dev-admin-token' } })).status, 200);
+    } finally {
+      child.kill();
+    }
+  });
+
   it('an empty cart cannot check out (409) and a bad address is a 400', async () => {
     const user = fresh();
     assert.deepEqual([(await req('POST', '/checkout', { user, key: key(), body: { address: ADDRESS } })).body.error], ['EMPTY_CART']);
@@ -132,6 +184,7 @@ describe('HTTP API', () => {
     assert.equal(again.body.orderId, orderId);
     const order = await req('GET', `/orders/${orderId}`, { user });
     assert.equal(order.status, 200);
+    assert.ok(Math.abs(Date.parse(order.body.createdAt) - Date.now()) < 60_000, `createdAt is a wall-clock time: ${order.body.createdAt}`);
     assert.equal((await req('GET', `/orders/${orderId}`, { user: 'someone-else' })).status, 404);
 
     const u2 = fresh();
@@ -175,6 +228,19 @@ describe('HTTP API', () => {
     } finally {
       await req('POST', '/admin/faults', { admin: ADMIN, body: { provider: 'A' } });
     }
+    // Both down: this checkout is over (its holds are back), so no Retry-After; a new key starts a new one.
+    for (const provider of ['A', 'B']) await req('POST', '/admin/faults', { admin: ADMIN, body: { provider, error: 1 } });
+    try {
+      const user = fresh();
+      await req('POST', '/cart/items', { user, body: { sku: 'sku-cap' } });
+      const st = await req('POST', '/checkout', { user, key: key(), body: { address: ADDRESS } });
+      for (const replay of [undefined, true]) {
+        const r = await req('POST', `/checkout/${st.body.checkoutId}/pay`, { user, body: {} });
+        assert.deepEqual([r.status, r.body.error, r.body.replay, r.headers.get('retry-after')], [503, 'PAYMENT_UNAVAILABLE', replay, null]);
+      }
+    } finally {
+      for (const provider of ['A', 'B']) await req('POST', '/admin/faults', { admin: ADMIN, body: { provider } });
+    }
     const off = await req('POST', '/admin/degrade', { admin: ADMIN, body: { level: 1 } });
     assert.equal(off.body.level, 1);
     const recs = await req('GET', '/recommendations');
@@ -191,6 +257,8 @@ describe('HTTP API', () => {
     const ryw = await req('GET', '/orders', { user, headers: { 'x-last-order-id': orderId } });
     assert.ok(ryw.body.orders.includes(orderId));
     assert.equal(ryw.body.source, 'index+primary');
+    assert.equal(ryw.body.missing, false);
+    assert.equal((await req('GET', '/orders', { user, headers: { 'x-last-order-id': 'o-nobody-1' } })).body.missing, true, 'no such order of this user');
     await new Promise((r) => setTimeout(r, 700));
     assert.ok((await req('GET', '/orders', { user })).body.orders.includes(orderId), 'and the index catches up');
   });
@@ -227,5 +295,30 @@ describe('HTTP API', () => {
     assert.equal(payLine.orderId, orderId);
     assert.ok(payLine.requestId && payLine.status === 200 && typeof payLine.ms === 'number');
     assert.ok(logs.every((l) => l.requestId || l.msg !== 'request'));
+    // The same ids go on after the answer: the order, the fallbacks of the test above, and every capture.
+    const created = logs.find((l) => l.msg === 'order created' && l.orderId === orderId);
+    assert.deepEqual([created.requestId, created.checkoutId], [payLine.requestId, checkoutId]);
+    const fallback = logs.find((l) => l.msg === 'payment fallback');
+    assert.ok(fallback.requestId && fallback.checkoutId && fallback.orderId);
+    await req('POST', '/admin/ship', { admin: ADMIN });
+    let captured;
+    for (let i = 0; i < 200 && !captured; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+      captured = logs.find((l) => l.msg === 'payment captured' && l.orderId === orderId);
+    }
+    assert.equal(captured.requestId, payLine.requestId, 'from the click to the capture');
   });
+});
+
+it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const own = await startServer({ port: 0 });
+  try {
+    for (const url of [`${own.url}/health`]) {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+    }
+  } finally {
+    await own.close();
+  }
 });

@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { partitionFor } from '../../src/broker.js';
 import { mulberry32, SimClock } from '../../src/clock.js';
 import { RedriveJob } from '../../src/redrive.js';
 import { runConsumers, VisibilityQueue } from '../../src/visibility.js';
@@ -207,5 +208,74 @@ describe('bug regressions', () => {
     assert.equal(e.error.class, 'DownstreamUnavailableError', 'with the latest error and the whole attempt history');
     assert.deepEqual(e.attempts.map((x) => x.where), ['orders', 'redrive']);
     assert.equal(w.p.dlq.depth, 1);
+  });
+
+  it('bug_paced_replay_that_fails_again_is_lost_as_replaying', () => {
+    // At a finite rate the replays fail while the redrive worker still waits
+    // for tokens; its commit must not mark those reopened entries `replaying`.
+    const w = world({ partitions: 1 });
+    w.p.setBug(1);
+    for (let i = 0; i < 30; i++) placeOrder(w, `ord-b${i}`);
+    w.run(5 * S);
+    assert.equal(w.p.dlq.depth, 30);
+    const early = new RedriveJob({ pipeline: w.p, ratePerSec: 50 }).start(); // before the rollback: every replay fails
+    w.run(60 * S);
+    assert.equal(early.summary().outcomes.failedAgain, 30);
+    assert.equal(w.p.dlq.depth, 30, 'every failed replay is an open entry again');
+    w.p.setBug(null);
+    const late = new RedriveJob({ pipeline: w.p, ratePerSec: 50 }).start();
+    w.run(60 * S);
+    assert.equal(late.summary().replayed, 30);
+    assert.equal(w.p.heldKeys, 0);
+    assert.equal(w.p.downstream.stats.effects, 90);
+  });
+
+  it('bug_two_running_jobs_replay_the_same_entry', () => {
+    const w = world({ partitions: 8 });
+    for (let i = 0; i < 200; i++) placeOrder(w, `ord-p${i}`, { poison: true, gapMs: 1 });
+    w.run(5 * S);
+    const jobs = [1, 2].map(() => new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', ratePerSec: 50 }).start());
+    w.run(60 * S);
+    const [a, b] = jobs.map((j) => j.summary());
+    assert.equal(a.state, 'done');
+    assert.equal(b.state, 'done');
+    assert.equal(a.replayed + b.replayed, 200, 'side by side, each entry goes to one of the two jobs');
+    assert.equal(w.p.downstream.stats.duplicates, 0);
+    assert.equal(w.p.dlq.depth, 0);
+    assert.equal(w.p.dlq.claims.size, 0, 'no claim outlives its replay');
+  });
+
+  it('bug_redrive_spends_the_probe_budget_of_a_half_open_breaker', () => {
+    for (const dryRun of [true, false]) {
+      const w = world({ partitions: 8, downstreamBreaker: {} });
+      for (let i = 0; i < 100; i++) placeOrder(w, `ord-p${i}`, { poison: true, gapMs: 1 });
+      w.run(S);
+      w.p.downstream.setDown(true);
+      for (let i = 0; i < 100; i++) placeOrder(w, `ord-g${i}`, { gapMs: 1 });
+      w.run(S);
+      assert.equal(w.p.dsBreaker.state, 'open');
+      const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', ratePerSec: 50, dryRun }).start();
+      w.p.downstream.setDown(false);
+      for (let i = 0; i < 100; i++) placeOrder(w, `ord-h${i}`, { at: 60 * S + i * 100 });
+      w.run(1_000 * S);
+      assert.equal(w.p.dsBreaker.state, 'closed', `the outage is over, so the breaker closes (dry run: ${dryRun})`);
+      assert.equal(w.p.totalLag(), 0);
+      assert.equal(job.summary().state, 'done');
+    }
+  });
+
+  it('bug_refunded_probe_token_wakes_nobody', () => {
+    // One partition has a single record, and it times out: its probe token
+    // comes back when no other record of that partition can use it. The
+    // workers of the other partition, stopped at a budget of 0, must hear of it.
+    const ids = (p, n) => Array.from({ length: 2_000 }, (_, i) => `ord-x${i}`).filter((id) => partitionFor(id, 2) === p).slice(0, n);
+    const [slow] = ids(0, 1);
+    const w = world({ partitions: 2, storm: { pause: true, cooldownMs: 10 * S }, downstreamOptions: { slowMs: 3 * S, slowWhen: (req) => req.orderId === slow } });
+    for (let i = 0; i < 60; i++) w.p.storm.record(true);
+    assert.equal(w.p.storm.state, 'open');
+    for (const id of [slow, ...ids(1, 200)]) w.p.publish({ orderId: id, type: 'OrderCreated', seq: 1, warehouse: 'w-0', items: [{ sku: 'a', quantity: 1 }] });
+    w.run(13 * S);
+    assert.equal(w.p.storm.state, 'closed', 'closed about 1 s (the timeout) after it went half open, not a retry tier later');
+    assert.equal(w.p.stats.done, 200);
   });
 });

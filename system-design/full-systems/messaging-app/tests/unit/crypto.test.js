@@ -75,6 +75,20 @@ describe('identity: device lists, pre-keys, safety numbers', () => {
     assert.equal(pk.oneTime.size, 2);
   });
 
+  it('the private halves of fetched but never used pre-keys are kept, up to 1,000', () => {
+    const pk = new PreKeys(phone, r, 5);
+    for (let i = 0; i < 60; i++) pk.make(20);
+    assert.equal(pk.oneTime.size, 1_000);
+    assert.equal(pk.oneTime.has(pk.nextId - 1), true, 'the oldest go first');
+  });
+
+  it('a list with a device twice, another user\'s device or a broken version is malformed, even when it is signed', () => {
+    const d = (deviceId) => ({ deviceId, ...phone.public });
+    for (const devices of [[d('alice.00000001'), d('alice.00000001')], [d('bob.00000001')], [{}]]) assert.equal(checkDeviceList(account.signList(devices)).reason, 'malformed');
+    assert.equal(checkDeviceList({ ...account.signList([d('alice.00000001')]), version: 'x' }).reason, 'malformed');
+    for (const list of [null, { devices: [null], sig: 'a', version: 1 }, { devices: 5 }]) assert.equal(checkDeviceList(list).ok, false);
+  });
+
   it('safety numbers: 60 digits, the same from both sides, different after a new account key', () => {
     const a = { userId: 'alice', accountKey: account.signList([]).accountKey };
     const b = { userId: 'bob', accountKey: new Account('bob', r).signList([]).accountKey };

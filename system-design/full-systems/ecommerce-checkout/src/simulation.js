@@ -11,9 +11,10 @@
  * each adding one piece to the one before.
  *
  * Flash sale: 10,000 units of one item, 190,000 people and 2,000 bots
- * running 5 accounts each. Designs: one counter with check-then-decrement,
- * one counter with atomic holds, 16 buckets, 16 buckets behind a waiting
- * room, and the same without a reservation TTL.
+ * running 5 accounts each. Designs: one counter with atomic holds, 16
+ * buckets, 16 buckets behind a waiting room, and the same without a
+ * reservation TTL (the naive check-then-decrement counter runs at a tenth
+ * of the size, see FLASH_NAIVE).
  * @module simulation
  *
  * Author: Animesh Kumar Dubey
@@ -58,8 +59,8 @@ export const DAY_CONFIGS = [
   { config: 'naive (no keys, check-then-decrement, blind retry)', options: NAIVE },
   { config: 'saga + outbox + keys, holds without TTL, processor A only', options: { ...SAGA, reservationTtlMs: Infinity } },
   { config: '+ reservation TTL', options: { ...SAGA } },
-  { config: '+ processor B fallback (status query, fence, breaker)', options: { ...SAGA, fallback: true } },
-  { config: '+ graceful degradation (recommendations off)', options: { ...SAGA, fallback: true, degrade: true } },
+  { config: '+ graceful degradation (recommendations off)', options: { ...SAGA, degrade: true } },
+  { config: '+ processor B fallback (status query, fence, breaker)', options: { ...SAGA, degrade: true, fallback: true } },
 ];
 
 const SKU_WEIGHTS = [['sku-tee', 22], ['sku-socks', 18], ['sku-mug', 15], ['sku-cap', 13], ['sku-bottle', 13], ['sku-hoodie', 12], ['sku-lamp', 4], ['sku-sneaker', 3]];
@@ -116,7 +117,7 @@ function stepTable(shop) {
 function doubles(shop) {
   const perUser = new Map();
   for (const [k, rec] of shop.stores.orders.entries()) {
-    if (!k.startsWith('order:')) continue;
+    if (!k.startsWith('order:') || rec.value.fenced) continue;
     perUser.set(rec.value.userId, (perUser.get(rec.value.userId) ?? 0) + 1);
   }
   let doubleOrders = 0;

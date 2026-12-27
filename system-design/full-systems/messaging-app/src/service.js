@@ -4,7 +4,7 @@
  *
  *   directory      users, signed device lists, pre-key bundles, tokens
  *   conversations  1:1 ("dm:alice:bob") and groups ("g:<id>"), members,
- *                  next sequence number, disappearing timer
+ *                  next sequence number
  *   send           check membership, check the sender encrypted for EXACTLY
  *                  the current devices (409 with missing / extra otherwise),
  *                  dedupe by (sender device, client message id), assign the
@@ -17,8 +17,8 @@
  *                  reader), routed to the sender's devices, unsequenced
  *   expire         TTL on inbox entries, media blobs, dedupe records
  *
- * Tables (see README): conversations(conversation_id PK, kind, next_seq,
- * timer_sec), group_members(group_id, user_id) PK + index by user_id,
+ * Tables (see README): conversations(conversation_id PK, kind, next_seq),
+ * group_members(group_id, user_id) PK + index by user_id,
  * inbox(user_id, device_id, entry_id) partitioned by user_id,
  * message_bodies(body_id PK, refs), send_dedupe(sender_device_id,
  * client_msg_id) PK with a 7 day TTL, device_cursor(device_id,
@@ -67,7 +67,7 @@ export class MessengerServer {
     this.directory = new Directory({ rand, clock });
     this.inbox = new InboxStore({ shards: inboxShards, ttlMs: inboxTtlMs });
     this.gateways = new GatewayCluster({ count: gateways, clock, acceptPerSec, rejectCost, leaseMs, pick: gatewayPick });
-    this.push = new PushService({ onWake });
+    this.push = new PushService({ onWake, clock });
     this.media = new MediaStore({ rand, clock });
     this.presence = new PresenceService({ clock, isOnline: (u) => this.isOnline(u), isContact: (o, x) => this.directory.isContact(o, x) });
     this.conversations = new Map();
@@ -84,6 +84,9 @@ export class MessengerServer {
       this.inbox.dropDevice(d.userId, d.deviceId);
       const r = this.gateways.registry.lookup(d.deviceId);
       if (r) this.gateways.disconnect(d.deviceId, r.gatewayId, r.epoch);
+      this.gateways.registry.forget(d.deviceId);
+      this.push.connected(d.deviceId);
+      for (const k of this.cursor.keys()) if (k.startsWith(`${d.deviceId}|`)) this.cursor.delete(k);
     };
   }
 
@@ -99,7 +102,7 @@ export class MessengerServer {
     if (!m || m[1] >= m[2]) throw fail(404, 'no such conversation (1:1 ids are dm:<a>:<b>, sorted)');
     this.directory.user(m[1]);
     this.directory.user(m[2]);
-    c = { id: conversationId, kind: 'dm', members: new Set([m[1], m[2]]), admins: new Set(), seq: 0, timerSec: 0 };
+    c = { id: conversationId, kind: 'dm', members: new Set([m[1], m[2]]), admins: new Set(), seq: 0 };
     this.conversations.set(conversationId, c);
     return c;
   }
@@ -125,7 +128,7 @@ export class MessengerServer {
     const all = new Set([by.userId, ...members]);
     if (all.size > MAX_GROUP_SIZE) throw fail(400, `at most ${MAX_GROUP_SIZE} members`);
     for (const u of all) this.directory.user(u);
-    const c = { id, kind: 'group', members: all, admins: new Set([by.userId]), seq: 0, timerSec: 0 };
+    const c = { id, kind: 'group', members: all, admins: new Set([by.userId]), seq: 0 };
     this.conversations.set(id, c);
     const sys = this.#system(c, by, { action: 'create', members: [...all].sort() });
     this.logger.info('group created', { groupId, members: all.size });
@@ -137,16 +140,16 @@ export class MessengerServer {
     const by = this.directory.device(byDeviceId);
     const c = this.conversation(`g:${groupId}`);
     if (!c.admins.has(by.userId)) throw fail(403, 'only an admin changes members');
+    if (!Array.isArray(add) || !Array.isArray(remove)) throw fail(400, 'add, remove: lists of user ids');
     for (const u of [...add, ...remove]) if (typeof u !== 'string' || !USER_ID.test(u)) throw fail(400, 'user ids only');
     for (const u of add) this.directory.user(u);
-    if (c.members.size + add.length > MAX_GROUP_SIZE) throw fail(400, `at most ${MAX_GROUP_SIZE} members`);
     const notify = new Set([...c.members, ...add]); // removed members get the notice, then nothing more
-    for (const u of add) c.members.add(u);
-    for (const u of remove) {
-      c.members.delete(u);
-      c.admins.delete(u);
-    }
-    const sys = this.#system(c, by, { action: 'members', add: [...add].sort(), remove: [...remove].sort() }, notify);
+    const members = new Set([...notify].filter((u) => !remove.includes(u)));
+    if (members.size > MAX_GROUP_SIZE) throw fail(400, `at most ${MAX_GROUP_SIZE} members`);
+    c.members = members;
+    for (const u of remove) c.admins.delete(u);
+    // The whole list goes along: a member who was just added knows nobody else in the group yet.
+    const sys = this.#system(c, by, { action: 'members', add: [...add].sort(), remove: [...remove].sort(), members: [...members].sort() }, notify);
     this.logger.info('group members changed', { groupId, added: add.length, removed: remove.length });
     return { conversationId: c.id, ...sys };
   }
@@ -177,7 +180,7 @@ export class MessengerServer {
     const prev = this.#advance(e.deviceId, e.conversationId, e.seq);
     const entry = this.inbox.append({ ...e, prev });
     this.stats.entriesWritten++;
-    this.#notify(e.deviceId);
+    entry.online = this.#notify(e.deviceId); // for the delivery latency metric
     return entry;
   }
 
@@ -189,6 +192,7 @@ export class MessengerServer {
     return entry;
   }
 
+  /** Tells the device that something waits; returns whether it was connected. */
   #notify(deviceId) {
     const conn = this.gateways.route(deviceId);
     if (conn) {
@@ -197,6 +201,7 @@ export class MessengerServer {
     } else if (this.push.wake(deviceId)) {
       this.stats.wakes++;
     }
+    return conn !== null;
   }
 
   // ---------------------------------------------------------------------------
@@ -225,7 +230,7 @@ export class MessengerServer {
     if (!Array.isArray(env.devices)) throw fail(400, 'devices: [{deviceId, body?}]');
     const shared = env.shared === undefined || env.shared === null ? null : unb64(env.shared);
     if (shared && shared.length > MAX_BODY_BYTES) throw fail(413, 'shared body too large');
-    if (!shared && env.devices.some((d) => !d.body)) throw fail(400, 'every device needs a body when there is no shared body');
+    if (!shared && env.devices.some((d) => !d?.body)) throw fail(400, 'every device needs a body when there is no shared body');
     const expected = this.recipientDevices(c, byDeviceId);
     const given = new Map();
     for (const d of env.devices) {
@@ -239,19 +244,20 @@ export class MessengerServer {
     if (missing.length || extra.length) {
       // The sender's view of someone's devices is stale (a new phone, an unlinked laptop, a reinstall).
       this.stats.rejected409++;
-      throw fail(409, 'device list changed', { missing, extra });
+      // For a group, or of its member list: the sender may not have fetched the notice about a change yet.
+      throw fail(409, 'device list changed', { missing, extra, ...(c.kind === 'group' ? { members: [...c.members].sort() } : {}) });
     }
     const ttlSec = env.ttlSec ?? 0;
     if (!Number.isInteger(ttlSec) || ttlSec < 0 || ttlSec > 90 * 86_400) throw fail(400, 'ttlSec: 0 to 90 days in seconds');
     const seq = ++c.seq;
     const serverTs = this.clock.now();
-    const sharedBody = shared ? this.inbox.putBody(shared) : null;
+    const sharedBody = shared && expected.length > 0 ? this.inbox.putBody(shared) : null;
     if (sharedBody) this.stats.sharedBodies++;
     for (const d of expected) {
       const owner = this.directory.devices.get(d).userId;
       this.#write({
         userId: owner, deviceId: d, type: 'message', conversationId: c.id, seq, from: by.userId, fromDevice: byDeviceId,
-        sharedBody, own: given.get(d), serverTs, ttlMs: ttlSec ? ttlSec * 1000 : undefined,
+        sharedBody, own: given.get(d), serverTs, ttlMs: ttlSec ? Math.min(ttlSec * 1000, this.inbox.ttlMs) : undefined,
       });
     }
     this.stats.uploadBytes += (shared?.length ?? 0) + [...given.values()].reduce((t, b) => t + (b?.length ?? 0), 0);
@@ -292,7 +298,7 @@ export class MessengerServer {
     const byTarget = new Map();
     for (const e of gone) {
       this.onAcked?.(e, now);
-      if (e.type !== 'message' || e.from === d.userId) continue;
+      if (e.type !== 'message' || e.keyOnly || e.from === d.userId) continue;
       const st = this.receiptState.get(`${e.conversationId}|${e.seq}`);
       if (!st || st.delivered.has(d.userId)) continue;
       st.delivered.add(d.userId);
@@ -380,25 +386,37 @@ export class MessengerServer {
   /**
    * Drops what is past its TTL. An expired inbox entry is re-linked out of
    * its device's chain (the next entry's prev skips it), so the device does
-   * not wait forever for a message that will never come.
+   * not wait forever for a message that will never come. Newest first: when
+   * several neighbours expire in one sweep, each one hands its place to the
+   * one before it, and the chain ends at the last entry that did not expire.
+   * (A device's own sends are links of its chain too, but they have no entry
+   * here; that case is healed on the device, see Device.poll.)
    */
   expire() {
     const now = this.clock.now();
-    for (const e of this.inbox.expire(now)) {
+    for (const e of this.inbox.expire(now).reverse()) {
       if (e.seq === null) continue;
+      if (e.sharedBody || e.keyOnly) this.#keyNotDelivered(e);
       const next = this.inbox.nextInChain(e.userId, e.deviceId, e.conversationId, e.seq);
-      if (next) {
-        next.prev = Math.min(next.prev, e.prev);
+      if (next?.prev === e.seq) {
+        next.prev = e.prev;
         next.expiredBefore = (next.expiredBefore ?? 0) + 1;
-      } else {
+        this.stats.expiredRelinked++;
+      } else if (!next) {
         const k = `${e.deviceId}|${e.conversationId}`;
         if (this.cursor.get(k) === e.seq) this.cursor.set(k, e.prev);
       }
-      this.stats.expiredRelinked++;
     }
     this.media.expire(now);
     for (const [k, v] of this.dedupe) if (now - v.at > DEDUPE_TTL_MS) this.dedupe.delete(k);
     for (const [k, v] of this.receiptState) if (now - v.at > this.inbox.ttlMs) this.receiptState.delete(k);
+  }
+
+  /** A sender key never reached its device within the TTL: tell the sender to send it again with the next message. */
+  #keyNotDelivered(e) {
+    const sender = this.directory.devices.get(e.fromDevice);
+    if (!e.own || !sender || sender.retired) return;
+    this.#direct({ userId: e.from, deviceId: e.fromDevice, type: 'receipt', from: e.userId, fromDevice: e.deviceId, meta: { conversationId: e.conversationId, seqs: [], status: 'key-not-delivered' } });
   }
 
   /** Every byte the server stores that came from a client (for the plaintext scan). */

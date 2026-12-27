@@ -288,7 +288,7 @@ export function simulate(config, workload = WORKLOAD) {
           }
         },
       });
-      d.out = new OutgoingQueue(key);
+      d.out = new OutgoingQueue(key, { session: 's1' });
       const gw = gwIds[fnv1a32(key) % gwIds.length];
       d.conn = { gw, session: registry.register(user, key, gw) };
       tracker.heartbeat(user, key);

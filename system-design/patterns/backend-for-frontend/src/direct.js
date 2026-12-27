@@ -35,7 +35,11 @@ export class DirectClient {
     this.config = DIRECT[kind];
   }
 
-  /** Runs one screen; returns what it rendered and what it cost. */
+  /**
+   * Runs one screen; returns what it rendered and what it cost. If it fails,
+   * the error carries `cost`: the calls that went out were paid for all the
+   * same, and the object keeps counting while the others are still running.
+   */
   async #screen(fn) {
     const cost = { roundTrips: 0, bytes: 0 };
     const call = async (service, op, args) => {
@@ -44,8 +48,11 @@ export class DirectClient {
       cost.bytes += r.bytes;
       return r.body;
     };
-    const body = await fn(call);
-    return { body, ...cost };
+    try {
+      return { body: await fn(call), ...cost };
+    } catch (err) {
+      throw Object.assign(err, { cost });
+    }
   }
 
   async #hydrate(call, ids, withRatings) {

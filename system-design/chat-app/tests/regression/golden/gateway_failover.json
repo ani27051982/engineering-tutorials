@@ -4,7 +4,7 @@
     "push during the outage: delivered 1, failed 2 (gB still in the registry)",
     "health check: 2 sessions on gB removed",
     "push after the health check: delivered 1, offline bob, cara",
-    "retry of ana.phone-4: duplicate=true, seq 2",
+    "retry of ana.phone-s1-4: duplicate=true, seq 2",
     "bob resumed on gC: 3 messages in 3 reads (dm:ana:bob, team)",
     "cara resumed on gC: 2 messages in 2 reads (team)",
     "bob replayed from 0 again: 5 messages, all dropped as duplicates"

@@ -34,7 +34,8 @@
  *   out of order         message keys of skipped messages are kept (up to
  *                        MAX_SKIP) so late arrivals still decrypt
  *
- * A failed decryption leaves the state unchanged (it works on a copy).
+ * A failed decryption leaves the state unchanged (it works on a copy), and
+ * a one-time pre-key is deleted only after the first message opened.
  * Teaching model, not audited crypto: no header encryption, no XEdDSA, no
  * memory erasure.
  * @module session
@@ -70,7 +71,10 @@ export function x3dhInitiate(ours, bundle, rand) {
 }
 
 /**
- * Bob's side of X3DH, from the first message's header.
+ * Bob's side of X3DH, from the first message's header. The one-time key is
+ * only looked up here: the caller deletes it (`takeOneTime(opkId)`) once the
+ * message really opened. Deleting it first would let anyone burn Bob's keys
+ * with garbage that names their ids.
  * @param {{dh: {priv: object, pub: Buffer}}} ours
  * @param {import('./identity.js').PreKeys} prekeys
  * @param {{ik: string, ek: string, spkId: number, opkId: number|null}} header
@@ -82,12 +86,12 @@ export function x3dhRespond(ours, prekeys, header) {
   const ekA = unb64(header.ek);
   const parts = [dh(spk.kp.priv, ikA), dh(ours.dh.priv, ekA), dh(spk.kp.priv, ekA)];
   if (header.opkId !== null) {
-    const opk = prekeys.takeOneTime(header.opkId);
+    const opk = prekeys.oneTime.get(header.opkId);
     if (!opk) throw new DecryptError('one-time pre-key already used or unknown (replayed first message?)');
     parts.push(dh(opk.priv, ekA));
   }
   const sk = hkdf(Buffer.concat([Buffer.alloc(32, 0xff), ...parts]), Buffer.alloc(32), 'X3DH-teaching', 32);
-  return { sk, ad: Buffer.concat([ikA, ours.dh.pub]), ratchetKey: spk.kp };
+  return { sk, ad: Buffer.concat([ikA, ours.dh.pub]), ratchetKey: spk.kp, opkId: header.opkId };
 }
 
 const kdfRoot = (rk, dhOut) => {
@@ -135,33 +139,43 @@ export class RatchetSession {
     return s;
   }
 
-  /** @returns {{header: {dh: string, pn: number, n: number}, c: string}} */
-  encrypt(plaintext) {
+  /**
+   * @param {Buffer} plaintext
+   * @param {string} [context] where the message belongs (the conversation id): authenticated, not sent,
+   *   so a server that shows the ciphertext in another conversation makes it unreadable
+   * @returns {{header: {dh: string, pn: number, n: number}, c: string}}
+   */
+  encrypt(plaintext, context = '') {
     let mk;
     [this.CKs, mk] = kdfChain(this.CKs);
     const header = { dh: b64(this.DHs.pub), pn: this.PN, n: this.Ns };
     this.Ns++;
     this.stats.sent++;
-    return { header, c: b64(seal(mk, plaintext, Buffer.concat([this.ad, headerBytes(header)]))) };
+    return { header, c: b64(seal(mk, plaintext, this.#ad(header, context))) };
   }
 
   /**
    * @param {{dh: string, pn: number, n: number}} header
    * @param {string} c base64
+   * @param {string} [context] what the sender gave to `encrypt`
    * @returns {Buffer} plaintext; throws DecryptError and keeps the state as it was
    */
-  decrypt(header, c) {
+  decrypt(header, c, context = '') {
     const snap = this.#snapshot();
     try {
-      return this.#decrypt(header, unb64(c));
+      return this.#decrypt(header, unb64(c), context);
     } catch (err) {
       Object.assign(this, snap);
       throw err instanceof DecryptError ? err : new DecryptError(err.message);
     }
   }
 
-  #decrypt(header, ct) {
-    const ad = Buffer.concat([this.ad, headerBytes(header)]);
+  #ad(header, context) {
+    return Buffer.concat([this.ad, headerBytes(header), Buffer.from(`|${context}`)]);
+  }
+
+  #decrypt(header, ct, context) {
+    const ad = this.#ad(header, context);
     const sk = `${header.dh}|${header.n}`;
     if (this.skipped.has(sk)) {
       const mk = this.skipped.get(sk);

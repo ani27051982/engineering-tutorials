@@ -4,7 +4,7 @@
  *   SELECT id, name, category, price, rating, stock > 0 AS inStock
  *   FROM products
  *   WHERE category = ? AND price BETWEEN ? AND ? AND stock > 0
- *   ORDER BY price | rating [DESC], id LIMIT ? OFFSET ?
+ *   ORDER BY price | rating [DESC], id [DESC] LIMIT ? OFFSET ?
  *
  *   SELECT COUNT(*) FROM products WHERE (the same filters)
  *

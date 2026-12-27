@@ -5,7 +5,12 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import http from 'node:http';
+import net from 'node:net';
 import { after, before, describe, it } from 'node:test';
+import { buildApp } from '../../src/index.js';
+import { Registry } from '../../src/metrics.js';
+import { MAX_STREAM_BUFFER_BYTES, createHandler, stopServer } from '../../src/service.js';
 import { openEvents, startServer } from './client.js';
 
 describe('chat over HTTP and Server-Sent Events', () => {
@@ -131,6 +136,8 @@ describe('chat over HTTP and Server-Sent Events', () => {
     assert.equal((await s.call('pat', 'POST', '/events')).status, 405);
     assert.equal((await s.call('pat', 'GET', '/nope')).status, 404);
     assert.equal((await s.call('pat', 'GET', '/conversations/%E0%A4%A')).status, 400);
+    assert.equal((await s.call('pat', 'GET', '/presence/zed')).status, 404, 'presence is for contacts');
+    assert.equal((await s.call('pat', 'GET', '/presence/pat')).status, 200, 'and for yourself');
     const health = await s.json(undefined, 'GET', '/health');
     assert.equal(health.body.status, 'ok');
   });
@@ -142,5 +149,112 @@ describe('chat over HTTP and Server-Sent Events', () => {
     assert.deepEqual((await s.json('rae', 'DELETE', `/conversations/${g.id}/members/tom`)).body.members, ['rae', 'sam']);
     assert.deepEqual((await s.json('sam', 'GET', '/conversations')).body.conversations.map((c) => c.id), [g.id]);
     assert.equal((await s.json('sam', 'GET', `/conversations/${g.id}`)).body.name, 'Trip');
+  });
+});
+
+/** Resolves when `condition` holds; the deadline only stops a broken test from hanging. */
+async function until(condition, what) {
+  const deadline = performance.now() + 10_000;
+  while (!condition()) {
+    if (performance.now() > deadline) throw new Error(`timed out: ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 2));
+  }
+}
+
+describe('connections that misbehave', () => {
+  let app;
+  let server;
+  let port;
+  let metrics;
+  let streams; // the server side of every GET /events, in order
+  const sockets = [];
+  before(async () => {
+    app = buildApp();
+    metrics = new Registry();
+    streams = [];
+    const handler = createHandler(app, { keepAliveMs: 5, metrics });
+    server = http.createServer((req, res) => {
+      if (req.url === '/events') streams.push(res);
+      return handler(req, res);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    port = server.address().port;
+  });
+  after(() => {
+    for (const s of sockets) s.destroy();
+    return stopServer(server, app);
+  });
+
+  /** A raw connection that sends `text`; `read: false` never reads, like a phone in a tunnel. */
+  const raw = (text, { read = true } = {}) => {
+    const socket = net.connect(port, '127.0.0.1');
+    socket.on('error', () => {});
+    sockets.push(socket);
+    const out = { socket, text: '' };
+    if (read) socket.on('data', (d) => { out.text += d; });
+    else socket.pause();
+    socket.write(text);
+    return out;
+  };
+  const events = (user) => `GET /events HTTP/1.1\r\nHost: x\r\nX-User-Id: ${user}\r\nX-Device-Id: phone\r\n\r\n`;
+  const healthy = async () => assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
+
+  /** Opens a stream that nobody reads and sends to it until `done(res)`. */
+  async function stalledStream(user, done) {
+    const { id } = app.openDirect('ana', user);
+    const n = streams.length;
+    raw(events(user), { read: false });
+    await until(() => app.hub.isConnected(user), 'the stream to open');
+    const res = streams[n];
+    let queued = 0;
+    for (let i = 0; i < 20_000 && !done(res); i += 10) {
+      for (let j = i; j < i + 10; j++) {
+        app.send('ana', id, { body: 'x'.repeat(4000), clientMsgId: `m${j}` });
+        queued = Math.max(queued, res.writableLength);
+      }
+      // Give the socket a turn: what is still queued after it does not fit into the connection.
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    return { res, queued };
+  }
+
+  it('survives a stalled stream that is replaced, and frees the old connection', async () => {
+    // The old response still holds unsent bytes when the phone reconnects. A
+    // keep-alive ping written to it after end() used to stop the whole server.
+    const { res } = await stalledStream('bob', (r) => r.writableLength > 200_000);
+    assert.ok(res.writableLength > 200_000, 'the stream is stalled');
+    const fresh = raw(events('bob'));
+    await until(() => (fresh.text.match(/: ping/g) ?? []).length >= 3, 'three pings on the new stream');
+    await until(() => res.closed, 'the old connection to close');
+    assert.equal(app.hub.size, 1, 'the new stream is the registered one');
+    await healthy();
+  });
+
+  it('drops a stream whose reader is too slow instead of queueing without limit', async () => {
+    const { res, queued } = await stalledStream('cara', () => !app.hub.isConnected('cara'));
+    assert.equal(app.hub.isConnected('cara'), false);
+    assert.equal(res.destroyed, true);
+    assert.ok(queued < MAX_STREAM_BUFFER_BYTES + 20_000, `queued ${queued} bytes`);
+    assert.ok(app.inbox.latest('cara') > 0, 'the messages are in the inbox, to resume from');
+    await healthy();
+  });
+
+  it('answers a target that is not a URL with 400', async () => {
+    const r = raw('GET // HTTP/1.1\r\nHost: x\r\nX-User-Id: ana\r\n\r\n');
+    await until(() => r.text.includes('}'), 'an answer');
+    assert.match(r.text, /^HTTP\/1\.1 400 /);
+    assert.match(r.text, /\{"error":"malformed path"\}$/);
+    await healthy();
+  });
+
+  it('counts an upload the client gave up as 499, not as a server error', async () => {
+    const aborted = metrics.counter('http_requests_total');
+    const r = raw('POST /conversations HTTP/1.1\r\nHost: x\r\nX-User-Id: ana\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{"type"');
+    let received = false;
+    server.once('request', () => { received = true; });
+    await until(() => received, 'the request to arrive');
+    r.socket.destroy();
+    await until(() => aborted.get({ route: 'conversations', status: '499' }) + aborted.get({ route: 'conversations', status: '500' }) === 1, 'the request to be counted');
+    assert.equal(aborted.get({ route: 'conversations', status: '499' }), 1);
   });
 });

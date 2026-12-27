@@ -14,7 +14,9 @@
  * costs a few extra upstream fills and spreads the load.
  *
  * A server that refuses connections is taken out of the ring (its keys
- * move to their next server) and the request is retried there once.
+ * move to their next server) and the request is retried there once. Nothing
+ * here puts it back: call `addServer` when it is healthy again (a real load
+ * balancer does that with health checks).
  * @module pop
  *
  * @author Animesh Kumar Dubey

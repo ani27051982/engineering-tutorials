@@ -74,10 +74,78 @@ describe('RedriveJob', () => {
 
   it('maxMessages replays a sample first', () => {
     const w = dlqWorld(10);
-    const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', filter: { kind: 'poison' }, ratePerSec: Infinity, maxMessages: 3 }).start();
+    const sample = { pipeline: w.p, fix: 'rename-qty-to-quantity', filter: { kind: 'poison' }, ratePerSec: Infinity, maxMessages: 3 };
+    const dry = new RedriveJob({ ...sample, dryRun: true }).start();
+    w.run(S);
+    assert.equal(dry.summary().wouldReplay, 3, 'the dry run promises what the real run does');
+    const job = new RedriveJob(sample).start();
     w.run(S);
     assert.equal(job.summary().replayed, 3);
     assert.equal(w.p.dlq.depth, 8);
+  });
+
+  it('maxMessages holds at a finite rate too, when every partition waits for a token', () => {
+    const w = dlqWorld(200);
+    const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', filter: { kind: 'poison' }, ratePerSec: 50, maxMessages: 10 }).start();
+    w.run(30 * S);
+    assert.equal(job.summary().state, 'done');
+    assert.equal(job.summary().replayed, 10);
+    assert.equal(w.p.dlq.depth, 191);
+  });
+
+  it('a dry run counts a producer duplicate and leaves it in the DLQ', () => {
+    const w = world({ parking: false });
+    const ev = { orderId: 'ord-twice', type: 'OrderCreated', seq: 1, warehouse: 'w-0', items: [{ sku: 'a', qty: 1 }] };
+    w.p.publish(ev, { messageId: 'msg-twice' });
+    w.p.publish(ev, { messageId: 'msg-twice' });
+    w.run(S);
+    const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', ratePerSec: Infinity, dryRun: true }).start();
+    w.run(S);
+    assert.equal(job.summary().wouldReplay, 1);
+    assert.equal(job.summary().deduped, 1);
+    assert.equal(w.p.dlq.depth, 2);
+  });
+
+  it('a worker that crashes between two commits: the others replay its uncommitted entries again, and each effect happens once', () => {
+    const w = dlqWorld(100);
+    w.p.downstream.setDown(true); // the replays wait in the 5 s tier, so their entries are still open after the crash
+    w.clock.after(3 * S, () => w.p.downstream.setDown(false));
+    const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', filter: { kind: 'poison' }, ratePerSec: 100, workers: 2, commitEvery: 50 }).start();
+    w.run(500);
+    const before = job.summary().replayed;
+    assert.ok(before > 0 && before < 100);
+    job.crashWorker(`${job.id}-w2`);
+    assert.equal(w.p.dlq.list({ status: 'replaying' }).total, 0, 'nothing was committed, so nothing is marked');
+    w.run(60 * S);
+    const s = job.summary();
+    assert.equal(s.state, 'done');
+    assert.equal(s.crashes, 1);
+    assert.equal(s.replayedAgain, before);
+    assert.equal(s.replayed, 100 + before);
+    assert.equal(s.outcomes.succeeded, 100);
+    assert.equal(w.p.downstream.stats.duplicates, before, 'the idempotency key absorbs the second copies');
+    assert.equal(w.p.dlq.depth, 1);
+  });
+
+  it('a replay that ends in a business rejection closes its entry', () => {
+    const w = world();
+    placeOrder(w, 'ord-r', { items: [{ sku: 'sku-oos', qty: 1 }] });
+    w.run(S);
+    const job = new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', ratePerSec: 50 }).start();
+    w.run(5 * S);
+    assert.equal(job.summary().outcomes.rejected, 1);
+    assert.equal(w.p.dlq.get('dlq-000001').status, 'replayed', 'it got its answer: there is nothing left to replay');
+    assert.equal(w.p.heldKeys, 0);
+  });
+
+  it('an entry whose replay is on its way cannot be discarded', () => {
+    const w = dlqWorld(2, { partitions: 1 });
+    new RedriveJob({ pipeline: w.p, fix: 'rename-qty-to-quantity', filter: { kind: 'poison' }, ratePerSec: 1 }).start(); // the 2nd waits for a token, so nothing is committed yet
+    assert.equal(w.p.dlq.get('dlq-000001').status, 'open');
+    assert.equal(w.p.discard('dlq-000001'), undefined, 'a discard would release its later events in front of it');
+    w.run(10 * S);
+    assert.equal(w.p.downstream.stats.outOfOrder, 0);
+    assert.equal(w.p.downstream.order('ord-p0').status, 'SHIPPED');
   });
 
   it('a stack hash filter selects one fingerprint', () => {
@@ -107,5 +175,6 @@ describe('RedriveJob', () => {
     assert.equal(e.redrives, 1);
     assert.equal(e.error.class, 'DownstreamUnavailableError');
     assert.equal(e.attempts.at(-1).where, 'redrive');
+    assert.deepEqual(e.payload.items, [{ sku: 'sku-1', qty: 2 }], 'the original payload is kept: the fix is applied again next time');
   });
 });

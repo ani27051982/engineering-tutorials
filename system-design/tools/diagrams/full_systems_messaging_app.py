@@ -1,7 +1,7 @@
 """Diagrams of system-design/full-systems/messaging-app (Python 3.12).
 
 architecture: phones and a linked laptop, the load balancer, the gateways with the connection
-              registry, the stateless services (directory and pre-keys, send and sequencer, groups,
+              registry, the services (directory and pre-keys, send and sequencer, groups,
               receipts, presence), the per-device inboxes sharded by user id, push and the encrypted
               media store, with the numbered path of one message from encryption to the ack.
 algorithms:   (1) X3DH and the double ratchet: forward secrecy and break-in recovery, safety
@@ -94,7 +94,7 @@ def architecture() -> Canvas:
                                                              "a lease drops a dead", "gateway's devices"],
               "amber", title_size=19, line_size=16)
 
-    zone(c, 735, 165, 1340, 856, "Services (stateless, port 18147)", "blue")
+    zone(c, 735, 165, 1340, 856, "Services (port 18147)", "blue")
     left = [("Directory + keys", ["signed device lists,", "pre-key bundles (pop one)"], "blue"),
             ("Fetch, acks, receipts", ["delivered on first ack,", "read when read"], "blue"),
             ("Send + sequencer", ["seq per conversation, 409,", "dedupe by client id (7 days)"], "green"),
@@ -227,7 +227,7 @@ def _groups_panel(c, x0, y0, x1, y1):
     gr = _g("groups")
     zone(c, x0, y0, x1, y1, "2. Group messages: pairwise fan-out against sender keys", "green", size=18)
     y = y0 + 50
-    c.text(x0 + 24, y, "bytes the sender uploads for one message (after the first), by group size", 15, bold=True,
+    c.text(x0 + 24, y, "ciphertext the sender uploads for one message (after the first), by group size", 15, bold=True,
            color=QUIET)
     sizes = sorted({f["size"] for f in gr["fanout"]})
     top = max(f["messages"][1]["uploadBytes"] for f in gr["fanout"])
@@ -248,7 +248,7 @@ def _groups_panel(c, x0, y0, x1, y1):
     rot = gr["rotation"]
     _lines(c, x0 + 24, y + 4, [
         "Sender keys: the first message to a member carries the sender's chain key, pairwise encrypted; after "
-        "that one encryption and one shared body serve every device.",
+        "that one encryption and one shared body serve every device (the request still names each device).",
         (f"Dave removed: every member rotates its sender key ({rot['keyIdBefore']} -> {rot['keyIdAfter']}). "
          f"With the new ciphertext Dave gets: {rot['removedMemberWithCiphertext']}; without rotation Dave reads "
          f"\"{rot['removedMemberWithoutRotation']}\".", PAL["red"][0], False),
@@ -377,8 +377,8 @@ def _sim_panel(c, x0, y0, x1, y1):
             c.text(x, ry, s, 16, bold=chosen and x == xs[0], color=col)
     h = d["results"][0]
     _lines(c, x0 + 24, y + 34 + 4 * 40 + 6, [
-        f"Every config: every copy delivered exactly once and in order ({h['duplicatesDropped']:,} duplicates from lost "
-        f"acks dropped by devices, {h['dedupedSends']} resends after lost responses deduped). \"Online\" is the time from "
+        f"Every config: every copy delivered exactly once and in order (in the healthy run {h['duplicatesDropped']:,} "
+        f"duplicates from lost acks dropped by devices, {h['dedupedSends']} resends after lost responses deduped). \"Online\" is the time from "
         f"send to the device for devices connected when the server accepted it; the all-device p99 "
         f"({_sec(h['p99Ms'])}) is phones that were switched off. Pairwise fan-out saturates the sender's uplink.",
     ], size=15, step=22, color=INK, width=x1 - x0 - 50)
@@ -439,7 +439,8 @@ def _capacity_panel(c, x0, y0, x1, y1):
                       f"{a['handshakesPerSecPerGateway']:,} handshakes/s per gateway"),
         ("inbox storage", f"{one['inboxEntriesB'] * 1000:,.0f} M entries waiting, {one['inboxStorageTB']:g} TB with "
                           f"x{a['replication']} replication"),
-        ("media", f"{one['mediaTBPerDay']:,} TB/day, {one['mediaStoredPB']:g} PB kept {a['mediaKeepDays']} days"),
+        ("media", f"{one['mediaTBPerDay']:,} TB/day, {one['mediaStoredPB']:g} PB kept {a['mediaKeepDays']} days with "
+                  f"x{a['replication']} replication"),
         ("shards", f"{one['sequencerShards']} sequencer, {one['inboxShards']} inbox (powers of two)"),
     ]
     y = y0 + 50
@@ -458,7 +459,7 @@ def _capacity_panel(c, x0, y0, x1, y1):
         f"A sequencer shard takes {a['sequencerSendsPerShard']:,} sends/s, an inbox shard "
         f"{a['inboxWritesPerShard']:,} writes/s; gateways sized x{a['gatewayHeadroom']} over the peak.",
         "The bottleneck is inbox writes and connections, not message bytes: one message becomes "
-        f"{a['copiesPerMessage']} encrypted copies and as many receipts.",
+        f"{a['copiesPerMessage']} encrypted copies and almost as many receipts.",
     ], size=15, step=22, color=INK, width=x1 - x0 - 50)
 
 

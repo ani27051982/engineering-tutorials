@@ -74,6 +74,19 @@ describe('fair queue', () => {
     assert.equal(t.finishAll(), 'a');
   });
 
+  it('a customer who sent one request a while ago has no line any more', () => {
+    const t = queue();
+    for (let i = 0; i < 1000; i++) {
+      t.offer(`t${i}`);
+      t.q.done(t.started.at(-1));
+    }
+    for (let i = 0; i < 3; i++) {
+      t.offer('regular');
+      t.q.done(t.started.at(-1));
+    }
+    assert.deepEqual([...t.q.lines.keys()], ['regular']);
+  });
+
   it('random traffic: every accepted job runs once, limits hold, idle workers only without work, customers are forgotten', () => {
     const random = new Random(3);
     for (const order of ['fair', 'fifo']) {

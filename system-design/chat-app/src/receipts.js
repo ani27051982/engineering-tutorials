@@ -84,7 +84,7 @@ export class ReceiptTracker {
   /**
    * The status of one message as its sender sees it.
    * @param {{conversationId: string, seq: number, sender: string}} message
-   * @param {string[]} members current members of the conversation
+   * @param {string[]} members the members it was sent to
    * @returns {{seq: number, status: string, recipients: {user: string, status: string}[]}}
    */
   status(message, members) {

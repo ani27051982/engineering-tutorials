@@ -86,7 +86,8 @@ export async function startStack({ port = 0, host = '127.0.0.1', downstreamUrls 
     res.end();
   };
   const server = http.createServer((req, res) => handler(req, res));
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);

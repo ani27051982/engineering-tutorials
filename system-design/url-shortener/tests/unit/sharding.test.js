@@ -108,6 +108,32 @@ describe('ShardedStore', () => {
     for (let i = 0; i < 10; i++) assert.equal((await store.get('viral01')).deleted, true);
   });
 
+  it('drops the copies of links that are no longer hot, even if nobody reads them again', async () => {
+    const clock = new ManualClock(0);
+    const store = new ShardedStore({ shards: 4, followers: 1, replication: 'sync', hot: { threshold: 5, windowMs: 1000, fanout: 2 }, clock });
+    const copies = () => [...store.sets.values()].reduce((n, s) => n + s.hotCopies.size, 0);
+    for (let k = 0; k < 20; k++) {
+      await store.insert({ code: `viral${k}`, url: 'https://e.com/v' });
+      for (let i = 0; i < 5; i++) await store.get(`viral${k}`);
+    }
+    assert.equal(copies(), 40);
+    clock.advance(10_000);
+    await store.get('viral0'); // any read in a later window cleans up
+    assert.equal(copies(), 0);
+    assert.equal(store.hot.detector.hotUntil.size, 0);
+  });
+
+  it('no failover: with its follower down a link cannot be read, although other nodes have it', async () => {
+    const store = new ShardedStore({ shards: 1, followers: 2, replication: 'sync' });
+    await store.insert({ code: 'abcd', url: 'https://e.com' });
+    await store.get('abcd');
+    const [follower] = store.nodeReads.keys();
+    store.hook = (node) => {
+      if (node === follower) throw new StoreUnavailableError(`${node} down`);
+    };
+    for (let i = 0; i < 3; i++) await assert.rejects(store.get('abcd'), StoreUnavailableError);
+  });
+
   it('a failing node surfaces as an error the service maps to 503', async () => {
     const store = new ShardedStore({ shards: 2, followers: 1, replication: 'sync' });
     await store.insert({ code: 'abcd', url: 'https://e.com' });

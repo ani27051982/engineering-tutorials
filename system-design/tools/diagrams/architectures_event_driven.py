@@ -63,7 +63,7 @@ def architecture() -> Canvas:
     # The write side.
     zone(c, 350, 170, 640, 886, "Order service", "amber")
     read = box(c, 365, 215, 625, 335, "Read API", ["what thin events make", "every consumer call back",
-                                                   "(GET /internal/orders)"], "amber", **small)
+                                                   "(here a method call)"], "amber", **small)
     osvc = box(c, 365, 365, 625, 640, "Order API (write side)",
                ["validates, stores the order", "(the write model),", "publishes OrderPlaced v2", "(outbox in production);",
                 "201, X-Order-Version: 1"], "amber", **small)
@@ -82,7 +82,7 @@ def architecture() -> Canvas:
             c.rect(b.x0 + 109 + k * 12, b.y1 - 13, b.x0 + 117 + k * 12, b.y1 - 7, 2, PAL["blue"][0])
         tops.append(b)
     orders, payments, _, dispatch = tops
-    dlq = box(c, 760, 688, 1070, 772, "<topic>.dlq", [f"after {p['retry']['maxAttempts']} attempts;",
+    dlq = box(c, 760, 688, 1070, 772, "<topic>.dlq", [f"{p['retry']['maxAttempts']} attempts; view, analytics too;",
                                                       "transient errors retry for ever"], "red", **small)
     reg = box(c, 760, 786, 1070, 870, "Schema registry", ["FULL_TRANSITIVE, checked on", "deploy and on publish"],
               "purple", **small)
@@ -106,12 +106,13 @@ def architecture() -> Canvas:
     # The projections and the people who run it.
     ana = box(c, 745, 967, 1085, 1197, "Analytics projection (1)",
               ["reads all 4 topics;", "sums per city and currency,", "dedupe by (order, event type),",
-               "commutative: any order works;", "replay rebuilds it from offset 0", "and must match the live copy"],
+               "commutative: any order works;", "replay rebuilds it from offset 0", "and replaces the live copy"],
               "green", **small)
     ops = box(c, 1165, 1007, 1420, 1157, "Support, on call",
               ["GET /flows/{correlationId}", "GET /metrics", "POST /admin/replay"], "gray", **small)
     trace = box(c, 1500, 967, 1780, 1197, "Tracing from logs",
-                ["every publish and handle", "logs correlationId,", "causationId, offset; GET /flows",
+                ["every publish and handle, also", "in order service, view and", "analytics: correlationId,",
+                 "causationId, offset. GET /flows",
                  "rebuilds the tree, names the", "missing step of a stuck flow", "and the dead letters"], "purple", **small)
     run = box(c, 20, 967, 640, 1197, f"Baseline results ({w['durationSec']} s at {w['ordersPerMin']:,}/min)",
               [f"order to delivered p50 {base['p50Ms']:g} ms, p99 {base['p99Ms']:g} ms",
@@ -153,7 +154,7 @@ def architecture() -> Canvas:
     c.arrow([(640, 828), (reg.x0, 828)], color=purple, dash=True)
     c.arrow([(1165, 828), (reg.x1, 828)], color=purple, dash=True)
     c.arrow([(1330, 886), (1330, 922), (1640, 922), (1640, trace.y0)], "log lines", color=purple, label_size=17)
-    c.arrow([(1330, 170), (1330, 142), (585, 142), (585, read.y0)], "thin events: call back for the order",
+    c.arrow([(1330, 170), (1330, 142), (585, 142), (585, read.y0)], "thin events: call back for the order (view and analytics too)",
             color=amber, dash=True, label_size=17)
     for b in rules:
         c.arrow([(b.x0, b.cy), (1500, b.cy)], dash=True)
@@ -199,8 +200,8 @@ def _tree_panel(c: Canvas) -> None:
     po = f["poison"]
     st = po["stuck"]
     y = _para(c, 40, y, f"A poison order: stuck after {st['after']}, waiting for {st['waitingFor']}; "
-                        f"{po['failures']} failed attempts, then dead-lettered by "
-                        f"{len(po['deadLettered'])} groups. The other orders kept moving.", 540, 13, step=19)
+                        f"{po['failures']} failed attempts, "
+                        f"dead-lettered by {len(po['deadLettered'])} groups. The other orders kept moving.", 540, 13, step=19)
     orch = f["orchestration"]
     cmds = [x.strip().split(" [")[0] for x in orch["tree"] if x.strip().split(" [")[0] in
             ("AuthorizePayment", "PrepareFood", "AssignCourier", "CancelOrder")]
@@ -316,7 +317,7 @@ def _partition_panel(c: Canvas) -> None:
     pk = o["perKey"]
     y += 8
     y = _para(c, 40, y, f"Per key: {pk['perKeyInversions']} inversions in {pk['events']:,} events, while "
-                        f"{pk['arrivedBeforeAnEarlierPublishedEvent']} events overtook other keys. "
+                        f"{pk['arrivedAfterALaterPublishedEvent']} events were overtaken by other keys. "
                         f"Growing 4 to 8 partitions with a backlog moved {rp['keysMoved']} of {rp['keys']} keys and "
                         f"put {rp['eventsOutOfOrder']} events out of order.", 540, 13, step=19)
     _bar(c, 40, y + 6, 3 * rp["naiveDelivered"], 22, "red", f"naive view: {rp['naiveDelivered']} delivered", 13)
@@ -344,7 +345,7 @@ def _arrival_panel(c: Canvas) -> None:
     idem = o["idempotency"]["analyticsValue"]
     y = _para(c, 640, y, f"{o['idempotency']['redelivered']} redelivered records: charges stay "
                          f"{o['idempotency']['charges']['after']}; deduplicated analytics EUR "
-                         f"{idem['afterDedupe']['EUR']:,}, naive {idem['afterNaive']['EUR']:,}.", 530, 13, step=19)
+                         f"{idem['afterDedupe']['EUR'] // 100:,}, naive {idem['afterNaive']['EUR'] // 100:,}.", 530, 13, step=19)
     y += 6
     c.text(640, y, "One poison event, 99 good ones, 10 s later:", 14, bold=True)
     y += 26
@@ -433,6 +434,7 @@ def _load_panel(c: Canvas) -> None:
 
 def _catchup_panel(c: Canvas) -> None:
     crash = next(r for r in _g("load_test")["results"] if "series" in r)
+    base = _results()["baseline"]
     zone(c, 20, 580, 890, 1030, "2. Analytics crashes at 60 s, back at 120 s", "amber")
     s = crash["series"]
     x0, y0, x1, y1 = 90, 640, 860, 930
@@ -449,7 +451,8 @@ def _catchup_panel(c: Canvas) -> None:
     peak = max(s, key=lambda p: p["lag"])
     c.text(x0 + (x1 - x0) * peak["t"] / tmax + 10, y0 + 4, f"lag {peak['lag']:,} events", 13, color=QUIET)
     _para(c, 40, 962, f"The group noticed after the session timeout; the restarted member caught up in "
-                      f"{crash['catchUpSec']} s and absorbed {crash['duplicatesAbsorbed']:,} duplicates. "
+                      f"{crash['catchUpSec']} s. All consumers together absorbed {crash['duplicatesAbsorbed']:,} "
+                      f"duplicates ({base['duplicatesAbsorbed']:,} without the crash). "
                       f"Orders never waited: p99 {crash['p99Ms']:g} ms.", 830, 13, step=19)
 
 

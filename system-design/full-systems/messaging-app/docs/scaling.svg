@@ -47,8 +47,8 @@
 <text x="1090" y="342" font-size="16" fill="#1f2937" xml:space="preserve">2,079</text>
 <text x="1280" y="342" font-size="16" fill="#1f2937" xml:space="preserve">43.4 s</text>
 <text x="1420" y="342" font-size="16" fill="#1f2937" xml:space="preserve">3,486, 37.8 s</text>
-<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Every config: every copy delivered exactly once and in order (2,101 duplicates from lost acks dropped by devices, 54 resends after lost responses deduped). "Online" is the time from send to the device for devices connected</text>
-<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">when the server accepted it; the all-device p99 (337.8 s) is phones that were switched off. Pairwise fan-out saturates the sender's uplink.</text>
+<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Every config: every copy delivered exactly once and in order (in the healthy run 2,101 duplicates from lost acks dropped by devices, 54 resends after lost responses deduped). "Online" is the time from send to the device for</text>
+<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">devices connected when the server accepted it; the all-device p99 (337.8 s) is phones that were switched off. Pairwise fan-out saturates the sender's uplink.</text>
 <rect x="20" y="455" width="875" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="482" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">2. gw-0 dies at 45 s: connected devices and inbox entries</text>
 <text x="44" y="509" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">connected devices</text>
@@ -97,7 +97,7 @@
 <text x="929" y="659" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">inbox storage</text>
 <text x="1095" y="659" font-size="15" fill="#1f2937" xml:space="preserve">180 M entries waiting, 0.2 TB with x3 replication</text>
 <text x="929" y="687" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">media</text>
-<text x="1095" y="687" font-size="15" fill="#1f2937" xml:space="preserve">12 TB/day, 1.1 PB kept 30 days</text>
+<text x="1095" y="687" font-size="15" fill="#1f2937" xml:space="preserve">12 TB/day, 1.1 PB kept 30 days with x3 replication</text>
 <text x="929" y="715" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">shards</text>
 <text x="1095" y="715" font-size="15" fill="#1f2937" xml:space="preserve">8 sequencer, 32 inbox (powers of two)</text>
 <text x="929" y="757" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Assumptions (change them in src/capacity.js)</text>
@@ -107,7 +107,7 @@
 <text x="929" y="853" font-size="15" fill="#1f2937" xml:space="preserve">10% of messages carry a 150 KB encrypted photo.</text>
 <text x="929" y="875" font-size="15" fill="#1f2937" xml:space="preserve">A sequencer shard takes 20,000 sends/s, an inbox shard 50,000 writes/s; gateways sized x1.3 over the peak.</text>
 <text x="929" y="897" font-size="15" fill="#1f2937" xml:space="preserve">The bottleneck is inbox writes and connections, not message bytes: one message becomes 6 encrypted</text>
-<text x="929" y="919" font-size="15" fill="#1f2937" xml:space="preserve">copies and as many receipts.</text>
+<text x="929" y="919" font-size="15" fill="#1f2937" xml:space="preserve">copies and almost as many receipts.</text>
 <rect x="20" y="1030" width="1760" height="280" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="1057" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. What changes at 10x and 100x</text>
 <text x="44" y="1092" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve"></text>

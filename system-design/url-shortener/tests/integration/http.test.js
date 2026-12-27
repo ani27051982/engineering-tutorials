@@ -6,6 +6,7 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { ManualClock } from '../../src/clock.js';
 import { buildApp } from '../../src/index.js';
@@ -95,6 +96,15 @@ describe('url shortener over HTTP', () => {
     assert.equal((await s.get('/%E0%A4%A')).status, 400);
   });
 
+  it('answers 400 to a target that is no URL, and goes on serving', async () => {
+    // fetch() would tidy the path up, so send it raw.
+    const status = await new Promise((resolve, reject) => {
+      http.get(`${s.base}`, { path: '//', agent: false }, (res) => resolve(res.resume().statusCode)).on('error', reject);
+    });
+    assert.equal(status, 400);
+    assert.equal((await s.get('/health')).status, 200);
+  });
+
   it('creates unique codes under concurrent requests', async () => {
     const responses = await Promise.all(Array.from({ length: 200 }, (_, i) => s.post({ url: `https://example.com/${i}` })));
     const codes = await Promise.all(responses.map(async (r) => (assert.equal(r.status, 201), (await r.json()).code)));
@@ -120,7 +130,10 @@ describe('several instances sharing one database', () => {
       const make = (base, i) =>
         fetch(`${base}/shorten`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: `https://e.com/${i}` }) });
       const all = await Promise.all(Array.from({ length: 50 }, (_, i) => make(i % 2 ? a.base : bBase, i)));
-      assert.ok(all.every((r) => r.status === 201), 'a collision would surface as a 409');
+      assert.ok(all.every((r) => r.status === 201));
+      const codes = await Promise.all(all.map(async (r) => (await r.clone().json()).code));
+      assert.equal(new Set(codes).size, 50);
+      assert.equal(a.app.m.hashRetries.total() + bApp.m.hashRetries.total(), 0, 'no code was ever taken');
       // A link made on one instance redirects from the other.
       const { code } = await all[0].json();
       assert.equal((await fetch(`${a.base}/${code}`, { redirect: 'manual' })).status, 302);

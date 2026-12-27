@@ -150,13 +150,24 @@ export class InboxStore {
     return m.size;
   }
 
-  /** Deletes entries past their TTL; returns them (oldest first per device). */
+  /**
+   * Deletes entries past their TTL; returns them (oldest first per device).
+   * A group entry with a body of its own carries the sender's key for this
+   * device, and every later message of that sender needs it: when only the
+   * disappearing timer ran out, the message goes and the key stays, for the
+   * normal TTL.
+   */
   expire(now) {
     const out = [];
     for (const shard of this.shardData.values()) {
       for (const [deviceId, m] of shard) {
         for (const e of m.values()) {
           if (e.expiresAt > now) continue;
+          if (e.sharedBody && e.own && e.serverTs + this.ttlMs > now) {
+            this.#unref(e.sharedBody);
+            Object.assign(e, { sharedBody: null, keyOnly: true, expiresAt: e.serverTs + this.ttlMs });
+            continue;
+          }
           m.delete(e.id);
           this.#drop(e);
           this.stats.expired++;

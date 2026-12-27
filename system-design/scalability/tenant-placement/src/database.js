@@ -46,6 +46,7 @@ class Unit {
   clear() {
     this.keys = new Map(); // idempotency key -> { request, branch, answer }
     this.numbers = new Map(); // branch -> last invoice number
+    this.sums = new Map(); // branch -> { rows, cents, keys, hash } of everything in it, kept up to date with every write
     this.snapshot = null; // the rows at one moment, and
     this.log = null; // whole rows as they are after each later change. Both only while a copy is being made
   }
@@ -171,22 +172,13 @@ export class Database {
     return {};
   }
 
-  /** Both sides: a fingerprint of the rows; with `cut`, of the rows that belong to one part of a split customer. */
+  /**
+   * Both sides: a fingerprint of the rows; with `cut`, of the rows that belong to one part of a split customer. It is
+   * asked for behind the fence, while the customer waits, so no row is read for it: the sums are there already.
+   */
   digest({ unit, cut = null, part = unit }) {
-    const mine = (branch) => cut === null || unitOf(cut, branch) === part;
-    const u = this.units.get(unit);
-    const d = { rows: 0, cents: 0, keys: 0, hash: 0 };
-    for (const row of this.invoices.get(unit).values()) {
-      if (!mine(row.branch)) continue;
-      d.rows++;
-      d.cents += row.cents;
-      d.hash = (d.hash + rowHash(row)) >>> 0;
-    }
-    for (const [key, v] of u.keys) {
-      if (!mine(v.branch)) continue;
-      d.keys++;
-      d.hash = (d.hash + rowHash({ key, ...v })) >>> 0;
-    }
+    const d = nothing();
+    for (const [branch, s] of this.units.get(unit).sums) if (cut === null || unitOf(cut, branch) === part) addTo(d, s);
     return d;
   }
 
@@ -223,15 +215,34 @@ export class Database {
   }
 }
 
+const nothing = () => ({ rows: 0, cents: 0, keys: 0, hash: 0 });
+
+/** Adds sums to others, or takes them out again. The hashes are added up, so their order does not matter. */
+function addTo(sums, s, times = 1) {
+  for (const field of ['rows', 'cents', 'keys']) sums[field] += s[field] * times;
+  sums.hash = (sums.hash + s.hash * times) >>> 0;
+}
+
+/** Counts a row or a key into the sums of its branch, or out of them. */
+function count(unit, change, times) {
+  const { branch, cents } = change.row ?? { branch: change.branch, cents: 0 };
+  if (!unit.sums.has(branch)) unit.sums.set(branch, nothing());
+  addTo(unit.sums.get(branch), change.row ? { rows: 1, cents, keys: 0, hash: rowHash(change.row) } : { rows: 0, cents, keys: 1, hash: rowHash(change) }, times);
+}
+
 /** Puts one change into the tables; the same change again leaves them as they are. */
 function apply(table, unit, change) {
   if (change.row) {
     const { row } = change;
+    if (table.has(row.id)) count(unit, { row: table.get(row.id) }, -1);
+    count(unit, change, 1);
     table.set(row.id, row);
     const n = Number(row.id.slice(row.id.lastIndexOf('-') + 1));
     unit.numbers.set(row.branch, Math.max(unit.numbers.get(row.branch) ?? 0, n));
   } else {
     const { key, ...value } = change;
+    if (unit.keys.has(key)) count(unit, { key, ...unit.keys.get(key) }, -1);
+    count(unit, change, 1);
     unit.keys.set(key, value);
   }
 }

@@ -1,7 +1,7 @@
 /**
  * The origin: the application servers behind the CDN, as an in-process
  * object (the simulation calls it on the virtual clock) that the HTTP
- * server in origin-http.js also serves. It decides how cacheable each
+ * server in http.js also serves. It decides how cacheable each
  * answer is, because only the origin knows:
  *
  *   path                    Cache-Control                                       Vary              Surrogate-Key
@@ -15,6 +15,7 @@
  *   /landing                public, max-age=0, s-maxage=60                      X-Variant         landing
  *   /private/:file          public, max-age=3600 (only with the CDN's secret)                     private
  *   /api/me                 private, no-store (per user)
+ *   /promo                  public, s-maxage=60 (builds a link from X-Forwarded-Host: the poisoning trap)   promo
  *   anything else           404 with public, max-age=30 (negative caching)
  *
  * Every object has a version (`bump` makes a new one: the newsroom edits

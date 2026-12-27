@@ -158,16 +158,17 @@ export async function coalescingScenario() {
 /** 4. Consistency: read-your-writes for reviews, bounded staleness for prices, idempotent writes. */
 export async function consistencyScenario() {
   const w = makeWorld();
-  // Two stateless web BFF instances behind a load balancer, each with its own cache.
+  // Three stateless web BFF instances behind a load balancer, each with its own cache.
   const a = new WebBff({ transport: w.transport, timers: w.timers });
   const b = new WebBff({ transport: w.transport, timers: w.timers });
+  const c = new WebBff({ transport: w.transport, timers: w.timers });
   const view = async (bff, minVersions) => {
     const r = await w.timers.settle(() => runScreen({ bff, method: 'product', query: { id: 'p0042', userId: 'ana' }, req: { minVersions } }));
     return { reviews: r.body.rating.count, newest: r.body.reviews.items[0].author };
   };
   const steps = [];
-  steps.push({ step: 'instance A and B render p0042 (both cache it)', a: await view(a), b: await view(b) });
-  await w.timers.run(100);
+  steps.push({ step: 'instances A, B and C render p0042 (each caches it)', a: await view(a), b: await view(b), c: await view(c) });
+  await w.timers.run(200);
   const post = await w.timers.settle(() => runScreen({ bff: a, method: 'addReview', query: { id: 'p0042', userId: 'zoe', stars: 5, text: 'Great on long walks.', idempotencyKey: 'k-1' } }));
   const token = post.body.consistencyToken;
   steps.push({ step: 'zoe posts a review through A', consistencyToken: token, duplicate: post.body.duplicate });
@@ -175,10 +176,13 @@ export async function consistencyScenario() {
   steps.push({ step: 'zoe reloads, lands on B, no token (anomaly: stale read)', b: await view(b) });
   const tokens = new Map([[`reviews:p0042`, Number(token.split(':')[2])]]);
   steps.push({ step: 'zoe reloads, lands on B, sends the token (read-your-writes)', b: await view(b, tokens) });
+  // The token read stored the fresh answer in B's shared cache: B is fresh for everyone now.
+  steps.push({ step: 'another user lands on B, no token (zoe refreshed B)', b: await view(b) });
+  steps.push({ step: 'another user lands on C, no token (stale until the TTL)', c: await view(c) });
   const retry = await w.timers.settle(() => runScreen({ bff: b, method: 'addReview', query: { id: 'p0042', userId: 'zoe', stars: 5, text: 'Great on long walks.', idempotencyKey: 'k-1' } }));
   steps.push({ step: 'the app retries the POST (same Idempotency-Key) through B', duplicate: retry.body.duplicate, sameReview: retry.body.review.id === post.body.review.id });
   await w.timers.run(5_200);
-  steps.push({ step: 'after the 5 s TTL, B without a token', b: await view(b) });
+  steps.push({ step: 'after the 5 s TTL, C without a token', c: await view(c) });
 
   // Prices: bounded staleness (TTL 1 s), never stale at checkout (pricing re-reads there).
   const w2 = makeWorld();

@@ -206,6 +206,8 @@ export class PartitionedMessageStore {
   }
 
   #addPartitionInternal(id) {
+    // Before anything changes: replacing a live partition would lose its messages.
+    if (this.#partitions.has(id)) throw new Error(`partition ${id} already exists`);
     this.#partitions.set(id, new Partition(id, this.replicaCount));
     this.ring.add(id);
   }
@@ -351,10 +353,14 @@ export class PartitionedMessageStore {
    * returns (`recover`) it rejoins as the async follower.
    * @param {string} partitionId
    * @returns {{epoch: number, leader: string}}
+   * @throws {ChatError} 503 when the sync follower is down too (nothing changes)
    */
   failover(partitionId) {
     const p = this.#partition(partitionId);
     const [old, sync, ...rest] = p.replicas;
+    // A follower that is down may miss acknowledged entries, and promoting it
+    // would cut them from the log. Unavailable until `recover` is better than lost.
+    if (!sync.up) throw new ChatError(503, `partition ${partitionId} has no live follower to promote`);
     old.up = false;
     // Entries the dead leader logged but never got onto the sync follower
     // were never acknowledged; they are cut from the log (the client retries).
@@ -393,8 +399,7 @@ export class PartitionedMessageStore {
   pin(conversationId, partitionId) {
     if (!this.#partitions.has(partitionId)) this.#partitions.set(partitionId, new Partition(partitionId, this.replicaCount));
     const from = this.partitionOf(conversationId);
-    const moved = this.#move(conversationId, from, partitionId);
-    this.#pins.set(conversationId, partitionId);
+    const moved = this.#move(conversationId, from, partitionId, { pin: true });
     return { from, to: partitionId, messages: moved };
   }
 
@@ -402,8 +407,9 @@ export class PartitionedMessageStore {
    * Adds a partition to the ring and moves the conversations it now owns:
    * copy (after the source is fully replicated), flip the placement, then
    * delete from the source. Pinned conversations stay where they are.
-   * @param {string} partitionId
+   * @param {string} partitionId a new id
    * @returns {{moved: number, total: number, movedPct: number}}
+   * @throws {Error} if the partition exists (also one made by `pin`)
    */
   addPartition(partitionId) {
     this.#addPartitionInternal(partitionId);
@@ -420,17 +426,26 @@ export class PartitionedMessageStore {
     return { moved, total, movedPct: total === 0 ? 0 : Math.round((moved / total) * 1000) / 10 };
   }
 
-  #move(conversationId, fromId, toId) {
-    if (fromId === toId) return 0;
+  #move(conversationId, fromId, toId, { pin = false } = {}) {
+    const flip = (hasMessages) => {
+      if (pin) this.#pins.set(conversationId, toId);
+      if (hasMessages) this.#placement.set(conversationId, toId);
+    };
+    if (fromId === toId) {
+      flip(false);
+      return 0;
+    }
     const from = this.#partition(fromId);
     const to = this.#partition(toId);
     this.replicate(fromId);
     const messages = from.leader.conversations.get(conversationId)?.messages ?? [];
     for (const message of messages) to.log.push({ conversationId, message, epoch: to.epoch });
     for (const r of to.replicas) if (r.up) to.catchUp(r);
+    // Flip before deleting: the other way round, a read in between would be
+    // sent to a source that no longer has the conversation.
+    flip(messages.length > 0);
     from.log.push({ conversationId, moved: true });
     for (const r of from.replicas) if (r.up) from.catchUp(r);
-    if (messages.length > 0) this.#placement.set(conversationId, toId);
     return messages.length;
   }
 
@@ -448,6 +463,15 @@ export class PartitionedMessageStore {
     const out = Object.fromEntries(this.partitions().map((id) => [id, 0]));
     for (const pid of this.#placement.values()) out[pid]++;
     return out;
+  }
+
+  /**
+   * What each replica of a partition holds, leader first (for tests and operators).
+   * @param {string} partitionId
+   * @returns {{name: string, up: boolean, conversations: string[]}[]}
+   */
+  replicas(partitionId) {
+    return this.#partition(partitionId).replicas.map((r) => ({ name: r.name, up: r.up, conversations: [...r.conversations.keys()].sort() }));
   }
 
   /**

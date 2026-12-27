@@ -9,8 +9,8 @@
       "shieldHit": 0.6
     },
     "cold": {
-      "edgeHit": 0.657,
-      "shieldHit": 0.441
+      "edgeHit": 0.669,
+      "shieldHit": 0.45
     },
     "edgeServerReqPerSec": 25000,
     "edgeServerBytesPerSec": 3000000000,
@@ -43,15 +43,15 @@
       "shieldRequestsPerSec": 26042,
       "originReqPerSec": {
         "warm": 10417,
-        "cold": 49932
+        "cold": 47409
       },
       "originServers": {
         "warm": 27,
-        "cold": 125
+        "cold": 119
       },
       "originEgressGbps": {
         "warm": 4,
-        "cold": 19.17
+        "cold": 18.2
       },
       "bytesSavedPctWarm": 96,
       "logsTBPerDay": 3,
@@ -74,15 +74,15 @@
       "shieldRequestsPerSec": 260417,
       "originReqPerSec": {
         "warm": 104167,
-        "cold": 499315
+        "cold": 474089
       },
       "originServers": {
         "warm": 261,
-        "cold": 1249
+        "cold": 1186
       },
       "originEgressGbps": {
         "warm": 40,
-        "cold": 191.74
+        "cold": 182.05
       },
       "bytesSavedPctWarm": 96,
       "logsTBPerDay": 30,
@@ -105,15 +105,15 @@
       "shieldRequestsPerSec": 2604167,
       "originReqPerSec": {
         "warm": 1041667,
-        "cold": 4993151
+        "cold": 4740885
       },
       "originServers": {
         "warm": 2605,
-        "cold": 12483
+        "cold": 11853
       },
       "originEgressGbps": {
         "warm": 400,
-        "cold": 1917.37
+        "cold": 1820.5
       },
       "bytesSavedPctWarm": 96,
       "logsTBPerDay": 300,

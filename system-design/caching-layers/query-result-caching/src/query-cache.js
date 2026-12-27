@@ -3,7 +3,9 @@
  *
  * Read:   look the key up; fresh -> answer. Stale but inside `maxStaleMs` ->
  *         answer now, rebuild behind. Otherwise load from the database
- *         (coalesced and capped) and answer from that.
+ *         (coalesced and capped) and answer from that. A reader goes round
+ *         the cache only while it cannot get its own write there: the feed
+ *         has not delivered it, or the running load began before it.
  * Change: the feed calls `apply` with every commit in LSN order; the
  *         strategy names the entries it can alter; each one is repaired in
  *         place, marked stale, or dropped.
@@ -33,9 +35,13 @@ import { sameVisible } from './query.js';
  * @property {number[]} ids rows the answer depends on
  * @property {number} lsn the snapshot the answer belongs to
  * @property {number} storedAt
+ * @property {number} triedAt when the last rebuild behind it started; `storedAt` before the first one
  * @property {import('./footprint.js').Footprint} footprint
  * @property {number|null} staleSince null while no applied change has altered the answer
  */
+
+/** @returns {boolean} true for a change that no result shows, like stock 41 -> 40 */
+const isInvisible = (change) => change.old !== null && change.new !== null && sameVisible(change.old, change.new);
 
 /** A cache of query results in front of a Database. */
 export class QueryCache {
@@ -47,7 +53,7 @@ export class QueryCache {
    * @param {number} [o.ttlMs=60000] the last line of defence: no entry outlives it
    * @param {number} [o.maxEntries=10000]
    * @param {number} [o.maxStaleMs=0] how long after a change the old answer may still be served; 0 drops it at once
-   * @param {number} [o.rebuildEveryMs=0] shortest time between two background rebuilds of one key
+   * @param {number} [o.rebuildEveryMs=0] shortest time between two background rebuilds of one key, failed ones included
    * @param {number} [o.maxLoads=4] loads at once over all keys
    * @param {boolean} [o.coalesce=true]
    * @param {boolean} [o.storeCheck=true] false brings back the store race of example 6
@@ -81,13 +87,17 @@ export class QueryCache {
     const entry = this.#lookup(key);
     if (entry) {
       const isStale = entry.staleSince !== null;
-      const seesOwnWrite = entry.lsn >= minLsn || (this.applied >= minLsn && !isStale);
-      if (!seesOwnWrite) return this.#bypass(q);
-      if (!isStale) return this.#answer('hit', q, entry);
-      if (this.timers.now() - entry.staleSince <= this.maxStaleMs) {
+      // "Applied, and the entry is still fresh" proves that the write does not
+      // alter it, but only with a strategy that finds every altered entry.
+      const seesOwnWrite = entry.lsn >= minLsn || (this.applied >= minLsn && !isStale && !this.strategy.missesChanges);
+      if (seesOwnWrite && !isStale) return this.#answer('hit', q, entry);
+      const now = this.timers.now(); // read once, so the age that is reported is the age that was checked
+      if (seesOwnWrite && now - entry.staleSince <= this.maxStaleMs) {
         this.#refreshBehind(key, q, entry);
-        return this.#answer('stale', q, entry);
+        return this.#answer('stale', q, entry, now);
       }
+      if (this.applied < minLsn) return this.#bypass(q);
+      // The write has arrived and the entry lacks it: load, so that one reader renews the entry for all.
     }
     const { shared, result } = this.loader.load(key, () => this.#load(key, q));
     const loaded = await result;
@@ -99,7 +109,7 @@ export class QueryCache {
   #lookup(key) {
     const entry = this.entries.get(key);
     if (!entry) return undefined;
-    if (this.timers.now() - entry.storedAt >= this.ttlMs) {
+    if (this.isExpired(entry)) {
       this.stats.expired++;
       this.#drop(entry);
       return undefined;
@@ -109,12 +119,17 @@ export class QueryCache {
     return entry;
   }
 
-  #answer(source, q, from) {
+  /** @returns {boolean} true once the TTL is over; the next read of the key drops the entry */
+  isExpired(entry) {
+    return this.timers.now() - entry.storedAt >= this.ttlMs;
+  }
+
+  #answer(source, q, from, now = this.timers.now()) {
     this.stats[source]++;
     return {
       source,
       lsn: from.lsn,
-      staleMs: from.staleSince !== null ? this.timers.now() - from.staleSince : 0,
+      staleMs: from.staleSince !== null ? now - from.staleSince : 0,
       rows: from.rows && from.rows.slice(0, q.limit),
       count: from.count,
     };
@@ -126,7 +141,10 @@ export class QueryCache {
   }
 
   #refreshBehind(key, q, entry) {
-    if (this.loader.has(key) || this.timers.now() - entry.storedAt < this.rebuildEveryMs) return;
+    // Counted from the last attempt: a rebuild that fails stores nothing, and
+    // without this a database in trouble would get one query per stale read.
+    if (this.loader.has(key) || this.timers.now() - entry.triedAt < this.rebuildEveryMs) return;
+    entry.triedAt = this.timers.now();
     // The reader already has an answer, so a failed rebuild is only counted;
     // once the stale bound is passed, readers wait for the load and see the error.
     this.loader.load(key, () => this.#load(key, q)).result.catch(() => this.stats.refreshErrors++);
@@ -135,7 +153,8 @@ export class QueryCache {
   async #load(key, q) {
     const asked = { ...q, limit: this.strategy.fetchLimit(q) };
     const { lsn, ids, rows, count } = await this.db.query(asked);
-    const entry = { key, query: q, ids, rows, count, lsn, storedAt: this.timers.now(), footprint: footprintOf(asked, rows), staleSince: null };
+    const now = this.timers.now();
+    const entry = { key, query: q, ids, rows, count, lsn, storedAt: now, triedAt: now, footprint: footprintOf(asked, rows), staleSince: null };
     this.#store(entry);
     return entry;
   }
@@ -150,6 +169,7 @@ export class QueryCache {
       }
       for (const change of this.log.slice(entry.lsn - known)) {
         if (entry.staleSince !== null) break;
+        if (isInvisible(change)) continue; // the same rule as in `apply`
         if (this.strategy.touches(entry, change) && !this.strategy.update(entry, change)) entry.staleSince = change.at;
       }
     }
@@ -198,8 +218,8 @@ export class QueryCache {
     this.log.push(change);
     if (this.log.length > this.logSize) this.log.shift();
     this.stats.changes++;
-    if (change.old && change.new && sameVisible(change.old, change.new)) {
-      this.stats.invisibleChanges++; // stock 41 -> 40: no result shows it
+    if (isInvisible(change)) {
+      this.stats.invisibleChanges++;
       return;
     }
     for (const entry of this.strategy.affected(change)) {

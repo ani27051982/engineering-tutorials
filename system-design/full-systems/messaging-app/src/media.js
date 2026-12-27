@@ -34,7 +34,7 @@ export class MediaStore {
 
   /** @returns {{blobId: string, size: number, sha256: string}} */
   put(bytes) {
-    if (bytes.length === 0 || bytes.length > MAX_BLOB_BYTES) throw Object.assign(new Error(`blob must be 1 to ${MAX_BLOB_BYTES} bytes`), { status: 413 });
+    if (bytes.length === 0 || bytes.length > MAX_BLOB_BYTES) throw Object.assign(new Error(`blob must be 1 to ${MAX_BLOB_BYTES} bytes`), { status: bytes.length ? 413 : 400 });
     const blobId = `m-${this.rand(12).toString('hex')}`;
     this.blobs.set(blobId, { bytes: Buffer.from(bytes), at: this.clock.now() });
     this.stats.uploaded++;

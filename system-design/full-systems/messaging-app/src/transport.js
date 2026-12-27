@@ -25,7 +25,7 @@ export class NetworkError extends Error {
   }
 }
 
-const apiError = (status, body) => Object.assign(new Error(body?.error ?? `HTTP ${status}`), { status, missing: body?.missing, extra: body?.extra });
+const apiError = (status, body) => Object.assign(new Error(body?.error ?? `HTTP ${status}`), { status, missing: body?.missing, extra: body?.extra, members: body?.members });
 
 export class LocalTransport {
   /** @param {import('./service.js').MessengerServer} server */
@@ -45,13 +45,14 @@ export class LocalTransport {
     try {
       return fn();
     } catch (err) {
-      if (err.status) throw apiError(err.status, { error: err.message, missing: err.missing, extra: err.extra });
+      if (err.status) throw apiError(err.status, { error: err.message, missing: err.missing, extra: err.extra, members: err.members });
       throw err;
     }
   }
 
   async register(payload) {
-    return this.#call(() => this.server.directory.register(payload));
+    // In here there is no stranger to keep out: whoever calls is the user, as after the phone number check.
+    return this.#call(() => this.server.directory.register(payload, { ownerVerified: true }));
   }
 
   async updateList(list) {
@@ -84,6 +85,7 @@ export class LocalTransport {
   }
 
   async poll({ max = 500 } = {}) {
+    this.preKeyStock = this.#call(() => this.server.directory.preKeyCount(this.deviceId));
     return this.#call(() => this.server.fetch(this.deviceId, max));
   }
 
@@ -194,6 +196,7 @@ export class HttpTransport {
 
   async poll({ max = 500, wait = 0 } = {}) {
     const r = await this.#req('GET', `/v1/inbox?max=${max}&wait=${wait}`);
+    this.preKeyStock = r.preKeys;
     return r.entries;
   }
 

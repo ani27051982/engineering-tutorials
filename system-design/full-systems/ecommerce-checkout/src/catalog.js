@@ -95,7 +95,8 @@ export class Catalog {
  */
 export function addressProblem(a) {
   if (!a || typeof a !== 'object') return 'address required';
-  if (!REGIONS[a.region]) return `we do not ship to region ${JSON.stringify(a.region)} (try ${Object.keys(REGIONS).join(', ')})`;
+  // Own keys only: "constructor" or "__proto__" is on every object, but it is not a region.
+  if (typeof a.region !== 'string' || !Object.hasOwn(REGIONS, a.region)) return `we do not ship to region ${JSON.stringify(a.region)} (try ${Object.keys(REGIONS).join(', ')})`;
   if (typeof a.zip !== 'string' || !/^[0-9]{5}$/.test(a.zip)) return 'zip must be 5 digits';
   return null;
 }

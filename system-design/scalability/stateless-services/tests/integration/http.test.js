@@ -6,6 +6,7 @@
  * Author: Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, describe, it } from 'node:test';
 import { startServer } from '../../src/index.js';
 import { metricSum } from '../../scripts/http-load.js';
@@ -99,6 +100,7 @@ describe('stateless service', () => {
     const list = await req('GET', '/admin/instances', { headers: { 'x-admin-token': TOKEN } });
     assert.equal(list.body.instances.length, 1);
     const m = (await req('GET', '/metrics')).body;
+    assert.equal(metricSum(m, 'instance_requests_total'), 2, 'the requests of drained instances still count');
     assert.equal(metricSum(m, 'instances_drained_total'), 5);
     assert.equal(metricSum(m, 'lb_refused_total'), 0);
   });
@@ -119,6 +121,50 @@ describe('stateless service', () => {
     assert.equal((await req('POST', '/admin/scale', { body: { instances: 2 } })).status, 403);
     assert.equal((await req('POST', '/admin/scale', { body: { instances: 99 }, headers: { 'x-admin-token': TOKEN } })).status, 400);
     assert.equal((await req('GET', '/cart')).status, 401);
+  });
+
+  it('bug_malformed_request_target_kills_the_process: `GET //` is a 400', async () => {
+    const { app, req } = await start();
+    const raw = (target) => new Promise((resolve, reject) => {
+      const r = http.request({ host: '127.0.0.1', port: new URL(app.url).port, path: target }, (res) => {
+        let text = '';
+        res.on('data', (d) => { text += d; });
+        res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(text) }));
+      });
+      r.on('error', reject);
+      r.end();
+    });
+    for (const target of ['//', '///', 'http://[']) assert.deepEqual(await raw(target), { status: 400, body: { error: 'bad request target' } });
+    assert.equal((await req('GET', '/health')).status, 200);
+  });
+
+  it('bug_checkout_cut_by_a_stopped_instance_loses_the_cart', async () => {
+    const { app, login } = await start({ instances: 2, paymentMs: 20 });
+    const { gateway } = app;
+    const session = await login(); // i-1
+    const ask = (method, path, body) => gateway.forward({ method, path, body, session, ip: '198.51.100.9' });
+    assert.equal((await ask('POST', '/cart/items', { sku: 'sku-1' })).status, 200); // i-2
+    const paying = ask('POST', '/checkout'); // i-1, now waiting for the payment
+    gateway.members[0].inst.stop();
+    assert.equal((await paying).status, 502);
+    const again = await ask('POST', '/checkout'); // i-2
+    assert.equal(again.status, 200);
+    assert.deepEqual(again.body.ordered, ['sku-1']);
+    assert.ok(again.cartVersion > 0);
+  });
+
+  it('bug_client_picks_its_own_ip: only the last X-Forwarded-For entry counts', async () => {
+    const { req } = await start({ trustForwardedFor: true, config: { windowMs: 3_600_000 } }); // one long window: no edge to cross on a slow machine
+    const codes = [];
+    for (let i = 0; i < 25; i++) codes.push((await req('GET', '/products/sku-1', { headers: { 'x-forwarded-for': `1.2.3.${i}, 203.0.113.9` } })).status);
+    assert.equal(codes.filter((c) => c === 200).length, 20);
+    assert.equal((await req('GET', '/products/sku-1', { headers: { 'x-forwarded-for': '203.0.113.9, 203.0.113.10' } })).status, 200);
+  });
+
+  it('bug_empty_admin_token_lets_everyone_in', async () => {
+    const { req } = await start({ adminToken: '' });
+    assert.equal((await req('GET', '/admin/instances', { headers: { 'x-admin-token': '' } })).status, 403);
+    assert.equal((await req('GET', '/admin/instances')).status, 403);
   });
 
   it('request ids: echoed, logged as one JSON line with the instance that answered', async () => {
@@ -160,6 +206,15 @@ describe('stateful service (the bugs, on a real server)', () => {
     const codes = [];
     for (let i = 0; i < 4; i++) codes.push((await req('GET', '/whoami', { session: s })).status);
     assert.deepEqual(codes, [401, 401, 401, 200]);
+    // With the sessions fixed the next two show: carts and files per instance.
+    const half = await start({ mode: 'stateful', options: { sessions: 'store' } });
+    const t = await half.login();
+    for (const sku of ['sku-1', 'sku-2', 'sku-3', 'sku-4']) assert.equal((await half.req('POST', '/cart/items', { body: { sku }, session: t })).body.items, 1);
+    assert.equal((await half.req('POST', '/checkout', { session: t })).body.ordered.length, 1);
+    const up = await half.req('POST', '/uploads', { body: { name: 'a.txt', content: 'hi' }, session: t });
+    const reads = [];
+    for (let i = 0; i < 4; i++) reads.push((await half.req('GET', `/uploads/${up.body.id}`, { session: t })).status);
+    assert.deepEqual(reads, [404, 404, 404, 200]);
     const c = await req('POST', '/admin/cron', { body: { tick: 1 }, headers: { 'x-admin-token': TOKEN } });
     assert.equal(c.body.runs, 4);
     const m = (await req('GET', '/metrics')).body;
@@ -188,10 +243,24 @@ describe('signed tokens', () => {
     assert.equal((await req('GET', '/whoami', { session: t })).status, 200);
   });
 
-  it('with the deny list pushed by pub/sub, logout revokes on every instance', async () => {
+  it('with the deny list pushed by pub/sub, logout revokes on every instance, also on new ones', async () => {
     const { req, login } = await start({ mode: 'tokens' });
     const t = await login();
     assert.equal((await req('POST', '/logout', { session: t })).body.revoked, true);
-    for (let i = 0; i < 4; i++) assert.equal((await req('GET', '/whoami', { session: t })).status, 401);
+    assert.equal((await req('POST', '/admin/scale', { body: { instances: 8 }, headers: { 'x-admin-token': TOKEN } })).status, 200);
+    for (let i = 0; i < 8; i++) assert.equal((await req('GET', '/whoami', { session: t })).status, 401);
   });
+});
+
+it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const own = await startServer({ port: 0 });
+  try {
+    for (const url of [`${own.url}/health`]) {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+    }
+  } finally {
+    await own.close();
+  }
 });

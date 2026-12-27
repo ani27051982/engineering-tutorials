@@ -42,8 +42,8 @@
 <text x="310" y="340" font-size="15" fill="#1f2937" xml:space="preserve">89</text>
 <text x="400" y="340" font-size="15" fill="#1f2937" xml:space="preserve">4,005</text>
 <text x="550" y="340" font-size="15" fill="#1f2937" xml:space="preserve">9,766</text>
-<text x="690" y="340" font-size="15" fill="#1f2937" xml:space="preserve">3,114</text>
-<text x="855" y="340" font-size="15" fill="#1f2937" xml:space="preserve">1,354</text>
+<text x="690" y="340" font-size="15" fill="#1f2937" xml:space="preserve">3,108</text>
+<text x="855" y="340" font-size="15" fill="#1f2937" xml:space="preserve">1,349</text>
 <text x="1015" y="340" font-size="15" fill="#1f2937" xml:space="preserve">1.8</text>
 <rect x="40" y="353" width="119.7" height="27" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="99.8" y="371" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">group versions</text>
@@ -109,15 +109,15 @@
 <text x="1230" y="230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">drop at once, every reader queries</text>
 <rect x="1230" y="241" width="330" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1568" y="256.5" font-size="14" fill="#4b5563" xml:space="preserve">1,489 queries</text>
-<text x="1230" y="283" font-size="14" fill="#4b5563" xml:space="preserve">queue 482, connections 8, p99 632 ms, oldest answer 11.8 ms</text>
+<text x="1230" y="283" font-size="14" fill="#4b5563" xml:space="preserve">database queue 482, connections 8, p99 632 ms, oldest answer 11.8 ms</text>
 <text x="1230" y="328" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">drop at once, coalesced and capped</text>
 <rect x="1230" y="339" width="144.3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1382.3" y="354.5" font-size="14" fill="#4b5563" xml:space="preserve">651 queries</text>
-<text x="1230" y="381" font-size="14" fill="#4b5563" xml:space="preserve">queue 0, connections 4, p99 23.6 ms, oldest answer 11.8 ms</text>
+<text x="1230" y="381" font-size="14" fill="#4b5563" xml:space="preserve">database queue 0, connections 4, p99 23.6 ms, oldest answer 11.8 ms</text>
 <text x="1230" y="426" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">serve stale 250 ms, coalesced and capped</text>
 <rect x="1230" y="437" width="72.7" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1310.7" y="452.5" font-size="14" fill="#4b5563" xml:space="preserve">328 queries</text>
-<text x="1230" y="479" font-size="14" fill="#4b5563" xml:space="preserve">queue 0, connections 4, p99 0 ms, oldest answer 238 ms</text>
+<text x="1230" y="479" font-size="14" fill="#4b5563" xml:space="preserve">database queue 0, connections 4, p99 0 ms, oldest answer 238 ms</text>
 <text x="1230" y="527" font-size="14" fill="#4b5563" xml:space="preserve">One second after the burst all three had 0 wrong answers. The third trades</text>
 <text x="1230" y="546" font-size="14" fill="#4b5563" xml:space="preserve">a bounded delay for a calm database.</text>
 <rect x="20" y="630" width="870" height="330" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>

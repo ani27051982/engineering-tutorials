@@ -13,7 +13,7 @@
     "brokerWriteMBps": 50,
     "partitionsPerBroker": 4000,
     "topics": 4,
-    "logLinesPerEvent": 4.5,
+    "logLinesPerEvent": 4,
     "logLineBytes": 300,
     "replayEventsPerSecPerConsumer": 16666,
     "viewRowBytes": 1024,
@@ -38,7 +38,7 @@
       "partitionsPerTopic": 16,
       "brokers": 3,
       "replayOneDaySec": 162,
-      "logsGBPerDay": 58.3,
+      "logsGBPerDay": 51.8,
       "viewHotGB": 221
     },
     {
@@ -59,7 +59,7 @@
       "partitionsPerTopic": 152,
       "brokers": 3,
       "replayOneDaySec": 171,
-      "logsGBPerDay": 583.2,
+      "logsGBPerDay": 518.4,
       "viewHotGB": 2212
     },
     {
@@ -80,7 +80,7 @@
       "partitionsPerTopic": 1504,
       "brokers": 5,
       "replayOneDaySec": 172,
-      "logsGBPerDay": 5832,
+      "logsGBPerDay": 5184,
       "viewHotGB": 22118
     }
   ]

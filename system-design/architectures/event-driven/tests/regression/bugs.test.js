@@ -12,6 +12,7 @@ import { EventBus } from '../../src/bus.js';
 import { mulberry32, SimClock } from '../../src/clock.js';
 import { backoffMs, ConsumerInstance, TransientError } from '../../src/consumer.js';
 import { FLOW, makeEvent } from '../../src/events.js';
+import { reconstructFlow } from '../../src/tracing.js';
 import { AnalyticsProjection, NaiveView, OrderView } from '../../src/projections.js';
 import { catalogueRegistry, IncompatibleSchemaError, ORDER_PLACED } from '../../src/schema.js';
 import { busWorld, order, placeMany, simSystem } from '../helpers.js';
@@ -33,7 +34,7 @@ test('bug_redelivered_event_double_counts_revenue: a crash before the commit rep
   assert.ok(sys.analytics.stats.duplicates > 0, 'the crash caused redeliveries');
   assert.equal(sys.analytics.snapshot().orders, 200);
   assert.ok(naive.snapshot().orders > 200, `the naive counter says ${naive.snapshot().orders} orders`);
-  assert.deepEqual(sys.rebuildAnalytics().snapshot, sys.analytics.snapshot());
+  assert.equal(sys.rebuildAnalytics().matchesLive, true);
 });
 
 test('bug_poison_event_blocks_partition_forever: one bad OrderPlaced stops its partition without a DLQ', () => {
@@ -187,4 +188,130 @@ test('bug_retry_without_jitter_synchronises_consumers: equal jitter spreads retr
   const distinct = new Set(firstRetry.map((x) => Math.round(x))).size;
   assert.ok(distinct > 50, `${distinct} distinct retry times of 100`);
   assert.ok(Math.min(...firstRetry) >= 100 && Math.max(...firstRetry) <= 200);
+});
+
+test('bug_failed_publish_after_the_charge_loses_the_order: the retry publishes the missing event and does not charge again', () => {
+  for (const [flow, producer, type] of [
+    ['choreography', 'payment', 'PaymentAuthorized'], ['choreography', 'kitchen', 'OrderAccepted'], ['choreography', 'kitchen', 'FoodReady'],
+    ['choreography', 'dispatch', 'CourierAssigned'], ['choreography', 'dispatch', 'OrderDelivered'],
+    ['orchestration', 'orchestrator', 'AuthorizePayment'], ['orchestration', 'orchestrator', 'AssignCourier'],
+  ]) {
+    const { sys, run } = simSystem({ flow });
+    const p = sys.producers[producer];
+    const publish = p.publish.bind(p);
+    let failures = 1;
+    p.publish = (event, o) => {
+      if (event.type === type && failures-- > 0) throw new TransientError('broker not reachable');
+      return publish(event, o);
+    };
+    const { order: o } = sys.place(order());
+    run();
+    assert.equal(sys.view.get(o.orderId).status, 'DELIVERED', `${flow}: ${type} published by the retry`);
+    assert.equal(sys.services.payment.stats.authorized, 1, 'charged once');
+    const published = sys.published();
+    assert.equal(published.events, 6, `${flow}: ${type}: every event once, nothing published twice`);
+    assert.equal(published.commands, flow === 'orchestration' ? 3 : 0);
+    assert.equal(sys.dlqCount(), 0);
+  }
+});
+
+test('bug_failed_publish_of_a_cancellation_leaves_the_order_open: the order service publishes OrderCancelled on the retry', () => {
+  const { sys, run } = simSystem({ failPermille: 1000 });
+  const p = sys.producers.order;
+  const publish = p.publish.bind(p);
+  let failures = 1;
+  p.publish = (event, o) => {
+    if (event.type === 'OrderCancelled' && failures-- > 0) throw new TransientError('broker not reachable');
+    return publish(event, o);
+  };
+  const { order: o } = sys.place(order());
+  run();
+  assert.equal(sys.view.get(o.orderId).status, 'CANCELLED');
+});
+
+test('bug_refused_order_event_leaves_a_ghost_order: when OrderPlaced cannot be published, the order is not kept', () => {
+  const { sys } = simSystem();
+  sys.producers.order.publish = () => {
+    throw new TransientError('broker not reachable');
+  };
+  assert.throws(() => sys.place(order()), TransientError);
+  assert.equal(sys.services.order.orders.size, 0, 'the client saw an error, so no order may show up in the write model');
+});
+
+test('bug_same_push_twice_when_the_retry_has_a_new_event_id: notification dedupes by order and event type', () => {
+  const { sys } = simSystem();
+  const delivered = (id) => makeEvent({ id, type: 'OrderDelivered', key: 'ord-1', correlationId: 'c', producer: 'dispatch', orderVersion: 6, data: { orderId: 'ord-1', courierId: 'courier-1', customerId: 'c-1' } });
+  const n = sys.services.notification;
+  n.handle(delivered('evt-a'));
+  n.handle(delivered('evt-a'));
+  n.handle(delivered('evt-b'));
+  assert.equal(n.stats.pushes, 1);
+  assert.equal(n.stats.duplicates, 2);
+});
+
+test('bug_rebalance_counts_lost_records_twice_or_not_at_all: every record lost to retention is counted once', () => {
+  // A member that has read past the gap but not committed yet, and then a rebalance.
+  const w = busWorld({ partitions: 1, retentionRecords: 5, costOf: () => 100 });
+  for (let i = 0; i < 5; i++) w.publish('k');
+  w.run(1000);
+  assert.equal(w.group.lag(), 0);
+  w.consumers[0].pause();
+  for (let i = 0; i < 25; i++) w.publish('k'); // offsets 5 to 29, of which 25 to 29 are left
+  w.consumers[0].resume();
+  w.clock.run(w.clock.now() + 50); // fetched, not committed
+  w.make('m-2').start();
+  w.run(5000);
+  assert.equal(w.group.stats.lostRecords, 20);
+  // A group that has never committed, and a rebalance after retention passed its first offset.
+  const n = busWorld({ partitions: 1, retentionRecords: 3 });
+  n.consumers[0].pause();
+  for (let i = 0; i < 5; i++) n.publish('k');
+  n.make('m-0').start(); // sorts first, so it takes the only partition
+  n.run(1000);
+  assert.deepEqual(n.seen.map((s) => s.offset), [2, 3, 4]);
+  assert.equal(n.group.stats.lostRecords, 2);
+});
+
+test('bug_shared_correlation_id_hides_a_stuck_order: a flow is complete only when every order in it has ended', () => {
+  const { sys, store, run } = simSystem({ logs: true, retry: { baseMs: 10, capMs: 100, maxAttempts: 3 } });
+  sys.place(order(), { correlationId: 'shared' });
+  sys.place(order(), { correlationId: 'shared', poison: true });
+  run();
+  const f = reconstructFlow(store.find('shared'), 'shared');
+  assert.equal(f.complete, false);
+  assert.equal(f.outcome, null);
+  assert.deepEqual(f.stuck, { after: 'OrderPlaced', waitingFor: 'PaymentAuthorized', deadLettered: true });
+  assert.equal(f.failures, 12, '3 attempts in each of 4 groups');
+});
+
+test('bug_replay_leaves_the_damaged_copy_in_place: after a replay the live analytics are the rebuilt ones', () => {
+  const { clock, sys, run } = simSystem();
+  placeMany(clock, sys, 20, 1);
+  run();
+  sys.place(order(), { poison: true });
+  run();
+  sys.analytics.state.orders = 999; // a bug in an earlier version of the projection
+  const r = sys.rebuildAnalytics();
+  assert.equal(r.matchesLive, false, 'the answer says that the old copy was wrong');
+  assert.equal(r.skipped, 1, 'the dead-lettered poison event is skipped again, it does not stop the replay');
+  assert.equal(sys.analytics.snapshot().orders, 20);
+  assert.equal(sys.rebuildAnalytics().matchesLive, true);
+  // Events that the live group had not read yet are in the rebuilt copy, and are counted once when they arrive.
+  for (const c of sys.consumers.analytics) c.pause();
+  placeMany(clock, sys, 10, 1);
+  run();
+  sys.rebuildAnalytics();
+  for (const c of sys.consumers.analytics) c.resume();
+  run();
+  assert.equal(sys.analytics.snapshot().orders, 30);
+  assert.equal(sys.lag('analytics'), 0);
+});
+
+test('bug_replay_after_retention_forgets_history: a log that lost its start does not replace the live analytics', () => {
+  const { clock, sys, run } = simSystem({ partitions: 1, retentionRecords: 10 });
+  placeMany(clock, sys, 30, 1);
+  run();
+  const r = sys.rebuildAnalytics();
+  assert.equal(r.replaced, false);
+  assert.equal(sys.analytics.snapshot().orders, 30);
 });

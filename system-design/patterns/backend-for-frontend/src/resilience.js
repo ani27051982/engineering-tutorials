@@ -115,7 +115,9 @@ export class Singleflight {
 /**
  * A small LRU cache with a TTL per entry. Entries carry an optional
  * `version` (from the downstream) so a reader holding a read-your-writes
- * token can tell that a cached entry is older than its own write.
+ * token can tell that a cached entry is older than its own write. An entry
+ * is never replaced by an older version: a slow read that started before a
+ * write may well land after a fast one that started after it.
  */
 export class TtlCache {
   /** @param {{now(): number}} timers @param {{maxEntries?: number}} [options] */
@@ -128,11 +130,17 @@ export class TtlCache {
     this.evictions = 0;
   }
 
+  /** @returns {object|undefined} the entry under `key` if it has not expired */
+  #live(key) {
+    const e = this.map.get(key);
+    return e && e.expiresAt > this.timers.now() ? e : undefined;
+  }
+
   /** @param {string} key @returns {{value: unknown, version: number|undefined, storedAt: number}|undefined} */
   get(key) {
-    const e = this.map.get(key);
-    if (!e || e.expiresAt <= this.timers.now()) {
-      if (e) this.map.delete(key);
+    const e = this.#live(key);
+    if (!e || e.invalidated) {
+      if (!e) this.map.delete(key);
       this.misses++;
       return undefined;
     }
@@ -144,18 +152,28 @@ export class TtlCache {
 
   /** @param {string} key @param {unknown} value @param {number} ttlMs @param {number} [version] */
   set(key, value, ttlMs, version) {
-    if (!(ttlMs > 0)) return;
-    this.map.delete(key);
-    this.map.set(key, { value, version, storedAt: this.timers.now(), expiresAt: this.timers.now() + ttlMs });
+    if (!(ttlMs > 0) || this.#live(key)?.version > version) return; // false when either has no version
+    this.#store(key, { value, version, storedAt: this.timers.now(), expiresAt: this.timers.now() + ttlMs });
+  }
+
+  /**
+   * Drops a copy that is older than a write just made (`version`), and
+   * remembers that version for `ttlMs`, so that a read which was already in
+   * flight before the write cannot put the old copy back.
+   * @param {string} key @param {number} version @param {number} ttlMs
+   */
+  invalidate(key, version, ttlMs) {
+    if (!(ttlMs > 0) || this.#live(key)?.version >= version) return;
+    this.#store(key, { invalidated: true, value: undefined, version, storedAt: this.timers.now(), expiresAt: this.timers.now() + ttlMs });
+  }
+
+  #store(key, entry) {
+    this.map.delete(key); // to the end: most recently used
+    this.map.set(key, entry);
     while (this.map.size > this.maxEntries) {
       this.map.delete(this.map.keys().next().value);
       this.evictions++;
     }
-  }
-
-  /** @param {string} key */
-  delete(key) {
-    this.map.delete(key);
   }
 
   get size() {
@@ -225,6 +243,9 @@ export class ConcurrencyLimiter {
  * closed -> open when at least `minCalls` were seen and the failure ratio
  * reaches `failureRatio`; open -> half_open after `openMs`; half_open lets
  * `probes` calls through: one success closes it, one failure opens it again.
+ * Every change of state starts a new `generation`; the answer of a call that
+ * went out in an earlier one says nothing about now and is ignored (without
+ * that, one slow call from before the trip could close a half-open breaker).
  */
 export class CircuitBreaker {
   /**
@@ -237,6 +258,7 @@ export class CircuitBreaker {
     this.results = [];
     this.openedAt = 0;
     this.probesInFlight = 0;
+    this.generation = 0;
     this.opened = 0;
     this.shortCircuited = 0;
   }
@@ -245,6 +267,7 @@ export class CircuitBreaker {
   allow() {
     if (this.state === 'open' && this.timers.now() - this.openedAt >= this.openMs) {
       this.state = 'half_open';
+      this.generation++;
       this.probesInFlight = 0;
     }
     if (this.state === 'closed') return true;
@@ -256,17 +279,22 @@ export class CircuitBreaker {
     return false;
   }
 
-  /** @param {boolean} ok */
-  record(ok) {
+  /**
+   * @param {boolean} ok
+   * @param {number} [generation] what `generation` was right after allow() let the call out
+   */
+  record(ok, generation = this.generation) {
+    if (generation !== this.generation) return; // from before the last change of state
     if (this.state === 'half_open') {
       this.probesInFlight = Math.max(0, this.probesInFlight - 1);
       if (ok) {
         this.state = 'closed';
+        this.generation++;
         this.results = [];
       } else this.#open();
       return;
     }
-    if (this.state !== 'closed') return; // a late answer from before the trip
+    if (this.state !== 'closed') return;
     this.results.push(ok);
     if (this.results.length > this.window) this.results.shift();
     const failures = this.results.filter((r) => !r).length;
@@ -275,6 +303,7 @@ export class CircuitBreaker {
 
   #open() {
     this.state = 'open';
+    this.generation++;
     this.openedAt = this.timers.now();
     this.results = [];
     this.opened++;

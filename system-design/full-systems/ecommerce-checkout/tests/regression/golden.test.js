@@ -40,11 +40,12 @@ describe('the load simulation matches its golden file', () => {
     assert.equal(day(2).leakedUnits, 0);
   });
 
-  it('the fallback processor and then degradation cut the errors of the brownout', () => {
+  it('degradation and then the fallback processor cut the errors of the brownout', () => {
     assert.ok(day(3).serverErrorPct < day(2).serverErrorPct);
     assert.ok(day(4).serverErrorPct < day(3).serverErrorPct);
-    assert.ok(day(4).recsServedPct < 95 && day(4).recsServedPct > 50, 'recommendations off only during the brownout');
-    assert.ok(day(4).shed < day(3).shed, 'fewer checkouts shed for lack of a slot');
+    assert.ok(day(3).recsServedPct < 95 && day(3).recsServedPct > 50, 'recommendations off only during the brownout');
+    assert.ok(day(4).recsServedPct > day(3).recsServedPct, 'and for less of it once B takes over');
+    assert.ok(day(3).shed < day(2).shed, 'fewer checkouts shed for lack of a slot');
   });
 
   it('every step has a p50, p95 and p99, and authorize dominates pay', () => {

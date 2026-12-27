@@ -16,7 +16,11 @@
  * - At-least-once: a send whose acknowledgement is lost is retried, so the
  *   broker can hold an event twice, and a consumer that crashes before
  *   committing its offset reads events again. Every event carries a unique
- *   id and the consumer skips ids it has seen, so totals stay exact.
+ *   id and the consumer skips ids it has seen, so neither is counted twice.
+ *   That needs the seen ids to survive the crash together with the counts
+ *   and the offset; here all three live in one process.
+ * - Not covered: events in the buffer of an app server that dies (up to one
+ *   `flushIntervalMs`, more while the broker is down) are lost.
  * - Event time: each event carries the click's own timestamp, so a click
  *   at 23:59:59 that is processed after midnight still counts for its day.
  * @module clicks
@@ -24,6 +28,7 @@
  * @author Animesh Kumar Dubey
  */
 
+import { randomBytes } from 'node:crypto';
 import { referrerHost } from './analytics.js';
 import { systemClock } from './clock.js';
 
@@ -49,6 +54,7 @@ export class BrokerUnavailableError extends Error {
 export class ClickBroker {
   constructor() {
     this.log = [];
+    this.base = 0; // offset of log[0]: how many events trim() has removed
     this.failNext = 0; // next N appends fail before writing
     this.loseAckNext = 0; // next N appends write, then fail (the ack is lost)
     this.appends = 0;
@@ -70,7 +76,24 @@ export class ClickBroker {
 
   /** @param {number} offset @param {number} max @returns {object[]} */
   read(offset, max) {
-    return this.log.slice(offset, offset + max);
+    return this.log.slice(offset - this.base, offset - this.base + max);
+  }
+
+  /** @returns {number} the offset the next event will get */
+  end() {
+    return this.base + this.log.length;
+  }
+
+  /**
+   * Deletes the events before `offset`, which every consumer has committed.
+   * Kafka does this by age or size (retention); without it the log grows
+   * with every click for as long as the process runs.
+   * @param {number} offset
+   */
+  trim(offset) {
+    if (offset <= this.base) return;
+    this.log.splice(0, offset - this.base);
+    this.base = offset;
   }
 }
 
@@ -81,6 +104,7 @@ export class ClickProducer {
    * @param {ClickBroker} options.broker
    * @param {{now(): number}} [options.clock]
    * @param {string} [options.instanceId] makes event ids unique across servers
+   * @param {string} [options.bootId] makes them unique across restarts of one server (default: random)
    * @param {number} [options.batchSize=100]
    * @param {number} [options.flushIntervalMs=1000]
    * @param {number} [options.maxBuffer=10000]
@@ -88,8 +112,8 @@ export class ClickProducer {
    * @param {number} [options.retryMaxMs=10000]
    * @param {() => number} [options.rand] seeded in tests
    */
-  constructor({ broker, clock = systemClock, instanceId = 'i0', batchSize = 100, flushIntervalMs = 1000, maxBuffer = 10_000, retryBaseMs = 100, retryMaxMs = 10_000, rand = Math.random }) {
-    Object.assign(this, { broker, clock, instanceId, batchSize, flushIntervalMs, maxBuffer, retryBaseMs, retryMaxMs, rand });
+  constructor({ broker, clock = systemClock, instanceId = 'i0', bootId = randomBytes(6).toString('hex'), batchSize = 100, flushIntervalMs = 1000, maxBuffer = 10_000, retryBaseMs = 100, retryMaxMs = 10_000, rand = Math.random }) {
+    Object.assign(this, { broker, clock, instanceId, bootId, batchSize, flushIntervalMs, maxBuffer, retryBaseMs, retryMaxMs, rand });
     this.buffer = [];
     this.seq = 0;
     this.failures = 0; // consecutive
@@ -106,8 +130,10 @@ export class ClickProducer {
    * @param {{referrer?: string|null}} [details]
    */
   record(code, { referrer = null } = {}) {
+    // seq starts at 0 in every process. Without the boot id a restarted
+    // server would reuse old ids and its clicks would be dropped as duplicates.
     // Only the referrer's host is kept (no query strings with tokens).
-    this.buffer.push({ id: `${this.instanceId}-${this.seq++}`, code, atMs: this.clock.now(), host: referrerHost(referrer) });
+    this.buffer.push({ id: `${this.instanceId}-${this.bootId}-${this.seq++}`, code, atMs: this.clock.now(), host: referrerHost(referrer) });
     if (this.buffer.length > this.maxBuffer) {
       this.buffer.shift();
       this.dropped++;
@@ -117,7 +143,8 @@ export class ClickProducer {
 
   /** Flushes if the interval has passed. Call it from a timer (or a virtual clock). */
   tick() {
-    if (this.clock.now() - this.lastFlush >= this.flushIntervalMs) this.flush();
+    const elapsed = this.clock.now() - this.lastFlush;
+    if (elapsed >= this.flushIntervalMs || elapsed < 0) this.flush(); // < 0: the clock stepped back
   }
 
   /**
@@ -127,7 +154,9 @@ export class ClickProducer {
    */
   flush() {
     const now = this.clock.now();
-    if (now < this.retryAt) return 0;
+    // A wait longer than the longest backoff means the clock stepped back:
+    // do not sit out the step while the buffer fills and drops clicks.
+    if (now < this.retryAt && this.retryAt - now <= this.retryMaxMs) return 0;
     this.lastFlush = now;
     let sentNow = 0;
     while (this.buffer.length > 0) {
@@ -159,7 +188,8 @@ export class ClickConsumer {
    * @param {object} options
    * @param {ClickBroker} options.broker
    * @param {import('./analytics.js').ClickAnalytics} options.analytics
-   * @param {number} [options.dedupeWindow=1000000] event ids remembered (production: a keyed state store with a TTL)
+   * @param {number} [options.dedupeWindow=1000000] event ids remembered (production: a keyed state store
+   *   with a TTL, saved in one transaction with the counts and the offset)
    */
   constructor({ broker, analytics, dedupeWindow = 1_000_000 }) {
     Object.assign(this, { broker, analytics, dedupeWindow });
@@ -169,27 +199,40 @@ export class ClickConsumer {
     this.orderHead = 0;
     this.processed = 0;
     this.duplicates = 0;
+    this.errors = 0; // polls cut short because the analytics store failed
   }
 
   /**
-   * Processes up to `max` events from the committed offset.
+   * Processes up to `max` events from the committed offset. If the analytics
+   * store fails, it stops there and the next poll starts with that event.
    * @param {{max?: number, crashBeforeCommit?: boolean}} [options]
-   * @returns {number} events read
+   * @returns {number} events done (counted or skipped as duplicates)
    */
   poll({ max = 10_000, crashBeforeCommit = false } = {}) {
-    const events = this.broker.read(this.offset, max);
-    for (const e of events) {
+    // Trimmed further than we got: go on with the oldest event there is.
+    this.offset = Math.max(this.offset, this.broker.base);
+    let done = 0;
+    for (const e of this.broker.read(this.offset, max)) {
       if (this.seen.has(e.id)) {
         this.duplicates++;
+        done++;
         continue;
       }
+      try {
+        this.analytics.record(e.code, { host: e.host, atMs: e.atMs });
+      } catch {
+        this.errors++;
+        break;
+      }
+      // Only once the count is stored: the other way round, a failed record()
+      // would be skipped as a duplicate on the next poll and the click lost.
       this.#remember(e.id);
-      this.analytics.record(e.code, { host: e.host, atMs: e.atMs });
       this.processed++;
+      done++;
     }
     // Committing AFTER processing is what makes delivery at-least-once.
-    if (!crashBeforeCommit) this.offset += events.length;
-    return events.length;
+    if (!crashBeforeCommit) this.offset += done;
+    return done;
   }
 
   #remember(id) {
@@ -205,6 +248,6 @@ export class ClickConsumer {
 
   /** @returns {number} events in the log not yet committed (consumer lag) */
   lag() {
-    return this.broker.log.length - this.offset;
+    return this.broker.end() - this.offset;
   }
 }

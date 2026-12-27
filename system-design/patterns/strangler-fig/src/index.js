@@ -160,7 +160,7 @@ export async function startStack({ port = 0, host = '127.0.0.1', routes = DEFAUL
 
   const registry = new Registry();
   const metrics = facadeMetrics(registry);
-  const rules = new RuleStore(makeRules({ routes }), timers);
+  const rules = new RuleStore(makeRules({ routes }), systemClock); // the history shows the time of day
   const shadower = new Shadower({ backendFor: (target, group) => backends.new[group], timers, metrics, writes: shadowWrites });
   const facade = new Facade({ rules, backends, timers, metrics, shadower, appliedLsn: () => world.newStore.checkpoint('cdc'), timeoutMs, logger });
   collectFacadeGauges(metrics, rules, shadower);
@@ -186,7 +186,8 @@ export async function startStack({ port = 0, host = '127.0.0.1', routes = DEFAUL
 /** The facade's HTTP server. */
 function createFacadeHandlerServer(o) {
   const s = http.createServer(createFacadeHandler(o));
-  s.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  s.keepAliveTimeout = 65_000;
   return s;
 }
 

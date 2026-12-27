@@ -8,7 +8,7 @@
  *   curl -s -X POST localhost:18129/orders -H 'content-type: application/json' \
  *     -d '{"orderId":"ord-1","type":"OrderCreated","seq":1,"warehouse":"w-1","items":[{"sku":"sku-1","quantity":2}]}'
  *
- * Environment: PORT, HOST, PARTITIONS, ADMIN_TOKEN, TIER_SCALE (0.01 makes
+ * Environment: PORT, HOST, PARTITIONS, ADMIN_TOKEN (empty counts as unset), TIER_SCALE (0.01 makes
  * the 5s / 1m / 10m tiers wait 50 ms / 600 ms / 6 s, for playing with it),
  * LOG (1 prints every log line: requests, retries, dead letters, breakers).
  * @module index
@@ -41,13 +41,14 @@ export { Registry, percentile } from './metrics.js';
  * @param {{name: string, delayMs: number}[]} [o.tiers]
  * @param {number} [o.tierScale] multiplies every tier delay (names stay)
  * @param {string} [o.adminToken]
+ * @param {number} [o.expireEveryMs] how often DLQ entries past the retention are expired
  * @param {object} [o.downstreamOptions]
  * @param {object} [o.pipelineOptions] anything else for createPipeline
  * @param {(line: string) => void|null} [o.logSink] where log lines go (null: nowhere)
  * @returns {Promise<{url: string, server: http.Server, pipeline: object, registry: Registry, metrics: object, close: () => Promise<void>}>}
  */
 export async function startServer({
-  port = 0, host = '127.0.0.1', partitions = 8, tiers = DEFAULT_TIERS, tierScale = 1, adminToken = 'dev-admin-token',
+  port = 0, host = '127.0.0.1', partitions = 8, tiers = DEFAULT_TIERS, tierScale = 1, adminToken = 'dev-admin-token', expireEveryMs = 60_000,
   downstreamOptions = {}, pipelineOptions = {}, logSink = null,
 } = {}) {
   const registry = new Registry();
@@ -67,11 +68,13 @@ export async function startServer({
   pipeline.start();
   const requestLogger = logSink ? createLogger({ sink: logSink, base: { service: 'http' } }) : silentLogger;
   const server = http.createServer(createHandler({ pipeline, registry, metrics, logger: requestLogger, adminToken }));
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
+  const sweeper = setInterval(() => pipeline.dlq.expire(), expireEveryMs);
   const url = `http://${host}:${server.address().port}`;
   return {
     url, server, pipeline, registry, metrics,
@@ -79,6 +82,7 @@ export async function startServer({
       const closed = new Promise((resolve) => server.close(resolve));
       server.closeAllConnections?.();
       await closed;
+      clearInterval(sweeper);
       pipeline.stop();
     },
   };
@@ -90,7 +94,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!(tierScale > 0 && tierScale <= 1)) throw new RangeError('TIER_SCALE must be in (0, 1]');
   const app = await startServer({
     port: Number(process.env.PORT ?? 18129), host: process.env.HOST ?? '127.0.0.1', partitions: Number(process.env.PARTITIONS ?? 8),
-    adminToken: process.env.ADMIN_TOKEN ?? 'dev-admin-token', tierScale, logSink: process.env.LOG === '1' ? out : null,
+    adminToken: process.env.ADMIN_TOKEN || 'dev-admin-token', tierScale, logSink: process.env.LOG === '1' ? out : null,
   });
   createLogger({ base: { service: 'dead-letter-queues' } }).info('listening', {
     url: app.url, partitions: app.pipeline.partitions, tiers: app.pipeline.tiers.map((t) => `${t.name}=${t.delayMs}ms`),

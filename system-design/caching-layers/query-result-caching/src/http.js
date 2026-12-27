@@ -35,30 +35,41 @@ class HttpError extends Error {
 
 const FIELDS = new Set(['name', 'category', 'price', 'rating', 'stock']);
 const PARAMS = new Set(['category', 'minPrice', 'maxPrice', 'inStock', 'sort', 'limit', 'offset']);
+const SWITCH = new Map([['1', true], ['true', true], ['0', false], ['false', false]]);
+const MAX_BODY = 10_000;
 
 /**
  * `?category=shoes&maxPrice=5000&sort=-rating&inStock=1` to a query. An
  * unknown parameter is an error: ignoring a mistyped filter would answer a
- * different question and cache it.
+ * different question and cache it. So is a parameter given twice, and an
+ * `inStock` that is neither on nor off.
  */
 export function parseQuery(params, kind) {
   const q = { kind };
   for (const [name, value] of params) {
     if (!PARAMS.has(name)) throw new InvalidInput(`unknown parameter ${name}`);
+    if (Object.hasOwn(q, name)) throw new InvalidInput(`${name} is given twice`);
     if (name === 'category') q.category = value;
-    else if (name === 'inStock') q.inStock = value === '1' || value === 'true';
-    else if (name === 'sort') Object.assign(q, value.startsWith('-') ? { sort: value.slice(1), dir: -1 } : { sort: value });
+    else if (name === 'inStock') {
+      if (!SWITCH.has(value)) throw new InvalidInput('inStock must be 1 or 0');
+      q.inStock = SWITCH.get(value);
+    } else if (name === 'sort') Object.assign(q, value.startsWith('-') ? { sort: value.slice(1), dir: -1 } : { sort: value });
     else q[name] = /^\d+$/.test(value) ? Number(value) : NaN;
   }
   return normaliseQuery(q);
 }
 
 async function readJson(req) {
+  req.setEncoding('utf8'); // or a character whose bytes arrive in two pieces becomes two wrong ones
   let text = '';
-  for await (const chunk of req) {
-    text += chunk;
-    if (text.length > 10_000) throw new HttpError(413, 'body too large');
+  try {
+    // Past the limit the rest is read and thrown away: with an unread body in
+    // it the connection could not carry the client's next request.
+    for await (const chunk of req) if (text.length <= MAX_BODY) text += chunk;
+  } catch {
+    throw new HttpError(400, 'the body broke off'); // the client went away, which is not a fault of this server
   }
+  if (text.length > MAX_BODY) throw new HttpError(413, 'body too large');
   let body;
   try {
     body = JSON.parse(text);
@@ -132,7 +143,7 @@ export function createServer({ cache, db, feed, metrics, log, adminToken }) {
       const key = cache.strategy.keyOf(parseQuery(url.searchParams, kind));
       const e = cache.entries.get(key);
       const f = e?.footprint;
-      return { body: e ? { key, cached: true, lsn: e.lsn, stale: e.staleSince !== null, rowIds: e.ids, priceRange: [f.lo, f.hi], shareOfPrices: selectivity(f), boundary: f.boundary, first: f.first } : { key, cached: false } };
+      return { body: e && !cache.isExpired(e) ? { key, cached: true, lsn: e.lsn, stale: e.staleSince !== null, rowIds: e.ids, priceRange: [f.lo, f.hi], shareOfPrices: selectivity(f), boundary: f.boundary, first: f.first } : { key, cached: false } };
     }
     if (route === 'POST /_cache/faults') {
       const body = await readJson(req);

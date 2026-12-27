@@ -17,7 +17,7 @@ import { jsonLogger } from './log.js';
 import { HttpNet } from './net.js';
 import { Platform } from './platform.js';
 
-/** Servers at the start: two shared ones in two zones, and a spare one that waits for the death of an own server. */
+/** Servers at the start: three shared ones in three zones, and a spare one that waits for the death of an own server. */
 const FLEET = Object.freeze([
   { zone: 'a', kind: 'shared', size: 'L' },
   { zone: 'b', kind: 'shared', size: 'L' },
@@ -58,6 +58,7 @@ export async function startService({ port = 0, write = () => {}, fleet = FLEET, 
     await closeDoor(id);
   };
   const restart = async (id) => {
+    if (platform.servers.get(id).up) return; // or it would get a second door, and nobody would ever close the first
     platform.servers.get(id).restart();
     await openDoor(id);
   };
@@ -82,7 +83,10 @@ export function seed(platform) {
   platform.signUp('dune', { plan: 'business', server: c, copy: a });
 }
 
-/** What `make run` writes for curl. Worth nothing once the process has ended; the number says which process that is. */
+/**
+ * What `make run` writes for curl. Good for an hour, and worth nothing once the process has ended, unless the keys were
+ * given. The number says which process that is.
+ */
 export function envFile({ url, adminUrl, platform }) {
   const lines = { SERVER_PID: process.pid, SHOP: url, ADMIN: adminUrl, ACME: platform.login('acme'), BOLT: platform.login('bolt'), VIEWER: platform.adminLogin('vera', 'viewer'), OPERATOR: platform.adminLogin('oscar', 'operator') };
   return Object.entries(lines).map(([k, v]) => `${k}=${v}\n`).join('');

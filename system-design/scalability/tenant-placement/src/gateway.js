@@ -24,10 +24,15 @@ const requestId = (header) => (/^[A-Za-z0-9._:-]{1,64}$/.test(header ?? '') ? he
 export async function readBody(stream, max) {
   const chunks = [];
   let size = 0;
-  for await (const chunk of stream) {
-    size += chunk.length;
-    if (size > max) throw new Refused(413, 'too_large', `a body may have ${max} bytes`);
-    chunks.push(chunk);
+  try {
+    for await (const chunk of stream) {
+      size += chunk.length;
+      if (size > max) throw new Refused(413, 'too_large', `a body may have ${max} bytes`);
+      chunks.push(chunk);
+    }
+  } catch (err) {
+    // A client that hangs up in the middle is no error of ours, and must not look like one in the numbers.
+    throw err instanceof Refused ? err : new Refused(400, 'aborted', 'the body broke off');
   }
   return Buffer.concat(chunks).toString('utf8');
 }
@@ -80,6 +85,16 @@ export class Gateway {
     return out;
   }
 
+  /** Reads the body, but no longer than a request may take: whoever sends a byte a second must not hold a connection for minutes. */
+  #body(stream, deadline) {
+    const read = readBody(stream, REQUEST_LIMITS.bodyBytes);
+    let cancel;
+    const late = new Promise((_, reject) => {
+      cancel = this.timers.after(deadline - this.timers.now(), () => reject(new Refused(408, 'slow_body', 'the body did not arrive in time')));
+    });
+    return Promise.race([read, late]).finally(cancel); // the race also takes the error of a body that breaks off after that
+  }
+
   async #serve(r, id, now, seen) {
     const { sub } = checkLogin(this.loginKey, r.headers.authorization, { aud: 'customer', now });
     seen.tenant = sub;
@@ -90,12 +105,13 @@ export class Gateway {
       for (const unit of entry.units) this.meter.refused(unit, now, 1 / entry.units.length);
       throw new Refused(429, 'rate_limit', `your plan allows ${limit.rate} requests a second here`, { retryAfter: Math.ceil(wait / 1000) });
     }
-    const body = typeof r.body === 'string' ? r.body : await readBody(r.body, REQUEST_LIMITS.bodyBytes);
+    const deadline = now + this.timeoutMs;
+    const body = typeof r.body === 'string' ? r.body : await this.#body(r.body, deadline);
     const key = r.headers['idempotency-key'];
     if (key !== undefined && !/^[\w-]{1,64}$/.test(key)) throw new Refused(400, 'bad_request', 'Idempotency-Key must be 1 to 64 letters, digits, - or _');
     // Built from what was checked. Nothing else from the client goes any further.
     return this.router.forward({
-      tenant: sub, method: r.method, path: r.path, query: r.query ?? '', body, idempotencyKey: key, requestId: id, deadline: now + this.timeoutMs,
+      tenant: sub, method: r.method, path: r.path, query: r.query ?? '', body, idempotencyKey: key, requestId: id, deadline,
     });
   }
 }

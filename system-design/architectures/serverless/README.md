@@ -1414,7 +1414,7 @@ the refund, then the stock, and one charge with one refund:
 
 ## Tests
 
-`make test` runs 132 tests in about 10 s. Every timing test runs on the
+`make test` runs 135 tests in about 10 s. Every timing test runs on the
 virtual clock (`SimClock`) with seeded randomness, so nothing depends on
 the speed of the machine; HTTP tests bind port 0.
 
@@ -1447,7 +1447,8 @@ the speed of the machine; HTTP tests bind port 0.
   repeated `POST`, validation, async invocation, 429 with `Retry-After`,
   504 on a timeout, the checkout workflow, functions, queues, DLQs,
   health, metrics and logs, a request id on every answer, the logs of
-  parallel steps; and a small real load run (8 clients).
+  parallel steps, a broken request target that gets a 400, an empty admin
+  token that opens nothing; and a small real load run (8 clients).
 * **Regression** ([tests/regression/](tests/regression/)): every worked
   example and the load simulation against the golden files, the README's
   headline claims, and 20 named bugs:

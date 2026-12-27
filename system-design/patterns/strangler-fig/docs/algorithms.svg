@@ -85,7 +85,7 @@
 <text x="930" y="724" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">read-only</text>
 <rect x="1080" y="708" width="380" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1468" y="723.5" font-size="14" fill="#4b5563" xml:space="preserve">window 800 ms</text>
-<text x="1080" y="749" font-size="14" fill="#4b5563" xml:space="preserve">80 writes got 503, slowest write 15 ms, 119 went to new</text>
+<text x="1080" y="749" font-size="14" fill="#4b5563" xml:space="preserve">82 writes got 503, slowest write 15 ms, 119 went to new</text>
 <text x="930" y="790" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">zero-downtime</text>
 <rect x="1080" y="774" width="26.1" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1114.1" y="789.5" font-size="14" fill="#4b5563" xml:space="preserve">window 55 ms</text>

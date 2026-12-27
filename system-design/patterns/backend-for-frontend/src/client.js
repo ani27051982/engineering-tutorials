@@ -10,8 +10,8 @@
  *   deadline           min(operation deadline, request budget left)
  *   limiter            at most N calls in flight to this downstream (bulkhead)
  *   breaker            stop calling while the downstream keeps failing
- *   retry              transient failures only, with jitter, if budget and time allow
  *   contract           the answer must have the fields this BFF reads
+ *   retry              transient failures only, with jitter, if budget and time allow
  *
  * Batch answers are mapped back BY ID, never by position: the services
  * answer sorted by id and leave unknown ids out.
@@ -141,9 +141,18 @@ export class ServiceClient {
     return withDeadline(this.#fetch(ctx, op, args, ms), ms, this.timers, `${this.service}.${op}`);
   }
 
-  /** Drops this instance's cached copy of one key (other instances keep theirs). */
-  invalidate(op, id) {
-    this.cache.delete(`${op}#${id}`);
+  /**
+   * After a write: drops this instance's cached copy of one batch key if it
+   * is older than `version` (other instances keep theirs).
+   * @param {string} op @param {string} id @param {number} version the version the write produced
+   */
+  invalidate(op, id, version) {
+    this.cache.invalidate(`${op}#${id}`, version, this.options.cacheTtlMs[op]);
+  }
+
+  /** The same for the answer of a non-batch operation. @param {string} op @param {object} args @param {number} version */
+  invalidateCall(op, args, version) {
+    this.cache.invalidate(`${op}?${argsKey(args)}`, version, this.options.cacheTtlMs[op]);
   }
 
   // ---------------------------------------------------------------- batched keys
@@ -311,10 +320,12 @@ export class ServiceClient {
       this.metrics?.rejected.inc({ ...labels, reason: 'circuit_open' });
       throw new DownstreamError('circuit_open', `${this.service}: circuit open`, { service: this.service });
     }
+    const generation = this.breaker?.generation;
     this.stats.calls++;
     ctx.stats.calls++;
     this.inFlight++;
     let result = 'ok';
+    let failure = false;
     try {
       const left = ms - (this.timers.now() - started);
       const { body } = await withDeadline(
@@ -332,11 +343,12 @@ export class ServiceClient {
       ac.abort();
       const e = err instanceof DownstreamError ? err : new DownstreamError('bad_status', String(err?.message ?? err), { service: this.service });
       result = e.code;
+      failure = e.countsAsFailure;
       throw e;
     } finally {
       this.inFlight--;
       release?.();
-      this.breaker?.record(result === 'ok' || result === 'not_found' || result === 'overloaded');
+      this.breaker?.record(!failure, generation);
       this.metrics?.calls.inc({ ...labels, op, result });
       this.metrics?.latency.observe(labels, (this.timers.now() - started) / 1000);
     }

@@ -31,6 +31,15 @@
       "worstPop": "hkg"
     },
     {
+      "strategy": "soft purge, shields first then edges",
+      "reads": 492,
+      "staleReads": 137,
+      "lastStaleMs": 1800,
+      "completedMs": 1755,
+      "removed": 15,
+      "worstPop": "hkg"
+    },
+    {
       "strategy": "purge, all tiers in parallel",
       "reads": 492,
       "staleReads": 368,

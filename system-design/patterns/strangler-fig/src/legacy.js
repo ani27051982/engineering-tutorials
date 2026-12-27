@@ -16,6 +16,7 @@
 
 import { formatLegacyTs, parseLegacyTs, parseLines, parseMoney } from './acl.js';
 import { HttpError, response } from './errors.js';
+import { IdempotencyKeys } from './idempotency.js';
 import { mulberry32 } from './clock.js';
 import { matchRoute, parseCreateOrder, parseCustomerPatch, totalOf } from './routes.js';
 
@@ -121,6 +122,12 @@ export function legacyCustomerJson(row, now) {
 }
 
 /**
+ * The record version an answer was computed from (for a write: before the
+ * write). The shadow comparison needs it to tell lag from a real mismatch.
+ */
+const basedOn = (rec) => ({ 'x-record-version': String(rec.version), 'x-record-lsn': String(rec.lsn) });
+
+/**
  * The orders and customers modules of the monolith.
  */
 export class LegacyApp {
@@ -136,8 +143,10 @@ export class LegacyApp {
     this.timers = timers;
     this.effects = effects;
     this.wall = wallClock ?? { now: () => Date.UTC(2026, 11, 17) + timers.now() };
-    const keys = store.keys('ORD_HDR');
-    this.nextOrderNo = keys.length ? Number(keys[keys.length - 1]) + 1 : 1;
+    // The highest number of its own range: after a cutover, reverse sync also
+    // puts orders with the new service's numbers into this table.
+    this.nextOrderNo = store.keys('ORD_HDR').map(Number).reduce((max, n) => (n <= LEGACY_ORDER_MAX && n > max ? n : max), 0) + 1;
+    this.keys = new IdempotencyKeys({ timers });
     this.name = 'legacy';
   }
 
@@ -164,37 +173,24 @@ export class LegacyApp {
       case 'orders_get': {
         const rec = this.store.get('ORD_HDR', id.slice(2));
         if (!rec) throw new HttpError(404, 'order not found');
-        return response(200, legacyOrderJson(rec.value, now), { 'x-record-version': String(rec.version), 'x-record-lsn': String(rec.lsn) });
+        return response(200, legacyOrderJson(rec.value, now), basedOn(rec));
       }
       case 'orders_create': {
         const input = parseCreateOrder(req.body);
-        const cust = this.store.get('CUST_MST', input.customerId.slice(2));
-        if (!cust) throw new HttpError(422, 'unknown customer');
-        if (this.nextOrderNo > LEGACY_ORDER_MAX) throw new HttpError(507, 'legacy order numbers exhausted');
-        const no = String(this.nextOrderNo).padStart(7, '0');
-        const row = {
-          ORD_NO: no, CUST_NO: cust.value.CUST_NO, TENANT_CD: cust.value.TENANT_CD, ORD_STAT: 'O', CURR_CD: input.currency,
-          TOT_AMT: centsText(totalOf(input.lines)), LINES: input.lines.map((l) => `${l.sku}*${l.qty}@${centsText(l.priceCents)}`).join(';'),
-          CRT_TS: formatLegacyTs(new Date(now).toISOString()),
-        };
-        const w = this.store.put('ORD_HDR', no, row);
-        this.nextOrderNo++;
-        const purchase = headers['idempotency-key'] ?? headers['x-request-id'] ?? `legacy:${no}`;
-        this.effects.charge({ orderId: `o-${no}`, customerId: input.customerId, amountCents: totalOf(input.lines), currency: input.currency, idempotencyKey: `legacy:${no}`, purchase, by: 'legacy' });
-        return response(201, legacyOrderJson(row, now), { 'x-record-version': String(w.version), 'x-write-lsn': String(w.lsn) });
+        return this.keys.once(headers, input, () => this.#createOrder(input, headers, now));
       }
       case 'orders_cancel': {
         const rec = this.store.get('ORD_HDR', id.slice(2));
         if (!rec) throw new HttpError(404, 'order not found');
-        if (rec.value.ORD_STAT !== 'O') throw new HttpError(409, 'only open orders can be cancelled');
+        if (rec.value.ORD_STAT !== 'O') throw new HttpError(409, 'only open orders can be cancelled', basedOn(rec));
         const row = { ...rec.value, ORD_STAT: 'X' };
         const w = this.store.put('ORD_HDR', row.ORD_NO, row);
-        return response(200, legacyOrderJson(row, now), { 'x-record-version': String(w.version), 'x-write-lsn': String(w.lsn) });
+        return response(200, legacyOrderJson(row, now), { ...basedOn(rec), 'x-write-lsn': String(w.lsn) });
       }
       case 'customers_get': {
         const rec = this.store.get('CUST_MST', id.slice(2));
         if (!rec) throw new HttpError(404, 'customer not found');
-        return response(200, legacyCustomerJson(rec.value, now), { 'x-record-version': String(rec.version), 'x-record-lsn': String(rec.lsn) });
+        return response(200, legacyCustomerJson(rec.value, now), basedOn(rec));
       }
       case 'customers_update': {
         const patch = parseCustomerPatch(req.body);
@@ -206,10 +202,27 @@ export class LegacyApp {
         if (patch.lastName) row.NM_LAST = patch.lastName;
         const w = this.store.put('CUST_MST', row.CUST_NO, row);
         if (patch.email && patch.email !== rec.value.EMAIL_ADDR) this.effects.mail({ to: patch.email, template: 'email-changed', by: 'legacy' });
-        return response(200, legacyCustomerJson(row, now), { 'x-record-version': String(w.version), 'x-write-lsn': String(w.lsn) });
+        return response(200, legacyCustomerJson(row, now), { ...basedOn(rec), 'x-write-lsn': String(w.lsn) });
       }
       default:
         throw new HttpError(404, 'not found');
     }
+  }
+
+  #createOrder(input, headers, now) {
+    const cust = this.store.get('CUST_MST', input.customerId.slice(2));
+    if (!cust) throw new HttpError(422, 'unknown customer');
+    if (this.nextOrderNo > LEGACY_ORDER_MAX) throw new HttpError(507, 'legacy order numbers exhausted');
+    const no = String(this.nextOrderNo).padStart(7, '0');
+    const row = {
+      ORD_NO: no, CUST_NO: cust.value.CUST_NO, TENANT_CD: cust.value.TENANT_CD, ORD_STAT: 'O', CURR_CD: input.currency,
+      TOT_AMT: centsText(totalOf(input.lines)), LINES: input.lines.map((l) => `${l.sku}*${l.qty}@${centsText(l.priceCents)}`).join(';'),
+      CRT_TS: formatLegacyTs(new Date(now).toISOString()),
+    };
+    const w = this.store.put('ORD_HDR', no, row);
+    this.nextOrderNo++;
+    const purchase = headers['idempotency-key'] ?? headers['x-request-id'] ?? `legacy:${no}`;
+    this.effects.charge({ orderId: `o-${no}`, customerId: input.customerId, amountCents: totalOf(input.lines), currency: input.currency, idempotencyKey: `legacy:${no}`, purchase, by: 'legacy' });
+    return response(201, legacyOrderJson(row, now), { 'x-record-lsn': String(cust.lsn), 'x-write-lsn': String(w.lsn) });
   }
 }

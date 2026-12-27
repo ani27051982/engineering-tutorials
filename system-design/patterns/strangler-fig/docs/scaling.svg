@@ -18,33 +18,33 @@
 <text x="1230" y="244" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">user errors from the bug</text>
 <rect x="40" y="262" width="79.5" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="79.7" y="280.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no-guard</text>
-<text x="210" y="280" font-size="15" fill="#1f2937" xml:space="preserve">669</text>
+<text x="210" y="280" font-size="15" fill="#1f2937" xml:space="preserve">802</text>
 <text x="330" y="280" font-size="15" fill="#1f2937" xml:space="preserve">16:30</text>
 <text x="470" y="280" font-size="15" fill="#1f2937" xml:space="preserve">legacy</text>
-<text x="680" y="280" font-size="15" fill="#1f2937" xml:space="preserve">11.38%</text>
-<text x="850" y="280" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="680" y="280" font-size="15" fill="#1f2937" xml:space="preserve">11.51%</text>
+<text x="850" y="280" font-size="15" fill="#1f2937" xml:space="preserve">30.1 s</text>
 <text x="990" y="280" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
 <text x="1110" y="280" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
-<rect x="1230" y="264" width="379.4" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1617.4" y="279.5" font-size="14" fill="#4b5563" xml:space="preserve">668</text>
+<rect x="1230" y="264" width="379.5" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1617.5" y="279.5" font-size="14" fill="#4b5563" xml:space="preserve">801</text>
 <rect x="40" y="298" width="81.6" height="28" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="80.8" y="316.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">burn-rate</text>
-<text x="210" y="316" font-size="15" fill="#1f2937" xml:space="preserve">6</text>
+<text x="210" y="316" font-size="15" fill="#1f2937" xml:space="preserve">7</text>
 <text x="330" y="316" font-size="15" fill="#1f2937" xml:space="preserve">6:35</text>
 <text x="470" y="316" font-size="15" fill="#1f2937" xml:space="preserve">legacy</text>
-<text x="680" y="316" font-size="15" fill="#1f2937" xml:space="preserve">14.58%</text>
-<text x="850" y="316" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="680" y="316" font-size="15" fill="#1f2937" xml:space="preserve">14.73%</text>
+<text x="850" y="316" font-size="15" fill="#1f2937" xml:space="preserve">30.1 s</text>
 <text x="990" y="316" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
 <text x="1110" y="316" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
 <rect x="1230" y="300" width="3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1241" y="315.5" font-size="14" fill="#4b5563" xml:space="preserve">4</text>
+<text x="1241" y="315.5" font-size="14" fill="#4b5563" xml:space="preserve">5</text>
 <rect x="40" y="334" width="106.3" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="93.1" y="352.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">shadow-gate</text>
 <text x="210" y="352" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
 <text x="330" y="352" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
 <text x="470" y="352" font-size="15" fill="#1f2937" xml:space="preserve">100% on new</text>
 <text x="680" y="352" font-size="15" fill="#1f2937" xml:space="preserve">6.85%</text>
-<text x="850" y="352" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="850" y="352" font-size="15" fill="#1f2937" xml:space="preserve">30.1 s</text>
 <text x="990" y="352" font-size="15" fill="#1f2937" xml:space="preserve">0.33 ms</text>
 <text x="1110" y="352" font-size="15" fill="#1f2937" xml:space="preserve">5.18 ms</text>
 <rect x="1230" y="336" width="3" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
@@ -55,20 +55,20 @@
 <text x="330" y="388" font-size="15" fill="#1f2937" xml:space="preserve">none</text>
 <text x="470" y="388" font-size="15" fill="#1f2937" xml:space="preserve">100% on new</text>
 <text x="680" y="388" font-size="15" fill="#1f2937" xml:space="preserve">6.85%</text>
-<text x="850" y="388" font-size="15" fill="#1f2937" xml:space="preserve">32.7 s</text>
+<text x="850" y="388" font-size="15" fill="#1f2937" xml:space="preserve">30.1 s</text>
 <text x="990" y="388" font-size="15" fill="#1f2937" xml:space="preserve">0.34 ms</text>
 <text x="1110" y="388" font-size="15" fill="#1f2937" xml:space="preserve">12.96 ms</text>
 <rect x="1230" y="372" width="3" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="1241" y="387.5" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
 <text x="40" y="438" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">no-guard, errors among requests on new per stage:</text>
 <rect x="540" y="420" width="109.8" height="28" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="594.9" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1%: 0% of 39</text>
+<text x="594.9" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">1%: 0% of 40</text>
 <rect x="661.8" y="420" width="158.8" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="741.2" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10%: 29.41% of 357</text>
-<rect x="832.5" y="420" width="172.1" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="918.6" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">50%: 23.26% of 1,505</text>
-<rect x="1016.7" y="420" width="167.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1100.5" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%: 23.83% of 894</text>
+<text x="741.2" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10%: 36.49% of 433</text>
+<rect x="832.5" y="420" width="163.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="914.2" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">50%: 25.5% of 1,600</text>
+<rect x="1007.8" y="420" width="167.7" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1091.6" y="438.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">100%: 24.74% of 950</text>
 <text x="40" y="478" font-size="15" fill="#4b5563" xml:space="preserve">The burn-rate rule rolls back seconds after the bad deploy; the shadow gate rejects the candidate before any user sees it; awaiting the mirror (shadow-sync) puts the new service's latency on every shadowed request. The</text>
 <text x="40" y="499" font-size="15" fill="#4b5563" xml:space="preserve">CDC lag peak is the crash at 12:00.</text>
 <rect x="20" y="550" width="870" height="470" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
@@ -90,7 +90,7 @@
 <text x="40" y="800" font-size="14" fill="#1f2937" xml:space="preserve">16 by customer</text>
 <rect x="200" y="784" width="241.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="449.6" y="799.5" font-size="14" fill="#4b5563" xml:space="preserve">484 ms, busiest 34.78%</text>
-<text x="40" y="843" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Going from 4 to 8 partitions mid-stream</text>
+<text x="40" y="843" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Going from 4 to 8 partitions with a backlog (2.5 ms per event)</text>
 <rect x="40" y="858" width="128.2" height="28" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="104.1" y="876.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">no barrier, blind</text>
 <text x="270" y="875" font-size="14" fill="#4b5563" xml:space="preserve">362 reordered, 20 keys wrong</text>

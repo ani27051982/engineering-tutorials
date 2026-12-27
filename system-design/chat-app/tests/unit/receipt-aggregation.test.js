@@ -49,10 +49,10 @@ describe('ReadAggregator', () => {
     assert.deepEqual(agg.stats, { updates: 100, flushes: 2, events: 1 });
   });
 
-  it('caps an event to the newest seqs that changed', () => {
+  it('caps every event and sends the newest seqs first', () => {
     const agg = new ReadAggregator({ clock: new ManualClock(0), maxSeqsPerEvent: 3 });
     agg.track('big', ['a', 'b']);
     agg.markRead('big', 'a', 10);
-    assert.deepEqual(agg.flush()[0].counts.map((c) => c.seq), [8, 9, 10]);
+    assert.deepEqual(agg.flush().map((e) => e.counts.map((c) => c.seq)), [[8, 9, 10], [5, 6, 7], [2, 3, 4], [1]]);
   });
 });

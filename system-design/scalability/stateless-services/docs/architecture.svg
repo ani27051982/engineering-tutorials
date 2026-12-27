@@ -47,8 +47,8 @@
 <text x="825" y="662.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Signed tokens (the other option)</text>
 <text x="825" y="687.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">HS256 with a kid; any instance</text>
 <text x="825" y="711.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">verifies with the keyring, no store hop;</text>
-<text x="825" y="735.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">logout needs a deny list: store</text>
-<text x="825" y="759.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lookup, or pushed by pub/sub</text>
+<text x="825" y="735.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">logout needs a deny list: looked up,</text>
+<text x="825" y="759.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">or pushed + read once at start</text>
 <rect x="650" y="815" width="400" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="850" y="850" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">On SIGTERM (graceful drain)</text>
 <text x="850" y="875" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. GET /ready answers 503, keep serving</text>
@@ -58,7 +58,7 @@
 <text x="1278" y="158" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Shared state (outside every instance)</text>
 <rect x="1280" y="180" width="480" height="180" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1520" y="228.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Session store (Redis-like, simulated)</text>
-<text x="1520" y="253.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">sess:{id}   cart:{user} (versioned)</text>
+<text x="1520" y="253.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">sess:{id}   cart:{user} (versioned)   deny:list</text>
 <text x="1520" y="277.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rl:{ip} sliding window; 4 shards on a hash ring</text>
 <text x="1520" y="301.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(128 vnodes), primary + async replica;</text>
 <text x="1520" y="325.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.98 hops per request in the load test</text>
@@ -68,8 +68,8 @@
 <text x="1520" y="474" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read by every instance</text>
 <rect x="1280" y="525" width="480" height="115" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1520" y="565" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease + fencing</text>
-<text x="1520" y="590" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one cron leader; the reminder sink</text>
-<text x="1520" y="614" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refuses a stale fencing token</text>
+<text x="1520" y="590" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one cron leader; the reminder sink refuses</text>
+<text x="1520" y="614" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a stale token and a tick it already has</text>
 <rect x="1280" y="665" width="480" height="115" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1520" y="705" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Object storage</text>
 <text x="1520" y="730" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">uploads;</text>

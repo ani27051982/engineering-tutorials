@@ -199,7 +199,10 @@ def algorithms() -> Canvas:
         prevc = cur
     late = [s for s in ib["steps"] if "ignored" in s["action"]]
     if late:
-        c.text(X2(ib["latest"]) + 24, rows["phone"] + 4, f"then {late[0]['action']}:", 16, color=QUIET)
+        # The late ack is not the last step: say which ack it came after.
+        before = ib["steps"][:ib["steps"].index(late[0])]
+        after = [s["cursor"] for s in before if s["device"] == "phone" and s["action"].startswith("ack")][-1]
+        c.text(X2(ib["latest"]) + 24, rows["phone"] + 4, f"{late[0]['action']} after ack {after}:", 16, color=QUIET)
         c.text(X2(ib["latest"]) + 24, rows["phone"] + 26, "cursors never move back", 16, color=QUIET)
     laptop = [s for s in ib["steps"] if s["device"] == "laptop"]
     c.arrow([(X2(0) + 6, rows["laptop"] + 14), (X2(ib["latest"]), rows["laptop"] + 14)], dash=True,

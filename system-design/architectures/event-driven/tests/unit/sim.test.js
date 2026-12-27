@@ -68,6 +68,8 @@ test('too few partitions: payment falls behind and latency grows', () => {
   const two = runConfig(config('2 partitions'), SHORT);
   assert.equal(two.maxLagGroup, 'payment');
   assert.ok(two.p50Ms > 10 * base.p50Ms);
+  assert.ok(base.completedPerSec > 0.97 * (base.completed / SHORT.durationSec));
+  assert.ok(two.completedPerSec < 0.9 * (two.completed / SHORT.durationSec), 'orders finished in the drain time are not throughput');
 });
 
 test('capacity grows linearly with load and partitions bound consumers', () => {

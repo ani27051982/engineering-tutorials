@@ -7,15 +7,17 @@
  * where they stood when the job started, and for every entry:
  *
  * 1. skips it unless it matches the filter (kind, error class, stack hash,
- *    key) and is still `open` (so two jobs never replay the same entry);
+ *    key), is still `open` and is not claimed by another job (so two jobs
+ *    never replay the same entry, also when they run side by side);
  * 2. skips it if the job already replayed a message with the same
  *    idempotency key (a producer duplicate that was dead-lettered twice);
  * 3. applies the named fix, if any, and checks the schema again (an entry
- *    that is still invalid stays in the DLQ, counted);
+ *    that is still invalid stays in the DLQ, counted). A dry run stops
+ *    here: it counts and changes nothing;
  * 4. waits for a token from the job's token bucket (`ratePerSec`), so the
  *    replay cannot overload the downstream that live traffic also needs,
  *    and for the pipeline's gate (a paused pipeline or an open breaker
- *    pauses the redrive too);
+ *    pauses the redrive too), then claims the entry;
  * 5. publishes it to `orders.redrive` with the same message id and
  *    idempotency key (the downstream dedupes on it), its attempt history,
  *    and `redrive-of` pointing back at the entry.
@@ -25,8 +27,10 @@
  * its progress in the consumer offsets would. A worker that dies between
  * two commits leaves entries it already replayed as `open`; the next owner
  * replays them again, and the downstream's idempotency absorbs the second
- * copy. The pipeline marks the entry `replayed` when its replay succeeds,
- * and releases the parked records of its key.
+ * copy. The pipeline marks the entry `replayed` when its replay is done (or
+ * is rejected by a business rule, which is an answer too) and releases the
+ * parked records of its key. A replay that fails for good reopens the entry,
+ * and a commit that comes after that leaves it open.
  * @module redrive
  *
  * Author: Animesh Kumar Dubey
@@ -149,7 +153,8 @@ export class RedriveJob {
   #flush(w) {
     const list = this.pending.get(w);
     if (!list) return;
-    for (const id of list) this.dlq.markReplaying(id, this.id);
+    // A replay can fail again before this commit; its entry is open again and must stay so.
+    for (const id of list) if (this.outcomes.get(id) !== 'failedAgain') this.dlq.markReplaying(id, this.id);
     list.length = 0;
   }
 
@@ -168,14 +173,14 @@ export class RedriveJob {
       return;
     }
     this.stats.matched++;
-    if (!this.force && entry.status !== 'open') {
+    if (!this.force && !this.dlq.isFree(entry.dlqId, this.id)) {
       this.stats.skippedStatus++;
       done();
       return;
     }
     if (this.seenKeys.has(entry.idempotencyKey) && this.outcomes.get(entry.dlqId) === undefined) {
       this.stats.deduped++;
-      this.dlq.discard(entry.dlqId); // its twin carries the replay
+      if (!this.dryRun) this.dlq.discard(entry.dlqId); // its twin carries the replay
       done();
       return;
     }
@@ -185,18 +190,29 @@ export class RedriveJob {
       done();
       return;
     }
+    if ((this.dryRun ? this.stats.wouldReplay : this.stats.replayed) >= this.maxMessages) {
+      done();
+      return;
+    }
     if (this.dryRun) {
       this.stats.wouldReplay++;
       this.seenKeys.add(entry.idempotencyKey);
       done();
       return;
     }
-    if (this.stats.replayed >= this.maxMessages) {
-      done();
-      return;
-    }
     this.bucket.take(() => {
       if (w.stopped) return; // crashed while waiting for a token
+      // While it waited, the other partitions may have filled the sample, and
+      // another job, an operator or a limit may have taken the entry.
+      if (this.stats.replayed >= this.maxMessages) {
+        done();
+        return;
+      }
+      if (!this.force && !this.dlq.claim(entry.dlqId, this.id)) {
+        this.stats.skippedStatus++;
+        done();
+        return;
+      }
       if (this.outcomes.has(entry.dlqId)) this.stats.replayedAgain++;
       this.seenKeys.add(entry.idempotencyKey);
       this.outcomes.set(entry.dlqId, 'published');

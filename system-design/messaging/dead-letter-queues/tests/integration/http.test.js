@@ -6,7 +6,12 @@
  * Author: Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import http from 'node:http';
+import { createInterface } from 'node:readline';
 import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { startServer } from '../../src/index.js';
 import { metricSum } from '../../scripts/http-load.js';
 
@@ -84,6 +89,7 @@ describe('HTTP API', () => {
     const e = list.body.entries[0];
     assert.equal(e.headers['x-request-id'], 'req-h3');
     assert.equal(e.parkedBehind, 1);
+    assert.ok(Math.abs(e.firstFailureAt - Date.now()) < 60_000, 'the times in the envelope are dates (ms since the epoch), like ts in the log lines');
     assert.equal(e.error.kind, 'poison');
     const one = await get(`/dlq/${e.dlqId}`);
     assert.equal(one.body.payload.items[0].qty, 3);
@@ -105,13 +111,40 @@ describe('HTTP API', () => {
     assert.equal((await post('/health', {})).status, 405);
   });
 
+  it('a target that is not a URL gets a 400, and the server goes on', async () => {
+    const { hostname, port } = new URL(app.url);
+    const status = await new Promise((resolve, reject) => {
+      http.get({ hostname, port, path: '//', signal: AbortSignal.timeout(5_000) }, (res) => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode));
+      }).on('error', reject);
+    });
+    assert.equal(status, 400);
+    assert.equal((await get('/health')).status, 200);
+  });
+
   it('admin routes need the token; a redrive must name a known fix and a bounded rate', async () => {
     assert.equal((await post('/admin/redrive', {})).status, 401);
     assert.equal((await post('/admin/redrive', { fix: 'eval' }, { 'x-admin-token': TOKEN })).status, 400);
     assert.equal((await post('/admin/redrive', { ratePerSec: 1e9 }, { 'x-admin-token': TOKEN })).status, 400);
     assert.equal((await post('/admin/redrive', { workers: 99 }, { 'x-admin-token': TOKEN })).status, 400);
     assert.equal((await post('/admin/redrive', { filter: { kind: 'semantic' } }, { 'x-admin-token': TOKEN })).status, 400);
+    assert.equal((await post('/admin/redrive', { ratePerSec: 0.5 }, { 'x-admin-token': TOKEN })).status, 400);
     assert.equal((await post('/admin/nothing', {}, { 'x-admin-token': TOKEN })).status, 404);
+  });
+
+  it('a mistyped redrive is refused: it must not turn into a wider or a real one', async () => {
+    const jobs = app.pipeline.jobs.size;
+    for (const body of [
+      { filter: { class: 'SchemaError' } }, // the summary calls it class, the filter errorClass
+      { filter: { errorClass: null } },
+      { filter: 'SchemaError' },
+      { filter: ['SchemaError'] },
+      { dryRun: 'true' },
+      { dryrun: true },
+      { fix: { toString: 1 } },
+    ]) assert.equal((await post('/admin/redrive', body, { 'x-admin-token': TOKEN })).status, 400, JSON.stringify(body));
+    assert.equal(app.pipeline.jobs.size, jobs, 'no job started');
   });
 
   it('dry run, then fix-and-replay: the parked event follows and the DLQ entry closes', async () => {
@@ -186,4 +219,59 @@ describe('HTTP API', () => {
     assert.ok(metricSum(text, 'http_requests_total', { route: 'orders_post', status: '202' }) >= 8);
     assert.ok(metricSum(text, 'retries_scheduled_total', { tier: '5s' }) >= 1);
   });
+});
+
+describe('a server of its own', () => {
+  it('expires entries past the retention by itself', async () => {
+    const own = await startServer({ port: 0, expireEveryMs: 10, pipelineOptions: { dlq: { maxAgeMs: 1 } } });
+    try {
+      const { entries } = own.pipeline.dlq;
+      own.pipeline.publish({ orderId: 'ord-old', type: 'OrderCreated', seq: 1, warehouse: 'w-1', items: [] });
+      await waitFor(() => entries.get('dlq-000001')?.status === 'expired', 'the entry to expire');
+      assert.equal(metricSum(await (await fetch(`${own.url}/metrics`)).text(), 'dlq_expired_total'), 1);
+    } finally {
+      await own.close();
+    }
+  });
+
+  it('a server without an admin token keeps its admin routes shut, also for a request without the header', async () => {
+    for (const adminToken of ['', null]) {
+      const own = await startServer({ port: 0, adminToken });
+      try {
+        for (const headers of [{}, { 'x-admin-token': '' }, { 'x-admin-token': 'null' }]) {
+          assert.equal((await fetch(`${own.url}/admin/consumers/pause`, { method: 'POST', headers })).status, 401, `${JSON.stringify(adminToken)} ${JSON.stringify(headers)}`);
+        }
+      } finally {
+        await own.close();
+      }
+    }
+  });
+
+  it('an empty ADMIN_TOKEN is the same as none: it never opens the admin routes to an empty header', async () => {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('../../src/index.js', import.meta.url))], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ADMIN_TOKEN: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      const [line] = await once(createInterface({ input: child.stdout }), 'line');
+      const { url } = JSON.parse(line);
+      const pause = (token) => fetch(`${url}/admin/consumers/pause`, { method: 'POST', headers: { 'x-admin-token': token } });
+      assert.equal((await pause('')).status, 401);
+      assert.equal((await pause(TOKEN)).status, 200);
+    } finally {
+      const exited = once(child, 'exit');
+      child.kill('SIGTERM');
+      await exited;
+    }
+  });
+});
+
+it('the server keeps an idle connection longer than a balancer does, so it never closes one under a request', async () => {
+  const own = await startServer({ port: 0 });
+  try {
+    for (const url of [`${own.url}/health`]) {
+      const res = await fetch(url);
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('keep-alive'), 'timeout=65', 'a balancer usually keeps its connections for 60 s');
+    }
+  } finally {
+    await own.close();
+  }
 });

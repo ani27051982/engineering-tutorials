@@ -13,7 +13,9 @@
  * proxies do not close an idle connection). When the connection drops, the
  * browser's EventSource reconnects by itself and sends the last `id` it saw
  * in a `Last-Event-ID` header, which is exactly a resume cursor. That is
- * why this lesson uses the inbox sequence number as the event id.
+ * why this lesson uses the inbox sequence number as the event id. (A browser's
+ * EventSource cannot set headers, so it cannot send X-User-Id to this server;
+ * a real service would identify it by a cookie.)
  *
  * Node has no WebSocket *server* in its standard library, but SSE needs
  * nothing beyond node:http. The trade-off (one direction only; the client
@@ -44,12 +46,14 @@ export function formatSse({ id, event, data, retry, comment }) {
 
 /**
  * Incremental parser for an event stream, as a client would use it: feed
- * it chunks as they arrive (a chunk may end in the middle of a line) and it
+ * it chunks as they arrive (a chunk may end anywhere, even inside a character) and it
  * returns the complete events. Comments are skipped; `data` is parsed as
  * JSON when possible.
  */
 export class SseParser {
   #buffer = '';
+  // One decoder for the whole stream: a chunk may end inside a multi-byte character.
+  #decoder = new TextDecoder('utf-8');
   /** The id of the last event that carried one (what Last-Event-ID would send). */
   lastEventId = null;
 
@@ -58,7 +62,7 @@ export class SseParser {
    * @returns {{id: string|null, event: string, data: unknown}[]} events completed by this chunk
    */
   push(chunk) {
-    this.#buffer += chunk.toString();
+    this.#buffer += typeof chunk === 'string' ? chunk : this.#decoder.decode(chunk, { stream: true });
     const events = [];
     let end;
     // Normalise CRLF so servers that use \r\n are understood too.

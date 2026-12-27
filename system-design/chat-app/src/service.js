@@ -2,9 +2,10 @@
  * The HTTP API, on node:http with no framework. Clients send with ordinary
  * requests and receive in real time over one Server-Sent Events stream.
  *
- * Identity: every request carries `X-User-Id` (and `X-Device-Id`, default
- * "default"). That stands in for authentication; a real service derives the
- * user from a verified token and never trusts a header the client sets.
+ * Identity: every request except /health and /metrics carries `X-User-Id`
+ * (and `X-Device-Id`, default "default"). That stands in for authentication;
+ * a real service derives the user from a verified token and never trusts a
+ * header the client sets.
  *
  *   GET    /health
  *   GET    /metrics                               Prometheus text format (no identity needed)
@@ -20,7 +21,7 @@
  *   GET    /sync?limit=                           entries after this device's cursor
  *   POST   /sync/ack                              {cursor}
  *   POST   /presence/heartbeat
- *   GET    /presence/:user
+ *   GET    /presence/:user                        yourself or a contact, else 404
  *   GET    /events                                text/event-stream; honours Last-Event-ID
  *
  * Observability: every response carries `X-Request-Id` (the caller's when
@@ -81,7 +82,7 @@ export function chatMetrics(registry, app) {
     requests: registry.counter('http_requests_total', 'HTTP requests by route and status.'),
     latency: registry.histogram('http_request_duration_seconds', 'Time to answer (for /events: to open the stream), by route.', { buckets: HTTP_BUCKETS }),
     messages: registry.counter('chat_messages_total', 'Messages sent, by result (stored, duplicate retry).'),
-    pushed: registry.counter('chat_events_pushed_total', 'Events written to device streams, by event type.'),
+    pushed: registry.counter('chat_events_pushed_total', 'Live events pushed to device streams, by event type (replays and resync are counted separately).'),
     replayed: registry.counter('chat_replayed_entries_total', 'Inbox entries replayed to reconnecting streams.'),
     resyncs: registry.counter('chat_resync_total', 'Reconnects whose backlog was too big to replay.'),
     streams: registry.gauge('chat_open_streams', 'Open event streams (devices connected).'),
@@ -97,6 +98,8 @@ export function chatMetrics(registry, app) {
 
 /** Largest accepted request body. */
 export const MAX_BODY_BYTES = 16 * 1024;
+/** Unsent live bytes one stream may queue in memory before it is dropped as too slow. */
+export const MAX_STREAM_BUFFER_BYTES = 1024 * 1024;
 /** Reconnect delay suggested to EventSource clients, in ms. */
 export const SSE_RETRY_MS = 3000;
 
@@ -158,17 +161,39 @@ function identity(req) {
 /**
  * Turns an SSE response into a hub sink. Writing to a response that has
  * already ended throws, so the hub drops the sink instead of crashing.
+ *
+ * A device that stops reading (a phone in a tunnel) does not make write()
+ * fail: Node queues the bytes in memory. So once the stream is live
+ * (`goLive`), more than MAX_STREAM_BUFFER_BYTES of unsent events drops it;
+ * the device reconnects and resumes from its inbox. The replay is not
+ * counted, because REPLAY_LIMIT already bounds it.
  * @param {http.ServerResponse} res
- * @returns {import('./hub.js').Sink}
+ * @returns {import('./hub.js').Sink & {goLive: () => void, ping: () => void}}
  */
 function sseSink(res) {
+  let maxQueued = Infinity;
   return {
     send(event) {
       if (res.writableEnded || res.destroyed) throw new Error('stream closed');
+      if (res.writableLength > maxQueued) {
+        res.destroy();
+        throw new Error('the device reads too slowly');
+      }
       res.write(formatSse(event));
     },
+    goLive() {
+      maxQueued = res.writableLength + MAX_STREAM_BUFFER_BYTES;
+    },
+    ping() {
+      // An ended stream still open one interval later cannot deliver its last bytes.
+      if (res.writableEnded) res.destroy();
+      else res.write(': ping\n\n');
+    },
     close() {
-      if (!res.writableEnded) res.end();
+      // end() waits until every queued byte is sent, which on a dead connection
+      // is never; the bytes are in the inbox, so drop the connection instead.
+      if (res.writableLength > 0) res.destroy();
+      else if (!res.writableEnded) res.end();
     },
   };
 }
@@ -193,7 +218,7 @@ export function createHandler(app, { keepAliveMs = 15_000, metrics = new Registr
     try {
       route = routeOf(new URL(req.url, 'http://placeholder').pathname);
     } catch {
-      // A malformed URL is answered by the routes below; keep the label.
+      // A malformed URL is answered with 400 by the routes below; keep the label.
     }
     await handle(req, res, logger.child({ requestId }));
     const status = String(res.statusCode);
@@ -204,10 +229,19 @@ export function createHandler(app, { keepAliveMs = 15_000, metrics = new Registr
   };
 }
 
+/** @throws {ChatError} 400 for a target that is not a URL, such as "//" */
+function parseUrl(target) {
+  try {
+    return new URL(target, 'http://placeholder');
+  } catch {
+    throw new ChatError(400, 'malformed path');
+  }
+}
+
 function createRoutes(app, { keepAliveMs, metrics, m }) {
   return async (req, res, log) => {
     try {
-      const url = new URL(req.url, 'http://placeholder');
+      const url = parseUrl(req.url);
       const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
       const method = req.method;
       if (url.pathname === '/health' && method === 'GET') return sendJson(res, 200, { status: 'ok', connections: app.hub.size });
@@ -232,13 +266,16 @@ function createRoutes(app, { keepAliveMs, metrics, m }) {
         const sink = sseSink(res);
         const header = req.headers['last-event-id'];
         const lastEventId = typeof header === 'string' && /^\d{1,9}$/.test(header) ? Number(header) : null;
-        const timer = keepAliveMs > 0 ? setInterval(() => res.write(': ping\n\n'), keepAliveMs) : null;
+        // A write that fails late reports it here; with no listener it would end the process.
+        res.on('error', () => {});
+        const timer = keepAliveMs > 0 ? setInterval(sink.ping, keepAliveMs) : null;
         timer?.unref();
         res.on('close', () => {
           if (timer) clearInterval(timer);
           app.disconnect(user, device, sink);
         });
         const { replayed, resync } = app.connect(user, device, sink, { lastEventId });
+        sink.goLive();
         m.replayed.inc({}, replayed);
         if (resync) m.resyncs.inc();
         return undefined;
@@ -299,13 +336,19 @@ function createRoutes(app, { keepAliveMs, metrics, m }) {
       }
       if (parts[0] === 'presence' && parts.length === 2) {
         if (method !== 'GET') throw new ChatError(405, 'use GET');
-        return sendJson(res, 200, app.presenceOf(parts[1]));
+        return sendJson(res, 200, app.presenceSeenBy(user, parts[1]));
       }
       throw new ChatError(404, 'not found');
     } catch (err) {
       if (res.headersSent) return res.end();
       if (err instanceof ChatError) return sendJson(res, err.status, { error: err.message });
       if (err instanceof URIError) return sendJson(res, 400, { error: 'malformed path' });
+      if (req.destroyed && err?.code === 'ECONNRESET') {
+        // The client hung up while sending its body. Nobody reads the answer; the
+        // status (499, as nginx logs it) keeps this out of the 5xx error rate.
+        res.statusCode = 499;
+        return res.end();
+      }
       // Unknown errors: log for operators, but never leak internals to clients.
       log.error('unhandled error', { error: String(err?.stack ?? err) });
       return sendJson(res, 500, { error: 'internal error' });

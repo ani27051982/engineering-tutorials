@@ -154,7 +154,7 @@ export function classify(entry, nowMs, { honourSwr = true, honourSie = true } = 
   const staleSec = ageSec - p.lifetimeSec;
   if (staleSec < 0 && !p.noCache) return { state: 'fresh', ageSec, staleSec, ifError: false };
   const mayServeStale = !p.mustRevalidate && !p.noCache;
-  const ifError = mayServeStale && honourSie && staleSec <= p.sieSec;
-  if (mayServeStale && honourSwr && staleSec <= p.swrSec) return { state: 'stale-while-revalidate', ageSec, staleSec, ifError };
+  const ifError = mayServeStale && honourSie && staleSec < p.sieSec;
+  if (mayServeStale && honourSwr && staleSec < p.swrSec) return { state: 'stale-while-revalidate', ageSec, staleSec, ifError };
   return { state: 'stale', ageSec, staleSec, ifError };
 }

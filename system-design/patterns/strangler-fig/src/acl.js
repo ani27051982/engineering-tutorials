@@ -77,8 +77,10 @@ export function parseLegacyTs(ts) {
   const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(String(ts));
   if (!m) throw new AclError(`bad legacy timestamp ${JSON.stringify(ts)}`);
   const [, y, mo, d, h, mi, s] = m.map(Number);
-  const utc = Date.UTC(y, mo - 1, d, h - LEGACY_UTC_OFFSET_HOURS, mi, s);
-  return new Date(utc).toISOString().replace('.000Z', 'Z');
+  const iso = new Date(Date.UTC(y, mo - 1, d, h - LEGACY_UTC_OFFSET_HOURS, mi, s)).toISOString().replace('.000Z', 'Z');
+  // Date.UTC rolls 30 February over to 2 March: refuse a date that does not exist.
+  if (formatLegacyTs(iso) !== m[0]) throw new AclError(`bad legacy timestamp ${JSON.stringify(ts)}`);
+  return iso;
 }
 
 /** '2026-12-01T15:30:00Z' -> '20261201093000' (legacy local time). */
@@ -111,6 +113,12 @@ export const customerIdOf = (custNo) => `c-${custNo}`;
 export const ordNoOf = (id) => id.slice(2);
 export const custNoOf = (id) => id.slice(2);
 
+/** A text column that must have a value (NULL is a poison row, not a crash). */
+function textOf(row, column) {
+  if (typeof row[column] !== 'string') throw new AclError(`${column} is ${JSON.stringify(row[column])}, not text`);
+  return row[column];
+}
+
 /**
  * @param {object} row an ORD_HDR row
  * @param {{money?: (s: string) => number}} [o] the money parser (the float bug is injectable)
@@ -122,8 +130,8 @@ export function orderToDomain(row, { money = parseMoney } = {}) {
   if (!/^[A-Z]{3}$/.test(row.CURR_CD ?? '')) throw new AclError(`bad CURR_CD on order ${row.ORD_NO}`);
   return {
     id: orderIdOf(row.ORD_NO),
-    customerId: customerIdOf(row.CUST_NO),
-    tenant: String(row.TENANT_CD).toLowerCase(),
+    customerId: customerIdOf(textOf(row, 'CUST_NO')),
+    tenant: textOf(row, 'TENANT_CD').toLowerCase(),
     status,
     currency: row.CURR_CD,
     totalCents: money(row.TOT_AMT),
@@ -154,9 +162,9 @@ export function customerToDomain(row) {
   if (!status) throw new AclError(`unknown STAT_CD ${JSON.stringify(row.STAT_CD)} on customer ${row.CUST_NO}`);
   return {
     id: customerIdOf(row.CUST_NO),
-    tenant: String(row.TENANT_CD).toLowerCase(),
-    name: { first: row.NM_FIRST.trim(), last: row.NM_LAST.trim() },
-    email: row.EMAIL_ADDR.trim().toLowerCase(),
+    tenant: textOf(row, 'TENANT_CD').toLowerCase(),
+    name: { first: textOf(row, 'NM_FIRST').trim(), last: textOf(row, 'NM_LAST').trim() },
+    email: textOf(row, 'EMAIL_ADDR').trim().toLowerCase(),
     status,
     updatedAt: parseLegacyTs(row.UPD_TS),
   };

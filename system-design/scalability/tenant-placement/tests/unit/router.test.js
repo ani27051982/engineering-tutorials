@@ -139,6 +139,15 @@ describe('an old map', () => {
     assert.equal(router.stats.mapsRefused, 1);
   });
 
+  it('a map that the check itself trips over is a bad map too, and is counted', async () => {
+    const good = router.map;
+    for (const broken of [{ tenants: { ...good.tenants, acme: {} } }, { units: { ...good.units, acme: null } }]) {
+      router.fetchMap = async () => ({ ...good, ...broken, version: 9 });
+      await router.refresh();
+    }
+    assert.deepEqual([router.map === good, router.stats.mapsRefused], [true, 2]);
+  });
+
   it('many requests share one question', async () => {
     answers.s1 = [no(421, 'not_here')];
     moved('acme', 's3');
@@ -159,7 +168,7 @@ describe('a customer who is being switched', () => {
   it('but not for ever', async () => {
     answers.s1 = [no(503, 'paused')];
     const err = await refused('timeout', () => write({ ms: 100 }));
-    assert.deepEqual([err.status, err.nothingDone], [504, true]);
+    assert.deepEqual([err.status, err.nothingDone, err.server], [504, true, 's1']);
   });
 });
 
@@ -178,7 +187,16 @@ describe('failures', () => {
 
   it('after a timeout nothing is repeated, because there is no time left', async () => {
     answers.s1 = [new Broken('s1', 'timeout')];
-    assert.deepEqual([(await refused('no_answer', () => read())).status, calls.length], [504, 1]);
+    const err = await refused('no_answer', () => read());
+    assert.deepEqual([err.status, err.server, calls.length], [504, 's1', 1], 'and the log can say which server it was');
+  });
+
+  it('a server that hangs opens the breaker, and calls that had no time left do not', async () => {
+    answers.s1 = [new Broken('s1', 'timeout')];
+    for (let i = 0; i < 20; i++) await refused('no_answer', () => write({ ms: 199 }));
+    for (let i = 0; i < 5; i++) await refused('no_answer', () => write({ ms: 200 }));
+    await refused('server_down', () => write());
+    assert.equal(calls.length, 25);
   });
 
   it('a dead server: 503 at once, then without even asking, and the neighbours of other servers notice nothing', async () => {

@@ -11,7 +11,12 @@
  *   orchestrator (orchestration only) owns the flow and sends commands
  *
  * Every handler is idempotent (a set of orders it already handled), so a
- * duplicate delivery changes nothing. Where a service needs order details
+ * duplicate delivery changes nothing. The events of an effect are
+ * remembered with it until they are published (`send`), so a publish that
+ * fails is made good by the retry, without a second effect. All of this is
+ * in memory and shared by the members of a group; in production the marks,
+ * the service's data and the outgoing events go into one transaction of its
+ * database. Where a service needs order details
  * it either reads them from the event (event-carried state transfer, the
  * "state" style), keeps a local copy from earlier events (the kitchen), or
  * calls the order service back (the thin "notification" style), which
@@ -91,8 +96,30 @@ export class Producer {
 function base(o) {
   return {
     producer: o.producer, reader: o.reader, ids: o.ids, flow: o.flow ?? 'choreography', style: o.style ?? 'state',
-    orderApi: o.orderApi ?? null, stats: { handled: 0, duplicates: 0, callbacks: 0 },
+    orderApi: o.orderApi ?? null, unsent: new Map(), stats: { handled: 0, duplicates: 0, callbacks: 0 },
   };
+}
+
+/**
+ * Publishes the events of an effect that is already done and marked as
+ * done. What could not be published stays in `unsent`: the error makes the
+ * consumer retry the record, and `duplicate` then publishes the rest (the
+ * same events, with the same ids).
+ */
+function send(svc, effect, events) {
+  svc.unsent.set(effect, events);
+  while (events.length) {
+    svc.producer.publish(events[0]);
+    events.shift();
+  }
+  svc.unsent.delete(effect);
+}
+
+/** A record whose effect is done: nothing to do, unless its events never left. */
+function duplicate(svc, effect) {
+  const events = svc.unsent.get(effect);
+  if (events) send(svc, effect, events);
+  else svc.stats.duplicates++;
 }
 
 /** Order details: from the event (state style) or by calling the order service back (notification style). */
@@ -127,13 +154,13 @@ export class OrderService {
     const p = [];
     if (typeof input !== 'object' || input === null) return ['body must be a JSON object'];
     for (const f of ['customerId', 'restaurantId']) if (typeof input[f] !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(input[f])) p.push(`${f} must be 1 to 40 letters, digits, _ or -`);
-    if (!CURRENCY_OF[input.city]) p.push(`city must be one of ${Object.keys(CURRENCY_OF).join(', ')}`);
+    if (!Object.hasOwn(CURRENCY_OF, input.city)) p.push(`city must be one of ${Object.keys(CURRENCY_OF).join(', ')}`);
     if (!Array.isArray(input.items) || input.items.length === 0 || input.items.length > 20) p.push('items must be a list of 1 to 20 items');
     else {
       input.items.forEach((it, i) => {
         if (typeof it?.sku !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(it.sku)) p.push(`items[${i}].sku must be 1 to 40 letters, digits, _ or -`);
         if (!Number.isInteger(it?.qty) || it.qty < 1 || it.qty > 50) p.push(`items[${i}].qty must be an integer from 1 to 50`);
-        if (typeof it?.price !== 'number' || !(it.price > 0 && it.price <= 1000)) p.push(`items[${i}].price must be a number from 0.01 to 1000`);
+        if (typeof it?.price !== 'number' || !(it.price >= 0.01 && it.price <= 1000) || round2(it.price) !== it.price) p.push(`items[${i}].price must be a number from 0.01 to 1000 in whole cents`);
       });
     }
     return p;
@@ -153,7 +180,8 @@ export class OrderService {
    * Stores the order and publishes OrderPlaced. In production the two must
    * be atomic: write both in one database transaction and let a relay
    * publish (the transactional outbox), or a crash in between loses the
-   * event or invents one.
+   * event or invents one. Here a publish that fails takes the order back,
+   * because the client gets an error for it.
    * @param {object} input {customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}
    * @param {{correlationId?: string, poison?: boolean}} [o] `poison`: a legacy writer that bypasses the registry and sends `items: null`
    * @returns {{order: object, event: object}}
@@ -176,12 +204,17 @@ export class OrderService {
       id: this.ids.event(), type: 'OrderPlaced', version, key: orderId, correlationId: correlationId ?? `flow-${orderId}`,
       producer: 'order', orderVersion: 1, data,
     });
-    this.producer.publish(event, { skipValidation: poison || (version >= 3 && this.breaking) });
+    try {
+      this.producer.publish(event, { skipValidation: poison || (version >= 3 && this.breaking) });
+    } catch (err) {
+      this.orders.delete(orderId);
+      throw err;
+    }
     this.stats.placed++;
     return { order, event };
   }
 
-  /** The read API (`GET /internal/orders/{id}`) that thin events make others call. */
+  /** The read API that thin events make others call: a method call here, an HTTP GET between services in production. */
   get(orderId) {
     this.stats.apiCalls++;
     if (this.readApiDown) {
@@ -202,14 +235,16 @@ export class OrderService {
   handle(event) {
     if (!this.acts(event)) return;
     if (this.cancelled.has(event.key)) {
-      this.stats.duplicates++;
+      duplicate(this, event.key);
       return;
     }
     this.stats.handled++;
-    const customerId = this.style === 'notification' ? null : this.reader.read(event).customerId;
+    const d = this.style === 'notification' ? null : this.reader.read(event);
     this.cancelled.add(event.key);
-    const data = this.style === 'notification' ? { orderId: event.key } : { orderId: event.key, reason: 'payment_failed', customerId };
-    this.producer.publish(causedBy(event, { id: this.ids.event(), type: 'OrderCancelled', data, producer: 'order' }));
+    // A command says why; PaymentFailed carries the payment's reason, which is not the order's.
+    const reason = event.type === 'CancelOrder' ? d.reason : 'payment_failed';
+    const data = this.style === 'notification' ? { orderId: event.key } : { orderId: event.key, reason, customerId: d.customerId };
+    send(this, event.key, [causedBy(event, { id: this.ids.event(), type: 'OrderCancelled', data, producer: 'order' })]);
   }
 }
 
@@ -236,7 +271,7 @@ export class PaymentService {
     if (!this.acts(event)) return;
     // Idempotent consumer: one payment per order, whatever is delivered twice.
     if (this.payments.has(event.key)) {
-      this.stats.duplicates++;
+      duplicate(this, event.key);
       return;
     }
     const d = this.flow === 'orchestration' ? this.reader.read(event) : details(this, event);
@@ -254,7 +289,7 @@ export class PaymentService {
         data: this.style === 'notification' ? { orderId: event.key } : { orderId: event.key, paymentId: `pay-${event.key}`, amount: d.total, currency: d.currency ?? 'EUR', customerId: d.customerId },
       };
     }
-    this.producer.publish(causedBy(event, { id: this.ids.event(), ...out, producer: 'payment' }));
+    send(this, event.key, [causedBy(event, { id: this.ids.event(), ...out, producer: 'payment' })]);
   }
 }
 
@@ -289,7 +324,7 @@ export class KitchenService {
   handle(event) {
     if (event.type === 'OrderPlaced' && this.flow === 'choreography' && this.style === 'state') {
       if (this.accepted.has(event.key) || this.local.has(event.key)) {
-        this.stats.duplicates++;
+        duplicate(this, event.key);
         return;
       }
       const d = this.reader.read(event);
@@ -303,7 +338,7 @@ export class KitchenService {
     }
     if (event.type !== this.trigger()) return;
     if (this.accepted.has(event.key) || this.parked.has(event.key)) {
-      this.stats.duplicates++;
+      duplicate(this, event.key);
       return;
     }
     let info;
@@ -329,11 +364,11 @@ export class KitchenService {
       id: this.ids.event(), type: 'OrderAccepted', producer: 'kitchen',
       data: thin ? { orderId: cause.key } : { orderId: cause.key, restaurantId: info.restaurantId, etaMin: 10 + (hashKey(cause.key) % 20) },
     });
-    this.producer.publish(accepted);
-    this.producer.publish(causedBy(accepted, {
+    const ready = causedBy(accepted, {
       id: this.ids.event(), type: 'FoodReady', producer: 'kitchen',
       data: thin ? { orderId: cause.key } : { orderId: cause.key, restaurantId: info.restaurantId, city: info.city, customerId: info.customerId },
-    }));
+    });
+    send(this, cause.key, [accepted, ready]);
   }
 }
 
@@ -355,7 +390,7 @@ export class DispatchService {
   handle(event) {
     if (!this.acts(event)) return;
     if (this.assigned.has(event.key)) {
-      this.stats.duplicates++;
+      duplicate(this, event.key);
       return;
     }
     const d = this.flow === 'orchestration' ? this.reader.read(event) : details(this, event);
@@ -367,15 +402,15 @@ export class DispatchService {
       id: this.ids.event(), type: 'CourierAssigned', producer: 'dispatch',
       data: thin ? { orderId: event.key } : { orderId: event.key, courierId, customerId: d.customerId },
     });
-    this.producer.publish(assigned);
-    this.producer.publish(causedBy(assigned, {
+    const delivered = causedBy(assigned, {
       id: this.ids.event(), type: 'OrderDelivered', producer: 'dispatch',
       data: thin ? { orderId: event.key } : { orderId: event.key, courierId, customerId: d.customerId },
-    }));
+    });
+    send(this, event.key, [assigned, delivered]);
   }
 }
 
-/** Pushes to customers; remembers event ids so a duplicate is not pushed twice. */
+/** Pushes to customers; remembers (order, event type), so a repeated event is not pushed twice even under a new id. */
 export class NotificationService {
   static TRIGGERS = new Set(['CourierAssigned', 'OrderDelivered', 'OrderCancelled']);
 
@@ -396,13 +431,14 @@ export class NotificationService {
 
   handle(event) {
     if (!this.acts(event)) return;
-    if (this.sent.has(event.id)) {
+    const push = `${event.key}:${event.type}`;
+    if (this.sent.has(push)) {
       this.stats.duplicates++;
       return;
     }
     const d = details(this, event);
     this.stats.handled++;
-    this.sent.add(event.id);
+    this.sent.add(push);
     this.stats.pushes++;
     if (this.last.length < 5) this.last.push({ to: d.customerId, orderId: event.key, about: event.type });
   }
@@ -433,14 +469,14 @@ export class Orchestrator {
     let f = this.flows.get(event.key);
     if (event.type === 'OrderPlaced') {
       if (f) {
-        this.stats.duplicates++;
+        duplicate(this, `${event.key}:${event.type}`);
         return;
       }
       const d = this.reader.read(event);
       this.flows.set(event.key, (f = { step: 'placed', done: new Set(), order: d }));
     }
     if (!f || f.done.has(event.type)) {
-      this.stats.duplicates++;
+      duplicate(this, `${event.key}:${event.type}`);
       return;
     }
     f.done.add(event.type);
@@ -462,6 +498,6 @@ export class Orchestrator {
     f.step = type;
     this.stats.commands++;
     // A command keeps the order version of its cause: the service it goes to moves the order on.
-    this.producer.publish(causedBy(event, { id: this.ids.event(), type, data, producer: 'orchestrator', step: 0 }));
+    send(this, `${event.key}:${event.type}`, [causedBy(event, { id: this.ids.event(), type, data, producer: 'orchestrator', step: 0 })]);
   }
 }

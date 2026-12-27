@@ -7,8 +7,8 @@
  * - cumulative bucket counts, which is what Prometheus scrapes (the server
  *   then computes quantiles across every instance with histogram_quantile);
  * - a bounded ring of the most recent raw samples, so this process can
- *   print exact p50 / p95 / p99 itself (load tests, /health) without a
- *   Prometheus server.
+ *   print exact p50 / p95 / p99 itself (`summary`) without a Prometheus
+ *   server.
  * @module metrics
  *
  * @author Animesh Kumar Dubey

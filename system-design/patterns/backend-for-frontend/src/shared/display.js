@@ -72,8 +72,10 @@ export function truncate(text, max) {
 export const roundRating = (average) => Math.round(average * 10) / 10;
 
 /**
- * Opaque page cursor for infinite scroll (mobile). Base64url JSON, so the
- * client never builds one by hand, and the BFF may change what is inside.
+ * Page cursor for infinite scroll (mobile). Base64url JSON, so an honest
+ * client treats it as opaque and the BFF may change what is inside. It is
+ * not signed: anyone can build one for another valid offset. That does no
+ * harm here (every page is public); sign it (HMAC) where that matters.
  * @param {number} offset @returns {string}
  */
 export function encodeCursor(offset) {
@@ -82,7 +84,7 @@ export function encodeCursor(offset) {
 
 /**
  * @param {string|null|undefined} cursor
- * @returns {number|null} the offset, or null if the cursor is not one of ours
+ * @returns {number|null} the offset, or null if the cursor is malformed or out of range
  */
 export function decodeCursor(cursor) {
   if (cursor === undefined || cursor === null || cursor === '') return 0;

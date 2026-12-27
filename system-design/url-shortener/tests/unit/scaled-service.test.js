@@ -103,12 +103,13 @@ describe('scaled service', () => {
   });
 
   it('blocks domains on create and disables existing links at once', async () => {
-    const { a } = cluster({ blockedDomains: ['evil.example'] });
+    const { a, b } = cluster({ blockedDomains: ['evil.example'] });
     await assert.rejects(a.app.shorten({ url: 'https://login.evil.example/' }), isHttp(403));
     const { code } = await a.app.shorten({ url: 'https://soon-bad.example/' });
     assert.equal((await a.app.resolve(code)).status, 302);
     a.blocklist.add('soon-bad.example');
     await assert.rejects(a.app.resolve(code), isHttp(410));
+    assert.equal((await b.app.resolve(code)).status, 302, 'the list is per instance: b must be told too');
   });
 
   it('refuses to shorten its own links (redirect loops)', async () => {
@@ -127,6 +128,25 @@ describe('scaled service', () => {
     await assert.rejects(a.app.resolve(code, { ip }), isHttp(429));
     clock.advance(1000);
     assert.equal((await a.app.resolve(code, { ip })).status, 302);
+  });
+
+  it('stats takes from the redirect limit, so a scan cannot move to /stats', async () => {
+    const { a } = cluster({ limits: { createPerSec: 1, createBurst: 2, redirectPerSec: 5, redirectBurst: 5 } });
+    const ip = '203.0.113.9';
+    for (let i = 0; i < 5; i++) await assert.rejects(a.app.stats(`scan${i}`, { ip }), isHttp(404));
+    await assert.rejects(a.app.stats('scan5', { ip }), isHttp(429));
+    await assert.rejects(a.app.resolve('scan6', { ip }), isHttp(429));
+    assert.match(a.metrics.render(), /^rate_limited_total\{action="stats"\} 1$/m);
+  });
+
+  it('one pump counts every click, however many there are, and empties the broker log', async () => {
+    const { a } = cluster();
+    const { code } = await a.app.shorten({ url: 'https://e.com/busy' });
+    for (let i = 0; i < 25_000; i++) a.producer.record(code);
+    a.pump();
+    assert.equal(a.analytics.summary(code).total, 25_000);
+    assert.equal(a.consumer.lag(), 0);
+    assert.equal(a.broker.log.length, 0);
   });
 
   it('clicks reach /stats through the pipeline (eventually consistent)', async () => {
@@ -150,9 +170,12 @@ describe('scaled service', () => {
     const again = await app.shorten({ url: 'https://e.com/a' });
     assert.equal(again.code, first.code);
     assert.equal(again.deduplicated, true);
-    const codes = new Set([first.code]);
+    const permanent = await app.shorten({ url: 'https://e.com/a', permanent: true });
+    assert.equal(permanent.permanent, true, 'a 302 link is not handed to someone who asked for a 301');
+    assert.notEqual(permanent.code, first.code);
+    const codes = new Set([first.code, permanent.code]);
     for (let i = 0; i < 300; i++) codes.add((await app.shorten({ url: `https://e.com/${i}` })).code);
-    assert.equal(codes.size, 301);
+    assert.equal(codes.size, 302);
     assert.ok(metrics.counter('code_collision_retries_total', '').total() > 0, 'a 3,844-code space must collide');
   });
 });

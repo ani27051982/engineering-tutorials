@@ -38,15 +38,17 @@ breaker](../../patterns/circuit-breaker/) and [idempotency keys](../../patterns/
   range is where. A customer has a contract, a bill, a time zone and a neighbour.
 
 **What is real and what is simulated.** Real code: the gateway with logins and limits, the router with its map and breakers, the
-signed calls, the servers with their fair queue, the database with its row filter, the meter, the sizer, the planner, the map store
-with its journal, and the mover. In the running service they talk HTTP over loopback ports. Simulated: all of them live in one
-process, so "a server" is a port with a queue. The databases are tables in memory; they survive the crash of a server and not the
-end of the process. The work of a request is a pause and not arithmetic. **The copy of a customer on a second server is only room
-that is kept free.** No data is written there; that belongs to [replication](../../databases/replication-read-replicas/). When a
-server dies here, its customers wait until it is back. Examples 1, 6 and 8 run the real code on a virtual clock with a network in
-memory. Examples 2, 3, 4, 7 and 9 plan with the real planner and the real packing for a thousand invented customers. Example 5, the
-day and the night are queue models with the real queue, limiter, meter and planner in them. Prices, sizes, latencies and copy speeds
-are chosen, not measured.
+signed calls, the servers with their fair queue, the database with its row filter, the meter, the sizer, the planner, the map
+store with its journal, and the mover. In the running service they talk HTTP over loopback ports. Simulated: all of them live in
+one process, so "a server" is a port with a queue. The servers measure what they can: the CPU time of each request, and the disk
+from the number of rows. How much memory and how many connections a customer holds they cannot tell, so these two stay as they
+were booked at the sign-up, until you book others (`platform.store.book`). The databases are tables in memory; they survive the
+crash of a server and not the end of the process. The work of a request is a pause and not arithmetic. **The copy of a customer on
+a second server is only room that is kept free.** No data is written there; that belongs to
+[replication](../../databases/replication-read-replicas/). When a server dies here, its customers wait until it is back. Examples
+1, 6 and 8 run the real code on a virtual clock with a network in memory. Examples 2, 3, 4, 7 and 9 plan with the real planner and
+the real packing for a thousand invented customers. Example 5, the day and the night are queue models with the real queue,
+limiter, meter and planner in them. Prices, sizes, latencies and copy speeds are chosen, not measured.
 
 ![Tenant placement: customers go through an API gateway with a signed login and a limit for each customer to the tenant router, which finds the server in a map in memory and calls it through a breaker; shared servers host many customers behind a fair queue, own servers host one, and each has its own database with a filter on every read; below, the usage meter feeds the sizer, the planner and the versioned map store with its journal, from which the mover copies, fences and opens customers with signed commands, and operators look and act through an admin API with its own logins](docs/architecture.png)
 
@@ -87,9 +89,10 @@ Do not use it, or not yet, when:
 
 ### Requirements
 
-Functional: customers write, read, list and sum up their invoices. New customers get a place. The system measures each one, proposes
-moves, carries them out, splits a customer who fits nowhere, and closes servers that are no longer needed. Operators can look at
-everything, move somebody by hand, and stop the planning.
+Functional: customers write, read, list and sum up their invoices. New customers are put on the server that you name
+(`platform.signUp`; there is no request for it). The system measures each one, proposes moves, carries them out, splits a customer
+who fits nowhere, and closes servers that are no longer needed. Operators can look at everything, move somebody by hand, and stop
+the planning.
 
 Non-functional (all checked in this lesson):
 
@@ -117,7 +120,7 @@ flowchart LR
         S2 <--> D2[(Database s2)]
         S5 <--> D5[(Database s5)]
     end
-    subgraph PLACING["placing: no request waits for this"]
+    subgraph PLACING["placing: no request waits for this<br/>while the map is right"]
         U[Usage meter<br/>4 resources, by hour] --> Z[Sizer<br/>percentile + headroom]
         Z --> P[Planner]
         P --> M[(Map store<br/>versions, journal)]
@@ -190,8 +193,8 @@ sequenceDiagram
 4. The **server** checks the signature, puts the request into the customer's line, does the work, and commits. In the same step as
    the commit it looks up whether the customer still lives here, at this epoch.
 
-The map is a copy. Nobody asks the map store for a request, and if the store is away for a night, nothing changes for anybody. The
-copy may be old. That is allowed, because the server has the last word.
+The map is a copy. Nobody asks the map store for a request, and if the store is away for a night, nothing changes for anybody who
+has not just been moved. The copy may be old. That is allowed, because the server has the last word.
 
 ### An old map is not an error
 
@@ -244,7 +247,7 @@ the share of its **fullest** resource. Everything here is counted in that way, a
 
 | Share | Name | Meaning |
 |---|---|---|
-| 70% | calm | no plan and no move fills a server above this |
+| 70% | calm | no move of the planner fills a server above this. A sign-up and a move by hand may, up to 100% |
 | 85% | act | above this a server is too full, and somebody has to go |
 | 90% | emergency | after a server has died, the others may be this full |
 
@@ -254,8 +257,9 @@ The meter keeps two weeks, hour by hour, and the last ten minutes, minute by min
 
 * **CPU**: the 95th percentile of the hours, plus 20%. If CPU is short for a while, requests wait a little.
 * **Memory, disk, connections**: the highest value, plus 20%. When a disk is full, nothing waits. Everything stops.
-* **Refused requests count.** They are counted as work that the customer wanted. Otherwise somebody who is held at the limit looks
-  exactly as large as the limit, is never moved, and stays at the limit for ever.
+* **Refused requests count**, also those that waited until their time was up. They are counted as work that the customer wanted.
+  Otherwise somebody who is held at the limit looks exactly as large as the limit, is never moved, and stays at the limit for
+  ever.
 * **The last three minutes may raise the CPU at once, and only the long look may lower it.** Two weeks have 336 hours. After one
   night of ten times the work, their 95th percentile has not moved at all.
 
@@ -263,23 +267,28 @@ The meter keeps two weeks, hour by hour, and the last ten minutes, minute by min
 
 The planner looks at all servers in each round, and it proposes moves in this order:
 
-1. A server is above 85% **in two rounds in a row**. One bad minute is not a reason to copy 50 GB.
-2. **Who leaves?** If somebody on it is large enough for their own server (30% of a shared one), it is them. Otherwise it is whoever
-   brings the server down to 70% for the least copying: one big customer or several small ones. Each move also costs 5 GB on paper,
-   for the risk, so that ten tiny moves are not free.
+1. A server is above 85% **in two rounds in a row**. One bad minute is not a reason to copy 50 GB. For that the rounds must be far
+   enough apart: the CPU of the last three minutes is looked at, so `make run` has a round every three minutes, and two in a row
+   see different minutes. (On a customer's first day nothing is booked smaller again, so there one bad minute can be enough. The
+   night below looks every minute and would rather move once too often.)
+2. **Who leaves?** If somebody on it is large enough for their own server (30% of a shared one), it is them. Otherwise it is
+   whoever brings the server down to 70% for little copying: the best single customer, or one group of small ones that is put
+   together by a rule of thumb. Each move also costs 5 GB on paper, for the risk, so that ten tiny moves are not free.
 3. **Where to?** To the shared server that will be the fullest and still calm. The emptier ones stay free for somebody bigger. If
-   there is none, to a new one. A large customer gets the smallest server on which they stay calm. If even the largest server is too
-   small, the customer is split along their branches into as few parts as possible.
+   there is none, to a new one. A large customer gets the smallest server on which they stay calm. If even the largest server is
+   too small, the customer is split along their branches into few parts: the largest branch first, each to the part that has
+   least.
 4. A customer above the 30% line leaves a shared server even if it has room. They are held back by the limit for shared places, and
    their neighbours are one busy day away from trouble.
-5. Whoever has moved stays for a day.
+5. Whoever has moved is not picked again for a day when a shared server is too full. Whoever outgrows the shared places or their
+   own server does not have to wait, and neither does anybody on a server that is closed.
 
-**Why does it end?** A server is relieved only above 85%, and no move fills one above 70%. As long as nobody grows, no move can be
-the reason for another one. Example 6 shows what happens with one number instead of two.
+**Why does it end?** A server is relieved only above 85%, and no move of the planner fills one above 70%. As long as nobody grows,
+no move can be the reason for another one. Example 6 shows what happens with one number instead of two.
 
 ### Two planners, one gap
 
-The planner only proposes. The **map store** decides, and it does not trust the planner. Every change names the version of the map
+The planner only proposes. The **map store** decides, and it does not trust the planner. Every plan names the version of the map
 that it was planned with. If somebody else was faster, it is refused as `stale`. The store also counts again: a server never gets
 more than it has, the room for a copy is never on the same server or in the same zone, and a customer is in one move at a time. An
 open move books its room *before* the first row is copied.
@@ -292,20 +301,24 @@ each step is there. In short:
 * **Copy.** The old server keeps a snapshot and starts a log. The customer goes on writing.
 * **Catch up.** The log is copied until 20 changes or fewer are left. Somebody who writes faster than we copy is not moved now.
 * **Fence.** From this commit on the old server does nothing for the customer, reads included. The last changes go over, and both
-  sides compute a fingerprint. If they differ, the move is called off.
+  sides compare a fingerprint of the rows. If they differ, the move is called off. The fingerprint is a sum that each server keeps
+  up to date with every write, so nobody counts rows while the customer waits. It finds a change that was lost on the way, and not
+  a row that a broken disk has changed later.
 * **Switch.** One commit in the map store: new server, new epoch, journal at `switched`. That commit is the answer to the question
   whether the customer has moved.
 
-The journal always names a step before it is done. Each command carries a token of move, term and step, and a server refuses an
-older token than the last one. So a mover may die at any moment, and one that wakes up too late can do no harm. The next mover
-finishes what was copying or switched, and calls off what was in between: opening the old server again takes one call, and the
-customer is waiting.
+The journal always names a step before it is done. Each command that changes something carries a token of move, term and step, and
+a server refuses an older token than the last one. A mover holds its move with a lease, and renews it after each piece that it has
+copied. So a mover may die at any moment, and one that wakes up too late can do no harm. The next mover finishes what was copying
+or switched, and calls off what was in between: opening the old server again takes one call, and the customer is waiting.
 
 ### Room for the customers of a dead server
 
-For every customer on a shared server the map names a second server, in another zone, on which **room is kept**. Only one server
-dies at a time. So one free space on a server is a promise to the customers of many others, and only the largest of those promises
-counts. That is the whole trick, and example 9 says what it saves. Own servers share spare ones in the same way.
+For a customer on a shared server the map can name a second server, in another zone, on which **room is kept**. (Without one are
+those who sign up or are moved by hand without naming one, and those for whom the planner has to open a server while no other has
+room.) Only one server dies at a time. So one free space on a server is a promise to the customers of many others, and only the
+largest of those promises counts. That is the whole trick, and example 9 says what it saves. Own servers share spare ones in the
+same way.
 
 ### One customer who is too big
 
@@ -367,7 +380,8 @@ table, and every index and unique key begins with it.
   `{"largest":[{"customer":"Omar","cents":500}]}`. That is the invoice of `corner`, shown to `bolt`.
 * After the move the router still had the old map. `s1` did nothing and gave the new address. The next request went there directly.
   For all these requests together, the map store was asked 0 times.
-* The last three rows are somebody who is inside the network already. A call is signed for one server, one customer and ten seconds.
+* The last three rows are somebody who is inside the network already. A call is signed for one server and one customer, and is
+  good until its deadline, for ten seconds at most.
 
 ### 2. Shared, own or mixed? (`three_models.json`)
 
@@ -422,11 +436,11 @@ How many shared servers do they need, filled to 70%? The CPU alone needs 15, so 
 | first fit, big ones first | 19 | 19 | 6 | 533 | 11 times |
 | match the free room | 15 | 15 | 5 | 448 | 73 times |
 
-**"Big ones first" is the usual advice, and here it is wrong.** It needs 19 servers instead of 15. The advice comes from boxes with
-one dimension. Sorted by CPU, the large customers fill the first servers, and all who need many connections and little CPU are left
-for the end. Nine of its last ten servers are full of connections, with CPU to spare. First come, first served mixes them by
-accident. The last rule mixes them on purpose: it takes one server at a time and gives it whoever needs most of what is still free
-there.
+**"Big ones first" is the usual advice, and here it is wrong.** It needs 19 servers instead of 15. The advice comes from boxes
+with one dimension. Sorted by CPU, the large customers fill the first servers, and all who need many connections and little CPU
+are left for the end. Eight of its last nine servers are full of connections, with CPU to spare. First come, first served mixes
+them by accident. The last rule mixes them on purpose: it takes one server at a time and gives it whoever needs most of what is
+still free there.
 
 None of the rules is always right. In a hundred small cases, where every possibility can be tried, the best rule found the optimum
 73 times. In the case that is shown, the lower bound says 4, the truth is 5, and it took 311 attempts to know. For a thousand
@@ -533,6 +547,11 @@ The rows on `s3` follow the ones on `s1` until the fence. For 10 ms nobody accep
 error: the slowest request took 10 ms during the move, and 10 ms before it. The length of the pause does not depend on how much data
 there is. It depends on how many changes are left at the fence, and on the network.
 
+That is easy to break. In an earlier version of this lesson both servers went through all rows behind the fence, to compute the
+fingerprint. The virtual clock did not show it, because computing takes no time there. Over real HTTP the pause was 0.7 seconds
+with 100,000 rows and 2.7 seconds with 400,000, longer than a request may wait, and the neighbours on both servers waited as well.
+With sums that are kept up to date it is less than 10 ms with either.
+
 **And if the mover dies?** It has 18 steps. Here it dies after each of them, once, and another mover finds the journal after the
 lease of one second.
 
@@ -544,7 +563,9 @@ lease of one second.
 | finished | writing done | 1 | has nothing to do | s3 | 22 ms | 0 | 0 | 0 |
 
 If it dies behind the fence, the customer waits for the lease and for the next mover, about a second. That is the price of a short
-lease and a clear journal; a long lease is a long wait. Nothing is lost, doubled or refused in any of the 18 runs.
+lease and a clear journal; a long lease is a long wait. `make run` has a lease of ten seconds and a sweep every five, so there it
+can be a quarter of a minute, and requests end with a 504 after their two seconds. Nothing is lost, doubled or refused in any of
+the 18 runs.
 
 ### 7. A perfect plan, or a few good moves? (`repacking.json`)
 
@@ -704,7 +725,7 @@ What these pages said when this lesson was written (December 2026):
 
 | Choice | Buys | Costs |
 |---|---|---|
-| Mixed instead of all shared | nobody large next to somebody small | 6% more money, and two kinds of places to run |
+| Mixed instead of all shared | nobody large next to somebody small | 7% more money, and two kinds of places to run |
 | Mixed instead of one server each | 22 times less money | a planner, a mover, a map, and neighbours |
 | Filled to 70%, act at 85% | few moves; a customer may grow for some days first | 30% of what is paid for is not planned with |
 | Percentile instead of peak | 13 servers instead of 18 | in a rare hour somebody waits |
@@ -737,11 +758,13 @@ What these pages said when this lesson was written (December 2026):
 | Somebody fits on no server | Split along the branches, while they write | `and fits on none: it is split along its branches while it writes` |
 | The old server dies after the switch | The new place serves; the old one is told when it is back | `the source dies after the switch: the new place serves, the old one is told later` |
 | The old server dies before the switch | Nothing is thrown away. The customer waits until it is back | `the source dies before it: nobody goes back to it before it can be opened` |
-| The map store is away at the switch | The customer waits behind the fence until it is back. **The one case in which the store stops a customer** | `the map store is away at the switch: the customer waits until it is back` |
+| The map store is away at the switch | The customer waits behind the fence until it is back. The store can stop a customer in **two more cases, both in the second after a move**: they were split, or their old server was closed, and the router has no new map yet | `the map store is away at the switch: the customer waits until it is back` |
 | A mover sleeps and wakes up too late | Its token is old, every server refuses it | `a mover that wakes up after somebody else has taken over does no harm, wherever it slept` |
 | Somebody writes faster than we copy | The move is called off before the fence | `a customer who writes faster than we copy is not moved now` |
 | The copy differs from the original | The move is called off, the original goes on | `a copy that is not the same is not used` |
 | Two planners at once | The second one is refused as `stale` | `bug_two_planners_put_two_customers_into_the_same_gap` |
+| A copy takes longer than the lease | The mover renews the lease while it copies, so nobody takes the move away from it | `bug_long_copy_taken_away_from_a_mover_that_is_alive` |
+| A mover dies behind the fence, and many requests of that customer wait until their time is up | They end with a 504. A last try that had no time left does not count as a failure of the server, so its breaker stays closed for the neighbours | `bug_held_requests_open_the_breaker_for_the_neighbours` |
 | A server dies while it works | 502 for a write that was on its way, 503 for its customers after that, nothing for others | `a server that is killed: 503 for its customers, nothing for the others, and nothing is lost` |
 | A dead server is asked again and again | The breaker answers instead of it | `a dead server: 503 at once, then without even asking, and the neighbours of other servers notice nothing` |
 | A router gets a broken map, or none | It keeps the last good one | `a bad map, or none, leaves the last good one` |
@@ -754,9 +777,10 @@ What these pages said when this lesson was written (December 2026):
 **1. Customers are kept apart, four times.** Each of these would be enough on a good day.
 
 * The *gateway* takes the customer from the signed login and from nowhere else.
-* The *router* builds the call from what was checked. No header of the client goes on.
-* The *server* serves a call only if it is signed, for this server, not older than ten seconds, and for a customer who lives here at
-  this epoch.
+* The *router* builds the call from what was checked. Of the client's headers only the `Idempotency-Key` and a well-formed request
+  id go on.
+* The *server* serves a call only if it is signed, for this server, not older than ten seconds and not after its deadline, and for
+  a customer who lives here at this epoch.
 * The *database* adds the filter to every read and checks the name on every row that is written.
 
 The test `nobody reads or changes what belongs to somebody else, whatever they send` tries names in headers, bodies, queries and
@@ -764,19 +788,22 @@ paths. The property test looks for foreign rows after random moves, splits and c
 
 **2. Four keys for four doors.** Customers' logins, operators' logins, calls from routers, commands of the mover. A stolen router
 key cannot start a move, and an operator's login reads no invoices. The keys come from `LOGIN_KEY`, `ADMIN_KEY`, `HOP_KEY` and
-`CONTROL_KEY`; what is not given is random and ends with the process. Nothing is in the repository.
+`CONTROL_KEY`; what is not given, or is empty, is random and ends with the process. Nothing is in the repository.
 
 **3. What shared servers and moves leave behind.** On a shared server somebody can feel from the time of their own answers how busy
 the others are. Whoever must not leak even that needs a server of their own. A move is a copy of somebody's books: copies that were
 never opened are deleted by `sweep`, the old rows at the end of the move, and backups of the old server still have them.
 
-**4. The operators.** A viewer reads, an operator changes, and every attempt is written down, the refused ones too.
+**4. The operators.** A viewer reads, an operator changes, and every attempt to change something is written down, the refused ones
+too. Reading is not, unless the login was wrong. The log has the last 1,000 entries, in memory. Attempts without a valid login may
+be only 50 of them, or anybody who reaches the port could push out what an operator has done.
 
 **What production needs beyond this.** TLS on every hop (here all is on loopback). Keys from a key service, two of each during a
-change. Calls signed with a key for each server, so that one server that was broken into cannot sign for others. A number used once
-in each call: here a recorded call can be sent again to the same server for ten seconds, and only the idempotency key keeps a write
-from happening twice. Encryption with a key for each customer, which also makes "delete everything of theirs" one step. The admin
-port on an internal network, and `/metrics` too, because it has the names of customers in it.
+change. Calls signed with a key for each server, so that one server that was broken into cannot sign for others. A number used
+once in each call: here a recorded call can be sent again to the same server until its deadline, two seconds, and only the
+idempotency key keeps a write from happening twice. An end for the idempotency keys: here they are kept as long as the customer.
+Encryption with a key for each customer, which also makes "delete everything of theirs" one step. The admin port on an internal
+network, and `/metrics` too, because it has the names of customers in it.
 
 ## Going deeper: running it at scale
 
@@ -798,8 +825,9 @@ port on an internal network, and `/metrics` too, because it has the names of cus
 * **One customer, one place:** every read sees every write before it, also across a move. The epoch takes care of that.
 * **A split customer:** the same within a branch. Over all branches, a list or a total is put together from several moments.
 * **The map** in a router is up to a second old, and that never makes an answer wrong, only slower.
-* **What is booked** in the map is at most one round old. Between two rounds customers grow and nobody knows. That is what the space
-  between 70% and 100% is for.
+* **What is booked** in the map is as old as the last round: three minutes in `make run`, and longer while a move is carried out,
+  because the round waits for it. Between two rounds customers grow and nobody knows. That is what the space between 70% and 100%
+  is for.
 
 ### 3. Failure handling
 
@@ -980,7 +1008,9 @@ tells you nothing.
 2. Who is it, and what do they do? `GET /admin/usage/acme` shows what is booked, the last minutes and the branches. A script that
    has gone wild is a phone call and not a move.
 3. What would the planner do? `GET /admin/plan` answers without doing it.
-4. Let it: `POST /admin/plan`. Or decide by yourself: `POST /admin/moves` with `{"unit":"acme","to":"s3","copy":"s1"}`.
+4. Let it: `POST /admin/plan`, twice if the first round was not the second in a row that sees the problem. Or decide by yourself:
+   `POST /admin/moves` with `{"unit":"acme","to":"s3","copy":"s1"}`. Then look at `booked` in `GET /admin/placement` first: a move
+   by hand may fill a server above 70%, and the planner will empty it again above 85%.
 5. Until the move is done they are limited. Tell them so, with a time. For a good customer, raise the limit only as far as the
    server has room: the neighbours come first.
 6. If the planner makes it worse, switch it off: `POST /admin/planner/off`. Serving does not need it. Then look for the reason in
@@ -1014,11 +1044,11 @@ running server.
 | shop | `POST /invoices` `{"branch","customer","cents"}` | a new invoice. An `Idempotency-Key` makes a repeat harmless |
 | shop | `GET /invoices/{id}`, `GET /invoices?branch=&limit=` | one; the newest, of one branch or of all |
 | shop | `POST /invoices/{id}/move` `{"branch"}`, `POST /invoices/{id}/cancel` | to another branch, in one commit; cancelled |
-| shop | `GET /totals`, `GET /reports/largest` | number and sum of open invoices; the ten largest |
+| shop | `GET /totals`, `GET /reports/largest` | number and sum of open invoices; the ten largest open ones |
 | shop | `GET /health`, `GET /metrics` | without a login. `/metrics` belongs on an internal network |
 | admin, viewer | `GET /admin/placement`, `/admin/usage/{customer}`, `/admin/moves`, `/admin/plan`, `/admin/audit` | who is where; what somebody uses; the journal; what the planner would do; who tried what |
 | admin, operator | `POST /admin/plan` | one round: measure, plan, carry out the first move |
-| admin, operator | `POST /admin/moves` `{"unit","to","copy"}` | one move by hand, with the same checks |
+| admin, operator | `POST /admin/moves` `{"unit","to","copy"}` | one move by hand. The store checks it like any other: room up to 100%. The 70% of the planner is not asked |
 | admin, operator | `POST /admin/planner/on`, `/admin/planner/off` | the emergency stop |
 | lab | `POST /admin/servers/{id}/kill`, `/restart` | breaks a server and repairs it |
 
@@ -1045,9 +1075,10 @@ GET /totals      (acme, after s3 was killed)
 ```
 
 Status codes for customers: 400 bad request; 401 `login`, `login_expired`; 404 no such page, invoice or customer; 409 `not_open`,
-`two_places`; 413 body above 16 KB; 422 the key was used for something else; 429 `rate_limit` (the plan), `tenant_busy` (too many
-waiting); 502 the connection broke, nobody knows; 503 `server_down`, `server_busy`, `moving`; 504 no answer in time. With 429 and
-503 comes a `Retry-After`. After a 502 or 504, send a write again with the same `Idempotency-Key`.
+`two_places`; 408 the body did not arrive in two seconds; 413 body above 16 KB; 422 the key was used for something else (of a
+split customer, for a branch in the same part); 429 `rate_limit` (the plan), `tenant_busy` (too many waiting); 502 the connection
+broke, nobody knows; 503 `server_down`, `server_busy`, `moving`; 504 no answer in time. With 429 and 503 comes a `Retry-After`.
+After a 502 or 504, send a write again with the same `Idempotency-Key`.
 
 ## How to run
 
@@ -1087,33 +1118,38 @@ sleep 1; shop $ACME /totals                                  # the invoice is st
 admin $VIEWER audit
 ```
 
-`.run/env` holds logins, can be read only by you, and is worth nothing once the process has ended.
+`.run/env` holds logins that end after an hour. It can be read only by you, and is worth nothing once the process has ended,
+unless you gave the keys yourself.
 
 ## Tests
 
-`make test` runs 311 tests. Nothing in them depends on how fast the machine is: plans, moves and meters go forward in explicit
+`make test` runs 332 tests. Nothing in them depends on how fast the machine is: plans, moves and meters go forward in explicit
 steps or on the virtual clock, and tests over real HTTP wait for a state and not for a time.
 
-* **Unit** ([tests/unit](tests/unit/), 206): each part with its edges. The packing rules against the lower bound, and the
-  exhaustive search against a slower one that cuts nothing off. Every field of a signed call, changed one by one. Every way in which
-  a router can be refused.
-* **Integration** ([tests/integration](tests/integration/), 16): the whole service over HTTP. `failure.test.js` is the
-  night of the tenfold growth with its three accidents. `property.test.js` plays 40 random histories: customers come, grow, leave
-  and are split, movers die after any step, servers die, and two planners plan at the same time. After each step everybody has at
-  most one owner that accepts writes, no plan has put a server above what it has, and copies are in other zones. At the end no
-  acknowledged write is lost or doubled, and the planner has nothing left to do.
-* **Regression** ([tests/regression](tests/regression/), 89): every example against its golden file, what this page
-  says, its tables and the names of its tests, and named bugs:
-  `bug_query_without_the_tenant_filter_shows_other_customers`, `bug_tenant_taken_from_a_header`,
-  `bug_idempotency_key_of_one_customer_answers_another`, `bug_owner_checked_before_the_queue_and_not_in_the_commit`,
-  `bug_idempotency_keys_left_behind_so_a_repeat_is_doubled`, `bug_broken_write_sent_again_by_the_router`,
-  `bug_reads_served_behind_the_fence`, `bug_two_planners_put_two_customers_into_the_same_gap`,
-  `bug_dead_target_blocks_the_customer_for_ever`, `bug_total_of_one_part_after_a_split`,
-  `bug_move_to_a_branch_on_another_server_written_to_the_wrong_part`,
+* **Unit** ([tests/unit](tests/unit/), 217): each part with its edges. The packing rules against the lower bound, and the
+  exhaustive search against a slower one that cuts nothing off. Every field of a signed call, changed one by one. Every way in
+  which a router can be refused.
+* **Integration** ([tests/integration](tests/integration/), 19): the whole service over HTTP. `failure.test.js` is the night of
+  the tenfold growth with its three accidents. `property.test.js` plays 40 random histories: customers come, grow, leave and are
+  split, movers die after any step, servers die, and two planners plan at the same time. After each step everybody has at most one
+  owner that accepts writes, no plan has put a server above what it has, and copies are in other zones. At the end no acknowledged
+  write is lost or doubled, and the planner has nothing left to do.
+* **Regression** ([tests/regression](tests/regression/), 96): every example against its golden file, what this page says, its
+  tables and the names of its tests, and named bugs: `bug_query_without_the_tenant_filter_shows_other_customers`,
+  `bug_tenant_taken_from_a_header`, `bug_idempotency_key_of_one_customer_answers_another`,
+  `bug_owner_checked_before_the_queue_and_not_in_the_commit`, `bug_idempotency_keys_left_behind_so_a_repeat_is_doubled`,
+  `bug_broken_write_sent_again_by_the_router`, `bug_reads_served_behind_the_fence`,
+  `bug_two_planners_put_two_customers_into_the_same_gap`, `bug_dead_target_blocks_the_customer_for_ever`,
+  `bug_total_of_one_part_after_a_split`, `bug_move_to_a_branch_on_another_server_written_to_the_wrong_part`,
   `bug_limited_customer_looks_small_and_is_never_moved`, `bug_growth_of_one_night_hidden_in_two_weeks_of_history`,
   `bug_customer_with_no_history_booked_as_nothing`, `bug_idle_customer_saves_up_turns_and_then_starves_the_others`,
   `bug_new_customer_is_unknown_because_somebody_else_had_just_asked_for_the_map`,
-  `bug_customer_called_constructor_finds_something_in_the_map`, `bug_property_test_without_teeth`.
+  `bug_customer_called_constructor_finds_something_in_the_map`, `bug_branch_in_a_list_overwrites_the_first_invoice`,
+  `bug_empty_variable_is_a_key_that_everybody_knows`, `bug_unit_in_a_list_opens_a_move_that_never_ends`,
+  `bug_long_copy_taken_away_from_a_mover_that_is_alive`,
+  `bug_pause_grows_with_the_rows_because_they_are_counted_behind_the_fence`,
+  `bug_held_requests_open_the_breaker_for_the_neighbours`, `bug_one_bad_minute_seen_twice_moves_a_customer`,
+  `bug_property_test_without_teeth`.
 
 A property test can be blind. `bug_property_test_without_teeth` takes the fence away, and then the check of the owner in the commit,
 and expects histories to fail.

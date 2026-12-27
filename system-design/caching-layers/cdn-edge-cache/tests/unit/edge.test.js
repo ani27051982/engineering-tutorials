@@ -178,9 +178,22 @@ describe('request collapsing', () => {
   it('after a not-storable answer the key passes without waiting (hit-for-pass)', async () => {
     const w = edgeWorld({ rttMs: 50 });
     await w.at(0, get('/api/me', { 'x-user': 'ana' }));
-    assert.ok(w.node.passUntil.has('news.example/api/me'));
+    assert.ok(w.node.passUntil.holds('news.example/api/me', w.timers.now()));
     const r = await w.at(1_000, get('/api/me', { 'x-user': 'bob' }));
     assert.equal(r.cache, 'pass');
+  });
+});
+
+describe('hit-for-pass for every refused answer', () => {
+  it('an answer without a lifetime marks the key too: later requests do not queue behind one fill', async () => {
+    const timers = new VirtualScheduler();
+    const node = new EdgeCache({ name: 'e', timers, upstream: scripted(timers, () => ok('x'), 100) });
+    await timers.settle(() => node.handle(get('/x')));
+    const start = timers.now();
+    const took = [];
+    for (let i = 0; i < 3; i++) node.handle(get('/x')).then(() => took.push(timers.now() - start));
+    await timers.run();
+    assert.deepEqual(took, [100, 100, 100]);
   });
 });
 
@@ -202,6 +215,7 @@ describe('client conditionals, HEAD, X-Cache', () => {
     const r = await w.at(10, { ...get('/images/3.jpg'), method: 'HEAD' });
     assert.equal(r.cache, 'hit');
     assert.equal(r.body, null);
+    assert.ok(r.contentLength > 20_000, 'with the size a GET would have');
   });
 
   it('X-Cache and X-Served-By chain across two tiers; the edge strips Surrogate-Key', async () => {

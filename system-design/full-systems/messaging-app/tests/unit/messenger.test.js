@@ -8,8 +8,11 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { mulberry32 } from '../../src/clock.js';
 import { b64, DecryptError } from '../../src/crypto.js';
 import { TrustError } from '../../src/device.js';
+import { MAX_GROUP_SIZE } from '../../src/service.js';
+import { NetworkError } from '../../src/transport.js';
 import { messagesFor, plaintextOnServer, rejects, texts, world } from '../helpers.js';
 
 describe('the send contract', () => {
@@ -103,6 +106,170 @@ describe('store-and-forward and receipts', () => {
     assert.equal(r.deduped, true);
     assert.equal(w.server.stats.deduped, 1);
     assert.deepEqual(await texts(bob), ['exactly once']);
+  });
+});
+
+describe('exactly once, in order, whatever gets lost', () => {
+  it('random sends, polls, lost requests, lost answers, lost acks and expiring copies: nothing twice, nothing out of order, nothing stuck', async () => {
+    for (let seed = 1; seed <= 15; seed++) {
+      const r = mulberry32(seed);
+      const w = world({ seed: `random-${seed}` });
+      const phones = [await w.user('alice'), await w.user('bob'), await w.user('carol')];
+      const laptop = w.mk('bob', { primary: false });
+      await phones[1].link(laptop);
+      const devices = [...phones, laptop];
+      const g = await phones[0].createGroup('trio', ['bob', 'carol']);
+      for (const d of devices) await d.poll();
+      const convs = [g, phones[0].dm('bob')];
+      const mayUse = (d, c) => c === g || d.userId !== 'carol';
+      // Every call may be lost on the way there or on the way back.
+      let faults = true;
+      const answers = new Map(devices.map((d) => [d, []])); // what the app got from poll()
+      for (const d of devices) {
+        for (const method of ['send', 'poll', 'ack', 'deviceList', 'bundles', 'uploadPreKeys']) {
+          const real = d.transport[method].bind(d.transport);
+          d.transport[method] = async (...args) => {
+            if (faults && r() < 0.06) throw new NetworkError(`${method}: request lost`);
+            const answer = await real(...args);
+            if (faults && r() < 0.06) throw new NetworkError(`${method}: answer lost`);
+            return answer;
+          };
+        }
+      }
+      const poll = async (d) => answers.get(d).push(...(await d.poll({ max: 1 + Math.floor(r() * 5) }).catch((err) => (err.network ? [] : Promise.reject(err)))));
+      const sent = []; // {conv, text, from, permanent}
+      for (let i = 0; i < 120; i++) {
+        const d = devices[Math.floor(r() * devices.length)];
+        if (r() < 0.45) {
+          const conv = convs.filter((c) => mayUse(d, c))[Math.floor(r() * 2) % (d.userId === 'carol' ? 1 : 2)];
+          const id = `m-${seed}-${i}`;
+          const content = { k: 'text', text: id, sentAt: 0 };
+          // One in four expires after a minute, the others live 30 days.
+          d.conv(conv).timerSec = r() < 0.25 ? 60 : 0;
+          const entry = { conv, text: id, from: d, permanent: d.conv(conv).timerSec === 0 };
+          for (let tries = 0; ; tries++) {
+            try {
+              await d.sendContent(conv, content, { clientMsgId: id });
+              sent.push(entry);
+              break;
+            } catch (err) {
+              if (!err.network) throw err;
+              if (tries >= 20) throw new Error('this many losses in a row cannot happen with this seed');
+            }
+          }
+        } else if (r() < 0.8) await poll(d);
+        else {
+          w.clock.run(w.clock.now() + 20_000);
+          w.server.expire();
+        }
+      }
+      faults = false;
+      for (let i = 0; i < 60; i++) for (const d of devices) await poll(d);
+      for (const d of devices) {
+        const label = `seed ${seed}, ${d.deviceId}`;
+        assert.equal(d.stats.decryptFailures, 0, label);
+        assert.equal(w.server.inbox.depthOf(d.userId, d.deviceId), 0, label);
+        for (const conv of convs.filter((c) => mayUse(d, c))) {
+          const c = d.conv(conv);
+          assert.equal(c.buffer.held, 0, `${label}: nothing waits behind a gap in ${conv}`);
+          const seqs = c.messages.map((m) => m.seq);
+          assert.deepEqual(seqs, [...new Set(seqs)].sort((a, b) => a - b), `${label}: strictly in order`);
+          const have = new Set(d.texts(conv));
+          for (const s of sent) if (s.conv === conv && (s.permanent || s.from === d)) assert.ok(have.has(s.text), `${label}: ${s.text} is missing`);
+        }
+        const returned = answers.get(d).filter((m) => m.fromDevice !== d.deviceId).map((m) => `${m.conversationId}#${m.seq}`);
+        assert.equal(new Set(returned).size, returned.length, `${label}: poll() returned a message twice`);
+        const stored = convs.flatMap((conv) => d.conv(conv).messages.filter((m) => m.text && m.fromDevice !== d.deviceId).map((m) => `${conv}#${m.seq}`));
+        assert.deepEqual([...returned].sort(), stored.sort(), `${label}: poll() returned every message of the others`);
+      }
+    }
+  });
+});
+
+describe('a request that got lost leaves the device able to go on', () => {
+  it('an unlink that never reached the server stops no send, and a second try unlinks', async () => {
+    const w = world({ seed: 'lost-unlink' });
+    const [alice, bob] = [await w.user('alice'), await w.user('bob')];
+    const laptop = w.mk('bob', { primary: false });
+    await bob.link(laptop);
+    const updateList = bob.transport.updateList.bind(bob.transport);
+    bob.transport.updateList = async () => {
+      bob.transport.updateList = updateList;
+      throw new NetworkError('request lost');
+    };
+    await rejects(bob.unlink(laptop.deviceId), /request lost/);
+    await bob.sendText(bob.dm('alice'), 'still linked');
+    assert.deepEqual((await bob.unlink(laptop.deviceId)).retired, [laptop.deviceId]);
+    await bob.sendText(bob.dm('alice'), 'unlinked');
+    assert.deepEqual((await alice.poll()).map((m) => m.text), ['still linked', 'unlinked']);
+  });
+
+  it('a timer whose answer comes late does not undo a newer timer', async () => {
+    const w = world({ seed: 'late-timer' });
+    const [alice, bob] = [await w.user('alice'), await w.user('bob')];
+    const dm = alice.dm('bob');
+    const minute = { k: 'timer', timerSec: 60, sentAt: 0 };
+    bob.transport.faults.loseSendResponses = 5;
+    await rejects(bob.sendContent(dm, minute, { clientMsgId: 't-1' }), /response lost/);
+    await alice.poll();
+    await alice.setTimer(dm, 3_600);
+    for (let i = 0; i < 2; i++) await bob.poll();
+    await bob.sendContent(dm, minute, { clientMsgId: 't-1' });
+    assert.deepEqual([alice, bob].map((d) => d.conv(dm).timerSec), [3_600, 3_600]);
+  });
+});
+
+describe('what the server keeps, and for how long', () => {
+  it('a timer shortens the 30 days of an undelivered copy, it never makes them longer', async () => {
+    const w = world({ seed: 'ttl' });
+    const [alice, bob] = [await w.user('alice'), await w.user('bob')];
+    const dm = alice.dm('bob');
+    await alice.setTimer(dm, 90 * 86_400);
+    await bob.poll();
+    await alice.sendText(dm, 'three months');
+    w.clock.run(w.clock.now() + 30 * 86_400_000);
+    w.server.expire();
+    assert.equal(messagesFor(w, bob).length, 0);
+    await rejects(alice.setTimer(dm, 90 * 86_400 + 1), /0 to 90 days/);
+  });
+
+  it('a group message that nobody receives leaves no body behind', async () => {
+    const w = world({ seed: 'alone' });
+    const alice = await w.user('alice');
+    const g = await alice.createGroup('me', []);
+    await alice.sendText(g, 'note to self');
+    assert.equal(w.server.inbox.bodies.size, 0);
+  });
+
+  it('unlinking a device removes its inbox, its cursors, its connection epoch and its pending wake-up', async () => {
+    const w = world({ seed: 'retire' });
+    const [alice, bob] = [await w.user('alice'), await w.user('bob')];
+    const laptop = w.mk('bob', { primary: false });
+    await bob.link(laptop);
+    w.server.connect(laptop.deviceId);
+    w.server.disconnect(laptop.deviceId, w.server.gateways.registry.lookup(laptop.deviceId).gatewayId, 1);
+    await alice.sendText(alice.dm('bob'), 'x');
+    assert.ok(w.server.push.pending.has(laptop.deviceId));
+    await bob.unlink(laptop.deviceId);
+    assert.equal(w.server.inbox.depthOf('bob', laptop.deviceId), 0);
+    assert.deepEqual([...w.server.cursor.keys()].filter((k) => k.startsWith(laptop.deviceId)), []);
+    assert.equal(w.server.push.pending.has(laptop.deviceId), false);
+    assert.equal(w.server.gateways.registry.epochs.has(laptop.deviceId), false);
+  });
+
+  it('the size limit of a group counts the members after the change, not the names in the request', async () => {
+    const w = world({ seed: 'full' });
+    const alice = await w.user('alice');
+    const ids = Array.from({ length: MAX_GROUP_SIZE }, (_, i) => `m${i}`);
+    for (const userId of ids) w.server.directory.users.set(userId, { userId, active: new Set(), contacts: new Set() });
+    w.server.createGroup(alice.deviceId, { groupId: 'full', members: ids.slice(1) });
+    const members = () => w.server.conversations.get('g:full').members.size;
+    assert.equal(members(), MAX_GROUP_SIZE);
+    w.server.changeMembers(alice.deviceId, 'full', { add: ['m1'] }); // in already
+    w.server.changeMembers(alice.deviceId, 'full', { add: ['m0'], remove: ['m1'] }); // a swap
+    assert.equal(members(), MAX_GROUP_SIZE);
+    assert.throws(() => w.server.changeMembers(alice.deviceId, 'full', { add: ['m1'] }), (e) => e.status === 400);
+    assert.equal(members(), MAX_GROUP_SIZE);
   });
 });
 

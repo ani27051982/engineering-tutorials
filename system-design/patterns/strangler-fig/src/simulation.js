@@ -26,7 +26,8 @@
  *   no-guard      stages on a timer, a human rolls back 10 minutes later
  *   burn-rate     automatic rollback on the multiwindow burn-rate rule
  *   shadow-gate   v2 goes to shadow first (2-minute soak, 50% mirrored);
- *                 promoted only below 1% mismatches, so users never see it
+ *                 promoted only at 1% mismatches and errors or less, over
+ *                 at least 100 mirrored answers, so users never see it
  *   shadow-sync   shadow-gate with the mirror awaited before answering (the
  *                 bug that puts shadowing on the critical path)
  * @module simulation
@@ -40,7 +41,7 @@ import { buildWorld, migrate } from './index.js';
 import { Registry, percentile } from './metrics.js';
 import { driftKeys } from './migration.js';
 import { facadeMetrics } from './observability.js';
-import { BurnRateMonitor, RolloutController } from './rollout.js';
+import { BurnRateMonitor, RolloutController, shadowGate } from './rollout.js';
 import { RuleStore, makeRules } from './rules.js';
 import { OrdersService } from './services.js';
 import { Shadower } from './shadow.js';
@@ -64,6 +65,7 @@ export const WORKLOAD = Object.freeze({
   soakSec: 120,
   soakShadowPercent: 50,
   maxMismatch: 0.01,
+  minCompared: 100,
   slo: 0.999,
   burnRateThreshold: 14.4,
   windowsSec: { long: 300, short: 25 },
@@ -214,9 +216,8 @@ export async function runConfig(config, requests, w = WORKLOAD) {
       const s = shadower.statsOf('orders_get');
       const mm = s.mismatch - before.mismatch;
       const compared = mm + s.match - before.match;
-      const ratio = compared === 0 ? 0 : mm / compared;
-      const ok = ratio <= w.maxMismatch;
-      candidate = { compared, mismatches: mm, mismatchPct: r2(ratio * 100), verdict: ok ? 'promoted' : 'rejected' };
+      const ok = shadowGate({ compared, mismatches: mm, errors: s.error - before.error }, { maxBad: w.maxMismatch, minCompared: w.minCompared });
+      candidate = { compared, mismatches: mm, mismatchPct: r2((mm / Math.max(1, compared)) * 100), verdict: ok ? 'promoted' : 'rejected' };
       if (ok) backends.new.orders = backends.candidate.orders;
       rules.update('orders_get', { shadowTarget: 'new', shadowPercent: prev }, `candidate ${candidate.verdict}`);
       events.push({ atMs: timers.now(), action: `v2 ${candidate.verdict}`, mismatchPct: candidate.mismatchPct });

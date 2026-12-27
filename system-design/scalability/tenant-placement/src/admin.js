@@ -17,6 +17,12 @@ import { SIZES, fullest } from './resources.js';
 
 /** Entries that are kept in memory. A real one goes to a store that operators cannot change. */
 const AUDIT_KEPT = 1000;
+/**
+ * How many of them may be attempts without a valid login. Anybody who reaches the port can make those, and must not
+ * be able to push out what an operator has done, nor to fill the 100 entries that `GET /admin/audit` shows.
+ */
+const STRANGERS_KEPT = 50;
+const NOBODY = 'nobody';
 
 const round3 = (n) => Math.round(n * 1000) / 1000;
 
@@ -31,7 +37,7 @@ export class Admin {
   /** @returns {Promise<{status: number, body: object}>} */
   async handle({ method, path, headers, body }) {
     const now = this.platform.timers.now();
-    let who = 'nobody';
+    let who = NOBODY;
     let outcome = 'done';
     try {
       const claims = checkLogin(this.platform.keys.admin, headers.authorization, { aud: 'admin', now });
@@ -43,9 +49,15 @@ export class Admin {
       outcome = refused.code;
       return { status: refused.status, body: { error: refused.code, message: refused.message } };
     } finally {
-      if (method !== 'GET' || outcome === 'login') this.audit.push({ at: now, who, did: `${method} ${path}`, outcome });
-      if (this.audit.length > AUDIT_KEPT) this.audit.shift();
+      if (method !== 'GET' || outcome === 'login') this.#write({ at: now, who, did: `${method} ${path}`, outcome });
     }
+  }
+
+  #write(entry) {
+    this.audit.push(entry);
+    const strangers = this.audit.filter((e) => e.who === NOBODY);
+    if (strangers.length > STRANGERS_KEPT) this.audit.splice(this.audit.indexOf(strangers[0]), 1);
+    if (this.audit.length > AUDIT_KEPT) this.audit.shift();
   }
 
   async #do(method, path, text) {
@@ -104,10 +116,13 @@ export class Admin {
     } catch {
       throw new Refused(400, 'bad_request', 'the body must be JSON: {"unit": "acme", "to": "s2", "copy": "s3"}');
     }
-    const u = store.map.units[plan?.unit];
-    if (!u) throw new Refused(404, 'unknown_unit', 'there is no such unit');
-    const target = { unit: plan.unit, server: plan.to, copy: plan.copy ?? null, need: u.need, gb: u.gb };
-    return this.platform.carryOut({ start: [], unit: plan.unit, targets: [target], branches: null, reason: 'by hand' });
+    const { unit, to, copy = null } = plan ?? {};
+    // A list with one name in it finds the same entry as the name, and then no server knows such a unit.
+    if (typeof unit !== 'string' || !Object.hasOwn(store.map.units, unit)) throw new Refused(404, 'unknown_unit', 'there is no such unit');
+    if (typeof to !== 'string' || (copy !== null && typeof copy !== 'string')) throw new Refused(400, 'bad_request', '"to" and "copy" are names of servers');
+    const u = store.map.units[unit];
+    const target = { unit, server: to, copy, need: u.need, gb: u.gb };
+    return this.platform.carryOut({ start: [], unit, targets: [target], branches: null, reason: 'by hand' });
   }
 
   #planner(id) {

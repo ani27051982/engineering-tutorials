@@ -1,7 +1,7 @@
 /**
  * Wires the pieces together and, when run directly, starts the server.
  *
- *   PORT=18003 INSTANCE_ID=i1 ADMIN_TOKEN=secret node src/index.js
+ *   PORT=18003 INSTANCE_ID=i1 ADMIN_TOKEN=secret CODE_KEY=long-random-text node src/index.js
  *   curl -s -XPOST localhost:18003/shorten -H 'content-type: application/json' -d '{"url":"https://example.com"}'
  *
  * Two wirings:
@@ -41,6 +41,10 @@ export { CachedStore, SlowStore } from './store.js';
 
 /** The run port of this lesson (`make run`, `make run-all`). */
 export const DEFAULT_PORT = 18003;
+/** Public, because it is in this file: codes made with it can be turned back into ids by anyone. */
+export const DEV_CODE_KEY = 'dev-only-key-change-me';
+/** How long a stopping server waits for open requests before it closes their connections. */
+export const SHUTDOWN_GRACE_MS = 5000;
 
 /**
  * Builds the basic service with in-memory storage.
@@ -85,10 +89,10 @@ export function buildApp({ workerId = 0, clock = systemClock, cacheCapacity = 10
  * @param {string} [options.adminToken]
  * @param {string} [options.baseUrl]
  * @param {object} [options.logger]
- * @param {boolean} [options.trustProxy]
+ * @param {boolean} [options.trustProxy] rate limit by the last X-Forwarded-For entry; set it only behind a proxy
  * @param {number} [options.autoFlushMs=0] > 0: flush clicks and run the consumer on a timer
  * @param {object} [options.producer] ClickProducer options
- * @returns {object} app and every part, plus pump() and stop()
+ * @returns {object} app and every part, plus pump() and stop() (ships what is buffered)
  */
 export function buildScaledApp({
   clock = systemClock,
@@ -101,7 +105,7 @@ export function buildScaledApp({
   cache = {},
   limits = { createPerSec: 1, createBurst: 20, redirectPerSec: 100, redirectBurst: 200 },
   blockedDomains = ['malware.example', 'phish.example'],
-  codeKey = 'dev-only-key-change-me',
+  codeKey = DEV_CODE_KEY,
   adminToken = null,
   baseUrl,
   logger = silentLogger,
@@ -150,15 +154,17 @@ export function buildScaledApp({
     clickEvents.sync({ stage: 'send_error' }, p.sendErrors);
     clickEvents.sync({ stage: 'processed' }, consumer.processed);
     clickEvents.sync({ stage: 'duplicate' }, consumer.duplicates);
+    clickEvents.sync({ stage: 'process_error' }, consumer.errors);
     buffered.set({}, p.buffered);
     consumerLag.set({}, consumer.lag());
     ranges.sync({}, ids.rangesFetched);
   });
 
-  /** Ships buffered clicks and lets the stream job catch up (a timer does this in production). */
+  /** Ships buffered clicks and lets the stream job catch up (a timer does this in the running server). */
   const pump = () => {
     producer.flush();
-    consumer.poll();
+    while (consumer.poll() > 0); // one poll reads 10,000 events at most
+    broker.trim(consumer.offset); // the one consumer group is done with them
   };
   let timer = null;
   if (autoFlushMs > 0) {
@@ -172,17 +178,43 @@ export function buildScaledApp({
   return { app, store, db, ids, codes, analytics, producer, consumer, broker, blocklist, limits: rateLimits, metrics, pump, stop };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? DEFAULT_PORT);
-  const instanceId = process.env.INSTANCE_ID ?? 'i0';
-  const logger = createLogger({ base: { service: 'url-shortener', instance: instanceId } });
-  const { app } = buildScaledApp({
+/**
+ * Starts the scaled service with its settings from environment variables.
+ * An empty variable counts as not set.
+ * @param {Object<string, string|undefined>} [env] PORT, INSTANCE_ID, BASE_URL, ADMIN_TOKEN, CODE_KEY, TRUST_PROXY
+ * @param {{sink?: (line: string) => void, graceMs?: number}} [options] sink: where log lines go (default: stdout)
+ * @returns {object} every part of buildScaledApp, plus `server` and `shutdown()`
+ */
+export function serve(env = process.env, { sink, graceMs = SHUTDOWN_GRACE_MS } = {}) {
+  const port = Number(env.PORT || DEFAULT_PORT);
+  const instanceId = env.INSTANCE_ID || 'i0';
+  const logger = createLogger({ sink, base: { service: 'url-shortener', instance: instanceId } });
+  if (!env.CODE_KEY) logger.warn('CODE_KEY is not set: using the public development key, so short codes can be guessed');
+  const parts = buildScaledApp({
     instanceId,
-    baseUrl: process.env.BASE_URL ?? `http://localhost:${port}`,
-    adminToken: process.env.ADMIN_TOKEN ?? null,
-    codeKey: process.env.CODE_KEY ?? undefined,
+    baseUrl: env.BASE_URL || `http://localhost:${port}`,
+    adminToken: env.ADMIN_TOKEN || null,
+    codeKey: env.CODE_KEY || undefined,
+    trustProxy: ['1', 'true'].includes(env.TRUST_PROXY),
     logger,
     autoFlushMs: 1000,
   });
-  createServer(app).listen(port, () => logger.info('listening', { port }));
+  const server = createServer(parts.app);
+  server.listen(port, () => logger.info('listening', { port: server.address().port }));
+  /** Finishes open requests, then ships the clicks that are still in memory. */
+  const shutdown = async () => {
+    const closed = new Promise((resolve) => server.close(resolve));
+    const impatient = setTimeout(() => server.closeAllConnections(), graceMs);
+    await closed;
+    clearTimeout(impatient);
+    parts.stop();
+    logger.info('stopped', { clicksNotSent: parts.producer.stats().buffered });
+  };
+  return { ...parts, server, shutdown };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { shutdown } = serve();
+  // Without this, a deploy would throw away up to a second of clicks.
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => shutdown().then(() => process.exit(0)));
 }

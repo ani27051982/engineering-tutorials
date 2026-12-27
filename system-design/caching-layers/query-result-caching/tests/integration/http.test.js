@@ -5,8 +5,10 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createServer as createTcpServer, connect } from 'node:net';
+import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import { once } from 'node:events';
+import { Agent, request } from 'node:http';
+import { createServer as createTcpServer, connect } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { startServer } from '../../src/index.js';
 
@@ -27,6 +29,16 @@ async function start(options = {}) {
   };
   return { ...service, lines, call, drained };
 }
+
+/** The next request that a server in this process starts to handle, seen from the server's side. */
+const nextRequest = () => new Promise((resolve) => {
+  const channel = 'http.server.request.start';
+  const seen = ({ request: incoming }) => {
+    unsubscribe(channel, seen);
+    resolve(incoming);
+  };
+  subscribe(channel, seen);
+});
 
 describe('reads and writes', () => {
   let s;
@@ -81,9 +93,21 @@ describe('reads and writes', () => {
     assert.equal((await s.call('GET', '/_cache/explain?kind=count&category=phones', { headers: TOKEN })).json.shareOfPrices, 1);
   });
 
+  it('explain does not show an entry past its TTL, because no reader would get it', async () => {
+    const short = await start({ cache: { ttlMs: 0 } });
+    try {
+      await short.call('GET', PAGE);
+      assert.equal(short.cache.entries.size, 1);
+      assert.equal((await short.call('GET', '/_cache/explain?category=shoes&limit=3', { headers: TOKEN })).json.cached, false);
+    } finally {
+      await short.close();
+    }
+  });
+
   it('bad input is 400, an unknown thing 404, a missing token 401, a huge body 413', async () => {
     const cases = [
-      ['GET', '/products?categry=shoes', 400], ['GET', '/products?limit=ten', 400], ['GET', '/products?sort=name', 400], ['GET', '/products/count?minPrice=9&maxPrice=1', 400],
+      ['GET', '/products?categry=shoes', 400], ['GET', '/products?limit=ten', 400], ['GET', '/products?sort=name', 400], ['GET', '/products?sort=-price&sort=rating', 400],
+      ['GET', '/products/count?inStock=yes', 400], ['GET', '/products/count?inStock=', 400], ['GET', '/products/count?minPrice=9&maxPrice=1', 400],
       ['GET', '/nothing', 404], ['PUT', '/products/1', 404], ['GET', '/_cache/nothing', 404, undefined, TOKEN], ['GET', '/_cache/verify', 401],
       ['POST', '/products', 400, 'not json'], ['POST', '/products', 400, '[]'], ['POST', '/products', 400, { category: 'shoes' }], ['POST', '/products', 400, { category: 'shoes', price: 1, id: 5 }],
       ['PATCH', '/products/1', 400, { price: 'cheap' }], ['PATCH', '/products/999999', 404, { price: 1 }], ['DELETE', '/products/999999', 404],
@@ -96,6 +120,13 @@ describe('reads and writes', () => {
       assert.equal(typeof r.json.error, 'string');
     }
     assert.equal(s.table.lsn, lsn, 'nothing was written');
+  });
+
+  it('inStock is on or off, and nothing in between', async () => {
+    const count = async (v) => (await s.call('GET', `/products/count?category=shoes&inStock=${v}`)).json.count;
+    const [on, off] = [await count('1'), await count('0')];
+    assert.ok(on < off, `${on} in stock of ${off}`);
+    assert.deepEqual([await count('true'), await count('false')], [on, off]);
   });
 
   it('a request target that is not a URL is answered, not fatal', async () => {
@@ -133,6 +164,58 @@ describe('reads and writes', () => {
     s.cache.read = real;
     assert.deepEqual([r.status, r.json], [500, { error: 'internal error' }]);
     assert.ok(s.lines.some((l) => l.msg === 'error' && l.error === 'secret detail'));
+  });
+});
+
+describe('request bodies', () => {
+  let s;
+  before(async () => {
+    s = await start();
+  });
+  after(() => s.close());
+
+  it('a name whose bytes arrive in two pieces is stored as it was sent', async () => {
+    const body = Buffer.from(JSON.stringify({ name: 'S\u00fc\u00dfe Schuhe', category: 'phones', price: 77 }));
+    const cut = body.indexOf(0xbc); // the second byte of the letter after S
+    const seen = nextRequest();
+    const req = request(`${s.url}/products`, { method: 'POST' });
+    const answered = once(req, 'response');
+    req.write(body.subarray(0, cut));
+    const incoming = await seen;
+    while (!incoming.readableDidRead) await new Promise(setImmediate); // the server has taken the first piece
+    req.end(body.subarray(cut));
+    const [res] = await answered;
+    let text = '';
+    for await (const chunk of res.setEncoding('utf8')) text += chunk;
+    assert.equal(JSON.parse(text).product.name, 'S\u00fc\u00dfe Schuhe');
+  });
+
+  it('a body far over the limit gets its 413, and the connection still works', async () => {
+    const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+    const send = async (method, path, body) => {
+      const req = request(s.url + path, { method, agent }).end(body);
+      const [res] = await once(req, 'response');
+      res.resume();
+      await once(res, 'end');
+      return [res.statusCode, req.reusedSocket];
+    };
+    try {
+      assert.deepEqual(await send('POST', '/products', 'x'.repeat(2_000_000)), [413, false]);
+      assert.deepEqual(await send('GET', '/health'), [200, true]);
+    } finally {
+      agent.destroy();
+    }
+  });
+
+  it('a client that goes away in the middle of its body is not an error of the server', async () => {
+    const logged = s.lines.length;
+    const seen = nextRequest();
+    const socket = connect(new URL(s.url).port, '127.0.0.1');
+    socket.write('POST /products HTTP/1.1\r\nhost: x\r\ncontent-length: 100\r\n\r\n{"name":');
+    await seen;
+    socket.destroy();
+    while (s.lines.length === logged) await new Promise((r) => setTimeout(r, 2));
+    assert.deepEqual(s.lines.slice(logged).map((l) => [l.msg, l.status]), [['request', 400]]);
   });
 });
 
@@ -189,8 +272,9 @@ describe('faults', () => {
 });
 
 describe('starting and stopping', () => {
-  it('refuses an unknown strategy and a port in use', async () => {
+  it('refuses an unknown strategy, an empty admin token and a port in use', async () => {
     await assert.rejects(startServer({ strategy: 'magic' }), /STRATEGY must be one of ttl, rows, ranges, groups, inplace/);
+    await assert.rejects(startServer({ adminToken: '' }), /ADMIN_TOKEN must not be empty/, 'or an empty header would be an admin');
     const taken = createTcpServer().listen(0, '127.0.0.1');
     await once(taken, 'listening');
     await assert.rejects(startServer({ port: taken.address().port }), { code: 'EADDRINUSE' });

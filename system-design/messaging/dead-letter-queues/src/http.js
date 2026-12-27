@@ -27,6 +27,7 @@
  * Author: Animesh Kumar Dubey
  */
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { DeadLetterQueue } from './dlq.js';
 import { KINDS } from './errors.js';
 import { idFrom, silentLogger } from './log.js';
@@ -52,6 +53,16 @@ export function routeOf(method, path) {
   if (path === '/metrics') return 'metrics';
   if (path.startsWith('/admin/')) return 'admin';
   return 'other';
+}
+
+/**
+ * Compares two tokens in constant time (their digests have equal lengths,
+ * whatever was sent). With no token set nothing matches, not even no header.
+ */
+function sameToken(given, wanted) {
+  if (!wanted || !given) return false;
+  const digest = (s) => createHash('sha256').update(s).digest();
+  return timingSafeEqual(digest(given), digest(wanted));
 }
 
 const POST_ROUTES = new Set(['orders_post', 'admin']);
@@ -106,6 +117,14 @@ export function parseFilter(get) {
     f.key = key;
   }
   return f;
+}
+
+const REDRIVE_FIELDS = ['filter', 'fix', 'ratePerSec', 'workers', 'dryRun', 'maxMessages'];
+const FILTER_FIELDS = ['kind', 'errorClass', 'stackHash', 'key'];
+
+/** A field nobody reads is a typo, and a typo here replays more than was meant. */
+function onlyFields(o, allowed, what) {
+  for (const k of Object.keys(o)) if (!allowed.includes(k)) throw bad(`${what} has no field ${JSON.stringify(k.slice(0, 40))}; known: ${allowed.join(', ')}`);
 }
 
 /**
@@ -177,7 +196,7 @@ export function createHandler({ pipeline: p, registry, metrics, logger = silentL
     },
 
     async admin(req, res, url, requestId) {
-      if (req.headers['x-admin-token'] !== adminToken) return json(res, 401, { error: 'X-Admin-Token required' });
+      if (!sameToken(req.headers['x-admin-token'], adminToken)) return json(res, 401, { error: 'X-Admin-Token required' });
       const parts = url.pathname.split('/').filter(Boolean); // admin, ...
       if (req.method === 'GET' && parts[1] === 'redrive' && parts.length === 3) {
         const job = JOB_ID.test(parts[2]) ? p.jobs.get(parts[2]) : undefined;
@@ -188,16 +207,23 @@ export function createHandler({ pipeline: p, registry, metrics, logger = silentL
       const body = await readJson(req);
       if (body === null || typeof body !== 'object' || Array.isArray(body)) throw bad('body must be a JSON object');
       if (parts[1] === 'redrive' && parts.length === 2) {
-        const filter = parseFilter((k) => body.filter?.[k]);
+        onlyFields(body, REDRIVE_FIELDS, 'the redrive');
+        const wanted = body.filter ?? {};
+        if (typeof wanted !== 'object' || Array.isArray(wanted)) throw bad(`filter: an object with ${FILTER_FIELDS.join(', ')}`);
+        onlyFields(wanted, FILTER_FIELDS, 'the filter');
+        for (const [k, v] of Object.entries(wanted)) if (typeof v !== 'string') throw bad(`filter.${k}: a string (leave it out to match everything)`);
+        const filter = parseFilter((k) => wanted[k]);
+        const dryRun = body.dryRun ?? false;
+        if (typeof dryRun !== 'boolean') throw bad('dryRun: true or false');
         const fix = body.fix ?? null;
-        if (fix !== null && !Object.hasOwn(FIXES, fix)) throw bad(`fix: one of ${Object.keys(FIXES).join(', ')}`);
+        if (fix !== null && (typeof fix !== 'string' || !Object.hasOwn(FIXES, fix))) throw bad(`fix: one of ${Object.keys(FIXES).join(', ')}`);
         const ratePerSec = body.ratePerSec ?? 50;
-        if (typeof ratePerSec !== 'number' || !(ratePerSec > 0) || ratePerSec > maxRedriveRate) throw bad(`ratePerSec: 1 to ${maxRedriveRate} (a redrive must not take the downstream from live traffic)`);
+        if (typeof ratePerSec !== 'number' || !(ratePerSec >= 1) || ratePerSec > maxRedriveRate) throw bad(`ratePerSec: 1 to ${maxRedriveRate} (a redrive must not take the downstream from live traffic)`);
         const workers = body.workers ?? 1;
         if (!Number.isInteger(workers) || workers < 1 || workers > 16) throw bad('workers: integer 1 to 16');
         const maxMessages = body.maxMessages ?? Infinity;
         if (maxMessages !== Infinity && (!Number.isInteger(maxMessages) || maxMessages < 1)) throw bad('maxMessages: a positive integer');
-        const job = new RedriveJob({ pipeline: p, filter, fix, ratePerSec, workers, dryRun: body.dryRun === true, maxMessages }).start();
+        const job = new RedriveJob({ pipeline: p, filter, fix, ratePerSec, workers, dryRun, maxMessages }).start();
         logger.info('redrive started', { requestId, job: job.id, filter, fix, ratePerSec, workers, dryRun: job.dryRun });
         return json(res, 202, job.summary(), { location: `/admin/redrive/${job.id}` });
       }
@@ -235,12 +261,15 @@ export function createHandler({ pipeline: p, registry, metrics, logger = silentL
 
   return async (req, res) => {
     const started = performance.now();
-    const url = new URL(req.url, 'http://local');
-    const route = routeOf(req.method, url.pathname);
+    let route = 'other';
     const requestId = idFrom(req.headers['x-request-id']);
     res.setHeader('x-request-id', requestId);
     let out = { status: 500 };
     try {
+      // Inside the try: a target like `//` is not a URL, and an error out here would end the process.
+      if (!URL.canParse(req.url, 'http://local')) throw bad('the request target is not a valid path');
+      const url = new URL(req.url, 'http://local');
+      route = routeOf(req.method, url.pathname);
       const fn = routes[route];
       const allowed = POST_ROUTES.has(route) ? req.method === 'POST' || (route === 'admin' && req.method === 'GET') : req.method === 'GET';
       if (!fn) out = json(res, 404, { error: 'not found' });

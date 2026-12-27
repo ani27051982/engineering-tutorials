@@ -1,12 +1,16 @@
 {
   "reviews": [
     {
-      "step": "instance A and B render p0042 (both cache it)",
+      "step": "instances A, B and C render p0042 (each caches it)",
       "a": {
         "reviews": 47,
         "newest": "dev"
       },
       "b": {
+        "reviews": 47,
+        "newest": "dev"
+      },
+      "c": {
         "reviews": 47,
         "newest": "dev"
       }
@@ -38,13 +42,27 @@
       }
     },
     {
+      "step": "another user lands on B, no token (zoe refreshed B)",
+      "b": {
+        "reviews": 48,
+        "newest": "zoe"
+      }
+    },
+    {
+      "step": "another user lands on C, no token (stale until the TTL)",
+      "c": {
+        "reviews": 47,
+        "newest": "dev"
+      }
+    },
+    {
       "step": "the app retries the POST (same Idempotency-Key) through B",
       "duplicate": true,
       "sameReview": true
     },
     {
-      "step": "after the 5 s TTL, B without a token",
-      "b": {
+      "step": "after the 5 s TTL, C without a token",
+      "c": {
         "reviews": 48,
         "newest": "zoe"
       }

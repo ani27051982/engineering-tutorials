@@ -7,10 +7,16 @@
  * @author Animesh Kumar Dubey
  */
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import net from 'node:net';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 import { httpLoad } from '../../scripts/http-load.js';
 import { ManualClock } from '../../src/clock.js';
-import { buildApp, buildScaledApp } from '../../src/index.js';
+import { DEV_CODE_KEY, buildApp, buildScaledApp, serve } from '../../src/index.js';
+import { FeistelCodec } from '../../src/keygen.js';
 import { createLogger } from '../../src/log.js';
 import { createServer } from '../../src/service.js';
 import { StoreUnavailableError } from '../../src/store.js';
@@ -102,6 +108,15 @@ describe('scaled service over HTTP', () => {
     assert.equal((await s.get(`/${code}`)).status, 410);
   });
 
+  it('a client behind the proxy cannot dodge the limit with its own X-Forwarded-For', async () => {
+    const statuses = [];
+    for (let i = 0; i < 5; i++) {
+      // What the server gets when the client sends "10.9.9.<i>" and the proxy appends the real address.
+      statuses.push((await s.post({ url: `https://example.com/spoof/${i}` }, { 'x-forwarded-for': `10.9.9.${i}, 203.0.113.50` })).status);
+    }
+    assert.deepEqual(statuses, [201, 201, 201, 429, 429]);
+  });
+
   it('reserves its own routes as aliases', async () => {
     for (const alias of ['metrics', 'links']) assert.equal((await s.post({ url: 'https://example.com', alias })).status, 400);
   });
@@ -124,6 +139,76 @@ describe('database failures over HTTP', () => {
       assert.match(text, /^redirects_total\{status="503"\} 1$/m);
     } finally {
       await s.close();
+    }
+  });
+});
+
+describe('the server that make run starts', () => {
+  const run = async (env, options) => {
+    const lines = [];
+    const s = serve({ PORT: '0', ...env }, { sink: (l) => lines.push(JSON.parse(l)), ...options });
+    await once(s.server, 'listening');
+    const base = `http://127.0.0.1:${s.server.address().port}`;
+    const shorten = (url, headers = {}) => fetch(`${base}/shorten`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ url }) });
+    return { ...s, base, lines, shorten };
+  };
+
+  it('treats empty variables as not set, and warns about the public code key', async () => {
+    const s = await run({ CODE_KEY: '', ADMIN_TOKEN: '', TRUST_PROXY: '', INSTANCE_ID: '' });
+    try {
+      assert.equal(s.lines.filter((l) => l.level === 'warn' && l.msg.includes('CODE_KEY')).length, 1);
+      const { code } = await (await s.shorten('https://example.com')).json();
+      assert.equal(code, new FeistelCodec({ key: DEV_CODE_KEY }).encode(0));
+      assert.equal((await fetch(`${s.base}/links/${code}`, { method: 'DELETE', headers: { authorization: 'Bearer ' } })).status, 403);
+      assert.equal(s.app.trustProxy, false, 'without TRUST_PROXY the header is ignored');
+    } finally {
+      await s.shutdown();
+    }
+  });
+
+  it('takes CODE_KEY and TRUST_PROXY from the environment', async () => {
+    const s = await run({ CODE_KEY: 'k-1', TRUST_PROXY: '1' });
+    try {
+      assert.equal(s.lines.filter((l) => l.level === 'warn').length, 0);
+      const { code } = await (await s.shorten('https://example.com')).json();
+      assert.equal(code, new FeistelCodec({ key: 'k-1' }).encode(0));
+      for (let i = 0; i < 25; i++) assert.equal((await s.shorten('https://example.com', { 'x-forwarded-for': `198.51.100.${i}` })).status, 201);
+    } finally {
+      await s.shutdown();
+    }
+  });
+
+  it('shutdown ships the clicks that are still in memory, and does not wait for ever for a stuck client', async () => {
+    const s = await run({ CODE_KEY: 'k-1' }, { graceMs: 20 });
+    const { code } = await (await s.shorten('https://example.com')).json();
+    for (let i = 0; i < 3; i++) await fetch(`${s.base}/${code}`, { redirect: 'manual' });
+    const connected = once(s.server, 'connection');
+    const stuck = net.connect(s.server.address().port, '127.0.0.1', () => stuck.write('GET /health HTTP/1.1\r\n')); // never finished
+    stuck.on('error', () => {});
+    await connected;
+    await s.shutdown();
+    stuck.destroy();
+    assert.equal(s.analytics.summary(code).total, 3);
+    assert.equal(s.lines.at(-1).msg, 'stopped');
+    assert.equal(s.lines.at(-1).clicksNotSent, 0);
+  });
+
+  it('stops cleanly on SIGTERM', async () => {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('../../src/index.js', import.meta.url))], { env: { ...process.env, PORT: '0', CODE_KEY: 'k-1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+      const { value } = await lines.next();
+      const { msg, port } = JSON.parse(value);
+      assert.equal(msg, 'listening');
+      assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
+      const exited = once(child, 'exit');
+      child.kill('SIGTERM');
+      assert.deepEqual(await exited, [0, null]);
+      const rest = [];
+      for await (const line of lines) rest.push(JSON.parse(line).msg);
+      assert.equal(rest.at(-1), 'stopped');
+    } finally {
+      child.kill('SIGKILL');
     }
   });
 });

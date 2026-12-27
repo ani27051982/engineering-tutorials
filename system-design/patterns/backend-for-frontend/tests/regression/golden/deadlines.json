@@ -109,6 +109,7 @@
       "ms": 250,
       "partial": [
         "rating",
+        "similarRatings",
         "reviews"
       ],
       "calls": 8

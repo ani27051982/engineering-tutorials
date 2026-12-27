@@ -9,6 +9,8 @@
  * JSON line when it publishes and one when it handles an event. Then one
  * search for the correlation id gives the whole flow, and the causation
  * ids turn it into a tree: who caused what, who reacted, where it stopped.
+ * A client that sends one id with several orders gets them all in one flow,
+ * which is complete only when every one of them has ended.
  * @module tracing
  *
  * @author Animesh Kumar Dubey
@@ -55,8 +57,10 @@ export function reconstructFlow(lines, correlationId) {
       let s = handledBy.get(e.eventId);
       if (!s) handledBy.set(e.eventId, (s = []));
       if (!s.includes(e.service)) s.push(e.service);
-    } else if (e.msg === 'event dead-lettered') deadLettered.push({ eventId: e.eventId, type: e.type, service: e.service, error: e.error });
-    else if (e.msg === 'event failed') failures++;
+    } else if (e.msg === 'event dead-lettered') {
+      failures++; // the last attempt has this line instead of "event failed"
+      deadLettered.push({ eventId: e.eventId, type: e.type, service: e.service, error: e.error });
+    } else if (e.msg === 'event failed') failures++;
   }
   const roots = [];
   for (const n of nodes.values()) {
@@ -80,8 +84,14 @@ export function reconstructFlow(lines, correlationId) {
   roots.sort((a, b) => a.ts - b.ts);
   for (const r of roots) walk(r, 0);
   const events = steps.filter((s) => s.kind === 'event');
-  const last = events.reduce((a, b) => (b.orderVersion > (a?.orderVersion ?? 0) ? b : a), null);
-  const outcome = events.map((s) => OUTCOME[s.type]).find(Boolean) ?? null;
+  // An order ends with one outcome event; count them, so that one finished order cannot hide another.
+  const placed = events.filter((s) => s.type === 'OrderPlaced').length;
+  const outcomes = events.map((s) => OUTCOME[s.type]).filter(Boolean);
+  const outcome = outcomes.length >= Math.max(1, placed) ? [...new Set(outcomes)].join(', ') : null;
+  // Where it stopped: the last event, with several orders the last event of the first one without an outcome.
+  const eventsOf = (n) => [...(n.kind === 'event' ? [n] : []), ...n.children.flatMap(eventsOf)];
+  const open = placed > 1 ? roots.map(eventsOf).find((list) => !list.some((n) => OUTCOME[n.type])) ?? events : events;
+  const last = open.reduce((a, b) => (b.orderVersion > (a?.orderVersion ?? 0) ? b : a), null);
   let stuck = null;
   if (!outcome && last) {
     const next = FLOW[FLOW.indexOf(last.type) + 1] ?? null;

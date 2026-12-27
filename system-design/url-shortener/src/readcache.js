@@ -6,14 +6,21 @@
  * - Positive entries live for `ttlMs` (default 5 minutes), never past the
  *   link's own expiry. The TTL is what bounds staleness across instances:
  *   when a link is deleted on instance A, instance B may keep redirecting
- *   for at most ttlMs.
+ *   for ttlMs (counted from its last database read, which itself can still
+ *   see the live link for as long as the followers lag).
  * - Negative entries ("this code does not exist") live for `negativeTtlMs`
  *   (default 10 s) in their OWN LRU. A scan of random codes therefore can
  *   neither evict hot links from the positive cache nor reach the database
- *   twice for the same guessed code within the TTL.
+ *   twice for the same guessed code within the TTL, as long as the code is
+ *   still among the last `negativeCapacity` (10,000) unknown ones.
  * - Creating a link on this instance deletes its negative entry at once
  *   (read-your-writes here); other instances see the new link once their
  *   negative entry expires, so the negative TTL is kept short.
+ * - Deleting a link on this instance caches the tombstone at once: a
+ *   follower that has not applied the delete yet would still answer with
+ *   the live link, and that answer would then be cached for ttlMs.
+ * - A database read that was under way during a create, update or delete may
+ *   carry the old answer, so it is never written to the cache.
  * - Single flight: concurrent misses for one code share one store read, so
  *   a hot link whose entry expires does not stampede the database.
  * @module readcache
@@ -86,33 +93,36 @@ export class TieredReadCache {
       return r ? { ...r } : null;
     }
     this.misses++;
-    const load = this.#load(code, now);
+    const load = this.store.get(code); // errors propagate and are not cached
     this.inflight.set(code, load);
     try {
-      const r = await load;
-      return r ? { ...r } : null;
+      const record = await load;
+      // Gone from the map: a write overtook this read, so its answer may be old.
+      if (this.inflight.get(code) === load) this.#remember(code, record, now);
+      return record ? { ...record } : null;
     } finally {
-      this.inflight.delete(code);
+      if (this.inflight.get(code) === load) this.inflight.delete(code);
     }
   }
 
-  async #load(code, now) {
-    const record = await this.store.get(code); // errors propagate and are not cached
+  #remember(code, record, now) {
     if (record) {
       let expiresAt = now + this.ttlMs;
-      // Never serve a link from cache after the link itself expires.
-      if (record.expiresAt) expiresAt = Math.min(expiresAt, Date.parse(record.expiresAt));
+      // Read again when the link expires. A link that is expired already stays
+      // so, and is cached like any other (the service checks the expiry on
+      // every redirect): otherwise each click on it would read the database.
+      const linkEnds = record.expiresAt ? Date.parse(record.expiresAt) : Infinity;
+      if (linkEnds > now) expiresAt = Math.min(expiresAt, linkEnds);
       this.positive.set(code, { record, expiresAt });
     } else if (this.negative) {
       this.negativeCache.set(code, { expiresAt: now + this.negativeTtlMs });
     }
-    return record;
   }
 
   /** @param {object} record */
   async insert(record) {
     await this.store.insert(record);
-    this.negativeCache.delete(record.code); // read-your-writes on this instance
+    this.invalidate(record.code); // read-your-writes on this instance
   }
 
   /** @param {string} code @param {object} fields */
@@ -125,12 +135,16 @@ export class TieredReadCache {
   /** @param {string} code */
   async delete(code) {
     const ok = await this.store.delete(code);
+    // Deleted here before: keep that, or the next read asks a follower again.
+    if (!ok && this.positive.get(code)?.record.deleted) return false;
     this.invalidate(code);
+    if (ok && this.enabled) this.positive.set(code, { record: { code, deleted: true }, expiresAt: this.clock.now() + this.ttlMs });
     return ok;
   }
 
-  /** Drops both entries for a code (also called by cross-instance invalidation messages). */
+  /** Forgets what is known about a code, including a read that is still under way. */
   invalidate(code) {
+    this.inflight.delete(code);
     this.positive.delete(code);
     this.negativeCache.delete(code);
   }

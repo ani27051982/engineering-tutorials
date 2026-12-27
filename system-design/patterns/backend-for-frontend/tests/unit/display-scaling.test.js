@@ -26,7 +26,7 @@ describe('shared display library', () => {
     assert.equal(truncate('short', 12), 'short');
   });
 
-  it('round-trips a cursor and refuses tampered ones', () => {
+  it('round-trips a cursor and refuses malformed ones', () => {
     assert.equal(decodeCursor(encodeCursor(40)), 40);
     assert.equal(decodeCursor(null), 0);
     assert.equal(decodeCursor('%%%'), null);
@@ -90,6 +90,19 @@ describe('scaling helpers', () => {
     await t.run(1000);
     assert.equal(d.isHot('hot'), true);
     assert.equal(d.isHot('k50'), false);
+  });
+
+  it('a key is not hot any more after a full window without reads', async () => {
+    const t = new VirtualScheduler();
+    const d = new HotKeyDetector(t, { windowMs: 1000, share: 0.1, minReads: 10 });
+    for (let i = 0; i < 100; i++) d.record('hot');
+    await t.run(1999);
+    assert.equal(d.isHot('hot'), true, 'the last full window was busy');
+    await t.run(2000);
+    assert.equal(d.isHot('hot'), false, 'the last full window was silent');
+    for (let i = 0; i < 100; i++) d.record('hot');
+    await t.run(3_600_000);
+    assert.equal(d.isHot('hot'), false, 'an hour later, asked for the first time');
   });
 });
 

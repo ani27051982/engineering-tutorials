@@ -4,15 +4,17 @@
  *   POST   /shorten       {"url", "alias"?, "permanent"?, "ttlSeconds"?} -> 201 {code, shortUrl, ...}
  *   GET    /:code         -> 302 (default) or 301 (permanent) redirect, records a click;
  *                            404 unknown, 410 expired / deleted / blocked, 429 rate limited
- *   GET    /stats/:code   -> 200 {code, url, createdAt, permanent, clicks}
+ *   GET    /stats/:code   -> 200 {code, url, createdAt, permanent, clicks}; 404, 410 and 429 as above
  *   DELETE /links/:code   -> 204 (needs "Authorization: Bearer <admin token>")
  *   GET    /health        -> 200 {status, cache}
  *   GET    /metrics       -> Prometheus text format
  *
- * 301 vs 302: a 301 is cached by browsers, so repeat clicks never reach us.
- * That saves load but makes click analytics undercount and makes the link
- * impossible to retarget or take down. This service defaults to 302 and
- * lets the creator opt into 301 for links that will never change.
+ * 301 vs 302: a 301 is cached by browsers (here for a day, max-age=86400),
+ * so repeat clicks within that day do not reach us. That saves load but
+ * makes click analytics undercount, and a browser that has the redirect does
+ * not notice for up to a day that the link was taken down. This service
+ * defaults to 302 and lets the creator opt into 301 for links that will
+ * never change.
  *
  * Every response carries an X-Request-Id (the caller's, when well formed),
  * and every request produces one structured log line with that id.
@@ -21,6 +23,7 @@
  * @author Animesh Kumar Dubey
  */
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
 import * as base62 from './base62.js';
 import { systemClock } from './clock.js';
@@ -38,6 +41,8 @@ export const ALIAS_PATTERN = /^[A-Za-z0-9_-]{4,32}$/;
 export const RESERVED_ALIASES = new Set(['shorten', 'stats', 'health', 'metrics', 'links', 'favicon.ico', 'robots.txt']);
 /** Longest allowed link lifetime: 5 years. */
 export const MAX_TTL_SECONDS = 5 * 365 * 86_400;
+/** How many generated codes to try when one is taken (for example as a custom alias). */
+export const MAX_CODE_ATTEMPTS = 5;
 
 /** An error that maps to an HTTP status. */
 export class HttpError extends Error {
@@ -67,6 +72,9 @@ export function validateTargetUrl(raw) {
     throw new HttpError(400, '"url" is not a valid absolute URL');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new HttpError(400, 'only http and https URLs can be shortened');
+  // Checked again on the stored form: one character outside ASCII grows to
+  // up to nine ("%E2%82%AC"), and a Location header that long breaks clients.
+  if (url.href.length > MAX_URL_LENGTH) throw new HttpError(400, `"url" is longer than ${MAX_URL_LENGTH} characters once it is percent-encoded`);
   return url.href;
 }
 
@@ -90,7 +98,7 @@ export class UrlShortener {
    * @param {string} [deps.adminToken] enables DELETE /links/:code
    * @param {Registry} [deps.metrics]
    * @param {object} [deps.logger]
-   * @param {boolean} [deps.trustProxy=false] take the client IP from X-Forwarded-For
+   * @param {boolean} [deps.trustProxy=false] take the client IP from the last X-Forwarded-For entry
    */
   constructor({ store, ids, codes, analytics, clicks, clock = systemClock, baseUrl = 'http://localhost', limits = {}, blocklist = null, adminToken = null, metrics = new Registry(), logger = silentLogger, trustProxy = false }) {
     Object.assign(this, { store, ids, analytics, clock, limits, blocklist, adminToken, metrics, logger, trustProxy });
@@ -105,16 +113,16 @@ export class UrlShortener {
       redirects: metrics.counter('redirects_total', 'Redirect lookups by outcome status.'),
       limited: metrics.counter('rate_limited_total', 'Requests rejected by the per-IP rate limiter.'),
       blocked: metrics.counter('blocked_domain_total', 'Create or redirect attempts to a blocked domain.'),
-      hashRetries: metrics.counter('code_collision_retries_total', 'Hash-and-retry collisions with a different URL.'),
+      hashRetries: metrics.counter('code_collision_retries_total', 'Codes that were already taken, so another one was tried.'),
     };
   }
 
-  #limit(kind, ip) {
+  #limit(kind, ip, action = kind) {
     const limiter = this.limits[kind];
     if (!limiter || !ip) return;
     const { allowed, retryAfterSec } = limiter.take(ip);
     if (!allowed) {
-      this.m.limited.inc({ action: kind });
+      this.m.limited.inc({ action });
       throw new HttpError(429, 'too many requests', { 'Retry-After': String(retryAfterSec) });
     }
   }
@@ -154,7 +162,7 @@ export class UrlShortener {
       return this.#insert(make(alias), 'alias');
     }
     if (this.codes.forUrl) return this.#insertHashed(target, make, expiresAt);
-    return this.#insert(make(this.codes.next()), this.codes.kind ?? 'generated');
+    return this.#insertGenerated(make);
   }
 
   async #insert(record, kind) {
@@ -170,6 +178,23 @@ export class UrlShortener {
     return { ...record, shortUrl: `${this.baseUrl}/${record.code}` };
   }
 
+  /**
+   * Generated codes are unique among themselves but share the name space
+   * with custom aliases, so one can be taken already. The user did not ask
+   * for that name: take the next code instead of answering 409.
+   */
+  async #insertGenerated(make) {
+    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+      try {
+        return await this.#insert(make(this.codes.next()), this.codes.kind ?? 'generated');
+      } catch (err) {
+        if (!(err instanceof HttpError) || err.status !== 409) throw err;
+        this.m.hashRetries.inc();
+      }
+    }
+    throw new HttpError(503, 'could not find a free code, try again', { 'Retry-After': '1' });
+  }
+
   async #insertHashed(target, make, expiresAt) {
     for (let attempt = 0; attempt < this.codes.maxAttempts; attempt++) {
       const record = make(this.codes.forUrl(target, attempt));
@@ -180,14 +205,14 @@ export class UrlShortener {
       } catch (err) {
         if (!(err instanceof DuplicateKeyError)) throw err;
       }
-      // Taken: by the same URL (dedupe, return it) or by another one (retry with the next salt).
+      // Taken: by the same URL and kind of redirect (dedupe, return it) or by another link (retry with the next salt).
       const existing = await this.store.get(record.code);
-      if (existing && !existing.deleted && existing.url === target && !existing.expiresAt && !expiresAt) {
+      if (existing && !existing.deleted && existing.url === target && existing.permanent === record.permanent && !existing.expiresAt && !expiresAt) {
         return { ...existing, shortUrl: `${this.baseUrl}/${existing.code}`, deduplicated: true };
       }
       this.m.hashRetries.inc();
     }
-    throw new HttpError(503, 'could not find a free code, try again');
+    throw new HttpError(503, 'could not find a free code, try again', { 'Retry-After': '1' });
   }
 
   /**
@@ -215,7 +240,8 @@ export class UrlShortener {
   #checkLive(record) {
     if (record.expiresAt && Date.parse(record.expiresAt) <= this.clock.now()) throw new HttpError(410, 'this link has expired');
     // Checked on every redirect, so blocking a domain disables existing
-    // links at once, even ones cached on every instance.
+    // links at once, even cached ones. The list is per instance: production
+    // has to push a new entry to every one of them.
     if (this.blocklist?.match(record.url)) {
       this.m.blocked.inc({ action: 'redirect' });
       throw new HttpError(410, 'this link has been disabled');
@@ -224,10 +250,14 @@ export class UrlShortener {
 
   /**
    * @param {string} code
+   * @param {{ip?: string}} [ctx] the caller, for rate limiting
    * @returns {Promise<object>} the link and its click summary
-   * @throws {HttpError} 404, 410 for deleted links
+   * @throws {HttpError} 404, 410 for deleted links, 429
    */
-  async stats(code) {
+  async stats(code, { ip } = {}) {
+    // The same lookup as a redirect, so it takes from the same bucket:
+    // otherwise a scan of unknown codes would simply move to /stats.
+    this.#limit('redirect', ip, 'stats');
     const record = await this.#find(code);
     const out = { code, url: record.url, createdAt: record.createdAt, permanent: record.permanent, clicks: this.analytics.summary(code) };
     if (record.expiresAt) out.expiresAt = record.expiresAt;
@@ -255,12 +285,20 @@ export class UrlShortener {
   }
 }
 
+/** Host and port, or null. "sho.rt." is the same host as "sho.rt", so dots at the end go. */
 function safeHost(url) {
   try {
-    return new URL(url).host.toLowerCase();
+    const { hostname, port } = new URL(url);
+    return `${hostname.replace(/\.+$/, '')}:${port}`;
   } catch {
     return null;
   }
+}
+
+/** Compares secrets in a time that does not tell how many characters were right. */
+function sameSecret(a, b) {
+  const digest = (s) => createHash('sha256').update(s).digest();
+  return timingSafeEqual(digest(a), digest(b));
 }
 
 /**
@@ -296,17 +334,28 @@ function sendJson(res, status, value, headers = {}) {
 
 /**
  * The client address used for rate limiting. Behind a load balancer every
- * connection comes from the balancer, so the first X-Forwarded-For entry
- * is used, but only when the deployment says the proxy is trusted:
- * otherwise any client could pick its own "IP" and dodge the limit.
+ * connection comes from the balancer, so X-Forwarded-For is used, but only
+ * when the deployment says the proxy is trusted: otherwise any client could
+ * pick its own "IP" and dodge the limit. A proxy APPENDS the address it saw
+ * to whatever the client sent, so only the last entry is trustworthy (with
+ * two trusted proxies in a row it would be the last but one).
  * @param {http.IncomingMessage} req
  * @param {boolean} trustProxy
  * @returns {string}
  */
 export function clientIp(req, trustProxy) {
-  const fwd = req.headers?.['x-forwarded-for'];
-  if (trustProxy && typeof fwd === 'string' && fwd.length > 0) return fwd.split(',')[0].trim();
-  return req.socket?.remoteAddress ?? 'unknown';
+  const fwd = trustProxy ? req.headers?.['x-forwarded-for'] : undefined;
+  const last = typeof fwd === 'string' ? fwd.split(',').at(-1).trim() : '';
+  return last || (req.socket?.remoteAddress ?? 'unknown');
+}
+
+/** The path of a request target. Some targets ("//") are no URL at all: the client's mistake, so 400. */
+function pathOf(target) {
+  try {
+    return new URL(target, 'http://placeholder').pathname;
+  } catch {
+    throw new HttpError(400, 'malformed path');
+  }
 }
 
 /** Route name for metrics labels: bounded, never the raw path (unbounded label values overload Prometheus). */
@@ -339,7 +388,7 @@ export function createHandler(app) {
     let status = 500;
     res.setHeader('X-Request-Id', requestId);
     try {
-      const { pathname } = new URL(req.url, 'http://placeholder');
+      const pathname = pathOf(req.url);
       route = routeOf(pathname);
       if (pathname === '/shorten') {
         if (req.method !== 'POST') throw new HttpError(405, 'use POST');
@@ -351,7 +400,7 @@ export function createHandler(app) {
       const del = pathname.match(/^\/links\/([^/]+)$/);
       if (del && req.method === 'DELETE') {
         if (!app.adminToken) throw new HttpError(403, 'deletion is disabled (no admin token configured)');
-        if (req.headers?.authorization !== `Bearer ${app.adminToken}`) throw new HttpError(401, 'missing or wrong admin token', { 'WWW-Authenticate': 'Bearer' });
+        if (!sameSecret(req.headers?.authorization ?? '', `Bearer ${app.adminToken}`)) throw new HttpError(401, 'missing or wrong admin token', { 'WWW-Authenticate': 'Bearer' });
         await app.remove(decodeURIComponent(del[1]));
         status = 204;
         res.writeHead(204);
@@ -370,7 +419,7 @@ export function createHandler(app) {
       }
       const stats = pathname.match(/^\/stats\/([^/]+)$/);
       if (stats) {
-        const value = await app.stats(decodeURIComponent(stats[1]));
+        const value = await app.stats(decodeURIComponent(stats[1]), { ip: clientIp(req, app.trustProxy) });
         status = 200;
         return sendJson(res, 200, value);
       }

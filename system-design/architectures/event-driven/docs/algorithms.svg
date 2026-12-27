@@ -31,8 +31,8 @@
 <text x="200.1" y="447.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">PaymentFailed</text>
 <rect x="266.4" y="430" width="114.8" height="26" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="323.8" y="447.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">OrderCancelled</text>
-<text x="40" y="483" font-size="13" fill="#4b5563" xml:space="preserve">A poison order: stuck after OrderPlaced, waiting for PaymentAuthorized; 8 failed</text>
-<text x="40" y="502" font-size="13" fill="#4b5563" xml:space="preserve">attempts, then dead-lettered by 4 groups. The other orders kept moving.</text>
+<text x="40" y="483" font-size="13" fill="#4b5563" xml:space="preserve">A poison order: stuck after OrderPlaced, waiting for PaymentAuthorized; 12 failed</text>
+<text x="40" y="502" font-size="13" fill="#4b5563" xml:space="preserve">attempts, dead-lettered by 4 groups. The other orders kept moving.</text>
 <text x="40" y="529" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">The same order, orchestrated:</text>
 <rect x="40" y="542" width="133.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="106.5" y="559.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">AuthorizePayment</text>
@@ -60,7 +60,7 @@
 <rect x="640" y="388" width="113.1" height="26" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="696.5" y="405.5" font-size="13" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orchestration</text>
 <text x="790" y="405" font-size="13" fill="#4b5563" xml:space="preserve">8.88 msgs/order, p50 98 ms, 10 service edges</text>
-<text x="640" y="437" font-size="13" fill="#4b5563" xml:space="preserve">Add a fraud check: choreography changes kitchen and order; orchestration</text>
+<text x="640" y="437" font-size="13" fill="#4b5563" xml:space="preserve">Add a fraud check: choreography changes payment and order; orchestration</text>
 <text x="640" y="456" font-size="13" fill="#4b5563" xml:space="preserve">changes only the orchestrator.</text>
 <text x="640" y="479" font-size="13" fill="#4b5563" xml:space="preserve">Where is my order: choreography rebuilds it from logs, orchestration reads the</text>
 <text x="640" y="498" font-size="13" fill="#4b5563" xml:space="preserve">orchestrator's state.</text>
@@ -162,8 +162,8 @@
 <rect x="456" y="844" width="40" height="60" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="40" y="929" font-size="13" fill="#4b5563" xml:space="preserve">Restaurant r-1 alone is 18.86% of orders: per-restaurant order costs a hot</text>
 <text x="40" y="948" font-size="13" fill="#4b5563" xml:space="preserve">partition.</text>
-<text x="40" y="975" font-size="13" fill="#4b5563" xml:space="preserve">Per key: 0 inversions in 1,000 events, while 623 events overtook other keys.</text>
-<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">Growing 4 to 8 partitions with a backlog moved 60 of 100 keys and put 157</text>
+<text x="40" y="975" font-size="13" fill="#4b5563" xml:space="preserve">Per key: 0 inversions in 1,000 events, while 623 events were overtaken by other</text>
+<text x="40" y="994" font-size="13" fill="#4b5563" xml:space="preserve">keys. Growing 4 to 8 partitions with a backlog moved 60 of 100 keys and put 157</text>
 <text x="40" y="1013" font-size="13" fill="#4b5563" xml:space="preserve">events out of order.</text>
 <rect x="40" y="1025" width="147" height="22" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="195" y="1040.5" font-size="13" fill="#4b5563" xml:space="preserve">naive view: 49 delivered</text>
@@ -211,8 +211,8 @@
 <text x="868.1" y="944.5" font-size="12" fill="#1f2937" text-anchor="middle" xml:space="preserve">applied</text>
 <text x="935" y="944" font-size="12" fill="#4b5563" xml:space="preserve">DELIVERED</text>
 <text x="1045" y="944" font-size="12" fill="#dc2626" xml:space="preserve">COURIER_ASSIGNED</text>
-<text x="640" y="977" font-size="13" fill="#4b5563" xml:space="preserve">78 redelivered records: charges stay 50; deduplicated analytics EUR 230,900,</text>
-<text x="640" y="996" font-size="13" fill="#4b5563" xml:space="preserve">naive 397,300.</text>
+<text x="640" y="977" font-size="13" fill="#4b5563" xml:space="preserve">78 redelivered records: charges stay 50; deduplicated analytics EUR 2,309,</text>
+<text x="640" y="996" font-size="13" fill="#4b5563" xml:space="preserve">naive 3,973.</text>
 <text x="640" y="1021" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">One poison event, 99 good ones, 10 s later:</text>
 <rect x="640" y="1034" width="297" height="22" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="945" y="1049.5" font-size="13" fill="#4b5563" xml:space="preserve">DLQ on: 99 handled, lag 0</text>

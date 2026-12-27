@@ -4,7 +4,7 @@
  *   send   -> ConversationStore.append   (assigns seq, dedupes retries)
  *          -> InboxLog.append per member (fan-out on write)
  *          -> ConnectionHub.send         (real-time push to online devices)
- *          -> ReceiptTracker             (pushed = delivered)
+ *          -> ReceiptTracker             (written to the stream = delivered)
  *   sync   -> InboxLog.sync / ack        (offline devices catch up)
  *   connect-> replay after Last-Event-ID, then live events, presence online
  *
@@ -12,7 +12,8 @@
  *   message   id = inboxSeq, data = the inbox entry
  *   receipt   data = {conversationId, user, delivered, read} watermarks
  *   presence  data = {user, online, devices, lastSeen}
- *   resync    data = {latest}: the replay was capped, call GET /sync
+ *   resync    data = {latest}: the replay was capped, page through GET /sync;
+ *             until the device has acked `latest`, live messages carry no id
  * @module chat
  *
  * @author Animesh Kumar Dubey
@@ -31,6 +32,9 @@ export const REPLAY_LIMIT = 500;
 
 /** Orchestrates conversations, inboxes, receipts, presence and push. */
 export class ChatService {
+  /** @type {WeakMap<object, object>} sink -> the wrapper registered in the hub, for streams with a gap */
+  #gapSinks = new WeakMap();
+
   /**
    * @param {object} [deps] every part is injectable; defaults are in-memory
    * @param {{now(): number}} [deps.clock]
@@ -159,7 +163,7 @@ export class ChatService {
     this.conversations.requireMember(conversationId, user);
     const message = Number.isInteger(seq) ? this.conversations.message(conversationId, seq) : null;
     if (!message) throw new ChatError(404, 'message not found');
-    return this.receipts.status(message, this.conversations.members(conversationId));
+    return this.receipts.status(message, this.conversations.membersAt(conversationId, seq));
   }
 
   #delivered(user, conversationId, seq) {
@@ -237,9 +241,29 @@ export class ChatService {
     for (const entry of entries) sink.send({ id: entry.inboxSeq, event: 'message', data: entry });
     if (hasMore) sink.send({ event: 'resync', data: { latest } });
     this.#deliveredBatch(user, entries);
-    this.hub.connect(user, device, sink);
+    this.hub.connect(user, device, hasMore ? this.#gapSink(user, device, sink, latest) : sink);
     this.heartbeat(user, device);
     return { replayed: entries.length, resync: hasMore };
+  }
+
+  /**
+   * After a capped replay the device misses the entries up to `latest` until
+   * it has synced them. Live messages go out without an id meanwhile, so its
+   * Last-Event-ID stays in front of the gap and a dropped connection resumes
+   * there. They do not count as delivered either: a delivered watermark says
+   * "everything up to here", and the gap is not on the device yet.
+   */
+  #gapSink(user, device, sink, latest) {
+    const wrapper = {
+      send: (event) => {
+        if (event.id === undefined || this.inbox.cursor(user, device) >= latest) return sink.send(event);
+        sink.send({ event: event.event, data: event.data });
+        return false;
+      },
+      close: () => sink.close(),
+    };
+    this.#gapSinks.set(sink, wrapper);
+    return wrapper;
   }
 
   /**
@@ -252,7 +276,7 @@ export class ChatService {
   disconnect(user, device, sink) {
     // Only the registered connection may take the device offline; a stale
     // connection closing late must not (see ConnectionHub.disconnect).
-    if (this.hub.disconnect(user, device, sink) && this.presence.disconnect(user, device)) this.#announcePresence(user);
+    if (this.hub.disconnect(user, device, this.#gapSinks.get(sink) ?? sink) && this.presence.disconnect(user, device)) this.#announcePresence(user);
   }
 
   /**
@@ -271,6 +295,20 @@ export class ChatService {
    */
   presenceOf(user) {
     return this.presence.status(user);
+  }
+
+  /**
+   * Presence as another user may see it: only of people they share a
+   * conversation with. Anyone else gets 404, so a stranger cannot watch when
+   * somebody is online (or find out who exists).
+   * @param {string} viewer
+   * @param {string} user
+   * @returns {object} presence status
+   * @throws {ChatError} 404 if the two share no conversation
+   */
+  presenceSeenBy(viewer, user) {
+    if (viewer !== user && !this.contacts(viewer).includes(user)) throw new ChatError(404, 'user not found');
+    return this.presenceOf(user);
   }
 
   /**

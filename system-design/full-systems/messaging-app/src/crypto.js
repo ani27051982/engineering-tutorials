@@ -56,6 +56,20 @@ export function dh(priv, theirPub) {
   return crypto.diffieHellman({ privateKey: priv, publicKey });
 }
 
+/**
+ * Can this public key be used at all? 32 bytes, and not one of the few
+ * points whose shared secret is always zero (node:crypto refuses those, so
+ * a directory that served one would make every sender fail).
+ * @returns {boolean}
+ */
+export function usableX25519(pub) {
+  try {
+    return pub.length === 32 && dh(PROBE.priv, pub).length === 32;
+  } catch {
+    return false;
+  }
+}
+
 /** Ed25519 signature (deterministic). */
 export function sign(priv, data) {
   return crypto.sign(null, data, priv);
@@ -123,6 +137,9 @@ export class DecryptError extends Error {
     this.name = 'DecryptError';
   }
 }
+
+/** A throwaway key pair, only for `usableX25519`; it protects nothing. */
+const PROBE = x25519(Buffer.alloc(32, 7));
 
 /** Base64 helpers for JSON on the wire. */
 export const b64 = (buf) => Buffer.from(buf).toString('base64');

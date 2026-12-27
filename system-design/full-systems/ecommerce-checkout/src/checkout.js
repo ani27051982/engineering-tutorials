@@ -12,26 +12,41 @@
  *                             order + OrderCreated in one atomic write),
  *                             commit_promos, clear_cart
  *
- * The saga log is one record per checkout, `chk:{checkoutId}` in the
- * checkout store, written at the start, after the authorization (so a
- * crash can always find and void it), at the pivot and at the end.
+ * The saga log is one record per checkout, `chk:{checkoutId}` (that is
+ * `chk:{userId}.{idempotencyKey}`) in the checkout store. It is written
+ * when the start begins and when it ends, when a pay claims the saga,
+ * after the authorization (so a crash can find and void it), after the
+ * order and at the end. The steps in between leave no line, so recovery
+ * undoes what *may* have happened; every undo is idempotent.
  *
  * Idempotency on every step: the client's key makes the checkout id (a
  * retried start or a double-clicked pay finds the same record: a replay
  * returns the first answer, a concurrent one gets IN_PROGRESS); the
- * stock holds are keyed by checkout id, the promotion holds by checkout
- * id, the authorization by `{checkoutId}:auth@{processor}`, the order id
- * is fixed at start, the capture by shipment id.
+ * stock holds are keyed by checkout id and start attempt, the promotion
+ * and purchase-limit holds by checkout id, the authorization by
+ * `{checkoutId}:auth@{processor}`, the order id is fixed at start, the
+ * capture by shipment id.
  *
- * Failure before the pivot runs the compensations in reverse (void the
- * authorization, return committed stock, release the holds, release the
- * promotion uses). After the pivot the saga only goes forward: the
+ * A start that failed because a store was BUSY, or whose orchestrator
+ * died, has given (or gives, by its TTL) its holds back and has told the
+ * customer nothing final: the same key starts it again. Every other
+ * failure is an answer and is replayed.
+ *
+ * Failure before the pivot runs the compensations in reverse (return
+ * committed stock, void the authorization, release the promotion uses,
+ * release the holds). After the pivot the saga only goes forward: the
  * remaining steps are retried until they succeed.
  *
  * A checkout that is started and never paid keeps its holds until the
  * TTL; the inventory returns them and the sweeper marks the saga
  * expired. `recover()` finds sagas stuck in `paying` (the orchestrator
  * died) and finishes them: forward if the order exists, else back.
+ *
+ * "Died" is a guess made from silence. Whoever takes a saga over raises
+ * its `claim` number, and a write to the log counts only with the current
+ * number; an order id that was given up is fenced. So an orchestrator
+ * that was only slow finds out and undoes its own steps instead of
+ * creating an order nobody paid for.
  *
  * Every piece can be switched off (`options`) to show what goes wrong:
  * `idempotency`, `compensate`, `revalidate`, and in the services the
@@ -45,6 +60,7 @@ import { addressProblem, SHIPPING } from './catalog.js';
 import { Histogram } from './metrics.js';
 import { priceOrder } from './pricing.js';
 import { PROMOS } from './promotions.js';
+import { parallel, untilDone } from './store.js';
 
 export const START_STEPS = ['load_cart', 'validate', 'price', 'reserve_stock'];
 export const PAY_STEPS = ['hold_promos', 'authorize', 'commit_stock', 'create_order', 'commit_promos', 'clear_cart'];
@@ -52,7 +68,7 @@ export const PIVOT = 'create_order';
 
 /** HTTP status of each error code. */
 export const STATUS = {
-  BAD_REQUEST: 400, EMPTY_CART: 409, PRICE_CHANGED: 409, OUT_OF_STOCK: 409, PROMO_LIMIT: 409, IN_PROGRESS: 409,
+  BAD_REQUEST: 400, EMPTY_CART: 409, PRICE_CHANGED: 409, OUT_OF_STOCK: 409, PURCHASE_LIMIT: 409, PROMO_LIMIT: 409, IN_PROGRESS: 409,
   IDEMPOTENCY_MISMATCH: 422, NOT_FOUND: 404, CHECKOUT_EXPIRED: 410, DECLINED: 402,
   PAYMENT_UNAVAILABLE: 503, PAYMENT_UNKNOWN: 503, BUSY: 503, SHED: 503, CRASHED: 503,
 };
@@ -64,12 +80,25 @@ export class CheckoutError extends Error {
     this.code = code;
     this.status = STATUS[code] ?? 500;
     this.details = details;
+    /** The checkout is over: sending the same call again only repeats this answer. */
+    this.final = false;
+  }
+
+  /** A stored failure, as the answer to a repeated call. */
+  static replayed(stored) {
+    const { error, message, ...details } = stored;
+    const e = new CheckoutError(error, message, { ...details, replay: true });
+    e.final = true;
+    return e;
   }
 
   toJSON() {
     return { error: this.code, message: this.message, ...this.details };
   }
 }
+
+/** An optional field that was sent (null counts as left out; 0, "" and false do not). */
+const given = (v) => v !== undefined && v !== null;
 
 const fail = (code, message, details) => new CheckoutError(code, message, details);
 
@@ -93,7 +122,7 @@ export class CheckoutService {
    * @param {boolean} [o.options.revalidate] re-price at checkout
    * @param {number} [o.options.reservationTtlMs]
    * @param {(step: string) => boolean} [o.options.crashAfterStep] fault injection
-   * @param {number} [o.options.stuckAfterMs] recover() takes over sagas idle this long
+   * @param {number} [o.options.stuckAfterMs] sagas idle this long are taken over (paying: by recover(), starting: by the next call with the key)
    */
   constructor({ shop, options = {} }) {
     this.shop = shop;
@@ -107,6 +136,8 @@ export class CheckoutService {
     this.stats = { replays: 0, inProgress: 0, expiredSagas: 0, recovered: 0, crashed: 0, staleOrders: 0, staleCents: 0, priceChanged: 0, forwardRetries: 0, cancelled: 0 };
     /** checkoutIds of sagas in `paying` (recover() reads only these, see #track). */
     this.open = new Set();
+    /** checkoutIds this orchestrator is working on right now: alive, however long a processor keeps it waiting. */
+    this.running = new Set();
     /** [expiresAt, checkoutId] in expiry order (sweepExpired reads only due ones). */
     this.expiryQueue = [];
     this.expiryHead = 0;
@@ -150,6 +181,7 @@ export class CheckoutService {
    * recover() finishes the saga from its log.
    */
   #crash(run) {
+    this.running.delete(run.rec.checkoutId);
     run.onCrash?.(fail('CRASHED', 'connection reset: the orchestrator stopped'));
   }
 
@@ -169,12 +201,31 @@ export class CheckoutService {
     }
   }
 
-  /** Writes the saga record. */
+  /**
+   * Writes the saga record. What it records has already happened, so a
+   * BUSY store is asked again until the write is in. `cb(owned)`: false
+   * when somebody else has taken the saga over; nothing is written then.
+   */
   #persist(rec, cb) {
     rec.updatedAt = this.#clock.now();
-    this.#track(rec.checkoutId, rec.state, rec.expiresAt);
     // A copy: what is in the log is exactly what was written at this point.
-    this.shop.stores.checkouts.put(`chk:${rec.checkoutId}`, snapshot(rec), (err) => cb(err));
+    const copy = snapshot(rec);
+    untilDone(this.#clock, (k) => this.shop.stores.checkouts.update(`chk:${rec.checkoutId}`, (cur) => (
+      cur && cur.value.claim !== copy.claim ? { result: false } : { set: copy, result: true }), k), (_, owned) => {
+      if (owned) this.#track(rec.checkoutId, copy.state, copy.expiresAt);
+      cb(owned);
+    });
+  }
+
+  /** The lines with a purchase limit (none in the naive design, which reserves nothing). */
+  #limited(rec) {
+    if (this.shop.inventory.mode === 'naive') return [];
+    return rec.ctx.lines.map((l) => ({ sku: l.sku, qty: l.qty, limit: this.shop.catalog.get(l.sku).limitPerUser })).filter((l) => l.limit);
+  }
+
+  /** Gives back what the user's purchase limits count for this checkout, held or (unless `heldOnly`) bought. Idempotent. */
+  #releaseLimits(rec, cb, heldOnly = false) {
+    parallel(this.#limited(rec).map((l) => (done) => untilDone(this.#clock, (k) => this.shop.purchaseLedger.release(rec.checkoutId, rec.userId, l, k, heldOnly), done)), () => cb());
   }
 
   #fingerprint(req) {
@@ -199,19 +250,29 @@ export class CheckoutService {
     };
     const bad = !req.userId ? 'userId required'
       : addressProblem(req.address)
-      ?? (req.shippingOption && !SHIPPING[req.shippingOption] ? 'shippingOption must be standard or express' : null)
-      ?? (req.promoCodes && (!Array.isArray(req.promoCodes) || req.promoCodes.length > 5 || req.promoCodes.some((c) => typeof c !== 'string' || c.length > 32)) ? 'promoCodes: up to 5 strings' : null);
+      ?? (given(req.shippingOption) && !(typeof req.shippingOption === 'string' && Object.hasOwn(SHIPPING, req.shippingOption)) ? 'shippingOption must be standard or express' : null)
+      ?? (given(req.promoCodes) && (!Array.isArray(req.promoCodes) || req.promoCodes.length > 5 || req.promoCodes.some((c) => typeof c !== 'string' || c.length > 32)) ? 'promoCodes: up to 5 strings' : null)
+      ?? (given(req.acceptedTotalCents) && !Number.isSafeInteger(req.acceptedTotalCents) ? 'acceptedTotalCents must be an integer' : null);
     if (bad) return done(fail('BAD_REQUEST', bad));
     const key = this.o.idempotency && req.idempotencyKey ? req.idempotencyKey : this.shop.newId('k');
     const checkoutId = `${req.userId}.${key}`;
     const rec = {
       checkoutId, userId: req.userId, orderId: this.shop.newId('o'), fingerprint: this.#fingerprint(req), state: 'starting',
       req: { address: req.address, shippingOption: req.shippingOption ?? 'standard', promoCodes: req.promoCodes ?? [], acceptedTotalCents: req.acceptedTotalCents ?? null },
-      ctx: {}, done: [], createdAt: this.#clock.now(), updatedAt: this.#clock.now(), expiresAt: null, startResponse: null, response: null, error: null, payAttempts: 0,
+      // claim: who owns the saga. holdKey: names this attempt's stock holds.
+      claim: 1, ctx: { holdKey: checkoutId }, done: [], createdAt: this.#clock.now(), updatedAt: this.#clock.now(), expiresAt: null, startResponse: null, response: null, error: null, payAttempts: 0,
     };
-    this.shop.stores.checkouts.update(`chk:${checkoutId}`, (cur) => {
+    this.shop.stores.checkouts.update(`chk:${checkoutId}`, (cur, now) => {
       if (!cur) return { set: snapshot(rec), result: { created: true } };
-      return { result: { created: false, existing: snapshot(cur.value) } };
+      const v = cur.value;
+      const again = v.state === 'failed' ? v.retryable : v.state === 'starting' && now - v.updatedAt >= this.o.stuckAfterMs;
+      if (!again || v.fingerprint !== rec.fingerprint) return { result: { created: false, existing: snapshot(v) } };
+      // Start over under the same id. New hold keys, because holds of a
+      // dead attempt stay until their TTL and may be for another quantity.
+      rec.claim = v.claim + 1;
+      rec.orderId = v.orderId;
+      rec.ctx.holdKey = `${checkoutId}~${rec.claim}`;
+      return { set: snapshot(rec), result: { created: true } };
     }, (err, r) => {
       if (err) return done(asCheckoutError(err));
       if (!r.created) return this.#replayStart(r.existing, rec.fingerprint, done);
@@ -222,13 +283,19 @@ export class CheckoutService {
           const e = asCheckoutError(stepErr);
           rec.state = 'failed';
           rec.error = e.toJSON();
+          rec.retryable = e.code === 'BUSY';
           this.shop.log.info('checkout start failed', { requestId: req.requestId, checkoutId, step: at, error: e.code });
           return this.#persist(rec, () => done(e));
         }
         rec.state = 'reserved';
         rec.expiresAt = this.#clock.now() + this.o.reservationTtlMs;
         rec.startResponse = this.#startResponse(rec);
-        this.#persist(rec, (e) => (e ? done(asCheckoutError(e)) : done(null, rec.startResponse)));
+        this.#persist(rec, (owned) => {
+          if (owned) return done(null, rec.startResponse);
+          // So slow that a repeated call has started over: these stock holds are
+          // nobody's. (The purchase limit counts the checkout, whatever the attempt.)
+          this.shop.inventory.release(rec.ctx.holdKey, rec.ctx.holds, () => done(fail('IN_PROGRESS', 'a repeated request took this checkout over')));
+        });
       });
     });
   }
@@ -240,7 +307,7 @@ export class CheckoutService {
       this.stats.inProgress++;
       return done(fail('IN_PROGRESS', 'this checkout is still starting'));
     }
-    if (existing.state === 'failed' && !existing.startResponse) return done(new CheckoutError(existing.error.error, existing.error.message, { replay: true }));
+    if (existing.state === 'failed' && !existing.startResponse) return done(CheckoutError.replayed(existing.error));
     if (existing.state === 'expired' || existing.state === 'cancelled') return done(fail('CHECKOUT_EXPIRED', `checkout ${existing.state}`));
     done(null, { ...existing.startResponse, state: existing.state, replay: true });
   }
@@ -305,12 +372,22 @@ export class CheckoutService {
 
   step_reserve_stock(run, cb) {
     const { rec } = run;
-    this.shop.inventory.reserve(rec.checkoutId, rec.ctx.pricing.shipments, (err, r) => {
-      if (err) return cb(err);
-      if (!r.ok) return cb(fail('OUT_OF_STOCK', `not enough ${r.sku}`, { sku: r.sku }));
-      rec.ctx.holds = r.holds;
-      this.funnel.reserved++;
-      cb(null);
+    const { holdKey, pricing } = rec.ctx;
+    // Held only: if this attempt was so slow that a repeated one has taken
+    // over and paid, the unit counted for this checkout is bought.
+    const giveUp = (err) => this.#releaseLimits(rec, () => cb(err), true);
+    const limited = this.#limited(rec);
+    parallel(limited.map((l) => (done) => this.shop.purchaseLedger.hold(rec.checkoutId, rec.userId, l, this.o.reservationTtlMs, done)), (limitErr, oks) => {
+      if (limitErr) return giveUp(limitErr);
+      const over = limited.find((_, i) => !oks[i]);
+      if (over) return giveUp(fail('PURCHASE_LIMIT', `${over.limit} of ${over.sku} per customer`, { sku: over.sku, limit: over.limit }));
+      this.shop.inventory.reserve(holdKey, pricing.shipments, (err, r) => {
+        if (err) return giveUp(err);
+        if (!r.ok) return giveUp(fail('OUT_OF_STOCK', `not enough ${r.sku}`, { sku: r.sku }));
+        rec.ctx.holds = r.holds;
+        this.funnel.reserved++;
+        cb(null);
+      });
     });
   }
 
@@ -339,10 +416,11 @@ export class CheckoutService {
         return { result: { rec: snapshot(v), fresh: true } };
       }
       if (v.state === 'done') return { result: { replay: v.response } };
-      if (v.state === 'failed') return { result: { error: new CheckoutError(v.error.error, v.error.message, { replay: true }) } };
+      if (v.state === 'failed') return { result: { error: CheckoutError.replayed(v.error) } };
       if (v.state === 'paying') return { result: { error: fail('IN_PROGRESS', 'payment in progress; poll GET /checkout/{id}') } };
       if (v.state !== 'reserved' || now > v.expiresAt) return { result: { error: fail('CHECKOUT_EXPIRED', 'the reservation expired; start again') } };
       v.state = 'paying';
+      v.claim++;
       v.payAttempts++;
       v.card = req.card ?? 'ok';
       v.updatedAt = now;
@@ -350,7 +428,10 @@ export class CheckoutService {
     };
     this.shop.stores.checkouts.update(key, claim, (err, r) => {
       if (err) return done(asCheckoutError(err));
-      if (r.fresh) this.#track(req.checkoutId, 'paying');
+      if (r.fresh) {
+        this.running.add(req.checkoutId);
+        this.#track(req.checkoutId, 'paying');
+      }
       if (r.replay) {
         this.stats.replays++;
         return done(null, { ...r.replay, replay: true });
@@ -367,7 +448,10 @@ export class CheckoutService {
         rec.done = [];
       }
       this.funnel.payStarted++;
-      this.#pay({ rec, requestId: req.requestId, onCrash: done }, done);
+      this.#pay({ rec, requestId: req.requestId, onCrash: done }, (e, answer) => {
+        this.running.delete(req.checkoutId);
+        done(e, answer);
+      });
     });
   }
 
@@ -402,9 +486,13 @@ export class CheckoutService {
     };
   }
 
+  #perUserCodes(rec) {
+    return rec.ctx.pricing.promoCodes.filter((c) => PROMOS[c]?.perUser);
+  }
+
   step_hold_promos(run, cb) {
     const { rec } = run;
-    const codes = rec.ctx.pricing.promoCodes.filter((c) => PROMOS[c]?.perUser);
+    const codes = this.#perUserCodes(rec);
     rec.ctx.promoHolds = [];
     const next = (i) => {
       if (i >= codes.length) return cb(null);
@@ -420,21 +508,27 @@ export class CheckoutService {
 
   step_authorize(run, cb) {
     const { rec } = run;
-    this.shop.payments.authorize({ key: `${rec.checkoutId}:auth`, amountCents: rec.ctx.pricing.totalCents, card: rec.card, requestId: run.requestId }, (err, auth) => {
+    this.shop.payments.authorize({ key: `${rec.checkoutId}:auth`, amountCents: rec.ctx.pricing.totalCents, card: rec.card, requestId: run.requestId, checkoutId: rec.checkoutId, orderId: rec.orderId }, (err, auth) => {
       if (err) return cb(fail(err.code, err.message));
       rec.ctx.auth = auth;
       this.funnel.authorized++;
       // Saga log: the authorization is durable before anything else happens.
-      this.#persist(rec, cb);
+      this.#persist(rec, (owned) => cb(owned ? null : fail('PAYMENT_UNKNOWN', 'recovery gave this checkout up while the card was being authorized')));
     });
   }
 
   step_commit_stock(run, cb) {
     const { rec } = run;
-    this.shop.inventory.commit(rec.checkoutId, rec.ctx.holds, (err, r) => {
-      if (err) return cb(err);
-      if (!r.ok) return cb(fail('OUT_OF_STOCK', 'the reservation expired and the stock was sold'));
-      cb(null);
+    const limited = this.#limited(rec);
+    parallel(limited.map((l) => (done) => this.shop.purchaseLedger.commit(rec.checkoutId, rec.userId, l, done)), (limitErr, oks) => {
+      if (limitErr) return cb(limitErr);
+      const over = limited.find((_, i) => !oks[i]);
+      if (over) return cb(fail('PURCHASE_LIMIT', `the reservation expired and another checkout used the limit of ${over.limit} ${over.sku}`, { sku: over.sku, limit: over.limit }));
+      this.shop.inventory.commit(rec.ctx.holdKey, rec.ctx.holds, (err, r) => {
+        if (err) return cb(err);
+        if (!r.ok) return cb(fail('OUT_OF_STOCK', 'the reservation expired and the stock was sold'));
+        cb(null);
+      });
     });
   }
 
@@ -447,7 +541,7 @@ export class CheckoutService {
       auth: rec.ctx.auth, shipments: p.shipments.map((s) => ({ wh: s.wh, lines: s.lines, amountCents: s.amountCents })), staleCents: rec.ctx.staleCents,
     };
     this.shop.orders.create(order, (err, r) => {
-      if (err) return cb(err);
+      if (err) return cb(err.code === 'FENCED' ? fail('PAYMENT_UNKNOWN', 'recovery gave this checkout up before the order was created') : err);
       if (!r.replay) {
         this.funnel.ordered++;
         if (rec.ctx.staleCents) {
@@ -462,7 +556,9 @@ export class CheckoutService {
         return this.#crash(run);
       }
       this.shop.log.info('order created', { requestId: run.requestId, checkoutId: rec.checkoutId, orderId: rec.orderId, totalCents: p.totalCents, provider: rec.ctx.auth.provider });
-      this.#persist(rec, cb);
+      // The order exists: from here nothing may fail the step. If recovery
+      // has taken over it goes forward too, and every step left is idempotent.
+      this.#persist(rec, () => cb(null));
     });
   }
 
@@ -485,18 +581,28 @@ export class CheckoutService {
     this.shop.carts.clearPurchased(rec.userId, rec.checkoutId, rec.ctx.lines, (err) => cb(err));
   }
 
-  /** Undoes, in reverse order, what the failed checkout did, then records the failure. */
+  /**
+   * Undoes, in reverse order, what the failed checkout did, then records
+   * the failure. For recovery (`run.unsure`) the log does not say which
+   * steps ran after the last write, so it undoes every one that may have.
+   */
   #compensate(run, err, at, done) {
-    const { rec } = run;
+    const { rec, unsure = false } = run;
     const c = rec.ctx;
     this.shop.log.warn('checkout failed, compensating', { requestId: run.requestId, checkoutId: rec.checkoutId, orderId: rec.orderId, step: at, error: err.code, compensate: this.o.compensate });
     const actions = [];
     if (this.o.compensate) {
+      const inv = this.shop.inventory;
+      const holds = inv.mode === 'naive' ? null : c.holds;
+      const committed = rec.done.includes('commit_stock');
+      const giveBack = (undo) => (k) => this.#releaseLimits(rec, () => undo(c.holdKey, c.holds, k));
+      if (committed || (unsure && holds)) actions.push(['uncommit_stock', giveBack(inv.uncommit.bind(inv))]);
       if (c.auth) actions.push(['void_auth', (k) => this.shop.payments.void(c.auth, k)]);
-      if (rec.done.includes('commit_stock')) actions.push(['uncommit_stock', (k) => this.shop.inventory.uncommit(rec.checkoutId, c.holds, k)]);
-      else if (c.holds && this.shop.inventory.mode !== 'naive') actions.push(['release_stock', (k) => this.shop.inventory.release(rec.checkoutId, c.holds, k)]);
-      for (const code of c.promoHolds ?? []) actions.push(['release_promo', (k) => this.shop.promoLedger.release(code, rec.userId, rec.checkoutId, k)]);
+      else if (unsure) actions.push(['void_auth', (k) => this.shop.payments.voidAll(`${rec.checkoutId}:auth`, k)]);
+      for (const code of unsure ? this.#perUserCodes(rec) : c.promoHolds ?? []) actions.push(['release_promo', (k) => this.shop.promoLedger.release(code, rec.userId, rec.checkoutId, k)]);
+      if (!committed && holds) actions.push(['release_stock', giveBack(inv.release.bind(inv))]);
     }
+    err.final = true;
     const next = (i) => {
       if (i >= actions.length) {
         rec.state = 'failed';
@@ -504,10 +610,12 @@ export class CheckoutService {
         return this.#persist(rec, () => done(err));
       }
       const [name, fn] = actions[i];
-      this.compensations[name]++;
       // Compensations are idempotent; retry a failed one until it works.
-      const attempt = () => fn((e) => (e ? this.#clock.after(200, attempt) : next(i + 1)));
-      attempt();
+      // One that found nothing to undo (false) is not counted.
+      untilDone(this.#clock, fn, (_, did) => {
+        if (did !== false) this.compensations[name]++;
+        next(i + 1);
+      });
     };
     next(0);
   }
@@ -533,7 +641,7 @@ export class CheckoutService {
       const v = cur.value;
       if (v.state !== 'reserved') return { result: { state: v.state, cancelled: false } };
       v.state = 'cancelled';
-      return { set: v, result: { cancelled: true, holds: v.ctx.holds, state: 'cancelled' } };
+      return { set: v, result: { cancelled: true, rec: snapshot(v), state: 'cancelled' } };
     }, (err, r) => {
       if (err) return cb(asCheckoutError(err));
       if (r.error) return cb(r.error);
@@ -541,7 +649,7 @@ export class CheckoutService {
       this.stats.cancelled++;
       this.#track(checkoutId, 'cancelled');
       this.compensations.release_stock++;
-      this.shop.inventory.release(checkoutId, r.holds ?? [], () => cb(null, { state: 'cancelled', cancelled: true }));
+      this.#releaseLimits(r.rec, () => this.shop.inventory.release(r.rec.ctx.holdKey, r.rec.ctx.holds, () => cb(null, { state: 'cancelled', cancelled: true })));
     });
   }
 
@@ -569,37 +677,49 @@ export class CheckoutService {
 
   /**
    * Finishes sagas whose orchestrator died in `paying`: forward if the
-   * order exists (the pivot was passed), else compensate. Unknown
-   * authorizations are voided by key at every processor.
-   * @param {(err: null, n: number) => void} [cb]
+   * order exists (the pivot was passed), else compensate. The takeover is
+   * one atomic update of the log, so one recovery works on a saga at a
+   * time; a store that answers BUSY leaves it to the next pass.
+   * @param {(err: null, n: number) => void} [cb] sagas finished
    */
   recover(cb = () => {}) {
-    const now = this.#clock.now();
+    const { stuckAfterMs } = this.o;
+    const log = this.shop.stores.checkouts;
     const stuck = [];
     for (const id of this.open) {
-      const v = this.shop.stores.checkouts.raw(`chk:${id}`)?.value;
-      if (v?.state === 'paying' && now - v.updatedAt >= this.o.stuckAfterMs) stuck.push(snapshot(v));
+      if (this.running.has(id)) continue;
+      const v = log.raw(`chk:${id}`)?.value;
+      if (v?.state !== 'paying') this.open.delete(id); // another instance finished it
+      else if (this.#clock.now() - v.updatedAt >= stuckAfterMs) stuck.push(id);
     }
-    if (stuck.length === 0) return cb(null, 0);
-    let left = stuck.length;
-    const finished = () => {
-      if (--left === 0) cb(null, stuck.length);
-    };
-    for (const rec of stuck) {
+    parallel(stuck.map((id) => (done) => {
+      this.running.add(id);
+      const finished = (n) => {
+        this.running.delete(id);
+        done(null, n);
+      };
+      log.update(`chk:${id}`, (cur, now) => {
+        const v = cur?.value;
+        if (v?.state !== 'paying' || now - v.updatedAt < stuckAfterMs) return { result: null };
+        v.claim++;
+        v.updatedAt = now;
+        return { set: v, result: snapshot(v) };
+      }, (err, rec) => (err || !rec ? finished(0) : this.#finish(rec, finished)));
+    }), (_, ns) => cb(null, ns.reduce((t, n) => t + n, 0)));
+  }
+
+  /** Recovery of one saga that this orchestrator has just claimed. */
+  #finish(rec, finished) {
+    const run = { rec, requestId: `recover-${rec.checkoutId}`, unsure: true };
+    this.shop.orders.getOrFence(rec.orderId, (err, order) => {
+      if (err) return finished(0); // unknown is not "no order": ask again on a later pass
       this.stats.recovered++;
-      const run = { rec, requestId: `recover-${rec.checkoutId}` };
-      this.shop.orders.get(rec.orderId, (err, order) => {
-        if (order) {
-          rec.done = [...new Set([...rec.done, 'hold_promos', 'authorize', 'commit_stock', 'create_order'])];
-          rec.ctx.auth = rec.ctx.auth ?? order.auth;
-          return this.#forward(run, () => finished());
-        }
-        if (!rec.ctx.auth) {
-          // The authorization may have happened without being recorded.
-          for (const p of this.shop.payments.providers) this.shop.payments.void({ provider: p.name, key: `${rec.checkoutId}:auth@${p.name}` }, () => {});
-        }
-        this.#compensate(run, fail('PAYMENT_UNKNOWN', 'orchestrator crashed before the order was created'), 'recover', () => finished());
-      });
-    }
+      if (order) {
+        rec.done = [...new Set([...rec.done, 'hold_promos', 'authorize', 'commit_stock', 'create_order'])];
+        rec.ctx.auth = rec.ctx.auth ?? order.auth;
+        return this.#forward(run, () => finished(1));
+      }
+      this.#compensate(run, fail('PAYMENT_UNKNOWN', 'orchestrator crashed before the order was created'), 'recover', () => finished(1));
+    });
   }
 }

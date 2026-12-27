@@ -95,15 +95,15 @@ def architecture() -> Canvas:
     admin = box(c, 32, 790, 204, 930, "Admin", ["prices, faults,", "ship, degrade,", "audit"], "gray", 19, 16)
 
     zone(c, 270, 130, 530, 1050, "Edge", "blue")
-    deg = box(c, 284, 180, 516, 300, "Degrader", ["slots > 70%: recs off", "< 50% for 10 s: on"], "amber", 19, 16)
+    deg = box(c, 284, 180, 516, 300, "Degrader", ["slots 70%+: recs off;", "50% or less, 10 s", "later: on again"], "amber", 19, 16)
     api = box(c, 284, 350, 516, 690, "HTTP API", ["X-Request-Id", "JSON logs", "GET /metrics", "1 s availability cache",
                                                   "checkout slots (503)"], "blue", 21, 16)
-    room = box(c, 284, 750, 516, 930, "Waiting room", ["flash sale only", "lottery for 10 s,", "1 place per device;",
+    room = box(c, 284, 750, 516, 930, "Waiting room", ["flash-sale simulation:", "lottery for 10 s,", "1 place per device;",
                                                        "admits while sold +", "active < units"], "amber", 19, 16)
 
     zone(c, 600, 130, 1020, 1050, "Stateless services (any instance)", "teal")
     recs = box(c, 614, 200, 1006, 280, "Recommendations", ["switched off first"], "teal", 19, 16)
-    cartsvc = box(c, 614, 320, 1006, 420, "Carts", ["merge on login, versioned writes,", "sweep for abandoned carts"], "teal", 19, 16)
+    cartsvc = box(c, 614, 320, 1006, 420, "Carts", ["merge on login, atomic writes,", "sweep for abandoned carts"], "teal", 19, 16)
     orch = box(c, 614, 470, 1006, 820, "Checkout orchestrator", ["saga per (user, Idempotency-Key)", "start: price, hold stock (TTL)",
                                                                  "pay: authorize, commit, order", "compensates in reverse; recover()"],
                "teal", 21, 17)
@@ -114,7 +114,7 @@ def architecture() -> Canvas:
     cartkv = box(c, 1138, 210, 1462, 370, "Cart KV", [k["carts"], "cart:g:{guestId}"], "purple", 19, 16)
     saga = box(c, 1138, 430, 1462, 510, "Saga log", [k["sagas"]], "purple", 19, 16)
     inv = box(c, 1138, 530, 1462, 640, "Inventory", [k["inventory"], "holds with TTL, 16 buckets"], "purple", 19, 16)
-    promo = box(c, 1138, 660, 1462, 725, "Promo uses", ["promo:{code}:{userId}"], "purple", 19, 16)
+    promo = box(c, 1138, 650, 1462, 731, "Per-user limits", ["promo:{code}:{userId}", "limit:{sku}:{userId}"], "purple", 19, 15)
     orders = box(c, 1138, 741, 1462, 818, "Orders + outbox", [k["orders"] + ", one atomic write"], "purple", 19, 16)
 
     zone(c, 1130, 850, 1470, 1005, "Card processors", "gray")
@@ -288,8 +288,8 @@ def _pricing_panel(c: Canvas) -> None:
     for cap in ch["captures"]:
         c.text(x, y, f"ship, then capture {_usd(cap['cents'])} with key {cap['key']}", 14, color=QUIET)
         y += 24
-    _para(c, x, y + 10, f"Captured {_usd(ch['capturedCents'])} of {_usd(ch['authorizedCents'])}: the card is charged only for what has "
-                        "shipped, and a shipment that is cancelled is released from the authorization instead.", 680, 14, step=20)
+    _para(c, x, y + 10, f"Captured {_usd(ch['capturedCents'])} of {_usd(ch['authorizedCents'])}: the card is charged shipment by shipment, "
+                        "only for what has shipped.", 680, 14, step=20)
 
 
 def _cart_panel(c: Canvas) -> None:
@@ -328,8 +328,8 @@ DAY_SHORT = {
     "naive (no keys, check-then-decrement, blind retry)": "naive",
     "saga + outbox + keys, holds without TTL, processor A only": "saga, no TTL, A only",
     "+ reservation TTL": "+ reservation TTL",
-    "+ processor B fallback (status query, fence, breaker)": "+ processor B",
     "+ graceful degradation (recommendations off)": "+ degradation",
+    "+ processor B fallback (status query, fence, breaker)": "+ processor B",
 }
 FLASH_SHORT = {
     "1 counter, atomic holds": "1 counter",

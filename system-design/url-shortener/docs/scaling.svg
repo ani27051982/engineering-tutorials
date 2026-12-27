@@ -2,9 +2,9 @@
 <title>URL shortener at scale: paths, partitions and the load test</title>
 <rect x="0" y="0" width="1800" height="1504" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">URL shortener at scale: paths, partitions and the load test</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Scaled wiring of url-shortener/ (buildScaledApp). Numbers come from tests/regression/golden/*.json.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Scaled wiring of url-shortener/ (buildScaledApp). Measured numbers come from tests/regression/golden/*.json.</text>
 <rect x="20" y="130" width="1760" height="710" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
-<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Request paths: N stateless app servers, 8 shards x (primary + 2 followers)</text>
+<text x="38" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">1. Request paths: N app servers, 8 shards x (primary + 2 followers)</text>
 <rect x="45" y="325" width="155" height="110" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="122.5" y="375.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Users</text>
 <text x="122.5" y="401.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Zipf traffic</text>
@@ -40,13 +40,18 @@
 <text x="560" y="742.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Broker log</text>
 <text x="560" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at-least-once</text>
 <text x="560" y="791.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">delivery</text>
-<rect x="739" y="705" width="199" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="838.5" y="754.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consumer</text>
-<text x="838.5" y="779.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupe by event id</text>
-<rect x="948" y="705" width="273" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1084.5" y="742.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Key generation service</text>
-<text x="1084.5" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">6 ranges, 7 durable writes</text>
-<text x="1084.5" y="791.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,500 ids lost, 0 duplicates</text>
+<rect x="240" y="705" width="180" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="330" y="742.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consumer</text>
+<text x="330" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dedupes by</text>
+<text x="330" y="791.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">event id</text>
+<rect x="45" y="705" width="160" height="110" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="125" y="742.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Click counts</text>
+<text x="125" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">read by</text>
+<text x="125" y="791.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /stats/:code</text>
+<rect x="933" y="705" width="273" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1069.5" y="742.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Key generation service</text>
+<text x="1069.5" y="767.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">6 ranges, 7 durable writes</text>
+<text x="1069.5" y="791.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,500 ids lost, 0 duplicates</text>
 <rect x="1390" y="185" width="370" height="455" rx="16" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
 <text x="1407" y="211" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">Sharded store: consistent hash</text>
 <text x="1407" y="233" font-size="17" fill="#059669" font-weight="bold" xml:space="preserve">ring, 64 vnodes per shard</text>
@@ -100,14 +105,18 @@
 <polyline points="1273,300 1380,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1390,300 1375.4,306.5 1375.4,293.5" fill="#646e7d"/>
 <text x="1339" y="288.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">miss</text>
-<polyline points="880,360 880,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="880,490 873.5,475.4 886.5,475.4" fill="#646e7d"/>
-<text x="892" y="430" font-size="17" fill="#4b5563" xml:space="preserve">found</text>
+<polyline points="847,360 847,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="847,490 840.5,475.4 853.5,475.4" fill="#646e7d"/>
+<text x="859" y="396" font-size="17" fill="#4b5563" xml:space="preserve">found</text>
+<polyline points="1390,425 900,425 900,480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="900,490 893.5,475.4 906.5,475.4" fill="#646e7d"/>
+<rect x="1048.3" y="412.5" width="163.4" height="25" rx="6" fill="#ffffff"/>
+<text x="1130" y="430.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">found in the store</text>
 <polyline points="739,550 680,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="670,550 684.6,543.5 684.6,556.5" fill="#646e7d"/>
 <text x="703" y="538.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">click</text>
-<polyline points="560,360 560,425 800,425 800,480" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="800,490 793.5,475.4 806.5,475.4" fill="#7c3aed"/>
+<polyline points="560,360 560,425 795,425 795,480" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="795,490 788.5,475.4 801.5,475.4" fill="#7c3aed"/>
 <rect x="647" y="412.5" width="66" height="25" rx="6" fill="#ffffff"/>
 <text x="680" y="430.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">create</text>
 <polyline points="954,550 1014,550" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -121,14 +130,16 @@
 <polyline points="560,610 560,695" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="560,705 553.5,690.4 566.5,690.4" fill="#646e7d"/>
 <text x="572" y="678" font-size="17" fill="#4b5563" xml:space="preserve">batches</text>
-<polyline points="670,760 729,760" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="739,760 724.4,766.5 724.4,753.5" fill="#646e7d"/>
+<polyline points="450,760 430,760" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="420,760 434.6,753.5 434.6,766.5" fill="#646e7d"/>
+<polyline points="240,760 215,760" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="205,760 219.6,753.5 219.6,766.5" fill="#646e7d"/>
 <polyline points="1440,705 1440,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1440,640 1446.5,654.6 1433.5,654.6" fill="#646e7d"/>
 <polyline points="1630.5,705 1630.5,650" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1630.5,640 1637,654.6 1624,654.6" fill="#646e7d"/>
 <rect x="20" y="870" width="1760" height="520" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="38" y="898" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. make load-test: 20,000 redirects/s (Zipf s=1, 100,000 links) + 5,000/s scan from 100 IPs, 6 s on a virtual clock</text>
+<text x="38" y="898" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. make load-test: 20,000 redirects/s (Zipf s=1, 100,000 links) + 5,000/s scan from 100 IPs, 6 s on a virtual clock, one app server</text>
 <text x="60" y="936" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Database reads per second</text>
 <polyline points="60,1290 630,1290" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="74" y="1010" width="111" height="280" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
@@ -146,16 +157,16 @@
 <text x="660" y="936" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">p99 redirect latency (ms), legit users</text>
 <polyline points="660,1290 1230,1290" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="674" y="1010" width="111" height="280" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
-<text x="729.5" y="997.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">53.83</text>
+<text x="729.5" y="997.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">54.24</text>
 <text x="729.5" y="1315.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">1</text>
-<rect x="819" y="1184" width="111" height="106" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2.2"/>
-<text x="874.5" y="1171.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20.38</text>
+<rect x="819" y="1184.8" width="111" height="105.2" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2.2"/>
+<text x="874.5" y="1172.3" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">20.38</text>
 <text x="874.5" y="1315.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">2</text>
-<rect x="964" y="1214.5" width="111" height="75.5" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
-<text x="1019.5" y="1202" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14.52</text>
+<rect x="964" y="1215" width="111" height="75" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="1019.5" y="1202.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14.52</text>
 <text x="1019.5" y="1315.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">3</text>
-<rect x="1109" y="1216.9" width="111" height="73.1" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
-<text x="1164.5" y="1204.4" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14.06</text>
+<rect x="1109" y="1217.4" width="111" height="72.6" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+<text x="1164.5" y="1204.9" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">14.06</text>
 <text x="1164.5" y="1315.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
 <text x="1260" y="936" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">Errors (503) %</text>
 <polyline points="1260,1290 1750,1290" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -197,11 +208,11 @@
 <text x="1533.5" y="1436" font-size="18" fill="#4b5563" xml:space="preserve">attack / errors</text>
 <polyline points="140.5,1464 176.5,1464" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="186.5,1464 171.9,1470.5 171.9,1457.5" fill="#646e7d"/>
-<text x="198.5" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">redirect path</text>
-<polyline points="344.7,1464 380.7,1464" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="390.7,1464 376.1,1470.5 376.1,1457.5" fill="#7c3aed"/>
-<text x="402.7" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">create path</text>
-<polyline points="536.5,1464 572.5,1464" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="582.5,1464 567.9,1470.5 567.9,1457.5" fill="#646e7d"/>
-<text x="594.5" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">result measured on</text>
+<text x="198.5" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">redirect path and its click</text>
+<polyline points="457.3,1464 493.3,1464" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="503.3,1464 488.7,1470.5 488.7,1457.5" fill="#7c3aed"/>
+<text x="515.3" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">create path</text>
+<polyline points="649.1,1464 685.1,1464" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="695.1,1464 680.5,1470.5 680.5,1457.5" fill="#646e7d"/>
+<text x="707.1" y="1470" font-size="18" fill="#4b5563" xml:space="preserve">result measured on</text>
 </svg>

@@ -5,26 +5,26 @@
 Author: Animesh Kumar Dubey
 
 A news site has one origin in Virginia and readers on three continents. A
-reader in Sydney pays about 160 ms of round trip to the origin before the
-first byte, and when a story breaks, ten thousand readers ask for the same
-new article in the same second: the origin falls over exactly when the site
-matters most. A **content delivery network (CDN)** puts caching reverse
-proxies (edge nodes) in many cities, close to readers, so most requests are
-answered from a nearby copy and only misses travel to the origin. Doing that
-well is mostly about rules: what may be stored and for how long
-(`Cache-Control`), which requests may share a copy (the cache key and
-`Vary`), what to do when a copy is stale or the origin is down
-(`stale-while-revalidate`, `stale-if-error`), how a thousand simultaneous
+reader in Sydney pays about 280 ms of round trips to the origin (in the
+network modelled here) before the first byte, and when a story breaks, ten
+thousand readers ask for the same new article in the same second: the origin
+falls over exactly when the site matters most. A **content delivery network
+(CDN)** puts caching reverse proxies (edge nodes) in many cities, close to
+readers, so most requests are answered from a nearby copy and only misses
+travel to the origin. Doing that well is mostly about rules: what may be
+stored and for how long (`Cache-Control`), which requests may share a copy
+(the cache key and `Vary`), what to do when a copy is stale or the origin is
+down (`stale-while-revalidate`, `stale-if-error`), how a thousand simultaneous
 misses become one origin request (request collapsing, an origin shield), and
-how an edited article gets out of a hundred caches (purge by URL or by tag,
-or versioned URLs that never need one).
+how an edited article gets out of a hundred caches (purge by URL or by tag, or
+versioned URLs that never need one).
 
 The basic version is in [caching](../../caching/); this lesson is the production-scale version.
 The [video-streaming](../../video-streaming/) lesson has a CDN tier for video
 segments (an edge LRU per PoP and one shield); this lesson builds that tier
 properly and on its own.
 
-That lesson caches database rows inside one service with a TTL. This one
+The basic lesson caches database rows inside one service with a TTL. This one
 builds the HTTP caching layer that sits in front of whole sites: a real
 caching reverse proxy (`EdgeCache`) that honours `Cache-Control`
 (`max-age`, `s-maxage`, `no-store`, `private`, `must-revalidate`), `Vary`,
@@ -53,16 +53,17 @@ Use a CDN edge cache when:
   downloads, public API answers. The more requests per object, the higher
   the hit ratio (here a Zipf workload gives 66.9% at the edge and 76.9% of
   bytes saved overall).
-* **Readers are far from the origin.** A hit in a nearby PoP costs about
-  one client round trip (8 to 18 ms here) instead of the 12 to 160 ms
-  extra to the origin. The simulation's p50 is 17.4 ms because most
-  requests are hits.
+* **Readers are far from the origin.** A hit in a nearby PoP costs about one
+  client round trip (8 to 18 ms here); a miss adds 20 to 265 ms from the PoP
+  through its shield to the origin. The simulation's p50 is 17.4 ms because
+  most requests are hits.
 * **Traffic is spiky.** A flash crowd of 600 requests for one new story
   costs the origin 593 requests without shields or collapsing and 3 with
   both (worked example 3).
 * **The origin must survive its own outages.** `stale-if-error` kept
   serving cached copies while the origin was down for 12 s: 10.2% errors
-  instead of 16.7% (the rest were objects no tier had cached yet).
+  instead of 16.7% (the rest were objects no tier had a usable copy of: the
+  long tail, and the live manifest, which does not allow `stale-if-error`).
 
 Do not use it (or do not cache that part) when:
 
@@ -176,17 +177,22 @@ flowchart LR
    `302` to `/fr/` for a French reader on `/`, a `403` for a bad or expired
    signed URL) or add headers (`X-Variant: A` or `B`). Doing the signature
    check before the lookup matters: a cached copy of a private PDF must not
-   be served to an expired link.
+   be served to an expired link. The function tests the *normalised* path of
+   step 2: on the path as typed, `/%70rivate/x.pdf` would not look private
+   and would still find the cached copy of `/private/x.pdf`.
 2. **Cache key.** `normaliseUrl` lowercases the host, drops `:80`, sorts
    the query, drops `utm_*`, `fbclid`, `gclid`, `mc_eid` and the fragment,
    decodes unreserved characters (`%7E` becomes `~`) but keeps `%2F`
    encoded (`/a%2Fb` is not `/a/b`), and for `/private/` drops `expires`
    and `sig`. Other parameters stay: `?v=2` is a cache buster and must
-   split the key.
+   split the key. A fill asks the origin for this normalised URL, not for
+   the one the client typed, so the stored answer is the answer to the key.
 3. **Variant.** The primary key remembers the `Vary` header names of the
    last answer; the variant key adds the request's values of those
    headers, normalised: `Accept-Encoding: gzip, deflate, br` and `gzip`
    both become `gzip`, `br` becomes `identity` (the origin only makes gzip).
+   Values are escaped, so no client can write a separator into one header
+   and land on another variant.
 4. **Lookup and classify.** With `age = initial Age + time stored`, a copy
    is *fresh* while `age < s-maxage` (or `max-age`, or `Expires`), in the
    *stale-while-revalidate* window for `stale-while-revalidate` seconds
@@ -201,14 +207,18 @@ flowchart LR
    (`If-None-Match`) when it has a copy; a `304` refreshes the copy's
    headers and keeps its body. Only an allowlist of request headers goes
    upstream (`Accept-Encoding`, `Authorization`, `Cookie`, `X-User`,
-   `X-Variant`, `X-Client-Country`, `X-Request-Id`, `User-Agent`), so a
-   header that is not in the key cannot change what is stored.
+   `X-Variant`, `X-Client-Country`, `X-Request-Id`, `User-Agent`), so no
+   other header can change what is stored. The ones on the list can: the
+   origin must name the ones it uses in `Vary` or answer `private`, or one
+   user's answer is served to all.
 7. **Store or pass.** `storability` refuses `no-store`, `private`,
    `Vary: *`, `Set-Cookie`, credentials without an explicit shared-cache
    permission, and answers with no lifetime and no validator. A refused key
    is marked *hit-for-pass* for 5 s so later requests skip the queue
    instead of waiting behind one fill each; and a waiter never receives the
-   leader's private answer, it makes its own request.
+   leader's private answer, it makes its own request. Anyone can invent
+   URLs, so a node keeps at most 10,000 of these marks (and as many error
+   backoffs) and drops the oldest first.
 8. **Headers out.** `Age` is set; `X-Cache` and `X-Served-By` are chained
    Fastly-style, deeper tier first (`HIT, MISS` means the shield hit and
    the edge missed); `Surrogate-Key` is stripped at the edge; if the client
@@ -225,27 +235,44 @@ regression `bug_age_from_shield_ignored_object_lives_twice_its_ttl`).
 That is also why the edge hit ratio drops slightly when a shield is added
 (66.7% to 66.2%): edge copies filled from the shield expire sooner.
 
-Collapsing happens at each node: 50 waiters in each of 3 PoPs cost 3 shield
-fills; the 3 shields cost 2 or 3 origin requests. With one origin shield
-instead of three regional ones it is 1 (but readers in Asia pay the ocean
-twice on every miss).
+Collapsing happens at each node: 50 readers in each of 3 PoPs behind 2
+shields cost 3 shield requests and 2 origin requests (the unit test
+`collapsing at both tiers`); all 12 PoPs behind 3 shields cost 3. With one
+origin shield instead of three regional ones it is 1, but far readers then
+cross an ocean on every edge miss, also when the shield has the object.
+
+Timeouts shrink on the way in: an edge waits 3 s for its shield, a shield
+1.8 s for the origin (5 s and 3 s in the HTTP server). With equal timeouts
+the edge gives up a moment before the shield does, and the reader gets a
+`504` although the shield holds a stale copy that it may serve.
 
 ### Invalidation
 
-There are three ways to change what readers see:
+There are four ways to change what readers see:
 
 * **Wait for the TTL.** Simple and free; the stale window is TTL plus
-  `stale-while-revalidate` (15 s for articles).
+  `stale-while-revalidate` (15 s for articles), and TTL plus
+  `stale-if-error` (310 s) while the origin is failing.
 * **Purge** (`PurgeBus`): by URL (every `Vary` variant, any query noise)
   or by surrogate key (the origin tags `/articles/7` with `article-7` and
-  `articles`). The message takes time to reach each PoP (60 to 260 ms by
-  region, plus one slow PoP per region at about 1 s), so until it arrives
+  `articles`). The message takes time to reach each PoP (60 to 350 ms, and
+  1.1 to 1.3 s for the one slow PoP of each region), so until it arrives
   that PoP keeps serving the old copy. Order matters: if edges are purged
   before the shield, an edge refills from the shield's old copy and keeps
-  it for its full TTL. The bus purges shields first, then edges, and
-  retries lost messages every 500 ms until acknowledged. A *soft* purge
-  marks copies stale instead of deleting them, so the next request is
-  served stale and revalidated with a cheap `304`.
+  it for the rest of its TTL, as if it had not been purged. The bus purges
+  shields first, then edges, and retries lost messages every 500 ms until
+  acknowledged. A purge also reaches the fills that are on their way: the
+  origin may have answered one before the edit, so its answer goes to the
+  requests that came before the purge but is not kept, and a request that
+  joined after the purge asks again.
+* **Soft purge.** Marks copies stale instead of deleting them. The next
+  request is served stale inside the `stale-while-revalidate` window and waits
+  otherwise, and the copy is revalidated: a cheap `304` when the object did
+  not change, a normal refetch when it did. The old copy also stays available
+  for `stale-if-error`. A soft-purged copy jumps to the end of its lifetime,
+  and its `Age` says so. That is what makes it work behind a shield: while the
+  shield still answers with its stale copy, the edge sees an `Age` that has
+  reached the TTL and asks again, instead of keeping the old version as fresh.
 * **Version the URL.** `/static/app.r1a2b3.js` is `immutable` for a year;
   a deploy publishes `/static/app.r9.js` and pages link to it. No purge,
   no stale window, and a page from the old release keeps loading its own
@@ -261,10 +288,9 @@ stores one country's answer for all); `/landing` gets a bucket from
 `sha256("landing-2026:" + uid) % 100`, which is sticky per user and puts
 about half in B, and the bucket goes into `X-Variant`, which the origin
 lists in `Vary`, so the cache keeps exactly two copies; a client-sent
-`X-Variant` is deleted first. Signed URLs carry
-`expires` and `sig = HMAC-SHA256(path + "\n" + expires)`, compared with
-`timingSafeEqual`; they are dropped from the cache key, so every reader's
-link shares one cached copy.
+`X-Variant` is deleted first. Signed URLs carry `expires` and
+`sig = HMAC-SHA256(path + "\n" + expires)` over the normalised path, compared with `timingSafeEqual`; they are dropped
+from the cache key, so every reader's link shares one cached copy.
 
 ## Worked examples
 
@@ -346,7 +372,8 @@ A shield alone barely helps a burst: the misses arrive before the shield
 has anything. Collapsing alone turns 600 into 12 (one per PoP); both
 together into one per shield. The second block shows Age travelling from
 the shield to the edge: `ams` filled at 7 s with a copy that was already 6
-s old, so it went stale at 12 s, not at 17 s.
+s old, so at 12 s it was stale; without the Age it would have stayed fresh
+until 17 s.
 
 ### 4. Invalidation (`invalidation.json`)
 
@@ -362,18 +389,24 @@ of `/articles/8`.
   purge by URL removed 10 objects, by tag 5
   no purge (TTL 10 s + s-w-r 5 s)              492 of 492 reads stale, last at 4000 ms, done at - ms
   purge, shields first then edges              115 of 492 reads stale, last at 1700 ms, done at 1755 ms
+  soft purge, shields first then edges         137 of 492 reads stale, last at 1800 ms, done at 1755 ms
   purge, all tiers in parallel                 368 of 492 reads stale, last at 4000 ms, done at 1295 ms
   purge, 30% of messages lost (retry 500 ms)   195 of 492 reads stale, last at 2200 ms, done at 2255 ms
   deploy, versioned         115 pages still on the old release, 0 broken (HTML and script from different releases)
   deploy, in place + purge  115 pages still on the old release, 3 broken (HTML and script from different releases)
-  hard purge: 3 origin requests, 25731 bytes, 0 answered 304, 0 stale answers
-  soft purge: 3 origin requests, 0 bytes, 3 answered 304, 12 stale answers
+  hard purge of an unchanged article: 3 origin requests, 25731 bytes, 0 answered 304, 0 stale answers
+  soft purge of an unchanged article: 3 origin requests, 0 bytes, 3 answered 304, 12 stale answers
 ```
 
-The parallel purge finishes sooner (1,295 ms) but is much worse: edges
-that were purged before their shield refilled from it and kept the old copy
-for another full TTL. The golden file has the per-PoP timeline: `iad` at
-520 ms, `hkg` (the slow one in Asia) at 1,755 ms with 18 stale reads.
+The parallel purge finishes sooner (1,295 ms) but is much worse: edges that
+were purged before their shield refilled from it and kept the old copy for the
+rest of its TTL. The soft purge costs 22 more stale reads than the hard one:
+each PoP answers one to four reads more from its old copy, until the refresh
+through the shield is back. The last two lines are another setup, in which
+nothing was edited (think of a purge by a broad tag): there the soft purge
+saves the bytes, because every shield gets a `304`. The golden file has the
+per-PoP timeline: `iad` at 520 ms, `hkg` (the slow one in Asia) at 1,755 ms
+with 18 stale reads.
 
 ### 5. Edge compute (`edge_compute.json`)
 
@@ -406,9 +439,10 @@ reader to `evil.example`.
   crash: request 10,000 of 20,000: server fra-2 stops answering; hit ratio after it 77.8%
 ```
 
-A round-robin or random balancer in front of four caches stores the same
-objects four times over and splits each object's hits; hashing the cache
-key to one server makes the PoP behave like one cache four times the size.
+A round-robin or random balancer in front of four caches stores the popular
+objects up to four times (1.5 copies on average here) and splits each object's
+hits; hashing the cache key to one server makes the PoP behave like one cache
+four times the size.
 
 ## Real-world examples
 
@@ -448,7 +482,7 @@ details of each product change over time.
 | `stale-while-revalidate` | Nobody waits for refreshes of popular objects | Readers see a version up to that many seconds older |
 | `stale-if-error` | Outages mostly invisible to readers | Old content during the outage; must be off for data that must not be stale (`must-revalidate`) |
 | Regional shields | Origin requests down (546.5 to 360 req/s), bytes saved up (65.4% to 76.6%) | One more hop on a miss, more caches to purge, slightly lower edge hit ratio (Age) |
-| One origin shield | Fewest origin requests (1 in the flash crowd) | Far regions pay an ocean crossing twice on every miss; one shield is a single point to protect |
+| One origin shield | Fewest origin requests (1 in the flash crowd) | Far regions cross an ocean on every edge miss, even when the shield has the object; one shield is a single point to protect |
 | Request collapsing | 600 to 12 origin requests in a burst | Waiters share the leader's latency and failure; must handle private answers and Vary mismatches |
 | Purge by tag | Precise invalidation of everything an edit touches | The origin must tag correctly; propagation is not atomic (stale reads until each PoP hears) |
 | Versioned URLs | No stale window, no purge, cache forever | HTML must be updated to point at new names; does not work for URLs people bookmark |
@@ -468,8 +502,8 @@ From [src/capacity.js](src/capacity.js) (`capacity.json`):
   and at least 4 servers each: **48 edge servers**, 192 TB of cache.
 * Origin requests with warm caches (90% edge hit, 60% shield hit):
   260,417 x 0.1 x 0.4 = **10,417 req/s**, 27 origin servers at 400 req/s,
-  4 Gbit/s. With the simulation's young caches (65.7% and 44.1%) it is
-  **49,932 req/s**: the origin must survive a cold start, or caches must be
+  4 Gbit/s. With the simulation's young caches (66.9% and 45%) it is
+  **47,409 req/s**: the origin must survive a cold start, or caches must be
   warmed gradually.
 * Logs: 400 bytes per request = **3 TB a day**.
 * Purges: 20,000 edits a day x 15 targets (12 PoPs + 3 shields) = 3.5
@@ -481,24 +515,38 @@ From [src/capacity.js](src/capacity.js) (`capacity.json`):
   are served; the node backs off (1 s) before asking the origin again, so
   thousands of stale readers do not hammer a dead origin. Objects no tier
   holds still fail.
-* **Origin slow.** The fill times out after `upstreamTimeoutMs` (3 s in
-  the simulation): a `504`, or the stale copy if allowed.
+* **Origin slow.** The fill times out (`upstreamTimeoutMs`: 1.8 s at a
+  shield, 3 s at an edge in the simulation): a `504`, or the stale copy if
+  allowed. The abandoned request is aborted; otherwise 64 hung ones would
+  hold every connection of the pool, and the node could not reach the
+  origin even after it healed.
 * **Shield unreachable.** The edge falls back to the origin directly
-  (`fallbackUpstream`); origin load rises by the shield's hit ratio.
+  (`fallbackUpstream`); origin load rises by the shield's hit ratio. Only a
+  `GET` is sent again after a broken connection. A `POST` falls back only
+  when the connection was refused, because after a reset the origin may
+  already have done the work.
 * **Edge server crash.** The PoP removes it from the ring and retries the
   request once on the next server; only that server's keys move and are
-  refilled.
+  refilled. Nothing in this lesson puts a recovered server back: it stays
+  out until you call `addServer`, which production does from health checks.
 * **Thundering herd** on a new or expired hot object: collapsing at each
   tier; background refresh for objects in the s-w-r window.
-* **Hot key** saturates one server in a PoP: the hot-key detector spreads
-  it over 2 servers.
+* **Hot key** saturates one server in a PoP: the hot-key detector
+  spreads it over 2 servers. It is an option of `Pop` (`hotKeys`), off in
+  the HTTP server and in the load test; worked example 6 turns it on.
 * **Purge lost or slow.** Retries until acknowledged; meanwhile that PoP
-  serves the old copy (bounded by its TTL at worst).
+  serves the old copy (bounded by its TTL plus the stale windows at worst).
 * **Purge order race.** Edges refill from an unpurged shield; purge
   shields first.
+* **Purge against a fill on its way.** The origin answered before the edit,
+  the answer lands after the purge, and nobody would purge it again. The
+  fill is told about the purge and does not keep its answer.
 * **Cache poisoning** through a header that changes the answer but is not
   in the key: forward only an allowlist; anything that changes the answer
-  must be in `Vary`.
+  must be in `Vary`. The URL itself is a second way in: `/%61rticles/7` has
+  the key of `/articles/7` but is a `404` at the origin, so the fill sends
+  the normalised URL. A third is a `Host` with a path in it
+  (`news.example/articles`), which gets a `400`.
 * **Private data in a shared cache**: refuse `private`, `no-store`,
   `Set-Cookie`, credentials; never give a waiter the leader's private
   answer.
@@ -528,7 +576,8 @@ From [src/capacity.js](src/capacity.js) (`capacity.json`):
 * **Hot keys.** `HotKeyDetector` counts requests per key in fixed windows
   (1 s by default, 200 ms in the example); a key with at least 5% of a
   window's requests is hot in the next one, and
-  the PoP spreads it over the key's 2 ring owners. In the scaling example
+  the PoP spreads it over the key's 2 ring owners. It is off unless you
+  pass `hotKeys` to `Pop` or `buildCdn`. In the scaling example
   the busiest server's share fell from 50.9% to 37.7%. Collapsing also
   matters more for hot keys than for any other.
 * **Shields** partition the origin's load by region; at larger scale a
@@ -540,11 +589,13 @@ A CDN is **eventually consistent with bounded staleness**, per PoP, with
 no ordering across PoPs:
 
 * Without a purge, a reader may see an old version for up to
-  `s-maxage + stale-while-revalidate` after an edit (15 s for articles).
+  `s-maxage + stale-while-revalidate` after an edit (15 s for articles),
+  or `s-maxage + stale-if-error` (310 s) while the origin is failing.
   Worked example 1 shows version 1 served at 20 s, after the edit.
 * With a purge, the bound becomes the propagation time to that PoP (1,755
-  ms for the slowest here), plus up to that PoP's TTL if a message is lost
-  and not retried.
+  ms for the slowest here), plus up to that PoP's TTL and stale windows if
+  a message is lost and not retried. After a soft purge the old version is
+  served a little longer, until the refresh is back.
 * There is no read-your-writes and no monotonic reads across PoPs: an
   editor in Frankfurt can see the new version (fra was purged) while a
   reader in Sydney still sees the old one, and a client that moves from
@@ -574,17 +625,24 @@ real HTTP (`POST /_cdn/origin {"down": "503"}`, `{"delayMs": 2000}`).
 | Origin down a long time | Copy older than its `stale-if-error` | The error goes through (`503`) | `bug_stale_if_error_served_beyond_its_window` |
 | Data that must not be stale | `must-revalidate` | Error instead of a stale copy | `bug_must_revalidate_response_served_stale_on_error` |
 | Dead origin hammered by stale readers | Failed fill for this key | `failedUntil` backoff, no background refresh | `bug_dead_origin_hammered_by_every_stale_request` |
-| Origin slow | `upstreamTimeoutMs` | `504` or the stale copy | `a timeout counts as an error: 504 without a copy, the stale copy with one` |
+| Origin slow | `upstreamTimeoutMs`, shorter at the shield than at the edge | `504` or the stale copy, of either tier | `a timeout counts as an error: 504 without a copy, the stale copy with one`; `bug_shield_and_edge_gave_up_together_and_hid_the_stale_copy` |
+| Upstream hangs, then heals | The same timeout | Abort the request, so its connection is free again | `requests that timed out give their connections back: a healed upstream is reached again` (HTTP) |
 | Shield unreachable | Connection refused (`UpstreamError`) | Fall back to the origin | `when the shield refuses connections the edge goes to the origin directly`; `when the shield is down the edges fall back to the origin` |
+| Shield connection breaks during a `POST` | Connection reset | `502`, never a second `POST` | `bug_post_sent_twice_when_the_shield_connection_breaks` |
 | Edge server crash | `UpstreamError` from the server | Remove from the ring, retry once | `a hot key is spread over two servers; a crashed server is taken out of the ring` |
 | Flash crowd | Concurrent misses for one key | Collapsing at every tier | `100 concurrent misses for one key make one upstream request`; `collapsing at both tiers: a flash crowd over 3 PoPs costs the origin 2 requests (one per shield)` |
-| Hot key on one server | Share of a 1 s window | Spread over 2 servers | `a key becomes hot after a window where it had at least share of the requests` |
+| Hot key on one server | Share of a 1 s window (with `hotKeys` on) | Spread over 2 servers | `a key becomes hot after a window where it had at least share of the requests` |
 | Purge message lost | No acknowledgement | Retry every 500 ms | `lost deliveries are retried until acknowledged` |
 | Purge order race | Edge refilled old copy | Shields first, then edges | `bug_edge_purged_before_shield_refills_old_copy` |
-| Cache poisoning | (prevention) | Forward an allowlist of headers | `bug_unkeyed_forwarded_host_header_poisons_cache` |
+| Purge while a fill is on its way | The purge is noted on every running fill | Answer the earlier requests, keep nothing | `bug_fill_on_its_way_during_a_purge_stored_the_old_version`; `bug_304_on_its_way_during_a_purge_brought_the_old_version_back` |
+| Soft-purged shield answers with the old copy | Its `Age` has reached the TTL | The edge asks again until the shield is refreshed | `bug_soft_purge_behind_a_shield_kept_the_old_version_for_its_ttl` |
+| Cache poisoning | (prevention) | Forward an allowlist of headers; ask upstream for the normalised URL; refuse a bad `Host` | `bug_unkeyed_forwarded_host_header_poisons_cache`; `bug_other_spelling_of_a_url_poisons_the_clean_one`; `a Host header with a path in it gets a 400 and cannot poison another page` (HTTP) |
 | Private answer leak | (prevention) | Storability rules; waiters never share a pass | `bug_private_response_stored_in_shared_cache`; `bug_collapsed_waiters_get_another_users_private_answer`; `bug_set_cookie_response_cached_and_replayed_to_everyone` |
 | One huge object | Size over `maxObjectBytes` | Serve, do not store | `bug_oversized_object_flushes_whole_cache` |
 | Expired signed link to a cached file | Check before lookup | `403` | `bug_expired_signed_url_served_from_cache` |
+| Private file asked for with an encoded path | Check on the normalised path | `403` | `bug_encoded_private_path_skips_the_signature_check` |
+| A flood of invented URLs | Number of marks | At most 10,000 per kind, the oldest dropped first | `bug_marks_for_invented_urls_grow_without_limit` |
+| Request target that is no URL (`GET //`) | `URL.canParse` | `400` | `a request target that is no URL gets a 400 and the server lives on` (HTTP) |
 
 ### 4. Observability
 
@@ -607,7 +665,7 @@ from fixed sets, never a URL.
 | `cdn_pop_routed_total{pop,node}` | counter | Requests per server (hash ring balance, hot keys) |
 | `origin_requests_total{result}`, `origin_inflight`, `origin_up` | counter, gauge | `ok`, `not_modified`, `not_found`, `forbidden`, `overloaded`, `unavailable` |
 | `cdn_request_duration_seconds{tier,cache}` | histogram | Time to answer a client, by cache result |
-| `http_requests_total{route,status}` | counter | `content`, `health`, `metrics`, `admin` |
+| `http_requests_total{tier,route,status}` | counter | `content`, `health`, `metrics`, `admin`; a miss counts once at the edge and once at the shield |
 
 A real scrape from `make run` after a miss, a hit, a geo redirect, a signed
 URL, a purge and a request during an origin outage (lines picked, zeros
@@ -626,10 +684,11 @@ origin_requests_total{result="ok"} 2
 origin_requests_total{result="unavailable"} 1
 ```
 
-Every request writes one JSON log line per tier with the request id (from
-`X-Request-Id` if it is 1 to 64 safe characters, otherwise a new UUID);
-the edge forwards the id upstream, so one id finds the request in every
-tier:
+Every content request writes one JSON log line at the edge and, when it
+goes further, one at the shield (the origin writes none), with the request
+id (from `X-Request-Id` if it is 1 to 64 safe characters, otherwise a new
+UUID); the edge forwards the id upstream, so one id finds the request in
+both:
 
 ```text
 {"ts":"2026-12-17T23:19:48.424Z","level":"info","msg":"request","service":"cdn-edge-cache","requestId":"demo-1","tier":"shield","method":"GET","path":"/articles/7","status":200,"cache":"miss","ms":4.88}
@@ -693,14 +752,15 @@ and 10% carry tracking parameters; the origin has 48 workers at 15 ms plus
 | edit top 20 at 15 s, no purge | 66.9 | 45 | 351.1 | 761 | 18 | 17.39 | 196.75 | 301.39 | 0 | 0 | 76.9 | 2192 | 14516.4 |
 | edit top 20 at 15 s, purge by tag | 66.4 | 44.9 | 354.1 | 761 | 18 | 17.61 | 197.09 | 301.51 | 0 | 0 | 76.9 | 262 | 1755.4 |
 
-Reading it: shields cut origin requests by a third and raise bytes saved
-from 65.4% to 76.6%; collapsing cuts the breaking story's origin requests
-from 41 to 18. During the outage, `stale-if-error` answered 3,442 requests
-from old copies; the remaining 10.2% errors are objects that no tier had
-cached yet (the long tail and the 1 s live manifest). The last stale read
-without a purge is 14.5 s after the edit (TTL plus s-w-r); with a purge,
-1.76 s (the slowest PoP). The p99 of about 300 ms is the Asia-Pacific
-miss path to the origin.
+Reading it: shields cut origin requests by a third and raise bytes saved from
+65.4% to 76.6%; collapsing cuts the breaking story's origin requests from 41
+to 18. During the outage, `stale-if-error` answered 3,442 requests from old
+copies; the remaining 10.2% errors are objects that no tier had a usable copy
+of: the long tail, and the live manifest (29% of the errors), which every
+region had cached but which does not allow `stale-if-error`. The last stale
+read without a purge is 14.5 s after the edit (TTL plus s-w-r); with a purge,
+1.76 s (the slowest PoP). The p99 of about 300 ms is the Asia-Pacific miss
+path to the origin.
 
 **(b) Real HTTP** on 127.0.0.1, port 0: an edge PoP with 2 servers, a
 shield and the origin in one process; 16 concurrent clients, 3,000
@@ -735,8 +795,8 @@ the file; the back-of-the-envelope above is the 1x row):
 | PoPs x servers per PoP | 12 x 4 = 48 | 40 x 8 = 320 | 120 x 27 = 3,240 |
 | Edge cache | 192 TB | 1,280 TB | 12,960 TB |
 | Shield req/s (warm) | 26,042 | 260,417 | 2,604,167 |
-| Origin req/s, warm / cold | 10,417 / 49,932 | 104,167 / 499,315 | 1,041,667 / 4,993,151 |
-| Origin servers, warm / cold | 27 / 125 | 261 / 1,249 | 2,605 / 12,483 |
+| Origin req/s, warm / cold | 10,417 / 47,409 | 104,167 / 474,089 | 1,041,667 / 4,740,885 |
+| Origin servers, warm / cold | 27 / 119 | 261 / 1,186 | 2,605 / 11,853 |
 | Logs a day | 3 TB | 30 TB | 300 TB |
 | Purge messages a second | 3.5 | 99.5 | 2,847.2 |
 
@@ -767,7 +827,7 @@ At **100x** (26M req/s, 10 Tbit/s, 120 PoPs):
   Open Connect) and pre-position large, predictable objects instead of
   pulling them on a miss.
 * **Cold caches are the main risk.** With cold caches the origin would
-  need 5M req/s, which no origin is sized for: deploy edge software
+  need 4.7M req/s, which no origin is sized for: deploy edge software
   gradually, drain a PoP slowly, let a restarted server fill from its
   neighbours, and keep shields warm.
 * **More tiers.** Edge, regional and a global shield per origin, each
@@ -781,8 +841,10 @@ At **100x** (26M req/s, 10 Tbit/s, 120 PoPs):
 
 ## API
 
-All content answers carry `X-Request-Id`, `X-Cache`, `X-Served-By` and
-`Age`. The edge listens on `PORT` (18111 with `make run`).
+All content answers carry `X-Request-Id`, `X-Cache` and `X-Served-By`, and
+the ones from a stored copy also `Age`. The edge listens on `PORT` (18111
+with `make run`) and `HOST` (127.0.0.1); the shield and the origin always
+stay on 127.0.0.1, because the shield does not check signed links.
 
 | Method and path | Answer |
 |---|---|
@@ -795,18 +857,23 @@ All content answers carry `X-Request-Id`, `X-Cache`, `X-Served-By` and
 | `GET /en/`, `/fr/`, `/de/` | Home pages linking to the current release |
 | `GET /landing` | A/B page; bucket from cookie `uid` or `X-User`; answer `X-Variant` |
 | `GET /private/<name>.pdf?expires=&sig=` | Signed private file; `403` if missing, expired or tampered |
+| `GET /promo` | A page that builds a link from `X-Forwarded-Host` (the poisoning trap of worked example 5), 60 s |
 | `GET /api/me` | Personal answer for `X-User`, `private, no-store`, never cached |
 | `GET /health` | `{status, tier, pop, servers, shield, origin: {up, release}}` |
 | `GET /metrics` | Prometheus text, every tier |
-| `POST /_cdn/purge` | Body `{"url": "/articles/7"}` or `{"tag": "article-7"}`, optional `"soft": true`; answers `{removed, ms, deliveries}` |
+| `POST /_cdn/purge` | Body `{"url": "/articles/7"}` or `{"tag": "article-7"}`, optional `"soft": true`; answers `{removed, ms, deliveries}`. The host is part of the key: a purge by URL means the edge's own address (`127.0.0.1:18111`) unless `"host"` names another, for example `"localhost:18111"` |
 | `POST /_cdn/origin` | Body `{"down": "503" \| "refuse" \| false, "delayMs": 0, "bump": "/articles/7", "deploy": "r2"}` (fault injection and edits) |
-| `GET /_cdn/sign?path=/private/<name>.pdf&ttl=60` | `{url}`: a signed link (demo only; in production the application signs) |
+| `GET /_cdn/sign?path=/private/<name>.pdf&ttl=60` | `{url}`: a signed link, `ttl` in whole seconds up to 86,400 (demo only; in production the application signs) |
 
 `/_cdn/*` needs `X-Admin-Token` (`dev-admin-token` by default, or
-`CDN_ADMIN_TOKEN`): `401` without it, `400` for a body that is not JSON or
-is missing `url` and `tag`. Content errors: `403` signed URL, `404` unknown
-path (cached 30 s), `502` upstream unreachable, `503` origin down with no
-usable copy, `504` upstream timeout.
+`CDN_ADMIN_TOKEN`): `401` without it, `400` for a body that is not a JSON
+object or is missing `url` and `tag`. The signing key and the secret that
+the CDN shows the origin have published defaults too, good for this demo
+only: set `CDN_SIGNING_SECRET` and `CDN_ORIGIN_AUTH` anywhere else, or
+anybody can sign links. An empty variable counts as not set. Content
+errors: `400` malformed request target or `Host`, `403` signed URL, `404` unknown
+path (cached 30 s), `413` a body over 64 KB, `502` upstream unreachable, `503`
+origin down with no usable copy, `504` upstream timeout.
 
 ## How to run
 
@@ -843,7 +910,8 @@ curl -s -o /dev/null -w '%{http_code}\n' $B/private/report-7.pdf
 curl -s -X POST -H "$T" -d '{"bump":"/articles/7"}' $B/_cdn/origin
 curl -s -X POST -H "$T" -d '{"tag":"article-7"}' $B/_cdn/purge
 
-# Soft-purge, take the origin down, and get the stale copy
+# Load the new version, soft-purge, take the origin down, and get the stale copy
+curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' $B/articles/7 | grep -i -E 'x-cache|x-version'
 curl -s -X POST -H "$T" -d '{"tag":"article-7","soft":true}' $B/_cdn/purge
 curl -s -X POST -H "$T" -d '{"down":"503"}' $B/_cdn/origin
 curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' $B/articles/7 | grep -i x-cache
@@ -853,7 +921,12 @@ curl -s $B/health
 curl -s $B/metrics | grep -E '^cdn_requests_total' | grep -v ' 0$'
 ```
 
-The first request (real output):
+The first request on a fresh server, with its own id (real output, some
+headers left out):
+
+```bash
+curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' -H 'X-Request-Id: demo-1' $B/articles/7
+```
 
 ```text
 HTTP/1.1 200 OK
@@ -868,7 +941,7 @@ x-served-by: shield-1, edge-1-1
 
 ## Tests
 
-`make test` runs 106 tests in about 30 s. Every timing test runs on the
+`make test` runs 132 tests in about 30 s. Every timing test runs on the
 virtual clock (`VirtualScheduler`), so nothing depends on the speed of the
 machine; HTTP tests bind port 0.
 
@@ -885,11 +958,13 @@ machine; HTTP tests bind port 0.
 * **Integration** ([tests/integration/](tests/integration/)): edge, shield
   and origin over real HTTP: health, the MISS-then-HIT chain, gzip and
   identity variants, client 304, `/api/me` per user, edit plus purge, the
-  admin token, stale on an origin outage, signed URLs, geo and A/B, request
-  ids in every tier's logs, `/metrics` adding up between tiers; and a small
-  real load run (8 clients, 600 requests).
+  admin token and bad admin input, stale on an origin outage, signed URLs,
+  geo and A/B, request ids in the logs of edge and shield, `/metrics` adding
+  up between tiers, `HEAD`, malformed request lines, bodies that are too large
+  or break off, secrets from the environment, connections given back after a
+  timeout; and a small real load run (8 clients, 600 requests).
 * **Regression** ([tests/regression/](tests/regression/)): every worked
-  example and the load simulation against the golden files, and 21 named
+  example and the load simulation against the golden files, and 33 named
   bugs: `bug_private_response_stored_in_shared_cache`,
   `bug_set_cookie_response_cached_and_replayed_to_everyone`,
   `bug_collapsed_waiters_get_another_users_private_answer`,
@@ -900,13 +975,25 @@ machine; HTTP tests bind port 0.
   `bug_stale_if_error_served_beyond_its_window`,
   `bug_must_revalidate_response_served_stale_on_error`,
   `bug_oversized_object_flushes_whole_cache`,
+  `bug_object_grown_over_limit_leaves_old_copy_that_no_purge_reaches`,
+  `bug_evicting_the_other_variant_lost_the_new_copy_from_the_index`,
+  `bug_marks_for_invented_urls_grow_without_limit`,
+  `bug_expires_lifetime_lost_after_304_and_between_tiers`,
   `bug_query_param_order_splits_cache_key`,
   `bug_cache_buster_param_stripped_from_key_serves_old_asset`,
   `bug_signature_params_in_cache_key_destroy_hit_ratio`,
   `bug_unkeyed_forwarded_host_header_poisons_cache`,
+  `bug_other_spelling_of_a_url_poisons_the_clean_one`,
+  `bug_vary_value_with_separators_lands_on_the_copy_of_other_values`,
   `bug_edge_purged_before_shield_refills_old_copy`,
+  `bug_fill_on_its_way_during_a_purge_stored_the_old_version`,
+  `bug_304_on_its_way_during_a_purge_brought_the_old_version_back`,
+  `bug_soft_purge_behind_a_shield_kept_the_old_version_for_its_ttl`,
+  `bug_shield_and_edge_gave_up_together_and_hid_the_stale_copy`,
+  `bug_post_sent_twice_when_the_shield_connection_breaks`,
   `bug_purge_by_url_leaves_other_vary_variants`,
   `bug_expired_signed_url_served_from_cache`,
+  `bug_encoded_private_path_skips_the_signature_check`,
   `bug_dead_origin_hammered_by_every_stale_request`,
   `bug_client_chosen_ab_variant_header_trusted`,
   `bug_age_from_shield_ignored_object_lives_twice_its_ttl`,

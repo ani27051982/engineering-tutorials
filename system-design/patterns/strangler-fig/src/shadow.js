@@ -6,7 +6,7 @@
  * Four rules keep shadowing safe and its numbers honest:
  *
  * 1. Off the critical path. The facade answers the user first; the mirror
- *    runs afterwards (shadowSync in the facade shows what happens if not).
+ *    is sent afterwards (shadowSync in the facade shows what happens if not).
  * 2. Bounded. At most maxInFlight mirrors at once; beyond that a mirror is
  *    dropped and counted, so a slow new service cannot pile up memory or
  *    sockets in the facade.
@@ -15,7 +15,8 @@
  *    computes its answer without writing or charging; 'off' skips them;
  *    'unsafe' mirrors them unmarked, which is the double-charge bug.
  * 4. Lag is not a mismatch. If the new store has not yet applied the
- *    legacy write the answer is based on (X-Applied-Lsn < X-Record-Lsn),
+ *    legacy write the answer is based on (X-Applied-Lsn < X-Record-Lsn;
+ *    for a mirrored write, the version that write started from),
  *    the difference is replication lag, counted apart. The same holds when
  *    a write lands between the two reads and the new store is already
  *    ahead (X-Source-Version > X-Record-Version).
@@ -73,7 +74,8 @@ export class Shadower {
   }
 
   /**
-   * Mismatches over compared answers (lag, errors and drops left out).
+   * Mismatches over compared answers (lag, errors and drops left out: watch
+   * the errors too, a service that never answers has a ratio of 0).
    * @param {string|null} [route] null for all routes
    */
   mismatchRatio(route = null) {

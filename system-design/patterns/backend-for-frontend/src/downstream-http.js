@@ -84,7 +84,12 @@ export function createDownstreamHandler(service, { registry = new Registry(), ra
   const chaos = { delayMs: 0, failRate: 0, failNext: 0 };
 
   const handle = async (req, res, path) => {
-    const url = new URL(path, 'http://placeholder');
+    let url;
+    try {
+      url = new URL(path, 'http://placeholder');
+    } catch {
+      return send(res, 400, { error: 'invalid request target' }); // "GET //" for example
+    }
     if (url.pathname === '/health') return send(res, 200, { status: 'ok', service: name });
     if (url.pathname === '/metrics') {
       const body = registry.render();

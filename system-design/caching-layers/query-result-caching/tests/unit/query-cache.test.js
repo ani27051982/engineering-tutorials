@@ -124,6 +124,19 @@ describe('changes', () => {
   });
 });
 
+describe('the oracle', () => {
+  it('skips an entry past its TTL, which no reader would get', async () => {
+    const w = world({ ttlMs: 1000 });
+    await w.read(page); // stored at 10 ms
+    w.feed.stall();
+    w.table.remove(1);
+    await w.timers.run(1009);
+    assert.deepEqual(verify(w.cache), { checked: 1, wrong: [page.key] });
+    await w.timers.run(1010);
+    assert.deepEqual(verify(w.cache), { checked: 0, wrong: [] });
+  });
+});
+
 describe('the store check', () => {
   /** A read whose snapshot is taken at 0 ms and arrives at 10 ms; `act` runs at 2 ms and reaches the cache at 3 ms. */
   const overtaken = async (act, options) => {

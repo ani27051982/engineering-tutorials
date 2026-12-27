@@ -103,7 +103,7 @@ export function gatewayFailoverScenario() {
   const sink = (u) => ({ send: (e) => clients.get(u).receive(e.data), close() {} });
   const home = { ana: 'gA', bob: 'gB', cara: 'gB', dan: 'gC' };
   for (const u of users) gateways.get(home[u]).connect(u, `${u}.phone`, sink(u));
-  const outbox = new OutgoingQueue('ana.phone');
+  const outbox = new OutgoingQueue('ana.phone', { session: 's1' });
   const send = (user, conv, body) => {
     const item = user === 'ana' ? outbox.enqueue(conv, body) : { conversationId: conv, body, clientMsgId: `${user}-${body}` };
     const r = service.send(user, `${user}.phone`, conv, item);
@@ -245,19 +245,22 @@ export function presenceAtScaleScenario() {
     lazy.publish(u);
   }
 
-  // 3. A gateway with 1,000 users restarts; half are back after 2.5 s, half after 6.5 s.
+  // 3. A gateway with 1,000 users restarts; half are back after 2.5 s, half after 6.5 s,
+  // and from then on they heartbeat every 2 s again.
   const restart = (timeoutMs) => {
     const clock = new ManualClock(START);
     const tracker = new PresenceTracker({ clock, timeoutMs });
     const ids = Array.from({ length: 1000 }, (_, i) => `r${i}`);
     const batch = { entries: ids.map((u) => ({ user: u, device: 'phone' })) };
     applyBatch(tracker, batch);
+    const halves = [{ backAt: 2500, entries: batch.entries.slice(0, 500) }, { backAt: 6500, entries: batch.entries.slice(500) }];
     let offline = 0;
     let backOnline = 0;
     for (let t = 500; t <= 10_000; t += 500) {
       clock.set(START + t);
-      if (t === 2500) backOnline += applyBatch(tracker, { entries: batch.entries.slice(0, 500) }).length;
-      if (t === 6500) backOnline += applyBatch(tracker, { entries: batch.entries.slice(500) }).length;
+      for (const { backAt, entries } of halves) {
+        if (t >= backAt && (t - backAt) % 2000 === 0) backOnline += applyBatch(tracker, { entries }).length;
+      }
       offline += tracker.sweep().length;
     }
     return { timeoutMs, offlineFlips: offline, onlineFlips: backOnline };

@@ -60,7 +60,8 @@ export class Replicator {
    * @param {number} [o.pollMs=100]
    * @param {number} [o.batch=500]
    * @param {number} [o.applyMs=0] modelled cost per applied event
-   * @param {number} [o.checkpointEvery=1] events between checkpoint writes
+   * @param {number} [o.checkpointEvery=1] events between checkpoint writes while there is a backlog
+   *   (it is also written when the log head is reached)
    * @param {string[]} [o.tables] source tables to follow (default: every mapped table)
    */
   constructor({ name = 'cdc', source, target, map = mappings(), timers, pollMs = 100, batch = 500, applyMs = 0, checkpointEvery = 1, tables = null }) {
@@ -123,6 +124,13 @@ export class Replicator {
         this.target.checkpoint(this.name, this.position);
         this.sinceCheckpoint = 0;
       }
+    }
+    // Caught up: say so. Otherwise the last few changes of a quiet stream
+    // would look unapplied (X-Applied-Lsn, the read-your-writes token) until
+    // `checkpointEvery` more arrive.
+    if (this.sinceCheckpoint > 0 && this.position === this.source.headLsn) {
+      this.target.checkpoint(this.name, this.position);
+      this.sinceCheckpoint = 0;
     }
     return changes.length;
   }
@@ -344,7 +352,8 @@ export function verifyChecksums({ source, target, table, map = mappings(), range
 /**
  * Re-copies keys found by verifyChecksums from the source (forced: a
  * record with the right source version but a wrong value, from an ACL bug
- * or a lost dual write, is overwritten too).
+ * or a lost dual write, is overwritten too). A row the ACL cannot translate
+ * is skipped, so one poison row does not keep the others damaged.
  * @returns {number} keys repaired
  */
 export function repair({ source, target, table, keys, map = mappings() }) {
@@ -354,7 +363,14 @@ export function repair({ source, target, table, keys, map = mappings() }) {
   for (const k of keys) {
     const rec = back.has(k) ? source.get(table, back.get(k)) : undefined;
     if (!rec) continue;
-    target.put(m.target, k, m.toDomain(rec.value), { origin: 'backfill', sourceVersion: rec.version });
+    let value;
+    try {
+      value = m.toDomain(rec.value);
+    } catch (err) {
+      if (!(err instanceof AclError)) throw err;
+      continue;
+    }
+    target.put(m.target, k, value, { origin: 'backfill', sourceVersion: rec.version });
     n++;
   }
   return n;

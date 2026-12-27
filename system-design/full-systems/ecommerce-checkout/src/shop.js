@@ -9,7 +9,7 @@
  *     checkouts  chk:{checkoutId}                      the saga log, by checkout id
  *     orders     order:{orderId} + outbox              by order id
  *     index      uorders:{userId}                      "my orders", by user id
- *     promos     promo:{code}:{userId}                 per-user promotion uses
+ *     promos     promo:{code}:{userId}, limit:{sku}:{userId}   per-user limits: promotion uses, units of a limited product
  *
  *   services: catalog, carts, inventory, promotions ledger, payment
  *   gateway (processors A and B), orders, outbox relay, event bus,
@@ -29,7 +29,7 @@ import { Inventory } from './inventory.js';
 import { silentLogger } from './log.js';
 import { Fulfilment, OrderService } from './orders.js';
 import { faultSchedule, PaymentGateway, PaymentProvider } from './payments.js';
-import { PromoLedger } from './promotions.js';
+import { PromoLedger, PurchaseLedger } from './promotions.js';
 import { PartitionedStore } from './store.js';
 
 /** Default stock: plenty of most items, a few scarce ones, the flash item in buckets. */
@@ -82,12 +82,13 @@ export function createShop({ clock, rng = mulberry32(1), newId, options = {}, la
     store: stores.carts, catalog, clock, casWrites: o.casWrites, mergeMarker: o.mergeMarker, abandonAfterMs: o.abandonAfterMs,
     emit: (e) => {
       events.abandoned++;
-      bus.publish({ ...e, eventId: `evt-${e.cartKey}-abandoned-${e.version}` });
+      bus.publish({ ...e, eventId: `evt-${e.cartKey}-${e.cartId}-abandoned-${e.version}` });
     },
   });
   const inventory = new Inventory({ store: stores.inventory, clock, ttlMs: o.reservationTtlMs, mode: o.inventoryMode, probe: o.probe });
   for (const [sku, wh, units, buckets] of o.stock) inventory.stock(sku, wh, units, buckets);
   const promoLedger = new PromoLedger({ store: stores.promos, atomic: o.promoAtomic });
+  const purchaseLedger = new PurchaseLedger({ store: stores.promos });
   const providers = ['A', 'B'].map((name) => new PaymentProvider({ name, clock, latencyMs: l.payMs, faults: o.faults[name] ? faultSchedule(rng, o.faults[name]) : undefined }));
   const log = logger;
   const payments = new PaymentGateway({
@@ -95,13 +96,13 @@ export function createShop({ clock, rng = mulberry32(1), newId, options = {}, la
     log: (e) => log.warn(e.msg, e),
   });
   const orders = new OrderService({ store: stores.orders, index: stores.index, bus, outbox: o.outbox, inbox: o.inbox, crashAfterWrite: () => o.crashAfterWriteRate > 0 && rng() < o.crashAfterWriteRate });
-  const fulfilment = new Fulfilment({ bus, clock, gateway: payments, orders: stores.orders, shipDelayMs: o.shipDelayMs, inbox: o.inbox });
+  const fulfilment = new Fulfilment({ bus, clock, gateway: payments, orders: stores.orders, shipDelayMs: o.shipDelayMs, inbox: o.inbox, log });
   const pool = new SlotPool(o.slots, clock);
   const degrader = new Degrader({ clock, pool, enabled: o.degrade });
-  const shop = { clock, rng, options: o, latency: l, stores, catalog, bus, relay, carts, inventory, promoLedger, providers, payments, orders, fulfilment, pool, degrader, log, events, newId: ids };
+  const shop = { clock, rng, options: o, latency: l, stores, catalog, bus, relay, carts, inventory, promoLedger, purchaseLedger, providers, payments, orders, fulfilment, pool, degrader, log, events, newId: ids };
   shop.checkout = new CheckoutService({ shop, options: { ...o, maxSamples } });
 
-  /** Background jobs: expiry sweeps, abandoned carts, stuck sagas. */
+  /** Background jobs: expiry sweeps, abandoned carts, stuck sagas, authorizations that lapse at the processors. */
   let bg = null;
   shop.startBackground = (everyMs = 1000) => {
     let n = 0;
@@ -111,6 +112,7 @@ export function createShop({ clock, rng = mulberry32(1), newId, options = {}, la
       shop.checkout.sweepExpired();
       if (n % 10 === 0) carts.sweepAbandoned();
       if (n % 5 === 0) shop.checkout.recover();
+      if (n % 600 === 0) for (const p of providers) p.expireAuths();
       bg = clock.after(everyMs, tick);
     };
     bg = clock.after(everyMs, tick);
@@ -141,18 +143,28 @@ export function createShop({ clock, rng = mulberry32(1), newId, options = {}, la
   shop.withSlot = (fn, cb) => {
     degrader.check();
     if (!pool.acquire()) return cb(Object.assign(new Error('no slot'), { code: 'SHED', status: 503, toJSON: () => ({ error: 'SHED', message: 'overloaded, retry' }) }));
-    fn((err, r) => {
-      pool.release();
-      cb(err, r);
-    });
+    let held = true;
+    const release = () => {
+      if (held) pool.release();
+      held = false;
+    };
+    try {
+      fn((err, r) => {
+        release();
+        cb(err, r);
+      });
+    } catch (err) {
+      release(); // a call that throws must not keep its slot
+      throw err;
+    }
   };
 
   /** Invariants an auditor checks at the end of a run. */
   shop.audit = () => {
     const inv = inventory.allTotals();
     let lostEvents = 0;
-    for (const [k] of stores.orders.entries()) {
-      if (!k.startsWith('order:')) continue;
+    for (const [k, rec] of stores.orders.entries()) {
+      if (!k.startsWith('order:') || rec.value.fenced) continue;
       if (!bus.publishedIds.has(`evt-${k.slice(6)}-created`)) lostEvents++;
     }
     const holds = payments.openHolds();

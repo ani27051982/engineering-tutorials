@@ -9,7 +9,7 @@
  *   POST /invoices/{id}/move {branch}          two rows in one commit: cancelled here, written there
  *   POST /invoices/{id}/cancel
  *   GET  /totals                               number and sum of all open invoices
- *   GET  /reports/largest                      the ten largest. Its query has forgotten the customer, on purpose
+ *   GET  /reports/largest                      the ten largest open ones. Its query has forgotten the customer, on purpose
  * @module invoicing
  *
  * @author Animesh Kumar Dubey
@@ -34,7 +34,9 @@ function readBody(text, fields) {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) throw bad('the body must be a JSON object');
   // An unknown field is refused, not ignored: whoever sends "tenant" should learn that it does nothing.
   for (const name of Object.keys(body)) if (!fields.includes(name)) throw bad(`unknown field ${name.slice(0, 40)}`);
-  if (fields.length > 0 && !BRANCH.test(body.branch ?? '')) throw bad('branch must be a short lower case name');
+  // The type as well: a pattern turns what it is given into text, and ["berlin"] would pass as "berlin". Invoice numbers
+  // are counted per branch, and an array is a branch that nobody has counted for: every invoice would be number 1.
+  if (fields.length > 0 && (typeof body.branch !== 'string' || !BRANCH.test(body.branch))) throw bad('branch must be a short lower case name');
   return body;
 }
 
@@ -99,7 +101,9 @@ function move(s, op, { tenant, now }) {
 }
 
 const WRITES = { create, move, cancel };
-const newest = (a, b) => b.at - a.at || (a.id < b.id ? 1 : -1);
+const numberOf = (row) => Number(row.id.slice(row.id.lastIndexOf('-') + 1));
+/** Newest first. Within one millisecond the number decides, as a number: as text, berlin-9 would be newer than berlin-10. */
+const newest = (a, b) => b.at - a.at || (a.branch === b.branch ? numberOf(b) - numberOf(a) : a.branch < b.branch ? 1 : -1);
 
 const READS = {
   read(s, op) {
@@ -112,8 +116,8 @@ const READS = {
     const open = s.select((r) => r.state === 'open');
     return { invoices: open.length, cents: open.reduce((sum, r) => sum + r.cents, 0) };
   },
-  // "SELECT customer, cents FROM invoices ORDER BY cents DESC LIMIT 10": nobody thought of the tenant here.
-  largest: (s) => ({ largest: s.select().sort((a, b) => b.cents - a.cents || (a.id < b.id ? -1 : 1)).slice(0, 10).map(({ customer, cents }) => ({ customer, cents })) }),
+  // "SELECT customer, cents FROM invoices WHERE state = 'open' ORDER BY cents DESC LIMIT 10": nobody thought of the tenant here.
+  largest: (s) => ({ largest: s.select((r) => r.state === 'open').sort((a, b) => b.cents - a.cents || (a.id < b.id ? -1 : 1)).slice(0, 10).map(({ customer, cents }) => ({ customer, cents })) }),
 };
 
 /**

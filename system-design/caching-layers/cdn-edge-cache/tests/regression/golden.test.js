@@ -29,6 +29,12 @@ describe('load simulation matches tests/regression/golden/load_test.json', () =>
     assert.deepEqual(plain(await runAll()), want);
   });
 
+  it('the capacity plan sizes a cold start with the hit ratios of the load test', async () => {
+    const { cold } = (await golden('capacity')).assumptions;
+    const both = (await golden('load_test')).results.find((r) => r.config === 'shield + collapsing');
+    assert.deepEqual([cold.edgeHit * 100, cold.shieldHit * 100].map((x) => Math.round(x * 10) / 10), [both.edgeHitPct, both.shieldHitPct]);
+  });
+
   it('the headline claims of the README hold in the golden numbers', async () => {
     const byName = Object.fromEntries((await golden('load_test')).results.map((r) => [r.config, r]));
     const none = byName['no shield'];

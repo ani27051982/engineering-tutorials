@@ -60,6 +60,24 @@ export class DeliveryBuffer {
     return out;
   }
 
+  /**
+   * Everything up to `seq` is settled (an imported history has it, or it
+   * will never come): go on from there.
+   * @returns {object[]} entries that are deliverable now, in order
+   */
+  skipTo(seq) {
+    this.last = Math.max(this.last, seq);
+    for (const s of this.pending.keys()) if (s <= this.last) this.pending.delete(s);
+    return this.drain();
+  }
+
+  /** The held entry with the lowest seq (null when none is held). */
+  get lowestHeld() {
+    let low = null;
+    for (const e of this.pending.values()) if (low === null || e.seq < low.seq) low = e;
+    return low;
+  }
+
   /** Entries held behind a gap. */
   get held() {
     return this.pending.size;

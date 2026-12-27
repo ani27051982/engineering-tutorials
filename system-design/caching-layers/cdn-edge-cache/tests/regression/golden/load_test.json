@@ -367,7 +367,7 @@
       "errorPct": 0,
       "staleServed": 1835,
       "staleIfError": 0,
-      "collapsed": 470,
+      "collapsed": 471,
       "breakingStoryOriginRequests": 18,
       "bytesToClientsGB": 2.16,
       "originBytesGB": 0.5,
@@ -385,17 +385,17 @@
       "tiers": {
         "edge": {
           "requests": 45181,
-          "hit": 27843,
+          "hit": 27840,
           "stale": 1835,
-          "collapsed": 314,
+          "collapsed": 315,
           "revalidated": 884,
-          "miss": 14305,
+          "miss": 14307,
           "pass": 0,
           "error": 0
         },
         "shield": {
-          "requests": 16970,
-          "hit": 6114,
+          "requests": 16972,
+          "hit": 6116,
           "stale": 1343,
           "collapsed": 156,
           "revalidated": 620,

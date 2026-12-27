@@ -20,6 +20,14 @@ describe('simulation', () => {
     assert.ok(counts[0] > 5 * counts[9]);
   });
 
+  it('an overloaded database sheds reads, and only served redirects count in the latency', async () => {
+    // 6,000 reads/s for 12 nodes that manage 250/s each.
+    const r = await simulate(CONFIGS[0], { ...SMALL, dbServiceMs: 4 });
+    assert.ok(r.errors > 0, 'reads that would wait longer than the timeout are rejected');
+    assert.ok(r.p50Ms > 10, `rejected requests (under 1 ms) must not pull the median down: ${r.p50Ms}`);
+    assert.ok(r.p50Ms < 60, `nobody waits much longer than the 50 ms timeout: ${r.p50Ms}`);
+  });
+
   it('is deterministic: the same seed gives the same numbers', async () => {
     assert.deepEqual(await simulate(CONFIGS[2], SMALL), await simulate(CONFIGS[2], SMALL));
   });

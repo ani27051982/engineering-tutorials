@@ -20,6 +20,7 @@
 
 import { createHash, createHmac } from 'node:crypto';
 import * as base62 from './base62.js';
+import { StoreUnavailableError } from './store.js';
 
 /**
  * The durable "next free id" (a database row updated with
@@ -76,9 +77,10 @@ export class RangeAllocator {
 
 /**
  * The id source inside one app server. Issues ids from its current range
- * and fetches the next range when 10% of the current one is left, so no
- * request ever waits for the allocator (production does that fetch in the
- * background).
+ * and fetches the next range when 10% of the current one is left, so a
+ * request does not have to wait for the allocator (production does that
+ * fetch in the background). If the allocator is down at that moment, the ids
+ * that are left are still issued; next() throws only once they are used up.
  */
 export class RangeIdSource {
   /**
@@ -92,6 +94,7 @@ export class RangeIdSource {
     Object.assign(this, { allocator, serverId, prefetchFraction, maxAttempts });
     this.current = null;
     this.nextRange = null;
+    this.prefetchAt = 0; // fetch the next range once this many ids are left
     this.cursor = 0;
     this.rangesFetched = 0;
     this.issuedCount = 0;
@@ -108,7 +111,7 @@ export class RangeIdSource {
         lastError = err; // the failed attempt's range is simply never used
       }
     }
-    throw lastError;
+    throw new StoreUnavailableError(`no id range: ${lastError.message}`); // the service answers 503
   }
 
   /** @returns {bigint} the next unique id */
@@ -117,11 +120,21 @@ export class RangeIdSource {
       this.current = this.nextRange ?? this.#fetch();
       this.nextRange = null;
       this.cursor = this.current.start;
+      this.prefetchAt = this.allocator.rangeSize * this.prefetchFraction;
     }
     const id = this.cursor++;
     this.issuedCount++;
     const left = this.current.end - this.cursor;
-    if (!this.nextRange && left <= this.allocator.rangeSize * this.prefetchFraction) this.nextRange = this.#fetch();
+    if (!this.nextRange && left <= this.prefetchAt) {
+      try {
+        this.nextRange = this.#fetch();
+      } catch {
+        // This id is good, so the request must not fail. Try again when half
+        // of the rest is used, not on every call: an allocator in trouble
+        // gets a few dozen calls, not thousands.
+        this.prefetchAt = Math.floor(left / 2);
+      }
+    }
     return BigInt(id);
   }
 
@@ -203,7 +216,7 @@ export function rangeCodes(source, codec) {
  * base62 characters. The same URL gets the same code (free dedup), but a
  * collision with a different URL is possible and costs a retry; with 7
  * characters the birthday bound says ~50% chance of at least one collision
- * after sqrt(62^7) ≈ 1.9M links, so retries are routine at scale.
+ * after about 2.2M links, so retries are routine at scale.
  */
 export class HashCodes {
   /** @param {{length?: number, maxAttempts?: number}} [options] */

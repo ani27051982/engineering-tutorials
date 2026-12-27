@@ -5,7 +5,7 @@
  * by the golden test (capacity.json).
  *
  * Hit ratios: the 30 s load test starts with empty caches, so its ratios
- * (edge 65.7%, shield 44.1%) are a cold-start floor. A warm CDN for this
+ * (edge 66.9%, shield 45%) are a cold-start floor. A warm CDN for this
  * kind of site is planned at 90% at the edge and 60% at the shield. The
  * origin must still survive the cold case (after a purge-all, a new PoP or
  * a deploy that changes every URL), so it is sized for both.
@@ -20,7 +20,7 @@ export const ASSUMPTIONS = Object.freeze({
   peakFactor: 3,
   avgResponseBytes: 48_000, // load test: 2.16 GB for 45,181 requests
   warm: { edgeHit: 0.9, shieldHit: 0.6 },
-  cold: { edgeHit: 0.657, shieldHit: 0.441 }, // load test, shield + collapsing
+  cold: { edgeHit: 0.669, shieldHit: 0.45 }, // load test, shield + collapsing
   edgeServerReqPerSec: 25_000, // TLS termination and cache lookups per server at target load
   edgeServerBytesPerSec: 3e9, // 40 Gbit/s NIC at 60%
   minServersPerPop: 4,

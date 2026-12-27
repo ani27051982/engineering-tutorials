@@ -122,7 +122,7 @@
       "partitionCalls": 93
     },
     {
-      "strategy": "parking lot in the broker, owner crashes at 30 s",
+      "strategy": "parking lot outside the consumer, owner crashes at 30 s",
       "otherOrdersP50Ms": 6.2,
       "otherOrdersMaxMs": 18.3,
       "otherEventsDone": 90,

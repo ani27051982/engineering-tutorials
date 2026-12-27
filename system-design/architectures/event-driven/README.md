@@ -68,9 +68,10 @@ long flows with compensation are [patterns/saga](../../patterns/saga/).
 Use an event-driven design when:
 
 * **Many parts react to one fact.** An order is placed: payment charges,
-  the kitchen keeps a copy, notification pushes, analytics counts, and
-  next quarter fraud and loyalty join without changing the order service.
-  Here one `OrderPlaced` is read by four consumer groups.
+  the kitchen keeps a copy, the order view shows it, analytics counts, and
+  next quarter loyalty points join without changing the order service.
+  Here four consumer groups act on one `OrderPlaced` (a fifth,
+  notification, reads the topic and skips it).
 * **Steps may run late, but must not be lost.** If analytics is down for
   a minute, orders still flow; it catches up from its committed offset
   (worked in the load test: 29,108 events behind, back to normal 11 s
@@ -117,7 +118,8 @@ Functional:
   behind a token (pause and resume a group, take the order read API down,
   replay analytics).
 * Both flow styles (choreography and orchestration) and both event styles
-  (thin and fat) run from the same code (`FLOW`, `STYLE`).
+  (thin and fat) run from the same code (`FLOW`, `STYLE`); orchestration is
+  built for fat events only.
 
 Non-functional (the targets the code and the simulation check):
 
@@ -127,10 +129,10 @@ Non-functional (the targets the code and the simulation check):
 | Read model lag | p99 under 50 ms | load_test.json: 14 ms |
 | Lost events | 0 (at least once) | every test; HTTP load test counts all |
 | Duplicates turned into double effects | 0 | 1,280 duplicates absorbed, 0 double charges |
-| One poison event | blocks nothing; dead-lettered after 3 attempts | 28 dead letters, every other order done |
+| One poison event | dead-lettered after 3 attempts; delays the member that reads it for two short backoffs, stops no partition | 28 dead letters, every other order done |
 | Lagging consumer back to normal after restart | under 60 s | 11 s after a 60 s crash |
 | Incompatible schema | rejected before deploy | registry test and `bug_breaking_schema_...` |
-| Read your own write right after POST | 0% not found with the token | consistency.json: 0% (98.83% without it on a slow view) |
+| Read your own write right after POST | 0% not found with the token | HTTP test with the view paused, and every read of the HTTP load run; consistency.json works out the shares (98.83% without the token on a slow view) |
 | Rebuild one hour of history | under 30 s | 6.84 s with 16 partitions |
 
 ## Architecture
@@ -213,23 +215,40 @@ new owner.
    with only the fields this consumer knows.
 2. Check idempotency: payment keeps one payment per order id; kitchen,
    dispatch and notification keep what they have done; the view compares
-   `orderVersion`; analytics keeps a bit per (order, event type).
-3. Do the effect and publish the next event with `causedBy(event)`: same
-   key, same `correlationId`, `causationId` set to the event's id,
-   `orderVersion` plus one.
+   `orderVersion`; analytics keeps a bit per (order, event type). In this
+   lesson that memory is a `Map` or `Set` which all members of a group
+   share and which survives a simulated crash. In production every member
+   is a process of its own, so it must be a durable store shared by the
+   group (and the payment provider gets an idempotency key), or the new
+   owner of a partition charges again.
+3. Do the effect, mark it as done, and publish the next event with
+   `causedBy(event)`: same key, same `correlationId`, `causationId` set to
+   the event's id, `orderVersion` plus one. The outgoing events are kept
+   with the mark until they are published. If a publish fails, the retry
+   finds the mark, does not repeat the effect, and publishes what is
+   missing (the same events, with the same ids). A mark without the events
+   would lose the order: the retry would look like a duplicate. In
+   production the mark, the service's own data and the events go into one
+   database transaction (the outbox); a call to the outside, like the
+   charge, cannot, which is why it needs the idempotency key.
 4. On a `TransientError` (a dependency is down), stop the partition at
    that record and retry with backoff `step/2 + random * step/2`, where
-   `step = min(2,000 ms, 50 ms * 2^(attempt - 1))`. Retries never give up:
-   an outage must not turn good events into dead letters.
-5. On any other error, retry up to 3 attempts, then publish a
+   `step = min(cap, base * 2^(attempt - 1))`: base 50 ms and cap 2,000 ms
+   in the simulation, 10 ms and 1,000 ms in the server. Retries never give
+   up: an outage must not turn good events into dead letters. The member
+   fetches nothing while it backs off, so its other partitions wait too (a
+   Kafka client can pause only the failing partition).
+5. On any other error, try up to 3 times in all, then publish a
    `DeadLetter` record (the original event, the error, partition and
    offset) to `<topic>.dlq`, commit, and move on.
 
 ### Event notification, state transfer, sourcing
 
 * **Event notification** (`STYLE=notification`): `OrderPlaced` carries
-  only the id. Payment, kitchen, notification and both projections call
-  the order service's read API to learn the rest. Small events (203 bytes)
+  only the id. Payment, kitchen, dispatch, notification and both
+  projections call the order service's read API to learn the rest (a
+  method call in this one process, HTTP between services in production).
+  Small events (203 bytes)
   and loose schemas, but 6.92 call-backs per order and a runtime
   dependency on the order service.
 * **Event-carried state transfer** (the default): the event carries what
@@ -293,7 +312,9 @@ Every publish and every handled event writes one JSON log line with
 `GET /flows/{correlationId}` reads the lines from a `LogStore` (in
 production, the log search system), links each event to its cause and
 prints the tree. When an event is missing, the tree says after which
-event the flow stopped and which groups dead-lettered it.
+event the flow stopped and which groups dead-lettered it. A client should
+send a new id for every order: orders that share one id come back as one
+flow, which is complete only when all of them have ended.
 
 ### Read your own write
 
@@ -352,7 +373,7 @@ declined card (try-32), outcome CANCELLED:
 OrderPlaced [order, orders/5@5, +0 ms] -> kitchen, view, analytics, payment
   PaymentFailed [payment, payments/5@5, +277 ms] -> order, analytics, view
     OrderCancelled [order, orders/5@6, +286 ms] -> analytics, view, notification
-poison order: complete false, stuck after OrderPlaced waiting for PaymentAuthorized, 8 failed attempts, dead-lettered by kitchen, view, analytics, payment
+poison order: complete false, stuck after OrderPlaced waiting for PaymentAuthorized, 12 failed attempts, dead-lettered by kitchen, view, analytics, payment
 ```
 
 ### 2. Event notification, event-carried state, event sourcing (`event_styles.json`)
@@ -411,7 +432,7 @@ payment-2 joins                    generation 3, 2 members, 4 of 8 partitions mo
 payment-3 and payment-4 join       generation 5, 4 members, 4 of 8 partitions moved, 0 idle
 payment-2 dies (session timeout)   generation 6, 3 members, 7 of 8 partitions moved, 0 idle
 10 members for 8 partitions        generation 13, 10 members, 7 of 8 partitions moved, 2 idle
-per key: 0 inversions in 1000 events; 623 events arrived before an event of another key published earlier
+per key: 0 inversions in 1000 events; 623 events arrived after an event of another key that was published later
 4 -> 8 partitions with a backlog: 60 of 100 keys moved, 157 events out of order on 54 keys; naive view 49 delivered (54 regressions), version-checked view 100 delivered (156 parked)
 arrives OrderPlaced        v1: applied   view PLACED           naive PLACED
 arrives OrderAccepted      v3: parked    view PLACED           naive ACCEPTED
@@ -420,7 +441,7 @@ arrives PaymentAuthorized  v2: applied   view READY            naive PAID
 arrives PaymentAuthorized  v2: duplicate view READY            naive PAID
 arrives OrderDelivered     v6: parked    view READY            naive DELIVERED
 arrives CourierAssigned    v5: applied   view DELIVERED        naive COURIER_ASSIGNED
-78 records delivered again: charges 50 -> 50; analytics value {"EUR":230900,"GBP":131600} with dedupe, {"EUR":397300,"GBP":223550} without
+78 records delivered again: charges 50 -> 50; analytics value {"EUR":230900,"GBP":131600} with dedupe, {"EUR":397300,"GBP":223550} without (cents)
 poison event, DLQ on : 99 of 99 good events handled in 10 s, lag 0, 1 dead-lettered
 poison event, DLQ off: 10 of 99 good events handled in 10 s, lag 90, 0 dead-lettered
 ```
@@ -428,8 +449,9 @@ poison event, DLQ off: 10 of 99 good events handled in 10 s, lag 90, 0 dead-lett
 Reading it: keying by restaurant would keep a restaurant's orders in
 order, at the price of one partition carrying twice its share (the
 Zipf-popular restaurant alone is 18.86%). Round-robin rebalancing moves
-most partitions on every membership change, which is why each change
-replays work since the last commit. Adding partitions to a topic with a
+half of the partitions or more on every membership change here, and every
+member goes back to its committed offsets, moved or not, which is why each
+change replays work since the last commit. Adding partitions to a topic with a
 backlog re-hashes keys, and the old and new partitions race: the naive
 last-write-wins view ends with 51 of 100 orders showing a stale status.
 One poison record without a DLQ holds back everything behind it in its
@@ -448,6 +470,9 @@ view keeping up                  read 50 ms after POST: without token 0% not fou
 view 8x slower (falling behind)  read 50 ms after POST: without token 98.83% not found; with X-Min-Version 1.17% read model, 17.33% after a wait (p99 200 ms), 81.5% from the write model, 0% not found
 ```
 
+The shares with `X-Min-Version` are worked out from the measured view lag;
+the path itself (wait, then the write model) is tested over HTTP.
+
 A healthy view makes the read-after-write problem invisible, which is
 exactly why it surprises teams later: when the view falls behind, 98.83%
 of customers see "order not found" right after paying. The token turns
@@ -459,14 +484,19 @@ that into a short wait or an answer from the source of truth.
 
 ```text
 choreography   5.91 messages/order, p50 73 ms, p99 205 ms, 15 subscriptions, 7 service-to-service edges
-               add a fraud check: change kitchen (listen to FraudCleared instead of PaymentAuthorized) and order (also cancel on FraudRejected); where is my order: rebuild the flow from logs (GET /flows/{correlationId})
+               add a fraud check: change payment (listen to FraudCleared instead of OrderPlaced) and order (also cancel on FraudRejected); where is my order: rebuild the flow from logs (GET /flows/{correlationId})
 orchestration  8.88 messages/order, p50 98 ms, p99 224 ms, 18 subscriptions, 10 service-to-service edges
                add a fraud check: change orchestrator (one new step); where is my order: the orchestrator's state: delivered
 ```
 
 Orchestration costs 3 extra messages and one extra hop per step (25 ms at
 p50); it buys one place that knows the flow, so a new step touches one
-service and "where is my order" is a lookup, not a log search.
+service and "where is my order" is a lookup, not a log search. The fraud
+check is a design exercise, not code that runs here. Put it before the
+payment: after it, a rejected order is already charged, and payment must
+learn to give the money back in both styles. Its events keep the order
+version (`step: 0` in `causedBy`, as commands do), or the order view waits
+for ever for a version it does not know.
 
 ### 7. Capacity (`capacity.json`)
 
@@ -542,25 +572,29 @@ For the 1x row of the capacity plan (assumptions in
   topic.
 * 1.8 MB/s of replicated writes is nothing for a broker; **3 brokers**
   are for availability, not load.
-* Logs: about 4.5 lines per event at 300 bytes, **58.3 GB a day**, more
-  than the events themselves; tracing has a cost.
-* Replay of a whole day with one consumer per partition at 16,666
-  events a second (measured in the replay simulation): 43.2 million /
-  (16 x 16,666) = **162 s**.
+* Logs: 4 lines per event (one publish and 3 handled) at 300 bytes,
+  **51.8 GB a day**, three times the raw events; tracing has a cost.
+* Replay of a whole day with 16 consumers, each reading one partition of
+  all four topics, at 16,666 events a second (measured in the replay
+  simulation): 43.2 million / (16 x 16,666) = **162 s**.
 
 ## Failure modes
 
 * **A consumer crashes after its effects, before the commit.** Its
   partitions move after the session timeout and the batch is delivered
-  again: idempotent handlers absorb it (1,303 duplicates in the crash run,
-  0 double effects).
+  again: idempotent handlers absorb it. The whole crash run absorbed 1,303
+  duplicates with 0 double effects; the baseline without a crash absorbed
+  1,280, so nearly all of them come from producer retries.
 * **A consumer is slow or paused.** Lag grows; the flow behind it waits
   (payment) or only that read model is stale (analytics). Alert on lag in
   seconds, not only in events.
 * **Too few partitions for the slowest consumer.** Lag grows without
   bound (2 partitions: p50 25 s, payment 3,262 events behind).
 * **A zombie member commits after a rebalance.** Fenced by generation.
-* **A poison event.** Retried 3 times, then dead-lettered; without a DLQ
+* **A publish that fails after the effect.** The card is charged, but
+  `PaymentAuthorized` never left. The retry publishes the kept event and
+  does not charge again (step 3 above).
+* **A poison event.** Tried 3 times, then dead-lettered; without a DLQ
   it blocks its partition forever.
 * **A dependency outage.** Transient errors retry with backoff and never
   dead-letter; with thin events every consumer depends on the producer's
@@ -572,14 +606,15 @@ For the 1x row of the capacity plan (assumptions in
   last-write-wins view moves backwards; version checks park and apply in
   order.
 * **Duplicate publishes** (a producer retry after a lost acknowledgement).
-  Consumers dedupe by entity and step, not by event id alone, because the
+  Consumers dedupe by entity and step, not by event id, because the
   retry may carry a new id in real systems.
 * **Lost events between the database and the log.** If the order is
   stored and the process dies before publishing, the event is lost; if
   it publishes first and the commit fails, the event lies. Use the
   [transactional outbox](../../patterns/transactional-outbox/).
 * **Retention shorter than a consumer's downtime.** The group's offset
-  falls off the log; records are lost (counted as `lostRecords`, tested).
+  falls off the log; records are lost (each one counted once in
+  `lostRecords`, tested).
 * **Event soup.** Nobody can say where an order is. Correlation and
   causation ids in every log line, and a flow view built from them.
 * **Read-model lag shown to a user** as "order not found". The
@@ -633,10 +668,11 @@ For the 1x row of the capacity plan (assumptions in
 | Breaking schema | `producer_rejected_total`, `schema_read_failures_total` | Registry check at deploy and at publish | `the registry rejects a breaking change ...`, `bug_breaking_schema_registered_and_consumers_crash` |
 | Old events read with defaults | `schema_upcasts_total` without an upcaster registered | Upcasters per version step | `bug_v1_event_defaults_to_wrong_currency_without_upcaster` |
 | Out-of-order or duplicate events | `read_model_parked_total`, `read_model_open_gaps`, `duplicates_absorbed_total` | Version check, parking, dedupe | `the order view parks an early event ...`, `bug_late_event_moves_status_backwards`, `bug_repartition_breaks_per_key_order` |
-| Duplicate publish | `producer_duplicates_total`, `duplicates_absorbed_total` | Idempotent consumers keyed by order | `bug_duplicate_payment_charged_twice` |
+| Duplicate publish | `producer_duplicates_total`, `duplicates_absorbed_total` | Idempotent consumers keyed by order | `bug_duplicate_payment_charged_twice`, `bug_same_push_twice_when_the_retry_has_a_new_event_id` |
+| Publish fails after the effect | `consumer_retries_total` | The outgoing events are kept with the mark; the retry publishes them | `bug_failed_publish_after_the_charge_loses_the_order`, `bug_failed_publish_of_a_cancellation_leaves_the_order_open` |
 | Payment arrives before the kitchen's copy of the order | kitchen parked count | Park the payment until the copy arrives | `bug_payment_before_order_copy_lost_in_kitchen` |
 | Consumer far behind | `consumer_lag_events` | Restart or add members, catch up from committed offsets | load test "analytics crashes", `pause lets lag grow; resume catches up` |
-| Retention passes a stopped group | `lostRecords` in group stats | Retention longer than the longest outage; alert on lag age | `a group that fell behind retention loses records and counts them` |
+| Retention passes a stopped group | `lostRecords` in group stats | Retention longer than the longest outage; alert on lag age | `a group that fell behind retention loses records and counts them`, `bug_rebalance_counts_lost_records_twice_or_not_at_all` |
 | Synchronised retries | retry spikes in `consumer_retries_total` | Equal jitter | `bug_retry_without_jitter_synchronises_consumers` |
 
 ### 4. Observability
@@ -680,8 +716,8 @@ read_your_writes_total{source="read_model"} 1
 read_your_writes_total{source="write_model"} 1
 ```
 
-With `LOG=1`, every publish, every handled event and every request writes
-one JSON line (real output):
+With `LOG=1`, every publish, every handled event and every request for an
+order or a flow writes one JSON line (real output):
 
 ```text
 {"ts":"2026-12-18T00:12:32.408Z","level":"info","msg":"event published","service":"order","eventId":"evt-000001","type":"OrderPlaced","version":2,"correlationId":"demo-1","causationId":null,"orderVersion":1,"topic":"orders","partition":6,"offset":0,"bytes":335}
@@ -706,7 +742,7 @@ and that 200 flows rebuilt from logs have unbroken causation chains.
 | Order flow latency | `histogram_quantile(0.99, sum by (le) (rate(order_flow_duration_seconds_bucket[5m])))` | p99 under 1 s (393.97 ms in the simulation) |
 | Read model freshness | `histogram_quantile(0.99, sum by (le) (rate(read_model_lag_seconds_bucket[5m])))` | p99 under 100 ms |
 | Consumer lag, payment | `max(consumer_lag_events{group="payment"})` | under 500 events (2 s of peak traffic at 1x) for 99.9% of minutes |
-| Dead letters | `increase(dlq_depth[1h])` | 0 outside a known incident |
+| Dead letters | `sum(increase(consumer_dead_lettered_total[1h]))` | 0 outside a known incident |
 | Read-your-own-write served | `sum(rate(read_your_writes_total[5m]))` against 404s on `orders_get` | 0 not found with the token |
 | API availability | `1 - sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))` | 99.95% over 30 days |
 
@@ -735,34 +771,36 @@ partitions per topic; payment 30 ms per event, dispatch 6, kitchen 4,
 notification 3, view 0.5, analytics 0.25; 5 ms fetch wait and 2 ms per
 batch; 0.5% of publishes written twice (producer retries); 1 order in
 2,000 is a poison event; reads 50 ms after `POST`. Same seed, same
-numbers on every machine:
+numbers on every machine. "orders/s done" counts the orders that finished
+within the 180 s; "not done %" is what is still open after the drain:
 
 | config | orders/s done | not done % | p50 ms | p95 ms | p99 ms | max lag (group) | catch-up s | msgs/order | call-backs/order | bytes/event | dups absorbed | DLQ | view lag p99 ms | read 50 ms after POST misses % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| baseline: state events, choreography, 8 partitions | 81.63 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 283 | 1280 | 28 | 14 | 0.15 |
-| 2 partitions (payment cannot keep up) | 81.63 | 0.05 | 24992.57 | 47938.99 | 52087.11 | 3262 (payment) | - | 5.93 | 0 | 283 | 1319 | 28 | 59 | 0.69 |
-| analytics crashes at 60 s, back at 120 s | 81.63 | 0.05 | 99.52 | 248.52 | 396.83 | 29108 (analytics) | 11 | 5.93 | 0 | 283 | 1303 | 28 | 14 | 0.14 |
-| thin events, order API down 60-90 s | 81.67 | 0 | 12495.53 | 31837.41 | 34675.4 | 17918 (analytics) | - | 5.93 | 6.93 | 203 | 1228 | 0 | 25200.66 | 32.51 |
-| state events, order API down 60-90 s | 81.63 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 283 | 1280 | 28 | 14 | 0.15 |
-| orchestration (state events) | 81.63 | 0.05 | 127.76 | 272.3 | 395.39 | 27 (notification) | - | 8.9 | 0 | 289 | 1506 | 21 | 14 | 0.19 |
-| schema v3 rollout at 90 s, registry + upcaster | 81.63 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 285 | 1280 | 28 | 14 | 0.15 |
+| baseline: state events, choreography, 8 partitions | 81.59 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 283 | 1280 | 28 | 14 | 0.15 |
+| 2 partitions (payment cannot keep up) | 63.86 | 0.05 | 24992.57 | 47938.99 | 52087.11 | 3262 (payment) | - | 5.93 | 0 | 283 | 1319 | 28 | 59 | 0.69 |
+| analytics crashes at 60 s, back at 120 s | 81.59 | 0.05 | 99.52 | 248.52 | 396.83 | 29108 (analytics) | 11 | 5.93 | 0 | 283 | 1303 | 28 | 14 | 0.14 |
+| thin events, order API down 60-90 s | 78.28 | 0 | 12495.53 | 31837.41 | 34675.4 | 17918 (analytics) | - | 5.93 | 6.93 | 203 | 1228 | 0 | 25200.66 | 32.51 |
+| state events, order API down 60-90 s | 81.59 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 283 | 1280 | 28 | 14 | 0.15 |
+| orchestration (state events) | 81.53 | 0.05 | 127.76 | 272.3 | 395.39 | 27 (notification) | - | 8.9 | 0 | 289 | 1506 | 21 | 14 | 0.19 |
+| schema v3 rollout at 90 s, registry + upcaster | 81.59 | 0.05 | 99.65 | 245.66 | 393.97 | 23 (analytics) | - | 5.93 | 0 | 285 | 1280 | 28 | 14 | 0.15 |
 | breaking v3 at 90 s, no registry | 40.5 | 50.41 | 96.61 | 240.46 | 384.76 | 7323 (payment) | - | 3.44 | 0 | 302 | 591 | 7261 | 13.5 | 0.16 |
 
 Reading it: the 0.05% not done at baseline are exactly the 7 poison
 orders (14,701 / 2,000), each dead-lettered by 4 groups (28). With 2
 partitions, payment can run only 2 members at 30 ms, about 67 orders a
-second against 83 arriving: the backlog reaches 3,262 events and the
+second at best (63.86 finished) against 82 arriving: the backlog reaches 3,262 events and the
 median order waits 25 s. The analytics crash leaves orders untouched (p99
 396.83 ms against 393.97) while its lag climbs to 29,108; it catches up
 11 s after restart. Thin events turn a 30 s order API outage into a
 12.5 s median for the whole run: nothing moves for 30 s, and afterwards
 payment drains the backlog slowly, because each order now costs it 30 ms
 plus an 8 ms call-back (4 members handle about 105 orders a second against
-83 arriving), so orders placed long after the outage still queue behind
+82 arriving), so orders placed long after the outage still queue behind
 it. Fat events make the same outage invisible (the row is identical to
 baseline). The
-compatible v3 rollout changes nothing visible: 7,299 old events upcast,
-29,547 new events read by older consumers. The breaking v3 without a
+compatible v3 rollout changes nothing visible: old events are upcast 7,299
+times, and a consumer built for an older version reads a newer event
+29,547 times (14,715 in the baseline, where only the kitchen is behind). The breaking v3 without a
 registry stops every order placed after 90 s (50.41% not done, 22,571
 events still in lag at the end).
 
@@ -779,7 +817,8 @@ one consumer per partition, 0.05 ms per event, 5 ms per batch of 500:
 
 Every replay ends with the same projection, whatever the partition count
 and the interleaving of partitions (300,000 orders, 293,968 delivered,
-6,032 cancelled, the first 20 minutes read through the upcaster), because
+6,032 cancelled, every `OrderPlaced` read through the upcasters, the first
+20 minutes from v1), because
 analytics updates commute. Keyed by
 restaurant, the busiest partition holds 25.4% of the events, so 16
 consumers rebuild no faster than 4.
@@ -820,7 +859,7 @@ the file; the back-of-the-envelope above is the 1x row):
 | Hot storage (7 days, 3 replicas) | 363 GB | 3,629 GB | 36,288 GB |
 | Archive a year (compressed) | 1.58 TB | 15.77 TB | 157.68 TB |
 | Replay one day | 162 s | 171 s | 172 s |
-| Logs a day | 58.3 GB | 583.2 GB | 5,832 GB |
+| Logs a day | 51.8 GB | 518.4 GB | 5,184 GB |
 | Order view, 30 days | 221 GB | 2,212 GB | 22,118 GB |
 
 **What changes at 10x and 100x**
@@ -835,10 +874,10 @@ At **10x** (2,500 orders/s, 15,000 events/s):
   rebalancing moves almost every partition on every deploy; use
   cooperative (incremental) rebalancing and static membership so a
   rolling restart does not stop the group.
-* **The dedupe store becomes a real database.** One payment record per
-  order is 72 million rows a day; keep it with a TTL longer than the
-  longest redelivery window.
-* **Logs outgrow events.** 583 GB a day of trace lines: sample handled
+* **The dedupe store needs its own capacity plan.** It is a durable store
+  at any size; now one payment record per order is 72 million rows a day.
+  Keep them with a TTL longer than the longest redelivery window.
+* **Logs outgrow events.** 518 GB a day of trace lines: sample handled
   lines, keep every publish line, and keep full traces for errors and
   dead letters.
 * **The DLQ needs tooling**: inspect, fix, replay to the original topic
@@ -866,26 +905,29 @@ At **100x** (25,000 orders/s, 150,000 events/s):
 ## API
 
 JSON answers carry `Cache-Control: no-store`. The server listens on
-`PORT` (18122 with `make run`).
+`PORT` (18122 with `make run`). It keeps idle connections for 65 s, longer
+than a balancer usually does (60 s): whoever closes first can close just as a
+request arrives, and the request is lost.
 
 | Method and path | Answer |
 |---|---|
-| `POST /orders` | Body `{customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}`; `201` with `Location`, `X-Correlation-Id` (yours, if safe) and `X-Order-Version: 1`; `400` with `problems` |
+| `POST /orders` | Body `{customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}`; `201` with `Location`, `X-Correlation-Id` (yours, if safe) and `X-Order-Version: 1`; `400` with `problems` (a price must be in whole cents, 0.01 to 1,000). Every `POST` is a new order: a client that repeats one after a timeout is charged twice, so production needs an `Idempotency-Key` here |
 | `GET /orders/{id}` | The read model: `200` with `X-Read-Source: read-model` and `X-Order-Version`, or `404` if the view has not seen it |
-| `GET /orders/{id}` with `X-Min-Version: n` (or `?minVersion=n`) | Waits up to 200 ms for version n; then the write model for n = 1 (`X-Read-Source: write-model`); `503` with `Retry-After` for n above 1; `404` for an unknown order |
+| `GET /orders/{id}` with `X-Min-Version: n` (or `?minVersion=n`) | Waits up to 200 ms for version n; then the write model for n = 1 (`X-Read-Source: write-model`); `503` with `Retry-After` for n from 2 to 6; `400` above 6; `404` for an unknown order |
 | `GET /flows/{correlationId}` | The flow rebuilt from logs: `complete`, `outcome`, `steps` (with causation), `tree`, `deadLettered`, `stuck` |
 | `GET /analytics` | The analytics projection |
 | `GET /health` | Style, flow, partitions, orders in the view, DLQ depth, members and lag per group |
 | `GET /metrics` | Prometheus text |
 | `POST /admin/consumers/{group}/pause`, `/resume` | Pause or resume every member of a group (lag grows while paused) |
 | `POST /admin/order-api` | Body `{"down": true \| false}`: take the order read API down (thin events stall) |
-| `POST /admin/replay` | Rebuild analytics from offset 0; answers `{events, matchesLive, ms}` |
+| `POST /admin/replay` | Rebuild analytics from offset 0 and put the result in the place of the live copy; answers `{events, matchesLive, ms}`, where `matchesLive` says whether the old copy was the same |
 
 `/admin/*` needs `X-Admin-Token` (`dev-admin-token` by default, or
-`ADMIN_TOKEN`): `401` without it. Order ids look like `ord-000001`
+`ADMIN_TOKEN`; an empty one counts as not set): `401` without it. Order ids look like `ord-000001`
 (`400` otherwise). Environment: `PORT`, `HOST`, `STYLE` (`state` or
-`notification`), `FLOW` (`choreography` or `orchestration`), `PARTITIONS`,
-`LOG=1` for JSON log lines on stdout.
+`notification`), `FLOW` (`choreography` or `orchestration`, which needs
+`STYLE=state`), `PARTITIONS`, `LOG=1` for JSON log lines on stdout. An
+unknown style or flow, or a partition count below 1, stops the start.
 
 ## How to run
 
@@ -960,7 +1002,7 @@ OrderPlaced [order, orders/6@0, +0 ms] -> payment, kitchen, analytics, view
 
 ## Tests
 
-`make test` runs 91 tests in about 12 s. Every timing test runs on the
+`make test` runs 104 tests in about 12 s. Every timing test runs on the
 virtual clock (`SimClock`), so nothing depends on the speed of the
 machine; HTTP tests bind port 0.
 
@@ -975,7 +1017,8 @@ machine; HTTP tests bind port 0.
   the version-checked view (parking, any arrival order, a failing read),
   the naive view's regression, analytics dedupe and commutativity; the
   whole flow in three style and flow combinations, thin against fat
-  during an outage, producer duplicates, invalid orders, tracing (a full
+  during an outage, producer duplicates, invalid orders, refused settings
+  (style, flow, partitions), the reason of a cancel command, tracing (a full
   tree, a stuck poison flow, torn lines), the log store, correlation ids;
   the virtual clock, the order stream, a short simulation run (and its
   determinism), capacity, metrics.
@@ -983,11 +1026,12 @@ machine; HTTP tests bind port 0.
   over real sockets: health, `POST` headers and validation, an order
   reaching `DELIVERED` with its flow rebuilt, id validation, read your own
   write with the view paused (404 without the token, the write model with
-  it, 503 for a later version), the admin token, replay, `/metrics`,
-  `/analytics`; and a small real load run (8 clients, 300 orders).
+  it, 503 for a later version), a request target that is not a URL, how long
+  idle connections are kept, the admin token (an empty one opens nothing),
+  replay, `/metrics`, `/analytics`; and a small real load run (8 clients, 300 orders).
 * **Regression** ([tests/regression/](tests/regression/)): every worked
   example and the load simulation against the golden files, the README's
-  headline claims, and 11 named bugs:
+  headline claims, and 19 named bugs:
   `bug_redelivered_event_double_counts_revenue`,
   `bug_poison_event_blocks_partition_forever`,
   `bug_late_event_moves_status_backwards`,
@@ -998,7 +1042,15 @@ machine; HTTP tests bind port 0.
   `bug_duplicate_payment_charged_twice`,
   `bug_payment_before_order_copy_lost_in_kitchen`,
   `bug_transient_outage_dead_letters_good_events`,
-  `bug_retry_without_jitter_synchronises_consumers`.
+  `bug_retry_without_jitter_synchronises_consumers`,
+  `bug_failed_publish_after_the_charge_loses_the_order`,
+  `bug_failed_publish_of_a_cancellation_leaves_the_order_open`,
+  `bug_refused_order_event_leaves_a_ghost_order`,
+  `bug_same_push_twice_when_the_retry_has_a_new_event_id`,
+  `bug_rebalance_counts_lost_records_twice_or_not_at_all`,
+  `bug_shared_correlation_id_hides_a_stuck_order`,
+  `bug_replay_leaves_the_damaged_copy_in_place`,
+  `bug_replay_after_retention_forgets_history`.
 
 ## Further reading
 

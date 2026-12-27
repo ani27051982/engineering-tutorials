@@ -205,7 +205,7 @@ export function orderingScenario() {
       orderingCase('retry topics, no parking lot', { strategy: 'retry-topics', parking: false }),
       orderingCase('retry topics + parking lot', { strategy: 'retry-topics', parking: true }),
       orderingCase('parking lot in memory, owner crashes at 30 s', { strategy: 'retry-topics', parking: true, durableHolds: false }, { crashAtS: 30 }),
-      orderingCase('parking lot in the broker, owner crashes at 30 s', { strategy: 'retry-topics', parking: true, durableHolds: true }, { crashAtS: 30 }),
+      orderingCase('parking lot outside the consumer, owner crashes at 30 s', { strategy: 'retry-topics', parking: true, durableHolds: true }, { crashAtS: 30 }),
     ],
     poisonAtHead: [
       poisonAtHead('naive: retry the poison in place (4 attempts)', { strategy: 'in-place', classifyErrors: false, inPlace: { maxAttempts: 4, baseMs: 1_000, capMs: 8_000, jitter: 'equal' } }),

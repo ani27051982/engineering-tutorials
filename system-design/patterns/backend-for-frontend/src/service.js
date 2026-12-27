@@ -11,15 +11,18 @@
  *   GET  /mobile/v1/home?page=            legacy shape for old app builds
  *   GET  /mobile/v1/products/:id
  *   GET  /web/products?page=&pageSize=
- *   GET  /web/products/:id                honours X-Consistency-Token
+ *   GET  /web/products/:id
  *   POST /web/products/:id/reviews        {stars, text} + Idempotency-Key; answers X-Consistency-Token
  *   GET  /gateway/products?page=          one-size-fits-all gateway
  *   GET  /gateway/products/:id
  *   *    /svc/<service>/...               the fake downstreams, when mounted here
  *
+ * Every screen honours X-Consistency-Token (the token of the review POST).
  * Every response carries X-Request-Id (the caller's when well formed); the
- * BFF forwards it to every downstream call, so one id finds the screen and
- * all its fan-out in the logs. A partial screen also carries X-Partial.
+ * BFF sends it along with every downstream call it starts for this screen,
+ * so one id finds the screen and those calls in the logs. (An answer from the
+ * shared cache or from a coalesced call was fetched under the id of the
+ * screen that asked first.) A partial screen also carries X-Partial.
  * @module service
  *
  * @author Animesh Kumar Dubey
@@ -41,10 +44,10 @@ const PRODUCT = /^p\d{4}$/;
 
 /**
  * Route label: a fixed set, never a product id.
- * @param {string} pathname @param {string} method
+ * @param {string} pathname
  * @returns {string}
  */
-export function routeOf(pathname, method = 'GET') {
+export function routeOf(pathname) {
   const p = pathname.split('/').filter(Boolean);
   if (pathname === '/health') return 'health';
   if (pathname === '/metrics') return 'metrics';
@@ -56,7 +59,7 @@ export function routeOf(pathname, method = 'GET') {
   if (p[0] === 'web' && p[1] === 'products') {
     if (p.length === 2) return 'web_products';
     if (p.length === 3) return 'web_product';
-    if (p.length === 4 && p[3] === 'reviews' && method === 'POST') return 'web_review';
+    if (p.length === 4 && p[3] === 'reviews') return 'web_review';
   }
   if (p[0] === 'gateway' && p[1] === 'products') {
     if (p.length === 2) return 'gateway_products';
@@ -76,6 +79,15 @@ function intParam(params, name, fallback) {
   if (raw === null) return fallback;
   if (!/^\d{1,6}$/.test(raw)) throw new BffError(400, `"${name}" must be a positive integer`);
   return Number(raw);
+}
+
+/** The request target as a URL; "//" and the like are the client's mistake, not ours. */
+function parseTarget(target) {
+  try {
+    return new URL(target, 'http://placeholder');
+  } catch {
+    throw new BffError(400, 'invalid request target');
+  }
 }
 
 async function readJson(req) {
@@ -145,28 +157,30 @@ export function createHandler({ bffs, registry, metrics, downstreams = {}, logge
     const get = () => {
       if (method !== 'GET') throw new BffError(405, 'use GET');
     };
-    const name = routeOf(url.pathname, method);
+    const name = routeOf(url.pathname);
     const inm = req.headers['if-none-match'];
+    const minVersions = parseConsistencyTokens(req.headers['x-consistency-token']);
     switch (name) {
       case 'mobile_v2_home':
         get();
-        return screen(res, log, requestId, { bff: bffs.mobile, method: 'home', route: name, query: { userId: user, cursor: url.searchParams.get('cursor') }, etag: true, ifNoneMatch: inm });
+        return screen(res, log, requestId, { bff: bffs.mobile, method: 'home', route: name, query: { userId: user, cursor: url.searchParams.get('cursor') }, minVersions, etag: true, ifNoneMatch: inm });
       case 'mobile_v2_product':
         get();
-        return screen(res, log, requestId, { bff: bffs.mobile, method: 'product', route: name, query: { id: productOf(3), userId: user }, etag: true, ifNoneMatch: inm });
+        return screen(res, log, requestId, { bff: bffs.mobile, method: 'product', route: name, query: { id: productOf(3), userId: user }, minVersions, etag: true, ifNoneMatch: inm });
       case 'mobile_v1_home':
         get();
-        return screen(res, log, requestId, { bff: bffs.mobile, method: 'homeV1', route: name, query: { page: intParam(url.searchParams, 'page', 1) } });
+        return screen(res, log, requestId, { bff: bffs.mobile, method: 'homeV1', route: name, query: { page: intParam(url.searchParams, 'page', 1) }, minVersions });
       case 'mobile_v1_product':
         get();
-        return screen(res, log, requestId, { bff: bffs.mobile, method: 'productV1', route: name, query: { id: productOf(3) } });
+        return screen(res, log, requestId, { bff: bffs.mobile, method: 'productV1', route: name, query: { id: productOf(3) }, minVersions });
       case 'web_products':
         get();
-        return screen(res, log, requestId, { bff: bffs.web, method: 'products', route: name, query: { userId: user, page: intParam(url.searchParams, 'page', 1), pageSize: intParam(url.searchParams, 'pageSize', bffs.web.config.pageSize) } });
+        return screen(res, log, requestId, { bff: bffs.web, method: 'products', route: name, query: { userId: user, page: intParam(url.searchParams, 'page', 1), pageSize: intParam(url.searchParams, 'pageSize', bffs.web.config.pageSize) }, minVersions });
       case 'web_product':
         get();
-        return screen(res, log, requestId, { bff: bffs.web, method: 'product', route: name, query: { id: productOf(2), userId: user }, minVersions: parseConsistencyTokens(req.headers['x-consistency-token']) });
+        return screen(res, log, requestId, { bff: bffs.web, method: 'product', route: name, query: { id: productOf(2), userId: user }, minVersions });
       case 'web_review': {
+        if (method !== 'POST') throw new BffError(405, 'use POST');
         const body = await readJson(req);
         return screen(res, log, requestId, { bff: bffs.web, method: 'addReview', route: name, query: { id: productOf(2), userId: user, stars: body.stars, text: body.text, idempotencyKey: req.headers['idempotency-key'] } });
       }
@@ -190,17 +204,17 @@ export function createHandler({ bffs, registry, metrics, downstreams = {}, logge
     let name = 'other';
     let partial = [];
     try {
-      url = new URL(req.url, 'http://placeholder');
-      name = routeOf(url.pathname, req.method);
+      url = parseTarget(req.url);
+      name = routeOf(url.pathname);
+      if ((name === 'health' || name === 'metrics') && req.method !== 'GET') throw new BffError(405, 'use GET');
       if (name === 'health') sendJson(res, 200, { status: 'ok', ...health() });
       else if (name === 'metrics') {
-        if (req.method !== 'GET') throw new BffError(405, 'use GET');
         const body = registry.render();
         res.writeHead(200, { 'Content-Type': PROMETHEUS_CONTENT_TYPE, 'Content-Length': Buffer.byteLength(body) });
         res.end(body);
       } else if (name === 'svc') {
         const [, service, ...rest] = url.pathname.split('/').filter(Boolean);
-        const d = downstreams[service];
+        const d = Object.hasOwn(downstreams, service) ? downstreams[service] : null;
         if (!d) throw new BffError(404, 'unknown service');
         await d.handle(req, res, `/${rest.join('/')}${url.search}`);
       } else {
@@ -229,7 +243,8 @@ export function createHandler({ bffs, registry, metrics, downstreams = {}, logge
 /** @returns {http.Server} */
 export function createServer(options) {
   const server = http.createServer(createHandler(options));
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   return server;
 }
 

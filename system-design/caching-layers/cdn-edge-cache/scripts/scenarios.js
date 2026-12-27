@@ -221,7 +221,7 @@ function purgeWorld({ order = 'inner-first', lossRate = 0, seed = 9 } = {}) {
 }
 
 /** Warms /articles/7 everywhere, edits it at 1 s, purges, and reads it from every PoP every 100 ms for 4 s. */
-async function purgeRun(opts, { purge = true } = {}) {
+async function purgeRun(opts, { purge = true, soft = false } = {}) {
   const w = purgeWorld(opts);
   const url = '/articles/7';
   for (const p of w.cdn.pops) await w.timers.settle(() => w.cdn.request(p.id, get(url)));
@@ -229,7 +229,7 @@ async function purgeRun(opts, { purge = true } = {}) {
   const issuedAt = w.timers.now();
   w.origin.bump(url);
   let result = null;
-  if (purge) w.bus.purge(w.targets, { tag: 'article-7' }).then((r) => (result = r));
+  if (purge) w.bus.purge(w.targets, { tag: 'article-7', soft }).then((r) => (result = r));
   const reads = [];
   for (let t = 0; t <= 4000; t += 100) {
     for (const p of w.cdn.pops) {
@@ -257,10 +257,11 @@ export async function invalidationScenario() {
   const byTag = await w.timers.settle(() => w.bus.purge(w.targets, { tag: 'articles' }));
   const removed = { byUrl: { what: 'URL /articles/7 (both encodings, any query noise)', objects: byUrl.removed, ms: Math.round(byUrl.completedAt - byUrl.issuedAt) }, byTag: { what: 'tag "articles" (every article)', objects: byTag.removed, ms: Math.round(byTag.completedAt - byTag.issuedAt) } };
 
-  // b) Stale reads after an edit: TTL only, purge (inner tiers first), purge in parallel (bug), lossy control plane.
+  // b) Stale reads after an edit: TTL only, purge (inner tiers first), soft purge, purge in parallel (bug), lossy control plane.
   const runs = [
     { strategy: 'no purge (TTL 10 s + s-w-r 5 s)', ...(await purgeRun({}, { purge: false })) },
     { strategy: 'purge, shields first then edges', ...(await purgeRun({ order: 'inner-first' })) },
+    { strategy: 'soft purge, shields first then edges', ...(await purgeRun({ order: 'inner-first' }, { soft: true })) },
     { strategy: 'purge, all tiers in parallel', ...(await purgeRun({ order: 'parallel' })) },
     { strategy: 'purge, 30% of messages lost (retry 500 ms)', ...(await purgeRun({ order: 'inner-first', lossRate: 0.3 })) },
   ];
@@ -290,7 +291,7 @@ export async function invalidationScenario() {
     deploys.push({ mode, pages: pages.length, oldRelease: pages.filter((x) => x.html !== 'r9').length, broken: pages.filter((x) => x.html !== x.js).length, originRequests: d.origin.stats.requests });
   }
 
-  // d) Hard vs soft purge of a hot article cached everywhere.
+  // d) What hard and soft purges cost when the purged article did not change (a purge by a broad tag).
   const soft = [];
   for (const mode of ['hard', 'soft']) {
     const s = purgeWorld();

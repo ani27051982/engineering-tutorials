@@ -179,6 +179,7 @@ export class ConsumerGroup {
     this.members = new Map(); // id -> { id, assigned: [{topic, partition, key}], positions: Map, cursor }
     this.runners = new Map(); // id -> object with wake()
     this.committed = new Map();
+    this.began = new Map(); // tpKey -> where the group started to read, until its first commit
     this.owner = new Map(); // tpKey -> member id
     this.generation = 0;
     this.stats = { rebalances: 0, fenced: 0, offsetResets: 0, lostRecords: 0, commits: 0 };
@@ -248,20 +249,28 @@ export class ConsumerGroup {
   /**
    * The committed offset, or the oldest record for a new group. If
    * retention removed records the group never read, they are lost: count
-   * them and move on (Kafka's auto.offset.reset=earliest).
+   * them once and move on (Kafka's auto.offset.reset=earliest).
    */
   committedOffset(topic, p) {
     const key = tpKey(topic, p);
     const start = this.bus.startOffset(topic, p);
-    const c = this.committed.get(key);
-    if (c === undefined) return start;
+    const c = this.committed.get(key) ?? this.began.get(key);
+    if (c === undefined) {
+      this.began.set(key, start);
+      return start;
+    }
     if (c < start) {
-      this.stats.offsetResets++;
-      this.stats.lostRecords += start - c;
-      this.committed.set(key, start);
+      this.#lost(key, c, start);
       return start;
     }
     return c;
+  }
+
+  /** Counts the gap and commits its end, so that no rebalance counts it again. */
+  #lost(key, from, start) {
+    this.stats.offsetResets++;
+    this.stats.lostRecords += start - from;
+    this.committed.set(key, start);
   }
 
   /** Called by the bus on every append to a subscribed topic: wakes the owner. */
@@ -285,8 +294,7 @@ export class ConsumerGroup {
       let pos = m.positions.get(tp.key);
       const start = this.bus.startOffset(tp.topic, tp.partition);
       if (pos < start) {
-        this.stats.offsetResets++;
-        this.stats.lostRecords += start - pos;
+        this.#lost(tp.key, pos, start);
         pos = start;
       }
       const got = this.bus.read(tp.topic, tp.partition, pos, max - out.length);

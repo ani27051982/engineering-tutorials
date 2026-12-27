@@ -6,7 +6,9 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { STATELESS_TOKENS } from '../../src/app.js';
 import { Keyring, signToken, SKEW_SEC, tokenSize, unsignedToken, verifyToken } from '../../src/tokens.js';
+import { single } from '../helpers.js';
 
 const NOW = 1_765_000_000_000;
 const claims = (o = {}) => ({ sub: 'ann', jti: 'j1', iat: NOW / 1000, exp: NOW / 1000 + 900, ...o });
@@ -71,11 +73,14 @@ describe('Keyring rotation', () => {
 });
 
 describe('tokenSize', () => {
-  it('a token cookie is about ten times a session id cookie, and grows with what you put in it', () => {
+  it('a token cookie is seven times a session id cookie, and grows with what you put in it', () => {
     const ring = new Keyring({ seed: 't' });
     const plain = tokenSize(ring);
     assert.equal(plain.sessionIdCookie, 30);
-    assert.ok(plain.tokenCookie > 200 && plain.tokenCookie < 400);
+    assert.equal(plain.tokenCookie, 224);
+    // The same size as the cookie the shop really sends.
+    const { login } = single(STATELESS_TOKENS);
+    assert.equal(`session=${login('user-0000123456')}`.length, plain.tokenCookie);
     assert.ok(tokenSize(ring, { cartItems: 40 }).tokenCookie > 2000);
   });
 

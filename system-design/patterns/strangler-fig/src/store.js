@@ -80,20 +80,25 @@ export class ChangeLogStore {
 
   /**
    * Writes one record (a new version) and appends it to the log.
+   *
+   * A write that is not a copy keeps the record's source version: it builds
+   * on that copy, so a change event for the same or an older source version
+   * that is replayed later stays a duplicate or stale and cannot undo it.
    * @param {string} table @param {string} key @param {object} value
    * @param {{origin?: string, sourceVersion?: number}} [o]
    * @returns {{version: number, lsn: number}}
    */
-  put(table, key, value, { origin = 'app', sourceVersion = 0 } = {}) {
+  put(table, key, value, { origin = 'app', sourceVersion } = {}) {
     if (origin === 'app' && this.readOnlyTables.has(table)) {
       this.rejectedWrites++;
       throw new ReadOnlyError(this.name);
     }
     const t = this.#table(table);
-    const version = (t.get(key)?.version ?? 0) + 1;
+    const cur = t.get(key);
+    const version = (cur?.version ?? 0) + 1;
     const at = this.timers.now();
     const lsn = this.log.length + 1;
-    t.set(key, { value: structuredClone(value), version, sourceVersion, origin, updatedAt: at, lsn });
+    t.set(key, { value: structuredClone(value), version, sourceVersion: sourceVersion ?? cur?.sourceVersion ?? 0, origin, updatedAt: at, lsn });
     this.log.push({ lsn, table, key, value: structuredClone(value), version, origin, at });
     this.writes++;
     return { version, lsn };

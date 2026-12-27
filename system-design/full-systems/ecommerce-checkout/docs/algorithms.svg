@@ -130,8 +130,8 @@
 <text x="510" y="929" font-size="14" fill="#1f2937" xml:space="preserve">sku-lamp x3: $224.43, 2 d</text>
 <text x="400" y="966" font-size="14" fill="#4b5563" xml:space="preserve">ship, then capture $241.53 with key cap:o-1:w-east</text>
 <text x="400" y="990" font-size="14" fill="#4b5563" xml:space="preserve">ship, then capture $224.43 with key cap:o-1:w-central</text>
-<text x="400" y="1024" font-size="14" fill="#4b5563" xml:space="preserve">Captured $465.96 of $465.96: the card is charged only for what has shipped, and a shipment</text>
-<text x="400" y="1044" font-size="14" fill="#4b5563" xml:space="preserve">that is cancelled is released from the authorization instead.</text>
+<text x="400" y="1024" font-size="14" fill="#4b5563" xml:space="preserve">Captured $465.96 of $465.96: the card is charged shipment by shipment, only for what has</text>
+<text x="400" y="1044" font-size="14" fill="#4b5563" xml:space="preserve">shipped.</text>
 <rect x="1120" y="790" width="660" height="300" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="1138" y="818" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">4. Cart merge on login (cart.json)</text>
 <text x="1140" y="848" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sku-socks: guest 3 + signed in 9 -&gt; 10</text>

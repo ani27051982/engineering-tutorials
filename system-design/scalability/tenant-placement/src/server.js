@@ -62,6 +62,7 @@ export class AppServer {
       }
       if (outcome === 'server_full') {
         this.refusals.server_busy++;
+        this.meter.refused(unit, this.timers.now());
         reject(new Refused(503, 'server_busy', 'this server is overloaded', { retryAfter: 1 }));
       }
     });
@@ -78,12 +79,17 @@ export class AppServer {
     const { life, queue } = this;
     const job = await this.#worker(call.tenant, call.unit, cpuMs);
     try {
+      // It has waited too long. Nobody waits for the answer any more, so the worker is free for somebody who does.
+      if (this.timers.now() >= call.deadline) {
+        this.meter.refused(call.unit, this.timers.now());
+        throw new Refused(504, 'too_late', 'the time was up before the work began');
+      }
       await this.timers.sleep(cpuMs);
       if (life !== this.life) throw new Broken(this.id, 'the server died');
       const now = this.timers.now();
-      // Nobody waits for this answer any more, and the client may already be sending it again.
-      if (now > call.deadline) throw new Refused(504, 'too_late', 'the time was up before the work began');
       this.meter.request(call.unit, { cpuMs, branch: op.branch }, now);
+      // Too late to commit: the client may already be sending it again.
+      if (now > call.deadline) throw new Refused(504, 'too_late', 'the time was up before the work was done');
       return this.db.transaction(call, (session) => execute(session, op, { tenant: call.tenant, now, key: call.idempotencyKey }));
     } finally {
       queue.done(job); // the queue of its own life: after a crash there is a new one
@@ -96,10 +102,9 @@ export class AppServer {
     return STEPS[command.name](this.db, command.args);
   }
 
-  /** The three levels of a unit, for the meter. */
+  /** The levels of a unit that this server can measure, for the meter. A real one also knows memory and connections. */
   levels(unit) {
-    const disk = this.db.invoices.get(unit).size * ROW_GB;
-    return { disk, memory: disk * 0.1, connections: 1 };
+    return { disk: this.db.invoices.get(unit).size * ROW_GB };
   }
 
   /** The process dies: everything in memory is gone, waiting clients get no answer, the database stays. */

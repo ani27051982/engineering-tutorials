@@ -1,14 +1,15 @@
 /**
- * The HTTP API on node:http, no framework. Every route but registration
+ * The HTTP API on node:http, no framework. Every /v1 route but registration
  * needs `Authorization: Bearer <device token>`.
  *
- *   POST /v1/devices                   register a device {deviceList, deviceId, signedPreKey, oneTimePreKeys}
+ *   POST /v1/devices                   register a device {deviceList, deviceId, signedPreKey, oneTimePreKeys, proof}
+ *                                      (a new account key for an existing user: with one of their device tokens)
  *   PUT  /v1/devices/list              primary posts a new signed device list (unlink)
  *   GET  /v1/users/{userId}/devices    the signed device list
  *   GET  /v1/keys/{userId}?devices=    pre-key bundles (pops one one-time pre-key per device)
  *   POST /v1/keys/prekeys              top up one-time pre-keys
  *   POST /v1/messages                  {conversationId, clientMsgId, shared?, devices: [{deviceId, body?}], ttlSec?}
- *                                      200 {seq, prev, serverTs, deduped}; 409 {missing, extra}
+ *                                      200 {seq, prev, serverTs, deduped}; 409 {missing, extra, members?}
  *   POST /v1/messages/direct           {toDevice, body} to one of your own devices (history sync)
  *   GET  /v1/inbox?max=&wait=          long poll: entries oldest first, or wait up to `wait` ms
  *   POST /v1/inbox/ack                 {ids} deletes them (and makes "delivered" receipts)
@@ -28,7 +29,9 @@
  * connection registry), and it stays registered while the device keeps
  * polling (idle timeout 60 s). A message for the device wakes its parked
  * poll at once. A gateway crash ends every parked poll with 503; the
- * client polls again and lands on another gateway with a new epoch.
+ * client polls again and lands on another gateway with a new epoch. One poll
+ * per device waits at a time: a newer one (the phone changed networks, the
+ * old request hangs somewhere) ends the older one with an empty answer.
  *
  * Logging: one line per request with its request id, route, status and
  * duration, and a few ids and counts. Never a body: see log.js.
@@ -42,6 +45,8 @@ import { idFrom, silentLogger } from './log.js';
 import { PROMETHEUS_CONTENT_TYPE } from './metrics.js';
 import { GROUP_ID } from './service.js';
 
+/** Printed in the guide, so everybody knows it: fine for playing a crash on this machine, never proof of who someone is. */
+export const PUBLIC_ADMIN_TOKEN = 'dev-admin-token';
 const BLOB_ID = /^m-[0-9a-f]{24}$/;
 const MAX_JSON = 2 * 1024 * 1024;
 const MAX_WAIT_MS = 30_000;
@@ -83,9 +88,11 @@ async function readBody(req, limit) {
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > limit) throw fail(413, 'body too large');
-    chunks.push(c);
+    if (size <= limit) chunks.push(c);
+    // Read on without keeping it, so the client gets to see the answer, but not without end.
+    else if (size > 4 * limit) break;
   }
+  if (size > limit) throw fail(413, 'body too large');
   return Buffer.concat(chunks);
 }
 
@@ -144,16 +151,17 @@ class PollSessions {
     s.waiter?.('closed');
   }
 
-  /** Waits up to `ms` for a notify; resolves 'data', 'timeout' or 'closed'. */
+  /** Waits up to `ms` for a notify; resolves 'data', 'timeout', 'replaced', 'aborted' or 'closed'. */
   wait(s, ms, req) {
     if (s.pending) {
       s.pending = false;
       return Promise.resolve('data');
     }
+    s.waiter?.('replaced');
     this.clock.cancel(s.idle);
     return new Promise((resolve) => {
       const done = (why) => {
-        if (!s.waiter) return;
+        if (s.waiter !== done) return; // this poll has been answered; the waiter there now is a newer one
         s.waiter = null;
         this.clock.cancel(timer);
         req.off('close', onAbort);
@@ -191,7 +199,7 @@ class PollSessions {
  * @param {string} [o.adminToken]
  * @returns {{handler: Function, sessions: PollSessions}}
  */
-export function createHandler({ server, registry, metrics, logger = silentLogger, adminToken = 'dev-admin-token' }) {
+export function createHandler({ server, registry, metrics, logger = silentLogger, adminToken = PUBLIC_ADMIN_TOKEN }) {
   const sessions = new PollSessions(server, server.clock);
   const auth = (req) => {
     const h = req.headers.authorization;
@@ -199,10 +207,24 @@ export function createHandler({ server, registry, metrics, logger = silentLogger
     return server.directory.authenticate(token);
   };
 
+  const isAdmin = (req) => adminToken !== '' && req.headers['x-admin-token'] === adminToken;
+  /**
+   * Stands in for the phone number check of a real service: the caller holds a token of one of this
+   * user's devices, or an admin token that the operator chose.
+   */
+  const ownerVerified = (req, userId) => {
+    if (isAdmin(req) && adminToken !== PUBLIC_ADMIN_TOKEN) return true;
+    try {
+      return auth(req).userId === userId;
+    } catch {
+      return false;
+    }
+  };
+
   const routes = {
     async devices_register(req, res, _url, ctx) {
       const body = await readJson(req);
-      const r = server.directory.register(body);
+      const r = server.directory.register(body, { ownerVerified: ownerVerified(req, body.deviceList?.userId) });
       ctx.fields = { userId: body.deviceList.userId, deviceId: r.deviceId, count: r.retired.length };
       return json(res, 201, r);
     },
@@ -262,7 +284,7 @@ export function createHandler({ server, registry, metrics, logger = silentLogger
         entries = server.fetch(d.deviceId, max);
       } else sessions.touch(s);
       ctx.fields = { deviceId: d.deviceId, count: entries.length, gateway: s.gatewayId };
-      return json(res, 200, { entries, gateway: s.gatewayId });
+      return json(res, 200, { entries, gateway: s.gatewayId, preKeys: server.directory.preKeyCount(d.deviceId) });
     },
     async inbox_ack(req, res, _url, ctx) {
       const d = auth(req);
@@ -350,7 +372,7 @@ export function createHandler({ server, registry, metrics, logger = silentLogger
       return 200;
     },
     async admin(req, res, url, ctx) {
-      if (req.headers['x-admin-token'] !== adminToken) throw fail(401, 'X-Admin-Token required');
+      if (!isAdmin(req)) throw fail(401, 'X-Admin-Token required');
       const m = /^\/admin\/gateways\/(gw-[0-9]{1,3})\/(crash|restart)$/.exec(url.pathname);
       if (!m || !server.gateways.gateways.has(m[1])) throw fail(404, 'unknown admin endpoint or gateway');
       if (m[2] === 'crash') {
@@ -366,13 +388,19 @@ export function createHandler({ server, registry, metrics, logger = silentLogger
 
   const handler = async (req, res) => {
     const started = performance.now();
-    const url = new URL(req.url, 'http://local');
-    const route = routeOf(req.method, url.pathname);
+    let route = 'other';
     const requestId = idFrom(req.headers['x-request-id']);
     res.setHeader('x-request-id', requestId);
     const ctx = { fields: {}, longPoll: false };
     let status = 500;
     try {
+      let url;
+      try {
+        url = new URL(req.url, 'http://local');
+      } catch {
+        throw fail(400, 'malformed request target'); // like `GET //`
+      }
+      route = routeOf(req.method, url.pathname);
       const fn = routes[route];
       if (!fn) status = json(res, 404, { error: 'not found' });
       else if (req.method !== METHODS[route]) status = json(res, 405, { error: 'method not allowed' });
@@ -380,7 +408,8 @@ export function createHandler({ server, registry, metrics, logger = silentLogger
     } catch (err) {
       status = err.status ?? 500;
       const body = { error: status === 500 ? 'internal error' : err.message };
-      if (err.missing) Object.assign(body, { missing: err.missing, extra: err.extra });
+      if (err.missing) Object.assign(body, { missing: err.missing, extra: err.extra, members: err.members });
+      if (status === 413) res.setHeader('connection', 'close'); // the rest of the body may still be on its way
       if (!res.headersSent) json(res, status, body);
       else res.destroy();
       if (status === 500) logger.error('request failed', { requestId, route, error: String(err.message).slice(0, 120) });

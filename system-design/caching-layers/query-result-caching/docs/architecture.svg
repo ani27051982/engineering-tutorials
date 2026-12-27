@@ -139,7 +139,7 @@
 <text x="441.3" y="1071.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">row tags</text>
 <text x="390" y="1107" font-size="16" fill="#1f2937" xml:space="preserve">hit ratio 89%</text>
 <text x="390" y="1133" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">wrong answers 4,005</text>
-<text x="390" y="1159" font-size="16" fill="#1f2937" xml:space="preserve">database queries 3,114</text>
+<text x="390" y="1159" font-size="16" fill="#1f2937" xml:space="preserve">database queries 3,108</text>
 <rect x="735" y="1050" width="158.9" height="32" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="814.4" y="1071.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">group versions</text>
 <text x="735" y="1107" font-size="16" fill="#1f2937" xml:space="preserve">hit ratio 62.8%</text>

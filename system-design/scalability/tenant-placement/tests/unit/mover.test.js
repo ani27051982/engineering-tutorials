@@ -79,12 +79,32 @@ describe('a move', () => {
 
   it('a copy that is not the same is not used', async () => {
     const s = await scene();
-    s.hook.after = (step) => {
-      if (step === 'journal: switching') s.platform.servers.get('s3').db.invoices.get('acme').delete('rome-3');
-    };
+    const { db } = s.platform.servers.get('s3');
+    const imported = db.import.bind(db);
+    db.import = (a) => imported({ ...a, changes: a.changes.filter((c) => c.row?.id !== 'rome-3') }); // one row gets lost on the way
     assert.equal((await s.go(() => s.platform.carryOut(s.proposal()))).outcome, 'called_off');
     assert.match(s.store.moves.get(1).why, /not the same/);
     assert.equal(s.states(), 'open absent absent');
+  });
+
+  it('a copy that takes longer than the lease stays with its mover, and a store that is away for a moment does not end it', async () => {
+    const s = await scene({ rows: 25, mover: undefined });
+    let pages = 0;
+    Object.assign(s.mover, { pageSize: 5, after: async (step) => {
+      if (step === 'page') {
+        s.store.down = ++pages === 3;
+        await s.timers.sleep(900); // the lease is one second, and 25 rows with 25 keys are ten pages
+      }
+    } });
+    const outcomes = await s.go(async () => {
+      const move = s.platform.carryOut(s.proposal());
+      await s.timers.sleep(4000);
+      const [sweep] = await s.platform.sweep();
+      return [sweep, (await move).outcome];
+    });
+    assert.match(outcomes[0], /another mover works/);
+    assert.deepEqual([outcomes[1], pages, s.store.moves.get(1).term], ['done', 10, 1]);
+    assert.deepEqual(s.judge.verdict(s.platform), CLEAN);
   });
 
   it('a split gives every part its branches, with their keys', async () => {

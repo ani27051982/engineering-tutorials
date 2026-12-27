@@ -276,6 +276,18 @@ export function settle(clock, start) {
 }
 
 /**
+ * Repeats an idempotent operation every `waitMs` until it succeeds. For
+ * work that must not be dropped when a partition answers BUSY: giving
+ * stock back, writing the saga log after a step that already happened.
+ * @param {{after(ms: number, fn: Function): any}} clock
+ * @param {(cb: Function) => void} op
+ * @param {(err: null, result: any) => void} cb
+ */
+export function untilDone(clock, op, cb, waitMs = 200) {
+  op((err, r) => (err ? clock.after(waitMs, () => untilDone(clock, op, cb, waitMs)) : cb(null, r)));
+}
+
+/**
  * Runs `fns` (each `(cb) => void`) in parallel; `cb(firstErr, results)`
  * once all answered.
  */

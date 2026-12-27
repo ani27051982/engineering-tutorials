@@ -7,7 +7,12 @@
  * a modelled workload, and models only what this process cannot have: the
  * time each database node takes. Every node is a FIFO queue with an
  * exponential service time; a read that would wait longer than the
- * timeout is rejected at once (load shedding) and becomes a 503.
+ * timeout is rejected at once (load shedding) and becomes a 503. The queue
+ * and the shedding belong to this model: the running server only maps a
+ * StoreUnavailableError to 503.
+ *
+ * There is one app server: one cache and one set of token buckets see all
+ * the traffic. With N servers the per-IP limit counts each part on its own.
  *
  * Workload: Zipf-distributed redirects over existing links (a few links
  * get most clicks), plus a scan attack: bots from a fixed set of IPs ask
@@ -208,7 +213,9 @@ export async function simulate(config, workload = WORKLOAD) {
       else throw err;
     }
     counts[status] = (counts[status] ?? 0) + 1;
-    if (!isScan) latency.observe({}, w.appMs + ctx.dbMs);
+    // Redirects only: a rejected request is back within a millisecond or two
+    // and would make an overloaded configuration look faster.
+    if (!isScan && status === 302) latency.observe({}, w.appMs + ctx.dbMs);
   }
 
   const s = store.stats();

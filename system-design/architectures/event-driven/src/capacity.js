@@ -23,7 +23,7 @@ export const ASSUMPTIONS = Object.freeze({
   brokerWriteMBps: 50, // comfortable sustained writes per broker (replicas included)
   partitionsPerBroker: 4000, // replicas included
   topics: 4,
-  logLinesPerEvent: 4.5, // one publish line and about 3.5 handled lines
+  logLinesPerEvent: 4, // one publish line and 3 handled lines (18 for the 6 events of an order; a group that skips an event logs nothing)
   logLineBytes: 300,
   replayEventsPerSecPerConsumer: 16_666, // measured in the replay simulation (0.05 ms per event, 5 ms per batch of 500)
   viewRowBytes: 1024,
@@ -57,6 +57,7 @@ export function planAt(multiplier, a = ASSUMPTIONS) {
     eventsPerDay, rawGBPerDay: r1(rawGBPerDay), replicatedGBPerDay: r1(rawGBPerDay * a.replication),
     hotStorageGB: Math.round(rawGBPerDay * a.replication * a.hotRetentionDays), archiveTBPerYear: r2((rawGBPerDay * 365) / a.archiveCompression / 1000),
     paymentConsumers, partitionsPerTopic, brokers,
+    // One consumer per partition number, each reading that partition of every topic.
     replayOneDaySec: Math.round(eventsPerDay / (partitionsPerTopic * a.replayEventsPerSecPerConsumer)),
     logsGBPerDay: r1((eventsPerDay * a.logLinesPerEvent * a.logLineBytes) / 1e9),
     viewHotGB: Math.round((ordersPerDay * a.viewRowBytes * a.viewHotDays) / 1e9),

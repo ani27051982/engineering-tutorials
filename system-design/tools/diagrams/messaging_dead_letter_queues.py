@@ -82,13 +82,13 @@ def architecture() -> Canvas:
 
     # the processor: the gate, the hold table and the classifier
     zone(c, 690, 140, 1405, 640, "Processor (pipeline.js)", "purple", size=18)
-    ht = box(c, 712, 184, 985, 344, "Hold table, parking lot", ["in the broker: a key is held", "while its head retries or is",
-                                                                 "dead-lettered; its later", "events wait, in order"],
+    ht = box(c, 712, 184, 985, 344, "Hold table, parking lot", ["outside the consumers: a key", "is held while its head retries",
+                                                                 "or is dead-lettered; its later", "events wait, in order"],
              "amber", title_size=18, line_size=16)
     gt = box(c, 712, 384, 985, 620, "Gate before each record", ["admin pause", "storm breaker: bugs and",
                                                                   "transient dead letters only,", "a burst of poison never",
                                                                   "stops good data", "downstream breaker:",
-                                                                  "half the calls fail"],
+                                                                  "over half the calls fail"],
              "red", title_size=18, line_size=16)
     pc = box(c, 1125, 184, 1385, 620, "Validate, call, classify", ["", "SchemaError:", "poison", "", "503, timeout:",
                                                                     "transient", "", "OUT_OF_STOCK:", "semantic", "",
@@ -110,7 +110,7 @@ def architecture() -> Canvas:
     # right: what the processor calls, writes and exposes
     ds = box(c, 1510, 184, 1770, 314, "Fulfilment service", ["a fake: 503, slow, no stock;", "idempotent by", "idempotency key"],
              "green", title_size=18, line_size=16)
-    rj = box(c, 1510, 346, 1770, 470, "orders.rejected", ["business outcome:", "no retry, the order", "service is told"],
+    rj = box(c, 1510, 346, 1770, 470, "orders.rejected", ["business outcome, no retry:", "for the order service", "to read"],
              "teal", title_size=18, line_size=16)
     mt = box(c, 1510, 502, 1770, 620, "/metrics, JSON logs", ["DLQ depth, oldest age,", "redrive rate"], "gray",
              title_size=18, line_size=16)
@@ -132,9 +132,9 @@ def architecture() -> Canvas:
     for a, b in zip(tiers, tiers[1:]):
         c.arrow([(a.x1, 838), (b.x0, 838)], dash=True)
         c.text_c((a.x1 + b.x0) / 2, 820, "fails", 17, color=QUIET)
-    c.text(450, 896, "A failed record moves out at once, so the partition is never blocked; later events of its key", 16,
+    c.text(450, 896, "A failed record moves out after one attempt, so no partition waits for a retry delay. Later events", 16,
            color=QUIET)
-    c.text(450, 920, "park behind it, so per-key order holds. The same processor reads each tier.", 16, color=QUIET)
+    c.text(450, 920, "of its key park behind it, so per-key order holds. The same processor reads each tier.", 16, color=QUIET)
     c.arrow([(1200, pc.y1), (1200, 740)], dash=True)
     c.text(1188, 680, "transient: next tier", 17, color=QUIET, anchor="r")
     c.arrow([(930, 740), (930, gt.y1)])

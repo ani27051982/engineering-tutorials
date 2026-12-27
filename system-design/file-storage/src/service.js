@@ -155,6 +155,7 @@ export function createHandler(files, { chunking = DEFAULT_CHUNKING, drive = null
   };
 
   async function handle(req, res, setRoute) {
+    if (!URL.canParse(req.url, 'http://placeholder')) throw new StorageError(400, 'bad request target');
     const url = new URL(req.url, 'http://placeholder');
     const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
     const method = req.method;

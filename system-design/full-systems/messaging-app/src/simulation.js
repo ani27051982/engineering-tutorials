@@ -42,7 +42,7 @@
 
 import { reconnectDelay } from './backoff.js';
 import { mulberry32, seededBytes, SimClock } from './clock.js';
-import { b64 } from './crypto.js';
+import { b64, ed25519, sign } from './crypto.js';
 import { DeliveryBuffer } from './delivery.js';
 import { Account } from './identity.js';
 import { percentile } from './metrics.js';
@@ -103,6 +103,13 @@ function normal(rand) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
 }
 
+/** A device's public keys and its signed pre-key: the server refuses anything that does not verify. */
+function deviceKeys(bytes) {
+  const signing = ed25519(bytes(32));
+  const pub = bytes(32);
+  return { ik: b64(bytes(32)), sk: b64(signing.pub), signedPreKey: { id: 1, pub: b64(pub), sig: b64(sign(signing.priv, pub)) } };
+}
+
 const lists = new Map();
 
 /** Signed device lists for the population (made once, reused by every configuration). */
@@ -124,9 +131,9 @@ function population(w) {
       }
       x -= p;
     }
-    const devices = Array.from({ length: count }, () => ({ deviceId: `${userId}.${(n++).toString(16).padStart(8, '0')}`, ik: b64(bytes(32)), sk: b64(bytes(32)) }));
+    const devices = Array.from({ length: count }, () => ({ deviceId: `${userId}.${(n++).toString(16).padStart(8, '0')}`, ...deviceKeys(bytes) }));
     const list = new Account(userId, bytes).signList(devices);
-    users.push({ userId, list, devices: devices.map((d) => d.deviceId) });
+    users.push({ userId, list, devices });
   }
   lists.set(key, users);
   return users;
@@ -179,12 +186,12 @@ export function runSim(config, workload = WORKLOAD) {
   const devices = new Map();
   const byUser = new Map();
   for (const u of population(w)) {
-    for (const id of u.devices) {
-      server.directory.register({ deviceList: u.list, deviceId: id, signedPreKey: { id: 1, pub: 'AA==', sig: 'AA==' } });
+    for (const { deviceId: id, signedPreKey } of u.devices) {
+      server.directory.register({ deviceList: u.list, deviceId: id, signedPreKey });
       const d = { id, user: u.userId, conn: null, connecting: false, attempt: 0, fetchPending: false, inflight: new Set(), buffers: new Map(), connectedAt: Infinity, droppedAt: null, lastDropAt: null, wakeAt: null, onlineIdx: -1, asleep: false };
       devices.set(id, d);
     }
-    byUser.set(u.userId, u.devices.map((id) => devices.get(id)));
+    byUser.set(u.userId, u.devices.map((x) => devices.get(x.deviceId)));
   }
   const groups = makeGroups(w, rand);
   const groupConvs = groups.map((g) => server.createGroup(byUser.get(g.members[0])[0].id, g).conversationId);

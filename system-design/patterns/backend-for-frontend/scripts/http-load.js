@@ -10,7 +10,7 @@
  * the BFFs equal requests seen by the services), and the keep-alive pools
  * reused their sockets.
  *
- * Deadlines are multiplied by 5 here (timeoutScale) so a busy CI machine
+ * Deadlines are multiplied by 30 here (timeoutScale) so a busy CI machine
  * does not turn into 504s: this run is about correctness, not speed.
  * @module http-load
  *
@@ -39,7 +39,7 @@ export function metricSum(text, name, filter = {}) {
  * @returns {Promise<object>} the report; `problems` lists every correctness failure
  */
 export async function httpLoad({ clients = 16, requests = 3000, seed = 11 } = {}) {
-  const stack = await startStack({ port: 0, timeoutScale: 5 });
+  const stack = await startStack({ port: 0, timeoutScale: 30 });
   const problems = [];
   try {
     const rand = mulberry32(seed);

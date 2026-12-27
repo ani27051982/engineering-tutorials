@@ -125,7 +125,7 @@ def architecture() -> Canvas:
     c.text(40, 582, "never from a header, a path or a body. A server that", 16, color=QUIET)
     c.text(40, 604, "does not host the customer does nothing and says so.", 16, color=QUIET)
 
-    _panel(c, 90, 800, 1780, 1206, "Placing: no request waits for anything in here", "purple")
+    _panel(c, 90, 800, 1780, 1206, "Placing: no request waits, if the map is right", "purple")
     me = box(c, 1410, 872, 1715, 982, "Usage meter", ["CPU, memory, disk, connections;", "also what a limit has refused"], "amber", title_size=19, line_size=16)
     sz = box(c, 1100, 872, 1345, 982, "Sizer", ["high percentile, not", "average, plus headroom"], "amber", title_size=19, line_size=16)
     pl = box(c, 760, 872, 1035, 982, "Planner", ["who has to move, and where:", "act at 85%, fill to 70%"], "green", title_size=19, line_size=16)
@@ -443,9 +443,9 @@ def _capacity_panel(c: Canvas) -> None:
     _table(c, 40, y, [300, 180, 190, 210], ["", "1x", "10x", "100x"], rows, h=30)
     x = 1000
     chip(c, x, y + 6, "10x", "purple", size=17, h=32, bold=True)
-    yy = _para(c, x + 84, y + 8, "Nothing new: more servers, more gateways. Move several customers at once, in different zones. With a schema each, one new column means changing 200,000 tables.", 670, 16)
+    yy = _para(c, x + 84, y + 8, f"Nothing new: more servers, more gateways. One move at a time is still enough: {_num(d['plans'][1]['copyHoursPerDay'])} hours of copying a day. With a schema each, one new column means changing 200,000 tables.", 670, 16)
     chip(c, x, yy + 14, "100x", "purple", size=17, h=32, bold=True)
-    _para(c, x + 84, yy + 16, f"The map is {_num(d['plans'][2]['mapMb'])} MB in every router, and one planner looks at 100,000 customers. Cut the whole system into cells of the size 1x or 10x, each with its own "
+    _para(c, x + 84, yy + 16, f"One mover would copy for {_num(d['plans'][2]['copyHoursPerDay'])} hours a day: several moves at once, in different zones. The map is {_num(d['plans'][2]['mapMb'])} MB in every router. Cut the whole system into cells of the size 1x or 10x, each with its own "
                               f"map, planner and mover.", 670, 16)
 
 

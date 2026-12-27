@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { REPLAY_LIMIT } from '../../src/chat.js';
 import { ManualClock } from '../../src/clock.js';
 import { ConversationStore } from '../../src/conversations.js';
 import { ConnectionHub } from '../../src/hub.js';
@@ -158,5 +159,77 @@ describe('bug regressions', () => {
     app.removeMember('ana', g.id, 'bob');
     app.send('ana', g.id, { body: 'after', clientMsgId: '2' });
     assert.deepEqual(app.sync('bob', 'phone').entries.map((e) => e.body), ['before']);
+  });
+
+  it('live_event_after_a_capped_replay_does_not_hide_the_gap_on_the_next_reconnect', () => {
+    // 510 messages wait, 500 are replayed. If the live message 511 carried
+    // its id, a reconnect with Last-Event-ID 511 would never mention 501-510.
+    const { app } = makeChat();
+    const { id } = app.openDirect('ana', 'bob');
+    for (let i = 1; i <= REPLAY_LIMIT + 10; i++) app.send('ana', id, { body: 'x', clientMsgId: `m${i}` });
+    const first = recorder();
+    assert.equal(app.connect('bob', 'phone', first).resync, true);
+    app.send('ana', id, { body: 'live', clientMsgId: 'live' });
+    assert.equal(first.events.at(-1).data.body, 'live', 'it is pushed');
+    assert.equal(app.receiptStatus('ana', id, 505).status, 'sent', 'the gap is not delivered yet');
+
+    const lastEventId = first.events.filter((e) => e.id !== undefined).at(-1).id;
+    app.disconnect('bob', 'phone', first);
+    assert.equal(app.hub.isConnected('bob'), false);
+    const second = recorder();
+    assert.deepEqual(app.connect('bob', 'phone', second, { lastEventId }), { replayed: 11, resync: false });
+    assert.equal(app.receiptStatus('ana', id, 505).status, 'delivered');
+  });
+
+  it('live_events_carry_an_id_again_once_the_gap_is_synced_and_acked', () => {
+    const { app } = makeChat();
+    const { id } = app.openDirect('ana', 'bob');
+    for (let i = 1; i <= REPLAY_LIMIT + 10; i++) app.send('ana', id, { body: 'x', clientMsgId: `m${i}` });
+    const phone = recorder();
+    app.connect('bob', 'phone', phone);
+    app.ack('bob', 'phone', REPLAY_LIMIT);
+    app.ack('bob', 'phone', app.sync('bob', 'phone').nextCursor);
+    app.send('ana', id, { body: 'live', clientMsgId: 'live' });
+    assert.equal(phone.events.at(-1).id, REPLAY_LIMIT + 11);
+    assert.equal(app.receiptStatus('ana', id, REPLAY_LIMIT + 11).status, 'delivered');
+  });
+
+  it('adding_a_member_does_not_turn_read_messages_back_to_sent', () => {
+    // Taking today's members as the recipients of an old message waits for
+    // somebody who never got it.
+    const { app } = makeChat();
+    const g = app.createGroup('ana', { name: 'T', members: ['bob'] });
+    app.send('ana', g.id, { body: 'before', clientMsgId: '1' });
+    app.markRead('bob', g.id, 1);
+    app.addMember('ana', g.id, 'dan');
+    app.addMember('ana', g.id, 'bob'); // already in: must not count as a new join
+    assert.deepEqual(app.receiptStatus('ana', g.id, 1), { seq: 1, status: 'read', recipients: [{ user: 'bob', status: 'read' }] });
+    app.send('ana', g.id, { body: 'after', clientMsgId: '2' });
+    assert.deepEqual(app.receiptStatus('ana', g.id, 2).recipients.map((r) => r.user), ['bob', 'dan']);
+  });
+
+  it('leaving_a_group_and_coming_back_keeps_the_receipts_of_the_messages_from_before', () => {
+    const { app } = makeChat();
+    const g = app.createGroup('ana', { name: 'T', members: ['bob'] });
+    app.send('ana', g.id, { body: 'before', clientMsgId: '1' });
+    app.markRead('bob', g.id, 1);
+    app.removeMember('ana', g.id, 'bob');
+    app.send('ana', g.id, { body: 'while bob was out', clientMsgId: '2' });
+    app.addMember('ana', g.id, 'bob');
+    app.send('ana', g.id, { body: 'after', clientMsgId: '3' });
+    const recipients = (seq) => app.receiptStatus('ana', g.id, seq).recipients;
+    assert.deepEqual(recipients(1), [{ user: 'bob', status: 'read' }]);
+    assert.deepEqual(recipients(2), [], 'this one was never sent to bob');
+    assert.deepEqual(recipients(3), [{ user: 'bob', status: 'sent' }]);
+  });
+
+  it('sse_chunk_ending_inside_a_character_does_not_damage_the_text', () => {
+    // Decoding every network chunk on its own turns the halves of a
+    // multi-byte character into replacement characters.
+    const bytes = Buffer.from(formatSse({ id: 1, event: 'message', data: { body: 'caf\u00e9 \u{1f44b}' } }));
+    const parser = new SseParser();
+    const events = [];
+    for (const b of bytes) events.push(...parser.push(Buffer.from([b])));
+    assert.equal(events[0].data.body, 'caf\u00e9 \u{1f44b}');
   });
 });

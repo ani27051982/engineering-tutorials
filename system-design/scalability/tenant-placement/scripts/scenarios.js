@@ -1,5 +1,5 @@
 /**
- * The worked examples. Each returns plain data; `report.js` prints it, the golden files keep it, and the README and
+ * The worked examples. Each returns plain data; `run-scenarios.js` prints it, the golden files keep it, and the README and
  * the images read it from there. Examples 1, 6 and 8 run the real service on a virtual clock. The others run the real
  * planner, packing and queue on invented customers.
  * @module scenarios

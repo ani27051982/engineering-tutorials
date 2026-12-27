@@ -36,7 +36,7 @@ export function facadeMetrics(registry) {
     ruleVersion: registry.gauge('facade_rule_version', 'Version of the routing rules in use.'),
     routePercent: registry.gauge('facade_route_percent', 'Canary percentage of users routed to the new backend, by route.'),
     routeMode: registry.gauge('facade_route_mode', '1 for the current mode of each route.'),
-    rollbacks: registry.counter('facade_rollbacks_total', 'Rollbacks by scope and reason (manual, burn_rate, shadow_mismatch).'),
+    rollbacks: registry.counter('facade_rollbacks_total', 'Rollbacks by scope and reason (manual, burn_rate).'),
   };
 }
 

@@ -59,7 +59,7 @@ def architecture() -> Canvas:
     ctl = box(c, 20, 520, 270, 730, "Rollout controller", ["rollout.js: 1, 10, 50,", "100% of users; watches",
                                                            "the errors of new;", "burn-rate rollback",
                                                            f"{burn['totals']['bugToRollbackSec']} s after a bad",
-                                                           "deploy"], "blue", title_size=20, line_size=17)
+                                                           "deploy (simulation)"], "blue", title_size=20, line_size=17)
     met = box(c, 20, 770, 270, 945, "Metrics and logs", ["GET /metrics, JSON logs", "added latency",
                                                          f"p50 {burn['facadeAddedMs']['p50']:g} ms,",
                                                          f"p99 {burn['facadeAddedMs']['p99']:g} ms", "(simulation)"],
@@ -70,8 +70,8 @@ def architecture() -> Canvas:
                 ["GET /orders/:id, POST /orders, POST /orders/:id/cancel,", "GET /customers/:id, PUT /customers/:id"],
                 "blue", title_size=19, line_size=16)
     dec = box(c, 355, 320, 875, 475, "2. Decide, on one immutable rule version",
-              ["kill switch, then mode (legacy, shadow, canary, new),", "then tenant pin, then user bucket:",
-               "hash(user, salt) mod 10,000: same user, same backend", "at every stage; a rollback is a new version (v1, v2 ...)"],
+              ["kill switch, then mode (legacy, shadow, canary, new),", "then tenant pin, then bucket hash(user, salt) mod 10,000:",
+               "same user, same bucket, so once on new it stays on new", "as stages grow; a rollback is a new version (v1, v2 ...)"],
               "blue", title_size=19, line_size=16)
     rw = box(c, 355, 520, 875, 615, "3. Read-your-writes",
              ["a read for new whose X-Min-Lsn is newer than what", "CDC applied goes to legacy (reason rw_token)"],
@@ -81,7 +81,7 @@ def architecture() -> Canvas:
              "blue", title_size=19, line_size=16)
     sh = box(c, 355, 800, 875, 940, "5. Shadow (after the answer, bounded)",
              ["mirror to new, compare with the diff engine,", "writes as dry-run (X-Shadow), lag counted apart;",
-              "the mismatch rate per route feeds the rollout gate"], "purple", title_size=19, line_size=16)
+              "mismatches and errors are the gate for a new version"], "purple", title_size=19, line_size=16)
 
     zone(c, 990, 130, 1780, 315, "Legacy monolith (shrinks route by route)", "amber")
     leg = box(c, 1010, 175, 1235, 295, "Monolith app", ["orders, customers", "charges cards,", "sends mail"],
@@ -364,7 +364,7 @@ def _partition_panel(c: Canvas) -> None:
              f"{p['maxLagMs']:,} ms, busiest {p['busiestPartitionPct']:g}%")
         y += 32
     y += 12
-    c.text(40, y, "Going from 4 to 8 partitions mid-stream", 16, bold=True)
+    c.text(40, y, f"Going from 4 to 8 partitions with a backlog ({s['repartition'][0]['applyMs']:g} ms per event)", 16, bold=True)
     y += 30
     for r in s["repartition"]:
         bad = r["wrongFinal"] > 0

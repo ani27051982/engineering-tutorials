@@ -57,10 +57,13 @@ export class UsageMeter {
     for (const row of this.#rows(unit, now)) row.refused += part;
   }
 
-  /** The other three. The highest level of the hour is kept: a shortage of these cannot be made up for later. */
+  /**
+   * The other three, or those of them that somebody can measure. The highest level of the hour is kept: a shortage of
+   * these cannot be made up for later.
+   */
   level(unit, levels, now) {
     const [row] = this.#rows(unit, now);
-    for (const r of ['memory', 'disk', 'connections']) row[r] = Math.max(row[r], levels[r]);
+    for (const [r, value] of Object.entries(levels)) row[r] = Math.max(row[r], value);
   }
 
   /**

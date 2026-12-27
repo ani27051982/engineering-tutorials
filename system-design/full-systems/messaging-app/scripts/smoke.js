@@ -33,5 +33,5 @@ await alice.poll();
 if (alice.status(dm, sent.seq) !== 'delivered') fail(`status is ${alice.status(dm, sent.seq)}, expected delivered`);
 const metrics = await (await fetch(`${base}/metrics`)).text();
 if (!/^messages_accepted_total [1-9]/m.test(metrics)) fail('messages_accepted_total did not count the message');
-if (!/^message_delivery_seconds_count [1-9]/m.test(metrics)) fail('message_delivery_seconds_count did not count the delivery');
+if (!/^message_delivery_seconds_count\{online="true"\} [1-9]/m.test(metrics)) fail('message_delivery_seconds_count did not count the delivery');
 console.log(`OK: ${base}/health answered; two devices registered, an encrypted message (seq ${sent.seq}) went through POST /v1/messages and a long poll on GET /v1/inbox, its receipt reads "delivered", and GET /metrics counts it`);

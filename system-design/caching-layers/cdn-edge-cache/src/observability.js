@@ -34,7 +34,7 @@ export function registerCdnMetrics(registry, { nodes, origin = null, pops = () =
     originInflight: registry.gauge('origin_inflight', 'Origin requests being served.'),
     originUp: registry.gauge('origin_up', '1 when the origin is answering, 0 during an injected outage.'),
     latency: registry.histogram('cdn_request_duration_seconds', 'Time to answer a client at the edge, by cache result.', { buckets: [0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5] }),
-    http: registry.counter('http_requests_total', 'HTTP requests at the edge front, by route (content, health, metrics, admin) and status.'),
+    http: registry.counter('http_requests_total', 'HTTP requests at the front of a tier, by tier, route (content, health, metrics, admin) and status.'),
   };
   registry.onCollect(() => {
     for (const n of nodes()) {

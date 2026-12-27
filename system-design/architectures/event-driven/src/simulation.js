@@ -147,6 +147,8 @@ export function runConfig(config, w = {}) {
   const lag = [];
   const flow = [];
   const placedLag = [];
+  let doneInTime = 0;
+  const endMs = W.durationSec * 1000;
   const sys = createSystem({
     clock, seed: W.seed, style: config.style ?? 'state', flow: config.flow ?? 'choreography', partitions: config.partitions ?? PLATFORM.partitions,
     instances: config.instances ?? {}, costs: PLATFORM.costs, callbackMs: PLATFORM.callbackMs, fetchWaitMs: PLATFORM.fetchWaitMs,
@@ -155,7 +157,10 @@ export function runConfig(config, w = {}) {
     onViewApplied: (e, lagMs, flowMs) => {
       lag.push(lagMs);
       if (e.type === 'OrderPlaced') placedLag.push(lagMs);
-      if (flowMs !== null) flow.push(flowMs);
+      if (flowMs !== null) {
+        flow.push(flowMs);
+        if (clock.now() <= endMs) doneInTime++;
+      }
     },
   }).start();
   const at = (ms, fn) => clock.after(ms - clock.now(), fn);
@@ -164,7 +169,6 @@ export function runConfig(config, w = {}) {
   // Arrivals.
   const rand = mulberry32(W.seed + 1);
   const next = orderStream(W.seed + 2);
-  const endMs = W.durationSec * 1000;
   const ratePerMs = W.ordersPerMin / 60_000;
   let placed = 0;
   const arrive = () => {
@@ -208,7 +212,8 @@ export function runConfig(config, w = {}) {
     callbacksPerOrder: r2(sys.callbacksMade() / placed), orderApiFailures: sys.services.order.stats.apiFailures,
     viewParked: sys.view.stats.parked, kitchenParked: sys.services.kitchen.stats.parked,
     upcasts: readers.reduce((a, r) => a + r.stats.upcast, 0), forwardReads: readers.reduce((a, r) => a + r.stats.forward, 0),
-    completedPerSec: r2(terminal / W.durationSec), errorPct: r2((100 * (placed - terminal)) / placed),
+    // Throughput while orders arrive: what only finishes in the drain time does not count.
+    completedPerSec: r2(doneInTime / W.durationSec), errorPct: r2((100 * (placed - terminal)) / placed),
   };
   if (config.catchUp) out.catchUpSec = catchUpMs === null ? null : catchUpMs / 1000;
   if (config.series) out.series = series;

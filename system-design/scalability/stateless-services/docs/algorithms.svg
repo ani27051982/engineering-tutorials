@@ -181,14 +181,14 @@
 <text x="1405.7" y="284.5" font-size="13" fill="#4b5563" xml:space="preserve">1 hop, 0.36 / 3.04 ms</text>
 <text x="1210" y="321" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Cookie bytes on every request</text>
 <text x="1210" y="353" font-size="14" fill="#1f2937" xml:space="preserve">0 items</text>
-<rect x="1310" y="337" width="24.4" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1342.4" y="352.5" font-size="13" fill="#4b5563" xml:space="preserve">267 B (id 30 B)</text>
+<rect x="1310" y="337" width="20.8" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1338.8" y="352.5" font-size="13" fill="#4b5563" xml:space="preserve">224 B (id 30 B)</text>
 <text x="1210" y="385" font-size="14" fill="#1f2937" xml:space="preserve">10 items</text>
-<rect x="1310" y="369" width="76.6" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1394.6" y="384.5" font-size="13" fill="#4b5563" xml:space="preserve">839 B (id 30 B)</text>
+<rect x="1310" y="369" width="73.9" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1391.9" y="384.5" font-size="13" fill="#4b5563" xml:space="preserve">796 B (id 30 B)</text>
 <text x="1210" y="417" font-size="14" fill="#1f2937" xml:space="preserve">40 items</text>
 <rect x="1310" y="401" width="230" height="22" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="1548" y="416.5" font-size="13" fill="#4b5563" xml:space="preserve">2,519 B (id 30 B)</text>
+<text x="1548" y="416.5" font-size="13" fill="#4b5563" xml:space="preserve">2,476 B (id 30 B)</text>
 <text x="1210" y="453" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Key rotation at 10 min</text>
 <text x="1210" y="478" font-size="14" fill="#4b5563" xml:space="preserve">old key retired at 15 min: 59 of 241 logged out</text>
 <text x="1210" y="500" font-size="14" fill="#4b5563" xml:space="preserve">retired one lifetime later: 0</text>
@@ -216,8 +216,8 @@
 <text x="758" y="840.5" font-size="14" fill="#4b5563" xml:space="preserve">100% primary</text>
 <text x="40" y="884" font-size="14" fill="#4b5563" xml:space="preserve">The client sends the cart version it last wrote (X-Cart-Version or the cv cookie); a replica that has not reached it is</text>
 <text x="40" y="904" font-size="14" fill="#4b5563" xml:space="preserve">skipped for the primary, so only fresh writers pay the primary read.</text>
-<text x="40" y="930" font-size="14" fill="#4b5563" xml:space="preserve">Failover with 100 ms of lag at 1,000 writes/s: 198 writes lost, 99 of 1,000 acknowledged items gone (async</text>
-<text x="40" y="950" font-size="14" fill="#4b5563" xml:space="preserve">replication).</text>
+<text x="40" y="930" font-size="14" fill="#4b5563" xml:space="preserve">Failover with 100 ms of lag at 1,000 cart adds/s (2,000 store writes/s): 198 writes lost, 99 of 1,000 acknowledged</text>
+<text x="40" y="950" font-size="14" fill="#4b5563" xml:space="preserve">items gone (async replication).</text>
 <rect x="910" y="660" width="870" height="330" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="928" y="688" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. One instance leaves a fleet of 4 under load (shutdown.json)</text>
 <rect x="930" y="705" width="78.6" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

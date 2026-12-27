@@ -24,8 +24,8 @@
  *   doing anything else: authorized means done; not found means the
  *   first processor is **fenced** (a void by key leaves a tombstone) and
  *   only then is the request retried or sent to the second processor;
- *   still unknown means give up, and void by key so a late auth cannot
- *   leave a hold on the card;
+ *   still unknown, or a fence that does not answer, means give up, and
+ *   void by key so a late auth cannot leave a hold on the card;
  * - a **circuit breaker** per processor sends new checkouts straight to
  *   the second processor while the first is failing;
  * - captures and voids are retried with backoff until they succeed (they
@@ -37,6 +37,8 @@
  *
  * Author: Animesh Kumar Dubey
  */
+
+import { parallel } from './store.js';
 
 export class PaymentProvider {
   /**
@@ -145,7 +147,7 @@ export class PaymentProvider {
     }, cb);
   }
 
-  /** Lapses authorizations older than authTtlMs (the issuer releases the hold). */
+  /** Lapses authorizations older than authTtlMs (the issuer releases the hold). The shop's background job calls it. */
   expireAuths() {
     const now = this.clock.now();
     let n = 0;
@@ -176,14 +178,22 @@ export class PaymentProvider {
   }
 }
 
-/** A count-based circuit breaker over the last `window` calls. */
+/**
+ * A count-based circuit breaker over the last `window` calls. It opens
+ * when at least `minCalls` of them are known and `failureRatio` of those
+ * failed, stays open for `openMs`, then lets one probe through: only the
+ * probe's result closes it or keeps it open. Answers of calls that began
+ * before the last change of state say nothing about the processor now and
+ * are ignored.
+ */
 export class CircuitBreaker {
   constructor({ clock, window = 20, minCalls = 10, failureRatio = 0.5, openMs = 10_000 }) {
     Object.assign(this, { clock, window, minCalls, failureRatio, openMs });
     this.results = [];
     this.openedAt = null;
     this.trips = 0;
-    this.probing = false;
+    this.generation = 0; // changes whenever the breaker opens or closes
+    this.probe = null;
   }
 
   get state() {
@@ -194,28 +204,31 @@ export class CircuitBreaker {
   /** @returns {boolean} may a call go through now */
   allow() {
     const s = this.state;
-    if (s === 'closed') return true;
-    if (s === 'half-open' && !this.probing) {
-      this.probing = true;
-      return true;
-    }
-    return false;
+    return s === 'closed' || (s === 'half-open' && this.probe === null);
   }
 
-  record(ok) {
-    if (this.state !== 'closed') {
-      this.probing = false;
-      if (ok) {
-        this.openedAt = null;
-        this.results = [];
-      } else this.openedAt = this.clock.now();
+  /** Marks the start of a call; pass what it returns to `record`. The first call while half-open is the probe. */
+  begin() {
+    const call = { generation: this.generation };
+    if (this.state === 'half-open' && this.probe === null) this.probe = call;
+    return call;
+  }
+
+  record(call, ok) {
+    if (call === this.probe) {
+      this.probe = null;
+      this.generation++;
+      this.results = [];
+      this.openedAt = ok ? null : this.clock.now();
       return;
     }
+    if (this.state !== 'closed' || call.generation !== this.generation) return;
     this.results.push(ok);
     if (this.results.length > this.window) this.results.shift();
     const fails = this.results.filter((x) => !x).length;
     if (this.results.length >= this.minCalls && fails / this.results.length >= this.failureRatio) {
       this.openedAt = this.clock.now();
+      this.generation++;
       this.trips++;
     }
   }
@@ -264,15 +277,16 @@ export class PaymentGateway {
     return healthy ?? usable[0];
   }
 
-  #record(p, ok) {
-    this.breakers.get(p.name)?.record(ok);
+  /** The idempotency key at processor `p`: the first try, or the one retry there (`.r`). */
+  static #key(base, p, retry = false) {
+    return `${base}@${p.name}${retry ? '.r' : ''}`;
   }
 
   /**
    * Authorizes `amountCents` for a checkout.
-   * @param {{key: string, amountCents: number, card?: string, requestId?: string}} req
+   * @param {{key: string, amountCents: number, card?: string, requestId?: string, checkoutId?: string, orderId?: string}} req the ids are for the log
    * @param {(err: Error|null, auth?: {provider: string, authId: string, key: string, amountCents: number}) => void} cb
-   *   err.code: DECLINED, PAYMENT_UNAVAILABLE (nothing held) or PAYMENT_UNKNOWN (voided by key)
+   *   err.code: DECLINED, PAYMENT_UNAVAILABLE (nothing held) or PAYMENT_UNKNOWN (being voided by key, retried until the processor answers)
    */
   authorize(req, cb) {
     const tried = [];
@@ -280,11 +294,14 @@ export class PaymentGateway {
     const fail = (code, msg) => cb(Object.assign(new Error(msg ?? code), { code }));
     const attempt = (p, key) => {
       this.stats.attempts++;
+      const breaker = this.breakers.get(p.name);
+      const call = breaker?.begin();
+      const record = (ok) => breaker?.record(call, ok);
       const ps = this.stats.byProvider[p.name].authorize;
       this.#timed(p, 'authorize', { key, amountCents: req.amountCents, card: req.card }, (err, r) => {
         if (!err) {
           ps.ok++;
-          this.#record(p, true);
+          record(true);
           if (r.status === 'authorized') {
             this.stats.authorized++;
             return cb(null, { provider: p.name, authId: r.authId, key, amountCents: r.amountCents });
@@ -298,7 +315,7 @@ export class PaymentGateway {
         if (err.code === 'TIMEOUT') {
           ps.timeout++;
           this.stats.timeouts++;
-          this.#record(p, false);
+          record(false);
           if (!this.statusQuery) {
             // Blind retry: on the other processor with a new key (double
             // charge if the first one went through), or the same one.
@@ -309,7 +326,7 @@ export class PaymentGateway {
           return query(p, key, 0);
         }
         ps.error++;
-        this.#record(p, false);
+        record(false);
         next(p, 'error');
       });
     };
@@ -327,8 +344,16 @@ export class PaymentGateway {
         }
         // Not found: fence this processor before trying anything else, so
         // a request still in flight cannot authorize later.
+        fence(p, key, 0);
+      });
+    };
+    // No fence, no retry: without the processor's answer to the void, the
+    // first request may still authorize next to the second one.
+    const fence = (p, key, n) => {
+      this.#timed(p, 'void', { key }, (err) => {
+        if (err) return n < 1 ? this.clock.after(100, () => fence(p, key, n + 1)) : giveUp(p, key);
         this.stats.fenced++;
-        this.#timed(p, 'void', { key }, () => next(p, 'not_found'));
+        next(p, 'not_found');
       });
     };
     const next = (p, why, blind = false) => {
@@ -336,23 +361,23 @@ export class PaymentGateway {
       const q = this.#pick(tried);
       if (q) {
         this.stats.fallbacks++;
-        this.log({ msg: 'payment fallback', from: p.name, to: q.name, why, blind });
-        return attempt(q, `${req.key}@${q.name}`);
+        this.log({ msg: 'payment fallback', requestId: req.requestId, checkoutId: req.checkoutId, orderId: req.orderId, from: p.name, to: q.name, why, blind });
+        return attempt(q, PaymentGateway.#key(req.key, q));
       }
       // Not found (and fenced) or a fast error: nothing is held at p, so
       // one retry there with a fresh key is safe.
-      if ((why === 'not_found' || why === 'error') && sameRetries++ < 1) return this.clock.after(200, () => attempt(p, `${req.key}@${p.name}.r`));
+      if ((why === 'not_found' || why === 'error') && sameRetries++ < 1) return this.clock.after(200, () => attempt(p, PaymentGateway.#key(req.key, p, true)));
       this.stats.unavailable++;
       fail('PAYMENT_UNAVAILABLE', `no processor authorized (${why})`);
     };
     const giveUp = (p, key) => {
       this.stats.unknown++;
       if (this.voidOnGiveUp) this.#voidUntilDone(p, key);
-      fail('PAYMENT_UNKNOWN', 'payment outcome unknown; voided by key');
+      fail('PAYMENT_UNKNOWN', 'payment outcome unknown; being voided by key');
     };
     const first = this.#pick([]);
     if (!first) return fail('PAYMENT_UNAVAILABLE', 'no processor');
-    attempt(first, `${req.key}@${first.name}`);
+    attempt(first, PaymentGateway.#key(req.key, first));
   }
 
   /** Retries `op` with exponential backoff until it answers (idempotent ops only). */
@@ -374,6 +399,16 @@ export class PaymentGateway {
   void(auth, cb) {
     const p = this.providers.find((x) => x.name === auth.provider);
     this.#voidUntilDone(p, auth.key, cb);
+  }
+
+  /**
+   * Voids every key an authorization of `base` may have used: for a
+   * checkout whose orchestrator died before it logged which one worked.
+   * `cb(null, held)`: whether any of them held money.
+   */
+  voidAll(base, cb) {
+    const keys = this.providers.flatMap((p) => [false, true].map((retry) => [p, PaymentGateway.#key(base, p, retry)]));
+    parallel(keys.map(([p, key]) => (done) => this.#voidUntilDone(p, key, done)), (_, rs) => cb(null, rs.some((r) => r.status === 'voided')));
   }
 
   /** Captures part of an authorization (one shipment). */

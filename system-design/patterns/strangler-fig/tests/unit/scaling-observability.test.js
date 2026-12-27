@@ -22,7 +22,7 @@ describe('partitioned CDC', () => {
     const four = await runPartitionedCdc({ stream, partitions: 4 });
     assert.ok(one.maxLagMs > 10 * four.maxLagMs, `${one.maxLagMs} vs ${four.maxLagMs}`);
   });
-  it('a hot key puts a floor under the lag: partitioning by customer is skewed', async () => {
+  it('a hot key keeps one partition behind: partitioning by customer is skewed', async () => {
     const byOrder = await runPartitionedCdc({ stream, partitions: 16, keyBy: 'order' });
     const byCustomer = await runPartitionedCdc({ stream, partitions: 16, keyBy: 'customer' });
     assert.ok(byCustomer.busiestPartitionPct > 2 * byOrder.busiestPartitionPct);

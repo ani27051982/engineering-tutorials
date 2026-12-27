@@ -62,6 +62,16 @@ describe('load simulation (small workload)', () => {
     assert.ok(plan(small).length > 100);
   });
 
+  it('a direct screen that fails counts the calls it made, so the table adds up', async () => {
+    const faulty = { ...small, services: { ...small.services, pricing: { ...small.services.pricing, failRate: 0.2 } } };
+    const r = await simulate(CONFIGS[0], faulty);
+    assert.ok(r.rows.every((x) => x.errorPct > 5));
+    for (const x of r.rows) assert.equal(x.roundTripsPerScreen, x.downstreamCallsPerScreen, 'one call is one round trip');
+    const sent = Object.values(r.downstream).reduce((t, d) => t + d.calls, 0);
+    const counted = r.rows.reduce((t, x) => t + x.downstreamCallsPerScreen * x.screens, 0);
+    assert.ok(Math.abs(sent - counted) < 2, `sent ${sent}, rows add up to ${counted}`); // the rows are rounded
+  });
+
   it('is deterministic and shows the BFF trade-offs', async () => {
     const results = {};
     for (const c of CONFIGS) results[c.name] = await simulate(c, small);

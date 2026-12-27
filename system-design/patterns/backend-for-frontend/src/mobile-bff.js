@@ -12,7 +12,7 @@
  *
  * Versioning: phones in the field run old app builds for months, so the
  * BFF keeps serving `/mobile/v1/*` (the old shape) next to `/mobile/v2/*`
- * and counts requests per version (bff_requests_total{route}); v1 is
+ * and counts requests per version (http_requests_total{route,status}); v1 is
  * removed when its traffic falls under the agreed floor.
  * @module mobile-bff
  *
@@ -54,7 +54,7 @@ export function optionsFor(config, options) {
 
 /**
  * A copy of a BFF config with every time limit multiplied by `k`. The real
- * HTTP load run uses k = 5 so a busy CI machine does not turn into 504s
+ * HTTP load run uses k = 30 so a busy CI machine does not turn into 504s
  * (that run checks correctness, not speed).
  * @template T
  * @param {T} config @param {number} k

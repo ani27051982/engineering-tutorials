@@ -46,9 +46,9 @@
 <text x="708" y="167" font-size="18" fill="#7c3aed" font-weight="bold" xml:space="preserve">Processor (pipeline.js)</text>
 <rect x="712" y="184" width="273" height="160" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="848.5" y="222" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Hold table, parking lot</text>
-<text x="848.5" y="247" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in the broker: a key is held</text>
-<text x="848.5" y="271" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">while its head retries or is</text>
-<text x="848.5" y="295" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">dead-lettered; its later</text>
+<text x="848.5" y="247" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">outside the consumers: a key</text>
+<text x="848.5" y="271" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">is held while its head retries</text>
+<text x="848.5" y="295" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">or is dead-lettered; its later</text>
 <text x="848.5" y="319" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">events wait, in order</text>
 <rect x="712" y="384" width="273" height="236" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
 <text x="848.5" y="424" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gate before each record</text>
@@ -58,7 +58,7 @@
 <text x="848.5" y="521" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a burst of poison never</text>
 <text x="848.5" y="545" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stops good data</text>
 <text x="848.5" y="569" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">downstream breaker:</text>
-<text x="848.5" y="593" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">half the calls fail</text>
+<text x="848.5" y="593" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">over half the calls fail</text>
 <rect x="1125" y="184" width="260" height="436" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1255" y="264" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Validate, call, classify</text>
 <text x="1255" y="289" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
@@ -98,9 +98,9 @@
 <text x="1640" y="292" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">idempotency key</text>
 <rect x="1510" y="346" width="260" height="124" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1640" y="378" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">orders.rejected</text>
-<text x="1640" y="403" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">business outcome:</text>
-<text x="1640" y="427" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">no retry, the order</text>
-<text x="1640" y="451" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">service is told</text>
+<text x="1640" y="403" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">business outcome, no retry:</text>
+<text x="1640" y="427" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">for the order service</text>
+<text x="1640" y="451" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">to read</text>
 <rect x="1510" y="502" width="260" height="118" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="1640" y="543" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">/metrics, JSON logs</text>
 <text x="1640" y="568" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">DLQ depth, oldest age,</text>
@@ -134,8 +134,8 @@
 <polyline points="1045,838 1120,838" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1130,838 1115.4,844.5 1115.4,831.5" fill="#646e7d"/>
 <text x="1087.5" y="825.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">fails</text>
-<text x="450" y="911" font-size="16" fill="#4b5563" xml:space="preserve">A failed record moves out at once, so the partition is never blocked; later events of its key</text>
-<text x="450" y="935" font-size="16" fill="#4b5563" xml:space="preserve">park behind it, so per-key order holds. The same processor reads each tier.</text>
+<text x="450" y="911" font-size="16" fill="#4b5563" xml:space="preserve">A failed record moves out after one attempt, so no partition waits for a retry delay. Later events</text>
+<text x="450" y="935" font-size="16" fill="#4b5563" xml:space="preserve">of its key park behind it, so per-key order holds. The same processor reads each tier.</text>
 <polyline points="1200,620 1200,730" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1200,740 1193.5,725.4 1206.5,725.4" fill="#646e7d"/>
 <text x="1188" y="696" font-size="17" fill="#4b5563" text-anchor="end" xml:space="preserve">transient: next tier</text>

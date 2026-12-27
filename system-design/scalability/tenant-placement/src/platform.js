@@ -30,6 +30,8 @@ export const SMALL = Object.freeze({ cpu: 0.1, memory: 0.2, disk: 1, connections
 
 /** The running system. */
 export class Platform {
+  #waiting = new Set(); // loops that wait for their next turn: a function for each that calls it off
+
   /**
    * @param {object} o
    * @param {object} o.timers
@@ -86,8 +88,8 @@ export class Platform {
   }
 
   /**
-   * A new customer on a shared server. The rows' place first, the map second: a router never learns about a place
-   * that is not ready.
+   * A new customer on a shared server. The entry in the map and the place for the rows are made in one go, with no
+   * `await` in between: a router never learns about a place that is not ready.
    * @param {string} name @param {{plan?: string, server: string, copy?: string|null, need?: object, gb?: number}} o
    */
   signUp(name, { plan = 'starter', server, copy = null, need = SMALL, gb = 1 }) {
@@ -99,7 +101,7 @@ export class Platform {
   /** A customer has left: first the map, so that nobody asks for them any more, then the rows. @param {string} name */
   signOut(name) {
     const { tenants, units } = this.store.read();
-    const homes = (tenants[name]?.units ?? []).map((unit) => [unit, this.servers.get(units[unit].server)]);
+    const homes = (Object.hasOwn(tenants, name) ? tenants[name].units : []).map((unit) => [unit, this.servers.get(units[unit].server)]);
     if (homes.some(([, server]) => !server.up)) throw new Refused(503, 'server_down', 'the rows cannot be deleted while the server is down');
     this.store.removeTenant(name);
     for (const [unit, server] of homes) {
@@ -118,7 +120,7 @@ export class Platform {
     return signLogin(this.keys.admin, { sub: name, aud: 'admin', role, exp: this.timers.now() + ms });
   }
 
-  /** Asks every server for the levels of its customers, and books what everybody needs now. */
+  /** Asks every server for the levels of its customers, and books what everybody needs now: CPU and disk as measured. */
   measure() {
     const now = this.timers.now();
     const { units } = this.store.read();
@@ -126,7 +128,10 @@ export class Platform {
     for (const [unit, u] of Object.entries(units)) {
       const server = this.servers.get(u.server);
       if (server.up && server.db.stateOf(unit) === 'open') this.meter.level(unit, server.levels(unit), now);
-      const need = needOf({ hours: this.meter.hours(unit, now), recentCpu: this.meter.recentCpu(unit, now), booked: u.need });
+      const seen = needOf({ hours: this.meter.hours(unit, now), recentCpu: this.meter.recentCpu(unit, now), booked: u.need });
+      // The servers here cannot tell how much memory and how many connections a customer holds. What nobody has measured
+      // stays as it was booked: a zero in its place would make somebody who holds 700 connections look small.
+      const need = { ...seen, memory: u.need.memory, connections: u.need.connections };
       sizes[unit] = { need, gb: Math.max(u.gb, need.disk) };
     }
     this.store.book(sizes);
@@ -150,12 +155,12 @@ export class Platform {
    */
   async carryOut(proposal) {
     let expected = proposal.version ?? this.store.read().version;
-    const names = {};
+    const names = new Map(); // of the plan -> of the server that was started
     for (const s of proposal.start) {
-      names[s.server] = await this.startServer(s);
+      names.set(s.server, await this.startServer(s));
       expected++; // that was us
     }
-    const real = (id) => names[id] ?? id;
+    const real = (id) => names.get(id) ?? id;
     const targets = proposal.targets.map((t) => ({ ...t, server: real(t.server), copy: real(t.copy) }));
     // Refused if anybody else has changed the map since: there may be a second planner, with the same good idea.
     const { id } = this.store.openMove({ ...proposal, targets }, expected);
@@ -220,22 +225,31 @@ export class Platform {
     return this.mover.sweep([...this.servers.values()].filter((s) => s.up).map((s) => s.id));
   }
 
-  /** Repeats rounds, sweeps and map refreshes until `stop`. @param {{refreshMs?: number, roundMs?: number}} [o] */
-  run({ refreshMs = 1000, roundMs = 5000 } = {}) {
-    const every = async (ms, work) => {
-      while (!this.stopped) {
-        await this.timers.sleep(ms);
-        if (!this.stopped) await work().catch((err) => this.log('error', { error: err.message }));
-      }
+  /**
+   * Repeats rounds, sweeps and map refreshes until `stop`. The meter looks at the last three complete minutes, so the
+   * rounds are three minutes apart: two rounds in a row see six different minutes, and not one bad one twice. A sweep
+   * comes much more often, because a customer may be waiting behind the fence of a dead mover.
+   * @param {{refreshMs?: number, roundMs?: number, sweepMs?: number}} [o]
+   */
+  run({ refreshMs = 1000, roundMs = 180_000, sweepMs = 5000 } = {}) {
+    const every = (ms, work) => {
+      const cancel = this.timers.after(ms, async () => {
+        this.#waiting.delete(cancel);
+        await work().catch((err) => this.log('error', { error: err.message }));
+        if (!this.stopped) every(ms, work);
+      });
+      this.#waiting.add(cancel);
     };
     every(refreshMs, () => Promise.all(this.gateways.map((g) => g.router.refresh())));
     every(roundMs, () => this.round());
-    every(roundMs, () => this.sweep());
+    every(sweepMs, () => this.sweep());
   }
 
-  /** Ends the loops. */
+  /** Ends the loops, those that wait for their next turn at once. */
   stop() {
     this.stopped = true;
+    for (const cancel of this.#waiting) cancel();
+    this.#waiting.clear();
   }
 
   #publish() {

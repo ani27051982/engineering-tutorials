@@ -27,7 +27,7 @@ const sec = (ms) => (ms === null || ms === undefined ? '-' : ms >= 10_000 ? `${M
 const t0 = performance.now();
 const sim = runAll();
 const w = sim.workload;
-console.log(`(a) Simulation on a virtual clock: ${n(w.users)} users with ${n(w.devices)} devices, ${w.groups} groups plus one of ${n(w.hotGroup)}; ` +
+console.log(`(a) Simulation on a virtual clock: ${n(w.users)} users with ${n(w.devices)} devices, ${w.groups} groups, one of them with ${n(w.hotGroup)} members; ` +
   `${w.baselinePerSec} messages/s, then ${w.spikePerSec}/s from midnight (t = ${w.spikeAtSec} s) for ${w.holdSec} s, decaying over ${w.decaySec} s; ` +
   `${Math.round(w.onlineAtStart * 100)}% of devices online at the start; ${w.gateways} gateways (${w.acceptPerSec} handshakes/s each in this scaled model), ` +
   `${w.sequencerShards} sequencer and ${w.inboxShards} inbox shards; ${w.sendResponseLoss * 100}% of send responses and ${w.ackLoss * 100}% of acks lost; ` +

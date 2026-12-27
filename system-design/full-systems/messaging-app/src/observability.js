@@ -8,7 +8,9 @@
  * users there are. Nothing here can carry message content.
  *
  * The numbers an on-call engineer looks at first:
- *   message_delivery_seconds   server accept to device ack (p50 / p95 / p99)
+ *   message_delivery_seconds   server accept to device ack (p50 / p95 / p99), with
+ *                              online="true" for devices connected at accept: a phone that
+ *                              was off for hours says nothing about the service
  *   inbox_entries              undelivered copies waiting (and by shard)
  *   gateway_connections        per gateway (a drop to 0 is a crash)
  *   push_wakeups_total         how many devices had to be woken
@@ -46,7 +48,7 @@ export function createMetrics(registry) {
     devices: registry.gauge('devices_registered', 'Active devices.'),
     mediaBytes: registry.gauge('media_bytes_stored', 'Encrypted media bytes held.'),
     uploadBytes: registry.counter('message_upload_bytes_total', 'Ciphertext bytes received in sends.'),
-    delivery: registry.histogram('message_delivery_seconds', 'Server accept to device acknowledgement, per device copy.', { buckets: DELIVERY_BUCKETS }),
+    delivery: registry.histogram('message_delivery_seconds', 'Server accept to device acknowledgement, per device copy, by whether the device was connected at accept.', { buckets: DELIVERY_BUCKETS }),
     http: registry.counter('http_requests_total', 'HTTP requests by route and status.'),
     httpLatency: registry.histogram('http_request_duration_seconds', 'HTTP latency by route (long polls excluded).'),
   };
@@ -63,7 +65,7 @@ export function attachServer(registry, m, s) {
   const prev = s.onAcked;
   s.onAcked = (e, now) => {
     prev?.(e, now);
-    if (e.type === 'message') m.delivery.observe({}, Math.max(0, now - e.serverTs) / 1000);
+    if (e.type === 'message') m.delivery.observe({ online: String(e.online === true) }, Math.max(0, now - e.serverTs) / 1000);
   };
   const byType = { message: 0, system: 0, receipt: 0, history: 0 };
   const prevWrite = s.inbox.append.bind(s.inbox);

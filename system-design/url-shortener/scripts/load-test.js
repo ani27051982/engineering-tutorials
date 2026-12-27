@@ -25,7 +25,7 @@ console.log(`(a) Simulation on a virtual clock: ${w.legitQps.toLocaleString('en-
 console.log(
   table(sim.results, [
     ['config', 'config'],
-    ['throughputRps', 'served req/s'],
+    ['throughputRps', 'answered/s'],
     ['errorRatePct', 'errors %'],
     ['dbReadsPerSec', 'DB reads/s'],
     ['maxNodeReadsPerSec', 'busiest node/s'],

@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { affects, footprintOf } from '../../src/footprint.js';
 import { verify } from '../../src/oracle.js';
 import { normaliseQuery } from '../../src/query.js';
-import { GroupVersions, InPlace, RangeTags, RowTags } from '../../src/strategies.js';
+import { GroupVersions, InPlace, RangeTags, RowTags, TtlOnly } from '../../src/strategies.js';
 import { ids, shoes, world } from '../helpers.js';
 
 const page = shoes({ limit: 3 });
@@ -128,6 +128,53 @@ describe('order of events', () => {
     w.table.remove(1); // true until 20 ms, noticed at 100 ms
     assert.equal((await w.read(page, { at: 121 })).source, 'miss', '101 ms old, although noticed only 21 ms ago');
   });
+
+  it('bug_age_checked_at_one_moment_and_reported_from_a_later_one', async () => {
+    const w = world({ maxStaleMs: 100 });
+    await w.read(page);
+    await w.timers.run(20);
+    w.table.remove(1);
+    await w.timers.run(105); // the page has been wrong for 85 ms
+    let calls = 0;
+    w.cache.timers = { now: () => w.timers.now() + 5 * calls++ }; // a busy machine: time passes between two lines of code
+    const a = await w.read(page);
+    assert.equal(a.source, 'stale');
+    assert.ok(a.staleMs <= 100, `served as inside the bound of 100 ms, reported as ${a.staleMs} ms old`);
+  });
+
+  it('bug_invisible_change_makes_row_tags_throw_a_right_answer_away', async () => {
+    for (const strategy of [new RowTags(), new RangeTags()]) {
+      const w = world({ strategy, feedDelayMs: 1 });
+      w.timers.setTimeout(() => w.table.update(1, { stock: 4 }), 2); // reaches the cache while the read is on its way
+      await w.read(page);
+      assert.equal(w.cache.stats.storesRejected, 0, strategy.name);
+      assert.equal((await w.read(page)).source, 'hit', strategy.name);
+    }
+  });
+});
+
+describe('reading your own writes', () => {
+  it('bug_readers_of_their_own_write_never_rebuild_a_stale_page', async () => {
+    const w = world({ maxStaleMs: 250 });
+    await w.read(page);
+    const { lsn } = w.table.remove(1);
+    await w.settle(); // the feed has delivered the write, so the page is marked stale
+    const sources = [];
+    for (let i = 0; i < 20; i++) sources.push((await w.read(page, { minLsn: lsn })).source);
+    assert.deepEqual([sources[0], ...new Set(sources.slice(1))], ['miss', 'hit'], 'one of them rebuilds the page for all');
+    assert.equal(w.db.stats.queries, 2);
+  });
+
+  it('bug_applied_change_taken_as_visible_by_strategies_that_can_miss_it', async () => {
+    for (const strategy of [new TtlOnly(), new RowTags(), new RangeTags(), new GroupVersions(), new InPlace()]) {
+      const w = world({ strategy });
+      await w.read(page);
+      const { lsn } = w.table.insert({ id: 50, category: 'shoes', price: 1500 });
+      await w.settle(); // applied everywhere, but a TTL and row tags did nothing with it
+      assert.deepEqual(ids(await w.read(page, { minLsn: lsn })), [1, 50, 2], strategy.name);
+      assert.equal((await w.read(page, { minLsn: lsn })).source, 'hit', `${strategy.name}: the reload serves the next reader`);
+    }
+  });
 });
 
 describe('in-place updates', () => {
@@ -157,7 +204,24 @@ describe('bookkeeping', () => {
     for (let i = 0; i < 40; i++) await w.read(shoes({ minPrice: i, maxPrice: 5000 + i }));
     assert.equal(strategy.entries.size, 5);
     w.cache.clear();
-    assert.deepEqual([...strategy.groups.values()].map((g) => g.nodes.size), [0], 'or matching slows down for ever');
+    assert.equal(strategy.groups.size, 0, 'or matching slows down for ever');
+  });
+
+  it('bug_index_of_every_category_name_ever_asked_for_is_kept', async () => {
+    const strategy = new RangeTags();
+    const w = world({ strategy, maxEntries: 5 });
+    for (let i = 0; i < 40; i++) await w.read(normaliseQuery({ category: `no-such-${i}` })); // the name comes from the URL
+    assert.equal(strategy.groups.size, 5, 'one index for each category that still has an entry');
+  });
+
+  it('bug_failed_rebuild_started_again_by_every_reader', async () => {
+    const w = world({ maxStaleMs: 10_000, rebuildEveryMs: 100 });
+    await w.read(page); // stored at 10 ms
+    w.table.remove(1);
+    await w.timers.run(200);
+    w.db.down = true;
+    for (let t = 200; t < 500; t += 10) assert.equal((await w.read(page, { at: t })).source, 'stale');
+    assert.equal(w.cache.stats.refreshErrors, 3, 'at 200, 300 and 400 ms');
   });
 
   it('bug_result_keyed_by_raw_parameters_so_one_query_has_many_entries', async () => {

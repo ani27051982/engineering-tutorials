@@ -20,7 +20,10 @@
  *
  * Crash: the gateway's connections all drop at once. The registry entries
  * pointing at it are removed when its lease expires (missed heartbeats);
- * until then routing to it fails and falls back to the inbox. The phones
+ * until then routing to it fails and falls back to the inbox. The lease is
+ * fenced too: a gateway that is back within the lease keeps the devices that
+ * connected since (bug_expired_lease_drops_devices_of_a_restarted_gateway).
+ * The phones
  * reconnect; WHEN they reconnect is the reconnect storm (see backoff.js).
  * @module gateway
  *
@@ -62,15 +65,25 @@ export class ConnectionRegistry {
     return this.entries.delete(deviceId);
   }
 
+  /** A device was unlinked: its id never comes back, so neither does its epoch. */
+  forget(deviceId) {
+    this.entries.delete(deviceId);
+    this.epochs.delete(deviceId);
+  }
+
   lookup(deviceId) {
     return this.entries.get(deviceId) ?? null;
   }
 
-  /** The gateway's lease expired: forget every device it held. */
-  dropGateway(gatewayId) {
+  /**
+   * The gateway's lease expired: forget the devices it held. With `held`
+   * (device -> epoch at the crash) this is fenced like `unregister`: a device
+   * that connected again, even to the same gateway after a restart, stays.
+   */
+  dropGateway(gatewayId, held = null) {
     let n = 0;
     for (const [d, e] of this.entries) {
-      if (e.gatewayId === gatewayId) {
+      if (e.gatewayId === gatewayId && (held === null || held.get(d) === e.epoch)) {
         this.entries.delete(d);
         n++;
       }
@@ -244,7 +257,8 @@ export class GatewayCluster {
     this.stats.crashes++;
     const dropped = [...g.connections.values()];
     g.connections.clear();
-    this.clock.after(this.leaseMs, () => this.registry.dropGateway(gatewayId));
+    const held = new Map(dropped.map((x) => [x.deviceId, x.epoch]));
+    this.clock.after(this.leaseMs, () => this.registry.dropGateway(gatewayId, held));
     for (const c of dropped) c.onClose?.('gateway-crash');
     return dropped;
   }

@@ -69,7 +69,7 @@ def architecture() -> Canvas:
                  title_size=20, line_size=17)
         pop = box(c, 350, y0, 960, y0 + 145, f"PoPs {ids}",
                   ["load balancer: consistent-hash ring, 160 vnodes per server,",
-                   "hot keys spread over 2 servers, a dead server leaves the ring;",
+                   "a dead server leaves the ring, hot-key spreading is optional;",
                    "each server: byte LRU 256 MB, collapsing, stale rules"], "blue", title_size=20, line_size=17)
         s = box(c, 1070, y0, 1370, y0 + 145, sh, ["4 GB cache, collapsing", f"{rtt} ms to the origin"], "teal",
                 title_size=20, line_size=17)
@@ -224,9 +224,9 @@ def _purge_panel(c: Canvas) -> None:
     for r in inv["strategies"]:
         kind = "green" if r["staleReads"] < 150 else ("amber" if r["staleReads"] < 300 else "red")
         c.text(930, y + 4, r["strategy"], 13, bold=True)
-        _bar(c, 1290, y, 0.5 * r["staleReads"], 22, kind, f"{r['staleReads']} of {r['reads']} stale", 13)
-        y += 32
-    y += 10
+        _bar(c, 1290, y, 0.5 * r["staleReads"], 21, kind, f"{r['staleReads']} of {r['reads']} stale", 13)
+        y += 27
+    y += 6
     c.text(930, y, "When each PoP got the purge (shields first, ms after the edit):", 14, bold=True)
     y += 30
     x0, scale = 940, 0.42
@@ -248,8 +248,8 @@ def _purge_panel(c: Canvas) -> None:
     sp = {x["mode"]: x for x in inv["softPurge"]}
     _para(c, 930, y, f"Slowest PoP {last['pop']} at {last['purgedAtMs']} ms. Deploys: versioned assets broke "
                      f"{d['versioned']['broken']} pages, in place + purge broke {d['in place + purge']['broken']}. "
-                     f"Soft purge refetched {sp['soft']['originBytes']} bytes (304s), hard purge "
-                     f"{sp['hard']['originBytes']:,} bytes.", 830, 14, step=20)
+                     f"Unchanged article: a soft purge refetched {sp['soft']['originBytes']} bytes (304s), "
+                     f"a hard one {sp['hard']['originBytes']:,}.", 830, 14, step=20)
 
 
 def algorithms() -> Canvas:
@@ -328,7 +328,8 @@ def _outage_panel(c: Canvas) -> None:
          f"{sie['breakingStoryOriginRequests']} with (plus 1 s error backoff)", 13)
     y += 84
     _para(c, 1230, y, f"{sie['staleIfError']:,} answers were stale copies served because the origin failed. "
-                      "Errors that remain are objects no tier had cached yet.", 530, 14, step=20)
+                      "Errors that remain are objects no tier had a usable copy of: the long tail, and the "
+                      "live manifest, which does not allow stale-if-error.", 530, 14, step=20)
 
 
 def _load_panel(c: Canvas) -> None:

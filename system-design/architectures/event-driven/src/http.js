@@ -58,6 +58,24 @@ function json(res, status, value, headers = {}) {
   res.end(body);
 }
 
+/** @throws {Error} status 400 for a request target that is not a URL */
+function parseTarget(target) {
+  try {
+    return new URL(target, 'http://local');
+  } catch {
+    throw Object.assign(new Error('bad request target'), { status: 400 });
+  }
+}
+
+/** Percent-decodes a path segment, or null when the escapes are broken. */
+function decode(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -146,8 +164,8 @@ export function createHandler({ sys, registry, metrics, logStore, logger = silen
     },
 
     async flows(_req, res, url) {
-      const cid = decodeURIComponent(url.pathname.slice('/flows/'.length));
-      if (!FLOW_ID.test(cid)) {
+      const cid = decode(url.pathname.slice('/flows/'.length));
+      if (cid === null || !FLOW_ID.test(cid)) {
         json(res, 400, { error: 'bad correlation id' });
         return { status: 400 };
       }
@@ -183,19 +201,19 @@ export function createHandler({ sys, registry, metrics, logStore, logger = silen
         json(res, 405, { error: 'POST only' });
         return { status: 405 };
       }
-      if (req.headers['x-admin-token'] !== adminToken) {
+      if (!adminToken || req.headers['x-admin-token'] !== adminToken) { // an empty token would let an empty header in
         json(res, 401, { error: 'X-Admin-Token required' });
         return { status: 401 };
       }
       const body = await readJson(req);
       const parts = url.pathname.split('/').filter(Boolean); // admin, ...
-      if (parts[1] === 'consumers' && parts.length === 4 && sys.consumers[parts[2]] && (parts[3] === 'pause' || parts[3] === 'resume')) {
+      if (parts[1] === 'consumers' && parts.length === 4 && Object.hasOwn(sys.consumers, parts[2]) && (parts[3] === 'pause' || parts[3] === 'resume')) {
         for (const c of sys.consumers[parts[2]]) c[parts[3]]();
         json(res, 200, { group: parts[2], paused: parts[3] === 'pause', lag: sys.lag(parts[2]) });
         return { status: 200 };
       }
       if (parts[1] === 'order-api' && parts.length === 2) {
-        if (typeof body.down !== 'boolean') {
+        if (typeof body?.down !== 'boolean') {
           json(res, 400, { error: 'body {"down": true|false}' });
           return { status: 400 };
         }
@@ -216,10 +234,12 @@ export function createHandler({ sys, registry, metrics, logStore, logger = silen
 
   return async (req, res) => {
     const started = performance.now();
-    const url = new URL(req.url, 'http://local');
-    const route = routeOf(req.method, url.pathname);
+    let route = 'other';
     let out = { status: 500 };
     try {
+      // Inside the try: `GET //` is no valid URL, and an error thrown outside would end the process.
+      const url = parseTarget(req.url);
+      route = routeOf(req.method, url.pathname);
       const fn = routes[route];
       if (!fn || (route !== 'orders_post' && route !== 'admin' && req.method !== 'GET')) {
         out = { status: 404 };

@@ -15,7 +15,7 @@ describe('metrics and logs over HTTP', () => {
   let stack;
   const lines = [];
   before(async () => {
-    stack = await startStack({ port: 0, timeoutScale: 3, logger: createLogger({ sink: (l) => lines.push(JSON.parse(l)) }) });
+    stack = await startStack({ port: 0, timeoutScale: 20, logger: createLogger({ sink: (l) => lines.push(JSON.parse(l)) }) });
   });
   after(() => stack.close());
 
@@ -42,6 +42,30 @@ describe('metrics and logs over HTTP', () => {
     const text = await (await fetch(stack.url + '/svc/catalog/metrics')).text();
     assert.match(text, /downstream_requests_total\{op="getMany",service="catalog",status="200"\} [1-9]/);
     assert.match(text, /downstream_batch_keys_count\{op="getMany",service="catalog"\}/);
+  });
+
+  it('an unknown service under /svc is 404, also when its name is a property of every object', async () => {
+    for (const name of ['nope', 'constructor', '__proto__']) {
+      assert.equal((await fetch(`${stack.url}/svc/${name}/x`)).status, 404, name);
+    }
+    assert.equal(lines.filter((l) => l.level === 'error').length, 0);
+  });
+
+  it('an unexpected error answers 500 without details, the log has the stack and the request id', async () => {
+    const { handle } = stack.downstreams.pricing;
+    stack.downstreams.pricing.handle = async () => {
+      throw new TypeError('secret detail');
+    };
+    try {
+      const r = await fetch(`${stack.url}/svc/pricing/prices`, { headers: { 'x-request-id': 'log-test-500' } });
+      assert.equal(r.status, 500);
+      assert.deepEqual(await r.json(), { error: 'internal error' });
+    } finally {
+      stack.downstreams.pricing.handle = handle;
+    }
+    const line = lines.find((l) => l.requestId === 'log-test-500');
+    assert.equal(line.level, 'error');
+    assert.match(line.error, /secret detail/);
   });
 
   it('writes one JSON log line per request with the request id', async () => {

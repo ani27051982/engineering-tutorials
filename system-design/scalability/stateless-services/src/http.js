@@ -22,14 +22,15 @@
  *   POST /admin/cron                      run one reminder tick on every instance
  *   PUT  /admin/config {"rateLimit":10}   change the shared config
  *
- * Every response carries X-Request-Id and X-Instance; every request is
- * logged as one JSON line with both. Admin routes need X-Admin-Token.
+ * Every response carries X-Request-Id, and X-Instance when a shop instance
+ * answered; every request is logged as one JSON line with both. Admin
+ * routes need X-Admin-Token.
  * @module http
  *
  * Author: Animesh Kumar Dubey
  */
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createShared, PRESETS, ReminderSink, ShopInstance, writeConfig } from './app.js';
 import { realClock } from './clock.js';
 import { idFrom, silentLogger } from './log.js';
@@ -39,6 +40,9 @@ import { Keyring } from './tokens.js';
 
 /** Real timers, wall-clock time (token iat/exp are epoch seconds). */
 export const wallClock = Object.freeze({ now: () => Date.now(), after: realClock.after, cancel: realClock.cancel });
+
+/** Stopped instances whose request count stays in /metrics (one series each). */
+const KEEP_STOPPED = 64;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -74,7 +78,8 @@ export class Gateway {
     this.rr = 0;
     this.seq = 0;
     this.stats = { hops: 0, objectHops: 0, refused: 0, cut: 0, drained: 0, cronRuns: {} };
-    this.retired = { sessions: { hit: 0, miss: 0, revoked: 0, invalid: 0 }, storeErrors: 0, rateLimitFailOpen: 0, rateLimited: 0, delivered: 0 };
+    this.retired = { sessions: { hit: 0, miss: 0, revoked: 0, invalid: 0 }, storeErrors: 0, rateLimitFailOpen: 0, rateLimited: 0, delivered: 0, publishFailed: 0 };
+    this.stopped = []; // [{id, served}], the last KEEP_STOPPED
     for (let i = 0; i < instances; i++) this.#boot();
     this.#refresh();
     this.timer = setInterval(() => this.#refresh(), hcIntervalMs);
@@ -103,6 +108,7 @@ export class Gateway {
       t.rateLimitFailOpen += c.rateLimitFailOpen;
       t.rateLimited += c.rateLimited;
       t.delivered += c.delivered;
+      t.publishFailed += c.publishFailed;
     }
     return t;
   }
@@ -122,11 +128,13 @@ export class Gateway {
     }
     m.inflight++;
     try {
-      const out = m.inst.handle(req);
+      let out = m.inst.handle(req);
+      if (out.waitMs > 0) await sleep(out.waitMs);
+      const up = m.inst.up;
+      if (up && out.complete) out = out.complete();
       this.stats.hops += out.ctx.hops;
       this.stats.objectHops += out.ctx.objectHops;
-      if (out.waitMs > 0) await sleep(out.waitMs);
-      if (!m.inst.up) {
+      if (!up) {
         this.stats.cut++;
         return { status: 502, body: { error: 'connection reset' }, instance: m.id };
       }
@@ -156,7 +164,10 @@ export class Gateway {
     const cut = m.inflight;
     const c = m.inst.counts;
     for (const k of Object.keys(this.retired.sessions)) this.retired.sessions[k] += c.sessions[k];
-    for (const k of ['storeErrors', 'rateLimitFailOpen', 'rateLimited', 'delivered']) this.retired[k] += c[k];
+    for (const k of ['storeErrors', 'rateLimitFailOpen', 'rateLimited', 'delivered', 'publishFailed']) this.retired[k] += c[k];
+    this.stopped.push({ id: m.id, served: m.served });
+    if (this.stopped.length > KEEP_STOPPED) delete this.stats.cronRuns[this.stopped.shift().id];
+    m.inst.releaseLease();
     const lost = m.inst.stop();
     this.members = this.members.filter((x) => x !== m);
     this.#refresh();
@@ -252,6 +263,25 @@ function cookies(header) {
   return out;
 }
 
+/** Constant-time comparison; an empty admin token lets nobody in. */
+function sameSecret(got, want) {
+  if (typeof got !== 'string' || !want) return false;
+  const digest = (s) => createHash('sha256').update(s).digest();
+  return timingSafeEqual(digest(got), digest(want));
+}
+
+/**
+ * The path of a request target. A client can send a target that is no URL
+ * at all (`GET //`), and that must be a 400, not a crash.
+ */
+function pathOf(target) {
+  try {
+    return new URL(target, 'http://localhost').pathname;
+  } catch {
+    throw Object.assign(new Error('bad request target'), { status: 400 });
+  }
+}
+
 /** The session the client sent: Authorization: Bearer, or the session cookie. */
 export function sessionFrom(headers) {
   const auth = headers.authorization;
@@ -266,7 +296,7 @@ export function sessionFrom(headers) {
  * @param {ReturnType<import('./observability.js').createMetrics>} o.metrics
  * @param {object} [o.logger]
  * @param {string} [o.adminToken]
- * @param {boolean} [o.trustForwardedFor] take the client IP from X-Forwarded-For (behind a trusted proxy only)
+ * @param {boolean} [o.trustForwardedFor] take the client IP from X-Forwarded-For (only behind exactly one trusted proxy that appends to it)
  * @param {{draining: boolean}} [o.lifecycle] process state (drain sets it)
  */
 export function createHandler({ gateway, registry, metrics, logger = silentLogger, adminToken = 'dev-admin-token', trustForwardedFor = false, lifecycle = { draining: false } }) {
@@ -283,14 +313,14 @@ export function createHandler({ gateway, registry, metrics, logger = silentLogge
     const started = performance.now();
     const requestId = idFrom(req.headers['x-request-id']);
     res.setHeader('x-request-id', requestId);
-    const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname;
     const method = req.method;
-    const route = routeOf(method, path);
+    let route = 'other';
     let status = 500;
     let instance = null;
     metrics.inflight.inc({}, 1);
     try {
+      const path = pathOf(req.url);
+      route = routeOf(method, path);
       if (method === 'GET' && path === '/health') {
         status = 200;
         send(res, 200, { status: 'ok', mode: gateway.mode, instances: gateway.members.length, draining: lifecycle.draining });
@@ -310,7 +340,7 @@ export function createHandler({ gateway, registry, metrics, logger = silentLogge
         res.end(text);
         return;
       }
-      const isAdmin = req.headers['x-admin-token'] === adminToken;
+      const isAdmin = sameSecret(req.headers['x-admin-token'], adminToken);
       if (path.startsWith('/admin/')) {
         if (!isAdmin) {
           status = 403;
@@ -364,7 +394,9 @@ export function createHandler({ gateway, registry, metrics, logger = silentLogge
         return;
       }
       const body = method === 'POST' || method === 'PUT' ? await readJson(req) : {};
-      const fwd = trustForwardedFor && typeof req.headers['x-forwarded-for'] === 'string' ? req.headers['x-forwarded-for'].split(',')[0].trim().slice(0, 64) : null;
+      // The last entry is the one our own proxy added; the ones before it
+      // are whatever the client wrote.
+      const fwd = trustForwardedFor && typeof req.headers['x-forwarded-for'] === 'string' ? req.headers['x-forwarded-for'].split(',').at(-1).trim().slice(0, 64) : null;
       const cv = Number(req.headers['x-cart-version'] ?? cookies(req.headers.cookie).cv ?? 0);
       const out = await gateway.forward({
         method, path, body, session: sessionFrom(req.headers), ip: fwd || req.socket.remoteAddress || 'unknown',

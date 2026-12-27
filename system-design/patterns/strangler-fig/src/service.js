@@ -29,15 +29,20 @@ const MAX_BODY = 16 * 1024;
 
 /**
  * Reads a JSON body (or none). 415 for another content type, 413 when too
- * big, 400 when not valid JSON.
+ * big, 400 when not valid JSON. When it stops early the rest is read and
+ * dropped: closing the socket with unread data (what a plain for-await does)
+ * resets the connection before the client has read the 413.
  * @returns {Promise<any>} undefined when there is no body
  */
 export async function readBody(req) {
   const chunks = [];
   let size = 0;
-  for await (const c of req) {
+  for await (const c of req.iterator({ destroyOnReturn: false })) {
     size += c.length;
-    if (size > MAX_BODY) throw new HttpError(413, 'request body too large');
+    if (size > MAX_BODY) {
+      setImmediate(() => req.resume()); // once the iterator has let go of the stream
+      throw new HttpError(413, 'request body too large');
+    }
     chunks.push(c);
   }
   if (size === 0) return undefined;
@@ -76,7 +81,8 @@ export function createAppServer(app) {
       else sendJson(res, 500, { error: 'internal error' });
     }
   });
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   return server;
 }
 
@@ -114,6 +120,9 @@ export function createFacadeHandler({ facade, rules, shadower = null, registry, 
     }
     if (p[1] === 'rollback' && p.length === 2 && method === 'POST') {
       const body = (await readBody(req)) ?? {};
+      // No body rolls everything back; a misspelt field must not.
+      if (typeof body !== 'object') throw new HttpError(400, 'body must be a JSON object');
+      for (const k of Object.keys(body)) if (k !== 'scope') throw new HttpError(400, `unknown field ${k}`);
       const scope = body.scope ?? 'all';
       try {
         rules.rollback(scope, 'admin api');

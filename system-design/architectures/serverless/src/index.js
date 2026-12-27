@@ -53,7 +53,8 @@ export async function startServer({ port = 0, host = '127.0.0.1', adminToken = '
   const app = createApp({ clock: realClock, profile: 'real', logger, onReport: metrics.onReport, makeId: () => randomUUID(), ...appOptions });
   attachApp(registry, metrics, app);
   const server = http.createServer(createHandler({ app, registry, metrics, logStore, logger: createLogger({ sink, base: { service: 'gateway' } }), adminToken }));
-  server.keepAliveTimeout = 5000;
+  // Longer than the 60 s of a usual balancer: whoever closes first can close just as a request arrives, and it is lost.
+  server.keepAliveTimeout = 65_000;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
@@ -77,7 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     accountLimit: Number(env.ACCOUNT_LIMIT ?? 1000), dbMode: env.DB_MODE ?? 'proxy', dbMaxConnections: Number(env.DB_MAX_CONNECTIONS ?? 100),
     proxyConnections: Number(env.PROXY_CONNECTIONS ?? 20), chargeMode: env.CHARGE_MODE ?? 'store+key',
   };
-  const s = await startServer({ port: Number(env.PORT ?? 18124), host: env.HOST ?? '127.0.0.1', adminToken: env.ADMIN_TOKEN ?? 'dev-admin-token', logSink: env.LOG === '1' ? out : null, appOptions });
+  const s = await startServer({ port: Number(env.PORT ?? 18124), host: env.HOST ?? '127.0.0.1', adminToken: env.ADMIN_TOKEN || 'dev-admin-token', logSink: env.LOG === '1' ? out : null, appOptions });
   createLogger({ base: { service: 'faas' } }).info('listening', { url: s.url, functions: [...s.app.platform.fns.keys()], ...appOptions, adminToken: env.ADMIN_TOKEN ? '(from ADMIN_TOKEN)' : 'dev-admin-token' });
   const stop = async () => {
     await s.close();

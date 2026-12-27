@@ -370,7 +370,7 @@
         "error": "OrderPlaced v2 read as v2: missing required field \"items\""
       }
     ],
-    "failures": 8,
+    "failures": 12,
     "tree": [
       "OrderPlaced [order, orders/7@2, +0 ms] -> (nobody yet)"
     ]

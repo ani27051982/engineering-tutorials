@@ -12,8 +12,8 @@ or reads a price wrong. The **strangler fig** pattern replaces the monolith
 piece by piece instead: a routing facade sits in front of both systems and
 moves one route, one tenant or one percentage of users at a time; the new
 service first runs in the dark on mirrored traffic so its answers can be
-compared; the data is copied and kept in sync underneath; and every step can
-be undone in one request. When the last route has moved, the old code is
+compared; the data is copied and kept in sync underneath; and every routing step
+can be undone in one request. When the last route has moved, the old code is
 switched off, like the host tree inside a strangler fig.
 
 The basic version is in [designpatterns/nodejs/microservices/stranglerfig](../../../designpatterns/nodejs/microservices/stranglerfig/); this lesson is the production-scale version.
@@ -91,10 +91,11 @@ Functional:
   `GET /customers/:id`, `PUT /customers/:id`.
 * Each route has a rule: `legacy`, `shadow` (legacy answers, new is
   mirrored), `canary` (a percentage of users and pinned tenants go to new)
-  or `new`. A user always lands on the same side for a route group.
+  or `new`. A user has the same bucket on every route of a group, so routes
+  with the same rule put them on the same side.
 * `PUT /admin/rules/:route`, `POST /admin/rollback`, `POST /admin/kill-switch`
   change routing for the next request, with a version number on every rule
-  set and its history kept.
+  set and the last 100 rule sets kept.
 * Shadowed requests are compared with a diff engine; `GET /admin/shadow`
   reports the mismatch rate per route with samples.
 * The new stores are filled by a backfill plus CDC through the ACL;
@@ -114,7 +115,8 @@ Non-functional (the numbers the code is held to):
 * A user in the canary stays in it when the percentage grows: **100%** of
   users on new at one stage are still on new at the next.
 * A mirrored write never has a real side effect: **0** double charges.
-* No user reads data older than their own last write, even while CDC lags.
+* Before the cutover, a client that sends its `X-Min-Lsn` token never reads
+  data older than its own last write, even while CDC lags.
 * In steady state CDC lag is **0** (p50) and under **1 s**; after a 30 s
   consumer outage the stores agree again with **no** lost or duplicated
   change applied.
@@ -167,15 +169,26 @@ are their own deployments, and CDC reads the legacy database's own log
 | [src/diff.js](src/diff.js) | The diff engine: ignore rules with `*` and `**`, instants for timestamps, arrays matched by key |
 | [src/acl.js](src/acl.js) | The anti-corruption layer: `ORD_HDR` and `CUST_MST` rows to domain orders and customers and back, exact money |
 | [src/legacy.js](src/legacy.js), [src/services.js](src/services.js) | The monolith (legacy model) and the two new services (domain model), with the v2 bug |
-| [src/store.js](src/store.js), [src/effects.js](src/effects.js) | Versioned stores with a change log and LSNs; the payment side effect with idempotency keys |
+| [src/store.js](src/store.js), [src/effects.js](src/effects.js) | Versioned stores with a change log and LSNs; the payment side effect, real and dry-run |
+| [src/idempotency.js](src/idempotency.js) | The answers of `POST /orders` by `Idempotency-Key`: bounded, one memory per backend |
 | [src/migration.js](src/migration.js) | `backfill`, `Replicator` (CDC), `DualWriter`, `verifyChecksums` with bisection, `repair`, drift |
-| [src/cutover.js](src/cutover.js) | Read-only and zero-downtime cutover, reverse sync |
-| [src/rollout.js](src/rollout.js) | `BurnRateMonitor` and `RolloutController` (stages, automatic rollback) |
+| [src/cutover.js](src/cutover.js) | Read-only and zero-downtime cutover, the closed legacy table, reverse sync |
+| [src/rollout.js](src/rollout.js) | `BurnRateMonitor` and `RolloutController` (stages, automatic rollback), `shadowGate` for a new version |
 | [src/transport.js](src/transport.js) | `LocalBackend` (virtual clock) and `HttpBackend` (keep-alive `http.Agent` per backend) |
 | [src/service.js](src/service.js), [src/index.js](src/index.js), [src/local.js](src/local.js) | HTTP front with the admin API; wiring; in-process stack for tests |
 | [src/scaling.js](src/scaling.js), [src/capacity.js](src/capacity.js) | Partitioned CDC, repartition, backfill workers; capacity arithmetic |
 | [src/metrics.js](src/metrics.js), [src/log.js](src/log.js), [src/observability.js](src/observability.js) | Prometheus metrics, JSON logs, the facade's metric set |
 | [src/simulation.js](src/simulation.js), [src/clock.js](src/clock.js) | Virtual-clock scheduler and the staged rollout simulation |
+
+**What runs where.** `make run` starts the facade, the monolith, both new
+services, the backfill, CDC and the admin API. The rollout controller, the
+burn-rate monitor and the shadow gate run only in the simulation and the
+tests; `cutover`, reverse sync, dual writes and `repair` run only in the
+worked examples and the tests. On the server a stage is therefore a
+`PUT /admin/rules` by hand, and setting `orders` to `new` there moves the
+writes **without** reverse sync: an order created on new answers `404` after a
+rollback although its card was charged. The stores are in memory, so a
+restart starts from the seed data, and their change logs are never trimmed.
 
 ## How it works
 
@@ -216,13 +229,18 @@ facade:
 
 A `RuleStore` holds one frozen snapshot of all rules with a version number.
 Every change (admin API, rollout controller, rollback) builds a new snapshot
-with `version + 1` and keeps the old one in history, so a request uses one
-consistent rule set from start to end, and "what was live at 10:42" has an
-answer. A rollback sets the route's percentage to 0, removes tenant pins to
-new (pins to legacy stay) and keeps shadowing on, so the team can keep
-comparing while it fixes the bug. The kill switch sends everything to
+with `version + 1` and keeps the last 100 in a history with the time each one
+went live, so a request uses one consistent rule set from start to end, and
+"what was live at 10:42" has an answer. A rollback sets the route's
+percentage to 0, removes tenant pins to new (pins to legacy stay) and leaves
+a route that was shadowed, or has a `shadowPercent`, in mode `shadow`, so the
+team can keep comparing while it fixes the bug. The kill switch sends everything to
 legacy and turns shadowing off. Requests already sent to new finish there;
 every later request goes to legacy.
+
+`shadowPercent` is the share of the requests served by legacy that are
+mirrored. While it is not set, that is all of them in mode `shadow` and none
+in mode `canary`; an explicit 0 mirrors nothing in both.
 
 ### Shadow traffic and the diff engine
 
@@ -230,12 +248,12 @@ The `Shadower` sends a copy of the request to the new service after the
 user has the legacy answer, then compares the two with the diff engine:
 
 * **Noise is ignored by rule.** `generatedAt` and `servedBy` differ on
-  every answer; `createdAt` is compared as an instant (the monolith answers
-  in local time, the service in UTC); order lines are matched by `sku`, not
+  every answer; `createdAt` is compared as an instant (the monolith prints
+  milliseconds, the service does not); order lines are matched by `sku`, not
   by position. A byte-for-byte compare reports 100% mismatches and hides
   the real bug.
 * **Lag is not a mismatch.** Each answer carries the version and log
-  position it was read at. If the new store had not yet applied the change
+  position it was computed from (for a write, those of the record before it). If the new store had not yet applied the change
   that legacy shows, or a write landed between the two reads so the new
   store is ahead, the result is `lag`, not `mismatch`
   (`readDifferentVersions` in [src/shadow.js](src/shadow.js)).
@@ -257,16 +275,20 @@ user has the legacy answer, then compares the two with the diff engine:
   written if its version is newer than what CDC already put there.
 * **CDC** reads the legacy change log in LSN order, translates each change
   through the ACL and applies it with `upsertIfNewer`, saving a checkpoint
-  every 50 events. After a crash it re-reads from the checkpoint; the
-  events it sees twice are skipped as duplicates. A row the ACL cannot
-  translate (a status code nobody documented) goes to a dead-letter list
+  every N events (1 on the server, 100 in the crash example, 50 in the
+  simulation) and whenever it has caught up. After a crash it re-reads from
+  the checkpoint; the events it sees twice are skipped as duplicates. A write
+  made by the new service keeps the version number of the copy it started
+  from, so a replay cannot undo it either. A row the ACL cannot translate (a
+  status code nobody documented, a missing name) goes to a dead-letter list
   instead of stopping the stream.
 * **Dual writes** (the monolith writes both stores) look simpler but lose
   data: when the second write fails or two writers interleave, the stores
   differ and nothing records it. CDC has one ordered source of truth.
 * **Checksums** hash each of 16 key ranges on both sides; only a range
   whose hashes differ is split (bisection) and compared row by row. `repair`
-  copies the legacy version of each differing key through the ACL.
+  copies the legacy version of each differing key through the ACL and skips a
+  row the ACL refuses.
 
 ### The anti-corruption layer
 
@@ -277,7 +299,8 @@ createdAt: "2026-12-11T20:56:45Z"}`. The ACL in [src/acl.js](src/acl.js) is
 the only code that knows both models: it parses money as exact cents
 (never through a float), converts the monolith's local time (UTC-6) to UTC,
 unpacks the lines column, maps status codes both ways and refuses an
-unknown code instead of guessing. The new services never see a legacy
+unknown code, a missing text or a date that does not exist instead of
+guessing. The new services never see a legacy
 column name.
 
 ### Cutover of writes
@@ -287,16 +310,36 @@ group's reads and writes must agree on which store is the source of truth:
 
 * **Read-only window.** Make the legacy tables read-only, wait for CDC to
   apply everything, verify with checksums (abort if any key differs), flip
-  the rules. Simple and obviously correct; every write in the window gets
-  `503` and must be retried by the client.
+  the rules. Simple; every write in the window gets `503` and must be retried
+  by the client.
 * **Zero downtime.** Hold the group's writes at the facade (reads keep
   flowing), wait for in-flight legacy writes, note the legacy head LSN, wait
   for CDC to apply it, flip the rules, release the held writes to new. No
   write fails; each held write waits for the drain plus the CDC lag.
 
-Both start **reverse sync** (new store to legacy through the ACL), so the
-monolith stays a complete copy and a rollback after the cutover finds every
-order created on the new side.
+Both leave the legacy table **closed to application writes** until a rollback
+or the kill switch gives writes back to the monolith. A write sent to legacy
+before the flip can arrive after it, because the call was slow or because the
+facade gave up on it at its timeout. If it still succeeded there, CDC would
+copy it over a newer write that the new service has already confirmed. With
+the table closed it gets `503`
+(`bug_late_legacy_write_overwrites_new_after_cutover`).
+
+Both start **reverse sync** (new store to legacy through the ACL, every
+50 ms), so the monolith stays a complete copy and a rollback after the cutover
+finds every order that has been synced. A rollback is still instant and does
+not wait for the last ones: a write on legacy within that lag can be
+overwritten by the older write on new when it arrives. When there is time, do
+a planned rollback like a cutover: hold the writes, wait until reverse sync
+has no lag, then roll back. To move the writes to new again after a rollback,
+run the cutover again. After the kill switch, roll the group back before you
+switch it off: its rules still say `new`, so its writes would go there at once,
+without a barrier.
+
+The write hold and the count of writes in flight live in one facade
+instance. With several instances, hold the group on all of them and see 0
+writes in flight on each before reading the barrier; an instance that was
+missed gets `503` from the closed table.
 
 ### Staged rollout and the burn rate
 
@@ -325,7 +368,7 @@ against [tests/regression/golden/](tests/regression/golden/).
   orders_get     u1  globex  bucket  178 -> legacy (tenant)
   orders_get     u0  stark   bucket 9491 -> new    (tenant)
   orders_create  u1  acme    bucket  178 -> legacy (mode_legacy)
-  customers_get  u0  acme    bucket 9491 -> legacy (mode_shadow), mirror to new
+  customers_get  u0  acme    bucket  147 -> legacy (mode_shadow), mirror to new
   orders_get     u1  stark   bucket  178 -> legacy (kill_switch)  [kill switch on]
   stage   1%: 1.15% of users on new; kept from the previous stage -% (new salt per stage: -%)
   stage  10%: 10.12% of users on new; kept from the previous stage 100% (new salt per stage: 6.32%)
@@ -340,9 +383,11 @@ against [tests/regression/golden/](tests/regression/golden/).
 ```
 
 A tenant pin beats the percentage in both directions (`globex` is pinned to
-legacy, `stark` to new). With one salt per migration every user on new at
-10% is still on new at 50%; a new salt per stage keeps only 6.32% of them,
-so 94% of the 10% canary bounce back to legacy and see their data jump.
+legacy, `stark` to new). `u0` has bucket 9491 for orders and 147 for customers:
+each group has its own salt. With one salt per migration every user on new
+at 10% is still on new at 50%. A new salt per stage keeps only 6.32% of the 1%
+canary at 10% and 49.51% of the 10% canary at 50%, so 94% and then half of
+them bounce back to legacy and see their data jump.
 `Math.random` per request is worse: 65% of users see both systems within 10
 requests. Activity is skewed (Zipf), so 1% of users is 0.77% of requests,
 and one tenant places 40% of all orders: pinning `acme` is a 40% step, not a
@@ -365,8 +410,8 @@ already on new finish there.
 
 On 2,000 orders a naive diff reports every answer as different. With the
 ignore rules, what is left is real: 15.15% of orders are off by a cent,
-because the first ACL parsed `"133.95"` with `parseFloat` and multiplied
-by 100. Shadowing found a bug in the **migration**, not in the service.
+because the first ACL read `"133.95"` as a floating-point number, multiplied
+it by 100 and cut off the rest. Shadowing found a bug in the **migration**, not in the service.
 Checksums run through the same buggy ACL find nothing (both sides agree on
 the wrong value); through the fixed ACL they find 303 damaged orders, and
 repair brings the mismatch rate to 0. During CDC lag, a lag-blind compare
@@ -387,8 +432,10 @@ A backfill that writes blindly overwrites 8 rows that CDC had already
 updated with newer values; `upsertIfNewer` skips them. CDC delivers at
 least once (50 events re-read after the crash) and applies exactly once in
 effect (versions make the apply idempotent). Dual writes lost 18 second
-writes and left 6 keys different (some lost writes set a value the key
-already had); checksums found them by comparing only 45 rows one by one.
+writes and left 6 keys different: most lost writes were covered by a later
+write to the same order, and one of the 6 keys lost nothing, its two second
+writes arrived in the wrong order. Checksums found them by comparing only 45
+rows one by one.
 
 ### 4. The ACL and the cutover (`cutover.json`)
 
@@ -396,15 +443,17 @@ already had); checksums found them by comparing only 45 rows one by one.
   legacy {"ORD_NO":"0000007","CUST_NO":"00122","TENANT_CD":"ACME","ORD_STAT":"H","CURR_CD":"USD","TOT_AMT":"530.54","LINES":"SKU-412*3@158.49;SKU-380*2@17.49;SKU-407*1@20.09","CRT_TS":"20261211145645"}
   domain {"id":"o-0000007","customerId":"c-00122","tenant":"acme","status":"on_hold","currency":"USD","totalCents":53054,"lines":[{"sku":"SKU-412","qty":3,"priceCents":15849},{"sku":"SKU-380","qty":2,"priceCents":1749},{"sku":"SKU-407","qty":1,"priceCents":2009}],"createdAt":"2026-12-11T20:56:45Z"} (round trip equal: true)
   poison row: 1 dead-lettered (unknown ORD_STAT "Q" on order 0000010); the next change still applied: true
-  read-only     window  800 ms: 80 of 300 writes rejected, write max 15 ms; rollback afterwards finds 50 of 50 new orders on legacy (reverse sync on)
+  read-only     window  800 ms: 82 of 300 writes rejected, write max 15 ms; rollback afterwards finds 50 of 50 new orders on legacy (reverse sync on)
   zero-downtime window   55 ms: 0 of 300 writes rejected, write max 51 ms; rollback afterwards finds 50 of 50 new orders on legacy (reverse sync on)
   zero-downtime window   55 ms: 0 of 300 writes rejected, write max 51 ms; rollback afterwards finds 0 of 50 new orders on legacy (reverse sync off)
 ```
 
 300 orders arrive over 3 s and the cutover starts at 1 s. The read-only
-window lasts 800 ms (drain, CDC catch-up, checksums) and rejects 80 writes
-with `503`; the zero-downtime cutover holds writes for 55 ms and rejects
-none, at the cost of one write waiting 51 ms instead of 15. Without reverse
+window lasts 800 ms (the modelled time of the checksums; CDC had already
+caught up) and rejects 82 writes with `503`: 80 that arrive in the window and 2
+that were on their way at the flip. The zero-downtime cutover holds writes for
+55 ms and rejects none, at the cost of five writes waiting, the slowest 51 ms
+in all instead of 15. Without reverse
 sync, rolling back after the cutover would make 50 orders created on the
 new side disappear from the monolith.
 
@@ -435,9 +484,9 @@ different systems, and the stores end with different billing emails.
   CDC 16 partitions by order   : busiest 10.36% of events, max lag 7 ms
   CDC  4 partitions by customer: busiest 48.16% of events, max lag 4494 ms
   CDC 16 partitions by customer: busiest 34.78% of events, max lag 484 ms
-  4 -> 8 partitions without a barrier, blind     apply: 362 events reordered, 20 keys wrong at the end
-  4 -> 8 partitions without a barrier, versioned apply: 362 events reordered, 0 keys wrong at the end
-  4 -> 8 partitions with a barrier   , blind     apply: 0 events reordered, 0 keys wrong at the end, paused 1813 ms
+  4 -> 8 partitions at 2.5 ms per event without a barrier, blind     apply: 362 events reordered, 20 keys wrong at the end
+  4 -> 8 partitions at 2.5 ms per event without a barrier, versioned apply: 362 events reordered, 0 keys wrong at the end
+  4 -> 8 partitions at 2.5 ms per event with a barrier   , blind     apply: 0 events reordered, 0 keys wrong at the end, paused 1813 ms
   backfill  1 workers: 20000 rows in 10 s (2000 rows/s; legacy pace 5000)
   backfill  4 workers: 20000 rows in 4.03 s (4963 rows/s; legacy pace 5000)
   backfill 16 workers: 20000 rows in 4.04 s (4950 rows/s; legacy pace 5000)
@@ -487,10 +536,10 @@ These are explained in [Going deeper](#going-deeper-running-it-at-scale).
 | Shadow traffic | Bugs found before users see them, on real requests | Extra load on the new service; writes need a dry-run mode in every handler |
 | Asynchronous mirrors | No added latency | Mirrors can be dropped under load; the report is a sample |
 | CDC against dual writes | One ordered source of truth, nothing lost | A log reader to run; reads on new are eventually consistent |
-| Read-your-writes token | No user sees their own write disappear | Some reads go back to legacy while CDC lags |
+| Read-your-writes token | A client that sends it does not see its own write disappear | Some reads go back to legacy while CDC lags |
 | Read fallback to legacy | A sick new service does not fail reads | It hides errors; the error counters must still show them |
 | Read-only cutover | Simple, verified, no ordering subtleties | Writes fail for the window (800 ms here, minutes on a big table) |
-| Zero-downtime cutover | No write fails | Held writes wait; more moving parts in the facade |
+| Zero-downtime cutover | No write fails | Held writes wait; more moving parts: every facade instance must hold |
 | Reverse sync after cutover | Rollback stays possible | Another pipeline; must not echo changes back (ping-pong) |
 | An ACL | The new model stays clean | Translation code to own and test both ways; it can be wrong, as the cent bug shows |
 
@@ -510,8 +559,8 @@ These are explained in [Going deeper](#going-deeper-running-it-at-scale).
   that the legacy database can afford is 69.4 hours. Checksumming both
   sides at 200,000 rows a second is 6.9 hours. Plan the backfill in days,
   not in a maintenance window.
-* **CDC.** 900 writes a second at peak, about 0.5 KB per change, is 38.9 GB of
-  log a day. One partition applies about 1,000 events a second, so steady
+* **CDC.** 300 writes a second on average, 1.5 KB per change, is 38.9 GB of
+  log a day; the peak is 900 writes a second. One partition applies about 1,000 events a second, so steady
   state needs 1 partition; catching up after a 30-minute outage within 15
   minutes needs 3 (900 x 30 / 15 + 900 = 2,700 a second).
 * **Little's law for mirrors.** 810 mirrors a second at 10 ms each is about
@@ -531,12 +580,15 @@ These are explained in [Going deeper](#going-deeper-running-it-at-scale).
 | A write times out on new | Retried on legacy: two orders, two charges | Writes never fall back |
 | The new service is slow during shadowing | Users wait for it | Mirror after answering; at most 32 in flight, the rest dropped |
 | Backfill races live updates | Old rows overwrite newer ones | `upsertIfNewer` by version |
-| The CDC consumer crashes | Changes lost or applied twice | Checkpoint every 50 events, replay, duplicates skipped by version |
-| A row the ACL cannot translate | The stream stops, lag grows forever | Dead letter with LSN and error, next change applied |
+| The CDC consumer crashes | Changes lost or applied twice | Replay from the checkpoint, duplicates skipped by version, a write made on new since is kept |
+| A row the ACL cannot translate (unknown code, missing text, impossible date) | The stream stops, lag grows forever | Dead letter with LSN and error, next change applied |
 | Dual writes lose the second write | Stores differ silently | CDC as the one pipeline; checksums and repair find the rest |
 | A user reads right after their own write | Their change seems lost | `X-Min-Lsn` token: that read goes to legacy until CDC applies it |
 | Writes routed per user while both stores take writes | The stores diverge on the same key | Writes move per route group, at cutover, all at once |
+| A legacy write arrives after the flip | CDC copies it over a newer write that new confirmed | The legacy table stays closed to the application until a rollback: `503` |
 | A rollback after the cutover | Orders created on new vanish | Reverse sync from the moment of cutover |
+| A client repeats `POST /orders` after a lost answer | A second order, a second charge | The same `Idempotency-Key` on the same backend answers with the first order |
+| A new version never answers its mirrors | "0 mismatches", promoted | The gate counts errors and needs at least 100 answers |
 | A repartition of the CDC stream | Events of one key reordered | A barrier, or versioned applies |
 | Money parsed as a float | Orders off by a cent | Exact decimal parsing in the ACL; the shadow diff finds it |
 | An order id in a metric label | One series per order | Route names from a fixed list |
@@ -555,17 +607,23 @@ These are explained in [Going deeper](#going-deeper-running-it-at-scale).
   user's side is a hash, and the read-your-writes token travels with the
   client. Instances scale out behind any load balancer, and two instances
   that see the same rule version make the same decision for the same user.
+  The one exception is a cutover: the write hold is per instance (see
+  [Cutover of writes](#cutover-of-writes)).
   `the decision is a pure function of the rules and the user (sticky)`
   proves it.
 * **CDC is partitioned by key.** One consumer applying 1.5 ms per event
   falls 20 s behind at 2,000 events a second. Partitioned by order id, 4
   partitions bring the max lag to 32 ms and 16 to 7 ms. Partitioned by
-  customer, a hot customer with 30% of the changes puts a floor under the
-  lag: the busiest of 16 partitions still carries 35% of the events and
-  lags 484 ms. Order within one key is all that matters, so partition by
+  customer, a hot customer with 30% of the changes keeps one partition
+  overloaded: the busiest of 16 still carries 35% of the events, about 695 a
+  second, and one consumer applies 667. Its lag keeps growing as long as the
+  rate holds: 484 ms after these 10 s. Order within one key is all that matters, so partition by
   the finest key the apply is correct for.
 * **Repartitioning** (4 to 8 partitions) moves keys to new consumers while
-  the old ones may still hold their events. Without a barrier 362 events
+  the old ones may still hold their events. These runs take 2.5 ms per event,
+  more than 4 partitions can keep up with, so there is a backlog of more than
+  a second at the switch (at 1.5 ms there is hardly any and nothing is reordered).
+  Without a barrier 362 events
   are applied out of order and 20 keys end wrong with blind applies;
   versioned applies (`upsertIfNewer`) make the result correct anyway, and a
   barrier (drain, then switch) avoids the reorder at the cost of a 1.8 s
@@ -579,11 +637,15 @@ These are explained in [Going deeper](#going-deeper-running-it-at-scale).
 ### 2. Consistency choices
 
 Reads on the new side are **eventually consistent** with the monolith: CDC
-lag is 0 at p50 in the simulation but reached 32.7 s while the consumer
-was down. The facade gives **read-your-writes** per user with the
-`X-Min-Lsn` token (chosen in [src/facade.js](src/facade.js), step 3) and
-**monotonic reads** within a route group, because a user is sticky to one
-side. The anomaly without the token is shown by
+lag is 0 at p50 in the simulation but reached 30.1 s while the consumer
+was down. The facade gives **read-your-writes** with the `X-Min-Lsn` token
+(chosen in [src/facade.js](src/facade.js), step 3), for writes made on legacy
+by a client that sends it. A write on new returns no token, so after the
+cutover a read that falls back to legacy, or a rollback, can show data from
+before that write until reverse sync has copied it. **Monotonic reads** hold
+only while a user stays on one side. Raising the percentage, a read fallback,
+a token read or a rollback moves them, and while CDC lags the next read can
+then be older than the last one. The anomaly without the token is shown by
 `bug_stale_read_after_own_write_without_token` (and example 5): the user
 reads the old email 6 ms after changing it. Writes have **one source of
 truth per route group** at any time: all on legacy before the cutover, all
@@ -602,16 +664,19 @@ orders server in the integration test).
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
 | Bad deploy of the new service | Burn rate above 14.4 on both windows | Automatic rollback to legacy | `rolls back when both windows burn faster than the threshold`, `burn-rate rollback limits the damage; the shadow gate avoids it; sync shadowing costs latency` |
-| New service wrong but not failing | Shadow mismatch rate | Gate: promote only below 1% mismatches | `a real difference is a mismatch, with a sample for GET /admin/shadow`, load test `shadow-gate` |
+| New service wrong but not failing | Shadow mismatch rate | Gate: promote only with at least 100 compared answers and at most 1% mismatches and errors | `a real difference is a mismatch, with a sample for GET /admin/shadow`, load test `shadow-gate` |
+| New version never answers in shadow | `shadow_requests_total{result="error"}` | The same gate: an error counts like a mismatch | `bug_candidate_that_never_answers_passes_the_shadow_gate` |
 | New service down | Connection refused | Reads fall back to legacy; writes answer 502 | `when the new orders service is down, reads fall back to legacy and writes do not` |
 | New service slow | Timeout | Read fallback within timeout plus legacy time | `a read that times out on new falls back too, within the new timeout plus legacy time` |
 | Shadowed write | `effects_payment_charges_total` by `orders-svc` | Dry-run mode | `bug_shadowed_post_charges_the_card_twice` |
 | Shadow on the critical path | `facade_added_latency_seconds` p99 | Mirror after answering | `bug_shadow_call_on_critical_path_adds_latency` |
 | CDC consumer crash | `migration_cdc_lag_seconds` grows | Replay from checkpoint, idempotent apply | `after a crash it re-reads from the checkpoint and skips what it already applied` |
+| CDC replay after a write on new | `migration_cdc_events_total{result="duplicate"}` | The record keeps its source version | `bug_cdc_replay_undoes_a_write_confirmed_by_new` |
 | Poison row in the change log | `migration_cdc_events_total{result="deadLettered"}` | Dead letter, stream continues | `bug_cdc_poison_row_stops_the_stream` |
-| Stores drift | `migration_drift_keys`, `POST /admin/verify` | Checksums per range, bisection, repair | `a lost second write leaves the stores different; checksums find it and repair fixes it` |
+| Stores drift | `POST /admin/verify` (wrong values), `migration_drift_keys` (missing or older copies) | Checksums per range, bisection, repair | `a lost second write leaves the stores different; checksums find it and repair fixes it` |
 | Stale read after own write | `facade_stale_reads_prevented_total` | `X-Min-Lsn` to legacy | `a read with the token never sees data older than the user's write` |
 | Rollback after cutover | Orders missing on legacy | Reverse sync | `bug_rollback_after_cutover_loses_writes_made_on_new` |
+| Late legacy write after the cutover | `503` from the closed legacy table | Only a rollback or the kill switch reopens it | `bug_late_legacy_write_overwrites_new_after_cutover` |
 | Emergency | On-call decision | Kill switch: everything to legacy, no shadowing | `the kill switch sends everything to legacy` |
 
 ### 4. Observability
@@ -630,15 +695,15 @@ orders server in the integration test).
 | `facade_fallbacks_total{route,reason}` | counter | Reads re-sent to legacy |
 | `facade_stale_reads_prevented_total{route}` | counter | Reads sent to legacy by the token |
 | `facade_rule_version`, `facade_route_percent{route}`, `facade_route_mode{route,mode}` | gauge | What is live |
-| `facade_rollbacks_total{scope,reason}` | counter | `manual`, `burn_rate`, `shadow_mismatch` |
+| `facade_rollbacks_total{scope,reason}` | counter | `manual` (admin API), `burn_rate` (rollout controller, simulation only) |
 | `shadow_requests_total{route,result}` | counter | `match`, `mismatch`, `lag`, `error`, `dropped`, `skipped_write` |
 | `shadow_mismatch_ratio{route}`, `shadow_inflight` | gauge | Mismatches over compared; mirrors in flight |
 | `migration_cdc_lag_events`, `migration_cdc_lag_seconds` | gauge | Changes not yet applied, age of the oldest |
 | `migration_cdc_events_total{result}` | counter | `applied`, `duplicate`, `stale`, `skipped`, `deadLettered` |
-| `migration_drift_keys{table}` | gauge | Legacy records whose new copy is missing or older |
+| `migration_drift_keys{table}` | gauge | Legacy records whose new copy is missing or older (from version numbers: it does not see a wrong value) |
 | `effects_payment_charges_total{by}` | counter | Real charges by `legacy` or `orders-svc` (must not move in shadow mode) |
 | `facade_pool_connections_opened_total{backend}` | counter | Keep-alive pool health |
-| `http_requests_total{route,status}` | counter | The HTTP front, including admin routes |
+| `http_requests_total{handler,status}` | counter | The HTTP front; `handler` is `public`, `admin`, `health` or `metrics` |
 
 A real scrape after a few requests and a rollback (lines picked):
 
@@ -650,11 +715,14 @@ migration_cdc_lag_events 0
 shadow_requests_total{result="match",route="orders_get"} 1
 ```
 
-Every request writes one JSON log line with its request id (from
-`X-Request-Id` if it is 1 to 64 safe characters, otherwise a new UUID),
-which the facade forwards to the backend and returns to the client, so one
-id finds the decision, the backend's log and the mirror. Rule changes and
-rollbacks are logged at `warn` with the new rule version.
+Every request that reaches a backend writes one JSON log line with its request
+id (from `X-Request-Id` if it is 1 to 64 safe characters, otherwise a new
+UUID). What the facade answers itself (`404`, `405`, a bad body, health,
+metrics, admin reads) is counted in `http_requests_total` but not logged. The
+facade forwards the id to the backend and to the mirror and returns it to the
+client; here only the facade writes logs, but a real backend would log the
+same id. Rule changes and rollbacks are logged at `warn` with the new rule
+version.
 
 ```text
 {"ts":"2026-12-17T23:29:53.224Z","level":"info","msg":"request","service":"strangler-facade","requestId":"4f84b524-aabd-4ce1-823a-503b04f0ac6a","route":"orders_get","backend":"new","reason":"percent","status":200,"ruleVersion":1}
@@ -676,9 +744,9 @@ and per backend equals what the clients saw in `x-backend`.
 | Success on new, per route | `sum by (route) (rate(facade_requests_total{backend="new",code!="5xx"}[5m])) / sum by (route) (rate(facade_requests_total{backend="new"}[5m]))` | 99.9%, the same as legacy's |
 | Success seen by users | the same without the `backend` filter | 99.9% over 30 days |
 | Facade overhead | `histogram_quantile(0.99, sum by (le) (rate(facade_added_latency_seconds_bucket[5m])))` | p99 under 10 ms |
-| Shadow agreement | `shadow_mismatch_ratio` | under 1% before any promotion |
+| Shadow agreement | `shadow_mismatch_ratio`, with `shadow_requests_total{result="error"}` | under 1% before any promotion, errors included |
 | Data freshness | `migration_cdc_lag_seconds` | under 5 s in 99% of minutes |
-| Data correctness | `migration_drift_keys` after `POST /admin/verify` | 0 before cutover |
+| Data correctness | differing keys in the answer of `POST /admin/verify` (no metric has them) | 0 before cutover |
 
 **Alerts that page:** success on new burning more than 14.4 times too fast
 over both 1 h and 5 minutes (also triggers the automatic rollback);
@@ -687,7 +755,7 @@ over both 1 h and 5 minutes (also triggers the automatic rollback);
 minutes; any dead letter. **Tickets:** shadow mismatch ratio above 1% for an
 hour; `facade_fallbacks_total` rising (new is sick but users are fine);
 `shadow_requests_total{result="dropped"}` above 10% (the report is
-undersampled); drift above 0 after a verify.
+undersampled); any differing key in a verify.
 
 ### 5. Load test
 
@@ -710,28 +778,28 @@ on every run and checked against
 
 | config | user 5xx | from the bug | rollback at | orders reads end on | shadow mismatch | max CDC lag ms | max drift keys | added p50 ms | added p95 ms | added p99 ms | double charges |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| no-guard | 669 | 668 | 16:30 | legacy | 11.38% | 32713 | 101 | 0.33 | 0.64 | 5.18 | 0 |
-| burn-rate | 6 | 4 | 6:35 | legacy | 14.58% | 32713 | 101 | 0.33 | 0.64 | 5.18 | 0 |
-| shadow-gate | 1 | 0 | none | 100% on new | 6.85% | 32713 | 101 | 0.33 | 0.64 | 5.18 | 0 |
-| shadow-sync | 1 | 0 | none | 100% on new | 6.85% | 32713 | 101 | 0.34 | 8.53 | 12.96 | 0 |
+| no-guard | 802 | 801 | 16:30 | legacy | 11.51% | 30118 | 101 | 0.33 | 0.64 | 5.18 | 0 |
+| burn-rate | 7 | 5 | 6:35 | legacy | 14.73% | 30118 | 101 | 0.33 | 0.64 | 5.18 | 0 |
+| shadow-gate | 1 | 0 | none | 100% on new | 6.85% | 30118 | 101 | 0.33 | 0.64 | 5.18 | 0 |
+| shadow-sync | 1 | 0 | none | 100% on new | 6.85% | 30118 | 101 | 0.34 | 8.53 | 12.96 | 0 |
 
 Per stage without a guard (error rate of requests on new):
 
 | stage | minutes | requests | on new % | new errors % | user errors % | action |
 |---|---|---|---|---|---|---|
-| 1% | 0-5 | 3236 | 1.21 | 0 | 0 | promote |
-| 10% | 5-10 | 3336 | 10.7 | 29.41 | 3.15 | promote |
-| 50% | 10-15 | 3306 | 45.52 | 23.26 | 10.59 | promote |
-| 100% | 15-20 | 3251 | 27.5 | 23.83 | 6.55 | rollback at 16:30 (manual) |
+| 1% | 0-5 | 3236 | 1.24 | 0 | 0 | promote |
+| 10% | 5-10 | 3336 | 12.98 | 36.49 | 4.74 | promote |
+| 50% | 10-15 | 3306 | 48.4 | 25.5 | 12.34 | promote |
+| 100% | 15-20 | 3251 | 29.22 | 24.74 | 7.23 | rollback at 16:30 (manual) |
 
 What it shows:
 
-* **No guard.** Stages promote on a timer; the bug at 10% fails 29% of the
+* **No guard.** Stages promote on a timer; the bug at 10% fails 36% of the
   requests that reach new, and the rollout keeps going to 50% and 100%
-  until a human rolls back at 16:30, ten minutes later: 668 user-visible
+  until a human rolls back at 16:30, ten minutes later: 801 user-visible
   errors.
 * **Burn rate.** The rule fires at 6:35, 5 s after the deploy, with a long
-  window burn of 26 and a short window burn of 111: 4 errors from the bug.
+  window burn of 28 and a short window burn of 114: 5 errors from the bug.
   The route stays rolled back (shadowed) for the rest of the run.
 * **Shadow gate.** v2 goes to shadow first; after a 2-minute soak with 535
   mirrored answers and 107 mismatches (20%) it is rejected at 8:30, and v1
@@ -741,10 +809,10 @@ What it shows:
   the facade's added p95 goes from 0.64 to 8.53 ms and p99 from 5.18 to
   12.96 ms: users pay for the comparison.
 * **Data.** In every run CDC applied 4,783 changes; the 30 s crash pushed
-  the lag to 32.7 s and the drift to 101 keys, the replay re-read 12
-  duplicates, and the drift went back to at most 1 key (a change in
-  flight). The token sent 276 to 695 reads to legacy instead of showing a
-  stale answer. 2,917 real charges, none doubled.
+  the lag to 30.1 s and the drift to 101 keys, and the run ends with 1 key
+  still in flight. The consumer had caught up and saved its checkpoint when it
+  crashed, so nothing was read twice (example 3 shows a replay). The token
+  sent 25 to 44 reads to legacy instead of risking a stale answer. 2,917 real charges, none doubled.
 
 **The real HTTP run** ([scripts/http-load.js](scripts/http-load.js))
 starts the facade, the monolith and both services on 127.0.0.1 port 0
@@ -790,8 +858,8 @@ outage, 7 days of change log kept.
 * **CDC partitions** = what the catch-up needs, not the steady state: 1
   partition is enough for 900 writes a second, but replaying 30 minutes in
   15 needs 3.
-* **Change log** = 900 writes a second x 0.5 KB per change: 38.9 GB a day,
-  0.3 TB for 7 days.
+* **Change log** = 300 writes a second on average x 1.5 KB per change: 38.9 GB
+  a day, 0.3 TB for 7 days.
 * **Backfill** = 5e9 rows / 20,000 a second: 69.4 hours at one pace;
   checksums 6.9 hours. At 10x the rows, 694 hours: a month, so it must run
   in parallel ranges against replicas, not the primary.
@@ -805,7 +873,7 @@ outage, 7 days of change log kept.
 | Peak req/s (mirrors/s) | 9,000 (810) | 90,000 (8,100) | 900,000 (81,000) |
 | Facade instances (without shadow) | 3 (3) | 20 (19): autoscale, several zones | 198 (188): rules in the gateway or service mesh, per-region cells |
 | Egress MB/s (shadow extra) | 16.2 (+1.9) | 162 (+19.4) | 1,620 (+194.4): shadow a smaller sample, compare in a separate diff service |
-| Writes/s | 900 | 9,000 | 90,000 |
+| Writes/s at peak | 900 | 9,000 | 90,000 |
 | CDC partitions steady / catch-up | 1 / 3 | 9 / 27: partition by order id, one consumer group | 90 / 270: a log platform (Kafka-like) with versioned applies, repartition with barriers |
 | Change log a day, retained 7 days | 38.9 GB, 0.3 TB | 388.8 GB, 2.7 TB | 3,888 GB, 27.2 TB: compacted topics, retention by size |
 | Backfill at one pace, checksums | 69.4 h, 6.9 h | 694.4 h, 69.4 h: parallel ranges from replicas | 6,944.4 h, 694.4 h: snapshot export plus bulk load, CDC from the snapshot's LSN |
@@ -814,38 +882,55 @@ outage, 7 days of change log kept.
 
 ## API
 
-All responses are JSON and carry `x-request-id`. Requests to the public
-routes identify the caller with `X-User-Id` and `X-Tenant-Id` (in production
-the gateway authenticates and sets them).
+All responses are JSON and carry `x-request-id`, except `GET /metrics` (text).
+Requests to the public routes identify the caller with `X-User-Id` and
+`X-Tenant-Id`; in production the gateway authenticates and sets them, because
+a tenant pin and the memory of an `Idempotency-Key` trust them. The admin API
+has **no sign-in** here and listens on the same port as the public routes, so
+whoever reaches the facade can move all traffic (`make run` binds to
+127.0.0.1). In production put it on a private port behind authentication.
 
 | Method and path | Answer |
 |---|---|
-| `GET /orders/:id` (`o-` and 7 digits) | `{id, customerId, tenant, status, currency, totalCents, lines: [{sku, qty, priceCents}], createdAt}` |
-| `POST /orders` | Body `{customerId, currency, lines}`, header `Idempotency-Key`; `201` with the order; on legacy also `x-min-lsn` |
-| `POST /orders/:id/cancel` | The cancelled order |
-| `GET /customers/:id` (`c-` and 5 digits) | `{id, tenant, name: {first, last}, email, status, updatedAt}` |
-| `PUT /customers/:id` | Body with the fields to change; on legacy also `x-min-lsn` |
+| `GET /orders/:id` (`o-` and 7 digits) | `{id, customerId, tenant, status, currency, totalCents, lines: [{sku, qty, priceCents}], createdAt, servedBy, generatedAt}` |
+| `POST /orders` | Body `{customerId, currency, lines}`, header `Idempotency-Key`; `201` with the order; on legacy also `x-min-lsn`; a repeat with the same key: see below |
+| `POST /orders/:id/cancel` | The cancelled order; `409` if it is not open |
+| `GET /customers/:id` (`c-` and 5 digits) | `{id, tenant, firstName, lastName, email, status, servedBy, generatedAt}` |
+| `PUT /customers/:id` | Body with `email`, `firstName` or `lastName`; answers the customer; on legacy also `x-min-lsn` |
 | `GET /health` | `{status, ruleVersion, backends, cdcLagEvents}` |
 | `GET /metrics` | Prometheus text |
-| `GET /admin/rules` | The rule set in force and its history |
-| `PUT /admin/rules/:routeOrGroup` | `{mode, percent, tenants, shadowPercent, shadowTarget, fallback}`; `400` on a bad value |
-| `POST /admin/rollback` | `{scope: route, group or "all"}`; answers the new rule version |
+| `GET /admin/rules` | The rule set in force and the last 20 history entries: version, `at` (Unix milliseconds), change, reason, the whole rule set |
+| `PUT /admin/rules/:routeOrGroup` | `{mode, percent, tenants, shadowPercent, shadowTarget, fallback}`; `400` on a bad value; `shadowPercent` not set means 100 in mode `shadow` |
+| `POST /admin/rollback` | `{scope: route, group or "all"}`, no body means all, `400` on another field; answers the new rule version |
 | `POST /admin/kill-switch` | `{on: true or false}` |
-| `GET /admin/shadow` | Compared, matches, mismatches, lag, dropped per route, with recent diffs |
+| `GET /admin/shadow` | Mirrored, matches, mismatches, lag, errors, dropped per route, with recent diffs |
 | `GET /admin/migration` | CDC position, legacy head, lag, stats, dead letters, backfill and drift per table |
-| `POST /admin/verify` | Checksums per key range for both tables, with the differing keys |
+| `POST /admin/verify` | Checksums per key range for both tables, with the first 20 differing keys of each |
 
 Request headers: `X-User-Id`, `X-Tenant-Id`, `X-Request-Id` (kept if safe),
 `X-Min-Lsn` (the read-your-writes token), `Idempotency-Key`. Response
 headers: `x-backend` (`legacy` or `new`), `x-route`, `x-rule-version`,
-`x-request-id`, `x-min-lsn` after a legacy write. `X-Shadow` is internal:
+`x-request-id`, `x-min-lsn` after a legacy write, `x-service-version` from a
+new service. `X-Shadow` is internal:
 the facade strips it from client requests and sets it on mirrors.
 
+`Idempotency-Key` on `POST /orders`: a repeat by the same user and tenant with
+the same body gets the first answer again, with `idempotent-replayed: true`, and
+no second order or charge; with another body it gets `422`. A failed request is
+not remembered, so it can be sent again with its key. The memory is small on
+purpose: each backend keeps its own, in memory, the last 10,000 keys for 24
+hours. A repeat that lands on the **other** backend, after a cutover or a
+rollback, or after a restart, creates and charges again. In production store
+the key in the order's row, so that the backfill, CDC and reverse sync carry
+it across; [idempotency keys](../idempotency-keys/) has the full version.
+
 Errors: `400` bad body or rule; `404` unknown route or record; `405` wrong
-method; `413` body over 16 KB; `415` not JSON; `422` unknown customer on an
-order; `502` the backend failed a write or a read that could not fall back;
-`503` writes rejected during a read-only cutover (with `Retry-After: 1`); `504` the backend timed
-out.
+method; `409` cancelling an order that is not open; `413` body over 16 KB;
+`415` not JSON; `422` unknown customer on an order, or an `Idempotency-Key` used
+with another body; `500` passed on from a backend; `502` the backend failed a
+write or a read that could not fall back; `503` writes rejected by the closed
+legacy table during and after a cutover (with `Retry-After: 1`); `504` the
+backend timed out; `507` legacy has used up its order numbers.
 
 ## How to run
 
@@ -898,7 +983,7 @@ at 0% and `u1` went to legacy. `GET /admin/migration` reported a CDC lag of
 
 ## Tests
 
-`make test` runs 125 tests in about 12 s. Every timing test runs on the
+`make test` runs 153 tests in about 12 s. Every timing test runs on the
 virtual clock (`VirtualScheduler`), so nothing depends on the speed of the
 machine; HTTP tests bind port 0.
 
@@ -909,20 +994,21 @@ machine; HTTP tests bind port 0.
   dual writes, checksums and repair; the facade (headers, 404 and 405,
   read-your-writes, fallback on timeout and refusal but not on 500, write
   gate) and the shadower (after the answer, bounded, lag in both
-  directions, samples); the burn-rate monitor and rollout controller; both
+  directions, samples); the memory of idempotency keys (bounded, failures not
+  stored); the burn-rate monitor and rollout controller; both
   cutovers and reverse sync; partitioned CDC, repartition, skew, capacity;
   metrics and logs; and a short run of the simulation.
 * **Integration** ([tests/integration/](tests/integration/)): the facade,
   the monolith and both services over real HTTP: canary headers, tenant pin
   and admin rollback, bad rule changes, the kill switch, `404`, `405`,
-  `415`, `400` and `413` without reaching a backend, `POST /orders` with one
-  charge and a token, a fresh read with the token, the admin shadow,
+  `415`, `400` and `413` without reaching a backend, a chunked body, `POST
+  /orders` with one charge and a token and its repeat, a fresh read with the token, the admin shadow,
   migration and verify views, reads falling back and writes answering
   `502` with the orders service stopped; `/metrics` per backend and per
   route; JSON logs with request ids; a short real load run.
 * **Regression** ([tests/regression/](tests/regression/)): every worked
   example and the rollout simulation against the golden files, and
-  seventeen named bugs: `bug_shadowed_post_charges_the_card_twice`,
+  twenty-seven named bugs: `bug_shadowed_post_charges_the_card_twice`,
   `bug_acl_float_parsing_loses_a_cent`,
   `bug_backfill_overwrites_newer_cdc_update`,
   `bug_replication_lag_counted_as_shadow_mismatch`,
@@ -938,7 +1024,17 @@ machine; HTTP tests bind port 0.
   `bug_stale_read_after_own_write_without_token`,
   `bug_per_user_write_routing_diverges_stores`,
   `bug_order_id_in_metric_labels`,
-  `bug_cdc_poison_row_stops_the_stream`.
+  `bug_cdc_poison_row_stops_the_stream`,
+  `bug_null_column_kills_the_cdc_stream`,
+  `bug_repair_stops_at_a_poison_row`,
+  `bug_cdc_replay_undoes_a_write_confirmed_by_new`,
+  `bug_late_legacy_write_overwrites_new_after_cutover` (both strategies),
+  `bug_repeated_post_with_the_same_key_charges_twice`,
+  `bug_checkpoint_stays_behind_on_a_quiet_stream`,
+  `bug_candidate_that_never_answers_passes_the_shadow_gate`,
+  `bug_tenant_named_constructor_picks_no_backend`,
+  `bug_lag_on_a_shadowed_write_counted_as_mismatch`,
+  `bug_legacy_restart_after_reverse_sync_has_no_order_numbers_left`.
 
 ## Further reading
 

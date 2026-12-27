@@ -10,14 +10,19 @@
  *   follower can be behind.
  * - Consistency for reads ("replica-fallback", the default): read a
  *   follower, and if it says "not found", ask the primary before answering
- *   404. A link's target never changes after creation, so a follower's
- *   positive answer is always right; only its negative answer can be stale
- *   (the link was just created). This gives read-your-writes for new links
- *   while most reads still go to followers. The "replica" policy shows the
- *   anomaly this avoids.
- * - Hot links: a key read more than `threshold` times in a window is
- *   copied to `fanout` more shards and its reads are spread round-robin
- *   over every node holding it, so one viral link cannot saturate one node.
+ *   404. A link's target never changes after creation, so a follower that
+ *   has the link gives the right target; its "not found" can be stale (the
+ *   link was just created). This gives read-your-writes for new links while
+ *   most reads still go to followers. The "replica" policy shows the
+ *   anomaly this avoids. A delete can be stale too: until a follower applies
+ *   the tombstone it still answers with the live link (the read cache keeps
+ *   the tombstone on the instance that deleted, see readcache.js).
+ * - Hot links: a key read `threshold` times or more in a window is copied to
+ *   `fanout` more shards and its reads are spread round-robin over every
+ *   node holding it, so one viral link cannot saturate one node. Only reads
+ *   that reach this store count, not the clicks a cache in front answers.
+ * - No failover: a code is always read from the same follower. If that node
+ *   is down, the read fails (503) although the other nodes have the row.
  * @module sharding
  *
  * @author Animesh Kumar Dubey
@@ -112,11 +117,11 @@ export function movedWithModulo(keys, n) {
   return keys.filter((k) => fnv1a32(k) % n !== fnv1a32(k) % (n + 1)).length;
 }
 
-/** Counts reads per key per time window and reports keys over a threshold. */
+/** Counts reads per key per time window and reports keys at or over a threshold. */
 export class HotKeyDetector {
-  /** @param {{threshold?: number, windowMs?: number, clock?: {now(): number}}} [options] */
-  constructor({ threshold = 1000, windowMs = 1000, clock = systemClock } = {}) {
-    Object.assign(this, { threshold, windowMs, clock });
+  /** @param {{threshold?: number, windowMs?: number, clock?: {now(): number}, onCool?: (key: string) => void}} [options] onCool: called once when a key is no longer hot */
+  constructor({ threshold = 1000, windowMs = 1000, clock = systemClock, onCool = () => {} } = {}) {
+    Object.assign(this, { threshold, windowMs, clock, onCool });
     this.window = -1;
     this.counts = new Map();
     this.hotUntil = new Map();
@@ -128,20 +133,21 @@ export class HotKeyDetector {
     const w = Math.floor(now / this.windowMs);
     if (w !== this.window) {
       this.window = w;
-      this.counts.clear(); // memory is bounded by one window of distinct keys
+      // Memory is bounded by one window of distinct keys, so keys that were
+      // hot go too, even if nobody ever reads them again.
+      this.counts.clear();
+      for (const [k, until] of this.hotUntil) {
+        if (until > now) continue;
+        this.hotUntil.delete(k);
+        this.onCool(k);
+      }
     }
     const c = (this.counts.get(key) ?? 0) + 1;
     this.counts.set(key, c);
     // Stays hot for one more window after it was last over the threshold,
     // so a key does not flap at the window boundary.
     if (c >= this.threshold) this.hotUntil.set(key, (w + 2) * this.windowMs);
-    const until = this.hotUntil.get(key);
-    if (until === undefined) return false;
-    if (until <= now) {
-      this.hotUntil.delete(key);
-      return false;
-    }
-    return true;
+    return this.hotUntil.has(key);
   }
 }
 
@@ -191,7 +197,7 @@ export class ShardedStore {
     this.sets = new Map(names.map((n) => [n, new ReplicaSet(n, followers)]));
     this.ring = new HashRing({ nodes: names, vnodes });
     Object.assign(this, { readPolicy, replication, hook, clock });
-    this.hot = hot ? { ...hot, detector: new HotKeyDetector({ threshold: hot.threshold, windowMs: hot.windowMs, clock }), rr: 0 } : null;
+    this.hot = hot ? { ...hot, detector: new HotKeyDetector({ threshold: hot.threshold, windowMs: hot.windowMs, clock, onCool: (code) => this.#dropHot(code) }), rr: 0 } : null;
     this.reads = 0; // logical reads, like SlowStore.reads
     this.writes = 0;
     this.nodeReads = new Map();

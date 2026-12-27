@@ -16,12 +16,12 @@
     {
       "config": "16 buckets, atomic holds",
       "shoppers": 20000,
-      "unitsSold": 1000,
+      "unitsSold": 999,
       "oversold": 0,
-      "orders": 1000,
-      "sold99Sec": 77.6,
-      "checkoutP99Ms": 380.56,
-      "botSharePct": 58.2,
+      "orders": 999,
+      "sold99Sec": 79.38,
+      "checkoutP99Ms": 382.94,
+      "botSharePct": 58.26,
       "compensations": 18
     }
   ]

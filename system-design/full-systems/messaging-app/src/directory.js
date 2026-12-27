@@ -15,6 +15,13 @@
  * so garbage is refused, but the trust decision is the CLIENT's: it pins
  * the account key and verifies every list it gets against it.
  *
+ * Signed lists are public, so holding one proves nothing. Registering a
+ * device id again needs a signature by that device's own key, and a NEW
+ * account key for an existing user (a reinstall) needs `ownerVerified`: a real
+ * service checks the phone number at that point. This lesson sends no SMS, so
+ * the HTTP API takes the token of one of the user's devices or an admin token
+ * of your own (not the public default) instead. The FIRST registration of a free user id is open to anyone.
+ *
  * `getBundles` hands out one one-time pre-key per device and deletes it
  * (pop, not read): a one-time key used twice would let a replayed first
  * message be accepted twice. When a device's stock is empty, the bundle
@@ -25,12 +32,14 @@
  * Author: Animesh Kumar Dubey
  */
 
-import { checkDeviceList } from './identity.js';
-import { sha256 } from './crypto.js';
+import { checkDeviceList, registrationBytes } from './identity.js';
+import { sha256, unb64, usableX25519, verify } from './crypto.js';
 
 export const USER_ID = /^[a-z0-9_]{1,32}$/;
 export const DEVICE_ID = /^[a-z0-9_]{1,32}\.[0-9a-f]{8}$/;
 export const MAX_ONE_TIME_PREKEYS = 200;
+
+const preKeyOk = (k) => Number.isInteger(k?.id) && typeof k.pub === 'string' && usableX25519(unb64(k.pub));
 
 export const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
 
@@ -50,25 +59,35 @@ export class Directory {
   }
 
   /**
-   * Registers a device with the signed device list that names it.
+   * Registers a device with the signed device list that names it. A device
+   * that registers again keeps the stock of one-time pre-keys it has here:
+   * its upload would bring back keys that were handed out already.
+   * @param {object} payload what the device sent; `proof` is its signature over `registrationBytes`
+   *   (needed when the device id is registered already, e.g. a retry after a lost answer)
+   * @param {{ownerVerified?: boolean}} [o] the caller made sure that this really is the user
    * @returns {{deviceId: string, token: string, reinstall: boolean, retired: string[]}}
    */
-  register({ deviceList, deviceId, signedPreKey, oneTimePreKeys = [] }) {
+  register({ deviceList, deviceId, signedPreKey, oneTimePreKeys = [], proof }, { ownerVerified = false } = {}) {
     if (!deviceList || typeof deviceList.userId !== 'string' || !USER_ID.test(deviceList.userId)) throw fail(400, 'deviceList.userId: a user id like alice');
     if (typeof deviceId !== 'string' || !DEVICE_ID.test(deviceId)) throw fail(400, 'deviceId: like alice.0a1b2c3d');
     if (!deviceId.startsWith(`${deviceList.userId}.`)) throw fail(400, 'deviceId must start with the user id');
-    if (!checkDeviceList(deviceList).ok) throw fail(400, 'deviceList: bad signature');
+    if (!checkDeviceList(deviceList).ok) throw fail(400, 'deviceList: malformed or bad signature');
     const entry = deviceList.devices.find((d) => d.deviceId === deviceId);
     if (!entry) throw fail(400, 'deviceId is not on the signed device list');
     if (!signedPreKey || typeof signedPreKey.pub !== 'string' || typeof signedPreKey.sig !== 'string') throw fail(400, 'signedPreKey {id, pub, sig} required');
     if (!Array.isArray(oneTimePreKeys) || oneTimePreKeys.length > MAX_ONE_TIME_PREKEYS) throw fail(400, `oneTimePreKeys: up to ${MAX_ONE_TIME_PREKEYS}`);
+    if (typeof entry.ik !== 'string' || typeof entry.sk !== 'string' || !usableX25519(unb64(entry.ik))) throw fail(400, 'deviceList: unusable identity key');
+    this.#checkPreKeys(entry.sk, signedPreKey, oneTimePreKeys);
+    this.#checkKeysUnchanged(deviceList);
     const existing = this.devices.get(deviceId);
-    if (existing && (existing.retired || existing.ik !== entry.ik)) throw fail(409, 'device id already used');
+    if (existing?.retired) throw fail(409, 'device id already used');
+    if (existing && !verify(unb64(entry.sk), registrationBytes(deviceId, deviceList), unb64(proof ?? ''))) throw fail(409, 'device already registered (its own key must sign a new registration)');
     let user = this.users.get(deviceList.userId);
     let reinstall = false;
     const retired = [];
     if (user && user.accountKey !== deviceList.accountKey) {
-      // A new account key: the user reinstalled (after re-verifying the phone number).
+      // A new account key: the user reinstalled (after re-verifying the phone number), or a stranger tries to be them.
+      if (!ownerVerified) throw fail(403, 'this user exists: a new account key needs the token of one of their devices');
       reinstall = true;
       this.stats.reinstalls++;
       for (const d of user.active) retired.push(this.#retire(d));
@@ -89,11 +108,12 @@ export class Directory {
     const token = this.rand(16).toString('hex');
     this.devices.set(deviceId, {
       deviceId, userId: user.userId, ik: entry.ik, sk: entry.sk, signedPreKey: { ...signedPreKey },
-      oneTimePreKeys: oneTimePreKeys.map((k) => ({ ...k })), tokenHash: sha256(token).toString('hex'), registeredAt: this.clock.now(), retired: false,
+      oneTimePreKeys: existing?.oneTimePreKeys ?? oneTimePreKeys.map((k) => ({ ...k })), tokenHash: sha256(token).toString('hex'), registeredAt: this.clock.now(), retired: false,
     });
+    if (existing) this.byToken.delete(existing.tokenHash);
     this.byToken.set(sha256(token).toString('hex'), deviceId);
     user.active.add(deviceId);
-    this.stats.registered++;
+    if (!existing) this.stats.registered++;
     return { deviceId, token, reinstall, retired };
   }
 
@@ -103,12 +123,30 @@ export class Directory {
     const user = this.users.get(by.userId);
     if (deviceList?.userId !== user.userId || deviceList.accountKey !== user.accountKey || !checkDeviceList(deviceList).ok) throw fail(400, 'deviceList: bad signature or wrong account');
     if (deviceList.version <= user.listVersion) throw fail(409, 'stale device list version');
+    this.#checkKeysUnchanged(deviceList);
     const named = new Set(deviceList.devices.map((d) => d.deviceId));
     const retired = [];
     for (const d of [...user.active]) if (!named.has(d)) retired.push(this.#retire(d));
     user.list = deviceList;
     user.listVersion = deviceList.version;
     return { retired };
+  }
+
+  /**
+   * A key that does not verify, or cannot be used, would make every sender
+   * fail that has this device among its recipients: refuse it here.
+   */
+  #checkPreKeys(signingKey, signedPreKey, oneTimePreKeys) {
+    if (signedPreKey && (!preKeyOk(signedPreKey) || !verify(unb64(signingKey), unb64(signedPreKey.pub), unb64(signedPreKey.sig)))) throw fail(400, 'signedPreKey: unusable key or bad signature');
+    if (!oneTimePreKeys.every(preKeyOk)) throw fail(400, 'oneTimePreKeys: {id: integer, pub: X25519 key}');
+  }
+
+  /** A registered device keeps its identity keys on every later list. */
+  #checkKeysUnchanged(deviceList) {
+    for (const d of deviceList.devices) {
+      const known = this.devices.get(d.deviceId);
+      if (known && (known.ik !== d.ik || known.sk !== d.sk)) throw fail(409, `other identity keys for ${d.deviceId}`);
+    }
   }
 
   #retire(deviceId) {
@@ -172,6 +210,7 @@ export class Directory {
   uploadPreKeys(deviceId, { signedPreKey, oneTimePreKeys = [] }) {
     const d = this.device(deviceId);
     if (!Array.isArray(oneTimePreKeys) || d.oneTimePreKeys.length + oneTimePreKeys.length > MAX_ONE_TIME_PREKEYS) throw fail(400, `at most ${MAX_ONE_TIME_PREKEYS} one-time pre-keys stored`);
+    this.#checkPreKeys(d.sk, signedPreKey, oneTimePreKeys);
     if (signedPreKey) d.signedPreKey = { ...signedPreKey };
     d.oneTimePreKeys.push(...oneTimePreKeys.map((k) => ({ ...k })));
     return { stored: d.oneTimePreKeys.length };

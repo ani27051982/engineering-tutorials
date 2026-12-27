@@ -92,13 +92,17 @@ export class WebBff {
     return new RequestContext({ timers: this.timers, budgetMs: this.config.budgetMs, ...req });
   }
 
-  /** Ids -> full web cards: product, price and rating for each, three batch calls. */
-  async #cards(ctx, ids) {
+  /**
+   * Ids -> full web cards: product, price and rating for each, three batch
+   * calls. Cards without ratings are still worth showing, so the ratings are
+   * an optional section of their own, `<section>Ratings` in `partial`.
+   */
+  async #cards(ctx, section, ids) {
     const { catalog, pricing, reviews } = this.clients;
     const [products, prices, ratings] = await Promise.all([
       catalog.loadMany(ctx, 'getMany', ids),
       pricing.loadMany(ctx, 'getMany', ids),
-      reviews.loadMany(ctx, 'summaries', ids).catch(() => ids.map(() => null)),
+      ctx.optional(`${section}Ratings`, this.config.ratingsMs, () => reviews.loadMany(ctx, 'summaries', ids), ids.map(() => null)),
     ]);
     return ids.flatMap((_, i) => (products[i] && prices[i] ? [webCard(products[i], prices[i], ratings[i])] : []));
   }
@@ -128,7 +132,7 @@ export class WebBff {
     });
     const recommendedP = ctx.optional('recommended', this.config.recsSectionMs, async () => {
       const r = await recommendations.call(ctx, 'forUser', { userId, limit: this.config.recommended });
-      return this.#cards(ctx, r.ids);
+      return this.#cards(ctx, 'recommended', r.ids);
     }, []);
     const [body, recommended] = await Promise.all([pageP, recommendedP]);
     return { ...body, recommended, ...partialOf(ctx) };
@@ -151,7 +155,7 @@ export class WebBff {
     const reviewsP = ctx.optional('reviews', this.config.ratingsMs, () => reviews.call(ctx, 'list', { productId: id, limit: this.config.reviews }), null);
     const similarP = ctx.optional('similar', this.config.recsSectionMs, async () => {
       const r = await recommendations.call(ctx, 'similar', { productId: id, limit: this.config.similar });
-      return this.#cards(ctx, r.ids);
+      return this.#cards(ctx, 'similar', r.ids);
     }, []);
     const [p, price, rating, list, similar] = await Promise.all([productP, priceP, ratingP, reviewsP, similarP]);
     return {
@@ -187,8 +191,8 @@ export class WebBff {
     const { reviews } = this.clients;
     const r = await ctx.critical('reviews', () => reviews.write(ctx, 'add', { productId: id, userId, stars, text, idempotencyKey }));
     // This instance drops its copy; the token covers every OTHER instance.
-    reviews.invalidate('summaries', id);
-    reviews.cache.delete(`list?limit=${this.config.reviews}&productId=${id}`);
+    reviews.invalidate('summaries', id, r.version);
+    reviews.invalidateCall('list', { productId: id, limit: this.config.reviews }, r.version);
     return { review: r.review, duplicate: r.duplicate, consistencyToken: `reviews:${id}:${r.version}` };
   }
 }

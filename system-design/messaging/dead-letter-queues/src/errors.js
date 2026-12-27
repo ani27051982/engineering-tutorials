@@ -112,11 +112,14 @@ export function topFrames(stack, n = 2) {
 }
 
 /**
- * Fingerprint of a failure: 8 hex digits.
+ * Fingerprint of a failure: 8 hex digits. A schema error counts each kind of
+ * problem once, so one producer bug has one fingerprint whether the order has
+ * one bad item or five.
  * @param {Error} err
  * @returns {string}
  */
 export function stackHash(err) {
-  const basis = `${errorClass(err)}|${messageTemplate(err?.message)}|${topFrames(err?.stack).join('>')}`;
+  const template = err instanceof SchemaError ? `schema: ${[...new Set(err.problems.map(messageTemplate))].join('; ')}` : messageTemplate(err?.message);
+  const basis = `${errorClass(err)}|${template}|${topFrames(err?.stack).join('>')}`;
   return hashKey(basis).toString(16).padStart(8, '0');
 }

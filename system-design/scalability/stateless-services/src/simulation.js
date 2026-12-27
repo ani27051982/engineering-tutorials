@@ -15,7 +15,9 @@
  * What the client checks: a 401 on a session that worked (logged out),
  * items it added (and got a 200 for) missing from a cart refresh (stale
  * view) or from the checkout (lost items), 5xx and refused connections
- * (errors), latency, and how many of the bot's requests got through.
+ * (errors), latency, and how many of the bot's requests got through. A
+ * checkout that got no answer (refused, cut, 503) is settled after the run:
+ * items that are neither in an order nor in the cart any more are lost too.
  *
  * `runAll()` runs the scaling configs and the rolling-deploy configs and
  * returns the numbers written to tests/regression/golden/load_test.json.
@@ -24,11 +26,11 @@
  * Author: Animesh Kumar Dubey
  */
 
-import { createShared, idsFrom, ReminderSink, STATEFUL, STATELESS, STATELESS_TOKENS, writeConfig } from './app.js';
+import { cartItems, createShared, idsFrom, ReminderSink, STATEFUL, STATELESS, STATELESS_TOKENS, writeConfig } from './app.js';
 import { mulberry32, SimClock } from './clock.js';
 import { Cluster } from './cluster.js';
 import { percentile } from './metrics.js';
-import { KVStore, latencyModel, ObjectStore } from './store.js';
+import { KVStore, latencyModel, newCtx, ObjectStore } from './store.js';
 import { Keyring } from './tokens.js';
 
 export const WORKLOAD = Object.freeze({
@@ -82,7 +84,9 @@ export function buildWorld(cfg, w = WORKLOAD) {
   const rand = mulberry32(w.seed);
   const store = new KVStore({ clock, shards: w.shards, replicaLagMs: latencyModel(w.replicaLag, mulberry32(w.seed + 5)), latency: latencyModel(w.storeLatency, mulberry32(w.seed + 1)), trackKeys: true });
   writeConfig(store, { rateLimit: w.rateLimit.limit, windowMs: w.rateLimit.windowMs });
+  const orders = new Map(); // user -> ordered items (a shopper checks out once)
   const shared = createShared({
+    onOrder: ({ user, items }) => orders.set(user, items),
     clock, store, objects: new ObjectStore({ latency: latencyModel(w.objectLatency, mulberry32(w.seed + 2)) }),
     keyring: new Keyring({ seed: 'sim' }), newId: idsFrom(mulberry32(w.seed + 3)), sink: new ReminderSink(), paymentMs: w.paymentMs,
   });
@@ -91,7 +95,7 @@ export function buildWorld(cfg, w = WORKLOAD) {
     clock, shared, options: cfg.options, balancer: cfg.balancer ?? 'round-robin', shutdown: cfg.shutdown ?? 'graceful',
     ...w.lb, cpu: () => w.cpu.baseMs - w.cpu.meanExtraMs * Math.log(1 - cpuRand()),
   });
-  return { clock, rand, store, shared, cluster };
+  return { clock, rand, store, shared, cluster, orders };
 }
 
 /**
@@ -111,6 +115,7 @@ function drive(world, { rateAt, durationSec, w, balanceWindowSec = [65, 125], wi
     users: 0, requests: 0, errors: 0, refused: 0, cut: 0, loggedOut: 0, failedSteps: 0, views: 0, staleViews: 0,
     checkouts: 0, brokenCheckouts: 0, itemsAdded: 0, itemsLost: 0, hops: 0, primaryReads: 0, replicaReads: 0, fallbacks: 0,
     lat: [], perInstance: new Map(), botAllowed: [], botSent: 0, finished: 0, inWindow: {},
+    unanswered: [],
   };
   const exp = (mean) => -mean * Math.log(1 - rand());
 
@@ -177,7 +182,10 @@ function drive(world, { rateAt, durationSec, w, balanceWindowSec = [65, 125], wi
         st.checkouts++;
         st.brokenCheckouts++;
         st.itemsLost += user.added.length;
-      } else st.failedSteps++;
+      } else {
+        st.failedSteps++;
+        if (kind === 'checkout' && out.status >= 500) st.unanswered.push(user);
+      }
       cb();
     };
     const hadSession = user.session !== null;
@@ -245,6 +253,17 @@ function drive(world, { rateAt, durationSec, w, balanceWindowSec = [65, 125], wi
   return st;
 }
 
+/** What became of the items of every checkout that got no answer. */
+function settle(st, { store, orders }) {
+  const db = store.view(newCtx());
+  for (const { name, added } of st.unanswered) {
+    const kept = [...(orders.get(name) ?? []), ...cartItems(db.get(`cart:${name}`)?.value)];
+    const missing = added.filter((s) => !kept.includes(s)).length;
+    st.itemsLost += missing;
+    if (missing > 0) st.brokenCheckouts++;
+  }
+}
+
 function summarise(name, st, world, w, extra = {}) {
   const served = [...st.perInstance.values()];
   const mean = served.reduce((a, b) => a + b, 0) / (served.length || 1);
@@ -267,6 +286,7 @@ function summarise(name, st, world, w, extra = {}) {
     staleViews: st.staleViews,
     staleViewPct: r2((100 * st.staleViews) / (st.views || 1)),
     checkouts: st.checkouts,
+    unansweredCheckouts: st.unanswered.length,
     brokenCheckouts: st.brokenCheckouts,
     itemsAdded: st.itemsAdded,
     itemsLost: st.itemsLost,
@@ -303,6 +323,7 @@ export function runScaling(cfg, w = WORKLOAD) {
   cluster.close();
   clock.run();
   const hot = world.store.hotKeys(3);
+  settle(st, world);
   return summarise(cfg.name, st, world, w, {
     hotKeys: hot.map((h) => ({ key: h.key, sharePct: h.sharePct, shard: h.shard })),
   });
@@ -323,10 +344,11 @@ export function runDeploy(cfg, w = WORKLOAD, { usersPerSec = 50, startSec = 30, 
   clock.run(w.startMs + (durationSec + 120) * 1000);
   cluster.close();
   clock.run();
+  settle(st, world);
   const s = summarise(cfg.name, st, world, w);
   return {
     config: s.config, requests: s.requests, errors: s.errors, errorPct: s.errorPct, refused: s.refused, cut: s.cut,
-    loggedOut: s.loggedOut, itemsLost: s.itemsLost, brokenCheckouts: s.brokenCheckouts, sessionsDestroyed: s.sessionsDestroyed,
+    loggedOut: s.loggedOut, unansweredCheckouts: s.unansweredCheckouts, itemsLost: s.itemsLost, brokenCheckouts: s.brokenCheckouts, sessionsDestroyed: s.sessionsDestroyed,
     p99Ms: s.p99Ms, deploySec: deploy.endSec === null ? null : r1(deploy.endSec - deploy.startSec), notFinished: s.notFinished,
   };
 }
@@ -364,6 +386,7 @@ export function runOutage(cfg, w = WORKLOAD, { usersPerSec = 50, durationSec = 9
   clock.run(w.startMs + (durationSec + 120) * 1000);
   cluster.close();
   clock.run();
+  settle(st, world);
   const s = summarise(cfg.name, st, world, w);
   const pct = (b) => (b ? r1((100 * b.ok) / b.sent) : null);
   return {

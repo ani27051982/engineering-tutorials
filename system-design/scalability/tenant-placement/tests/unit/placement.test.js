@@ -113,6 +113,18 @@ describe('the store', () => {
     assert.equal(s.map.units.corner, undefined);
   });
 
+  it('a name that every object knows is a name like any other', async () => {
+    const { store: s } = store();
+    const o = { plan: 'starter', server: 's1', need: shareOf(0.1), gb: 1 };
+    await refused('unknown', () => s.removeTenant('constructor'));
+    await refused('unknown', () => s.openMove({ unit: 'constructor', targets: [target('constructor', 's3', 0.1)] }, s.map.version));
+    for (const place of [{ server: 'constructor' }, { copy: 'constructor' }]) await refused('no_server', () => s.addTenant('dune', { ...o, ...place }));
+    s.book({ constructor: { need: shareOf(1), gb: 1 } });
+    s.addTenant('constructor', o);
+    s.addServer('constructor', { zone: 'a', kind: 'shared', size: 'L' });
+    assert.deepEqual([s.map.units.constructor.server, s.map.servers.constructor.zone], ['s1', 'a']);
+  });
+
   it('growth is written down even if it is too much; a copy cannot go where there is no room', async () => {
     const { store: s } = store();
     s.book({ acme: { need: shareOf(0.95), gb: 9 }, nobody: { need: shareOf(1), gb: 1 } });

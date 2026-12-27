@@ -76,6 +76,38 @@ describe('regressions: batching and coalescing', () => {
     assert.equal(fresh.version, version, 'the writer must not join the read that started before its write');
     assert.equal(w.transport.stats.calls, 2);
   });
+
+  it('bug_slow_old_read_overwrites_a_newer_cached_copy', async () => {
+    // The first read is slow (150 ms) and starts before the write; the reader
+    // with the token starts after the write and is fast. The old answer lands last.
+    let n = 0;
+    const w = world({ latency: () => (n++ === 0 ? 150 : 10) });
+    const c = client(w, 'reviews', { cacheTtlMs: { summaries: 5000 } });
+    const slow = c.load(ctxOf(w.timers), 'summaries', 'p0001');
+    await w.timers.run(50);
+    const { version } = w.services.reviews.handle('add', { productId: 'p0001', userId: 'zoe', stars: 5, text: 'x', idempotencyKey: 'rw-3' });
+    await w.timers.settle(() => c.load(ctxOf(w.timers, 1000, { minVersions: new Map([['reviews:p0001', version]]) }), 'summaries', 'p0001'));
+    await slow;
+    const other = await w.timers.settle(() => c.load(ctxOf(w.timers), 'summaries', 'p0001'));
+    assert.equal(other.version, version, 'a cached copy never goes back to an older version');
+    assert.equal(w.transport.stats.calls, 2, 'and it still comes from the cache');
+  });
+
+  it('bug_read_in_flight_undoes_the_invalidation_after_a_write', async () => {
+    const w = world({ latency: (service, op) => (op === 'add' ? 10 : 100) });
+    const bff = new WebBff({ transport: w.transport, timers: w.timers });
+    const view = () => runScreen({ bff, method: 'product', query: { id: 'p0042', userId: 'ana' } });
+    const slow = view(); // reads the reviews before the write, gets the answer after it
+    await w.timers.run(60); // the service has read its data at 0.5 ms; the answer comes at about 101 ms
+    const post = runScreen({ bff, method: 'addReview', query: { id: 'p0042', userId: 'zoe', stars: 5, text: 'New', idempotencyKey: 'rw-4' } });
+    await w.timers.run(90);
+    assert.equal((await post).status, 200, 'the write is done, the old read is still in flight');
+    await w.timers.run(1000);
+    const before = (await slow).body;
+    const after = (await w.timers.settle(view)).body;
+    assert.equal(after.rating.count, before.rating.count + 1);
+    assert.equal(after.reviews.items[0].author, 'zoe');
+  });
 });
 
 describe('regressions: deadlines, budgets and retries', () => {
@@ -85,6 +117,17 @@ describe('regressions: deadlines, budgets and retries', () => {
     assert.equal(r.status, 200);
     assert.deepEqual(r.partial, ['similar']);
     assert.ok(r.ms <= 300);
+  });
+
+  it('bug_failed_card_ratings_are_not_reported_as_partial', async () => {
+    // Call 1 is the page's own rating; call 2 the ratings of the twelve cards.
+    let n = 0;
+    const w = world({ fault: (service, op) => (op === 'summaries' && ++n >= 2 ? 'unavailable' : null) });
+    const r = await w.timers.settle(() => runScreen({ bff: new WebBff({ transport: w.transport, timers: w.timers }), method: 'product', query: { id: 'p0042', userId: 'ana' } }));
+    assert.equal(r.status, 200);
+    assert.equal(r.body.similar.length, 12, 'the cards stay, only their ratings are missing');
+    assert.ok(r.body.similar.every((x) => x.rating === null));
+    assert.deepEqual(r.partial, ['similarRatings']);
   });
 
   it('bug_dependent_wave_gets_fresh_deadline_and_blows_the_budget', async () => {
@@ -138,6 +181,24 @@ describe('regressions: writes and consistency', () => {
     assert.equal(w.services.reviews.handle('list', { productId: 'p0042', limit: 1 }).total, before + 1);
   });
 
+  it('bug_reused_idempotency_key_drops_a_different_review', async () => {
+    const w = world();
+    const bff = new WebBff({ transport: w.transport, timers: w.timers });
+    const q = { id: 'p0042', userId: 'zoe', stars: 5, text: 'Great', idempotencyKey: 'mix-1' };
+    const post = (query) => w.timers.settle(() => runScreen({ bff, method: 'addReview', query }));
+    assert.equal((await post(q)).status, 200);
+    // The same key with another product, other stars or another text is not a retry.
+    for (const other of [{ id: 'p0043' }, { stars: 1 }, { text: 'Broke after a day' }]) {
+      const r = await post({ ...q, ...other });
+      assert.equal(r.status, 422, JSON.stringify(other));
+      assert.equal(r.body.consistencyToken, undefined);
+    }
+    assert.equal((await post(q)).body.duplicate, true, 'a real retry is still a duplicate');
+    // A client's mistake says nothing about the health of the reviews service.
+    for (let i = 0; i < 20; i++) await post({ ...q, stars: 1 });
+    assert.equal(bff.clients.reviews.breaker.state, 'closed');
+  });
+
   it('bug_stale_review_summary_after_own_write_on_another_instance', async () => {
     const w = world();
     const a = new WebBff({ transport: w.transport, timers: w.timers });
@@ -153,7 +214,7 @@ describe('regressions: writes and consistency', () => {
 });
 
 describe('regressions: input, metrics and protection', () => {
-  it('bug_tampered_cursor_reads_arbitrary_offset', async () => {
+  it('bug_malformed_cursor_reaches_the_catalog', async () => {
     const w = world();
     const bff = new MobileBff({ transport: w.transport, timers: w.timers });
     for (const o of [-5, 1e9, 1.5, 'x']) {
@@ -206,5 +267,28 @@ describe('regressions: input, metrics and protection', () => {
     assert.equal(allowed, 1, 'one probe, not twenty');
     b.record(true);
     assert.equal(b.state, 'closed');
+  });
+
+  it('bug_answer_from_before_the_trip_closes_a_half_open_breaker', async () => {
+    // One recommendations call takes 1.5 s; meanwhile others fail and open the
+    // breaker, and the first probe is out when the old call succeeds.
+    const latency = (service, op, args) => ({ slow: 1500, probe: 1000 })[args.userId] ?? 1;
+    const w = world({ latency, fault: (service, op, args) => (args.userId === 'slow' ? null : 'unavailable') });
+    const c = client(w, 'recommendations', { retry: null, breaker: { window: 10, minCalls: 4, failureRatio: 0.5, openMs: 1000 } }, { default: 5000 });
+    const call = (userId) => c.call(ctxOf(w.timers, 5000), 'forUser', { userId, limit: 1 }).then(() => 'ok', (err) => err.code);
+    const slow = call('slow');
+    const failing = [1, 2, 3, 4].map((i) => call(`u${i}`));
+    await w.timers.run(100);
+    assert.deepEqual(await Promise.all(failing), Array(4).fill('unavailable'));
+    assert.equal(c.breaker.state, 'open');
+    await w.timers.run(1200);
+    const probe = call('probe');
+    await w.timers.run(1600);
+    assert.equal(await slow, 'ok');
+    assert.equal(c.breaker.state, 'half_open', 'only the probe decides');
+    assert.equal(await call('x'), 'circuit_open');
+    await w.timers.run(3000);
+    assert.equal(await probe, 'unavailable');
+    assert.equal(c.breaker.state, 'open');
   });
 });

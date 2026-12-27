@@ -84,6 +84,17 @@ export class Mover {
       const mine = cut === null ? changes : changes.filter((c) => unitOf(cut, c.row?.branch ?? c.branch) === t.unit);
       if (mine.length > 0) await this.#target(m, t, 'import', { changes: mine });
     }
+    this.#alive(m);
+  }
+
+  /** Keeps the lease while rows are copied. Learns here, too, that somebody else has taken over. */
+  #alive(m) {
+    try {
+      this.store.renew(m.id, m.term);
+    } catch (err) {
+      if (STOP.has(err.code)) throw err;
+      // The store is away. The copy does not need it, and the next step in the journal will ask for it.
+    }
   }
 
   /** Steps 1 and 2: the snapshot, then the log until it is nearly empty. @returns {number} the position in the log */

@@ -131,6 +131,16 @@ describe('Shadower', () => {
     assert.equal(doneAt - t0, 15);
     assert.equal(s.shadower.statsOf('orders_get').match, 1);
   });
+  it('the mirror is sent only after the caller has the answer in hand', async () => {
+    const s = await stack({ orders_get: { mode: 'shadow' } });
+    let sentWhenAnswered = null;
+    await s.timers.settle(async () => {
+      const r = await s.facade.handle(get(`/orders/${orderId(9)}`));
+      sentWhenAnswered = s.backends.new.orders.sent;
+      await r.meta.mirror;
+    });
+    assert.deepEqual([sentWhenAnswered, s.backends.new.orders.sent], [0, 1]);
+  });
   it('drops mirrors beyond maxInFlight instead of queueing them', async () => {
     const s = await stack({ orders_get: { mode: 'shadow' } }, { latencyMs: { legacy: 1, new: 1000 }, shadow: { maxInFlight: 4 } });
     for (let i = 1; i <= 10; i++) s.timers.setTimeout(() => s.facade.handle(get(`/orders/${orderId(i)}`)), i);
