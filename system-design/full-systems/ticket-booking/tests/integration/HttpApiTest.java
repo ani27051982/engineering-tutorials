@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.tickets.TicketApplication;
+import com.tutorials.tickets.catalog.SeatDef;
 import com.tutorials.tickets.flash.LoadShedder;
 import com.tutorials.tickets.http.Json;
+import com.tutorials.tickets.inventory.HoldService;
 import com.tutorials.tickets.service.TicketPlatform;
 import java.net.Socket;
 import java.net.SocketException;
@@ -159,8 +161,8 @@ class HttpApiTest {
         String id = (String) booking.get("bookingId");
         assertEquals(200, call("POST", "/bookings/" + id + "/cancel", null, "X-Hold-Token", token).statusCode());
         assertEquals("REFUNDED", json(call("GET", "/bookings/" + id, null, "X-Hold-Token", token)).get("status"));
-        assertEquals(409, call("POST", "/bookings/" + id + "/cancel", null, "X-Hold-Token", token).statusCode());
-        call("POST", "/gate/sync", "{\"showId\":\"shw-mum-1\"}");
+        Map<String, Object> report = json(call("POST", "/gate/sync", "{\"showId\":\"shw-mum-1\"}"));
+        assertEquals(Map.of("g1", List.of("bk-1-E7")), report.get("revokedInside"), "went in, then cancelled");
         String second = "{\"showId\":\"shw-mum-1\",\"gateId\":\"g2\",\"qr\":\""
                 + ((Map<?, ?>) tickets.get(1)).get("qr") + "\"}";
         assertEquals("REVOKED", json(call("POST", "/gate/verify", second)).get("verdict"));
@@ -168,6 +170,98 @@ class HttpApiTest {
         Map<String, Object> audit = json(call("GET", "/audit", null));
         assertEquals(true, audit.get("ok"));
         assertEquals(0L, audit.get("seatsSoldTwice"));
+    }
+
+    @Test
+    void cancelledSeatsAreSoldAgainAndOnlyTheNewTicketOpensTheGate() throws Exception {
+        String ana = (String) json(hold("ana", "shw-mum-1", "[\"E7\",\"E8\"]")).get("holdToken");
+        Map<String, Object> old = json(book("ana", "shw-mum-1", ana, "k1"));
+        Map<String, Object> map = json(call("GET", "/shows/shw-mum-1/seats", null));
+        long version = (Long) map.get("version");
+        String gates = "{\"showId\":\"shw-mum-1\"}";
+        scan(old, 0, "g1"); // the gate is there, and goes offline after the sync below
+        HttpResponse<String> first = call("POST", "/bookings/bk-1/cancel", null, "X-Hold-Token", ana);
+        assertEquals(200, first.statusCode(), first.body());
+        HttpResponse<String> again = call("POST", "/bookings/bk-1/cancel", null, "X-Hold-Token", ana);
+        assertEquals(200, again.statusCode());
+        assertEquals(json(first), json(again), "a repeat gets the same answer");
+
+        Map<String, Object> delta = json(call("GET", "/shows/shw-mum-1/seats?since=" + version, null));
+        assertEquals(List.of(List.of(version + 1, "E7", "F"), List.of(version + 2, "E8", "F")), delta.get("changes"));
+        await("the cached map shows the seats", () -> ((Map<?, ?>) json(call("GET", "/shows/shw-mum-1/seats", null))
+                .get("counts")).get("free").equals(168L));
+        assertEquals(0L, json(call("GET", "/shows/shw-mum-1", null)).get("sold"));
+
+        HttpResponse<String> h = hold("ben", "shw-mum-1", "[\"E7\",\"E8\"]");
+        assertEquals(201, h.statusCode(), h.body());
+        HttpResponse<String> b = book("ben", "shw-mum-1", (String) json(h).get("holdToken"), "k1");
+        assertEquals(201, b.statusCode(), b.body());
+        assertEquals("ADMIT", scan(json(b), 1, "g1"), "even before the gate has synced");
+        assertEquals("ADMIT", scan(old, 1, "g1"), "which is why the gates have to");
+        assertEquals(Map.of("g1", List.of("bk-1-E7", "bk-1-E8")),
+                json(call("POST", "/gate/sync", gates)).get("revokedInside"));
+        for (String gate : List.of("g1", "g2")) {
+            assertEquals("REVOKED", scan(old, 0, gate));
+            assertEquals("REVOKED", scan(old, 1, gate));
+        }
+        assertEquals("ADMIT", scan(json(b), 0, "g1"));
+        assertEquals("REFUNDED", json(book("ana", "shw-mum-1", ana, "k1")).get("status"), "a resend buys nothing");
+        call("POST", "/gate/sync", gates);
+        HttpResponse<String> used = call("POST", "/bookings/bk-2/cancel", null, "X-Hold-Token",
+                (String) json(h).get("holdToken"));
+        assertEquals(409, used.statusCode(), "a ticket that opened the gate is not refunded");
+
+        Map<String, Object> audit = json(call("GET", "/audit", null));
+        assertEquals(true, audit.get("ok"), audit.toString());
+        assertEquals(2L, audit.get("seatsSold"));
+        assertEquals(0L, audit.get("seatsStuck"));
+        String scrape = scrapeWith("tickets_bookings_total{event=\"seats_freed\"} 2");
+        for (String line : List.of("tickets_seats_sold 2", "tickets_seats_stuck 0", "tickets_seats_sold_twice 0",
+                "tickets_bookings_total{event=\"cancelled\"} 1", "tickets_payments_total{result=\"refunds\"} 1")) {
+            assertTrue(scrape.lines().anyMatch(line::equals), "missing: " + line);
+        }
+    }
+
+    private String scan(Map<String, Object> booking, int ticket, String gate) throws Exception {
+        String qr = (String) ((Map<?, ?>) ((List<?>) booking.get("tickets")).get(ticket)).get("qr");
+        return (String) json(call("POST", "/gate/verify", "{\"showId\":\"" + booking.get("showId")
+                + "\",\"gateId\":\"" + gate + "\",\"qr\":\"" + qr + "\"}")).get("verdict");
+    }
+
+    @Test
+    void aSoldOutShowOpensAgainWhenABookingIsCancelled() throws Exception {
+        String show = "shw-concert";
+        String ana = (String) json(hold("ana", show, "[\"S001-R01-1\",\"S001-R01-2\",\"S001-R01-3\",\"S001-R01-4\","
+                + "\"S001-R01-5\"]", "X-Admission-Token", admission("ana"))).get("holdToken");
+        assertEquals(201, book("ana", show, ana, "k1").statusCode());
+        HoldService holds = app.platform().holds();
+        List<SeatDef> seats = app.platform().catalog().screenOf(show).seats();
+        for (int i = 5; i < seats.size(); i += 5) { // everybody else, straight at the hold service
+            List<String> five = seats.subList(i, i + 5).stream().map(SeatDef::id).toList();
+            String token = holds.hold(show, five, "p" + i, app.platform().nowMicros()).token();
+            holds.confirm(show, five, token, "other-" + i, "p" + i, app.platform().nowMicros());
+        }
+        assertEquals(202, call("POST", "/waiting-room/shw-concert/join", "{\"userId\":\"fan\"}").statusCode());
+        String status = "/waiting-room/shw-concert/status?userId=fan";
+        await("sold out", () -> "SOLD_OUT".equals(json(call("GET", status, null)).get("state")));
+
+        assertEquals(200, call("POST", "/bookings/bk-1/cancel", null, "X-Hold-Token", ana).statusCode());
+        HttpResponse<String> h = hold("fan", show, "[\"S001-R01-1\",\"S001-R01-2\"]", "X-Admission-Token",
+                admission("fan"));
+        assertEquals(201, h.statusCode(), h.body());
+        assertEquals(201, book("fan", show, (String) json(h).get("holdToken"), "k2").statusCode());
+    }
+
+    /** Joins the concert's waiting room and waits to be let in. */
+    private String admission(String user) throws Exception {
+        assertEquals(202, call("POST", "/waiting-room/shw-concert/join", "{\"userId\":\"" + user + "\"}").statusCode());
+        String[] token = new String[1];
+        await(user + " is admitted", () -> {
+            token[0] = (String) json(call("GET", "/waiting-room/shw-concert/status?userId=" + user, null))
+                    .get("admissionToken");
+            return token[0] != null;
+        });
+        return token[0];
     }
 
     @Test

@@ -87,12 +87,17 @@ def test_global_lookup_touches_one_partition(users):
     assert holders == [partition]
 
 
-def test_global_index_survives_duplicate_and_reordered_events(users):
-    cluster, router, _, _ = users
+def test_global_index_survives_duplicate_and_reordered_events():
+    cluster = Cluster(["s0", "s1", "s2", "s3"])
+    GlobalIndexer(cluster.nodes, GlobalIndex("email", cluster.shard_map))  # never drained: the outboxes keep all
+    router = cluster.router(clock=VirtualClock())
+    for i in range(200):
+        router.put(f"user:{i}", {"email": f"u{i}@example.com"})
     for version in range(3):
         router.put("user:1", {"email": f"v{version}@example.com", "city": "Pune"})
     router.delete("user:2")
     events = changes_of(cluster.nodes.values())
+    assert len(events) == 204
     fresh = GlobalIndex("email", cluster.shard_map)
     shuffled = events + events[-10:]  # duplicates
     random.Random(5).shuffle(shuffled)  # and any order

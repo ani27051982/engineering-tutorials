@@ -60,7 +60,8 @@ def main() -> None:
         print(f"   failover to a replica {f['replica_lag_ms']:.0f} ms behind at {f['writes_per_s']:,} writes/s: "
               f"{f['acknowledged_writes_lost']} acknowledged writes lost")
     for lu in c["lost_update"]:
-        print(f"   two orders for 2 of the last 3 units, stripes={lu['stripes']}: {lu['orders_accepted']} accepted, "
+        print(f"   two orders for 2 of the last 3 units, {lu['nodes']} node(s), stripes={lu['stripes']}, "
+              f"{'conditional' if lu['conditional_writes'] else 'plain'} write: {lu['orders_accepted']} accepted, "
               f"oversold {lu['oversold_units']}")
 
     e = cost_and_availability()

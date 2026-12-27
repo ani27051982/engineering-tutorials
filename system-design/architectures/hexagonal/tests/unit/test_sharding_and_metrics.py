@@ -11,7 +11,7 @@ import pytest
 from bank.adapters.memory import memory_store
 from bank.adapters.sharding import SlotRouter, slot_of
 from bank.domain.commands import OpenAccount, TransferMoney
-from bank.domain.errors import ConcurrencyConflict
+from bank.domain.errors import ConcurrencyConflict, InvalidCommand
 from bank.metrics import Registry, log_event, nearest_rank, parse_prometheus_text
 from tests.conftest import make_core
 
@@ -39,6 +39,13 @@ def test_adding_a_shard_moves_only_its_fair_share_from_the_fullest_shards():
 def test_router_needs_a_slot_per_shard():
     with pytest.raises(ValueError):
         SlotRouter(2, 3)
+
+
+def test_a_shard_that_would_get_no_slot_is_refused():
+    c = make_core(memory_store(4, slots=4))
+    with pytest.raises(InvalidCommand):
+        c.store.add_shard(type(c.store.backends[0])("memory-4"))
+    assert len(c.store.backends) == 4
 
 
 def _bank(shards=4, accounts=40):

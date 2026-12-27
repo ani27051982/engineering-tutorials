@@ -22,6 +22,7 @@ from typing import Any
 CAUSES = {
     "replica_skipped": "the relay never sent the delete to this replica",
     "delivery_late": "the delete was sent, and the replica has not received it yet",
+    "outside_window": "the replica processed the delete after the trace window had closed, so no record says how",
     "lost_delete": "the replica received the delete and neither removed nor kept the entry on purpose",
     "wrong_compare": "the replica kept an older version because it judged it to be newer",
     "stale_fill": "a fill that read the database before the write landed after the delete",
@@ -76,8 +77,12 @@ class Tracer:
         return list(self._by_key.get(key, ()))
 
 
-def diagnose(records: list[dict[str, Any]], replica: str, version: int) -> str:
-    """Name the cause of a wrong answer of ``replica`` for the write that made ``version``."""
+def diagnose(records: list[dict[str, Any]], replica: str, version: int, processed: bool = False) -> str:
+    """Name the cause of a wrong answer of ``replica`` for the write that made ``version``.
+
+    ``processed`` is what the replica itself said about this write. If it has
+    processed a delete that no record shows, the delete came after the window.
+    """
     commit = next((r for r in records if r["action"] == "commit" and r["version"] == version), None)
     if commit is None:
         return "no_trace"
@@ -89,7 +94,7 @@ def diagnose(records: list[dict[str, Any]], replica: str, version: int) -> str:
         return "replica_skipped"
     received = next((i for i, r in enumerate(here) if r["action"] == "received" and r["version"] == version), None)
     if received is None:
-        return "delivery_late"
+        return "outside_window" if processed else "delivery_late"
     after = here[received + 1:]
     if any(r["action"] == "set" and r["version"] < version for r in after):
         return "stale_fill"

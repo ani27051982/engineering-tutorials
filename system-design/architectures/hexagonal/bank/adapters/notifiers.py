@@ -10,6 +10,8 @@ Both must pass ``tests/contract/test_notifier_contract.py``: deliver in
 order, deliver each notification id **at most once** (the outbox may resend
 after a crash between "sent" and "marked as sent"), and turn their own
 failure into :class:`NotifierUnavailable` so the event stays in the outbox.
+A failure must leave nothing behind: a line that sits half written in a
+file, or whole in a buffer, would come out next to its own retry.
 
 Author: Animesh Kumar Dubey
 """
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import threading
 from pathlib import Path
 from typing import TextIO
@@ -53,6 +56,45 @@ class RecordingNotifier:
             return [n.id for n in self.delivered]
 
 
+class _LineFile:
+    """An append-only text file on which a write puts down the whole text or nothing.
+
+    Python's own text files keep what they could not write in a buffer and write it later, together with
+    the retry. This one has no buffer, and cuts off what a failed write left in the file.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.name = str(path)
+        self._raw = path.open("ab", buffering=0)
+        self._size = path.stat().st_size
+        self._torn = False
+
+    def write(self, text: str) -> None:
+        self._cut()
+        self._size = self._raw.seek(0, os.SEEK_END)
+        data = memoryview(text.encode())
+        self._torn = True
+        try:
+            while data:
+                data = data[self._raw.write(data):]
+        except OSError:
+            self._cut()  # if even that fails, the next write tries again first
+            raise
+        self._torn = False
+
+    def _cut(self) -> None:
+        """Remove what a failed write left behind."""
+        if self._torn:
+            os.truncate(self.name, self._size)
+            self._torn = False
+
+    def flush(self) -> None:
+        """Nothing is buffered."""
+
+    def close(self) -> None:
+        self._raw.close()
+
+
 class JsonlNotifier:
     """Appends JSON lines to a stream (or a file path). Ids already in the file are not written again."""
 
@@ -66,11 +108,16 @@ class JsonlNotifier:
             target = io.StringIO()
         if isinstance(target, (str, Path)):
             path = Path(target)
+            path.parent.mkdir(parents=True, exist_ok=True)
             if path.exists():
-                for line in path.read_text().splitlines():
+                content = path.read_bytes()
+                whole = content[:content.rfind(b"\n") + 1]
+                if len(whole) < len(content):  # a crash in the middle of a line; the outbox still has that event
+                    os.truncate(path, len(whole))
+                for line in whole.decode().splitlines():
                     if line.strip():
                         self._seen.add(json.loads(line)["id"])
-            self.stream: TextIO = path.open("a", encoding="utf-8")
+            self.stream: TextIO | _LineFile = _LineFile(path)
         else:
             self.stream = target
 

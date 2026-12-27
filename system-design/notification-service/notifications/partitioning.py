@@ -9,7 +9,7 @@ a partitioned log (Kafka, Pulsar, Kinesis, or SQS FIFO with message groups):
   and takes it modulo ``P``. Every message for one user lands in one
   partition, so one consumer sees them in order ("order shipped" before
   "order delivered"). Users spread evenly: with a million users over 64
-  partitions the busiest partition holds about 1% more than the average.
+  partitions the busiest partition holds about 3% more than the average.
 * **Per-user ordering without head-of-line blocking.** :class:`KeyedQueue`
   is one partition. It keeps a FIFO per user and lets a user's next message
   run only after the previous one is acknowledged. A message waiting for a
@@ -22,7 +22,10 @@ a partitioned log (Kafka, Pulsar, Kinesis, or SQS FIFO with message groups):
   bumps a *generation*: a worker that was paused (a long GC, a network
   partition) and comes back with an old generation is a zombie, and
   :meth:`ConsumerGroup.check` fences it off so its late acknowledgements
-  cannot overwrite the new owner's progress.
+  cannot overwrite the new owner's progress. A real worker has to call it
+  before every send and every acknowledgement. The pipeline of this lesson
+  assigns partitions once and never rebalances, so the fence is modelled and
+  tested here on its own.
 
 Hot keys: the partition key is the *recipient*, so a campaign to a million
 users spreads perfectly. The skew comes from a few users who receive a lot

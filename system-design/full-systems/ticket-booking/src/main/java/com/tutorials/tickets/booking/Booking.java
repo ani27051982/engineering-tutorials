@@ -8,11 +8,12 @@ import java.util.List;
  * One booking (table {@code bookings}, sharded by the show's city):
  * <pre>
  * bookings (booking_id K, user_id I(user_id, created_at), show_id, city_id, seat_ids,
- *           hold_token, amount_minor, status, charge_id, created_at,
+ *           seat_versions, hold_token, amount_minor, status, charge_id, created_at,
  *           UNIQUE (user_id, idempotency_key))
  * </pre>
  * The seat ids are stored on the booking, not only in the hold, so a hold lost in a crash
- * can still be confirmed (or refunded) from the booking alone.
+ * can still be confirmed (or refunded) from the booking alone. The versions are those of the
+ * seat rows after the sale: a cancel frees a seat only while its row still has that version.
  *
  * <p>Mutable; guarded by its own monitor in {@link BookingService}.
  *
@@ -46,6 +47,11 @@ public final class Booking {
     int paymentAttempts;
     int confirmAttempts;
     boolean seatsSold;
+    List<Long> seatVersions = List.of();
+    /** While CANCELLING: the step to run next. */
+    BookingService.Next cancelStep = BookingService.Next.DONE;
+    boolean cancelledByCustomer;
+    boolean usedAtGate;
     long lastStepAt;
     final List<Ticket> tickets = new ArrayList<>();
     final List<String> history = new ArrayList<>();

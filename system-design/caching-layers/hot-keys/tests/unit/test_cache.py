@@ -31,9 +31,37 @@ def test_entries_expire_and_set_if_newer_keeps_the_higher_version():
 
 def test_incr_is_atomic_on_the_node():
     shard = CacheShard("s", 1_000)
-    assert [shard.incr("c", 1, 0, 1e9) for _ in range(3)] == [1, 2, 3]
-    shard.delete("c")
+    assert [shard.incr("c", 1, 0) for _ in range(3)] == [1, 2, 3]
+    shard.delete("c", 0)
     assert shard.get("c", 0) is None
+
+
+def test_a_full_node_evicts_the_least_recently_used_entry_and_never_a_counter():
+    shard = CacheShard("s", 1_000, max_entries=2, max_counters=1)
+    shard.incr("likes", 1, 0)
+    for key in ("a", "b"):
+        shard.set(key, "v", 1, 0, 1e9)
+    assert shard.get("a", 1).value == "v"  # a is now the most recently used
+    shard.set("c", "v", 1, 1, 1e9)
+    assert shard.get("b", 2) is None and shard.get("a", 2) and shard.get("c", 2)
+    assert shard.incr("more-likes", 1, 2) is None  # full: a new counter is refused, not the old one dropped
+    assert shard.incr("likes", 1, 1e12) == 2
+
+
+def test_replica_follows_a_delete_after_its_lag():
+    shard = CacheShard("s", 1_000)
+    shard.set("k", "v1", 1, 0, 1e9)
+    replica = shard.add_replica(lag_ms=20, now_ms=0)
+    shard.delete("k", 10)
+    assert replica.get("k", 29).version == 1 and replica.get("k", 30) is None
+
+
+def test_replica_nobody_reads_does_not_pile_up_writes():
+    shard = CacheShard("s", 1_000)
+    replica = shard.add_replica(lag_ms=20, now_ms=0)
+    for t in range(1_000):
+        shard.set("k", "v", t, t, 1e9)
+    assert len(replica._pending) == 20  # one write a millisecond, one lag of them
 
 
 def test_replica_starts_as_a_snapshot_and_applies_writes_after_its_lag():
@@ -64,6 +92,23 @@ def test_near_cache_ttl_and_lru():
     assert near.get("a", 100) is None  # expired
     near.invalidate("c")
     assert len(near) == 0 and near.hits == 1 and near.misses == 2
+
+
+def test_near_cache_entry_is_readable_only_when_its_fetch_has_finished():
+    near = NearCache(ttl_ms=100)
+    near.put("k", "v1", 1, 0, ready_at=7)
+    assert near.get("k", 6.9) is None and near.get("k", 7).version == 1
+    near.put("k", "v2", 2, 10, ready_at=60)  # queued for long
+    near.put("k", "v2", 2, 11, ready_at=20)  # finishes first
+    near.put("k", "v2", 2, 12, ready_at=90)
+    assert near.get("k", 19).version == 1 and near.get("k", 20).version == 2
+    assert near.get("k", 119).version == 2 and near.get("k", 120) is None  # the TTL runs from 20
+    near.put("k", "v3", 3, 200, ready_at=210)
+    near.put("k", "v2", 2, 201, ready_at=205)  # an old copy answers faster: it must not push out the newer value
+    assert near.get("k", 206) is None and near.get("k", 210).version == 3
+    near.put("k", "v3", 3, 200, ready_at=210)
+    near.invalidate("k")
+    assert near.get("k", 211) is None
 
 
 def test_single_flight_joins_only_while_the_fetch_is_in_flight():

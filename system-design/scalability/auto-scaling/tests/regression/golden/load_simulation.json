@@ -44,23 +44,23 @@
           "hold": 111,
           "scale_up": 9
         },
-        "drop_rate": 0.09305,
-        "dropped": 8805,
-        "failed_launches": 17,
-        "instance_hours": 3.888,
+        "drop_rate": 0.07526,
+        "dropped": 7121,
+        "failed_launches": 14,
+        "instance_hours": 3.938,
         "latency_ms": {
-          "p50": 293.5,
-          "p95": 5218.6,
-          "p99": 5297.9
+          "p50": 258.3,
+          "p95": 5205.6,
+          "p99": 5288.2
         },
         "launches": 32,
         "lost": 0,
         "max_cpu": 1.0,
-        "max_queue": 380,
-        "mean_ready": 6.18,
+        "max_queue": 367,
+        "mean_ready": 6.39,
         "meets_slo": false,
         "name": "bad deploy, keeps launching",
-        "never_ready_hours": 0.567,
+        "never_ready_hours": 0.512,
         "peak_desired": 15,
         "peak_ready": 15,
         "policy": "target cpu 60%",
@@ -70,9 +70,9 @@
           "reversals": 0,
           "up": 9
         },
-        "served": 85817,
+        "served": 87501,
         "shed": 0,
-        "timed_out": 8805,
+        "timed_out": 7121,
         "trace": []
       },
       {

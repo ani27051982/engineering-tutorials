@@ -17,8 +17,9 @@ Model (all times in milliseconds):
 * Database: ``db_connections`` servers in front of one FIFO queue (an M/G/c
   queue). Each query takes 1.0 ms + exponential(1.5 ms), so 32 connections
   serve about 12,800 queries per second. A query that would wait more than
-  ``db_queue_timeout_ms`` for a connection is refused at once (load
-  shedding); one that runs past ``db_timeout_ms`` in total is a client
+  ``db_queue_timeout_ms`` for a connection gives up after that time without
+  running (load shedding), so a shed request ends with an error after 50 ms;
+  one that runs past ``db_timeout_ms`` in total is a client
   timeout, although the database still did the work. A query fails outright
   with probability ``db_failure_rate``.
 * Retries: up to ``retries`` extra attempts with full-jitter backoff
@@ -120,8 +121,8 @@ class _Database:
         free = heapq.heappop(self.free_at)
         start = max(t, free)
         if start - t > cfg.db_queue_timeout_ms:
-            # Shed load: a query that would wait too long for a connection is
-            # refused without running (pgbouncer's query_wait_timeout), so the
+            # Shed load: a query that would wait too long for a connection gives
+            # up after the limit without running (pgbouncer's query_wait_timeout), so the
             # database never spends work on answers nobody waits for.
             heapq.heappush(self.free_at, free)
             return False, t + cfg.db_queue_timeout_ms, 0.0
@@ -168,9 +169,9 @@ def simulate(cfg: SimConfig) -> dict:
             window(arrived)["errors"] += 1
 
     # Warm-up: replay the workload into the cache only (no database), as if
-    # the cache had been serving for a while. A cold cache in front of an
-    # overloaded database may never warm up at all: every fill depends on a
-    # query that is shed or times out.
+    # the cache had been serving for a while, so the tables show a warm cache.
+    # (A cold one warms up within a second here: the database sheds what it
+    # cannot do in time and answers the rest, and every answer fills the cache.)
     t = -cfg.warmup_s * 1000.0
     while True:
         t += arrivals.expovariate(cfg.qps / 1000.0)

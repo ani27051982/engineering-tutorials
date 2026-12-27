@@ -25,7 +25,13 @@ from notifications.channels import Channel
 _PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
 #: One SMS segment; longer texts are split and billed per segment, so templates must fit.
+#: A segment holds 160 characters of the GSM-7 alphabet. One character outside it (most accented
+#: letters, Cyrillic, an emoji) switches the whole text to UCS-2, where a segment holds only 70.
 SMS_MAX_LENGTH = 160
+SMS_MAX_LENGTH_UCS2 = 70
+_GSM7 = frozenset("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                  "ÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà")
+_GSM7_DOUBLE = frozenset("^{}\\[~]|€\f")  # sent as an escape plus a character: they count twice
 
 
 class TemplateError(ValueError):
@@ -63,6 +69,13 @@ def render_text(text: str, variables: dict[str, object]) -> str:
     return _PLACEHOLDER.sub(substitute, text)
 
 
+def sms_length(text: str) -> tuple[int, int]:
+    """``(length, limit)`` of an SMS body as the network counts it: GSM-7 if it fits that alphabet, else UCS-2."""
+    if all(ch in _GSM7 or ch in _GSM7_DOUBLE for ch in text):
+        return len(text) + sum(ch in _GSM7_DOUBLE for ch in text), SMS_MAX_LENGTH
+    return len(text.encode("utf-16-be")) // 2, SMS_MAX_LENGTH_UCS2
+
+
 @dataclass
 class TemplateRegistry:
     """Templates by name."""
@@ -85,8 +98,10 @@ class TemplateRegistry:
         if channel not in template.bodies:
             raise TemplateError(f"template {name!r} has no {channel} version")
         body = render_text(template.bodies[channel], variables)
-        if channel is Channel.SMS and len(body) > SMS_MAX_LENGTH:
-            raise TemplateError(f"SMS body is {len(body)} characters; the limit is {SMS_MAX_LENGTH}")
+        if channel is Channel.SMS:
+            length, limit = sms_length(body)
+            if length > limit:
+                raise TemplateError(f"SMS body is {length} characters; the limit is {limit}")
         subject = render_text(template.subject, variables) if channel is Channel.EMAIL and template.subject else None
         return subject, body
 

@@ -90,3 +90,28 @@ def test_simulation_timeout_bounds_the_tail_and_breaker_fails_fast():
     without, with_breaker = simulate(down), simulate(replace(down, breaker=True))
     assert with_breaker["fallbacks"].get("breaker_open", 0) > 0
     assert with_breaker["read_latency_ms"]["p95"] < without["read_latency_ms"]["p95"]
+
+
+def test_measured_cache_writes_never_exceed_what_the_workers_can_do():
+    """The writes done after the measured window, while the queue empties, must not count as throughput."""
+    slow = simulate(replace(SMALL, strategy="push", workers=1, write_ms=2.0))
+    assert slow["freshness_lag_ms"]["p99"] > 1_000  # overloaded: the queue is still long at the end
+    # Authors write their own timeline themselves; one task may have started before the window.
+    by_worker = slow["cache_writes_per_s"] - slow["posts"] / SMALL.duration_s
+    assert 0 < by_worker <= 1_000 / 2.0 + SMALL.batch_size / SMALL.duration_s
+
+
+def test_hot_cache_makes_celebrity_posts_late_by_at_most_its_ttl():
+    base = replace(SMALL, strategy="hybrid", threshold=50)
+    plain, hot = simulate(base), simulate(replace(base, hot_cache_ttl_ms=250))
+    assert hot["store_reads_per_s"] < plain["store_reads_per_s"]
+    assert plain["freshness_lag_ms"]["p99"] < 100 < hot["freshness_lag_ms"]["p99"] <= 250
+    # One read per author per 250 ms: 4 a second, however many people read the feed.
+    assert plain["hottest_author_reads_per_s"] > 10 and hot["hottest_author_reads_per_s"] <= 5
+
+
+def test_simulation_counts_the_authors_that_back_pressure_moved_to_pull():
+    base = replace(SMALL, strategy="hybrid", threshold=50, workers=1, write_ms=2.0)
+    bounded = simulate(replace(base, queue_capacity=3))
+    assert simulate(base)["spilled_authors"] == 0
+    assert bounded["spilled_authors"] >= bounded["spilled_posts"] > 0

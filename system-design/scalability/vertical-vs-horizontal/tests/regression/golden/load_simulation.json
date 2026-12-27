@@ -97,12 +97,12 @@
           "app_mean_utilisation": 0.656,
           "bottleneck": "app",
           "cache_hit_rate": 0.5592,
-          "error_rate": 0.0013,
+          "error_rate": 0.0017,
           "invalidations_per_write": 1.0,
           "latency_ms": {
             "p50": 1.26,
-            "p95": 4.39,
-            "p99": 5.52
+            "p95": 4.37,
+            "p99": 5.51
           },
           "offered_per_s": 10000,
           "retried": 0,
@@ -125,7 +125,7 @@
           },
           "offered_per_s": 10000,
           "retried": 10064,
-          "throughput_per_s": 4.0,
+          "throughput_per_s": 0.0,
           "utilisation": {
             "db primary": 0.001
           }

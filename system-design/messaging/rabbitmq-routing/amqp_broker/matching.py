@@ -44,6 +44,7 @@ def validate_binding_key(key: str) -> None:
 
 @dataclass(eq=False)
 class _Node:
+    is_hash: bool = False  # reached by '#': it may take any number of further words
     children: dict[str, "_Node"] = field(default_factory=dict)
     destinations: dict[str, int] = field(default_factory=dict)  # destination -> number of bindings
 
@@ -64,7 +65,7 @@ class TopicTrie:
         validate_binding_key(binding_key)
         node = self.root
         for w in words(binding_key):
-            node = node.children.setdefault(w, _Node())
+            node = node.children.setdefault(w, _Node(w == "#"))
         if destination not in node.destinations:
             node.destinations[destination] = 1
             self._binds += 1
@@ -107,36 +108,35 @@ class TopicTrie:
         """Destinations whose binding matches ``routing_key``, each once."""
         ws = words(routing_key)
         out: dict[str, None] = {}
+        # (node, position) pairs are visited once: two '#' in a row would otherwise explode. A '#' takes
+        # one word per step, so each visit adds at most four pairs. A list instead of recursion: a key
+        # may have more words than Python allows nested calls.
         seen: set[tuple[int, int]] = set()
-        self.visits = 0
-        self._walk(self.root, ws, 0, out, seen)
+        todo = [(self.root, 0)]
+        while todo:
+            node, i = todo.pop()
+            state = (id(node), i)
+            if state in seen:
+                continue
+            seen.add(state)
+            children = node.children
+            hash_child = children.get("#")
+            if hash_child is not None:  # '#' may match zero words
+                todo.append((hash_child, i))
+            if i == len(ws):
+                out.update(dict.fromkeys(node.destinations))
+                continue
+            if node.is_hash:  # or one more
+                todo.append((node, i + 1))
+            literal = children.get(ws[i])
+            if literal is not None:
+                todo.append((literal, i + 1))
+            star = children.get("*")
+            if star is not None:
+                todo.append((star, i + 1))
+        self.visits = len(seen)
         self.total_visits += self.visits
         return sorted(out, key=lambda d: self.order.get(d, 0))
-
-    def _walk(self, node: _Node, ws: list[str], i: int, out: dict[str, None], seen: set[tuple[int, int]]) -> None:
-        # (node, position) pairs are visited once: two '#' in a row would otherwise explode.
-        state = (id(node), i)
-        if state in seen:
-            return
-        seen.add(state)
-        self.visits += 1
-        children = node.children
-        if i == len(ws):
-            out.update(dict.fromkeys(node.destinations))
-            hash_child = children.get("#")
-            if hash_child is not None:  # a trailing '#' matches zero words
-                self._walk(hash_child, ws, i, out, seen)
-            return
-        literal = children.get(ws[i])
-        if literal is not None:
-            self._walk(literal, ws, i + 1, out, seen)
-        star = children.get("*")
-        if star is not None:
-            self._walk(star, ws, i + 1, out, seen)
-        hash_child = children.get("#")
-        if hash_child is not None:  # '#' swallows 0, 1, ... all remaining words
-            for j in range(i, len(ws) + 1):
-                self._walk(hash_child, ws, j, out, seen)
 
 
 def binding_regex(binding_key: str) -> re.Pattern[str]:

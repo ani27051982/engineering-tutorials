@@ -184,8 +184,7 @@ def scaling() -> Canvas:
     _node_loss_panel(c)
     _race_panel(c)
     legend(c, [("blue", "LRU / before the crash"), ("purple", "LFU"), ("teal", "TinyLFU"),
-               ("amber", "after the crash"), ("red", "over capacity / stale"), ("green", "safe step"),
-               ("gray", "no cache")])
+               ("amber", "after the crash"), ("red", "over capacity / stale"), ("green", "safe step")])
     return c
 
 

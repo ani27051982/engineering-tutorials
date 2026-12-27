@@ -11,7 +11,8 @@ scaling:      (1) where the key lives (colocated, separate, two-phase) against c
               virtual-clock load test with and without keys; (4) partitioning, a hot client
               and a retry storm.
 
-Every number drawn is read from patterns/idempotency-keys/tests/regression/golden/.
+The measured numbers in algorithms and scaling are read from
+patterns/idempotency-keys/tests/regression/golden/; settings (lease, slots, port) are typed here.
 
 Author: Animesh Kumar Dubey
 """
@@ -290,8 +291,8 @@ def _placement(c, sh):
             c.text_c(400 + j * 110, y + 16, str(d), 16, bold=True, color=PAL[kind][0])
         c.text_c(820, y + 16, str(rows[strategy]["none"]["transactions"]), 15, color=QUIET)
     _lines(c, 40, 420, [
-        ("Same shard: claim, debit and recovery point commit in one transaction, so the retry resumes from "
-         "the truth.", QUIET, False),
+        ("Same shard: debit, transfer row and recovery point commit in one transaction, so the retry resumes "
+         "from the truth.", QUIET, False),
         ("Own shard: the debit commits on one database and the recovery point on another; a crash between "
          "them debits twice.", PAL["red"][0], True),
         ("Two-phase: store the transfer id with the claim, apply it with a uniqueness check: one more round "
@@ -347,10 +348,10 @@ def _load(c, sim):
     for i, r in enumerate(rows):
         y = 700 + i * 46
         lat = r["latency_ms"]
-        cells = [r["config"]["name"], str(r["double_effects"]), str(r["stuck_debited_unsent"]), f"{r['replays']:,}",
+        cells = [r["config"]["name"], str(r["double_effects"]), str(r["stuck_unfinished"]), f"{r['replays']:,}",
                  f"{r['conflicts_409']:,}", f"{lat['p50']:,.0f}", f"{lat['p95']:,.0f}", f"{lat['p99']:,.0f}",
                  f"{r['key_storage_gb_per_day']:.1f}"]
-        bad = {560: r["double_effects"] > 0, 650: r["stuck_debited_unsent"] > 0}
+        bad = {560: r["double_effects"] > 0, 650: r["stuck_unfinished"] > 0}
         for (x, _), v in zip(cols, cells):
             kw = {"color": PAL["red"][0]} if bad.get(x) else {}
             c.text(x, y, v, 15, bold=(x == 40 or bad.get(x, False)), **kw)
@@ -360,9 +361,10 @@ def _load(c, sim):
     for ms, label in ((10, "10 ms"), (100, "100 ms"), (1_000, "1 s"), (10_000, "10 s")):
         c.text_c(px(ms), 896, label, 13, color=QUIET)
     no, keys = rows[0], rows[1]
+    retries = no["attempts"] - no["intents"]
     _lines(c, 40, 922, [
-        (f"Without keys every lost response or timeout that was retried paid again: {no['double_effects']} double "
-         f"payouts. With keys: 0, at the price of a longer tail (a crashed request waits for its "
+        (f"Without keys most retries after a lost response or a timeout paid again: {no['double_effects']} double "
+         f"payouts from {retries} retries. With keys: 0, at the price of a longer tail (a crashed request waits for its "
          f"{cfg['lease_ms'] / 1000:g} s lease) and {keys['key_bytes_avg']:.0f} bytes per key. Markers: green p50, "
          "amber p95, red p99.", QUIET, False),
     ], size=15, step=22, width=1700)

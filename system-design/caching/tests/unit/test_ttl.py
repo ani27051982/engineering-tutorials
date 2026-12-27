@@ -75,6 +75,29 @@ def test_max_entries_falls_back_to_lru_eviction():
     assert "b" not in cache and cache.stats.evictions == 1
 
 
+def test_peek_and_keys_do_not_touch_recency_or_stats():
+    clock = FakeClock()
+    cache = TTLCache(ttl=5, clock=clock, max_entries=2)
+    cache.put("a", 1)
+    cache.put("b", 2)
+    assert cache.peek("a") == 1 and cache.peek("zz", "none") == "none"
+    assert cache.keys() == ["a", "b"]  # "a" is still the next victim
+    clock.advance(5)
+    assert cache.peek("a") is None and cache.keys() == ["a", "b"]  # expired, not yet purged
+    assert cache.stats.lookups == 0 and cache.stats.expirations == 0
+
+
+def test_jitter_can_outlive_the_ttl_by_its_own_share_only():
+    clock = FakeClock()
+    cache = TTLCache(ttl=30, clock=clock, jitter=0.1, seed=1)
+    for i in range(200):
+        cache.put(i, i)
+    clock.advance(30)
+    assert any(i in cache for i in range(200))  # the bound is ttl x (1 + jitter), not ttl
+    clock.advance(3)
+    assert not any(i in cache for i in range(200))
+
+
 def test_jitter_is_seeded_and_bounded():
     def deadlines(seed):
         cache = TTLCache(ttl=100, clock=FakeClock(), jitter=0.1, seed=seed)

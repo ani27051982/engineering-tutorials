@@ -16,6 +16,18 @@ then ``COMMIT`` (or ``ROLLBACK`` on any error). ``prepare`` runs everything
 up to the ``COMMIT`` and leaves the transaction open, so the store can
 prepare several shards before committing any of them.
 
+A file is opened in WAL mode with two settings a bank needs:
+
+* ``synchronous=FULL``: a commit is on disk before it is answered. With
+  ``NORMAL`` a power cut may take back the last commits of one shard and not
+  those of the other.
+* ``locking_mode=EXCLUSIVE``: one process per folder. The slot table and the
+  shard locks live in that process, so a second one would look for moved
+  accounts on the wrong shard; it is refused at start instead.
+
+The table ``store_state`` holds the slot table (in shard 0) and the redo
+record of the last cross-shard commit that started on this shard.
+
 ``statements`` counts every SQL statement sent (through
 ``set_trace_callback``); the testing-pyramid example reports it.
 
@@ -29,7 +41,8 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from bank.adapters.store import ACCOUNT, COMMAND, ENTRY, EVENT, EVENT_SENT, PAYOUT, Bundle, Op, Store, new_version
+from bank.adapters.store import (ACCOUNT, COMMAND, ENTRY, EVENT, EVENT_SENT, PAYOUT, Bundle, Op, Store, new_version,
+                                 open_backends)
 from bank.domain.errors import AccountExists, ConcurrencyConflict, DuplicateCommand
 from bank.domain.model import PENDING, Account, CommandRecord, Entry, Event, Payout
 
@@ -52,6 +65,7 @@ CREATE TABLE IF NOT EXISTS outbox (
     id TEXT PRIMARY KEY, account_id TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL,
     created_ms INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS outbox_pending ON outbox (created_ms, id) WHERE sent = 0;
+CREATE TABLE IF NOT EXISTS store_state (name TEXT PRIMARY KEY, body TEXT NOT NULL);
 """
 
 _PAYOUT_COLS = "id, account_id, beneficiary, amount, currency, status, external_ref, reason, attempts, updated_ms, " \
@@ -77,17 +91,23 @@ class SqliteBackend:
 
     kind = "sqlite"
 
-    def __init__(self, path: str | Path = ":memory:", name: str = "sqlite-0", synchronous: str = "NORMAL") -> None:
-        """Open (and create) the database; files use WAL mode."""
+    def __init__(self, path: str | Path = ":memory:", name: str = "sqlite-0", synchronous: str = "FULL") -> None:
+        """Open (and create) the database; raises RuntimeError if another process has the file open."""
         self.name = name
         self.path = str(path)
         self.lock = threading.RLock()
         self.statements = 0
         self.conn = sqlite3.connect(self.path, isolation_level=None, check_same_thread=False)
-        if self.path != ":memory:":
-            self.conn.execute("PRAGMA journal_mode=WAL")
-            self.conn.execute(f"PRAGMA synchronous={synchronous}")
-        self.conn.executescript(SCHEMA)
+        try:
+            if self.path != ":memory:":
+                self.conn.execute("PRAGMA busy_timeout=500")
+                self.conn.execute("PRAGMA locking_mode=EXCLUSIVE")
+                self.conn.execute("PRAGMA journal_mode=WAL")
+                self.conn.execute(f"PRAGMA synchronous={synchronous}")
+            self.conn.executescript(SCHEMA)
+        except sqlite3.OperationalError as err:
+            self.conn.close()
+            raise RuntimeError(f"cannot open {self.path}: {err}; does another process use this folder?") from err
         self.conn.set_trace_callback(self._count)
 
     def _count(self, _statement: str) -> None:
@@ -128,14 +148,19 @@ class SqliteBackend:
         return [r[0] for r in self.conn.execute("SELECT id FROM accounts ORDER BY id")]
 
     # -- two-phase commit (the caller holds the lock) ------------------------------
-    def prepare(self, ops: list[Op]) -> None:
-        """BEGIN IMMEDIATE and run every statement; on any failure roll back and raise."""
+    def prepare(self, ops: list[Op], redo: str | None = None) -> None:
+        """BEGIN IMMEDIATE and run every statement; on any failure roll back and raise.
+
+        ``redo`` is the redo record of the other shards' writes, stored in the same transaction.
+        """
         self.conn.execute("BEGIN IMMEDIATE")
         try:
             for op in ops:
                 self._apply(op)
+            if redo is not None:
+                self._put_state("redo", redo)
         except BaseException:
-            self.conn.execute("ROLLBACK")
+            self.abort()
             raise
 
     def commit_prepared(self) -> None:
@@ -144,6 +169,17 @@ class SqliteBackend:
     def abort(self) -> None:
         if self.conn.in_transaction:
             self.conn.execute("ROLLBACK")
+
+    def redo(self) -> str | None:
+        """The redo record of the last cross-shard commit that started on this shard."""
+        return self._state("redo")
+
+    def _state(self, name: str) -> str | None:
+        row = self.conn.execute("SELECT body FROM store_state WHERE name = ?", (name,)).fetchone()
+        return row[0] if row else None
+
+    def _put_state(self, name: str, body: str) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO store_state VALUES (?, ?)", (name, body))
 
     def _apply(self, op: Op) -> None:
         row, c = op.row, self.conn
@@ -195,6 +231,15 @@ class SqliteBackend:
             raise ConcurrencyConflict(f"{op.kind} {op.route}: {err}") from err
 
     # -- rebalancing (the caller holds the lock) -----------------------------------
+    def load_topology(self) -> dict | None:
+        """The slot table and shard count saved in this database (only shard 0 has them)."""
+        body = self._state("topology")
+        return json.loads(body) if body else None
+
+    def save_topology(self, topology: dict) -> None:
+        """Save the slot table and shard count (one statement, so it is one transaction)."""
+        self._put_state("topology", json.dumps(topology))
+
     def export_accounts(self, ids: list[str]) -> Bundle:
         bundle = Bundle()
         for a in ids:
@@ -229,18 +274,22 @@ class SqliteBackend:
                             int(sent)) for e, sent in bundle.events])
             c.execute("COMMIT")
         except BaseException:
-            c.execute("ROLLBACK")
+            self.abort()
             raise
 
     def delete_accounts(self, ids: list[str]) -> None:
         c = self.conn
         c.execute("BEGIN IMMEDIATE")
-        for a in ids:
-            for sql in ("DELETE FROM accounts WHERE id = ?", "DELETE FROM entries WHERE account_id = ?",
-                        "DELETE FROM commands WHERE scope = ?", "DELETE FROM payouts WHERE account_id = ?",
-                        "DELETE FROM outbox WHERE account_id = ?"):
-                c.execute(sql, (a,))
-        c.execute("COMMIT")
+        try:
+            for a in ids:
+                for sql in ("DELETE FROM accounts WHERE id = ?", "DELETE FROM entries WHERE account_id = ?",
+                            "DELETE FROM commands WHERE scope = ?", "DELETE FROM payouts WHERE account_id = ?",
+                            "DELETE FROM outbox WHERE account_id = ?"):
+                    c.execute(sql, (a,))
+            c.execute("COMMIT")
+        except BaseException:
+            self.abort()
+            raise
 
     def close(self) -> None:
         """Close the connection."""
@@ -248,10 +297,10 @@ class SqliteBackend:
 
 
 def sqlite_store(shards: int = 1, directory: str | Path | None = None, slots: int = 64, atomic: bool = True,
-                 synchronous: str = "NORMAL") -> Store:
+                 synchronous: str = "FULL") -> Store:
     """The sqlite3 adapter: one database per shard, in ``directory`` (``None``: in memory)."""
-    backends = []
-    for i in range(shards):
+    def make(i: int) -> SqliteBackend:
         path = ":memory:" if directory is None else Path(directory) / f"shard-{i}.db"
-        backends.append(SqliteBackend(path, f"sqlite-{i}", synchronous))
-    return Store(backends, slots=slots, atomic=atomic)
+        return SqliteBackend(path, f"sqlite-{i}", synchronous)
+
+    return Store(open_backends(make, shards), slots=slots, atomic=atomic)

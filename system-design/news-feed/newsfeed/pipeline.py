@@ -17,12 +17,14 @@ does not answer in time, or errors, the page is ranked by recency alone
 beats a perfect feed too late. A **circuit breaker** stops calling a feature
 store that keeps timing out, so each read stops paying the full timeout
 while it is down; after ``cooldown_ms`` one trial call checks whether it is
-back.
+back, and the other reads keep falling back until that call has answered.
 
 Time here is *virtual*: the feature store reports how long a call took
 (from an injected latency function) instead of sleeping, so tests and the
 load test are deterministic. The pipeline charges ``min(latency, timeout)``
 to the read, which is what a real client with a socket timeout would wait.
+So the timeout here interrupts nothing: with a real feature service, set it on
+the client's socket.
 
 Author: Animesh Kumar Dubey
 """
@@ -30,6 +32,7 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 import random
+import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -74,7 +77,12 @@ class FeatureStore:
 
 
 class CircuitBreaker:
-    """Closed -> open after ``failures`` consecutive failures -> half-open after ``cooldown_ms``."""
+    """Closed -> open after ``failures`` consecutive failures -> half-open after ``cooldown_ms``.
+
+    Thread-safe: half-open lets *one* caller through as the trial, however
+    many ask at the same moment. If that trial never reports its outcome,
+    the next one may go out after another ``cooldown_ms``.
+    """
 
     def __init__(self, clock: Clock, failures: int = 5, cooldown_ms: int = 1_000) -> None:
         """Open after ``failures`` consecutive failures; try again after ``cooldown_ms``."""
@@ -85,36 +93,48 @@ class CircuitBreaker:
         self.cooldown_ms = cooldown_ms
         self._consecutive = 0
         self._opened_at: int | None = None
+        self._trial_at: int | None = None  # when the half-open trial went out, None if there is none
+        self._lock = threading.RLock()
         self.opens = 0
         self.short_circuited = 0
 
     @property
     def state(self) -> str:
         """``closed``, ``open`` or ``half_open``."""
-        if self._opened_at is None:
-            return "closed"
-        if self.clock.now_ms() - self._opened_at >= self.cooldown_ms:
-            return "half_open"
-        return "open"
+        with self._lock:
+            if self._opened_at is None:
+                return "closed"
+            if self.clock.now_ms() - self._opened_at >= self.cooldown_ms:
+                return "half_open"
+            return "open"
 
     def allow(self) -> bool:
         """May a call go out now? (Open: no. Half-open: yes, one trial.)"""
-        if self.state == "open":
-            self.short_circuited += 1
-            return False
-        return True
+        with self._lock:
+            state = self.state
+            if state == "closed":
+                return True
+            now = self.clock.now_ms()
+            trial_out = self._trial_at is not None and now - self._trial_at < self.cooldown_ms
+            if state == "open" or trial_out:
+                self.short_circuited += 1
+                return False
+            self._trial_at = now
+            return True
 
     def record(self, ok: bool) -> None:
         """Report the outcome of a call that was allowed."""
-        if ok:
-            self._consecutive = 0
-            self._opened_at = None
-            return
-        self._consecutive += 1
-        state = self.state
-        if state == "half_open" or (state == "closed" and self._consecutive >= self.failures):
-            self.opens += 1  # a failed trial call opens it again for a full cooldown
-            self._opened_at = self.clock.now_ms()
+        with self._lock:
+            self._trial_at = None
+            if ok:
+                self._consecutive = 0
+                self._opened_at = None
+                return
+            self._consecutive += 1
+            state = self.state
+            if state == "half_open" or (state == "closed" and self._consecutive >= self.failures):
+                self.opens += 1  # a failed trial call opens it again for a full cooldown
+                self._opened_at = self.clock.now_ms()
 
 
 class SeenStore:
@@ -129,6 +149,8 @@ class SeenStore:
 
     def mark(self, user: str, post_ids: list[int], at_ms: int) -> None:
         """Record that ``post_ids`` were shown to ``user`` at ``at_ms`` (first impression wins)."""
+        if not post_ids:
+            return  # an empty page, perhaps of a name that does not exist: nothing to remember
         log = self._seen.setdefault(user, OrderedDict())
         for pid in post_ids:
             if pid not in log:

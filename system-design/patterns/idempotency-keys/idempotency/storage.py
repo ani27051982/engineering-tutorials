@@ -103,3 +103,9 @@ class Shard:
         """Idents of keys still in progress, oldest insert first."""
         with self.lock:
             return list(self.in_progress)
+
+    def stale_keys(self, now: float) -> list[tuple[float, Any]]:
+        """``(updated_at, ident)`` of every in-progress key whose lease has expired."""
+        with self.lock:
+            rows = [self.tables["keys"][ident] for ident in self.in_progress]
+        return [(row.updated_at, row.ident) for row in rows if row.locked_until <= now]

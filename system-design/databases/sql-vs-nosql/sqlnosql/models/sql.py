@@ -1,12 +1,13 @@
 """Model 1: relational, normalised, on sqlite3.
 
 Five tables in third normal form, foreign keys switched on, CHECK
-constraints, a UNIQUE idempotency key and four secondary indexes. Nothing is
-stored twice: a product's name lives only in ``products``, its rating is
-computed from ``reviews`` and its units sold from ``order_lines`` at read
-time. That is the relational bargain: writes are small and can never
-disagree, and any question can be asked later with a join, but reads pay for
-the joins and aggregates every time.
+constraints, a UNIQUE idempotency key per user and four secondary indexes.
+Facts are stored once: a product's name lives only in ``products``, its rating
+is computed from ``reviews`` and its units sold from ``order_lines`` at read
+time. (One value is kept although the lines add up to it: ``orders.total_cents``,
+the amount that was charged.) That is the relational bargain: writes are small,
+there are no copies to disagree, and any question can be asked later with a
+join, but reads pay for the joins and aggregates every time.
 
 Every statement is one round trip (as it would be to a database server).
 Rows touched are counted by the store itself: sqlite3 does not report rows
@@ -26,10 +27,10 @@ from __future__ import annotations
 import sqlite3
 import threading
 
-from sqlnosql.cost import Cost, FailureInjector, InjectedCrash, NotFound, OutOfStock
+from sqlnosql.cost import Cost, FailureInjector, NotFound, OutOfStock
 from sqlnosql.domain import Dataset
-from sqlnosql.models.base import (HISTORY_LIMIT, MONTH_MS, PAGE_REVIEWS, TOP_N, check_items, line_view,
-                                  order_view, rating_avg, review_view)
+from sqlnosql.models.base import (HISTORY_LIMIT, MONTH_MS, PAGE_REVIEWS, TOP_N, check_items, first_order,
+                                  line_view, order_view, rating_avg, request_hash, review_view)
 
 SCHEMA = """
 CREATE TABLE users (
@@ -50,7 +51,9 @@ CREATE TABLE orders (
     user_id         TEXT NOT NULL REFERENCES users(user_id),
     created_ms      INTEGER NOT NULL,
     total_cents     INTEGER NOT NULL CHECK (total_cents > 0),
-    idempotency_key TEXT UNIQUE
+    idempotency_key TEXT,
+    request_hash    TEXT,
+    UNIQUE (user_id, idempotency_key)
 );
 CREATE TABLE order_lines (
     order_id         TEXT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
@@ -96,7 +99,7 @@ class SqlStore:
             db.executemany("INSERT INTO users VALUES (?,?,?,?)", [(u.user_id, u.name, u.email, u.city) for u in ds.users])
             db.executemany("INSERT INTO products VALUES (?,?,?,?,?)",
                            [(p.product_id, p.name, p.category, p.price_cents, p.stock) for p in ds.products])
-            db.executemany("INSERT INTO orders VALUES (?,?,?,?,NULL)",
+            db.executemany("INSERT INTO orders VALUES (?,?,?,?,NULL,NULL)",
                            [(o.order_id, o.user_id, o.created_ms, o.total_cents) for o in ds.orders])
             db.executemany("INSERT INTO order_lines VALUES (?,?,?,?,?)",
                            [(o.order_id, i, ln.product_id, ln.qty, ln.unit_price_cents)
@@ -144,15 +147,14 @@ class SqlStore:
         cost = Cost(self.name, "product_page")
         with self.lock:
             row = self._q(cost, """
-                SELECT name, category, price_cents, stock,
-                       (SELECT COUNT(*) FROM reviews WHERE product_id = p.product_id),
-                       (SELECT COALESCE(SUM(rating), 0) FROM reviews WHERE product_id = p.product_id)
-                FROM products p WHERE product_id = ?""", (product_id,))
+                SELECT p.name, p.category, p.price_cents, p.stock, COUNT(r.review_id), COALESCE(SUM(r.rating), 0)
+                FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id
+                WHERE p.product_id = ? GROUP BY p.product_id""", (product_id,))
             if not row:
                 raise NotFound(product_id)
             name, cat, price, stock, count, total = row[0]
             cost.read(f"pr:{product_id}")
-            cost.read(f"rv:{product_id}", count)  # the aggregate reads every review of the product
+            cost.read(f"rv:{product_id}", count)  # one pass over every review of the product
             rows = self._q(cost, """
                 SELECT review_id, user_id, rating, created_ms FROM reviews WHERE product_id = ?
                 ORDER BY created_ms DESC, review_id DESC LIMIT ?""", (product_id, reviews))
@@ -190,17 +192,24 @@ class SqlStore:
             self._q(cost, "BEGIN IMMEDIATE")
             try:
                 if idempotency_key is not None:
-                    found = self._q(cost, "SELECT order_id, total_cents FROM orders WHERE idempotency_key = ?",
-                                    (idempotency_key,))
+                    found = self._q(cost, "SELECT order_id, total_cents, request_hash FROM orders "
+                                          "WHERE user_id = ? AND idempotency_key = ?", (user_id, idempotency_key))
                     cost.read(u)
                     if found:
+                        first = first_order(*found[0], items)
                         self._q(cost, "COMMIT")
-                        return {"order_id": found[0][0], "total_cents": found[0][1], "duplicate": True}, cost
+                        return first, cost
                 pids = [p for p, _ in items]
-                prices = dict(self._q(cost, f"SELECT product_id, price_cents FROM products WHERE product_id IN "
-                                            f"({','.join('?' * len(pids))})", pids))
+                # The user is looked up in the same statement, so an unknown one is refused before any update.
+                rows = self._q(cost, f"""SELECT product_id, price_cents, EXISTS (SELECT 1 FROM users WHERE user_id = ?)
+                                         FROM products WHERE product_id IN ({','.join('?' * len(pids))})""",
+                               (user_id, *pids))
+                cost.read(u)
                 for pid in pids:
                     cost.read(f"pr:{pid}")
+                if rows and not rows[0][2]:
+                    raise NotFound(user_id)
+                prices = {pid: price for pid, price, _ in rows}
                 if len(prices) != len(pids):
                     raise NotFound(next(p for p in pids if p not in prices))
                 for pid, qty in items:
@@ -213,8 +222,8 @@ class SqlStore:
                     cost.write(f"pr:{pid}")
                     self.fail.tick()
                 total = sum(qty * prices[pid] for pid, qty in items)
-                self._q(cost, "INSERT INTO orders VALUES (?,?,?,?,?)",
-                        (order_id, user_id, now_ms, total, idempotency_key))
+                self._q(cost, "INSERT INTO orders VALUES (?,?,?,?,?,?)",
+                        (order_id, user_id, now_ms, total, idempotency_key, request_hash(items)))
                 cost.read(u)  # foreign key check on users
                 cost.write(u)
                 self.fail.tick()
@@ -228,11 +237,10 @@ class SqlStore:
                 self._q(cost, "COMMIT")
             except sqlite3.IntegrityError as exc:
                 self.db.execute("ROLLBACK")
-                if "FOREIGN KEY" in str(exc):
-                    raise NotFound(user_id) from exc
                 raise ValueError(f"order rejected by a constraint: {exc}") from exc
-            except (OutOfStock, NotFound, InjectedCrash):
-                # A crash closes the connection: the server rolls the open transaction back.
+            except BaseException:
+                # Whatever went wrong, no transaction stays open. (A crash closes the
+                # connection: then the server rolls the open transaction back.)
                 self.db.execute("ROLLBACK")
                 raise
         return {"order_id": order_id, "total_cents": total, "duplicate": False}, cost
@@ -240,7 +248,7 @@ class SqlStore:
     # -- 5. add review ----------------------------------------------------------
     def add_review(self, review_id: str, user_id: str, product_id: str, rating: int,
                    now_ms: int) -> tuple[dict, Cost]:
-        """One INSERT (the rating is computed on read, so nothing else changes)."""
+        """One INSERT, then the new average: a second statement that reads every review of the product."""
         cost = Cost(self.name, "add_review")
         with self.lock:
             try:
@@ -251,8 +259,9 @@ class SqlStore:
             cost.read(f"pr:{product_id}")
             cost.read(f"u:{user_id}")
             cost.write(f"rv:{product_id}")
-            count, total = self.db.execute("SELECT COUNT(*), SUM(rating) FROM reviews WHERE product_id = ?",
-                                           (product_id,)).fetchone()
+            (count, total), = self._q(cost, "SELECT COUNT(*), SUM(rating) FROM reviews WHERE product_id = ?",
+                                      (product_id,))
+            cost.read(f"rv:{product_id}", count)
         return {"review_id": review_id, "product_id": product_id, "rating_avg": rating_avg(total, count),
                 "review_count": count}, cost
 

@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from bank.domain.errors import InvalidCommand
-from bank.domain.model import validate_amount, validate_currency
+from bank.domain.model import MAX_AMOUNT, validate_amount, validate_currency
 
 _NOT_FINGERPRINTED = ("idempotency_key", "request_id")
 
@@ -55,8 +55,8 @@ class OpenAccount(_Command):
         _require_text("owner", self.owner, 128)
         validate_currency(self.currency)
         if not isinstance(self.opening_balance, int) or isinstance(self.opening_balance, bool) \
-                or self.opening_balance < 0:
-            raise InvalidCommand("opening_balance must be a non-negative integer")
+                or not 0 <= self.opening_balance <= MAX_AMOUNT:
+            raise InvalidCommand(f"opening_balance must be an integer from 0 to {MAX_AMOUNT}")
 
 
 @dataclass(frozen=True)

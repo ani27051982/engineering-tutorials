@@ -125,3 +125,12 @@ def test_export_import_moves_a_hotel_with_its_reservations():
     a.delete_hotel("lis-007")
     assert rows > 0 and b.reservation("lis-007.R1")["status"] == "held"
     assert b.audit()["drift"] == 0 and a.hotel_ids() == []
+
+
+def test_set_overbooking_changes_every_night_or_none():
+    s = store_with_hotel(rooms=10)
+    assert s.set_overbooking("lis-007", "std", 20) == 5  # five nights loaded
+    s.raw_increment("lis-007", "std", "2027-05-01", 12)
+    with pytest.raises(sqlite3.IntegrityError):
+        s.set_overbooking("lis-007", "std", 10)  # 11 rooms at most, but 12 are sold on Saturday
+    assert {s.night_row("lis-007", "std", n)["overbook_allowance"] for n in ("2027-04-30", "2027-05-01")} == {2}

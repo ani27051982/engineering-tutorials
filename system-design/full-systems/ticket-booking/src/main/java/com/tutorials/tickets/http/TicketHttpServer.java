@@ -60,15 +60,18 @@ import java.util.function.Consumer;
  *       tickets); 201 confirmed, 402 declined, 409 hold expired (nothing charged) or seats
  *       lost (refunded), 502 payment failed; the same key again answers 200 with
  *       {@code Idempotent-Replayed: true}, and 422 when it comes with another hold</li>
- *   <li>{@code GET /bookings/{id}}, {@code POST /bookings/{id}/cancel} (refund and revoke
- *       the tickets): only with the header {@code X-Hold-Token}, the hold token the booking
+ *   <li>{@code GET /bookings/{id}}, {@code POST /bookings/{id}/cancel} (revoke the tickets,
+ *       refund, put the seats back on sale; a repeat gets the same answer; 409 when the
+ *       booking was never confirmed or a ticket was used at a gate): only with the header {@code X-Hold-Token}, the hold token the booking
  *       was made with. Booking ids are counted (bk-1, bk-2, ...), so an id alone proves
  *       nothing; anyone without the token gets the same 404 as for an unknown id</li>
  *   <li>{@code POST /gate/verify} {@code {"showId":"...","gateId":"g1","qr":"..."}}: the
- *       offline gate check; {@code POST /gate/sync} {@code {"showId":"..."}}</li>
+ *       offline gate check; {@code POST /gate/sync} {@code {"showId":"..."}}: the gates
+ *       exchange their scans and learn the cancelled tickets</li>
  *   <li>{@code GET /nodes}, {@code POST /nodes/{id}/crash}, {@code POST /nodes/{id}/restart}</li>
  *   <li>{@code POST /faults} {@code {"paymentDecline":0.1,"paymentTimeout":0.1}}</li>
- *   <li>{@code GET /audit}: seats sold twice, paid bookings without tickets, double charges</li>
+ *   <li>{@code GET /audit}: seats sold twice, paid bookings without tickets, double charges,
+ *       seats a refunded booking still owns</li>
  * </ul>
  *
  * <p>Holds and bookings are rate limited per user (429 with {@code Retry-After}); when too
@@ -611,12 +614,16 @@ public final class TicketHttpServer {
             BOOKING.set(b.id());
             List<String> revoked;
             try {
-                revoked = p.bookings().cancelAndRevoke(b.id(), p.nowMicros());
+                revoked = p.bookings().cancel(b.id(), p.nowMicros());
             } catch (IllegalStateException e) {
                 send(ex, 409, error(e.getMessage()));
                 return;
             }
-            send(ex, 200, Map.of("bookingId", b.id(), "status", "REFUNDED", "revokedTickets", revoked));
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("bookingId", b.id());
+            m.put("status", b.status().name());
+            m.put("revokedTickets", revoked);
+            send(ex, 200, m);
         } else {
             send(ex, 404, error("unknown route"));
         }
@@ -680,7 +687,8 @@ public final class TicketHttpServer {
             GateVerifier.Verdict v = p.gate(s.id(), gateId).scan(requireString(body, "qr"), at);
             send(ex, 200, Map.of("gateId", gateId, "verdict", v.name()));
         } else if (path[2].equals("sync")) {
-            send(ex, 200, Map.of("showId", s.id(), "duplicates", p.syncGates(s.id())));
+            TicketPlatform.GateReport r = p.syncGates(s.id());
+            send(ex, 200, Map.of("showId", s.id(), "duplicates", r.duplicates(), "revokedInside", r.revokedInside()));
         } else {
             send(ex, 404, error("unknown route"));
         }
@@ -730,11 +738,12 @@ public final class TicketHttpServer {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("bookings", a.bookings());
         m.put("inFlight", a.inFlight());
-        m.put("seatsSold", p.db().ticketCount());
+        m.put("seatsSold", p.db().soldTotal());
         m.put("seatsSoldTwice", a.seatsSoldTwice());
         m.put("confirmedWithoutTickets", a.confirmedWithoutTickets());
         m.put("paidNotConfirmed", a.paidNotConfirmed());
         m.put("chargedTwice", a.chargedTwice());
+        m.put("seatsStuck", a.seatsStuck());
         m.put("ok", a.ok());
         return m;
     }

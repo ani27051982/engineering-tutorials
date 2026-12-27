@@ -26,6 +26,11 @@ import java.util.Set;
  * merges the other gates' scan logs and the revocations, and reports duplicates it finds.
  * Venues sync every few seconds when the network is up, so the gap is small in practice.
  *
+ * <p>The seat of a refunded ticket may have been sold again. The new ticket has an id of its
+ * own, so every gate admits it, whatever it has scanned or synced before. Somebody who went in
+ * with the old ticket before the gate heard of the refund is on the list
+ * {@link #admittedThenRevoked}, and at a synced gate the old ticket reads {@code REVOKED}.
+ *
  * <p>Thread-safe.
  *
  * @author Animesh Kumar Dubey
@@ -155,6 +160,11 @@ public final class GateVerifier {
             scanned.add(t);
         }
         return duplicates;
+    }
+
+    /** @return tickets this device admitted that are revoked: their holders are inside without a seat */
+    public synchronized List<String> admittedThenRevoked() {
+        return log.stream().filter(revoked::contains).toList();
     }
 
     /** @return tickets this device admitted, in order */

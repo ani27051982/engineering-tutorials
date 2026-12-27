@@ -14,7 +14,7 @@ The basic versions are in the top-level databases folder: [SQL joins](../../../d
 
 ## The problem
 
-"Should we use SQL or NoSQL?" is usually asked as if it were a question about technology. It is a question about **access patterns**: which questions the application asks, how often, how big the answers are, which writes must happen together, and which key the data can be split on when one machine is not enough. A relational schema stores every fact once and answers any question later with joins; that is cheap to write and flexible, but every page pays for its joins on every read, and once the data is sharded by one key, every query without that key becomes a scatter-gather and every write that spans keys becomes a distributed transaction. A document store, a wide-column table or a graph moves that work to write time: the page is stored the way it is read, so the read is one lookup, and in exchange writes touch several copies, some guarantees become weaker (single-document atomicity, eventually consistent indexes), and a question nobody designed for becomes a full scan. This lesson takes one e-commerce domain (users, products, orders with order lines, reviews), models it four ways (normalised SQL, documents, a DynamoDB-style single table with global secondary indexes, and a property graph), runs ten access patterns on all four and counts the round trips and items each one costs, shows which consistency each model gives and what breaks without it, and then scales them: sharded SQL with scatter-gather and two-phase commit, hot partitions in a flash sale, write sharding, and documents that hit their size limit.
+"Should we use SQL or NoSQL?" is usually asked as if it were a question about technology. It is a question about **access patterns**: which questions the application asks, how often, how big the answers are, which writes must happen together, and which key the data can be split on when one machine is not enough. A relational schema stores every fact once and answers any question later with joins; that is cheap to write and flexible, but every page pays for its joins on every read, and once the data is sharded by one key, every query without that key becomes a scatter-gather and every write that spans keys becomes a distributed transaction. A document store, a wide-column table or a graph moves that work to write time: the page is stored the way it is read, so the read is one lookup, and in exchange writes touch several copies, some guarantees become weaker (single-document atomicity, eventually consistent indexes), and a question nobody designed for becomes a full scan. This lesson takes one e-commerce domain (users, products, orders with order lines, reviews), models it four ways (normalised SQL, documents, a DynamoDB-style single table with global secondary indexes, and a property graph), runs seven access patterns (ten cases) on all four and counts the round trips and items each one costs, shows which consistency each model gives and what breaks without it, and then scales them: sharded SQL with scatter-gather and two-phase commit, hot partitions in a flash sale, write sharding, and documents that hit their size limit.
 
 ## When to use it and when not to
 
@@ -35,7 +35,7 @@ This lesson is a method for choosing, so the question is when each model fits.
 **Choose a wide-column or key-value single table (DynamoDB, Cassandra, Bigtable style) when**
 
 - The access patterns are known, few and stable, and each one can be served by one partition key and a sort-key range.
-- You need predictable latency at very high and spiky scale with no capacity planning of joins: every read is one partition, whatever the table size.
+- You need predictable latency at very high and spiky scale with no capacity planning of joins: every query reads one partition, whatever the table size, and most pages need one query.
 - You can afford to design keys up front and to backfill when a new pattern appears.
 
 **Choose a graph when**
@@ -45,7 +45,7 @@ This lesson is a method for choosing, so the question is when each model fits.
 **Do not use this comparison (or pick the boring option) when**
 
 - The workload is small. At 50 orders a second any of the four works; pick the one the team operates well, usually a relational database.
-- One model is picked for "scale" before there is any. The single-table design in this lesson took more code than the other three together, and every new question needs a new key or a scan.
+- One model is picked for "scale" before there is any. The single-table design in this lesson took the most code of the four, and every new question needs a new key or a scan.
 - You need several of these at once. Real systems often keep the source of truth in SQL and feed a search index, a cache or a graph from it (see the related lessons on caching and change data capture); this lesson compares the models, it does not say you must have only one.
 
 ## Requirements
@@ -53,20 +53,20 @@ This lesson is a method for choosing, so the question is when each model fits.
 **Functional**
 
 - One dataset (seed 42: 300 users, 120 products in 6 categories, 1,500 orders with 2,616 lines, 900 reviews) loaded into four independent stores: normalised SQL on `sqlite3`, a document store, a wide-column single table with a global secondary index, and a property graph.
-- Ten access patterns on every model: order history (newest first), product page (rating and the 5 newest reviews), top sellers in a category, customers also bought, revenue by category and month, place an order (all or nothing, never below zero stock, idempotent), add a review, plus the schema changes and ad-hoc query of example 4.
-- Every operation reports its cost: sequential round trips, items read, items written, whether it needed a partition-free scan (scatter) or a multi-item transaction, and a modelled latency.
+- Seven access patterns on every model (run as ten cases in example 1): order history (newest first), product page (rating and the 5 newest reviews), top sellers in a category, customers also bought, revenue by category and month, place an order (all or nothing, never below zero stock, idempotent), add a review. Example 4 adds schema changes and an ad-hoc query (adding a field needs no step at all in the graph, so there it is a statement, not a run).
+- Every operation reports its cost: round trips (all requests sent, parallel ones included), items read, items written, whether it needed a partition-free scan (scatter) or a multi-item transaction, and a modelled latency.
 - All four models give the same answer to every read (checked on every pattern and over HTTP with `?model=all`).
 - Sharded SQL on 4 and 16 shards with scatter-gather, two-phase commit with a coordinator log, timeouts, retries and a circuit breaker.
 - An HTTP API on port 18117 with `?model=sql|document|wide|graph` (and `all` for reads), `Idempotency-Key` on orders, `GET /health` and `GET /metrics`.
 
 **Non-functional** (measured on the seeded dataset and in the virtual-clock simulation)
 
-- Order history of the heaviest user: **1 round trip** in every model; 21 rows read in SQL, 5 documents or items in document and wide, 146 edges in the graph.
+- Order history of the heaviest user: **1 round trip** in every model; 21 rows read in SQL, 5 documents or items in document and wide, 146 nodes and edges in the graph.
 - Product page of the best seller: **1 round trip and 1 item** in the document model, 2 round trips and 80 rows in SQL (the rating is computed from 74 reviews on every read).
 - Placing a 2-line order: 8 requests in SQL (one statement each, one after another), 4 in the wide model (an idempotency check, the profile and products read together, one `TransactWriteItems`), 1 in the graph; 5, 3, 11 and 9 items written.
-- No partial orders and no overselling in any model with its transactions or conditions on: a crash half way leaves 0 units leaked; the last unit is sold exactly once.
+- No partial orders and no overselling in any model with its transactions and conditions on: a crash half way leaves 0 units leaked; the last unit is sold exactly once.
 - Eventual consistency is bounded and measured: the wide model's GSI lags by **100 ms**; a read at +99 ms misses the order, at +100 ms sees it.
-- Mixed workload (500 ops/s plus a flash sale of 1,500 orders/s for 1 s) on 16 nodes: **0.00% errors** for document, wide and graph, 1.24% for sharded SQL; the wide model's busiest node carries 10% of the work against 17% for SQL.
+- Mixed workload (500 ops/s plus a flash sale of 1,500 orders/s for 1 s) on 16 nodes: **0.00% errors** for document and graph, 1.14% for sharded SQL, 2.68% for the wide model, whose errors are all orders throttled at one index partition (the only model with a per-key limit in the simulation); the wide model's busiest node carries 10% of the work against 17% for SQL.
 - Deterministic and testable: every clock, seed and hash (BLAKE2b, never Python's randomised `hash`) is injected or pinned; the regression tests compare every number with the golden files.
 
 **Targets at scale** (see [Going deeper](#going-deeper-running-it-at-scale))
@@ -83,7 +83,7 @@ flowchart LR
     H --> S[ShopService<br/>cost and metrics per call]
     S --> SQL[(SQL: sqlite3<br/>users, products, orders,<br/>order_lines, reviews<br/>FKs, CHECK, 4 indexes)]
     S --> DOC[(Documents<br/>orders embed line snapshots<br/>products embed rating, units,<br/>5 newest reviews; 16 KB limit)]
-    S --> WIDE[(Single table<br/>USER#u, PRODUCT#p, BUYERS#p,<br/>DAY#d#0..7, IDEMP#key)]
+    S --> WIDE[(Single table<br/>USER#u, PRODUCT#p, BUYERS#p,<br/>DAY#d#0..7, IDEMP#u#key)]
     WIDE -.after 100 ms.-> GSI[(GSI1<br/>CAT#c#0..3<br/>units sold)]
     S --> G[(Property graph<br/>User-PLACED->Order<br/>-CONTAINS->Product-IN->Category)]
     S --> M[GET /metrics]
@@ -98,12 +98,12 @@ flowchart LR
 | Module | What it does |
 |---|---|
 | [`sqlnosql/domain.py`](sqlnosql/domain.py) | The seeded dataset: users, products (three limited editions with 20 units), orders with lines, reviews; Zipf popularity so there is a best seller and a heavy user |
-| [`sqlnosql/models/sql.py`](sqlnosql/models/sql.py) | Normalised schema on `sqlite3`: five tables, foreign keys, `CHECK (stock >= 0)`, a `UNIQUE` idempotency key, four secondary indexes; one transaction per order |
+| [`sqlnosql/models/sql.py`](sqlnosql/models/sql.py) | Normalised schema on `sqlite3`: five tables, foreign keys, `CHECK (stock >= 0)`, an idempotency key that is `UNIQUE` per user, four secondary indexes; one transaction per order |
 | [`sqlnosql/models/document.py`](sqlnosql/models/document.py) | A JSON document store with indexes (multikey too), `$push` with `$sort` and `$slice`, a byte size limit, and multi-document transactions with an undo log; orders embed line snapshots, products embed computed fields and the newest reviews |
 | [`sqlnosql/models/wide.py`](sqlnosql/models/wide.py) | A single table with partition and sort keys, `Query`, `Scan`, conditional `Put` and `Update`, `TransactWriteItems` (at most 100 items, writes billed double), a GSI applied after a lag, write-sharded report and GSI partitions |
 | [`sqlnosql/models/graph.py`](sqlnosql/models/graph.py) | A property graph with index-free adjacency; traversals for history and also-bought; ACID writes with an undo log |
-| [`sqlnosql/cost.py`](sqlnosql/cost.py) | `Cost`: round trips, items read and written per routing key, scatter and two-phase flags, the latency model; the error types |
-| [`sqlnosql/partitioning.py`](sqlnosql/partitioning.py) | `HashRing` (64 virtual nodes, BLAKE2b), `Router` that splits a cost over nodes, finds scatters and distributed commits, and keeps replicated tables local |
+| [`sqlnosql/cost.py`](sqlnosql/cost.py) | `Cost`: round trips, items read and written per routing key, write units, scatter and two-phase flags, the latency model; the error types |
+| [`sqlnosql/partitioning.py`](sqlnosql/partitioning.py) | `HashRing` (64 virtual nodes, BLAKE2b), `Router` that splits a cost over nodes, finds scatters and distributed commits, and keeps replicated tables local; `WriteLimiter`, the write units a partition key takes per second (used by example 3 and the simulation) |
 | [`sqlnosql/sharded_sql.py`](sqlnosql/sharded_sql.py) | `ShardedSql`: one `sqlite3` database per shard, scatter-gather with partial sums, two-phase commit with a decision log and presumed abort, in-doubt locks, timeouts, retries and a circuit breaker on a virtual clock |
 | [`sqlnosql/service.py`](sqlnosql/service.py), [`sqlnosql/http_api.py`](sqlnosql/http_api.py) | `ShopService` (all four models, metrics per call, `compare`) and the HTTP API on port 18117 with JSON log lines |
 | [`sqlnosql/examples.py`](sqlnosql/examples.py), [`sqlnosql/demo.py`](sqlnosql/demo.py) | The five worked examples below |
@@ -121,45 +121,45 @@ sequenceDiagram
     participant T as Base table
     participant G as GSI1 (CAT#c#0..3)
     C->>A: POST /orders?model=wide, Idempotency-Key k
-    A->>T: GetItem IDEMP#k (seen before?)
+    A->>T: GetItem IDEMP#u#k (seen before?)
     T-->>A: not found
     A->>T: GetItem USER#u PROFILE and BatchGet PRODUCT#p ~META, in parallel
-    A->>T: TransactWriteItems (9 items + 2 GSI writes, 2x cost)<br/>Put IDEMP#k if not exists<br/>Put ~META if stock >= qty<br/>Put ORDER, BOUGHT, BUYERS, DAY#d#s
+    A->>T: TransactWriteItems (9 items + 2 GSI writes, 2x cost)<br/>Put IDEMP#u#k if not exists<br/>Update ~META stock = stock - qty, if stock >= qty<br/>Put ORDER, BOUGHT, BUYERS, DAY#d#s
     T-->>A: all written, or none (condition failed)
     A-->>C: 201 {"order_id","total_cents","duplicate":false}
     T--)G: units sold applied after 100 ms
     C->>A: retry with the same key
-    A->>T: GetItem IDEMP#k
+    A->>T: GetItem IDEMP#u#k
     A-->>C: 200 {"duplicate":true} (the first order)
 ```
 
 ## How it works
 
-![Algorithms: a grid of ten access patterns against the four models with round trips and items read for each, coloured green when within 1.5 times the cheapest model, amber within 4 times and red beyond; the consistency each model gives on a crash mid-order, the GSI lag, the last unit with two buyers and a lost update; and what schema changes cost: adding a field, renaming a product and an ad-hoc revenue by city query](docs/algorithms.png)
+![Algorithms: a grid of ten cases of the seven access patterns against the four models with round trips and items read for each, coloured green when within 1.5 times the cheapest model, amber within 4 times and red beyond; the consistency each model gives on a crash mid-order, the GSI lag, the last unit with two buyers and a lost update; and what schema changes cost: adding a field, renaming a product and an ad-hoc revenue by city query](docs/algorithms.png)
 
 **1. Model from the access patterns.** Every model below is designed for the same seven questions: order history, product page, top sellers per category, also bought, revenue by category and month, place an order, add a review. SQL stores the entities once and answers the questions with queries. The other three store the answers: the document model embeds what a page shows, the wide model builds one key layout per page, and the graph stores the relationships the traversals follow.
 
-**2. Relational: normalise, then index.** Five tables in third normal form. A product's name, price and stock live only in `products`; its rating is `AVG(rating)` over `reviews` and its units sold `SUM(qty)` over `order_lines`, computed on every read. Indexes `orders(user_id, created_ms)`, `order_lines(product_id)`, `reviews(product_id, created_ms)` and `products(category)` keep every page off a full scan (`test_sql_queries_use_the_indexes` asserts the plans). An order is one transaction: `INSERT` the order with its `UNIQUE` idempotency key, then for each line `UPDATE products SET stock = stock - ? WHERE ... AND stock >= ?` and `INSERT` the line. Each statement is a round trip, so a 2-line order costs 8.
+**2. Relational: normalise, then index.** Five tables in third normal form. A product's name, price and stock live only in `products`; its rating is `SUM(rating) / COUNT(*)` over `reviews` and its units sold `SUM(qty)` over `order_lines`, computed on every read. (The order total is the one value kept although its lines add up to it: it is the amount that was charged.) Indexes `orders(user_id, created_ms)`, `order_lines(product_id)`, `reviews(product_id, created_ms)` and `products(category)` keep every page off a full scan (`test_sql_queries_use_the_indexes` and `test_sql_pages_never_scan_a_table` check the plans; only the revenue report scans, because it needs every line). An order is one transaction: `BEGIN`, look up the idempotency key, read the user and the prices, `UPDATE products SET stock = stock - ? WHERE ... AND stock >= ?` once per line, `INSERT` the order, `INSERT` all its lines, `COMMIT`. Each statement is a round trip, so a 2-line order costs 8. The idempotency key is `UNIQUE` per user, and the order keeps a hash of its items: the same key with another basket is refused (422), not answered with the first order.
 
-**3. Documents: embed what is read together, reference what grows.** An order document embeds its lines with a **snapshot** of the product (name, category, price paid), so the history page is one indexed query and the revenue report needs no join. A product document embeds **computed** fields (rating sum and count, units sold) and the 5 newest reviews (the **subset** pattern, kept bounded with `$push` plus `$sort` plus `$slice`), so its page is one document. Reviews themselves are a separate collection (**referencing**), because embedding all of them grows without bound. The price: every order also writes each product document, so a 2-line order writes 3 documents and needs a multi-document transaction.
+**3. Documents: embed what is read together, reference what grows.** An order document embeds its lines with a **snapshot** of the product (name, category, price paid), so the history page is one indexed query and the revenue report needs no join. A product document embeds **computed** fields (rating sum and count, units sold) and the 5 newest reviews (the **subset** pattern, kept bounded with `$push` plus `$sort` plus `$slice`), so its page is one document. Reviews themselves are a separate collection (**referencing**), because embedding all of them grows without bound. The price: every order also writes each product document, so a 2-line order writes 3 documents and needs a multi-document transaction, and so does a review (the review and the product's summary).
 
-**4. Wide column: one table, keys designed backwards.** A query reads one partition (a key range in sort-key order) and nothing else. So `USER#u` holds `PROFILE` and `ORDER#<time>#<id>` (history is one query), `PRODUCT#p` holds `REVIEW#<time>#<id>` and `~META` (the tilde sorts last, so one backward query returns the product and its newest reviews), `BUYERS#p` and `USER#u / BOUGHT#p` serve also-bought, and `DAY#d#0..7` feeds the revenue report. Top sellers come from a **sparse global secondary index** GSI1 keyed `CAT#<category>#<0..3>` and sorted by units sold: only products that have sold have the key, and the index is updated 100 ms after the base table. An order is one `TransactWriteItems` of 9 items (idempotency marker, two product items with a stock condition, order, two bought, two buyers, feed) plus the 2 GSI writes it causes: 11 writes, all or nothing, billed at twice the write cost.
+**4. Wide column: one table, keys designed backwards.** A query reads one partition (a key range in sort-key order) and nothing else. So `USER#u` holds `PROFILE` and `ORDER#<time>#<id>` (history is one query), `PRODUCT#p` holds `REVIEW#<time>#<id>` and `~META` (the tilde sorts last, so one backward query returns the product and its newest reviews), `BUYERS#p` and `USER#u / BOUGHT#p` serve also-bought, and `DAY#d#0..7` feeds the revenue report. Top sellers come from a **sparse global secondary index** GSI1 keyed `CAT#<category>#<0..3>` and sorted by units sold: only products that have sold have the key, and the index is updated 100 ms after the base table. An order is one `TransactWriteItems` of 9 items (idempotency marker, two product updates with a stock condition, order, two bought, two buyers, feed) plus the 2 GSI entries it moves: 11 writes, all or nothing, billed at twice the write cost, 22 write units. (DynamoDB does not double the index write of a transaction, but it bills two when the index key changes, a delete and a put; units sold is part of the key, so the sum is the same.) The product items are changed with relative updates (`stock = stock - :q`), never by writing back a copy that was read earlier.
 
-**5. Graph: walk the relationships.** `(:User)-[:PLACED]->(:Order)-[:CONTAINS {qty, price}]->(:Product)-[:IN]->(:Category)` and `(:User)-[:REVIEWED]->(:Product)`. Every node keeps its own adjacency lists, so a hop costs one step per relationship whatever the graph size. "Customers who bought X also bought Y" is four hops from X and costs the edges walked. A relationship is stored at both ends, so writing one touches two records: 9 records for a 2-line order.
+**5. Graph: walk the relationships.** `(:User)-[:PLACED]->(:Order)-[:CONTAINS {qty, price}]->(:Product)-[:IN]->(:Category)` and `(:User)-[:REVIEWED]->(:Product)`. Every node keeps its own adjacency lists, so a hop costs one step per relationship whatever the graph size. "Customers who bought X also bought Y" is four hops from X and costs the nodes and edges walked. A relationship is stored at both ends, so writing one touches two records: 9 records for a 2-line order.
 
 **6. Count the cost, the same way for every model.** Each operation returns a `Cost`: round trips (requests sent to the database; requests sent together in parallel wait only once in the latency), items read and written per routing key, whether it had no partition key (scatter) and whether its writes needed a multi-item transaction. The modelled latency is `0.5 ms x sequential waits + 0.05 ms x requests + 0.02 ms x items read + 0.1 ms x items written`, with transactional writes counted twice. The numbers are deliberately simple; the comparisons in example 1 depend on the counts, not on the constants.
 
-**7. Partition, then route.** The routing key of every item (`u:<user>`, `pr:<product>`, `rv:<product>` for SQL and documents, the partition key itself for the wide model, `n:<node>` for the graph) goes through a `HashRing` with 64 virtual nodes per node and BLAKE2b hashing. `Router` splits an operation's cost over the nodes its keys land on: an operation on one node stays local, a read on several is a fan-out, a read with no key is a scatter to every node, and writes on two or more nodes need a distributed commit, which costs one more round trip. A table can be **replicated** on every node (the SQL product table variant): reads stay local and every write goes everywhere.
+**7. Partition, then route.** The routing key of every item (`u:<user>`, `pr:<product>`, `rv:<product>` for SQL and documents, the partition key itself for the wide model, `n:<node>` for the graph) goes through a `HashRing` with 64 virtual nodes per node and BLAKE2b hashing; `rv:<product>` is placed with its product, so a product and its reviews are always on one node. `Router` splits an operation's cost over the nodes its keys land on: an operation on one node stays local, a read on several is a fan-out, a read with no key is a scatter to every node, and writes on two or more nodes need a distributed commit, which costs one more round trip. A table can be **replicated** on every node (the SQL product table variant): reads stay local and every write goes everywhere.
 
-**8. Sharded SQL: what the single database gave for free.** `ShardedSql` keeps users, orders and lines on the user's shard and products and reviews on the product's shard. The order history stays on one shard. Top sellers and the revenue report have no shard key: they are scatter-gather queries, and the merge must add **partial sums** from every shard; merging each shard's own top 5 drops units sold on shards where a product was not in the local top 5 (example 3). An order touches the user's shard and every product's shard, so it is a **two-phase commit**: every participant prepares (writes and holds its locks), the coordinator logs the decision, then tells each to commit. A coordinator that crashes after deciding leaves the participants **in doubt**, holding locks that block readers, until recovery reads the log; with no logged decision, recovery aborts (**presumed abort**). Foreign keys between shards cannot be declared.
+**8. Sharded SQL: what the single database gave for free.** `ShardedSql` keeps users, orders and lines on the user's shard and products and reviews on the product's shard. The orders and lines of a history stay on one shard; the product names come from the product shards (example 3). Top sellers and the revenue report have no shard key: they are scatter-gather queries, and the merge must add **partial sums** from every shard; merging each shard's own top 5 drops units sold on shards where a product was not in the local top 5 (example 3). An order touches the user's shard and every product's shard, so it is a **two-phase commit**: every participant prepares (writes and holds its locks), the coordinator logs the decision, then tells each to commit. A coordinator that crashes after deciding leaves the participants **in doubt**, holding their locks, until recovery reads the log (here they block readers of the whole table, because sqlite's shared cache locks tables; a multi-version database such as PostgreSQL blocks other writers of those rows, and plain readers see the old values); with no logged decision, recovery aborts (**presumed abort**). Foreign keys between shards cannot be declared.
 
-**9. Calls to shards fail.** Every shard call has a 50 ms timeout and 2 retries with jittered exponential backoff (10 ms base); a shard that still fails opens a circuit breaker for 1 s, during which calls to it fail at once. A scatter-gather either fails or, if the caller allows it, returns a **partial** answer that names the missing shards.
+**9. Calls to shards fail.** Every sharded read (order history, top sellers) has a 50 ms timeout per call and 2 retries with jittered exponential backoff (10 ms base); a shard that still fails opens a circuit breaker for 1 s, during which calls to it fail at once. A scatter-gather either fails or, if the caller allows it, returns a **partial** answer that names the missing shards; a shard locked by an in-doubt transaction counts as missing too. The two-phase commit has no timeout in this model: a real coordinator needs one for the prepare phase.
 
-**10. Hot partitions and write sharding.** The wide model enforces DynamoDB's limit of 1,000 writes a second per partition key; writes beyond it are throttled. A low-cardinality key (one feed partition per day, one GSI partition per category) collects every write of a flash sale. Adding a suffix (`DAY#d#0..7`, `CAT#c#0..3`) spreads them; each product stays in one GSI shard, so merging the four top-5 lists is exact, at the price of four queries per read.
+**10. Hot partitions and write sharding.** DynamoDB takes about 1,000 write units a second per partition key and throttles the rest; a transactional write is two units, so one key takes 500 orders a second. The store and the server of this lesson do not throttle: example 3 and the load simulation apply the limit to the recorded costs (`WriteLimiter`). A low-cardinality key (one feed partition per day, one GSI partition per category) collects every write of a flash sale. Adding a suffix (`DAY#d#0..7`, `CAT#c#0..3`) spreads them; each product stays in one GSI shard, so merging the four top-5 lists is exact, at the price of four queries per read. For the same reason index suffixes do not help one hot product: all its sales still land on one index entry, its own item and its `BUYERS#p` partition (`test_more_gsi_shards_do_not_help_one_hot_product`).
 
-**11. Consistency, model by model.** SQL: one ACID transaction with constraints. Documents: one document is atomic; several are atomic only inside a transaction (with transactions off, a crash between documents leaks stock). Wide: base-table reads are strongly consistent per item, `TransactWriteItems` is atomic over up to 100 items, conditions (`attribute_not_exists`, `stock >= :q`, `version = :v`) turn read-modify-write into compare-and-set, and the GSI is eventually consistent. Graph: one ACID transaction. Example 2 shows each guarantee and what breaks without it.
+**11. Consistency, model by model.** SQL: one ACID transaction with constraints. Documents: one document is atomic; several are atomic only inside a transaction (with transactions off, a crash between documents leaks stock). Wide: base-table reads are strongly consistent per item, `TransactWriteItems` is atomic over up to 100 items, conditions make a write depend on the stored item: `version = :v` turns a read-modify-write into a compare-and-set, `attribute_not_exists` admits one writer, and `stock >= :q` is safe together with a relative update (`stock = stock - :q`; with an absolute value from an earlier read it would still oversell), and the GSI is eventually consistent. Graph: one ACID transaction. Example 2 shows each guarantee and what breaks without it.
 
-**12. Schema changes.** SQL: `ALTER TABLE ADD COLUMN` with a default is one statement and rewrites no rows. Documents: add the field lazily, rewriting a document the first time it is read, so old and new shapes live side by side. Wide: a new access pattern means a new key or GSI and a **backfill** of every affected item. Graph: schemaless properties, added at will. A rename reaches old orders only where the name is stored once (SQL, graph); denormalised copies (documents, wide) keep the old name, which is what an invoice wants and a catalogue does not.
+**12. Schema changes.** SQL: `ALTER TABLE ADD COLUMN` with a default is one statement and rewrites no rows. Documents: add the field lazily, rewriting a document the first time it is read, so old and new shapes live side by side. Wide: a new access pattern means a new key or GSI and a **backfill** of every affected item and its index entry. Graph: schemaless properties, added at will. A rename reaches old orders only where the name is stored once (SQL, graph); denormalised copies (documents, wide) keep the old name, which is what an invoice wants and a catalogue does not.
 
 ## Worked examples
 
@@ -179,15 +179,16 @@ All output below is from `make run-all` (`python3 -m sqlnosql.demo`), and the sa
    customers also bought (best seller)   1/3266/0 s 65.9ms       2/1188/0 s 24.9ms       109/1095/0 29.9ms       1/3266/0 65.9ms         yes
    customers also bought (typical)       1/336/0 s 7.3ms         2/107/0 s 3.2ms         11/107/0 3.7ms          1/336/0 7.3ms           yes
    revenue by category and month         1/4236/0 s 85.3ms       1/1500/0 s 30.6ms       720/1500/0 77.5ms       1/6732/0 s 135.2ms      yes
-   place an order (2 lines)              8/8/5 5.1ms             7/6/3 2p 4.1ms          4/7/11 2p 4.0ms         1/4/9 1.5ms             yes
-   add a review                          1/2/1 0.7ms             2/1/2 1.3ms             1/2/3 2p 1.2ms          1/2/2 0.8ms             yes
+   place an order (2 lines)              8/9/5 5.1ms             7/6/3 2p 4.1ms          4/7/11 2p 4.0ms         1/4/9 1.5ms             yes
+   add a review                          2/8/1 1.4ms             5/3/2 2p 2.7ms          2/4/3 2p 1.8ms          1/8/2 0.9ms             yes
    items written per 2-line order: sql 5, document 3, wide 11, graph 9; all four agree after the writes: True
 ```
 
-- **Pages read the way they are stored are cheap.** The best seller's page is 1 document in the document model against 80 rows in SQL, because SQL recomputes the rating from 74 reviews on every read. The heavy user's history is 5 items in the document and wide models and 21 rows in SQL (orders joined to lines joined to products).
-- **The graph wins on relationships and loses on aggregates.** History walks 146 edges for the heavy user (every `PLACED` and `CONTAINS` edge, then sorts), and the revenue report walks 6,732 relationships. Also-bought is one query in SQL and the graph alike here; the graph's cost is the edges walked, which is why a deeper traversal (friends of friends of friends) is where graphs pull away.
+- **Pages read the way they are stored are cheap.** The best seller's page is 1 document in the document model against 80 rows in SQL, because SQL recomputes the rating from 74 reviews on every read. The heavy user's history is 5 items in the document and wide models and 21 rows in SQL (5 orders joined to 8 lines joined to their products).
+- **The graph wins on relationships and loses on aggregates.** History reads 146 nodes and edges for the heavy user (all 125 `PLACED` edges to find the newest, then the nodes and lines of 5 orders), and the revenue report 6,732. Also-bought is one query in SQL and the graph alike here; the graph's cost is the nodes and edges walked, which is why a deeper traversal (friends of friends of friends) is where graphs pull away.
 - **Questions without a key scatter.** Top sellers and revenue are `s` in SQL and documents: no partition key, so every node is asked once the data is sharded. The wide model answers top sellers from its GSI with 4 queries of 4 GSI shards and 17 items, but its also-bought needs one query per buyer (109 requests for the best seller, sent in parallel) because no single partition holds "buyers of X and what they bought".
 - **Writes are where the precomputation is paid.** SQL writes 5 rows for a 2-line order; the wide model writes 11 items in a transaction billed twice, the graph 9 records (each relationship at both ends). The round trips fall the other way: SQL sends 8 statements one after another, the graph runs one query.
+- **A review shows who keeps the average.** The answer carries the new rating. SQL and the graph store one review and then read all of the product's reviews to get it (6 here, 75 for the best seller); documents and the wide model update a stored sum, which takes a transaction.
 
 ### 2. Consistency (`consistency.json`)
 
@@ -203,9 +204,9 @@ All output below is from `make run-all` (`python3 -m sqlnosql.demo`), and the sa
    200 overlapping rating updates: plain write counted 100, version condition counted 200 (100 retries)
 ```
 
-- A crash injected after the first stock update of an order leaves nothing behind in every model that uses its transactions. The document store with transactions switched off has already updated one product document: one unit of stock is gone with no order to show for it.
+- A crash injected after the first stock update of an order leaves nothing behind in every model that uses its transactions (`test_a_crash_half_way_through_an_order_leaves_nothing_behind` also stops it after the second and third write). The document store with transactions switched off has already updated one product document: one unit of stock is gone with no order to show for it.
 - The base table of the wide model shows the new stock at once; its GSI misses the order for exactly its lag. A top-sellers list read 99 ms after an order does not include it.
-- Two buyers who read "stock 1" and then write "stock 0" both succeed: the last unit is sold twice. A conditional write (`stock >= 1`, or SQL's `WHERE stock >= ?`) sells it once.
+- Two buyers who read "stock 1" and then write "stock 0" both succeed: the last unit is sold twice. A write with the condition that stock is still the value that was read sells it once; so does a relative update with `stock >= 1`, which is what the orders of this lesson use (SQL's `SET stock = stock - ? WHERE stock >= ?`).
 - 200 rating updates that each read the count and write count plus one, interleaved in pairs, count 100: half are lost. With a version condition the losers retry and all 200 count.
 
 ### 3. Scaling (`scaling.json`)
@@ -216,24 +217,24 @@ All output below is from `make run-all` (`python3 -m sqlnosql.demo`), and the sa
    SQL sharded by user on 16 shards: orders max/mean 2.66, order history contacts 5.83 shards, top sellers 16 shards (32 trips), 2PC on 98% of orders; per-shard top-n merge gives [255, 57, 37, 28, 25] instead of [255, 60, 41, 33, 29]
    4 -> 5 nodes: hash ring moves 22.1% of keys (ideal 20.0%), hash mod N moves 82.4%
    16 -> 17 nodes: hash ring moves 3.8% of keys (ideal 5.9%), hash mod N moves 95.0%
-   wide, flash sale of 3,000 orders in 1 s, partition limit 1,000 writes/s:
-     feed in one partition per day, GSI by category   hottest DAY#90             3,000/s, throttled 2,525, report 91 trips/4,500 reads
-     feed write-sharded x8, GSI by category           hottest GSI1#CAT#books     1,525/s, throttled   525, report 728 trips/4,500 reads
-     feed x8 and GSI write-sharded x4 (default)       hottest GSI1#CAT#books#2   1,223/s, throttled   223, report 728 trips/4,500 reads
-     no feed, reports scan the table                  hottest GSI1#CAT#books#2   1,223/s, throttled   223, report 15 trips/14,458 reads
+   wide, flash sale of 3,000 orders in 1 s, partition limit 1,000 write units/s (a transactional write takes 2):
+     feed in one partition per day, GSI by category   hottest DAY#90             6,000/s, throttled 2,500 orders, report 91 trips/4,500 reads
+     feed write-sharded x8, GSI by category           hottest GSI1#CAT#books     3,050/s, throttled 1,250 orders, report 728 trips/4,500 reads
+     feed x8 and GSI write-sharded x4 (default)       hottest GSI1#CAT#books#2   2,446/s, throttled   747 orders, report 728 trips/4,500 reads
+     no feed, reports scan the table                  hottest GSI1#CAT#books#2   2,446/s, throttled   747 orders, report 15 trips/14,458 reads
    document: embedding orders in the user (172 bytes each) hits the 16,384-byte limit after 95 orders (day 70 for u0000); p0000 with all 74 reviews embedded is 5,869 bytes, with the newest 5 565
 ```
 
 - **Sharded SQL.** Orders are spread unevenly because users are (a heavy user's orders stay together): the busiest of 16 shards holds 2.66 times the mean. The order history stays on the user's shard but needs product names from 5.83 shards on average. Almost every order (98% on 16 shards) touches more than one shard and needs two-phase commit. Merging each shard's top 5 gives `[255, 57, 37, 28, 25]` where the truth is `[255, 60, 41, 33, 29]`: every product after the first is under-counted.
 - **Rebalancing.** The ring moves close to the ideal share of keys when a node is added; `hash mod N` moves almost all of them.
-- **Hot partitions.** In a flash sale of 3,000 orders in one second, a single feed partition per day takes all 3,000 writes against a limit of 1,000 and throttles 2,525 orders (each throttled order fails as a whole, inside its transaction). Write-sharding the feed moves the hot spot to the category's GSI partition; sharding that as well leaves 223 throttled at 1,223 writes a second in the busiest GSI shard. The scan-based report needs no feed and reads 14,458 items instead of 4,500.
-- **Document size.** Embedding every order in the user document (172 bytes each) reaches the scaled 16 KB limit after 95 orders. The subset pattern keeps the best seller's document at 565 bytes instead of 5,869.
+- **Hot partitions.** In a flash sale of 3,000 orders in one second, a single feed partition per day gets all 3,000 transactional writes, 6,000 write units against a limit of 1,000: it takes 500 orders and throttles 2,500 (a throttled order fails as a whole, inside its transaction). Write-sharding the feed moves the hot spot to the category's GSI partition (1,250 throttled); sharding that as well leaves 747 throttled, with 2,446 units a second in the busiest GSI shard. Most of those are the best seller's own sales: its item alone gets 1,908 units a second, which no feed or index suffix spreads (see [capacity planning](#6-capacity-planning) for stock buckets). The scan-based report needs no feed and reads 14,458 items instead of 4,500.
+- **Document size.** Embedding every order in the user document (172 bytes each) reaches the scaled 16 KB limit after 95 orders. The subset pattern keeps the best seller's document at 565 bytes instead of 5,869; 210 embedded reviews would fill it.
 
 ### 4. Schema changes and ad-hoc queries (`schema_changes.json`)
 
 ```
 4. Schema changes and ad-hoc queries
-   add a field: sql ALTER TABLE 1 trip, 0 rows rewritten; document lazy, on read (115 of 120 migrated after 1,000 reads); wide backfill 128 trips, 120 writes, 236 ms
+   add a field: sql ALTER TABLE 1 trip, 0 rows rewritten; document lazy, on read (115 of 120 migrated after 1,000 reads); wide backfill 128 trips, 240 writes, 248 ms
    rename p0000: sql 1 copies, old orders show 'Compact Novel 0 (2nd edition)'; document 197 copies, old orders show 'Compact Novel 0'; wide 305 copies, old orders show 'Compact Novel 0'; graph 1 copies, old orders show 'Compact Novel 0 (2nd edition)'
    revenue by city, sql       one new GROUP BY joining users                                     1 trips, 4,416 reads
    revenue by city, document  aggregation with $lookup of users (orders hold no city)            1 trips, 1,800 reads
@@ -241,7 +242,7 @@ All output below is from `make run-all` (`python3 -m sqlnosql.demo`), and the sa
    revenue by city, graph     MATCH (u:User)-[:PLACED]->(o): walk every user                     1 trips, 1,800 reads
 ```
 
-- Adding a field is free in SQL and in the graph, gradual in documents (5 products nobody read in 1,000 reads still have the old shape, so readers must accept both), and a backfill in the wide model.
+- Adding a field is free in SQL and in the graph, gradual in documents (5 products nobody read in 1,000 reads still have the old shape, so readers must accept both), and a backfill in the wide model (120 products and their 120 index entries).
 - Renaming the best seller touches 1 row in SQL and 1 node in the graph, and old orders show the new name. In documents and the wide table the name was copied into 197 and 305 places; old orders keep the old name unless you rewrite every copy.
 - A question nobody planned for, revenue by city, is one new query in SQL, documents and the graph. The wide model has no index for it and scans the whole table (7,690 items in 8 pages) or needs a new GSI and a backfill.
 
@@ -260,8 +261,8 @@ All output below is from `make run-all` (`python3 -m sqlnosql.demo`), and the sa
    top sellers on 16 shards, shard down, the next query (breaker open)  partial    60.0 ms (healthy 64 ms), timeouts 0, missing ['node-05']
 ```
 
-- An order whose answer is lost and retried is placed twice in every model unless it carries an idempotency key (a `UNIQUE` column, a unique index, an `IDEMP#key` item written with `attribute_not_exists`, a node property).
-- A coordinator that crashes after deciding to commit leaves two participants holding their locks; readers of those rows block until recovery reads the logged decision and commits both.
+- An order whose answer is lost and retried is placed twice in every model unless it carries an idempotency key (a `UNIQUE` column, a unique index, an `IDEMP#u#key` item written with `attribute_not_exists`, a node property with a unique index). The key belongs to its user, and a hash of the items is kept with it: another user may send the same key, and the same user with another basket gets an error instead of the first order.
+- A coordinator that crashes after deciding to commit leaves two participants holding their locks; reads of those shards are refused until recovery reads the logged decision and commits both.
 - A shard that pauses for 100 ms is hidden by retries: the query completes in 185 ms instead of 64. A dead shard costs three timeouts and then either an error or a partial answer; the circuit breaker makes the next query skip it at once. (The 16 shards are queried one after another on the virtual clock, so the healthy query takes 64 ms; a real client queries them in parallel.)
 
 ### 6. The load simulation (`load_simulation.json`)
@@ -298,12 +299,12 @@ except OutOfStock as exc:
 | Many entities, relationships between them, questions that change | **SQL** | any new question is one query (revenue by city: 1 trip); stored once, renamed once |
 | Writes that must keep several records consistent (stock, money) | **SQL**, or any model with its transactions on | one ACID transaction with constraints; documents without transactions leaked stock on a crash |
 | Reads of whole, bounded aggregates (an order, a product page) | **Documents** | best seller's page: 1 document against 80 rows |
-| Few, known access patterns at very high, spiky scale | **Wide column, single table** | every page is one partition query; 0.00% errors and the busiest node at 10% on 16 nodes |
+| Few, known access patterns at very high, spiky scale | **Wide column, single table** | history and product page are one partition query each, top sellers four; the highest capacity on 16 nodes (3,892 ops/s) with the busiest node at 10% of the work |
 | A new question every month | not wide column | a new pattern is a scan of the table (7,690 items) or a new GSI and a backfill |
-| Recommendations, paths, fraud rings | **Graph** (often next to the system of record) | traversals cost the edges walked; aggregates over everything are its worst case (6,732 edges) |
+| Recommendations, paths, fraud rings | **Graph** (often next to the system of record) | traversals cost the nodes and edges walked; aggregates over everything are its worst case (6,732 of them) |
 | Data that fits one primary with replicas | **SQL**, unsharded | sharding turns 98% of orders into two-phase commits and top sellers into a 16-shard scatter |
 | Arrays that grow without bound (reviews, events, followers) | reference them, in any model | embedding hit the document limit after 95 orders |
-| Writes concentrated on one key (a flash sale, one category) | any model, with write sharding | one feed partition throttled 2,525 of 3,000 orders |
+| Writes concentrated on one key (a flash sale, one category) | any model, with write sharding | one feed partition throttled 2,500 of 3,000 orders |
 
 A shorter version: start with a relational database. Move one access pattern at a time to another model when a measurement says it needs to (a page whose joins dominate its latency, a write rate one primary cannot take, a traversal SQL cannot express), and keep the relational database as the source of truth unless you have a reason not to.
 
@@ -311,9 +312,9 @@ A shorter version: start with a relational database. Move one access pattern at 
 
 Described from public documentation, papers and engineering posts at the time of writing; details change, so check the current sources.
 
-- **Amazon DynamoDB** documentation and AWS talks describe single-table design: one table, overloaded partition and sort keys, and global secondary indexes for the other access patterns. GSIs are updated asynchronously and their reads are eventually consistent; `TransactWriteItems` is limited to 100 items and transactional writes consume twice the write capacity; each partition supports up to about 1,000 write units and 3,000 read units a second; the documentation recommends write sharding with a suffix on low-cardinality keys. This lesson's wide model follows those rules.
+- **Amazon DynamoDB** documentation and AWS talks describe single-table design: one table, overloaded partition and sort keys, and global secondary indexes for the other access patterns. GSIs are updated asynchronously and their reads are eventually consistent; `TransactWriteItems` is limited to 100 items and transactional writes consume twice the write capacity; each partition supports up to about 1,000 write units and 3,000 read units a second; the documentation recommends write sharding with a suffix on low-cardinality keys. This lesson's wide model follows those rules; the partition limit is applied in the simulation.
 - **MongoDB** limits a BSON document to 16 MB, supports multi-document transactions on replica sets since version 4.0 and on sharded clusters since 4.2, and its "Building with Patterns" series describes the subset, computed and extended reference patterns used by the document model here.
-- **Sharded relational databases.** Vitess (built at YouTube, used by Slack, GitHub and others according to their posts) and Citus for PostgreSQL shard by a key and co-locate related rows; Citus calls small tables copied to every node "reference tables", which is the "product table on every node" variant of the load test. Cross-shard transactions use two-phase commit in both, with documented caveats.
+- **Sharded relational databases.** Vitess (built at YouTube, used by Slack, GitHub and others according to their posts) and Citus for PostgreSQL shard by a key and co-locate related rows; Citus calls small tables copied to every node "reference tables", which is the "product table on every node" variant of the load test. For cross-shard transactions Citus uses two-phase commit; Vitess offers it as an option, and by default commits shard by shard, which is not atomic.
 - **Google Spanner** (Corbett et al., OSDI 2012) keeps SQL and distributed ACID transactions by running two-phase commit over Paxos-replicated groups, so a coordinator failure does not leave participants blocked; its interleaved tables keep a parent's child rows together, like keeping a user's orders on one shard.
 - **Neo4j** documents index-free adjacency (each node points to its relationships) and Cypher traversals for recommendations; its guidance warns about "supernodes" with millions of relationships, the graph version of a hot partition.
 - **Apache Cassandra** documentation teaches query-first data modelling: one denormalised table per query, partitions kept small, and lightweight transactions (Paxos) for compare-and-set, the same trade-offs as the wide model.
@@ -328,7 +329,7 @@ Described from public documentation, papers and engineering posts at the time of
 | Embed or reference | embed: one read, atomic update | reference: bounded size, one more read | embed order lines and 5 newest reviews; reference the rest |
 | Secondary index | synchronous (SQL index): always correct, slows every write | asynchronous (GSI): cheap writes, stale for its lag | SQL indexes; a GSI with 100 ms lag in the wide model |
 | Shard key | user: history local, products scatter | product: page local, history scatter | user for orders, product for products and reviews |
-| Small shared table | partitioned: writes local, joins cross nodes | replicated on every node: reads local, writes everywhere | both in the load test: replication cut cross-node operations from 96% to 54% but also capacity from 1,204 to 1,004 ops/s |
+| Small shared table | partitioned: writes local, joins cross nodes | replicated on every node: reads local, writes everywhere | both in the load test: replication cut cross-node operations from 76% to 54% but also capacity from 1,196 to 1,019 ops/s |
 | Cross-partition write | distributed transaction (2PC): atomic, blocks on a coordinator crash | design for one partition or use sagas: no blocking, compensation logic | 2PC with a decision log and presumed abort |
 | Low-cardinality hot key | one partition: simple reads | write-sharded with N suffixes: N reads per query | feed x8, GSI x4 |
 | Scatter-gather on failure | fail the query | return partial results that name missing shards | both, the caller chooses |
@@ -347,12 +348,12 @@ Described from public documentation, papers and engineering posts at the time of
 ## Failure modes
 
 - **Partial writes.** A crash between the stock update and the order insert leaks stock unless the whole order is one transaction (documents without transactions leaked a unit in example 2).
-- **Overselling.** Read-modify-write of stock sells the last unit twice; a condition or a `CHECK` constraint stops it.
+- **Overselling.** Read-modify-write of stock sells the last unit twice; a relative update with a condition stops it (a `CHECK` constraint only stops stock below zero, not a stale absolute value).
 - **Lost updates.** Two writers of one counter or one wide item overwrite each other without a version condition (100 of 200 updates lost).
-- **Duplicate orders.** A client that retries after a timeout places the order twice without an idempotency key.
+- **Duplicate orders.** A client that retries after a timeout places the order twice without an idempotency key. A key that is looked up without its user or its items does the opposite: a new order is answered with an old one and never placed.
 - **Stale reads from an index.** A GSI read inside its lag misses a write that the base table already shows.
 - **Wrong totals from a merge.** Merging per-shard top N lists under-counts; only partial sums merged and then ranked are exact.
-- **Blocked by a coordinator.** A two-phase commit coordinator that dies after the decision leaves participants in doubt and their rows locked; guessing the outcome on a participant breaks atomicity.
+- **Blocked by a coordinator.** A two-phase commit coordinator that dies after the decision leaves participants in doubt and their rows locked, and so does a coordinator that forgets to roll back after an unexpected error; guessing the outcome on a participant breaks atomicity.
 - **One slow shard.** Every scatter-gather waits for the slowest shard; without timeouts and a breaker one sick shard slows every report.
 - **Hot partition.** A flash sale throttles every write to one key (a day feed, a category index, a product's stock), however many nodes there are.
 - **Unbounded document.** An embedded array grows until the document hits its size limit and every write to it fails.
@@ -360,7 +361,7 @@ Described from public documentation, papers and engineering posts at the time of
 
 ## Going deeper: running it at scale
 
-![SQL vs NoSQL at scale: the virtual-clock load test on 1, 4 and 16 nodes for sharded SQL, SQL with the product table on every node, documents, the wide table with good and bad keys, and the graph, with errors, p99, operations crossing nodes, the hottest partition, throttled writes and capacity; sharded SQL on 4 and 16 shards with the per-shard top-N bug and rebalancing; the flash-sale hot partition for each wide-column key design against the 1,000 writes a second limit; and document size against the limit](docs/scaling.png)
+![SQL vs NoSQL at scale: the virtual-clock load test on 1, 4 and 16 nodes for sharded SQL, SQL with the product table on every node, documents, the wide table with good and bad keys, and the graph, with errors, p99, operations crossing nodes, the hottest partition, throttled writes and capacity; sharded SQL on 4 and 16 shards with the per-shard top-N bug and rebalancing; the flash-sale hot partition for each wide-column key design against the limit of 1,000 write units a second; and document size against the limit](docs/scaling.png)
 
 *Every number in this image and in the tables below is read from `tests/regression/golden/` (`load_simulation.json`, `scaling.json`, `failures.json`), so `make test` fails if the code stops producing them.*
 
@@ -368,23 +369,23 @@ The five examples run each model in one process. This section covers the six par
 
 ### 1. Scaling and partitioning
 
-- **Partition keys come from the access patterns.** SQL and documents partition users and orders by user (`u:`) and products and reviews by product (`pr:`, `rv:`); the wide model's partition keys are its item keys; the graph partitions by node. Keys go through a `HashRing` with 64 virtual nodes and BLAKE2b ([`partitioning.py`](sqlnosql/partitioning.py)); adding a 17th node moves 3.8% of keys, `hash mod N` would move 95% (`test_ring_spreads_keys_and_rebalances_little`).
-- **What sharding does to SQL.** On 16 shards 96% of operations touch more than one node and 92% of writes need two-phase commit (load test). Top sellers and reports are scatter-gather with partial sums (`test_sql_top_sellers_and_reports_are_scatter_gather_when_sharded_by_user`, `test_top_sellers_scatter_gather_is_exact_with_partial_sums`).
-- **Replicating a small table.** Copying the product table to every node makes product reads local (cross-node operations fall from 96% to 54%) but every stock update now writes all 16 copies, and capacity falls from 1,204 to 1,004 ops/s (`test_router_replicated_table_reads_locally_but_writes_everywhere`). Replicate tables that are read often and written rarely; stock is the opposite.
-- **Hot keys are not fixed by more nodes.** The wide model with bad keys throttles 529 orders on 1, 4 and 16 nodes alike, because one partition key accepts 1,000 writes a second wherever it lives (`test_single_report_partition_is_throttled_in_a_flash_sale`, `test_feed_partition_design_decides_the_hottest_key`). Write sharding is the fix; the same applies to one product's stock row in any model.
+- **Partition keys come from the access patterns.** SQL and documents partition users and orders by user (`u:`) and products and reviews by product (`pr:`, `rv:`); the wide model's partition keys are its item keys; the graph partitions by node. Keys go through a `HashRing` with 64 virtual nodes and BLAKE2b ([`partitioning.py`](sqlnosql/partitioning.py)); adding a 17th node moves 3.8% of keys, `hash mod N` would move 95% (`scaling.json`; `test_ring_spreads_keys_and_rebalances_little` checks the same from 4 to 5 nodes). A product and its reviews share a node (`test_router_keeps_reviews_on_their_products_node`).
+- **What sharding does to SQL.** On 16 shards 76% of operations touch more than one node and 92% of writes need two-phase commit (load test); a product page stays on one. Top sellers and reports are scatter-gather with partial sums (`test_sql_top_sellers_and_reports_are_scatter_gather_when_sharded_by_user`, `test_top_sellers_scatter_gather_is_exact_with_partial_sums`).
+- **Replicating a small table.** Copying the product table to every node makes product reads local (cross-node operations fall from 76% to 54%) but every stock update now writes all 16 copies, and capacity falls from 1,196 to 1,019 ops/s (`test_router_replicated_table_reads_locally_but_writes_everywhere`). Replicate tables that are read often and written rarely; stock is the opposite.
+- **Hot keys are not fixed by more nodes.** The wide model with bad keys throttles 1,029 orders on 1, 4 and 16 nodes alike, because one partition key accepts 1,000 write units (500 transactional writes) a second wherever it lives (`test_single_report_partition_is_throttled_in_a_flash_sale`, `test_feed_partition_design_decides_the_hottest_key`). Write sharding cuts that to 108; the rest is the index partition that holds the best seller, and a single hot product needs stock buckets, in any model.
 - **Bounded aggregates.** Documents and partitions must stay bounded: reviews are referenced, the product keeps the newest 5 (`test_product_document_holds_only_the_newest_reviews`).
 
 ### 2. Consistency
 
 | Model | Write guarantee | Read guarantee | What breaks without it | Test |
 |---|---|---|---|---|
-| SQL | one ACID transaction per order, `CHECK (stock >= 0)`, `UNIQUE` idempotency key | committed data; indexes always in step | nothing in one database; sharded, a cross-shard order needs 2PC | `test_place_order_is_one_transaction_with_stock_conditions`, `test_order_on_one_shard_commits_locally_and_across_shards_with_2pc` |
-| Documents | one document atomic; several only in a transaction | the document as last written | a crash between documents leaks stock | `test_document_store_without_transactions_leaks_stock_on_crash`, `test_without_transactions_a_crash_leaks_stock_and_compensation_fixes_failures` |
-| Wide, base table | conditional writes per item; `TransactWriteItems` over at most 100 items | strongly consistent per item | read-modify-write oversells and loses updates | `test_read_modify_write_oversells_the_last_unit`, `test_wide_key_with_no_condition_lets_two_writers_overwrite_each_other`, `test_transaction_is_all_or_nothing_and_capped` |
+| SQL | one ACID transaction per order, `CHECK (stock >= 0)`, `UNIQUE` idempotency key | committed data; indexes always in step | nothing in one database; sharded, a cross-shard order needs 2PC | `test_sql_schema_enforces_constraints`, `test_out_of_stock_order_changes_nothing`, `test_order_on_one_shard_commits_locally_and_across_shards_with_2pc` |
+| Documents | one document atomic; several only in a transaction | the document as last written | a crash between documents leaks stock, or leaves a review the rating never counts | `test_crash_between_a_review_and_the_rating`, `test_document_store_without_transactions_leaks_stock_on_crash`, `test_without_transactions_a_crash_leaks_stock_and_compensation_fixes_failures` |
+| Wide, base table | conditional writes and relative updates per item; `TransactWriteItems` over at most 100 items | strongly consistent per item | read-modify-write oversells and loses updates | `test_read_modify_write_oversells_the_last_unit`, `test_wide_key_with_no_condition_lets_two_writers_overwrite_each_other`, `test_transaction_is_all_or_nothing_and_capped`, `test_place_order_is_one_transaction_with_stock_conditions`, `test_stock_update_starts_from_the_stored_item_not_from_an_earlier_read` |
 | Wide, GSI | none of its own: copied from the base table after 100 ms | eventually consistent, sparse | a top-sellers read misses recent orders | `test_gsi_read_misses_a_write_made_inside_the_lag`, `test_wide_top_sellers_catch_up_after_the_gsi_lag`, `test_unsold_products_are_not_in_the_sparse_gsi` |
 | Graph | one ACID transaction with an undo log | committed data | nothing in one database; partitioned, a relationship spans two machines | `test_graph_writes_are_atomic_and_rename_reaches_old_orders` |
-| Every model | idempotency key on orders | a retried order returns the first one | duplicates on retry | `test_idempotency_key_returns_the_first_order`, `test_retry_without_idempotency_key_places_the_order_twice` |
-| Sharded SQL | two-phase commit, decision log, presumed abort | an in-doubt row is locked, never guessed | blocked readers after a coordinator crash; wrong outcome if guessed | `test_coordinator_crash_leaves_participants_in_doubt_until_recovery`, `test_coordinator_crash_must_not_be_resolved_by_guessing`, `test_recovery_presumes_abort_without_a_logged_decision` |
+| Every model | idempotency key on orders, per user, with a hash of the items | a retried order returns the first one; the same key with other items is refused | duplicates on retry | `test_idempotency_key_returns_the_first_order`, `test_idempotency_key_belongs_to_one_user`, `test_idempotency_key_reused_for_another_order_is_refused`, `test_retry_without_idempotency_key_places_the_order_twice` |
+| Sharded SQL | two-phase commit, decision log, presumed abort | an in-doubt row is locked, never guessed | locks held after a coordinator crash; wrong outcome if guessed | `test_coordinator_crash_leaves_participants_in_doubt_until_recovery`, `test_coordinator_crash_must_not_be_resolved_by_guessing`, `test_recovery_presumes_abort_without_a_logged_decision` |
 
 The pattern: the models that precompute reads (documents, wide) are the ones whose guarantees stop at one item, so the writes that keep the copies in step need either a transaction or a design that tolerates lag. SQL keeps everything in step by not keeping copies.
 
@@ -392,19 +393,20 @@ The pattern: the models that precompute reads (documents, wide) are the ones who
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
-| Crash in the middle of an order | `db_operations_total{outcome="crash"}`; stock that does not match the sum of order lines in a reconciliation job | one transaction per order (SQL, graph, documents with transactions, `TransactWriteItems`) | `test_a_crash_half_way_through_an_order_leaves_nothing_behind`, `test_document_store_without_transactions_leaks_stock_on_crash` |
-| Client retries a timed-out order | the same `Idempotency-Key` seen twice: `db_operations_total{outcome="duplicate"}` | idempotency key stored in the same transaction as the order; the retry returns the first order with 200 | `test_idempotency_key_returns_the_first_order`, `test_retry_without_idempotency_key_places_the_order_twice` |
-| Two buyers race for the last unit | oversold stock in reconciliation; `out_of_stock` count lower than expected | conditional update (`WHERE stock >= ?`, `stock >= :q`) and a `CHECK` constraint | `test_read_modify_write_oversells_the_last_unit`, `test_the_last_units_sell_exactly_once`, `test_sql_schema_enforces_constraints` |
-| Concurrent updates of one item | counters lower than the events that fed them | version condition, retry on `condition_failed` | `test_lost_update_without_version_condition`, `test_update_is_a_compare_and_set` |
+| Crash in the middle of an order | not by a counter, the process that crashed cannot count it: stock that does not match the sum of order lines in a reconciliation job | one transaction per order (SQL, graph, documents with transactions, `TransactWriteItems`) | `test_a_crash_half_way_through_an_order_leaves_nothing_behind`, `test_crash_between_two_items_of_a_transaction_puts_them_back`, `test_document_store_without_transactions_leaks_stock_on_crash` |
+| Client retries a timed-out order | the same `Idempotency-Key` seen twice: `db_operations_total{outcome="duplicate"}` | idempotency key stored in the same transaction as the order; the retry returns the first order with 200, the same key with other items gets 422 | `test_idempotency_key_returns_the_first_order`, `test_idempotency_key_with_another_body_or_user`, `test_retry_without_idempotency_key_places_the_order_twice` |
+| Two buyers race for the last unit | oversold stock in reconciliation; `out_of_stock` count lower than expected | relative update with a condition (`SET stock = stock - ? WHERE stock >= ?`, the same as an UpdateItem) and a `CHECK` constraint | `test_read_modify_write_oversells_the_last_unit`, `test_the_last_units_sell_exactly_once`, `test_sql_schema_enforces_constraints` |
+| Concurrent updates of one item | counters lower than the events that fed them | version condition, retry when the condition fails | `test_lost_update_without_version_condition`, `test_update_is_a_compare_and_set` |
 | GSI behind the base table | `wide_gsi_pending_updates` above its usual level | read the base table where freshness matters; show "updated a moment ago" on lists | `test_gsi_read_misses_a_write_made_inside_the_lag`, `test_gsi_applies_writes_only_after_the_lag` |
-| Hot partition in a flash sale | throttled writes on one partition key; `db_operations_total{outcome!="ok"}` rising for one op | write sharding of feeds and indexes; split stock into buckets | `test_single_report_partition_is_throttled_in_a_flash_sale`, `test_partition_write_limit_throttles_a_hot_key`, `test_write_sharded_gsi_gives_the_same_top_sellers` |
-| Document reaches its size limit | `document_largest_bytes` near the limit; `outcome="document_too_large"` | reference growing arrays; subset pattern for the newest N | `test_embedding_an_unbounded_array_hits_the_document_size_limit`, `test_document_size_limit`, `test_push_with_sort_and_slice_keeps_a_bounded_subset` |
+| Hot partition in a flash sale | the database's own throttling metric per table and index (this lesson's stores never throttle, only the simulation does) | write sharding of feeds and indexes; split stock into buckets | `test_single_report_partition_is_throttled_in_a_flash_sale`, `test_partition_write_limit_throttles_a_hot_key`, `test_write_sharded_gsi_gives_the_same_top_sellers` |
+| Document reaches its size limit | `document_largest_bytes` near the limit | reference growing arrays; subset pattern for the newest N | `test_embedding_an_unbounded_array_hits_the_document_size_limit`, `test_document_size_limit`, `test_order_document_over_the_size_limit_puts_the_stock_back`, `test_push_with_sort_and_slice_keeps_a_bounded_subset` |
 | 2PC coordinator crashes after deciding | participants report prepared transactions older than a timeout; readers blocked | decision log, recovery commits or aborts from it, presumed abort when nothing was logged | `test_coordinator_crash_leaves_participants_in_doubt_until_recovery`, `test_coordinator_crash_must_not_be_resolved_by_guessing`, `test_recovery_presumes_abort_without_a_logged_decision` |
-| A participant refuses (out of stock on one shard) | `outcome="out_of_stock"` on a cross-shard order | abort every prepared participant | `test_failed_cross_shard_order_rolls_back_every_participant` |
-| Slow or dead shard in a scatter-gather | shard timeouts and retries; breaker open | 50 ms timeout, 2 jittered retries, 1 s circuit breaker, optional partial results | `test_slow_shard_times_out_retries_and_opens_the_breaker`, `test_a_short_pause_is_hidden_by_retries` |
+| A participant refuses (out of stock on one shard) | `outcome="out_of_stock"`; any other error must abort too | roll back every prepared participant, whatever the error was | `test_failed_cross_shard_order_rolls_back_every_participant`, `test_an_unexpected_error_leaves_no_shard_locked` |
+| Slow or dead shard in a scatter-gather | shard timeouts and retries; breaker open | 50 ms timeout, 2 jittered retries, 1 s circuit breaker, optional partial results | `test_slow_shard_times_out_retries_and_opens_the_breaker`, `test_a_short_pause_is_hidden_by_retries`, `test_reads_of_an_in_doubt_shard_are_blocked_or_partial` |
 | Wrong top-N after sharding | totals that differ from the single database | merge partial sums, then rank | `test_merging_each_shards_top_n_undercounts_units`, `test_merging_each_shards_top_n_is_wrong` |
 | Processes route keys differently | the same key found on two shards | BLAKE2b, never `hash()` | `test_routing_hash_must_not_use_pythons_randomised_hash`, `test_stable_hash_is_fixed_across_processes` |
 | Node overloaded | queue longer than 100 ms; errors in the load test | shed instead of queueing forever; add nodes for capacity | `test_replay_sheds_when_a_queue_is_too_long`, `test_more_nodes_carry_more_load` |
+| A malformed, huge or endless request | `http_requests_total` with status 400, 408, 411 or 413 | body limit of 64 KB, 10 s for the whole request from its first byte on, the connection is closed when the body was not read | `test_odd_requests_get_one_clean_answer`, `test_chunked_body_is_not_read_as_the_next_request`, `test_an_order_hidden_behind_a_broken_header_line_is_not_placed`, `test_body_that_never_arrives_is_given_up`, `test_slow_headers_do_not_hold_a_thread` |
 
 ### 4. Observability
 
@@ -414,8 +416,8 @@ The pattern: the models that precompute reads (documents, wide) are the ones who
 |---|---|---|
 | `http_requests_total{method,route,status,model}` | counter | every request, labelled by route template (`/users/{user}/orders`), never by id |
 | `http_request_duration_seconds` | histogram | server time per request |
-| `db_operations_total{model,op,outcome}` | counter | store operations by access pattern; outcome `ok`, `duplicate`, `out_of_stock`, `not_found`, `condition_failed`, `document_too_large`, `crash` |
-| `db_items_read_total{model}`, `db_items_written_total{model}` | counter | rows, documents, items or edges read and written: the write amplification shows here |
+| `db_operations_total{model,op,outcome}` | counter | store operations by access pattern; outcome `ok`, `duplicate`, `out_of_stock`, `not_found`, `idempotency_key_reused` |
+| `db_items_read_total{model}`, `db_items_written_total{model}` | counter | rows, documents, items, nodes and edges read and written: the write amplification shows here |
 | `db_round_trips_total{model}` | counter | requests sent to the database |
 | `db_scatter_operations_total{model}` | counter | operations with no partition key (every node asked once sharded) |
 | `db_two_phase_writes_total{model}` | counter | operations whose writes used a multi-item transaction (billed twice) |
@@ -424,11 +426,13 @@ The pattern: the models that precompute reads (documents, wide) are the ones who
 | `wide_gsi_pending_updates` | gauge | base-table writes not yet applied to the GSI (the lag, in items) |
 | `document_largest_bytes` | gauge | the largest stored document, to alert before the size limit |
 
-Ids never appear as metric labels (one series per user would be a cardinality explosion). Every request writes one JSON line with its `X-Request-ID` (the caller's, if it is 1 to 64 safe characters, otherwise generated):
+Ids never appear as metric labels (one series per user would be a cardinality explosion). Every request that is answered writes one JSON line with its `X-Request-ID` (the caller's, if it is 1 to 64 safe characters, otherwise generated):
 
 ```
 {"event": "http_request", "request_id": "req-000001", "duration_ms": 0.24, "method": "GET", "model": "wide", "path": "/users/u0054/orders?model=wide&limit=2", "route": "/users/{user}/orders", "status": 200}
 ```
+
+The server runs the four single-database models, so it has no metric for what only a sharded or a managed deployment can show: throttled writes per partition key, the age of the oldest index update or of a prepared transaction, shard timeouts and breaker state. The objectives and alerts below that need them are marked *(add)*: take them from the database (DynamoDB's throttling and contributor metrics, `pg_prepared_xacts`) or export them from the shard client.
 
 **SLIs and SLOs**
 
@@ -438,16 +442,16 @@ Ids never appear as metric labels (one series per user would be a cardinality ex
 | Page latency: p99 of order history and product page | under 20 ms |
 | Order latency: p99 of `POST /orders` | under 100 ms |
 | Correctness: oversold units and duplicate orders found by the daily reconciliation | 0 |
-| Index freshness: age of the oldest pending GSI update | p99 under 1 s |
-| Scatter-gather completeness: share of reports answered without missing shards | 99.9% |
+| Index freshness: age of the oldest pending GSI update *(add)* | p99 under 1 s |
+| Scatter-gather completeness: share of reports answered without missing shards *(add)* | 99.9% |
 
 **Alerts**
 
 - **Page**: order 5xx rate burning the 99.9% budget 14 times too fast over 1 hour.
 - **Page**: any oversold unit or duplicate order in reconciliation.
-- **Page**: a prepared (in-doubt) transaction older than 30 s on any shard: rows are locked until recovery runs.
-- **Ticket**: `wide_gsi_pending_updates` above its normal level for 10 minutes, or index age above 1 s.
-- **Ticket**: throttled writes concentrated on one partition key (look at the top keys in the logs).
+- **Page** *(add)*: a prepared (in-doubt) transaction older than 30 s on any shard: rows are locked until recovery runs.
+- **Ticket**: `wide_gsi_pending_updates` above its normal level for 10 minutes, or index age *(add)* above 1 s.
+- **Ticket** *(add)*: throttled writes concentrated on one partition key.
 - **Ticket**: `document_largest_bytes` above 50% of the limit.
 - **Dashboard only**: items read per operation by model and pattern, round trips, scatter share, two-phase write share.
 
@@ -455,37 +459,37 @@ Ids never appear as metric labels (one series per user would be a cardinality ex
 
 `make load-test` runs two parts in about 11 s.
 
-**(a) Deterministic simulation** ([`simulation.py`](sqlnosql/simulation.py)). One seeded stream of 4,027 operations over 5 s (500 a second, Zipf users and products, plus a flash sale of 1,500 orders a second from t = 2 s to 3 s) is run against each real store, which returns the cost each operation produced. That stream of costs is then replayed on 1, 4 and 16 nodes: each node is a FIFO queue whose service time is its share of the work, an operation finishes when its slowest node does plus one round trip per sequential step (and one more for a distributed commit), and a node whose queue is longer than 100 ms sheds the request. In the wide model each partition key also accepts at most 1,000 writes a second.
+**(a) Deterministic simulation** ([`simulation.py`](sqlnosql/simulation.py)). One seeded stream of 4,027 operations over 5 s (500 a second, Zipf users and products, plus a flash sale of 1,500 orders a second from t = 2 s to 3 s) is run against each real store, which returns the cost each operation produced. That stream of costs is then replayed on 1, 4 and 16 nodes: each node is a FIFO queue whose service time is its share of the work, an operation finishes when its slowest node does plus one round trip per sequential step (and one more for a distributed commit), and a node whose queue is longer than 100 ms sheds the request. In the wide model each partition key also accepts at most 1,000 write units a second (two per transactional write). The other models have no per-key limit here, although a real database serialises the updates of one hot row or document too.
 
 ```
 model                              nodes   ops/s   err %     p50     p95     p99  cross   2pc hot node  hottest partition    share thrott capacity
-sql                                    1   260.6  67.64%   99.63  105.73  171.97     0%    0%     100%  pr:p0000              6.7%      0      213
-sql                                    4   639.6  20.59%   44.03  103.17  109.43    85%   80%      43%  pr:p0000              6.7%      0      490
-sql                                   16   795.4   1.24%    5.19   57.27   93.74    96%   92%      17%  pr:p0000              6.7%      0    1,204
-sql, product table on every node       1   260.6  67.64%   99.63  105.73  171.97     0%    0%     100%  pr:p0000              6.7%      0      213
-sql, product table on every node       4   637.4  20.86%   38.27  104.03  112.51    46%   92%      43%  pr:p0000              6.7%      0      465
-sql, product table on every node      16   793.8   1.44%    5.45   85.12   99.71    54%   94%      16%  pr:p0000              6.7%      0    1,004
-document                               1   521.2  35.29%   64.41  103.94  113.09     0%    0%     100%  pr:p0000             10.9%      0      568
-document                               4   804.2   0.15%    4.33   60.35   81.88    48%   85%      44%  pr:p0000             10.9%      0    1,262
-document                              16   805.4   0.00%    3.28    6.64   14.08    54%   98%      16%  pr:p0000             10.9%      0    3,232
-wide                                   1   409.0  49.22%   59.86  103.93  127.01     0%    0%     100%  GSI1#CAT#books#2      4.1%      0      413
-wide                                   4   743.0   7.75%   10.90  102.33  103.10    50%   97%      32%  GSI1#CAT#books#2      4.1%      0    1,236
-wide                                  16   805.4   0.00%    2.42    6.66   22.15    55%  100%      10%  GSI1#CAT#books#2      4.1%      0    3,740
-wide, bad keys                         1   427.8  46.88%   42.69  103.67  122.49     0%    0%     100%  DAY#90                9.8%    529      491
-wide, bad keys                         4   646.4  19.74%    3.36  102.39  103.09    40%   98%      33%  DAY#90                9.8%    529    1,448
-wide, bad keys                        16   699.6  13.14%    0.75    6.07   18.09    44%   99%      10%  DAY#90                9.8%    529    4,601
-graph                                  1   242.4  69.90%  100.08  108.72  170.44     0%    0%     100%  n:p0000               7.4%      0      197
-graph                                  4   701.2  12.94%   38.34   98.78  105.25    74%   95%      33%  n:p0000               7.4%      0      578
-graph                                 16   805.4   0.00%    1.64   21.68   34.98    78%  100%      11%  n:p0000               7.4%      0    1,764
+sql                                    1   260.4  67.67%  100.23  105.87  182.40     0%    0%     100%  pr:p0000              6.7%      0      211
+sql                                    4   628.4  21.98%   52.77  103.41  110.53    67%   80%      45%  pr:p0000              6.7%      0      466
+sql                                   16   796.2   1.14%    5.00   55.42   94.99    76%   92%      17%  pr:p0000              6.7%      0    1,196
+sql, product table on every node       1   260.4  67.67%  100.23  105.87  182.40     0%    0%     100%  pr:p0000              6.7%      0      211
+sql, product table on every node       4   607.2  24.61%   61.12  104.12  118.37    46%   93%      45%  pr:p0000              6.7%      0      443
+sql, product table on every node      16   793.0   1.54%    5.40   83.83  100.24    54%   94%      15%  pr:p0000              6.7%      0    1,019
+document                               1   529.4  34.27%   66.00  103.94  112.86     0%    0%     100%  pr:p0000             10.9%      0      564
+document                               4   804.2   0.15%    4.33   61.84   83.50    48%   80%      44%  pr:p0000             10.9%      0    1,255
+document                              16   805.4   0.00%    3.28    6.77   14.12    54%   92%      16%  pr:p0000             10.9%      0    3,218
+wide                                   1   419.2  47.95%   61.90  103.88  127.03     0%    0%     100%  GSI1#CAT#books#2      4.1%    108      424
+wide                                   4   739.8   8.15%   10.69  102.17  102.91    51%   97%      32%  GSI1#CAT#books#2      4.1%    108    1,276
+wide                                  16   783.8   2.68%    2.06    6.78   22.39    53%  100%      10%  GSI1#CAT#books#2      4.1%    108    3,892
+wide, bad keys                         1   421.6  47.65%   35.50  103.14  118.08     0%    0%     100%  DAY#90                9.8%  1,029      571
+wide, bad keys                         4   583.4  27.56%    2.06  100.46  102.70    32%   98%      32%  DAY#90                9.8%  1,029    1,744
+wide, bad keys                        16   599.6  25.55%    0.67    6.07   19.54    34%   99%      10%  DAY#90                9.8%  1,029    5,222
+graph                                  1   225.4  72.01%   99.95  108.28  219.40     0%    0%     100%  n:p0000               7.4%      0      197
+graph                                  4   697.6  13.38%   38.57   98.68  105.57    74%   95%      33%  n:p0000               7.4%      0      576
+graph                                 16   805.4   0.00%    1.67   21.68   34.98    78%  100%      11%  n:p0000               7.4%      0    1,763
 latency in ms; cross = operations touching more than one node; 2pc = writes needing a distributed commit;
 hot node = busiest node's share of all work; capacity = ops/s the layout carries with its busiest node at 100%.
 ```
 
-- **One node** carries 197 to 568 ops/s depending on the model, against an offered 805 ops/s: every model sheds. The document model does the least work per operation for this mix (pages are single documents), the graph the most (aggregates walk every edge).
-- **Sixteen nodes**: document, wide and graph serve everything (0.00% errors). Sharded SQL still sheds 1.24% with a p99 of 94 ms, because 96% of its operations touch several nodes and its reports are scatters whose slowest shard sets the latency.
-- **Capacity** is what the layout could carry with the busiest node full: 3,740 ops/s for the wide table and 3,232 for documents against 1,204 for sharded SQL and 1,764 for the graph on the same 16 nodes. That factor of about 3 is the read-side work the denormalised models did at write time.
-- **Bad keys** look roomy (capacity 4,601, the busiest node at 10%) and still fail 13% of operations on 16 nodes, because 529 orders were throttled on the `DAY#90` partition, which more nodes cannot help. Throttled orders did no work, which is why their capacity looks high.
-- **Replicating the product table** halves the cross-node operations but lowers capacity: stock updates now go to every node.
+- **One node** carries 197 to 564 ops/s depending on the model (bad keys aside, see below), against an offered 805 ops/s: every model sheds. The document model does the least work per operation for this mix (pages are single documents), the graph the most (aggregates walk every node and edge).
+- **Sixteen nodes**: document and graph serve everything (0.00% errors). The wide model sheds nothing either, but loses 108 orders (2.68%) to throttling in the sale: the index partition `CAT#books#2` holds the best seller and gets more than 1,000 write units a second. Sharded SQL still sheds 1.14% with a p99 of 95 ms: it does the most work per operation after the graph, 76% of its operations touch several nodes, and its reports are scatters whose slowest shard sets the latency.
+- **Capacity** is what the layout could carry with the busiest node full: 3,892 ops/s for the wide table and 3,218 for documents against 1,196 for sharded SQL and 1,763 for the graph on the same 16 nodes. That factor of about 3 is the read-side work the denormalised models did at write time.
+- **Bad keys** look roomy (capacity 5,222, the busiest node at 10%) and still fail 26% of operations on 16 nodes, because 1,029 orders were throttled on the `DAY#90` partition, which more nodes cannot help. Throttled orders did no work, which is why their capacity looks high.
+- **Replicating the product table** cuts the cross-node operations from 76% to 54% but lowers capacity: stock updates now go to every node.
 
 The regression test compares every number against `tests/regression/golden/load_simulation.json`.
 
@@ -518,8 +522,8 @@ A large shop: **50 million users, 5 million products, 2 million orders a day, 20
 | Reviews | 5 per product on average, 25 million x 300 B = 7.5 GB, but a best seller with a million reviews is 300 MB: reference them |
 | Page reads | 200,000 a second, 70% history and product pages: 140,000 single-partition reads a second in documents or wide, 140,000 joins in SQL |
 | SQL, unsharded | 230 orders a second x 5 rows is easy for one primary; 140,000 page reads a second need about 10 to 20 read replicas (or a cache), not sharding |
-| SQL, flash sale | 20,000 orders a second each update one stock row: one row lock serialises them. At about 0.1 ms per update, one row takes at most about 10,000 a second, so split stock into 32 buckets (any bucket with units can sell) |
-| Wide, flash sale | one product's `~META` item at 1,000 writes a second per partition takes 1/20 of the sale: stock in 32 bucket items, `DAY#d` feed with 32 suffixes, GSI shards per category at least 20 (use 32), and every order is 11 items at double cost = 440,000 write units a second |
+| SQL, flash sale | 20,000 orders a second each update one stock row: one row lock serialises them, and it is held from the `UPDATE` to the `COMMIT`. With one statement per round trip that is three more trips, 1.5 ms and the work, so one row takes about 600 orders a second. Split stock into 64 buckets (about 310 orders a second each; any bucket with units can sell), or send the whole order in one trip (a stored procedure) and need fewer |
+| Wide, flash sale | one product's `~META` item at 1,000 write units a second takes 500 transactional orders, 1/40 of the sale: stock in 64 bucket items (about 625 units a second each), and 64 suffixes for `BUYERS#p` and the `DAY#d` feed. More GSI shards do not help one product, it has one index entry: sum its units sold from the buckets and write them to the index once a second. A 2-line order is 11 items at double cost, so 20,000 of them are 440,000 write units a second |
 | Documents, flash sale | every order rewrites the product document (stock, units sold): the same hot document as SQL's hot row; move stock to bucket documents and update units sold asynchronously |
 | Graph, flash sale | 20,000 new `CONTAINS` relationships a second on one product node: a supernode. Keep orders in the system of record and feed the graph asynchronously |
 | Idempotency keys | 2 million a day x 100 B, kept 24 h: 200 MB (with a TTL) |
@@ -532,7 +536,7 @@ The hot product is the limit in every model; the model only decides where the se
 
 - One relational primary no longer takes the writes: shard by user (Vitess or Citus style) and accept that reports become scatter-gather; move reports to a warehouse fed by change data capture so the shards serve only pages and orders.
 - Cross-shard orders become the common case (98% at 16 shards). Either keep two-phase commit with a replicated coordinator (Spanner style, so a coordinator crash does not block) or switch to a saga: reserve stock per product shard, then confirm the order, with compensation on failure.
-- Stock buckets grow with the sale (200 or more for one product), and a reservation service with a queue in front of it is simpler than more buckets: the sale becomes a stream of reservations served in order.
+- Stock buckets grow with the sale (640 for one product at the same load per bucket), and a reservation service with a queue in front of it is simpler than more buckets: the sale becomes a stream of reservations served in order.
 - Single-partition models need every low-cardinality key write-sharded and every index's lag watched; the GSI lag becomes a product requirement ("the best-seller list may be up to 1 s old").
 
 **100x (several regions, 20 million reads a second).**
@@ -550,19 +554,19 @@ The hot product is the limit in every model; the model only decides where the se
 | `GET /products/{product}/also-bought` | `model`, `n` | 200 `[{"product_id","name","buyers"}]` |
 | `GET /categories/{category}/top-sellers` | `model`, `n` | 200 `[{"product_id","name","units"}]` |
 | `GET /reports/revenue` | `model` | 200 revenue by category and month |
-| `POST /orders` | `model`; JSON `{"user_id","items":[{"product_id","qty"}]}`; optional `Idempotency-Key` header (1 to 128 of `A-Z a-z 0-9 . _ : -`) | 201 `{"order_id","total_cents","duplicate":false}`; 200 with `"duplicate":true` and the first order on a retry; 409 `out_of_stock`; 404 `not_found`; 400 invalid body |
+| `POST /orders` | `model`; JSON `{"user_id","items":[{"product_id","qty"}]}`; optional `Idempotency-Key` header (1 to 128 of `A-Z a-z 0-9 . _ : -`) | 201 `{"order_id","total_cents","duplicate":false}`; 200 with `"duplicate":true` and the first order on a retry; 422 `idempotency_key_reused` when the user sent the key before with other items; 409 `out_of_stock`; 404 `not_found`; 400 invalid body |
 | `POST /reviews` | `model`; JSON `{"user_id","product_id","rating"}` (1 to 5) | 201 `{"review_id","product_id","rating_avg","review_count"}` |
-| `GET /health` | | 200 `{"status":"ok"}` |
+| `GET /health` | | 200 `{"status":"ok","models":[...]}` |
 | `GET /metrics` | | Prometheus text format |
 
-`model` is `sql` (the default), `document`, `wide` or `graph`; the read routes also accept `all`, which runs the read on every model and answers `{"model":"all","result","costs":{...},"same_answer"}`. Every JSON answer carries `cost` (`round_trips`, `reads`, `writes`, `scatter`, `two_phase_write`, `model_latency_ms`) and the headers `X-Model`, `X-Round-Trips`, `X-Items-Read` and `X-Request-ID`. Writes go only to the model they name: the four stores are independent databases. Ids are a lower-case letter followed by 1 to 15 lower-case letters or digits. Unknown paths answer 404 and wrong methods 405.
+`model` is `sql` (the default), `document`, `wide` or `graph`; the read routes also accept `all`, which runs the read on every model and answers `{"model":"all","result","costs":{...},"same_answer"}`. Every 200 or 201 of a single model carries `cost` (`round_trips`, `reads`, `writes`, `scatter`, `two_phase_write`, `model_latency_ms`) and the headers `X-Model`, `X-Round-Trips` and `X-Items-Read`; every answer carries `X-Request-ID`. Writes go only to the model they name: the four stores are independent databases. Ids are a lower-case letter followed by 1 to 15 lower-case letters or digits. Unknown paths answer 404 and wrong methods 405 with `Allow`. A `POST` needs a `Content-Length` (411 without one or with a chunked body) of at most 65,536 bytes (413). A header line without a colon or with a space before it gets 400 `invalid_headers` and a closed connection: Python's parser stops there, so the length of a body could be lost, and the body would run as the next request. A request has 10 s to arrive, counted from its first byte: a late body gets 408, late headers or a silent connection are closed without an answer.
 
 ## How to run
 
 Run every target from this folder (`system-design/databases/sql-vs-nosql/`); nothing outside it is needed. Python 3.12 or newer, `pytest` for the tests.
 
 ```bash
-make test         # unit + integration + regression (about 25 s)
+make test         # unit + integration + regression (under a minute)
 make golden       # regenerate tests/regression/golden/*.json (deterministic: a rerun changes nothing)
 make run          # the HTTP service on http://127.0.0.1:18117 (all four models loaded)
 make run-all      # the five examples, then a smoke check against a real server on port 18117
@@ -593,6 +597,7 @@ curl -s -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1'
 #  "result":{"duplicate":false,"order_id":"w000001","total_cents":6000}} 201
 # the same command again:
 # {"cost":{"model_latency_ms":0.57,"reads":1,"round_trips":1,...},"model":"wide","result":{"duplicate":true,"order_id":"w000001","total_cents":6000}} 200
+# the same key with other items: {"error":"idempotency_key_reused","message":"the key was already used for order w000001 with other items","model":"wide"} 422
 
 curl -s -X POST -H 'Content-Type: application/json' -d '{"user_id":"u0054","items":[{"product_id":"p0039","qty":21}]}' \
   -w ' %{http_code}\n' 'http://127.0.0.1:18117/orders?model=sql'
@@ -600,7 +605,7 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{"user_id":"u0054","item
 
 curl -s -X POST -H 'Content-Type: application/json' -d '{"user_id":"u0054","product_id":"p0058","rating":5}' \
   -w ' %{http_code}\n' 'http://127.0.0.1:18117/reviews?model=graph'
-# {"cost":{...,"round_trips":1,"writes":2},"model":"graph","result":{"product_id":"p0058","rating_avg":4.0,"review_count":6,"review_id":"rw000001"}} 201
+# {"cost":{...,"reads":8,"round_trips":1,...,"writes":2},"model":"graph","result":{"product_id":"p0058","rating_avg":4.0,"review_count":6,"review_id":"rw000001"}} 201
 
 curl -s http://127.0.0.1:18117/metrics | grep -E '^db_operations_total\{model="wide",op="place_order"|^wide_gsi'
 # db_operations_total{model="wide",op="place_order",outcome="duplicate"} 1
@@ -619,9 +624,9 @@ tests/
   regression/   golden files for the six scenarios, and named bug regressions
 ```
 
-- **Unit** (`make test-unit`, 141 tests): all four models give the same answer to every pattern on the same data and stay in agreement after writes; SQL constraints and query plans; document indexes, multikey arrays, `$push` with `$sort` and `$slice`, the size limit, lazy migration; wide `Query` order, conditional writes, the 100-item transaction cap, the GSI lag and the sparse index; graph traversals and atomic writes; idempotency, crashes and invalid orders in every model; the ring, rebalancing and the router; sharded SQL with 2PC, recovery, presumed abort, partial sums, timeouts, retries and the breaker; the simulation (more nodes carry more load, queues shed, the feed design decides the hottest key).
-- **Integration** (`make test-integration`, 26 tests): every route on every model, `model=all` with the same answer, 201, 200 on a retry, 409, 404, 400 and 405, request ids echoed and logged, metrics labelled by route template and matching what the client sent, and a small version of the real load run.
-- **Regression** (`make test-regression`, 18 tests): `test_golden.py` regenerates the six scenarios and compares them with `tests/regression/golden/`; `test_bug_regressions.py` holds one test per bug this design must not have, each named after it, for example `test_merging_each_shards_top_n_undercounts_units`, `test_gsi_read_misses_a_write_made_inside_the_lag`, `test_document_store_without_transactions_leaks_stock_on_crash`, `test_read_modify_write_oversells_the_last_unit`, `test_retry_without_idempotency_key_places_the_order_twice` and `test_coordinator_crash_must_not_be_resolved_by_guessing`.
+- **Unit** (`make test-unit`, 186 tests): all four models give the same answer to every pattern on the same data and stay in agreement after writes; SQL constraints and query plans; document indexes, multikey arrays, `$push` with `$sort` and `$slice`, the size limit, lazy migration; wide `Query` order, conditional writes and relative updates, the 100-item transaction cap, a crash between two items, the GSI lag and the sparse index; graph traversals and atomic writes; idempotency (per user, and a key reused for another order), crashes after each of the first writes and invalid orders in every model; the ring, rebalancing, the router and the write limit per partition key; sharded SQL with 2PC, recovery, presumed abort, no lock left after any error, partial sums, timeouts, retries and the breaker; the simulation (more nodes carry more load, queues shed, the feed design decides the hottest key).
+- **Integration** (`make test-integration`, 60 tests): every route on every model, `model=all` with the same answer, 201, 200 on a retry, 422, 409, 404, 400 and 405, malformed requests as raw bytes over a socket, request ids echoed and logged, metrics labelled by route template and matching what the client sent, and a small version of the real load run.
+- **Regression** (`make test-regression`, 19 tests): `test_golden.py` regenerates the six scenarios and compares them with `tests/regression/golden/`; `test_bug_regressions.py` holds one test per bug this design must not have, each named after it, for example `test_merging_each_shards_top_n_undercounts_units`, `test_gsi_read_misses_a_write_made_inside_the_lag`, `test_document_store_without_transactions_leaks_stock_on_crash`, `test_read_modify_write_oversells_the_last_unit`, `test_retry_without_idempotency_key_places_the_order_twice` and `test_coordinator_crash_must_not_be_resolved_by_guessing`.
 
 Tests are deterministic: clocks are injected (`FakeClock`), every random choice has a seed, hashes are BLAKE2b, HTTP tests bind port 0, and no test asserts wall-clock speed.
 

@@ -69,13 +69,13 @@
 <rect x="1440" y="206" width="3.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="1451.2" y="223" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.02</text>
 <text x="920" y="267" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 1 shard</text>
-<text x="1250" y="267" font-size="14" fill="#1f2937" xml:space="preserve">751</text>
-<text x="1340" y="267" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,617 ms</text>
+<text x="1250" y="267" font-size="14" fill="#1f2937" xml:space="preserve">779</text>
+<text x="1340" y="267" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,380 ms</text>
 <rect x="1440" y="250" width="190.7" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
 <text x="1638.7" y="267" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1.27</text>
 <text x="920" y="311" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 4 shards</text>
-<text x="1250" y="311" font-size="14" fill="#1f2937" xml:space="preserve">996</text>
-<text x="1340" y="311" font-size="14" fill="#1f2937" xml:space="preserve">94 ms</text>
+<text x="1250" y="311" font-size="14" fill="#1f2937" xml:space="preserve">997</text>
+<text x="1340" y="311" font-size="14" fill="#1f2937" xml:space="preserve">98 ms</text>
 <rect x="1440" y="294" width="105.6" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="1553.6" y="311" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">0.70</text>
 <text x="920" y="355" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 16 shards</text>
@@ -85,11 +85,11 @@
 <text x="1485.3" y="355" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">0.25</text>
 <text x="920" y="399" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">sqlite, 4 shards + 1 at 2.5 s</text>
 <text x="1250" y="399" font-size="14" fill="#1f2937" xml:space="preserve">997</text>
-<text x="1340" y="399" font-size="14" fill="#1f2937" xml:space="preserve">91 ms</text>
+<text x="1340" y="399" font-size="14" fill="#1f2937" xml:space="preserve">98 ms</text>
 <rect x="1440" y="382" width="98" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="1546" y="399" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">0.65</text>
 <polyline points="1590,196 1590,420" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="920" y="453" font-size="14" fill="#4b5563" xml:space="preserve">One sqlite shard needs 1.27x its time: requests queue for workers (p99 1,516 ms queued). Four shards fix it, but 76%</text>
+<text x="920" y="453" font-size="14" fill="#4b5563" xml:space="preserve">One sqlite shard needs 1.27x its time: requests queue for workers (p99 1,276 ms queued). Four shards fix it, but 76%</text>
 <text x="920" y="474" font-size="14" fill="#4b5563" xml:space="preserve">of transfers then pay a two-shard commit.</text>
 <text x="920" y="495" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">Same core, same use cases in every row: only the repository adapter and its shard count change.</text>
 <rect x="20" y="580" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
@@ -107,41 +107,42 @@
 <text x="660" y="669" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">29,225 ms</text>
 <text x="800" y="669" font-size="14" fill="#1f2937" xml:space="preserve">30,000 ms</text>
 <text x="950" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
-<text x="1110" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0.0 s</text>
+<text x="1110" y="669" font-size="14" fill="#1f2937" xml:space="preserve">94.8 s</text>
 <text x="1210" y="669" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
 <polyline points="1360,665 1760,665" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="1717.3" cy="665" r="7" fill="#dc2626"/>
 <text x="40" y="709" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, no breaker</text>
 <text x="560" y="709" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
-<text x="660" y="709" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,033 ms</text>
+<text x="660" y="709" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">1,035 ms</text>
 <text x="800" y="709" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
 <text x="950" y="709" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
-<text x="1110" y="709" font-size="14" fill="#1f2937" xml:space="preserve">1.1 s</text>
+<text x="1110" y="709" font-size="14" fill="#1f2937" xml:space="preserve">24.3 s</text>
 <text x="1210" y="709" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
 <polyline points="1360,705 1760,705" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1601.1" cy="705" r="7" fill="#dc2626"/>
+<circle cx="1601.2" cy="705" r="7" fill="#dc2626"/>
 <text x="40" y="749" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, breaker</text>
 <text x="560" y="749" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
-<text x="660" y="749" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="660" y="749" font-size="14" fill="#1f2937" xml:space="preserve">216 ms</text>
 <text x="800" y="749" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
-<text x="950" y="749" font-size="14" fill="#1f2937" xml:space="preserve">392</text>
-<text x="1110" y="749" font-size="14" fill="#1f2937" xml:space="preserve">2.3 s</text>
+<text x="950" y="749" font-size="14" fill="#1f2937" xml:space="preserve">235</text>
+<text x="1110" y="749" font-size="14" fill="#1f2937" xml:space="preserve">44.1 s</text>
 <text x="1210" y="749" font-size="14" fill="#1f2937" xml:space="preserve">0</text>
 <polyline points="1360,745 1760,745" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1360" cy="745" r="7" fill="#059669"/>
+<circle cx="1546.8" cy="745" r="7" fill="#d97706"/>
 <text x="40" y="789" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">timeout 1 s, breaker, no status query on resume</text>
 <text x="560" y="789" font-size="14" fill="#1f2937" xml:space="preserve">403</text>
-<text x="660" y="789" font-size="14" fill="#1f2937" xml:space="preserve">1 ms</text>
+<text x="660" y="789" font-size="14" fill="#1f2937" xml:space="preserve">216 ms</text>
 <text x="800" y="789" font-size="14" fill="#1f2937" xml:space="preserve">1,000 ms</text>
-<text x="950" y="789" font-size="14" fill="#1f2937" xml:space="preserve">392</text>
-<text x="1110" y="789" font-size="14" fill="#1f2937" xml:space="preserve">2.1 s</text>
+<text x="950" y="789" font-size="14" fill="#1f2937" xml:space="preserve">235</text>
+<text x="1110" y="789" font-size="14" fill="#1f2937" xml:space="preserve">19.9 s</text>
 <text x="1210" y="789" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
 <polyline points="1360,785 1760,785" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1360" cy="785" r="7" fill="#059669"/>
+<circle cx="1546.8" cy="785" r="7" fill="#d97706"/>
 <text x="1360" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
 <text x="1520" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
 <text x="1680" y="822.5" font-size="12" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
-<text x="40" y="865" font-size="14" fill="#4b5563" xml:space="preserve">Without a timeout every worker ends up waiting on the switch, so transfers (which never call it) wait too: 29,225 ms. With timeout and breaker transfers stay at 1 ms.</text>
+<text x="40" y="865" font-size="14" fill="#4b5563" xml:space="preserve">Without a timeout every worker ends up waiting on the switch, so transfers (which never call it) wait too: 29,225 ms.</text>
+<text x="40" y="887" font-size="14" fill="#4b5563" xml:space="preserve">The breaker opens at 4.05 s, after the first 1 s timeouts: transfers stall once, for less than one timeout (p99 216 ms). A worker pool of their own for payouts would remove that too.</text>
 <rect x="20" y="920" width="1760" height="330" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="948" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. One scenario at three test layers, and the cost per port in the load test</text>
 <polygon points="50,1200 710,1200 610,1126 150,1126" fill="#f5f0ff" stroke="#7c3aed"/>
@@ -162,7 +163,7 @@
 <rect x="1090" y="1112" width="255.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1217.8" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">payments (legacy-acl): 147.73 ms</text>
 <rect x="1420" y="1112" width="276.5" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1558.3" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">repository (sharded-sqlite): 16.28 ms</text>
+<text x="1558.3" y="1132.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">repository (sharded-sqlite): 12.31 ms</text>
 <text x="760" y="1183" font-size="14" fill="#4b5563" xml:space="preserve">The repository tail is the shard queue; payments is the legacy switch's latency.</text>
 <rect x="20" y="1276" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1306" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>

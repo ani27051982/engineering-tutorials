@@ -10,7 +10,7 @@ import socket
 
 import pytest
 
-from cachecheck import FakeClock, StreamGap, Unreachable
+from cachecheck import FakeClock, StreamGap, Unreachable, http_api
 from cachecheck.http_api import HttpSystem
 from cachecheck.loadtest import wait_until
 from cachecheck.metrics import parse_metrics
@@ -86,14 +86,101 @@ def test_bad_requests_get_an_error_and_change_nothing(running, method, path, bod
     assert service.fleet.stream.end_offset == 0
 
 
-def test_a_malformed_content_length_is_refused(running):
+def raw(port, data, half_close=False):
+    """Send bytes as they are and read until the server closes: ``[(status, headers, body), ...]``."""
+    with socket.create_connection(("127.0.0.1", port), timeout=30) as connection:
+        connection.sendall(data)
+        if half_close:
+            connection.shutdown(socket.SHUT_WR)
+        got = b""
+        while chunk := connection.recv(65_536):
+            got += chunk
+    answers = []
+    while got:
+        head, _, rest = got.partition(b"\r\n\r\n")
+        first, *lines = head.decode().split("\r\n")
+        headers = dict(line.lower().split(": ", 1) for line in lines)
+        length = int(headers["content-length"])
+        answers.append((int(first.split()[1]), headers, rest[:length]))
+        got = rest[length:]
+    return answers
+
+
+SMUGGLED = b"DELETE /items/victim HTTP/1.1\r\n\r\n"
+
+
+@pytest.mark.parametrize(("data", "status", "error"), [
+    (b"GET http://[ HTTP/1.1\r\n\r\n", 400, "invalid_target"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: ten\r\n\r\n", 400, "invalid_length"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: -1\r\n\r\n", 400, "invalid_length"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: 0\r\nContent-Length: 38\r\n\r\n" + SMUGGLED, 400, "invalid_length"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length : 33\r\n\r\n" + SMUGGLED, 400, "invalid_headers"),
+    (b"PUT /items/x HTTP/1.1\r\nno colon\r\nContent-Length: 33\r\n\r\n" + SMUGGLED, 400, "invalid_headers"),
+    (b"PUT /items/x HTTP/1.1\r\nX: a\r\rX: b\r\nContent-Length: 33\r\n\r\n" + SMUGGLED, 400, "invalid_headers"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: " + b"9" * 5_000 + b"\r\n\r\n", 413, "body_too_large"),
+    (b"PUT /items/x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n" + SMUGGLED, 411, "length_required"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: 60000\r\n\r\n" + b"[" * 60_000, 400, "invalid_body"),
+    (b"PUT /items/x HTTP/1.1\r\nContent-Length: 50\r\n\r\n" + b'{"value": "v"}', 400, "incomplete_body"),
+    (b"PATCH /items/x HTTP/1.1\r\nContent-Length: 38\r\n\r\n" + SMUGGLED, 501, "unsupported_method"),
+    (b"GET /health HTTP/one\r\n\r\n", 400, "bad_request"),
+])
+def test_a_request_the_server_cannot_read_gets_one_clean_answer(running, data, status, error):
+    """Bug: some of these closed the connection without an answer, and the bytes after a refused
+    request were read as the next request."""
+    client, service, _ = running
+    [(got, headers, body)] = raw(client.port, data, half_close=True)
+    assert (got, json.loads(body)["error"]) == (status, error)
+    assert headers["x-request-id"] and headers["content-type"] == "application/json"
+    assert service.fleet.stream.end_offset == 0, "nothing was written"
+    assert client.call("GET", "/health")[0] == 200
+
+
+def test_a_request_line_without_a_version_is_answered_without_headers(running):
     client, _, _ = running
-    connection = http.client.HTTPConnection("127.0.0.1", client.port, timeout=10)
-    connection.putrequest("PUT", "/items/x")
-    connection.putheader("Content-Length", "ten")
-    connection.endheaders()
-    assert connection.getresponse().status == 413
-    connection.close()
+    with socket.create_connection(("127.0.0.1", client.port), timeout=30) as connection:
+        connection.sendall(b"GET /health\r\n\r\n")
+        assert connection.makefile("rb").read() == b'{"status":"ok"}'
+
+
+def test_head_gets_no_body_and_made_up_methods_share_one_metric_label(running):
+    client, _, _ = running
+    status, headers, body = client.call("HEAD", "/health")
+    assert (status, body) == (501, "") and headers["x-request-id"]
+    for i in range(300):
+        assert client.call(f"M{i}", "/health")[0] == 501
+    m = parse_metrics(client.call("GET", "/metrics")[2])
+    assert m['http_requests_total{method="other",route="refused",status="501"}'] == 301
+    assert sum(series.startswith("http_requests_total") for series in m) == 1
+
+
+def test_half_an_emoji_is_refused_and_the_row_stays(running):
+    """Bug: the row was changed, no event was sent, and the next fill ended the server."""
+    client, service, _ = running
+    client.put("x", "v")
+    status, _, body = client.call("PUT", "/items/x", '{"value": "\\ud800"}')
+    assert (status, body["error"]) == (400, "invalid_body")
+    assert client.call("GET", "/database/x")[2] == {"value": "v", "version": 1}
+    assert service.fleet.stream.end_offset == 1
+
+
+def test_an_unexpected_error_is_a_logged_500(running, caplog):
+    client, service, _ = running
+    service.checker.report = lambda: 1 / 0
+    with caplog.at_level(logging.INFO, logger="cachecheck.http"):
+        status, headers, body = client.call("GET", "/report")
+    assert (status, body) == (500, {"error": "internal"}) and headers["x-request-id"]
+    lines = [json.loads(m) for m in caplog.messages]
+    assert lines[0]["event"] == "request_failed" and "ZeroDivisionError" in lines[0]["error"]
+    assert (lines[1]["event"], lines[1]["status"]) == ("http_request", 500)
+
+
+def test_a_client_that_never_sends_its_body_is_dropped(running, monkeypatch):
+    """Bug: without a time limit every half request kept its thread for ever."""
+    client, service, _ = running
+    assert http_api.REQUEST_TIMEOUT_S == 10
+    monkeypatch.setattr(client.server.RequestHandlerClass, "timeout", 0.5)
+    assert raw(client.port, b"PUT /items/x HTTP/1.1\r\nContent-Length: 10\r\n\r\n") == []
+    assert client.call("GET", "/health")[0] == 200
 
 
 def test_request_ids_logs_and_metrics(running, caplog):
@@ -144,6 +231,36 @@ def test_http_system_gives_up_after_its_timeout():
         system = HttpSystem(deaf.getsockname()[1], timeout_s=0.05)
         with pytest.raises(Unreachable, match="/replicas"):
             system.replicas()
+
+
+EVENT = {"offset": 0, "key": "x", "version": 1, "digest": None, "commit_ms": 0}
+
+
+@pytest.mark.parametrize(("call", "status", "body"), [
+    (lambda s: s.replicas(), 200, {"names": []}),
+    (lambda s: s.replicas(), 200, {"replicas": "r1"}),
+    (lambda s: s.read_stream(0, 5), 200, {"events": [{"offset": 0}]}),
+    (lambda s: s.read_stream(0, 5), 200, {"events": [{**EVENT, "version": "1"}]}),
+    (lambda s: s.read_stream(0, 5), 200, {"events": [{**EVENT, "key": ["x"]}]}),
+    (lambda s: s.read_stream(5, 5), 410, {"error": "trimmed", "first_offset": 5}),
+    (lambda s: s.get("r1", "x", 0), 200, {"state": "hit", "version": None, "digest": None, "processed": True}),
+    (lambda s: s.get("r1", "x", 0), 200, {"state": "?", "version": 1, "digest": None, "processed": True}),
+    (lambda s: s.read_database("x"), 200, [1]),
+    (lambda s: s.read_database("x"), 200, {"version": "5", "value": "v"}),
+    (lambda s: s.trace("x"), 200, {"records": None}),
+])
+def test_an_answer_with_another_shape_is_unreachable_not_a_crash(monkeypatch, call, status, body):
+    """Bug: a 200 answer that is not what the checker expects raised out of its loop."""
+    system = HttpSystem(1)
+    monkeypatch.setattr(system, "_call", lambda path, **query: (status, body))
+    with pytest.raises(Unreachable):
+        call(system)
+
+
+def test_a_new_field_in_an_answer_is_ignored(monkeypatch):
+    system = HttpSystem(1)
+    monkeypatch.setattr(system, "_call", lambda path, **query: (200, {"events": [{**EVENT, "region": "eu"}]}))
+    assert [event.key for event in system.read_stream(0, 5)] == ["x"]
 
 
 def test_every_planted_bug_is_found_and_named_over_http(watched):

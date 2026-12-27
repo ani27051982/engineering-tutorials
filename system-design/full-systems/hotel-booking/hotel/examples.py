@@ -240,7 +240,6 @@ def booking_flow() -> dict:
     held2, _ = blind_svc.hold(body("dora", ci="2027-05-01", co="2027-05-02"), None)
     blind.fail_next(1, processed=True)
     blind_svc.pay(held2, "pay_now", "tok_visa")
-    blind_svc.compensate(held2, "example")
     timeout = {"status_query_and_same_key": {
                    "attempts": paid.attempts, "timeouts": paid.timeouts,
                    "found_by_status_query": paid.found_by_status_query,
@@ -250,6 +249,7 @@ def booking_flow() -> dict:
                    "charges": sum(1 for r in blind.records if r["ref"] == held2["reservation_id"]),
                    "charged_cents": blind.net_for(held2["reservation_id"]),
                    "amount_cents": held2["amount_cents"], "double_charges": blind.double_charges()}}
+    blind_svc.compensate(held2, "example")  # clean up: gives the room and one of the two charges back
     step("eva: the last room", svc.reserve(body("eva"), "k-eva"))
     step("fay: the same stay, nothing left", svc.reserve(body("fay"), "k-fay"))
 

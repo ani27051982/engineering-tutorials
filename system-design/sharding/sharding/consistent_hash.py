@@ -84,6 +84,8 @@ class ConsistentHashRing:
 
     def preference_list(self, key: object, n: int) -> list[str]:
         """The first ``n`` distinct nodes clockwise from ``key``: where replicas go."""
+        if n < 1:
+            raise ValueError("need at least one replica")
         if n > len(self._weights):
             raise ValueError("not enough nodes for that many replicas")
         start = bisect.bisect_right(self._positions, stable_hash(key))

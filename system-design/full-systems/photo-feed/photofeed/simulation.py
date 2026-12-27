@@ -16,7 +16,9 @@ model turns that work into latency:
   a queue;
 * a post is processed by a pool of 6 media workers (about 350 ms for a new
   photo, 20 ms for a duplicate), then fanned out by 4 fan-out workers at
-  0.25 ms per follower write, in pages of 1,000 followers;
+  0.25 ms per follower write, in pages of 1,000 followers. The model gives the
+  pages of one post to several workers at once; the service writes them one
+  after the other in one job;
 * a like writes its row (0.5 ms) and then one counter row; a counter row is
   a lock held for ``counter_write_ms`` (8 ms: write plus synchronous
   replication to another zone), so a single row takes at most 125 likes/s;

@@ -35,8 +35,8 @@
   "memory_per_entry": {
     "key_bytes": 16,
     "memcached_chunk_bytes": 1184,
-    "redis_10m_entries_gib": 12.95,
-    "redis_bytes": 1112,
+    "redis_10m_entries_gib": 16.48,
+    "redis_bytes": 1416,
     "value_bytes": 1024
   },
   "size_for_target": {

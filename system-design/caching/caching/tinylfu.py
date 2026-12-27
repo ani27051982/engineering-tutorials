@@ -15,12 +15,17 @@ Admission Policy", 2017) adds a cheap admission filter:
    low, and taking the minimum keeps the error small.
 2. When the cache is full, the newcomer (candidate) is admitted only if its
    estimated frequency is *higher* than that of the entry LRU would evict
-   (victim). A key seen once loses against an established key, so a scan
-   passes through without displacing anything.
-3. Ageing: after ``sample_size`` increments every counter is halved, so old
-   popularity fades and the sketch follows a changing workload. Counters are
-   capped at 15, as if they were 4 bits wide (Caffeine packs 16 of them into
-   one 64-bit word).
+   (victim). A key seen once loses against an established key, so a short scan
+   passes through without displacing anything. A long scan of different keys
+   fills the small sketch: many keys then share each counter, a key seen once
+   is estimated at several uses, and some of them get in. A wider sketch
+   (Caffeine has four times as many counters per entry) lets fewer in.
+3. Ageing: when ``sample_size`` increments are counted every counter is halved,
+   so old popularity fades and the sketch follows a changing workload. The
+   number of increments is halved too, so after the first time this happens
+   every ``sample_size / 2`` accesses. Counters are capped at 15, as if they
+   were 4 bits wide (Caffeine packs 16 of them into one 64-bit word; here they
+   are plain Python integers, which take more memory).
 
 ``window_fraction`` > 0 gives W-TinyLFU, the policy of Java's Caffeine: new
 keys first enter a small LRU "window" (1% by default in Caffeine) and only
@@ -28,7 +33,8 @@ face the admission filter when they leave it. This lets a burst of new but
 genuinely popular keys build up frequency before being judged.
 
 Memory: the sketch costs about ``depth * width`` small counters, a few bytes
-per cached entry, far less than LFU's per-key count and linked lists.
+per cached entry when they are packed, far less than LFU's per-key count and
+linked lists.
 
 Author: Animesh Kumar Dubey
 """
@@ -65,8 +71,9 @@ class CountMinSketch:
     def __init__(self, width: int, depth: int = 4, sample_size: int | None = None) -> None:
         """Create ``depth`` rows of ``width`` counters (``width`` rounded up to a power of two).
 
-        ``sample_size`` is how many increments happen between two halvings;
-        TinyLFU uses about 10 x the cache capacity. None disables ageing.
+        The first halving comes after ``sample_size`` increments, the next
+        ones after half as many each (see :meth:`reset`); TinyLFU uses about
+        10 x the cache capacity. None disables ageing.
         """
         if width <= 0 or depth <= 0:
             raise ValueError("width and depth must be positive")
@@ -75,7 +82,7 @@ class CountMinSketch:
         self.sample_size = sample_size
         self._mask = self.width - 1
         self._rows = [[0] * self.width for _ in range(depth)]
-        self.additions = 0  # increments since the last halving
+        self.additions = 0  # increments the counters still hold (halved with them)
         self.resets = 0
 
     def _indexes(self, key: Hashable) -> list[int]:
@@ -99,7 +106,11 @@ class CountMinSketch:
             self.reset()
 
     def reset(self) -> None:
-        """Halve every counter (integer division), the TinyLFU ageing step."""
+        """Halve every counter (integer division), the TinyLFU ageing step.
+
+        ``additions`` is halved with them, as in the paper: the sketch still
+        holds half of the sample, so the next half fills it up again.
+        """
         for row in self._rows:
             for i, v in enumerate(row):
                 row[i] = v >> 1
@@ -124,7 +135,8 @@ class TinyLFUCache:
             capacity: total entries (window plus main).
             window_fraction: share of ``capacity`` given to the admission
                 window; 0 means plain TinyLFU in front of one LRU.
-            sample_factor: halve the sketch every ``sample_factor * capacity`` accesses.
+            sample_factor: the sketch is halved after ``sample_factor * capacity``
+                accesses, and then every half of that.
             depth: rows of the count-min sketch.
         """
         if capacity <= 0:
@@ -139,7 +151,8 @@ class TinyLFUCache:
         if self.main_capacity <= 0:
             raise ValueError("capacity too small for this window")
         # One counter per entry per row, but never fewer than 64: a tiny sketch
-        # is all collisions and every key looks popular.
+        # is all collisions and every key looks popular. More counters per
+        # entry would cost memory and resist long scans better.
         self.sketch = CountMinSketch(max(64, capacity), depth, sample_size=sample_factor * capacity)
         self.stats = CacheStats()
         self.admitted = 0  # candidates that won against a victim

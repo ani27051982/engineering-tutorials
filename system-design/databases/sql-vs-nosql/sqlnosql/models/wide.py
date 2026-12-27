@@ -15,7 +15,7 @@ partition key (pk)          sort key (sk)                        serves
 ``PRODUCT#<p>``             ``~META``                            product page, stock
 ``PRODUCT#<p>``             ``REVIEW#<created>#<review>``        product page (same query)
 ``BUYERS#<p>``              ``<u>``                              also-bought, first hop
-``IDEMP#<key>``             ``IDEMP``                            idempotent order placement
+``IDEMP#<u>#<key>``         ``IDEMP``                            idempotent order placement
 ``DAY#<day>#<shard>``       ``<created>#<order>``                revenue report
 ==========================  ===================================  ==========================
 
@@ -32,7 +32,20 @@ The buyers of a product live in their own partition (``BUYERS#<p>``), not in
 the product's, so a best seller's page partition takes one write per order.
 
 Multi-item writes go through ``transact_write`` (all or nothing, condition
-checks, at most 100 items, writes billed double). The report feed partition
+checks, at most 100 items, writes billed double). A change to ``~META`` is an
+:class:`Update`: it is computed from the item as it is when the transaction
+runs, never written back from a copy read earlier, and it leaves every other
+attribute alone. One order with 2 lines writes 9 items and changes 2 index
+entries. The key of an entry holds the units sold, so each change is two index
+writes (delete the old entry, put the new one); the cost model reaches the same
+sum by counting the entry once at the double price of a transaction. (A review
+moves no index key, so there the model counts one index write too many.)
+
+The table itself has no throughput limit. A real partition key takes about
+1,000 write units a second; :class:`~sqlnosql.partitioning.WriteLimiter`
+applies that to the recorded costs in example 3 and in the load simulation.
+
+The report feed partition
 ``DAY#<day>`` takes every order of the day; ``report_feed="single"`` makes it
 one partition (a hot partition), ``"sharded"`` adds a suffix 0..7 (write
 sharding), ``"scan"`` keeps no feed and scans the whole table.
@@ -50,12 +63,13 @@ import json
 import math
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from sqlnosql.clock import Clock, FakeClock
 from sqlnosql.cost import ConditionFailed, Cost, FailureInjector, NotFound, OutOfStock
 from sqlnosql.domain import DAY_MS, Dataset
-from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, line_view, month_of,
-                                  order_view, rating_avg, review_view, top)
+from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, first_order, line_view,
+                                  month_of, order_view, rating_avg, request_hash, review_view, top)
 from sqlnosql.partitioning import stable_hash
 
 #: Most items a transaction may write (DynamoDB's limit).
@@ -69,6 +83,20 @@ FEED_SHARDS = 8
 
 Item = dict
 Condition = Callable[[Item | None], bool]
+
+
+@dataclass(frozen=True)
+class Update:
+    """An UpdateItem: ``change`` gets the stored item and returns the attributes to set.
+
+    A relative change (``stock = stock - :q``) must be computed from the stored item.
+    A Put of a whole item built from an earlier read would undo whatever another
+    writer did in between, even when its condition (``stock >= :q``) still holds.
+    """
+
+    pk: str
+    sk: str
+    change: Callable[[Item], Item]
 
 
 class Table:
@@ -207,31 +235,66 @@ class WideStore:
     def _put(self, item: Item, condition: Condition | None = None) -> None:
         self.table.put(item, condition)
         if item["sk"] == "~META":
-            self.gsi.enqueue((item["pk"], item["sk"]), item)
-            self.stats["gsi_updates"] += 1
+            self._index(item)
 
-    def transact_write(self, cost: Cost, ops: list[tuple[Item, Condition | None]]) -> None:
-        """All or nothing: check every condition, then write every item (one round trip).
+    def _index(self, item: Item) -> None:
+        self.gsi.enqueue((item["pk"], item["sk"]), item)
+        self.stats["gsi_updates"] += 1
+
+    def _charge_index(self, cost: Cost, item: Item) -> None:
+        """The index entry of a changed ``~META`` is billed too, and lands on its own partition."""
+        if item["sk"] == "~META" and "gsi1pk" in item:
+            cost.write(f"GSI1#{item['gsi1pk']}")
+
+    def _update_meta(self, cost: Cost, product_id: str, **attrs) -> None:
+        """A plain UpdateItem on ``~META``: set ``attrs``, keep everything else."""
+        cost.trip()
+        old = self.table.get(f"PRODUCT#{product_id}", "~META")
+        self._put({**old, **attrs})
+        cost.write(old["pk"])
+        self._charge_index(cost, old)
+
+    def transact_write(self, cost: Cost, ops: list[tuple[Item | Update, Condition | None]]) -> list[Item]:
+        """All or nothing: check every condition, then write every item (one round trip); return the new items.
 
         Raises :class:`ConditionFailed` naming the first item whose condition failed;
-        nothing is written then. Each condition check reads its item.
+        nothing is written then. Each condition check reads its item. An error or a
+        crash between two items puts the items already written back, and the index
+        only hears about a transaction that went through.
         """
         if len(ops) > MAX_TXN_ITEMS:
             raise ValueError(f"a transaction writes at most {MAX_TXN_ITEMS} items")
         cost.trip()
         cost.txn = True
         self.stats["transactions"] += 1
-        for item, cond in ops:
+        new: list[Item] = []
+        for op, cond in ops:
+            pk, sk = (op.pk, op.sk) if isinstance(op, Update) else (op["pk"], op["sk"])
+            old = self.table.get(pk, sk)
             if cond is not None:
-                cost.read(item["pk"])
-                if not cond(self.table.get(item["pk"], item["sk"])):
-                    self.stats["transactions_cancelled"] += 1
-                    raise ConditionFailed(item["pk"])
-        for item, _ in ops:
-            self._put(item)
+                cost.read(pk)
+            if (cond is not None and not cond(old)) or (isinstance(op, Update) and old is None):
+                self.stats["transactions_cancelled"] += 1
+                raise ConditionFailed(pk)
+            new.append({**old, **op.change(old)} if isinstance(op, Update) else op)
+        written: list[tuple[Item, Item | None]] = []
+        try:
+            for item in new:
+                written.append((item, self.table.put(item)))
+                self.fail.tick()
+        except BaseException:
+            for item, old in reversed(written):
+                if old is None:
+                    self.table.delete(item["pk"], item["sk"])
+                else:
+                    self.table.put(old)
+            raise
+        for item in new:
             cost.write(item["pk"])
-            if item["sk"] == "~META" and "gsi1pk" in item:
-                cost.write(f"GSI1#{item['gsi1pk']}")  # the index write is billed and lands on its own partition
+            if item["sk"] == "~META":
+                self._index(item)
+                self._charge_index(cost, item)
+        return new
 
     def _feed_pk(self, created_ms: int, order_id: str) -> str | None:
         day = created_ms // DAY_MS
@@ -255,7 +318,8 @@ class WideStore:
                 {"category": ln["category"], "qty": ln["qty"], "unit_price_cents": ln["unit_price_cents"]}
                 for ln in lines]})
         if idem is not None:
-            out.append({"pk": f"IDEMP#{idem}", "sk": "IDEMP", "order_id": order_id, "total_cents": total})
+            out.append({"pk": f"IDEMP#{user_id}#{idem}", "sk": "IDEMP", "order_id": order_id, "total_cents": total,
+                        "request_hash": request_hash([(ln["product_id"], ln["qty"]) for ln in lines])})
         self.last_day = max(self.last_day, created_ms // DAY_MS)
         return out
 
@@ -270,9 +334,25 @@ class WideStore:
         item = {"pk": f"PRODUCT#{pid}", "sk": "~META", "product_id": pid, "name": name, "category": cat,
                 "price_cents": price, "stock": stock, "units_sold": units, "rating_sum": rsum,
                 "rating_count": rcount}
-        if units > 0:  # sparse GSI: only products that have sold are in it
-            item["gsi1pk"], item["gsi1sk"] = self.gsi_pk(cat, pid), _units_sk(units, pid)
-        return item
+        return {**item, **self._gsi_keys(item)}
+
+    def _gsi_keys(self, item: Item) -> Item:
+        """GSI1 keys of a product. The index is sparse: only products that have sold are in it.
+
+        (On DynamoDB the sort key would be the number ``units_sold`` itself, so one
+        ``ADD units_sold :q`` moves the entry; here it also carries the product id for ties.)
+        """
+        if item["units_sold"] <= 0:
+            return {}
+        pid = item["product_id"]
+        return {"gsi1pk": self.gsi_pk(item["category"], pid), "gsi1sk": _units_sk(item["units_sold"], pid)}
+
+    def _sell(self, qty: int) -> Callable[[Item], Item]:
+        """``SET stock = stock - :q, units_sold = units_sold + :q`` with the index key that follows from it."""
+        def change(m: Item) -> Item:
+            new = {**m, "stock": m["stock"] - qty, "units_sold": m["units_sold"] + qty}
+            return {"stock": new["stock"], "units_sold": new["units_sold"], **self._gsi_keys(new)}
+        return change
 
     # -- loading --------------------------------------------------------------
     def load(self, ds: Dataset) -> None:
@@ -367,11 +447,11 @@ class WideStore:
         with self.lock:
             if idempotency_key is not None:
                 cost.trip()
-                cost.read(f"IDEMP#{idempotency_key}")
-                found = self.table.get(f"IDEMP#{idempotency_key}", "IDEMP")
+                idem_pk = f"IDEMP#{user_id}#{idempotency_key}"
+                cost.read(idem_pk)
+                found = self.table.get(idem_pk, "IDEMP")
                 if found:
-                    return {"order_id": found["order_id"], "total_cents": found["total_cents"],
-                            "duplicate": True}, cost
+                    return first_order(found["order_id"], found["total_cents"], found["request_hash"], items), cost
             cost.trip(2, parallel=True)  # GetItem PROFILE and BatchGetItem of the products, together
             cost.read(f"USER#{user_id}")
             if self.table.get(f"USER#{user_id}", "PROFILE") is None:
@@ -383,12 +463,9 @@ class WideStore:
                     raise NotFound(pid)
                 cost.read(f"PRODUCT#{pid}")
                 metas[pid] = m
-            ops: list[tuple[Item, Condition | None]] = []
-            for pid, qty in items:
-                m = metas[pid]
-                new = self._meta(pid, m["name"], m["category"], m["price_cents"], m["stock"] - qty,
-                                 m["units_sold"] + qty, m["rating_sum"], m["rating_count"])
-                ops.append((new, lambda old, q=qty: old is not None and old["stock"] >= q))
+            ops: list[tuple[Item | Update, Condition | None]] = [
+                (Update(f"PRODUCT#{pid}", "~META", self._sell(qty)),
+                 lambda old, q=qty: old is not None and old["stock"] >= q) for pid, qty in items]
             lines = [{"product_id": pid, "name": metas[pid]["name"], "category": metas[pid]["category"],
                       "qty": qty, "unit_price_cents": metas[pid]["price_cents"]} for pid, qty in items]
             new_items = self._order_items(user_id, order_id, now_ms, idempotency_key, lines)
@@ -396,7 +473,6 @@ class WideStore:
                 cond = (lambda old: old is None) if it["pk"].startswith("IDEMP#") else None
                 ops.append((it, cond))
             try:
-                self.fail.tick()  # a crash before the transaction is sent: nothing was written
                 self.transact_write(cost, ops)
             except ConditionFailed as exc:
                 if str(exc).startswith("IDEMP#"):
@@ -407,20 +483,28 @@ class WideStore:
     # -- 5. add review ----------------------------------------------------------
     def add_review(self, review_id: str, user_id: str, product_id: str, rating: int,
                    now_ms: int) -> tuple[dict, Cost]:
-        """One transaction: the review item and the rating on ~META (no lost update)."""
+        """Read ~META and the user, then one transaction: the review item and the rating (no lost update).
+
+        The new sum and count come from the item that was read, so the update is a
+        compare-and-set on the count: on a real table a loser reads again and retries
+        (example 2), under this store's lock nobody can come in between.
+        """
         cost = Cost(self.name, "add_review")
         pk = f"PRODUCT#{product_id}"
         with self.lock:
+            cost.trip()  # one BatchGetItem for the product and the user
             m = self.table.get(pk, "~META")
             if m is None or self.table.get(f"USER#{user_id}", "PROFILE") is None:
                 raise NotFound(f"{user_id} or {product_id}")
-            new = self._meta(product_id, m["name"], m["category"], m["price_cents"], m["stock"], m["units_sold"],
-                             m["rating_sum"] + rating, m["rating_count"] + 1)
+            cost.read(pk)
+            cost.read(f"USER#{user_id}")
             version = m["rating_count"]
+            new = {"rating_sum": m["rating_sum"] + rating, "rating_count": version + 1}
             self.transact_write(cost, [
                 ({"pk": pk, "sk": f"REVIEW#{now_ms:013d}#{review_id}", "review_id": review_id, "user_id": user_id,
                   "rating": rating, "created_ms": now_ms}, lambda old: old is None),
-                (new, lambda old: old is not None and old["rating_count"] == version)])
+                (Update(pk, "~META", lambda _: new),
+                 lambda old: old is not None and old["rating_count"] == version)])
         return {"review_id": review_id, "product_id": product_id,
                 "rating_avg": rating_avg(new["rating_sum"], new["rating_count"]),
                 "review_count": new["rating_count"]}, cost
@@ -490,7 +574,10 @@ class WideStore:
             self._put(self._meta(product_id, name, category, price_cents, stock, 0, 0, 0))
 
     def backfill(self, attr: str, value) -> Cost:
-        """Add an attribute to every product: a scan plus one write per product (no ALTER TABLE)."""
+        """Add an attribute to every product: a scan plus one update per product (no ALTER TABLE).
+
+        GSI1 carries every attribute of the product, so each entry is written again too.
+        """
         cost = Cost(self.name, "backfill", scatter=True)
         with self.lock:
             everything = self.table.scan()
@@ -498,20 +585,15 @@ class WideStore:
             for it in everything:
                 cost.read(it["pk"])
                 if it["sk"] == "~META":
-                    cost.trip()
-                    self._put({**it, attr: value})
-                    cost.write(it["pk"])
+                    self._update_meta(cost, it["product_id"], **{attr: value})
         return cost
 
     def rename_product(self, product_id: str, name: str) -> Cost:
-        """~META changes; the order items and BOUGHT items keep the name that was bought."""
+        """~META and its GSI1 entry change; the order items and BOUGHT items keep the name that was bought."""
         cost = Cost(self.name, "rename_product")
         with self.lock:
-            m = self.table.get(f"PRODUCT#{product_id}", "~META")
-            cost.trip()
             cost.read(f"PRODUCT#{product_id}")
-            self._put({**m, "name": name})
-            cost.write(f"PRODUCT#{product_id}")
+            self._update_meta(cost, product_id, name=name)
         return cost
 
     def stock(self, product_id: str) -> int:

@@ -81,7 +81,7 @@ def architecture() -> Canvas:
                                                       "then least busy, newest first", "drain, then terminate",
                                                       "breaker: 3 failed launches -> pause"], "purple", title_size=20,
               line_size=16)
-    op = box(c, 980, 455, 1280, 545, "Operator, schedule", ["PUT /config: min and max"], "gray", title_size=20,
+    op = box(c, 980, 455, 1280, 545, "Operator", ["PUT /config: min and max"], "gray", title_size=20,
              line_size=16)
     c.arrow([(mp.x1, 300), (ctl.x0, 300)])
     c.arrow([(ctl.x1, 300), (des.x0, 300)])
@@ -110,7 +110,7 @@ def architecture() -> Canvas:
         c.text(b.x1 + 16, y + 10, note, 16, color=QUIET)
     c.arrow([(lb.x1, 815), (fx0, 815)])
     c.text_c(743, 793, "dispatch", 16, color=QUIET)
-    db = box(c, 1480, 735, 1760, 895, "Database", ["cache misses from", "cold instances", "(a herd: example 7)"],
+    db = box(c, 1480, 735, 1760, 895, "Database", ["cache misses from", "cold instances", "(a herd: failure 7)"],
              "gray", title_size=20, line_size=16)
     c.arrow([(fx1, 815), (db.x0, 815)])
     c.text_c(1423, 793, "IO", 16, color=QUIET)
@@ -245,8 +245,9 @@ def _flash(c, d):
                       f"(metric at {t1} s: {tr[-1]['value']:.2f})", 14, bold=True, color=PAL[kind][0])
         y += 28
     _lines(c, 40, y + 4, ["CPU saturates, so its fleet grows about 1.67x per step at best; requests per instance "
-                          "measures demand, not what the busy fleet can do, so it asks for the full size within "
-                          "seconds. Both wait 70 s for each launch to become ready."], size=14, step=20, width=830)
+                          "measures demand, not what the busy fleet can do, so it asks for 32 instances within 75 s "
+                          "(the metric is a 60 s average). Both wait 70 s for each launch to become ready."], size=14,
+           step=20, width=830)
 
 
 def _metric(c, m):
@@ -273,7 +274,7 @@ def _metric(c, m):
     _lines(c, 930, y + 8, [
         ("CPU never passes 10%, so CPU rules keep the minimum while half the requests time out.", PAL["red"][0], True),
         "In flight, backlog and requests per instance track the slots and meet the SLO at the same cost. A latency "
-        "target below what one request takes (0.4 s) can never be met, so it runs to max.",
+        "target just below the p95 of an idle fleet can never be met: it runs to max and stays there.",
     ], size=14, step=20, width=830)
 
 
@@ -318,7 +319,8 @@ def _capacity_plot(c, sim):
     c.line([(px(p[0]), py(p[1])) for p in demand], INK, 4)
     for name, kind in show:
         _step_line(c, [(px(p[0]), py(p[2] * per)) for p in runs[name]["series"]], PAL[kind][0], 3)
-    c.text(x0, y0 - 34, "req/s: demand (black) and ready instances x 10 req/s", 13, color=QUIET)
+    c.text(x0, y0 - 34, "req/s: demand (black) and ready instances x 10 req/s (an instance serves half of it in its "
+                         "first 60 s)", 13, color=QUIET)
     y = 200
     c.line([(1220, y + 9), (1260, y + 9)], INK, 4)
     c.text(1270, y, "demand", 14, bold=True)
@@ -353,8 +355,14 @@ def _cost_grid(c, sim):
             c.rect(x, y, x + colw - 20, y + 42, 8, PAL[kind][1], PAL[kind][0], 1.6)
             c.text_c(x + (colw - 20) / 2, y + 21, f"{r['instance_hours']:.2f} h, {r['drop_rate']:.1%} dropped", 14,
                      bold=not r["meets_slo"])
-    c.text(40, 1024, "Green meets the SLO. Fixed-for-the-peak always does and costs the most; target tracking meets it "
-                     "for the smooth shapes at about half the cost; nothing reactive survives the flash crowd.", 14,
+
+    def share(shape):  # what target CPU 60% costs of the fixed fleet
+        hours = {r["name"]: r["instance_hours"] for r in shapes[shape]["runs"]}
+        return hours["target CPU 60%"] / hours["fixed for the peak"]
+
+    c.text(40, 1024, "Green meets the SLO. Fixed-for-the-peak always does; target tracking meets it at "
+                     f"{share('daily'):.0%} of that cost on the daily shape and {share('ramp'):.0%} on the ramp (steady: the same); nothing reactive "
+                     "survives the flash crowd.", 14,
            color=QUIET)
 
 
@@ -371,7 +379,10 @@ def _failures(c, sim):
         for i, r in enumerate(rows):
             kind = "green" if r["dropped"] == 0 else ("red" if i < len(rows) - 1 else "amber")
             c.text(60, y + 3, r["name"], 14)
-            _bar(c, 420, y, 600 * r["dropped"] / worst, 22, kind, f"{r['dropped']:,}", 13)
+            label = f"{r['dropped']:,}"
+            if r["failed_launches"]:  # the breaker saves launches here, not requests
+                label += f", {r['failed_launches']} failed launches"
+            _bar(c, 420, y, 560 * r["dropped"] / worst, 22, kind, label, 13)
             y += 30
         y += 8
 

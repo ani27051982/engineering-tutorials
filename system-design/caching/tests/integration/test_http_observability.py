@@ -110,6 +110,36 @@ def test_database_down_gives_503_with_request_id_and_is_not_cached(running):
     assert m["db_reads_total"] == 4
 
 
+def test_every_kind_of_database_error_is_answered_and_counted(running):
+    base, service, db, failing, sleeps = running
+    get(f"{base}/products/p1")  # cached
+    failing.errors = [OSError(113, "No route to host")]  # neither a timeout nor a ConnectionError
+    assert get(f"{base}/products/p2")[0] == 503 and sleeps == []  # not retried
+    db.write = lambda key, value: (_ for _ in ()).throw(ConnectionError("refused"))
+    req = urllib.request.Request(f"{base}/products/p1", data=b'{"value": "new"}', method="PUT",
+                                 headers={"X-Request-ID": "put-1"})
+    with pytest.raises(urllib.error.HTTPError) as caught:
+        urllib.request.urlopen(req, timeout=10)
+    assert caught.value.code == 503
+    assert json.loads(caught.value.read()) == {"error": "database unavailable", "request_id": "put-1"}
+    assert "p1" not in service.cache  # the write may have been saved, so the copy is not trusted
+    m = parse_prometheus_text(get(f"{base}/metrics")[2])
+    assert m['db_errors_total{kind="OSError"}'] == 1 and m['db_errors_total{kind="ConnectionError"}'] == 1
+    assert m['http_requests_total{method="PUT",route="/products/{id}",status="503"}'] == 1
+
+
+def test_unexpected_error_gives_a_logged_500(running, caplog):
+    base, _, _, failing, _ = running
+    failing.errors = [RuntimeError("bug in the driver")]
+    with caplog.at_level(logging.INFO, logger="caching.http"):
+        status, headers, body = get(f"{base}/products/p1", {"X-Request-ID": "bug-1"})
+    assert status == 500 and json.loads(body) == {"error": "internal error", "request_id": "bug-1"}
+    lines = [json.loads(r.getMessage()) for r in caplog.records if r.name == "caching.http"]
+    assert [x["event"] for x in lines] == ["unhandled_error", "http_request"]
+    assert "bug in the driver" in lines[0]["traceback"] and lines[1]["status"] == 500
+    assert get(f"{base}/products/p1")[0] == 200
+
+
 def test_put_counts_an_invalidation(running):
     base, *_ = running
     req = urllib.request.Request(f"{base}/products/p1", data=b'{"value": "new"}', method="PUT")

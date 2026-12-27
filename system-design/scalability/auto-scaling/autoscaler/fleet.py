@@ -25,14 +25,21 @@ first. It never goes below ``min_size`` and never above ``max_size``.
 A **launch breaker** stops a bad deploy from burning money: when
 ``breaker_failures`` launches fail readiness within ``breaker_window_s``, the
 fleet stops launching for ``breaker_backoff_s`` (doubling each time it trips)
-and keeps the healthy instances it has. The breaker belongs to the launch
-template version: deploying a new version (the fix, or the rollback)
-closes it at once.
+and keeps the healthy instances it has. Launches that fail while it is
+already open do not trip it again: a batch that was launched together is one
+piece of bad news, not several. The breaker belongs to the launch template
+version: deploying a new version (the fix, or the rollback) closes it at
+once. It also cancels what is still starting from an old version that has no
+ready instance, so broken instances do not hold the places of healthy ones,
+and later failures of an old version do not count against the new one.
 
 The fleet also keeps the accounting the metrics pipeline needs: CPU seconds,
 busy slot-seconds and ready-seconds since the last scrape, and the
 instance-seconds that the bill is made of (every instance that is not
-terminated is billed, booting ones included).
+terminated is billed, booting ones included). The simulation knows how long
+a request will take and credits its busy time when it starts; the live
+service does not, so there busy time is credited as it passes
+(``busy_as_it_passes``).
 
 Author: Animesh Kumar Dubey
 """
@@ -40,6 +47,7 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import dataclass, field
 
 BOOTING, STARTING, READY, DRAINING, TERMINATED, FAILED = (
@@ -93,10 +101,11 @@ class Instance:
     """One worker. Plain attributes (``__slots__``) because the simulation touches them millions of times."""
 
     __slots__ = ("id", "state", "launched_at", "ready_at", "drain_started", "ended_at", "busy", "served",
-                 "healthy", "killed", "cap")
+                 "healthy", "killed", "cap", "version")
 
-    def __init__(self, iid: str, now: float, healthy: bool = True) -> None:
+    def __init__(self, iid: str, now: float, healthy: bool = True, version: str = "v1") -> None:
         self.id = iid
+        self.version = version  # the launch template it started from
         self.state = BOOTING
         self.launched_at = now
         self.ready_at: float | None = None
@@ -137,7 +146,7 @@ class Window:
     """Accounting since the last scrape (the metrics pipeline takes and resets it)."""
 
     cpu_s: float = 0.0       # CPU seconds of requests started on ready instances
-    busy_s: float = 0.0      # slot-seconds of requests started (service time)
+    busy_s: float = 0.0      # slot-seconds of requests (credited at their start, or as they pass)
     ready_s: float = 0.0     # instance-seconds in READY
     started: int = 0
 
@@ -145,8 +154,14 @@ class Window:
 class Fleet:
     """Instances, ``desired`` with a generation, reconciliation, draining and cost accounting."""
 
-    def __init__(self, clock, config: FleetConfig | None = None, on_event=None) -> None:
-        """Start with ``config.initial`` (default ``min_size``) ready, warm instances."""
+    def __init__(self, clock, config: FleetConfig | None = None, on_event=None, busy_as_it_passes: bool = False,
+                 keep_events: int | None = None) -> None:
+        """Start with ``config.initial`` (default ``min_size``) ready, warm instances.
+
+        ``busy_as_it_passes`` integrates the busy slots of ready instances over
+        time, for a caller that does not know service times in advance;
+        ``keep_events`` bounds ``events`` for a process that runs for months.
+        """
         self.clock = clock
         self.config = config or FleetConfig()
         self.on_event = on_event  # optional callback(kind, **fields) for logs and metrics
@@ -155,7 +170,9 @@ class Fleet:
         self.generation = 0
         self.version = "v1"                # the launch template new instances start from
         self.healthy_launches = True      # False after a bad deploy: new instances fail readiness
-        self.events: list[ScaleEvent] = []
+        self.busy_as_it_passes = busy_as_it_passes
+        self.events: deque[ScaleEvent] = deque(maxlen=keep_events)
+        self.scale_counts = {"up": 0, "down": 0}
         self.window = Window()
         self.instance_seconds = 0.0
         self.failed_launches = 0
@@ -211,8 +228,7 @@ class Fleet:
                 "failed_launches": self.failed_launches, "killed_requests": self.killed_requests,
                 "never_ready_seconds": round(self.never_ready_seconds, 3),
                 "breaker_open": now < self.breaker_open_until,
-                "scale_events": {"up": sum(e.direction == "up" for e in self.events),
-                                 "down": sum(e.direction == "down" for e in self.events)}}
+                "scale_events": dict(self.scale_counts)}
 
     # -- desired ------------------------------------------------------------
     def set_desired(self, n: int, expected_generation: int | None = None, actor: str = "controller",
@@ -228,7 +244,9 @@ class Fleet:
         n = max(self.config.min_size, min(self.config.max_size, int(n)))
         if n != self.desired:
             self._account()
-            self.events.append(ScaleEvent(self.clock.now(), self.desired, n, actor, reason))
+            event = ScaleEvent(self.clock.now(), self.desired, n, actor, reason)
+            self.events.append(event)
+            self.scale_counts[event.direction] += 1
             self._emit("scale", old=self.desired, new=n, actor=actor, reason=reason)
             self.desired = n
             self.generation += 1
@@ -253,19 +271,28 @@ class Fleet:
 
         The launch breaker belongs to a version: a new version (a fix or a
         rollback) closes it, so recovery is not delayed by the old backoff.
-        Running instances are not replaced here (that is a rolling update).
+        Instances still starting from a version that has no ready instance are
+        cancelled and launched again from the new one: after a bad deploy they
+        would count as capacity on the way until their launch timeout. Starts
+        of a version that serves already are left alone, and ready instances
+        are not replaced here (that is a rolling update).
         """
         if version != self.version:
             self.version, self._failures, self._breaker_trips = version, [], 0
             self.breaker_open_until = -math.inf
             self._emit("deploy", version=version, healthy=healthy)
+            self._account()
+            works = {i.version for i in self.ready} | {version}
+            for inst in self.instances.values():
+                if inst.state in (BOOTING, STARTING) and inst.version not in works:
+                    self._terminate(inst, self.clock.now(), TERMINATED)
         self.healthy_launches = healthy
         self.reconcile()
 
     # -- lifecycle ----------------------------------------------------------
     def _new_instance(self, now: float, healthy: bool) -> Instance:
         self._seq += 1
-        inst = Instance(f"i-{self._seq:04d}", now, healthy)
+        inst = Instance(f"i-{self._seq:04d}", now, healthy, self.version)
         self.instances[inst.id] = inst
         self.launches += 1
         return inst
@@ -358,8 +385,10 @@ class Fleet:
         cfg = self.config
         self.failed_launches += 1
         self._emit("launch_failed", instance=inst.id)
-        if not cfg.breaker:
-            return
+        if not cfg.breaker or inst.version != self.version:
+            return  # the breaker is about the version that is launched now
+        if now < self.breaker_open_until:
+            return  # already open: the rest of the same batch must not double the pause
         self._failures = [t for t in self._failures if t > now - cfg.breaker_window_s] + [now]
         if len(self._failures) >= cfg.breaker_failures:
             backoff = min(cfg.breaker_backoff_max_s, cfg.breaker_backoff_s * 2 ** self._breaker_trips)
@@ -383,14 +412,17 @@ class Fleet:
         now = self.clock.now()
         dt = now - self._last_account
         if dt > 0:
-            billed = ready = 0
+            billed = ready = busy = 0
             for i in self.instances.values():
                 if i.state in BILLED:
                     billed += 1
-                    if i.state == READY:
+                    if i.state == READY:  # work on a draining instance needs no capacity from the others
                         ready += 1
+                        busy += i.busy
             self.instance_seconds += billed * dt
             self.window.ready_s += ready * dt
+            if self.busy_as_it_passes:
+                self.window.busy_s += busy * dt
             self._last_account = now
 
     # -- work ---------------------------------------------------------------
@@ -410,7 +442,10 @@ class Fleet:
         return 0.0 if w <= 0 or inst.served >= w else 1.0 - inst.served / w
 
     def start(self, inst: Instance, cpu_s: float, service_s: float) -> None:
-        """A request starts on ``inst``."""
+        """A request starts on ``inst``; its busy time is ``service_s``, or is credited as it passes."""
+        if self.busy_as_it_passes:
+            self._account()  # up to now without this request
+            service_s = 0.0
         inst.busy += 1
         w = self.window
         w.cpu_s += cpu_s
@@ -422,6 +457,8 @@ class Fleet:
         if inst.killed:
             inst.killed -= 1
             return False
+        if self.busy_as_it_passes:
+            self._account()  # up to now with this request
         inst.busy -= 1
         inst.served += 1
         if inst.state == DRAINING and inst.busy == 0:
@@ -429,11 +466,9 @@ class Fleet:
             self._terminate(inst, self.clock.now(), TERMINATED)
         return True
 
-    def record(self, cpu_s: float, busy_s: float) -> None:
-        """Add measured CPU and busy time (the live service knows them only when a request ends)."""
-        w = self.window
-        w.cpu_s += cpu_s
-        w.busy_s += busy_s
+    def record(self, cpu_s: float) -> None:
+        """Add measured CPU time (the live service knows it only when a request ends)."""
+        self.window.cpu_s += cpu_s
 
     def take_window(self) -> Window:
         """Return the accounting since the last call and start a new window."""

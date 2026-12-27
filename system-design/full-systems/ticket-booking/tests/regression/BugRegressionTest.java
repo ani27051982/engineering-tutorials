@@ -121,6 +121,21 @@ class BugRegressionTest {
     }
 
     @Test
+    void bugCancelledSeatsWereNeverSoldAgain() {
+        World w = new World();
+        String h = w.holds.hold(SHOW, List.of("E7", "E8"), "u-ana", 0).token();
+        Booking a = w.bookings.start("u-ana", SHOW, h, "k-ana", SEC).booking();
+        w.bookings.runToEnd(a, () -> 2 * SEC);
+        w.bookings.cancel(a.id(), 3 * SEC);
+        HoldService.HoldResult hb = w.holds.hold(SHOW, List.of("E7", "E8"), "u-ben", 4 * SEC);
+        assertEquals(HoldService.Outcome.HELD, hb.outcome(), "the seats stayed SOLD to a refunded booking");
+        Booking b = w.bookings.start("u-ben", SHOW, hb.token(), "k-ben", 5 * SEC).booking();
+        w.bookings.runToEnd(b, () -> 6 * SEC);
+        assertEquals(BookingStatus.CONFIRMED, b.status(), "a new ticket replaces the revoked one: " + b.reason());
+        assertTrue(w.bookings.audit().ok());
+    }
+
+    @Test
     void bugClickOrderRowLocksDeadlocked() {
         ContentionBench.Workload w = ContentionBench.Workload.standard();
         w.durationMicros = 1_000_000;

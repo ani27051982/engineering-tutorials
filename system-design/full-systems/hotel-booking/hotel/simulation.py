@@ -10,8 +10,8 @@ the nights of Friday 30 April to Sunday 2 May 2027 (a long weekend), 5%
 overbooking on standard rooms. Three large hotels next to a stadium are the
 event's hot hotels; with four shards, all three hash to the same shard.
 
-The workload, 60 seconds: 40 requests/s, ramping from 10 s to 15 s up to
-160 requests/s, held until 45 s, back to 40 by 50 s. A request is a city
+The workload, 60 seconds: 40 arrivals/s, ramping from 10 s to 15 s up to
+160 arrivals/s, held until 45 s, back to 40 by 50 s. An arrival is a city
 search (60%), a hotel page that reads exact availability from the hotel's
 shard (10%), a booking session (24%: a search, a few seconds of thinking,
 then ``POST /reservations``: hold, payment, confirm), a cancellation (4%) or
@@ -97,7 +97,7 @@ class SimConfig:
 
 
 def rate_at(cfg: SimConfig, t: float) -> float:
-    """Arrival rate (requests/s) at time ``t``: base, ramp up, peak, ramp down, base."""
+    """Arrivals per second at time ``t`` (a booking makes two requests): base, ramp up, peak, ramp down, base."""
     r0, r1, r2, r3 = cfg.ramp
     if t < r0 or t >= r3:
         return cfg.base_rate

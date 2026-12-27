@@ -72,6 +72,16 @@ class Cost:
         """Modelled latency on one idle node: the waits plus the node's work."""
         return round(self.serial * RTT_MS + self.node_work_ms(), 3)
 
+    def write_units(self) -> dict[str, float]:
+        """Write units per routing key, as DynamoDB counts them against a partition's limit.
+
+        A transactional write takes two units (prepare and commit). The entry of an
+        index is counted the same way here: a changed index key really is two writes
+        (delete the old entry, put the new one).
+        """
+        factor = TXN_FACTOR if self.txn else 1.0
+        return {k: w * factor for k, (_, w) in self.touched.items() if w}
+
     def view(self) -> dict:
         """The numbers the API, the examples and the tables show."""
         return {"round_trips": self.round_trips, "reads": self.reads, "writes": self.writes,
@@ -99,6 +109,12 @@ class NotFound(StoreError):
     """A user or product does not exist."""
 
     code = "not_found"
+
+
+class IdempotencyKeyReused(StoreError):
+    """The user already sent this idempotency key with another order; nothing was written."""
+
+    code = "idempotency_key_reused"
 
 
 class ConditionFailed(StoreError):

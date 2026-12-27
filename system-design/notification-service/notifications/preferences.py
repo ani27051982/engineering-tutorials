@@ -49,6 +49,14 @@ class UserProfile:
     def __post_init__(self) -> None:
         if not self.user_id or "/" in self.user_id:
             raise ValueError(f"invalid user id {self.user_id!r}")
+        for name in ("email", "phone", "push_token"):
+            if not isinstance(getattr(self, name), str | None):
+                raise ValueError(f"{name} must be a string")
+        for name in ("utc_offset_minutes", "quiet_start_minute", "quiet_end_minute"):
+            value = getattr(self, name)
+            optional = name != "utc_offset_minutes"
+            if isinstance(value, bool) or not (isinstance(value, int) or (optional and value is None)):
+                raise ValueError(f"{name} must be a whole number of minutes")
         if (self.quiet_start_minute is None) != (self.quiet_end_minute is None):
             raise ValueError("quiet hours need both a start and an end")
         for m in (self.quiet_start_minute, self.quiet_end_minute):
@@ -64,6 +72,15 @@ class UserProfile:
     def as_dict(self) -> dict:
         """JSON-friendly form."""
         return asdict(self)
+
+
+def _rule(channel: Channel | str | None, category: str | None) -> tuple[str | None, str | None]:
+    """A checked opt-out rule. ``None`` means "all"; an empty string is a mistake, not a wildcard."""
+    if channel is None and category is None:
+        raise ValueError("name a channel, a category or both")
+    if category is not None and (not isinstance(category, str) or not category):
+        raise ValueError("category must be a non-empty string")
+    return (None if channel is None else Channel(channel).value, category)
 
 
 class PreferenceStore:
@@ -89,16 +106,15 @@ class PreferenceStore:
 
     def opt_out(self, user_id: str, channel: Channel | None = None, category: str | None = None) -> None:
         """Stop ``category`` on ``channel``; either may be None, meaning "all"."""
-        if channel is None and category is None:
-            raise ValueError("name a channel, a category or both")
+        rule = _rule(channel, category)
         with self._lock:
-            self._opt_outs.setdefault(user_id, set()).add((channel and Channel(channel).value, category))
+            self._opt_outs.setdefault(user_id, set()).add(rule)
 
     def opt_in(self, user_id: str, channel: Channel | None = None, category: str | None = None) -> bool:
         """Remove exactly that opt-out; return False if it did not exist."""
+        rule = _rule(channel, category)
         with self._lock:
             rules = self._opt_outs.get(user_id, set())
-            rule = (channel and Channel(channel).value, category)
             if rule not in rules:
                 return False
             rules.remove(rule)

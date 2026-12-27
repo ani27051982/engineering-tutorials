@@ -9,7 +9,7 @@ relationship, however big the graph is. That is what a graph is for:
 
 "Customers who bought X also bought Y" is a four-hop traversal from X:
 X <-CONTAINS- orders <-PLACED- buyers -PLACED-> orders -CONTAINS-> Y. The
-cost is the number of relationships walked, not the size of the tables, and
+cost is the nodes and relationships walked, not the size of the tables, and
 the query reads like the question. Aggregates over everything (top sellers,
 the revenue report) are the opposite: they walk every relationship of their
 kind, and a graph has no shortcut for that.
@@ -31,8 +31,8 @@ from collections.abc import Callable
 
 from sqlnosql.cost import Cost, FailureInjector, NotFound, OutOfStock
 from sqlnosql.domain import Dataset
-from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, line_view, month_of,
-                                  order_view, rating_avg, review_view, top)
+from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, first_order, line_view,
+                                  month_of, order_view, rating_avg, request_hash, review_view, top)
 
 
 class Graph:
@@ -96,7 +96,7 @@ class GraphStore:
     def __init__(self, fail: FailureInjector | None = None) -> None:
         """An empty graph; ``fail`` can crash a transaction half way."""
         self.g = Graph()
-        self.idempotency: dict[str, str] = {}  # unique index on Order.idempotency_key
+        self.idempotency: dict[tuple[str, str], str] = {}  # unique index on the user and Order.idempotency_key
         self.fail = fail or FailureInjector()
         self.lock = threading.RLock()
 
@@ -206,9 +206,9 @@ class GraphStore:
             cost.trip()
             if idempotency_key is not None:
                 cost.read(_n(user_id))
-                if idempotency_key in self.idempotency:
-                    oid = self.idempotency[idempotency_key]
-                    return {"order_id": oid, "total_cents": g.props[oid]["total_cents"], "duplicate": True}, cost
+                oid = self.idempotency.get((user_id, idempotency_key))
+                if oid is not None:
+                    return first_order(oid, g.props[oid]["total_cents"], g.props[oid]["request_hash"], items), cost
             cost.read(_n(user_id))
             if g.label.get(user_id) != "User":
                 raise NotFound(user_id)
@@ -226,7 +226,8 @@ class GraphStore:
                     cost.write(_n(pid))
                     self.fail.tick()
                     total += qty * g.props[pid]["price_cents"]
-                g.add_node(order_id, "Order", created_ms=now_ms, total_cents=total)
+                g.add_node(order_id, "Order", created_ms=now_ms, total_cents=total,
+                           idempotency_key=idempotency_key, request_hash=request_hash(items))
                 g.relate(user_id, "PLACED", order_id)
                 cost.write(_n(order_id), 2)
                 cost.write(_n(user_id))
@@ -236,7 +237,7 @@ class GraphStore:
                     cost.write(_n(order_id))
                     cost.write(_n(pid))
                 if idempotency_key is not None:
-                    self.idempotency[idempotency_key] = order_id
+                    self.idempotency[(user_id, idempotency_key)] = order_id
                 return {"order_id": order_id, "total_cents": total, "duplicate": False}
 
             return self._tx(body), cost
@@ -244,7 +245,7 @@ class GraphStore:
     # -- 5. add review ----------------------------------------------------------
     def add_review(self, review_id: str, user_id: str, product_id: str, rating: int,
                    now_ms: int) -> tuple[dict, Cost]:
-        """CREATE (u)-[:REVIEWED]->(p); the rating is computed on read."""
+        """CREATE (u)-[:REVIEWED]->(p), then walk every REVIEWED relationship of the product for the average."""
         cost = Cost(self.name, "add_review")
         g = self.g
         with self.lock:
@@ -258,6 +259,7 @@ class GraphStore:
             cost.write(_n(user_id))
             cost.write(_n(product_id))
             revs = g.incoming(product_id, "REVIEWED")
+            cost.read(_n(product_id), len(revs))
         return {"review_id": review_id, "product_id": product_id,
                 "rating_avg": rating_avg(sum(r["rating"] for _, r in revs), len(revs)),
                 "review_count": len(revs)}, cost

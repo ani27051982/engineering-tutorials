@@ -101,7 +101,7 @@ def test_deliveries_of_a_dead_leader_are_redelivered_by_the_next():
     assert q.take() == "m0"
 
 
-def test_entries_from_an_old_term_are_not_committed_by_counting_alone():
+def test_uncommitted_entry_of_a_dead_leader_is_overwritten_by_the_next():
     clock = FakeClock(0)
     q = QuorumQueue(clock, lag_ms={"B": 1_000, "C": 1_000})
     q.publish("orphan")  # only on A, never committed
@@ -111,6 +111,22 @@ def test_entries_from_an_old_term_are_not_committed_by_counting_alone():
     q.tick()
     assert "orphan" not in q.ready_ids()  # A's uncommitted entry is overwritten by the new leader
     assert all(e.msg_id != "orphan" for e in q.logs["A"])
+
+
+def test_entries_from_an_old_term_are_not_committed_by_counting_alone():
+    """Raft: an old-term entry on a majority may still be overwritten; an entry of the new term seals it."""
+    clock = FakeClock(0)
+    q = QuorumQueue(clock, nodes=("A", "B", "C", "D", "E"), lag_ms={"C": 300, "D": 300, "E": 300})
+    q.publish("old")  # term 1, on A and B only: 2 of 5
+    q.crash("A")
+    clock.advance(500)
+    q.tick()  # B leads term 2; its first entry reaches the others 300 ms from now, "old" is there already
+    assert q.leader == "B" and sum(any(e.msg_id == "old" for e in q.logs[n]) for n in "BCDE") == 4
+    q.tick()
+    assert q.confirmed() == [] and q.ready_ids() == []  # 4 of 5 hold it, and that is not enough
+    clock.advance(300)
+    q.tick()
+    assert q.confirmed() == ["old"]
 
 
 def test_vote_rule_must_be_known():

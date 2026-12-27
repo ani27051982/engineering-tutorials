@@ -7,7 +7,7 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from amqp_broker import Broker, FakeClock, Properties
+from amqp_broker import Broker, ChannelClosed, FakeClock, PreconditionFailed, Properties
 from amqp_broker.exchanges import HashRing, stable_hash
 from amqp_broker.model import PERSISTENT
 from amqp_broker.replication import MirroredQueue, QuorumQueue
@@ -40,6 +40,45 @@ def test_bug_confirm_sent_before_fsync_let_a_crash_lose_a_confirmed_message():
     assert ch2.confirms == [(1, "ack")]
     b.crash()
     assert b.restart() == 1  # confirmed means on disk
+
+
+def test_bug_dead_lettering_before_the_fsync_confirmed_a_message_that_was_not_on_disk():
+    for leave in ("reject", "expire", "drop-head"):
+        b, clock = _broker(fsync_ms=50)
+        b.declare_queue("dead", durable=True)
+        args = {"x-dead-letter-exchange": "", "x-dead-letter-routing-key": "dead"}
+        if leave == "drop-head":
+            args["x-max-length"] = 1
+        b.declare_queue("q", durable=True, arguments=args)
+        ch = b.channel()
+        ch.confirm_select()
+        assert ch.basic_publish("", "q", "m1", Properties(PERSISTENT, expiration_ms=5)).confirm == "pending"
+        if leave == "reject":
+            ch.basic_reject(ch.basic_get("q").delivery_tag, requeue=False)
+        elif leave == "expire":
+            clock.advance(5)
+            b.tick()
+        else:
+            ch.basic_publish("", "q", "m2")
+        assert b.queue_stats("dead")["ready"] == 1, leave
+        assert (1, "ack") not in ch.confirms, leave  # the dead letter is only in the write buffer
+        clock.advance(50)
+        b.tick()
+        assert (1, "ack") in ch.confirms, leave
+        b.crash()
+        b.restart()
+        assert b.queue_stats("dead")["ready"] == 1, leave
+
+
+def test_bug_deleting_a_queue_left_its_publishers_waiting_for_a_confirm_and_the_alarm_on():
+    b, _ = _broker(fsync_ms=50, memory_high_watermark_bytes=10)
+    b.declare_queue("q", durable=True)
+    ch = b.channel()
+    ch.confirm_select()
+    assert ch.basic_publish("", "q", "x" * 20, PERSIST).confirm == "pending"
+    assert b.alarm
+    b.delete_queue("q")
+    assert ch.confirms == [(1, "ack")] and not b.alarm
 
 
 def test_bug_transient_message_was_treated_as_safe_because_it_was_confirmed():
@@ -137,6 +176,41 @@ def test_bug_retry_loop_with_a_rejection_was_mistaken_for_a_cycle():
     d = ch.basic_get("work")
     deaths = {(x["queue"], x["reason"]): x["count"] for x in d.properties.headers["x-death"]}
     assert deaths == {("work", "rejected"): 3, ("retry", "expired"): 3}
+
+
+def test_bug_ttl_only_cycle_after_an_earlier_rejection_looped_forever():
+    """The rejection must lie inside the round: one that happened before the cycle began says nothing about it."""
+    b, clock = _broker()
+    b.declare_queue("work", arguments={"x-dead-letter-exchange": "", "x-dead-letter-routing-key": "a"})
+    b.declare_queue("a", arguments={"x-message-ttl": 10, "x-dead-letter-exchange": "",
+                                    "x-dead-letter-routing-key": "b"})
+    b.declare_queue("b", arguments={"x-message-ttl": 10, "x-dead-letter-exchange": "",
+                                    "x-dead-letter-routing-key": "a"})
+    ch = b.channel()
+    ch.basic_publish("", "work", "job")
+    ch.basic_reject(ch.basic_get("work").delivery_tag, requeue=False)
+    for _ in range(10):
+        clock.advance(10)
+        b.tick()
+    assert b.queue_stats("a")["ready"] + b.queue_stats("b")["ready"] == 0
+    assert b.registry.get("amqp_messages_dropped_total").value(queue="a", reason="dead_letter_cycle") == 1
+
+
+def test_bug_a_bad_x_death_header_lost_the_message_and_every_other_one_that_expired_with_it():
+    b, clock = _broker()
+    b.declare_queue("dead")
+    b.declare_queue("q", arguments={"x-message-ttl": 10, "x-dead-letter-exchange": "",
+                                    "x-dead-letter-routing-key": "dead"})
+    ch = b.channel()
+    with pytest.raises(PreconditionFailed):  # refused at the door: the broker reads this header later
+        ch.basic_publish("", "q", "bad", Properties(headers={"x-death": "abc"}))
+    for i in range(3):
+        ch.basic_publish("", "q", f"good{i}")
+    clock.advance(10)
+    b.tick()
+    assert b.queue_stats("dead")["ready"] == 3
+    copied = ch.basic_get("dead").properties  # what the broker wrote may be sent again, as when parking
+    assert ch.basic_publish("", "dead", "parked", copied).routed == ["dead"]
 
 
 def test_bug_x_death_count_was_not_incremented_and_entries_piled_up():
@@ -281,6 +355,109 @@ def test_bug_recovered_message_was_not_marked_redelivered():
     assert (second.body, second.redelivered) == (b"unseen", False)
 
 
+def test_bug_ack_of_a_deleted_queue_changed_the_new_queue_of_the_same_name():
+    b, _ = _broker()
+    b.declare_queue("q")
+    ch = b.channel()
+    for body in ("old1", "old2"):
+        ch.basic_publish("", "q", body)
+    first, second = ch.basic_get("q"), ch.basic_get("q")
+    b.delete_queue("q")
+    b.declare_queue("q")
+    ch.basic_ack(first.delivery_tag)
+    ch.basic_nack(second.delivery_tag, requeue=True)
+    stats = b.queue_stats("q")
+    assert (stats["ready"], stats["unacked"], b.memory_used()) == (0, 0, 0)
+
+
+def test_bug_ack_on_a_channel_that_died_in_the_crash_deleted_the_recovered_message():
+    b, _ = _broker()
+    b.declare_queue("q", durable=True)
+    ch = b.channel()
+    ch.basic_publish("", "q", "m", PERSIST)
+    tag = ch.basic_get("q").delivery_tag
+    b.crash()
+    assert b.restart() == 1
+    for call in (lambda: ch.basic_ack(tag), lambda: ch.basic_nack(tag), lambda: ch.basic_get("q"),
+                 lambda: ch.basic_consume("q"), lambda: ch.basic_publish("", "q", "x")):
+        with pytest.raises(ChannelClosed):
+            call()
+    assert b.queue_stats("q")["ready"] == 1 and b.queue_stats("q")["unacked"] == 0
+    b.crash()
+    assert b.restart() == 1
+
+
+def test_bug_requeued_messages_passed_x_max_length():
+    b, _ = _broker()
+    b.declare_queue("q", arguments={"x-max-length": 3})
+    ch = b.channel()
+    for i in range(3):
+        ch.basic_publish("", "q", f"a{i}")
+        ch.basic_get("q")
+    for i in range(3):
+        ch.basic_publish("", "q", f"b{i}")
+    ch.basic_nack(0, multiple=True)
+    assert [e.message.body for e in b.queues["q"].ready()] == [b"b0", b"b1", b"b2"]  # the oldest went
+
+
+def test_bug_two_full_queues_that_dead_letter_to_each_other_passed_x_max_length():
+    """Dropping a1 pushed b1 out of the other queue and back into the place just made for a2."""
+    b, _ = _broker()
+    for name, other in (("a", "b"), ("b", "a")):
+        b.declare_queue(name, arguments={"x-max-length": 1, "x-dead-letter-exchange": "",
+                                         "x-dead-letter-routing-key": other})
+    ch = b.channel()
+    for queue, body in (("a", "a1"), ("b", "b1"), ("a", "a2")):
+        ch.basic_publish("", queue, body)
+    assert [[e.message.body for e in b.queues[q].ready()] for q in "ab"] == [[b"a2"], [b"a1"]]
+
+
+def test_bug_dead_letter_that_no_queue_took_was_not_counted_as_dropped():
+    b, _ = _broker()
+    b.declare_exchange("dlx", "direct")
+    b.declare_queue("full", arguments={"x-max-length": 0, "x-overflow": "reject-publish"})
+    b.declare_queue("q", arguments={"x-dead-letter-exchange": "dlx", "x-dead-letter-routing-key": "dead"})
+    ch = b.channel()
+    for _ in range(2):
+        ch.basic_publish("", "q", "m")
+        ch.basic_reject(ch.basic_get("q").delivery_tag, requeue=False)
+        b.bind("dlx", "full", "dead")  # the first dead letter finds no queue, the second a full one
+    dropped = b.registry.get("amqp_messages_dropped_total")
+    assert dropped.value(queue="q", reason="dead_letter_unroutable") == 1
+    assert dropped.value(queue="q", reason="dead_letter_refused") == 1
+
+
+def test_bug_removing_one_of_two_bindings_with_the_same_key_stopped_the_routing():
+    for kind in ("direct", "topic"):
+        b, _ = _broker()
+        b.declare_exchange("e", kind)
+        b.declare_queue("q")
+        b.bind("e", "q", "k")
+        b.bind("e", "q", "k", {"note": "second"})
+        assert b.unbind("e", "q", "k", {"note": "second"})
+        assert b.channel().basic_publish("e", "k", "m").routed == ["q"]
+        assert b.unbind("e", "q", "k")
+        assert b.channel().basic_publish("e", "k", "m").routed == []
+
+
+def test_bug_a_second_scrape_emptied_the_queue_gauges_under_the_first():
+    b, _ = _broker()
+    for name in ("a", "b"):
+        b.declare_queue(name)
+    b.registry.expose()
+    seen = []
+
+    class Spy(dict):
+        def values(self):
+            for q in super().values():  # a scrape that prints while another one refreshes
+                seen.append(len(b.g_ready.expose()))
+                yield q
+
+    b.queues = Spy(b.queues)
+    b.registry.expose()
+    assert set(seen) == {4}  # HELP, TYPE and one line per queue, at every moment
+
+
 def test_bug_electing_a_lagging_follower_lost_committed_messages():
     def run(rule: str) -> int:
         clock = FakeClock(0)
@@ -339,6 +516,37 @@ def test_bug_mirrored_queue_promoted_an_unsynchronised_mirror_and_lost_confirmed
 
     assert run("always") == (5, True)  # stayed available, and every confirmed message is gone
     assert run("when-synced") == (0, False)  # unavailable until A returns, then nothing is lost
+
+
+def test_bug_a_mirror_that_missed_messages_was_still_taken_for_synchronised():
+    """B dies first and comes back first: even ``when-synced`` lost what was confirmed after B had died."""
+    clock = FakeClock(0)
+    q = MirroredQueue(clock, promote="when-synced")
+    q.publish("m0")
+    q.crash("B")
+    q.publish("m1")
+    q.crash("C")
+    q.crash("A")
+    clock.advance(1_000)
+    q.tick()
+    q.restart("B")
+    q.tick()
+    assert not q.available()  # B does not know m1
+    q.restart("A")
+    assert q.leader == "A" and q.ready_ids() == ["m0", "m1"] == q.confirmed()
+    # The same after a promotion: B leads on, and the old leader A is the one that missed something.
+    q = MirroredQueue(clock, promote="when-synced")
+    q.crash("A")
+    clock.advance(1_000)
+    q.tick()
+    assert q.leader == "B"
+    q.publish("m2")
+    q.crash("C")
+    q.crash("B")
+    q.restart("A")
+    assert not q.available()
+    q.restart("B")
+    assert q.ready_ids() == ["m2"]
 
 
 def test_bug_modulo_partitioning_moved_most_keys_when_a_queue_was_added():

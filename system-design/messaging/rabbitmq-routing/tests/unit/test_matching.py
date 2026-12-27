@@ -4,6 +4,7 @@ Author: Animesh Kumar Dubey
 """
 
 import random
+import sys
 
 import pytest
 
@@ -88,7 +89,34 @@ def test_hash_hash_does_not_blow_up_the_walk():
     trie = TopicTrie()
     trie.add("#.#.#.#.#.#.x", "q")
     assert trie.match(".".join(["a"] * 30) + ".x") == ["q"]
-    assert trie.visits < 2_000  # memoised (node, position) pairs, not 6^30 paths
+    assert trie.visits < 2_000  # memoised (node, position) pairs, not the C(35, 5) = 324,632 ways to split
+
+
+def test_work_per_visit_stays_bounded_on_a_long_key():
+    """Each '#' used to try every later word at every visit: 40 '#' and 2,000 words took over 10 s."""
+    trie = TopicTrie()
+    trie.add(".".join(["#"] * 20) + ".x", "q")
+    calls = 0
+
+    def count(frame, event, arg):
+        nonlocal calls
+        calls += event in ("call", "c_call")
+
+    before = sys.getprofile()
+    sys.setprofile(count)
+    try:
+        matched = trie.match(".".join(["a"] * 400))
+    finally:
+        sys.setprofile(before)
+    assert matched == [] and trie.visits <= trie.node_count() * 401
+    assert calls < 20 * trie.visits
+
+
+def test_a_key_may_have_more_words_than_python_nests_calls():
+    trie = TopicTrie()
+    key = ".".join(["a"] * 5_000)
+    trie.add(key, "q")
+    assert trie.match(key) == ["q"]
 
 
 def test_trie_work_grows_slowly_while_regex_work_grows_with_bindings():

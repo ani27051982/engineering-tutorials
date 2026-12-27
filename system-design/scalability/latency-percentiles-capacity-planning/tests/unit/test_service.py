@@ -136,6 +136,14 @@ def test_move_series_keeps_its_data_and_dedupe(svc):
     assert not svc.move_series("unknown", 1)
 
 
+def test_move_to_a_shard_that_does_not_exist_loses_nothing(svc):
+    svc.ingest("s", "h", [1.0])
+    for to in (-1, 8):
+        with pytest.raises(ValueError):
+            svc.move_series("s", to)
+    assert svc.query("s")["count"] == 1
+
+
 def test_rebalance_moves_series_off_a_hot_shard():
     svc = LatencyService(FakeClock(0), Config(shards=4, shard_capacity_samples_per_s=100.0))
     names = [f"s{i}" for i in range(40)]
@@ -168,6 +176,100 @@ def test_concurrent_ingest_of_the_same_series_counts_every_sample():
     for t in threads:
         t.join()
     assert svc.query("s")["count"] == 8 * 50 * 20
+
+
+def test_moves_during_ingest_and_queries_lose_no_sample():
+    svc = LatencyService(FakeClock(0), Config())
+    names = [f"s{i}" for i in range(4)]
+    for n in names:
+        svc.ingest(n, "h", [1.0])
+    unknown = []
+
+    def ingest(k):
+        for i in range(400):
+            svc.ingest(names[(i + k) % 4], "h", [5.0] * 3, batch_id=f"w{k}-{i}")
+
+    def query():
+        for i in range(1_000):
+            if svc.query(names[i % 4], (0.99,)) is None:
+                unknown.append(i)
+
+    def move(k):
+        for i in range(400):
+            svc.move_series(names[i % 4], (i * 3 + k) % 8)
+
+    threads = [threading.Thread(target=f, args=a, daemon=True)
+               for f, a in ((ingest, (0,)), (ingest, (1,)), (ingest, (2,)), (query, ()), (move, (0,)), (move, (5,)))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(60)
+    assert not any(t.is_alive() for t in threads), "deadlock between a move and an ingest"
+    assert unknown == []
+    assert sum(svc.query(n)["count"] for n in names) == 4 + 3 * 400 * 3
+
+
+def test_hosts_that_are_gone_give_up_their_place_and_keep_their_counts():
+    svc = LatencyService(FakeClock(0), Config(max_hosts_per_series=3))
+    for pod in ("pod-1", "pod-2", "pod-3"):
+        assert svc.ingest("s", pod, [10.0, 20.0]).status == "ok"
+    svc.clock.advance(600_000)  # their samples can still be in a window
+    assert svc.ingest("s", "pod-4", [30.0]).status == "host_limit"
+    assert svc.query("s")["stale_hosts"] == ["pod-1", "pod-2", "pod-3"]
+    svc.clock.advance(5_001)
+    assert svc.ingest("s", "pod-4", [30.0]).status == "ok"
+    q = svc.query("s", (1.0,), per_host=True)
+    assert (q["count"], q["hosts"], q["stale_hosts"], q["retired_hosts"]) == (7, ["pod-4"], [], 3)
+    assert svc.slo("s", 25.0, 0.9)["total"] == 7 and svc.series_view()[0]["count"] == 7
+    assert svc.query("s", window_ms=600_000)["count"] == 1
+    assert svc.query("s", hosts=["pod-4"])["count"] == 1
+    assert parse_prometheus_text(svc.registry.expose())['ingested_latency_seconds_count{series="s"}'] == 7
+    assert svc.ingest("s", "pod-1", [10.0]).status == "ok" and svc.query("s")["count"] == 8
+
+
+def test_batch_ids_are_dropped_when_they_expire(svc):
+    home = svc.shards[svc.shard_map.owner("s")]
+    for i in range(100):
+        svc.ingest("s", "h", [1.0], batch_id=f"old-{i}")
+    svc.clock.advance(svc.config.dedupe_ttl_ms)
+    svc.ingest("s", "h", [1.0], batch_id="new")
+    assert [k[2] for k in home.batches] == ["new"]
+
+
+def test_expected_interval_cannot_ask_for_millions_of_samples(svc):
+    svc.ingest("s", "h", [1.0])
+    r = svc.ingest("s", "h", [3_600_000.0], expected_interval_ms=0.001)
+    assert r.status == "too_large" and "expected_interval_ms" in r.message
+    assert svc.ingest("s", "h", [3_600_000.0] * 100, expected_interval_ms=1.0).status == "too_large"
+    assert svc.query("s")["count"] == 1
+    assert svc.ingest("s", "h", [100_001.0], expected_interval_ms=1.0).corrected_added == 100_000  # the limit itself
+
+
+def test_names_must_match_to_the_last_character(svc):
+    assert svc.ingest("a\n", "h", [1.0]).status == "invalid"
+    assert svc.ingest("a", "h\n", [1.0]).status == "invalid"
+    assert svc.ingest("a", "h", [1.0], batch_id="b\n").status == "invalid"
+    assert len(svc.ingest("x" * 100_000, "h", [1.0]).series) == 64  # not echoed (and logged) in full
+
+
+def test_a_steady_rate_reads_the_same_at_every_moment_of_a_slot():
+    svc = LatencyService(FakeClock(0), Config())
+    readings = []
+    for _ in range(180):  # 100 samples a second for 3 minutes
+        svc.clock.advance(1_000)
+        svc.ingest("s", "h", [1.0] * 100)
+        readings.append(sum(r["samples_per_s"] for r in svc.shard_view()))
+    assert min(readings[60:]) >= 99 and max(readings[60:]) <= 102
+
+
+def test_a_window_is_whole_slots_with_the_current_one_included(svc):
+    now = svc.clock.now_ms()  # exactly at the start of a slot
+    for second in range(120):
+        svc.ingest("s", "h", [1.0] * 100, timestamp_ms=now - 120_000 + second * 1_000)
+    assert svc.query("s", window_ms=60_000)["count"] == 5_000  # 50 s: the sixth slot has just begun
+    assert svc.query("s", window_ms=600_000)["count"] == 12_000
+    with pytest.raises(ValueError):
+        svc.query("s", window_ms=600_001)
 
 
 def test_queueing_and_plan_helpers():

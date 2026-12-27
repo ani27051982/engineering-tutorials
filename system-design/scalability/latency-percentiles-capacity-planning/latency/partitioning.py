@@ -10,7 +10,8 @@ Two uses in this lesson:
   busier than the rest; queueing turns that extra utilisation into a much
   longer tail, and the hottest shard ends up owning most of the global p99.
   :func:`plan_rebalance` moves the heaviest movable tenants from the hottest
-  shard to the coolest until every shard is under a target utilisation, and
+  shard to the coolest until every shard is under a target utilisation or
+  nothing more fits, and
   reports tenants that are too big for any shard (those need splitting, see
   the hot-keys lesson, not moving).
 
@@ -75,15 +76,17 @@ def shard_loads(loads: dict[str, float], owner: Callable[[str], int], shards: in
 
 def plan_rebalance(loads: dict[str, float], owner: Callable[[str], int], shards: int, capacity: float,
                    target: float = 0.7, max_moves: int = 100) -> dict:
-    """Greedy moves from the hottest shard to the coolest until every shard is at or below ``target``.
+    """Greedy moves from the hottest shard to the coolest until every shard is at or below ``target``, or nothing fits.
 
     Each step takes the hottest shard and moves its *largest* key that still
-    fits on the coolest shard under the target (so as few keys and as
-    little data as possible move). If nothing fits, it moves the largest key
-    that still lowers the hotter of the two. A key whose own load is above
-    ``target x capacity`` can never fit anywhere: it is reported in
-    ``too_big_to_move`` and needs splitting. Returns the moves and the
-    per-shard utilisation before and after.
+    fits on the coolest shard under the target, which usually needs few
+    moves. If nothing fits, it moves the largest key that still lowers the
+    hotter of the two. Greedy means: not always the fewest moves, and it can
+    end with a shard above the target although some cleverer plan exists. A
+    key whose own load is above ``target x capacity`` can never fit anywhere:
+    it is reported in ``too_big_to_move`` and needs splitting. A shard that
+    nothing can leave is skipped, so the other hot shards are still relieved.
+    Returns the moves and the per-shard utilisation before and after.
     """
     where = {k: owner(k) for k in loads}
     per = shard_loads(loads, lambda k: where[k], shards)
@@ -91,8 +94,9 @@ def plan_rebalance(loads: dict[str, float], owner: Callable[[str], int], shards:
     limit = target * capacity
     too_big = sorted(k for k, v in loads.items() if v > limit)
     moves = []
-    for _ in range(max_moves):
-        hot = max(range(shards), key=lambda s: (per[s], -s))
+    stuck: set[int] = set()  # hot shards with no key that can go (the coolest shard only fills up, so they stay stuck)
+    while len(moves) < max_moves and len(stuck) < shards:
+        hot = max((s for s in range(shards) if s not in stuck), key=lambda s: (per[s], -s))
         cool = min(range(shards), key=lambda s: (per[s], s))
         if per[hot] <= limit or hot == cool:
             break
@@ -101,7 +105,8 @@ def plan_rebalance(loads: dict[str, float], owner: Callable[[str], int], shards:
         if pick is None:
             pick = next((k for k in keys if max(per[hot] - loads[k], per[cool] + loads[k]) < per[hot]), None)
         if pick is None:
-            break
+            stuck.add(hot)
+            continue
         per[hot] -= loads[pick]
         per[cool] += loads[pick]
         where[pick] = cool

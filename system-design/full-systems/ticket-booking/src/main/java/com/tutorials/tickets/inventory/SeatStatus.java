@@ -11,6 +11,6 @@ public enum SeatStatus {
     FREE,
     /** Somebody holds it until the hold expires or is confirmed or released. */
     HELD,
-    /** Sold; final. */
+    /** Sold, until the booking is cancelled. */
     SOLD
 }

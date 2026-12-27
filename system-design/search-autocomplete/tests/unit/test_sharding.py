@@ -100,6 +100,17 @@ def test_shard_loads_counts_fan_out():
     assert load["per_shard"] == [2, 2, 3] and load["fanned_out"] == 2 and load["requests"] == 4
 
 
+def test_shard_loads_with_typo_search_counts_what_the_router_really_sends():
+    router = PrefixRangeRouter(["", "m", "me"], k=5)
+    router.load(WORDS)
+    stream = ["a", "mu", "mus", "musi", ""]
+    load = shard_loads(router, stream, fuzzy=True)
+    for p in stream:
+        router.suggest(p)
+    assert load["per_shard"] == [s.requests for s in router.shards] == [4, 3, 4]
+    assert load["fanned_out"] == 3  # "a" and "mu" are too short to correct: one shard each
+
+
 def test_router_validation():
     with pytest.raises(ValueError):
         PrefixRangeRouter([])

@@ -12,12 +12,14 @@ Routes (JSON in and out, except ``/metrics``):
   ``{guest_id, hotel_id, room_type, check_in, check_out, rooms?, payment:
   {mode: pay_now|pay_at_hotel, card}, channel?}``: hold, pay and confirm.
   201 confirmed; 409 ``sold_out`` (with the night), ``in_progress`` (the
-  same key is still running; retry after ``Retry-After``) or
-  ``hold_expired``; 402 declined; 422 the key was used with another body;
+  same key is still running; retry after ``Retry-After``), ``hold_expired``
+  or ``reservation_cancelled``; 404 the hotel, room type or night is not on
+  sale; 402 declined; 422 the key was used with another body;
   503 payment unavailable (safe to retry with the same key). A retry with
   the same key and body gets the first answer again
   (``Idempotent-Replayed: true``).
-* ``POST /holds``  the same body, only the hold (201, or 200 on replay);
+* ``POST /holds``  the same body, only the hold (201, or 200 on replay; the
+  ``Idempotency-Key`` is optional here, 422 if it was used with another body);
   ``POST /reservations/{id}/confirm`` body ``{payment}`` pays and confirms it.
 * ``GET  /reservations/{id}``; ``POST /reservations/{id}/cancel``;
   ``POST /reservations/{id}/modify`` body ``{check_in, check_out}``.
@@ -29,7 +31,14 @@ Routes (JSON in and out, except ``/metrics``):
 
 Every response carries ``X-Request-ID`` (the caller's if it is short and
 plain, otherwise a new ``req-000001``) and every request writes one JSON
-log line with it.
+log line with it, also the ones refused before they reach a route: a body
+above 64 KiB (413), a bad ``Content-Length`` or a malformed header line that
+can hide one (400), a chunked body (411), a body that does not arrive in time
+(408), an unknown method (501). Those close the connection, so unread bytes
+are never taken for the next request.
+A connection that sends nothing for 10 s is closed, so it cannot keep a
+thread. There is no cap on the number of connections: that is the job of the
+proxy in front, like authentication, which this lesson leaves out.
 
 Author: Animesh Kumar Dubey
 """
@@ -40,6 +49,7 @@ import itertools
 import json
 import logging
 import re
+import socket
 import sys
 import threading
 import time
@@ -56,13 +66,24 @@ from hotel.model import InvalidStay
 #: Port used by ``make run`` and ``make run-all`` (assigned to this lesson).
 DEFAULT_PORT = 18144
 
+#: The largest request body read (a booking is a few hundred bytes).
+MAX_BODY_BYTES = 64 * 1024
+
 LOGGER = logging.getLogger("hotel.http")
 
-_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 _RESERVATION = re.compile(r"^/reservations/([A-Za-z0-9._-]{1,80})(?:/(confirm|cancel|modify))?$")
 _HOTEL = re.compile(r"^/hotels/([A-Za-z0-9._-]{1,64})/availability$")
 _GUEST = re.compile(r"^/guests/([A-Za-z0-9._-]{1,64})/reservations$")
 _FIXED = ("/health", "/metrics", "/search", "/reservations", "/holds", "/admin/audit", "/admin/faults")
+
+
+class Refused(Exception):
+    """A request whose body cannot be read: answer ``status`` and close the connection."""
+
+    def __init__(self, status: int, error: str, message: str) -> None:
+        super().__init__(message)
+        self.status, self.error = status, error
 
 
 @dataclass
@@ -133,14 +154,14 @@ class Api:
             if method != "POST":
                 return path, Reply(405, {"error": "method not allowed"})
             key = headers.get("idempotency-key")
-            if key is not None and not _ID.match(key):
+            if key is not None and not _ID.fullmatch(key):
                 raise BadRequest("Idempotency-Key must be 1 to 64 letters, digits, '.', '_' or '-'")
             return path, _from(s.reserve(body, key, request_id))
         if path == "/holds":
             if method != "POST":
                 return path, Reply(405, {"error": "method not allowed"})
             key = headers.get("idempotency-key")
-            if key is not None and not _ID.match(key):
+            if key is not None and not _ID.fullmatch(key):
                 raise BadRequest("Idempotency-Key must be 1 to 64 letters, digits, '.', '_' or '-'")
             return path, _from(s.create_hold(body, key))
         m = _RESERVATION.match(path)
@@ -173,7 +194,9 @@ class Api:
             except InvalidStay as err:
                 raise BadRequest(str(err)) from None
             if not rows:
-                return route, Reply(404, {"error": "not_found", "message": f"no hotel {hotel_id}"})
+                known = store.city_of(hotel_id)
+                return route, Reply(404, {"error": "not_found", "message": f"no inventory of {hotel_id} for these "
+                                          "dates" if known else f"no hotel {hotel_id}"})
             return route, Reply(200, {"hotel_id": hotel_id, "shard": self.live.inventory.shard_index(hotel_id),
                                       "nights": rows})
         m = _GUEST.match(path)
@@ -207,7 +230,7 @@ class Api:
         return "unknown", Reply(404, {"error": "unknown route"})
 
 
-def _make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
+def _make_handler(api: Api, request_timeout_s: float) -> type[BaseHTTPRequestHandler]:
     ids = itertools.count(1)
     id_lock = threading.Lock()
 
@@ -216,23 +239,61 @@ def _make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
         # Headers and body go out in two writes; with Nagle's algorithm on, the body waits for
         # the client's delayed ACK (about 40 ms on Linux) on every keep-alive request.
         disable_nagle_algorithm = True
+        timeout = request_timeout_s  # on every read and write of the socket
+
+        def _request_id(self, given: str = "") -> str:
+            """The caller's id if it is short and plain, else a new one."""
+            if _ID.fullmatch(given):
+                return given
+            with id_lock:
+                return f"req-{next(ids):06d}"
+
+        def _read_body(self) -> bytes:
+            """The request body, or :class:`Refused` (then its bytes are still unread)."""
+            # http.server gives a request line without a version (HTTP/0.9) a plain empty dict as its headers
+            if self.request_version != "HTTP/0.9" and (self.headers.defects or self.headers.get_payload()):
+                # A line without a colon, "Content-Length : 5" or a bare carriage return can end the headers early
+                # for the parser: the length after it is lost, and the body would be taken for the next request.
+                raise Refused(400, "bad_request", "a header line is malformed")
+            if self.headers.get("Transfer-Encoding"):
+                raise Refused(411, "length_required", "send a Content-Length; chunked bodies are not supported")
+            lengths = set(self.headers.get_all("Content-Length", [])) if self.headers else set()
+            if not lengths:  # no body; if one was sent all the same, it must not be read as the next request
+                self.close_connection = self.close_connection or self.command in ("POST", "PUT")
+                return b""
+            value = lengths.pop()
+            if lengths or not (value.isascii() and value.isdigit()):
+                raise Refused(400, "bad_request", "Content-Length must be one whole number")
+            left = int(value) if len(value) < 10 else MAX_BODY_BYTES + 1
+            if left > MAX_BODY_BYTES:
+                raise Refused(413, "body_too_large", f"at most {MAX_BODY_BYTES} bytes")
+            deadline = time.monotonic() + self.timeout
+            parts = []
+            while left:
+                try:
+                    part = self.rfile.read1(left)
+                except TimeoutError:
+                    part = b""
+                if not part or time.monotonic() > deadline:
+                    raise Refused(408, "request_timeout", "the request body did not arrive in time")
+                parts.append(part)
+                left -= len(part)
+            return b"".join(parts)
 
         def _handle(self, method: str) -> None:
             started = time.perf_counter()
-            given = self.headers.get("X-Request-ID", "")
-            if _ID.match(given):
-                request_id = given
-            else:
-                with id_lock:
-                    request_id = f"req-{next(ids):06d}"
-            split = urlsplit(self.path)
-            path = "/" + split.path.strip("/")
+            request_id = self._request_id(self.headers.get("X-Request-ID", ""))
+            unread = False
             route = "unknown"
             content_type = "application/json"
             raw = None
             try:
-                length = int(self.headers.get("Content-Length", "0") or 0)
-                data = self.rfile.read(length) if length else b""
+                data = self._read_body()
+                try:
+                    split = urlsplit(self.path)
+                except ValueError:
+                    raise BadRequest("the request target is not a valid URL") from None
+                path = "/" + split.path.strip("/")
                 if path == "/metrics" and method == "GET":
                     route, content_type = "/metrics", "text/plain; version=0.0.4; charset=utf-8"
                     raw = api.live.registry.expose().encode()
@@ -240,7 +301,7 @@ def _make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
                 else:
                     try:
                         body = json.loads(data or b"{}")
-                    except (ValueError, UnicodeDecodeError):
+                    except (ValueError, RecursionError):  # also bytes that are not UTF-8, or 60,000 nested lists
                         raise BadRequest("body is not valid JSON") from None
                     if not isinstance(body, dict):
                         raise BadRequest("body must be a JSON object")
@@ -248,9 +309,19 @@ def _make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
                     route, reply = api.handle(method, path, parse_qs(split.query), body, hdrs, request_id)
             except BadRequest as err:
                 reply = Reply(400, {"error": "bad_request", "message": str(err)})
+            except Refused as err:
+                unread = self.close_connection = True
+                reply = Reply(err.status, {"error": err.error, "message": str(err)})
             except Exception as err:  # noqa: BLE001 - answer and log instead of dropping the connection
                 log_event(LOGGER, "handler_error", request_id, error=repr(err))
                 reply = Reply(500, {"error": "internal", "message": "unexpected error; see the server log"})
+            self._send(method, route, reply, request_id, started, raw, content_type)
+            if unread:
+                self._linger()
+
+        def _send(self, method: str, route: str, reply: Reply, request_id: str, started: float,
+                  raw: bytes | None = None, content_type: str = "application/json") -> None:
+            """Count, log and write one answer."""
             body_bytes = raw if raw is not None else _dump(reply.payload)
             duration = time.perf_counter() - started
             # Count before sending: once a client holds its response, the request is already in /metrics.
@@ -264,8 +335,36 @@ def _make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
             self.send_header("X-Request-ID", request_id)
             for name, value in reply.headers:
                 self.send_header(name, value)
+            if self.close_connection:
+                self.send_header("Connection", "close")
             self.end_headers()
-            self.wfile.write(body_bytes)
+            if method != "HEAD":
+                self.wfile.write(body_bytes)
+
+        def _linger(self) -> None:
+            """Read away what the client still sends, for a moment: closing on unread bytes resets the
+            connection, and the reset can overtake the answer."""
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(min(self.timeout, 1.0))
+                deadline = time.monotonic() + 1.0
+                while time.monotonic() < deadline and self.connection.recv(65_536):
+                    pass
+            except OSError:
+                pass
+
+        def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+            """What http.server itself refuses (a broken request line, HEAD, PATCH ...): JSON, counted and logged."""
+            self.close_connection = True
+            if self.request_version == "HTTP/0.9":  # the version was not read yet: still send a status line
+                self.request_version = "HTTP/1.1"
+            method = self.command if self.command in ("HEAD", "OPTIONS", "PATCH") else "other"
+            phrase = self.responses.get(code, ("refused",))[0]
+            reply = Reply(code, {"error": phrase.lower().replace(" ", "_"), "message": message or phrase})
+            # only an unknown method (501) comes after this request's headers were read
+            given = self.headers.get("X-Request-ID", "") if code == 501 else ""
+            self._send(method, "unknown", reply, self._request_id(given), time.perf_counter())
+            self._linger()
 
         def do_GET(self) -> None:  # noqa: N802 - name fixed by http.server
             self._handle("GET")
@@ -294,10 +393,11 @@ class _Server(ThreadingHTTPServer):
         log_event(LOGGER, "handler_crashed", None, error=repr(sys.exc_info()[1]))
 
 
-def make_server(live: LiveService, host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
+def make_server(live: LiveService, host: str = "127.0.0.1", port: int = 0,
+                request_timeout_s: float = 10.0) -> ThreadingHTTPServer:
     """Create (not start) a server around ``live``; ``port=0`` picks a free port."""
     api = Api(live)
-    server = _Server((host, port), _make_handler(api))
+    server = _Server((host, port), _make_handler(api, request_timeout_s))
     server.api = api
     return server
 

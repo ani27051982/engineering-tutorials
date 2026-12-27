@@ -38,7 +38,8 @@ class MemoryBackend:
         self.commands: dict[tuple[str, str], CommandRecord] = {}
         self.payouts: dict[tuple[str, str], Payout] = {}
         self.events: dict[str, tuple[Event, bool]] = {}
-        self._prepared: list[Op] | None = None
+        self._prepared: tuple[list[Op], str | None] | None = None
+        self._redo: str | None = None
 
     # -- reads (the caller holds the lock) ------------------------------------------
     def get_account(self, account_id: str) -> Account | None:
@@ -68,8 +69,11 @@ class MemoryBackend:
         return sorted(self.accounts)
 
     # -- two-phase commit (the caller holds the lock) ------------------------------
-    def prepare(self, ops: list[Op]) -> None:
-        """Check every op against the committed state (and earlier ops of the batch); change nothing."""
+    def prepare(self, ops: list[Op], redo: str | None = None) -> None:
+        """Check every op against the committed state (and earlier ops of the batch); change nothing.
+
+        ``redo`` is the redo record of the other shards' writes, stored by the same commit.
+        """
         new_accounts, new_entries, new_commands, new_payouts, new_events = set(), set(), set(), set(), set()
         for op in ops:
             row = op.row
@@ -107,11 +111,13 @@ class MemoryBackend:
                 if row.id in self.events or row.id in new_events:
                     raise ConcurrencyConflict(f"event {row.id} already exists")
                 new_events.add(row.id)
-        self._prepared = list(ops)
+        self._prepared = list(ops), redo
 
     def commit_prepared(self) -> None:
         """Apply the prepared ops (they were all checked, so nothing here can fail)."""
-        for op in self._prepared or []:
+        ops, redo = self._prepared or ([], None)
+        self._redo = redo or self._redo
+        for op in ops:
             row = copy.deepcopy(op.row)
             if op.kind == ACCOUNT:
                 row.version = new_version(row, op.expected)
@@ -134,7 +140,18 @@ class MemoryBackend:
         """Drop the prepared ops."""
         self._prepared = None
 
+    def redo(self) -> str | None:
+        """The redo record of the last cross-shard commit that started on this shard."""
+        return self._redo
+
     # -- rebalancing (the caller holds the lock) -----------------------------------
+    def load_topology(self) -> dict | None:
+        """Nothing in memory outlives the process, so there is no saved slot table to find."""
+        return None
+
+    def save_topology(self, topology: dict) -> None:
+        """Nothing to keep: the router of the running store has the table."""
+
     def export_accounts(self, ids: list[str]) -> Bundle:
         wanted = set(ids)
         return Bundle(

@@ -77,6 +77,25 @@ def test_query_limit_counts_series_across_shards_before_decoding():
     assert db.queries == 0  # refused before any shard was read
 
 
+def test_series_kept_on_several_shards_count_once_for_the_limit():
+    """Sharding by time puts every series on every shard: 20 series are 20, not 80."""
+    db = ShardedTSDB(4, "time", max_query_series=30)
+    for w in range(4):
+        for u in range(20):
+            db.append(L("m", user=str(u)), w * BLOCK_MS, 1.0)
+    assert len(db.select([Matcher("__name__", "=", "m")], 0, 4 * BLOCK_MS)[0]) == 20
+
+
+def test_the_sample_limit_is_for_the_whole_query_not_for_each_shard():
+    db = ShardedTSDB(4, "series", max_query_samples=100)
+    for u in range(12):
+        for i in range(20):
+            db.append(L("m", user=str(u)), i * 1_000, 1.0)  # 240 samples, about 60 a shard
+    with pytest.raises(QueryLimitError):
+        db.select([Matcher("__name__", "=", "m")], 0, 20_000)
+    assert db.select([Matcher("user", "=~", "[0-4]")], 0, 20_000)[1].samples == 100
+
+
 def test_jump_hash_moves_one_shard_in_n_and_mod_moves_most():
     keys = [f"series-{i}" for i in range(5_000)]
     assert moved_fraction(keys, 4, 5, "jump") == pytest.approx(1 / 5, abs=0.03)

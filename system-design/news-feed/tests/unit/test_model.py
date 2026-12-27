@@ -5,8 +5,8 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from newsfeed import FakeClock, FollowGraph, PostStore, SequentialIds
-from newsfeed.model import MAX_TEXT_LENGTH
+from newsfeed import FakeClock, FollowGraph, PostStore, SequentialIds, SystemClock
+from newsfeed.model import MAX_TEXT_LENGTH, MAX_USER_LENGTH
 
 pytestmark = pytest.mark.unit
 
@@ -69,3 +69,31 @@ def test_cannot_follow_yourself():
 def test_fake_clock_refuses_to_go_backwards():
     with pytest.raises(ValueError):
         FakeClock().advance(-1)
+
+
+@pytest.mark.parametrize("name", ["\ud800", "x" * (MAX_USER_LENGTH + 1), 7, None, "", "a/b"])
+def test_names_that_cannot_be_stored_are_refused_everywhere_and_leave_nothing_behind(name):
+    store, _ = make_store()
+    with pytest.raises(ValueError):
+        store.publish(name, "x")
+    with pytest.raises(ValueError):
+        FollowGraph().follow("bo", name)
+    assert len(store) == 0
+
+
+def test_text_with_half_a_surrogate_pair_is_refused():
+    store, _ = make_store()
+    with pytest.raises(ValueError, match="Unicode"):
+        store.publish("ana", "\ud83d")
+    assert store.publish("ana", "\U0001f600").text == "\U0001f600"
+
+
+def test_system_clock_stands_still_while_the_wall_clock_is_behind(monkeypatch):
+    wall = [5_000]
+    monkeypatch.setattr("newsfeed.clock.time.time_ns", lambda: wall[0] * 1_000_000)
+    clock = SystemClock()
+    assert clock.now_ms() == 5_000
+    wall[0] = 4_000  # NTP steps the clock back by one second
+    assert clock.now_ms() == 5_000
+    wall[0] = 5_001
+    assert clock.now_ms() == 5_001

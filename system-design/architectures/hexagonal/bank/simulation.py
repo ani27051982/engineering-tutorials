@@ -6,6 +6,12 @@ Nothing here reimplements the bank. Every request calls the real
 the real anti-corruption layer to the fake legacy switch. Only **time** is
 modelled, so every number is the same on every machine:
 
+* **Order of events.** Everything happens in the order of the virtual clock.
+  A payout really blocks inside the payment port, so it runs on a thread of
+  its own that stands still until the clock has reached the end of the call;
+  exactly one thread runs at any time. The breaker therefore learns of a
+  timeout when it happens, not when the request arrives. Reads and commits
+  of one request run in one go, so optimistic conflicts are not modelled.
 * **Arrivals.** A Poisson process at ``rate_per_s``: ``1 - payout_share -
   read_share`` transfers, ``payout_share`` payouts, ``read_share`` balance
   reads. ``hot_share`` of transfers debit one of ``hot_accounts`` busy
@@ -24,8 +30,8 @@ modelled, so every number is the same on every machine:
   ``outage_hang_ms``. The ACL's timeout and breaker are the real ones.
 * **Background.** The outbox relay runs every ``notify_every_ms``
   (``notifier_ms`` per notification); the payout resumer every
-  ``resume_every_ms`` for payouts older than ``resume_after_ms``. They have
-  their own threads and do not take request workers.
+  ``resume_every_ms``, one payout after the other, for payouts whose claim
+  has run out. They have their own threads and do not take request workers.
 
 Measured per configuration: throughput, rejections, payouts still pending,
 **double payouts** at the switch, whether money is conserved, request
@@ -40,7 +46,11 @@ from __future__ import annotations
 
 import bisect
 import heapq
+import itertools
 import random
+import threading
+from collections import deque
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
@@ -87,9 +97,8 @@ class SimConfig:
     notify_every_ms: float = 100.0
     notifier_ms: float = 1.0
     resume_every_ms: float = 1_000.0
-    resume_after_ms: float = 2_000.0
     resume_limit: int = 200
-    drain_limit_s: float = 60.0
+    drain_limit_s: float = 300.0
     seed: int = 42
 
 
@@ -203,6 +212,49 @@ class _NotifierCost:
         self._inner.send(notification)
 
 
+class _PaymentsInOrder:
+    """The payment port, called only when everything that happens before that moment has happened."""
+
+    def __init__(self, inner: Any, sim: Simulation) -> None:
+        self._inner, self._sim = inner, sim
+
+    def pay_out(self, request) -> Any:
+        self._sim.sleep_ms(0.0)
+        return self._inner.pay_out(request)
+
+
+class _Task:
+    """Real blocking code on a thread that runs only between :meth:`step` and its next ``pause``."""
+
+    def __init__(self, sim: Simulation, fn: Callable[[], None]) -> None:
+        self._sim, self._fn = sim, fn
+        self._go, self._stopped = threading.Semaphore(0), threading.Semaphore(0)
+        self._error: BaseException | None = None
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def _run(self) -> None:
+        self._go.acquire()
+        try:
+            self._fn()
+        except BaseException as err:  # noqa: BLE001 - raised again in the scheduler's thread
+            self._error = err
+        self._stopped.release()
+
+    def step(self) -> None:
+        """Let the code run until it pauses or ends."""
+        self._sim.task = self
+        self._go.release()
+        self._stopped.acquire()
+        self._sim.task = None
+        if self._error is not None:
+            raise self._error
+
+    def pause(self) -> None:
+        """Called by the code itself: stand still until the next step."""
+        self._stopped.release()
+        self._go.acquire()
+
+
 class Simulation:
     """One run of one configuration."""
 
@@ -211,6 +263,9 @@ class Simulation:
         self.clock = SimClock()
         self.shard_time = ShardTime()
         self.rng = random.Random(cfg.seed)
+        self.task: _Task | None = None
+        self._events: list[tuple[float, int, Callable[[], None]]] = []
+        self._seq = itertools.count()
         config = Config(store=cfg.store, shards=cfg.shards, payments="legacy",
                         payment_timeout_ms=cfg.payment_timeout_ms, breaker=cfg.breaker,
                         breaker_open_ms=cfg.breaker_open_ms, legacy_base_ms=cfg.legacy_base_ms,
@@ -224,9 +279,26 @@ class Simulation:
             return store
 
         self.app = build(config, clock=self.clock, ids=SequentialIds(), now=lambda: self.clock.cursor / 1000,
-                         sleep_ms=self.clock.sleep_ms, wrap_backend=lambda b: _ReadCost(b, self),
+                         sleep_ms=self.sleep_ms, wrap_backend=lambda b: _ReadCost(b, self),
                          window=None, store_factory=factory)
         self.app.service.notifier._target = _NotifierCost(self.app.notifier, self)
+        self.app.service.payments._target = _PaymentsInOrder(self.app.payments, self)
+        switch_call = self.app.switch.call
+
+        def call(line: str, timeout_ms: float) -> str:
+            self._set_outage(self.clock.cursor)
+            return switch_call(line, timeout_ms)
+
+        self.app.switch.call = call
+
+    def at(self, t: float, fn: Callable[[], None]) -> None:
+        """Run ``fn`` when the virtual clock reaches ``t`` (in the order asked for, if several share a time)."""
+        heapq.heappush(self._events, (t, next(self._seq), fn))
+
+    def sleep_ms(self, ms: float) -> None:
+        """Wait inside the payment port: everything else that happens until then happens first."""
+        self.at(self.clock.cursor + ms, self.task.step)
+        self.task.pause()
 
     def run(self) -> dict[str, Any]:
         cfg, rng, svc, clock = self.cfg, self.rng, self.app.service, self.clock
@@ -238,21 +310,15 @@ class Simulation:
         self.shard_time = ShardTime()  # setup is not part of the measured run
         hot = accounts[: cfg.hot_accounts]
 
-        workers = [0.0] * cfg.workers
-        heapq.heapify(workers)
         lat: dict[str, list[float]] = {"all": [], "transfer": [], "payout": [], "read": []}
         queued: list[float] = []
         counts = {"requests": 0, "transfers": 0, "payouts": 0, "reads": 0, "rejected": 0, "cross_shard": 0,
                   "errors": 0, "answered_in_window": 0}
-        next_notify, next_resume = cfg.notify_every_ms, cfg.resume_every_ms
-        rebalanced = None
-        t, n = 0.0, 0
         horizon = cfg.duration_s * 1000
-        while True:
-            t += rng.expovariate(cfg.rate_per_s / 1000)
-            if t >= horizon:
-                break
-            n += 1
+        waiting: deque[tuple] = deque()
+        state: dict[str, Any] = {"free": cfg.workers, "rebalanced": None, "pending_at_end": 0, "drained": None}
+
+        def arrive(n: int, t: float) -> None:
             r = rng.random()
             kind = "payout" if r < cfg.payout_share else "read" if r < cfg.payout_share + cfg.read_share else "transfer"
             if kind == "transfer":
@@ -263,23 +329,28 @@ class Simulation:
                 amount = rng.randint(1, 10_000)
             else:
                 src, dst, amount = rng.choice(accounts), None, rng.randint(1, 10_000)
-            # background threads that were due before this arrival
-            while next_notify <= t:
-                clock.cursor = next_notify
-                svc.dispatch_notifications(limit=1_000)
-                next_notify += cfg.notify_every_ms
-            while next_resume <= t:
-                clock.cursor = next_resume
-                self._set_outage(next_resume)
-                svc.resume_payouts(min_age_ms=cfg.resume_after_ms, limit=cfg.resume_limit)
-                next_resume += cfg.resume_every_ms
-            if cfg.add_shard_at_s is not None and rebalanced is None and t >= cfg.add_shard_at_s * 1000:
-                clock.cursor = t
-                rebalanced = self.app.add_shard()
-            free = heapq.heappop(workers)
-            start = max(t + cfg.net_ms, free)
-            clock.cursor = start
-            self._set_outage(start)
+            counts["requests"] += 1
+            self.at(t + cfg.net_ms, lambda: enter((n, t, kind, src, dst, amount)))
+            following = t + rng.expovariate(cfg.rate_per_s / 1000)
+            if following < horizon:
+                self.at(following, lambda: arrive(n + 1, following))
+
+        def enter(job: tuple) -> None:
+            if state["free"]:
+                start(job)
+            else:
+                waiting.append(job)
+
+        def start(job: tuple) -> None:
+            """Give the job a worker. Only a payout can block, so only a payout needs a thread."""
+            state["free"] -= 1
+            queued.append(clock.cursor - job[1] - cfg.net_ms)
+            if job[2] == "payout":
+                _Task(self, lambda: serve(*job)).step()
+            else:
+                serve(*job)
+
+        def serve(n: int, t: float, kind: str, src: str, dst: str | None, amount: int) -> None:
             try:
                 if kind == "transfer":
                     counts["transfers"] += 1
@@ -296,28 +367,58 @@ class Simulation:
             except Exception:  # noqa: BLE001 - counted, the run goes on
                 counts["errors"] += 1
             end = clock.cursor
-            heapq.heappush(workers, end)
-            counts["requests"] += 1
             counts["answered_in_window"] += end + cfg.net_ms <= horizon
             latency = end + cfg.net_ms - t
             lat["all"].append(latency)
             lat[kind].append(latency)
-            queued.append(start - t - cfg.net_ms)
-        pending_at_end = self._pending()
-        # drain: no new requests; the background threads keep going until no payout is pending
-        drained_after = 0.0 if not pending_at_end else None
-        while drained_after is None and next_resume <= horizon + cfg.drain_limit_s * 1000:
-            clock.cursor = next_resume
-            self._set_outage(next_resume)
-            svc.resume_payouts(min_age_ms=cfg.resume_after_ms, limit=cfg.resume_limit)
-            if not self._pending():
-                drained_after = round((clock.cursor - horizon) / 1000, 1)
-            next_resume += cfg.resume_every_ms
-        clock.cursor = max(clock.cursor, next_notify)
+            self.at(end, leave)
+
+        def leave() -> None:
+            state["free"] += 1
+            if waiting:
+                start(waiting.popleft())
+            note_drained()
+
+        def note_drained() -> None:
+            """After the last arrival: when is every request answered and no payout pending any more?"""
+            if (state["drained"] is None and clock.cursor >= horizon and state["free"] == cfg.workers
+                    and not self._pending()):
+                state["drained"] = round((clock.cursor - horizon) / 1000, 1)
+
+        def notify(t: float) -> None:
+            svc.dispatch_notifications(limit=1_000)
+            if t + cfg.notify_every_ms < horizon:
+                self.at(t + cfg.notify_every_ms, lambda: notify(t + cfg.notify_every_ms))
+
+        def resume(t: float) -> None:
+            svc.resume_payouts(limit=cfg.resume_limit)
+            following = max(t + cfg.resume_every_ms, clock.cursor)
+            note_drained()
+            if state["drained"] is None and following <= horizon + cfg.drain_limit_s * 1000:
+                self.at(following, _Task(self, lambda: resume(following)).step)
+
+        def add_shard() -> None:
+            state["rebalanced"] = self.app.add_shard()
+
+        def last_arrival_time() -> None:
+            state["pending_at_end"] = self._pending()
+            note_drained()
+
+        first = rng.expovariate(cfg.rate_per_s / 1000)
+        self.at(first, lambda: arrive(1, first))
+        self.at(cfg.notify_every_ms, lambda: notify(cfg.notify_every_ms))
+        self.at(cfg.resume_every_ms, _Task(self, lambda: resume(cfg.resume_every_ms)).step)
+        if cfg.add_shard_at_s is not None:
+            self.at(cfg.add_shard_at_s * 1000, add_shard)
+        self.at(horizon, last_arrival_time)
+        while self._events:
+            clock.cursor, _, event = heapq.heappop(self._events)
+            event()
         svc.dispatch_notifications(limit=10**9)
-        report = self._report(counts, lat, queued, initial, rebalanced)
-        report["payouts_pending_at_end"] = pending_at_end
-        report["payouts_drained_after_s"] = drained_after
+        report = self._report(counts, lat, queued, initial, state["rebalanced"])
+        report["payouts_pending_at_end"] = state["pending_at_end"]
+        report["payouts_drained_after_s"] = state["drained"]
+        self.app.close()
         return report
 
     def _pending(self) -> int:
@@ -361,6 +462,8 @@ class Simulation:
             "double_payouts": len(refs) - len(set(refs)),
             "switch_calls": dict(sorted(app.switch.calls.items())),
             "breaker_rejected": app.breaker.rejected if app.breaker else 0,
+            "breaker_transitions": [[round(t / 1000, 2), old, new] for t, old, new in
+                                    (app.breaker.transitions if app.breaker else [])],
             "money_conserved": balances + in_flight == initial * cfg.accounts,
             "latency_ms": pct(lat["all"]),
             "transfer_latency_ms": pct(lat["transfer"]),

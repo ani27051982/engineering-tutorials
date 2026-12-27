@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1526" viewBox="0 0 1800 1526" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing: exchanges, bindings, queues, consumers">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1812" viewBox="0 0 1800 1812" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="RabbitMQ-style routing: exchanges, bindings, queues, consumers">
 <title>RabbitMQ-style routing: exchanges, bindings, queues, consumers</title>
-<rect x="0" y="0" width="1800" height="1526" rx="0" fill="#ffffff"/>
+<rect x="0" y="0" width="1800" height="1812" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">RabbitMQ-style routing: exchanges, bindings, queues, consumers</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">messaging/rabbitmq-routing/ (Python 3.12, standard library). Example 1's topology; queue depths after its 14 publishes (routing.json).</text>
 <rect x="20" y="126" width="1760" height="724" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="154" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Routing: the publisher names an exchange and a routing key, bindings decide the queues</text>
-<rect x="20" y="916" width="1760" height="490" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+<rect x="20" y="916" width="1760" height="418" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="38" y="944" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Inside one node</text>
 <rect x="40" y="218" width="290" height="590" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="185" y="269.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Publisher</text>
@@ -140,11 +140,12 @@
 <rect x="827.8" y="550.5" width="108.4" height="23" rx="6" fill="#ffffff"/>
 <text x="882" y="567.5" font-size="16" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">key: audit</text>
 <rect x="1400" y="200" width="360" height="220" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
-<text x="1580" y="265.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consumers</text>
-<text x="1580" y="292.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">basic.consume, basic.qos(prefetch)</text>
-<text x="1580" y="318.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ack, nack, reject</text>
-<text x="1580" y="344.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">redelivered flag</text>
-<text x="1580" y="370.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">or basic.get (pull)</text>
+<text x="1580" y="252.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consumers</text>
+<text x="1580" y="279.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">basic.consume, basic.qos(prefetch)</text>
+<text x="1580" y="305.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">or basic.get (pull; the only way</text>
+<text x="1580" y="331.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">over the HTTP API)</text>
+<text x="1580" y="357.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">ack, nack, reject</text>
+<text x="1580" y="383.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">redelivered flag</text>
 <polyline points="1270,270 1390,270" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1400,270 1385.4,276.5 1385.4,263.5" fill="#646e7d"/>
 <text x="1335" y="257.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">push</text>
@@ -167,11 +168,12 @@
 <text x="1120" y="1185.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">x-max-length: drop-head or</text>
 <text x="1120" y="1211.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">reject-publish</text>
 <rect x="450" y="966" width="340" height="180" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="620" y="1011.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Message store</text>
-<text x="620" y="1038.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">persistent copies, durable queues</text>
-<text x="620" y="1064.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">fsync in batches (every 20 to 40 ms)</text>
-<text x="620" y="1090.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirm sent after the fsync</text>
-<text x="620" y="1116.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash: the batch is lost</text>
+<text x="620" y="998.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Message store</text>
+<text x="620" y="1025.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">persistent copies, durable queues</text>
+<text x="620" y="1051.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">fsync in batches of 20 to 40 ms</text>
+<text x="620" y="1077.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">(make run: every write at once)</text>
+<text x="620" y="1103.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirm sent after the fsync</text>
+<text x="620" y="1129.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">crash: the batch is lost</text>
 <rect x="450" y="1210" width="340" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="620" y="1241.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
 <text x="620" y="1268.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">ready, unacked, publish and</text>
@@ -188,10 +190,6 @@
 <text x="1595" y="1064.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">maxlen, delivery_limit</text>
 <text x="1595" y="1090.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">x-death: count per (queue,</text>
 <text x="1595" y="1116.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">reason), then republished</text>
-<rect x="1430" y="1190" width="330" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1595" y="1231.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Quorum queue</text>
-<text x="1595" y="1258.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">leader + 2 followers, Raft-like</text>
-<text x="1595" y="1284.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">log, confirm on majority</text>
 <polyline points="1060,832 1060,956" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1060,966 1053.5,951.4 1066.5,951.4" fill="#7c3aed"/>
 <text x="1048" y="888" font-size="17" fill="#7c3aed" text-anchor="end" xml:space="preserve">inside each queue</text>
@@ -220,47 +218,74 @@
 <polyline points="1600,966 1600,883 1190,883 1190,842" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1190,832 1196.5,846.6 1183.5,846.6" fill="#646e7d"/>
 <text x="1612" y="888" font-size="17" fill="#4b5563" xml:space="preserve">republish</text>
-<polyline points="1300,1250 1420,1250" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1430,1250 1415.4,1256.5 1415.4,1243.5" fill="#7c3aed"/>
-<text x="1365" y="1237.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">if quorum</text>
-<text x="40" y="1341" font-size="16" fill="#4b5563" xml:space="preserve">Delivery guarantees come from three separate switches, and only all three together survive a crash: a durable queue, a persistent message (delivery mode 2) and publisher confirms. Consumers get at-least-once</text>
-<text x="40" y="1365" font-size="16" fill="#4b5563" xml:space="preserve">delivery with manual acks, so they must be idempotent: a crash redelivers what was delivered but not acked.</text>
-<text x="40" y="1389" font-size="16" fill="#4b5563" xml:space="preserve">Kafka keeps a replayable log and partitions it by key; this broker routes each message to queues by rules and deletes it once acked. Choose by whether consumers need to re-read history.</text>
-<rect x="20" y="1428" width="1760" height="82" rx="12" fill="#eff6ff"/>
-<text x="40" y="1458" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
-<rect x="140.5" y="1441" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="182.5" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">publisher, consumer</text>
-<rect x="396.5" y="1441" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="438.5" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">exchange</text>
-<rect x="555.9" y="1441" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="597.9" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">queue</text>
-<rect x="684.3" y="1441" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="726.3" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">disk, memory</text>
-<rect x="879.1" y="1441" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="921.1" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">dead-letter exchange</text>
-<rect x="1144.3" y="1441" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1186.3" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">replicated queue</text>
-<rect x="1368.5" y="1441" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1410.5" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
-<polyline points="1507.8,1452 1543.8,1452" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1553.8,1452 1539.2,1458.5 1539.2,1445.5" fill="#646e7d"/>
-<text x="1565.8" y="1458" font-size="18" fill="#4b5563" xml:space="preserve">message flow</text>
-<polyline points="140.5,1486 176.5,1486" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="186.5,1486 171.9,1492.5 171.9,1479.5" fill="#2563eb"/>
-<text x="198.5" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">binding: one copy per queue</text>
-<polyline points="487.3,1486 523.3,1486" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="533.3,1486 518.7,1492.5 518.7,1479.5" fill="#646e7d"/>
-<text x="545.3" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">no binding matched</text>
-<polyline points="755.6,1486 791.6,1486" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="801.6,1486 787,1492.5 787,1479.5" fill="#0d9488"/>
-<text x="813.6" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">ack or confirm</text>
-<polyline points="973.1,1486 1009.1,1486" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1019.1,1486 1004.5,1492.5 1004.5,1479.5" fill="#dc2626"/>
-<text x="1031.1" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">returned or refused</text>
-<polyline points="1236.2,1486 1272.2,1486" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1282.2,1486 1267.6,1492.5 1267.6,1479.5" fill="#059669"/>
-<text x="1294.2" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">queue state read</text>
-<polyline points="1478.2,1486 1514.2,1486" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1524.2,1486 1509.6,1492.5 1509.6,1479.5" fill="#7c3aed"/>
-<text x="1536.2" y="1492" font-size="18" fill="#4b5563" xml:space="preserve">detail or option</text>
+<rect x="20" y="1392" width="1760" height="180" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="38" y="1420" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">A separate model (replication.py; example 4, simulation): a quorum queue on 3 nodes</text>
+<rect x="940" y="1442" width="360" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1120" y="1478.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Leader (node A)</text>
+<text x="1120" y="1505.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">appends publish and ack to its log,</text>
+<text x="1120" y="1531.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">confirms once 2 of 3 have it</text>
+<rect x="450" y="1442" width="340" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="620" y="1478.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Follower (node B)</text>
+<text x="620" y="1505.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">copies the log, may lead only if</text>
+<text x="620" y="1531.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">its log is up to date</text>
+<rect x="1430" y="1442" width="330" height="110" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1595" y="1478.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Follower (node C)</text>
+<text x="1595" y="1505.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">same log; with 2 nodes down</text>
+<text x="1595" y="1531.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing is confirmed</text>
+<polyline points="1120,1310 1120,1432" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1120,1442 1113.5,1427.4 1126.5,1427.4" fill="#7c3aed"/>
+<text x="1134" y="1370" font-size="17" fill="#7c3aed" xml:space="preserve">the same queue, replicated</text>
+<polyline points="940,1497 800,1497" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="790,1497 804.6,1490.5 804.6,1503.5" fill="#7c3aed"/>
+<text x="865" y="1484.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">log</text>
+<polyline points="1300,1497 1420,1497" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1430,1497 1415.4,1503.5 1415.4,1490.5" fill="#7c3aed"/>
+<text x="1365" y="1484.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">log</text>
+<text x="40" y="1460" font-size="17" fill="#4b5563" xml:space="preserve">In the broker above, x-queue-type</text>
+<text x="40" y="1486" font-size="17" fill="#4b5563" xml:space="preserve">quorum is a durable queue on one</text>
+<text x="40" y="1512" font-size="17" fill="#4b5563" xml:space="preserve">node that writes every message:</text>
+<text x="40" y="1538" font-size="17" fill="#4b5563" xml:space="preserve">no replicas, no election.</text>
+<text x="40" y="1603" font-size="16" fill="#4b5563" xml:space="preserve">Delivery guarantees come from three separate switches, and only all three together survive a crash: a durable queue, a persistent message (delivery mode 2) and publisher confirms. Consumers get at-least-once</text>
+<text x="40" y="1627" font-size="16" fill="#4b5563" xml:space="preserve">delivery with manual acks, so they must be idempotent: a crash redelivers what was delivered but not acked.</text>
+<text x="40" y="1651" font-size="16" fill="#4b5563" xml:space="preserve">Kafka keeps a replayable log and partitions it by key; this broker routes each message to queues by rules and deletes it once acked. Choose by whether consumers need to re-read history.</text>
+<rect x="20" y="1680" width="1760" height="116" rx="12" fill="#eff6ff"/>
+<text x="40" y="1710" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1693" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="182.5" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">publisher, consumer</text>
+<rect x="396.5" y="1693" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="438.5" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">exchange</text>
+<rect x="555.9" y="1693" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="597.9" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">queue</text>
+<rect x="684.3" y="1693" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="726.3" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">disk, memory</text>
+<rect x="879.1" y="1693" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="921.1" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">dead-letter exchange</text>
+<rect x="1144.3" y="1693" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1186.3" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">replicated queue</text>
+<rect x="1368.5" y="1693" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1410.5" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">metrics</text>
+<polyline points="1507.8,1704 1543.8,1704" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1553.8,1704 1539.2,1710.5 1539.2,1697.5" fill="#646e7d"/>
+<text x="1565.8" y="1710" font-size="18" fill="#4b5563" xml:space="preserve">message flow</text>
+<polyline points="140.5,1738 176.5,1738" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1738 171.9,1744.5 171.9,1731.5" fill="#2563eb"/>
+<text x="198.5" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">binding: one copy per queue</text>
+<polyline points="487.3,1738 523.3,1738" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="533.3,1738 518.7,1744.5 518.7,1731.5" fill="#646e7d"/>
+<text x="545.3" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">no binding matched</text>
+<polyline points="755.6,1738 791.6,1738" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="801.6,1738 787,1744.5 787,1731.5" fill="#0d9488"/>
+<text x="813.6" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">ack or confirm</text>
+<polyline points="973.1,1738 1009.1,1738" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1019.1,1738 1004.5,1744.5 1004.5,1731.5" fill="#dc2626"/>
+<text x="1031.1" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">returned or refused</text>
+<polyline points="1236.2,1738 1272.2,1738" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1282.2,1738 1267.6,1744.5 1267.6,1731.5" fill="#059669"/>
+<text x="1294.2" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">queue state read</text>
+<polyline points="1478.2,1738 1514.2,1738" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1524.2,1738 1509.6,1744.5 1509.6,1731.5" fill="#7c3aed"/>
+<text x="1536.2" y="1744" font-size="18" fill="#4b5563" xml:space="preserve">detail</text>
+<polyline points="140.5,1772 176.5,1772" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.5,1772 171.9,1778.5 171.9,1765.5" fill="#7c3aed"/>
+<text x="198.5" y="1778" font-size="18" fill="#4b5563" xml:space="preserve">log copied to a follower</text>
 </svg>

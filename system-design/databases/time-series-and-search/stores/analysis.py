@@ -25,7 +25,8 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-_WORD = re.compile(r"[a-z0-9]+")
+#: A run of letters and digits of any script (``\w`` without the underscore).
+_WORD = re.compile(r"[^\W_]+")
 
 STOP_WORDS = frozenset(
     "a an and are as at be but by for from has have if in into is it its no not of on or so such that the their "

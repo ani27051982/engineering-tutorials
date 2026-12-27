@@ -31,7 +31,10 @@ def parse_day(value: str) -> date:
     try:
         if not isinstance(value, str) or len(value) != 10:
             raise ValueError(value)
-        return date.fromisoformat(value)
+        day = date.fromisoformat(value)
+        if day.isoformat() != value:  # fromisoformat also takes week dates such as 2027-W17-5 (10 characters too)
+            raise ValueError(value)
+        return day
     except ValueError:
         raise InvalidStay(f"not a date (YYYY-MM-DD): {value!r}") from None
 

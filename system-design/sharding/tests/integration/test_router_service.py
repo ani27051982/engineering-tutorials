@@ -12,7 +12,7 @@ import urllib.request
 
 import pytest
 
-from sharding.service import RouterService, make_server, serve_in_background
+from sharding.service import RouterService, drain_until, make_server, serve_in_background
 
 pytestmark = pytest.mark.integration
 
@@ -121,3 +121,114 @@ def test_metrics_endpoint_is_prometheus_text(svc):
     keys = [line for line in text.splitlines() if line.startswith("sharding_shard_keys{")]
     assert len(keys) == 4 and sum(int(line.split()[-1]) for line in keys) == 20
     assert 'sharding_http_requests_total{route="kv_put",status="200"} 20' in text
+
+
+def test_request_id_is_only_a_name_for_the_logs(svc):
+    """Bug: X-Request-Id was also the op id. A proxy that puts one trace id on
+    several requests lost every write but the first, and a DELETE got no answer."""
+    base, _ = svc
+    trace = {"X-Request-Id": "trace-7"}
+    assert call(kv(base, "cart"), "PUT", {"value": 1}, headers=trace)[1]["version"] == 1
+    assert call(kv(base, "cart"), "PUT", {"value": 2}, headers=trace)[1]["version"] == 2
+    assert call(kv(base, "cart"), "DELETE", headers=trace)[1] == {"deleted": True}
+    assert call(kv(base, "cart"))[0] == 404
+    echoed = call(kv(base, "cart"), headers={"X-Request-Id": "two words"})[2]["X-Request-Id"]
+    assert echoed != "two words" and len(echoed) == 16  # not printable as one token: replaced
+
+
+def test_idempotency_key_belongs_to_one_key_and_one_body(svc):
+    """Bug: the same key on another path of the same shard answered 200 with the
+    other value and stored nothing; DELETE ignored the header."""
+    base, _ = svc
+    same = {"Idempotency-Key": "K1"}
+    for name in ("a3", "a4"):  # both live on s1
+        assert call(kv(base, name), "PUT", {"value": name}, headers=same)[1]["value"] == name
+        assert call(kv(base, name))[1]["value"] == name
+    status, body, _ = call(kv(base, "a3"), "PUT", {"value": "other"}, headers=same)
+    assert status == 422 and body["error"] == "op_id_reused"
+    first = call(kv(base, "a3"), "DELETE", headers={"Idempotency-Key": "D1"})[1]
+    assert first == call(kv(base, "a3"), "DELETE", headers={"Idempotency-Key": "D1"})[1] == {"deleted": True}
+    for version in (1, 2):  # an empty header is no key
+        assert call(kv(base, "e"), "PUT", {"value": 1}, headers={"Idempotency-Key": ""})[1]["version"] == version
+    assert call(kv(base, "e"), "PUT", {"value": 1}, headers={"Idempotency-Key": "k" * 256})[0] == 400
+
+
+def test_split_that_cannot_help_is_refused(svc):
+    """Bug: the endpoint ignored its own plan and moved a whole celebrity (or an empty shard) anyway."""
+    base, service = svc
+    status, out, _ = call(f"{base}/admin/split?shard=s0&new=s4", "POST")
+    assert status == 409 and "no load" in out["error"]
+    for i in range(30):
+        service.router.put(f"{{acme}}:{i}", i)
+    owner = service.router.owner("{acme}:0")
+    status, out, _ = call(f"{base}/admin/split?shard={owner}&new=s4", "POST")
+    assert status == 409 and out["plan"]["splittable"] is False and "salting" in out["error"]
+    assert service.cluster.shard_map.version == 1 and "s4" not in service.cluster.nodes
+    assert call(f"{base}/admin/split?shard=s0&new=s0", "POST")[0] == 400
+
+
+def test_failed_split_is_rolled_back_and_answered(svc):
+    """Bug: the client got no answer and the shard went on mirroring to the dead target."""
+    base, service = svc
+    for i in range(200):
+        service.router.put(f"k{i}", i)
+    service.cluster.add_node("s4").down = True
+    status, out, _ = call(f"{base}/admin/split?shard=s1&new=s4", "POST")
+    assert status == 503 and out == {"error": "s4 is down", "rolled_back": True}
+    service.cluster.nodes["s4"].down = False
+    text = call(f"{base}/metrics", raw=True)[1]
+    assert 'sharding_reshard_phase{job="split-1",phase="rolled_back"} 1' in text and "sharding_map_version 1" in text
+    assert service.cluster.nodes["s1"].mirrors == []
+    assert call(f"{base}/admin/split?shard=s1&new=s4", "POST")[1]["job"]["phase"] == "done"
+
+
+@pytest.mark.parametrize("method, path", [
+    ("GET", "/query?value=x&timeout_ms=abc"), ("GET", "/query?value=x&timeout_ms=nan"),
+    ("GET", "/query?value=x&timeout_ms=0"), ("GET", "/query?value=%ff"),
+    ("POST", "/admin/fault?shard=s1&slow_ms=x"), ("POST", "/admin/fault?shard=s1&slow_ms=-1"),
+    ("POST", "/admin/fault?shard=s1&down=maybe"), ("POST", "/admin/fault?shard=nope"),
+    ("GET", "/query?value=x&index=global&field=city"),
+])
+def test_bad_parameters_are_a_400(svc, method, path):
+    status, body, headers = call(svc[0] + path, method)
+    assert status == 400 and body["error"] and headers["X-Request-Id"]
+
+
+def test_global_query_fails_with_the_clients_request_id(svc):
+    base, service = svc
+    call(kv(base, "user:1"), "PUT", {"value": {"email": "a@x.io"}})
+    service.indexer.drain()
+    service.cluster.nodes[service.router.owner("user:1")].down = True
+    status, body, _ = call(f"{base}/query?value=a@x.io&index=global", headers={"X-Request-Id": "mine"})
+    assert status == 503 and body["request_id"] == "mine"
+
+
+def test_metrics_can_answer_the_alerts_of_the_readme(svc):
+    base, _ = svc
+    call(kv(base, "a3"), "PUT", {"value": 1})
+    text = call(f"{base}/metrics", raw=True)[1]
+    assert 'sharding_shard_requests_total{shard="s1"} 1' in text  # requests per shard
+    assert 'sharding_request_latency_seconds_bucket{le="0.02"} 1' in text  # the 20 ms objective
+
+
+def test_drain_loop_survives_an_error(caplog):
+    """Bug: one exception ended the thread, and the global index was never updated again."""
+    class Stop:
+        rounds = 0
+
+        def wait(self, _seconds):
+            self.rounds += 1
+            return self.rounds > 3
+
+    class Indexer:
+        calls = 0
+
+        def drain(self):
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("one bad round")
+
+    indexer = Indexer()
+    with caplog.at_level("INFO", logger="sharding"):
+        drain_until(Stop(), indexer)
+    assert indexer.calls == 3 and "one bad round" in caplog.records[0].getMessage()

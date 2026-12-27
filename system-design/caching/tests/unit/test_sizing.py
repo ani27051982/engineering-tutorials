@@ -49,7 +49,14 @@ def test_size_for_target_interpolates_in_log_size():
 
 
 def test_memory_per_entry_models():
-    assert sizing.redis_entry_bytes(16, 1024) == 1112
+    # Within 4 bytes of what INFO memory of a real Redis 7.0.15 gives per entry
+    # (200,000 keys of 16 bytes with a TTL): 165, 245, 1157, 1413, 2693.
+    measured = {20: 165, 100: 245, 1000: 1157, 1024: 1413, 2048: 2693}
+    model = {size: sizing.redis_entry_bytes(16, size) for size in measured}
+    assert model == {20: 168, 100: 248, 1000: 1160, 1024: 1416, 2048: 2696}
+    assert all(abs(model[size] - real) <= 4 for size, real in measured.items())
+    assert [sizing.jemalloc_bytes(n) for n in (1, 9, 17, 128, 129, 1024, 1025, 1281)] == [
+        8, 16, 32, 128, 160, 1024, 1280, 1536]
     classes = sizing.memcached_slab_classes()
     assert classes[0] == 96 and classes[1] == 120 and all(c % 8 == 0 for c in classes)
     chunk = sizing.memcached_entry_bytes(16, 1024)

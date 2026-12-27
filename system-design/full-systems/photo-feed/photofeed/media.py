@@ -8,9 +8,11 @@ placeholder format that keeps what matters for the system design:
 * The **metadata** stands for EXIF: GPS position, camera, capture time,
   orientation. Variants apply the orientation and drop everything else, so
   a photo never leaks where it was taken.
-* The **content hash** is SHA-256 of the dimensions and the pixel bytes,
-  *not* of the metadata, so the same photo uploaded twice (even with other
-  EXIF) is stored and resized once (content-addressed dedupe).
+* The **content hash** is SHA-256 of the dimensions, the pixel bytes and the
+  orientation, *not* of the rest of the metadata, so the same photo uploaded
+  twice (even with another GPS position) is stored and resized once
+  (content-addressed dedupe). The orientation counts because the same pixels
+  turned by 90 degrees are another picture with other variants.
 * **Sizes** are modelled: a variant's stored bytes are
   ``width x height x bytes_per_pixel`` (JPEG-like 0.18 to 0.4 bytes per
   pixel); the object itself holds a short deterministic payload so tests and
@@ -42,6 +44,9 @@ VARIANTS: dict[str, tuple[int, float]] = {"thumb": (150, 0.40), "feed": (1080, 0
 
 #: The bytes per pixel of a phone camera original (about 3 MB for 12 megapixels).
 ORIGINAL_BYTES_PER_PIXEL = 0.25
+
+#: Longest metadata accepted (a JPEG holds its EXIF block in one segment of at most 64 KB too).
+MAX_METADATA = 65_536
 
 #: Metadata keys kept after stripping (none: orientation is applied, then dropped).
 KEPT_METADATA: tuple[str, ...] = ()
@@ -75,26 +80,36 @@ def decode_image(data: bytes) -> Image:
     start = len(MAGIC) + 12
     if not (1 <= width <= 20_000 and 1 <= height <= 20_000) or start + mlen > len(data):
         raise CorruptImage("bad dimensions or truncated metadata")
+    if mlen > MAX_METADATA:
+        raise CorruptImage("metadata too long")
     try:
         meta = json.loads(data[start:start + mlen] or b"{}")
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: thousands of nested lists, sent to break the parser
         raise CorruptImage("metadata is not JSON") from None
     if not isinstance(meta, dict):
         raise CorruptImage("metadata is not an object")
     return Image(width, height, meta, data[start + mlen:])
 
 
+def orientation(img: Image) -> int:
+    """The EXIF-like orientation, 1 (upright) to 8; anything else counts as 1."""
+    o = img.metadata.get("orientation")
+    return o if type(o) is int and 1 <= o <= 8 else 1
+
+
 def content_hash(img: Image) -> str:
-    """SHA-256 of what the viewer sees (dimensions and pixels), ignoring metadata."""
+    """SHA-256 of what the viewer sees (dimensions, pixels, orientation), ignoring other metadata."""
     h = hashlib.sha256()
     h.update(struct.pack(">II", img.width, img.height))
     h.update(img.pixels)
-    return h.hexdigest()
+    if orientation(img) == 1:
+        return h.hexdigest()
+    return hashlib.sha256(f"orientation {orientation(img)} of {h.hexdigest()}".encode()).hexdigest()
 
 
 def oriented(img: Image) -> tuple[int, int]:
-    """Width and height after applying the EXIF-like orientation (6 and 8 rotate by 90 degrees)."""
-    if img.metadata.get("orientation") in (5, 6, 7, 8):
+    """Width and height after applying the EXIF-like orientation (5 to 8 swap the two sides)."""
+    if orientation(img) >= 5:
         return img.height, img.width
     return img.width, img.height
 
@@ -138,6 +153,8 @@ class Signer:
 
     def __init__(self, secret: bytes = b"lesson-secret-rotate-me") -> None:
         """Keep the secret (in production: a KMS key, rotated, two keys valid during rotation)."""
+        if not secret:
+            raise ValueError("an empty secret would let everybody sign URLs")
         self._secret = secret
 
     def sign(self, method: str, path: str, expires_ms: int, extra: str = "") -> str:
@@ -147,7 +164,9 @@ class Signer:
 
     def verify(self, method: str, path: str, expires_ms: int, sig: str, now_ms: int, extra: str = "") -> str:
         """``"ok"``, ``"expired"`` or ``"bad_signature"`` (constant-time compare)."""
-        if not hmac.compare_digest(self.sign(method, path, expires_ms, extra), sig or ""):
+        # compared as bytes: compare_digest refuses text that is not ASCII
+        given = (sig or "").encode("utf-8", "replace")
+        if not hmac.compare_digest(self.sign(method, path, expires_ms, extra).encode(), given):
             return "bad_signature"
         if now_ms > expires_ms:
             return "expired"

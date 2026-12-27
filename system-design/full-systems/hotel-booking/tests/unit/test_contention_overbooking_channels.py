@@ -3,8 +3,6 @@
 Author: Animesh Kumar Dubey
 """
 
-import sqlite3
-
 import pytest
 
 from hotel import channels, contention, overbooking
@@ -50,7 +48,6 @@ def test_recommended_allowance_shrinks_when_walks_cost_more():
 def test_monte_carlo_sells_through_the_store_and_the_check_refuses_one_more():
     mc = overbooking.monte_carlo_through_store(100, 8, 0.08, 18_000, 45_000, nights=500, seed=1)
     assert mc["sold"] == 108 and "CHECK" in mc["raw_increment_after_full_refused_by"]
-    assert issubclass(sqlite3.IntegrityError, Exception)
 
 
 def test_ota_lag_widens_the_oversell_window_and_central_holds_close_it():
@@ -60,6 +57,8 @@ def test_ota_lag_widens_the_oversell_window_and_central_holds_close_it():
     slow = channels.run(setup("b", "free_sale", {"ota_a": 5.0, "ota_b": 30.0}))
     central = channels.run(setup("c", "central_holds", {"ota_a": 5.0, "ota_b": 30.0}))
     assert fast["walked"] < slow["walked"] and central["walked"] == 0
+    late = channels.run(setup("d", "free_sale", {"ota_a": 30.0, "ota_b": 120.0}))
+    assert late["oversell_window_s"]["ota_b"] == round(120.0 - late["sold_out_at_s"], 2)  # not beyond the last request
     assert central["sync_calls"] > 0 and all(r["inventory_over_allowance"] == 0 for r in (fast, slow, central))
 
 

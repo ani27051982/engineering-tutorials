@@ -130,6 +130,10 @@ class InvalidState(Exception):
         self.reservation_id, self.status, self.wanted = reservation_id, status, wanted
 
 
+class KeyReused(Exception):
+    """The guest already used this idempotency key for another request body."""
+
+
 class HoldExpired(Exception):
     """The hold ran out before it was confirmed; its rooms were released."""
 
@@ -209,12 +213,14 @@ class InventoryStore:
 
     def city_of(self, hotel_id: str) -> str:
         """The hotel's city (cached; hotels do not move between cities)."""
-        city = self._city.get(hotel_id)
-        if city is None:
-            row = self.conn.execute("SELECT city FROM hotels WHERE hotel_id = ?", (hotel_id,)).fetchone()
-            city = row["city"] if row else ""
-            self._city[hotel_id] = city
-        return city
+        with self.lock:
+            city = self._city.get(hotel_id)
+            if city is None:
+                row = self.conn.execute("SELECT city FROM hotels WHERE hotel_id = ?", (hotel_id,)).fetchone()
+                if row is None:
+                    return ""  # not cached: clients can send any number of hotel ids that do not exist
+                city = self._city[hotel_id] = row["city"]
+            return city
 
     # -- loading -----------------------------------------------------------------
     def add_hotel(self, hotel_id: str, city: str, name: str, stars: int, room_types: list[dict],
@@ -396,7 +402,8 @@ class InventoryStore:
         (``replayed`` True) and nothing is reserved again: the
         ``UNIQUE (guest_id, idem_key)`` constraint is the last line of defence
         against a double booking, even if two copies of a request get past
-        the idempotency store at the same moment.
+        the idempotency store at the same moment. If that row was made for
+        another body (another fingerprint), :class:`KeyReused` is raised.
         """
         ns = nights(r["check_in"], r["check_out"])
         with self.transaction():
@@ -404,6 +411,8 @@ class InventoryStore:
                 row = self._exec("SELECT * FROM reservations WHERE guest_id = ? AND idem_key = ?",
                                  (r["guest_id"], r["idem_key"])).fetchone()
                 if row is not None:
+                    if row["fingerprint"] != r.get("fingerprint"):
+                        raise KeyReused(r["idem_key"])
                     return dict(row), True
             rates = self._reserve_in_tx(r["hotel_id"], r["room_type"], ns, r["rooms"])
             amount = sum(rates) * r["rooms"]
@@ -436,62 +445,74 @@ class InventoryStore:
                 self._exec("UPDATE reservations SET status = 'confirmed', payment_mode = ?, charged_cents = ?, "
                            "hold_expires_at = NULL, version = version + 1 WHERE reservation_id = ?",
                            (payment_mode, charged_cents, reservation_id))
+            row = self._row(reservation_id)
         if expired:
             raise HoldExpired(reservation_id)
-        return self.reservation(reservation_id)
+        return row
 
-    def release(self, reservation_id: str, status: str, fee_cents: int = 0, charged_cents: int | None = None,
-                free_key: bool = False) -> dict:
+    def release(self, reservation_id: str, status: str, fee_cents: int | None = None,
+                charged_cents: int | None = None, free_key: bool = False,
+                only_if: Callable[[dict], bool] | None = None) -> dict:
         """Cancel or expire: give every night back and set ``status``, in one transaction.
 
         Idempotent: releasing a cancelled or expired reservation returns it unchanged.
+        ``fee_cents`` and ``charged_cents`` are the new totals of the row (left as they are when None).
         ``free_key`` clears the row's idempotency key (a compensated hold), so a
         retry with the same key books afresh instead of replaying a cancelled row.
+        ``only_if`` gets the row as it is inside the transaction; if it says no,
+        nothing changes and :class:`InvalidState` is raised. A caller that decided
+        on a row it read earlier needs it: the row may have been confirmed since.
         """
         if status not in ("cancelled", "expired"):
             raise ValueError(status)
         with self.transaction():
             row = self._row(reservation_id)
+            if only_if is not None and not only_if(row):
+                raise InvalidState(reservation_id, row["status"], "release")
             if row["status"] in ("cancelled", "expired"):
+                if free_key:
+                    self._exec("UPDATE reservations SET idem_key = NULL WHERE reservation_id = ?", (reservation_id,))
                 return row
             self._release_in_tx(row["hotel_id"], row["room_type"], nights(row["check_in"], row["check_out"]),
                                 row["rooms"])
             self._exec("UPDATE reservations SET status = ?, fee_cents = ?, charged_cents = ?, hold_expires_at = NULL, "
                        "idem_key = CASE WHEN ? THEN NULL ELSE idem_key END, version = version + 1 "
                        "WHERE reservation_id = ?",
-                       (status, fee_cents, row["charged_cents"] if charged_cents is None else charged_cents,
-                        free_key, reservation_id))
-        return self.reservation(reservation_id)
+                       (status, row["fee_cents"] if fee_cents is None else fee_cents,
+                        row["charged_cents"] if charged_cents is None else charged_cents, free_key, reservation_id))
+            return self._row(reservation_id)
 
-    def modify(self, reservation_id: str, check_in: str, check_out: str) -> tuple[dict, dict]:
+    def modify(self, reservation_id: str, check_in: str, check_out: str, fee_cents: int = 0,
+               version: int | None = None) -> tuple[dict, dict]:
         """Change the dates as cancel + rebook **in one transaction**: (old row, new row).
 
         The old nights are released and the new nights reserved together; if
         any new night is sold out, :class:`SoldOut` is raised and the old
         booking is exactly as it was (nights shared by both stays are never
         given up, so a full hotel can still move a guest by one night).
+
+        The new totals are written in the same transaction: ``fee_cents`` is
+        added to the row's fees, and ``charged_cents`` moves by the fee plus,
+        for a pay-now booking, the price difference. The money to move is then
+        ``new - old``, so changes that follow each other can never both start
+        from the same old total. ``version`` is the row version the caller
+        decided on: if the row has changed since, :class:`InvalidState`.
         """
         new_nights = nights(check_in, check_out)
         with self.transaction():
             old = self._row(reservation_id)
-            if old["status"] not in ACTIVE:
+            if old["status"] not in ACTIVE or (version is not None and old["version"] != version):
                 raise InvalidState(reservation_id, old["status"], "modify")
             self._release_in_tx(old["hotel_id"], old["room_type"], nights(old["check_in"], old["check_out"]),
                                 old["rooms"])
             rates = self._reserve_in_tx(old["hotel_id"], old["room_type"], new_nights, old["rooms"])
-            self._exec("UPDATE reservations SET check_in = ?, check_out = ?, amount_cents = ?, version = version + 1 "
-                       "WHERE reservation_id = ?", (check_in, check_out, sum(rates) * old["rooms"], reservation_id))
+            amount = sum(rates) * old["rooms"]
+            owed = fee_cents + (amount - old["amount_cents"] if old["payment_mode"] == "pay_now" else 0)
+            self._exec("UPDATE reservations SET check_in = ?, check_out = ?, amount_cents = ?, "
+                       "fee_cents = fee_cents + ?, charged_cents = charged_cents + ?, version = version + 1 "
+                       "WHERE reservation_id = ?", (check_in, check_out, amount, fee_cents, owed, reservation_id))
             new = self._row(reservation_id)
         return old, new
-
-    def set_charged(self, reservation_id: str, charged_cents: int, fee_cents: int | None = None) -> dict:
-        """Record money taken after the fact (a modification's difference, a cancellation fee)."""
-        with self.transaction():
-            row = self._row(reservation_id)
-            self._exec("UPDATE reservations SET charged_cents = ?, fee_cents = ?, version = version + 1 "
-                       "WHERE reservation_id = ?",
-                       (charged_cents, row["fee_cents"] if fee_cents is None else fee_cents, reservation_id))
-        return self.reservation(reservation_id)
 
     def expiring_holds(self, now: float) -> list[str]:
         """Ids of holds whose time is up (uses the ``reservations_expiring`` index)."""

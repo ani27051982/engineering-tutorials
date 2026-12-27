@@ -113,6 +113,36 @@ def test_one_region_cannot_survive_a_region_loss():
         plan(Forecast(regions=1))
 
 
+@pytest.mark.parametrize("q", [0, 1, 1.5, 99])
+def test_a_quantile_outside_zero_to_one_is_refused(q):
+    with pytest.raises(ValueError):
+        mmc_response_quantile(0.5, 1.0, 1, q)
+    with pytest.raises(ValueError):
+        mmc_wait_quantile(0.5, 1.0, 1, q)
+
+
+def test_the_failover_line_of_a_plan_loses_one_instance_whatever_the_spare():
+    f = {"current_peak_qps": 500, "monthly_growth": 0.0, "months": 0, "safety_factor": 1.0}
+    none = plan(Forecast(**f, spare_instances=0))
+    assert none["instances_per_region"] == 2  # 250/s with a region down, 150/s each
+    assert none["region_down_and_one_instance_down"] == {"per_instance_qps": 250.0, "utilisation": 1.25,
+                                                         "p_latency_ms": math.inf}
+    two = plan(Forecast(**f, spare_instances=2))
+    assert two["region_down_and_one_instance_down"]["per_instance_qps"] == pytest.approx(250 / 3)
+    # a plan that did not prepare for a region loss still shows what one would do
+    unprepared = plan(Forecast(**f, survive_region_loss=False))
+    assert unprepared["instances_per_region"] == 3
+    assert unprepared["region_down_and_one_instance_down"]["per_instance_qps"] == pytest.approx(125)
+    assert plan(Forecast(**f, regions=1, survive_region_loss=False))["region_down_and_one_instance_down"] is None
+    tiny = plan(Forecast(**{**f, "current_peak_qps": 10}, spare_instances=0))
+    assert tiny["region_down_and_one_instance_down"]["p_latency_ms"] == math.inf  # its only instance is the one lost
+
+
+def test_an_slo_that_an_idle_instance_misses_is_named_as_such():
+    with pytest.raises(ValueError, match="even an idle instance"):
+        plan(Forecast(slo_latency_ms=10.0))
+
+
 def test_error_budget_and_burn_rate():
     b = error_budget(0.999, 30, 1_000)
     assert b["full_outage_minutes"] == pytest.approx(43.2) and b["bad_requests"] == pytest.approx(43_200)

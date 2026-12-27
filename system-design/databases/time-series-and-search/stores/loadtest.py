@@ -67,7 +67,7 @@ def print_simulation(results: dict) -> None:
         lag = r["freshness_lag_ms"]
         print(f"{r['name']:<26}{r['docs_indexed_per_s']:>7,}{lag['mean']:>9,}{lag['p99']:>8,}{_lat(r['query_ms'])}"
               f"{r['queries_over_50ms']:>7}{r['shard_requests_per_query']:>11.1f}{r['postings_per_query']:>11,}"
-              f"{r['refreshes_per_s']:>10.1f}{r['segments_per_shard']:>11.1f}{r['merges']:>7}")
+              f"{r['refreshes_per_s']:>10.2f}{r['segments_per_shard']:>11.1f}{r['merges']:>7}")
 
 
 def _call(conn: http.client.HTTPConnection, method: str, path: str, rid: str, body: dict | None = None):

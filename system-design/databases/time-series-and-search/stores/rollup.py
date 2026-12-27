@@ -35,7 +35,7 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
-from stores.tsdb import Labels, Matcher
+from stores.tsdb import Labels, Matcher, QueryLimitError
 
 MINUTE_MS = 60_000
 HOUR_MS = 3_600_000
@@ -89,30 +89,46 @@ class Rollups:
     def drop_before(self, resolution: int, t: int) -> int:
         """Retention for one tier: drop rows of windows that start before ``t``."""
         dropped = 0
-        for series in self.rows[resolution].values():
+        for labels, series in list(self.rows[resolution].items()):
             old = [w for w in series if w < t]
             for w in old:
                 del series[w]
             dropped += len(old)
+            if not series:  # the last row is gone: forget the series too, or churn fills the memory
+                del self.rows[resolution][labels]
+                if not any(labels in rows for rows in self.rows.values()):
+                    self._counter_state.pop(labels, None)
         return dropped
 
     def row_count(self, resolution: int) -> int:
         return sum(len(s) for s in self.rows[resolution].values())
 
-    def select(self, resolution: int, matchers: list[Matcher], start: int, end: int):
-        """Rows of every matching series with window start in ``[start, end]``."""
-        out = []
+    def select(self, resolution: int, matchers: list[Matcher], start: int, end: int,
+               max_series: int | None = None, max_rows: int | None = None):
+        """Rows of every matching series with window start in ``[start, end]``.
+
+        The limits are the ones of a raw query: series are counted before any row is read, a row counts as
+        one sample, and :class:`~stores.tsdb.QueryLimitError` says which limit was passed.
+        """
+        matched = []
         for labels in sorted(self.rows[resolution]):
             d = dict(labels)
-            if not all(m.matches(d.get(m.name)) for m in matchers):
-                continue
+            if all(m.matches(d.get(m.name)) for m in matchers):
+                matched.append(labels)
+        if max_series is not None and len(matched) > max_series:
+            raise QueryLimitError(f"query selects {len(matched):,} series, limit {max_series:,}")
+        out, read = [], 0
+        for labels in matched:
             rows = [(w, r) for w, r in sorted(self.rows[resolution][labels].items()) if start <= w <= end]
+            read += len(rows)
+            if max_rows is not None and read > max_rows:
+                raise QueryLimitError(f"query reads more than {max_rows:,} rollup rows")
             if rows:
                 out.append((labels, rows))
         return out
 
 
-def choose_tier(now: int, start: int, step: int, tiers=DEFAULT_TIERS) -> str | None:
+def choose_tier(now: int, start: int, step: int, tiers=DEFAULT_TIERS, max_resolution: int | None = None) -> str | None:
     """Pick the tier that answers a query starting at ``start`` with resolution ``step``.
 
     Among the tiers that still hold ``start`` (their retention covers its age),
@@ -121,10 +137,15 @@ def choose_tier(now: int, start: int, step: int, tiers=DEFAULT_TIERS) -> str | N
     over the last hour reads raw samples. If the raw data is gone and the step
     is finer than every rollup, the finest rollup that still holds the data
     answers (the step cannot be honoured). ``None`` when no tier holds it.
+
+    ``max_resolution`` is the coarsest resolution the query's own window can use
+    (:func:`stores.tsquery.max_resolution`): ``rate(m[5m])`` has no two points
+    inside five minutes of 1h rows, so it would come back empty from that tier.
     """
     age = now - start
     holding = [(res, name) for name, res, retention in tiers if age <= retention]
     if not holding:
         return None
-    fine_enough = [x for x in holding if x[0] <= step]
+    coarsest = step if max_resolution is None else min(step, max_resolution)
+    fine_enough = [x for x in holding if x[0] <= coarsest]
     return max(fine_enough)[1] if fine_enough else min(holding)[1]

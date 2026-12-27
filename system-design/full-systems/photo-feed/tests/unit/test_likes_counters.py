@@ -109,6 +109,21 @@ def test_reconcile_repairs_lost_counter_writes():
     assert svc.get_post(ann, pid)["like_count"] == 5
 
 
+def test_the_background_loop_recounts_every_ten_minutes():
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    pid = publish(svc, clock, ann, "p")
+    svc.faults["lose_counter_writes"]["remaining"] = 1
+    svc.like(ben, pid)
+    clock.advance(svc.cfg.reconcile_interval_ms - 1_000)
+    svc.tick()
+    assert svc.get_post(ann, pid)["like_count"] == 0  # aggregated, still wrong
+    clock.advance(1_000)
+    assert svc.tick()["reconciled"] == {"posts_fixed": 1}
+    assert svc.get_post(ann, pid)["like_count"] == 1
+    assert "reconciled" not in svc.tick()  # not on every round
+
+
 def test_cannot_like_or_comment_what_you_cannot_see():
     svc, clock = make_service()
     ann, bob = users(svc, "ann", "bob", private=("ann",))

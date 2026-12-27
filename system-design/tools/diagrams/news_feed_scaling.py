@@ -154,8 +154,8 @@ def _operations_panel(c: Canvas) -> None:
         c.text(40, yy + 5, label, 15)
         c.rect(bx0, yy, L(lag), yy + 28, 4, fill, stroke, 2)
         c.text(L(lag) + 8, yy + 5, f"{lag:,.0f} ms", 15, bold=True)
-    spilled = ops[4]["spilled_posts"]
-    c.text(40, 1180 - line_height(15), f"A full partition spills the author to the pull path ({spilled} posts here) "
+    spilled = ops[4]["spilled_authors"]
+    c.text(40, 1180 - line_height(15), f"A full partition moves the author to the pull path ({spilled} authors here) "
                                        "instead of growing the queue.", 15, color=QUIET)
 
 

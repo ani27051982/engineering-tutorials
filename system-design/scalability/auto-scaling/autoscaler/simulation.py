@@ -4,7 +4,7 @@ Part 1 of ``make load-test`` (and ``tests/regression/golden/load_simulation.json
 
 **Cost against SLO.** A CPU-bound service (0.2 s of CPU per request, 2 worker
 slots on 2 cores, so 10 req/s per instance at 100% CPU) on a fleet of 2 to
-40 instances; an instance is ready 80 s after launch (60 s boot, readiness
+40 instances; an instance is ready 70 s after launch (60 s boot, readiness
 after 10 s of app start, probed every 10 s) and warms up for 60 s. Metrics
 are scraped every 15 s and averaged over 60 s; the controller runs every
 15 s. Six policies, four shapes of 30 minutes each:
@@ -25,8 +25,8 @@ timed out after 5 s, or lost).
 **Failures.** A metrics outage during the daily climb (missing data read as
 zero against a frozen scaler), a bad deploy whose instances never pass
 readiness (without and with the launch breaker), and a thundering herd of
-cold caches: load triples within 30 s, target tracking on backlog jumps the
-fleet from 5 to its maximum at once, and the new instances' cache misses
+cold caches: load triples within 30 s, target tracking on backlog takes the
+fleet from 8 to its maximum in one step, and the new instances' cache misses
 swamp a database that serves 25 misses per second (all at once, against slow
 start and a step limit).
 

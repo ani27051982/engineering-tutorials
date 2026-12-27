@@ -43,7 +43,8 @@ class ShardMap:
         if not self.nodes or logical < len(self.nodes):
             raise ValueError("need at least one node and at least one logical shard per node")
         self._owner = {i: self.nodes[i % len(self.nodes)] for i in range(logical)}
-        self.version = 1  # bumped on every move; clients cache the map and refresh on a stale version
+        # bumped on every move; in production clients cache the map and refresh on a stale version (not modelled)
+        self.version = 1
 
     def logical_for(self, key: str) -> int:
         """The logical shard of a new key (a username when the user is created)."""
@@ -65,7 +66,7 @@ class ShardMap:
         return out
 
     def move(self, logical: int, node: str) -> None:
-        """Reassign one logical shard (after its rows were copied) and bump the version."""
+        """Reassign one logical shard and bump the version (in production: after its rows were copied)."""
         if node not in self.nodes:
             raise ValueError(f"unknown node {node}")
         self._owner[logical] = node

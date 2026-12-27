@@ -95,7 +95,7 @@ def test_delete_session_and_hide_seen_routes(running):
     assert call(f"{base}/posts/{first['post_id']}?author=bo", "DELETE")[0] == 403
     assert json.loads(call(f"{base}/posts/{first['post_id']}?author=ana", "DELETE")[2]) == {
         "deleted": first["post_id"]}
-    assert call(f"{base}/posts/{first['post_id']}", "DELETE")[0] == 404
+    assert call(f"{base}/posts/{first['post_id']}?author=ana", "DELETE")[0] == 404
     assert [i["text"] for i in json.loads(call(f"{base}/feed/bo")[2])["items"]] == ["second"]
     m = parse_prometheus_text(call(f"{base}/metrics")[2])
     assert m["posts_deleted_total"] == 1 and m["feed_seen_filtered_total"] == 1

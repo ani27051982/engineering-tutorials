@@ -18,19 +18,20 @@ How do you sell 50,000 seats to a million people without melting the
 servers or rewarding the fastest bot? How does a gate scanner in a
 basement with no signal know that a ticket is real?
 
-This lesson answers those questions the way a senior engineer would in a
-"design a ticket booking system" interview, but with working code: a
-catalogue of cities, venues, screens and shows with seat maps; five ways to
-hold a seat, measured against each other; seat holds with a TTL, a reaper
-and the orphan seat rule; the expiry-against-payment race with its fix; a
-booking saga with an idempotency key, compensations and signed QR tickets
-that a gate verifies offline; a waiting room, per-user rate limits,
-priority load shedding and a seat map cache with pushed changes for flash
-sales; partitioning by show with hot-show isolation; failure injection;
-metrics and logs; and an HTTP service on port 18143. A discrete-event
-simulation runs a full flash sale (1,000,000 people, 500 bots, 50,000
-seats) through the real hold service, waiting room, rate limiter and load
-shedder on a virtual clock.
+This lesson answers those questions the way a senior engineer would in
+a "design a ticket booking system" interview, but with working code: a
+catalogue of cities, venues, screens and shows with seat maps; five
+ways to hold a seat, measured against each other; seat holds with a
+TTL, a reaper and the orphan seat rule; the expiry-against-payment race
+with its fix; a booking saga with an idempotency key, compensations and
+signed QR tickets that a gate verifies offline; cancelled bookings
+whose seats are sold again; a waiting room, per-user rate limits,
+priority load shedding and a seat map cache with pushed changes for
+flash sales; partitioning by show with hot-show isolation; failure
+injection; metrics and logs; and an HTTP service on port 18143. A
+discrete-event simulation runs a full flash sale (1,000,000 people, 500
+bots, 50,000 seats) through the real hold service, waiting room, rate
+limiter and load shedder on a virtual clock.
 
 There is no basic version of this system elsewhere in the repo. It builds
 on several smaller lessons: [idempotency keys](../../patterns/idempotency-keys/)
@@ -100,8 +101,8 @@ Functional:
 * Book a hold: pay once even if the client retries, confirm the seats, and
   issue one signed ticket per seat. Refund if the seats could not be
   confirmed.
-* Cancel a booking: refund and revoke its tickets (this lesson does not put
-  the seats back on sale).
+* Cancel a booking: revoke its tickets, refund it and put its seats back on
+  sale, also when the show was sold out.
 * Verify a ticket at the gate offline; sync gates later to spot duplicates
   and revoked tickets.
 * For a hot show: a waiting room that admits people in order, at a pace.
@@ -110,8 +111,9 @@ Non-functional (the numbers this design is sized for, see
 [back-of-the-envelope](#back-of-the-envelope)):
 
 * **Correctness first**: no seat sold twice; no paid booking without
-  tickets; no double charge. These are invariants, checked by `/audit`, by
-  metrics that must stay at 0 and by every test.
+  tickets; no double charge; no seat stuck with a refunded booking. These are
+  invariants, checked by `/audit`, by metrics that must stay at 0 and by every
+  test.
 * Normal days: about 15 bookings per second on average, 150 at peak; seat
   map reads at about 3,000 per second at peak.
 * Flash sale: 1,000,000 people in the first minutes for 50,000 seats; the
@@ -145,9 +147,9 @@ flowchart LR
     API -->|book| SAGA[Booking saga]
     HS -.->|seat changes| SM
     SM -->|rebuild| HS
-    SAGA -->|extend, confirm with token| HS
-    SAGA -->|charge with idempotency key| PAY[Payment provider]
-    HS -->|conditional write: FREE to SOLD| DB[(Inventory DB per region)]
+    SAGA -->|extend, confirm with token, free| HS
+    SAGA -->|charge with idempotency key, refund| PAY[Payment provider]
+    HS -->|conditional writes: FREE to SOLD, and back for a cancel| DB[(Inventory DB per region)]
     SAGA -->|tickets| DB
     SAGA --> SIGN[Ticket signer: Ed25519]
     Buyer -->|QR in the app| Gate[Gate scanner, offline]
@@ -181,10 +183,10 @@ that a region can later be split by show without changing keys.
 | table | primary key | columns | indexes and constraints |
 | --- | --- | --- | --- |
 | `shows` | `show_id` | `event_id, venue_id, screen_id, city, starts_at, hot` | `(city, starts_at)` for listings |
-| `show_seats` | `(show_id, seat_id)` | `status FREE or SOLD, booking_id, version` | the conditional write `UPDATE ... SET status='SOLD' WHERE status='FREE'` |
-| `bookings` | `booking_id` | `user_id, show_id, seat_ids, amount_minor, status, hold_token, created_at` | `UNIQUE (user_id, idempotency_key)`; `(user_id, created_at)` for "my bookings" |
+| `show_seats` | `(show_id, seat_id)` | `status FREE or SOLD, booking_id, version` (one more with every change) | the conditional writes `UPDATE ... SET status='SOLD' WHERE status='FREE'` and, for a cancel, `UPDATE ... SET status='FREE' WHERE booking_id=? AND version=?` |
+| `bookings` | `booking_id` | `user_id, show_id, seat_ids, seat_versions, amount_minor, status, hold_token, created_at` | `UNIQUE (user_id, idempotency_key)`; `(user_id, created_at)` for "my bookings" |
 | `payments` | `payment_id` | `booking_id, idempotency_key, status, amount_minor, provider_ref` | `UNIQUE (idempotency_key)` |
-| `tickets` | `ticket_id` | `booking_id, show_id, seat_id, payload, signature, revoked` | `UNIQUE (show_id, seat_id)` among unrevoked tickets: the last line of defence |
+| `tickets` | `ticket_id` | `booking_id, show_id, seat_id, payload, signature, revoked` | `UNIQUE (show_id, seat_id) WHERE NOT revoked`: one valid ticket per seat, the last line of defence |
 
 Held seats are **not** rows in `show_seats`: holds live only in the hold
 service, with a TTL. Writing every hold to the database would put the
@@ -193,10 +195,13 @@ built for exactly that churn. The database learns about a seat only when
 it is sold. After a hold node crash, the node reloads SOLD seats from the
 database and starts with no holds (or takes over its replica's holds).
 
-The `revoked` column belongs to a system that sells a cancelled seat again:
-it frees the row in `show_seats` and lets a new ticket replace the revoked
-one. The code here does not do that. It keeps one ticket per seat, revoked or
-not, and a cancelled seat stays SOLD.
+The `revoked` column is what lets a cancelled seat be sold again. The row of
+the old ticket stays, because gates need its id on their revocation list, but
+it no longer counts for the unique key, so one new ticket fits. MySQL has no
+partial unique index; there a generated column that is NULL for revoked rows
+does the same. `seat_versions` are the versions of the seat rows right after
+the sale: a cancel names them, so it frees the seats of that sale and of no
+later one ([deep dive 5](#deep-dive-5-a-cancelled-seat-goes-back-on-sale)).
 
 Seat layouts are part of the catalogue: a screen has rows, each row has
 blocks separated by aisles (`A 4 | 10 | 4`), and a category with a price
@@ -222,17 +227,17 @@ load is shed, 500 for a failure nobody expected (the reason is in the log).
 | `GET /shows/{id}/seats` | the cached seat map: one string per row, `F` free, `H` held, `S` sold, plus `version` and `ageMs` | 200, 404 |
 | `GET /shows/{id}/seats?since=V` | the changes since version V: `[version, seat, letter]` | 200; 410 when V is too old (the last 10,000 changes are kept) or from before a restart: fetch the whole map; 400 if V is not a number |
 | `POST /waiting-room/{id}/join` `{"userId"}` | join the line of a hot show; again after `EXPIRED`, at its end | 202 with position and estimated wait; 404 for a show without a waiting room; 503 when the line is full (one million people) |
-| `GET /waiting-room/{id}/status?userId=` | position, or `ADMITTED` with an `admissionToken`; `EXPIRED` when the 10 minutes are over; `SOLD_OUT`; `UNKNOWN` before joining | 200, 404 |
+| `GET /waiting-room/{id}/status?userId=` | position, or `ADMITTED` with an `admissionToken`; `EXPIRED` when the 10 minutes are over; `SOLD_OUT`, and `WAITING` again at the same place if a cancelled seat comes back; `UNKNOWN` before joining | 200, 404 |
 | `POST /holds` `{"userId","showId","seats":[...]}` | hold seats for 10 minutes; a hot show needs header `X-Admission-Token` | 201 with `holdToken`; 400 no such seat, or more than 6; 409 taken (with `conflicts`); 422 orphan; 429 over the per-person seat limit or the request rate; 403 no admission token; 503 hold node down |
 | `DELETE /holds/{token}?showId=` | release a hold | 200, 404 |
 | `POST /bookings` `{"userId","showId","holdToken"}` with header `Idempotency-Key` | run the booking saga | 201 confirmed with tickets; 200 and `Idempotent-Replayed: true` for a repeat; 402 card declined; 409 with only an `error`: the hold has expired, nothing was charged; 409 with a booking in state `REFUNDED`: the seats were lost after paying; 502 payment provider unavailable; 403 someone else's hold; 422 the key was already used for another hold; 400 without the key |
 | `GET /bookings/{id}` with header `X-Hold-Token` | the booking, its tickets and its history | 200; 404 for an unknown id or without the hold token the booking was made with |
-| `POST /bookings/{id}/cancel` with header `X-Hold-Token` | refund and revoke the tickets; the seats stay sold | 200, 404 as above, 409 if not confirmed |
+| `POST /bookings/{id}/cancel` with header `X-Hold-Token` | revoke the tickets, refund, put the seats back on sale | 200 with `revokedTickets`, and the same again for a repeat; 404 as above; 409 if the booking was never confirmed, or a ticket of it has been used at a gate that has synced |
 | `POST /gate/verify` `{"showId","gateId","qr"}` | the offline gate check, at `atEpochSec` if given, else as if half an hour before the show; at most 200 gates per show | 200 with `verdict`, 400 |
-| `POST /gate/sync` `{"showId"}` | gates exchange scans and learn revocations | 200 with duplicates found |
+| `POST /gate/sync` `{"showId"}` | gates report what they admitted, exchange scans and learn revocations | 200 with, per gate, `duplicates` (tickets that went in at two gates) and `revokedInside` (tickets that went in although they are cancelled) |
 | `GET /nodes`, `POST /nodes/{id}/crash`, `POST /nodes/{id}/restart` | hold nodes, for failure drills | 200 |
 | `POST /faults` `{"paymentDecline","paymentTimeout"}` | fault injection in the payment fake | 200, 400 for a rate outside 0 to 1 |
-| `GET /audit` | the invariants: seats sold twice, confirmed without tickets, paid not confirmed, charged twice | 200 |
+| `GET /audit` | the invariants: seats sold twice, confirmed without tickets, paid not confirmed, charged twice, seats stuck with a refunded booking | 200 |
 | `GET /health`, `GET /metrics` | health and Prometheus text | 200 |
 
 Why these shapes:
@@ -410,15 +415,16 @@ attempts and made 1 charge; the same run without keys charged booking
 
 **Compensations.** Declined card: release the hold (the seats are free
 again at once). Payment provider down: `PAYMENT_FAILED`, no charge, hold
-released. Seats lost at confirm: refund. Cancel: refund and revoke the
-tickets; the seats do not go back on sale. After the seats are sold there is
-no way back, only forward: if the ticket signer does not answer, the booking
+released. Seats lost at confirm: refund. After the seats are sold the saga
+only goes forward: if the ticket signer does not answer, the booking
 stays PAID and is finished by the client's retry or by a background job that
 looks every second for bookings without a step for 30 seconds
 (`aBookingWhoseTicketsCouldNotBeSignedIsFinishedLaterAndNotRefunded`).
 Every booking ends in exactly one of CONFIRMED, PAYMENT_DECLINED,
 PAYMENT_FAILED or REFUNDED, and `/audit` checks that no payment is left
-charged without a confirmed booking.
+charged without a confirmed booking. A customer who cancels a CONFIRMED
+booking later starts a small saga of its own:
+[deep dive 5](#deep-dive-5-a-cancelled-seat-goes-back-on-sale).
 
 ### Deep dive 3: tickets that a gate can check offline
 
@@ -484,8 +490,10 @@ adds one defence at a time:
    is told `EXPIRED` and may join again, at the end of the line. While the
    people already inside could take
    every free seat (2.5 seats each), the room admits nobody else; it admits
-   more when holds expire unbought, and once no seat is free or held it
-   tells everyone still in line "sold out".
+   more when holds expire unbought, and while no seat is free or held it
+   tells everyone still in line "sold out". A cancelled booking opens the room
+   again: the next tick (every 200 ms in the service) sees the free seats, the
+   people in line keep their places, and the first of them is let in.
 4. **Pushed seat map changes.** A seat map cached for a few seconds shows
    seats that are already held. The [seat map cache](src/main/java/com/tutorials/tickets/flash/SeatMapCache.java)
    keeps a change feed; a client that has a map asks for the changes since
@@ -545,6 +553,113 @@ How to read it:
 *Numbers from [load_test.json](tests/regression/golden/load_test.json),
 [partitioning.json](tests/regression/golden/partitioning.json) and
 [failures_and_consistency.json](tests/regression/golden/failures_and_consistency.json).*
+
+### Deep dive 5: a cancelled seat goes back on sale
+
+A cancel undoes a sale while other people want the seat, and it can break off
+anywhere: the server restarts, the payment provider does not answer, the
+customer presses the button twice. Four things must never happen: two valid
+tickets for one seat, a seat that nobody can buy any more, money that is kept,
+money that is paid back twice. The order of the steps is what prevents them:
+
+```mermaid
+sequenceDiagram
+    participant C as Ana
+    participant B as Booking saga
+    participant D as Inventory DB
+    participant P as Payment provider
+    participant H as Hold service
+    C->>B: POST /bookings/bk-1/cancel (X-Hold-Token)
+    B->>B: status CANCELLING (from here on only forward)
+    B->>D: 1. revoke the tickets
+    B->>P: 2. refund (key = booking id)
+    B->>H: 3. free the seats
+    H->>D: UPDATE show_seats SET FREE WHERE booking_id = bk-1 AND version = that of its sale
+    H->>H: seats free, Ana's seat count down, change feed
+    B->>B: status REFUNDED
+    B-->>C: 200 with the revoked tickets
+    Note over B,H: broken off anywhere: a repeated cancel or the background job goes on from the last step
+```
+
+* **The intention first.** `CANCELLING` is written before anything else
+  happens. Without it a crash after step 1 would leave a paid booking with
+  dead tickets, and nobody would know that a refund is due. With it, the
+  background job that finishes half-made bookings (after 30 seconds without a
+  step) finishes half-made cancels too, and so does a repeated request. (The
+  lesson keeps its bookings in memory, so here "breaks off" means a step that
+  fails. In a real service the status is a column of `bookings`, and a new
+  process finds it there after a crash.)
+* **Revoke before refund.** The other way round, a crash in between leaves a
+  customer with the money and a valid ticket.
+* **Free the seats last.** As long as the old ticket is valid, the seat is not
+  for sale. When Ben can buy the seat, Ana's ticket is already revoked, so the
+  unique key on valid tickets has room for his. Freeing before the refund would
+  not sell a seat twice either, and the seats would come back even while the
+  payment provider is down. The lesson pays Ana first: her money should not
+  wait while the seat is already earning again.
+* **Every step can be repeated.** A revoked ticket stays revoked. The refund
+  has the booking id as its key, so it is paid once. The seats are freed with
+  the mirror image of the sale's conditional write: only if the row still
+  belongs to this booking **and** still has the version its sale left behind.
+  A second cancel, or one that wakes up an hour late, finds the seats free or
+  sold to Ben, and changes nothing. It gets the same answer as the first.
+
+Freeing a seat is done by the hold node that owns the show, in one step that no
+hold or confirm of the same show can get between: first the database, then the
+node's own copy, then the change feed. So a buyer who asks a moment too early
+gets `TAKEN`, and one who asks a moment later gets the seat; there is no third
+case (`cancelsBuyersAndTheBackgroundJobRaceForOneSeatWithoutBreakingAnything`).
+If the node is down, the database and the change feed are enough: the node reads
+the truth from the database when it is back. The seats also stop counting against Ana's limit of 6.
+
+From `booking_saga.json`, Ana's booking and then Ben's:
+
+```
+   100.000 s  CANCELLING: revoke the tickets, refund, free the seats
+   100.100 s  tickets revoked
+   100.400 s  payment refunded
+   100.500 s  seats [E7, E8] back on sale
+   100.500 s  REFUNDED: cancelled by the user; tickets revoked [bk-1-E7, bk-1-E8]
+
+E  FFFF FFSSFFFFFF FFFF      row E while Ana has the seats
+E  FFFF FFFFFFFFFF FFFF      after the cancel; Ben: HELD, bk-2 CONFIRMED with [bk-2-E7, bk-2-E8]
+```
+
+**At the gate** there are now two signed tickets for seat E7, and the signature
+cannot tell them apart: only the revocation list can.
+
+| scan (from `booking_saga.json`) | verdict |
+| --- | --- |
+| Ana's old ticket at a gate that has synced since the cancel | REVOKED |
+| Ben's new ticket there | ADMIT |
+| Ana's old ticket at a gate that is offline since before the cancel | ADMIT |
+| Ben's new ticket there | ADMIT |
+| that gate syncs | reports `bk-1-E8`: admitted although cancelled |
+| Ana's old ticket there after the sync | REVOKED |
+
+* **An offline gate that has not synced yet lets the old ticket in.** It cannot
+  know better. What it can never do is keep Ben out: a gate remembers ticket
+  ids, not seats, and his ticket has an id of its own. If both stand in front of
+  seat E7, any synced scanner settles it: Ana's code reads `REVOKED`, Ben's is
+  the valid one. The sync lists such people as `revokedInside`, so staff know
+  which seats to look at.
+* **Go in first, cancel afterwards** would be a free show. A gate that syncs
+  reports the tickets it has admitted, and a booking with a used ticket can no
+  longer be cancelled (409). When the cancel and the report arrive together,
+  the first one wins: either the ticket is used and paid for, or it is revoked,
+  refunded and on the `revokedInside` list
+  (`aTicketUsedAtTheGateAndACancelAreSettledByWhoeverComesFirst`).
+* **What is missing:** a real service also stops cancels some time before the
+  doors open. Then every gate that has synced once since that moment knows every
+  cancelled ticket, and neither case above can happen. The service here has no
+  such deadline, because its example shows have fixed dates.
+
+**A sold-out show opens again.** The seat map and the change feed show the seats
+as free, and the waiting room of a hot show lets the next people in. Two limits:
+people who were let in earlier and have not held a seat yet go first (the room
+counts 2.5 seats for each of them for up to 10 minutes), and somebody who saw
+`SOLD_OUT` and closed the app is not told. A real service would send them a
+message.
 
 ### Other parts
 
@@ -634,7 +749,8 @@ The happy path, a declined card and a payment timeout:
 The ticket payload of `bk-1-E7`, then the expiry race (table in deep
 dive 2) and the gate scans (table in deep dive 3), and the audit:
 `bookings 3, seatsSoldTwice 0, confirmedWithoutTickets 0, paidNotConfirmed 0,
-chargedTwice 0`.
+chargedTwice 0`. The last part, a cancelled booking whose seats Ben buys, is in
+[deep dive 5](#deep-dive-5-a-cancelled-seat-goes-back-on-sale).
 
 ### 4. Partitioning and the hot show (`partitioning.json`)
 
@@ -744,6 +860,8 @@ company's internal systems are not claimed.
 | priority shedding | checkout stays fast | browsing users see 503 during the rush |
 | hot show split by section | one show can use many nodes | a hold cannot cross sections |
 | synchronous database replica | no lost sale on failover | higher write latency (one extra round trip) |
+| cancelled seats go back on sale | no empty seats at a sold-out show; the money comes from somebody else | two signed tickets exist for one seat, and an offline gate cannot tell which is valid until it syncs |
+| a cancel refunds before it frees the seats | nobody waits for money while the seat is sold again | the seats stay off sale while the payment provider is down |
 | offline Ed25519 tickets | gates work with no network; forgeries fail | duplicates at two offline gates are found only at sync; revocations need a sync |
 | sharding by region | a city's bookings stay close; failure isolation | a user's bookings in two regions need a fan-out read |
 
@@ -822,7 +940,14 @@ The flash sale is different in kind, not just in size:
 * **Duplicate ticket at two offline gates.** Found at the next sync; rotate
   codes in the app to make screenshots useless.
 * **A refunded ticket used at the gate.** Revocation list at boot and at
-  every sync.
+  every sync. A gate that has not synced admits it; the sync reports it.
+* **A cancel breaks off halfway.** The booking stays `CANCELLING`; the retry or
+  the background job goes on from the last step. No step does harm twice.
+* **A cancel comes late, or twice, and the seat has a new owner.** The write
+  that frees a seat asks for the booking and the row version of the old sale, so
+  the new owner's seat is not touched.
+* **A show sells out, then somebody cancels.** The seats are free on the map and
+  the waiting room moves on.
 * **Orphaned single seats.** The orphan rule.
 
 ## Going deeper: running it at scale
@@ -864,8 +989,8 @@ code and tests behind each.
 ### 2. Consistency choices
 
 * **Strong (linearizable per show)**: holds, confirms, sales, tickets.
-  One node owns a show's holds; the database primary owns sales with a
-  conditional write and a unique key.
+  One node owns a show's holds; the database primary owns sales and cancels
+  with conditional writes and a unique key.
 * **Eventual**: seat maps (snapshot TTL 1 s, or the change feed, as old as
   the client's last request), catalogue, gate scan logs (until sync), "my bookings" lists
   if served from a replica.
@@ -901,7 +1026,11 @@ Failures are injected in the code and over HTTP (`POST /nodes/{id}/crash`,
 | an admission runs out before the hold | the token's time is over | `EXPIRED`; join again at the end of the line | `aShopperWhoseAdmissionRanOutIsToldSoAndCanJoinAgainAtTheEnd` |
 | hostile or broken client | body size, seconds to arrive, unknown path | 413; the connection is cut off; one metric label for all | `aBodyOverTheLimitIsRefused`, `aRequestThatNeverArrivesCompletelyIsCutOff`, `unknownPathsShareOneMetricSeries`, `aPathOfManySlashesIsAnsweredAtOnce` |
 | forged or edited ticket | signature check at the gate | Ed25519 | `bugGateTrustedAnEditedTicketPayload`, `theSameSeedSignsTheSameTicketAndOtherKeysDoNotVerify` |
-| refunded ticket at the gate | revocation list | sync at boot and periodically | `holdBookReplayCancelAndScanAtTheGate` |
+| refunded ticket at the gate | revocation list | sync at boot and periodically; the sync reports tickets that went in although they are cancelled | `holdBookReplayCancelAndScanAtTheGate`, `anOfflineGateAdmitsBothTicketsAndReportsTheOldOneWhenItSyncs` |
+| a cancel breaks off halfway | a booking in `CANCELLING` without a step for 30 s | go on from the last step: revoke, refund, free the seats, each safe to repeat | `aCancelThatBreaksOffAfterAnyStepIsFinishedByTheBackgroundJob`, `aCancelWhoseChangeFeedFailsIsRepeatedUntilEverybodyKnows`, `aCancelWorksWhileTheHoldNodeIsDown` |
+| a repeated or late cancel, the seat has a new owner | booking id and row version in the write | nothing is freed; the same answer again | `theDatabaseFreesASeatOnlyForTheSaleThatIsBeingCancelled`, `aCancelRevokesRefundsAndFreesTheSeatsForTheNextBuyer` |
+| cancelled seats stay off sale | `tickets_seats_stuck`; seats sold without a confirmed booking | free the seats; one ticket per seat that is not revoked | `bugCancelledSeatsWereNeverSoldAgain`, `cancelledSeatsAreSoldAgainAndOnlyTheNewTicketOpensTheGate` |
+| a cancel in a sold-out hot show | free seats at the next tick of the waiting room | `SOLD_OUT` turns into `WAITING`, places are kept | `aCancelledSeatOpensASoldOutShowAgainForThoseWhoWait`, `aSoldOutShowOpensAgainWhenABookingIsCancelled` |
 | stranded single seats | orphan check on hold | refuse with 422 | `bugSingleSeatStrandedWithoutTheOrphanRule` |
 
 ### 4. Observability
@@ -918,11 +1047,12 @@ counters, gauges and histograms in Prometheus text at `GET /metrics`:
   reacquired, lost, lost_in_crash) and `tickets_holds_live`;
 * `tickets_bookings_total{event}` (started, replays, payment_retries,
   tickets_issued, ended_confirmed, ended_payment_declined,
-  ended_payment_failed, ended_refunded, cancelled) and
+  ended_payment_failed, ended_refunded, cancelled, seats_freed) and
   `tickets_payments_total{result}`;
-* `tickets_seats_sold` and the gauges that must stay **0**:
-  `tickets_seats_sold_twice`, `tickets_paid_without_tickets`,
-  `tickets_charged_twice`;
+* `tickets_seats_sold` (goes down when somebody cancels) and the gauges that
+  must stay **0**: `tickets_seats_sold_twice`, `tickets_paid_without_tickets`,
+  `tickets_charged_twice`, `tickets_seats_stuck` (seats still sold to a
+  refunded booking);
 * `tickets_hold_node_up{node}`, `tickets_waiting_room{show,state}`,
   `tickets_shed_total{priority}`, `tickets_rate_limited_total`,
   `tickets_seat_map_total{result}`, `tickets_in_flight`.
@@ -943,7 +1073,7 @@ counters after a booking.
 
 | SLI | measured by | SLO |
 | --- | --- | --- |
-| correctness | `tickets_seats_sold_twice`, `tickets_paid_without_tickets`, `tickets_charged_twice`, `/audit` | always 0 |
+| correctness | `tickets_seats_sold_twice`, `tickets_paid_without_tickets`, `tickets_charged_twice`, `tickets_seats_stuck`, `/audit` | always 0 |
 | hold latency | `tickets_http_request_seconds{route="POST /holds"}` | p99 under 5 ms |
 | booking latency (excluding the provider) | `tickets_http_request_seconds{route="POST /bookings"}` minus provider time | p99 under 1 s |
 | checkout availability | non-5xx share of `POST /holds` and `POST /bookings`, 503 from shedding counted as failure | 99.95% per month |
@@ -952,7 +1082,7 @@ counters after a booking.
 | waiting room | time from join to admission | shown to the user; alert when the estimate is badly wrong |
 
 Alerts: **any** of the must-be-zero gauges above 0 (page at once: a seat
-may be double sold); `tickets_hold_node_up` 0 for 30 s; hold p99 over 5 ms
+may be double sold, or money kept); `tickets_hold_node_up` 0 for 30 s; hold p99 over 5 ms
 for 5 minutes; `tickets_shed_total{priority="checkout"}` rising (the
 edge is too small even for buyers); refund ratio over 2% (holds too
 short, or a payment provider slowdown); `tickets_rate_limited_total`
@@ -1123,7 +1253,13 @@ curl -s 'http://127.0.0.1:18143/waiting-room/shw-concert/status?userId=fan'
 {"showId":"shw-concert","userId":"fan","state":"ADMITTED","position":1,"ahead":0,"etaSec":0.0,"admissionToken":"c2h3LWNvbmNlcnR8ZmFufDYwMjIxNjY1Ng.GzSJPeb-B42chdtyQgoIRQ"}
 
 curl -s http://127.0.0.1:18143/audit
-{"bookings":1,"inFlight":0,"seatsSold":2,"seatsSoldTwice":0,"confirmedWithoutTickets":0,"paidNotConfirmed":0,"chargedTwice":0,"ok":true}
+{"bookings":1,"inFlight":0,"seatsSold":2,"seatsSoldTwice":0,"confirmedWithoutTickets":0,"paidNotConfirmed":0,"chargedTwice":0,"seatsStuck":0,"ok":true}
+
+curl -s -X POST http://127.0.0.1:18143/bookings/bk-1/cancel -H 'X-Hold-Token: h_j49tkv-rtlmsKe07'
+{"bookingId":"bk-1","status":"REFUNDED","revokedTickets":["bk-1-E7","bk-1-E8"]}
+
+curl -s http://127.0.0.1:18143/shows/shw-mum-1
+{"id":"shw-mum-1",...,"free":168,"held":0,"sold":0}
 
 curl -s http://127.0.0.1:18143/metrics | grep tickets_seats_sold
 ```
@@ -1147,7 +1283,7 @@ refuses to start if something already answers on port 18143.
 `make test` runs three JUnit 5 tags (about a minute in total, most of it
 the flash-sale simulation, which runs once per JVM):
 
-* **unit** (`tests/unit`, 53 tests): the catalogue and routing
+* **unit** (`tests/unit`, 67 tests): the catalogue and routing
   (partitions, pinning, splitting, region shards); the hold service (all or
   nothing, limits, expiry and the reaper, confirm with token,
   reacquire and lose, a repeated confirm, crash and replica, the change feed
@@ -1155,15 +1291,20 @@ the flash-sale simulation, which runs once per JVM):
   16 threads racing); bookings and tickets (happy path, idempotency,
   four threads with the same keys, a key reused for another hold, declines,
   timeouts, the provider that never answers, a signer that is down, the
-  database backstops, async failover, cancel, signing, the gate window and
-  scans); the flash-sale tools (token bucket, priority shedder, waiting room
-  order, caps and sold-out, a full line, admission tokens and what happens
+  database backstops, async failover, signing, the gate window and scans);
+  cancels (the order of the steps, a break after each of them, a repeat, seats
+  that somebody else has bought since, the seat limit, a hold node that is down,
+  tickets already used, and races against buyers, other cancels, the background
+  job and the gate); the flash-sale tools (token bucket, priority shedder, waiting room
+  order, caps, sold-out and open again after a cancel, a full line, admission tokens and what happens
   when they run out, seat map cache, change feed and restarts);
   the simulation and contention bench (determinism, no double sale);
   metrics and JSON.
 * **integration** (`tests/integration`, real HTTP on a free port):
   `HttpApiTest` (health and catalogue, seat map and deltas; hold, book,
-  replay, cancel, gate verify and revocation; a booking only for the owner of
+  replay, cancel, gate verify and revocation; cancelled seats sold again, with
+  the old ticket refused and the new one accepted; a sold-out concert that opens
+  again; a booking only for the owner of
   its hold token; release; the seat cap; declined and timed out payments; the
   waiting room and admission token; a crashed hold node; per-user 429 with
   `Retry-After`; browsing shed while a hold still answers; bodies that are too
@@ -1178,6 +1319,7 @@ the flash-sale simulation, which runs once per JVM):
   `bugConfirmWithoutTokenCheckTookSeatsFromALiveHold`,
   `bugPaymentRetryWithoutIdempotencyKeyChargedTwice`,
   `bugAsyncFailoverLostASaleAndSoldTheSeatAgain`,
+  `bugCancelledSeatsWereNeverSoldAgain`,
   `bugClickOrderRowLocksDeadlocked`,
   `bugSingleSeatStrandedWithoutTheOrphanRule`,
   `bugGateTrustedAnEditedTicketPayload`,

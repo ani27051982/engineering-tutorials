@@ -27,6 +27,10 @@ itself grows with the core count makes it fall. With one global lock the lock
 is saturated from about 8 cores on, and every extra core only makes the
 serial part slower.
 
+This is a model of a catalogue whose reads run under the lock too. The Python
+service of this lesson locks a stripe only for an order or a product edit; its
+reads pass the short internal locks of the cache and the store instead.
+
 The output of :func:`measure` is the "measured" series that
 :func:`scaling.usl.fit_usl` fits in example 1.
 
@@ -62,7 +66,7 @@ class CoreModel:
     products: int = 10_000
     zipf_s: float = 0.9
     jitter: float = 0.10  # +-10% on every cost so cores do not run in lockstep
-    hot_share: float = 0.0  # share of requests for one product (a flash sale)
+    hot_share: float = 0.0  # share of all requests, reads and orders, for one product (a flash sale)
 
 
 @functools.lru_cache(maxsize=8)

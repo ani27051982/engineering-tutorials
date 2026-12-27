@@ -7,8 +7,10 @@ four shard-key choices on the same versioned map and reports, per choice:
 
 * ``max_over_mean``: busiest shard / average shard (1.0 is perfect);
 * ``hottest_share``: the busiest shard's share of all requests;
-* ``shards_per_tenant_query``: how many shards "list this tenant's data" hits;
-* whether :func:`~sharding.resharding.plan_hot_split` can fix the hot shard.
+* ``shards_per_tenant_query``: how many shards "list this tenant's data" hits,
+  and ``shards_per_celebrity_query``: the same for the celebrity;
+* ``hot_split_helps``: whether splitting the hot shard spreads its load
+  (:func:`~sharding.resharding.plan_hot_split`, or a range split for ``created_at``).
 
 The pattern the numbers show (see the README table):
 
@@ -17,7 +19,8 @@ The pattern the numbers show (see the README table):
   the celebrity's 25% plus its fair share, and no split can help.
 * ``tenant_id + user_id`` spreads perfectly but every tenant query fans out.
 * salting only the celebrity (``tenant#0..15``) keeps 1-shard queries for
-  everybody else and spreads the celebrity over 16 slots.
+  everybody else and spreads the celebrity over 16 slots. The price: "list the
+  celebrity's data" now asks every shard that holds one of those slots.
 * a range key on ``created_at`` sends every new write to the last range.
 
 Author: Animesh Kumar Dubey
@@ -29,6 +32,7 @@ import bisect
 import random
 from collections import Counter
 
+from sharding.range_sharding import RangeRouter
 from sharding.resharding import plan_hot_split
 from sharding.shard_map import ShardMap, slot_of
 
@@ -72,14 +76,34 @@ def key_for(strategy: str, tenant: int, user: int, salt_buckets: int = 16) -> st
     raise ValueError(strategy)
 
 
-def _row(strategy: str, loads: Counter, num_shards: int, total: int, fanout: int, split) -> dict[str, object]:
+def _row(strategy: str, loads: Counter, num_shards: int, total: int, fanout: int, celebrity_fanout: int,
+         split_helps: bool) -> dict[str, object]:
     counts = [loads.get(f"s{i}", 0) for i in range(num_shards)]
     mean = total / num_shards
     hottest = max(range(num_shards), key=lambda i: counts[i])
     return {"strategy": strategy, "max_over_mean": round(max(counts) / mean, 2),
             "hottest_shard": f"s{hottest}", "hottest_share": round(max(counts) / total, 4),
-            "shards_per_tenant_query": fanout,
-            "hot_split_helps": None if split is None else split.splittable}
+            "shards_per_tenant_query": fanout, "shards_per_celebrity_query": celebrity_fanout,
+            "hot_split_helps": split_helps}
+
+
+def _range_row(num_shards: int, requests: int) -> dict[str, object]:
+    """Range sharding on a growing ``created_at``, replayed through a :class:`RangeRouter`.
+
+    The shards were cut evenly over the rows that existed at time 0; every new
+    row is later than all of them. Then the hot shard is split at its median
+    and the same number of still newer rows arrives.
+    """
+    names = [f"s{i}" for i in range(num_shards)]
+    history = 1_000  # rows per shard before the replay, at times below 0
+    router = RangeRouter([-history * (num_shards - i) for i in range(1, num_shards)], names)
+    loads = Counter(router.shard_for(t) for t in range(requests))
+    hottest = max(loads, key=lambda s: loads[s])
+    split = router.split(hottest, requests // 2, "new")
+    after = Counter(split.shard_for(t) for t in range(requests, 2 * requests))
+    # A tenant writes all the time, so its rows are in every range.
+    return _row("created_at (range)", loads, num_shards, requests, num_shards, num_shards,
+                split_helps=max(after.values()) < requests)
 
 
 def shard_key_comparison(num_shards: int = 8, requests: int = 40_000, seed: int = 7) -> list[dict[str, object]]:
@@ -91,18 +115,17 @@ def shard_key_comparison(num_shards: int = 8, requests: int = 40_000, seed: int 
                              ("tenant_id, celebrity salted", 1)):
         loads: Counter = Counter()
         slot_load: Counter = Counter()
+        celebrity_shards = set()
         for tenant, user in workload:
             key = key_for(strategy, tenant, user)
             loads[shard_map.shard_for(key)] += 1
             slot_load[slot_of(key)] += 1
+            if tenant == CELEBRITY:
+                celebrity_shards.add(shard_map.shard_for(key))
         hottest = max(loads, key=lambda s: (loads[s], s))
         split = plan_hot_split(shard_map, hottest, slot_load)
-        rows.append(_row(strategy, loads, num_shards, requests, fanout, split))
-    # Range sharding on a monotonically increasing created_at: every write is
-    # newer than all existing keys, so all of them land in the last range.
-    rows.append({"strategy": "created_at (range)", "max_over_mean": float(num_shards),
-                 "hottest_shard": f"s{num_shards - 1}", "hottest_share": 1.0,
-                 "shards_per_tenant_query": num_shards, "hot_split_helps": False})
+        rows.append(_row(strategy, loads, num_shards, requests, fanout, len(celebrity_shards), split.splittable))
+    rows.append(_range_row(num_shards, requests))
     return rows
 
 
@@ -111,9 +134,11 @@ def format_table(rows: list[dict[str, object]]) -> str:
     lines = ["| shard key | busiest / mean | busiest shard's share | shards per tenant query | hot split helps? |",
              "|---|---|---|---|---|"]
     for r in rows:
-        helps = {True: "yes", False: "no", None: "n/a"}[r["hot_split_helps"]]
+        fanout = str(r["shards_per_tenant_query"])
+        if r["shards_per_celebrity_query"] != r["shards_per_tenant_query"]:
+            fanout += f" (celebrity: {r['shards_per_celebrity_query']})"
         lines.append(f"| {r['strategy']} | {r['max_over_mean']:.2f} | {100 * r['hottest_share']:.1f}% | "
-                     f"{r['shards_per_tenant_query']} | {helps} |")
+                     f"{fanout} | {'yes' if r['hot_split_helps'] else 'no'} |")
     return "\n".join(lines)
 
 

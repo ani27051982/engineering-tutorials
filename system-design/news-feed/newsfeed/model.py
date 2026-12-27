@@ -24,6 +24,8 @@ from newsfeed.clock import Clock, SequentialIds, SystemClock
 
 #: Longest post accepted, in characters.
 MAX_TEXT_LENGTH = 280
+#: Longest user name accepted, in characters (names are keys in every index and cache).
+MAX_USER_LENGTH = 100
 
 
 @dataclass(frozen=True)
@@ -44,9 +46,21 @@ class Post:
         return {"post_id": self.post_id, "author": self.author, "text": self.text, "created_at": self.created_at}
 
 
-def _check_user(name: str) -> None:
-    if not isinstance(name, str) or not name or "/" in name:
-        raise ValueError(f"invalid user name {name!r}")
+def _is_utf8(text: str) -> bool:
+    """False for a lone surrogate (JSON ``"\\ud800"``): it cannot be hashed, stored or sent as UTF-8."""
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def check_user(name: str) -> None:
+    """Raise ``ValueError`` unless ``name`` can be a user name. Called before anything is stored under it."""
+    if not isinstance(name, str) or not name or "/" in name or not _is_utf8(name):
+        raise ValueError(f"invalid user name {name!r:.120}")
+    if len(name) > MAX_USER_LENGTH:
+        raise ValueError(f"user name longer than {MAX_USER_LENGTH} characters")
 
 
 class PostStore:
@@ -61,11 +75,13 @@ class PostStore:
 
     def publish(self, author: str, text: str) -> Post:
         """Store a new post and return it. The caller then fans it out."""
-        _check_user(author)
+        check_user(author)
         if not isinstance(text, str) or not text.strip():
             raise ValueError("a post needs some text")
         if len(text) > MAX_TEXT_LENGTH:
             raise ValueError(f"text longer than {MAX_TEXT_LENGTH} characters")
+        if not _is_utf8(text):
+            raise ValueError("the text is not valid Unicode")
         post = Post(self.ids.next_id(), author, text, self.clock.now_ms())
         timeline = self._timelines.setdefault(author, [])
         if timeline and post.key() < timeline[-1].key():
@@ -126,8 +142,8 @@ class FollowGraph:
 
     def follow(self, follower: str, followee: str) -> bool:
         """Add an edge; False if it already existed."""
-        _check_user(follower)
-        _check_user(followee)
+        check_user(follower)
+        check_user(followee)
         if follower == followee:
             raise ValueError("users always see their own posts; they cannot follow themselves")
         targets = self._following.setdefault(follower, {})

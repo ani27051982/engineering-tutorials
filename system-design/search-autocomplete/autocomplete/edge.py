@@ -24,6 +24,11 @@ Two rules keep the cache safe:
 * **A takedown purges.** When a term is blocked at query time, cached answers
   that contain it are purged at once (:meth:`EdgeCache.purge_where`), the way
   a CDN purges by surrogate key or cache tag, instead of waiting for the TTL.
+  An answer that was computed before the purge and arrives after it is not
+  stored (:attr:`EdgeCache.generation`), or it would bring the term back.
+
+A **partial** answer (a shard was missing) is not stored either: it would
+outlive the outage by a whole TTL.
 
 Author: Animesh Kumar Dubey
 """
@@ -49,10 +54,18 @@ def edge_ttl_ms(prefix: str, personalized: bool = False, ttls: Mapping[int, int]
     return ttls.get(len(prefix), 0)
 
 
-def cache_control(prefix: str, personalized: bool = False, ttls: Mapping[int, int] = DEFAULT_TTLS_MS) -> str:
-    """The ``Cache-Control`` header for an answer to ``prefix``."""
+def cache_control(prefix: str, personalized: bool = False, ttls: Mapping[int, int] = DEFAULT_TTLS_MS,
+                  storable: bool = True) -> str:
+    """The ``Cache-Control`` header for an answer to ``prefix``.
+
+    ``personalized`` means that the request named a user, even if no history
+    row matched: the same request may match one after the user's next search.
+    ``storable=False`` is for an answer that is already out of date or partial.
+    """
+    if not storable:
+        return "no-store"
     if personalized:
-        return "private, max-age=0"  # the browser may reuse it within the page, no shared cache may store it
+        return "private, max-age=0"  # no shared cache may store it, and the browser must ask again
     ttl = edge_ttl_ms(prefix, False, ttls)
     if not ttl:
         return "public, max-age=0"
@@ -78,7 +91,11 @@ class EdgeStats:
 
 
 class EdgeCache:
-    """A TTL + LRU cache of whole suggestion answers, keyed by ``(prefix, k, fuzzy)``. Thread-safe."""
+    """A TTL + LRU cache of whole suggestion answers. Thread-safe.
+
+    The service keys it by ``(prefix, fuzzy)``: ten rows are stored and cut to
+    the ``k`` a request asks for.
+    """
 
     def __init__(self, clock: Clock, ttls: Mapping[int, int] = DEFAULT_TTLS_MS, capacity: int = 10_000) -> None:
         """Entries live for ``ttls[len(prefix)]`` ms; at most ``capacity`` are kept (least recently used out)."""
@@ -90,6 +107,7 @@ class EdgeCache:
         self.stats = EdgeStats()
         self._data: OrderedDict[Hashable, tuple[int, Any]] = OrderedDict()
         self._lock = threading.Lock()
+        self.generation = 0  # purges so far; see put()
 
     def ttl_for(self, prefix: str, personalized: bool = False) -> int:
         """TTL this cache uses for ``prefix`` (0: not cached)."""
@@ -110,12 +128,19 @@ class EdgeCache:
             self.stats.misses += 1
             return None
 
-    def put(self, key: Hashable, value: Any, ttl_ms: int) -> bool:
-        """Store ``value`` for ``ttl_ms``; a TTL of 0 stores nothing. Returns True if stored."""
+    def put(self, key: Hashable, value: Any, ttl_ms: int, generation: int | None = None) -> bool:
+        """Store ``value`` for ``ttl_ms``; a TTL of 0 stores nothing. Returns True if stored.
+
+        ``generation`` is :attr:`generation` as it was before ``value`` was
+        computed: if there was a purge since then, the value may hold what the
+        purge removed, and it is not stored.
+        """
         if ttl_ms <= 0:
             return False
         expires = self.clock.now_ms() + ttl_ms
         with self._lock:
+            if generation is not None and generation != self.generation:
+                return False
             self._data[key] = (expires, value)
             self._data.move_to_end(key)
             self.stats.stores += 1
@@ -132,6 +157,7 @@ class EdgeCache:
     def purge_where(self, predicate: Callable[[Hashable, Any], bool]) -> int:
         """Drop every entry for which ``predicate(key, value)`` is true; return how many (a tag purge)."""
         with self._lock:
+            self.generation += 1
             doomed = [k for k, (_, v) in self._data.items() if predicate(k, v)]
             for k in doomed:
                 del self._data[k]
@@ -141,6 +167,7 @@ class EdgeCache:
     def clear(self) -> int:
         """Drop everything (a full purge); return how many entries there were."""
         with self._lock:
+            self.generation += 1
             n = len(self._data)
             self._data.clear()
             self.stats.purged += n

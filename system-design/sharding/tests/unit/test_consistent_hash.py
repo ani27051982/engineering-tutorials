@@ -70,6 +70,8 @@ def test_preference_list_gives_distinct_replica_nodes():
     assert len(set(replicas)) == 3 and replicas[0] == ring.shard_for("user:7")
     with pytest.raises(ValueError):
         ring.preference_list("user:7", 5)
+    with pytest.raises(ValueError):
+        ring.preference_list("user:7", 0)  # once returned every node
 
 
 def test_errors():

@@ -108,9 +108,8 @@ def test_recent_range_query_must_not_read_an_empty_rollup_tier():
     """Bug: a 1 h range at a 5 min step picked the 1m tier (the step allows it), but rollups exist
     only for cut blocks, so the newest hours came back empty. While raw data still holds the start,
     a range that reaches past the rolled-up data is answered from raw."""
-    clock = FakeClock(10**12)
-    svc = StoresService(clock, Config())
-    t0 = clock.now_ms()
+    t0 = 10**12
+    svc = StoresService(FakeClock(t0 + HOUR_MS), Config())
     svc.write([{"labels": {"__name__": "g"}, "samples": [[t0 + i * 10_000, 1.0] for i in range(361)]}])
     out = svc.query("max_over_time(g[5m])", start=t0 + 300_000, end=t0 + 3_600_000, step=300_000)
     assert out["tier"] == "raw" and len(out["data"]["result"][0]["values"]) == 12
@@ -121,8 +120,9 @@ def test_a_new_series_must_not_start_far_behind_the_head():
     brand-new series has none, so a 90-minute-old first sample was accepted into a window that
     was about to be (or had been) cut, and silently missed the block and the rollups."""
     db = TSDB(ooo_window_ms=0)
-    db.append(make_labels({"__name__": "m", "a": "1"}), 3 * HOUR_MS, 1.0)
-    assert db.append(make_labels({"__name__": "m", "a": "2"}), 3 * HOUR_MS - 90 * MINUTE_MS, 1.0) == "out_of_bounds"
+    newest = 3 * HOUR_MS + 54 * MINUTE_MS  # the window from 2:00 to 4:00 is open, so only this check can refuse
+    db.append(make_labels({"__name__": "m", "a": "1"}), newest, 1.0)
+    assert db.append(make_labels({"__name__": "m", "a": "2"}), newest - 90 * MINUTE_MS, 1.0) == "out_of_bounds"
 
 
 def test_query_limit_is_checked_before_any_chunk_is_decoded(monkeypatch):
@@ -139,6 +139,36 @@ def test_query_limit_is_checked_before_any_chunk_is_decoded(monkeypatch):
     with pytest.raises(QueryLimitError):
         db.select([Matcher("__name__", "=", "m")], 0, 10**9)
     assert decoded == []
+
+
+def test_query_limit_counts_series_that_live_only_in_blocks(monkeypatch):
+    """Bug: only the head's index was counted. Users that stopped sending live in blocks after a cut,
+    which is where an exploded metric ends up, and there every chunk was decoded before the refusal."""
+    db = ShardedTSDB(4, "series", max_query_series=10)
+    for u in range(50):
+        db.append(make_labels({"__name__": "m", "u": str(u)}), 0, 1.0)
+    for u in range(20):  # keeps every shard's time moving
+        db.append(make_labels({"__name__": "other", "u": str(u)}), 4 * HOUR_MS, 1.0)
+    assert db.compact() == 4 and db.active_series == 20
+    decoded = []
+    real = gorilla.XORChunk.samples
+    monkeypatch.setattr(gorilla.XORChunk, "samples", lambda self: decoded.append(1) or real(self))
+    with pytest.raises(QueryLimitError):
+        db.select([Matcher("__name__", "=", "m")], 0, HOUR_MS)
+    assert decoded == []
+
+
+def test_refused_series_must_not_fill_the_routers_memory():
+    """Bug: the router remembered the shard of every label set it was ever offered. The series limit kept
+    the head small, and the explosion it refused still filled the memory, unseen by every gauge."""
+    db = ShardedTSDB(4, "series", max_series_per_metric=40)
+    for u in range(5_000):
+        db.append(make_labels({"__name__": "m", "u": str(u)}), 0, 1.0)
+    assert len(db._routes) == db.active_series <= 40
+    for u in range(20):
+        db.append(make_labels({"__name__": "other", "u": str(u)}), 4 * HOUR_MS, 1.0)
+    db.compact()  # the 40 series have no samples left in the head
+    assert len(db._routes) == db.active_series == 20
 
 
 def test_replica_without_a_version_guard_keeps_a_reordered_old_write():

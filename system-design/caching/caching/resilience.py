@@ -25,6 +25,7 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 import random
+import threading
 import time
 from collections.abc import Callable
 from typing import Any, TypeVar
@@ -83,6 +84,8 @@ class RetryBudget:
     left: a retry storm. A budget fixes the ratio: each first attempt deposits
     ``ratio`` tokens (0.1 = retries may add at most 10% load), each retry
     spends one, and with an empty bucket the error is returned instead.
+    The bucket starts full, so the first ``max_tokens`` retries are free.
+    Thread-safe: every request thread of a server shares one budget.
     """
 
     def __init__(self, ratio: float = 0.1, max_tokens: float = 100.0) -> None:
@@ -93,15 +96,18 @@ class RetryBudget:
         self.max_tokens = max_tokens
         self.tokens = max_tokens
         self.denied = 0
+        self._lock = threading.Lock()
 
     def deposit(self) -> None:
         """Record one first attempt."""
-        self.tokens = min(self.max_tokens, self.tokens + self.ratio)
+        with self._lock:
+            self.tokens = min(self.max_tokens, self.tokens + self.ratio)
 
     def try_spend(self) -> bool:
         """Take one token for a retry; False (and counted) when the budget is empty."""
-        if self.tokens >= 1.0:
-            self.tokens -= 1.0
-            return True
-        self.denied += 1
-        return False
+        with self._lock:
+            if self.tokens >= 1.0:
+                self.tokens -= 1.0
+                return True
+            self.denied += 1
+            return False

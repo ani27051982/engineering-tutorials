@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from latency.queueing import max_arrival_rate_for_slo, mmc, mmc_response_quantile
 
@@ -57,6 +57,32 @@ class Forecast:
     spare_instances: int = 1  # N+1
 
 
+#: Allowed range of each number in a :class:`Forecast` (a plan request comes from outside).
+_LIMITS = {
+    "current_peak_qps": (1e-3, 1e12), "monthly_growth": (-0.99, 10), "months": (0, 600), "safety_factor": (1e-3, 1e3),
+    "regions": (1, 1_000), "mean_service_ms": (1e-6, 1e6), "workers_per_instance": (1, 10_000),
+    "slo_quantile": (0.01, 0.999999), "slo_latency_ms": (1e-6, 1e9), "load_test_max_per_instance": (1e-3, 1e12),
+    "load_test_headroom": (0.01, 1), "spare_instances": (0, 1_000_000),
+}
+_WHOLE = ("months", "regions", "workers_per_instance", "spare_instances")
+
+
+def check_forecast(f: Forecast) -> None:
+    """Raise ``ValueError`` naming the first field that is not a number in its range."""
+    if not isinstance(f.survive_region_loss, bool):
+        raise ValueError("survive_region_loss must be true or false")
+    for name, (lo, hi) in _LIMITS.items():
+        v = getattr(f, name)
+        if v is None and name == "load_test_max_per_instance":
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
+            raise ValueError(f"{name} must be a number from {lo:g} to {hi:g}")
+        if name in _WHOLE and v != int(v):
+            raise ValueError(f"{name} must be a whole number")
+    if f.survive_region_loss and f.regions < 2:
+        raise ValueError("surviving a region loss needs at least two regions")
+
+
 def per_instance_capacity(f: Forecast) -> dict:
     """Highest arrival rate per instance that meets the latency SLO, and what limits it."""
     mu = 1000 / f.mean_service_ms
@@ -72,14 +98,27 @@ def per_instance_capacity(f: Forecast) -> dict:
 
 
 def plan(f: Forecast) -> dict:
-    """The whole chain from forecast to instances, with the utilisation and p99 it leads to."""
-    if f.regions < 1 or (f.survive_region_loss and f.regions < 2):
-        raise ValueError("surviving a region loss needs at least two regions")
-    forecast = f.current_peak_qps * (1 + f.monthly_growth) ** f.months
-    design = forecast * f.safety_factor
+    """The whole chain from forecast to instances, with the utilisation and p99 it leads to.
+
+    ``region_down_and_one_instance_down`` is what really happens with one
+    region and one instance lost, whatever the plan prepared for: a queue that
+    is not stable then has an infinite ``p_latency_ms`` (``null`` in JSON). It
+    is ``None`` with a single region, where nothing is left.
+    """
+    check_forecast(f)
+    f = replace(f, **{name: int(getattr(f, name)) for name in _WHOLE})  # 3.0 from JSON means 3
+    try:
+        forecast = f.current_peak_qps * (1 + f.monthly_growth) ** f.months
+        design = forecast * f.safety_factor
+    except OverflowError:
+        design = math.inf
+    if design > 1e15:
+        raise ValueError("the forecast is out of range: check monthly_growth and months")
     per_region = design / f.regions
     failover = design / (f.regions - 1) if f.survive_region_loss else per_region
     inst = per_instance_capacity(f)
+    if inst["capacity"] <= 0:
+        raise ValueError("the latency SLO cannot be met: even an idle instance is slower at this quantile")
     base = math.ceil(failover / inst["capacity"])
     per_region_instances = base + f.spare_instances
     total = per_region_instances * f.regions
@@ -87,6 +126,8 @@ def plan(f: Forecast) -> dict:
     c = f.workers_per_instance
 
     def at(load_per_region: float, instances: int) -> dict:
+        if instances < 1:
+            return {"per_instance_qps": math.inf, "utilisation": math.inf, "p_latency_ms": math.inf}
         lam = load_per_region / instances
         m = mmc(lam, mu, c)
         p = mmc_response_quantile(lam, mu, c, f.slo_quantile) * 1000 if m["stable"] else math.inf
@@ -103,7 +144,8 @@ def plan(f: Forecast) -> dict:
         "instances_per_region": per_region_instances,
         "instances_total": total,
         "normal_peak": at(per_region, per_region_instances),
-        "region_down_and_one_instance_down": at(failover, per_region_instances - f.spare_instances),
+        "region_down_and_one_instance_down": (at(design / (f.regions - 1), per_region_instances - 1)
+                                              if f.regions > 1 else None),
         "naive_plan": {"instances_total": naive, "why_wrong": "sized at 100% utilisation, one region, no spare",
                        **at(design, naive)},
     }

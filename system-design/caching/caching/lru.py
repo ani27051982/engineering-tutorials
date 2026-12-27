@@ -44,7 +44,8 @@ class LRUCache:
 
         ``on_evict`` is called (under the lock) with each entry pushed out to
         make room. :class:`caching.write_policies.WriteBackCache` uses it to
-        save dirty data before it is lost.
+        save dirty data before it is lost. If it raises, nothing is evicted:
+        the entry stays and the ``put`` that needed the room fails.
         """
         if capacity <= 0:
             raise ValueError("capacity must be positive")
@@ -76,10 +77,13 @@ class LRUCache:
                 self._data[key] = value
                 return
             if len(self._data) >= self.capacity:
-                old_key, old_value = self._data.popitem(last=False)
-                self.stats.evictions += 1
+                old_key = next(iter(self._data))
+                # The hook runs before the entry leaves: it may be the only
+                # copy of an unsaved write, and saving it can fail.
                 if self._on_evict is not None:
-                    self._on_evict(old_key, old_value)
+                    self._on_evict(old_key, self._data[old_key])
+                del self._data[old_key]
+                self.stats.evictions += 1
             self._data[key] = value
 
     def delete(self, key: Hashable) -> bool:

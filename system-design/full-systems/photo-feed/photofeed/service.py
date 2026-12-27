@@ -29,7 +29,7 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
-import itertools
+import heapq
 import logging
 import re
 import threading
@@ -41,7 +41,7 @@ from photofeed.feed import CursorExpired, FeedCache, FeedConfig, FeedService, Re
 from photofeed.graph import SocialGraph, User
 from photofeed.ids import SnowflakeIds, id_shard
 from photofeed.media import VARIANTS, Cdn, CorruptImage, ObjectStore, Signer, content_hash, decode_image, \
-    encode_image, make_variant, modelled_bytes
+    encode_image, make_variant, modelled_bytes, orientation
 from photofeed.metrics import Registry, log_event
 from photofeed.pipeline import Job, JobQueue
 from photofeed.posts import Comment, MediaRow, Post, PostStore
@@ -50,7 +50,8 @@ from photofeed.stories import DAY_MS, StoryStore
 
 LOGGER = logging.getLogger("photofeed")
 
-_USERNAME = re.compile(r"^[a-z0-9_.]{1,30}$")
+_USERNAME = re.compile(r"[a-z0-9_.]{1,30}")
+_NODE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 MAX_CAPTION = 2_200
 MAX_COMMENT = 1_000
 
@@ -78,8 +79,9 @@ class Config:
     nodes: tuple[str, ...] = ("db-0", "db-1", "db-2", "db-3")
     feed: FeedConfig = field(default_factory=FeedConfig)
     feed_cap: int = 500
-    max_upload_bytes: int = 50_000_000
+    max_upload_bytes: int = 12_000_000  # a request body is held in memory here, so the limit is low
     upload_url_ttl_ms: int = 15 * 60_000
+    upload_orphan_ttl_ms: int = DAY_MS  # a raw upload that no post used is deleted this long after its URL expired
     media_url_ttl_ms: int = 3_600_000
     url_bucket_ms: int = 600_000
     cdn_edges: tuple[str, ...] = ("edge-a", "edge-b")
@@ -93,6 +95,7 @@ class Config:
     hot_rate_per_s: int = 50  # below what one row can take (125/s at 8 ms), so the split comes first
     hot_shards: int = 16
     aggregate_interval_ms: int = 5_000
+    reconcile_interval_ms: int = 600_000  # recount the likes rows every 10 min and repair counter drift
     versioned_likes: bool = True
     story_ttl_ms: int = DAY_MS
     stories_check_on_read: bool = True
@@ -126,11 +129,13 @@ class PhotoService:
                                 self.cfg.base_backoff_ms, self.cfg.max_backoff_ms, self.cfg.seed)
         self.fanout_q = JobQueue(clock, "fanout", self.cfg.visibility_ms, self.cfg.max_attempts,
                                  self.cfg.base_backoff_ms, self.cfg.max_backoff_ms, self.cfg.seed + 1)
-        self.uploads: dict[str, dict] = {}
-        self.ready_ms: dict[int, int] = {}
+        self.media_q.on_dead = self._media_job_lost
+        self.fanout_q.on_dead = lambda job: self.m_jobs.inc(queue="fanout", result="dead")
+        self.uploads: dict[str, dict] = {}  # state: pending, uploaded, posted (used by a post or story), failed
+        self._upload_ttl: list[tuple[int, str]] = []  # heap (delete at, upload id): the TTL index of raw uploads
         self.faults: dict[str, dict] = {"media_fail": {}, "media_crash_after": {}, "fanout_crash_after": {},
                                         "lose_counter_writes": {"remaining": 0}}
-        self._like_seq = itertools.count(1)
+        self._last_reconcile_ms = clock.now_ms()
         self._lock = threading.RLock()
         self.stats = {"media_deduped": 0, "variants_written": 0, "purged_paths": 0, "counter_drift_fixed": 0}
         self._build_metrics()
@@ -157,6 +162,8 @@ class PhotoService:
         self.m_cdn = r.counter("cdn_requests_total", "Media requests at the edges", ("result",))
         r.gauge("queue_depth", "Jobs pending per queue", ("queue",),
                 fn=lambda: {"media": self.media_q.depth(), "fanout": self.fanout_q.depth()})
+        r.gauge("queue_oldest_job_age_seconds", "Longest time a job has been waiting for a worker", ("queue",),
+                fn=lambda: {q.name: q.oldest_age_ms() / 1000 for q in (self.media_q, self.fanout_q)})
         r.gauge("dead_letter_jobs", "Jobs in the dead-letter queues",
                 fn=lambda: len(self.media_q.dead) + len(self.fanout_q.dead))
         r.gauge("feed_cache_entries", "Post ids held in feed caches", fn=self.cache.entries)
@@ -165,6 +172,8 @@ class PhotoService:
         r.gauge("cdn_hit_ratio", "Edge hits / requests since start", fn=self.cdn.hit_ratio)
         r.gauge("follow_outbox_depth", "Cross-shard follower-list writes not applied yet",
                 fn=self.graph.outbox_depth)
+        r.gauge("clock_backwards", "Times an id was asked for while the clock was behind the last id",
+                fn=lambda: self.ids.clock_backwards)
         r.gauge("hot_posts", "Posts whose like counter was split into shards",
                 fn=lambda: len(self.counters.hot_posts))
         r.gauge("stories_stored", "Stories stored, expired ones not yet swept included", fn=self.stories.count)
@@ -214,7 +223,7 @@ class PhotoService:
     # -- users and graph ----------------------------------------------------------------
     def create_user(self, username: str, private: bool = False, rid: str | None = None) -> User:
         """A new user on the logical shard chosen by a stable hash of the username."""
-        if not isinstance(username, str) or not _USERNAME.match(username):
+        if not isinstance(username, str) or not _USERNAME.fullmatch(username):
             raise ApiError(400, "bad_username", "lowercase letters, digits, _ and . (1 to 30)")
         with self._lock:
             if username in self.graph.by_name:
@@ -271,7 +280,7 @@ class PhotoService:
             return len(self.graph.relay())
 
     def set_private(self, user_id: int, private: bool) -> dict:
-        """Switch an account to private or public."""
+        """Switch an account to private or public (going public accepts the pending follow requests)."""
         with self._lock:
             self._user(user_id)
             self.graph.set_private(user_id, bool(private))
@@ -292,6 +301,7 @@ class PhotoService:
             expires = self.clock.now_ms() + self.cfg.upload_url_ttl_ms
             sig = self.signer.sign("PUT", path, expires, str(size_bytes))
             self.uploads[upload_id] = {"user": user_id, "max": size_bytes, "state": "pending", "expires": expires}
+            heapq.heappush(self._upload_ttl, (expires + self.cfg.upload_orphan_ttl_ms, upload_id))
             self.m_uploads.inc(result="url_issued")
             return {"upload_id": upload_id, "method": "PUT", "expires_ms": expires,
                     "url": f"{path}?expires={expires}&max={size_bytes}&sig={sig}"}
@@ -311,6 +321,9 @@ class PhotoService:
             up = self.uploads.get(upload_id)
             if up is None:
                 raise ApiError(404, "unknown_upload")
+            if up["state"] not in ("pending", "uploaded"):  # a late or repeated PUT must not touch a used upload
+                self.m_uploads.inc(result="upload_used")
+                raise ApiError(409, "upload_used")
             etag = self.store.put(path.lstrip("/"), data)
             up["state"] = "uploaded"
             self.m_uploads.inc(result="stored")
@@ -324,22 +337,38 @@ class PhotoService:
             self._user(user_id)
             if not isinstance(caption, str) or len(caption) > MAX_CAPTION:
                 raise ApiError(400, "bad_caption", f"a string of at most {MAX_CAPTION} characters")
-            up = self.uploads.get(upload_id)
-            if up is None or up["user"] != user_id:
-                raise ApiError(404, "unknown_upload")
             first = self.posts.lookup_idempotency(user_id, idempotency_key) if idempotency_key else None
             if first is not None:  # a client retry after a lost response: the same post, no second job
+                if (first.upload_id, first.caption) != (upload_id, caption):
+                    raise ApiError(422, "idempotency_key_reused", "this key was used for another post")
+                if first.deleted:
+                    raise ApiError(410, "post_deleted")
+                if first.status == "processing":
+                    # The first request may have died after the row and before the job. If the job is still
+                    # there, the dedupe key makes this a no-op.
+                    self._enqueue_media(first)
                 self.m_posts.inc(result="duplicate_request")
                 return self.post_view(user_id, first), False
-            if up["state"] != "uploaded":
-                raise ApiError(409, "upload_incomplete" if up["state"] == "pending" else "upload_used")
+            up = self._unused_upload(user_id, upload_id)
             post = Post(self.ids.next_id(id_shard(user_id)), user_id, upload_id, caption, self.clock.now_ms())
             self.posts.insert(post, idempotency_key)
             up["state"] = "posted"
-            self.media_q.put("media", {"post_id": post.post_id}, dedupe_key=str(post.post_id))
+            self._enqueue_media(post)
             self.m_posts.inc(result="created")
             log_event(LOGGER, "post_created", rid, post_id=post.post_id, author=user_id, upload_id=upload_id)
             return self.post_view(user_id, post), True
+
+    def _unused_upload(self, user_id: int, upload_id: str) -> dict:
+        """The user's upload row, if its bytes have arrived and nothing uses it yet."""
+        up = self.uploads.get(upload_id)
+        if up is None or up["user"] != user_id:
+            raise ApiError(404, "unknown_upload")
+        if up["state"] != "uploaded":
+            raise ApiError(409, "upload_incomplete" if up["state"] == "pending" else "upload_used")
+        return up
+
+    def _enqueue_media(self, post: Post) -> None:
+        self.media_q.put("media", {"post_id": post.post_id}, dedupe_key=str(post.post_id))
 
     def _materialize(self, upload_id: str) -> tuple[MediaRow, bool]:
         """Decode, hash, dedupe, write variants; returns (media row, deduped)."""
@@ -361,16 +390,81 @@ class PhotoService:
             self.store.put(f"media/{chash}/{name}", obj, size)  # same key on a retry: idempotent
             self.stats["variants_written"] += 1
             variants[name] = {"width": w, "height": h, "bytes": size}
-        self.store.put(f"originals/{chash}", encode_image(img.width, img.height, {}, img.pixels),
+        # the original keeps only its orientation: variants made from it later must not lie on their side
+        kept = {"orientation": orientation(img)} if orientation(img) != 1 else {}
+        self.store.put(f"originals/{chash}", encode_image(img.width, img.height, kept, img.pixels),
                        modelled_bytes(img.width, img.height, None))
         row = MediaRow(chash, img.width, img.height, variants)
         self.posts.media[chash] = row
         return row, False
 
+    def _discard_upload(self, upload_id: str, ref: int = 0) -> None:
+        """Delete a raw upload and what a crashed worker made from it for ``ref``, unless others use the photo."""
+        data = self.store.get(f"uploads/{upload_id}")
+        if data is None:
+            return
+        try:
+            chash = content_hash(decode_image(data))
+        except CorruptImage:
+            chash = ""
+        if chash in self.posts.media:
+            self._release_media(chash, ref)
+        elif chash:
+            for name in VARIANTS:
+                self.store.delete(f"media/{chash}/{name}")
+            self.store.delete(f"originals/{chash}")
+        self.store.delete(f"uploads/{upload_id}")
+
+    def _release_media(self, chash: str, ref: int) -> tuple[int, bool]:
+        """Drop one user (post or story id) of a photo; the last one deletes it. Returns (edge entries, still used)."""
+        row = self.posts.media.get(chash)
+        if row is None:
+            return 0, False
+        row.refs.discard(ref)
+        if row.refs:
+            return 0, True
+        purged = 0
+        for name in VARIANTS:  # nobody uses these bytes any more: delete and invalidate the edges
+            self.store.delete(f"media/{chash}/{name}")
+            purged += self.cdn.purge(Cdn.path_for(chash, name))
+        self.store.delete(f"originals/{chash}")
+        del self.posts.media[chash]
+        self.stats["purged_paths"] += len(VARIANTS)
+        return purged, False
+
+    def _post_failed(self, post: Post, error: str, rid: str | None = None) -> None:
+        post.status, post.error = "failed", error
+        up = self.uploads.get(post.upload_id)
+        if up is not None and self.store.exists(f"uploads/{post.upload_id}"):  # keep the file a day for a look
+            up["state"] = "failed"
+            heapq.heappush(self._upload_ttl, (self.clock.now_ms() + self.cfg.upload_orphan_ttl_ms, post.upload_id))
+        self.m_posts.inc(result="failed")
+        log_event(LOGGER, "post_failed", rid, post_id=post.post_id, error=error)
+
+    def _media_job_lost(self, job: Job) -> None:
+        """The queue gave up on a job whose workers all died: tell the author."""
+        self.m_jobs.inc(queue="media", result="dead")
+        post = self.posts.get(job.payload["post_id"])
+        if post is not None and post.status == "processing":
+            self._post_failed(post, job.errors[-1])
+
+    def _finish_media(self, post: Post) -> None:
+        """The steps after ``ready``. Safe to repeat: a redelivered job runs them again after a crash."""
+        self.store.delete(f"uploads/{post.upload_id}")
+        if not post.delivery and self.feed.start_delivery(post) == "pull":
+            self.m_fanout_lag.observe(0.0)
+        if post.delivery == "push":
+            self.fanout_q.put("fanout", {"post_id": post.post_id}, dedupe_key=str(post.post_id))
+
     def _handle_media(self, job: Job, rid: str | None) -> str:
         post = self.posts.get(job.payload["post_id"])
-        if post is None or post.deleted or post.status == "ready":
-            self.media_q.ack(job)  # deleted meanwhile, or a redelivery after the work was done
+        if post is None or post.deleted or post.status != "processing":
+            if post is not None and post.status == "ready" and not post.deleted:
+                self._finish_media(post)  # a worker died between ready and its ack: do the rest
+            elif post is not None:
+                self._discard_upload(post.upload_id, post.post_id)  # deleted while it was processing
+            self.media_q.ack(job)
+            self.m_jobs.inc(queue="media", result="skipped")
             return "skipped"
         left = self.faults["media_fail"].get(post.upload_id, 0)
         try:
@@ -383,38 +477,32 @@ class PhotoService:
             return "crash"  # no ack: the lease expires and another worker gets the job
         except CorruptImage as e:
             self.media_q.fail(job, str(e), permanent=True)
-            post.status, post.error = "failed", str(e)
+            self._discard_upload(post.upload_id)
             self.m_jobs.inc(queue="media", result="dead")
-            self.m_posts.inc(result="failed")
-            log_event(LOGGER, "post_failed", rid, post_id=post.post_id, error=str(e))
+            self._post_failed(post, str(e), rid)
             return "dead"
         except TimeoutError as e:
             outcome = self.media_q.fail(job, str(e))
             self.m_jobs.inc(queue="media", result=outcome)
             if outcome == "dead":
-                post.status, post.error = "failed", str(e)
-                self.m_posts.inc(result="failed")
+                self._post_failed(post, str(e), rid)
             return outcome
         row.refs.add(post.post_id)
         post.media_hash = row.content_hash
-        post.status = "ready"
-        self.store.delete(f"uploads/{post.upload_id}")
-        now = self.clock.now_ms()
-        self.ready_ms[post.post_id] = now
-        self.m_processing.observe((now - post.created_ms) / 1000)
+        post.status, post.ready_ms = "ready", self.clock.now_ms()
+        self.m_processing.observe((post.ready_ms - post.created_ms) / 1000)
         self.m_posts.inc(result="deduped_media" if deduped else "ready")
-        if self.feed.start_delivery(post) == "push":
-            self.fanout_q.put("fanout", {"post_id": post.post_id}, dedupe_key=str(post.post_id))
-        else:
-            self.m_fanout_lag.observe(0.0)
+        self._finish_media(post)
         self.media_q.ack(job)
         self.m_jobs.inc(queue="media", result="ok")
         return "ok"
 
-    def _handle_fanout(self, job: Job) -> str:
+    def _handle_fanout(self, job: Job, rid: str | None = None) -> str:
         post = self.posts.get(job.payload["post_id"])
         if post is None or post.deleted:
+            self.feed.progress.pop(job.payload["post_id"], None)
             self.fanout_q.ack(job)
+            self.m_jobs.inc(queue="fanout", result="skipped")
             return "skipped"
         try:
             while True:
@@ -426,10 +514,23 @@ class PhotoService:
         except RuntimeError:
             self.m_jobs.inc(queue="fanout", result="crash")
             return "crash"
-        self.m_fanout_lag.observe((self.clock.now_ms() - self.ready_ms.get(post.post_id, post.created_ms)) / 1000)
+        self.m_fanout_lag.observe((self.clock.now_ms() - post.ready_ms) / 1000)
         self.fanout_q.ack(job)
         self.m_jobs.inc(queue="fanout", result="ok")
         return "ok"
+
+    def _run_job(self, queue: JobQueue, handler, job: Job, rid: str | None) -> str:
+        """Run one job; an exception nobody expected costs the job one attempt, never the worker."""
+        try:
+            return handler(job, rid)
+        except Exception as e:  # noqa: BLE001
+            LOGGER.exception("job %s failed", job.job_id)
+            outcome = queue.fail(job, f"unexpected {type(e).__name__}")
+            self.m_jobs.inc(queue=queue.name, result=outcome)
+            post = self.posts.get(job.payload["post_id"])
+            if outcome == "dead" and queue is self.media_q and post is not None and post.status == "processing":
+                self._post_failed(post, f"unexpected {type(e).__name__}", rid)
+            return outcome
 
     def process_pending(self, max_jobs: int = 100_000, rid: str | None = None) -> dict:
         """Run the media and fan-out workers until no job is visible now; returns outcomes."""
@@ -438,12 +539,12 @@ class PhotoService:
             for _ in range(max_jobs):
                 job = self.media_q.receive()
                 if job is not None:
-                    r = "media_" + self._handle_media(job, rid)
+                    r = "media_" + self._run_job(self.media_q, self._handle_media, job, rid)
                 else:
                     job = self.fanout_q.receive()
                     if job is None:
                         break
-                    r = "fanout_" + self._handle_fanout(job)
+                    r = "fanout_" + self._run_job(self.fanout_q, self._handle_fanout, job, rid)
                 out[r] = out.get(r, 0) + 1
         return out
 
@@ -457,27 +558,21 @@ class PhotoService:
             return self.post_view(viewer, p)
 
     def delete_post(self, user_id: int, post_id: int, rid: str | None = None) -> dict:
-        """Delete: hidden at once everywhere (read-time checks); media purged when no post uses it."""
+        """Delete: hidden at once everywhere (read-time checks); media purged when no post or story uses it."""
         with self._lock:
+            self._user(user_id)
             p = self._post(post_id)
             if p.author_id != user_id:
-                raise ApiError(403, "not_author")
+                # 403 only for a post this user may see: for any other, the answer is the one for "no such post"
+                raise ApiError(403, "not_author") if self._can_see_post(user_id, p) else ApiError(404, "unknown_post")
             p.deleted = True
             self.posts.remove_from_timeline(p)
-            purged = 0
-            row = self.posts.media.get(p.media_hash) if p.media_hash else None
-            if row is not None:
-                row.refs.discard(post_id)
-                if not row.refs:  # last post using these bytes: delete and invalidate the edges
-                    for name in VARIANTS:
-                        self.store.delete(f"media/{row.content_hash}/{name}")
-                        purged += self.cdn.purge(Cdn.path_for(row.content_hash, name))
-                    self.store.delete(f"originals/{row.content_hash}")
-                    del self.posts.media[row.content_hash]
-                    self.stats["purged_paths"] += len(VARIANTS)
+            if p.status == "processing":  # its job deletes the raw upload; queue one if it was lost in a crash
+                self._enqueue_media(p)
+            purged, shared = self._release_media(p.media_hash, post_id)
             self.m_posts.inc(result="deleted")
             log_event(LOGGER, "post_deleted", rid, post_id=post_id, edge_entries_purged=purged)
-            return {"deleted": True, "edge_entries_purged": purged, "media_shared": bool(row and row.refs)}
+            return {"deleted": True, "edge_entries_purged": purged, "media_shared": shared}
 
     # -- likes and comments ------------------------------------------------------------
     def like(self, user_id: int, post_id: int, liked: bool = True, seq: int | None = None,
@@ -488,7 +583,8 @@ class PhotoService:
             p = self._post(post_id)
             if not self._can_see_post(user_id, p) or p.status != "ready":
                 raise ApiError(404, "unknown_post")
-            version = int(seq) if seq is not None else next(self._like_seq)
+            # without a number from the client, arrival order: one after whatever is stored for this user
+            version = int(seq) if seq is not None else self.likes.version(post_id, user_id) + 1
             result = self.likes.apply(post_id, user_id, liked, version)
             if result == "changed":
                 lost = self.faults["lose_counter_writes"]
@@ -496,8 +592,7 @@ class PhotoService:
                     lost["remaining"] -= 1  # the row was written, the counter write was lost (drift)
                 else:
                     self.counters.incr(post_id, user_id, 1 if liked else -1)
-                if liked:
-                    self.feed.note_interaction(user_id, p.author_id)
+                self.feed.note_interaction(user_id, p.author_id, 1 if liked else -1)
             self.m_likes.inc(result=result)
             return {"liked": self.likes.liked(post_id, user_id), "result": result, "version": version,
                     "like_count": self.counters.cached(post_id, user_id)}
@@ -520,6 +615,7 @@ class PhotoService:
     def comments(self, viewer: int, post_id: int) -> list[dict]:
         """Comments the viewer may see (commenters blocked either way are hidden)."""
         with self._lock:
+            self._user(viewer)
             p = self._post(post_id)
             if not self._can_see_post(viewer, p):
                 raise ApiError(404, "unknown_post")
@@ -549,7 +645,7 @@ class PhotoService:
             return out, stats
 
     def new_posts(self, viewer: int, watermark: int) -> dict:
-        """How many visible posts arrived above the watermark of the first page."""
+        """How many visible posts were created or became ready after the first page (its watermark)."""
         with self._lock:
             self._user(viewer)
             return {"new_posts": self.feed.new_posts_count(viewer, watermark)}
@@ -559,16 +655,18 @@ class PhotoService:
         """A story from an uploaded photo (processed inline here; the same pipeline in production)."""
         with self._lock:
             self._user(user_id)
-            up = self.uploads.get(upload_id)
-            if up is None or up["user"] != user_id:
-                raise ApiError(404, "unknown_upload")
+            up = self._unused_upload(user_id, upload_id)
             try:
                 row, _ = self._materialize(upload_id)
             except CorruptImage as e:
+                up["state"] = "posted"
+                self._discard_upload(upload_id)
                 raise ApiError(422, "corrupt_image", str(e)) from None
-            row.refs.add(-1)  # stories pin their media (simplified: never purged while stories exist)
             s = self.stories.add(self.ids.next_id(id_shard(user_id)), user_id, row.content_hash,
                                  self.clock.now_ms())
+            row.refs.add(s.story_id)  # the photo stays until the sweeper removes the story
+            up["state"] = "posted"
+            self.store.delete(f"uploads/{upload_id}")
             return {"story_id": str(s.story_id), "expires_ms": s.expires_ms}
 
     def stories_for(self, viewer: int) -> list[dict]:
@@ -587,9 +685,25 @@ class PhotoService:
             return out
 
     def sweep_stories(self) -> int:
-        """Run the TTL sweeper once."""
+        """Run the TTL sweeper once; a photo that only expired stories used is deleted with them."""
         with self._lock:
-            return self.stories.sweep(self.clock.now_ms())
+            gone = self.stories.sweep(self.clock.now_ms())
+            for s in gone:
+                self._release_media(s.media_hash, s.story_id)
+            return len(gone)
+
+    def sweep_uploads(self) -> int:
+        """Delete raw uploads (GPS data included) that no post or story used, a day after their URL expired."""
+        with self._lock:
+            n, now = 0, self.clock.now_ms()
+            while self._upload_ttl and self._upload_ttl[0][0] <= now:
+                _, upload_id = heapq.heappop(self._upload_ttl)
+                up = self.uploads.get(upload_id)
+                if up is not None and up["state"] != "posted":
+                    self._discard_upload(upload_id)
+                    del self.uploads[upload_id]
+                    n += 1
+            return n
 
     # -- media delivery ----------------------------------------------------------------------
     def media_get(self, path: str, expires: int, sig: str, client: str = "anon") -> tuple[int, bytes, str]:
@@ -613,6 +727,7 @@ class PhotoService:
                 fixed += diff != 0
             self.stats["counter_drift_fixed"] += fixed
             self.counters.aggregate()
+            self._last_reconcile_ms = self.clock.now_ms()
             return {"posts_fixed": fixed}
 
     def tick(self) -> dict:
@@ -621,7 +736,11 @@ class PhotoService:
             out = {"jobs": self.process_pending(), "relayed": self.relay_follows()}
             if self.counters.due():
                 out["aggregated"] = self.counters.aggregate()
-            out["stories_swept"] = self.stories.sweep(self.clock.now_ms())
+            if self.clock.now_ms() - self._last_reconcile_ms >= self.cfg.reconcile_interval_ms:
+                out["reconciled"] = self.reconcile_counters()
+            out["stories_swept"] = self.sweep_stories()
+            out["uploads_swept"] = self.sweep_uploads()
+            self.feed.sessions.sweep(self.clock.now_ms())
             return out
 
     # -- partitioning -----------------------------------------------------------------------------
@@ -636,7 +755,11 @@ class PhotoService:
 
     def rebalance(self, add_node: str | None = None, tolerance: float = 0.05) -> dict:
         """Add a node (optional) and move logical shards by row count."""
+        if add_node is not None and not (isinstance(add_node, str) and _NODE.fullmatch(add_node)):
+            raise ApiError(400, "bad_node", "a name of 1 to 64 letters, digits, . _ or -")
         with self._lock:
+            if add_node in self.shard_map.nodes:
+                raise ApiError(409, "node_exists")
             weights = {i: float(v) for i, v in self.rows_per_logical().items()}
             if add_node:
                 return self.shard_map.add_node(add_node, weights, tolerance)

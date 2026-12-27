@@ -36,17 +36,18 @@
 <text x="1504" y="292.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">/search</text>
 <rect x="20" y="420" width="870" height="790" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="448" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">TSDB: 4 shards by series hash</text>
-<rect x="45" y="480" width="410" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="250" y="517.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write limits</text>
-<text x="250" y="543.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">series per metric (cardinality)</text>
-<text x="250" y="569.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">out_of_bounds: too late</text>
-<text x="250" y="595.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">duplicate_conflict: same time, other value</text>
+<rect x="45" y="480" width="410" height="150" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="250" y="509.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write limits</text>
+<text x="250" y="535.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">series per metric (cardinality)</text>
+<text x="250" y="561.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">out_of_bounds: too late</text>
+<text x="250" y="587.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">too_far_in_future: a clock ahead</text>
+<text x="250" y="613.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">duplicate_conflict: same time, other value</text>
 <rect x="555" y="480" width="295" height="150" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="702.5" y="509.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Query engine</text>
 <text x="702.5" y="535.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">selectors, rate, increase,</text>
 <text x="702.5" y="561.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">*_over_time, sum/avg/max by;</text>
-<text x="702.5" y="587.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">limits checked on</text>
-<text x="702.5" y="613.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">the index first</text>
+<text x="702.5" y="587.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">series limit checked</text>
+<text x="702.5" y="613.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">on the index first</text>
 <rect x="45" y="710" width="410" height="170" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="250" y="749.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Head (memory), per shard</text>
 <text x="250" y="775.5" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">series: metric + sorted labels</text>
@@ -62,8 +63,8 @@
 <rect x="45" y="950" width="410" height="145" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="250" y="990" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Retention tiers</text>
 <text x="250" y="1016" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">raw 15 days, 1m 90 days, 1h 2 years</text>
-<text x="250" y="1042" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a query picks the tier</text>
-<text x="250" y="1068" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">from its age and step</text>
+<text x="250" y="1042" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a query picks the tier from</text>
+<text x="250" y="1068" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">its age, step and window</text>
 <rect x="555" y="950" width="295" height="145" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="702.5" y="990" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Rollups</text>
 <text x="702.5" y="1016" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">1m and 1h rows: count sum</text>
@@ -75,7 +76,7 @@
 <polyline points="800,350 800,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="800,480 793.5,465.4 806.5,465.4" fill="#646e7d"/>
 <text x="814" y="383" font-size="17" fill="#4b5563" xml:space="preserve">query</text>
-<polyline points="200,620 200,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,630 200,700" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="200,710 193.5,695.4 206.5,695.4" fill="#646e7d"/>
 <text x="214" y="662" font-size="17" fill="#4b5563" xml:space="preserve">accepted samples</text>
 <polyline points="455,770 545,770" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -94,7 +95,7 @@
 <polygon points="555,840 540.4,846.5 540.4,833.5" fill="#d97706"/>
 <polyline points="455,1050 545,1050" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="555,1050 540.4,1056.5 540.4,1043.5" fill="#d97706"/>
-<text x="45" y="1132" font-size="17" fill="#4b5563" xml:space="preserve">Steady state: 10,000 points/s, 717 bytes a series in the head, 6.52 bytes a sample.</text>
+<text x="45" y="1132" font-size="17" fill="#4b5563" xml:space="preserve">Steady state: 10,000 points/s, 717 bytes a series in the head, 6.52 bytes for each further sample.</text>
 <text x="45" y="1162" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">Memory follows series, not samples: a label with unbounded values is the outage.</text>
 <rect x="910" y="420" width="870" height="790" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="928" y="448" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Search: 4 shards x 2 copies</text>

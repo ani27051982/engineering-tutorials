@@ -49,6 +49,16 @@ def test_partition_write_limit_throttles_a_hot_key():
     assert row["throttled"] == 5 and row["hottest_partition"] == "DAY#1"
 
 
+def test_partition_limit_is_in_write_units():
+    costs = []
+    for i in range(10):
+        c = Cost("wide", "place_order", txn=True)  # a transactional write takes two units
+        c.trip()
+        c.write("DAY#1")
+        costs.append((i * 10.0, "place_order", c))
+    assert replay(costs, 4, partition_limit=6, duration_ms=1_000)["throttled"] == 7
+
+
 def test_store_errors_are_counted_as_errors():
     stream = [(0.0, "place_order", ("u0001", [("p9999", 1)], "n1", None, None))]
     costs = run_stream("sql", {}, stream)

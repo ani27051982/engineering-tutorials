@@ -121,26 +121,42 @@
   ],
   "tier_choice": [
     {
+      "promql": "max_over_time(m[1h])",
       "query": "last hour, 15 s step",
       "tier": "raw"
     },
     {
+      "promql": "max_over_time(m[1h])",
       "query": "last 2 days, 5 min step",
       "tier": "1m"
     },
     {
+      "promql": "max_over_time(m[1h])",
       "query": "last 7 days, 1 h step",
       "tier": "1h"
     },
     {
+      "promql": "rate(m[5m])",
+      "query": "last 7 days, 1 h step, rate over 5 min",
+      "tier": "1m"
+    },
+    {
+      "promql": "quantile_over_time(0.99, m[1h])",
+      "query": "last 7 days, 1 h step, p99 over 1 h",
+      "tier": "raw"
+    },
+    {
+      "promql": "max_over_time(m[1h])",
       "query": "30 days ago, 15 s step",
       "tier": "1m"
     },
     {
+      "promql": "max_over_time(m[1h])",
       "query": "200 days ago, 5 min step",
       "tier": "1h"
     },
     {
+      "promql": "max_over_time(m[1h])",
       "query": "3 years ago, 1 day step",
       "tier": null
     }

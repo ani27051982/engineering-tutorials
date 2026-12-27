@@ -16,9 +16,10 @@ design follows the one Stripe describes for its API (see Further reading):
    new recovery point. Not enough money: store a 402 and finish here.
 3. **External call** ``transfer_created -> rail_sent``: call the rail with
    the transfer id as the downstream idempotency key, then record its answer
-   in a transaction. A transient failure (the rail is down, or times out)
-   releases the lease and answers 503 *without* storing it, so the retry,
-   or the recovery worker, resumes at ``transfer_created``.
+   in a transaction. A transient failure (the rail client raises
+   ``RailUnavailable``: the rail is down, or the client's own timeout ran
+   out) releases the lease and answers 503 *without* storing it, so the
+   retry, or the recovery worker, resumes at ``transfer_created``.
 4. **Finish** ``rail_sent -> finished``: mark the transfer succeeded (or
    refund the debit if the rail declined), store the response, release.
 
@@ -32,10 +33,12 @@ recovery point. :meth:`TransferService.recover` (the recovery worker) takes
 over records whose lease expired and drives them to the end, so the money
 is never left debited but unsent, even if the client never retries.
 
-Keys expire ``ttl_ms`` after they were created (24 h by default, like
-Stripe). Only finished keys expire; an expired key is forgotten, so a retry
-that comes later than the TTL is a *new* request. Keep the TTL longer than
-any client's retry horizon.
+Keys expire ``ttl_ms`` after they *finished* (24 h by default). An unfinished
+key never expires, however old it is, and its TTL starts only when there is
+an answer: a request that was stuck for longer than the TTL (a long rail
+outage) must still be able to replay that answer. An expired key is
+forgotten, so a retry that comes later than the TTL is a *new* request. Keep
+the TTL longer than any client's retry horizon.
 
 Author: Animesh Kumar Dubey
 """
@@ -48,6 +51,7 @@ import logging
 import re
 import threading
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
@@ -73,7 +77,7 @@ from idempotency.rail import ExternalRail, RailResult, RailUnavailable
 
 DAY_MS = 86_400_000
 LOGGER = logging.getLogger("idempotency.service")
-KEY_PATTERN = re.compile(r"^[\x21-\x7e]{1,255}$")
+KEY_PATTERN = re.compile(r"[\x21-\x7e]{1,255}")
 _FIELDS = {"from_account", "to", "amount", "currency", "reference"}
 
 
@@ -105,11 +109,27 @@ class Response:
 
 @dataclass(frozen=True)
 class Handle:
-    """Proof of holding a key: whoever has the current token may advance it."""
+    """Proof of holding a key: whoever has the current token may advance it.
+
+    ``created_at`` says *which* row with this key: after the TTL the same key
+    may start again as a new request at token 1, and the token of a holder
+    that stalled for that long must not fit the new row.
+    """
 
     client_id: str
     key: str
     token: int
+    created_at: float
+
+    @classmethod
+    def of(cls, rec: KeyRecord) -> Handle:
+        """The handle of whoever holds ``rec`` now."""
+        return cls(rec.client_id, rec.key, rec.token, rec.created_at)
+
+    def holds(self, rec: KeyRecord | None) -> bool:
+        """Is ``rec`` still in progress and still ours?"""
+        return (rec is not None and rec.status == IN_PROGRESS and rec.token == self.token
+                and rec.created_at == self.created_at)
 
 
 @dataclass(frozen=True)
@@ -125,6 +145,19 @@ def _error(status: int, code: str, **extra: Any) -> Response:
     return Response(status, canonical_json({"error": code, **extra}))
 
 
+def _in_progress() -> Response:
+    return Response(409, canonical_json({"error": "request_in_progress"}), headers=(("Retry-After", "1"),))
+
+
+def _is_text(value: str) -> bool:
+    """False for a lone surrogate (JSON can spell one, ``"\\ud800"``): it has no UTF-8 form to store or hash."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def validate(body: Any) -> dict:
     """Check the transfer request; raises :class:`ValidationError`."""
     if not isinstance(body, dict):
@@ -134,7 +167,7 @@ def validate(body: Any) -> dict:
         raise ValidationError(f"unknown fields {unknown}")
     for name in ("from_account", "to"):
         value = body.get(name)
-        if not isinstance(value, str) or not 1 <= len(value) <= 64:
+        if not isinstance(value, str) or not 1 <= len(value) <= 64 or not _is_text(value):
             raise ValidationError(f"{name} must be a string of 1 to 64 characters")
     amount = body.get("amount")
     if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
@@ -143,7 +176,7 @@ def validate(body: Any) -> dict:
     if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
         raise ValidationError("currency must be three capital letters")
     reference = body.get("reference", "")
-    if not isinstance(reference, str) or len(reference) > 64:
+    if not isinstance(reference, str) or len(reference) > 64 or not _is_text(reference):
         raise ValidationError("reference must be a string of at most 64 characters")
     return {**body, "reference": reference}
 
@@ -176,7 +209,6 @@ class TransferService:
         self.wait_s = wait_s
         self.fault = fault
         self._ids = itertools.count(1)
-        self._auto = itertools.count(1)
         self._id_lock = threading.Lock()
         self._changed = threading.Condition()
         self.registry = registry or Registry()
@@ -223,7 +255,7 @@ class TransferService:
 
     def _owned(self, tx, handle: Handle) -> KeyRecord:
         rec = tx.get("keys", (handle.client_id, handle.key))
-        if rec is None or rec.status != IN_PROGRESS or rec.token != handle.token:
+        if not handle.holds(rec):
             self.m_fenced.inc()
             raise LeaseLost(f"key {handle.key!r} is no longer held by token {handle.token}")
         return rec
@@ -232,7 +264,7 @@ class TransferService:
     def put_account(self, client_id: str, account_id: str, balance: int, currency: str = "USD") -> Account:
         """Create or overwrite an account (demo and test setup)."""
         account = Account(client_id, account_id, balance, currency)
-        with self.cluster.shard_for(client_id).transaction() as tx:
+        with self.cluster.transaction(client_id) as tx:
             old = tx.get("accounts", (client_id, account_id))
             if old is not None:
                 account = replace(account, version=old.version + 1)
@@ -241,20 +273,20 @@ class TransferService:
 
     def get_account(self, client_id: str, account_id: str) -> Account | None:
         """Read an account from its primary shard (read-your-writes)."""
-        return self.cluster.shard_for(client_id).get("accounts", (client_id, account_id))
+        return self.cluster.get(client_id, "accounts", (client_id, account_id))
 
     def get_transfer(self, client_id: str, transfer_id: str) -> Transfer | None:
         """Read a transfer; another client's transfer reads as absent."""
-        transfer = self.cluster.shard_for(client_id).get("transfers", transfer_id)
+        transfer = self.cluster.get(client_id, "transfers", transfer_id)
         return transfer if transfer is not None and transfer.client_id == client_id else None
 
     def get_key(self, client_id: str, key: str) -> KeyRecord | None:
         """Read a key row (tests and the simulation)."""
-        return self.cluster.shard_for(client_id).get("keys", (client_id, key))
+        return self.cluster.get(client_id, "keys", (client_id, key))
 
     def settle(self, client_id: str, transfer_id: str) -> Transfer:
         """The rail reported settlement later: the transfer row changes, stored responses do not."""
-        with self.cluster.shard_for(client_id).transaction() as tx:
+        with self.cluster.transaction(client_id) as tx:
             transfer = tx.get("transfers", transfer_id)
             if transfer is None or transfer.client_id != client_id:
                 raise KeyError(transfer_id)
@@ -267,14 +299,16 @@ class TransferService:
         """Claim ``key`` for this request, or say why not. ``key=None`` means "no key" (a fresh one each time)."""
         request = validate(body)
         if key is None:
-            key = f"auto-{next(self._auto)}"
-        elif not KEY_PATTERN.match(key):
+            # The spaces keep it apart from every key a client can send (KEY_PATTERN refuses them), and the
+            # UUID from the made-up keys of other processes: a request without a key is never a retry.
+            key = f"no key {uuid.uuid4()}"
+        elif not KEY_PATTERN.fullmatch(key):
             raise ValidationError("Idempotency-Key must be 1 to 255 printable ASCII characters")
         if not isinstance(client_id, str) or not 1 <= len(client_id) <= 64:
             raise ValidationError("client id must be 1 to 64 characters")
         fp = fingerprint("POST", "/transfers", request)
         ident = (client_id, key)
-        with self.cluster.shard_for(client_id).transaction() as tx:
+        with self.cluster.transaction(client_id) as tx:
             now = self._now()
             rec = tx.get("keys", ident)
             if rec is not None and rec.status != IN_PROGRESS and now >= rec.expires_at:
@@ -287,7 +321,7 @@ class TransferService:
                                 expires_at=now + self.ttl_ms)
                 tx.put("keys", ident, rec)
                 self.m_created.inc()
-                return self._outcome(Begin("new", Handle(client_id, key, 1)))
+                return self._outcome(Begin("new", Handle.of(rec)))
             if rec.fingerprint != fp:
                 self.m_conflicts.inc(reason="fingerprint_mismatch")
                 return self._outcome(Begin("mismatch", response=_error(
@@ -298,29 +332,33 @@ class TransferService:
                 return self._outcome(Begin("replay", response=Response(
                     stored.status, stored.body, replayed=True, headers=(("Idempotent-Replayed", "true"),))))
             if rec.locked_until > now:
-                self.m_conflicts.inc(reason="in_progress")
-                return self._outcome(Begin("in_progress", response=Response(
-                    409, canonical_json({"error": "request_in_progress"}), headers=(("Retry-After", "1"),))))
+                begin = Begin("in_progress", response=_in_progress())
+                # A waiter looks again and again: _wait_for counts it once, and only if it gives up.
+                return begin if self.conflict_policy == "wait" else self._refused(begin)
             rec = replace(rec, token=rec.token + 1, locked_until=now + self.lease_ms, updated_at=now)
             tx.put("keys", ident, rec)
             self.m_takeovers.inc(by="request")
-            return self._outcome(Begin("resume", Handle(client_id, key, rec.token)))
+            return self._outcome(Begin("resume", Handle.of(rec)))
 
     def _outcome(self, begin: Begin) -> Begin:
         self.m_outcomes.inc(outcome=begin.kind)
         return begin
 
+    def _refused(self, begin: Begin) -> Begin:
+        self.m_conflicts.inc(reason="in_progress")
+        return self._outcome(begin)
+
     # -- steps 2 to 4 ----------------------------------------------------------------
     def next_step(self, handle: Handle) -> str:
         """``local`` (a transaction), ``rail`` (the external call) or ``done``."""
         rec = self.get_key(handle.client_id, handle.key)
-        if rec is None or rec.token != handle.token or rec.status != IN_PROGRESS:
+        if not handle.holds(rec):
             return "done"
         return "rail" if rec.recovery_point == TRANSFER_CREATED else "local"
 
     def run_local(self, handle: Handle) -> Response | None:
         """Run the local transaction for the current recovery point; a final response when it finished."""
-        with self.cluster.shard_for(handle.client_id).transaction() as tx:
+        with self.cluster.transaction(handle.client_id) as tx:
             rec = self._owned(tx, handle)
             now = self._now()
             if rec.recovery_point == STARTED:
@@ -350,7 +388,7 @@ class TransferService:
     def call_rail(self, handle: Handle) -> RailResult:
         """The external call (no transaction is open while it runs)."""
         rec = self.get_key(handle.client_id, handle.key)
-        if rec is None or rec.token != handle.token or rec.status != IN_PROGRESS:
+        if not handle.holds(rec):
             self.m_fenced.inc()
             raise LeaseLost(f"key {handle.key!r} is no longer held by token {handle.token}")
         transfer = self.get_transfer(handle.client_id, rec.transfer_id)
@@ -364,7 +402,7 @@ class TransferService:
 
     def record_rail(self, handle: Handle, result: RailResult) -> None:
         """Record the rail's answer: ``transfer_created -> rail_sent``."""
-        with self.cluster.shard_for(handle.client_id).transaction() as tx:
+        with self.cluster.transaction(handle.client_id) as tx:
             rec = self._owned(tx, handle)
             now = self._now()
             transfer = tx.get("transfers", rec.transfer_id)
@@ -390,15 +428,16 @@ class TransferService:
 
     def _store_final(self, tx, rec: KeyRecord, now: float, status: str, response: Response, result: str) -> Response:
         tx.put("keys", rec.ident, replace(rec, status=status, recovery_point=FINISHED, locked_until=0,
-                                          updated_at=now, response=StoredResponse(response.status, response.body)))
+                                          updated_at=now, expires_at=now + self.ttl_ms,
+                                          response=StoredResponse(response.status, response.body)))
         self.m_transfers.inc(result=result)
         return response
 
     def release(self, handle: Handle) -> bool:
         """Give the key up after a transient failure, so a retry or the worker resumes at once."""
-        with self.cluster.shard_for(handle.client_id).transaction() as tx:
+        with self.cluster.transaction(handle.client_id) as tx:
             rec = tx.get("keys", (handle.client_id, handle.key))
-            if rec is None or rec.token != handle.token or rec.status != IN_PROGRESS:
+            if not handle.holds(rec):
                 return False
             tx.put("keys", rec.ident, replace(rec, locked_until=0, updated_at=self._now()))
         self._notify()
@@ -435,10 +474,10 @@ class TransferService:
 
     def _final_or_conflict(self, handle: Handle) -> Response:
         rec = self.get_key(handle.client_id, handle.key)
-        if rec is not None and rec.status != IN_PROGRESS:
+        if rec is not None and rec.created_at == handle.created_at and rec.status != IN_PROGRESS:
             stored = rec.response
             return Response(stored.status, stored.body, replayed=True, headers=(("Idempotent-Replayed", "true"),))
-        return Response(409, canonical_json({"error": "request_in_progress"}), headers=(("Retry-After", "1"),))
+        return _in_progress()
 
     def submit(self, client_id: str, key: str | None, body: Any, request_id: str | None = None) -> Response:
         """Everything for one ``POST /transfers``: claim, then drive, or replay, or refuse."""
@@ -452,6 +491,10 @@ class TransferService:
             response = begin.response
         else:
             response = self.drive(begin.handle)
+            if response.replayed:  # we lost the lease, and the new holder had finished
+                self.m_replays.inc()
+            elif response.status == 409:  # we lost the lease, and the new holder is still at it
+                self.m_conflicts.inc(reason="in_progress")
         log_event(LOGGER, "transfer_request", request_id, client=client_id, key=key, outcome=begin.kind,
                   status=response.status, replayed=response.replayed)
         return response
@@ -463,7 +506,7 @@ class TransferService:
             while begin.kind == "in_progress":
                 left = deadline - time.monotonic()
                 if left <= 0:
-                    return begin
+                    return self._refused(begin)
                 self._changed.wait(min(left, 0.05))
                 begin = self.begin(client_id, key, body)
         return begin
@@ -472,34 +515,49 @@ class TransferService:
     def take_over_stale(self, now: float | None = None, limit: int | None = None) -> list[Handle]:
         """Claim in-progress keys whose lease expired (the worker's first step), at most ``limit``.
 
+        With more stale keys than that, the ones nobody has touched for the
+        longest time are taken, over all shards. Every try updates
+        ``updated_at``, so keys that keep failing (their bank is down) go to
+        the back and cannot keep the others out.
+
         The limit matters under overload: a key whose holder is only *queued*
         behind other work also has an expired lease, and a worker that took
         over all of them at once would add its own work to the same queue.
         """
         now = self._now() if now is None else now
         handles: list[Handle] = []
-        for shard in self.cluster.shards:
-            for ident in shard.in_progress_keys():
-                if limit is not None and len(handles) >= limit:
-                    return handles
-                with shard.transaction() as tx:
-                    rec = tx.get("keys", ident)
-                    if rec is None or rec.status != IN_PROGRESS or rec.locked_until > now:
-                        continue
-                    rec = replace(rec, token=rec.token + 1, locked_until=now + self.lease_ms, updated_at=now)
-                    tx.put("keys", ident, rec)
-                self.m_takeovers.inc(by="worker")
-                handles.append(Handle(rec.client_id, rec.key, rec.token))
+        stale = [key for shard in self.cluster.shards for key in shard.stale_keys(now)]
+        if limit is not None and len(stale) > limit:
+            stale = sorted(stale, key=lambda key: key[0])[:limit]
+        for _, ident in stale:
+            with self.cluster.transaction(ident[0]) as tx:
+                rec = tx.get("keys", ident)  # it may have been finished or taken over since we listed it
+                if rec is None or rec.status != IN_PROGRESS or rec.locked_until > now:
+                    continue
+                rec = replace(rec, token=rec.token + 1, locked_until=now + self.lease_ms, updated_at=now)
+                tx.put("keys", ident, rec)
+            self.m_takeovers.inc(by="worker")
+            handles.append(Handle.of(rec))
         return handles
 
     def recover(self, limit: int | None = 100) -> list[dict]:
-        """The recovery worker: finish abandoned requests (``limit`` per run). Returns what it did."""
+        """The recovery worker: finish abandoned requests (``limit`` per run). Returns what it did.
+
+        One key that fails in a way nobody expected must not stop the others:
+        it is logged and stays leased, so a later run tries it again.
+        """
         done = []
         for handle in self.take_over_stale(limit=limit):
-            point = self.get_key(handle.client_id, handle.key).recovery_point
-            response = self.drive(handle)
-            if response.status != 503:
-                self.m_recovered.inc()
+            try:
+                point = self.get_key(handle.client_id, handle.key).recovery_point
+                response = self.drive(handle)
+            except Crash:
+                raise  # the worker itself "died"
+            except Exception as err:
+                log_event(LOGGER, "recovery_failed", None, client=handle.client_id, key=handle.key, error=repr(err))
+                continue
+            if response.status not in (409, 503) and not response.replayed:
+                self.m_recovered.inc()  # not if somebody else took the key from us
             done.append({"key": handle.key, "from": point, "status": response.status})
         return done
 
@@ -522,8 +580,11 @@ class TransferService:
 
         def loop() -> None:
             while not stop.wait(interval_s):
-                self.recover()
-                self.purge_expired()
+                try:
+                    self.recover()
+                    self.purge_expired()
+                except Exception as err:  # the thread must live: without it nobody finishes a crashed request
+                    log_event(LOGGER, "worker_run_failed", None, error=repr(err))
 
         threading.Thread(target=loop, daemon=True, name="recovery-worker").start()
         return stop

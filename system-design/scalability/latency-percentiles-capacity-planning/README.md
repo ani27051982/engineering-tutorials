@@ -38,8 +38,8 @@ This is an advanced lesson with no basic version in the repo. Related lessons: [
 **Functional**
 
 - `POST /samples`: accept a batch of latencies (ms) for a `series` from a `host`, with an optional `batch_id` (idempotency), `timestamp_ms` (event time) and `expected_interval_ms` (coordinated-omission correction).
-- `GET /percentiles`: any of p0 to p100 (default p50, p95, p99, p99.9) for a series, since start or over the last `window_s`, for all hosts or some, with the per-host view and the wrong average as a warning on request.
-- `GET /slo`: good / total under a threshold, from the histogram, and the burn rate against an objective.
+- `GET /percentiles`: any of p0 to p100 (default p50, p95, p99, p99.9) for a series, since start or over the last `window_s` (1 to 600, in whole 10 s slots), for all hosts or some, with the per-host view and the wrong average as a warning on request.
+- `GET /slo`: good / total under a threshold, from the histogram, and the burn rate against an objective. A sample in the bucket that holds the threshold counts as bad (see [the API](#api)).
 - `GET /series`, `GET /shards`, `POST /rebalance`: where each series lives, how busy each shard is, and move series off hot shards.
 - `POST /plan`: capacity plan from a forecast (growth, safety factor, regions, failover, N+1, SLO quantile, optional load-test ceiling). `GET /queueing`: M/M/c prediction.
 - `GET /health`, `GET /metrics` (Prometheus text with histogram buckets), one JSON log line per request with its `X-Request-ID`.
@@ -52,10 +52,10 @@ This is an advanced lesson with no basic version in the repo. Related lessons: [
 | Memory per histogram | constant: 1,708 counters, 13,664 bytes from 1 us to 1 hour, for 1 sample or a billion | `test_memory_is_constant_whatever_the_number_of_samples` |
 | Merge | exact: merging host histograms equals recording all samples in one | `test_merge_equals_recording_everything_in_one_histogram` |
 | Idempotency | a retried batch is counted once, even when 12 retries race | `test_concurrent_retries_of_one_batch_are_counted_once` |
-| Read your writes | a query after a 200 sees that batch | `test_ingest_then_query_reads_your_write` |
+| Read your writes | a since-start query after a 200 sees that batch; a window sees it once the 10 s slot of its timestamp has begun | `test_ingest_then_query_reads_your_write` |
 | Windows | 10 s aligned slots, last 10 minutes; older samples count since start only | `test_windows_follow_event_time` |
 | Clock skew | timestamps more than 5 s ahead refused (422) | `test_misaligned_clocks_split_one_spike_across_two_windows` |
-| Limits | 10,000 samples per batch, 1 MB body, 1,000 series, 256 hosts per series | `test_series_and_host_limits`, `test_bad_bodies_and_parameters` |
+| Limits | 10,000 samples per batch (plus at most 100,000 added by `expected_interval_ms`), 1 MB body, 1,000 series, 256 hosts per series | `test_series_and_host_limits`, `test_bad_bodies_and_parameters`, `test_expected_interval_cannot_ask_for_millions_of_samples` |
 | Queueing model | M/M/c mean response within 12% of simulation up to 90% busy (a few percent below 80%) | `test_mmc_formulas_match_the_simulation` |
 | Capacity plan | p99 within the SLO at peak and with one region and one instance down | `test_capacity_plan_sized_at_one_hundred_percent_utilisation_misses_the_slo` |
 | Tests | `make test` in about 10 s; `make load-test` in about 3 s | [Tests](#tests) |
@@ -65,11 +65,11 @@ This is an advanced lesson with no basic version in the repo. Related lessons: [
 ```mermaid
 flowchart LR
     A[Agents on hosts<br/>batch of latencies<br/>batch_id, timestamp_ms] -->|POST /samples| H[HTTP API<br/>http_api.py<br/>X-Request-ID, JSON logs]
-    H --> V{Validate<br/>size, values, limits<br/>future over 5 s: 422}
+    H --> V{Validate<br/>size, names, values<br/>future over 5 s: 422}
     V --> M[Shard map<br/>BLAKE2b % 8<br/>+ overrides]
     M --> S[(Shard k<br/>one lock<br/>series to hosts)]
-    S --> D{Batch-id dedupe<br/>10 min TTL<br/>same id, other samples: 409}
-    D --> W[Per host: cumulative +<br/>60 x 10 s slots of<br/>LogLinearHistogram]
+    S --> D{Batch-id dedupe<br/>10 min TTL<br/>same id, other content: 409}
+    D -->|new name: at most<br/>1,000 series, 256 hosts| W[Per host: cumulative +<br/>60 x 10 s slots of<br/>LogLinearHistogram]
     Q[Dashboards, alerts] -->|GET /percentiles<br/>GET /slo| R[Query: merge hosts<br/>and slots, nearest rank]
     W -.read.-> R
     P[Planners] -->|POST /plan<br/>GET /queueing| C[capacity.py<br/>queueing.py]
@@ -107,7 +107,7 @@ sequenceDiagram
     A->>S: POST /samples (same batch, same b-17)
     S->>Sh: b-17 seen, same fingerprint
     S-->>A: 200, status duplicate, accepted 1,000
-    Note over S,Sh: counted once. Same b-17 with other samples: 409 conflict
+    Note over S,Sh: counted once. Same b-17 with other samples or another timestamp: 409 conflict
 ```
 
 ## How it works
@@ -118,9 +118,9 @@ sequenceDiagram
 
 **2. Merge, never average.** Percentiles do not compose: the p99 of a fleet is not any function of the hosts' p99s, because it depends on how many requests each host served and where their tails sit. Averaging host p99s is too high when the slow host is small and too low when it is big. Merging histograms gives the fleet p99 within the error bound every time. The same applies to shards, to time slots and to Prometheus: `histogram_quantile(0.99, sum by (le) (rate(x_bucket[5m])))` merges buckets correctly; `avg(x{quantile="0.99"})` from summaries does not.
 
-**3. Windows and clocks.** Each host's histogram is a ring of 60 slots of 10 s, cut on **event time** at the same boundaries on every host (`slot = floor(t / 10 s)`), so the slots of different hosts describe the same 10 s and merge. A query for the last 60 s merges the last 6 slots. Samples older than the ring are "late": they count in the since-start histogram only, never in a slot that now holds a newer window. Timestamps more than 5 s in the future are refused, because a host whose clock runs ahead would file samples into a window that has not happened yet.
+**3. Windows and clocks.** Each host's histogram is a ring of 60 slots of 10 s, cut on **event time** at the same boundaries on every host (`slot = floor(t / 10 s)`), so the slots of different hosts describe the same 10 s and merge. A query for the last 60 s merges the last 6 slots. The current one, still filling, is one of them, so the answer covers the last 50 to 60 s, never more. Samples older than the ring are "late": they count in the since-start histogram only, never in a slot that now holds a newer window. Timestamps more than 5 s in the future are refused, because a host whose clock runs ahead would file samples into a window that has not happened yet.
 
-**4. Coordinated omission.** A closed-loop load generator sends a request, waits for the answer, then sends the next. If the server stalls for 2 s, each connection records one slow sample and then nothing, while users of an open system would have kept arriving and all waited. Two fixes: measure from the **intended** start time on a fixed schedule (what wrk2 does), or, when only the measured latency is known, add the samples the generator never sent (`record_corrected(value, expected_interval)`: `value - interval`, `value - 2 x interval`, ...). The ingest API takes `expected_interval_ms` and applies the second.
+**4. Coordinated omission.** A closed-loop load generator sends a request, waits for the answer, then sends the next. If the server stalls for 2 s, each connection records one slow sample and then nothing, while users of an open system would have kept arriving and all waited. Two fixes: measure from the **intended** start time on a fixed schedule (what wrk2 does), or, when only the measured latency is known, add the samples the generator never sent (`record_corrected(value, expected_interval)`: `value - interval`, `value - 2 x interval`, ...). The ingest API takes `expected_interval_ms` and applies the second. It refuses a batch that would add more than 100,000 samples: one hour-long sample with an interval of 1 us would otherwise mean 3.6 billion loop steps under the shard's lock.
 
 **5. Open and closed load.** An open system (independent arrivals at a rate) keeps arriving when the server slows down, so past 100% the queue grows without bound. A closed system (N users who think, then send) slows down with the server: its throughput is capped by `N / (R + Z)` (Little's law with think time Z), so a closed-loop test past capacity reports a modest p99 and a throughput below what was offered. Real public traffic is mostly open; size for it with an open model.
 
@@ -130,11 +130,11 @@ sequenceDiagram
 
 **8. USL.** Gunther's Universal Scalability Law `X(N) = X1 N / (1 + σ(N - 1) + κ N (N - 1))` models contention (σ) and coherency cost (κ); throughput peaks at `N* = sqrt((1 - σ) / κ)`. It is fitted here to a simulated load test by a coarse-to-fine grid that minimises squared relative error.
 
-**9. From forecast to instances.** Peak in 12 months = today x growth^months; design peak = that x safety factor; per region = design / regions; with one region down the others carry design / (regions - 1); one instance can carry the largest rate whose M/M/c p99 meets the SLO (and at most a load-test ceiling x headroom); instances per region = ceil(failover rate / per-instance rate) + spare. The plan reports the utilisation and p99 at normal peak and with a region and one instance down, next to the naive plan.
+**9. From forecast to instances.** Peak in 12 months = today x growth^months; design peak = that x safety factor; per region = design / regions; with one region down the others carry design / (regions - 1); one instance can carry the largest rate whose M/M/c p99 meets the SLO (and at most a load-test ceiling x headroom); instances per region = ceil(failover rate / per-instance rate) + spare. The plan reports the utilisation and p99 at normal peak and with a region and one instance down (also when it was told not to prepare for that), next to the naive plan.
 
 **10. SLOs and burn rates.** An SLO of 99.9% over 30 days leaves an error budget of 0.1% of requests. Burn rate = error ratio / 0.1%; at burn rate 1 the budget lasts exactly 30 days. The SRE workbook's multi-window, multi-burn-rate alerts page when both a long and a short window burn fast (14.4 over 1 h and 5 min, 6 over 6 h and 30 min) and open a ticket for a slow burn (1 over 3 days and 6 h). The short window makes the alert stop soon after the problem stops.
 
-**11. Partitioning.** Series are spread over 8 shards by BLAKE2b (never Python's per-process salted `hash()`), with explicit overrides. Per-shard percentiles show which shard owns the global tail; `plan_rebalance` moves the largest keys that fit from the hottest shard to the coolest until every shard is under a target, and reports a key that is too big to fit anywhere.
+**11. Partitioning.** Series are spread over 8 shards by BLAKE2b (never Python's per-process salted `hash()`), with explicit overrides. In the simulated backend of example 2, per-shard percentiles show which shard owns the global tail; `plan_rebalance` moves the largest keys that fit from the hottest shard to the coolest until every shard is under a target or nothing more fits, and reports a key that is too big to fit anywhere.
 
 ## Worked examples
 
@@ -190,10 +190,10 @@ open loop (a request every 10 ms regardless)                        9,999   26.3
 open vs closed on one worker at 1,000/s capacity (closed: think 50 ms)
 offered   500/s  open:    508/s p99     10.1 ms max queue    15   closed (26 users):   503/s p99    7.9 ms max queue 10
 offered   900/s  open:    902/s p99     41.5 ms max queue    61   closed (46 users):   842/s p99   16.3 ms max queue 21
-offered  1100/s  open:  1,100/s p99  2,925.0 ms max queue 2,982   closed (56 users):   957/s p99   24.6 ms max queue 29
+offered  1100/s  open:  1,001/s p99  2,925.0 ms max queue 2,982   closed (56 users):   957/s p99   24.6 ms max queue 29
 ```
 
-One worker, 100 requests a second for 100 s, a 2,000 ms stall at t = 50 s. The naive tool reports p99 4.83 ms and simply never sends the 199 requests users would have sent during the stall. Keeping the schedule but measuring from the send time is just as wrong. Measuring from the intended start, or running an open loop, shows the truth: about 2% of requests waited up to 2 s, so p99 is about 1.2 s. `record_corrected` recovers most of it from the naive samples alone. In the second table, at 110% of capacity the open system's queue reaches 2,982 and its p99 3 s; the closed system quietly delivers 957/s instead of 1,100/s and reports 24.6 ms.
+One worker, 100 requests a second for 100 s, a 2,000 ms stall at t = 50 s. The naive tool reports p99 4.83 ms and simply never sends the 199 requests users would have sent during the stall. Keeping the schedule but measuring from the send time is just as wrong. Measuring from the intended start, or running an open loop, shows the truth: about 2% of requests waited up to 2 s, so p99 is about 1.2 s. `record_corrected` recovers most of it from the naive samples alone. In the second table, at 110% of capacity the open system's queue reaches 2,982 and its p99 3 s; the closed system quietly delivers 957/s instead of 1,100/s and reports 24.6 ms. The open system does not deliver 1,100/s either: one worker finishes about 1,000 a second, and what is left waits in the queue.
 
 ### 4. The tail at scale and hedging (`tail_at_scale.json`)
 
@@ -212,7 +212,7 @@ simulated N=100  root p50   955.0 ms, p99 1,254.0 ms; slow roots 63.8% (predicte
 70% busy, tied           p50  1.37 p99   45.3 p99.9   53.1 ms, copies 2.00, extra work 12.1%
 ```
 
-With 100 leaves, the median request is slow: the leaves' 1% tail became the root's p50. The cluster has 20 servers (0.5 ms + Exp(0.5 ms) service, 1% of service moments take 50 ms). Hedging at the p95 or p90 cuts p99 by about a third to a half for under 2% extra work, because a copy is only sent for the slow 5 or 10% and the loser is cancelled when the winner answers. Tied requests cut it most and lower the median too, but at 40% load both copies start before the cancel arrives on 31% of requests; at 70% busy, queues are longer, so more twins are cancelled while still queued (12% extra work). "Extra work" is service time spent on copies that lost, as a share of the work without duplicates.
+With 100 leaves, the median request is slow: the leaves' 1% tail became the root's p50. The cluster has 20 servers (0.5 ms + Exp(0.5 ms) service, 1% of service moments take 50 ms). Hedging at the p95 or p90 cuts p99 by about a third to a half for under 2% extra work, because a copy is only sent for the slow 5 or 10% and the loser is cancelled when the winner answers. Tied requests cut it most and lower the median too, but at 40% load both copies start before the cancel arrives on 31% of requests; at 70% busy, queues are longer, so more twins are cancelled while still queued (12% extra work). "Extra work" is the number of extra copies that a server really started, per request (a copy that is cancelled in the queue costs nothing, one that has started runs to its end).
 
 ### 5. Queueing, Little's law and the USL (`queueing.json`)
 
@@ -229,7 +229,7 @@ max utilisation with p99 under 10 x service: 1 workers 54%, 2 workers 76%, 4 wor
 USL fit on N <= 32: sigma 0.0000, kappa 0.00310, peak at N = 18.0 (2,110/s); measured best N = 16 (2,083/s)
 ```
 
-Times are in multiples of the mean service time. Formula and simulation agree within a few percent up to 80%; at 90% the simulation (40,000 arrivals) has not converged as well, which is itself a lesson: near saturation, measurements are noisy and slow to settle. Little's law holds within about 3% from two independent measurements (time-averaged items in the system, and arrival rate x mean response). In the knee table of the golden file, one more percent of load at 90% adds 1.1 service times to the M/M/1 mean; at 75% it adds 0.17: the "knee" between 70% and 80% is where the curve starts to bend sharply, not a magic number.
+Times are in multiples of the mean service time. Formula and simulation agree within a few percent up to 80%; at 90% the simulation (200,000 arrivals) has not converged as well, which is itself a lesson: near saturation, measurements are noisy and slow to settle. Little's law holds within about 3% from two independent measurements (time-averaged items in the system, and arrival rate x mean response). In the knee table of the golden file, one more percent of load at 90% adds 1.1 service times to the M/M/1 mean; at 75% it adds 0.17: the "knee" between 70% and 80% is where the curve starts to bend sharply, not a magic number.
 
 The USL is fitted to a simulated service where each request does 4 ms of parallel work and then holds a global lock for 0.4 ms plus 0.005 ms per other worker. Because the lock time grows with N, the fit puts all of it in κ and finds σ = 0 (the two parameters trade off within the tested range). It predicts the peak at 18 workers and 2,110/s; the measured best was 16 workers at 2,083/s, and the largest fit error is 6% on the points used. Points at 48 and 64 were held out, and the fit underestimates them by 13% and 22%: a USL fit is good for finding the peak inside the tested range, not for extrapolating far beyond it.
 
@@ -292,8 +292,8 @@ These are summaries of public descriptions; details vary by version and deployme
 | Exact sort | exact | memory grows with traffic; cannot merge without all samples | used only as the reference in tests |
 | Event-time aligned slots | hosts merge; windows mean the same thing everywhere | depends on clocks; late data needs a rule | the anomaly it fixes (split spikes) is worse |
 | Refuse future timestamps (5 s) | a bad clock cannot pollute future windows | a host with a bad clock loses data until fixed (it sees 422) | visible failure beats silent corruption |
-| Late samples: cumulative only | windows stay stable once read | a long-offline host never shows in windows | a window that changes after alerts fired is confusing |
-| Batch id dedupe, 10 min TTL | retries are safe; at-least-once becomes effectively once | memory for recent ids; a retry after 10 min counts twice | agents retry within seconds |
+| Late samples: cumulative only | a window older than 10 minutes never changes | a long-offline host never shows in windows; a batch up to 10 minutes late still changes a window that was already read | after 10 minutes the ring holds newer slots, and one bound for "final" is easy to explain |
+| Batch id dedupe, 10 min TTL | retries are safe; at-least-once becomes effectively once | memory for every id of the last 10 minutes (84 agents sending once a second are 50,000 ids); a retry after 10 min counts twice | agents retry within seconds |
 | Agents send raw samples | simple; service is the only histogram owner | bandwidth (about 6 bytes per sample as JSON) | at 10x agents send histograms instead (see below) |
 | Hedging at p95 | large tail cut for a few % extra work | adds load exactly when the system is slow; needs idempotent reads | best ratio of tail cut to cost here |
 | Tied requests | biggest tail and median cut | up to 31% extra work; needs cancellation in the server's queue | shown, not recommended by default |
@@ -304,7 +304,7 @@ These are summaries of public descriptions; details vary by version and deployme
 
 - **Raw samples.** 10,000 requests/s x 86,400 s = 864 million latencies a day per service; as 8-byte floats that is about 6.9 GB a day. A 2-digit histogram is 13.7 KB whatever the count.
 - **Memory here.** One series and host holds a cumulative histogram plus up to 60 slots: 61 x 13,664 B = about 833 KB when every slot is filled. 1,000 series x 20 hosts would be about 17 GB, which is why the counters must become sparse at scale (a 10 s slot of real traffic typically touches a few hundred of the 1,708 buckets at most).
-- **Ingest bandwidth.** A batch of 1,000 latencies is about 6 KB of JSON. The same second as a sparse histogram (a few hundred non-zero buckets, index and count) is about 1 to 2 KB, and it stays that size at 100,000 requests a second.
+- **Ingest bandwidth.** A batch of 1,000 latencies is about 6 KB of JSON. The same second as a sparse histogram (a few hundred non-zero buckets, index and count) is about 2 KB, and it hardly grows: about 5 KB at 100,000 requests a second, against 600 KB of raw samples.
 - **Error.** 0.78% of 300 ms is 2.3 ms: far below anything an SLO cares about.
 - **Queueing.** M/M/1 p99 = 4.6 / (1 - ρ) service times: 9.2 at 50%, 18 at 75%, 46 at 90%, 92 at 95%. With 20 ms service and 4 workers, the 120 ms p99 SLO holds up to 75% (150/s of 200/s).
 - **Fan-out.** p99.99 per leaf to keep the root at p99 with N = 100. At N = 10, 9.6% of requests see at least one leaf's p99.
@@ -339,17 +339,17 @@ The six examples run one service in one process. This section covers the six par
 ### 1. Scaling and partitioning
 
 - **Series are partitioned by a stable hash** (BLAKE2b of the series name modulo the shard count) with explicit overrides ([`partitioning.py`](latency/partitioning.py)). Python's `hash()` of a string changes per process, so a restart would move every series (`test_series_to_shard_must_not_use_pythons_randomised_hash`).
-- **Each shard has its own lock**, so ingest and queries on different shards run in parallel and one hot series cannot block the others. A query merges inside one shard; a cross-series query would scatter to shards and merge histograms, which is cheap because merging is adding counts.
-- **Per-shard percentiles find the shard that owns the tail.** In the shards example, shard 4 at 92% holds 99% of the slowest 1%; the global p99 is that shard's queue.
-- **Rebalancing** (`POST /rebalance`, `plan_rebalance`) moves the largest series that still fit from the hottest shard to the coolest until every shard is under the target (0.7 by default), and moves as few series as possible (10 of 160 tenants, 6.3% of the load, in the example). A series heavier than the target share of one shard is reported in `too_big_to_move`: it needs to be split (per-host sub-series, merged at query time) or given its own capacity (`test_rebalancing_cannot_fix_a_tenant_bigger_than_a_shard`). See [partitioning-rebalancing](../partitioning-rebalancing/) for the general technique.
-- **A move** locks both shards in index order (no deadlock), moves the series' histograms and its batch ids, then flips the override. An ingest that looked up the old shard re-checks the owner once it holds the lock and retries on the new one, so no sample is lost during a move (`test_move_series_keeps_its_data_and_dedupe`).
+- **Each shard has its own lock**, so a hot series blocks only the series on its own shard; the other shards do not wait for its lock. In standard CPython the threads still share one core (the GIL lets one thread run Python code at a time), so shards here limit waiting, they do not add speed: that takes one process per shard (see [10x](#what-changes-at-10x-and-100x)). A query merges inside one shard; a cross-series query would scatter to shards and merge histograms, which is cheap because merging is adding counts.
+- **Per-shard percentiles find the shard that owns the tail.** In the simulated backend of example 2, shard 4 at 92% holds 99% of the slowest 1%; the global p99 is that shard's queue. The service itself reports load per shard (`GET /shards`), not percentiles: to find a slow shard of *your* system, let each shard report as a `host` of the series.
+- **Rebalancing** (`POST /rebalance`, `plan_rebalance`) moves the largest series that still fit from the hottest shard to the coolest until every shard is under the target (0.7 by default) or nothing more fits. It is greedy: usually few moves (10 of 160 tenants, 6.3% of the load, in the example), but not always the fewest, and it can stop just above the target where a cleverer plan would not. A shard that nothing can leave is skipped, so the other hot shards are still relieved. A series heavier than the target share of one shard is reported in `too_big_to_move`: it needs to be split (per-host sub-series, merged at query time) or given its own capacity (`test_rebalancing_cannot_fix_a_tenant_bigger_than_a_shard`). See [partitioning-rebalancing](../partitioning-rebalancing/) for the general technique.
+- **A move** locks both shards in index order, moves the series' histograms and its batch ids (`test_move_series_keeps_its_data_and_dedupe`), then flips the override. An ingest or query that looked up the old shard re-checks the owner once it holds the lock; if the series has moved, it *lets go of that lock* and tries the new shard, so nothing is lost and no query says "unknown" during a move (`test_moves_during_ingest_and_queries_lose_no_sample`). Letting go matters: waiting for the new shard while holding the old one deadlocks with the move, which needs both (`test_an_ingest_that_follows_a_moved_series_must_let_go_of_the_old_shard`). Reads of all shards (`/metrics`, `/shards`, `/series`) and moves wait for each other, so a series on its way is not listed twice.
 
 ### 2. Consistency
 
 The consistency model has three parts:
 
-- **Per series: linearizable on one node.** Ingest and query of a series take the same shard lock, so a query after a 200 sees that batch (read your writes, `test_ingest_then_query_reads_your_write`), and 8 threads ingesting with retries lose nothing (`test_concurrent_ingest_of_the_same_series_counts_every_sample`).
-- **Ingestion: at-least-once delivery made effectively once** by the batch id (a fingerprint of the samples is stored with it). A retry answers `duplicate` with what was counted; the same id with other samples answers 409, because that is a client bug, not a retry (`test_concurrent_retries_of_one_batch_are_counted_once`, `test_duplicate_and_conflict`). A retry later than the 10 minute TTL is counted again: the at-least-once window is bounded, not closed.
+- **Per series: linearizable on one node.** Ingest and query of a series take the same shard lock, so a since-start query after a 200 sees that batch (read your writes, `test_ingest_then_query_reads_your_write`), and 8 threads ingesting with retries lose nothing (`test_concurrent_ingest_of_the_same_series_counts_every_sample`). A windowed query leaves out what belongs to no slot of the window: late samples, and samples stamped up to 5 s ahead until their slot begins.
+- **Ingestion: at-least-once delivery made effectively once** by the batch id (a fingerprint of the samples, the timestamp and the interval is stored with it, so an agent must resend the batch unchanged, with its first timestamp). A retry answers `duplicate` with what was counted; the same id with other content answers 409, because that is a client bug, not a retry (`test_concurrent_retries_of_one_batch_are_counted_once`, `test_duplicate_and_conflict`). A retry later than the 10 minute TTL is counted again: the at-least-once window is bounded, not closed.
 - **Across hosts and time: eventually complete windows.** Agents send each second's samples a little later, so the newest slot is incomplete until every host has reported; a window is final only after the agents' maximum delay. Samples older than the 10 minute ring are late and count since start only, so a window never changes after it falls out of the ring (`test_late_batch_must_not_land_in_the_ring_slot_that_now_holds_a_newer_window`).
 
 The anomalies this model allows, each shown by a test:
@@ -360,7 +360,7 @@ The anomalies this model allows, each shown by a test:
 | Late data | counted since start, absent from every window | `test_future_timestamps_are_refused_and_late_ones_count_only_cumulatively` |
 | Cumulative vs windowed | since-start p99 unchanged by a regression in the last 30 s | `test_cumulative_histogram_hides_a_regression_from_the_last_minute` |
 | Scrape deltas across a restart | negative buckets unless reset is detected; the samples between the last scrape and the restart are gone | `test_counter_reset_turns_a_naive_delta_negative` |
-| Stale host | a host that stopped reporting is listed in `stale_hosts` (after 30 s), not silently averaged in | `test_stale_hosts_are_reported` |
+| Stale host | a host that stopped reporting is listed in `stale_hosts` after 30 s, not silently averaged in; after 10 minutes, when it is in no window any more, it is *retired*: only its since-start counts stay | `test_stale_hosts_are_reported`, `test_hosts_that_are_gone_give_up_their_place_and_keep_their_counts` |
 
 `GET /metrics` exposes each series as a Prometheus histogram over the default buckets, built from the since-start histogram with `count_le` (which never counts a sample above a bucket's `le`, so it errs towards "slower"). Scrapers then compute rates; the reset rule above applies to them.
 
@@ -369,17 +369,22 @@ The anomalies this model allows, each shown by a test:
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Agent retries a batch after a lost response | `latency_batches_total{result="duplicate"}` | batch id with fingerprint, 10 min TTL | `test_a_retried_batch_without_batch_id_is_counted_twice_but_with_one_only_once`, `test_concurrent_retries_of_one_batch_are_counted_once` |
-| Same batch id reused with other samples | 409, `latency_batches_total{result="conflict"}`, `batch_conflict` log | refuse, keep the first | `test_retried_batch_is_counted_once_and_a_reused_id_with_other_samples_conflicts`, `test_duplicate_and_conflict` |
+| Same batch id reused with other content (samples, timestamp or interval) | 409, `latency_batches_total{result="conflict"}`, `batch_conflict` log | refuse, keep the first | `test_retried_batch_is_counted_once_and_a_reused_id_with_other_samples_conflicts`, `test_duplicate_and_conflict` |
 | Host clock ahead | 422, `latency_batches_total{result="future"}` | refuse more than 5 s ahead | `test_misaligned_clocks_split_one_spike_across_two_windows`, `test_ingest_statuses` |
 | Late batch (agent was offline) | `latency_samples_total{result="late"}`, `ingest_adjusted` log | count since start only | `test_late_batch_must_not_land_in_the_ring_slot_that_now_holds_a_newer_window` |
 | Value out of range (hour-long hangs) | `latency_samples_total{result="clamped"}` | clamp to 1 h and count it | `test_values_above_the_range_are_clamped`, `test_values_out_of_range_are_clamped_and_counted` |
-| Invalid samples (NaN, negative, strings, booleans) | 400, `latency_batches_total{result="invalid"}` | refuse the whole batch | `test_invalid_batches_are_refused_whole` |
+| Invalid samples (NaN, negative, strings, booleans, numbers too large for a float) | 400, `latency_batches_total{result="invalid"}` | refuse the whole batch | `test_invalid_batches_are_refused_whole`, `test_numbers_and_nesting_that_python_cannot_handle_are_answered_400` |
 | Oversized batch or body | 413 | 10,000 samples, 1 MB body; the connection is closed when the body was not read | `test_bad_bodies_and_parameters`, `test_ingest_statuses` |
-| Cardinality explosion (a series per user id) | 429 `series_limit` or `host_limit`, `latency_series` gauge | limits per service and per series | `test_series_and_host_limits`, `test_limits_answer_429` |
+| Tiny `expected_interval_ms` turns one slow sample into billions | 413, `latency_batches_total{result="too_large"}` | at most 100,000 added samples per batch, checked before the lock is taken | `test_expected_interval_cannot_ask_for_millions_of_samples` |
+| Broken or slow client (no usable `Content-Length`, a malformed header line that can hide one, chunked body, half a request) | 400, 408, 411 or 413 in `http_requests_total` | the body is never taken for the next request; a request has 10 s to arrive, headers and body together, however slowly the bytes come, and an idle connection is closed after 10 s. What a client still sends of a refused body is read away for up to 1 s, so that it can read the answer. The number of connections is not limited: that is the job of the proxy in front | `test_a_body_without_a_usable_length_is_refused_and_never_read_as_the_next_request`, `test_a_header_line_that_hides_the_length_is_refused_and_the_body_never_runs`, `test_a_client_that_stops_in_the_middle_of_a_request_is_let_go`, `test_a_client_that_sends_a_byte_now_and_then_gets_no_more_time`, `test_a_client_still_sending_a_refused_body_can_read_the_answer` |
+| Plan request that makes no sense (`slo_quantile` 99, negative rates) | 400 that names the field | every field has a range, checked first | `test_plan_refuses_values_that_make_no_sense` |
+| Cardinality explosion (a series per user id) | 429 `series_limit` or `host_limit`, `latency_series` gauge | limits per service and per series. A host unseen for 10 minutes gives its place back; a series keeps its place until a restart | `test_series_and_host_limits`, `test_limits_answer_429`, `test_hosts_that_are_gone_give_up_their_place_and_keep_their_counts` |
 | Concurrent ingest races | counts below samples sent | per-shard lock | `test_concurrent_ingest_of_the_same_series_counts_every_sample` |
+| Series moved while it is written, read or scraped | requests for two shards hang; 404 for a series that exists; a scrape with duplicates | look up the owner again under the lock, release before trying the new shard; moves and all-shard reads wait for each other | `test_an_ingest_that_follows_a_moved_series_must_let_go_of_the_old_shard`, `test_a_query_during_a_move_must_not_say_that_the_series_is_unknown`, `test_a_scrape_during_a_move_lists_every_series_once` |
 | Shard assignment changes on restart | history looks empty after a deploy | BLAKE2b, pinned by a test | `test_series_to_shard_must_not_use_pythons_randomised_hash` |
 | Hot shard | `latency_shard_samples_per_second{shard}` far above the mean | `POST /rebalance`, report too-big keys | `test_rebalance_moves_series_off_a_hot_shard`, `test_rebalancing_cannot_fix_a_tenant_bigger_than_a_shard` |
-| Host stops reporting | `stale_hosts` in every query | report, do not hide | `test_stale_hosts_are_reported` |
+| Host stops reporting | `stale_hosts` in every `/percentiles` and `/slo` answer | report for 10 minutes, then count it in `retired_hosts` | `test_stale_hosts_are_reported` |
+| Nothing reports at all, or a mistyped `host` | `count` or `total` is 0 | percentiles, `good_ratio`, `burn_rate` and `meets_objective` are `null`, not 0 ms and "all good"; alert on missing data too | `test_no_samples_answer_null_not_zero_milliseconds` |
 | Dashboard averages percentiles | `average_of_host_percentiles_ms` differs from `percentiles_ms` | merge histograms; the average is only a labelled warning | `test_averaging_host_p99s_is_reported_as_the_fleet_p99`, `test_merged_percentile_vs_the_average_of_host_percentiles` |
 | Load test hides a stall | requests sent below the schedule; p99 fine while errors appear elsewhere | intended-start measurement or `expected_interval_ms` | `test_closed_loop_load_generator_hides_a_two_second_stall`, `test_expected_interval_adds_the_missing_samples` |
 | Exporter restart | a bucket count went down | treat as reset: delta = new histogram | `test_counter_reset_turns_a_naive_delta_negative`, `test_delta_since_detects_a_restart` |
@@ -394,12 +399,12 @@ The anomalies this model allows, each shown by a test:
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `http_requests_total{method,route,status}` | counter | every request, by route template (unknown paths are `route="unknown"`, never the raw path) |
+| `http_requests_total{method,route,status}` | counter | every request, by route template (unknown paths are `route="unknown"`, never the raw path; unknown methods are `method="other"`) |
 | `http_request_duration_seconds` | histogram | the service's own time per request |
 | `latency_samples_total{result}` | counter | `accepted`, `clamped`, `late`, `duplicate`, `rejected`, `corrected_added` (synthetic samples added by `expected_interval_ms`) |
 | `latency_batches_total{result}` | counter | one per batch: `ok`, `duplicate`, `conflict`, `invalid`, `too_large`, `future`, `series_limit`, `host_limit` |
 | `latency_series_moves_total` | counter | series moved by rebalancing |
-| `latency_shard_samples_per_second{shard}` | gauge | ingest rate per shard over the last minute (the hot shard shows here) |
+| `latency_shard_samples_per_second{shard}` | gauge | ingest rate per shard over the last 50 to 60 s, by arrival time (the hot shard shows here) |
 | `latency_series`, `latency_histogram_memory_bytes` | gauge | cardinality and counter memory |
 | `ingested_latency_seconds{series}` | histogram | the ingested latencies per series in Prometheus buckets, for scrapers |
 
@@ -410,7 +415,7 @@ Every request writes one JSON line with its `X-Request-ID` (the caller's if it i
 {"event": "batch_duplicate", "request_id": "req-000001", "batch_id": "b-1", "host": "web-1", "series": "checkout"}
 ```
 
-Ingest anomalies also log `batch_duplicate`, `batch_conflict`, `ingest_adjusted` (late or clamped samples) and `series_moved`, with the same request id.
+Ingest anomalies also log `batch_duplicate`, `batch_conflict`, `ingest_adjusted` (late or clamped samples) and `series_moved`, with the same request id. An unexpected exception is answered 500 and logged as `unhandled_exception` with its traceback.
 
 **SLIs and SLOs** for the latency service itself (the lesson's subject is other services' SLOs; this one needs its own):
 
@@ -421,7 +426,7 @@ Ingest anomalies also log `batch_duplicate`, `batch_conflict`, `ingest_adjusted`
 | Query latency for one series and a 10 minute window | p99 under 100 ms |
 | Freshness: time from a batch's event time to being visible in `/percentiles` | p99 under 15 s (agent batching plus ingest) |
 | Accuracy: merged percentile against exact, checked by a canary that posts known samples | within the 0.78% bound, 100% of checks |
-| Completeness: hosts reporting / hosts expected | 99% of minutes with no stale host |
+| Completeness: hosts reporting / hosts expected | 99% of minutes with no stale host (a host that was scaled in on purpose is listed for 10 minutes: leave it out of the expected ones) |
 
 **Alerts**
 
@@ -442,10 +447,10 @@ Ingest anomalies also log `batch_duplicate`, `batch_conflict`, `ingest_adjusted`
 ```
 1. One stall, four ways of measuring it (latency in ms, from the service's merged histogram)
 configuration                                   sent recorded    ok/s  errors  err %      p50      p95      p99    p99.9      max
-closed loop, waits (coordinated omission)     28,009   28,009     934      10  0.04%      1.8      4.1      5.9      8.6  2,002.9
-closed loop + expected-interval correction    28,009   29,992     934      10  0.04%      1.9    505.9  1,712.1  1,974.3  2,002.9
-closed loop, from intended start              30,000   30,000   1,000   1,975  6.58%      1.9  1,237.0  1,843.2  1,990.7  2,002.9
-open loop, Poisson arrivals                   30,067   30,067   1,002   2,036  6.77%      2.0  1,253.4  1,826.8  1,990.7  2,001.3
+closed loop, waits (coordinated omission)     28,009   28,009     933      10  0.04%      1.8      4.1      5.9      8.6  2,002.9
+closed loop + expected-interval correction    28,009   29,992     933      10  0.04%      1.9    505.9  1,712.1  1,974.3  2,002.9
+closed loop, from intended start              30,000   30,000     934   1,975  6.58%      1.9  1,237.0  1,843.2  1,990.7  2,002.9
+open loop, Poisson arrivals                   30,067   30,067     934   2,036  6.77%      2.0  1,253.4  1,826.8  1,990.7  2,001.3
 
 2. What the service answers for run 3 (closed loop, from intended start)
    p99 of the whole run, histograms merged across connections       1,843.2 ms
@@ -455,7 +460,7 @@ open loop, Poisson arrivals                   30,067   30,067   1,002   2,036  6
    p99 of a 10 s window without it                                      5.6 ms
 ```
 
-The waiting loop sends 1,991 fewer requests and sees 10 errors where users saw about 2,000. The expected-interval correction recovers most of the tail from those samples alone. Here the 10 connections are identical, so the average of their p99s happens to land close to the merged value; examples 2 and the regression tests show it failing when hosts differ. The 10 s windows locate the stall exactly.
+The waiting loop sends 1,991 fewer requests and sees 10 errors where users saw about 2,000. `ok/s` counts only the answers within the deadline: it is the same 933 to 934 a second in all four rows, so throughput alone does not show which of them hides the stall. The expected-interval correction recovers most of the tail from those samples alone. Here the 10 connections are identical, so the average of their p99s happens to land close to the merged value; examples 2 and the regression tests show it failing when hosts differ. The 10 s windows locate the stall exactly.
 
 **(b) Real HTTP run** ([`loadtest.py`](latency/loadtest.py)), machine-dependent. An in-process server on a free port; 8 keep-alive clients post 2,400 requests (batches of 50 samples from two series with different distributions, about 13% of them resent with the same batch id) and query percentiles. Only correctness is checked: documented statuses only, duplicates answered as duplicates, counts equal to unique samples, every merged percentile within 0.78% of the exact one computed by the client, and `/metrics` counters equal to what was sent. One run on a shared 4-core machine (Python 3.13):
 
@@ -499,7 +504,7 @@ Read it from the bottom of the table up as much as down: the safety factor and t
 #### What changes at 10x and 100x
 
 - **10x (200,000 requests/s, about 4,500 instances).**
-  - Agents stop sending raw samples: each host keeps a histogram per series per 10 s and sends its non-zero buckets (merging is exact, so nothing is lost). Ingest bandwidth drops by about 100 times, and the batch id becomes (host, series, slot).
+  - Agents stop sending raw samples: each host keeps a histogram per series per 10 s and sends its non-zero buckets (merging is exact, so nothing is lost). The bytes then hardly grow with the traffic: at the 44 requests/s of one instance here they are still about half of the raw samples, at 10,000 requests/s per host about 1%. The batch id becomes (host, series, slot).
   - The counters become sparse (only non-zero buckets) or HdrHistogram-compressed, and slots older than a few minutes are rolled up to 1 minute: memory per series and host drops from about 833 KB to tens of KB.
   - Shards become processes on several machines, placed by consistent hashing; queries scatter to the shards that hold a series and merge, so the query path gets its own tail-at-scale problem (hedge the scatter at its p95).
   - The capacity plan is made per cell (a slice of the fleet with its own failure domain) with N+1 per cell, and per-region headroom is checked against the largest cell, not the average one.
@@ -514,18 +519,18 @@ Read it from the bottom of the table up as much as down: the safety factor and t
 
 | Method and path | Request | Success | Errors |
 |---|---|---|---|
-| `POST /samples` | JSON `{"series", "host", "latencies_ms": [...], "batch_id"?, "timestamp_ms"?, "expected_interval_ms"?}` | 200 `{"status": "ok", "accepted", "late", "clamped", "corrected_added", "shard", ...}`; 200 `{"status": "duplicate", "message": "already counted"}` for a retry | 400 invalid, 409 conflict, 413 too large, 422 future, 429 series or host limit |
-| `GET /percentiles?series=&q=50,95,99,99.9&window_s=&host=a,b&per_host=1` | | 200 `{"percentiles_ms", "count", "min_ms", "max_ms", "mean_ms", "hosts", "stale_hosts", "relative_error", "method": "merged histogram", ...}`, with `per_host`, `average_of_host_percentiles_ms` and `average_warning` when `per_host=1` | 400, 404 unknown series |
-| `GET /slo?series=&threshold_ms=300&objective=0.99&window_s=600` | | 200 `{"good", "total", "good_ratio", "objective", "meets_objective", "burn_rate", ...}` | 400, 404 |
+| `POST /samples` | JSON `{"series", "host", "latencies_ms": [...], "batch_id"?, "timestamp_ms"?, "expected_interval_ms"?}` | 200 `{"status": "ok", "accepted", "late", "clamped", "corrected_added", "shard", ...}`; 200 `{"status": "duplicate", "message": "already counted"}` for a retry | 400 invalid, 409 conflict, 411 no `Content-Length`, 413 too large, 422 future, 429 series or host limit |
+| `GET /percentiles?series=&q=50,95,99,99.9&window_s=&host=a,b&per_host=1` | | 200 `{"percentiles_ms", "count", "min_ms", "max_ms", "mean_ms", "hosts", "stale_hosts", "retired_hosts", "relative_error", "method": "merged histogram", ...}`, `null` instead of every number when `count` is 0; with `per_host`, `average_of_host_percentiles_ms` and `average_warning` when `per_host=1` | 400, 404 unknown series |
+| `GET /slo?series=&threshold_ms=300&objective=0.99&window_s=600` | | 200 `{"good", "total", "good_ratio", "objective", "meets_objective", "burn_rate", "stale_hosts", ...}`; the three verdicts are `null` when `total` is 0. The bucket that holds the threshold counts as bad: 1,000 requests at 299.5 ms are 0 good ones for `threshold_ms=300`, so choose a threshold with a margin of 1.6% over what you promise | 400, 404 |
 | `GET /series` | | 200 `{"series": [{"series", "shard", "hosts", "count"}]}` | |
 | `GET /shards` | | 200 `{"shards": [{"shard", "series", "samples_per_s", "utilisation"}]}` | |
 | `POST /rebalance?target=0.7` | | 200 `{"applied", "moves", "too_big_to_move", "utilisation_before", "utilisation_after", ...}` | 400 |
-| `POST /plan` | JSON with any `Forecast` fields | 200 the plan (`instances_total`, `normal_peak`, `region_down_and_one_instance_down`, `naive_plan`, ...) | 400 unknown field or bad value |
+| `POST /plan` | JSON with any `Forecast` fields | 200 the plan (`instances_total`, `normal_peak`, `region_down_and_one_instance_down`, `naive_plan`, ...). `p_latency_ms` is `null` where the queue would grow without bound | 400 unknown field, value out of range (the message names the field) or an SLO that even an idle instance misses; 411 |
 | `GET /queueing?arrival_per_s=&service_ms=&servers=` | | 200 `{"utilisation", "p_wait", "mean_response_ms", "p99_response_ms", "stable", ...}` | 400 |
 | `GET /health` | | 200 `{"status": "ok"}` | |
 | `GET /metrics` | | 200 Prometheus text 0.0.4 | |
 
-A known path with the wrong method answers 405; an unknown path 404. Every response carries `X-Request-ID`.
+`window_s` is 1 to 600 on both queries (the ring holds 10 minutes; longer answers 400). A known path with the wrong method answers 405, an unknown path 404, a method HTTP does not define 501. A request that cannot be parsed answers 400, one whose body does not arrive within 10 s 408, an unexpected failure 500. Every response carries `X-Request-ID`.
 
 ## How to run
 
@@ -565,11 +570,11 @@ curl -s localhost:18137/metrics | grep -E '^latency_(samples|batches)_total'
 
 | Suite | What it covers |
 |---|---|
-| [`tests/unit`](tests/unit) | Histogram layout (buckets tile every integer, width bound, error bound on random data, exact small values, constant memory, merge, subtract, reset detection, `record_corrected`, `count_le`), windowed slots and late data, DDSketch and Prometheus buckets, Erlang C and M/M/c against simulation, Little's law, USL fit, the plan chain and its errors, burn rates and alert evaluation, load generators and coordinated omission, fan-out math and hedging, the shard map and rebalancing, the service (statuses, dedupe, conflicts, limits, windows, stale hosts, SLO, moves, concurrency), metrics |
-| [`tests/integration`](tests/integration) | A real server on port 0: every route and status code, bad bodies, 405 and 404, read your writes, concurrent retries counted once, `/metrics` buckets and counters, request ids and JSON logs, a small real load run with all correctness checks |
-| [`tests/regression`](tests/regression) | Seven golden files (the six examples and the load simulation) and 14 named bug regressions, one per bug, from averaging host p99s to a late batch landing in a newer slot |
+| [`tests/unit`](tests/unit) | Histogram layout (buckets tile every integer, width bound, error bound on random data, exact small values, constant memory, merge, subtract, reset detection, `record_corrected`, `count_le`), windowed slots and late data, DDSketch and Prometheus buckets, Erlang C and M/M/c against simulation, Little's law, USL fit, the plan chain and its errors, burn rates and alert evaluation, load generators and coordinated omission, fan-out math and hedging, the shard map and rebalancing, the service (statuses, dedupe, conflicts, limits, windows, stale and retired hosts, SLO, moves during ingest and queries, concurrency), metrics |
+| [`tests/integration`](tests/integration) | A real server on port 0: every route and status code, bad bodies, 405 and 404, read your writes, concurrent retries counted once, `/metrics` buckets and counters, request ids and JSON logs, broken and slow clients as raw bytes over a socket, a small real load run with all correctness checks |
+| [`tests/regression`](tests/regression) | Seven golden files (the six examples and the load simulation) and 17 named bug regressions, one per bug, from averaging host p99s to an ingest that deadlocks with a move |
 
-All tests inject clocks and seeds; none asserts wall-clock speed. `make test` takes about 10 s on a shared 4-core machine.
+All tests use fixed seeds, and all but the small real load run a fake clock; none asserts wall-clock speed. `make test` takes about 10 s on a shared 4-core machine.
 
 ## Further reading
 

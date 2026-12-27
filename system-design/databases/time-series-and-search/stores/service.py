@@ -32,7 +32,7 @@ from stores.metrics import Registry
 from stores.rollup import DAY_MS, HOUR_MS, MINUTE_MS, Rollups, choose_tier
 from stores.searchcluster import PartialResultsError, SearchCluster
 from stores.tsdb import BLOCK_MS, REJECT_REASONS, QueryCost, QueryLimitError, make_labels
-from stores.tsquery import Engine, QueryError
+from stores.tsquery import Engine, QueryError, max_resolution
 from stores.tsshard import ShardedTSDB
 
 
@@ -44,6 +44,7 @@ class Config:
     ts_strategy: str = "series"
     block_ms: int = BLOCK_MS
     ooo_window_ms: int = 10 * MINUTE_MS
+    max_future_ms: int = 10 * MINUTE_MS
     max_series_per_metric: int | None = 100_000
     max_query_series: int = 50_000
     max_query_samples: int = 20_000_000
@@ -150,13 +151,18 @@ class StoresService:
         nbytes = sum(s.head_chunk_bytes() for s in self.tsdb.shards)
         return round(nbytes / samples, 3) if samples else 0.0
 
+    def metrics_text(self) -> str:
+        """What ``GET /metrics`` answers. Under the lock: the gauges walk the stores while writers change them."""
+        with self.lock:
+            return self.registry.expose()
+
     # ------------------------------------------------------------------ time
     def tick(self) -> None:
         """Due refreshes, block cuts and retention. Called by every public method."""
         with self.lock:
             now = int(self.clock.now_ms())
             self.search_cluster.tick()
-            self.tsdb.compact()
+            self.tsdb.compact(now)
             if now < self._next_retention:
                 return
             self._next_retention = now + MINUTE_MS  # retention runs at most once a minute
@@ -168,7 +174,11 @@ class StoresService:
 
     # ------------------------------------------------------------ time series
     def write(self, series: list[dict]) -> dict:
-        """Append ``[{"labels": {...}, "samples": [[t_ms, value], ...]}, ...]``."""
+        """Append ``[{"labels": {...}, "samples": [[t_ms, value], ...]}, ...]``.
+
+        A sample more than ``max_future_ms`` ahead of the clock is refused: it would move the shard's newest
+        time, close the windows that are still being written, and make every correct sample "too late".
+        """
         out = {"accepted": 0, "out_of_order": 0, "duplicates": 0, "rejected": {r: 0 for r in REJECT_REASONS}}
         parsed = []
         for item in series:
@@ -179,13 +189,17 @@ class StoresService:
                 if isinstance(t, bool) or not isinstance(t, int) or isinstance(v, bool) or \
                         not isinstance(v, (int, float)):
                     raise ValueError("a sample is [integer milliseconds, number]")
+                if not -(1 << 63) <= t < 1 << 63:
+                    raise ValueError("a timestamp must fit in 64 bits")
                 samples.append((t, float(v)))
             parsed.append((labels, samples))
         with self.lock:
             self.tick()
+            now = int(self.clock.now_ms())
+            newest = now + self.config.max_future_ms
             for labels, samples in parsed:
                 for t, v in samples:
-                    status = self.tsdb.append(labels, t, v)
+                    status = self.tsdb.append(labels, t, v) if t <= newest else "too_far_in_future"
                     if status == "ok":
                         out["accepted"] += 1
                     elif status == "out_of_order":
@@ -196,43 +210,50 @@ class StoresService:
                     else:
                         out["rejected"][status] += 1
                         self.m_rejected.inc(reason=status)
-            self.tsdb.compact()
+            self.tsdb.compact(now)
         return out
 
     def query(self, q: str, time_ms: int | None = None, start: int | None = None, end: int | None = None,
               step: int | None = None) -> dict:
-        """An instant query (``time_ms``) or a range query (``start``, ``end``, ``step``)."""
+        """An instant query (``time_ms``) or a range query (``start``, ``end``, ``step``).
+
+        Both read raw samples while they are kept, except a range query whose step and window are coarse
+        enough for a rollup tier; what is older than the raw retention comes from the rollups.
+        """
         started = time.perf_counter()
         warnings: list[str] = []
         try:
             with self.lock:
                 self.tick()
                 now = int(self.clock.now_ms())
+                at = now if time_ms is None else time_ms
+                first, last = (at, at) if start is None else (start, end)
+                coarsest = max_resolution(q)
+                tier = choose_tier(now, first, 0 if start is None else step, self.tiers, coarsest)
+                if tier is None:
+                    raise QueryError("no tier holds data that old (beyond every retention)")
+                rolled_up_to = self.rolled_up_until()
+                if tier != "raw" and last >= rolled_up_to:
+                    # Rollups are written when a block is cut, so the newest hours exist only as raw
+                    # samples. Answer from raw while raw still holds the start; otherwise say what is missing.
+                    if now - first <= self.config.raw_retention_ms:
+                        tier = "raw"
+                    else:
+                        warnings.append(f"samples after {rolled_up_to} are not rolled up yet; "
+                                        f"the {tier} tier answers up to that time only")
+                if tier == "raw":
+                    engine = Engine(self.tsdb.select)
+                else:
+                    res = MINUTE_MS if tier == "1m" else HOUR_MS
+                    if res > coarsest > 0:
+                        warnings.append(f"only {tier} rows are kept for that time, too few for the window of this "
+                                        "query: points are missing (use a longer range)")
+                    engine = Engine(lambda m, s, e, res=res: self._select_rollup(res, m, s, e), tier=res)
                 if start is None:
-                    at = now if time_ms is None else time_ms
-                    rows, cost = Engine(self.tsdb.select).instant(q, at)
-                    tier = "raw"
+                    rows, cost = engine.instant(q, at)
                     data = {"resultType": "vector",
                             "result": [{"metric": dict(lbl), "value": [at, _num(v)]} for lbl, v in rows]}
                 else:
-                    tier = choose_tier(now, start, step, self.tiers)
-                    if tier is None:
-                        raise QueryError("no tier holds data that old (beyond every retention)")
-                    rolled_up_to = self.rolled_up_until()
-                    if tier != "raw" and end >= rolled_up_to:
-                        # Rollups are written when a block is cut, so the newest hours exist only as raw
-                        # samples. Answer from raw while raw still holds the start; otherwise say what is missing.
-                        if now - start <= self.config.raw_retention_ms:
-                            tier = "raw"
-                        else:
-                            warnings.append(f"samples after {rolled_up_to} are not rolled up yet; "
-                                            f"the {tier} tier answers up to that time only")
-                    if tier == "raw":
-                        engine = Engine(self.tsdb.select)
-                    else:
-                        res = MINUTE_MS if tier == "1m" else HOUR_MS
-                        engine = Engine(lambda m, s, e, res=res: (self.rollups.select(res, m, s, e), QueryCost()),
-                                        tier=res)
                     rows, cost = engine.range(q, start, end, step)
                     data = {"resultType": "matrix",
                             "result": [{"metric": dict(lbl), "values": [[t, _num(v)] for t, v in pts]}
@@ -254,6 +275,12 @@ class StoresService:
             out["warnings"] = warnings
         return out
 
+    def _select_rollup(self, resolution: int, matchers, start: int, end: int):
+        """Rollup rows under the same limits as raw samples (a row counts as one sample), with their cost."""
+        out = self.rollups.select(resolution, matchers, start, end, self.config.max_query_series,
+                                  self.config.max_query_samples)
+        return out, QueryCost(series=len(out), samples=sum(len(rows) for _, rows in out))
+
     def rolled_up_until(self) -> int:
         """Rollups cover every sample before this time (the end of the newest block cut on every shard)."""
         # A shard's head starts where its last cut block ended; shards that never saw a sample do not count.
@@ -265,17 +292,22 @@ class StoresService:
         doc_id = doc.get("id")
         if not isinstance(doc_id, str) or not doc_id or len(doc_id) > 128:
             raise ValueError("id must be a string of 1 to 128 characters")
-        source = {"title": str(doc.get("title", "")), "body": str(doc.get("body", ""))}
-        version = doc.get("version")
-        if version is not None and (isinstance(version, bool) or not isinstance(version, int) or version < 1):
-            raise ValueError("version must be an integer >= 1")
-        routing = doc.get("routing")
+        source = {k: "" if doc.get(k) is None else doc[k] for k in ("title", "body")}
+        if not all(isinstance(v, str) for v in source.values()):
+            raise ValueError("title and body must be strings")
+        version, if_version = doc.get("version"), doc.get("if_version")
+        for name, v, least in (("version", version, 1), ("if_version", if_version, 0)):
+            if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < least):
+                raise ValueError(f"{name} must be an integer >= {least}")
+        if version is not None and if_version is not None:
+            raise ValueError("give version (external) or if_version (optimistic), not both")
+        routing = _routing(doc.get("routing"))
         with self.lock:
             self.tick()
             out = self.search_cluster.index(doc_id, source, routing, version,
                                             "external" if version is not None else "internal",
-                                            None if refresh == "wait_for" else refresh)
-        if refresh == "wait_for" and out["result"] in ("created", "updated"):
+                                            None if refresh == "wait_for" else refresh, if_version)
+        if refresh == "wait_for" and out["result"] in ("created", "updated", "noop"):
             self._wait_until(out["searchable_at_ms"])
         self.m_docs.inc(result=out["result"])
         return out
@@ -289,22 +321,24 @@ class StoresService:
     def delete_doc(self, doc_id: str, routing: str | None = None, refresh: str | None = None) -> dict:
         with self.lock:
             self.tick()
-            out = self.search_cluster.delete(doc_id, routing, refresh)
+            out = self.search_cluster.delete(doc_id, _routing(routing), None if refresh == "wait_for" else refresh)
+        if refresh == "wait_for" and out["result"] == "deleted":
+            self._wait_until(out["searchable_at_ms"])
         self.m_docs.inc(result=out["result"])
         return out
 
     def get_doc(self, doc_id: str, routing: str | None = None) -> dict | None:
         with self.lock:
             self.tick()
-            return self.search_cluster.get(doc_id, routing)
+            return self.search_cluster.get(doc_id, _routing(routing))
 
     def search(self, q: str, k: int = 10, mode: str = "query_then_fetch", preference: str | None = None,
-               operator: str = "or", allow_partial: bool = True) -> dict:
+               operator: str = "or", allow_partial: bool = True, routing: str | None = None) -> dict:
         started = time.perf_counter()
         with self.lock:
             self.tick()
             try:
-                res = self.search_cluster.search(q, k, mode, preference, operator, allow_partial)
+                res = self.search_cluster.search(q, k, mode, preference, operator, allow_partial, _routing(routing))
             except PartialResultsError:
                 self.m_searches.inc(mode=mode)
                 raise
@@ -325,10 +359,17 @@ class StoresService:
                     "docs": sum(self.search_cluster.docs_per_shard())}
 
 
+def _routing(value) -> str | None:
+    """A routing key: absent, or a string of 1 to 128 characters."""
+    if value is not None and not (isinstance(value, str) and 1 <= len(value) <= 128):
+        raise ValueError("routing must be a string of 1 to 128 characters")
+    return value
+
+
 def _num(v: float) -> str:
-    """Prometheus encodes sample values as strings ("NaN", "+Inf" included)."""
+    """Prometheus encodes sample values as strings ("NaN", "+Inf" included), with every digit of the float."""
     if math.isnan(v):
         return "NaN"
     if math.isinf(v):
         return "+Inf" if v > 0 else "-Inf"
-    return repr(round(v, 9))
+    return repr(float(v))

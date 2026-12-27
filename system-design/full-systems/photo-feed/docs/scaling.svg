@@ -46,8 +46,8 @@
 <text x="1070" y="342" font-size="16" fill="#1f2937" xml:space="preserve">36.2</text>
 <text x="1230" y="342" font-size="16" fill="#1f2937" xml:space="preserve">1.87</text>
 <text x="1400" y="342" font-size="16" fill="#1f2937" xml:space="preserve">17%</text>
-<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Errors = requests over the 1,000 ms deadline. Pull melts the post shards when the storm triples reads; push spends 3,458 writes on the celebrity post; one counter row queues every like for seconds. The chosen design (green)</text>
-<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">keeps like p99 at 15.3 ms with 16 counter rows, CDN hit ratio 95.2%, posts ready in 516 ms (p99).</text>
+<text x="44" y="387" font-size="15" fill="#1f2937" xml:space="preserve">Errors = requests over the 1,000 ms deadline. Pull melts the post shards when the storm triples reads; push spends 3,458 writes on the posts of the three celebrities; one counter row queues every like for seconds. The chosen</text>
+<text x="44" y="409" font-size="15" fill="#1f2937" xml:space="preserve">design (green) keeps like p99 at 15.3 ms with 16 counter rows, CDN hit ratio 95.2%, posts ready in 516 ms (p99).</text>
 <rect x="20" y="450" width="875" height="395" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="38" y="477" font-size="18" fill="#2563eb" font-weight="bold" xml:space="preserve">2. Capacity plan (50 M daily users, assumed)</text>
 <text x="44" y="512" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Feed reads</text>
@@ -83,11 +83,12 @@
 <text x="929" y="591" font-size="15" fill="#1f2937" xml:space="preserve">hash mod N</text>
 <rect x="1075" y="574" width="428.4" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
 <text x="1511.4" y="591" font-size="15" fill="#1f2937" xml:space="preserve">78.6%</text>
-<text x="929" y="636" font-size="15" fill="#1f2937" xml:space="preserve">25 shards copied, then the map version bumps; busiest node over the mean: 1.322 before, 1.044 after.</text>
-<text x="929" y="658" font-size="15" fill="#1f2937" xml:space="preserve">Rows per logical shard: median 247, max 1,931 (the celebrity's shard). A shard heavier than a node's share</text>
-<text x="929" y="680" font-size="15" fill="#1f2937" xml:space="preserve">cannot be fixed by moving it: split the celebrity's follower list and counters instead.</text>
-<text x="929" y="702" font-size="15" fill="#1f2937" xml:space="preserve">Ids: 41 time | 13 logical shard | 9 sequence; monotonic after a clock step back, 513 ids in one ms borrow the</text>
-<text x="929" y="724" font-size="15" fill="#1f2937" xml:space="preserve">next ms.</text>
+<text x="929" y="636" font-size="15" fill="#1f2937" xml:space="preserve">25 shards move. Busiest of the five nodes over the mean: 1.322 while the new node is empty, 1.044 after</text>
+<text x="929" y="658" font-size="15" fill="#1f2937" xml:space="preserve">the move.</text>
+<text x="929" y="680" font-size="15" fill="#1f2937" xml:space="preserve">Rows per logical shard: median 247, max 1,931 (the celebrity's shard). A shard heavier than a node's share</text>
+<text x="929" y="702" font-size="15" fill="#1f2937" xml:space="preserve">cannot be fixed by moving it: split the celebrity's follower list and counters instead.</text>
+<text x="929" y="724" font-size="15" fill="#1f2937" xml:space="preserve">Ids: 41 time | 13 logical shard | 9 sequence; monotonic after a clock step back, 513 ids in one ms borrow the</text>
+<text x="929" y="746" font-size="15" fill="#1f2937" xml:space="preserve">next ms.</text>
 <rect x="20" y="860" width="1760" height="320" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="887" font-size="18" fill="#dc2626" font-weight="bold" xml:space="preserve">4. What changes at 10x and 100x (same assumptions, more users)</text>
 <text x="44" y="922" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve"></text>
@@ -131,9 +132,9 @@
 <text x="940" y="966" font-size="15" fill="#1f2937" xml:space="preserve">cold storage after 30 days, split celebrity follower lists and counters into buckets, and add fan-out workers</text>
 <text x="940" y="988" font-size="15" fill="#1f2937" xml:space="preserve">by queue age, not CPU.</text>
 <text x="940" y="1010" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">At 100x</text>
-<text x="940" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">More people than are online, so read it as 100x the traffic: regional cells (each with its own feed cache,</text>
-<text x="940" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">queues and database shards), ranking as its own service with features precomputed, and storage per</text>
-<text x="940" y="1076" font-size="15" fill="#1f2937" xml:space="preserve">region with cross-region copies of originals only.</text>
+<text x="940" y="1032" font-size="15" fill="#1f2937" xml:space="preserve">5 billion daily users is nearly everybody online, so read it as 100x the traffic: regional cells (each with its</text>
+<text x="940" y="1054" font-size="15" fill="#1f2937" xml:space="preserve">own feed cache, queues and database shards), ranking as its own service with features precomputed, and</text>
+<text x="940" y="1076" font-size="15" fill="#1f2937" xml:space="preserve">storage per region with cross-region copies of originals only.</text>
 <rect x="20" y="1196" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1226" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1209" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

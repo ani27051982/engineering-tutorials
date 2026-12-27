@@ -64,8 +64,8 @@ class ShopService:
         self.m_http_latency = r.histogram("http_request_duration_seconds", "Server time per HTTP request")
         self.m_ops = r.counter("db_operations_total", "Store operations by model, access pattern and outcome",
                                ("model", "op", "outcome"))
-        self.m_reads = r.counter("db_items_read_total", "Rows, documents, items or edges read", ("model",))
-        self.m_writes = r.counter("db_items_written_total", "Rows, documents, items or edges written", ("model",))
+        self.m_reads = r.counter("db_items_read_total", "Rows, documents, items, nodes and edges read", ("model",))
+        self.m_writes = r.counter("db_items_written_total", "Rows, documents, items, nodes and edges written", ("model",))
         self.m_trips = r.counter("db_round_trips_total", "Requests sent to the database", ("model",))
         self.m_scatter = r.counter("db_scatter_operations_total", "Operations without a partition key", ("model",))
         self.m_txn = r.counter("db_two_phase_writes_total",

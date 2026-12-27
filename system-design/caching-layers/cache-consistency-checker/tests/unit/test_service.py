@@ -56,6 +56,27 @@ def test_the_loop_steps_on_its_own_thread_until_stopped(ticking):
     assert not service._thread.is_alive()
 
 
+def test_one_failed_turn_is_logged_and_does_not_end_the_loop(ticking, caplog):
+    """Bug: any exception ended the thread, and with it the whole server of ``make run``."""
+    service, _ = ticking
+    turns, stepped = [], threading.Event()
+
+    def step():
+        turns.append(1)
+        if len(turns) == 1:
+            raise RuntimeError("one bad turn")
+        stepped.set()
+
+    service.step = step
+    with caplog.at_level(logging.ERROR, logger="cachecheck.service"):
+        service.start(every_s=0.001)
+        went_on = stepped.wait(5)
+        service.stop()
+    assert went_on
+    [line] = [json.loads(m) for m in caplog.messages]
+    assert (line["event"], line["error"]) == ("loop_error", "RuntimeError('one bad turn')")
+
+
 def test_stop_without_start_is_harmless(service):
     service.stop()
     assert service._thread is None

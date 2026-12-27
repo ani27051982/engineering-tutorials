@@ -46,18 +46,19 @@
 <text x="660" y="195" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">64 striped locks</text>
 <text x="660" y="218" font-size="15" fill="#4b5563" xml:space="preserve">28,073/s at 32 cores;</text>
 <text x="660" y="238" font-size="15" fill="#4b5563" xml:space="preserve">sigma 0.0065, kappa 0:</text>
-<text x="660" y="258" font-size="15" fill="#4b5563" xml:space="preserve">no peak</text>
+<text x="660" y="258" font-size="15" fill="#4b5563" xml:space="preserve">no peak up to 32</text>
 <text x="660" y="289" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">flash sale</text>
-<text x="660" y="312" font-size="15" fill="#4b5563" xml:space="preserve">30% of orders on one</text>
-<text x="660" y="332" font-size="15" fill="#4b5563" xml:space="preserve">product: peak 13,603/s at</text>
-<text x="660" y="352" font-size="15" fill="#4b5563" xml:space="preserve">16, 11,690/s at 32</text>
-<text x="660" y="383" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">1 global lock</text>
-<text x="660" y="406" font-size="15" fill="#4b5563" xml:space="preserve">peak 6,288/s at 8 cores,</text>
-<text x="660" y="426" font-size="15" fill="#4b5563" xml:space="preserve">4,026/s at 32. USL peak at</text>
-<text x="660" y="446" font-size="15" fill="#4b5563" xml:space="preserve">11.9 cores (kappa 0.0070,</text>
-<text x="660" y="466" font-size="15" fill="#4b5563" xml:space="preserve">R2 0.97). Amdahl</text>
-<text x="660" y="486" font-size="15" fill="#4b5563" xml:space="preserve">(dashed) fits R2 0.36 and</text>
-<text x="660" y="506" font-size="15" fill="#4b5563" xml:space="preserve">never turns down.</text>
+<text x="660" y="312" font-size="15" fill="#4b5563" xml:space="preserve">30% of all requests on</text>
+<text x="660" y="332" font-size="15" fill="#4b5563" xml:space="preserve">one product: peak</text>
+<text x="660" y="352" font-size="15" fill="#4b5563" xml:space="preserve">13,603/s at 16, 11,690/s</text>
+<text x="660" y="372" font-size="15" fill="#4b5563" xml:space="preserve">at 32</text>
+<text x="660" y="403" font-size="16" fill="#dc2626" font-weight="bold" xml:space="preserve">1 global lock</text>
+<text x="660" y="426" font-size="15" fill="#4b5563" xml:space="preserve">peak 6,288/s at 8 cores,</text>
+<text x="660" y="446" font-size="15" fill="#4b5563" xml:space="preserve">4,026/s at 32. USL peak at</text>
+<text x="660" y="466" font-size="15" fill="#4b5563" xml:space="preserve">11.9 cores (kappa 0.0070,</text>
+<text x="660" y="486" font-size="15" fill="#4b5563" xml:space="preserve">R2 0.97). Amdahl</text>
+<text x="660" y="506" font-size="15" fill="#4b5563" xml:space="preserve">(dashed) fits R2 0.36 and</text>
+<text x="660" y="526" font-size="15" fill="#4b5563" xml:space="preserve">never turns down.</text>
 <text x="60" y="664" font-size="15" fill="#4b5563" xml:space="preserve">Dots: measured on the simulated box. Lines: X(N) = lambda N / (1 + sigma (N - 1) + kappa N (N - 1)).</text>
 <rect x="920" y="130" width="850" height="560" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="938" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. More boxes: cache hit rate per node (10,000 items each)</text>
@@ -141,35 +142,36 @@
 <rect x="920" y="720" width="850" height="450" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="938" y="748" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Reads from replicas (50 and 200 ms behind): stale reads</text>
 <text x="960" y="794" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">read policy, read after the write</text>
-<text x="1300" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10 ms</text>
-<text x="1420" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100 ms</text>
-<text x="1540" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">300 ms</text>
-<text x="1660" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">on primary</text>
+<text x="1290" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10 ms</text>
+<text x="1400" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100 ms</text>
+<text x="1510" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">300 ms</text>
+<text x="1660" y="794" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">on primary (10 ms)</text>
 <text x="960" y="830" font-size="15" fill="#1f2937" xml:space="preserve">primary (one box: always this)</text>
-<text x="1300" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
-<text x="1420" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
-<text x="1540" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1290" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1400" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1510" y="830" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="1660" y="830" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100%</text>
 <text x="960" y="866" font-size="15" fill="#1f2937" xml:space="preserve">eventual (any replica)</text>
-<text x="1300" y="866" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">100%</text>
-<text x="1420" y="866" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">50%</text>
-<text x="1540" y="866" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1290" y="866" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">100%</text>
+<text x="1400" y="866" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">50%</text>
+<text x="1510" y="866" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="1660" y="866" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="960" y="902" font-size="15" fill="#1f2937" xml:space="preserve">read your writes (LSN token)</text>
-<text x="1300" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
-<text x="1420" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
-<text x="1540" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1290" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1400" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1510" y="902" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="1660" y="902" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">100%</text>
 <text x="960" y="938" font-size="15" fill="#1f2937" xml:space="preserve">monotonic (sticky replica)</text>
-<text x="1300" y="938" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">100%</text>
-<text x="1420" y="938" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">52%</text>
-<text x="1540" y="938" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
+<text x="1290" y="938" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">100%</text>
+<text x="1400" y="938" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">52%</text>
+<text x="1510" y="938" font-size="15" fill="#059669" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="1660" y="938" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">0%</text>
 <text x="950" y="988" font-size="15" fill="#4b5563" xml:space="preserve">Time going backwards (new price, then the old one, 20 ms apart) in 1,000 sessions: eventual 858,</text>
 <text x="950" y="1008" font-size="15" fill="#4b5563" xml:space="preserve">monotonic 0, primary 0.</text>
 <text x="950" y="1036" font-size="15" fill="#4b5563" xml:space="preserve">Promoting a replica that is 50 ms or 200 ms behind at 1,000 writes/s loses 49 or 199 acknowledged</text>
 <text x="950" y="1056" font-size="15" fill="#4b5563" xml:space="preserve">writes.</text>
-<text x="950" y="1084" font-size="15" fill="#4b5563" xml:space="preserve">Two orders for the last 3 units with no lock: 2 accepted, 1 unit oversold; with 1 or 64 stripes: 1 accepted.</text>
+<text x="950" y="1084" font-size="15" fill="#4b5563" xml:space="preserve">Two orders for 2 of the last 3 units. One node: no lock 2 accepted (1 unit oversold), 1 or 64 stripes 1. Two</text>
+<text x="950" y="1104" font-size="15" fill="#4b5563" xml:space="preserve">nodes, each with its own stripes: 2 accepted (1 oversold); with a conditional write on the primary 1.</text>
 <rect x="20" y="1186" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1216" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1199" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>

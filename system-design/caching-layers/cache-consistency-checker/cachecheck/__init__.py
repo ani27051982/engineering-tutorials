@@ -1,6 +1,6 @@
 """A cache consistency checker: it measures how often a live cache is wrong, and why.
 
-* :mod:`cachecheck.model`: events, answers and the four calls the checker may make
+* :mod:`cachecheck.model`: events, answers and the five calls the checker may make
 * :mod:`cachecheck.checker`: samples, re-checks, reporting ages, nines, the checker's own delay
 * :mod:`cachecheck.tracing`: the trace log of the risky window, and the diagnosis
 * :mod:`cachecheck.system`: the system under test, with five bugs to plant

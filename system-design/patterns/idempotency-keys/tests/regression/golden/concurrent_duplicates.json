@@ -21,7 +21,7 @@
     }
   },
   "wait": {
-    "conflicts_409": 4,
+    "conflicts_409": 0,
     "identical_bodies": 1,
     "payouts": 1,
     "replayed": 4,

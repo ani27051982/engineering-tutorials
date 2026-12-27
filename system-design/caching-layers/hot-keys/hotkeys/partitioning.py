@@ -27,6 +27,15 @@ from collections import defaultdict
 
 from hotkeys.detection import hash_pair
 
+#: Keys whose place on the ring is remembered; keys come from clients, so the memo must not grow with them.
+MEMO_KEYS = 50_000
+
+
+def forget_oldest(d: dict, limit: int = 10_000) -> None:
+    """Drop the oldest entries of a per-key book-keeping dict beyond ``limit`` (dicts keep insertion order)."""
+    while len(d) > limit:
+        del d[next(iter(d))]
+
 
 def ring_hash(s: str) -> int:
     """64-bit position of ``s`` on the ring (BLAKE2b, stable across processes)."""
@@ -73,6 +82,7 @@ class HashRing:
         if shard is None:
             at = bisect.bisect_right(self._points, ring_hash(key)) % len(self._points)
             shard = self._cache[key] = self._owners[at]
+            forget_oldest(self._cache, MEMO_KEYS)
         return shard
 
     def successors(self, key: str) -> list[str]:
@@ -89,6 +99,7 @@ class HashRing:
                 if len(out) == len(self.shards):
                     break
         self._succ[key] = out
+        forget_oldest(self._succ, MEMO_KEYS)
         return out
 
 
@@ -174,19 +185,23 @@ class AdaptiveSplitter:
     wait). Shrinking waits until ``needed`` has dropped to at most half of the
     current count *and* the count has been held for ``hold_ms``; without that
     a key whose heat sits near a boundary would be split and merged on every
-    evaluation, and each merge throws away warm copies.
+    evaluation. The dropped copies stay on their nodes until their TTL, so a
+    write has to delete them as well (:meth:`recent_copies` says how many
+    there can be), and a copy that comes back after a write starts cold.
     """
 
     def __init__(self, capacity_per_s: float, *, target: float = 0.5, max_copies: int = 16,
-                 hold_ms: float = 2_000, hysteresis: bool = True) -> None:
-        """Create a splitter with no split keys."""
+                 hold_ms: float = 2_000, hysteresis: bool = True, copy_ttl_ms: float = 5_000) -> None:
+        """Create a splitter with no split keys; ``copy_ttl_ms`` is how long a dropped copy stays on its node."""
         self.capacity_per_s = capacity_per_s
         self.target = target
         self.max_copies = max_copies
         self.hold_ms = hold_ms
         self.hysteresis = hysteresis
+        self.copy_ttl_ms = copy_ttl_ms
         self._copies: dict[str, int] = {}
         self._changed_at: dict[str, float] = {}
+        self._dropped: dict[str, tuple[int, float]] = {}  # key -> (count before the shrink, when those copies expire)
         self.changes: dict[str, int] = defaultdict(int)
 
     def needed(self, rate_per_s: float) -> int:
@@ -209,12 +224,27 @@ class AdaptiveSplitter:
             new = current
         if new != current:
             self.changes[key] += 1
-            self._changed_at[key] = now_ms
-            if new == 1:
+            forget_oldest(self.changes)
+            if new < current:
+                high = max(current, self.recent_copies(key, now_ms))
+                self._dropped.pop(key, None)
+                self._dropped[key] = (high, now_ms + self.copy_ttl_ms)
+                forget_oldest(self._dropped)
+            if new == 1:  # nothing left to shrink, so there is no hold time to remember
                 self._copies.pop(key, None)
+                self._changed_at.pop(key, None)
             else:
                 self._copies[key] = new
+                self._changed_at[key] = now_ms
         return new
+
+    def recent_copies(self, key: str, now_ms: float) -> int:
+        """The most copies ``key`` can still have on the nodes, dropped ones that have not expired included."""
+        high, until = self._dropped.get(key, (0, 0.0))
+        if high and until <= now_ms:
+            del self._dropped[key]
+            high = 0
+        return max(high, self.copies(key))
 
     def split_keys(self) -> dict[str, int]:
         """Every key with more than one copy."""

@@ -19,8 +19,8 @@ Design points, each with a test:
   without limit; :class:`newsfeed.scaled.ScaledFeed` degrades by serving the
   author's posts from the pull path.
 * **At-least-once delivery.** A task stays *in flight* until the worker
-  acknowledges it. If the worker crashes, :meth:`PartitionedQueue.redeliver`
-  puts it back at the head of its partition, so it is processed again,
+  acknowledges it. If the worker crashes or the task fails (a cache node does
+  not answer), :meth:`PartitionedQueue.redeliver` puts it back at the head of its partition, so it is processed again,
   possibly after some of its writes were already done. Timeline inserts are
   idempotent, so a duplicate delivery is harmless.
 
@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import itertools
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 
 from newsfeed.timeline_cache import stable_hash
@@ -178,11 +178,16 @@ class FanoutWorker:
         self.crash_after: int | None = None
         self._next = 0  # round-robin position over owned partitions
 
-    def next_task(self) -> tuple[int, FanoutTask] | None:
-        """Poll the owned partitions round robin; ``(partition, task)`` or None if all are empty."""
+    def next_task(self, skip: Collection[int] = ()) -> tuple[int, FanoutTask] | None:
+        """Poll the owned partitions (but not those in ``skip``) round robin.
+
+        Returns ``(partition, task)``, or None if there is nothing to do.
+        """
         for _ in range(len(self.partitions)):
             p = self.partitions[self._next % len(self.partitions)]
             self._next += 1
+            if p in skip:
+                continue
             task = self.queue.poll(p)
             if task is not None:
                 return p, task

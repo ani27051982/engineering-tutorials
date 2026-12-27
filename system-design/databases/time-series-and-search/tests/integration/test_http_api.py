@@ -71,12 +71,13 @@ def test_query_errors(make_running):
 def test_percentile_over_a_rollup_tier_is_422(running):
     client, service, clock = running
     for h in range(4):
+        clock.advance(3_600_000)
         client.call("POST", "/write", write_body("lat", [(T0 + h * 3_600_000 + i * 60_000, float(i))
                                                         for i in range(60)]))
     clock.advance(20 * 86_400_000)
     client.call("POST", "/write", write_body("other", [(clock.now_ms(), 1.0)]))
     q = quote("quantile_over_time(0.99, lat[1h])")
-    status, _, body = client.call("GET", f"/query?q={q}&start={T0}&end={T0 + 3_600_000}&step=3600000")
+    status, _, body = client.call("GET", f"/query?q={q}&start={T0 + 3_600_000}&end={T0 + 7_200_000}&step=3600000")
     assert status == 422 and "roll up" in body["message"]
 
 
@@ -115,7 +116,44 @@ def test_external_versions_give_409_for_stale_and_conflicting_writes(running):
     assert status == 409 and out["result"] == "stale"
 
 
+def test_if_version_refuses_a_lost_update(running):
+    """Two editors read version 1: the second to write gets 409 instead of overwriting the first."""
+    client, _, _ = running
+    assert client.call("POST", "/docs", {"id": "p", "body": "a", "if_version": 0})[0] == 201  # must not exist yet
+    assert client.call("POST", "/docs", {"id": "p", "body": "editor 1", "if_version": 1})[2]["_version"] == 2
+    status, _, out = client.call("POST", "/docs", {"id": "p", "body": "editor 2", "if_version": 1})
+    assert status == 409 and out["result"] == "conflict" and out["_version"] == 2
+    assert client.call("GET", "/docs/p")[2]["_source"]["body"] == "editor 1"
+
+
+def test_delete_with_wait_for_and_a_down_primary(running):
+    client, service, _ = running
+    client.call("POST", "/docs?refresh=true", {"id": "a", "body": "kafka"})
+    assert client.call("DELETE", "/docs/a?refresh=maybe")[0] == 400
+    shard = service.search_cluster.route("a")
+    service.search_cluster.set_down(shard, 0)
+    assert client.call("DELETE", "/docs/a")[0] == 503 and client.call("GET", "/docs/a")[0] == 200
+    service.search_cluster.set_down(shard, 1)
+    status, _, out = client.call("GET", "/docs/a")
+    assert status == 503 and out["error"] == "unavailable"
+    service.search_cluster.set_down(shard, 0, False)
+    service.search_cluster.set_down(shard, 1, False)
+    assert client.call("DELETE", "/docs/a?refresh=wait_for")[2]["result"] == "deleted"
+    assert client.call("GET", "/search?q=kafka")[2]["total"] == 0
+
+
+def test_a_search_with_routing_asks_one_shard(running):
+    client, _, _ = running
+    for i in range(12):
+        client.call("POST", "/docs?refresh=true", {"id": f"a{i}", "body": "zebra", "routing": "acme"})
+    out = client.call("GET", "/search?q=zebra&k=20&routing=acme")[2]
+    assert out["total"] == 12 and out["cost"]["shard_requests"] == 1 and out["_shards"]["total"] == 1
+    assert client.call("GET", "/search?q=zebra")[2]["cost"]["shard_requests"] == 4
+    assert client.call("GET", "/search?q=zebra&routing=" + "x" * 129)[0] == 400
+
+
 @pytest.mark.parametrize("path,body", [("/docs", {"id": "bad id"}), ("/docs", {"title": "x"}),
+                                       ("/docs", {"id": "a\n"}), ("/docs", {"id": "a", "routing": 5}),
                                        ("/docs?refresh=maybe", {"id": "x"}), ("/docs", b"[1,2]")])
 def test_bad_documents_are_400(running, path, body):
     client, _, _ = running
@@ -143,6 +181,11 @@ def test_unknown_routes_methods_and_large_bodies(running):
     assert client.call("GET", "/nope")[0] == 404
     assert client.call("GET", "/write")[0] == 405 and client.call("PUT", "/docs/x")[0] == 405
     assert client.call("GET", "/docs")[0] == 405 and client.call("GET", "/refresh")[0] == 405
+    assert client.call("GET", "/docs/a%0A")[0] == 400
+    for method, path in (("POST", "/health"), ("POST", "/metrics"), ("PATCH", "/docs/a"), ("OPTIONS", "/search"),
+                         ("HEAD", "/health")):
+        status, headers, _ = client.call(method, path) if method != "HEAD" else (*client.head(path), None)
+        assert status == 405 and headers["content-type"] == "application/json" and "x-request-id" in headers
 
 
 def test_a_body_above_8_mb_is_refused_before_it_is_read(running):

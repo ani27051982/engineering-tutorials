@@ -14,9 +14,10 @@ Two details make it safe:
   different body is a caller bug (two different notifications sharing a key),
   so it is rejected with :class:`IdempotencyConflict` (HTTP 409) instead of
   silently returning the first result.
-* Keys expire after ``ttl_ms`` (a day by default), which bounds memory; a
-  retry older than that is treated as new. Clients retry within seconds or
-  minutes, so the window only needs to be longer than any retry loop.
+* Keys expire after ``ttl_ms`` (a day by default), which bounds memory:
+  every new key first sweeps out the expired ones. A retry older than that is
+  treated as new. Clients retry within seconds or minutes, so the window only
+  needs to be longer than any retry loop.
 
 The check and the remember must be atomic, or two concurrent retries both see
 "new" and both send; the service holds its lock across both.
@@ -60,7 +61,7 @@ class IdempotencyStore:
             raise ValueError("ttl_ms must be positive")
         self.clock = clock
         self.ttl_ms = ttl_ms
-        self._entries: dict[str, _Entry] = {}
+        self._entries: dict[str, _Entry] = {}  # oldest first: every key has the same TTL
 
     def lookup(self, key: str, request_fingerprint: str) -> str | None:
         """The notification id already created for ``key``, or None if the key is new (or expired).
@@ -78,13 +79,19 @@ class IdempotencyStore:
         return entry.notification_id
 
     def remember(self, key: str, request_fingerprint: str, notification_id: str) -> None:
-        """Store the result of the first request with this key."""
+        """Store the result of the first request with this key, after dropping what has expired."""
+        self.purge_expired()
+        self._entries.pop(key, None)  # a key stored again belongs at the end
         self._entries[key] = _Entry(request_fingerprint, notification_id, self.clock.now_ms() + self.ttl_ms)
 
     def purge_expired(self) -> int:
-        """Drop expired keys (a periodic sweep); return how many."""
+        """Drop expired keys; return how many. Stops at the first live one, so it costs only what it drops."""
         now = self.clock.now_ms()
-        expired = [k for k, e in self._entries.items() if now >= e.expires_at]
+        expired = []
+        for k, e in self._entries.items():
+            if now < e.expires_at:
+                break
+            expired.append(k)
         for k in expired:
             del self._entries[k]
         return len(expired)

@@ -51,8 +51,8 @@
 <text x="920" y="454" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Same key + same body: the stored answer is replayed, money does not move again.</text>
 <text x="920" y="476" font-size="15" fill="#4b5563" xml:space="preserve">Same key + other body: 422, the key was reused by mistake. A rejection is stored too, so a retry gets the same</text>
 <text x="920" y="498" font-size="15" fill="#4b5563" xml:space="preserve">answer after the balance changes.</text>
-<text x="920" y="520" font-size="15" fill="#0d9488" xml:space="preserve">Two copies at the same moment: one commits, the other hits the unique (account, key) record, retries and</text>
-<text x="920" y="542" font-size="15" fill="#0d9488" xml:space="preserve">replays it: debits applied 1.</text>
+<text x="920" y="520" font-size="15" fill="#0d9488" xml:space="preserve">Two copies at the same moment: one commits, the other fails the version check of the debited account,</text>
+<text x="920" y="542" font-size="15" fill="#0d9488" xml:space="preserve">retries, finds the record and replays it: debits applied 1.</text>
 <rect x="20" y="640" width="860" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="38" y="668" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">3. Unit of work across ports: outbox and cross-shard commit</text>
 <text x="40" y="710" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">notify inside the transaction</text>
@@ -79,7 +79,8 @@
 <text x="40" y="1039" font-size="14" fill="#1f2937" xml:space="preserve">sqlite, all shards or none (2PC in one process)</text>
 <rect x="560" y="1020" width="192.1" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="656" y="1039.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">money 10,100 -&gt; 10,100</text>
-<text x="40" y="1077" font-size="14" fill="#4b5563" xml:space="preserve">Shard by shard: the debit stays, the credit is refused. In-process 2PC: prepare all, then commit all.</text>
+<text x="40" y="1069" font-size="14" fill="#4b5563" xml:space="preserve">Shard by shard: the debit stays, the credit is refused. In-process 2PC: prepare all, then commit all.</text>
+<text x="40" y="1089" font-size="14" fill="#4b5563" xml:space="preserve">A crash between the two commits: the first shard also holds a redo record, and the next start finishes the transfer.</text>
 <rect x="900" y="640" width="880" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="918" y="668" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Anti-corruption layer in front of the legacy switch</text>
 <text x="920" y="697" font-size="13" fill="#1f2937" xml:space="preserve">1234 USD to 'acme supplies'</text>

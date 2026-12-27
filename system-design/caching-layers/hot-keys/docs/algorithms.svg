@@ -127,8 +127,8 @@
 <text x="480" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
 <text x="660" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">15 s</text>
 <text x="840" y="1000.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">20 s</text>
-<text x="40" y="1033" font-size="14" fill="#4b5563" xml:space="preserve">Grow at once; shrink only below half the copies and after 2 s. Each merge drops warm copies, so flapping costs origin</text>
-<text x="40" y="1053" font-size="14" fill="#4b5563" xml:space="preserve">reads.</text>
+<text x="40" y="1033" font-size="14" fill="#4b5563" xml:space="preserve">Grow at once; shrink when half the copies are enough and the last change is 2 s old. A dropped copy stays on its</text>
+<text x="40" y="1053" font-size="14" fill="#4b5563" xml:space="preserve">node for up to 5 s, so the next write must delete it.</text>
 <rect x="910" y="660" width="870" height="440" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="928" y="688" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. What each read mitigation costs in freshness</text>
 <text x="930" y="714" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Near cache (TTL 500 ms), reads after a write:</text>

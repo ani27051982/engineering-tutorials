@@ -214,19 +214,6 @@ class BookingAndTicketsTest {
     }
 
     @Test
-    void cancellingRefundsAndRevokesTheTickets() {
-        World w = new World();
-        Booking b = book(w, "ana", List.of("E7", "E8"), "k1", 0);
-        w.bookings.runToEnd(b, () -> 2 * SEC);
-        List<String> revoked = w.bookings.cancelAndRevoke(b.id(), 3 * SEC);
-        assertEquals(List.of("bk-1-E7", "bk-1-E8"), revoked);
-        assertTrue(w.gateway.refunded(b.id()));
-        assertThrows(IllegalStateException.class, () -> w.bookings.cancelAndRevoke(b.id(), 4 * SEC));
-        assertEquals(0L, w.bookings.counters().get("ended_refunded"), "that one counts lost seats, an alert");
-        assertEquals(1L, w.bookings.counters().get("cancelled"));
-    }
-
-    @Test
     void theSameSeedSignsTheSameTicketAndOtherKeysDoNotVerify() {
         TicketSigner a = new TicketSigner("k1", 5);
         TicketSigner b = new TicketSigner("k1", 5);

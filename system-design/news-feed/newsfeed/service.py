@@ -12,7 +12,11 @@ fetch with a deadline, recency fallback) and cuts one page with a cursor
 
 Ranking only the newest few hundred candidates is the usual two-stage shape:
 a cheap *candidate generation* step bounds the work, then the more expensive
-*ranking* step orders that small set.
+*ranking* step orders that small set. It is also where a feed ends: a scroll
+stops after ``candidate_limit`` posts.
+
+There is no login here: a user is whatever name the caller gives. A real
+service takes the user from the session, never from the request.
 
 Every operation updates the metrics registry that ``GET /metrics`` prints.
 
@@ -27,7 +31,7 @@ from collections.abc import Callable
 from newsfeed.clock import Clock, SequentialIds, SystemClock
 from newsfeed.hybrid import HybridFeed
 from newsfeed.metrics import Registry
-from newsfeed.model import FollowGraph, Post, PostStore
+from newsfeed.model import FollowGraph, Post, PostStore, check_user
 from newsfeed.pagination import Cursor, Page, cursor_page
 from newsfeed.pipeline import RankingPipeline
 from newsfeed.ranking import AffinityStore, FeedRanker
@@ -121,7 +125,7 @@ class NewsFeedService:
                   fn=self._scaled_value(lambda f: f.queue.stats.rejected))
         r.counter("fanout_spilled_posts_total", "Posts moved to the pull path because the queue was full",
                   fn=self._scaled_value(lambda f: f.spilled_posts))
-        r.counter("fanout_worker_crashes_total", "Fan-out workers that died mid-task (task redelivered)",
+        r.counter("fanout_worker_crashes_total", "Fan-out tasks that crashed or failed (and were redelivered)",
                   fn=self._scaled_value(lambda f: f.crashes))
         r.counter("timeline_cache_hits_total", "Timeline reads served from the cache",
                   fn=self._scaled_value(lambda f: f.cache.stats.hits))
@@ -179,13 +183,14 @@ class NewsFeedService:
             self._after_write()
             return post
 
-    def delete_post(self, post_id: int, author: str | None = None) -> Post:
-        """Delete a post (only its author may, when ``author`` is given). Raises KeyError if missing."""
+    def delete_post(self, post_id: int, author: str) -> Post:
+        """Delete a post for ``author``, who must have written it. Raises KeyError if there is no such post."""
+        check_user(author)
         with self._lock:
             post = self.store.get(post_id)
             if post is None:
                 raise KeyError(post_id)
-            if author is not None and author != post.author:
+            if author != post.author:
                 raise PermissionError(f"post {post_id} belongs to {post.author}")
             followers = self.graph.followers(post.author)
             self.store.delete(post_id)
@@ -216,6 +221,9 @@ class NewsFeedService:
 
     def like(self, user: str, post_id: int) -> int:
         """Record a like; it raises ``user``'s affinity for the post's author. Returns the new count."""
+        check_user(user)
+        if type(post_id) is not int:  # not isinstance: True is an int, and 2.9 must not become post 2
+            raise ValueError("post_id must be a whole number")
         with self._lock:
             post = self.store.get(post_id)
             if post is None:
@@ -224,6 +232,7 @@ class NewsFeedService:
 
     def session_start(self, user: str) -> bool:
         """The app opened: warm ``user``'s timeline now if it is not cached. True if it was rebuilt."""
+        check_user(user)
         with self._lock:
             warm = getattr(self.fanout, "warm", None)
             return bool(warm(user)) if warm else False
@@ -237,6 +246,7 @@ class NewsFeedService:
         """
         if not 1 <= limit <= MAX_PAGE:
             raise ValueError(f"limit must be between 1 and {MAX_PAGE}")
+        check_user(user)
         after = Cursor.decode(cursor) if cursor else None
         with self._lock:
             as_of = after.as_of if after else self.clock.now_ms()

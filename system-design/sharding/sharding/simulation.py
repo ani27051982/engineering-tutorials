@@ -11,7 +11,8 @@ a shard while traffic flows. Only *time* is modelled:
   ``service_s``, so one shard handles at most ``1 / service_s`` requests per
   second), plus a fixed network hop each way;
 * a request whose total latency exceeds ``timeout_s`` counts as an error
-  (the client gave up), even though the shard still did the work;
+  (the client gave up), even though the shard still did the work. Its latency
+  is not in p50/p95/p99, which describe successful requests only;
 * a router that hits a stale map pays one map fetch (``map_fetch_s``) and a
   second hop; a write that hits a frozen range during cutover either fails
   (``retry_frozen=False``) or comes back after a jittered backoff.
@@ -264,7 +265,7 @@ def describe() -> str:
     return (f"Virtual clock, {cfg['rate']:.0f} req/s Poisson for {cfg['duration_s']:.0f} s, "
             f"{int(cfg['write_ratio'] * 100)}% writes, {cfg['service_s'] * 1000:.1f} ms mean service time "
             f"(a shard saturates at {1 / cfg['service_s']:.0f} req/s), timeout {cfg['timeout_s'] * 1000:.0f} ms, "
-            f"{cfg['routers']} routers with cached maps.")
+            f"{cfg['routers']} routers with cached maps. Percentiles are over successful requests.")
 
 
 if __name__ == "__main__":  # pragma: no cover - manual report

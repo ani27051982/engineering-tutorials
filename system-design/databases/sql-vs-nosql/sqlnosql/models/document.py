@@ -35,8 +35,8 @@ from dataclasses import dataclass
 
 from sqlnosql.cost import Cost, DocumentTooLarge, FailureInjector, InjectedCrash, NotFound, OutOfStock
 from sqlnosql.domain import Dataset
-from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, line_view, month_of,
-                                  order_view, rating_avg, review_view, top)
+from sqlnosql.models.base import (HISTORY_LIMIT, PAGE_REVIEWS, TOP_N, check_items, first_order, line_view,
+                                  month_of, order_view, rating_avg, request_hash, review_view, top)
 
 #: The size limit used by the lesson (MongoDB's limit is 16 MB; scaled down 1,024 times).
 MAX_DOC_BYTES = 16_384
@@ -342,10 +342,9 @@ class DocumentStore:
             if idempotency_key is not None:
                 cost.trip()
                 cost.read(u)
-                found = self.orders.find("by_idempotency_key", idempotency_key, 1)
+                found = self.orders.find("by_idempotency_key", _user_key(user_id, idempotency_key), 1)
                 if found:
-                    return {"order_id": found[0]["_id"], "total_cents": found[0]["total_cents"],
-                            "duplicate": True}, cost
+                    return first_order(found[0]["_id"], found[0]["total_cents"], found[0]["request_hash"], items), cost
             cost.trip(2, parallel=True)  # the user and the products ($in), sent together
             cost.read(u)
             if self.users.get(user_id) is None:
@@ -373,7 +372,7 @@ class DocumentStore:
                     self.fail.tick()
                 lines = [(pid, prods[pid]["name"], prods[pid]["category"], qty, prods[pid]["price_cents"])
                          for pid, qty in items]
-                doc = _order_doc(order_id, user_id, now_ms, idempotency_key, lines)
+                doc = _order_doc(order_id, user_id, now_ms, idempotency_key, lines, request_hash(items))
                 cost.trip()
                 self.orders.insert(doc)
                 cost.write(u)
@@ -381,14 +380,10 @@ class DocumentStore:
                 if self.transactions:
                     cost.trip()  # commitTransaction
                     self._undo_log = None
-            except InjectedCrash:
+            except BaseException as exc:  # also an order document over the size limit
                 if self.transactions:
-                    self._abort()  # the server aborts a transaction whose client went away
-                raise
-            except (OutOfStock, DuplicateKey):
-                if self.transactions:
-                    self._abort()
-                else:
+                    self._abort()  # the server also aborts a transaction whose client went away
+                elif not isinstance(exc, InjectedCrash):  # a crashed client cannot compensate
                     for pid, qty in done:  # compensate the lines already taken
                         cost.trip()
                         self.products.update(pid, {"$inc": {"stock": qty, "units_sold": -qty}})
@@ -399,22 +394,46 @@ class DocumentStore:
     # -- 5. add review ----------------------------------------------------------
     def add_review(self, review_id: str, user_id: str, product_id: str, rating: int,
                    now_ms: int) -> tuple[dict, Cost]:
-        """Insert the review, then one atomic update of the product's summary and subset."""
+        """Insert the review and update the product's summary and subset, in one transaction.
+
+        With ``transactions=False`` a crash between the two writes leaves a review
+        that the product's rating and count never include.
+        """
         cost = Cost(self.name, "add_review")
         with self.lock:
+            cost.trip(2, parallel=True)  # the user and the product, sent together
             if self.users.get(user_id) is None or self.products.get(product_id) is None:
                 raise NotFound(f"{user_id} or {product_id}")
-            cost.trip()
-            self.reviews.insert({"_id": review_id, "product_id": product_id, "user_id": user_id,
-                                 "rating": rating, "created_ms": now_ms})
-            cost.write(f"rv:{product_id}")
-            cost.trip()
-            d = self.products.update(product_id, {
-                "$inc": {"rating.sum": rating, "rating.count": 1},
-                "$push": {"recent_reviews": {"$each": [_review_doc(review_id, user_id, rating, now_ms)],
-                                             "$sort": {"created_ms": -1}, "$slice": PAGE_REVIEWS}}})
+            cost.read(f"u:{user_id}")
             cost.read(f"pr:{product_id}")
-            cost.write(f"pr:{product_id}")
+            if self.transactions:
+                self._undo_log = []
+                cost.txn = True
+            inserted = False
+            try:
+                cost.trip()
+                self.reviews.insert({"_id": review_id, "product_id": product_id, "user_id": user_id,
+                                     "rating": rating, "created_ms": now_ms})
+                inserted = True
+                cost.write(f"rv:{product_id}")
+                self.fail.tick()
+                cost.trip()
+                d = self.products.update(product_id, {
+                    "$inc": {"rating.sum": rating, "rating.count": 1},
+                    "$push": {"recent_reviews": {"$each": [_review_doc(review_id, user_id, rating, now_ms)],
+                                                 "$sort": {"created_ms": -1}, "$slice": PAGE_REVIEWS}}})
+                cost.read(f"pr:{product_id}")
+                cost.write(f"pr:{product_id}")
+                self.fail.tick()
+                if self.transactions:
+                    cost.trip()  # commitTransaction
+                    self._undo_log = None
+            except BaseException as exc:
+                if self.transactions:
+                    self._abort()
+                elif inserted and not isinstance(exc, InjectedCrash):
+                    self.reviews.delete(review_id)  # compensate: the summary was refused
+                raise
         return {"review_id": review_id, "product_id": product_id,
                 "rating_avg": rating_avg(d["rating"]["sum"], d["rating"]["count"]),
                 "review_count": d["rating"]["count"]}, cost
@@ -505,12 +524,18 @@ def _review_doc(review_id: str, user_id: str, rating: int, created_ms: int) -> d
     return {"review_id": review_id, "user_id": user_id, "rating": rating, "created_ms": created_ms}
 
 
+def _user_key(user_id: str, idempotency_key: str) -> str:
+    """The value of the unique index: a key belongs to its user (a compound index on both fields in MongoDB)."""
+    return f"{user_id}#{idempotency_key}"
+
+
 def _order_doc(order_id: str, user_id: str, created_ms: int, idempotency_key: str | None,
-               lines: list[tuple[str, str, str, int, int]]) -> dict:
+               lines: list[tuple[str, str, str, int, int]], req_hash: str | None = None) -> dict:
     doc = {"_id": order_id, "user_id": user_id, "created_ms": created_ms,
            "total_cents": sum(q * p for _, _, _, q, p in lines),
            "lines": [{"product_id": pid, "name": nm, "category": cat, "qty": q, "unit_price_cents": p}
                      for pid, nm, cat, q, p in lines]}
     if idempotency_key is not None:
-        doc["idempotency_key"] = idempotency_key
+        doc["idempotency_key"] = _user_key(user_id, idempotency_key)
+        doc["request_hash"] = req_hash
     return doc

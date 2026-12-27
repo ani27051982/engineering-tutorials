@@ -4,7 +4,10 @@ Author: Animesh Kumar Dubey
 """
 
 import math
+import os
 import random
+import subprocess
+import sys
 
 import pytest
 
@@ -22,7 +25,11 @@ def _stream(n=20_000, keys=2_000, seed=1):
 
 def test_hash_pair_is_stable_across_processes():
     # A fixed value: Python's hash() would change on every run and break the goldens.
-    assert hash_pair("celebrity", 0) == hash_pair("celebrity", 0)
+    code = "from hotkeys.detection import hash_pair; print(*hash_pair('celebrity', 0))"
+    for salt in ("1", "2"):  # two processes in which hash("celebrity") differs
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                             env={**os.environ, "PYTHONHASHSEED": salt, "PYTHONPATH": os.pathsep.join(sys.path)})
+        assert tuple(map(int, out.stdout.split())) == hash_pair("celebrity", 0)
     assert hash_pair("celebrity", 0) != hash_pair("celebrity", 1)
     assert hash_pair("a")[1] % 2 == 1  # the second hash is odd, so double hashing visits every column
 

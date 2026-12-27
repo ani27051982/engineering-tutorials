@@ -7,6 +7,7 @@ import threading
 
 import pytest
 
+from bank.clock import FakeClock
 from tests.conftest import Interfering
 
 pytestmark = pytest.mark.integration
@@ -59,8 +60,10 @@ def test_insufficient_funds_is_402_and_stays_402_on_retry(api):
 def test_malformed_json_and_unknown_routes(api):
     assert api.call("POST", "/transfers", raw_body=b"{not json", key="k")[0] == 400
     assert api.call("POST", "/transfers", raw_body=b"[1, 2]", key="k")[0] == 400
-    assert api.call("GET", "/nope")[0] == 404
-    assert api.call("GET", "/transfers")[0] == 405
+    assert api.call("GET", "/nope")[:2] == (404, {"error": "unknown_route", "message": "there is nothing at this path"})
+    status, body, headers, _ = api.call("GET", "/transfers")
+    assert (status, body["error"], headers["allow"]) == (405, "method_not_allowed", "POST")
+    assert api.call("POST", "/admin%2Fshards")[0] == 404  # an encoded slash does not make a path
 
 
 def test_payout_through_the_anti_corruption_layer(api, running):
@@ -81,6 +84,9 @@ def test_payout_while_the_switch_is_down_is_202_then_finished_by_resume(api, run
                                                        "currency": "USD"}, key="p3")
     assert (status, body["status"], body["reason"]) == (202, "pending", "switch_down")
     running.app.switch.down = False
+    assert api.call("POST", "/admin/payouts/resume")[1]["resumed"] == 0  # that call was only just made
+    now_ms = running.app.service.clock.now_ms
+    running.app.service.clock = running.app.payments.clock = FakeClock(now_ms() + 10_000)  # ten seconds later
     assert api.call("POST", "/admin/payouts/resume")[1]["completed"] == 1
     status, body, headers, _ = api.call("POST", "/payouts", {"account": "alice", "beneficiary": "acme",
                                                              "amount": 100, "currency": "USD"}, key="p3")
@@ -107,6 +113,8 @@ def test_too_much_contention_is_503_with_retry_after_and_a_retry_succeeds(api, r
     try:
         status, body, headers, _ = api.call("POST", "/transfers", T, key="hot")
         assert (status, body["error"], headers["retry-after"]) == (503, "too_much_contention", "1")
+        # Bug: a command that lost every race, the worst case, was the one the retry metric did not show
+        assert running.app.registry.get("bank_optimistic_retries_total").value() == service.max_attempts
     finally:
         service._uow = original
     assert api.call("POST", "/transfers", T, key="hot")[0] == 201  # nothing was stored for the 503

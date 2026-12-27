@@ -2,8 +2,8 @@
 
 architecture: publishers, the five exchange types of example 1 with their bindings and the
               alternate exchange, the queues with their depths, consumers with prefetch,
-              and inside one node: queue process, message store, dead-letter path, memory
-              alarm, quorum replication and /metrics.
+              inside one node: queue process, message store, dead-letter path, memory
+              alarm and /metrics; below, as a separate model, a quorum queue on three nodes.
 algorithms:   (1) the topic trie against one regex per binding; (2) the life of a message
               in a queue (ack, requeue, dead-letter, retry loop with x-death, head-only
               TTL); (3) a quorum queue against classic mirroring under one failure
@@ -12,7 +12,7 @@ scaling:      the virtual-clock load test: (1) prefetch 1, 10, 50 and unlimited;
               (2) crash and replication; (3) partitioning and per-key order;
               (4) back-pressure with a burst three times the consumer capacity.
 
-Every number drawn is read from messaging/rabbitmq-routing/tests/regression/golden/.
+The results drawn are read from messaging/rabbitmq-routing/tests/regression/golden/.
 
 Author: Animesh Kumar Dubey
 """
@@ -77,12 +77,12 @@ def architecture() -> Canvas:
     rt = golden(PATTERN, "routing.json")
     depths = rt["queue_depths"]
     blue, red, teal, green, purple = (PAL[k][0] for k in ("blue", "red", "teal", "green", "purple"))
-    c = Canvas(1526, "RabbitMQ-style routing: exchanges, bindings, queues, consumers",
+    c = Canvas(1812, "RabbitMQ-style routing: exchanges, bindings, queues, consumers",
                "messaging/rabbitmq-routing/ (Python 3.12, standard library). Example 1's topology; queue depths after "
                f"its {len(rt['publishes'])} publishes (routing.json).")
     zone(c, 20, 126, 1780, 850, "Routing: the publisher names an exchange and a routing key, bindings decide the "
                                 "queues", "blue")
-    zone(c, 20, 916, 1780, 1406, "Inside one node", "green")
+    zone(c, 20, 916, 1780, 1334, "Inside one node", "green")
 
     # the publisher, as tall as the exchange column so that every publish is a straight line
     c.rect(40, 218, 330, 808, 14, PAL["teal"][1], teal, 2.5)
@@ -127,8 +127,9 @@ def architecture() -> Canvas:
     c.arrow([(d.x1, d.cy), (1130, d.cy), (1130, 596)], color=blue, sw=2.5)
     c.text_c(882, d.cy, "key: audit", 16, mono=True, bg=WHITE)
 
-    con = box(c, 1400, 200, 1760, 420, "Consumers", ["basic.consume, basic.qos(prefetch)", "ack, nack, reject",
-                                                     "redelivered flag", "or basic.get (pull)"], "teal",
+    con = box(c, 1400, 200, 1760, 420, "Consumers", ["basic.consume, basic.qos(prefetch)",
+                                                     "or basic.get (pull; the only way", "over the HTTP API)",
+                                                     "ack, nack, reject", "redelivered flag"], "teal",
               line_size=17)
     c.arrow([(1270, 270), (con.x0, 270)])
     c.text_c(1335, 252, "push", 17, color=QUIET)
@@ -150,8 +151,8 @@ def architecture() -> Canvas:
         "ready: FIFO per priority level", "unacked: per channel, by tag", "TTL expires at the head only",
         "x-max-length: drop-head or", "reject-publish"], "green", line_size=17)
     st = box(c, 450, 966, 790, 1146, "Message store", [
-        "persistent copies, durable queues", "fsync in batches (every 20 to 40 ms)", "confirm sent after the fsync",
-        "crash: the batch is lost"], "amber", line_size=17)
+        "persistent copies, durable queues", "fsync in batches of 20 to 40 ms", "(make run: every write at once)",
+        "confirm sent after the fsync", "crash: the batch is lost"], "amber", line_size=17)
     met = box(c, 450, 1210, 790, 1310, "GET /metrics", ["ready, unacked, publish and", "deliver rate, confirms, alarm"],
               "gray", line_size=17)
     al = box(c, 40, 1040, 330, 1310, "Memory alarm", ["bytes held >= watermark:", "block every publisher",
@@ -160,8 +161,6 @@ def architecture() -> Canvas:
     dl = box(c, 1430, 966, 1760, 1146, "Dead-letter exchange", [
         "reasons: rejected, expired,", "maxlen, delivery_limit", "x-death: count per (queue,",
         "reason), then republished"], "red", line_size=17)
-    qq = box(c, 1430, 1190, 1760, 1310, "Quorum queue", ["leader + 2 followers, Raft-like", "log, confirm on majority"],
-             "purple", line_size=17)
     c.arrow([(1060, 832), (1060, qp.y0)], color=purple, dash=True)
     c.text(1048, 872, "inside each queue", 17, color=purple, anchor="r")
     c.arrow([(qp.x0, 1020), (st.x1, 1020)])
@@ -180,10 +179,26 @@ def architecture() -> Canvas:
     c.text_c(1365, 1032, "dead-letter", 17, color=QUIET)
     c.arrow([(1600, dl.y0), (1600, 883), (1190, 883), (1190, 832)])
     c.text(1612, 872, "republish", 17, color=QUIET)
-    c.arrow([(qp.x1, 1250), (qq.x0, 1250)], color=purple, dash=True)
-    c.text_c(1365, 1232, "if quorum", 17, color=purple)
 
-    _lines(c, 40, 1326, [
+    # the replicated queue is a model of its own: no broker code calls it
+    zone(c, 20, 1392, 1780, 1572, "A separate model (replication.py; example 4, simulation): "
+                                  "a quorum queue on 3 nodes", "purple")
+    lead = box(c, 940, 1442, 1300, 1552, "Leader (node A)", ["appends publish and ack to its log,",
+                                                            "confirms once 2 of 3 have it"], "purple", line_size=17)
+    fb = box(c, 450, 1442, 790, 1552, "Follower (node B)", ["copies the log, may lead only if",
+                                                            "its log is up to date"], "purple", line_size=17)
+    fc = box(c, 1430, 1442, 1760, 1552, "Follower (node C)", ["same log; with 2 nodes down", "nothing is confirmed"],
+             "purple", line_size=17)
+    c.arrow([(1120, qp.y1), (1120, lead.y0)], color=purple, dash=True)
+    c.text(1134, 1354, "the same queue, replicated", 17, color=purple)
+    c.arrow([(lead.x0, 1497), (fb.x1, 1497)], color=purple)
+    c.text_c(865, 1479, "log", 17, color=purple)
+    c.arrow([(lead.x1, 1497), (fc.x0, 1497)], color=purple)
+    c.text_c(1365, 1479, "log", 17, color=purple)
+    _lines(c, 40, 1444, ["In the broker above, x-queue-type", "quorum is a durable queue on one", "node that writes every message:",
+                         "no replicas, no election."], size=17, step=26, width=390)
+
+    _lines(c, 40, 1588, [
         "Delivery guarantees come from three separate switches, and only all three together survive a crash: "
         "a durable queue, a persistent message (delivery mode 2) and publisher confirms. Consumers get "
         "at-least-once delivery with manual acks, so they must be idempotent: a crash redelivers what was "
@@ -195,7 +210,8 @@ def architecture() -> Canvas:
                ("red", "dead-letter exchange"), ("purple", "replicated queue"), ("gray", "metrics"),
                ("arrow", "message flow"), ("arrow-blue", "binding: one copy per queue"), ("dash", "no binding matched"),
                ("arrow-teal", "ack or confirm"), ("dash-red", "returned or refused"),
-               ("dash-green", "queue state read"), ("dash-purple", "detail or option")])
+               ("dash-green", "queue state read"), ("dash-purple", "detail"),
+               ("arrow-purple", "log copied to a follower")])
     return c
 
 
@@ -547,10 +563,12 @@ def _partitioning(c, sim):
         c.text(860, y + 4, f"{p99:,.0f} ms" if p99 < 10_000 else f"{p99 / 1000:,.1f} s", 14, anchor="r",
                color=PAL["red"][0] if p99 > 1_000 else INK)
     hot = sim["partitioning"][0]["hottest_key_share"]
+    four = sim["partitioning"][5]["busiest_consumer_utilisation"]
     moved = sim["partitioning"][6]["keys_moved"]
     _lines(c, 40, 1016, [
-        (f"Order per key needs one queue per key and one consumer per queue. The hottest key is {hot:.1%} of the "
-         "traffic, so it can never be spread: with 4 queues its queue runs at 100% and the p99 grows.",
+        (f"Order per key needs one queue per key and one consumer per queue, so a hot key (the hottest is "
+         f"{hot:.1%} of the traffic) can never be spread. With 4 queues, one gets four of the six hottest keys: "
+         f"its consumer runs at {four:.2f} and the p99 grows.",
          QUIET, False),
         (f"Adding a 5th queue moves {moved} keys; switching them at once reorders a few messages, draining the "
          "old queue first does not.", QUIET, False),
@@ -580,8 +598,8 @@ def _backpressure(c, sim):
     _lines(c, 920, 880, [
         (f"No limit: the queue grows until the node runs out of memory and crashes; {none['lost']:,} messages "
          "are gone.", PAL["red"][0], True),
-        (f"Memory alarm at {w['watermark']:.0%} of memory: publishers are blocked (HTTP 503 here) and retry; "
-         f"nothing is lost and the peak stays at {alarm['peak_memory_mb']:g} MB. The backlog moves to the "
+        (f"Memory alarm at {w['watermark']:.0%} of memory: publishers are blocked (HTTP 503 here) until it "
+         f"clears; nothing is lost and the peak stays at {alarm['peak_memory_mb']:g} MB. The backlog moves to the "
          "publishers, which must be able to hold or slow down.", QUIET, False),
         (f"x-max-length {w['max_length']:,} with reject-publish: same result, decided per queue. With drop-head "
          f"the publishers never wait, but {dh['lost']:,} old messages are dropped (dead-lettered if a DLX is "

@@ -138,7 +138,8 @@ def simulate_cluster(model: ClusterModel, rate_per_s: float, duration_ms: float,
 
     The work of each copy is drawn independently (a slow request is a slow
     *server moment*, not a property of the request). Returns latency
-    percentiles and how much extra work the duplicates cost.
+    percentiles and ``extra_work``: how many extra copies a server really
+    started, per request (a copy that has started runs to its end).
     """
     if policy not in ("none", "hedged", "tied"):
         raise ValueError(policy)

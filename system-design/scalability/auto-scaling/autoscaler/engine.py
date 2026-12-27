@@ -226,7 +226,7 @@ def run(cfg: SimConfig) -> dict:
     latencies.sort()
     served = len(latencies)
     dropped = stats["shed"] + stats["timed_out"] + stats["lost"]
-    ev = fleet.events
+    ev = list(fleet.events)
     reversals = sum(1 for a, b in zip(ev, ev[1:]) if a.direction != b.direction)
     inst_s = instance_seconds_at_horizon if instance_seconds_at_horizon is not None else fleet.instance_seconds
     return {

@@ -28,11 +28,22 @@ class Clock(Protocol):
 
 
 class SystemClock:
-    """The real wall clock, used by the HTTP server of ``make run``."""
+    """Real time for the HTTP server of ``make run``: the wall clock at start, then the monotonic clock.
+
+    Node queues, in-flight fetches and TTLs all compare a stored time with
+    "now". The plain wall clock can be set back (time synchronisation); every
+    stored time would then lie in the future, the nodes would shed reads and
+    finished fetches would be joined again for as long as the step was. The
+    monotonic clock never goes back, so only the starting point is wall time.
+    """
+
+    def __init__(self) -> None:
+        """Remember how far the wall clock is ahead of the monotonic clock."""
+        self._offset_ns = time.time_ns() - time.monotonic_ns()
 
     def now_ms(self) -> float:
-        """Return the current wall-clock time in whole milliseconds."""
-        return time.time_ns() // 1_000_000
+        """Milliseconds since the epoch, never going back."""
+        return (self._offset_ns + time.monotonic_ns()) // 1_000_000
 
 
 class FakeClock:

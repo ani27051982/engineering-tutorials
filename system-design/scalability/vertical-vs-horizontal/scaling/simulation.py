@@ -9,10 +9,10 @@ highest step that still meets the SLO (p99 at most 25 ms and under 1% errors).
 Past the knee latency climbs to the client deadline (250 ms) and requests
 start to fail, which is what "the knee" means on a real dashboard.
 
-Then two failure runs at about 65% of the knee: the big box crashing (the
-standby takes over after 2 s with a cold cache) against one of eight small
-boxes crashing (the health check pulls it after 1 s; clients retry once on
-the next node of the ring).
+Then two failure runs: the big box crashing at 10,000/s, 83% of its knee (the
+standby takes over after 2 s with a cold cache), against one of eight small
+boxes crashing at 16,000/s, 67% of theirs (the health check pulls it after 1 s;
+clients retry once on the next node of the ring).
 
 Everything is deterministic: the same numbers on every machine, checked
 against ``tests/regression/golden/load_simulation.json``.

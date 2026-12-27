@@ -76,9 +76,36 @@ def test_min_version_query_and_bad_requests(running):
     assert client.call("GET", "/items/item-3?min_version=x")[0] == 400
     assert client.call("GET", "/items/bad%23key")[0] == 400  # '#' is reserved for copies
     assert client.call("GET", "/nope")[0] == 404
-    assert client.call("DELETE", "/items/k")[0] in (405, 501)
-    assert client.call("POST", "/items/k")[0] == 405
+    assert client.call("GET", "/items/item-3?min_version=-1")[0] == 400
+    status, _, body = client.call("GET", "/items/item-3?min_version=99")  # the origin has no version 99
+    assert status == 409 and body == {"error": "version_unknown", "key": "item-3", "version": 2}
     assert client.call("GET", "/health")[2] == {"status": "ok"}
+
+
+def test_wrong_method_answers_405_with_the_allowed_ones(running):
+    client, _, _ = running
+    for method, path, allow in (("DELETE", "/items/k", "GET, PUT"), ("POST", "/items/k", "GET, PUT"),
+                                ("GET", "/like/k", "POST"), ("PATCH", "/likes/k", "GET"), ("POST", "/hot", "GET")):
+        status, headers, body = client.call(method, path)
+        assert (status, headers["allow"], body) == (405, allow, {"error": "method not allowed"})
+        assert headers["x-request-id"]
+    status, headers, body = client.call("HEAD", "/health")
+    assert status == 405 and int(headers["content-length"]) > 0 and body == ""  # HEAD: the length, no body
+
+
+def test_keys_and_client_ids_with_a_newline_or_a_space_are_refused(running):
+    client, _, _ = running
+    assert client.call("GET", "/items/abc%0A")[0] == 400
+    status, _, body = client.call("GET", "/items/abc", {"X-Client-Id": "a b"})
+    assert status == 400 and body["error"] == "invalid_client_id"
+
+
+def test_likes_answers_503_when_the_first_aggregation_is_shed(make_running):
+    client, service, clock = make_running()
+    for shard in service.shards.values():
+        shard.load.busy_until = clock.now_ms() + 100
+    status, headers, body = client.call("GET", "/likes/post-9")
+    assert status == 503 and headers["retry-after"] == "1" and body["error"] == "overloaded"
 
 
 def test_concurrent_clients_on_one_hot_key_all_get_consistent_answers(make_running):

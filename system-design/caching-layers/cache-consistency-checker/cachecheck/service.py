@@ -66,10 +66,13 @@ class Service:
             self._last_state = report["state"]
 
     def start(self, every_s: float = 0.1) -> None:
-        """Run :meth:`step` on a background thread."""
+        """Run :meth:`step` on a background thread. A turn that fails is logged, and the next one runs."""
         def loop() -> None:
             while not self._stop.wait(every_s):
-                self.step()
+                try:
+                    self.step()
+                except Exception as error:  # a dead loop would end the server; a failing one shows as delay
+                    log_event(LOGGER, "loop_error", level=logging.ERROR, error=repr(error))
 
         self._thread = threading.Thread(target=loop, daemon=True)
         self._thread.start()

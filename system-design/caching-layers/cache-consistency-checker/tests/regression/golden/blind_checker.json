@@ -6,11 +6,13 @@
     "minutes": [
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "no_samples"
+        ],
         "minute": 1,
         "naive_state": "ok",
-        "nines_at_1_min": 2.11,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -19,7 +21,7 @@
         "doubts": [],
         "minute": 2,
         "naive_state": "ok",
-        "nines_at_1_min": 2.36,
+        "nines_at_1_min": 2.16,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -29,7 +31,7 @@
         "doubts": [],
         "minute": 3,
         "naive_state": "ok",
-        "nines_at_1_min": 2.53,
+        "nines_at_1_min": 2.38,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -39,7 +41,7 @@
         "doubts": [],
         "minute": 4,
         "naive_state": "ok",
-        "nines_at_1_min": 2.67,
+        "nines_at_1_min": 2.54,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -132,77 +134,72 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 1392,
         "wrong_at_1_min": 0
       },
       {
         "delay_s": 380.3,
         "doubts": [
           "behind",
-          "unknown_samples",
           "no_samples"
         ],
         "minute": 12,
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
       {
         "delay_s": 426.8,
         "doubts": [
           "behind",
-          "unknown_samples",
           "no_samples"
         ],
         "minute": 13,
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
       {
         "delay_s": 475.6,
         "doubts": [
           "behind",
-          "unknown_samples",
           "no_samples"
         ],
         "minute": 14,
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
       {
         "delay_s": 420.8,
         "doubts": [
           "behind",
-          "unknown_samples",
           "no_samples"
         ],
         "minute": 15,
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
       {
         "delay_s": 361.7,
         "doubts": [
           "behind",
-          "unknown_samples",
           "no_samples"
         ],
         "minute": 16,
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
       {
@@ -216,7 +213,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 303,
         "wrong_at_1_min": 0
       },
       {
@@ -230,7 +227,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 678,
         "wrong_at_1_min": 0
       },
       {
@@ -244,7 +241,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 1080,
         "wrong_at_1_min": 0
       },
       {
@@ -258,7 +255,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 3372,
+        "unknown_at_1_min": 1401,
         "wrong_at_1_min": 0
       }
     ],
@@ -273,11 +270,13 @@
     "minutes": [
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "no_samples"
+        ],
         "minute": 1,
         "naive_state": "ok",
-        "nines_at_1_min": 2.11,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -286,7 +285,7 @@
         "doubts": [],
         "minute": 2,
         "naive_state": "ok",
-        "nines_at_1_min": 2.36,
+        "nines_at_1_min": 2.16,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -296,7 +295,7 @@
         "doubts": [],
         "minute": 3,
         "naive_state": "ok",
-        "nines_at_1_min": 2.53,
+        "nines_at_1_min": 2.38,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -306,7 +305,7 @@
         "doubts": [],
         "minute": 4,
         "naive_state": "ok",
-        "nines_at_1_min": 2.67,
+        "nines_at_1_min": 2.54,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -394,7 +393,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 2247,
+        "unknown_at_1_min": 2892,
         "wrong_at_1_min": 0
       },
       {
@@ -402,7 +401,7 @@
         "doubts": [],
         "minute": 12,
         "naive_state": "ok",
-        "nines_at_1_min": 2.81,
+        "nines_at_1_min": 2.77,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -412,7 +411,7 @@
         "doubts": [],
         "minute": 13,
         "naive_state": "ok",
-        "nines_at_1_min": 2.73,
+        "nines_at_1_min": 2.77,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -422,7 +421,7 @@
         "doubts": [],
         "minute": 14,
         "naive_state": "ok",
-        "nines_at_1_min": 2.75,
+        "nines_at_1_min": 2.77,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -432,7 +431,7 @@
         "doubts": [],
         "minute": 15,
         "naive_state": "ok",
-        "nines_at_1_min": 2.75,
+        "nines_at_1_min": 2.77,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -442,7 +441,7 @@
         "doubts": [],
         "minute": 16,
         "naive_state": "ok",
-        "nines_at_1_min": 2.74,
+        "nines_at_1_min": 2.78,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -452,7 +451,7 @@
         "doubts": [],
         "minute": 17,
         "naive_state": "ok",
-        "nines_at_1_min": 2.75,
+        "nines_at_1_min": 2.76,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -462,7 +461,7 @@
         "doubts": [],
         "minute": 18,
         "naive_state": "ok",
-        "nines_at_1_min": 2.76,
+        "nines_at_1_min": 2.77,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -472,7 +471,7 @@
         "doubts": [],
         "minute": 19,
         "naive_state": "ok",
-        "nines_at_1_min": 2.75,
+        "nines_at_1_min": 2.79,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -482,7 +481,7 @@
         "doubts": [],
         "minute": 20,
         "naive_state": "ok",
-        "nines_at_1_min": 2.74,
+        "nines_at_1_min": 2.78,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -499,11 +498,13 @@
     "minutes": [
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "no_samples"
+        ],
         "minute": 1,
         "naive_state": "ok",
-        "nines_at_1_min": 2.11,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -512,7 +513,7 @@
         "doubts": [],
         "minute": 2,
         "naive_state": "ok",
-        "nines_at_1_min": 2.36,
+        "nines_at_1_min": 2.16,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -522,7 +523,7 @@
         "doubts": [],
         "minute": 3,
         "naive_state": "ok",
-        "nines_at_1_min": 2.53,
+        "nines_at_1_min": 2.38,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -532,7 +533,7 @@
         "doubts": [],
         "minute": 4,
         "naive_state": "ok",
-        "nines_at_1_min": 2.67,
+        "nines_at_1_min": 2.54,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -611,7 +612,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 564,
+        "unknown_at_1_min": 600,
         "wrong_at_1_min": 0
       },
       {
@@ -623,7 +624,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 445,
+        "unknown_at_1_min": 485,
         "wrong_at_1_min": 0
       },
       {
@@ -635,7 +636,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 331,
+        "unknown_at_1_min": 359,
         "wrong_at_1_min": 0
       },
       {
@@ -647,7 +648,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 219,
+        "unknown_at_1_min": 256,
         "wrong_at_1_min": 0
       },
       {
@@ -659,7 +660,7 @@
         "naive_state": "ok",
         "nines_at_1_min": null,
         "state": "unknown",
-        "unknown_at_1_min": 84,
+        "unknown_at_1_min": 126,
         "wrong_at_1_min": 0
       },
       {
@@ -667,7 +668,7 @@
         "doubts": [],
         "minute": 15,
         "naive_state": "ok",
-        "nines_at_1_min": 2.77,
+        "nines_at_1_min": 2.79,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -677,7 +678,7 @@
         "doubts": [],
         "minute": 16,
         "naive_state": "ok",
-        "nines_at_1_min": 2.77,
+        "nines_at_1_min": 2.81,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -687,7 +688,7 @@
         "doubts": [],
         "minute": 17,
         "naive_state": "ok",
-        "nines_at_1_min": 2.76,
+        "nines_at_1_min": 2.8,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -697,7 +698,7 @@
         "doubts": [],
         "minute": 18,
         "naive_state": "ok",
-        "nines_at_1_min": 2.74,
+        "nines_at_1_min": 2.79,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -707,7 +708,7 @@
         "doubts": [],
         "minute": 19,
         "naive_state": "ok",
-        "nines_at_1_min": 2.72,
+        "nines_at_1_min": 2.76,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -717,7 +718,7 @@
         "doubts": [],
         "minute": 20,
         "naive_state": "ok",
-        "nines_at_1_min": 2.71,
+        "nines_at_1_min": 2.75,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -734,11 +735,13 @@
     "minutes": [
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "no_samples"
+        ],
         "minute": 1,
         "naive_state": "ok",
-        "nines_at_1_min": 2.11,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -747,7 +750,7 @@
         "doubts": [],
         "minute": 2,
         "naive_state": "ok",
-        "nines_at_1_min": 2.36,
+        "nines_at_1_min": 2.16,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -757,7 +760,7 @@
         "doubts": [],
         "minute": 3,
         "naive_state": "ok",
-        "nines_at_1_min": 2.53,
+        "nines_at_1_min": 2.38,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -767,7 +770,7 @@
         "doubts": [],
         "minute": 4,
         "naive_state": "ok",
-        "nines_at_1_min": 2.67,
+        "nines_at_1_min": 2.54,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -823,8 +826,7 @@
       {
         "delay_s": 300.0,
         "doubts": [
-          "stream_lost",
-          "no_samples"
+          "stream_lost"
         ],
         "minute": 9,
         "naive_state": "ok",
@@ -855,7 +857,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 1776,
+        "unknown_at_1_min": 1431,
         "wrong_at_1_min": 26
       },
       {
@@ -867,7 +869,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 1776,
+        "unknown_at_1_min": 1053,
         "wrong_at_1_min": 26
       },
       {
@@ -879,7 +881,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 1776,
+        "unknown_at_1_min": 744,
         "wrong_at_1_min": 26
       },
       {
@@ -891,7 +893,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 1776,
+        "unknown_at_1_min": 354,
         "wrong_at_1_min": 26
       },
       {
@@ -899,17 +901,17 @@
         "doubts": [],
         "minute": 15,
         "naive_state": "inconsistent",
-        "nines_at_1_min": 2.14,
-        "state": "ok",
+        "nines_at_1_min": 1.86,
+        "state": "inconsistent",
         "unknown_at_1_min": 0,
-        "wrong_at_1_min": 13
+        "wrong_at_1_min": 26
       },
       {
         "delay_s": 0.0,
         "doubts": [],
         "minute": 16,
         "naive_state": "ok",
-        "nines_at_1_min": 2.77,
+        "nines_at_1_min": 2.81,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -919,7 +921,7 @@
         "doubts": [],
         "minute": 17,
         "naive_state": "ok",
-        "nines_at_1_min": 2.76,
+        "nines_at_1_min": 2.8,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -929,7 +931,7 @@
         "doubts": [],
         "minute": 18,
         "naive_state": "ok",
-        "nines_at_1_min": 2.74,
+        "nines_at_1_min": 2.79,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -939,7 +941,7 @@
         "doubts": [],
         "minute": 19,
         "naive_state": "ok",
-        "nines_at_1_min": 2.72,
+        "nines_at_1_min": 2.76,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -949,7 +951,7 @@
         "doubts": [],
         "minute": 20,
         "naive_state": "ok",
-        "nines_at_1_min": 2.71,
+        "nines_at_1_min": 2.75,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -966,11 +968,13 @@
     "minutes": [
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "no_samples"
+        ],
         "minute": 1,
         "naive_state": "ok",
-        "nines_at_1_min": 2.11,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -979,7 +983,7 @@
         "doubts": [],
         "minute": 2,
         "naive_state": "ok",
-        "nines_at_1_min": 2.36,
+        "nines_at_1_min": 2.16,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -989,7 +993,7 @@
         "doubts": [],
         "minute": 3,
         "naive_state": "ok",
-        "nines_at_1_min": 2.53,
+        "nines_at_1_min": 2.38,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -999,7 +1003,7 @@
         "doubts": [],
         "minute": 4,
         "naive_state": "ok",
-        "nines_at_1_min": 2.67,
+        "nines_at_1_min": 2.54,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -1055,8 +1059,7 @@
       {
         "delay_s": 300.0,
         "doubts": [
-          "stream_lost",
-          "no_samples"
+          "stream_lost"
         ],
         "minute": 9,
         "naive_state": "ok",
@@ -1114,7 +1117,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 900,
+        "unknown_at_1_min": 744,
         "wrong_at_1_min": 26
       },
       {
@@ -1127,7 +1130,7 @@
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
         "state": "inconsistent",
-        "unknown_at_1_min": 900,
+        "unknown_at_1_min": 354,
         "wrong_at_1_min": 26
       },
       {
@@ -1138,17 +1141,19 @@
         "minute": 15,
         "naive_state": "inconsistent",
         "nines_at_1_min": null,
-        "state": "unknown",
+        "state": "inconsistent",
         "unknown_at_1_min": 0,
-        "wrong_at_1_min": 13
+        "wrong_at_1_min": 26
       },
       {
         "delay_s": 0.0,
-        "doubts": [],
+        "doubts": [
+          "events_missed"
+        ],
         "minute": 16,
         "naive_state": "ok",
-        "nines_at_1_min": 2.77,
-        "state": "ok",
+        "nines_at_1_min": null,
+        "state": "unknown",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
       },
@@ -1157,7 +1162,7 @@
         "doubts": [],
         "minute": 17,
         "naive_state": "ok",
-        "nines_at_1_min": 2.76,
+        "nines_at_1_min": 2.8,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -1167,7 +1172,7 @@
         "doubts": [],
         "minute": 18,
         "naive_state": "ok",
-        "nines_at_1_min": 2.74,
+        "nines_at_1_min": 2.79,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -1177,7 +1182,7 @@
         "doubts": [],
         "minute": 19,
         "naive_state": "ok",
-        "nines_at_1_min": 2.72,
+        "nines_at_1_min": 2.76,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0
@@ -1187,7 +1192,7 @@
         "doubts": [],
         "minute": 20,
         "naive_state": "ok",
-        "nines_at_1_min": 2.71,
+        "nines_at_1_min": 2.75,
         "state": "ok",
         "unknown_at_1_min": 0,
         "wrong_at_1_min": 0

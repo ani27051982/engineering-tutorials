@@ -8,11 +8,11 @@
 <text x="40" y="191" font-size="16" fill="#4b5563" xml:space="preserve">2,000 users, 61,051 follows (power law, max 1,636 followers), 200 posts/s, 500 reads/s</text>
 <text x="40" y="247" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">cache writes/s</text>
 <rect x="270" y="206" width="470" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
-<text x="748" y="220" font-size="14" fill="#4b5563" xml:space="preserve">83,930</text>
+<text x="748" y="220" font-size="14" fill="#4b5563" xml:space="preserve">83,668</text>
 <polyline points="270,231 270,252" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="278" y="245" font-size="14" fill="#4b5563" xml:space="preserve">0</text>
-<rect x="270" y="256" width="132.2" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
-<text x="410.2" y="270" font-size="14" fill="#4b5563" xml:space="preserve">23,608</text>
+<rect x="270" y="256" width="132.5" height="21" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<text x="410.5" y="270" font-size="14" fill="#4b5563" xml:space="preserve">23,580</text>
 <text x="40" y="327" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">feed read p99</text>
 <rect x="270" y="286" width="256.6" height="21" rx="3" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="534.6" y="300" font-size="14" fill="#4b5563" xml:space="preserve">7.6 ms</text>
@@ -134,13 +134,13 @@
 <text x="370" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">13.1 ms</text>
 <text x="480" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">16 ms</text>
 <text x="600" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1,339</text>
-<text x="700" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.42 MB</text>
+<text x="700" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.41 MB</text>
 <text x="800" y="788" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6,879</text>
 <text x="40" y="816" font-size="15" fill="#1f2937" xml:space="preserve">+ warm-up on app open</text>
 <text x="370" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.0 ms</text>
 <text x="480" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">17 ms</text>
 <text x="600" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">68</text>
-<text x="700" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.42 MB</text>
+<text x="700" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0.41 MB</text>
 <text x="800" y="816" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">6,700</text>
 <text x="40" y="844" font-size="15" fill="#1f2937" xml:space="preserve">1 of 8 shards lost at 5 s</text>
 <text x="370" y="844" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">10.0 ms</text>
@@ -161,11 +161,11 @@
 <text x="700" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.36 MB</text>
 <text x="800" y="900" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">3,406</text>
 <text x="40" y="928" font-size="15" fill="#1f2937" xml:space="preserve">hot celebrities cached 250 ms</text>
-<text x="370" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8.2 ms</text>
-<text x="480" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">21 ms</text>
+<text x="370" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">8.0 ms</text>
+<text x="480" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">248 ms</text>
 <text x="600" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
 <text x="700" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">1.76 MB</text>
-<text x="800" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">38</text>
+<text x="800" y="928" font-size="15" fill="#1f2937" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">28</text>
 <text x="40" y="982" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Freshness lag p99, log scale (1 ms to 10 s), when fan-out writes slow down:</text>
 <polyline points="290,996 290,1120" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="290" y="1138.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 ms</text>
@@ -186,7 +186,7 @@
 <text x="40" y="1099" font-size="15" fill="#1f2937" xml:space="preserve">20 tasks per partition</text>
 <rect x="290" y="1080" width="306.5" height="28" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
 <text x="604.5" y="1099" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">406 ms</text>
-<text x="40" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">A full partition spills the author to the pull path (2 posts here) instead of growing the queue.</text>
+<text x="40" y="1176" font-size="15" fill="#4b5563" xml:space="preserve">A full partition moves the author to the pull path (13 authors here) instead of growing the queue.</text>
 <rect x="910" y="680" width="870" height="520" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="928" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Ranking when the feature store is slow or down</text>
 <text x="930" y="731" font-size="16" fill="#4b5563" xml:space="preserve">Feed read p99 against a 100 ms client deadline; a timed-out read falls back to recency ranking</text>

@@ -210,7 +210,7 @@ class Histogram(_Metric):
 
         Nearest rank: the smallest sample such that at least ``q`` of the
         samples are less than or equal to it. With one sample every quantile
-        is that sample (see test_histogram_quantile_of_single_sample).
+        is that sample (see test_histogram_percentiles_are_exact_nearest_rank).
         """
         if not 0.0 <= q <= 1.0:
             raise ValueError("q must be in [0, 1]")

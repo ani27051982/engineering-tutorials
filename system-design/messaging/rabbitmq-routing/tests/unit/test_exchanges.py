@@ -62,6 +62,10 @@ def test_consistent_hash_exchange_sends_each_key_to_one_queue_by_weight():
         ex.bind("q3", "heavy")
     with pytest.raises(PreconditionFailed):
         ex.bind("q1", "50")  # one binding per queue
+    for weight in ("0", "10001"):  # every bind sorts the ring under the broker lock
+        with pytest.raises(PreconditionFailed):
+            ex.bind("q3", weight)
+    ex.bind("q3", "10000")
 
 
 def test_consistent_hash_can_hash_a_header_instead_of_the_key():
@@ -126,6 +130,21 @@ def test_redeclare_with_other_settings_is_a_conflict_and_same_settings_are_fine(
     b.declare_queue("q", arguments={"x-message-ttl": 10})
     with pytest.raises(Conflict):
         b.declare_queue("q", arguments={"x-message-ttl": 20})
+
+
+def test_names_and_keys_are_text_of_at_most_255_bytes():
+    b = _broker()
+    b.declare_exchange("t", "topic")
+    b.declare_queue("q" * 255)
+    b.bind("t", "q" * 255, "k" * 255)
+    assert b.channel().basic_publish("t", "k" * 255, "x").routed == ["q" * 255]
+    for call in (lambda: b.declare_queue("q" * 256), lambda: b.declare_exchange("e" * 256, "topic"),
+                 lambda: b.bind("t", "q" * 255, "k" * 256), lambda: b.channel().basic_publish("t", "k" * 256, "x"),
+                 lambda: b.channel().basic_publish("t", "\ud800", "x"),
+                 lambda: b.declare_exchange("x", "topic", alternate_exchange=["t"]),
+                 lambda: b.declare_exchange("x", "x-consistent-hash", hash_header=7)):
+        with pytest.raises(PreconditionFailed):
+            call()
 
 
 def test_reserved_names_unknown_types_and_missing_objects():

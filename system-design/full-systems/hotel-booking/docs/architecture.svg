@@ -21,9 +21,9 @@
 <rect x="34" y="760" width="222" height="180" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="808" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Channel manager</text>
 <text x="145" y="833" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">central holds: every</text>
-<text x="145" y="857" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">OTA sale is a hold on</text>
-<text x="145" y="881" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">the shard (no free</text>
-<text x="145" y="905" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">sale on a copy)</text>
+<text x="145" y="857" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">OTA sale is a hold.</text>
+<text x="145" y="881" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">Modelled in example 5,</text>
+<text x="145" y="905" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">not in the server</text>
 <rect x="340" y="160" width="450" height="850" rx="18" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
 <text x="358" y="188" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Edge and booking service</text>
 <rect x="354" y="210" width="422" height="280" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
@@ -40,7 +40,7 @@
 <text x="565" y="615" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Booking service</text>
 <text x="565" y="641" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 hold: every night in one transaction</text>
 <text x="565" y="667" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">2 pay now, or guarantee the card</text>
-<text x="565" y="693" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 confirm; on failure release (saga)</text>
+<text x="565" y="693" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">3 confirm; else release and refund</text>
 <text x="565" y="719" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">cancel by policy; modify = one tx</text>
 <rect x="354" y="850" width="213" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="460.5" y="884.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Idempotency store</text>
@@ -49,7 +49,7 @@
 <text x="460.5" y="957.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">409 while in progress</text>
 <rect x="578" y="850" width="198" height="130" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="677" y="884.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Maintenance loop</text>
-<text x="677" y="909.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">expire holds,</text>
+<text x="677" y="909.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">expire holds + keys,</text>
 <text x="677" y="933.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">deliver events,</text>
 <text x="677" y="957.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry refunds</text>
 <rect x="910" y="160" width="820" height="420" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
@@ -60,32 +60,32 @@
 <text x="1320" y="299" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a hot hotel can be pinned to its own shard</text>
 <rect x="924" y="380" width="189" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1018.5" y="404" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 0</text>
-<text x="1018.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary</text>
-<text x="1018.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 hotels:</text>
+<text x="1018.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary (load</text>
+<text x="1018.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">test: 25 hotels)</text>
 <text x="1018.5" y="477" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">room_inventory,</text>
 <text x="1018.5" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reservations;</text>
 <text x="1018.5" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CHECK reserved &lt;=</text>
 <text x="1018.5" y="549" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rooms + allowance</text>
 <rect x="1125" y="380" width="189" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1219.5" y="404" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 1</text>
-<text x="1219.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary</text>
-<text x="1219.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 hotels:</text>
+<text x="1219.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary (load</text>
+<text x="1219.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">test: 25 hotels)</text>
 <text x="1219.5" y="477" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">room_inventory,</text>
 <text x="1219.5" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reservations;</text>
 <text x="1219.5" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CHECK reserved &lt;=</text>
 <text x="1219.5" y="549" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rooms + allowance</text>
 <rect x="1326" y="380" width="189" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1420.5" y="404" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 2</text>
-<text x="1420.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary</text>
-<text x="1420.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 hotels:</text>
+<text x="1420.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary (load</text>
+<text x="1420.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">test: 25 hotels)</text>
 <text x="1420.5" y="477" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">room_inventory,</text>
 <text x="1420.5" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reservations;</text>
 <text x="1420.5" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CHECK reserved &lt;=</text>
 <text x="1420.5" y="549" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">rooms + allowance</text>
 <rect x="1527" y="380" width="189" height="180" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1621.5" y="404" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard 3</text>
-<text x="1621.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary</text>
-<text x="1621.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">25 hotels:</text>
+<text x="1621.5" y="429" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one primary (load</text>
+<text x="1621.5" y="453" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">test: 25 hotels)</text>
 <text x="1621.5" y="477" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">room_inventory,</text>
 <text x="1621.5" y="501" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">reservations;</text>
 <text x="1621.5" y="525" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CHECK reserved &lt;=</text>
@@ -113,13 +113,13 @@
 <text x="1340" y="976" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">status query after a timeout</text>
 <polyline points="256,265 305,265 305,134 1680,134 1680,200" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1680,210 1673.5,195.4 1686.5,195.4" fill="#646e7d"/>
-<rect x="800.3" y="121.5" width="379.5" height="25" rx="6" fill="#ffffff"/>
-<text x="990" y="139.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">room counts, rates, overbooking allowance</text>
+<rect x="698.6" y="121.5" width="582.8" height="25" rx="6" fill="#ffffff"/>
+<text x="990" y="139.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">when a hotel is loaded: room counts, rates, overbooking allowance</text>
 <polyline points="256,425 344,425" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="354,425 339.4,431.5 339.4,418.5" fill="#646e7d"/>
-<polyline points="145,690 145,750" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,690 145,750" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="145,760 138.5,745.4 151.5,745.4" fill="#646e7d"/>
-<polyline points="256,850 305,850 305,465 344,465" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="256,850 305,850 305,465 344,465" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="354,465 339.4,471.5 339.4,458.5" fill="#646e7d"/>
 <rect x="277.6" y="628.5" width="54.9" height="23" rx="6" fill="#ffffff"/>
 <text x="305" y="645.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">holds</text>
@@ -214,7 +214,7 @@
 <text x="1318.7" y="1464" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
 <polyline points="1379.6,1458 1415.6,1458" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1425.6,1458 1411,1464.5 1411,1451.5" fill="#646e7d"/>
-<text x="1437.6" y="1464" font-size="18" fill="#4b5563" xml:space="preserve">event or replication</text>
+<text x="1437.6" y="1464" font-size="18" fill="#4b5563" xml:space="preserve">event, replication or model only</text>
 <polyline points="140.5,1492 176.5,1492" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="186.5,1492 171.9,1498.5 171.9,1485.5" fill="#059669"/>
 <text x="198.5" y="1498" font-size="18" fill="#4b5563" xml:space="preserve">detail of</text>

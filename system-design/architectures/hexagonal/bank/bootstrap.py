@@ -18,6 +18,9 @@ memory or from sqlite without touching a line of the core:
 
     BANK_STORE=sqlite BANK_SHARDS=4 BANK_SQLITE_DIR=/tmp/bank make run
 
+``BANK_SHARDS`` is the number of shards a **new** folder gets. A folder with
+data knows its own shard count and slot table, also after a shard was added.
+
 Author: Animesh Kumar Dubey
 """
 
@@ -25,6 +28,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields
 from typing import Any
@@ -35,8 +39,8 @@ from bank.adapters.memory import MemoryBackend
 from bank.adapters.notifiers import JsonlNotifier, RecordingNotifier
 from bank.adapters.payments import CircuitBreaker, FakePaymentGateway, LegacyPaymentGateway
 from bank.adapters.sqlite_store import SqliteBackend
-from bank.adapters.store import Store
-from bank.clock import SequentialIds, SystemClock
+from bank.adapters.store import Store, open_backends
+from bank.clock import SystemClock, run_ids
 from bank.domain.model import Outcome
 from bank.domain.service import BankService
 from bank.metrics import Registry
@@ -67,10 +71,14 @@ class Config:
     seed: int = 7
 
     @classmethod
-    def from_env(cls, env: Mapping[str, str] | None = None, **overrides: Any) -> Config:
-        """Read ``BANK_STORE``, ``BANK_SHARDS``, ... (unknown values raise ValueError)."""
+    def from_env(cls, env: Mapping[str, str] | None = None, defaults: Mapping[str, Any] | None = None,
+                 **overrides: Any) -> Config:
+        """Read ``BANK_STORE``, ``BANK_SHARDS``, ... (unknown values raise ValueError).
+
+        ``defaults`` replace the class defaults and lose against a variable; ``overrides`` win against it.
+        """
         env = os.environ if env is None else env
-        values: dict[str, Any] = {}
+        values: dict[str, Any] = dict(defaults or {})
         for f in fields(cls):
             raw = env.get(f"BANK_{f.name.upper()}")
             if raw is None:
@@ -122,21 +130,33 @@ class App:
     observer: PortObserver
     clock: Any
     adapters: dict[str, str] = field(default_factory=dict)
-    new_backend: Callable[[], Any] | None = None
+    new_backend: Callable[[int], Any] | None = None
+    _adding: Any = field(default_factory=threading.Lock)
 
-    def record(self, command: str, outcome: Outcome | None, error: str | None = None) -> None:
-        """Count a command's result (used by every driving adapter)."""
+    def record(self, command: str, outcome: Outcome | None, error: str | None = None, lost: int = 0) -> None:
+        """Count a command's result (used by every driving adapter).
+
+        ``lost``: attempts thrown away by a command that gave up (``TooMuchContention.attempts``).
+        """
         result = error or ("replayed" if outcome.replayed else outcome.kind)
         self.registry.get("bank_commands_total").inc(command=command, result=result)
         if outcome is not None:
+            lost = outcome.attempts - 1
             if outcome.replayed:
                 self.registry.get("bank_idempotent_replays_total").inc()
-            if outcome.attempts > 1:
-                self.registry.get("bank_optimistic_retries_total").inc(outcome.attempts - 1)
+        if lost > 0:
+            self.registry.get("bank_optimistic_retries_total").inc(lost)
 
     def add_shard(self):
         """Rebalance: add one empty shard of the same kind and move it its share of slots."""
-        return self.store.add_shard(self.new_backend())
+        with self._adding:
+            backend = self.new_backend(len(self.store.backends))
+            try:
+                return self.store.add_shard(backend)
+            except BaseException:
+                if backend not in self.store.backends:
+                    backend.close()
+                raise
 
     def close(self) -> None:
         """Close databases and files."""
@@ -151,25 +171,23 @@ def build(config: Config, clock: Any = None, ids: Any = None, registry: Registry
           store_factory: Callable[..., Store] = Store) -> App:
     """Wire a :class:`BankService` to the adapters ``config`` names.
 
-    ``clock`` defaults to the system clock; ``now`` (seconds) is the time
+    ``clock`` defaults to the system clock and ``ids`` to ids with a per-run
+    prefix, so a restart on the same files never reuses one; ``now`` (seconds) is the time
     source for port latencies; ``sleep_ms`` is how the fake legacy switch
     spends time; ``wrap_backend`` lets the simulation put a latency model
     around each storage shard and ``store_factory`` a queueing model around commits.
     """
     config.check()
     clock = clock or SystemClock()
-    ids = ids or SequentialIds()
+    ids = ids or run_ids()
     registry = registry or Registry()
     sleep_ms = sleep_ms or getattr(clock, "sleep_ms")
     wrap = wrap_backend or (lambda b: b)
     observer = PortObserver(registry, now=now, window=window) if now else PortObserver(registry, window=window)
 
     sqlite_dir = config.sqlite_dir
-    counter = {"n": 0}
 
-    def new_backend():
-        i = counter["n"]
-        counter["n"] += 1
+    def new_backend(i: int):
         if config.store == "memory":
             return wrap(MemoryBackend(f"memory-{i}"))
         path = ":memory:" if sqlite_dir is None else os.path.join(sqlite_dir, f"shard-{i}.db")
@@ -177,7 +195,7 @@ def build(config: Config, clock: Any = None, ids: Any = None, registry: Registry
 
     if sqlite_dir is not None:
         os.makedirs(sqlite_dir, exist_ok=True)
-    store = store_factory([new_backend() for _ in range(config.shards)], slots=config.slots,
+    store = store_factory(open_backends(new_backend, config.shards), slots=config.slots,
                           atomic=config.atomic_cross_shard)
 
     switch = breaker = None
@@ -185,7 +203,7 @@ def build(config: Config, clock: Any = None, ids: Any = None, registry: Registry
         switch = LegacySwitch(sleep_ms, config.legacy_base_ms, config.legacy_tail_ms, config.legacy_slow_prob,
                               config.legacy_slow_ms, seed=config.seed)
         breaker = CircuitBreaker(clock, open_ms=config.breaker_open_ms) if config.breaker else None
-        payments = LegacyPaymentGateway(switch, config.payment_timeout_ms, breaker, config.query_before_retry)
+        payments = LegacyPaymentGateway(switch, config.payment_timeout_ms, breaker, config.query_before_retry, clock)
     else:
         payments = FakePaymentGateway()
 
@@ -199,11 +217,17 @@ def build(config: Config, clock: Any = None, ids: Any = None, registry: Registry
         timed_uow_factory(store, adapters["repository"], observer),
         timed_port(payments, "payments", adapters["payments"], observer, {"pay_out"}),
         timed_port(notifier, "notifier", adapters["notifier"], observer, {"send"}),
-        clock, ids, retry_pending_after_ms=max(2_000.0, 2 * config.payment_timeout_ms))
+        # A resumed payout makes two calls (STAT, PAY), each up to the timeout; the third timeout is the margin.
+        clock, ids, retry_pending_after_ms=max(2_000.0, 3 * config.payment_timeout_ms))
     app = App(config, service, store, notifier, payments, switch, breaker, registry, observer, clock, adapters,
               new_backend)
     _register_metrics(app)
     return app
+
+
+def _oldest_event_age_s(app: App) -> float:
+    oldest = app.store.read_all(lambda b: b.pending_events(1))
+    return max(0.0, (app.clock.now_ms() - min(e.created_ms for e in oldest)) / 1000) if oldest else 0.0
 
 
 def _register_metrics(app: App) -> None:
@@ -214,6 +238,8 @@ def _register_metrics(app: App) -> None:
     r.counter("bank_optimistic_retries_total", "command attempts thrown away after a version conflict")
     r.gauge("bank_outbox_pending", "committed events not yet notified",
             fn=lambda: len(store.read_all(lambda b: b.pending_events(1_000_000))))
+    r.gauge("bank_outbox_oldest_age_seconds", "age of the oldest event not yet notified (0 when there is none)",
+            fn=lambda: _oldest_event_age_s(app))
     r.gauge("bank_payouts_pending", "payouts debited but without a definitive answer from the payment port",
             fn=lambda: len(store.read_all(lambda b: b.pending_payouts(1_000_000))))
     r.gauge("bank_shard_accounts", "accounts held by each shard", ("shard",),

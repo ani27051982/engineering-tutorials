@@ -19,7 +19,7 @@ START = DAY0_MS + 7 * DAY_MS - 3_600_000
 
 @pytest.fixture
 def svc():
-    s = ScaledAutocomplete(FakeClock(START), shards=4, replicas_per_shard=2,
+    s = ScaledAutocomplete(FakeClock(START), shards=4, replicas_per_shard=2,  # low thresholds: short tests
                            trending_kwargs={"bucket_ms": 10_000, "window_buckets": 6, "min_users": 3})
     s.ingest(query_log())
     s.rebuild()
@@ -105,3 +105,69 @@ def test_rebuild_rollback_and_gauges(svc):
     assert m["index_version"] == 1 and m["index_rollbacks_total"] == 1
     assert m['index_deploys_total{result="serving"}'] == 2 and m["index_queries"] == 72
     assert svc.stats()["published"] == [1, 2]
+
+
+def test_an_empty_edge_cache_is_still_an_edge_cache(svc):
+    """An empty EdgeCache is falsy (it has a length), so "is there one?" must not be asked with `if`."""
+    assert len(svc.edge) == 0
+    assert svc.stats()["edge"] == {"hits": 0, "misses": 0, "purged": 0, "bypassed": 0}
+    svc.edge.put("x", {"rows": []}, 0)
+    assert svc.suggest("w")["cache_control"] == "public, max-age=300"
+    svc.edge.clear()
+    assert svc.stats()["edge"]["misses"] == 1
+
+
+def test_an_answer_for_a_user_is_private_even_without_a_history_row(svc):
+    """Otherwise the browser reuses it for up to five minutes and hides the search the user makes next."""
+    assert svc.suggest("we", user="ana")["cache_control"] == "private, max-age=0"
+    svc.record("weather in paris", user="ana")
+    assert svc.suggest("we", user="ana")["suggestions"][0]["query"] == "weather in paris"
+
+
+def test_blocked_history_rows_leave_their_slots_to_others_and_count_apart(svc):
+    for q in ("new balance shoes", "netflix login", "netflix"):
+        svc.record(q, user="bo")
+    svc.block("netflix")
+    svc.rebuild()  # the index is clean: only bo's own searches still hold the term
+    rows = svc.suggest("ne", user="bo")["suggestions"]
+    assert (rows[0]["query"], rows[0]["source"]) == ("new balance shoes", "history")
+    m = metrics(svc)
+    assert m['blocked_suggestions_total{stage="history"}'] == 2
+    assert 'blocked_suggestions_total{stage="query"}' not in m
+
+
+def test_shard_requests_total_counts_both_phases_of_a_correction(svc):
+    svc.suggest("amzon")  # exact on one shard, nothing found, then every shard
+    m = metrics(svc)
+    assert sum(v for k, v in m.items() if k.startswith("shard_requests_total")) == 5
+    assert svc.stats()["router"]["shard_requests"] == 5
+
+
+def test_the_deploy_history_keeps_the_last_twenty(svc):
+    for _ in range(25):
+        svc.rebuild()
+    deploys = svc.describe()["deploys"]
+    assert len(deploys) == 20 and deploys[-1]["version"] == 26
+
+
+def test_a_search_can_be_logged_while_the_index_is_built(svc, monkeypatch):
+    held = []
+    build = svc.builder.build
+    monkeypatch.setattr(svc.builder, "build", lambda *a, **k: (held.append(svc._log_lock.locked()), build(*a, **k))[1])
+    svc.rebuild()
+    assert held == [False]
+
+
+def test_the_trending_baseline_is_the_serving_index_even_if_a_rollback_lands_during_a_deploy(svc, monkeypatch):
+    first = dict(svc.cluster.serving.scores)
+    deploy = svc.cluster.deploy
+
+    def deploy_then_rollback(*args, **kwargs):
+        deploy(*args, **kwargs)
+        svc.rollback()  # another operator, between the flip and the end of rebuild()
+
+    monkeypatch.setattr(svc.cluster, "deploy", deploy_then_rollback)
+    for _ in range(9):
+        svc.record("brand new query")
+    svc.rebuild()
+    assert svc.cluster.serving.version == 1 and svc.trending._baseline == first

@@ -17,7 +17,7 @@
       "name": "closed loop, waits (coordinated omission)",
       "requests_sent": 28009,
       "samples_recorded": 28009,
-      "throughput_per_s": 933.6333,
+      "throughput_per_s": 933.3,
       "windows_p99_ms": {
         "calm window 20-30 s": 5.7915,
         "stall window 10-20 s": 6.1755
@@ -40,7 +40,7 @@
       "name": "closed loop + expected-interval correction",
       "requests_sent": 28009,
       "samples_recorded": 29992,
-      "throughput_per_s": 933.6333,
+      "throughput_per_s": 933.3,
       "windows_p99_ms": {
         "calm window 20-30 s": 5.7915,
         "stall window 10-20 s": 1908.7355
@@ -63,7 +63,7 @@
       "name": "closed loop, from intended start",
       "requests_sent": 30000,
       "samples_recorded": 30000,
-      "throughput_per_s": 1000.0,
+      "throughput_per_s": 934.1667,
       "windows_p99_ms": {
         "calm window 20-30 s": 5.5995,
         "stall window 10-20 s": 1957.8875
@@ -86,7 +86,7 @@
       "name": "open loop, Poisson arrivals",
       "requests_sent": 30067,
       "samples_recorded": 30067,
-      "throughput_per_s": 1002.2333,
+      "throughput_per_s": 934.3667,
       "windows_p99_ms": {
         "calm window 20-30 s": 5.9835,
         "stall window 10-20 s": 1925.1195

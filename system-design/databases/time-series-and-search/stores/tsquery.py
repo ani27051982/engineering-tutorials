@@ -33,9 +33,15 @@ import math
 import re
 from dataclasses import dataclass
 
+from stores.linregex import PatternError
 from stores.tsdb import Labels, Matcher, QueryCost
 
 LOOKBACK_MS = 5 * 60_000
+#: Aggregations may be nested this deep (the parser and the evaluator are recursive).
+MAX_NESTING = 20
+#: Matchers in one selector: each may have to read every value of its label.
+MAX_MATCHERS = 30
+_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
 
 _TOKEN = re.compile(r"\s*(?:(?P<num>\d+(?:\.\d+)?)(?P<unit>ms|s|m|h|d)?|(?P<name>[a-zA-Z_:][a-zA-Z0-9_:]*)|"
                     r"(?P<str>\"(?:[^\"\\]|\\.)*\")|(?P<op>=~|!~|!=|=|[{}()\[\],]))")
@@ -83,7 +89,9 @@ def _tokens(q: str) -> list[tuple[str, str]]:
         elif m.group("name"):
             out.append(("name", m.group("name")))
         elif m.group("str"):
-            out.append(("str", bytes(m.group("str")[1:-1], "utf-8").decode("unicode_escape")))
+            # Only the usual escapes; anything else, such as \. in a regex, stays as written.
+            out.append(("str", re.sub(r"\\(.)", lambda e: _ESCAPES.get(e.group(1), e.group(0)), m.group("str")[1:-1],
+                                      flags=re.S)))
         else:
             out.append(("op", m.group("op")))
     return out
@@ -93,6 +101,7 @@ class _Parser:
     def __init__(self, q: str) -> None:
         self.toks = _tokens(q)
         self.i = 0
+        self.depth = 0
 
     def peek(self, k: int = 0):
         j = self.i + k
@@ -112,6 +121,9 @@ class _Parser:
         return e
 
     def expr(self):
+        self.depth += 1
+        if self.depth > MAX_NESTING:
+            raise QueryError(f"more than {MAX_NESTING} nested expressions")
         kind, value = self.peek()
         if kind == "name" and value in AGGREGATIONS and (self.peek(1)[1] in ("(", "by")):
             self.take()
@@ -129,8 +141,7 @@ class _Parser:
             self.take("op", "(")
             param = None
             if value == "quantile":
-                param = float(self.take("num")[1])
-                self.take("op", ",")
+                param = self._quantile()
             inner = self.expr()
             self.take("op", ")")
             return Agg(value, by, inner, param)
@@ -139,10 +150,7 @@ class _Parser:
             self.take("op", "(")
             param = None
             if value == "quantile_over_time":
-                param = float(self.take("num")[1])
-                if not 0 <= param <= 1:
-                    raise QueryError("quantile must be between 0 and 1")
-                self.take("op", ",")
+                param = self._quantile()
             sel = self.selector()
             if not sel.range_ms:
                 raise QueryError(f"{value} needs a range selector such as m[5m]")
@@ -153,6 +161,13 @@ class _Parser:
             raise QueryError("a range selector must be inside a function such as rate()")
         return sel
 
+    def _quantile(self) -> float:
+        param = float(self.take("num")[1])
+        if not 0 <= param <= 1:
+            raise QueryError("quantile must be between 0 and 1")
+        self.take("op", ",")
+        return param
+
     def selector(self) -> Selector:
         matchers = []
         if self.peek()[0] == "name":
@@ -160,13 +175,15 @@ class _Parser:
         if self.peek()[1] == "{":
             self.take()
             while self.peek()[1] != "}":
+                if len(matchers) >= MAX_MATCHERS:
+                    raise QueryError(f"more than {MAX_MATCHERS} label matchers")
                 name = self.take("name")[1]
                 op = self.take("op")[1]
                 if op not in ("=", "!=", "=~", "!~"):
                     raise QueryError(f"bad matcher operator {op!r}")
                 try:
                     matchers.append(Matcher(name, op, self.take("str")[1]))
-                except re.error as e:
+                except PatternError as e:
                     raise QueryError(f"bad regex: {e}") from None
                 if self.peek()[1] == ",":
                     self.take()
@@ -196,6 +213,24 @@ def _selectors(e) -> list[Selector]:
     if isinstance(e, Call):
         return [e.arg]
     return _selectors(e.expr)
+
+
+def max_resolution(q: str) -> int:
+    """The coarsest rollup (ms per row) that still puts enough rows into every window of the query.
+
+    ``rate`` and ``increase`` need two points in their range, the other functions one, and a plain
+    selector one inside the 5 minute lookback. A percentile needs the samples themselves (0).
+    """
+    def of(e) -> int:
+        if isinstance(e, Selector):
+            return LOOKBACK_MS
+        if isinstance(e, Call):
+            if e.func == "quantile_over_time":
+                return 0
+            return e.arg.range_ms // 2 if e.func in ("rate", "increase") else e.arg.range_ms
+        return of(e.expr)
+
+    return of(parse(q))
 
 
 def quantile(q: float, values: list[float]) -> float:
@@ -289,11 +324,16 @@ class Engine:
                     out.append((labels, last[4] if self.tier else last))
             return out
         if isinstance(e, Call):
-            out = []
+            out, seen = [], set()
             for labels, pts, ts in data[e.arg]:
                 v = self._call(e, pts, ts, at)
                 if v is not None:
-                    out.append((tuple(p for p in labels if p[0] != "__name__"), v))
+                    rest = tuple(p for p in labels if p[0] != "__name__")
+                    if rest in seen:  # two metrics with the same other labels: refuse, as Prometheus does
+                        raise QueryError(f"{e.func} drops the metric name, and then two series have the same labels "
+                                         f"{dict(rest)}: select one metric")
+                    seen.add(rest)
+                    out.append((rest, v))
             return out
         inner = self._eval(e.expr, data, at)
         groups: dict[Labels, list[float]] = {}

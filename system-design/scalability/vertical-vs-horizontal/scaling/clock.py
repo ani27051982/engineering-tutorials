@@ -25,11 +25,16 @@ class Clock(Protocol):
 
 
 class SystemClock:
-    """The real wall clock, used by the HTTP server of ``make run``."""
+    """The machine's monotonic clock, used by the HTTP server of ``make run``.
+
+    Not the wall clock: that one can be set back (an NTP step), and then the
+    log times of the store would be out of order and cache entries would
+    outlive their TTL. Nothing here needs a calendar date.
+    """
 
     def now_ms(self) -> float:
-        """Return the current wall-clock time in whole milliseconds."""
-        return time.time_ns() // 1_000_000
+        """Return the milliseconds since some fixed point in the past; never goes back."""
+        return time.monotonic_ns() / 1_000_000
 
 
 class FakeClock:

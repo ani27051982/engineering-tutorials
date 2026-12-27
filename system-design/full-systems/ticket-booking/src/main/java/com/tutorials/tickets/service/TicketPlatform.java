@@ -39,8 +39,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * a change feed, a per-user rate limiter and a priority load shedder.
  *
  * <p>Time is the wall clock in microseconds since the platform started. One background
- * thread runs two jobs: every second it frees expired holds, finishes bookings that stopped
- * halfway and forgets idle rate-limit buckets; every 200 ms it ticks the waiting rooms.
+ * thread runs two jobs: every second it frees expired holds, finishes bookings and cancels that
+ * stopped halfway and forgets idle rate-limit buckets; every 200 ms it ticks the waiting rooms.
  *
  * @author Animesh Kumar Dubey
  */
@@ -291,20 +291,33 @@ public final class TicketPlatform {
     }
 
     /**
-     * Syncs every gate of a show: each learns the revoked tickets and the other gates'
-     * scans, and reports tickets that were scanned at two gates while offline.
+     * What a sync of the gates found, by gate id.
+     *
+     * @param duplicates    tickets that were scanned at two gates while offline
+     * @param revokedInside tickets that were admitted although they were cancelled
+     */
+    public record GateReport(Map<String, List<String>> duplicates, Map<String, List<String>> revokedInside) {
+    }
+
+    /**
+     * Syncs every gate of a show: the bookings learn which tickets have been used (those can
+     * no longer be cancelled), then each gate learns the revoked tickets and the other gates'
+     * scans.
      *
      * @param showId show
-     * @return gate id to duplicates found
+     * @return what was found
      */
-    public Map<String, List<String>> syncGates(String showId) {
+    public GateReport syncGates(String showId) {
         List<GateVerifier> mine = new ArrayList<>();
         for (Map.Entry<String, GateVerifier> e : new TreeMap<>(gates).entrySet()) {
             if (e.getKey().startsWith(showId + "/")) {
                 mine.add(e.getValue());
             }
         }
-        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (GateVerifier g : mine) {
+            bookings.recordAdmissions(g.scanLog());
+        }
+        GateReport out = new GateReport(new LinkedHashMap<>(), new LinkedHashMap<>());
         for (GateVerifier g : mine) {
             List<String> others = new ArrayList<>();
             for (GateVerifier o : mine) {
@@ -312,7 +325,8 @@ public final class TicketPlatform {
                     others.addAll(o.scanLog());
                 }
             }
-            out.put(g.gateId(), g.sync(bookings.revokedTickets(), others));
+            out.duplicates().put(g.gateId(), g.sync(bookings.revokedTickets(), others));
+            out.revokedInside().put(g.gateId(), g.admittedThenRevoked());
         }
         return out;
     }
@@ -345,8 +359,8 @@ public final class TicketPlatform {
             gateway.counters().forEach((k, v) -> out.add(sample(v, "result", k)));
             return out;
         });
-        m.gauge("tickets_seats_sold", "Seats sold in the inventory database", () -> db.ticketCount());
-        m.gauge("tickets_seats_sold_twice", "Seats with two tickets (must be 0)",
+        m.gauge("tickets_seats_sold", "Seats sold in the inventory database", () -> db.soldTotal());
+        m.gauge("tickets_seats_sold_twice", "Seats with two valid tickets (must be 0)",
                 () -> bookings.audit().seatsSoldTwice());
         m.gauge("tickets_paid_without_tickets", "Bookings charged but without tickets (must be 0)", () -> {
             BookingService.Audit a = bookings.audit();
@@ -354,6 +368,8 @@ public final class TicketPlatform {
         });
         m.gauge("tickets_charged_twice", "Payments charged twice for one key (must be 0)",
                 () -> bookings.audit().chargedTwice());
+        m.gauge("tickets_seats_stuck", "Seats still sold to a refunded booking (must be 0)",
+                () -> bookings.audit().seatsStuck());
         m.gauge("tickets_waiting_room", "Waiting room state per hot show", () -> {
             List<Sample> out = new ArrayList<>();
             rooms.forEach((show, room) -> room.counters().forEach((k, v) -> out.add(sample(v, "show", show,

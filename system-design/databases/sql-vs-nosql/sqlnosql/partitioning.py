@@ -12,6 +12,10 @@ process agrees), and :class:`Router` splits one operation's
 * ``scatter=True`` (the query had no partition key): every node gets a
   request, even the ones that hold nothing (**scatter-gather**).
 
+A product's reviews are kept on their product's node (``CO_LOCATED``), as
+:class:`~sqlnosql.sharded_sql.ShardedSql` stores them: a page that shows both
+asks one node.
+
 ``replicated`` prefixes model reference tables copied to every shard (the
 product catalogue in sharded SQL): reads are served by the operation's home
 node, writes go to every node.
@@ -71,6 +75,42 @@ def node_names(n: int) -> list[str]:
     return [f"node-{i:02d}" for i in range(n)]
 
 
+#: Key prefixes placed like another prefix: the reviews of a product live beside the product.
+CO_LOCATED = {"rv:": "pr:"}
+
+
+def placement_key(key: str) -> str:
+    """The key that is hashed onto the ring for routing key ``key``."""
+    head = key[:3]
+    return CO_LOCATED[head] + key[3:] if head in CO_LOCATED else key
+
+
+class WriteLimiter:
+    """The throughput limit of a partition key: at most ``limit`` write units in each second.
+
+    An operation that would push any of its keys over the limit is refused as a
+    whole and uses up nothing, because all its writes are one transaction.
+    """
+
+    def __init__(self, limit: int) -> None:
+        """No writes yet."""
+        self.limit = limit
+        self._second: int | None = None
+        self._used: dict[str, float] = {}
+
+    def admit(self, at_ms: float, cost: Cost) -> bool:
+        """Whether the writes of ``cost`` at time ``at_ms`` fit; count them if so. Times must not go back."""
+        second = int(at_ms // 1_000)
+        if second != self._second:
+            self._second, self._used = second, {}
+        units = cost.write_units()
+        if any(self._used.get(k, 0.0) + u > self.limit for k, u in units.items()):
+            return False
+        for k, u in units.items():
+            self._used[k] = self._used.get(k, 0.0) + u
+        return True
+
+
 @dataclass
 class Routed:
     """One operation's work per node."""
@@ -94,7 +134,7 @@ class Router:
         """Owner of ``key`` (memoised)."""
         n = self._cache.get(key)
         if n is None:
-            n = self._cache[key] = self.ring.owner(key)
+            n = self._cache[key] = self.ring.owner(placement_key(key))
         return n
 
     def route(self, cost: Cost) -> Routed:

@@ -137,6 +137,7 @@ def test_cursor_pages_are_stable_while_new_posts_arrive():
     svc.follow(me, a)
     first = [publish(svc, clock, a, f"x{i}") for i in range(7)]
     page, _ = svc.read_feed(me, 3)
+    watermark = int(page["watermark"])
     seen = [int(p["post_id"]) for p in page["posts"]]
     for i in range(4):
         publish(svc, clock, a, f"new{i}")
@@ -144,7 +145,8 @@ def test_cursor_pages_are_stable_while_new_posts_arrive():
         page, _ = svc.read_feed(me, 3, page["next_cursor"])
         seen += [int(p["post_id"]) for p in page["posts"]]
     assert sorted(seen) == first and len(seen) == len(set(seen))
-    assert svc.new_posts(me, int(svc.read_feed(me, 1)[0]["watermark"]) - 1)["new_posts"] >= 1
+    assert svc.new_posts(me, watermark) == {"new_posts": 4}
+    assert svc.new_posts(me, int(svc.read_feed(me, 1)[0]["watermark"])) == {"new_posts": 0}  # a fresh page has them
 
 
 def test_expired_session_answers_410_and_bad_cursor_400():
@@ -173,6 +175,58 @@ def test_a_cursor_belongs_to_its_viewer():
     with pytest.raises(ApiError) as e:
         svc.read_feed(you, 1, page["next_cursor"])
     assert e.value.status == 410
+
+
+def test_sessions_are_capped_and_expired_ones_are_removed():
+    svc, clock = make_service(feed=FeedConfig(sessions_max=3))
+    me, a = users(svc, "me", "a")
+    svc.follow(me, a)
+    publish(svc, clock, a, "x0")
+    svc.read_feed(me, 1)
+    assert len(svc.feed.sessions) == 0  # everything fits on one page: nothing to come back to
+    publish(svc, clock, a, "x1")
+    first = svc.read_feed(me, 1)[0]["next_cursor"]
+    for _ in range(3):
+        svc.read_feed(me, 1)
+    assert len(svc.feed.sessions) == 3
+    with pytest.raises(ApiError) as e:
+        svc.read_feed(me, 1, first)  # pushed out by newer sessions long before its 15 minutes
+    assert e.value.status == 410
+    clock.advance(svc.cfg.feed.session_ttl_ms + 1)
+    svc.tick()
+    assert len(svc.feed.sessions) == 0
+
+
+def test_a_cold_rebuild_takes_only_the_newest_posts_of_each_author():
+    svc, clock = make_service(feed=FeedConfig(pull_per_author=3))
+    ann, ben = users(svc, "ann", "ben")
+    svc.follow(ben, ann)
+    pids = [publish(svc, clock, ann, f"p{i}") for i in range(5)]
+    assert sorted(feed_ids(svc, ben)) == pids
+    svc.cache.drop(ben)
+    assert sorted(feed_ids(svc, ben)) == pids[-3:]
+
+
+def test_cold_feeds_are_not_counted_as_fanout_writes():
+    svc, clock = make_service()
+    ann, ben, cat = users(svc, "ann", "ben", "cat")
+    svc.follow(ben, ann)
+    svc.follow(cat, ann)
+    svc.cache.drop(ben)
+    publish(svc, clock, ann, "p")
+    assert svc.m_fanout_writes.value() == 1 and svc.feed.stats["fanout_skipped_cold"] == 1
+
+
+def test_a_like_taken_back_gives_no_affinity():
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    pid = publish(svc, clock, ann, "p")
+    before = svc.feed.score(ben, svc.posts.get(pid), clock.now_ms())
+    for _ in range(10):
+        svc.like(ben, pid)
+        svc.like(ben, pid, liked=False)
+    svc.aggregate_counters()
+    assert svc.feed.score(ben, svc.posts.get(pid), clock.now_ms()) == before
 
 
 # -- privacy -------------------------------------------------------------------------------------

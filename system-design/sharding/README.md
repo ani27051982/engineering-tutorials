@@ -47,7 +47,8 @@ Every sharding design has to answer:
 - Versioned shard map: a router with a stale map is told `WrongShard`, refreshes and retries.
 - Online resharding of a slot range: dual writes, resumable backfill, checksum
   verification, cutover, rollback (also after cutover), cleanup; hot-shard split planning.
-- Cross-shard reads: scatter-gather with per-shard timeouts and partial results;
+  The steps are methods of `ReshardJob`; the HTTP server offers only the whole split in one request.
+- Cross-shard reads: scatter-gather with per-shard timeouts (modelled) and partial results;
   local and global secondary indexes. Cross-shard writes: a saga with compensation.
 - HTTP router service with `GET /metrics` (Prometheus text) and request ids.
 
@@ -60,11 +61,15 @@ Every sharding design has to answer:
 - Routing is O(1) or O(log n), never a scan of all keys.
 - Single-key reads and writes at p99 under 20 ms at 10,000 requests/s on 8
   shards in the load-test model (measured: 3.9 ms), with 0 errors outside a cutover.
-- A cutover freezes writes to the moving range for at most 50 ms; with client
-  retries fewer than 1 in 10,000 requests fail (measured: 1 in 19,939).
-- A crashed resharding job resumes from its last copy cursor and copies no row twice.
-- Global secondary index lag under 5 s; scatter-gather answers within its
-  timeout (50 ms default) even when a shard hangs.
+- A cutover freezes writes to the moving range for 50 ms in the load-test model;
+  with client retries fewer than 1 in 10,000 requests fail (measured: 1 in 19,939).
+  In the real code the freeze lasts as long as the final checksum, so it grows
+  with the rows of the range (see [Online resharding](#1-scaling-and-partitioning)).
+- A crashed resharding job resumes from its last copy cursor. It repeats at most
+  the batch it died in, and a repeated copy changes nothing.
+- Global secondary index lag under 5 s; scatter-gather returns within its
+  timeout (50 ms default) when a shard is slow. The shard's answer time is a
+  number in this model, not a real timer.
 
 ## Architecture
 
@@ -94,7 +99,7 @@ sequenceDiagram
     participant New as New shard
     participant C as Client
     Op->>RB: Rebalancer(store, new_router)
-    RB->>St: plan moves (snapshot), begin_migration(new_router)
+    RB->>St: begin_migration(new_router), then plan moves (snapshot)
     loop batch of moves
         RB->>St: move_key(k, old, new)
         St->>Old: pop k
@@ -150,8 +155,9 @@ Supporting code: [`sharding/hashing.py`](sharding/hashing.py) (stable 64-bit has
 [`sharding/demo.py`](sharding/demo.py) (the advanced worked examples below),
 [`sharding/router.py`](sharding/router.py) (the router protocol),
 [`sharding/store.py`](sharding/store.py) (`ShardedKeyValueStore`),
-[`sharding/report.py`](sharding/report.py) (key-movement report) and
-[`sharding/http_api.py`](sharding/http_api.py) (HTTP query router).
+[`sharding/report.py`](sharding/report.py) (key-movement report),
+[`sharding/http_api.py`](sharding/http_api.py) (HTTP query router) and
+[`sharding/http_base.py`](sharding/http_base.py) (safe request reading for both HTTP servers).
 
 ### Usage
 
@@ -234,7 +240,7 @@ shards, 40,000 requests, one tenant sends 25%; golden
 |---|---|---|---|---|
 | tenant_id | 2.53 | 31.6% | 1 | no |
 | tenant_id+user_id | 1.02 | 12.7% | 8 | yes |
-| tenant_id, celebrity salted | 1.45 | 18.1% | 1 | yes |
+| tenant_id, celebrity salted | 1.45 | 18.1% | 1 (celebrity: 7) | yes |
 | created_at (range) | 8.00 | 100.0% | 8 | no |
 
 `tenant_id` gives one-shard tenant queries and local transactions, but the
@@ -243,7 +249,14 @@ mean) and `plan_hot_split` refuses, because no slot boundary divides one
 slot. `tenant_id+user_id` is perfectly even but every "list this tenant" query
 asks all 8 shards. Salting only the celebrity (`{t0#0}` to `{t0#15}`) keeps
 one-shard queries for every other tenant and cuts the skew to 1.45 (what is
-left is the ordinary Zipf head of the other tenants).
+left is the ordinary Zipf head of the other tenants). The price is paid by the
+celebrity: its 16 salted keys lie on 7 of the 8 shards, so "list this tenant"
+asks 7 shards for the tenant with a quarter of the traffic.
+
+The `created_at` row replays 40,000 growing timestamps through a `RangeRouter`
+whose split points were cut when the replay began: all of them are newer than
+the last split point. Splitting that last shard does not help either, because
+the next rows are newer than the new split point, too.
 
 ## Key movement report
 
@@ -276,7 +289,7 @@ both the movement and the balance are close to ideal.
 |---|---|---|
 | **Amazon Dynamo** (2007 paper) and **DynamoDB** | Dynamo places nodes on a consistent-hash ring with virtual nodes and stores each key on a *preference list* of the next nodes clockwise. DynamoDB partitions every table by a hash of the partition key. | [`sharding/consistent_hash.py`](sharding/consistent_hash.py): virtual nodes, `shard_for` and `preference_list`. |
 | **Apache Cassandra** | Each node owns tokens on a ring; the default partitioner hashes keys with Murmur3, and the `num_tokens` setting gives each node several virtual nodes so data and load spread evenly. Adding a node streams it only the token ranges it takes over. | The same ring in [`sharding/consistent_hash.py`](sharding/consistent_hash.py); the key-movement table above shows why vnodes matter. |
-| **Redis Cluster** | Keys map to one of 16,384 hash slots (CRC16 of the key, modulo 16384) and each node serves a set of slots. Resharding moves whole slots between nodes while the cluster keeps serving; `{hash tags}` keep related keys in one slot. | Pre-splitting into many logical shards is the advice in [`sharding/modulo.py`](sharding/modulo.py); the slot-to-node table is a directory ([`sharding/directory.py`](sharding/directory.py)); moving slots online is [`sharding/rebalancing.py`](sharding/rebalancing.py). |
+| **Redis Cluster** | Keys map to one of 16,384 hash slots (CRC16 of the key, modulo 16384) and each node serves a set of slots. Resharding moves whole slots between nodes while the cluster keeps serving; `{hash tags}` keep related keys in one slot. | Slots and hash tags are in [`sharding/shard_map.py`](sharding/shard_map.py), the ownership check (`MOVED`) in [`sharding/node.py`](sharding/node.py), and moving slots online in [`sharding/resharding.py`](sharding/resharding.py). |
 | **Vitess** (MySQL sharding, created at YouTube) | Rows map to a *keyspace ID* (often a hash of a column) and each shard owns a contiguous range of keyspace IDs, named like `-80` and `80-`. Resharding copies data to the new shards, then switches reads and writes over. | Ranges over keys in [`sharding/range_sharding.py`](sharding/range_sharding.py); copy-then-switch in [`sharding/rebalancing.py`](sharding/rebalancing.py). |
 | **Instagram** ("Sharding & IDs at Instagram", 2012) | Data is split into several thousand *logical* shards mapped onto far fewer PostgreSQL servers, and each generated ID embeds the logical shard it lives on next to a millisecond timestamp and a sequence. | Logical-to-physical mapping is a directory ([`sharding/directory.py`](sharding/directory.py)); the ID layout is a cousin of the Snowflake IDs in [`../url-shortener/src/snowflake.js`](../url-shortener/src/snowflake.js). |
 
@@ -307,7 +320,7 @@ both the movement and the balance are close to ideal.
 | Unstable hash (`hash()` salted per process) | data "disappears" after a restart | `stable_hash` (BLAKE2b); regression test runs with different `PYTHONHASHSEED` |
 | Hot key / celebrity | one shard saturated whatever the strategy | split the key (`key#0..9`), cache it, or give it a dedicated shard (directory) |
 | Hot tail with range sharding | all inserts go to the last shard | hash-prefix the key, or pre-split |
-| Write lost during migration | stale copy overwrites a fresh write | write to new owner + delete on old; `move_key` never overwrites (regression test) |
+| Write lost during migration | stale copy overwrites a fresh write, or a key written while the plan is made is in no plan | write to new owner + delete on old; `move_key` never overwrites; switch the store first, then plan (regression tests) |
 | Deleted key comes back | migration copies an old copy | delete on both owners during migration (regression test) |
 | Directory unavailable | every request fails | replicate and cache the directory; it changes rarely |
 | Cross-shard queries and transactions | slow scatter-gather, no atomicity | choose the shard key so a request touches one shard (tenant id, user id); sagas for the rest |
@@ -355,7 +368,10 @@ sequenceDiagram
 ranges to shards and carries a version. Routers cache the map; shards check
 ownership on every request ([`node.py`](sharding/node.py)) and answer
 `WrongShard` to a router whose map is stale. The router refreshes and retries,
-at most 3 times ([`query_router.py`](sharding/query_router.py)). Publishing a
+at most 3 times ([`query_router.py`](sharding/query_router.py)). If the fresh map
+names the same shard, that shard has not learned the map yet, and the router
+waits a short backoff first. If a shard is down, the router looks at the map
+once, because a dead shard cannot say that the range has left it. Publishing a
 map is a compare-and-set on the version, so two jobs cannot both install
 "version 8". Splitting into many more slots than shards means a move is "give
 these slots away", never "rehash everything" (Redis Cluster: 16,384 slots;
@@ -365,22 +381,52 @@ Vitess: a 64-bit keyspace id).
 
 | phase | what happens | why |
 |---|---|---|
-| copying | the source mirrors every write in the range to the target (dual writes), then a backfill copies existing rows in `(slot, key)` order, saving a copy cursor after each batch | dual writes are done at the source, like Vitess VReplication or a CDC stream, so a router with an old map cannot skip them; the cursor makes a crashed job resume instead of restart |
-| verified | per-slot checksums (live count + an order-independent sum of record hashes) are compared; mismatching slots are re-copied and checked again | catches a mirror write that failed while the target was down (`test_verify_detects_divergence_and_repairs_it`) |
-| frozen | writes to the range get the retryable `ShardFrozen` for a few tens of milliseconds; reads continue | lets the last in-flight writes land so a final checksum is exact |
-| cut_over | map version + 1 gives the range to the target; the target now mirrors writes back to the source | stale routers are redirected; the reverse mirror keeps rollback possible |
+| copying | the source mirrors every write in the range to the target (dual writes), then a backfill copies existing rows in `(slot, key)` order, saving a copy cursor after each batch | dual writes are done at the source, like Vitess VReplication or a CDC stream, so a router with an old map cannot skip them; the cursor lets a crashed job resume instead of restart |
+| verified | per-slot checksums (live count + an order-independent sum of record hashes, tombstones included) are compared, 16 slots per lock; mismatching slots are re-copied and checked again | catches a mirror write that failed while the target was down (`test_verify_detects_divergence_and_repairs_it`) |
+| frozen | writes to the range get the retryable `ShardFrozen` while the last in-flight copies land and a final checksum reads every row of the range; reads continue | the final checksum is exact |
+| cut_over | the op ids of the range are handed to the target, the source stops serving the range, then map version + 1 gives it to the target; from its first write on, the target mirrors back to the source | a retry after the move is still a repeat; two shards never serve one slot at once; stale routers are redirected; the reverse mirror keeps rollback possible |
 | done | the reverse mirror stops and the source drops its old rows | space is reclaimed only once nobody needs the old copy |
-| rolled_back | before cutover: drop the target's copy. After cutover: republish the old owner as a new version; the reverse mirror kept it current | `test_rollback_after_cutover_keeps_writes_made_on_the_new_shard` |
+| rolled_back | before cutover: drop the target's copy. After cutover: republish the old owner as a new version; the reverse mirror kept it current, and slots that missed a write are copied back first | `test_rollback_after_cutover_keeps_writes_made_on_the_new_shard` |
 
 Every copy (backfill or mirror) uses "install only if the version is newer",
 so the order in which the backfill and the dual writes reach the target does
-not matter.
+not matter. That is why the source sends the mirror copy after it has released
+its lock: no thread holds two shard locks, and moves in opposite directions
+cannot wait for each other for ever. A deleted key leaves a tombstone with its
+version, because without it a late copy could bring the key back; tombstones
+are never collected in this lesson.
+
+**How long is the freeze?** As long as the final checksum. On a 4-core cloud VM,
+moving 25,000 rows froze writes for about 0.27 s and 50,000 rows for about
+0.6 s. A router's backoffs add up to 220 ms at most (0.11 s on average), so in
+both cases some writes end as 503 `frozen` and the client has to try again. The
+50 ms in the load test below is a constant of the model. To shorten the freeze,
+move smaller ranges, or remember which slots were written since the last
+verification and check only those.
+
+**One move per slot.** A job claims its slots at the map service from the start
+to the cleanup or rollback; a job that overlaps is refused. It also checks that
+the source still owns the whole range before it publishes. The version check
+alone would not be enough: the job reads the map right before it publishes, so
+two overlapping jobs would both succeed, and the second would take over slots
+whose rows it never saw. A crashed job keeps its claim until it is resumed or
+rolled back.
+
+**What the server does.** `POST /admin/split` runs all steps in one request, one
+split at a time. If a step fails before the cutover, it rolls back and answers
+503 (a shard is down) or 409. Nothing saves the cursor to disk and the old copy
+is gone when the request ends, so resuming a crashed job and rolling back after
+the cutover are shown by the `ReshardJob` class and its tests, not by the server.
 
 **Hot shard split.** `plan_hot_split` cuts the busiest range of a shard where
-the *load* (requests per slot over a window) is halved, not where the slot
-count is. In the golden run, `s2` (1,036 keys) splits at slot 2575 into 517
-and 519 keys. When one slot carries more than half of a shard's load the plan
-says so and refuses: moving slots cannot divide a single celebrity key.
+the *load* is halved, not where the slot count is. The caller supplies the load
+per slot: requests over a window would be best, and [`skew.py`](sharding/skew.py)
+does that. The server, the demo and the simulation use keys per slot, so they
+would cut a shard that is hot by traffic at the median of its keys. In the
+golden run, `s2` (1,036 keys) splits at slot 2575 into 517 and 519 keys. When
+one slot carries more than half of the range's load the plan is marked not
+splittable, and `/admin/split` answers 409 without moving anything: moving
+slots cannot divide a single celebrity key.
 
 **Shard key and skew** (table in worked example E). With one tenant sending
 25% of traffic and `tenant_id` as the key, the hot shard takes 31.6% of all
@@ -395,11 +441,19 @@ brings p99 back to 5.1 ms with 0 errors.
 * **Scatter-gather** ([`indexes.py`](sharding/indexes.py)): every shard gets
   the query with its own timeout; a shard slower than the timeout (or down)
   is left out and named in `shards_timed_out` / `shards_failed`, and
-  `partial` is true. The query takes `min(timeout, slowest answer)`. The
+  `partial` is true. The query takes `min(timeout, slowest answer)`. These
+  times are modelled: each shard carries a latency number (`slow_ms` sets it),
+  the code compares it with the timeout, asks the shards one after another in
+  one thread, and reports the computed time as `latency_ms`. A production
+  router calls the shards in parallel and has a real timer. The
   caller chooses: a search page shows partial results, a balance check sets
   `allow_partial=False` and gets an error instead. During a move the target
   holds copies it does not own yet; queries count only owned slots, so there
   are no duplicates (`test_scatter_gather_during_a_move_has_no_duplicates`).
+  Every shard answers only for the map version the query was planned with. If
+  a cutover falls into the query, it runs again on the new map, at most 3
+  times, and a shard that is still on another version is named in
+  `shards_stale`, so moved rows are never missing silently.
 * **Local secondary index**: each shard indexes its own rows in the same local
   write, so it is never stale, but every lookup asks all N shards. With N
   shards each answering under its p99 99% of the time, the chance that all
@@ -414,45 +468,71 @@ brings p99 back to 5.1 ms with 0 errors.
   the row version; the index keeps the highest version per row, so duplicates
   and reordered events are harmless. Hits are re-checked against the row to
   drop stale entries (DynamoDB global secondary indexes make the same trade).
+  An applied event is dropped from the shard's outbox. A new shard inherits the
+  switch for change events before its first write. Both indexes hold plain
+  values only (text, numbers, true/false, null); a row with a list or an object
+  in that field is stored but not found by it.
 * **Cross-shard transactions** ([`saga.py`](sharding/saga.py)): first avoid
   them. Hash tags (`{acme}:wallet`, `{acme}:escrow`) put a tenant's rows in one
   slot, and `QueryRouter.transact` refuses keys on different shards
   (`CrossShard`). For a transfer between users on different shards,
   `TransferSaga` debits, then credits, and on a failed credit refunds. Each
   step has an op id (`saga-id:debit`) that the shard deduplicates, and the
-  coordinator logs its state before each step, so a crashed coordinator is
-  resumed and replayed steps are no-ops.
+  coordinator logs its state between the steps, so a crashed coordinator is
+  resumed from there and a replayed step is a no-op. Two rules keep the money
+  right after a crash. A saga that had begun to refund only finishes the
+  refund. And a resumed saga whose destination does not answer stays open
+  instead of refunding, because the credit may have happened before the crash.
+  One coordinator at a time works on a saga, and a saga id belongs to one
+  source, destination and amount (`SagaConflict` otherwise).
+* **Op ids**: an op id (over HTTP: `Idempotency-Key`) belongs to one key and one
+  body. The same id with another body is refused (HTTP 422); for another key it
+  is a new write. A write without one is never taken for a repeat;
+  `X-Request-Id` is only a name for the logs. The ids move to the new owner
+  together with their slots. Limits of the lesson: the saga log is a dict and
+  the shard remembers its last 100,000 op ids, both in memory, so an older
+  retry or a restart is not covered. In production both are tables that are
+  written in the same transaction as the data. And a failed call in this model
+  always means "not written"; after a real network timeout, ask again with the
+  same op id before you refund.
 
 ### 3. Consistency choices
 
 | data | model | how the code gets it | the anomaly the alternative allows (test) |
 |---|---|---|---|
-| a single key | linearizable per key: one owner at a time | ownership check on every request, version per key, freeze during cutover | without the ownership check a stale router writes to the old owner and the write is lost: `test_stale_router_write_after_cutover_is_redirected_not_lost` |
+| a single key | linearizable per key: one owner at a time | ownership check on every request, version per key, freeze during cutover, the old owner stops serving before the new one starts | without the ownership check a stale router writes to the old owner and the write is lost: `test_stale_router_write_after_cutover_is_redirected_not_lost` |
 | backfill vs dual writes | highest version wins | `ShardNode.apply` installs only newer versions | a plain copy overwrites a fresher write: `test_backfill_copy_never_overwrites_a_newer_dual_write` |
 | local secondary index | same as the row (read your writes) | index updated in the same local write | none, at the cost of asking every shard |
 | global secondary index | eventual (lag = pending events) | outbox events applied asynchronously, versioned | a new email is not found yet, an old one still is: `test_local_index_is_fresh_global_index_is_eventually_consistent` |
-| cross-shard transfer | saga: all steps or compensated, not isolated | idempotent steps, durable saga log, compensation | readers see money in neither account mid-saga: `test_saga_is_not_isolated_readers_see_money_in_flight` |
-| scatter-gather | not a snapshot; possibly partial | per-shard timeout, `partial` flag | shards answer at slightly different moments; the result says which shards are missing |
+| cross-shard transfer | saga: all steps or compensated, not isolated | idempotent steps, saga log (in memory here, durable in production), compensation | readers see money in neither account mid-saga: `test_saga_is_not_isolated_readers_see_money_in_flight` |
+| scatter-gather | not a snapshot; possibly partial | per-shard timeout, one map version for all shards, `partial` flag | shards answer at slightly different moments; the result says which shards are missing |
 
 ### 4. Failure handling
 
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
 | router has a stale map | shard answers `WrongShard` | refresh the map, retry, at most 3 redirects | `test_stale_router_is_redirected_and_refreshes_during_a_move` |
+| shard not yet told about a new map | the fresh map names the same shard | short backoff, then ask again | `test_router_waits_for_a_shard_that_has_not_seen_its_new_map` |
 | redirect loop (confused shard) | redirect count above the limit | fail with `too_many_redirects` (HTTP 502) | `test_redirect_loop_is_bounded` |
 | write during cutover freeze | `ShardFrozen` | exponential backoff with full jitter on the injected clock | `test_frozen_write_is_retried_with_jittered_backoff_on_the_clock` |
 | retry storm after a freeze | many retries in the same instant | full jitter, capped backoff, attempt limit | `test_backoff_is_full_jitter_and_capped`, load-test rows 7 and 8 |
-| shard down | `ShardUnavailable` | fail fast, HTTP 503 + `Retry-After`, JSON log with request id | `test_down_shard_fails_fast_and_is_logged`, `test_down_shard_returns_503_with_request_id` |
-| slow shard in a fan-out | per-shard timeout | partial result naming the missing shards | `test_slow_shard_times_out_and_result_is_partial_not_late`, `test_scatter_gather_does_not_wait_for_a_slow_shard` |
+| shard down | `ShardUnavailable` | one look at the map (the range may have moved away), then fail fast: HTTP 503 + `Retry-After`, JSON log with request id | `test_router_with_an_old_map_finds_a_range_that_left_a_dead_shard`, `test_down_shard_fails_fast_and_is_logged`, `test_down_shard_returns_503_with_request_id` |
+| slow shard in a fan-out | per-shard timeout (modelled) | partial result naming the missing shards | `test_slow_shard_times_out_and_result_is_partial_not_late`, `test_scatter_gather_does_not_wait_for_a_slow_shard` |
+| cutover in the middle of a fan-out | a shard has another map version than the query | run the query again on the new map, or name the shard | `test_fan_out_with_an_old_map_is_never_silently_incomplete` |
 | lost reply, client retries a write | same `Idempotency-Key` / op id | shard deduplicates op ids | `test_retried_put_with_same_op_id_is_applied_once`, `test_idempotency_key_makes_a_retried_put_apply_once` |
+| retry after the key has moved | op id known to the new owner | op ids move with their slots | `test_op_ids_move_with_their_slots` |
+| same `Idempotency-Key` for another request | other body for the same key | refuse with 422 | `test_idempotency_key_belongs_to_one_key_and_one_body` |
 | resharding job crashes | job state stuck in `copying` | resume from the saved copy cursor | `test_backfill_resumes_from_its_cursor_after_a_crash` |
 | mirror write lost (target briefly down) | per-slot checksum mismatch | re-copy the mismatching slots | `test_verify_detects_divergence_and_repairs_it` |
 | corruption found at the last moment | final checksum during the freeze | refuse cutover, unfreeze, stay on the old map | `test_cutover_refuses_when_final_checksum_differs` |
+| target dies before the cutover, or a split fails half way | `ShardUnavailable` or a failed check | no cutover, unfreeze; `run()` and `/admin/split` roll back | `test_target_that_dies_after_the_backfill_does_not_get_the_range`, `test_failed_split_is_rolled_back_and_answered` |
 | new shard misbehaves after cutover | SLO alerts | rollback through the reverse mirror | `test_rollback_after_cutover_loses_no_writes_thanks_to_reverse_mirror` |
-| two operators reshard at once | map version compare-and-set | `StaleMapVersion`, re-plan | `test_publish_is_compare_and_set_on_the_version` |
+| two jobs want the same slots | claim at the map service, owner check before the publish | the later job is refused: plan again | `test_overlapping_moves_are_refused_and_lose_no_key`, `test_cutover_checks_the_owner_again_and_always_unfreezes` |
+| two jobs publish at the same moment | map version compare-and-set | `StaleMapVersion`: unfreeze, then call the cutover again | `test_publish_is_compare_and_set_on_the_version`, `test_a_lost_publish_race_changes_nothing` |
 | duplicate or reordered change events | row version not newer | ignore it | `test_global_index_survives_duplicate_and_reordered_events` |
-| saga coordinator crash | saga log not in a final state | resume; replayed steps are no-ops | `test_crashed_coordinator_resumes_without_double_debit` |
+| saga coordinator crash | saga log not in a final state | resume from the logged state; a refund that had begun is only finished, a credit that may have happened is never refunded | `test_crashed_coordinator_resumes_without_double_debit`, `test_saga_that_began_to_refund_never_credits_again`, `test_credit_done_before_a_crash_is_not_refunded` |
 | credit step fails for good | `AccountMissing` or `RequestFailed` | compensate (refund) | `test_saga_compensates_when_credit_fails` |
+| broken, unfinished or hostile HTTP request | length, header line, time and JSON checks in [`http_base.py`](sharding/http_base.py) | 400, 408, 411 or 413 and close; body at most 1 MB, 10 s for a request to arrive; an accepted body is read whole before the answer | `tests/integration/test_http_limits.py` |
 | celebrity tenant on one shard | busiest / mean above 2; split plan refuses | salt the celebrity's key | `test_hot_split_refuses_a_single_celebrity_slot`, `test_celebrity_overloads_one_shard_and_salting_fixes_it` |
 
 ### 5. Observability
@@ -464,7 +544,8 @@ them in Prometheus text format:
 
 | metric | type | meaning |
 |---|---|---|
-| `sharding_requests_total{op,outcome}` | counter | requests by operation and outcome (`ok`, `unavailable`, `frozen`, `too_many_redirects`) |
+| `sharding_requests_total{op,outcome}` | counter | requests by operation and outcome (`ok`, `unavailable`, `frozen`, `too_many_redirects`, `op_id_reused`) |
+| `sharding_shard_requests_total{shard}` | counter | calls the router sent to each shard, retries included |
 | `sharding_request_latency_seconds` | histogram | router latency |
 | `sharding_wrong_shard_total{router}` | counter | stale-map redirects |
 | `sharding_map_refreshes_total{router}`, `sharding_router_map_version{router}` | counter, gauge | map fetches and the version each router caches |
@@ -476,7 +557,8 @@ them in Prometheus text format:
 | `sharding_http_requests_total{route,status}` | counter | HTTP responses |
 
 Failures and resharding phases are logged as one JSON line each, with the
-request id the client sent in `X-Request-Id` (or a new one, echoed back):
+request id the client sent in `X-Request-Id` (or a new one, echoed back). Phase
+lines carry the `job_id` as well:
 
 ```
 {"detail": "s3 is down", "event": "request_failed", "key": "'k7'", "op": "get", "reason": "unavailable", "request_id": "rid-503", "router": "http"}
@@ -491,6 +573,11 @@ request id the client sent in `X-Request-Id` (or a new one, echoed back):
 | scatter-gather: share of queries that are complete | 99%, and p99 within the 50 ms timeout |
 | global index lag | under 5 s for 99% of minutes |
 | cutover freeze per move | under 100 ms |
+
+Three of these need data that this lesson does not export: the index lag is a
+number of events, not an age in seconds; a fan-out has no latency histogram
+(`latency_ms` in its answer is computed from the model); and the length of a
+freeze is not measured, only its phase is visible in `sharding_reshard_phase`.
 
 **Alerts that page:** error budget burning more than 14 times too fast for 1
 hour; p99 above 20 ms for 10 minutes; one shard above 2x the mean request rate
@@ -509,9 +596,11 @@ the real routers, shard nodes and `ReshardJob` on a virtual clock. 10,000
 requests/s (Poisson) for 2 virtual seconds, 20% writes; each shard is a single
 FIFO server with 0.4 ms mean service time (saturates at 2,500 requests/s);
 0.2 ms network per hop; 250 ms client timeout; 4 routers with their own cached
-maps. The split rows move half of `s0` to a new `s8` at t = 0.4 s (cutover at
-0.56 s, 50 ms freeze, cleanup at 0.91 s). These numbers are identical on every
-machine and are checked by `test_scenario_matches_golden_file[load_test]`:
+maps. The split rows move half of `s0` to a new `s8` at t = 0.4 s (freeze at
+0.56 s, cutover 50 ms later at 0.61 s, cleanup at 0.91 s). The percentiles are
+over successful requests; a request that timed out is in the error column only.
+These numbers are identical on every machine and are checked by
+`test_scenario_matches_golden_file[load_test]`:
 
 | configuration | ok req/s | errors | p50 ms | p95 ms | p99 ms | busiest shard req/s | busiest / mean | cutover retries | stale-map redirects |
 |---|---|---|---|---|---|---|---|---|---|
@@ -532,7 +621,9 @@ How to read it:
 * With a celebrity tenant on `tenant_id`, one shard gets 3,088 requests/s,
   more than it can serve: its queue grows for the whole run and 15.8% of all
   requests time out, although the other 7 shards are half idle. Doubling to
-  16 shards still leaves 5.4% errors; salting the celebrity removes them.
+  16 shards still leaves 5.4% errors; salting the celebrity removes them. The
+  p99 of these two rows sits just under the 250 ms timeout because slower
+  requests are errors. With them, p99 would be 522 ms and 297 ms.
 * During the online split, 9 writes hit the 50 ms freeze and fail without
   retries; with jittered retries 28 retries turn that into 1 failure (its
   retry budget ran out before the freeze ended: keep the sum of backoffs
@@ -588,7 +679,9 @@ planned resharding job like the one above.
 ## How to run
 
 `make run` serves the router service from [sharding/service.py](sharding/service.py) on port 18006
-(four shards, a few demo users, the global index drained every 200 ms). `make run-all` prints the
+(four shards, a few demo users, the global index drained every 200 ms). It binds to 127.0.0.1 and has
+no authentication: anybody who reaches the port can split shards or switch them off. In production the
+admin routes belong on a separate port with authentication, and `/admin/fault` does not exist. `make run-all` prints the
 key-movement report ([sharding/report.py](sharding/report.py)), the shard-key table
 ([sharding/skew.py](sharding/skew.py)) and the advanced worked examples
 ([sharding/demo.py](sharding/demo.py)), then starts the server and checks that
@@ -606,6 +699,7 @@ curl 'http://127.0.0.1:18006/query?field=email&value=ada@example.com&index=globa
 curl -X POST 'http://127.0.0.1:18006/admin/fault?shard=s2&slow_ms=200'   # then repeat the local query: partial
 curl -X POST 'http://127.0.0.1:18006/admin/fault?shard=s2&slow_ms=0'
 curl -X POST 'http://127.0.0.1:18006/admin/split?shard=s1&new=s4'        # online split, map version + 1
+curl -X POST 'http://127.0.0.1:18006/admin/split?shard=s1&new=s5'        # 409: one key left, nothing to halve
 curl http://127.0.0.1:18006/metrics                                  # Prometheus text
 make run-all    # report + skew + demo, then checks http://127.0.0.1:18006/metrics
 make load-test  # (a) virtual-clock table, (b) real HTTP run on a free port
@@ -638,8 +732,11 @@ make load-test          # deterministic simulation + short real HTTP run
   `test_mirror_is_enabled_before_backfill_so_late_writes_reach_target`,
   `test_rollback_after_cutover_loses_no_writes_thanks_to_reverse_mirror`,
   `test_global_index_late_old_event_does_not_resurrect_old_email`, `test_scatter_gather_does_not_wait_for_a_slow_shard`,
-  `test_saga_step_retried_after_lost_reply_is_applied_once`, ...).
-- Python 3.12 or newer; tests never sleep: every wait runs on an injected virtual clock.
+  `test_saga_step_retried_after_lost_reply_is_applied_once`, ...) and
+  [`tests/regression/test_move_and_saga_bugs.py`](tests/regression/test_move_and_saga_bugs.py)
+  (op ids, sagas, two jobs at once, the moment of the cutover, locks, indexes).
+- Python 3.12 or newer; backoffs and the load-test simulation run on an injected virtual clock. Only a few
+  tests of threads and HTTP timeouts wait in real time, 0.5 s at most.
 
 ## Common mistakes
 
@@ -649,6 +746,9 @@ make load-test          # deterministic simulation + short real HTTP run
 - Forgetting that resharding is a migration: plan it, batch it, keep dual reads until it is done.
 - Letting shards accept any key: without an ownership check, a router with an old map writes where nobody reads.
 - Dual writes in the client: a client with an old map skips them. Mirror at the source instead.
+- Using the trace id as idempotency key: proxies put one trace id on many requests, and all writes but the first are lost.
+- Leaving the idempotency table behind when the data moves: the first retry after the move is applied twice.
+- Refunding because a call failed, without knowing whether the credit happened.
 - Cutting over without a final checksum, or deleting the source copy at cutover (no way back).
 - Splitting a hot shard by slot count instead of by load, or trying to split a single celebrity key.
 - Waiting for every shard in a fan-out query: one slow shard then sets everybody's latency.

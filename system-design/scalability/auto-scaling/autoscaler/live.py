@@ -9,7 +9,8 @@ instance's cache is cold). A background thread runs the fleet's lifecycle,
 scrapes metrics and runs the controller, with delays scaled down so a burst
 scales up and back down within seconds:
 
-* boot 1 s, readiness after 0.2 s more, warm-up 1 s, drain up to 5 s;
+* boot 1 s, readiness after 0.2 s more, warm-up 1 s, drain up to 15 s (the
+  longest request the API takes waits 5 s, twice that on a cold instance);
 * a scrape every 0.5 s, a 1 s window, a decision every 0.5 s;
 * scale-down stabilisation 5 s; target tracking on backlog per instance
   (queued + in flight) of 2 with 4 slots each, 1 to 10 instances.
@@ -18,6 +19,14 @@ Requests that find the queue full are shed (503); a request that waited
 longer than ``deadline_s`` times out (503); a request on an instance that
 was terminated under it is lost (503). Everything is counted on
 ``/metrics`` and logged as JSON lines with the request id.
+
+A slot counts as busy while its request runs, not when it ends: a request
+longer than the metric's window would otherwise read as no load for as long
+as it lasts. (CPU seconds are measured by the worker thread itself and are
+known only at the end.) An exception in one pass of the control loop is
+logged and the loop goes on; when no pass has succeeded for
+``stalled_after_s`` seconds, :meth:`LiveService.stalled` turns true and
+``/health`` answers 503.
 
 Author: Animesh Kumar Dubey
 """
@@ -53,6 +62,10 @@ class Rejected(Exception):
         self.reason = reason
 
 
+class TooManyLoads(Exception):
+    """``POST /load`` while the maximum number of background bursts is still running."""
+
+
 class ConfigConflict(Exception):
     """``PUT /config`` named a generation that is no longer current."""
 
@@ -63,7 +76,7 @@ class LiveConfig:
 
     fleet: FleetConfig = field(default_factory=lambda: FleetConfig(
         min_size=1, max_size=10, boot_s=1.0, app_start_s=0.2, probe_period_s=0.2, warmup_s=1.0, slots=4,
-        cores=1.0, drain_timeout_s=5.0, launch_timeout_s=4.0, cache_warm_requests=20, breaker_failures=3,
+        cores=1.0, drain_timeout_s=15.0, launch_timeout_s=4.0, cache_warm_requests=20, breaker_failures=3,
         breaker_window_s=30.0, breaker_backoff_s=10.0, breaker_backoff_max_s=60.0))
     controller: ControllerConfig = field(default_factory=lambda: ControllerConfig(
         interval_s=0.5, down_window_s=5.0, max_metric_age_s=3.0, max_up=(4, 1.0)))
@@ -76,6 +89,10 @@ class LiveConfig:
     deadline_s: float = 10.0
     default_io_ms: int = 50
     default_hash_rounds: int = 200
+    stalled_after_s: float = 5.0        # no successful pass of the control loop for this long: unhealthy
+    max_running_loads: int = 2          # background bursts at a time (each has up to 256 threads)
+    keep_loads: int = 20                # finished bursts shown in the state
+    keep_events: int = 1000             # scale events remembered (the counters cover all of them)
 
 
 class LiveService:
@@ -88,7 +105,8 @@ class LiveService:
         self.cond = threading.Condition()
         self.registry = Registry()
         self._metrics()
-        self.fleet = Fleet(self.clock, self.cfg.fleet, on_event=self._fleet_event)
+        self.fleet = Fleet(self.clock, self.cfg.fleet, on_event=self._fleet_event,
+                           busy_as_it_passes=True, keep_events=self.cfg.keep_events)
         self.pipeline = MetricsPipeline(self.clock, self.cfg.scrape_s, self.cfg.window_s)
         self.policy = TargetTrackingPolicy(self.cfg.metric, self.cfg.target)
         self.controller = Controller(self.clock, self.fleet, self.pipeline, self.policy, self.cfg.controller,
@@ -102,6 +120,8 @@ class LiveService:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.peak_ready = self.fleet.ready_count
+        self.last_pass = self.clock.now()       # end of the last successful pass of the control loop
+        self._loop_error: str | None = None
 
     # -- metrics and logs ------------------------------------------------------
     def _metrics(self) -> None:
@@ -115,21 +135,29 @@ class LiveService:
         self.m_scale = r.counter("autoscaler_scale_events_total", "Changes of the desired size.", ["direction"])
         self.m_decisions = r.counter("autoscaler_decisions_total", "Control loop runs by action.", ["action"])
         self.m_instances = r.gauge("autoscaler_instances", "Instances by lifecycle state.", ["state"])
-        r.gauge("autoscaler_desired_instances", "The desired size.", fn=lambda: self.fleet.desired)
-        r.gauge("autoscaler_min_instances", "The configured minimum.", fn=lambda: self.fleet.config.min_size)
-        r.gauge("autoscaler_max_instances", "The configured maximum.", fn=lambda: self.fleet.config.max_size)
-        r.gauge("autoscaler_queue_depth", "Requests waiting for a slot.", fn=lambda: len(self.queue))
-        r.gauge("autoscaler_in_flight", "Requests running on instances.", fn=lambda: self.fleet.in_flight())
+
+        def locked(read):
+            """Read under the lock: the control loop may be launching instances while a scrape counts them."""
+            def value():
+                with self.cond:
+                    return read()
+            return value
+
+        r.gauge("autoscaler_desired_instances", "The desired size.", fn=locked(lambda: self.fleet.desired))
+        r.gauge("autoscaler_min_instances", "The configured minimum.", fn=locked(lambda: self.fleet.config.min_size))
+        r.gauge("autoscaler_max_instances", "The configured maximum.", fn=locked(lambda: self.fleet.config.max_size))
+        r.gauge("autoscaler_queue_depth", "Requests waiting for a slot.", fn=locked(lambda: len(self.queue)))
+        r.gauge("autoscaler_in_flight", "Requests running on instances.", fn=locked(lambda: self.fleet.in_flight()))
         r.gauge("autoscaler_metric_age_seconds", "Age of the newest metrics sample the controller can see.",
-                fn=self._metric_age)
+                fn=locked(self._metric_age))
         r.gauge("autoscaler_launch_breaker_open", "1 while launches are paused by the breaker.",
-                fn=lambda: 1 if self.clock.now() < self.fleet.breaker_open_until else 0)
+                fn=locked(lambda: 1 if self.clock.now() < self.fleet.breaker_open_until else 0))
         r.counter("autoscaler_failed_launches_total", "Launches that never passed readiness.",
-                  fn=lambda: self.fleet.failed_launches)
+                  fn=locked(lambda: self.fleet.failed_launches))
         r.counter("autoscaler_killed_requests_total", "Requests killed by a scale-in.",
-                  fn=lambda: self.fleet.killed_requests)
+                  fn=locked(lambda: self.fleet.killed_requests))
         r.counter("autoscaler_instance_seconds_total", "Billed instance-seconds (the cost).",
-                  fn=lambda: self.fleet.instance_seconds)
+                  fn=locked(lambda: self.fleet.instance_seconds))
         self.registry.before_expose(self._refresh)
 
     def _metric_age(self) -> float:
@@ -166,11 +194,27 @@ class LiveService:
             self.peak_ready = max(self.peak_ready, self.fleet.ready_count)
             self.cond.notify_all()
 
+    def _pass(self) -> None:
+        """One pass that survives its own failure: a dead loop would freeze the fleet without a word."""
+        try:
+            self.tick()
+        except Exception as err:  # noqa: BLE001 - whatever it is, the next pass must still run
+            if repr(err) != self._loop_error:  # one line per kind of failure, not ten a second
+                self._loop_error = repr(err)
+                log_event(LOGGER, "loop_error", None, error=self._loop_error)
+        else:
+            self.last_pass, self._loop_error = self.clock.now(), None
+
+    def stalled(self) -> bool:
+        """True when the control loop has not finished a pass for ``stalled_after_s`` seconds."""
+        return self.clock.now() - self.last_pass > self.cfg.stalled_after_s
+
     def start(self) -> "LiveService":
         def loop() -> None:
             while not self._stop.wait(self.cfg.tick_s):
-                self.tick()
+                self._pass()
 
+        self.last_pass = self.clock.now()
         self._thread = threading.Thread(target=loop, name="autoscaler-loop", daemon=True)
         self._thread.start()
         return self
@@ -207,7 +251,7 @@ class LiveService:
                     raise Rejected("timed_out", f"no free slot within {self.cfg.deadline_s:g} s")
                 self.cond.wait(min(0.05, self.cfg.deadline_s - waited))
             miss = self.fleet.miss_share(inst)
-            self.fleet.start(inst, 0.0, 0.0)  # CPU and busy time are recorded when it ends
+            self.fleet.start(inst, 0.0, 0.0)  # the fleet counts the slot as busy from here; CPU is known at the end
             self.cond.notify_all()            # the next request in line may find a slot too
         started = self.clock.now()
         t0 = time.thread_time()
@@ -220,7 +264,7 @@ class LiveService:
         ended = self.clock.now()
         with self.cond:
             ok = self.fleet.finish(inst)
-            self.fleet.record(cpu, ended - started)
+            self.fleet.record(cpu)
             if not ok:
                 self.m_requests.inc(result="lost")
                 self.cond.notify_all()
@@ -237,13 +281,22 @@ class LiveService:
 
     def start_load(self, requests: int, concurrency: int, io_ms: int | None = None,
                    hash_rounds: int | None = None) -> dict:
-        """Send ``requests`` work items from ``concurrency`` threads in the background; returns its id."""
-        load_id = f"load-{next(self._load_ids):04d}"
-        info = {"id": load_id, "requests": requests, "concurrency": concurrency, "done": 0, "ok": 0,
-                "rejected": {}, "started_at": round(self.clock.now(), 3), "finished_at": None}
-        lock = threading.Lock()
+        """Send ``requests`` work items from ``concurrency`` threads in the background; returns its id.
+
+        Raises :class:`TooManyLoads` while ``max_running_loads`` bursts are running: each one costs
+        up to 256 threads. Only the last ``keep_loads`` finished ones are remembered.
+        """
         counter = itertools.count()
-        self.loads[load_id] = info
+        with self.cond:
+            finished = [k for k, v in self.loads.items() if v["finished_at"] is not None]
+            if len(self.loads) - len(finished) >= self.cfg.max_running_loads:
+                raise TooManyLoads(f"{self.cfg.max_running_loads} loads are still running")
+            for old in finished[:max(0, len(finished) + 1 - self.cfg.keep_loads)]:
+                del self.loads[old]
+            load_id = f"load-{next(self._load_ids):04d}"
+            info = {"id": load_id, "requests": requests, "concurrency": concurrency, "done": 0, "ok": 0,
+                    "rejected": {}, "started_at": round(self.clock.now(), 3), "finished_at": None}
+            self.loads[load_id] = info
 
         def worker() -> None:
             while True:
@@ -255,7 +308,7 @@ class LiveService:
                     ok, reason = True, None
                 except Rejected as err:
                     ok, reason = False, err.reason
-                with lock:
+                with self.cond:
                     info["done"] += 1
                     if ok:
                         info["ok"] += 1

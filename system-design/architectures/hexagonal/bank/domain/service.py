@@ -24,6 +24,12 @@ Three rules shape the code:
    in a second unit of work. Notifications go through the outbox: the event
    is committed with the change and sent after commit.
 
+4. **Claim before you pay.** The payment port may not be called twice at the
+   same time for one payout: both calls could find "not paid yet" and both
+   pay. So whoever wants to resume a payout first writes ``updated_ms = now``
+   with the usual version check. One writer wins; the others see a young
+   claim and leave the payout alone until the claim has run out.
+
 Author: Animesh Kumar Dubey
 """
 
@@ -33,10 +39,10 @@ from typing import Any
 
 from bank.domain.commands import OpenAccount, RequestPayout, TransferMoney
 from bank.domain.errors import (AccountNotFound, ConcurrencyConflict, CurrencyMismatch, DuplicateCommand,
-                                IdempotencyKeyReused, NotifierUnavailable, PaymentDeclined, PaymentUnavailable,
-                                TooMuchContention)
-from bank.domain.model import (FAILED, PENDING, SUCCEEDED, Account, CommandRecord, Event, Notification, Outcome,
-                               Payout, PayoutRequest)
+                                IdempotencyKeyReused, InvalidCommand, NotifierUnavailable, PaymentDeclined,
+                                PaymentUnavailable, TooMuchContention)
+from bank.domain.model import (FAILED, MAX_AMOUNT, PENDING, SUCCEEDED, Account, CommandRecord, Event, Notification,
+                               Outcome, Payout, PayoutRequest)
 from bank.domain.ports import Clock, IdGenerator, Notifier, PaymentGateway, UnitOfWorkFactory
 
 COMPLETED = "completed"
@@ -47,14 +53,15 @@ class BankService:
     """The application core. Construct it with ports; every adapter is chosen by the caller."""
 
     def __init__(self, uow: UnitOfWorkFactory, payments: PaymentGateway, notifier: Notifier, clock: Clock,
-                 ids: IdGenerator, max_attempts: int = 8, retry_pending_after_ms: float = 2_000) -> None:
+                 ids: IdGenerator, max_attempts: int = 8, retry_pending_after_ms: float = 3_000) -> None:
         """``max_attempts`` bounds the optimistic retries of one command.
 
-        ``retry_pending_after_ms``: a client retry of a payout that is still
-        pending calls the payment port again only once the payout is this old.
-        It must be longer than the payment adapter's timeout, so the first call
-        is certainly over; a younger retry gets "pending, in progress" instead
-        (two calls in flight at once could both find "not paid" and both pay).
+        ``retry_pending_after_ms`` is how long a claim on a payout lasts: nobody
+        (client retry, worker, admin) calls the payment port again for a payout
+        whose last call was claimed less than this long ago. A younger client
+        retry gets "pending, in progress" instead. It must be longer than the
+        longest call: a resumed one asks for the status and then pays, so two
+        payment timeouts; the composition root uses three.
         """
         self._uow = uow
         self.payments = payments
@@ -118,6 +125,8 @@ class BankService:
                     if self._committed(uow):
                         return Outcome(REJECTED, "insufficient_funds", body, attempts=attempt)
                     continue
+                if dst.balance + cmd.amount > MAX_AMOUNT:
+                    raise InvalidCommand(f"{dst.id} may not hold more than {MAX_AMOUNT}")
                 now = self.clock.now_ms()
                 transfer_id = self.ids.next_id("tr")
                 uow.accounts.append_entry(src.apply(-cmd.amount, transfer_id, now))
@@ -136,7 +145,8 @@ class BankService:
                                       "balance": dst.balance}, int(now)))
                 if self._committed(uow):
                     return Outcome(COMPLETED, None, body, attempts=attempt)
-        raise TooMuchContention(f"{cmd.from_account}: {self.max_attempts} attempts lost the optimistic race")
+        raise TooMuchContention(f"{cmd.from_account}: {self.max_attempts} attempts lost the optimistic race",
+                                self.max_attempts)
 
     # -- payouts ----------------------------------------------------------------
     def payout(self, cmd: RequestPayout) -> Outcome:
@@ -151,13 +161,16 @@ class BankService:
                         raise IdempotencyKeyReused(cmd.idempotency_key)
                     if record.status != PENDING:
                         return self._replay(record, fingerprint, attempt)
-                    # A retry of a payout without a definitive answer yet: resume it, unless the
-                    # first call may still be in flight (then both could pay).
-                    payout = uow.payouts.get(cmd.account_id, record.body["payout_id"])
-                    if self.clock.now_ms() - payout.updated_ms < self.retry_pending_after_ms:
-                        body = {"payout_id": payout.id, "status": PENDING, "reason": "in_progress"}
+                    # A retry of a payout without a definitive answer yet: resume it, unless another
+                    # call may still be in flight (then both could pay).
+                    payout_id = record.body["payout_id"]
+                    payout = self._claim_payout(cmd.account_id, payout_id)
+                    if payout is None:
+                        body = {"payout_id": payout_id, "status": PENDING, "reason": "in_progress"}
                         return Outcome(PENDING, "in_progress", body, replayed=True, attempts=attempt)
-                    return self._send_payout(cmd.account_id, payout.id, True, attempt)
+                    if payout.status != PENDING:
+                        continue  # finished since the record was read: replay the final answer
+                    return self._send_payout(payout, True, attempt)
                 account = uow.accounts.get(cmd.account_id)
                 if account is None:
                     raise AccountNotFound(cmd.account_id)
@@ -174,16 +187,22 @@ class BankService:
                 payout_id = self.ids.next_id("po")
                 uow.accounts.append_entry(account.apply(-cmd.amount, payout_id, now))
                 uow.accounts.save(account)
-                uow.payouts.add(Payout(payout_id, account.id, cmd.beneficiary, cmd.amount, cmd.currency,
-                                       updated_ms=int(now), key=cmd.idempotency_key))
+                payout = Payout(payout_id, account.id, cmd.beneficiary, cmd.amount, cmd.currency, attempts=1,
+                                updated_ms=int(now), key=cmd.idempotency_key)
+                uow.payouts.add(payout)
                 uow.commands.add(CommandRecord(cmd.account_id, cmd.idempotency_key, fingerprint, PENDING, None,
                                                {"payout_id": payout_id, "status": PENDING}))
-                if self._committed(uow):
-                    return self._send_payout(account.id, payout_id, False, attempt)
-        raise TooMuchContention(f"{cmd.account_id}: {self.max_attempts} attempts lost the optimistic race")
+                if self._committed(uow):  # this commit is also the claim on the first call
+                    return self._send_payout(payout, False, attempt)
+        raise TooMuchContention(f"{cmd.account_id}: {self.max_attempts} attempts lost the optimistic race",
+                                self.max_attempts)
 
     def resume_payouts(self, min_age_ms: float = 0, limit: int = 100) -> dict[str, int]:
-        """Finish pending payouts older than ``min_age_ms`` (a worker or a batch job calls this)."""
+        """Finish pending payouts whose last claim has run out (a worker or a batch job calls this).
+
+        ``min_age_ms`` can only make it wait longer than ``retry_pending_after_ms``, never less.
+        """
+        min_age_ms = max(min_age_ms, self.retry_pending_after_ms)
         with self._uow() as uow:
             pending = uow.payouts.pending(limit)
         now = self.clock.now_ms()
@@ -191,16 +210,41 @@ class BankService:
         for payout in pending:
             if now - payout.updated_ms < min_age_ms:
                 continue
+            claimed = self._claim_payout(payout.account_id, payout.id, min_age_ms)
+            if claimed is None or claimed.status != PENDING:
+                continue  # somebody else claimed or finished it since the list was read
             counts["resumed"] += 1
-            counts[self._send_payout(payout.account_id, payout.id, True).kind] += 1
+            counts[self._send_payout(claimed, True).kind] += 1
         return counts
 
-    def _send_payout(self, account_id: str, payout_id: str, resumed: bool, attempts: int = 1) -> Outcome:
-        with self._uow() as uow:
-            payout = uow.payouts.get(account_id, payout_id)
-        if payout.status != PENDING:
-            return self._payout_outcome(payout, attempts)
-        request = PayoutRequest(payout.id, payout.beneficiary, payout.amount, payout.currency, resumed=resumed)
+    def _claim_payout(self, account_id: str, payout_id: str, min_age_ms: float = 0) -> Payout | None:
+        """Claim the next call of the payment port for a pending payout, in a transaction of its own.
+
+        Returns the claimed payout; the payout as it is if it is finished; or None if an earlier claim
+        still runs. Two resumers may both read an old claim, but the version check lets only one write
+        the new one; the loser reads again and finds a young claim.
+        """
+        min_age_ms = max(min_age_ms, self.retry_pending_after_ms)
+        for _ in range(self.max_attempts):
+            with self._uow() as uow:
+                payout = uow.payouts.get(account_id, payout_id)
+                now = self.clock.now_ms()
+                if payout.status != PENDING:
+                    return payout
+                if now - payout.updated_ms < min_age_ms:
+                    return None
+                payout.updated_ms = int(now)
+                payout.attempts += 1
+                uow.payouts.save(payout)
+                if self._committed(uow):
+                    return payout
+        return None
+
+    def _send_payout(self, payout: Payout, resumed: bool, attempts: int = 1) -> Outcome:
+        """Call the payment port for a payout this caller has claimed, then record the answer."""
+        account_id, payout_id = payout.account_id, payout.id
+        request = PayoutRequest(payout.id, payout.beneficiary, payout.amount, payout.currency, resumed=resumed,
+                                claim_ends_ms=payout.updated_ms + self.retry_pending_after_ms)
         try:
             receipt = self.payments.pay_out(request)
         except PaymentUnavailable as err:
@@ -212,13 +256,12 @@ class BankService:
 
     def _finish_payout(self, account_id: str, payout_id: str, external_ref: str | None, declined: str | None,
                        attempts: int) -> Outcome:
-        for _ in range(self.max_attempts):
+        for lost in range(self.max_attempts):
             with self._uow() as uow:
                 payout = uow.payouts.get(account_id, payout_id)
                 if payout.status != PENDING:  # a concurrent resume finished it first
-                    return self._payout_outcome(payout, attempts)
+                    return self._payout_outcome(payout, attempts + lost)
                 now = self.clock.now_ms()
-                payout.attempts += 1
                 payout.updated_ms = int(now)
                 if declined is None:
                     payout.status, payout.external_ref = SUCCEEDED, external_ref
@@ -228,7 +271,7 @@ class BankService:
                     uow.accounts.append_entry(account.apply(payout.amount, f"{payout.id}:refund", now))
                     uow.accounts.save(account)
                 uow.payouts.save(payout)
-                outcome = self._payout_outcome(payout, attempts)
+                outcome = self._payout_outcome(payout, attempts + lost)
                 record = uow.commands.get(account_id, payout.key)
                 record.status, record.code, record.body = outcome.kind, outcome.code, outcome.body
                 uow.commands.save(record)
@@ -237,7 +280,7 @@ class BankService:
                                      int(now)))
                 if self._committed(uow):
                     return outcome
-        raise TooMuchContention(f"{payout_id}: could not record the payment outcome")
+        raise TooMuchContention(f"{payout_id}: could not record the payment outcome", self.max_attempts)
 
     @staticmethod
     def _payout_outcome(payout: Payout, attempts: int) -> Outcome:

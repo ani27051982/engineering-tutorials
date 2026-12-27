@@ -48,10 +48,10 @@ Business rules rot when they are mixed with the things around them. A transfer u
 
 - The core (`bank/domain`) imports only `collections.abc`, `dataclasses`, `hashlib`, `json`, `typing` (plus `__future__`). Checked by an AST test on every `make test-unit`.
 - Core unit scenario (open two accounts, transfer, retry, read): about 0.4 ms on a laptop; the same through sqlite3: about 1 ms; end to end over HTTP: about 7 ms (`make load-test` part 3, machine-dependent).
-- Every persistence adapter passes the same 15-test repository contract, both notifiers the same notifier contract, the fake and the ACL the same payment contract.
-- Transfers p99 under 100 ms at 1,000 requests/s on 4 sqlite3 shards in the simulation; transfers keep that p99 while the payment switch hangs (timeout 1 s plus circuit breaker).
-- Zero double payouts and zero lost money in every failure test; money is conserved in every simulated configuration and in every real load run.
-- Adding a shard moves whole slots with every row of their accounts, while the service keeps running; retries after the move replay.
+- Every persistence adapter passes the same 15 repository contract tests (17 in the file: two need no adapter), both notifiers the same notifier contract, the fake and the ACL the same payment contract.
+- Transfers p99 under 100 ms at 1,000 requests/s on 4 sqlite3 shards in the simulation. While the payment switch hangs, a timeout of 1 s plus the circuit breaker limit the damage to a stall of about one timeout (transfer p99 216 ms over the 10 s run); only a separate worker pool for payouts would keep transfers under 100 ms.
+- Zero double payouts and zero lost money in every failure test (including a process killed between the two commits of a cross-shard transfer); money is conserved in every simulated configuration and in every real load run.
+- Adding a shard moves whole slots with every row of their accounts, while the service keeps running; retries after the move replay, also after a restart.
 
 ## Architecture
 
@@ -71,7 +71,7 @@ flowchart LR
     UC --- P
   end
   subgraph Driven["Driven adapters"]
-    ST["Store: memory or sqlite3<br/>1..N shards, slot router, 2PC"]
+    ST["Store: memory or sqlite3<br/>1..N shards, slot router,<br/>2PC with a redo record"]
     ACL["Anti-corruption layer<br/>translate, timeout, breaker, STAT"]
     SW["Legacy switch<br/>(pipe text, no idempotency)"]
     FK["Fake payments"]
@@ -95,8 +95,8 @@ What lives where (the only rule: arrows point inward, nothing in `bank/domain` i
 |---|---|---|
 | Core | `bank/domain/model.py`, `commands.py`, `errors.py`, `ports.py`, `service.py` | itself and five pure standard-library modules |
 | Driven adapters | `bank/adapters/store.py`, `memory.py`, `sqlite_store.py`, `sharding.py`, `payments.py`, `legacy_switch.py`, `notifiers.py`, `bank/clock.py` | the core's ports and model, plus their technology |
-| Driving adapters | `bank/adapters/http_api.py`, `cli.py` | the core's use cases and commands |
-| Composition root | `bank/bootstrap.py` | everything (it is the only place that does) |
+| Driving adapters | `bank/adapters/http_api.py`, `cli.py` | the core's use cases and commands (and the composition root, which their `main` calls) |
+| Composition root | `bank/bootstrap.py` | the core and every driven adapter (in the running service it is the only module that does) |
 | Cross-cutting | `bank/adapters/instrument.py`, `bank/metrics.py`, `bank/boundary.py` | ports (to time them), the core's files (to check them) |
 
 A payout, the use case that crosses the most ports:
@@ -118,7 +118,7 @@ sequenceDiagram
   S->>U: tx 2: payout succeeded (or refund), record final answer, outbox event
   S-->>C: 201 (402 declined, 202 pending)
   Note over S,U: later: dispatch_notifications sends committed outbox events
-  Note over S,P: later: resume_payouts finishes pending ones (STAT before PAY)
+  Note over S,P: later: resume_payouts claims a pending one in a transaction of its own, then STAT, then PAY
 ```
 
 ## How it works
@@ -127,17 +127,19 @@ sequenceDiagram
 
 **Ports are shaped by the hardest adapter, not the easiest.** The repository port is a **unit of work**: `with uow: uow.accounts.get(...); ...; uow.commit()`. Reads return copies; writes are buffered; `commit()` applies every write or none. Each row carries a **version**, and a write says which version it read. The in-memory adapter checks versions exactly like sqlite3's `UPDATE accounts SET ... WHERE id = ? AND version = ?` (the rowcount must be 1). That one design decision is what lets the core implement **optimistic concurrency** once: on `ConcurrencyConflict` it rereads and retries (up to 8 times), and a test proves the same behaviour on every adapter. A port designed around the in-memory list ("get the account, mutate it") would have worked in unit tests and lost updates on the first real database.
 
-**Idempotent commands.** A command record keyed by (debited account, idempotency key) holds a SHA-256 fingerprint of the canonical command (the key and request id are excluded), the final status and the response body. It is written **in the same unit of work** as the money movement, so either both exist or neither does. A retry with the same key reads the record and replays; another body under the same key is `IdempotencyKeyReused` (422). A rejection (insufficient funds) is stored too, so the retry gets the same answer even after the balance changes. Two copies racing: one commits; the other's insert of the record fails the unique constraint (`DuplicateCommand`), it retries and finds the record.
+**Idempotent commands.** A command record keyed by (debited account, idempotency key) holds a SHA-256 fingerprint of the canonical command (the key and request id are excluded), the final status and the response body. It is written **in the same unit of work** as the money movement, so either both exist or neither does. A retry with the same key reads the record and replays; another body under the same key is `IdempotencyKeyReused` (422). A rejection (insufficient funds) is stored too, so the retry gets the same answer even after the balance changes. Two copies racing: one commits; the other read the debited account before that commit, so its version check fails (`ConcurrencyConflict`), it retries and finds the record. If neither moves money (two copies of a rejected command), there is no version to fail on, and the unique key of the record stops the second one (`DuplicateCommand`).
 
 **Outbox.** Use cases never call the notifier inside a transaction. They add events to the outbox in the same commit; `dispatch_notifications` sends committed events and marks them sent; notifiers dedupe by event id, so a crash between "sent" and "marked" sends nothing twice.
 
-**Two transactions around an external call.** A payout debits and records `pending` in tx 1, calls the payment port with no transaction open, then records the answer (or refunds) in tx 2. A pending payout is finished by `resume_payouts` (a background worker) once it is older than `retry_pending_after_ms` (2 s, and at least twice the payment timeout). A client retry of a younger pending payout gets `202 pending, in_progress` and does **not** call the port: the first call may still be in flight, and two in-flight calls could both see "not paid" (the real HTTP load test found this race; it is a named regression now).
+**Two transactions around an external call.** A payout debits and records `pending` in tx 1, calls the payment port with no transaction open, then records the answer (or refunds) in tx 2. A pending payout is finished by `resume_payouts` (a background worker) or by a client retry with the same key.
 
-**The anti-corruption layer** (`bank/adapters/payments.py`) is the only code that knows the switch's language. Out: cents become major units with integer arithmetic, the beneficiary is upper-cased with spaces turned into dashes and cut to 20 characters (the switch wants `[A-Z0-9-]`; anything else, like `BAD/NAME`, is left for the switch to refuse with code 14), and our payout id is hashed to the switch's 12-character reference (`R` + 11 base-36 characters of its SHA-256). Back: `00` becomes a receipt; `05`, `13`, `14`, `51` become `PaymentDeclined` with a domain reason; `91`, `96`, unknown codes and timeouts become `PaymentUnavailable`. Every call has a deadline. Because a timeout is not a "no", a **resumed** payout first asks `STAT|ref` and only sends `PAY` if the switch has never seen the reference: that turns a switch without idempotency into a port that pays at most once. A failure-rate **circuit breaker** (last 20 calls, at least 10, 50% failures; open 5 s; one probe) stops calling a dead switch and answers `PaymentUnavailable("circuit_open")` at once. A decline is a correct answer and never opens the breaker.
+**Claim before you pay.** Two calls of the payment port for one payout may never overlap: both could ask the switch, both hear "not paid", and both pay. So every call needs a **claim**. The first one is tx 1 itself. To resume a payout, a caller must first write `updated_ms = now` in a transaction of its own, with the usual version check: if two resumers read the same old claim, one commit wins and the other backs off. A claim lasts `retry_pending_after_ms`: three payment timeouts, and at least 2 s. Two timeouts are the longest a resumed call takes (`STAT`, then `PAY`), the third is the margin. While it lasts, a client retry gets `202 pending, in_progress` and the worker, `POST /admin/payouts/resume` and the CLI line `resume` leave the payout alone. The ACL does its part: it sends no `PAY` whose deadline lies after the end of the claim, so a process that was stopped for ten seconds between two steps does not pay late. (The real HTTP load test found the first form of this race, a client retry during the first `PAY`; two resumers at the same time were found later. Both are named regressions.) What stays open is a stop of more than a timeout in the instant between that last look at the clock and the send; no caller can close that alone, only a switch that deduplicates by reference can.
+
+**The anti-corruption layer** (`bank/adapters/payments.py`) is the only code that knows the switch's language. Out: cents become major units with integer arithmetic, the beneficiary is upper-cased with spaces and underscores turned into dashes (the switch wants `[A-Z0-9-]`, at most 20 characters; anything else, like `BAD/NAME`, is left for the switch to refuse with code 14; a name that is too long, or that contains the `|` between the fields, is declined here and never sent, because a name cut to 20 characters can be somebody else's), and our payout id is hashed to the switch's 12-character reference (`R` + 11 base-36 characters of its SHA-256). Back: `00` becomes a receipt; `05`, `13`, `14`, `30`, `51` become `PaymentDeclined` with a domain reason; `91`, `96`, unknown codes and timeouts become `PaymentUnavailable`. Every call has a deadline. Because a timeout is not a "no", a **resumed** payout first asks `STAT|ref` and only sends `PAY` if the switch has never seen the reference: that turns a switch without idempotency into a port that pays at most once. This holds on one condition: when the switch answers `25` (unknown), it must not process an earlier `PAY` for that reference any more. The fake one works that way (a call that hangs is dropped, a slow one is booked at once). A switch that queues a `PAY` while it hangs and books it after its `25` pays twice, so ask the vendor how long a request can stay queued, make the claim longer than that, and reconcile every day. A failure-rate **circuit breaker** (last 20 calls, at least 10, 50% failures; open 5 s; one probe) stops calling a dead switch and answers `PaymentUnavailable("circuit_open")` at once. A decline is a correct answer and never opens the breaker.
 
 **The dependency rule, enforced.** `bank/boundary.py` parses every file under `bank/domain` with `ast` (it never imports them) and lists `import x`, `from x import y`, relative imports (resolved), and dynamic imports (`__import__`, `importlib.import_module`). Only the core itself and an allowlist of pure standard-library modules pass. `time`, `random`, `logging`, `threading`, `sqlite3`, `socket` and `os` are deliberately not on it: time and ids come in through the Clock and IdGenerator ports, which is also what makes every test and the simulation deterministic. A second test imports `bank.domain` in a fresh interpreter and checks that no adapter, `sqlite3`, `socket`, `http.server`, `threading` or `logging` got loaded.
 
-**Composition root.** `bootstrap.build(Config)` is the only module that imports every adapter. `Config.from_env` reads `BANK_STORE`, `BANK_SHARDS`, `BANK_SQLITE_DIR`, `BANK_PAYMENTS`, `BANK_NOTIFIER`, `BANK_PAYMENT_TIMEOUT_MS`, `BANK_BREAKER`, ... and refuses unknown adapter names. The store, payment and notifier ports are wrapped by `PortObserver`, which records latency per (port, adapter) and calls per (port, adapter, operation, outcome) without the core knowing.
+**Composition root.** `bootstrap.build(Config)` is the only place in the running service that imports every driven adapter (the worked examples in `bank/examples.py` wire some by hand). `Config.from_env` reads `BANK_STORE`, `BANK_SHARDS`, `BANK_SQLITE_DIR`, `BANK_PAYMENTS`, `BANK_NOTIFIER`, `BANK_PAYMENT_TIMEOUT_MS`, `BANK_BREAKER`, ... and refuses unknown adapter names. `BANK_SHARDS` is the shard count of a **new** folder: data that exists knows its own count and slot table, so a smaller number is ignored after a shard was added, and a larger one is refused. The store, payment and notifier ports are wrapped by `PortObserver`, which records latency per (port, adapter) and calls per (port, adapter, operation, outcome) without the core knowing.
 
 ## Worked examples
 
@@ -161,11 +163,11 @@ A 13-command script goes through the CLI adapter on five adapter sets chosen at 
 
 | adapters | answers | alice / bob | port calls (repo + payments + notifier) | SQL statements |
 |---|---|---|---|---|
-| memory | same | 6,266 / 3,000 | 38 + 2 + 7 | 0 |
-| sqlite | same | 6,266 / 3,000 | 38 + 2 + 7 | 91 |
-| memory, 4 shards | same | 6,266 / 3,000 | 38 + 2 + 7 | 0 |
-| sqlite, 4 shards | same | 6,266 / 3,000 | 38 + 2 + 7 | 101 |
-| sqlite, 4 shards, fake payments, JSON lines notifier | same | 6,266 / 3,000 | 38 + 2 + 7 | 101 |
+| memory | same | 6,266 / 3,000 | 36 + 2 + 7 | 0 |
+| sqlite | same | 6,266 / 3,000 | 36 + 2 + 7 | 89 |
+| memory, 4 shards | same | 6,266 / 3,000 | 36 + 2 + 7 | 0 |
+| sqlite, 4 shards | same | 6,266 / 3,000 | 36 + 2 + 7 | 100 |
+| sqlite, 4 shards, fake payments, JSON lines notifier | same | 6,266 / 3,000 | 36 + 2 + 7 | 100 |
 
 The import-boundary check on the same run: 6 core files, 0 violations. A deliberately bad core module importing `sqlite3`, `time`, `..adapters.memory` and `__import__("random")` is caught on all four lines.
 
@@ -208,7 +210,7 @@ Payouts every 0.5 s for 60 s while the switch hangs from 10 s to 40 s: without t
 
 ### 5. Sharding by account id (`sharding.json`)
 
-200 accounts on 4 shards (50 each), 400 random transfers: 296 cross shards. `add_shard()` moves 12 of 64 slots: 40 accounts with 533 rows (ledger, command records, payouts, outbox), ending at 40 accounts per shard. Then 100 earlier transfers are retried with their keys: 100 replayed, 0 ran again (20 of them involved moved accounts). The `BankService` object is the same before and after. A hot account (acc-007, 29% of transfers) makes its shard do 217 of the commits (busiest share 0.54); moving its slot to its own shard brings the busiest share to 0.35. Memory and sqlite give the same balances.
+200 accounts on 4 shards (50 each), 400 random transfers: 296 cross shards. `add_shard()` moves 12 of 64 slots: 40 accounts with 533 rows (ledger, command records, payouts, outbox), ending at 40 accounts per shard. Then 100 earlier transfers are retried with their keys: 100 replayed, 0 ran again (in 20 of them the debited account had moved). The `BankService` object is the same before and after. A hot account (acc-007, 29% of transfers) makes its shard do 217 of the commits (busiest share 0.54); moving its slot to its own shard brings the busiest share to 0.35. Memory and sqlite give the same balances.
 
 ### 6. The testing pyramid (`testing_pyramid.json`)
 
@@ -224,10 +226,13 @@ app = build(Config(store="sqlite", shards=4, sqlite_dir="/tmp/bank", payments="l
 app.service.open_account(OpenAccount("alice", "Alice", "USD", 10_000))
 app.service.open_account(OpenAccount("bob", "Bob", "USD", 0))
 out = app.service.transfer(TransferMoney("alice", "bob", 2_500, "USD", "invoice-7"))
-print(out.kind, out.body["id"], out.replayed)       # completed tr_000001 False
+print(out.kind, out.body["id"], out.replayed)       # completed tr_mxsbpp40_000001 False (your prefix differs)
 app.service.dispatch_notifications()
 app.add_shard()                                     # rebalance; the service object does not change
+app.close()
 ```
+
+Run it once per folder: the second time alice exists already (`AccountExists`), and the folder has five shards.
 
 ## Real-world examples
 
@@ -244,9 +249,9 @@ app.add_shard()                                     # rebalance; the service obj
 | Rules testable in microseconds (core unit scenario about 0.4 ms) with no I/O | More files and types: 6 core files, 10 adapter modules, a composition root, Protocols, mappings between rows and model objects |
 | One set of rules for HTTP and batch (example 1 proves identical answers) | Every new feature touches the core, at least one driving adapter and sometimes a port and all its adapters |
 | Swap a store, vendor or notifier by config | Ports must be designed for the hardest adapter (versions, transactions, 2PC, rebalancing all leak into the unit-of-work port) |
-| A fake that is safe to trust, because a shared contract suite runs on it and on the real adapter | Contract suites to write and maintain (25 contract tests, 97 cases with their parameters here) |
+| A fake that is safe to trust, because a shared contract suite runs on it and on the real adapter | Contract suites to write and maintain (29 contract tests, 109 cases with their parameters here) |
 | The legacy vendor's language never reaches the core (ACL) | Translation code and a second set of error types; one more place where a mapping bug hides (the 12-character reference bug in the regressions) |
-| Metrics per port for free (a proxy wraps each port) | Indirection on the hot path: copies on read, proxies, buffered writes. A memory-store transfer does 38 port calls for 13 commands in example 1 |
+| Metrics per port for free (a proxy wraps each port) | Indirection on the hot path: copies on read, proxies, buffered writes. The 13-command script of example 1 makes 36 repository calls, 4 of them for each transfer that goes through |
 
 **When it is overkill.** If removing the ports would not lose a test you care about or an adapter you actually swap, they are ceremony. A CRUD service with one database and no rules, a script, or a prototype is simpler and clearer without them. A common failure is "hexagonal by folder name": `ports/` and `adapters/` directories, but the use case still takes a SQLAlchemy session and returns an HTTP response. The AST check is what turns the folder names into a rule.
 
@@ -261,9 +266,9 @@ Measured on this code (laptop, machine-dependent, from `make load-test`): one co
 For a realistic large deployment:
 
 - 50 million accounts, 200 million money movements a day: 2,300 per second on average; with a peak factor of 5: **about 12,000 per second**. 5% of them are payouts to the legacy switch: 600 per second at peak.
-- Write volume per transfer: 2 ledger entries (about 120 bytes each with index), 2 account updates (in place), a command record (about 300 bytes, kept 30 days), 2 outbox events (about 250 bytes each, deleted after sending). About 1 KB written per transfer: **200 GB a day** of new rows, of which ledger entries (the part kept forever) are about 50 GB a day, **18 TB a year**.
+- Write volume per transfer: 2 ledger entries (about 120 bytes each with index), 2 account updates (in place), a command record (about 300 bytes, kept 30 days), 2 outbox events (about 250 bytes each, deleted after sending). (The lesson itself deletes neither: it marks events as sent and keeps every record. A real deployment needs a purge job for both.) About 1 KB written per transfer: **200 GB a day** of new rows, of which ledger entries (the part kept forever) are about 50 GB a day, **18 TB a year**.
 - Commits: a transfer is 1 commit if both accounts share a shard, otherwise one commit holding 2 shards. With hundreds of shards almost every transfer crosses shards (94% at 16 shards in the simulation), so count **about 2 shard-commits per transfer**, plus about 0.1 for outbox marking (batched). At peak: 25,000 shard-commits per second.
-- In-flight payouts by Little's law: 600 per second times 60 ms switch latency is about 36 in flight; during a switch outage with a 1 s timeout and no breaker it becomes 600 (one second of payouts), which is why payouts need their own worker pool or a breaker.
+- In-flight payouts by Little's law: 600 per second times 60 ms switch latency is about 36 in flight; during a switch outage with a 1 s timeout and no breaker it becomes 600 (one second of payouts), which is why payouts need their own worker pool; a breaker only ends that state after its first ten timeouts.
 - Bandwidth: about 1 KB per request and response, 12,000 per second: about 12 MB/s at the API, small next to the database's write traffic.
 
 ## Failure modes
@@ -272,48 +277,54 @@ For a realistic large deployment:
 - **Fake drifts from the real adapter**: unit tests pass on a fake that returns live objects or ignores versions. Prevented by running one contract suite on every adapter (`test_memory_adapter_returning_live_objects_leaks_uncommitted_changes`).
 - **Dependency rule broken by a convenient import**: caught by the AST test before review.
 - **Cross-shard partial commit**: a debit commits on one shard and the credit is refused on another; prevented by prepare-all-then-commit-all, at the price of holding two shard locks.
+- **Crash between the two commits of a cross-shard transfer**: the debit is on disk, the credit is not. The first shard's transaction also stores a **redo record** with the other shards' writes, so the first commit decides for all; at the next start (or before the next commit, if only a disk failed) `Store.recover` writes what is missing. Writes that did arrive are refused by their version check, so nothing is applied twice.
+- **Slot table lost at a restart**: accounts that moved to a new shard would be looked for on the old one, not found, and opened again. The table is saved in shard 0, between "copy the rows" and "delete the old ones".
 - **Phantom notification**: a text about a rolled-back attempt; prevented by the outbox.
-- **Timeout read as "no"**: the vendor paid but the answer was lost; a naive retry pays twice. Prevented by STAT before PAY on resume and by not resuming while the first call may still be in flight.
-- **Slow dependency starves everything**: without a deadline every worker waits on the switch and transfers (which never call it) queue behind payouts. Prevented by the timeout and the breaker; at larger scale by a separate worker pool for payouts (bulkhead).
+- **Timeout read as "no"**: the vendor paid but the answer was lost; a naive retry pays twice. Prevented by STAT before PAY on resume, and by a claim that keeps two calls for one payout from overlapping (the first call and a resume, or two resumes).
+- **Slow dependency starves everything**: without a deadline every worker waits on the switch and transfers (which never call it) queue behind payouts. The timeout and the breaker shorten this to about one timeout (the breaker needs ten failed calls before it opens, and those hold workers for 1 s each); a separate worker pool for payouts (bulkhead) prevents it.
 - **Hot account**: optimistic retries grow quadratically with concurrent writers. Mitigated by 503 plus `Retry-After` (clients retry with jittered backoff and the same key), and by giving the hot slot its own shard.
-- **Id reuse after a restart**: a counter that starts at 1 again collides with stored rows; ids carry a per-run prefix.
-- **Translation bug in the ACL**: our long payout ids overflowed the switch's 12-character field and came back as "13 INVALID AMOUNT", which the ACL turned into a decline. Now hashed to a stable 12-character reference.
+- **Id reuse after a restart**: a counter that starts at 1 again collides with stored rows; ids carry a per-run prefix unless the caller passes its own `IdGenerator`.
+- **Translation bug in the ACL**: our long payout ids overflowed the switch's 12-character field and came back as "13 INVALID AMOUNT", which the ACL turned into a decline. Now hashed to a stable 12-character reference. The same kind of bug again: a `|` in a beneficiary made a message with one field too many, its "30 FORMAT ERROR" was read as an outage, and the endless retries opened the breaker for everybody. Now such a name is declined before anything is sent.
 
 ## Going deeper: running it at scale
 
-![Hexagonal at scale: (1) 200 accounts on 4 shards of 50, then 5 of 40 after add_shard moved 12 slots and 40 accounts with 533 rows, 100 of 100 retries replayed, and a hot account's shard going from 217 commits (busiest share 0.54) to its own shard (0.35); (2) the virtual-clock load table: one sqlite shard at load 1.27 with p99 1,617 ms, four shards 0.70 and 94 ms, sixteen shards 0.25 and 90 ms; (3) the payment port during a 3 s switch hang: without a timeout transfers p99 29,225 ms, with timeout and breaker 1 ms, and 12 double payouts when resuming without the status query; (4) the testing pyramid with 8 port calls at every layer and the p99 per port](docs/scaling.png)
+![Hexagonal at scale: (1) 200 accounts on 4 shards of 50, then 5 of 40 after add_shard moved 12 slots and 40 accounts with 533 rows, 100 of 100 retries replayed, and a hot account's shard going from 217 commits (busiest share 0.54) to its own shard (0.35); (2) the virtual-clock load table: one sqlite shard at load 1.27 with p99 1,380 ms, four shards 0.70 and 98 ms, sixteen shards 0.25 and 90 ms; (3) the payment port during a 3 s switch hang: without a timeout transfers p99 29,225 ms, with a timeout 1,035 ms, with timeout and breaker 216 ms, and 12 double payouts when resuming without the status query; (4) the testing pyramid with 8 port calls at every layer and the p99 per port](docs/scaling.png)
 
 ### 1. Scaling and partitioning
 
 - **Routing**: `slot = crc32(account_id) % 64`; a slot table maps slots to shards (`bank/adapters/sharding.py`). The slot count is fixed for good; shards come and go by moving slots.
 - **What is co-located**: everything keyed by an account lives on that account's shard: the account row, its ledger, the command records scoped to it (so the idempotency check and the debit are one local transaction), its payouts and its outbox events. That is why idempotency keys are scoped to the debited account and not global.
 - **Cross-shard transfers**: the store groups a unit of work's writes by shard, locks the shards in index order (no deadlock), prepares all, then commits all; any refusal aborts every prepared shard. The core does not know: the same `uow.commit()` is a local transaction on one shard and a two-phase commit on two.
-- **Rebalance**: `Store.add_shard` picks slots from the fullest shards, copies every row of their accounts under all shard locks, deletes them from the source and bumps the router epoch; reads retry if the epoch changed under them. The `BankService` object is untouched (example 5).
+- **Rebalance**: `Store.add_shard` picks slots from the fullest shards, copies every row of their accounts under all shard locks, saves the new slot table in shard 0, bumps the router epoch and deletes the rows from the source; reads retry if the epoch changed under them. The `BankService` object is untouched (example 5). A crash at any point leaves each account on the shard that the saved table names; copies left on the other side are deleted at the next start. A folder with a slot table wins over `BANK_SHARDS`; one whose accounts are on the wrong shards is refused.
+- **One process per folder**: slot table, shard locks and breaker live in the process, so sqlite3 files are opened with an exclusive lock and a second process on the same folder is refused at start.
 - **Hot keys**: a hot account is one slot. Moving its slot to a dedicated shard (`Store.move_slots`) bounds its blast radius; beyond one shard's capacity it needs a domain change (sub-accounts swept periodically), which is a core change and is said so in the 10x section.
 
 ### 2. Consistency
 
-- **Within the system: strong, serializable per account**. Every money movement is one atomic unit of work with optimistic version checks; reads in the same unit of work see their own writes; other readers see only committed state. Cross-shard transfers keep that with the in-process two-phase commit.
-- **The anomaly the alternative allows**: a last-writer-wins store loses an update (example 2: final 8,000 instead of 5,000), and committing shard by shard loses money (example 3: 2,500 gone). Both are tests.
-- **Notifications: eventual, at least once, deduped**. The outbox is committed with the change and sent afterwards; lag is visible as `bank_outbox_pending`.
-- **Payouts: at most once at the switch, eventually definitive**. A payout may sit in `pending` (202) until the resumer gets a definitive answer; money is debited and never paid twice.
-- **Idempotency: exactly-once effect per (account, key)** across retries, duplicates and rebalances.
+- **Within the system: strong, serializable per account**. Every money movement is one atomic unit of work with optimistic version checks; reads in the same unit of work see their own writes; other readers see only committed state. Cross-shard transfers keep that with the in-process two-phase commit; its redo record finishes a transfer that a crash cut in half before anyone can read it (at the next start). After a disk error in a process that lives on, a read can see the debit without the credit until the next commit. A commit is on disk before it is answered (`synchronous=FULL`).
+- **The anomaly the alternative allows**: a last-writer-wins store loses an update (example 2: final 8,000 instead of 5,000), and committing shard by shard loses money (example 3: 2,500 gone). Both are tests. An invariant over many accounts, such as a total, is only exact while nothing is written: `read_all` visits one shard after the other.
+- **Notifications: eventual, at least once, deduped**. The outbox is committed with the change and sent afterwards; lag is visible as `bank_outbox_pending` and `bank_outbox_oldest_age_seconds`.
+- **Payouts: at most once at the switch, eventually definitive**. A payout may sit in `pending` (202) until the resumer gets a definitive answer; money is debited once and, under the condition on the switch's `25` stated above, never paid twice.
+- **Idempotency: exactly-once effect per (account, key)** across retries, duplicates, rebalances and restarts.
 
 ### 3. Failure handling
 
 | failure | how it is detected | mitigation | test that proves it |
 |---|---|---|---|
 | Concurrent write to the same account | version mismatch at commit (`ConcurrencyConflict`) | reread and retry (8 attempts), then 503 with `Retry-After` | `test_a_lost_optimistic_race_is_retried_on_fresh_data`, `test_too_much_contention_is_503_with_retry_after_and_a_retry_succeeds` |
-| Duplicate request (retry, double click, two connections) | command record (account, key) exists or its insert hits the unique key | replay the stored answer, byte for byte | `test_same_key_and_body_is_replayed_without_moving_money_again`, `test_the_same_key_from_eight_connections_at_once_moves_money_once` |
+| Duplicate request (retry, double click, two connections) | command record (account, key) exists; of two copies at the same moment one fails its version check (or, for two rejections, the unique key) and then finds it | replay the stored answer, byte for byte | `test_same_key_and_body_is_replayed_without_moving_money_again`, `test_the_same_key_from_eight_connections_at_once_moves_money_once` |
 | Same key, different body | fingerprint mismatch | 422, nothing runs | `test_same_key_with_a_different_body_is_refused` |
 | Crash between prepare and commit on two shards | exception from a shard's prepare (fault hook in tests) | abort every prepared shard; nothing applied | `test_a_transfer_between_shards_commits_on_both_or_neither` (all 5 store adapters) |
+| Process killed between the two commits, or the second commit fails | redo record in the first shard's transaction | `Store.recover` at start or before the next commit writes what is missing | `test_a_process_killed_during_a_cross_shard_commit_leaves_no_half_transfer`, `test_a_commit_that_broke_off_after_its_first_shard_is_finished_by_the_next_one` (all 5 store adapters) |
 | Payment switch slow (answer after the deadline) | `LegacyTimeout` after 1 s | payout stays pending; resumer asks STAT before PAY | `test_slow_call_is_processed_and_the_resume_asks_for_status_before_paying`, `test_resumed_payout_without_status_query_pays_twice` |
-| Payment switch hangs or is down | failure rate over the last 20 calls | circuit breaker opens for 5 s, probes, closes; pending payouts resumed | `test_breaker_opens_on_failure_rate_rejects_at_once_then_probes_and_closes`, simulation table 2 |
-| Client retry while the first PAY is in flight | payout pending and younger than `retry_pending_after_ms` | answer 202 `in_progress` without calling the port | `test_duplicate_payout_racing_the_first_call_pays_twice`, `test_retry_of_a_young_pending_payout_does_not_call_the_port_again` |
-| Notifier outage (inbox offline, disk full) | `NotifierUnavailable` from the adapter | keep events in the outbox, send later; dedupe by id | `test_notifier_outage_keeps_events_in_the_outbox_and_resending_is_harmless`, notifier contract |
+| Payment switch hangs or is down | failure rate over the last 20 calls | circuit breaker opens for 5 s, probes, closes; pending payouts resumed | `test_breaker_opens_on_failure_rate_rejects_at_once_then_probes_and_closes`, simulation table 2 (there with 2 s instead of 5 s) |
+| Client retry, worker or admin while a call for the same payout is in flight | the claim on the payout is younger than `retry_pending_after_ms`, or the version check on a new claim fails | do not call the port; a client gets 202 `in_progress` | `test_duplicate_payout_racing_the_first_call_pays_twice`, `test_retry_of_a_young_pending_payout_does_not_call_the_port_again`, `test_two_resumes_at_the_same_time_pay_once`, `test_resume_without_a_minimum_age_leaves_a_payout_in_flight_alone` |
+| Notifier outage (inbox offline, disk full) | `NotifierUnavailable` from the adapter | keep events in the outbox, send later; dedupe by id; a line that was not written completely is cut off again | `test_notifier_outage_keeps_events_in_the_outbox_and_resending_is_harmless`, notifier contract |
 | Retry storm on a hot account | 503 count, `bank_optimistic_retries_total` | clients back off with jitter and keep the key; hot slot to its own shard | real load run (`503 answers ... retried with the same key`), example 5 |
 | Rebalance while traffic flows | router epoch changes under a read or commit | regroup and retry under the new epoch | `test_rebalancing_keeps_every_row_reachable`, real load run adds a shard mid-run |
-| Restart on the same database | (would be) id collisions with stored rows | per-run id prefix | `test_id_counter_restarting_at_1_collides_with_rows_from_the_last_run` |
+| Restart on the same database | (would be) id collisions with stored rows; accounts looked for on the wrong shard | per-run id prefix; slot table saved in shard 0 | `test_id_counter_restarting_at_1_collides_with_rows_from_the_last_run`, `test_accounts_moved_to_a_new_shard_are_found_after_a_restart` |
+| Crash during a rebalance | a row on a shard that the saved slot table does not name | delete the copy at start | `test_a_process_killed_during_a_rebalance_keeps_every_account_once` |
+| Requests no normal client sends (bad length, malformed headers, chunked, half a request, odd JSON) | checks in the HTTP adapter; headers and body have 10 s each to arrive | 400, 408, 411, 413 or 501 as JSON, then the connection is closed | `test_an_unreadable_request_gets_an_error_and_the_connection_ends`, `test_a_client_that_sends_a_byte_now_and_then_does_not_hold_its_thread`, `test_a_request_in_the_body_of_another_one_is_not_run` |
 | Core gains an infrastructure import | AST boundary check | fail the build | `test_the_core_package_has_no_violations`, `test_core_importing_sqlite3_is_caught_by_the_boundary_check` |
 
 ### 4. Observability
@@ -322,9 +333,9 @@ For a realistic large deployment:
 
 - `port_call_duration_seconds{port, adapter}`: histogram of time spent in each driven port, plus `port_call_duration_seconds_quantile{port, adapter, quantile}` with exact p50, p95 and p99 over the last 10,000 calls. This is the metric that tells you which adapter is slow, without the core knowing it is measured.
 - `port_calls_total{port, adapter, operation, outcome}`: for example `operation="pay_out", outcome="payment_unavailable"`.
-- `bank_commands_total{command, result}` (completed, rejected, pending, replayed, or the error code), `bank_idempotent_replays_total`, `bank_optimistic_retries_total`.
-- Gauges: `bank_outbox_pending`, `bank_payouts_pending`, `bank_shard_accounts{shard}`, `payments_breaker_state` (0 closed, 1 half open, 2 open), `payments_breaker_rejected_total`.
-- `http_requests_total{method, route, status}`, `http_request_duration_seconds{route}`.
+- `bank_commands_total{command, result}` (completed, rejected, pending, replayed, or the error code), `bank_idempotent_replays_total`, `bank_optimistic_retries_total` (attempts lost to a version conflict, also those of a command that gave up).
+- Gauges: `bank_outbox_pending`, `bank_outbox_oldest_age_seconds`, `bank_payouts_pending`, `bank_shard_accounts{shard}`, `payments_breaker_state` (0 closed, 1 half open, 2 open), `payments_breaker_rejected_total`.
+- `http_requests_total{method, route, status}`, `http_request_duration_seconds{route}`; `route` is a template such as `/accounts/{id}`, or `unknown`, never the path that was sent.
 
 Logs are one JSON object per line with `event` and `request_id` first. The HTTP adapter logs `http_request` (route, status, idempotency key, replayed, attempts, duration); `PortObserver` logs `slow_port_call` (port, adapter, operation, outcome, duration) for calls over 250 ms with the request id of the request that made them (a context variable set by the driving adapter; the CLI uses `<batch>-<line>`).
 
@@ -339,42 +350,42 @@ Logs are one JSON object per line with `event` and `request_id` first. The HTTP 
 |---|---|
 | Transfers answered without a 5xx | 99.95% over 30 days |
 | Transfer latency p99 (server side) | under 100 ms |
-| Payouts with a definitive answer within 5 minutes | 99.9% |
-| Notification lag (oldest outbox event) | under 10 s at p99 |
+| Payouts with a definitive answer within 5 minutes (reconciliation: debit line to final status) | 99.9% |
+| Notification lag (`bank_outbox_oldest_age_seconds`) | under 10 s at p99 |
 | Double payouts, lost money (reconciliation against the switch and the ledger) | exactly 0 |
 
-**Alerts (page)**: 5xx ratio over 0.1% for 5 minutes; `payments_breaker_state` = 2 for more than 2 minutes; `bank_payouts_pending` older than 5 minutes greater than 0; `bank_outbox_pending` growing for 10 minutes; any reconciliation difference. **Alerts (ticket)**: `port_call_duration_seconds_quantile{port="repository", quantile="0.99"}` above 50 ms for 15 minutes on one adapter; `bank_optimistic_retries_total` rate above 5% of commands (a hot account is forming); one shard holding 2x the median accounts.
+**Alerts (page)**: 5xx ratio over 0.1% for 5 minutes; `payments_breaker_state` = 2 for more than 2 minutes; `bank_payouts_pending` above its normal level (the payouts of one switch call) for 5 minutes (it is a count; the age of one payout is the `at_ms` of its debit in the ledger, which the reconciliation reads); `bank_outbox_pending` growing for 10 minutes; any reconciliation difference. **Alerts (ticket)**: `port_call_duration_seconds_quantile{port="repository", quantile="0.99"}` above 50 ms for 15 minutes on one adapter; `bank_optimistic_retries_total` rate above 5% of commands (a hot account is forming); one shard holding 2x the median accounts.
 
 ### 5. Load test
 
-`make load-test` runs three parts in about 20 seconds.
+`make load-test` runs three parts in about 35 s.
 
-**(a) Deterministic simulation** (`bank/simulation.py`, also `tests/regression/golden/load_simulation.json`). A discrete-event model on a virtual clock that calls the **real** `BankService` built by the real composition root, on the real stores (memory or sqlite3), through the real ACL and breaker to the fake switch. Only time is modelled: Poisson arrivals, a pool of 64 server workers (a request holds a worker for its whole life, including time spent waiting on a port), per-shard commit queues (1.2 ms per sqlite3 commit, 2PC holds both shards for 1.7 ms), the switch's latency (40 ms plus an exponential tail of 20 ms), background outbox and payout workers. Same numbers on every machine.
+**(a) Deterministic simulation** (`bank/simulation.py`, also `tests/regression/golden/load_simulation.json`). A discrete-event model on a virtual clock that calls the **real** `BankService` built by the real composition root, on the real stores (memory or sqlite3), through the real ACL and breaker to the fake switch. Only time is modelled: Poisson arrivals, a pool of 64 server workers (a request holds a worker for its whole life, including time spent waiting on a port), per-shard commit queues (1.2 ms per sqlite3 commit, 2PC holds both shards for 1.7 ms), the switch's latency (40 ms plus an exponential tail of 20 ms), a background outbox worker and one payout worker that resumes one payout after the other. Calls of the payment port happen in the order of the virtual clock, so the breaker hears of a timeout when it happens. Same numbers on every machine.
 
 Table 1: 1,000 requests/s for 5 s, 2,000 accounts, 20% of transfers from 10 hot accounts, 10% payouts, 5% reads.
 
 | configuration | done/s | p50 ms | p95 ms | p99 ms | transfer p99 | queued p99 | repository p99 | busiest shard load | cross-shard | money conserved |
 |---|---|---|---|---|---|---|---|---|---|---|
 | memory, 1 node | 999 | 1.0 | 55.3 | 87.3 | 1.0 | 0.0 | 0.02 | 0.02 | 0% | yes |
-| sqlite, 1 shard | 751 | 863.7 | 1,556.9 | 1,617.1 | 1,604.5 | 1,515.9 | 87.31 | **1.27** | 0% | yes |
-| sqlite, 4 shards | 996 | 8.4 | 61.2 | 94.2 | 25.3 | 0.0 | 16.28 | 0.70 | 76% | yes |
-| sqlite, 16 shards | 998 | 2.9 | 58.2 | 90.5 | 7.3 | 0.0 | 4.13 | 0.25 | 94% | yes |
-| sqlite, 4 shards, add a 5th at 2.5 s | 997 | 7.0 | 61.0 | 91.3 | 26.9 | 0.0 | 14.33 | 0.65 | 78% | yes |
+| sqlite, 1 shard | 779 | 746.9 | 1,321.7 | 1,380.1 | 1,348.7 | 1,275.9 | 75.45 | **1.27** | 0% | yes |
+| sqlite, 4 shards | 997 | 6.7 | 64.2 | 97.9 | 19.6 | 0.0 | 12.31 | 0.70 | 76% | yes |
+| sqlite, 16 shards | 998 | 2.9 | 58.2 | 90.2 | 6.8 | 0.0 | 3.85 | 0.25 | 94% | yes |
+| sqlite, 4 shards, add a 5th at 2.5 s | 997 | 5.9 | 62.9 | 97.5 | 21.6 | 0.0 | 11.13 | 0.65 | 78% | yes |
 
-The rebalance in the last row moved 12 slots, 378 accounts and 3,546 rows mid-run; the core did not change. One sqlite3 shard needs 1.27 times its capacity, so requests queue for workers and p99 reaches 1.6 s; four shards fix it, but three quarters of transfers then pay a two-shard commit, which is why four shards are not four times better (0.70, not 0.32). The p95 of 55 to 61 ms in every row is the payouts' legacy switch latency, not the store.
+The rebalance in the last row moved 12 slots, 378 accounts and 3,540 rows mid-run; the core did not change. One sqlite3 shard needs 1.27 times its capacity, so requests queue for workers and p99 reaches 1.4 s; four shards fix it, but three quarters of transfers then pay a two-shard commit, which is why four shards are not four times better (0.70, not 0.32). The p95 of 55 to 64 ms in every row but the overloaded one is the payouts' legacy switch latency, not the store.
 
-Table 2: the payment port through the ACL. 400 requests/s for 10 s, 25% payouts, the switch hangs from 3 s to 6 s, 1% of calls take 3 s (processed, but past the timeout); 64 workers shared by transfers and payouts.
+Table 2: the payment port through the ACL. 400 requests/s for 10 s, 25% payouts, the switch hangs from 3 s to 6 s, 1% of calls take 3 s (processed, but past the timeout); 64 workers shared by transfers and payouts. The breaker stays open for 2 s here (5 s in the server), so that its probe falls into the 10 s run. "Drained" is the time from the last arrival until no payout is pending.
 
 | configuration | done/s | p50 ms | p95 ms | p99 ms | transfer p99 | payments p99 | rejected by breaker | pending drained after | double payouts |
 |---|---|---|---|---|---|---|---|---|---|
-| no timeout (30 s), no breaker | 148 | 25,212.0 | 29,081.6 | 30,001.0 | **29,225.1** | 30,000 | 0 | 0.0 s | 0 |
-| timeout 1 s, no breaker | 403 | 1.0 | 1,001.0 | 1,661.8 | 1,032.7 | 1,000 | 0 | 1.1 s | 0 |
-| timeout 1 s, breaker | 403 | 1.0 | 66.6 | 110.3 | 1.0 | 1,000 | 392 | 2.3 s | 0 |
-| timeout 1 s, breaker, no status query on resume | 403 | 1.0 | 68.0 | 107.9 | 1.0 | 1,000 | 392 | 2.1 s | **12** |
+| no timeout (30 s), no breaker | 148 | 25,204.7 | 29,084.4 | 30,001.0 | **29,225.1** | 30,000 | 0 | 94.8 s | 0 |
+| timeout 1 s, no breaker | 403 | 1.0 | 1,001.0 | 1,661.8 | 1,035.0 | 1,000 | 0 | 24.3 s | 0 |
+| timeout 1 s, breaker | 403 | 1.0 | 100.1 | 1,001.0 | 216.4 | 1,000 | 235 | 44.1 s | 0 |
+| timeout 1 s, breaker, no status query on resume | 403 | 1.0 | 100.0 | 1,001.0 | 216.4 | 1,000 | 235 | 19.9 s | **12** |
 
-Without a deadline, all 64 workers end up waiting on the switch and **transfers, which never call it, wait 29 s**. A 1 s timeout alone keeps throughput but transfers still queue behind payouts during the hang (p99 1 s). The breaker makes payouts fail fast, so transfers stay at 1 ms. The last row shows why the status query matters: the 1% slow-but-processed payments are paid twice when the resumer sends PAY blindly.
+Without a deadline, all 64 workers end up waiting on the switch and **transfers, which never call it, wait 29 s**. A 1 s timeout alone keeps throughput but transfers still queue behind payouts during the whole hang (p99 1 s, p95 0.8 s). The breaker cannot act before it has seen failures: the first timeouts end at 4.0 s, it opens at 4.05 s, and by then a second of payouts (about 100) has filled the 64 workers. So transfers stall once, for less than a second, and then payouts fail fast: transfer p95 is back at 1 ms, p99 is 216 ms. Only a worker pool of their own for payouts would remove that stall as well. The drain times are long because one resumer works alone (about 120 ms per payout for `STAT` and `PAY`) and has to wait for each claim to run out first: 90 s with a 30 s timeout, 3 s with a 1 s timeout. The last row shows why the status query matters: the 1% slow-but-processed payments are paid twice when the resumer sends PAY blindly.
 
-The simulation runs each request to completion before the next one starts executing, so it measures queueing and capacity, not optimistic conflicts; those are measured by the concurrency example and the real run.
+In the simulation a request gives way to others only while it waits for a worker or for the payment port; its reads and commits run in one go. So it measures queueing and capacity, not optimistic conflicts; those are measured by the concurrency example and the real run.
 
 **(b) Real HTTP run** (machine-dependent; checks correctness only, never speed). The real HTTP adapter on a free port (port 0), 4 sqlite3 shards, the ACL with a 1 ms switch; 8 keep-alive client threads send about 3,600 requests: transfers between 40 accounts (a third from 4 hot accounts, so optimistic conflicts are real), 5% payouts, and 20% of requests sent a second time from **another** thread with the same key. Halfway through it adds a fifth shard with `POST /admin/shards`. A 503 (too much contention) is retried with the same key after a jittered pause. Sample run on a shared 4-core machine:
 
@@ -409,15 +420,15 @@ The end-to-end layer is about 17 times slower (median) than the core unit layer 
 
 For the deployment in the back-of-the-envelope section (12,000 money movements per second at peak, 600 payouts per second):
 
-- **Shards**: 25,000 shard-commits per second at peak. With the modelled 1.2 ms sqlite3 commit a shard saturates at about 830 commits per second; at a 60% target that is 500, so **about 50 shards, 64 for headroom** (the slot table already has 64 slots; raise it to 1,024 before going further, since slots cannot be split later). A server-class database with group commit does several thousand commits per second per node, which would bring this to 8 to 16 nodes; the arithmetic is the same.
-- **API nodes**: Little's law with a p99 of about 25 ms gives 12,000 x 0.025 = 300 requests in flight at peak; at 64 workers per node and 50% headroom that is **10 stateless API nodes**, behind a load balancer. The adapters hold no per-request state, so any node can serve any account.
-- **Payout workers**: a separate pool (bulkhead) sized for the outage case, not the happy case: 600 per second times the 1 s timeout is 600 workers if the breaker is slow to open; with the breaker, about 40 in steady state plus a fail-fast path.
-- **Storage**: about 50 GB a day of ledger entries kept forever (18 TB a year), plus about 6 TB of command records for 30 days of keys; outbox rows are deleted once sent. Ledger entries partition by account with the shard; archive cold years to cheaper storage.
-- **Outbox relay**: 24,000 events per second at peak; one relay per shard (64) each sending about 400 per second in batches.
+- **Shards**: 25,000 shard-commits per second at peak. Almost all of them belong to transfers over two shards, and such a commit holds each shard for 1.7 ms (1.2 + 0.5), so a shard saturates at about 590 commits per second; at a 60% target that is 353, so **about 71 shards, 96 for headroom**. That is more than the 64 slots of the default table: start with `BANK_SLOTS=1024`, since the slot count is fixed for good. A server-class database with group commit does several thousand commits per second per node, which would bring this to 8 to 16 nodes; the arithmetic is the same.
+- **API nodes**: Little's law with a p99 of about 20 ms gives 12,000 x 0.020 = 240 requests in flight at peak; at 64 workers per node and 50% headroom that is work for **8 API nodes** behind a load balancer. This store cannot do that yet: the slot table, the shard locks and the two-phase commit live inside one process, which is why a second process on the same files is refused. Before there can be a second node, the slot table must be shared and versioned (so that a node with an old one is refused) and a commit over two shards needs a protocol between processes; or each shard gets one owner process and the API nodes, which then hold no state, send the work there.
+- **Payout workers**: a separate pool (bulkhead) sized for the outage case, not the happy case: 600 per second times the 1 s timeout is 600 workers for the second it takes the breaker to hear of its first timeouts; about 40 in steady state. The resumer needs more than one worker too: at about 120 ms for `STAT` plus `PAY`, one worker finishes 8 payouts a second.
+- **Storage**: about 50 GB a day of ledger entries kept forever (18 TB a year), plus about 1.8 TB of command records for 30 days of keys (200 million a day at 300 bytes); outbox rows must be deleted once sent (the lesson only marks them). Ledger entries partition by account with the shard; archive cold years to cheaper storage.
+- **Outbox relay**: 24,000 events per second at peak; one relay per shard (96) each sending about 250 per second in batches.
 
 #### What changes at 10x and 100x
 
-- **10x (120,000 per second)**: 640 shards. Almost every transfer is cross-shard, so the in-process 2PC (one process holding locks on two databases) becomes the bottleneck and a single process can no longer own every shard. Options, both visible as adapter or core changes: route by **customer** instead of account so a customer's accounts share a slot (an adapter change: the router hashes a different key) and most transfers become local; or replace the atomic cross-shard transfer with a **saga** (debit with an outbox event, credit on the other shard, compensate on failure). The saga is a **core change**: the use case becomes two steps with a pending state, and the consistency model for the receiver becomes eventual. Hexagonal does not make that free; it makes it local to the use case and its port. Hot merchant accounts get sub-accounts (credits spread over N child accounts, swept periodically). The legacy switch will rate-limit: payouts become a queue (the payment port turns asynchronous, with a webhook or polling adapter for answers).
+- **10x (120,000 per second)**: about 700 shards. Almost every transfer is cross-shard, so the in-process 2PC (one process holding locks on two databases) becomes the bottleneck and a single process can no longer own every shard. Options, both visible as adapter or core changes: route by **customer** instead of account so a customer's accounts share a slot (an adapter change: the router hashes a different key) and most transfers become local; or replace the atomic cross-shard transfer with a **saga** (debit with an outbox event, credit on the other shard, compensate on failure). The saga is a **core change**: the use case becomes two steps with a pending state, and the consistency model for the receiver becomes eventual. Hexagonal does not make that free; it makes it local to the use case and its port. Hot merchant accounts get sub-accounts (credits spread over N child accounts, swept periodically). The legacy switch will rate-limit: payouts become a queue (the payment port turns asynchronous, with a webhook or polling adapter for answers).
 - **100x (1.2 million per second)**: multi-region. The repository adapter becomes a distributed SQL database with transactions across ranges (or an append-only ledger log with per-account sequencing), and the unit-of-work port keeps its promise ("all or nothing, refuse a stale version") on top of it; the contract suite is what tells you whether the new adapter really keeps it. Idempotency records must be region-local to the account's home region; requests for an account are routed to its home region. Observability moves from one `/metrics` to per-region aggregation with exemplars that carry the request id. The core's rules do not change; the number of adapters, and the effort to keep them honest, does.
 
 ## API
@@ -428,26 +439,28 @@ For the deployment in the back-of-the-envelope section (12,000 money movements p
 | `GET /accounts/{id}` | | 200 `{"id", "owner", "currency", "balance", "version"}`; 404 |
 | `GET /accounts/{id}/statement` | | 200 `{"account", "entries": [{"n", "ref", "amount", "balance_after"}]}` |
 | `POST /transfers` | `Idempotency-Key` (required); `{"from", "to", "amount", "currency"}` | 201 transfer; 402 `insufficient_funds`; 400 `invalid_command` or `currency_mismatch`; 404; 422 `idempotency_key_reused`; 503 `too_much_contention` with `Retry-After: 1` (not stored, retry with the same key). A replay carries `Idempotent-Replayed: true` and the same bytes |
-| `POST /payouts` | `Idempotency-Key`; `{"account", "beneficiary", "amount", "currency"}` | 201 succeeded; 402 declined (refunded) or insufficient funds; 202 pending (`reason`: `timeout`, `switch_down`, `circuit_open`, `in_progress`) |
+| `POST /payouts` | `Idempotency-Key`; `{"account", "beneficiary", "amount", "currency"}` | 201 succeeded; 402 declined (refunded) or insufficient funds; 202 pending (`reason`: `timeout`, `switch_down`, `switch_error`, `circuit_open`, `claim_expired`, `in_progress`): retry with the same key, or wait for the worker; 400, 404, 422 and 503 as for transfers |
 | `POST /admin/notifications` | | 200 `{"sent", "left", "error"}` (send the outbox now) |
-| `POST /admin/payouts/resume` | | 200 `{"resumed", "completed", "rejected", "pending"}` |
-| `GET /admin/shards`, `POST /admin/shards` | | 200 accounts per shard; POST adds a shard and returns what moved |
+| `POST /admin/payouts/resume` | | 200 `{"resumed", "completed", "rejected", "pending"}`; takes only payouts whose last claim has run out |
+| `GET /admin/shards`, `POST /admin/shards` | | 200 accounts per shard; POST adds a shard and returns what moved, or 400 when there is no slot left for it |
 | `GET /health` | | 200 `{"status": "ok", "adapters": {...}}` |
 | `GET /metrics` | | Prometheus text |
 
-Every response carries `X-Request-ID` (the caller's, if it matches `[A-Za-z0-9._-]{1,64}`, otherwise a generated one). Errors are `{"error": "<code>", "message": "..."}`.
+Every response carries `X-Request-ID` (the caller's, if it matches `[A-Za-z0-9._-]{1,64}`, otherwise a generated one). Errors are `{"error": "<code>", "message": "..."}`, also 404 `unknown_route`, 405 `method_not_allowed` and 501 for a method that no route has. A body needs a `Content-Length` (411 without one, or with `Transfer-Encoding`) of at most 64 KB (413) and 10 s to arrive (408); malformed headers and JSON that cannot be read are 400. Amounts and balances go up to 10^15 minor units.
+
+**There is no authentication.** Whoever reaches the port can debit any account, open one with any balance and add shards. The server listens on 127.0.0.1 only. For real use put a gateway in front that authenticates the caller and checks that the debited account is theirs, and expose neither `/admin` nor `/metrics`.
 
 ## How to run
 
 From this folder (`system-design/architectures/hexagonal`), with Python 3.12+ and pytest:
 
 ```bash
-make test         # unit + integration (incl. contract suites) + regression, about 20 s
+make test         # unit + integration (incl. contract suites) + regression, about 40 s
 make test-contract   # only the port contract suites
 make boundary     # the import-boundary report for bank/domain
 make run          # the API on http://127.0.0.1:18123 (Ctrl-C to stop)
 make run-all      # six worked examples, boundary report, the batch file via the CLI, then a smoke check on :18123
-make load-test    # simulation tables, a real HTTP run with correctness checks, layer timings (about 20 s)
+make load-test    # simulation tables, a real HTTP run with correctness checks, layer timings (about 35 s)
 make golden       # rewrite tests/regression/golden/*.json (only for an intended change)
 ```
 
@@ -468,7 +481,7 @@ curl -s http://127.0.0.1:18123/health
 curl -si -X POST http://127.0.0.1:18123/transfers -H 'Idempotency-Key: invoice-7' \
   -H 'Content-Type: application/json' -d '{"from":"alice","to":"bob","amount":2500,"currency":"USD"}'
 # HTTP/1.1 201 Created
-# X-Request-ID: req-000003
+# X-Request-ID: req-000002
 # {"amount":2500,"currency":"USD","from":"alice","id":"tr_mxsbpp40_000001","status":"completed","to":"bob"}
 
 # the same request again: same bytes, nothing moves
@@ -493,6 +506,7 @@ curl -s http://127.0.0.1:18123/accounts/bob/statement
 
 curl -s http://127.0.0.1:18123/metrics | grep -E '^bank_idempotent|^bank_outbox|^payments_breaker_state|port_call_duration_seconds_quantile.*0.99'
 # bank_idempotent_replays_total 1
+# bank_outbox_oldest_age_seconds 0
 # bank_outbox_pending 0
 # payments_breaker_state 0
 # port_call_duration_seconds_quantile{port="notifier",adapter="memory",quantile="0.99"} 6.9839998104725964e-06
@@ -509,21 +523,23 @@ Ids carry a per-run prefix (`mxsbpp40` above), so yours will differ.
 
 | suite | where | what it proves | count |
 |---|---|---|---|
-| unit | `tests/unit/test_core.py` | every use case with in-memory adapters and a fake clock: transfers, replays, key reuse, stored rejections, validation, optimistic retry, contention limit, payouts (success, decline and refund, pending and resume, young retry), outbox | 17 tests, 22 cases |
+| unit | `tests/unit/test_core.py` | every use case with in-memory adapters and a fake clock: transfers, replays, key reuse, stored rejections, validation, optimistic retry, contention limit, payouts (success, decline and refund, pending and resume, young retry, a new claim per resume), largest amounts, outbox | 19 tests, 26 cases |
 | unit | `tests/unit/test_import_boundary.py` | the dependency rule: no violations, every core file checked, every kind of forbidden import caught, a fresh interpreter loads no adapter | 6 |
-| unit | `tests/unit/test_anti_corruption.py` | translation both ways, 12-character references, timeout, STAT before resumed PAY, breaker open, probe, reopen, one probe at a time, declines never open it | 13 tests, 20 cases |
-| unit | `tests/unit/test_sharding_and_metrics.py` | slot routing, fair rebalance, rows move with accounts, cross-shard all or nothing, exact quantiles, Prometheus text, JSON logs | 10 |
-| unit | `tests/unit/test_simulation.py` | the model: shard time booking, determinism, money conserved, more shards lower load, overload queues, breaker protects transfers, blind resume pays twice | 8 |
-| contract | `tests/contract/test_repository_contract.py` | one unit-of-work suite on 5 store adapters (memory, sqlite in memory, sqlite file, 4 memory shards, 3 sqlite shards) | 15 tests, 67 cases |
-| contract | `tests/contract/test_notifier_contract.py` | delivery, dedupe by id, outage as `NotifierUnavailable`, on 3 notifier set-ups | 4 tests, 10 cases |
+| unit | `tests/unit/test_anti_corruption.py` | translation both ways, 12-character references, timeout, STAT before resumed PAY, breaker open, probe, reopen, one probe at a time, late answers, declines never open it, names that cannot be sent, a claim that ends too soon | 17 tests, 24 cases |
+| unit | `tests/unit/test_sharding_and_metrics.py` | slot routing, fair rebalance, rows move with accounts, cross-shard all or nothing, no shard without a slot, exact quantiles, Prometheus text, JSON logs | 11 |
+| unit | `tests/unit/test_simulation.py` | the model: shard time booking, determinism, money conserved, more shards lower load, overload queues, breaker shortens the stall of transfers, every payout is finished in the end, blind resume pays twice | 9 |
+| contract | `tests/contract/test_repository_contract.py` | one unit-of-work suite on 5 store adapters (memory, sqlite in memory, sqlite file, 4 memory shards, 3 sqlite shards), among them a commit that breaks off after its first shard | 17 tests, 77 cases |
+| contract | `tests/contract/test_notifier_contract.py` | delivery, dedupe by id, outage as `NotifierUnavailable`, on 3 notifier set-ups; a full disk and a torn last line on a real file | 6 tests, 12 cases |
 | contract | `tests/contract/test_payment_contract.py` | receipt, decline, unavailable, at most once on resume, every currency, on the fake and the ACL | 6 tests, 20 cases |
 | integration | `tests/integration/test_http_api.py` | real HTTP on port 0: statuses, byte-identical replays, ACL payouts, pending then resumed, outbox, request ids, 503, rebalance, 8 connections racing one key | 13 tests, 17 cases |
-| integration | `tests/integration/test_driving_adapters_and_config.py` | the CLI batch and HTTP give the same answers; CLI rerun on sqlite replays every line; adapters chosen by environment | 6 tests, 7 cases |
+| integration | `tests/integration/test_http_limits.py` | raw bytes over a socket: bad lengths, malformed headers, chunked, half requests, slow clients, odd JSON, a request hidden in a body, unknown paths; the outbox worker empties the outbox | 9 tests, 32 cases |
+| integration | `tests/integration/test_driving_adapters_and_config.py` | the CLI batch and HTTP give the same answers; CLI rerun on sqlite replays every line; adapters chosen by environment | 7 tests, 8 cases |
 | integration | `tests/integration/test_observability.py` | per-port metrics, command and replay counters, JSON logs with the caller's request id, slow port calls, a short real load run | 5 |
 | regression | `tests/regression/test_golden.py` | the six examples and the simulation equal their golden JSON | 2 tests, 8 cases |
 | regression | `tests/regression/test_bug_regressions.py` | named bugs: live objects from a fake, last writer wins, cross-shard commit shard by shard, notify before commit, resume without status query, long payout id, core importing sqlite3, opening balance lost, id counter restarting at 1, duplicate payout racing the first call | 10 tests, 11 cases |
+| regression | `tests/regression/test_money_safety.py` | named money bugs: two resumes at once, resume during the first call, a worker with a fixed 2 s, a late `PAY`, accounts lost by a restart after a rebalance, a process killed between two commits or during a rebalance, a second process on the same files, a breaker that knew the future in the simulation | 14 tests, 18 cases |
 
-In all: 66 unit cases (about 3 s), 97 contract cases plus 29 integration cases (`make test-integration` runs both, about 3 s), 19 regression cases (about 15 s, most of it the simulation). CI runs `test-unit`, `test-integration`, `test-regression`, `run-all` and `load-test`.
+In all: 76 unit cases (about 5 s), 109 contract cases plus 62 integration cases (`make test-integration` runs both, about 5 s), 37 regression cases (about 30 s, most of it the simulation). CI runs `test-unit`, `test-integration`, `test-regression`, `run-all` and `load-test`.
 
 ## Further reading
 

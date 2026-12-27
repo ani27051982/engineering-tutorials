@@ -15,7 +15,7 @@ from bank.adapters.memory import MemoryBackend, memory_store
 from bank.adapters.sqlite_store import SqliteBackend, sqlite_store
 from bank.adapters.store import Store
 from bank.domain.errors import AccountExists, ConcurrencyConflict, DuplicateCommand
-from bank.domain.model import FAILED, PENDING, SUCCEEDED, Account, CommandRecord, Event, Payout
+from bank.domain.model import FAILED, MAX_AMOUNT, PENDING, SUCCEEDED, Account, CommandRecord, Event, Payout
 
 pytestmark = pytest.mark.contract
 
@@ -213,6 +213,35 @@ def test_a_transfer_between_shards_commits_on_both_or_neither(store):
     move(store, src, dst, 60, "x")  # and the shards are not left locked or half-prepared
     with store() as uow:
         assert (uow.accounts.get(src).balance, uow.accounts.get(dst).balance) == (40, 160)
+
+
+def test_a_commit_that_broke_off_after_its_first_shard_is_finished_by_the_next_one(store):
+    ids = [f"acc-{i}" for i in range(40)]
+    for i in ids:
+        open_account(store, i, 100)
+    src, dst = next(((a, b) for a in ids for b in ids if store.shard_of(a) != store.shard_of(b)), (ids[0], ids[1]))
+
+    def fail_after_the_first_commit(point):
+        if point.startswith("committed:"):
+            store.fault = None
+            raise RuntimeError("the second shard's disk is full")
+
+    store.fault = fail_after_the_first_commit
+    with pytest.raises(RuntimeError):
+        move(store, src, dst, 60, "x")
+    move(store, ids[2], ids[3], 1, "y")  # any later commit finishes the first one before its own work
+    with store() as uow:
+        assert (uow.accounts.get(src).balance, uow.accounts.get(dst).balance) in ((40, 160), (39, 160), (40, 161))
+        assert [e.amount for e in uow.accounts.entries(dst) if e.ref == "x"] == [60]
+    assert sum(a.balance for a in store.all_accounts()) == 4_000
+    assert store.recover() == 0  # nothing is applied twice
+
+
+def test_the_largest_allowed_balance_is_stored_exactly(store):
+    open_account(store, "rich", MAX_AMOUNT)
+    with store() as uow:
+        assert uow.accounts.get("rich").balance == MAX_AMOUNT
+        assert uow.accounts.entries("rich")[0].balance_after == MAX_AMOUNT
 
 
 def test_rebalancing_keeps_every_row_reachable(store):

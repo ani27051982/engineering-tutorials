@@ -90,18 +90,21 @@ class Rebalancer:
     """
 
     def __init__(self, store: ShardedKeyValueStore, new_router: ShardRouter, batch_size: int = 100) -> None:
-        """Plan the migration and switch the store into migration mode."""
+        """Switch the store into migration mode and plan the moves."""
         if batch_size <= 0:
             raise ValueError("batch_size must be positive")
         self.store = store
         self.batch_size = batch_size
-        # The plan is a snapshot. Keys written after this point already go to
-        # their new owner, so they never need to be in the plan.
-        self.plan = plan_moves(sorted(store.keys(), key=repr), store.router, new_router)
+        # Switch first, then plan. From the switch on, every write goes to the
+        # new owner, so the snapshot holds every key that may still be on its
+        # old one. The other way round, a key written between the two steps
+        # would be on its old owner and in no plan: unreachable after finish().
+        old_router = store.router
+        store.begin_migration(new_router)
+        self.plan = plan_moves(sorted(store.keys(), key=repr), old_router, new_router)
         self._cursor = 0
         self.moved = 0
         self.skipped = 0
-        store.begin_migration(new_router)
 
     @property
     def done(self) -> bool:

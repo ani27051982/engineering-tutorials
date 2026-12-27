@@ -164,11 +164,18 @@ def balanced_boundaries(weights: dict[str, int] | Iterable[tuple[str, int]], n: 
 
 
 def shard_loads(router: PrefixRangeRouter, prefixes: Iterable[str], fuzzy: bool = False) -> dict:
-    """Route a stream of keystroke prefixes (without answering them) and count requests per shard."""
+    """Route a stream of keystroke prefixes (without answering them) and count requests per shard.
+
+    ``fuzzy=False`` counts exact lookups. ``fuzzy=True`` counts what the router
+    really sends when typo search is on: every shard, for prefixes long enough
+    to be corrected.
+    """
+    min_fuzzy = router.shards[0].suggester.min_fuzzy_length
     per_shard = [0] * len(router.shards)
     requests = fanned_out = 0
     for p in prefixes:
-        targets = router.shards_for_prefix(normalize_prefix(p), fuzzy)
+        prefix = normalize_prefix(p)
+        targets = router.shards_for_prefix(prefix, fuzzy and len(prefix) >= min_fuzzy)
         requests += 1
         fanned_out += len(targets) > 1
         for t in targets:

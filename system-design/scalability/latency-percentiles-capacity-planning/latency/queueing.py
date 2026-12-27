@@ -83,8 +83,14 @@ def mmc(lam: float, mu: float, c: int = 1) -> dict:
             "mean_response": mean_response, "mean_in_system": lam * mean_response}
 
 
+def _check_quantile(q: float) -> None:
+    if not 0 < q < 1:  # 99 instead of 0.99 would make the search below run for ever
+        raise ValueError("the quantile must be between 0 and 1, for example 0.99")
+
+
 def mmc_wait_quantile(lam: float, mu: float, c: int, q: float) -> float:
     """``t`` with ``P(wait <= t) = q``: 0 when fewer than ``1 - q`` arrivals wait at all."""
+    _check_quantile(q)
     m = mmc(lam, mu, c)
     if not m["stable"]:
         return math.inf
@@ -95,6 +101,7 @@ def mmc_wait_quantile(lam: float, mu: float, c: int, q: float) -> float:
 
 def mmc_response_quantile(lam: float, mu: float, c: int, q: float) -> float:
     """``t`` with ``P(response <= t) = q`` (wait plus exponential service), by bisection."""
+    _check_quantile(q)
     m = mmc(lam, mu, c)
     if not m["stable"]:
         return math.inf

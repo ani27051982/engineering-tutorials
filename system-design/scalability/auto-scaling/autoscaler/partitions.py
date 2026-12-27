@@ -174,11 +174,12 @@ def simulate(cfg: GroupConfig) -> dict:
             lag_s_over += 1
         if t >= cfg.burst[1] and drained_at is None and total <= cfg.lag_per_consumer:
             drained_at = t
-        # boots finishing: join the group (a rebalance)
+        # boots finishing: join the group (a rebalance). Second t is already worked, so membership
+        # changes, and their pauses, begin at t + 1
         joined = [n for at, n in booting if at <= t]
         if joined:
             booting = [(at, n) for at, n in booting if at > t]
-            group.set_members(group.members + joined, t)
+            group.set_members(group.members + joined, t + 1.0)
         # the scaler
         if t >= next_run:
             next_run = t + cfg.interval_s
@@ -205,7 +206,7 @@ def simulate(cfg: GroupConfig) -> dict:
                     drop -= cancel
                     if drop:
                         leaving = sorted(group.members)[-drop:]
-                        group.set_members([m for m in group.members if m not in leaving], t)
+                        group.set_members([m for m in group.members if m not in leaving], t + 1.0)
                 desired = new
         t += 1.0
     return {

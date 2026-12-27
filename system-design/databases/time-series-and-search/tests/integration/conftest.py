@@ -5,6 +5,7 @@ Author: Animesh Kumar Dubey
 
 import http.client
 import json
+import socket
 
 import pytest
 
@@ -33,6 +34,29 @@ class Client:
             return resp.status, {k.lower(): v for k, v in resp.getheaders()}, out
         finally:
             conn.close()
+
+    def head(self, path):
+        """HEAD has no body to decode: (status, headers)."""
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            conn.request("HEAD", path)
+            resp = conn.getresponse()
+            assert resp.read() == b""
+            return resp.status, {k.lower(): v for k, v in resp.getheaders()}
+        finally:
+            conn.close()
+
+    def raw(self, *parts, half_close=False):
+        """Send bytes as they are and return everything the server sends until it closes the connection."""
+        with socket.create_connection(("127.0.0.1", self.port), timeout=10) as sock:
+            for part in parts:
+                sock.sendall(part)
+            if half_close:
+                sock.shutdown(socket.SHUT_WR)
+            out = b""
+            while chunk := sock.recv(65536):
+                out += chunk
+            return out
 
 
 @pytest.fixture

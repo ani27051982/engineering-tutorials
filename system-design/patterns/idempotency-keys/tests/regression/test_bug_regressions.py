@@ -15,6 +15,7 @@ from idempotency.consistency import duplicate_race
 from idempotency.consumer import DedupeWindowConsumer, Message
 from idempotency.model import IN_PROGRESS
 from idempotency.placement import run as placement_run
+from idempotency.rail import RailUnavailable
 from idempotency.service import DAY_MS, LeaseLost
 
 pytestmark = pytest.mark.regression
@@ -230,3 +231,153 @@ def test_waiting_duplicate_takes_over_when_the_holder_gives_up_after_a_503():
     second.join()
     assert out["first"].status == 503 and out["second"].status == 201
     assert len(rail.movements) == 1
+
+
+class LockSpy:
+    """A shard lock that runs ``action`` once, just before somebody gets the lock."""
+
+    def __init__(self, shard, action):
+        self.lock, self.action = shard.lock, action
+        shard.lock = self
+
+    def __enter__(self):
+        action, self.action = self.action, None
+        if action:
+            action()
+        return self.lock.__enter__()
+
+    def __exit__(self, *exc):
+        return self.lock.__exit__(*exc)
+
+
+def moving_client(old_shard):
+    """A client that lives on ``old_shard`` of 4 and moves to the fifth."""
+    before, after = Cluster(4), Cluster(4)
+    after.add_shard()
+    names = (f"c{i}" for i in range(10_000))
+    return next(c for c in names if before.shard_for(c).shard_id == old_shard and after.shard_for(c).shard_id == 4)
+
+
+def test_retry_that_waited_for_the_lock_during_a_rebalance_follows_its_client():
+    """Bug: a request looked its shard up, waited for that shard's lock, and used the shard although
+    add_shard had moved the client in between. It found no account and no key there, answered 404 for a
+    transfer that was already paid, and left a key row that nobody could ever find again."""
+    client = moving_client(old_shard=1)
+    svc = TransferService(Cluster(4), clock=FakeClock(0))
+    svc.put_account(client, "acc-1", 10_000)
+    first = svc.submit(client, "k1", BODY)
+    LockSpy(svc.cluster.shards[1], svc.cluster.add_shard)
+    retry = svc.submit(client, "k1", BODY)
+    assert svc.cluster.shard_for(client).shard_id == 4
+    assert retry.replayed and retry.body == first.body
+    assert svc.cluster.count("keys") == 1 and len(svc.rail.movements) == 1
+
+
+def test_no_request_is_sent_to_the_new_shard_before_the_rows_are_there():
+    """Bug: add_shard changed the slot table first and locked the shards afterwards. While it waited for
+    a lock, a moved client was routed to the empty new shard: a new request got a 404, which was stored
+    and replayed for a day although the account existed."""
+    client = moving_client(old_shard=1)
+    svc = TransferService(Cluster(4), clock=FakeClock(0))
+    svc.put_account(client, "acc-1", 10_000)
+    during = []
+    LockSpy(svc.cluster.shards[0], lambda: during.append(svc.submit(client, "k1", BODY)))
+    svc.cluster.add_shard()
+    assert [r.status for r in during] == [201]
+    assert svc.submit(client, "k1", BODY).replayed and svc.get_account(client, "acc-1").balance == 9_000
+
+
+def test_answer_of_a_request_stuck_longer_than_the_ttl_is_still_replayed():
+    """Bug: the TTL ran from the creation of the key. After a rail outage longer than the TTL the worker
+    finished the transfer and purged its key in the same run. The client, told to retry with the same
+    key all along, retried once more and paid twice. The TTL starts when the answer exists."""
+    svc, clock = service()
+    svc.rail.fail_next(2)
+    assert svc.submit("acme", "k1", BODY).status == 503
+    clock.advance(DAY_MS + 1)
+    assert svc.submit("acme", "k1", BODY).status == 503
+    svc.recover()
+    svc.purge_expired()
+    clock.advance(60_000)
+    assert svc.submit("acme", "k1", BODY).replayed and len(svc.rail.movements) == 1
+
+
+def test_token_of_a_forgotten_key_does_not_fit_the_next_request_with_that_key():
+    """Bug: tokens start at 1 for every new row. A holder that stalled until its key had been finished by
+    others, had expired and was used again, still had a fitting token 1. It recorded its old rail
+    answer on the new transfer, which was then reported as paid and never sent."""
+    svc, clock = service(ttl_ms=60_000)
+    stalled = svc.begin("acme", "k1", BODY).handle
+    svc.run_local(stalled)
+    old_answer = svc.call_rail(stalled)
+    clock.advance(5_000)
+    assert svc.submit("acme", "k1", BODY).status == 201
+    clock.advance(60_000)
+    new = svc.begin("acme", "k1", BODY).handle
+    svc.run_local(new)
+    assert new.token == stalled.token == 1
+    with pytest.raises(LeaseLost):
+        svc.record_rail(stalled, old_answer)
+    assert svc.drive(stalled).status == 409 and not svc.release(stalled)
+    assert svc.drive(new).status == 201 and len(svc.rail.movements) == 2
+    assert not svc.drive(stalled).replayed  # the answer of the new request is not the old one's
+
+
+def test_request_without_a_key_is_never_taken_for_a_retry():
+    """Bug: requests without a key got the made-up keys auto-1, auto-2, ... in the same name space as the
+    clients' own keys. A client that had used "auto-1" itself then got a replay for a new transfer."""
+    svc, _ = service()
+    for key in [f"auto-{i}" for i in range(5)] + ["no-key", "1"]:
+        svc.submit("acme", key, BODY)
+    before = len(svc.rail.movements)
+    assert not svc.submit("acme", None, BODY).replayed and not svc.submit("acme", None, BODY).replayed
+    assert len(svc.rail.movements) == before + 2
+
+
+def test_keys_that_keep_failing_do_not_keep_the_worker_from_the_others():
+    """Bug: every worker run took the first 100 stale keys, shard by shard. With one destination bank
+    down, 100 failing keys on shard 0 filled every run, and a crashed request on another shard stayed
+    debited and unsent for as long as the bank was down."""
+
+    class OneBankDown(ExternalRail):
+        def send(self, transfer_id, to, amount, currency):
+            if to == "down":
+                raise RailUnavailable(to)
+            return super().send(transfer_id, to, amount, currency)
+
+    clock = FakeClock(0)
+    svc = TransferService(Cluster(4), OneBankDown(), clock, lease_ms=5_000)
+    cluster = svc.cluster
+    first = next(f"c{i}" for i in range(100) if cluster.shard_for(f"c{i}").shard_id == 0)
+    last = next(f"c{i}" for i in range(100) if cluster.shard_for(f"c{i}").shard_id == 3)
+    svc.put_account(first, "acc-1", 10**6)
+    svc.put_account(last, "acc-1", 10**6)
+    for i in range(100):
+        assert svc.submit(first, f"k{i}", {**BODY, "to": "down"}).status == 503
+    svc.run_local(svc.begin(last, "crashed", BODY).handle)
+    clock.advance(5_000)
+    for _ in range(2):
+        svc.recover(limit=100)
+        clock.advance(1_000)
+    assert svc.submit(last, "crashed", BODY).replayed and len(svc.rail.movements) == 1
+
+
+def test_one_key_that_raises_does_not_stop_the_recovery_worker():
+    """Bug: any error but RailUnavailable (a TimeoutError of a real rail client) ended the worker thread
+    for good. Nothing was recovered or purged any more, and /health still said ok."""
+
+    class TimesOutOnce(ExternalRail):
+        def send(self, *args):
+            if not self.calls:
+                self.calls = 1
+                raise TimeoutError("the rail did not answer")
+            return super().send(*args)
+
+    svc, clock = service(rail=TimesOutOnce())
+    for key in ("a", "b"):
+        svc.run_local(svc.begin("acme", key, BODY).handle)
+    clock.advance(5_000)
+    assert [d["key"] for d in svc.recover()] == ["b"]
+    clock.advance(5_000)
+    assert [d["key"] for d in svc.recover()] == ["a"]
+    assert len(svc.rail.movements) == 2 and svc.m_recovered.total() == 2

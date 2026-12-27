@@ -4,6 +4,8 @@ Author: Animesh Kumar Dubey
 """
 
 import random
+import sys
+import threading
 
 import pytest
 
@@ -59,3 +61,19 @@ def test_retry_budget_allows_a_share_of_traffic():
             allowed += 1
     assert allowed == 9 or allowed == 10  # about 10% of 100 requests (float rounding)
     assert budget.denied == 100 - allowed
+
+
+def test_retry_budget_counts_every_deposit_of_every_thread():
+    budget = RetryBudget(ratio=0.5, max_tokens=1e9)
+    budget.tokens = 0.0
+    interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)  # switch threads often, so a lost update would show
+    try:
+        threads = [threading.Thread(target=lambda: [budget.deposit() for _ in range(20_000)]) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        sys.setswitchinterval(interval)
+    assert budget.tokens == 40_000

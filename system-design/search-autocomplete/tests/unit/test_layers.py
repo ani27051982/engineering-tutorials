@@ -84,12 +84,13 @@ def test_history_comes_first_within_the_budget_and_decays():
     h.record("ana", "Weather Radar")
     h.record("ana", "weather radar")
     h.record("ana", "web design")
-    assert h.matches("ana", "we", 5) == [("weather radar", 2000), ("web design", 1000)]
+    assert h.matches("ana", "we", 5) == [("web design", 1000), ("weather radar", 2000)]  # the latest search first
     clock.advance(1_000)
-    assert h.matches("ana", "we", 5) == [("weather radar", 1000), ("web design", 500)]
+    assert h.matches("ana", "we", 5) == [("web design", 500), ("weather radar", 1000)]
     assert h.matches("bo", "we", 5) == []
     rows = [{"query": "weather", "score": 900, "fuzzy": False, "matched_prefix": "we", "source": "index"},
             {"query": "weather radar", "score": 800, "fuzzy": False, "matched_prefix": "we", "source": "index"}]
+    h.record("ana", "weather radar")
     out = blend_history(rows, h.matches("ana", "we", 5), k=3, budget=1, prefix="we")
     assert [(r["query"], r["source"], r["score"]) for r in out] == [
         ("weather radar", "history", 800), ("weather", "index", 900)]
@@ -99,12 +100,35 @@ def test_history_comes_first_within_the_budget_and_decays():
     assert h.forget("ana") and not h.forget("ana")
 
 
+def test_the_latest_search_always_has_the_first_history_slot():
+    h = UserHistory(FakeClock(0))
+    for q in ("weather radar", "weather radar", "web design", "web design", "wedding dress"):
+        h.record("ana", q)
+    assert [q for q, _ in h.matches("ana", "we", 2)] == ["wedding dress", "weather radar"]
+
+
+def test_history_is_bounded_in_users_and_forgets_idle_ones():
+    clock = FakeClock(0)
+    h = UserHistory(clock, half_life_ms=1_000, max_users=3)
+    for u in ("a", "b", "c"):
+        h.record(u, "weather")
+    h.record("a", "news")  # "b" is now the user who has been quiet for the longest time
+    h.record("d", "weather")
+    assert len(h) == 3 and h.matches("b", "", 5) == [] and len(h.matches("a", "", 5)) == 2
+    clock.advance(10_000)  # ten half-lives: one old search weighs nothing
+    h.record("e", "weather")
+    assert len(h) == 1 and h.matches("a", "", 5) == []
+    with pytest.raises(ValueError):
+        UserHistory(clock, max_users=0)
+
+
 def test_edge_ttl_by_prefix_length_and_private_answers():
     assert [edge_ttl_ms(p) for p in ("", "w", "we", "wea", "weat")] == [0, 300_000, 120_000, 60_000, 0]
     assert cache_control("we") == "public, max-age=120"
     assert cache_control("weat") == "public, max-age=0"
     assert cache_control("we", personalized=True) == "private, max-age=0"
     assert edge_ttl_ms("we", personalized=True) == 0
+    assert cache_control("we", storable=False) == cache_control("we", True, storable=False) == "no-store"
 
 
 def test_edge_cache_expires_evicts_and_purges():
@@ -122,6 +146,30 @@ def test_edge_cache_expires_evicts_and_purges():
     assert c.purge_where(lambda k, v: v == 4) == 1 and len(c) == 1
     assert c.clear() == 1 and c.stats.purged == 2
     assert c.stats.hit_ratio() == pytest.approx(1 / 3)
+
+
+def test_edge_cache_refuses_a_value_that_is_older_than_a_purge():
+    c = EdgeCache(FakeClock(0))
+    before = c.generation
+    assert c.put("a", 1, 100, before)
+    c.purge_where(lambda k, v: False)
+    assert not c.put("a", 2, 100, before) and c.get("a") == 1
+    before = c.generation
+    c.clear()
+    assert not c.put("a", 2, 100, before) and c.put("a", 3, 100, c.generation) and c.get("a") == 3
+
+
+def test_the_baseline_is_copied_before_the_lock_that_keystrokes_need():
+    t = layer(FakeClock(0))
+    held = []
+
+    class Scores(dict):
+        def values(self):
+            held.append(t._lock.locked())
+            return super().values()
+
+    t.set_baseline(Scores(weather=5))
+    assert held == [False] and t._baseline_total == 5
 
 
 def session(text, gaps):

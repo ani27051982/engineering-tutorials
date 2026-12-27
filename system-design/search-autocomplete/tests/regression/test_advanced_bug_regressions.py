@@ -159,6 +159,102 @@ def test_rollback_purges_edge_answers_from_the_bad_version():
     assert r["cache"] == "miss" and r["suggestions"][0]["query"] == "weather"
 
 
+@pytest.mark.parametrize("purge", ["block", "rollback"])
+def test_answer_computed_before_a_purge_is_not_stored_after_it(purge):
+    """Bug: a cache fill that had read the index before a takedown (or a
+    rollback) was stored after the purge, and the edge served the blocked query
+    (or the bad build) for up to five more minutes."""
+    s = service()
+    flat = s.builder.build({q: 1 for q in s.cluster.serving.scores}, s.store.next_version(), START, START,
+                           boundaries=list(s.cluster.serving.boundaries))
+    s.store.publish(flat)
+    s.deploy(flat.version, check=False)
+    filter_, fired = s.blocklist.filter, []
+
+    def purge_after_the_filter(rows, key):
+        out = filter_(rows, key)
+        if not fired:  # the answer is ready, but not stored yet
+            fired.append(s.block("netflix") if purge == "block" else s.rollback())
+        return out
+
+    s.blocklist.filter = purge_after_the_filter
+    assert s.suggest("ne")["cache_control"] == "no-store"  # no browser or CDN may keep it either
+    after = s.suggest("ne")
+    assert after["cache"] == "miss"
+    if purge == "block":
+        assert "netflix" not in [r["query"] for r in after["suggestions"]]
+    else:
+        assert after["version"] == 1
+    assert s.suggest("ne")["cache"] == "hit"
+
+
+def test_partial_answer_is_not_cached():
+    """Bug: a shard that was out for one second left its empty answer at the
+    edge (and in browsers) for the whole TTL after it had recovered."""
+    s = service()
+    replicas = s.cluster.replicas
+    for r in replicas:
+        r.up = False
+    out = s.suggest("w")
+    assert out["partial"] and out["suggestions"] == [] and out["cache_control"] == "no-store"
+    for r in replicas:
+        r.up = True
+    after = s.suggest("w")
+    assert after["cache"] == "miss" and after["suggestions"][0]["query"] == "weather"
+
+
+def test_second_rollback_does_not_bring_the_bad_build_back():
+    """Bug: a rollback made the bad build the new "previous" one, so a second
+    POST /rollback (two people on call, a retry) put it back into service."""
+    s = service()
+    s.rebuild()
+    assert s.rollback()["version"] == 1
+    with pytest.raises(RuntimeError, match="no previous version"):
+        s.rollback()
+    assert s.cluster.serving.version == 1
+    s.rebuild()
+    assert s.rollback()["version"] == 1  # the next deploy makes a rollback possible again
+
+
+def test_failed_deploy_does_not_take_the_rollback_away():
+    """Bug: when one replica refused a corrupt download, the others had already
+    overwritten the previous version, and until the next good deploy a rollback
+    was refused."""
+    s = service()
+    s.rebuild()
+    good = s.cluster.transfer
+    s.cluster.transfer = lambda replica, trie: IndexBuilder(1).build({"x": 1}, 0, 0, 0).shards[0] \
+        if replica.name == "shard-3/r1" else trie
+    with pytest.raises(DeployRejected, match="checksum mismatch"):
+        s.rebuild()
+    s.cluster.transfer = good
+    assert s.cluster.serving.version == 2 and s.rollback()["version"] == 1
+
+
+def test_refused_builds_do_not_push_the_serving_build_out_of_the_store():
+    """Bug: builds are published before they are validated, so five refused
+    ones in a row deleted the serving build from the store."""
+    s = service()
+    s.rebuild()
+    s.builder.shard_count = 3  # a misconfigured build job
+    for _ in range(6):
+        with pytest.raises(DeployRejected):
+            s.rebuild()
+    assert s.store.versions() == [1, 2, 4, 5, 6, 7, 8]  # previous, serving, and the newest five
+
+
+def test_quotes_and_possessives_do_not_get_a_blocked_word_past_the_filter():
+    """Bug: "'scam'" and "scam's" were other words than "scam", so they passed
+    the blocklist at build time and at query time."""
+    s = service()
+    for q in ("crypto 'scam' alert", "crypto scam's victims", "crypto sc\u200dam",
+              "crypto scam\ufe0f", "crypto sc\u034fam", "crypto scam\u3164"):
+        for _ in range(5):
+            s.record(q)
+    s.rebuild()
+    assert s.suggest("crypto")["suggestions"] == []
+
+
 def test_dead_prefix_is_not_sent_again_for_every_extra_letter():
     """Bug: typing a 20-letter query nobody else searches sent 20 requests
     that all came back empty (and each one fanned out to every shard for
@@ -207,6 +303,8 @@ def test_load_simulation_headline_numbers_hold():
     """The README's load-test claims, read from the golden file (no rerun)."""
     sim = json.loads((GOLDEN / "load_simulation.json").read_text())
     by = {r["config"]["name"]: r for r in sim["latency"]}
+    for r in sim["latency"]:  # the pause is on the shard that really is the busiest
+        assert r["slow_replica"] == [f"shard-{r['shard_qps'].index(r['shard_qps_max'])}/r1"]
     assert by["4 shards, edge cache"]["origin_per_s"] < 0.6 * by["4 shards, no edge cache"]["origin_per_s"]
     assert by["16 shards, edge cache, hedging"]["latency_ms"]["p999"] < \
         0.5 * by["16 shards, edge cache"]["latency_ms"]["p999"]

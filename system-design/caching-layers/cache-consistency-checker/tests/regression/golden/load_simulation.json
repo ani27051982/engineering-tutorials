@@ -10,24 +10,24 @@
         {
           "age_min": 1.0,
           "bound": "measured",
-          "nines": 1.4,
-          "samples": 143761,
+          "nines": 1.39,
+          "samples": 141305,
           "unknown": 0,
           "wrong": 5626
         },
         {
           "age_min": 5.0,
           "bound": "measured",
-          "nines": 1.58,
-          "samples": 143749,
+          "nines": 1.54,
+          "samples": 131625,
           "unknown": 0,
           "wrong": 3758
         },
         {
           "age_min": 10.0,
           "bound": "measured",
-          "nines": 1.77,
-          "samples": 143742,
+          "nines": 1.7,
+          "samples": 119826,
           "unknown": 0,
           "wrong": 2390
         }
@@ -75,23 +75,23 @@
           "age_min": 1.0,
           "bound": "measured",
           "nines": 1.4,
-          "samples": 36995,
+          "samples": 36331,
           "unknown": 0,
           "wrong": 1441
         },
         {
           "age_min": 5.0,
           "bound": "measured",
-          "nines": 1.59,
-          "samples": 36993,
+          "nines": 1.55,
+          "samples": 33757,
           "unknown": 0,
           "wrong": 948
         },
         {
           "age_min": 10.0,
           "bound": "measured",
-          "nines": 1.78,
-          "samples": 36992,
+          "nines": 1.7,
+          "samples": 30728,
           "unknown": 0,
           "wrong": 612
         }
@@ -138,24 +138,24 @@
         {
           "age_min": 1.0,
           "bound": "measured",
-          "nines": 1.39,
-          "samples": 7347,
+          "nines": 1.38,
+          "samples": 7183,
           "unknown": 0,
           "wrong": 299
         },
         {
           "age_min": 5.0,
           "bound": "measured",
-          "nines": 1.58,
-          "samples": 7347,
+          "nines": 1.53,
+          "samples": 6631,
           "unknown": 0,
           "wrong": 193
         },
         {
           "age_min": 10.0,
           "bound": "measured",
-          "nines": 1.74,
-          "samples": 7347,
+          "nines": 1.65,
+          "samples": 6051,
           "unknown": 0,
           "wrong": 133
         }
@@ -202,24 +202,24 @@
         {
           "age_min": 1.0,
           "bound": "measured",
-          "nines": 1.3,
-          "samples": 1739,
+          "nines": 1.29,
+          "samples": 1711,
           "unknown": 0,
           "wrong": 87
         },
         {
           "age_min": 5.0,
           "bound": "measured",
-          "nines": 1.51,
-          "samples": 1739,
+          "nines": 1.48,
+          "samples": 1623,
           "unknown": 0,
           "wrong": 53
         },
         {
           "age_min": 10.0,
           "bound": "measured",
-          "nines": 1.7,
-          "samples": 1739,
+          "nines": 1.63,
+          "samples": 1463,
           "unknown": 0,
           "wrong": 34
         }

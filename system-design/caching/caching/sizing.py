@@ -10,14 +10,14 @@
    size. For LRU it can be computed for *every* size in one pass over a trace
    with Mattson's stack algorithm (1970): the *stack distance* of an access
    is how many distinct keys were used since the previous access of the same
-   key. An LRU cache of size ``C`` hits exactly the accesses whose distance is
-   at most ``C``. A Fenwick (binary indexed) tree makes each distance
+   key, counting the key itself. An LRU cache of size ``C`` hits exactly the
+   accesses whose distance is at most ``C``. A Fenwick (binary indexed) tree makes each distance
    O(log n), so a million-request trace takes seconds. Other policies (LFU,
    TinyLFU) have no such shortcut and are simulated size by size.
 3. **Memory per entry.** Key and value bytes plus the cache's own overhead
    (hash table slot, object headers, expiry, LRU links), rounded up to the
-   allocator's size classes. The overhead often doubles the size of small
-   values.
+   allocator's size classes. The overhead more than doubles the size of a
+   100-byte value.
 
 For Zipf-like traffic the curve is close to a straight line in log(size):
 every doubling of memory buys about the same number of points, until the
@@ -155,19 +155,48 @@ def gain_per_doubling(curve: dict[int, float]) -> list[float]:
 # checked against the real thing (Redis MEMORY USAGE, memcached "stats slabs").
 # ---------------------------------------------------------------------------
 
-#: Approximate Redis overhead for a small string key with a TTL on 64-bit
-#: Linux: dict entry (24) + key sds header (3 + 1) + value object (16) + value
-#: sds header (3 + 1) + expires dict entry (24), rounded up by jemalloc.
-REDIS_OVERHEAD_BYTES = 72
+#: Redis 7 on 64-bit Linux keeps two hash tables (keys, and deadlines for keys
+#: with a TTL). Each has one 8-byte slot per entry when full and two just
+#: after it doubled, so 16 to 32 bytes per key; this is the middle.
+REDIS_TABLE_SLOTS_BYTES = 24
 
 #: memcached item header on 64-bit with CAS enabled.
 MEMCACHED_ITEM_HEADER = 56
 
 
-def redis_entry_bytes(key_bytes: int, value_bytes: int, overhead: int = REDIS_OVERHEAD_BYTES) -> int:
-    """Approximate bytes one Redis string entry uses, rounded to 8-byte allocations."""
-    raw = key_bytes + value_bytes + overhead
-    return 8 * math.ceil(raw / 8)
+def jemalloc_bytes(size: int) -> int:
+    """Bytes jemalloc hands out for a request of ``size``: the next size class.
+
+    Classes are 16 bytes apart up to 128, then there are four per doubling
+    (160, 192, 224, 256, 320, ... 1024, 1280, 1536, ...), so up to 20% of a
+    larger allocation is padding.
+    """
+    if size <= 8:
+        return 8
+    step = 16 if size <= 128 else 1 << ((size - 1).bit_length() - 3)
+    return step * math.ceil(size / step)
+
+
+def _sds_bytes(length: int, smallest_header: int) -> int:
+    """A Redis string: header (longer for longer strings), the bytes, a closing NUL."""
+    header = 1 if length < 32 else 3 if length < 256 else 5 if length < 65536 else 9
+    return max(header, smallest_header) + length + 1
+
+
+def redis_entry_bytes(key_bytes: int, value_bytes: int) -> int:
+    """Approximate bytes one Redis string entry with a TTL uses, allocation by allocation.
+
+    Two dict entries of 24 bytes (one holds the deadline), the key string, and
+    the value object of 16 bytes with its string, in one allocation when the
+    value has at most 44 bytes. A real Redis 7.0 gives 1,413 bytes for a
+    16-byte key and a 1 KB value, this model 1,416.
+    """
+    key = jemalloc_bytes(_sds_bytes(key_bytes, 1))
+    if value_bytes <= 44:
+        value = jemalloc_bytes(16 + _sds_bytes(value_bytes, 3))
+    else:
+        value = jemalloc_bytes(16) + jemalloc_bytes(_sds_bytes(value_bytes, 3))
+    return 2 * jemalloc_bytes(24) + key + value + REDIS_TABLE_SLOTS_BYTES
 
 
 def memcached_slab_classes(smallest: int = 96, growth: float = 1.25, page: int = 1024 * 1024) -> list[int]:

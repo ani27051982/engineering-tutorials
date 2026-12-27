@@ -23,16 +23,19 @@ Shape (see the "Going deeper" section of the README for the picture):
   only its own user.
 * **Routing.** Each channel has a :class:`~notifications.providers.ProviderRouter`
   with breakers, concurrency limits (bulk capped at ``bulk_provider_share``)
-  and Retry-After cool-downs. A definite failure fails over at once; an
-  ambiguous one (read timeout) is reconciled first (see
-  :mod:`notifications.receipts`).
+  and Retry-After cool-downs. A definite failure fails over at once; after an
+  ambiguous one (read timeout) the job goes back to the same provider with
+  the same key, and if that fails too it waits out the reconcile window for a
+  receipt before it fails over (see :mod:`notifications.receipts`).
 * **Exactly-once effect.** Every attempt carries the job's dedup key and is
   logged before the call; providers drop repeated keys; receipts arrive as
   callbacks, late, duplicated and out of order.
 
 Provider behaviour (latency, rate limits, outages, timeouts, duplicates of
 callbacks) is modelled by :class:`ProviderModel`. Everything else is the
-real code of this folder.
+real code of this folder. The HTTP server does not run this pipeline: it uses
+the simple worker in :mod:`notifications.service`. Partitions are assigned to
+workers once, at the start; no worker joins or leaves during a run.
 
 Author: Animesh Kumar Dubey
 """
@@ -395,7 +398,10 @@ class DeliveryPipeline:
                 self.counts["reconciled"] += 1
                 self._finish(q, key, job, now)
                 return True
-            name = router.acquire(now, bulk, only=provider) if provider in router.providers else None
+            # It failed again after the timeout (it is in ``tried``): leave it alone, a receipt may still come.
+            gave_up = provider in job.tried
+            if provider in router.providers and not gave_up:
+                name = router.acquire(now, bulk, only=provider)
             if name is None:
                 # Compare against the deadline itself, never ``now - since < window``: with floats the
                 # two can disagree, and a retry "at the deadline" that is not after ``now`` spins forever.
@@ -407,7 +413,8 @@ class DeliveryPipeline:
                     q.retry(key, t)
                     return True
                 job.pending = None  # no receipt within the window: it did not get through
-                self.counts["failovers"] += 1
+                if len(router.providers) > 1:
+                    self.counts["failovers"] += 1
         if name is None:
             name = router.acquire(now, bulk, exclude=frozenset(job.tried))
             if name is None and job.tried:
@@ -440,7 +447,7 @@ class DeliveryPipeline:
         if bulk:
             w.bulk_in_flight -= 1
         router = self.routers[job.channel]
-        router.release(name, now, res.outcome, bulk, res.retry_after_ms)
+        router.release(name, now, res.outcome, bulk, res.retry_after_ms, started=job.last_attempt[1])
         stats = self.calls.setdefault(name, {"ok": 0, "error": 0, "throttled": 0, "ambiguous": 0})
         stats[res.outcome] += 1
         win = self._window(now)
@@ -474,14 +481,17 @@ class DeliveryPipeline:
             if job.attempts >= cfg.max_attempts:
                 self._dead_letter(q, key, job)
             elif len(job.tried) < len(router.providers):
-                self.counts["failovers"] += 1
-                q.retry(key, now)
+                if job.pending is None:
+                    self.counts["failovers"] += 1
+                q.retry(key, now)  # with a timeout still unresolved, _dispatch waits for the receipt first
             else:
                 job.tried.clear()
                 job.backoffs += 1
                 q.retry(key, now + self.retry.delay_ms(job.backoffs))
         else:  # ambiguous: retry the same provider, or reconcile, before failing over
             if cfg.dedup_keys:
+                if job.pending is not None and len(router.providers) > 1:
+                    job.tried.add(name)  # the second timeout in a row: wait for a receipt, then go elsewhere
                 job.pending = (name, now)
             else:
                 job.tried.add(name)

@@ -7,16 +7,24 @@ for every request:
 1. picks the shard from its cached map;
 2. on :class:`~sharding.node.WrongShard` (its map is stale because a range
    moved) fetches the current map and tries again, at most ``max_redirects``
-   times, so a request never loops forever between two confused shards;
+   times, so a request never loops forever between two confused shards. If the
+   fresh map names the same shard, that shard has not seen its new map yet, and
+   the router waits a short backoff first;
 3. on :class:`~sharding.node.ShardFrozen` (a cutover is in progress) waits a
    jittered exponential backoff on the injected clock and retries. Full jitter
    (a random wait between 0 and the cap) spreads the retries of thousands of
    clients so they do not all come back in the same millisecond (a retry storm);
-4. on :class:`~sharding.node.ShardUnavailable` fails fast: there is no other
-   copy in this lesson, and retrying a dead shard only adds load.
+4. on :class:`~sharding.node.ShardUnavailable` looks at the current map once,
+   because a dead shard cannot say that the range has moved away from it. If
+   the map did not change it fails fast: there is no other copy in this
+   lesson, and retrying a dead shard only adds load.
 
-Writes carry an ``op_id`` (the client's idempotency key, or the request id) so
-a retried write is applied once even if the first attempt's reply was lost.
+A write may carry an ``op_id`` (the client's idempotency key), so a write that
+the client retries is applied once even if the first attempt's reply was lost.
+Without one, a second call is a second write. The request id is only for the
+logs and is never used as an op id: clients and proxies put one trace id on
+many different requests. The router's own retries need no op id, because both
+answers it retries on mean that nothing was written.
 
 Every request increments ``sharding_requests_total{op,outcome}``, observes
 ``sharding_request_latency_seconds`` and, when it fails, writes a structured
@@ -35,7 +43,7 @@ from typing import Any
 
 from sharding.clock import SystemClock
 from sharding.metrics import Registry, log_event
-from sharding.node import Record, ShardFrozen, ShardNode, ShardUnavailable, WrongShard
+from sharding.node import OpIdReused, Record, ShardFrozen, ShardNode, ShardUnavailable, WrongShard
 from sharding.shard_map import ShardMap, ShardMapService
 
 
@@ -92,6 +100,8 @@ class QueryRouter:
         self.last_hops: list[str] = []  # nodes (and "map") touched by the last request
         m = self.metrics
         self._requests = m.counter("sharding_requests_total", "Requests by operation and outcome.", ("op", "outcome"))
+        self._shard_calls = m.counter("sharding_shard_requests_total", "Calls sent to each shard, retries included.",
+                                      ("shard",))
         self._redirects = m.counter("sharding_wrong_shard_total", "WrongShard answers (stale map) per router.", ("router",))
         self._refreshes = m.counter("sharding_map_refreshes_total", "Shard map fetches per router.", ("router",))
         self._frozen = m.counter("sharding_frozen_retries_total", "Retries after ShardFrozen during cutover.", ("router",))
@@ -101,15 +111,17 @@ class QueryRouter:
         self._map_version.set(self.map.version, router=self.name)
 
     def refresh(self) -> ShardMap:
-        """Fetch the current map from the map service."""
-        self.map = self.map_service.get()
+        """Fetch the current map from the map service (a slow fetch never replaces a newer map)."""
+        fetched = self.map_service.get()
+        if fetched.version > self.map.version:
+            self.map = fetched
         self._refreshes.inc(router=self.name)
         self._map_version.set(self.map.version, router=self.name)
         self.last_hops.append("map")
         return self.map
 
     def new_request_id(self) -> str:
-        """A per-router sequential id (``router-17``); the HTTP layer may pass its own."""
+        """A per-router sequential id (``router-17``) for log lines; the HTTP layer may pass its own."""
         return f"{self.name}-{next(self._ids)}"
 
     # -- operations ---------------------------------------------------------------
@@ -119,25 +131,34 @@ class QueryRouter:
         return self._route("get", key, lambda node: node.get(key), request_id)
 
     def put(self, key: object, value: Any, request_id: str | None = None, op_id: str | None = None) -> Record:
-        """Write ``value``; ``op_id`` (default: the request id) makes retries idempotent."""
-        rid = request_id or self.new_request_id()
-        return self._route("put", key, lambda node: node.put(key, value, op_id or rid), rid)
+        """Write ``value``; an ``op_id`` makes a client's retry idempotent."""
+        return self._route("put", key, lambda node: node.put(key, value, op_id), request_id)
 
     def delete(self, key: object, request_id: str | None = None, op_id: str | None = None) -> bool:
-        """Delete ``key``; True if it existed."""
-        rid = request_id or self.new_request_id()
-        return self._route("delete", key, lambda node: node.delete(key, op_id or rid), rid)
+        """Delete ``key``; True if it existed. ``op_id`` as for :meth:`put`."""
+        return self._route("delete", key, lambda node: node.delete(key, op_id), request_id)
 
-    def mutate(self, key: object, fn: Callable[[Any], Any], op_id: str, request_id: str | None = None) -> Record:
+    def mutate(self, key: object, fn: Callable[[Any], Any], op_id: str, request_id: str | None = None,
+               fingerprint: str = "") -> Record:
         """Atomic read-modify-write on one key, idempotent by ``op_id`` (used by sagas)."""
-        return self._route("mutate", key, lambda node: node.mutate(key, fn, op_id), request_id)
+        return self._route("mutate", key, lambda node: node.mutate(key, fn, op_id, fingerprint), request_id)
 
-    def transact(self, keys: list[object], fn: Callable[[dict], dict], op_id: str, request_id: str | None = None) -> dict:
+    def transact(self, keys: list[object], fn: Callable[[dict], dict], op_id: str, request_id: str | None = None,
+                 fingerprint: str = "") -> dict:
         """Atomic multi-key update when every key lives on one shard; :class:`CrossShard` otherwise."""
-        shards = {self.map.shard_for(k) for k in keys}
-        if len(shards) != 1:
-            raise CrossShard(f"keys span shards {sorted(shards)}; use a saga or co-locate them with a hash tag")
-        return self._route("transact", keys[0], lambda node: node.transact(keys, fn, op_id), request_id)
+        def one_shard() -> str:
+            shards = {self.map.shard_for(k) for k in keys}
+            if len(shards) != 1:
+                raise CrossShard(f"keys span shards {sorted(shards)}; use a saga or co-locate them with a hash tag")
+            return shards.pop()
+
+        try:
+            one_shard()
+        except CrossShard:
+            self.refresh()  # the cached map may be old: a move can bring keys together
+        # The loop asks again after each refresh: a move can also part them.
+        return self._route("transact", keys[0], lambda node: node.transact(keys, fn, op_id, fingerprint),
+                           request_id, one_shard)
 
     def owner(self, key: object) -> str:
         """The shard this router would send ``key`` to right now."""
@@ -145,14 +166,16 @@ class QueryRouter:
 
     # -- the routing loop -------------------------------------------------------------
 
-    def _route(self, op: str, key: object, call: Callable[[ShardNode], Any], request_id: str | None) -> Any:
+    def _route(self, op: str, key: object, call: Callable[[ShardNode], Any], request_id: str | None,
+               pick: Callable[[], str] | None = None) -> Any:
         rid = request_id or self.new_request_id()
         start = self.clock.now()
         self.last_hops = []
         redirects = attempts = 0
         while True:
-            shard = self.map.shard_for(key)
+            shard = pick() if pick else self.map.shard_for(key)
             self.last_hops.append(shard)
+            self._shard_calls.inc(shard=shard)
             try:
                 result = call(self.nodes[shard])
             except WrongShard as err:
@@ -160,7 +183,8 @@ class QueryRouter:
                 self._redirects.inc(router=self.name)
                 if redirects > self.max_redirects:
                     self._fail(op, "too_many_redirects", rid, key, start, str(err))
-                self.refresh()
+                if self.refresh().shard_for(key) == shard:  # the map is right, the shard has not learned it yet
+                    self.clock.sleep(self.retry.backoff(redirects, self.rng))
                 continue
             except ShardFrozen as err:
                 attempts += 1
@@ -170,7 +194,12 @@ class QueryRouter:
                 self.clock.sleep(self.retry.backoff(attempts, self.rng))
                 continue
             except ShardUnavailable as err:
+                known = self.map.version
+                if self.refresh().version > known:
+                    continue
                 self._fail(op, "unavailable", rid, key, start, str(err))
+            except OpIdReused as err:
+                self._fail(op, "op_id_reused", rid, key, start, str(err))
             self._requests.inc(op=op, outcome="ok")
             self._latency.observe(self.clock.now() - start)
             return result

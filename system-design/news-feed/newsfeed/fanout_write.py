@@ -42,8 +42,13 @@ class PushFeed(FeedStrategy):
             self.cache.insert(follower, post)
 
     def on_unfollow(self, follower: str, followee: str) -> None:
-        """Remove the followee's posts that were already pushed into the cache."""
-        self.cache.remove_author(follower, followee)
+        """Remove the followee's posts that were already pushed into the cache.
+
+        If those posts had filled the cache, older posts of the other
+        followees were dropped for them: read those back from the store.
+        """
+        if self.cache.remove_author(follower, followee) and self.cache.truncated(follower):
+            self.cache.refill(follower, [follower, *self.graph.following(follower)])
 
     def read(self, user: str, limit: int, as_of: int | None = None) -> list[Post]:
         """One cache read; the cache is already newest-first."""

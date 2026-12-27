@@ -113,6 +113,13 @@ def test_before_expose_hooks_refresh_gauges_and_clear_forgets_old_labels():
     assert parse_prometheus_text(reg.expose()) == {'depth{queue="a"}': 3}
 
 
+def test_replacing_a_gauge_swaps_the_whole_set():
+    g = Registry().gauge("depth", "depth", ("queue",))
+    g.set(3, queue="a")
+    g.replace([(1, {"queue": "b"}), (2, {"queue": "c"})])
+    assert g.expose()[2:] == ['depth{queue="b"} 1', 'depth{queue="c"} 2']
+
+
 def test_broker_metrics_track_a_message_from_publish_to_dead_letter():
     from amqp_broker import Broker, FakeClock
 
@@ -145,7 +152,8 @@ def test_broker_metrics_track_a_message_from_publish_to_dead_letter():
     assert m['amqp_queue_messages_unacked{queue="q"}'] == 1
     assert m['amqp_queue_messages_ready{queue="q"}'] == 0
     assert m['amqp_confirms_total{result="ack"}'] == 4
-    assert m["amqp_memory_used_bytes"] == 4  # "m0" in dead and "m2" unacked: 2 + 2 bytes
+    x_death = b.queues["dead"].ready()[0].message.properties.headers_size
+    assert x_death > 0 and m["amqp_memory_used_bytes"] == 4 + x_death  # bodies "m0" in dead and "m2" unacked
     assert m["amqp_memory_alarm"] == 0
 
 

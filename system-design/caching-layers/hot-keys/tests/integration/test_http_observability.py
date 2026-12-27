@@ -50,8 +50,9 @@ def test_request_id_is_echoed_or_generated_and_logged(running, caplog):
     with caplog.at_level(logging.INFO, logger="hotkeys"):
         _, h1, _ = client.call("GET", "/items/k1", {"X-Request-ID": "demo-1"})
         clock.advance(10)  # past the first fetch, so the second read is not coalesced with it
-        _, h2, _ = client.call("GET", "/items/k1", {"X-Request-ID": "bad id!"})
+        _, h2, _ = client.call("GET", "/items/k1", {"X-Request-ID": "bad id!", "X-Client-Id": "bot"})
     assert h1["x-request-id"] == "demo-1" and h2["x-request-id"].startswith("req-")
     lines = [json.loads(r.getMessage()) for r in caplog.records if r.name == "hotkeys.http"]
     assert lines[0]["request_id"] == "demo-1" and lines[0]["key"] == "k1" and lines[0]["source"] == "origin"
+    assert lines[0]["client"] is None and lines[1]["client"] == "bot"
     assert lines[1]["source"] == "shard" and {line["route"] for line in lines} == {"/items/{key}"}

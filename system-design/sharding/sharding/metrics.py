@@ -11,8 +11,8 @@ exposition format that a Prometheus server scrapes:
   a long-running server does not leak memory.
 
 :func:`log_event` writes one JSON object per line with a ``request_id`` (the
-correlation id that ties together the router's log line, the shard's log line
-and the client's error report).
+correlation id that ties together the router's log line, the log lines of a
+resharding job and the client's error report).
 
 Author: Animesh Kumar Dubey
 """
@@ -28,8 +28,10 @@ from collections.abc import Iterable, Sequence
 
 LOG = logging.getLogger("sharding")
 
-#: Latency buckets in seconds: 0.5 ms to 2.5 s, roughly x2.5 apart.
-DEFAULT_BUCKETS = (0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5)
+#: Latency buckets in seconds: 0.5 ms to 2.5 s, roughly x2.5 apart, plus one
+#: at 20 ms, the latency objective: without a bucket there nobody could tell
+#: from the histogram whether p99 is above it.
+DEFAULT_BUCKETS = (0.0005, 0.001, 0.0025, 0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5)
 
 
 def percentile(values: Sequence[float], q: float) -> float:

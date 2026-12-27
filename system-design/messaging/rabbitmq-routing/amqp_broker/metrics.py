@@ -142,6 +142,12 @@ class Gauge(_Metric):
         with self._lock:
             self._values[self._key(labels)] = float(value)
 
+    def replace(self, values: Iterable[tuple[float, dict[str, str]]]) -> None:
+        """Swap in a whole new set of (value, labels), so that no scrape sees half of it."""
+        fresh = {self._key(labels): float(value) for value, labels in values}
+        with self._lock:
+            self._values = fresh
+
     def clear(self) -> None:
         """Forget every label combination (a deleted queue must not keep reporting)."""
         with self._lock:

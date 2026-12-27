@@ -34,21 +34,23 @@ should never show a query that only one person typed. The design answers:
 - Popularity decays over time (half-life one day here), so trends rise and fade.
 - One typo (insertion, deletion, substitution or swap of neighbours) in a
   prefix of 3 or more characters still finds the intended queries.
-- Queries searched fewer than `min_count` times (5) in the window are never suggested.
+- Queries searched fewer than `min_count` times (5) in the window never get into the index. At scale two more sources
+  have rules of their own: a trending query needs 20 distinct users, and a user's own searches are shown to that user only.
 
 **Non-functional**
 
 - A lookup costs `O(len(prefix))` node visits, independent of how many queries share the prefix.
-- Reads never wait for logging or rebuilding; a rebuild never exposes half-built data.
+- Reads never wait for a rebuild, and logging a search never waits for the tries to be built (the scaled server
+  shares only a few short in-memory locks between them); a rebuild never exposes half-built data.
 - The same request always returns the same order (integer scores, total tie-break).
-- The data set can be split across shards; most prefixes touch one shard.
+- The data set can be split across shards; an exact lookup of most prefixes touches one shard (typo search asks all of them).
 - Deterministic and testable: injected clock, seeded query log, integer arithmetic.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Client -->|"GET /suggest?q=wea (every keystroke)"| API[HTTP API<br/>http_api.py]
+    Client -->|"GET /suggest?q=we (every keystroke)"| API[HTTP API<br/>http_api.py]
     API --> Svc[AutocompleteService<br/>service.py]
     Svc -->|current snapshot| Router{PrefixRangeRouter<br/>sharding.py}
     subgraph Snap["Snapshot vN (immutable, swapped whole)"]
@@ -230,7 +232,7 @@ branches that exist.
 
 [`shard_routing.json`](tests/regression/golden/shard_routing.json): 2,000
 simulated users typing popular queries send 13,950 keystroke requests
-(prefixes of up to 8 characters):
+(prefixes of up to 8 characters). Exact lookups only (`fuzzy=0`):
 
 | layout | ranges | queries per shard | requests per shard | max / mean | asked 2+ shards |
 |---|---|---|---|---|---|
@@ -242,6 +244,12 @@ the keystrokes. Balancing by score evens the load but cuts through busy
 prefixes (`weather` itself straddles `"weather t"`), so 26% of requests are
 scattered to two shards and merged: 17,519 shard requests instead of 13,950.
 `weather` is one query with the highest score; no boundary can split it.
+
+Typo search is on by default, and then every prefix of 3 or more characters asks
+all 4 shards: the same keystrokes make 45,000 shard requests with balanced
+ranges (43,800 with equal letters), and 80% of them (71%) ask two or more
+shards. That is why the [router at scale](#going-deeper-running-it-at-scale)
+asks for corrections only when the exact lookup found nothing.
 
 ### Usage
 
@@ -274,30 +282,52 @@ prints the top ten decayed queries.
 | `GET /metrics` | none | Prometheus text format (version 0.0.4) |
 
 The server that `make run` starts serves the scaled service
-([`scaled.py`](autocomplete/scaled.py)), which adds:
+([`scaled.py`](autocomplete/scaled.py)), which adds or changes:
 
 | Method and path | Body | Response |
 |---|---|---|
-| `GET /suggest?q=<prefix>&user=<id>` | none | as above, plus `"source"` per suggestion (`index`, `trending` or `history`), `"cache"` (`hit`, `miss` or `bypass`) and `"partial"`; a `user` puts their own recent searches first and makes the answer private |
-| `POST /queries` | `{"query": "...", "user": "ana"}` | `202`; with a `user`, the search also counts for trending and goes into their history at once |
-| `POST /rebuild` | none | offline build, validation, blue-green deploy; `409 {"problems": [...]}` if validation refused it (the old version keeps serving) |
-| `POST /rollback` | none | serve the previous snapshot again; `409` if there is none |
+| `GET /suggest?q=<prefix>&user=<id>` | none | as above, plus `"source"` per suggestion (`index`, `trending` or `history`), `"cache"` (`hit`, `miss` or `bypass`) and `"partial"`; a `user` (with that user's token) puts their own recent searches first and makes the answer private |
+| `POST /queries` | `{"query": "...", "user": "ana"}` | `202`; with a `user` (and that user's token), the search also counts for trending and goes into their history at once |
+| `POST /rebuild` | none | offline build, validation, blue-green deploy: `version`, `previous`, `snapshot` (with `built_at`, `queries`, `boundaries`), `shards`, `deploys` (the last 20); `409 {"problems": [...]}` if validation refused it (the old version keeps serving) |
+| `POST /rollback` | none | serve the previous snapshot again, same answer as `/rebuild`; `409` if there is none, so a second rollback in a row changes nothing |
 | `POST /blocklist` | `{"term": "..."}` | block at query time now and purge cached answers that show it |
+| `GET /shards`, `GET /stats` | none | each shard also lists its `replicas` (slots, health, requests); the stats add router, edge cache, trending, blocklist and deploy details |
 
-Every `GET /suggest` answer carries `Cache-Control` (`public, max-age=300`,
+**Who is asking.** A history is private and trending counts users, so a name
+typed into a request proves nothing. A request with a `user` must send that
+user's token as `Authorization: Bearer <token>`, or it gets `401`. The token is
+an HMAC of the user name made with a secret that only servers know
+([`identity.py`](autocomplete/identity.py)): set `AUTOCOMPLETE_USER_SECRET` (at
+least 16 bytes) to share it between processes, or let `make run` make up a
+secret for that run and print a token for the demo user `ana`. In a product the
+sign-in service issues the token, and it expires; this one does not.
+`/rebuild`, `/rollback`, `/blocklist`, `/shards`, `/stats` and `/metrics` are
+operator routes and have **no** sign-in here. The server listens on
+`127.0.0.1` only; in production they belong on a separate port that only
+operators can reach and must sign in to.
+
+Every answered `GET /suggest` carries `Cache-Control` (`public, max-age=300`,
 `120` or `60` for 1, 2 and 3 characters, `public, max-age=0` for longer
-prefixes, `private, max-age=0` when personalised) and `X-Index-Version`. Every
-response carries `X-Request-ID`.
+prefixes, `private, max-age=0` when the request names a user, `no-store` for a
+partial answer or one that a purge overtook) and `X-Index-Version`. Every
+answer to a GET or POST carries `X-Request-ID`.
 
-Errors: `400` for a missing `q`, `k` outside 1 to 10, a bad body or a query
-that is empty after normalisation; `404` for an unknown route; `409` for a
-refused rebuild or rollback.
+Errors: `400` for a missing `q`, `k` outside 1 to 10, a bad body, a user name
+over 64 characters, a query that is empty after normalisation or a broken
+header line (no colon, or a space before it, which may hide the length of a
+body); `401` for a
+`user` without that user's token; `404` for an unknown route; `409` for a
+refused rebuild or rollback; `413` for a body over 64 KB; `411` for a chunked
+body; `408` if the body does not arrive within 10 seconds. After an error
+that leaves body bytes unread the server closes the connection. Methods other
+than GET and POST get a plain `501` from Python's `http.server`, without a
+request ID, a log line or a count.
 
 ## Real-world examples
 
 | System | What it does | Same idea in this folder |
 |---|---|---|
-| **Google Search autocomplete** (Google's help page "How Google autocomplete predictions work") | Predictions come from real searches, take freshness and trending interest into account, and are filtered by policies that remove inappropriate or harmful predictions. | Scores from the query log with decay ([`aggregation.py`](autocomplete/aggregation.py)); `min_count` and `Trie.remove` for filtering. |
+| **Google Search autocomplete** (Google's help page "How Google autocomplete predictions work") | Predictions come from real searches, take freshness and trending interest into account, and are filtered by policies that remove inappropriate or harmful predictions. | Scores from the query log with decay ([`aggregation.py`](autocomplete/aggregation.py)); `min_count` and the blocklist ([`safety.py`](autocomplete/safety.py)) for filtering. |
 | **Elasticsearch completion suggester** | An in-memory structure (a finite-state transducer) built per index segment for fast prefix lookups, with a weight per suggestion; its fuzzy option counts a transposition as one edit by default, only applies fuzziness to inputs of a minimum length (3 by default) and by default does not correct the first character. | The precomputed top-k trie ([`trie.py`](autocomplete/trie.py)); one-edit search with transpositions and `min_fuzzy_length = 3` ([`fuzzy.py`](autocomplete/fuzzy.py)). |
 | **Apache Lucene and Solr suggesters** | Lucene ships analyzing and fuzzy suggesters; Solr's SuggestComponent builds a suggester from a dictionary (on startup, on commit or on request) and serves lookups from the built structure. | The build-then-serve split: `POST /rebuild` makes a new snapshot that `GET /suggest` reads. |
 | **Bigtable and HBase** | Tables are split into tablets / regions by ranges of the row key, so a scan of a key range touches only the servers that hold that range; ranges are split as they grow. | Prefix-range shards and `balanced_boundaries` ([`sharding.py`](autocomplete/sharding.py)); a prefix is a key range. |
@@ -313,7 +343,7 @@ refused rebuild or rollback.
 | Privacy and noise | `min_count` (5 searches) | suggest everything | rare strings are typos or personal data |
 | Typos | one edit, prefixes of 3+, score / 4 | none; two edits; phonetic matching | catches most real typos; two edits explode the candidate set on short prefixes |
 | Sharding | prefix ranges | hash of the query | a prefix is a contiguous range; hashing would send every keystroke to every shard |
-| Boundaries | balanced by score | equal letter ranges | even load (1.22 vs 1.75 max/mean) but more scatter-gather (26% vs 0%) |
+| Boundaries | balanced by score | equal letter ranges | even load (1.22 vs 1.75 max/mean) but more scatter-gather (26% vs 0%), both for exact lookups |
 | Typo routing | ask every shard | ask only shards for the same first letter | an edit can change the first letter (`veather`); many systems assume the first letter is right (Elasticsearch's default) and save the fan-out |
 
 Alternatives at larger scale: replicate each shard and load-balance replicas
@@ -324,8 +354,8 @@ add per-user and per-location ranking signals on top of the global scores.
 ## Back-of-the-envelope numbers
 
 Assumptions: 100 million daily users, 10 searches each a day, about 6
-suggestion requests per search after the client waits for a pause in typing
-(debouncing); 10 million distinct queries kept, 20 characters on average;
+suggestion requests per search (one per key press, before any debouncing);
+10 million distinct queries kept, 20 characters on average;
 `k = 10`; peak traffic 3 times the average.
 
 - Requests: 100 M x 10 x 6 = **6 billion a day**, about 70,000/s on average and
@@ -335,9 +365,10 @@ suggestion requests per search after the client waits for a pause in typing
   the node count to perhaps a third, about **70 million nodes**. Each node's
   cache holds 10 (score, reference) pairs of about 16 bytes plus node overhead,
   roughly 250 bytes a node, so about **17 GB**: a few shards, each replicated.
-- Short prefixes: 37 one-character and about 1,400 two-character prefixes
-  (letters, digits, space) carry a large share of the requests; their answers
-  fit in a few hundred kilobytes and can be cached at the edge for minutes.
+- Short prefixes: 36 one-character and about 1,300 two-character prefixes
+  (letters, digits, and a space after the first character) carry a large share
+  of the requests; at about 1 KB each their answers fit in about 1.5 MB and can
+  be cached at the edge for minutes.
 - Query log: 1 billion searches a day x about 50 bytes = **50 GB a day** of raw
   log; the daily rollup is one row per distinct query per day, a few hundred
   MB, which is what the rebuild reads.
@@ -354,12 +385,12 @@ suggestion requests per search after the client waits for a pause in typing
 | Prefix straddles a shard boundary | completions on the next shard missing | route by range overlap, not by where the prefix sorts (`test_prefix_spanning_shard_boundary_queries_both_shards`) |
 | Rebuild in progress | empty or partial suggestions | build a new snapshot, then swap one reference (`test_readers_never_see_a_half_built_snapshot`) |
 | Rebuild fails | nothing new to serve | the old snapshot keeps serving; trends are late, not lost |
-| Private or offensive query typed once | suggested to everyone | `min_count` (`test_rare_queries_are_never_suggested`) and `Trie.remove` for blocklists |
+| Private or offensive query typed once | suggested to everyone | `min_count` (`test_rare_queries_are_never_suggested`); at scale also a blocklist ([`safety.py`](autocomplete/safety.py)) |
 | Case and spacing variants | votes split, query never reaches the top | one normaliser for logging and lookup (`test_queries_differing_only_in_case_or_spaces_are_counted_together`) |
 | Over-eager typo correction | short prefixes match everything | no correction below 3 characters, penalised scores (`test_fuzzy_is_skipped_for_short_prefixes`) |
 | Trend from last week | still at the top | exponential decay, window of 7 days |
 | One shard down | prefixes in its range get nothing | replicas per shard, failover and partial answers: see [Failure handling](#3-failure-handling) |
-| Hot prefix (`w` during a storm) | one shard overloaded | traffic-balanced boundaries, more replicas for the hot range, edge caching of short prefixes: see [Scaling and partitioning](#1-scaling-and-partitioning) |
+| Hot prefix (`w` during a storm) | one shard overloaded | edge caching of short prefixes; helpers that plan traffic-balanced boundaries and more replicas for the hot range (calculated, not applied by the server): see [Scaling and partitioning](#1-scaling-and-partitioning) |
 
 ## Going deeper: running it at scale
 
@@ -371,11 +402,12 @@ The five examples above build one index in one process and rebuild it in place. 
 
 | Module | What it adds |
 |---|---|
-| [`autocomplete/snapshot.py`](autocomplete/snapshot.py) | Offline build: decayed scores from the query log, blocklist applied, split into prefix ranges, frozen tries; a versioned, immutable `IndexSnapshot` with a checksum per shard; `validate` (empty, shrank more than 20%, older log watermark, blocked queries, shard count); `SnapshotStore` that hands out version numbers and keeps the last 5 builds |
-| [`autocomplete/cluster.py`](autocomplete/cluster.py) | `ServingCluster`: replicas per shard, each with a blue and a green slot; deploy = validate, load the idle slot everywhere (checksums checked), flip one pointer; rollback; requests pinned to one version. The router: exact lookups on the overlapping ranges, typo fan-out only when that is empty, failover, hedged requests after the shard p95 within a 5% budget, partial answers on timeout. Rebalancing by observed traffic and a replica plan for hot ranges |
+| [`autocomplete/snapshot.py`](autocomplete/snapshot.py) | Offline build: decayed scores from the query log, blocklist applied, split into prefix ranges, frozen tries; a versioned, immutable `IndexSnapshot` with a checksum per shard; `validate` (empty, shrank more than 20%, older log watermark, blocked queries, shard count); `SnapshotStore` that hands out version numbers and keeps the last 5 builds, plus the serving and the previous one |
+| [`autocomplete/cluster.py`](autocomplete/cluster.py) | `ServingCluster`: replicas per shard, each with a blue and a green slot; deploy = validate, load the idle slot everywhere (checksums checked), flip one pointer; rollback; requests pinned to one version. The router: exact lookups on the overlapping ranges, typo fan-out only when that is empty, failover, hedged requests after the shard p95 within a 5% budget, partial answers on timeout (hedging and timeouts work in the simulation; the server calls its replicas as functions, see [Failure handling](#3-failure-handling)). Planning helpers: rebalancing by observed traffic and a replica plan for hot ranges |
 | [`autocomplete/trending.py`](autocomplete/trending.py) | Real-time layer: distinct users per query in one-minute buckets, closed buckets only, lift over the serving snapshot, a small trie merged into answers at query time with at most 2 trending-only slots |
 | [`autocomplete/edge.py`](autocomplete/edge.py), [`autocomplete/client.py`](autocomplete/client.py) | Edge cache with TTLs by prefix length (5 min, 2 min, 1 min for 1, 2, 3 characters), `Cache-Control` headers, purge; the search box: debounce, minimum length, per-session browser cache, no requests past a dead prefix |
-| [`autocomplete/personalize.py`](autocomplete/personalize.py), [`autocomplete/safety.py`](autocomplete/safety.py) | A user's recent searches first, within a budget of 2 slots, decayed by a one-week half-life; the blocklist (whole words, versioned) used at build time and at query time |
+| [`autocomplete/personalize.py`](autocomplete/personalize.py), [`autocomplete/safety.py`](autocomplete/safety.py) | A user's recent searches first, within a budget of 2 slots: the latest match, then by weight with a one-week half-life; the blocklist (whole words, versioned) used at build time and at query time |
+| [`autocomplete/identity.py`](autocomplete/identity.py) | Signed user tokens: who may read a history and who counts as a user for trending |
 | [`autocomplete/scaled.py`](autocomplete/scaled.py) | `ScaledAutocomplete`: all of the above behind the same API, with metrics |
 | [`autocomplete/metrics.py`](autocomplete/metrics.py) | Counters, gauges, latency histogram (p50/p95/p99), Prometheus text, JSON log lines |
 | [`autocomplete/lifecycle.py`](autocomplete/lifecycle.py) | An index's life step by step (part of `make run-all`): build, trend, block, refused builds, rollback, rolling vs pinned |
@@ -388,12 +420,12 @@ The five examples above build one index in one process and rebuild it in place. 
 ```mermaid
 flowchart LR
     Box[search box<br/>debounce 150 ms, browser cache,<br/>dead prefixes] -->|GET /suggest?q=wea| Edge[(edge cache<br/>1-3 chars, TTL 5/2/1 min)]
-    Edge -. miss, or a user id .-> Svc[ScaledAutocomplete]
+    Edge -. "miss, or a user with a token" .-> Svc[ScaledAutocomplete]
     Svc --> Hist[user history<br/>2 slots, private]
     Svc --> Router{router<br/>pinned to version N}
     Router -->|exact: overlapping ranges| R0[shard replicas<br/>slot blue = vN, slot green = vN-1]
     Router -. "empty and 3+ chars: every shard" .-> R0
-    Router -. "slower than shard p95: hedge" .-> R1[other replica]
+    Router -. "refused: failover (slower than shard p95: hedge, simulation only)" .-> R1[other replica]
     Svc --> Trend[trending trie<br/>distinct users per minute]
     Svc --> Block[blocklist<br/>query time]
     Search[POST /queries] --> Log[(query log)] --> Build[offline build<br/>decay, blocklist, ranges]
@@ -403,21 +435,25 @@ flowchart LR
 
 ### 1. Scaling and partitioning
 
-**Keystrokes are not uniform.** In the simulated traffic (500 searches/s typed by a realistic search box), `w` starts 27.7% of keystrokes, `a` 6.8% and `x` 0.4%; the five busiest prefixes are `w`, `we`, `wea`, `weat` and `weather`. Prefixes of 1, 2 and 3 characters are 13.9%, 16.0% and 14.8% of requests.
+**Keystrokes are not uniform.** In the simulated traffic (500 searches/s typed by a realistic search box), `w` starts 27.7% of requests, `a` 6.8% and `x` 0.4%; the five busiest prefixes are `w`, `we`, `wea`, `weat` and `weather`. Prefixes of 1, 2 and 3 characters are 13.9%, 16.0% and 14.8% of requests.
 
-**Shards by prefix range.** A prefix is a contiguous key range, so each request goes only to the ranges it overlaps. Three ways to cut 4 ranges, with the origin traffic (after the edge cache) each range gets:
+**Shards by prefix range.** A prefix is a contiguous key range, so each request goes only to the ranges it overlaps. Three ways to cut 4 ranges, with the exact lookups each range gets at the origin (after the edge cache):
 
-| Layout | Boundaries | Requests/s per range | Skew (max / mean) | Scatter |
+| Layout | Boundaries | Exact lookups/s per range | Skew (max / mean) | Scatter |
 |---|---|---|---|---|
-| Equal letters | `''`, `g`, `n`, `t` | 189, 115, 196, 400 | 1.77 | 0% |
-| Balanced by score (what the build uses) | `''`, `mi`, `tr`, `weather t` | 279, 223, 253, 328 | 1.20 | 20.5% |
-| Balanced by traffic (`traffic_boundaries`) | `''`, `m`, `u`, `y` | 260, 279, 261, 99 | 1.24 | 0% |
+| Equal letters | `''`, `g`, `n`, `t` | 187, 113, 194, 398 | 1.78 | 0% |
+| Balanced by score (what the build uses) | `''`, `mi`, `tr`, `weather t` | 276, 221, 252, 326 | 1.21 | 20.6% |
+| Balanced by traffic (`traffic_boundaries`) | `''`, `m`, `u`, `y` | 257, 276, 260, 98 | 1.23 | 0% |
 
-Score-balanced ranges cut inside words, so every prefix of `weather` asks two shards (scatter-gather) and the extra requests cost more than the imbalance they fix. `traffic_boundaries` cuts only between whole letters (or two-letter prefixes with `cut_length=2`) and picks the cuts that make the busiest range as light as possible (a binary search on the cap, `test_traffic_boundaries_cut_at_letters_and_even_out_the_load`). `rebalance` moves the cuts only when the busiest range is more than 1.25x the mean, because moving ranges costs a full deploy.
+Correction lookups come on top: the 11% of requests that find no exact match ask every shard again, about 99 requests/s more for each range in every layout.
 
-**Rebalancing a hot range.** With 16 shards the letter `w` cannot be split finely enough: at two-letter cuts the range starting at `we` still takes 214 requests/s while the median range takes about 55 (skew 3.80). A hot key is not cut further; it gets more replicas. `replica_plan` spreads a replica budget in proportion to load (largest remainder, at least 2 each): of 48 replicas, the `we` range gets 6 (`test_replica_plan_gives_hot_ranges_more_replicas`). The edge cache absorbs most one-letter prefixes, which is why `w` itself is not the problem at the origin.
+Score-balanced ranges cut inside words, so every prefix of `weather` asks two shards (scatter-gather) and the extra requests cost more than the imbalance they fix. `traffic_boundaries` cuts only between whole letters (or two-letter prefixes with `cut_length=2`) and picks the cuts that make the busiest range as light as possible (a binary search on the cap, `test_traffic_boundaries_cut_at_letters_and_even_out_the_load`). `rebalance` moves the cuts only when the busiest range is more than 1.25x the mean and the new cuts make it lighter, because moving ranges costs a full deploy.
 
-**Replicas and hedging.** Each shard has 2 replicas; the router picks one round robin. A replica that refuses the connection is skipped (failover). A replica that is merely slow is the harder case: the router keeps a window of each shard's recent latencies and, when a request has not answered by the shard's p95, sends a copy to the other replica and takes whichever answers first ("The Tail at Scale", Dean and Barroso). Hedges are capped at 5% of shard requests plus a small burst (`HedgePolicy.try_spend`), so a shard that is slow for everyone does not get twice the load (`test_hedging_never_spends_more_than_its_budget_even_when_everything_is_slow`).
+**Rebalancing a hot range.** With 16 shards the letter `w` cannot be split finely enough: at two-letter cuts the range starting at `we` still takes 214 requests/s while the median range takes about 55 (skew 3.83). A hot key is not cut further; it gets more replicas. `replica_plan` spreads a replica budget in proportion to load (largest remainder, at least 2 each): of 48 replicas, the `we` range gets 6 (`test_replica_plan_gives_hot_ranges_more_replicas`). The edge cache absorbs most one-letter prefixes, which is why `w` itself is not the problem at the origin.
+
+`traffic_boundaries`, `rebalance` and `replica_plan` are planning helpers: the simulation prints what they suggest. The server's builds always balance by score, and `ServingCluster` gives every shard the same number of replicas.
+
+**Replicas and hedging.** Each shard has 2 replicas; the router picks one round robin. A replica that refuses the connection is skipped (failover). A replica that is merely slow is the harder case: the router keeps a window of each shard's recent latencies and, when a request has not answered by the shard's p95, sends a copy to the other replica and takes whichever answers first ("The Tail at Scale", Dean and Barroso). Hedges are capped at 5% of shard requests plus a small burst (`HedgePolicy.try_spend`), so a shard that is slow for everyone does not get twice the load (`test_hedging_never_spends_more_than_its_budget_even_when_everything_is_slow`). Hedging needs a call that can be overtaken: it runs in the simulation, not in the server of `make run`.
 
 **Edge and browser caching.** Answers for 1, 2 and 3 characters are the same for everyone and change slowly, so they are cached at the edge for 5, 2 and 1 minutes (`Cache-Control: public, max-age=...`). Longer prefixes are not cached: there are too many of them and they repeat less. In the load test the edge answers 44.5% of requests (all of them short prefixes) and the origin load drops from 1,607 to 891 requests/s.
 
@@ -433,7 +469,7 @@ Score-balanced ranges cut inside words, so every prefix of `weather` asks two sh
 
 A dead prefix is one of 3+ characters that came back empty: nothing can start with a longer text either (exact or within one edit), so the box stops asking until the text stops extending it (`test_dead_prefix_is_not_sent_again_for_every_extra_letter`). The load test uses the first four rules; minimum length 2 is shown but not used, because one-letter suggestions are cheap at the edge.
 
-**Personalisation within a budget.** With `?user=ana`, up to 2 of the user's own recent searches that match the prefix come first (weight halves every week), then the global list. The answer is marked `private, max-age=0` and the request skips the shared edge cache, so one user's history never reaches another (`test_personalized_response_is_never_cached_at_the_shared_edge`). The price: users with history get no edge hits.
+**Personalisation within a budget.** With `?user=ana`, up to 2 of the user's own recent searches that match the prefix come first, then the global list. The latest matching search always takes the first slot; the second goes to the highest weight (the count, halved every week). The request must carry ana's token (`test_only_the_user_s_own_token_opens_a_history`), the answer is marked `private, max-age=0`, and the request skips the shared edge cache (`test_personalized_response_is_never_cached_at_the_shared_edge`), so one user's history never reaches another. The price: requests with a user get no edge hits. Histories are bounded: 50 searches for each of the 100,000 most recently active users, dropped ten weeks after the last search.
 
 ### 2. Consistency
 
@@ -444,8 +480,8 @@ A dead prefix is one of 3+ characters that came back empty: nothing can start wi
 | Answers from the edge cache | bounded staleness | up to the TTL: 5 min for one character, 1 min for three | a deploy does not purge (the new answers are good, and a purge would send every short prefix to the origin at once); a rollback does |
 | New searches in the index | eventual | until the next build is deployed (hourly or daily) | offline build from the log |
 | Trending | eventual | the current one-minute bucket must close, plus the edge TTL | distinct users per closed bucket, merged at query time |
-| A user's own searches | read-your-writes | none | history is written on `POST /queries` and read on the origin path |
-| Blocked terms | immediate at the origin | none; browser copies of a public answer can live until their `max-age` | query-time filter and an edge purge; the next build leaves them out |
+| A user's own searches | read-your-writes | none | history is written on `POST /queries` and read on the origin path; the latest matching search has the first slot |
+| Blocked terms | immediate at the origin | none; browser copies of a public answer can live until their `max-age` | query-time filter and an edge purge, and an answer computed before the purge is not stored after it; the next build leaves them out |
 
 **The anomaly of the alternative.** A rolling restart without version pinning (replicas switch one at a time, the router switches to the new shard ranges at once) answers from a mix of versions. [`lifecycle.py`](autocomplete/lifecycle.py) moves the ranges between two builds and restarts half the shards: **146 of 757 prefixes** get an answer that matches neither the old nor the new version; `n` gets nothing at all, because the router asks a shard that has not loaded the new range yet. With pinned blue-green deploys the count is 0 while the new build loads and 0 after the flip (`test_rolling_flip_without_version_pinning_loses_a_query_that_moved_shard`, `test_rolling_restart_mixes_versions_and_pinning_does_not`).
 
@@ -453,21 +489,25 @@ The real HTTP load test checks the edge's bounded staleness from the outside: af
 
 ### 3. Failure handling
 
+The slow-replica and shard-timeout rows describe the router with a transport that takes time: the simulation and the unit tests. In the server of `make run` the replicas are objects in the same process, called one after the other, and each call reports latency 0. Hedging is switched off there, no shard ever times out, `router_hedges_total` stays 0, and a slow replica would simply make the user wait. Failover, partial answers for a shard that is down, and everything about deploys work there as described.
+
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Replica refuses connections | `router_failovers_total` | the next replica of the shard answers within the same request | `test_failover_when_a_replica_refuses_and_partial_answer_when_a_whole_shard_is_down` |
 | Replica slow (GC pause, noisy neighbour) | shard p95 in `HedgePolicy`; `router_hedges_total`, `router_hedge_wins_total` | hedge after the shard p95, within a 5% budget | `test_hedge_after_p95_beats_a_slow_replica_within_the_budget`, `test_hedging_never_spends_more_than_its_budget_even_when_everything_is_slow` |
-| Whole shard down or slower than the 100 ms shard timeout | `router_partial_responses_total`; `"partial": true` in the answer | answer with what the other shards returned | `test_a_shard_slower_than_the_timeout_is_left_out` |
-| Corrupt or truncated snapshot download | checksum mismatch; `index_deploys_total{result="rejected"}` | the deploy stops before the flip; the old version keeps serving | `test_corrupt_replica_download_is_refused_and_old_version_keeps_serving` |
+| Whole shard down or slower than the 100 ms shard timeout | `router_partial_responses_total`; `"partial": true` in the answer | answer with what the other shards returned, and do not cache it | `test_a_shard_slower_than_the_timeout_is_left_out`, `test_partial_answer_is_not_cached` |
+| Corrupt or truncated snapshot download | checksum mismatch; `index_deploys_total{result="rejected"}` | the deploy stops before the flip; the old version keeps serving, and the previous one is loaded again where it was overwritten, so a rollback stays possible | `test_corrupt_replica_download_is_refused_and_old_version_keeps_serving`, `test_failed_deploy_does_not_take_the_rollback_away` |
 | Bad build: lost input, older logs, blocked queries, wrong shard count | `validate`; `409` from `POST /rebuild`; `index_deploys_total{result="rejected"}` | refused before loading | `test_out_of_order_build_with_older_watermark_is_rejected`, `test_validation_names_every_problem`, `test_rebuild_rejected_with_409_rollback_and_blocklist_routes` |
-| Bad ranking that passed validation | quality SLI, or a person | `POST /rollback`: one flip to the previous version, still loaded in the other slot; the edge is purged | `test_rollback_restores_the_ranking_a_forced_bad_build_broke`, `test_rollback_purges_edge_answers_from_the_bad_version` |
+| Bad ranking that passed validation | quality SLI, or a person | `POST /rollback`: one flip to the previous version, still loaded in the other slot; the edge is purged; a second rollback in a row is refused | `test_rollback_restores_the_ranking_a_forced_bad_build_broke`, `test_rollback_purges_edge_answers_from_the_bad_version`, `test_second_rollback_does_not_bring_the_bad_build_back` |
 | Pinned version unloaded mid-request (two deploys in a row) | `VersionNotLoaded`; `router_version_retries_total` | restart the request once on the serving version | `test_request_pinned_to_an_evicted_version_retries_on_the_new_version` |
-| Bot farm pushing a query | trending counts distinct users | 3 accounts with 300 searches never trend; 60 real users do | `test_one_account_searching_many_times_does_not_trend`, `test_breaking_news_trends_within_a_minute_and_bots_do_not` |
-| Offensive or harmful query found after the build | `blocked_suggestions_total{stage="query"}` | `POST /blocklist`: filtered at query time on the next request, purged from the edge, left out of the next build | `test_term_blocked_after_build_is_filtered_at_query_time_and_purged_from_edge` |
+| Bot farm pushing a query | trending counts distinct users, and only users with a valid token | 3 accounts with 300 searches never trend; 60 real users do; made-up names get `401` | `test_one_account_searching_many_times_does_not_trend`, `test_breaking_news_trends_within_a_minute_and_bots_do_not`, `test_made_up_names_cannot_push_a_phrase_into_trending` |
+| Offensive or harmful query found after the build | `blocked_suggestions_total{stage="query"}` | `POST /blocklist`: filtered at query time on the next request, purged from the edge, left out of the next build | `test_term_blocked_after_build_is_filtered_at_query_time_and_purged_from_edge`, `test_answer_computed_before_a_purge_is_not_stored_after_it` |
 | Personal answer in a shared cache | review of `Cache-Control` | requests with a user skip the edge; answers are `private` | `test_personalized_response_is_never_cached_at_the_shared_edge` |
-| Request body left unread on a keep-alive connection | `501` on the next request of that connection | the handler always reads the body | `test_body_of_a_post_without_fields_is_consumed` |
+| Somebody types another user's name | `http_requests_total{status="401"}` | a user must be proven with a signed token | `test_only_the_user_s_own_token_opens_a_history` |
+| Request body left unread on a keep-alive connection | `501` on the next request of that connection | the handler reads the body, or answers and closes the connection when it cannot tell where the body ends; a broken header line (`Content-Length : 5`) counts as such, because Python's parser drops it and all that follow | `test_body_of_a_post_without_fields_is_consumed`, `test_a_body_that_cannot_be_read_is_answered_and_ends_the_connection` |
+| Client that announces a body and never sends it | `http_requests_total{status="408"}` | a request has 10 s to arrive and 64 KB of body | `test_a_request_that_does_not_arrive_in_time_frees_its_thread` |
 
-The blocklist matches whole words, so blocking `scam` does not hide `scampi recipe` (`test_blocklist_matches_whole_words_so_scampi_is_not_scam`). [`lifecycle.py`](autocomplete/lifecycle.py) runs the deploy failures end to end; its output, also in `index_lifecycle.json`:
+The blocklist matches whole words, so blocking `scam` does not hide `scampi recipe` (`test_blocklist_matches_whole_words_so_scampi_is_not_scam`), while `'scam'` in quotes and `scam's` are still the word `scam` (`test_quotes_and_possessives_do_not_get_a_blocked_word_past_the_filter`). [`lifecycle.py`](autocomplete/lifecycle.py) runs the deploy failures end to end; its output, also in `index_lifecycle.json`:
 
 ```
 3. v2 rebuilt: 74 queries; fre -> free gift card (index)
@@ -482,7 +522,7 @@ The blocklist matches whole words, so blocking `scam` does not hide `scampi reci
 6. v6: 73 queries, removed at build: ['free gift card']
 ```
 
-Note step 3: the offline build counts *searches*, so 300 bot searches put `free gift card` into the index even though it never trended. Real systems also count distinct users (or sessions) in the build; here the blocklist catches it.
+Note step 3: the offline build counts *searches*, so 300 bot searches put `free gift card` into the index even though it never trended. Real systems also count distinct users (or sessions) in the build; here the blocklist catches it. `POST /queries` without a `user` needs no token and counts for the log only, so this is open to any caller here. Trending has a limit too: in a quiet window one query can hold most of the users and is then scored above everything in the index, so the 20 distinct users and the 2 slots are what keeps it in bounds. The log itself is a set of counters in memory for the last 7 days, with no limit on distinct queries: it stands for a log store such as Kafka plus daily rollups.
 
 ### 4. Observability
 
@@ -499,16 +539,16 @@ shard_requests_total{shard="shard-3"} 2
 history_suggestions_total 1
 index_version 1
 index_queries 72
-index_age_seconds 0.028
+index_age_seconds 0.053
 edge_cache_entries 1
 blocklist_terms 3
 router_hedges_total 0
 router_partial_responses_total 0
 ```
 
-Other series: `http_request_duration_seconds` (histogram), `blocked_suggestions_total{stage}`, `index_deploys_total{result}`, `index_rollbacks_total`, `queries_logged_total`, `trending_suggestions_total`, `trending_queries`, `router_hedge_wins_total`, `router_failovers_total`, `router_version_retries_total`, `router_fuzzy_fallbacks_total`.
+Other series: `http_request_duration_seconds` (histogram, all routes), `suggest_origin_duration_seconds` (histogram, `GET /suggest` without the edge hits), `blocked_suggestions_total{stage}` (`build`, `query` for the index, `history` for a user's own searches), `index_deploys_total{result}`, `index_rollbacks_total`, `queries_logged_total`, `trending_suggestions_total`, `trending_queries`, `router_hedge_wins_total`, `router_failovers_total`, `router_version_retries_total`, `router_fuzzy_fallbacks_total`.
 
-Every request is logged as one JSON line with a request ID (the `X-Request-ID` header when it is short and plain, otherwise generated), which is also returned in the response:
+Every GET and POST is logged as one JSON line with a request ID (the `X-Request-ID` header when it is short and plain, otherwise generated), which is also returned in the response:
 
 ```
 {"event": "http_request", "request_id": "demo-1", "duration_ms": 0.374, "method": "GET", "path": "/suggest?q=wea", "route": "/suggest", "status": 200}
@@ -519,26 +559,28 @@ Every request is logged as one JSON line with a request ID (the `X-Request-ID` h
 | SLI | SLO | Alert |
 |---|---|---|
 | Availability: share of `GET /suggest` answered 2xx | 99.95% over 30 days | error budget burning 14x too fast over 1 hour (page), 6x over 6 hours (ticket) |
-| Latency at the origin: `http_request_duration_seconds` for `/suggest` | p99 under 50 ms (the user's p99 under 100 ms with the network) | p99 over 50 ms for 10 minutes |
+| Latency at the origin: `suggest_origin_duration_seconds` | p99 under 50 ms (the user's p99 under 100 ms with the network) | p99 over 50 ms for 10 minutes |
 | Completeness: `router_partial_responses_total` / suggest requests | under 0.1% | over 1% for 5 minutes (a shard is down or past its timeout) |
 | Index freshness: `index_age_seconds` | under 2 hours with hourly builds | over 3 hours (the build or its validation is failing: check `index_deploys_total{result="rejected"}`) |
 | Safety: blocked terms served | zero | any blocked term in a sampled answer (page); `blocked_suggestions_total{stage="query"}` still rising an hour after a build (the build is not reading the blocklist) |
-| Hedging: `router_hedges_total` / shard requests | at most 5% | at the budget for 10 minutes: a whole shard is slow and hedging no longer helps |
+| Hedging: `router_hedges_total` / `shard_requests_total` | at most 5% | at the budget for 10 minutes: a whole shard is slow and hedging no longer helps |
 | Edge hit ratio: `suggest_requests_total{cache="hit"}` / (hit + miss) | close to the share of 1 to 3 character prefixes (about 45% here) | halved for 10 minutes (a purge storm or a CDN configuration change) |
 
 ### 5. Load test
 
-`make load-test` runs [`autocomplete/loadtest.py`](autocomplete/loadtest.py) (about 16 s). Part one is a discrete-event simulation on a virtual clock ([`simulation.py`](autocomplete/simulation.py)) that drives the real `ClientPolicy`, `EdgeCache`, `IndexBuilder`, `ServingCluster`, `HedgePolicy`, `TrendingLayer` and `ScaledAutocomplete`. Workload: 500 searches/s for 30 s (85.8% everyday queries with the query log's Zipf-like weights, 9.2% long-tail queries the index does not know, 5.0% with a typo fixed by a backspace), log-normal gaps between keystrokes (median 140 ms), 92,111 keystrokes and 46,983 requests after the client rules, 10 s of warm-up and 20 s measured. Latency model: client to edge 12 ms plus jitter, edge to origin 20 ms plus jitter, 0.2 ms in the router, and each replica a FIFO server at 1.6 ms plus jitter plus 10 us per trie node visited. **One replica of the busiest shard pauses for 100 ms every 2 s** (a garbage-collection pause). Every configuration sees exactly the same keystrokes, and the results are pinned in `load_simulation.json`, so the numbers below are the same on every machine.
+`make load-test` runs [`autocomplete/loadtest.py`](autocomplete/loadtest.py) (about 20 s). Part one is a discrete-event simulation on a virtual clock ([`simulation.py`](autocomplete/simulation.py)) that drives the real `ClientPolicy`, `EdgeCache`, `IndexBuilder`, `ServingCluster`, `HedgePolicy`, `TrendingLayer` and `ScaledAutocomplete`. Workload: 500 searches/s for 30 s (85.8% everyday queries with the query log's Zipf-like weights, 9.2% long-tail queries the index does not know, 5.0% with a typo fixed by a backspace), log-normal gaps between keystrokes (median 140 ms), 92,111 keystrokes and 46,983 requests after the client rules, 10 s of warm-up and 20 s measured. Latency model: client to edge 12 ms plus jitter, edge to origin 20 ms plus jitter, 0.2 ms in the router, and each replica a FIFO server at 1.6 ms plus jitter plus 10 us per trie node visited. The router waits up to 150 ms for a shard here, longer than its default of 100 ms, so that a pause shows up as latency and not as a partial answer. **One replica of the busiest shard pauses for 100 ms every 2 s** (a garbage-collection pause). Every configuration sees exactly the same keystrokes, and the results are pinned in `load_simulation.json`, so the numbers below are the same on every machine.
 
 | Configuration | Edge hits | Origin req/s | Busiest shard req/s | Max replica utilisation | User p50 / p95 / p99 / p99.9 (ms) | Origin p99 (ms) | Hedged |
 |---|---|---|---|---|---|---|---|
-| 4 shards, no edge cache | 0% | 1,607 | 681 | 0.81 | 38.5 / 46.0 / 101.5 / 139.7 | 66.9 | 0% |
-| 4 shards, edge cache | 44.5% | 891 | 403 | 0.49 | 35.3 / 41.6 / 46.9 / 130.7 | 48.4 | 0% |
-| 4 shards, edge cache, hedging | 44.5% | 891 | 403 | 0.52 | 35.3 / 42.3 / 49.5 / **62.0** | 17.8 | 5.3% |
-| 16 shards, edge cache | 44.5% | 891 | 321 | 0.38 | 35.2 / 41.3 / 45.9 / 128.9 | 41.3 | 0% |
-| 16 shards, edge cache, hedging | 44.5% | 891 | 321 | 0.41 | 35.2 / 41.5 / 45.3 / **51.5** | 11.2 | 5.1% |
+| 4 shards, no edge cache | 0% | 1,607 | 704 | 0.81 | 38.5 / 56.3 / 134.8 / 153.8 | 100.5 | 0% |
+| 4 shards, edge cache | 44.5% | 891 | 425 | 0.49 | 35.3 / 41.7 / 64.9 / 132.6 | 64.9 | 0% |
+| 4 shards, edge cache, hedging | 44.5% | 891 | 449 | 0.53 | 35.3 / 42.7 / 57.3 / **96.8** | 32.0 | 5.0% |
+| 16 shards, edge cache | 44.5% | 891 | 330 | 0.38 | 35.2 / 41.3 / 45.9 / 128.9 | 41.3 | 0% |
+| 16 shards, edge cache, hedging | 44.5% | 891 | 348 | 0.41 | 35.2 / 41.5 / 45.3 / **51.5** | 11.2 | 5.0% |
 
-Without the edge cache the busiest shard runs at 81% and queues build up behind every pause: user p99 101.5 ms. The edge cache halves origin traffic and brings p99 under 50 ms, but the pause still shows at p99.9 (130.7 ms). More shards spread load (the busiest replica falls from 49% to 38%) and do nothing for the pause. Hedging is what fixes the tail: p99.9 falls to 62.0 ms (4 shards) and 51.5 ms (16 shards) for 5% more shard requests; p95 rises slightly (42.3 ms against 41.6 ms) because the hedges are real load. Note that 16 shards send 3.3 shard requests per origin request against 1.5 for 4 shards: 11.1% of origin requests find no exact match and fan out to every shard for typo corrections, so typo fan-out grows with the shard count.
+The shard column counts everything the router sent: exact lookups, corrections and hedges. The hedged column is hedges per 100 other shard requests.
+
+Without the edge cache the busiest shard runs at 81% and queues build up behind every pause: user p99 134.8 ms. The edge cache halves origin traffic and p99 falls to 64.9 ms, but the pause still shows at p99.9 (132.6 ms). More shards spread the load (the busiest replica falls from 49% to 38%), so a pause holds up fewer requests and p99 falls to 45.9 ms, but p99.9 hardly moves (128.9 ms). Hedging is what shortens the tail: p99.9 falls to 51.5 ms with 16 shards and to 96.8 ms with 4, for 5% more shard requests. With 4 shards a pause holds up so many requests of the busiest shard that the 5% budget runs out during some pauses, and the rest have to wait: that is the price of the cap. The p95 rises slightly (42.7 ms against 41.7 ms) because the hedges are real load. Note that 16 shards send 3.19 shard requests per origin request against 1.65 for 4 shards (without hedges): 11.1% of origin requests find no exact match and fan out to every shard for typo corrections, so typo fan-out grows with the shard count.
 
 | Freshness of a breaking query | First suggested after 1 / 2 / 3 / 4+ characters (s) | Keystrokes that were offered it |
 |---|---|---|
@@ -554,7 +596,7 @@ Part two is a short real run: an in-process server on a free port, 8 keep-alive 
 
 ```
 Real HTTP run (machine-dependent): 3,000 requests (2,734 keystrokes, 265 searches, 1 rebuild) from 8 keep-alive clients, in-process server on a free port
-  1,864 req/s, p50 3.90 ms, p95 7.70 ms, p99 10.18 ms; versions seen [1, 2], 944 edge cache hits (480 from the older version after the flip, within their TTL)
+  1,156 req/s, p50 6.55 ms, p95 14.04 ms, p99 19.95 ms; versions seen [1, 2], 941 edge cache hits (474 from the older version after the flip, within their TTL)
   [ok] every request succeeded (200 or 202)
   [ok] every answer matches its snapshot version
   [ok] versions only went up for each client (origin answers)
@@ -570,12 +612,12 @@ Start from the [back-of-the-envelope numbers](#back-of-the-envelope-numbers) (10
 
 | Resource | Sizing | Result |
 |---|---|---|
-| Requests at the edge | 1 billion searches a day, 35,000/s at peak, x 3.18 requests per search (debounce, browser cache, dead prefixes) | about 110,000 requests/s (not the 200,000/s of the per-keystroke estimate) |
+| Requests at the edge | 1 billion searches a day, 35,000/s at peak, x 3.18 requests per search (debounce, browser cache, dead prefixes) | about 110,000 requests/s (not the 200,000/s of the estimate with one request per key press) |
 | Requests at the origin | 55% miss the edge (prefixes of 4+ characters, and users with history) | about 61,000 requests/s |
-| Shard requests | x 1.5 per origin request with 4 to 8 shards (exact lookups plus 11% typo fan-out); x 3.3 with 16 shards | 90,000 to 200,000 shard requests/s |
-| Replica CPU | a cached top-k lookup plus serialisation: plan 5,000 requests/s per core at 50% utilisation | 18 to 40 cores of lookups in total, far less than the memory needs |
+| Shard requests | x 1.65 per origin request with 4 shards (exact lookups plus 11% typo fan-out), about 2.3 with 8, 3.19 with 16 | 100,000 to 195,000 shard requests/s |
+| Replica CPU | a cached top-k lookup plus serialisation: plan 5,000 requests/s per core at 50% utilisation | 20 to 39 cores of lookups in total, far less than the memory needs |
 | Index memory | 17 GB in 16 shards of about 1.1 GB; two slots per replica during a deploy | 2.2 GB per replica; 3 replicas per shard on average (more for hot ranges, `replica_plan`): 48 replicas, about 105 GB |
-| Edge | 37 one-character, about 1,400 two-character and at most 50,000 three-character prefixes, about 1 KB per answer | about 50 MB per edge location |
+| Edge | 36 one-character, about 1,300 two-character and at most 50,000 three-character prefixes, about 1 KB per answer | about 50 MB per edge location |
 | Query log and trending | 1 billion searches a day, 50 bytes each; distinct users per query per minute | 50 GB a day of log; trending needs a sketch (HyperLogLog per query, kept only for queries above a small count) |
 | Deploy | each of 48 replicas copies its 1.1 GB shard | about 53 GB per deploy; at 1 Gbit/s per replica, about 10 s each, so hourly builds are cheap |
 
@@ -583,12 +625,12 @@ Memory and the deploy copy, not CPU, decide the replica count. Two slots per rep
 
 **What changes at 10x and 100x**
 
-- **10x** (1 billion daily users' worth of traffic, 100 million queries): the index grows to about 170 GB, so 64 or more shards, and typo fan-out to every shard becomes most of the shard work (it grows with the shard count, as the 16-shard row shows). Send corrections only to the shards of the same first letter (Elasticsearch's default) or to a separate, smaller typo index of popular queries. The build becomes a distributed job over daily rollups, and snapshots are distributed from a blob store with peer-to-peer copying. Trending counts move to a sharded stream processor keyed by query hash. Hot ranges get replicas from `replica_plan` automatically, recomputed from the traffic of the last hour.
+- **10x** (1 billion daily users' worth of traffic, 100 million queries): the index grows to about 170 GB, so 64 or more shards, and typo fan-out to every shard becomes most of the shard work (it grows with the shard count, as the 16-shard row shows). Send corrections only to the shards of the same first letter (Elasticsearch's default) or to a separate, smaller typo index of popular queries. The build becomes a distributed job over daily rollups, and snapshots are distributed from a blob store with peer-to-peer copying. Trending counts move to a sharded stream processor keyed by query hash. Hot ranges would get their replicas from `replica_plan` automatically, recomputed from the traffic of the last hour.
 - **100x**: one global index no longer makes sense. Build per language and region (what is popular in Tokyo is not what is popular in Boston), serve each region its own snapshot, and blend a global list for queries that are popular everywhere. Replace the trie with a compressed finite-state transducer to fit memory, and ship deltas between full builds. Personalisation moves to its own service with a strict time budget (answer without it if it is late), and safety filtering becomes a pipeline of its own with human review, whose blocklist is versioned and pushed to every region and edge.
 
 ## How to run
 
-`make run` serves the scaled API from [autocomplete/http_api.py](autocomplete/http_api.py) on port 18015 (see [API](#api)): four shards with two replicas each, the edge cache, trending, history, the blocklist and `GET /metrics`, over the seeded 7-day log. `make run-all` runs the query-log workload in [autocomplete/workload.py](autocomplete/workload.py) and the index lifecycle in [autocomplete/lifecycle.py](autocomplete/lifecycle.py), then starts the server on port 18015, checks that `/metrics` answers and stops it. `make load-test` runs the simulation and the short real HTTP run of [Load test](#5-load-test) (about 16 s). Commands run from this folder:
+`make run` serves the scaled API from [autocomplete/http_api.py](autocomplete/http_api.py) on port 18015 (see [API](#api)): four shards with two replicas each, the edge cache, trending, history, the blocklist and `GET /metrics`, over the seeded 7-day log. `make run-all` runs the query-log workload in [autocomplete/workload.py](autocomplete/workload.py) and the index lifecycle in [autocomplete/lifecycle.py](autocomplete/lifecycle.py), then starts the server on port 18015, checks that `/metrics` answers and stops it. `make load-test` runs the simulation and the short real HTTP run of [Load test](#5-load-test) (about 20 s). Commands run from this folder:
 
 ```bash
 make run        # python3 -m autocomplete.http_api -> http://127.0.0.1:18015 (Ctrl-C to stop)
@@ -601,8 +643,10 @@ With `make run` going, in another terminal:
 ```bash
 curl 'http://127.0.0.1:18015/suggest?q=wea'
 curl 'http://127.0.0.1:18015/suggest?q=amzon'
-curl -X POST http://127.0.0.1:18015/queries -d '{"query": "weather in paris", "user": "ana"}'
-curl -i 'http://127.0.0.1:18015/suggest?q=we&user=ana'     # history first, Cache-Control: private
+TOKEN=...    # the token of the demo user ana, printed when the server started
+curl -X POST http://127.0.0.1:18015/queries -H "Authorization: Bearer $TOKEN" -d '{"query": "weather in paris", "user": "ana"}'
+curl -i 'http://127.0.0.1:18015/suggest?q=we&user=ana' -H "Authorization: Bearer $TOKEN"    # history first, Cache-Control: private
+curl -i 'http://127.0.0.1:18015/suggest?q=we&user=ana'     # 401: a name alone proves nothing
 curl -X POST http://127.0.0.1:18015/blocklist -d '{"term": "netflix"}'
 curl -X POST http://127.0.0.1:18015/rebuild
 curl -X POST http://127.0.0.1:18015/rollback
@@ -619,7 +663,7 @@ make test-integration   # the service end to end, sharded vs unsharded, real HTT
 make test-regression    # golden JSON + named bug regressions
 make test               # all three
 make golden             # regenerate tests/regression/golden/*.json (review the diff!)
-make load-test          # simulation tables + a short real HTTP run (about 16 s)
+make load-test          # simulation tables + a short real HTTP run (about 20 s)
 ```
 
 - Golden files come from [`tests/regression/generate_golden.py`](tests/regression/generate_golden.py)
@@ -636,16 +680,17 @@ make load-test          # simulation tables + a short real HTTP run (about 16 s)
   `test_concurrent_rebuilds_get_distinct_versions`, ...).
 - At scale: unit tests for snapshots and the blocklist, the serving cluster (deploys, failover,
   timeouts, hedging, rebalancing), trending, history, the edge cache and the client, `ScaledAutocomplete`,
-  the simulation and metrics (`tests/unit/test_snapshot.py`, `test_cluster.py`, `test_layers.py`,
-  `test_scaled.py`, `test_simulation.py`, `test_metrics.py`); real HTTP tests for `/metrics`, request IDs,
-  cache headers, the deploy routes and the concurrent load run (`tests/integration/test_http_observability.py`,
-  `test_http_load.py`), and the index lifecycle (`test_scaled_together.py`); golden `index_lifecycle.json`
+  user tokens, the simulation and metrics (`tests/unit/test_snapshot.py`, `test_cluster.py`, `test_layers.py`,
+  `test_identity.py`, `test_scaled.py`, `test_simulation.py`, `test_metrics.py`); real HTTP tests for `/metrics`, request IDs,
+  cache headers, the deploy routes, user tokens, broken and slow requests and the concurrent load run
+  (`tests/integration/test_http_observability.py`, `test_http_users_and_limits.py`, `test_http_load.py`), and the index lifecycle (`test_scaled_together.py`); golden `index_lifecycle.json`
   and `load_simulation.json`; named regressions in
   [`tests/regression/test_advanced_bug_regressions.py`](tests/regression/test_advanced_bug_regressions.py)
   (`test_rolling_flip_without_version_pinning_loses_a_query_that_moved_shard`,
   `test_personalized_response_is_never_cached_at_the_shared_edge`,
   `test_request_pinned_to_an_evicted_version_retries_on_the_new_version`,
-  `test_one_account_searching_many_times_does_not_trend`, ...).
+  `test_one_account_searching_many_times_does_not_trend`,
+  `test_answer_computed_before_a_purge_is_not_stored_after_it`, ...).
 
 ## Common mistakes
 
@@ -661,6 +706,8 @@ make load-test          # simulation tables + a short real HTTP run (about 16 s)
 - Restarting replicas one by one onto a build with new shard ranges, so one answer mixes two versions.
 - Caching personalised answers in a shared cache keyed by the prefix alone.
 - Counting searches instead of distinct users for trending: one script can trend anything.
+- Trusting a user name from the URL: anybody can read that history, and one script can be twenty users.
+- Caching a partial answer: the outage lasts one second, the empty list five minutes.
 - Hedging without a budget, which doubles the load on a shard that is slow for everyone.
 - Splitting a hot prefix range finer and finer instead of giving it more replicas.
 - Deploying a build without validating it against the serving one (size, log watermark, blocklist).

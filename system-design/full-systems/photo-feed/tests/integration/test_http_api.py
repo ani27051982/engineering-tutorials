@@ -158,7 +158,7 @@ def test_admin_routes(running):
 
 @pytest.mark.parametrize("method,path,body,status", [
     ("GET", "/nope", None, 404),
-    ("PATCH", "/users", None, 501),  # http.server answers unknown verbs itself
+    ("PATCH", "/users", None, 405),
     ("GET", "/users", None, 405),
     ("POST", "/users", {"username": "Not Valid"}, 400),
     ("POST", "/follows", {"follower_id": "abc", "followee_id": "1"}, 400),

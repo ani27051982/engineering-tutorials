@@ -73,9 +73,10 @@ class LegacySwitch:
         verb = request.split("|", 1)[0]
         with self._lock:
             self.calls[verb] = self.calls.get(verb, 0) + 1
-        if self.hang_ms is not None:  # stuck: nothing is processed, nothing comes back in time
-            self.sleep_ms(min(self.hang_ms, timeout_ms))
-            if self.hang_ms > timeout_ms:
+        hang_ms = self.hang_ms  # read once: the switch may recover while this call still waits
+        if hang_ms is not None:  # stuck: nothing is processed, nothing comes back in time
+            self.sleep_ms(min(hang_ms, timeout_ms))
+            if hang_ms > timeout_ms:
                 raise LegacyTimeout(request)
             return "96|SYSTEM MALFUNCTION"
         took = self.latency()

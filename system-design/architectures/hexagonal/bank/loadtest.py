@@ -111,6 +111,7 @@ def run_http_load(transfers: int = 3_000, clients: int = 8, accounts: int = 40, 
         status, raw, _ = _request(setup, "POST", "/accounts", {"id": name, "owner": name, "currency": "USD",
                                                                "opening_balance": initial})
         assert status == 201, raw
+    setup.close()  # it opens again for /metrics; the server ends a connection that is silent for 10 s
 
     plan: list[list[tuple[str, int]]] = [[] for _ in range(clients)]
     work: list[tuple[str, str, dict]] = []
@@ -188,8 +189,11 @@ def run_http_load(transfers: int = 3_000, clients: int = 8, accounts: int = 40, 
         t.join()
     mover.join()
     elapsed = time.perf_counter() - started
-    # finish payouts that timed out (none expected at 1 ms) and send the outbox
-    app.service.resume_payouts()
+    # finish payouts that timed out (none expected at 1 ms; a claim must run out first) and send the outbox
+    give_up = time.monotonic() + 10
+    while app.store.read_all(lambda b: b.pending_payouts(1)) and time.monotonic() < give_up:
+        app.service.resume_payouts()
+        time.sleep(0.05)
     while app.service.dispatch_notifications(limit=1_000)["sent"]:
         pass
 

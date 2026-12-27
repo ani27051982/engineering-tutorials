@@ -10,15 +10,16 @@
 <rect x="280" y="190" width="300" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="430" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API</text>
 <text x="430" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">http_api.py</text>
-<text x="430" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /suggest?q=wea</text>
+<text x="430" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /suggest?q=we</text>
 <rect x="650" y="190" width="310" height="140" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="805" y="240.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AutocompleteService</text>
 <text x="805" y="268.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">service.py: read the</text>
 <text x="805" y="295.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">current snapshot</text>
 <rect x="650" y="420" width="310" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="805" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PrefixRangeRouter</text>
-<text x="805" y="498.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sharding.py: prefix -&gt;</text>
-<text x="805" y="525.5" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">overlapping ranges</text>
+<text x="805" y="457" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PrefixRangeRouter</text>
+<text x="805" y="485" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">sharding.py: prefix -&gt;</text>
+<text x="805" y="512" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">overlapping ranges;</text>
+<text x="805" y="539" font-size="18" fill="#1f2937" text-anchor="middle" xml:space="preserve">typo search (3+): all</text>
 <rect x="280" y="420" width="300" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="430" y="470.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">merge_ranked</text>
 <text x="430" y="498.5" font-size="18" fill="#4b5563" text-anchor="middle" xml:space="preserve">suggest.py: best k by</text>

@@ -54,7 +54,7 @@ def test_orders_are_all_or_nothing_over_http(running):
     client.put("a", stock=3)
     client.put("b", stock=1)
     status, _, body = client.order(("a", 1), ("b", 1))
-    assert status == 201 and body["order_id"] == "ord-0000001"
+    assert status == 201 and body["order_id"] == "ord-0000003" and body["lsn"] == 3
     assert body["items"] == [{"product_id": "a", "qty": 1}, {"product_id": "b", "qty": 1}]
     status, _, body = client.order(("a", 1), ("b", 1))
     assert status == 409 and body == {"error": "out_of_stock", "product_id": "b"}
@@ -70,6 +70,19 @@ def test_orders_are_all_or_nothing_over_http(running):
     ("POST", "/orders", None, b"{not json"),
     ("PUT", "/products/a", {"price_cents": -1, "stock": 1}, None),
     ("PUT", "/products/a", {"price_cents": 1, "stock": True}, None),
+    ("PUT", "/products/a", {"stock": 1}, None),
+    ("PUT", "/products/new", {"price_cents": 1}, None),
+    ("PUT", "/products/a", {"price_cents": 1, "stock": None}, None),
+    ("PUT", "/products/a", {"price_cents": 1, "stock": 1, "name": None}, None),
+    ("PUT", "/products/a", {"price_cents": 1, "stock": 1, "name": {"a": 1}}, None),
+    ("PUT", "/products/a", {"price_cents": 1, "stock": 1, "name": "x" * 201}, None),
+    ("PUT", "/products/a", None, b'{"price_cents": 1, "stock": 1, "name": "\\ud800"}'),
+    ("PUT", "/products/a%0A", {"price_cents": 1, "stock": 1}, None),
+    ("POST", "/orders", None, b"[]"),
+    ("POST", "/orders", None, b"null"),
+    ("POST", "/orders", None, b"5"),
+    ("POST", "/orders", {"items": [5]}, None),
+    pytest.param("POST", "/orders", None, b"[" * 60_000, id="nested too deeply"),
     ("GET", "/products/a?consistency=fastest", None, None),
     ("GET", "/plan?rps=abc", None, None),
 ])
@@ -82,8 +95,10 @@ def test_bad_requests_get_400(running, method, path, body, raw):
 def test_unknown_routes_methods_and_products(running):
     client, _, _ = running
     assert client.call("GET", "/nope")[0] == 404
-    assert client.call("DELETE", "/orders")[0] in (404, 405, 501)
+    assert client.call("DELETE", "/orders")[0] == 405
     assert client.call("GET", "/orders")[0] == 405
+    assert client.call("POST", "/health", {})[0] == 405
+    assert client.call("OPTIONS", "/nope")[0] == 404
     assert client.call("GET", "/products/missing?consistency=primary")[0] == 404
 
 
@@ -93,3 +108,15 @@ def test_plan_endpoint_gives_the_decision_guide(running):
     assert status == 200 and small["vertical"]["possible"] and small["horizontal"]["possible"]
     status, _, big = client.call("GET", "/plan?rps=120000")
     assert big["choice"] == "horizontal" and big["vertical"]["possible"] is False
+    status, _, huge = client.call("GET", "/plan?rps=2000000")
+    assert status == 200 and huge["choice"] == "shard the database" and not huge["horizontal"]["possible"]
+
+
+def test_a_price_edit_without_stock_keeps_the_orders(running):
+    client, _, _ = running
+    client.put("p1", stock=5, price=1999, name="kettle")
+    client.order(("p1", 4))
+    status, _, body = client.call("PUT", "/products/p1", {"price_cents": 1799})
+    assert status == 200
+    assert body["product"] == {"id": "p1", "name": "kettle", "price_cents": 1799, "stock": 1}
+    assert client.order(("p1", 5))[0] == 409

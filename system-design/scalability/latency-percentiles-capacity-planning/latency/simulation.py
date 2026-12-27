@@ -14,7 +14,8 @@ answers the percentiles:
 3. closed loop keeping its schedule, each latency from its intended start;
 4. open loop: Poisson arrivals at 1,000/s, whatever the backend does.
 
-Errors are answers slower than the 1 s client deadline. A second table
+Errors are answers slower than the 1 s client deadline; the throughput
+(``ok/s``) counts only the answers within it. A second table
 shows what the service answers for run 3 when asked the right and the
 wrong way (merged vs averaged across connections, a 10 s window with the
 stall vs one without, since start).
@@ -94,13 +95,12 @@ def run_config(name: str, seed: int) -> tuple[dict, list[Request]]:
     q = svc.query(series, QS, per_host=True)
     lat = sorted((r.corrected_ms if use_intended else r.measured_ms) for r in reqs)
     errors = sum(1 for v in lat if v > DEADLINE_MS)
-    completed = sum(1 for r in reqs if r.done_ms <= DURATION_MS + STALL[1])
     row = {
         "name": name,
         "requests_sent": len(reqs),
         "samples_recorded": q["count"],
         "corrected_added": fed["corrected_added"],
-        "throughput_per_s": completed / (DURATION_MS / 1000),
+        "throughput_per_s": (len(reqs) - errors) / (DURATION_MS / 1000),  # answers within the deadline
         "errors": errors,
         "error_rate": errors / len(reqs),
         "latency_ms": {k: v for k, v in q["percentiles_ms"].items()},

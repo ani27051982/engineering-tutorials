@@ -78,3 +78,9 @@ def test_availability_arithmetic():
     rows = summary()
     assert rows[0]["nines"] < rows[1]["nines"]
     assert rows[3]["nines"] > 6
+
+
+def test_a_costlier_order_can_still_make_the_disk_the_limit():
+    box = instance("gp.4xlarge")
+    assert capacity(box, Workload(write_share=0.5))["bottleneck"] == "cores"
+    assert capacity(box, Workload(write_share=0.5, iops_per_order=4))["bottleneck"] == "disk"

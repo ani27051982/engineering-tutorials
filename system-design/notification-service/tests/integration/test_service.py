@@ -126,6 +126,15 @@ def test_permanent_error_skips_retries(env):
     assert svc.get(nid)["deliveries"]["sms"]["status"] == "dead_lettered"
 
 
+def test_channel_without_a_provider_is_dead_lettered_at_once(env):
+    svc, clock = env
+    del svc.providers[Channel.SMS]
+    nid = svc.send("ana", "order_shipped", ORDER, channels=["sms"])["notification_id"]
+    svc.run_until_idle(clock.advance)
+    record = svc.get(nid)["deliveries"]["sms"]
+    assert (record["status"], record["attempts"]) == ("dead_lettered", 1) and "no provider" in record["last_error"]
+
+
 def test_bad_requests_leave_no_trace(env):
     svc, _ = env
     with pytest.raises(TemplateError):

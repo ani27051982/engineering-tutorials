@@ -14,21 +14,24 @@ import pytest
 from autocomplete.aggregation import DAY_MS
 from autocomplete.clock import FakeClock
 from autocomplete.http_api import make_server, serve_in_background
+from autocomplete.identity import UserTokens
 from autocomplete.metrics import parse_prometheus_text
 from autocomplete.scaled import ScaledAutocomplete
 from autocomplete.workload import DAY0_MS, query_log
 
 pytestmark = pytest.mark.integration
 
+TOKENS = UserTokens.random()
+AS_ANA = {"Authorization": f"Bearer {TOKENS.issue('ana')}"}
+
 
 @pytest.fixture
 def running():
     clock = FakeClock(DAY0_MS + 7 * DAY_MS - 3_600_000)
-    service = ScaledAutocomplete(clock, shards=4, replicas_per_shard=2,
-                                 trending_kwargs={"bucket_ms": 10_000, "window_buckets": 6, "min_users": 3})
+    service = ScaledAutocomplete(clock, shards=4, replicas_per_shard=2)
     service.ingest(query_log())
     service.rebuild()
-    server = make_server(service)
+    server = make_server(service, tokens=TOKENS)
     serve_in_background(server)
     yield f"http://127.0.0.1:{server.server_address[1]}", service, clock
     server.shutdown()
@@ -51,7 +54,7 @@ def test_metrics_endpoint_is_prometheus_text_and_counts_the_work(running):
     call(f"{base}/suggest?q=we")
     call(f"{base}/suggest?q=we")
     call(f"{base}/suggest?q=we&k=99")
-    call(f"{base}/queries", "POST", {"query": "weather", "user": "ana"})
+    call(f"{base}/queries", "POST", {"query": "weather", "user": "ana"}, AS_ANA)
     status, headers, body = call(f"{base}/metrics")
     assert status == 200 and headers["Content-Type"].startswith("text/plain; version=0.0.4")
     assert "# TYPE http_request_duration_seconds histogram" in body and "# TYPE index_version gauge" in body
@@ -82,8 +85,8 @@ def test_cache_headers_tell_the_edge_what_it_may_store(running):
     _, short, body = call(f"{base}/suggest?q=w")
     assert short["Cache-Control"] == "public, max-age=300" and short["X-Index-Version"] == "1"
     assert call(f"{base}/suggest?q=weather%20r")[1]["Cache-Control"] == "public, max-age=0"
-    call(f"{base}/queries", "POST", {"query": "weather in paris", "user": "ana"})
-    _, mine, body = call(f"{base}/suggest?q=we&user=ana")
+    call(f"{base}/queries", "POST", {"query": "weather in paris", "user": "ana"}, AS_ANA)
+    _, mine, body = call(f"{base}/suggest?q=we&user=ana", headers=AS_ANA)
     assert mine["Cache-Control"] == "private, max-age=0"
     assert json.loads(body)["suggestions"][0] == {"query": "weather in paris", "score": 1000, "fuzzy": False,
                                                   "matched_prefix": "we", "source": "history"}

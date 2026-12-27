@@ -5,8 +5,11 @@ but not in the proportions the workload needs. :func:`capacity` takes one
 instance type from the price table (:mod:`scaling.cost`) and a workload, and
 returns the requests per second each resource could carry on its own:
 
-* **cores**: the USL fit of example 1 (global lock or striped locks), so 64
-  cores are not 64 times one core;
+* **cores**: the USL fit of example 1 (global lock or striped locks) for the
+  workload's own share of orders, so 64 cores are not 64 times one core and a
+  mix with more orders, which cost more CPU and hold the lock longer, does less.
+  Above the 32 cores that were measured this is an upper bound: the model
+  itself gets slower there, which the fit does not show;
 * **memory**: decides the cache hit rate (a Zipf workload, so the first
   gigabytes of cache are worth far more than the last), which decides how
   many reads reach the disk;
@@ -25,7 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from scaling.cores import fitted
+from scaling.cores import CoreModel, fitted
 
 
 @dataclass(frozen=True)
@@ -86,7 +89,7 @@ def zipf_hit_rate(cached: float, items: float, s: float) -> float:
 
 def capacity(box: Instance, work: Workload = Workload(), stripes: int = 64) -> dict:
     """Requests/s each resource of ``box`` allows, the minimum, and the bottleneck."""
-    cpu = fitted(stripes).predict(box.vcpus)
+    cpu = fitted(stripes, CoreModel(write_share=work.write_share)).predict(box.vcpus)
     cache_gb = max(0.0, (box.memory_gb - work.reserved_gb) * work.cache_share_of_memory)
     cached_items = cache_gb * 1024 * 1024 / work.item_kb
     hit = zipf_hit_rate(cached_items, work.products, work.zipf_s)

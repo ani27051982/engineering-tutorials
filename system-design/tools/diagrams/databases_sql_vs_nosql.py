@@ -78,7 +78,7 @@ def architecture() -> Canvas:
     titles = {"sql": "Relational (sqlite3)", "document": "Document store", "wide": "Wide column, one table",
               "graph": "Property graph"}
     bodies = {
-        "sql": [("users", "user_id PK"), ("products", "stock CHECK >= 0"), ("orders", "idempotency_key UNIQUE"),
+        "sql": [("users", "user_id PK"), ("products", "stock CHECK >= 0"), ("orders", "key UNIQUE per user"),
                 ("order_lines", "FK order, FK product"), ("reviews", "FK product, FK user")],
         "document": [("users", "{name, city}"), ("products", "{rating, units_sold,"),
                      ("", "recent_reviews[5]}"), ("orders", "{lines[]: name, price"),
@@ -126,10 +126,10 @@ def architecture() -> Canvas:
     # Scaling out: keys, the ring, and what an operation then needs.
     sh = sc["sharded_sql"][1]
     zone(c, 30, 1005, 1770, 1465, "Scaling out (simulated): the same routing for every model", "green")
-    ws = box(c, 60, 1055, 480, 1205, "Write sharding", ["the wide model throttles a", "partition above 1,000 writes/s, so",
-                                                        "its keys get a suffix (#0..7, #0..3)"], "green",
+    ws = box(c, 60, 1055, 480, 1205, "Write sharding", ["a wide partition key takes 1,000", "write units/s (2 per order write),",
+                                                        "so hot keys get suffixes (#0..7)"], "green",
              title_size=20, line_size=17)
-    k1 = box(c, 590, 1055, 1010, 1205, "Routing keys", ["u:<user> orders and lines", "pr:<product> stock, page",
+    k1 = box(c, 590, 1055, 1010, 1205, "Routing keys", ["u:<user> orders and lines", "pr:<product> stock, page, reviews",
                                                         "PK itself in the wide model", "n:<node> in the graph"], "green",
              title_size=20, line_size=17)
     r = box(c, 1120, 1055, 1740, 1205, "Hash ring and Router (partitioning.py)",
@@ -302,8 +302,9 @@ def _load(c, sim):
         y += 6
     _lines(c, 40, y + 2, [
         "Capacity = ops/s the layout carries with its busiest node at 100% (throttled orders did no work, so bad "
-        "keys look roomy). SQL and graph scale out worst: most operations touch several nodes and most orders "
-        "need a distributed commit. Bad keys lose orders to throttling on any number of nodes.",
+        "keys look roomy). SQL and graph carry the least on 16 nodes: they do the most work per operation, and most "
+        "of their operations touch several nodes. Bad keys lose orders to throttling on any number of nodes; "
+        "only the wide model has a limit per partition key here.",
     ], size=14, step=20, width=1720)
 
 
@@ -330,19 +331,20 @@ def _hot(c, sc):
     hp = sc["hot_partition"]
     zone(c, 910, 740, 1780, 1010, f"3. Wide table, flash sale of {hp['runs'][0]['orders']:,} orders in 1 s: "
                                    "hottest partition", "amber")
-    limit = hp["partition_write_limit_per_s"]
-    scale = 300 / 3000
+    limit = hp["partition_write_units_per_s"]
+    scale = 300 / 6000
     for i, r in enumerate(hp["runs"]):
         y = 782 + i * 52
         c.text(930, y, r["design"].replace(" (default)", ", default"), 14, bold=True)
-        v = r["hottest_partition_writes_per_s"]
+        v = r["hottest_partition_units_per_s"]
         kind = "red" if v > limit else "green"
         c.rect(930, y + 22, 930 + v * scale, y + 40, 4, PAL[kind][1], PAL[kind][0], 1.2)
         c.line([(930 + limit * scale, y + 18), (930 + limit * scale, y + 44)], INK, 2)
         c.text(930 + v * scale + 8, y + 22, f"{r['hottest_partition']}: {v:,}/s, throttled "
-                                            f"{r['throttled_writes']:,}; report {r['report_round_trips']} trips",
+                                            f"{r['throttled_orders']:,} orders; report {r['report_round_trips']} trips",
                13, color=PAL[kind][0] if v > limit else INK)
-    c.text(930, 988, f"Black tick: the partition limit, {limit:,} writes/s. Writes above it are throttled.", 13,
+    c.text(930, 988, f"Black tick: the partition limit, {limit:,} write units/s; an order writes 2 units to each key. Orders "
+                      "above it are throttled.", 13,
            color=QUIET)
 
 
@@ -367,7 +369,7 @@ def _docs(c, sc):
         x = 330 + i * 360
         c.rect(x, y, x + max(4, 340 * size / d["limit_bytes"]), y + 22, 4, PAL[kind][1], PAL[kind][0], 1.2)
         c.text(x + max(4, 340 * size / d["limit_bytes"]) + 8, y + 1, label, 13)
-    c.text(1040, y + 1, f"{d['reviews_until_limit']} more embedded reviews would hit the limit", 14, color=QUIET)
+    c.text(1040, y + 1, f"{d['embedded_reviews_that_fit']} embedded reviews fill {d['limit_bytes'] // 1024} KB", 14, color=QUIET)
 
 
 def scaling() -> Canvas:

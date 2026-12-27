@@ -5,7 +5,7 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from sqlnosql.cost import DocumentTooLarge, FailureInjector, InjectedCrash
+from sqlnosql.cost import DocumentTooLarge, FailureInjector, InjectedCrash, OutOfStock
 from sqlnosql.domain import DAY_MS, DAYS
 from sqlnosql.examples import fresh
 from sqlnosql.models.document import Collection, DuplicateKey, Index, doc_size
@@ -107,6 +107,10 @@ def test_without_transactions_a_crash_leaks_stock_and_compensation_fixes_failure
     fail = FailureInjector()
     s = fresh("document", transactions=False, fail=fail)
     before = s.stock("p0000")
+    with pytest.raises(OutOfStock):  # the second line fails: the first one is compensated
+        s.place_order("u0054", [("p0000", 1), ("p0039", 21)], "o0", NOW)
+    assert s.stock("p0000") == before and s.products.get("p0000")["units_sold"] == fresh(
+        "document").products.get("p0000")["units_sold"]
     fail.arm(1)
     with pytest.raises(InjectedCrash):
         s.place_order("u0054", [("p0000", 1), ("p0058", 1)], "o1", NOW)
@@ -122,3 +126,37 @@ def test_lazy_migration_upgrades_documents_as_they_are_read():
     assert page == fresh("document").product_page("p0001")[0]  # readers see the same page
     s.product_page("p0001")
     assert s.migrated == 1
+
+
+@pytest.mark.parametrize("transactions", [True, False])
+def test_order_document_over_the_size_limit_puts_the_stock_back(transactions):
+    s = fresh("document", transactions=transactions)
+    s.rename_product("p0000", "x" * 15_600)  # the product still fits, an order with this snapshot does not
+    items = [(f"p{i:04d}", 1) for i in range(10)]
+    before = [s.stock(p) for p, _ in items]
+    with pytest.raises(DocumentTooLarge):
+        s.place_order("u0054", items, "o-big", NOW)
+    assert [s.stock(p) for p, _ in items] == before and s.orders.get("o-big") is None
+    s.place_order("u0054", [("p0001", 1)], "o-next", NOW)  # no transaction was left open
+    assert s.stock("p0001") == before[1] - 1
+
+
+@pytest.mark.parametrize("transactions,kept", [(True, 0), (False, 1)])
+def test_crash_between_a_review_and_the_rating(transactions, kept):
+    fail = FailureInjector()
+    s = fresh("document", transactions=transactions, fail=fail)
+    count = s.product_page("p0058")[0]["review_count"]
+    fail.arm(1)
+    with pytest.raises(InjectedCrash):
+        s.add_review("rx", "u0054", "p0058", 5, NOW)
+    assert (s.reviews.get("rx") is not None) == bool(kept)  # without a transaction the review stays, uncounted
+    assert s.product_page("p0058")[0]["review_count"] == count
+
+
+@pytest.mark.parametrize("transactions", [True, False])
+def test_refused_rating_update_takes_the_review_back(transactions):
+    s = fresh("document", transactions=transactions)
+    s.products.max_bytes = doc_size(s.products.get("p0100"))  # the summary has no room for one more review
+    with pytest.raises(DocumentTooLarge):
+        s.add_review("rx", "u0054", "p0100", 5, NOW)
+    assert s.reviews.get("rx") is None

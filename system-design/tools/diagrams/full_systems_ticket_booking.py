@@ -73,7 +73,8 @@ def architecture() -> Canvas:
     zone(c, 360, 130, 760, 1100, "Edge", "blue")
     room = box(c, 374, 180, 746, 320, "Waiting room (hot shows)", ["admit 200 per second,",
                                                                     "at most 1,000 shopping;",
-                                                                    "HMAC admission token per user"],
+                                                                    "HMAC admission token per user;",
+                                                                    "reopens when a seat is freed"],
                "purple", title_size=19, line_size=16)
     api = box(c, 374, 390, 746, 1080, "HTTP API (port 18143)", [
         "per-user token bucket (429)", "priority shedding: browse first,", "then queue, checkout last (503)",
@@ -99,13 +100,14 @@ def architecture() -> Canvas:
                                                          "reaper publishes expiries; replica optional",
                                                          "hot show: own nodes, split by section"],
                   "green", title_size=20, line_size=16)
-    saga = box(c, 864, 780, 1256, 950, "Booking saga", ["1 extend the hold for the payment window",
+    saga = box(c, 864, 780, 1256, 962, "Booking saga", ["1 extend the hold for the payment window",
                                                         "2 pay with an idempotency key",
                                                         "3 confirm only if the token still owns",
                                                         "the seats, else refund",
-                                                        "4 issue one signed ticket per seat"],
+                                                        "4 issue one signed ticket per seat",
+                                                        "cancel: revoke tickets, refund, free seats"],
                "blue", title_size=20, line_size=16)
-    signer = box(c, 864, 1010, 1256, 1080, "Ticket signer", ["Ed25519 over the ticket payload"], "teal",
+    signer = box(c, 864, 1018, 1256, 1088, "Ticket signer", ["Ed25519 over the ticket payload"], "teal",
                  title_size=18, line_size=16)
 
     zone(c, 1420, 130, 1780, 650, "Source of truth", "amber")
@@ -118,11 +120,11 @@ def architecture() -> Canvas:
                        [f"cities {cities}; sold seats,", "bookings, tickets, payments"], "amber",
                        title_size=17, line_size=16))
     y = dbs[-1].y1 + 10
-    c.text(1434, y, "mark SOLD only", 16, bold=True, color=amber)
-    c.text(1434, y + 22, "WHERE status = 'FREE'", 16, bold=True, color=amber)
-    c.text(1434, y + 48, "UNIQUE (show_id, seat_id) on tickets", 16, color=QUIET)
-    c.text(1434, y + 74, "synchronous replica: a failover", 16, color=QUIET)
-    c.text(1434, y + 96, "loses no sale", 16, color=QUIET)
+    c.text(1434, y, "SOLD only WHERE status = 'FREE'", 16, bold=True, color=amber)
+    c.text(1434, y + 22, "FREE only WHERE booking_id and", 16, bold=True, color=amber)
+    c.text(1434, y + 44, "version are those of its sale", 16, bold=True, color=amber)
+    c.text(1434, y + 70, "one valid ticket per seat (UNIQUE)", 16, color=QUIET)
+    c.text(1434, y + 94, "synchronous replica: no sale lost", 16, color=QUIET)
 
     zone(c, 1420, 760, 1736, 1000, "Money", "amber")
     pay = box(c, 1434, 810, 1722, 980, "Payment provider", ["charge by idempotency key,",
@@ -153,11 +155,11 @@ def architecture() -> Canvas:
     c.arrow([(1110, holds.y0), (1110, cache.y1)], dash=True)
     c.text(1122, 484, "seat changes", 16, color=QUIET)
     c.arrow([(1010, saga.y0), (1010, holds.y1)])
-    c.text(1022, 735, "extend, confirm, release", 16, color=QUIET)
+    c.text(1022, 735, "extend, confirm, release, free", 16, color=QUIET)
     c.arrow([(saga.cx, saga.y1), (saga.cx, signer.y0)])
-    c.text(saga.cx + 12, 968, "sign", 16, color=QUIET)
+    c.text(saga.cx + 12, 978, "sign", 16, color=QUIET)
     c.line([(holds.x1, 600), (1390, 600)])
-    above(1328, 600, "mark SOLD")
+    above(1328, 600, "SOLD, FREE")
     c.line([(saga.x1, 810), (1390, 810), (1390, dbs[0].cy)])
     above(1328, 810, "tickets")
     for d in dbs:
@@ -171,11 +173,11 @@ def architecture() -> Canvas:
         ("shows", "key (show_id)", "event_id, venue_id, screen_id, city, starts_at, hot; index (city, starts_at)"),
         ("show_seats", "key (show_id, seat_id)", "status FREE|SOLD, booking_id, version; held seats live "
                                                  "in the hold service, not here"),
-        ("bookings", "key (booking_id)", "user_id, show_id, seats, amount, status, hold_token; UNIQUE (user_id, "
-                                         "idempotency_key); index (user_id, created_at)"),
+        ("bookings", "key (booking_id)", "user_id, show_id, seats, amount, status, hold_token, seat_versions; "
+                                         "UNIQUE (user_id, idempotency_key); index (user_id, created_at)"),
         ("payments", "key (payment_id)", "booking_id, idempotency_key UNIQUE, status, amount, provider_ref"),
         ("tickets", "key (ticket_id)", "booking_id, show_id, seat_id, signed payload, revoked; "
-                                       "UNIQUE (show_id, seat_id)"),
+                                       "UNIQUE (show_id, seat_id) WHERE NOT revoked"),
     ]
     y = 1184
     for name, key, cols in tables:

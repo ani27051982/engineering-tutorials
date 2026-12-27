@@ -27,7 +27,8 @@ machine. Only latencies are modelled:
 
 Measured: transfers asked for and finished, clients that gave up, **double
 effects** (money moved more than once for one client intent, counted at the
-rail), transfers left debited but unsent at the end, replays, 409s,
+rail), transfers left unfinished at the end (debited, and either never sent
+or paid by the rail without our side recording it), replays, 409s,
 attempts per transfer, the client-observed latency of a transfer from the
 first attempt to the definitive answer (p50/p95/p99, online clients), the
 busiest shard's utilisation, and the key storage per day at this rate.
@@ -370,12 +371,13 @@ class Simulation:
             ref = reference[transfer_id]
             moved[ref] = moved.get(ref, 0) + 1
         double = sum(n - 1 for n in moved.values() if n > 1)
-        stuck = 0
+        stuck = stuck_paid = 0
         for shard in self.cluster.shards:
             for ident in shard.in_progress_keys():
                 rec = shard.get("keys", ident)
                 if rec is not None and rec.status == IN_PROGRESS and rec.transfer_id is not None:
                     stuck += 1
+                    stuck_paid += self.rail.movements_for(rec.transfer_id) > 0
         keys = [rec for shard in self.cluster.shards for rec in shard.rows("keys") if rec.response is not None]
         count = len(keys) + self.stats.purged_keys
         total = sum(r.size_bytes() for r in keys) + self.stats.purged_bytes
@@ -397,7 +399,8 @@ class Simulation:
                                       / (max(window_ms, self.last_answer) / 1000), 1),
             "double_effects": double,
             "payouts": len(self.rail.movements),
-            "stuck_debited_unsent": stuck,
+            "stuck_unfinished": stuck,
+            "stuck_but_paid": stuck_paid,
             "attempts": self.stats.attempts,
             "attempts_per_intent": round(self.stats.attempts / n, 3) if n else 0.0,
             "replays": int(svc.m_replays.total()),

@@ -321,8 +321,8 @@ def _lost_updates(pairs: int = 1_000, overlap: float = 0.3) -> dict:
         shard.set("likes", "0", 0, 0, 1e9)
         for step, both in enumerate(concurrent):
             if mode == "atomic_incr":
-                shard.incr("likes", 1, step, 1e9)
-                shard.incr("likes", 1, step, 1e9)
+                shard.incr("likes", 1, step)
+                shard.incr("likes", 1, step)
                 continue
             a = int(shard.get("likes", step).value)
             if both:  # B reads before A writes back

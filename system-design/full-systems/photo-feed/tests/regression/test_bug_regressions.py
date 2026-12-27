@@ -6,19 +6,21 @@ before "fixing" a failure.
 Author: Animesh Kumar Dubey
 """
 
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from photofeed.client import sample_photo, upload
+from photofeed.client import parse_signed, post_photo, sample_photo, upload
 from photofeed.clock import FakeClock
 from photofeed.counters import ShardedCounters
 from photofeed.feed import FeedConfig
 from photofeed.ids import EPOCH_MS, SnowflakeIds
-from photofeed.media import Cdn, ObjectStore, Signer
+from photofeed.media import MAGIC, Cdn, ObjectStore, Signer, decode_image
 from photofeed.pipeline import JobQueue
+from photofeed.service import ApiError
 from photofeed.sharding import stable_hash
 from photofeed.stories import DAY_MS
 from tests.helpers import feed_ids, make_service, publish, users
@@ -135,7 +137,7 @@ def test_bug_author_dropping_below_the_threshold_hides_posts_made_while_pulled()
 def test_bug_fanout_into_a_lost_feed_cache_creates_a_partial_feed():
     """Bug: after a cache node died, fan-out inserted the next post into the empty feed, which
     then looked warm and held only that one post. Fan-out skips cold feeds; the next read
-    rebuilds them in full by pulling."""
+    rebuilds them by pulling the 20 newest posts of every followee."""
     svc, clock = make_service()
     ann, ben = users(svc, "ann", "ben")
     svc.follow(ben, ann)
@@ -166,7 +168,7 @@ def test_bug_snowflake_ids_go_backwards_when_the_clock_steps_back():
     clock = FakeClock(EPOCH_MS + 1_000)
     gen = SnowflakeIds(clock)
     before = [gen.next_id(1) for _ in range(3)]
-    clock.set_back(EPOCH_MS + 995)
+    clock.set_back(5)
     after = [gen.next_id(1) for _ in range(3)]
     assert before + after == sorted(set(before + after)) and gen.clock_backwards == 3
 
@@ -236,3 +238,233 @@ def test_bug_deleted_post_still_served_from_cdn_edges():
     assert svc.media_get(path, int(exp), sig)[2] == "HIT"
     svc.delete_post(ann, pid)
     assert svc.media_get(path, int(exp), sig)[0] == 404
+
+
+def test_bug_nested_metadata_stops_all_background_work():
+    """Bug: metadata of 100,000 nested lists raised RecursionError, which nobody caught. It ended
+    the only background thread: no post was processed any more while /health said ok. Such a
+    file is a corrupt upload, and an unexpected error costs one job one attempt."""
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    svc.follow(ben, ann)
+    meta = b"[" * 100_000
+    bad = post_photo(svc, ann, MAGIC + struct.pack(">III", 10, 10, len(meta)) + meta)
+    good = publish(svc, clock, ann, "good")
+    assert svc.posts.get(bad).status == "failed" and feed_ids(svc, ben) == [good]
+
+
+def test_bug_a_job_that_kills_its_worker_is_redelivered_for_ever():
+    """Bug: only fail() counted attempts. A photo that killed every worker never got there, so it
+    was handed out again after each lease, for ever. receive() counts too: after the lease of
+    the fourth attempt the job is a dead letter and the post is failed."""
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    pid = publish(svc, clock, ann, "poison", process=False)
+    crashes = 0
+    for _ in range(10):
+        svc.faults["media_crash_after"][svc.posts.get(pid).upload_id] = 1
+        crashes += svc.process_pending().get("media_crash", 0)
+        clock.advance(svc.cfg.visibility_ms)
+    assert crashes == 4 and len(svc.media_q.dead) == 1 and svc.posts.get(pid).status == "failed"
+
+
+def test_bug_idempotency_key_reused_for_another_photo_loses_it():
+    """Bug: a key was never compared with the request, so a second photo sent with a used key was
+    answered 200 with the first post and never posted. That is a client bug and must be loud
+    (422). A retry after the post was deleted is 410, not the deleted post."""
+    svc, _ = make_service()
+    (ann,) = users(svc, "ann")
+    one, two = upload(svc, ann, sample_photo("one")), upload(svc, ann, sample_photo("two"))
+    pid = int(svc.create_post(ann, one, "one", "k")[0]["post_id"])
+    for up, caption in ((two, "one"), (one, "other")):
+        with pytest.raises(ApiError) as e:
+            svc.create_post(ann, up, caption, "k")
+        assert (e.value.status, e.value.code) == (422, "idempotency_key_reused")
+    svc.delete_post(ann, pid)
+    with pytest.raises(ApiError) as e:
+        svc.create_post(ann, one, "one", "k")
+    assert e.value.status == 410
+
+
+def test_bug_second_put_reopens_a_used_upload():
+    """Bug: every PUT on a signed URL (valid 15 minutes) set the upload back to "uploaded", also
+    after POST /posts had used it. The same upload could be posted twice, and the bytes could be
+    swapped while the post was processing."""
+    svc, _ = make_service()
+    (ann,) = users(svc, "ann")
+    data = sample_photo("one")
+    got = svc.request_upload(ann, len(data))
+    path, q = parse_signed(got["url"])
+
+    def put(body):
+        return svc.put_blob(path, int(q["expires"]), int(q["max"]), q["sig"], body)
+
+    put(b"half a pho")
+    put(data)  # before the post, the phone may send it again
+    pid = int(svc.create_post(ann, got["upload_id"], "", "k1")[0]["post_id"])
+    with pytest.raises(ApiError) as e:
+        put(b"something else")
+    assert (e.value.status, e.value.code) == (409, "upload_used")
+    svc.process_pending()
+    assert svc.posts.get(pid).status == "ready"
+    with pytest.raises(ApiError):
+        put(data)
+    assert svc.store.keys("uploads/") == []
+
+
+def test_bug_same_pixels_with_another_orientation_share_the_variants():
+    """Bug: the content hash ignored the orientation. The second user's portrait photo got the
+    landscape variants of the first one. The orientation is part of what the viewer sees."""
+    svc, _ = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    rows = {}
+    for user, turn in ((ann, 1), (ben, 6)):
+        pid = post_photo(svc, user, sample_photo("pic", 4032, 3024, orientation=turn))
+        svc.process_pending()
+        rows[turn] = svc.posts.media[svc.posts.get(pid).media_hash]
+    full = {turn: (r.variants["full"]["width"], r.variants["full"]["height"]) for turn, r in rows.items()}
+    assert full == {1: (2048, 1536), 6: (1536, 2048)}
+    stored = decode_image(svc.store.get(f"originals/{rows[6].content_hash}"))
+    assert stored.metadata == {"orientation": 6}  # and nothing else: no GPS, no camera
+
+
+def test_bug_new_follower_of_a_quiet_celebrity_sees_nothing():
+    """Bug: the backfill looked at the author's mode now. An account that had crossed the
+    threshold without a new post was "pull", so nothing was backfilled, and readers did not pull
+    it either because it had no pull post. What counts is how each post was delivered."""
+    svc, clock = make_service(feed=FeedConfig(threshold=2))
+    star, *fans = users(svc, "star", "f0", "f1", "f2", "f3", "f4")
+    pid = publish(svc, clock, star, "before the fame")
+    assert [svc.follow(f, star)["backfilled"] for f in fans] == [1] * 5
+    assert all(feed_ids(svc, f) == [pid] for f in fans)
+
+
+def test_bug_going_public_leaves_requests_pending():
+    """Bug: a request to a private account stayed "requested" after the account went public.
+    Following again changed nothing, while everybody else could follow at once."""
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben", private=("ann",))
+    pid = publish(svc, clock, ann, "p")
+    assert svc.follow(ben, ann)["status"] == "requested"
+    svc.set_private(ann, False)
+    assert svc.follow(ben, ann)["status"] == "already" and feed_ids(svc, ben) == [pid]
+    assert svc.graph.requests_of(ann) == [] and svc.graph.follower_count(ann) == 1
+
+
+def test_bug_unlike_without_a_number_loses_to_an_older_like():
+    """Bug: without a sequence number the server took its own counter, which started at 1. After a
+    like with seq 1000, an unlike without one was version 1, so stale: the post stayed liked."""
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    pid = publish(svc, clock, ann, "p")
+    svc.like(ben, pid, True, seq=1_000)
+    out = svc.like(ben, pid, False)
+    assert (out["result"], out["version"], out["liked"]) == ("changed", 1_001, False)
+
+
+def test_bug_crash_between_the_post_row_and_the_job_leaves_it_processing(monkeypatch):
+    """Bug: the row and the key were stored, then the process died before the media job was queued.
+    The client's retry got the first post back and queued nothing, so it stayed "processing"."""
+    svc, _ = make_service()
+    (ann,) = users(svc, "ann")
+    up = upload(svc, ann, sample_photo("p"))
+
+    def dies(*_, **__):
+        raise ConnectionError("the process died here")
+
+    with monkeypatch.context() as m:
+        m.setattr(svc.media_q, "put", dies)
+        with pytest.raises(ConnectionError):
+            svc.create_post(ann, up, "", "k")
+    view, created = svc.create_post(ann, up, "", "k")
+    svc.process_pending()
+    assert not created and svc.get_post(ann, int(view["post_id"]))["status"] == "ready"
+
+
+def test_bug_crash_between_ready_and_fanout_skips_every_follower(monkeypatch):
+    """Bug: a worker marked the post ready and died before it queued the fan-out. The redelivered
+    job saw "ready", said skipped, and no follower ever got the post."""
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    svc.follow(ben, ann)
+    pid = publish(svc, clock, ann, "p", process=False)
+
+    def dies(*_, **__):
+        raise ConnectionError("the worker died here")
+
+    with monkeypatch.context() as m:
+        m.setattr(svc.fanout_q, "put", dies)
+        svc.process_pending()
+    assert svc.posts.get(pid).status == "ready" and feed_ids(svc, ben) == []
+    clock.advance(svc.cfg.visibility_ms)
+    svc.process_pending()
+    assert feed_ids(svc, ben) == [pid] and svc.media_q.depth() == svc.fanout_q.depth() == 0
+
+
+def test_bug_raw_uploads_with_the_gps_position_stay_in_storage():
+    """Bug: only a post that became ready deleted its raw upload. The file of a story, a corrupt
+    photo, a post deleted while processing and an upload nobody posted stayed for ever, with
+    the place it was taken. The last one goes a day after its URL expired."""
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    svc.add_story(ann, upload(svc, ann, sample_photo("story")))
+    svc.create_post(ann, upload(svc, ann, b"PFIMG1 broken"))
+    svc.delete_post(ann, publish(svc, clock, ann, "regret", process=False))
+    svc.tick()
+    never_posted = upload(svc, ann, sample_photo("draft"))
+    assert svc.store.keys("uploads/") == [f"uploads/{never_posted}"]
+    clock.advance(svc.cfg.upload_url_ttl_ms + DAY_MS - 1)
+    assert svc.tick()["uploads_swept"] == 0
+    clock.advance(1)
+    assert svc.tick()["uploads_swept"] == 1 and svc.store.keys("uploads/") == []
+
+
+def test_bug_a_story_keeps_its_photo_for_ever():
+    """Bug: a story marked its photo as used and nothing ever took the mark back. After one story,
+    deleting the last post never deleted the photo and its old URL went on working."""
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    pid = publish(svc, clock, ann, "same")
+    path, q = parse_signed(svc.get_post(ann, pid)["media"]["feed"])
+    svc.add_story(ben, upload(svc, ben, sample_photo("same")))
+    assert svc.delete_post(ann, pid)["media_shared"]  # the story still shows it
+    assert svc.media_get(path, int(q["expires"]), q["sig"])[0] == 200
+    clock.advance(DAY_MS)
+    assert svc.tick()["stories_swept"] == 1
+    assert svc.store.keys() == [] and svc.posts.media == {}
+
+
+def test_bug_new_posts_pill_misses_a_post_that_became_ready_late():
+    """Bug: the pill counted ids above the newest id of the first page. An id is given when the post
+    is created, so a post that was still processing then, and ready later, was never counted."""
+    svc, clock = make_service()
+    me, ann, ben = users(svc, "me", "ann", "ben")
+    svc.follow(me, ann)
+    svc.follow(me, ben)
+    slow = publish(svc, clock, ann, "slow", process=False)
+    svc.faults["media_fail"][svc.posts.get(slow).upload_id] = 1
+    quick = publish(svc, clock, ben, "quick")
+    page, _ = svc.read_feed(me)
+    assert [int(p["post_id"]) for p in page["posts"]] == [quick]
+    assert svc.new_posts(me, int(page["watermark"])) == {"new_posts": 0}
+    clock.advance(svc.cfg.max_backoff_ms)
+    svc.process_pending()
+    assert svc.new_posts(me, int(page["watermark"])) == {"new_posts": 1}
+    mine = publish(svc, clock, me, "mine", process=False)
+    page, _ = svc.read_feed(me)
+    assert mine in [int(p["post_id"]) for p in page["posts"]]
+    clock.advance(1)
+    svc.process_pending()
+    assert svc.new_posts(me, int(page["watermark"])) == {"new_posts": 0}  # my own post was on the page already
+
+
+def test_bug_delete_tells_a_stranger_that_a_private_post_exists():
+    """Bug: GET answered 404 for a private post, but DELETE answered 403 "not the author", so
+    anybody could find out which ids exist. Who may not see a post gets the same 404."""
+    svc, clock = make_service()
+    ann, bob, cat = users(svc, "ann", "bob", "cat", private=("ann",))
+    hidden, public = publish(svc, clock, ann, "p"), publish(svc, clock, cat, "q")
+    for post, status in ((hidden, 404), (public, 403)):
+        with pytest.raises(ApiError) as e:
+            svc.delete_post(bob, post)
+        assert e.value.status == status

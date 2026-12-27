@@ -11,7 +11,7 @@ import json
 import pytest
 
 from sqlnosql.clock import FakeClock
-from sqlnosql.cost import FailureInjector, InjectedCrash, NotFound, OutOfStock
+from sqlnosql.cost import FailureInjector, IdempotencyKeyReused, InjectedCrash, NotFound, OutOfStock
 from sqlnosql.domain import CATEGORIES, DAY_MS, DAYS, LIMITED_STOCK, generate
 from sqlnosql.examples import fresh
 from sqlnosql.models import MODELS, build
@@ -132,6 +132,44 @@ def test_idempotency_key_returns_the_first_order(model):
 
 
 @pytest.mark.parametrize("model", MODELS)
+def test_idempotency_key_belongs_to_one_user(model):
+    s = fresh(model)
+    first, _ = s.place_order("u0054", [("p0058", 1)], "o-a", NOW, "key-1")
+    other, _ = s.place_order("u0001", [("p0002", 9)], "o-b", NOW + 5, "key-1")  # another user, same key
+    assert not other["duplicate"] and other["order_id"] == "o-b" and other["total_cents"] != first["total_cents"]
+    assert s.order_history("u0001")[0][0]["order_id"] == "o-b"
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_idempotency_key_reused_for_another_order_is_refused(model):
+    s = fresh(model)
+    s.place_order("u0054", [("p0058", 1), ("p0001", 2)], "o-a", NOW, "key-1")
+    before = s.stock("p0058"), s.stock("p0001")
+    with pytest.raises(IdempotencyKeyReused):
+        s.place_order("u0054", [("p0058", 1), ("p0001", 3)], "o-b", NOW + 5, "key-1")
+    assert (s.stock("p0058"), s.stock("p0001")) == before
+    again, _ = s.place_order("u0054", [("p0001", 2), ("p0058", 1)], "o-c", NOW + 9, "key-1")  # same lines, any order
+    assert again["duplicate"] and again["order_id"] == "o-a"
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_unknown_user_is_not_found_even_when_the_stock_is_short(model):
+    with pytest.raises(NotFound):
+        fresh(model).place_order("u9999", [(LIMITED, LIMITED_STOCK + 1)], "o-1", NOW)
+
+
+def test_add_review_counts_the_reads_behind_the_new_average():
+    # The answer holds the new rating. SQL and the graph read every review of the product
+    # for it, documents and the wide model read the product that keeps the sum.
+    costs = {m: fresh(m).add_review("rv-new", "u0054", "p0000", 5, NOW)[1] for m in MODELS}
+    reviews = 75  # 74 and the new one
+    assert costs["sql"].round_trips == 2 and costs["sql"].reads == 2 + reviews
+    assert costs["graph"].round_trips == 1 and costs["graph"].reads == 2 + reviews
+    assert (costs["document"].round_trips, costs["document"].serial, costs["document"].reads) == (5, 4, 3)
+    assert (costs["wide"].round_trips, costs["wide"].reads) == (2, 4)
+
+
+@pytest.mark.parametrize("model", MODELS)
 def test_add_review_updates_the_rating(model):
     s = fresh(model)
     before = s.product_page("p0058")[0]
@@ -142,12 +180,12 @@ def test_add_review_updates_the_rating(model):
     assert page["rating_avg"] == out["rating_avg"]
 
 
-@pytest.mark.parametrize("model,variant", [(m, {}) for m in MODELS])
-def test_a_crash_half_way_through_an_order_leaves_nothing_behind(model, variant):
+@pytest.mark.parametrize("model,after_writes", [(m, n) for m in MODELS for n in (1, 2, 3)])
+def test_a_crash_half_way_through_an_order_leaves_nothing_behind(model, after_writes):
     fail = FailureInjector()
-    s = fresh(model, fail=fail, **variant)
+    s = fresh(model, fail=fail)
     before = s.stock("p0000"), s.stock("p0058")
-    fail.arm(1)
+    fail.arm(after_writes)
     with pytest.raises(InjectedCrash):
         s.place_order("u0054", [("p0000", 1), ("p0058", 1)], "o-crash", NOW)
     assert (s.stock("p0000"), s.stock("p0058")) == before

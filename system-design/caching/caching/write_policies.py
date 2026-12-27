@@ -54,7 +54,10 @@ class FakeDatabase:
         """Return the row for ``key`` or None. Counts one read."""
         with self._lock:
             self.reads += 1
-            self.reads_by_key[key] += 1
+            # Only for rows that exist: a counter per id ever asked for would
+            # grow for ever when clients ask for random ids.
+            if key in self._rows:
+                self.reads_by_key[key] += 1
         if self._on_read is not None:
             # Outside the lock: a slow query must not serialise unrelated reads.
             self._on_read(key)
@@ -90,8 +93,10 @@ class CacheAsideRepository:
     so the next read simply reloads the winner from the database.
 
     This is the most common pattern (Memcached, Redis in front of SQL): the
-    cache holds only what is actually read, and a cache outage degrades to
-    "slower" rather than "down".
+    cache holds only what is actually read, and a cache outage can degrade to
+    "slower" rather than "down", if the application treats a cache error as a
+    miss. That is left out here: these caches live in the same process and
+    have no connection to lose.
     """
 
     def __init__(self, db: FakeDatabase, cache: LRUCache) -> None:
@@ -128,27 +133,42 @@ class WriteThroughCache:
     Pick it when reads right after writes must see the new value and the extra
     write latency is acceptable. The cost: you also cache data that is written
     but never read.
+
+    One lock covers the database step and the cache step of a write, and of a
+    fill after a miss. Without it, two writers could commit A then B but set
+    the cache to B then A, and the cache would keep A for ever. One lock for
+    all keys keeps the example short (a lock per key would let different keys
+    proceed together); writers in several processes need a versioned set
+    instead, see :mod:`caching.consistency`.
     """
 
     def __init__(self, db: FakeDatabase, cache: LRUCache) -> None:
         """Wire a database and a cache together."""
         self.db = db
         self.cache = cache
+        self._lock = threading.RLock()
 
     def get(self, key: Hashable) -> Any:
         """Read-through: cache first, database on a miss."""
         value = self.cache.get(key, _MISSING)
         if value is not _MISSING:
             return value
-        value = self.db.read(key)
-        if value is not None:
-            self.cache.put(key, value)
-        return value
+        with self._lock:
+            # Look again: while this thread waited for the lock, the one before
+            # it may have loaded the key. ``peek``, because the miss is counted.
+            value = self.cache.peek(key, _MISSING)
+            if value is not _MISSING:
+                return value
+            value = self.db.read(key)
+            if value is not None:
+                self.cache.put(key, value)
+            return value
 
     def put(self, key: Hashable, value: Any) -> None:
         """Write the database, then the cache, before returning."""
-        self.db.write(key, value)
-        self.cache.put(key, value)
+        with self._lock:
+            self.db.write(key, value)
+            self.cache.put(key, value)
 
 
 class WriteBackCache:
@@ -176,13 +196,15 @@ class WriteBackCache:
         self._dirty: set[Hashable] = set()
         self._lock = threading.RLock()
         # The eviction hook is the safety net: without it, an evicted dirty
-        # entry would vanish without ever being saved.
+        # entry would vanish without ever being saved. When the database
+        # refuses the write, the hook raises and the entry stays, still dirty:
+        # the call that needed the room fails, but no accepted write is lost.
         self.cache = LRUCache(capacity, on_evict=self._on_evict)
 
     def _on_evict(self, key: Hashable, value: Any) -> None:
         if key in self._dirty:
-            self._dirty.discard(key)
             self.db.write(key, value)
+            self._dirty.discard(key)  # only now: a failed write must stay dirty
 
     def get(self, key: Hashable) -> Any:
         """Read from the cache, loading (clean) from the database on a miss."""

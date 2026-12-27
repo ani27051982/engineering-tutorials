@@ -71,9 +71,14 @@ def test_adding_a_shard_moves_only_some_slots_and_keeps_every_row():
 def test_pinning_a_hot_hotel_moves_it_to_its_own_shard():
     inv = ShardedInventory(4)
     _world(inv)
-    out = inv.pin("lis-003", 3)
-    assert inv.shard_index("lis-003") == 3 and out["rows"] if "rows" in out else True
+    old = inv.for_hotel("lis-003")
+    out = inv.pin("lis-003")  # no shard given: a new, empty one
+    assert (out["shard"], out["rows_moved"]) == (4, 5)  # 1 hotel, 1 room type, 3 nights
+    assert inv.shard_index("lis-003") == 4 and inv.hotels_per_shard()[4] == 1
     assert inv.for_hotel("lis-003").night_row("lis-003", "std", "2027-04-30") is not None
+    assert old.night_row("lis-003", "std", "2027-04-30") is None
+    target = (inv.shard_index("lis-004") + 1) % 4
+    assert inv.pin("lis-004", target)["rows_moved"] == 5 and inv.shard_index("lis-004") == target
 
 
 def test_scatter_gather_search_equals_a_single_shard_search():

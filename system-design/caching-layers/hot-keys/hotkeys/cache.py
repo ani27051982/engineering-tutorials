@@ -9,11 +9,15 @@
   simulation does.
 * :class:`CacheShard` is a node's key-value store with versioned entries and
   TTLs. ``set`` with ``if_newer=True`` keeps the higher version, so a late,
-  reordered update cannot overwrite a newer one.
+  reordered update cannot overwrite a newer one. The store holds at most
+  ``max_entries`` and evicts the least recently used one. Counters are kept
+  apart: they have no copy anywhere else, so they never expire and are never
+  evicted; a full node refuses a *new* counter instead.
 * :class:`Replica` is a read replica of a shard that applies writes
   ``lag_ms`` later: more read capacity, and a window of stale reads.
 * :class:`NearCache` is the small LRU inside each application server that
   holds detected hot keys for a short TTL: no network at all, bounded staleness.
+  An entry can be read only once the fetch that brings it has finished.
 * :class:`SingleFlight` coalesces concurrent misses for the same key into
   one fetch (all callers get the leader's answer).
 * :class:`Origin` is the database behind the cache: the source of truth, with
@@ -26,6 +30,7 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
+import math
 from collections import OrderedDict, deque
 from dataclasses import dataclass
 
@@ -37,6 +42,14 @@ class Entry:
     value: str
     version: int
     expires_at: float
+
+
+def _keep(store: OrderedDict[str, Entry], key: str, entry: Entry, max_entries: int) -> None:
+    """Store ``entry`` as the most recently used one and evict the least recently used beyond the limit."""
+    store[key] = entry
+    store.move_to_end(key)
+    while len(store) > max_entries:
+        store.popitem(last=False)
 
 
 class ShardLoad:
@@ -69,19 +82,26 @@ class ShardLoad:
 class CacheShard:
     """One cache node: entries with versions and TTLs, its load, and optional read replicas."""
 
-    def __init__(self, name: str, capacity_per_s: float, max_queue_ms: float = 50.0) -> None:
-        """Create an empty node."""
+    def __init__(self, name: str, capacity_per_s: float, max_queue_ms: float = 50.0,
+                 max_entries: int = 10_000, max_counters: int = 100_000) -> None:
+        """Create an empty node that holds at most ``max_entries`` entries and ``max_counters`` counters."""
         self.name = name
         self.load = ShardLoad(capacity_per_s, max_queue_ms)
-        self.store: dict[str, Entry] = {}
+        self.max_entries = max_entries
+        self.max_counters = max_counters
+        self.store: OrderedDict[str, Entry] = OrderedDict()  # least recently used first
+        self.counters: dict[str, Entry] = {}  # no TTL, never evicted: the only copy of the count
         self.replicas: list[Replica] = []
 
     def get(self, key: str, now_ms: float) -> Entry | None:
         """The entry, or None when absent or expired (an expired entry is dropped)."""
         entry = self.store.get(key)
-        if entry is not None and entry.expires_at <= now_ms:
+        if entry is None:
+            return self.counters.get(key)
+        if entry.expires_at <= now_ms:
             del self.store[key]
             return None
+        self.store.move_to_end(key)
         return entry
 
     def set(self, key: str, value: str, version: int, now_ms: float, ttl_ms: float, if_newer: bool = True) -> bool:
@@ -89,28 +109,38 @@ class CacheShard:
         held = self.get(key, now_ms)
         if if_newer and held is not None and held.version > version:
             return False
-        self.store[key] = Entry(value, version, now_ms + ttl_ms)
+        _keep(self.store, key, Entry(value, version, now_ms + ttl_ms), self.max_entries)
         for replica in self.replicas:
             replica.ship(key, Entry(value, version, now_ms + ttl_ms), now_ms, if_newer)
         return True
 
-    def delete(self, key: str) -> None:
+    def delete(self, key: str, now_ms: float) -> None:
         """Remove ``key`` here (replicas follow after their lag)."""
         self.store.pop(key, None)
+        self.counters.pop(key, None)
+        for replica in self.replicas:
+            replica.ship(key, None, now_ms, False)
 
-    def incr(self, key: str, by: int, now_ms: float, ttl_ms: float) -> int:
-        """Atomic increment (one operation on the node, like Redis ``INCRBY``)."""
+    def incr(self, key: str, by: int, now_ms: float) -> int | None:
+        """Atomic increment (one operation on the node, like Redis ``INCRBY``); the counter never expires.
+
+        None when ``key`` would be a new counter on a node that already holds
+        ``max_counters``: a refused like can be sent again, an evicted count is gone.
+        """
         held = self.get(key, now_ms)
+        if key not in self.counters and len(self.counters) >= self.max_counters:
+            return None
         value = (int(held.value) if held else 0) + by
-        self.store[key] = Entry(str(value), (held.version + 1) if held else 1, now_ms + ttl_ms)
+        self.store.pop(key, None)
+        self.counters[key] = Entry(str(value), (held.version + 1) if held else 1, math.inf)
         return value
 
     def add_replica(self, lag_ms: float, now_ms: float) -> Replica:
         """Attach a read replica that starts as a snapshot of this node."""
         replica = Replica(f"{self.name}-r{len(self.replicas) + 1}", self.load.capacity_per_s, self.load.max_queue_ms,
-                          lag_ms)
-        replica.store = {k: Entry(e.value, e.version, e.expires_at) for k, e in self.store.items()
-                         if e.expires_at > now_ms}
+                          lag_ms, self.max_entries)
+        replica.store = OrderedDict((k, Entry(e.value, e.version, e.expires_at)) for k, e in self.store.items()
+                                    if e.expires_at > now_ms)
         self.replicas.append(replica)
         return replica
 
@@ -118,32 +148,41 @@ class CacheShard:
 class Replica:
     """A read replica that applies the primary's writes ``lag_ms`` later."""
 
-    def __init__(self, name: str, capacity_per_s: float, max_queue_ms: float, lag_ms: float) -> None:
-        """Create an empty replica."""
+    def __init__(self, name: str, capacity_per_s: float, max_queue_ms: float, lag_ms: float,
+                 max_entries: int = 10_000) -> None:
+        """Create an empty replica that holds at most ``max_entries``, like its primary."""
         self.name = name
         self.load = ShardLoad(capacity_per_s, max_queue_ms)
         self.lag_ms = lag_ms
-        self.store: dict[str, Entry] = {}
-        self._pending: deque[tuple[float, str, Entry, bool]] = deque()
+        self.max_entries = max_entries
+        self.store: OrderedDict[str, Entry] = OrderedDict()
+        self._pending: deque[tuple[float, str, Entry | None, bool]] = deque()
 
-    def ship(self, key: str, entry: Entry, now_ms: float, if_newer: bool) -> None:
-        """Receive a write from the primary; it becomes visible ``lag_ms`` later."""
+    def ship(self, key: str, entry: Entry | None, now_ms: float, if_newer: bool) -> None:
+        """Receive a write (or a delete, ``entry=None``) from the primary; it becomes visible ``lag_ms`` later."""
+        self._apply(now_ms)  # also when nobody reads this replica, so the backlog stays one lag long
         self._pending.append((now_ms + self.lag_ms, key, entry, if_newer))
 
     def _apply(self, now_ms: float) -> None:
         while self._pending and self._pending[0][0] <= now_ms:
             _, key, entry, if_newer = self._pending.popleft()
+            if entry is None:
+                self.store.pop(key, None)
+                continue
             held = self.store.get(key)
             if not (if_newer and held is not None and held.version > entry.version):
-                self.store[key] = entry
+                _keep(self.store, key, entry, self.max_entries)
 
     def get(self, key: str, now_ms: float) -> Entry | None:
         """The entry as this replica has it now (possibly an older version)."""
         self._apply(now_ms)
         entry = self.store.get(key)
-        if entry is not None and entry.expires_at <= now_ms:
+        if entry is None:
+            return None
+        if entry.expires_at <= now_ms:
             del self.store[key]
             return None
+        self.store.move_to_end(key)
         return entry
 
 
@@ -155,11 +194,23 @@ class NearCache:
         self.ttl_ms = ttl_ms
         self.max_entries = max_entries
         self._data: OrderedDict[str, Entry] = OrderedDict()
+        self._loading: OrderedDict[str, tuple[float, Entry]] = OrderedDict()  # fetches on their way: (done at, entry)
         self.hits = 0
         self.misses = 0
 
+    def _land(self, key: str, now_ms: float) -> None:
+        """Move a fetch that has finished by now into the cache (never over a newer version)."""
+        loading = self._loading.get(key)
+        if loading is None or loading[0] > now_ms:
+            return
+        del self._loading[key]
+        held = self._data.get(key)
+        if held is None or held.expires_at <= now_ms or held.version <= loading[1].version:
+            _keep(self._data, key, loading[1], self.max_entries)
+
     def get(self, key: str, now_ms: float) -> Entry | None:
         """A fresh entry, or None (and an expired one is dropped)."""
+        self._land(key, now_ms)
         entry = self._data.get(key)
         if entry is None or entry.expires_at <= now_ms:
             if entry is not None:
@@ -170,16 +221,29 @@ class NearCache:
         self.hits += 1
         return entry
 
-    def put(self, key: str, value: str, version: int, now_ms: float) -> None:
-        """Keep ``key`` for ``ttl_ms``; evicts the least recently used entry when full."""
-        self._data[key] = Entry(value, version, now_ms + self.ttl_ms)
-        self._data.move_to_end(key)
-        while len(self._data) > self.max_entries:
-            self._data.popitem(last=False)
+    def put(self, key: str, value: str, version: int, now_ms: float, ready_at: float | None = None) -> None:
+        """Keep ``key`` for ``ttl_ms``; evicts the least recently used entry when full.
+
+        ``ready_at`` is when the fetch that brings the value finishes: until
+        then nobody can read it, and the TTL starts there. Of several fetches
+        on their way, the one with the newest version counts, and among equals
+        the first to finish.
+        """
+        self._land(key, now_ms)
+        ready = now_ms if ready_at is None else ready_at
+        loading = self._loading.get(key)
+        if loading is not None and (loading[1].version, -loading[0]) >= (version, -ready):
+            return
+        entry = Entry(value, version, ready + self.ttl_ms)
+        if len(self._loading) >= self.max_entries and key not in self._loading:
+            self._loading.popitem(last=False)
+        self._loading[key] = (ready, entry)
+        self._land(key, now_ms)
 
     def invalidate(self, key: str) -> None:
         """Drop ``key`` (for example when it is no longer hot)."""
         self._data.pop(key, None)
+        self._loading.pop(key, None)
 
     def __len__(self) -> int:
         return len(self._data)

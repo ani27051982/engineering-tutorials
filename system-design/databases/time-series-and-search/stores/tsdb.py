@@ -43,6 +43,7 @@ import re
 from dataclasses import dataclass, field
 
 from stores.gorilla import SAMPLES_PER_CHUNK, XORChunk, encode_series
+from stores.linregex import Pattern, PatternTooCostly
 
 Labels = tuple[tuple[str, str], ...]
 
@@ -50,10 +51,12 @@ HOUR_MS = 3_600_000
 BLOCK_MS = 2 * HOUR_MS
 
 #: Reasons a sample can be refused (also the label values of ``tsdb_samples_rejected_total``).
-REJECT_REASONS = ("out_of_bounds", "duplicate_conflict", "series_limit", "invalid")
+REJECT_REASONS = ("out_of_bounds", "too_far_in_future", "duplicate_conflict", "series_limit")
+#: Longest label value accepted (every matcher reads it, and every sample carries it).
+MAX_LABEL_VALUE = 2_048
 
-_NAME = re.compile(r"^[a-zA-Z_:][a-zA-Z0-9_:]*$")
-_LABEL = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
+_NAME = re.compile(r"[a-zA-Z_:][a-zA-Z0-9_:]*")
+_LABEL = re.compile(r"[a-zA-Z_][a-zA-Z0-9_]*")
 
 
 class QueryLimitError(Exception):
@@ -62,13 +65,15 @@ class QueryLimitError(Exception):
 
 def make_labels(d: dict[str, str]) -> Labels:
     """Validate and sort a label dict into the canonical tuple form (``__name__`` required)."""
-    if "__name__" not in d or not _NAME.match(str(d["__name__"])):
+    if "__name__" not in d or not _NAME.fullmatch(str(d["__name__"])):
         raise ValueError("a series needs a valid __name__")
     for k, v in d.items():
-        if k != "__name__" and not _LABEL.match(k):
+        if k != "__name__" and not _LABEL.fullmatch(k):
             raise ValueError(f"invalid label name {k!r}")
         if not isinstance(v, str) or v == "":
             raise ValueError(f"label {k!r} must be a non-empty string")
+        if len(v) > MAX_LABEL_VALUE:
+            raise ValueError(f"the value of label {k!r} is longer than {MAX_LABEL_VALUE:,} characters")
     return tuple(sorted((str(k), str(v)) for k, v in d.items()))
 
 
@@ -100,7 +105,8 @@ class Matcher:
         if self.op not in ("=", "!=", "=~", "!~"):
             raise ValueError(f"unknown matcher op {self.op!r}")
         if self.op in ("=~", "!~"):
-            re.compile(self.value)
+            # Raises PatternError (a ValueError) on a bad pattern. Kept with the matcher, so for one query.
+            object.__setattr__(self, "_pattern", Pattern(self.value))
 
     def matches(self, value: str | None) -> bool:
         """Does a label value (``None`` when the label is absent, which reads as "") match?"""
@@ -109,7 +115,11 @@ class Matcher:
             return v == self.value
         if self.op == "!=":
             return v != self.value
-        hit = re.fullmatch(self.value, v) is not None
+        # Not re.fullmatch: the pattern comes from the query, and re can take exponential time.
+        try:
+            hit = self._pattern.fullmatch(v)
+        except PatternTooCostly as e:
+            raise QueryLimitError(str(e)) from None
         return hit if self.op == "=~" else not hit
 
 
@@ -305,6 +315,8 @@ class TSDB:
         self.head_max_t = -(1 << 62)
         self.head_min_block = None  # start of the oldest 2 h window still in the head
         self._next_ref = 1
+        self._idle_since: int | None = None  # clock time at which `appended` was last seen to grow
+        self._appended_seen = 0
         self.stats = AppendStats()
         self._decoded_chunk: XORChunk | None = None
         self._decoded_count = 0
@@ -318,10 +330,13 @@ class TSDB:
         else:
             self.symbols.pop(s, None)
 
-    def _get_or_create(self, labels: Labels) -> MemSeries | None:
-        ref = self.by_labels.get(labels)
-        if ref is not None:
-            return self.series[ref]
+    @property
+    def _margin_ms(self) -> int:
+        """How far behind the newest sample a series may start, and how long a window stays open after its end."""
+        return max(self.ooo_window_ms, self.block_ms // 2)
+
+    def _create(self, labels: Labels) -> MemSeries | None:
+        """A new series in the head and its index; ``None`` when its metric is at the series limit."""
         name = metric_name(labels)
         if self.max_series_per_metric is not None and self.per_metric.get(name, 0) >= self.max_series_per_metric:
             return None
@@ -345,16 +360,20 @@ class TSDB:
         if self.head_min_block is not None and t < self.head_min_block:
             st.rejected["out_of_bounds"] += 1
             return "out_of_bounds"
-        s = self._get_or_create(labels)
-        if s is None:
-            st.rejected["series_limit"] += 1
-            return "series_limit"
-        if t > s.max_t:
+        ref = self.by_labels.get(labels)
+        s = self.series[ref] if ref is not None else None
+        if s is None or t > s.max_t:
             # Even a new series may not start far in the past: the head only takes
             # samples within half a block (or the out-of-order window) of its newest one.
-            if t < self.head_max_t - max(self.block_ms // 2, self.ooo_window_ms):
+            # Checked before the series is created, so a refused sample leaves no empty series.
+            if t < self.head_max_t - self._margin_ms:
                 st.rejected["out_of_bounds"] += 1
                 return "out_of_bounds"
+            if s is None:
+                s = self._create(labels)
+                if s is None:
+                    st.rejected["series_limit"] += 1
+                    return "series_limit"
             head = s.head
             if head.count and (head.count >= SAMPLES_PER_CHUNK or t // self.block_ms != head.min_t // self.block_ms):
                 s.chunks.append(head)
@@ -365,7 +384,8 @@ class TSDB:
             if t > self.head_max_t:
                 self.head_max_t = t
                 if self.head_min_block is None:
-                    self.head_min_block = (t // self.block_ms) * self.block_ms
+                    # Other series may be a little behind this first sample, also across a block boundary.
+                    self.head_min_block = ((t - self._margin_ms) // self.block_ms) * self.block_ms
             st.appended += 1
             return "ok"
         # t <= s.max_t: a duplicate or an out-of-order sample.
@@ -398,15 +418,43 @@ class TSDB:
         return None
 
     # ------------------------------------------------------------ compaction
-    def compact(self) -> list[Block]:
-        """Cut every 2 h window that no sample may reach any more into a block; GC empty series."""
+    def _horizon(self, now: int | None) -> int:
+        """The time the open windows are measured from: the newest sample, or the clock on an idle shard.
+
+        A shard whose series all stopped gets no newer sample that would close its last windows. Once
+        nothing has been appended for a whole margin, the clock closes them instead.
+        """
+        if now is None:
+            return self.head_max_t
+        if self._idle_since is None or self.stats.appended != self._appended_seen:
+            self._idle_since, self._appended_seen = now, self.stats.appended
+        return max(self.head_max_t, now) if now - self._idle_since >= self._margin_ms else self.head_max_t
+
+    def _oldest_sample(self) -> int | None:
+        """The time of the oldest sample in the head, or ``None`` when it holds none."""
+        firsts = [c.min_t for s in self.series.values() for c in [*s.chunks, s.head] if c.count]
+        firsts += [s.ooo[0][0] for s in self.series.values() if s.ooo]
+        return min(firsts) if firsts else None
+
+    def compact(self, now: int | None = None) -> list[Block]:
+        """Cut every 2 h window that no sample may reach any more into a block; GC empty series.
+
+        ``now`` (the service's clock) also closes the windows of a shard that gets no samples any more.
+        Windows without samples are skipped, so a gap of years costs one step, not a block per 2 h.
+        """
         cut: list[Block] = []
+        horizon = self._horizon(now)
         while self.head_min_block is not None:
-            start = self.head_min_block
-            end = start + self.block_ms
             # Wait until late samples for the window are impossible (OOO window) and half a block more.
-            if self.head_max_t < end + max(self.ooo_window_ms, self.block_ms // 2):
+            if horizon < self.head_min_block + self.block_ms + self._margin_ms:
                 break
+            closed = ((horizon - self._margin_ms) // self.block_ms) * self.block_ms  # all before this is closed
+            oldest = self._oldest_sample()
+            if oldest is None or oldest >= closed:
+                self.head_min_block = closed
+                break
+            start = max(self.head_min_block, (oldest // self.block_ms) * self.block_ms)
+            end = start + self.block_ms
             block = Block(start, end - 1)
             removed: list[int] = []
             for ref, s in self.series.items():
@@ -459,31 +507,64 @@ class TSDB:
         return dropped
 
     # ----------------------------------------------------------------- reads
-    def select(self, matchers: list[Matcher], start: int, end: int) -> tuple[list[tuple[Labels, list]], QueryCost]:
-        """Every series matching ``matchers`` with its samples in ``[start, end]``, from blocks and head."""
-        cost = QueryCost()
-        merged: dict[Labels, list[tuple[int, float]]] = {}
+    def _match(self, matchers: list[Matcher], start: int, end: int):
+        """Index lookups only: ``([(block, refs)] for the blocks in range, head refs, postings touched)``."""
+        in_blocks, total = [], 0
         for b in self.blocks:
-            if b.max_t < start or b.min_t > end:
-                continue
-            refs, touched = b.postings.select(matchers, lambda r, b=b: b.series[r][0])
-            cost.postings += touched
+            if b.max_t >= start and b.min_t <= end:
+                refs, touched = b.postings.select(matchers, lambda r, b=b: b.series[r][0])
+                in_blocks.append((b, refs))
+                total += touched
+        refs, touched = self.index.select(matchers, lambda r: self.series[r].labels)
+        return in_blocks, refs, total + touched
+
+    def _labels_of(self, in_blocks, head_refs) -> set[Labels]:
+        found = {self.series[r].labels for r in head_refs}
+        for b, refs in in_blocks:
+            found.update(b.series[r][0] for r in refs)
+        return found
+
+    def matching_labels(self, matchers: list[Matcher], start: int, end: int) -> set[Labels]:
+        """The series a select would read, from the postings of the head and of the blocks (nothing decoded)."""
+        in_blocks, head_refs, _ = self._match(matchers, start, end)
+        return self._labels_of(in_blocks, head_refs)
+
+    def select(self, matchers: list[Matcher], start: int, end: int,
+               sample_budget: int | None = None) -> tuple[list[tuple[Labels, list]], QueryCost]:
+        """Every series matching ``matchers`` with its samples in ``[start, end]``, from blocks and head.
+
+        The series limit is checked before any chunk is decoded. The sample limit (``sample_budget`` is
+        what other shards left of it) stops the select as soon as it is passed.
+        """
+        cost = QueryCost()
+        budget = self.max_query_samples if sample_budget is None else sample_budget
+        in_blocks, head_refs, cost.postings = self._match(matchers, start, end)
+        n = len(self._labels_of(in_blocks, head_refs))
+        if n > self.max_query_series:
+            raise QueryLimitError(f"query selects {n:,} series, limit {self.max_query_series:,}")
+        merged: dict[Labels, list[tuple[int, float]]] = {}
+        read = 0
+
+        def take(labels: Labels, samples: list[tuple[int, float]]) -> None:
+            nonlocal read
+            read += len(samples)
+            if read > budget:
+                raise QueryLimitError(f"query reads more than {self.max_query_samples:,} samples")
+            if samples:
+                merged.setdefault(labels, []).extend(samples)
+
+        for b, refs in in_blocks:
             for ref in refs:
                 labels, chunks = b.series[ref]
                 for c in chunks:
                     if c.max_t >= start and c.min_t <= end:
                         cost.chunks += 1
-                        merged.setdefault(labels, []).extend(x for x in c.samples() if start <= x[0] <= end)
-        refs, touched = self.index.select(matchers, lambda r: self.series[r].labels)
-        cost.postings += touched
-        if len(refs) > self.max_query_series:
-            raise QueryLimitError(f"query selects {len(refs):,} series, limit {self.max_query_series:,}")
-        for ref in refs:
+                        take(labels, [x for x in c.samples() if start <= x[0] <= end])
+        for ref in head_refs:
             s = self.series[ref]
             samples, decoded = s.samples(start, end)
             cost.chunks += decoded
-            if samples:
-                merged.setdefault(s.labels, []).extend(samples)
+            take(s.labels, samples)
         out = []
         for labels in sorted(merged):
             samples = merged[labels]
@@ -491,10 +572,6 @@ class TSDB:
             cost.samples += len(samples)
             out.append((labels, samples))
         cost.series = len(out)
-        if cost.series > self.max_query_series:
-            raise QueryLimitError(f"query selects {cost.series:,} series, limit {self.max_query_series:,}")
-        if cost.samples > self.max_query_samples:
-            raise QueryLimitError(f"query reads {cost.samples:,} samples, limit {self.max_query_samples:,}")
         return out, cost
 
     def head_series_count(self, matchers: list[Matcher]) -> int:

@@ -98,7 +98,11 @@ class AvailabilityCache:
         self.repairs = 0
 
     def load(self, stores) -> int:
-        """Full rebuild from the inventory stores (a cold start, or the nightly safety net). Returns rows."""
+        """Full rebuild from the inventory stores. Returns rows.
+
+        The live service does this once, at start. In production run it (or a comparison with
+        :func:`stale_entries`) on a schedule too, as the safety net for an event that was lost.
+        """
         n = 0
         with self._lock:
             self._data.clear()

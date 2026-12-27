@@ -99,6 +99,7 @@
 <rect x="1265" y="569" width="79.3" height="28" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1352.3" y="587" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4.2 ms, 1 err</text>
 <text x="925" y="654" font-size="15" fill="#4b5563" xml:space="preserve">Busiest shard / mean, top to bottom: 1.00, 1.02, 1.05, 2.48, 4.50, 1.45, 1.15, 1.15.</text>
+<text x="925" y="677" font-size="15" fill="#4b5563" xml:space="preserve">p99 of successful requests. A request that took over 250 ms is an error, not a bar.</text>
 <rect x="20" y="710" width="1760" height="285" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="738" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Shard key choice with one tenant sending 25% of traffic (8 shards)</text>
 <text x="330" y="784" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">tenant_id</text>
@@ -112,16 +113,17 @@
 <text x="330" y="900" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">tenant_id, celebrity salted</text>
 <rect x="345" y="881" width="68.9" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="740" y="900" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">1.45x</text>
-<text x="810" y="899" font-size="15" fill="#4b5563" xml:space="preserve">busiest 18%, tenant query: 1 shard</text>
+<text x="810" y="899" font-size="15" fill="#4b5563" xml:space="preserve">busiest 18%, tenant query: 1 shard (celebrity: 7)</text>
 <text x="330" y="958" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">created_at (range)</text>
 <rect x="345" y="939" width="380" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
 <text x="740" y="958" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">8.00x</text>
 <text x="810" y="957" font-size="15" fill="#4b5563" xml:space="preserve">busiest 100%, tenant query: 8 shards</text>
-<text x="1140" y="785" font-size="16" fill="#4b5563" xml:space="preserve">Bars: busiest shard divided by the mean (1.0 is even). A tenant key keeps a</text>
-<text x="1140" y="810" font-size="16" fill="#4b5563" xml:space="preserve">tenant on one shard but its celebrity is one slot, so no split can help; tenant</text>
-<text x="1140" y="835" font-size="16" fill="#4b5563" xml:space="preserve">+ user spreads load but every tenant query fans out to all shards. Salting</text>
-<text x="1140" y="860" font-size="16" fill="#4b5563" xml:space="preserve">only the celebrity keeps both. A created_at range key sends every new write</text>
-<text x="1140" y="885" font-size="16" fill="#4b5563" xml:space="preserve">to the last shard.</text>
+<text x="1200" y="785" font-size="16" fill="#4b5563" xml:space="preserve">Bars: busiest shard divided by the mean (1.0 is even). A tenant key</text>
+<text x="1200" y="810" font-size="16" fill="#4b5563" xml:space="preserve">keeps a tenant on one shard but its celebrity is one slot, so no split</text>
+<text x="1200" y="835" font-size="16" fill="#4b5563" xml:space="preserve">can help; tenant + user spreads load but every tenant query fans out</text>
+<text x="1200" y="860" font-size="16" fill="#4b5563" xml:space="preserve">to all shards. Salting only the celebrity spreads its load and keeps</text>
+<text x="1200" y="885" font-size="16" fill="#4b5563" xml:space="preserve">one-shard queries for all others; its own queries fan out. A created_at</text>
+<text x="1200" y="910" font-size="16" fill="#4b5563" xml:space="preserve">range key sends every new write to the last shard.</text>
 <rect x="20" y="1011" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1041" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1024" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>

@@ -5,12 +5,14 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from stores.tsdb import (BLOCK_MS, TSDB, Matcher, MemoryModel, Postings, QueryLimitError, make_labels, metric_name,
-                         series_key)
+from stores.gorilla import XORChunk
+from stores.tsdb import (BLOCK_MS, MAX_LABEL_VALUE, TSDB, Matcher, MemoryModel, Postings, QueryLimitError, make_labels,
+                         metric_name, series_key)
 
 pytestmark = pytest.mark.unit
 
 MIN = 60_000
+HOUR = 60 * MIN
 
 
 def L(name="m", **labels):
@@ -20,7 +22,9 @@ def L(name="m", **labels):
 def test_labels_are_validated_and_sorted():
     assert L("up", job="a", instance="x") == (("__name__", "up"), ("instance", "x"), ("job", "a"))
     assert series_key(L("up", job="a")) == 'up{job="a"}' and metric_name(L("up")) == "up"
-    for bad in ({"job": "a"}, {"__name__": "1bad"}, {"__name__": "m", "bad-name": "x"}, {"__name__": "m", "a": ""}):
+    assert L(a="x" * MAX_LABEL_VALUE)
+    for bad in ({"job": "a"}, {"__name__": "1bad"}, {"__name__": "m", "bad-name": "x"}, {"__name__": "m", "a": ""},
+                {"__name__": "m\n"}, {"__name__": "m", "a\n": "x"}, {"__name__": "m", "a": "x" * (MAX_LABEL_VALUE + 1)}):
         with pytest.raises(ValueError):
             make_labels(bad)
 
@@ -75,10 +79,64 @@ def test_without_an_ooo_window_late_samples_are_refused():
 
 
 def test_a_new_series_cannot_start_far_behind_the_head():
+    """Newest sample at 3:54, the window from 2:00 is still open: only the one hour rule can refuse 2:06."""
     db = TSDB(ooo_window_ms=10 * MIN)
-    db.append(L(job="a"), 3 * 60 * MIN, 1.0)
-    assert db.append(L(job="b"), 3 * 60 * MIN - 2 * MIN, 1.0) == "ok"  # an agent back online, 2 min late
-    assert db.append(L(job="c"), 3 * 60 * MIN - 90 * MIN, 1.0) == "out_of_bounds"
+    newest = 3 * HOUR + 54 * MIN
+    db.append(L(job="a"), newest, 1.0)
+    assert db.head_min_block == 2 * HOUR
+    assert db.append(L(job="b"), newest - 2 * MIN, 1.0) == "ok"  # an agent back online, 2 min late
+    assert db.append(L(job="c"), newest - HOUR, 1.0) == "ok"
+    assert db.append(L(job="d"), 2 * HOUR + 6 * MIN, 1.0) == "out_of_bounds"
+
+
+def test_a_refused_new_series_leaves_nothing_in_the_head():
+    """An empty series would take a place under the series limit and show up as an active one."""
+    db = TSDB(max_series_per_metric=2)
+    db.append(L(job="a"), 3 * HOUR + 54 * MIN, 1.0)
+    assert db.append(L(job="old"), 2 * HOUR + 6 * MIN, 1.0) == "out_of_bounds"
+    assert db.active_series == 1 and db.stats.series_created == 1
+    assert db.append(L(job="b"), 3 * HOUR + 54 * MIN, 1.0) == "ok"
+
+
+def test_a_head_that_starts_just_after_a_block_boundary_still_takes_late_samples():
+    """The first sample arrives 5 s after 4:00; what is a little older belongs to a window nobody has cut."""
+    db = TSDB(ooo_window_ms=10 * MIN)
+    db.append(L(job="a"), 4 * HOUR + 5_000, 1.0)
+    assert db.append(L(job="b"), 4 * HOUR - 2_000, 1.0) == "ok"
+    assert db.append(L(job="a"), 4 * HOUR - 2 * MIN, 1.0) == "out_of_order"
+    db.append(L(job="a"), 5 * HOUR, 1.0)
+    (block,) = db.compact()
+    assert (block.min_t, block.samples) == (2 * HOUR, 2)
+
+
+def test_a_long_gap_between_samples_makes_no_empty_blocks():
+    """A first sample stamped 1970 (seconds taken for milliseconds) and then a correct one: two blocks, not 200,000."""
+    db = TSDB()
+    now = 1_700_000_000_000
+    db.append(L(), now // 1000, 1.0)
+    db.append(L(), now, 2.0)
+    assert len(db.compact()) == 1 and db.append(L(job="b"), now - MIN, 1.0) == "ok"
+    db.append(L(), now + 4 * HOUR, 3.0)
+    assert len(db.compact()) == 1 and len(db.blocks) == 2
+
+
+def test_the_clock_cuts_the_windows_of_a_shard_that_gets_no_more_samples():
+    db = TSDB()
+    for i in range(60):
+        db.append(L(), i * MIN, 1.0)
+    assert db.compact(now=HOUR) == [] and db.compact(now=3 * HOUR - 1) == []
+    (block,) = db.compact(now=3 * HOUR)  # the end of the window plus one hour
+    assert block.samples == 60 and db.active_series == 0 and db.head_min_block == 2 * HOUR
+    assert db.compact(now=24 * HOUR) == [] and db.head_min_block == 22 * HOUR
+    assert db.append(L(), 24 * HOUR, 1.0) == "ok"
+
+
+def test_the_clock_does_not_cut_a_shard_that_is_being_backfilled():
+    """An agent sends yesterday's samples in many batches: as long as they come, their own time counts."""
+    db, now = TSDB(), 24 * HOUR
+    for i in range(119):
+        assert db.append(L(), i * MIN, 1.0) == "ok"
+        assert db.compact(now + i * MIN) == []
 
 
 def test_per_metric_series_limit_refuses_new_series_only():
@@ -107,6 +165,20 @@ def test_sample_limit():
         db.append(L(), i * 1000, 1.0)
     with pytest.raises(QueryLimitError):
         db.select([Matcher("__name__", "=", "m")], 0, 100_000)
+    assert len(db.select([Matcher("__name__", "=", "m")], 0, 49_000)[0][0][1]) == 50
+
+
+def test_the_sample_limit_stops_the_select_as_soon_as_it_is_passed(monkeypatch):
+    db = TSDB(max_query_samples=50)
+    for u in range(20):
+        for i in range(30):
+            db.append(L(user=str(u)), i * 1000, 1.0)
+    decoded = []
+    real = XORChunk.samples
+    monkeypatch.setattr(XORChunk, "samples", lambda self: decoded.append(1) or real(self))
+    with pytest.raises(QueryLimitError):
+        db.select([Matcher("__name__", "=", "m")], 0, 100_000)
+    assert len(decoded) == 2  # 30 samples a series: the second one passes the limit, 18 are not read
 
 
 def test_blocks_are_cut_after_the_window_closes_and_churned_series_are_collected():
@@ -160,8 +232,9 @@ def test_postings_matchers():
 
 def test_matcher_regex_is_anchored():
     assert Matcher("a", "=~", "ap").matches("ap") and not Matcher("a", "=~", "ap").matches("api")
-    with pytest.raises(ValueError):
-        Matcher("a", "~", "x")
+    for op, value in (("~", "x"), ("=~", "("), ("!~", "a**")):
+        with pytest.raises(ValueError):
+            Matcher("a", op, value)
 
 
 def test_memory_grows_with_series_not_samples():

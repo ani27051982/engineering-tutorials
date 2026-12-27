@@ -18,7 +18,9 @@ pytestmark = pytest.mark.unit
     encode_image(10, 10, {"camera": "x"})[:20],  # metadata cut off
     encode_image(0, 10),  # zero width
     b"PFIMG1" + (10).to_bytes(4, "big") * 2 + (2).to_bytes(4, "big") + b"[]",  # metadata not an object
-])
+    b"PFIMG1" + (10).to_bytes(4, "big") * 2 + (65_536).to_bytes(4, "big") + b"[" * 65_536,  # nested too deeply
+    encode_image(10, 10, {"camera": "x" * 65_536}),  # more metadata than a JPEG can hold
+], ids=["empty", "jpeg", "cut off", "zero width", "a list", "nested", "too long"])
 def test_decode_rejects_garbage_and_truncation(bad):
     with pytest.raises(CorruptImage):
         decode_image(bad)
@@ -50,6 +52,12 @@ def test_variants_strip_metadata_and_apply_orientation():
     out = decode_image(obj)
     assert out.metadata == {} and dims == (1536, 2048)  # rotated to portrait
     assert size == modelled_bytes(1536, 2048, "full")
+
+
+def test_an_empty_secret_is_refused_and_a_strange_signature_is_just_wrong():
+    with pytest.raises(ValueError):
+        Signer(b"")
+    assert Signer(b"k").verify("GET", "/media/h/feed", 1_000, "\u00e9", 1) == "bad_signature"
 
 
 def test_signer_checks_signature_then_expiry():

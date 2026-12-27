@@ -6,8 +6,8 @@ Author: Animesh Kumar Dubey
 import pytest
 
 from stores.rollup import DAY_MS, HOUR_MS, MINUTE_MS, ROW_FIELDS, Rollups, choose_tier
-from stores.tsdb import TSDB, Matcher, QueryCost, make_labels
-from stores.tsquery import Agg, Call, Engine, QueryError, Selector, parse, quantile
+from stores.tsdb import TSDB, Matcher, QueryCost, QueryLimitError, make_labels
+from stores.tsquery import MAX_NESTING, Agg, Call, Engine, QueryError, Selector, max_resolution, parse, quantile
 
 pytestmark = pytest.mark.unit
 
@@ -29,9 +29,32 @@ def test_parser():
     q = parse("quantile_over_time(0.99, lat[90s])")
     assert q.param == 0.99 and q.arg.range_ms == 90_000
     assert isinstance(parse("up"), Selector)
-    for bad in ("rate(c)", "sum(", "c{job=}", "nosuch(c[5m])", "c[5m]x", ""):
+    deep = "sum(" * MAX_NESTING + "c" + ")" * MAX_NESTING
+    for bad in ("rate(c)", "sum(", "c{job=}", "nosuch(c[5m])", "c[5m]x", "", 'c{job=~"("}', deep,
+                "quantile(2, c)", "quantile_over_time(1.5, c[5m])"):
         with pytest.raises(QueryError):
             parse(bad)
+
+
+def test_strings_keep_their_letters_and_only_the_usual_escapes_are_read():
+    def value(q):
+        return parse(q).matchers[1].value
+
+    assert value('c{city="Z\u00fcrich"}') == "Z\u00fcrich"
+    assert value(r'c{path="a\\b\"c\n"}') == 'a\\b"c\n'
+    assert value(r'c{host=~"api\.v1"}') == r"api\.v1"
+
+
+def test_two_metrics_that_become_one_label_set_are_refused():
+    """rate() drops the metric name: without the check two series were mixed into one answer."""
+    db = TSDB()
+    for name in ("c1", "c2"):
+        for i in range(3):
+            db.append(make_labels({"__name__": name, "job": "a"}), i * 10_000, float(i))
+    e = Engine(db.select)
+    with pytest.raises(QueryError, match="same labels"):
+        e.range('rate({job="a"}[1m])', 10_000, 20_000, 10_000)
+    assert len(e.instant('{job="a"}', 20_000)[0]) == 2  # a plain selector keeps the names
 
 
 def test_rate_and_increase_handle_a_counter_reset():
@@ -97,6 +120,30 @@ def test_rollup_rows_and_counter_column_survive_a_reset():
     assert r.row_count(MINUTE_MS) == 2 and r.drop_before(MINUTE_MS, 60_000) == 1
 
 
+def test_a_series_without_rows_is_forgotten():
+    r = Rollups((MINUTE_MS, HOUR_MS))
+    for pod in range(20):  # churn: every pod lives for a minute
+        r.add(make_labels({"__name__": "c", "pod": str(pod)}), [(pod * MINUTE_MS, 1.0)])
+    assert r.drop_before(MINUTE_MS, 10 * MINUTE_MS) == 10
+    assert len(r.rows[MINUTE_MS]) == 10 and len(r._counter_state) == 20  # the 1h rows still need their totals
+    r.drop_before(HOUR_MS, HOUR_MS)
+    assert len(r.rows[HOUR_MS]) == 0 and len(r._counter_state) == 10
+    r.drop_before(MINUTE_MS, HOUR_MS)
+    assert not r.rows[MINUTE_MS] and not r._counter_state
+
+
+def test_rollup_rows_are_read_under_the_query_limits():
+    r = Rollups((MINUTE_MS,))
+    for pod in range(5):
+        r.add(make_labels({"__name__": "c", "pod": str(pod)}), [(i * MINUTE_MS, 1.0) for i in range(10)])
+    every = [Matcher("__name__", "=", "c")]
+    assert len(r.select(MINUTE_MS, every, 0, HOUR_MS, max_series=5, max_rows=50)) == 5
+    with pytest.raises(QueryLimitError, match="5 series"):
+        r.select(MINUTE_MS, every, 0, HOUR_MS, max_series=4)
+    with pytest.raises(QueryLimitError, match="49 rollup rows"):
+        r.select(MINUTE_MS, every, 0, HOUR_MS, max_rows=49)
+
+
 def test_rate_over_rollups_matches_rate_over_raw_and_percentiles_are_refused():
     labels = make_labels({"__name__": "c"})
     raw, r = TSDB(), Rollups((MINUTE_MS,))
@@ -124,3 +171,18 @@ def test_rate_over_rollups_matches_rate_over_raw_and_percentiles_are_refused():
 def test_choose_tier(age, step, tier):
     now = 10_000 * DAY_MS
     assert choose_tier(now, now - age, step) == tier
+
+
+@pytest.mark.parametrize("query,window,tier", [
+    ("rate(m[5m])", 150_000, "1m"),  # an hour row never has two points inside 5 minutes
+    ("sum by (pod) (rate(m[2h]))", HOUR_MS, "1h"),
+    ("increase(m[1h])", 30 * MINUTE_MS, "1m"),
+    ("max_over_time(m[1h])", HOUR_MS, "1h"),
+    ("rate(m[1m])", 30_000, "raw"),
+    ("m", 5 * MINUTE_MS, "1m"),  # a plain selector looks back 5 minutes
+    ("quantile_over_time(0.99, m[1h])", 0, "raw"),  # percentiles need the samples
+])
+def test_the_window_of_the_query_limits_the_tier(query, window, tier):
+    now = 10_000 * DAY_MS
+    assert max_resolution(query) == window
+    assert choose_tier(now, now - 7 * DAY_MS, HOUR_MS, max_resolution=window) == tier

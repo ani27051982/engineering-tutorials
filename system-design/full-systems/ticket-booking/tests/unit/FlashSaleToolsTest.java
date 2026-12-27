@@ -120,6 +120,27 @@ class FlashSaleToolsTest {
     }
 
     @Test
+    void aCancelledSeatOpensASoldOutShowAgainForThoseWhoWait() {
+        WaitingRoom r = new WaitingRoom("show", new WaitingRoom.Config(), KEY, 0);
+        r.join("ben", 0);
+        r.join("cai", 0);
+        r.tick(SEC, 0, 0);
+        assertEquals(WaitingRoom.State.SOLD_OUT, r.status("ben", SEC).state());
+        assertEquals(1L, r.counters().get("sold_out"));
+        assertEquals(0L, r.counters().get("waiting"));
+        assertEquals(1, r.tick(2 * SEC, 2, 0), "a booking was cancelled: two seats are enough for one shopper");
+        assertEquals(WaitingRoom.State.ADMITTED, r.status("ben", 2 * SEC).state(), "the place in line was kept");
+        WaitingRoom.Status cai = r.status("cai", 2 * SEC);
+        assertEquals(WaitingRoom.State.WAITING, cai.state());
+        assertEquals(0, cai.ahead());
+        r.finish("ben");
+        assertEquals(0, r.tick(3 * SEC, 0, 2));
+        assertEquals(WaitingRoom.State.WAITING, r.status("cai", 3 * SEC).state(), "held seats may come back");
+        r.tick(4 * SEC, 0, 0);
+        assertEquals(WaitingRoom.State.SOLD_OUT, r.status("cai", 4 * SEC).state(), "and sold out once more");
+    }
+
+    @Test
     void anAdmissionTokenIsForOneUserAndExpires() {
         WaitingRoom r = room(10, 10);
         r.join("ana", 0);

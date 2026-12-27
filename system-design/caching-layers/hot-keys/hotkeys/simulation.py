@@ -206,7 +206,7 @@ def run_counter(name: str, counter_shards: int, likes_per_s: float = 5_000.0, co
             else:
                 lost += 1
         else:
-            shown = svc.likes(CELEBRITY)["likes"]
+            shown = svc.likes(CELEBRITY)["likes"] or 0  # None until a first aggregation went through
             behind = svc.likes_exact(CELEBRITY) - shown
             count_reads += 1
             lag_max = max(lag_max, behind)

@@ -142,11 +142,12 @@
 <rect x="520" y="966" width="154.4" height="24" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
 <text x="682.4" y="982.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">0.96</text>
 <text x="860" y="983" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">225 ms</text>
-<text x="40" y="1029" font-size="14" fill="#4b5563" xml:space="preserve">Order per key needs one queue per key and one consumer per queue. The hottest key is 13.4% of the traffic, so it</text>
-<text x="40" y="1049" font-size="14" fill="#4b5563" xml:space="preserve">can never be spread: with 4 queues its queue runs at 100% and the p99 grows.</text>
-<text x="40" y="1069" font-size="14" fill="#4b5563" xml:space="preserve">Adding a 5th queue moves 183 keys; switching them at once reorders a few messages, draining the old queue first</text>
-<text x="40" y="1089" font-size="14" fill="#4b5563" xml:space="preserve">does not.</text>
-<text x="40" y="1109" font-size="14" fill="#4b5563" xml:space="preserve">Requeue on failure puts the message back behind its successors on the consumer; retry in place keeps order.</text>
+<text x="40" y="1029" font-size="14" fill="#4b5563" xml:space="preserve">Order per key needs one queue per key and one consumer per queue, so a hot key (the hottest is 13.4% of the</text>
+<text x="40" y="1049" font-size="14" fill="#4b5563" xml:space="preserve">traffic) can never be spread. With 4 queues, one gets four of the six hottest keys: its consumer runs at 0.99 and the</text>
+<text x="40" y="1069" font-size="14" fill="#4b5563" xml:space="preserve">p99 grows.</text>
+<text x="40" y="1089" font-size="14" fill="#4b5563" xml:space="preserve">Adding a 5th queue moves 183 keys; switching them at once reorders a few messages, draining the old queue first</text>
+<text x="40" y="1109" font-size="14" fill="#4b5563" xml:space="preserve">does not.</text>
+<text x="40" y="1129" font-size="14" fill="#4b5563" xml:space="preserve">Requeue on failure puts the message back behind its successors on the consumer; retry in place keeps order.</text>
 <rect x="900" y="610" width="880" height="560" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="918" y="638" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Back-pressure: 3,000 msg/s of 4 KB, consumers take a third, 64 MB node</text>
 <text x="920" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">limit</text>
@@ -156,7 +157,7 @@
 <text x="1600" y="667" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">p99</text>
 <text x="920" y="707" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">none</text>
 <text x="1090" y="707" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">16,385</text>
-<text x="1190" y="707" font-size="14" fill="#1f2937" xml:space="preserve">0 s</text>
+<text x="1190" y="707" font-size="14" fill="#1f2937" xml:space="preserve">2 s</text>
 <rect x="1400" y="690" width="120" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
 <text x="1528" y="706.5" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">64 MB</text>
 <text x="1760" y="707" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.4 s</text>
@@ -179,8 +180,8 @@
 <text x="1445.3" y="838.5" font-size="13" fill="#059669" font-weight="bold" xml:space="preserve">19.9 MB</text>
 <text x="1760" y="839" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.1 s</text>
 <text x="920" y="893" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">No limit: the queue grows until the node runs out of memory and crashes; 16,385 messages are gone.</text>
-<text x="920" y="913" font-size="14" fill="#4b5563" xml:space="preserve">Memory alarm at 40% of memory: publishers are blocked (HTTP 503 here) and retry; nothing is lost and the peak stays</text>
-<text x="920" y="933" font-size="14" fill="#4b5563" xml:space="preserve">at 25.6 MB. The backlog moves to the publishers, which must be able to hold or slow down.</text>
+<text x="920" y="913" font-size="14" fill="#4b5563" xml:space="preserve">Memory alarm at 40% of memory: publishers are blocked (HTTP 503 here) until it clears; nothing is lost and the peak</text>
+<text x="920" y="933" font-size="14" fill="#4b5563" xml:space="preserve">stays at 25.6 MB. The backlog moves to the publishers, which must be able to hold or slow down.</text>
 <text x="920" y="953" font-size="14" fill="#4b5563" xml:space="preserve">x-max-length 5,000 with reject-publish: same result, decided per queue. With drop-head the publishers never wait, but</text>
 <text x="920" y="973" font-size="14" fill="#4b5563" xml:space="preserve">14,602 old messages are dropped (dead-lettered if a DLX is set).</text>
 <text x="920" y="993" font-size="14" fill="#4b5563" xml:space="preserve">The burst is three times what the consumers can take: only more consumers, or a lower rate, makes it fit. A limit</text>

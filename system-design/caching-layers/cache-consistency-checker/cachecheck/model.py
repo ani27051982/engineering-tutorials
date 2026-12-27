@@ -2,7 +2,7 @@
 
 The checker knows only what is in this module: the change events on the
 stream, the answer a replica gives to a normal client, a database row, and the
-four calls of :class:`SystemClient`. It never imports the cache itself.
+five calls of :class:`SystemClient`. It never imports the cache itself.
 
 Author: Animesh Kumar Dubey
 """
@@ -34,7 +34,10 @@ def stable_hash(*parts: object) -> int:
 
 
 def digest_of(value: str | None) -> str | None:
-    """A short fingerprint of a value; ``None`` stands for "no such row"."""
+    """A short fingerprint of a value; ``None`` stands for "no such row".
+
+    Raises :class:`UnicodeEncodeError` for text that has no UTF-8 form (half of an emoji).
+    """
     return None if value is None else f"{stable_hash(value):016x}"
 
 

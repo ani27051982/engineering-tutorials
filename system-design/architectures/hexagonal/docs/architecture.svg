@@ -115,7 +115,7 @@
 <text x="820" y="925.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Composition root: bootstrap.build(Config)</text>
 <text x="820" y="950.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Config.from_env: BANK_STORE, BANK_SHARDS,</text>
 <text x="820" y="974.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">BANK_PAYMENTS, BANK_NOTIFIER ...;</text>
-<text x="820" y="998.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the only module that imports every adapter</text>
+<text x="820" y="998.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">imports every driven adapter, the core none</text>
 <rect x="1180" y="885" width="580" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1470" y="925.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">PortObserver wraps store, payments and notifier</text>
 <text x="1470" y="950.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">port_call_duration_seconds{port, adapter}</text>
@@ -150,32 +150,32 @@
 <text x="40" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">memory</text>
 <text x="560" y="1213" font-size="16" fill="#059669" xml:space="preserve">same as the first</text>
 <text x="860" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
-<text x="1100" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1100" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">36 + 2 + 7</text>
 <text x="1300" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
 <text x="1500" y="1213" font-size="16" fill="#1f2937" xml:space="preserve">7</text>
 <text x="40" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">sqlite</text>
 <text x="560" y="1238" font-size="16" fill="#059669" xml:space="preserve">same as the first</text>
 <text x="860" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
-<text x="1100" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
-<text x="1300" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">91</text>
+<text x="1100" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">36 + 2 + 7</text>
+<text x="1300" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">89</text>
 <text x="1500" y="1238" font-size="16" fill="#1f2937" xml:space="preserve">7</text>
 <text x="40" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">memory, 4 shards</text>
 <text x="560" y="1263" font-size="16" fill="#059669" xml:space="preserve">same as the first</text>
 <text x="860" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
-<text x="1100" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
+<text x="1100" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">36 + 2 + 7</text>
 <text x="1300" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">0</text>
 <text x="1500" y="1263" font-size="16" fill="#1f2937" xml:space="preserve">7</text>
 <text x="40" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">sqlite, 4 shards</text>
 <text x="560" y="1288" font-size="16" fill="#059669" xml:space="preserve">same as the first</text>
 <text x="860" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
-<text x="1100" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
-<text x="1300" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">101</text>
+<text x="1100" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">36 + 2 + 7</text>
+<text x="1300" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">100</text>
 <text x="1500" y="1288" font-size="16" fill="#1f2937" xml:space="preserve">7</text>
 <text x="40" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">sqlite, 4 shards, fake payments, jsonl notifier</text>
 <text x="560" y="1313" font-size="16" fill="#059669" xml:space="preserve">same as the first</text>
 <text x="860" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">6,266 / 3,000</text>
-<text x="1100" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">38 + 2 + 7</text>
-<text x="1300" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">101</text>
+<text x="1100" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">36 + 2 + 7</text>
+<text x="1300" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">100</text>
 <text x="1500" y="1313" font-size="16" fill="#1f2937" xml:space="preserve">7</text>
 <rect x="20" y="1348" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1378" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>

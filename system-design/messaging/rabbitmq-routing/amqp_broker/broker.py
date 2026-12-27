@@ -20,8 +20,8 @@ drive. It is single node and in memory, with a modelled disk
 * **dead-lettering**: expired, rejected, dropped by ``x-max-length`` or past
   ``x-delivery-limit``, republished to ``x-dead-letter-exchange`` with an
   ``x-death`` history (one entry per queue and reason, with a count).
-* **memory alarm**: above ``memory_high_watermark_bytes`` of message bodies,
-  publishing raises :class:`~amqp_broker.model.ConnectionBlocked` until
+* **memory alarm**: above ``memory_high_watermark_bytes`` of message bodies and
+  headers, publishing raises :class:`~amqp_broker.model.ConnectionBlocked` until
   consumers bring it back down.
 * **crash and restart**: in-memory state is lost; durable exchanges, queues
   and bindings come back with the persistent messages that reached the disk.
@@ -45,6 +45,7 @@ from amqp_broker.exchanges import Exchange, make_exchange
 from amqp_broker.metrics import Registry, log_event
 from amqp_broker.model import (
     BrokerDown,
+    ChannelClosed,
     Conflict,
     ConnectionBlocked,
     Delivery,
@@ -55,6 +56,7 @@ from amqp_broker.model import (
     PublishResult,
     QueuedMessage,
     UnknownDeliveryTag,
+    check_short,
 )
 from amqp_broker.queues import Queue
 from amqp_broker.store import MessageStore
@@ -87,7 +89,7 @@ class RateMeter:
 
 
 class PendingConfirm:
-    """A publish waiting for its persistent copies to reach the disk."""
+    """A publish waiting for its persistent copies to reach the disk (``waiting`` counts them)."""
 
     __slots__ = ("channel", "seq", "waiting", "published_at", "done")
 
@@ -132,11 +134,12 @@ class Channel:
         self.id = channel_id
         self.prefetch = 0
         self.next_tag = 1
-        self.unacked: dict[int, tuple[str, QueuedMessage, Consumer | None]] = {}
+        self.unacked: dict[int, tuple[Queue, QueuedMessage, Consumer | None]] = {}
         self.confirm_mode = False
         self.next_seq = 1
-        self.confirms: list[tuple[int, str]] = []  # (seq, "ack" | "nack") in the order they were sent
-        self.returns: list[Message] = []
+        # Both grow until the application empties them, like the inbox of a consumer.
+        self.confirms: list[tuple[int, str]] | deque = []  # (seq, "ack" | "nack") in the order they were sent
+        self.returns: list[Message] | deque = []
         self.on_confirm: Callable[[int, str], None] | None = None
         self.consumers: dict[str, Consumer] = {}
         self.open = True
@@ -236,7 +239,8 @@ class Broker:
         self.m_dead = r.counter("amqp_messages_dead_lettered_total", "Messages sent to a dead-letter exchange.",
                                 ["queue", "reason"])
         self.m_dropped = r.counter("amqp_messages_dropped_total",
-                                   "Messages removed without a dead-letter exchange (or in a dead-letter cycle).",
+                                   "Messages removed for good: no dead-letter exchange, a dead-letter cycle, or no "
+                                   "queue that took the dead letter.",
                                    ["queue", "reason"])
         self.m_rejected = r.counter("amqp_publish_rejected_total",
                                     "Publishes refused by a full queue with x-overflow reject-publish.", ["queue"])
@@ -248,7 +252,7 @@ class Broker:
         self.g_unacked = r.gauge("amqp_queue_messages_unacked", "Messages delivered and not yet acknowledged.",
                                  ["queue"])
         self.g_consumers = r.gauge("amqp_queue_consumers", "Consumers subscribed.", ["queue"])
-        r.gauge("amqp_memory_used_bytes", "Bytes of message bodies held in queues (ready and unacked).",
+        r.gauge("amqp_memory_used_bytes", "Bytes of bodies and headers held in queues (ready, unacked).",
                 fn=self.memory_used)
         r.gauge("amqp_memory_alarm", "1 while the memory alarm blocks publishers.", fn=lambda: float(self.alarm))
         r.gauge("amqp_publish_rate_per_second", "Messages published per second, last 10 s.",
@@ -259,12 +263,10 @@ class Broker:
 
     def _refresh_gauges(self) -> None:
         with self._lock:
-            for g in (self.g_ready, self.g_unacked, self.g_consumers):
-                g.clear()
-            for q in self.queues.values():
-                self.g_ready.set(q.ready_count, queue=q.name)
-                self.g_unacked.set(q.unacked_count, queue=q.name)
-                self.g_consumers.set(len(q.consumers), queue=q.name)
+            queues = list(self.queues.values())
+            self.g_ready.replace((q.ready_count, {"queue": q.name}) for q in queues)
+            self.g_unacked.replace((q.unacked_count, {"queue": q.name}) for q in queues)
+            self.g_consumers.replace((len(q.consumers), {"queue": q.name}) for q in queues)
 
     def _log(self, event: str, correlation_id: str | None, **fields: Any) -> None:
         if LOGGER.isEnabledFor(logging.INFO):
@@ -286,6 +288,7 @@ class Broker:
             self._check_alive()
             if not name or name.startswith("amq."):
                 raise PreconditionFailed("exchange names '' and 'amq.*' are reserved")
+            check_short(name, "exchange name")
             ex = make_exchange(name, kind, durable, alternate_exchange, hash_header)
             old = self.exchanges.get(name)
             if old is not None:
@@ -301,6 +304,7 @@ class Broker:
             self._check_alive()
             if not name:
                 raise PreconditionFailed("a queue needs a name")
+            check_short(name, "queue name")
             q = Queue(name, durable, arguments)
             old = self.queues.get(name)
             if old is not None:
@@ -321,7 +325,10 @@ class Broker:
             for c in list(q.consumers):
                 c.active = False
             del self.queues[name]
-            self.store.drop_queue(name)
+            now = self.clock.now_ms()
+            for entry in self.store.drop_queue(name):
+                self._settle(entry, now)  # its publisher must not wait for a write that will never happen
+            self._check_alarm()
             return n
 
     def bind(self, exchange: str, queue: str, routing_key: str = "", arguments: dict[str, Any] | None = None) -> None:
@@ -330,6 +337,7 @@ class Broker:
             self._check_alive()
             ex = self._exchange(exchange)
             self._queue(queue)
+            check_short(routing_key, "routing_key")
             ex.bind(queue, routing_key, arguments)
             b = (exchange, queue, routing_key, dict(arguments or {}))
             if b not in self.bindings:
@@ -361,12 +369,21 @@ class Broker:
         if not self.alive:
             raise BrokerDown(f"{self.name} is down")
 
+    def _check_open(self, channel: Channel) -> None:
+        """A channel that was closed or died in a crash must not touch the queues again."""
+        self._check_alive()
+        if not channel.open:
+            raise ChannelClosed(f"channel {channel.id} is closed")
+
     # ------------------------------------------------------------------ publish
     def publish(self, exchange: str, routing_key: str, body: bytes | str, properties: Properties | None = None,
                 mandatory: bool = False, channel: Channel | None = None) -> PublishResult:
         """Route and enqueue one message. See :class:`~amqp_broker.model.PublishResult`."""
         with self._lock:
             self._check_alive()
+            if channel is not None:
+                self._check_open(channel)
+            check_short(routing_key, "routing_key")
             if self.alarm:
                 self.m_blocked.inc()
                 raise ConnectionBlocked("memory alarm: publishers are blocked")
@@ -385,6 +402,7 @@ class Broker:
                 seq = channel.next_seq
                 channel.next_seq += 1
                 pending = PendingConfirm(channel, seq, now)
+                pending.waiting = 1  # held by this call, so no confirm goes out before every queue was tried
             queues, via_ae = self._route(exchange, msg)
             result = PublishResult(seq, [], via_alternate=via_ae)
             if via_ae and queues:
@@ -407,13 +425,11 @@ class Broker:
                 self._send_confirm(pending, "nack", now)  # before a flush could ack the other copies
             self._maybe_flush(now)
             if pending is not None:
+                self._count_down(pending, now)
                 if result.rejected_by:
                     result.confirm = "nack"
-                elif pending.waiting:
-                    result.confirm = "pending"
                 else:
-                    result.confirm = "ack"
-                    self._send_confirm(pending, "ack", now)
+                    result.confirm = "pending" if pending.waiting else "ack"
             self._check_alarm()
             for name in result.routed:
                 self._dispatch(self.queues[name])
@@ -443,9 +459,15 @@ class Broker:
                               q.priority_of(props.priority))
         if q.full():
             if q.overflow == "drop-head":
-                head = q.drop_head()
-                if head is not None:
+                # A loop: the dead letter may push a message out of another full queue and back into this one.
+                while q.full() and (head := q.drop_head()) is not None:
                     self._dead_letter(q, head, "maxlen", now)
+                if q.full() and not any(c.has_capacity() for c in q.receivers()):  # x-max-length 0: nothing may wait
+                    if pending is not None:
+                        pending.waiting += 1
+                        entry.confirm = pending
+                    self._dead_letter(q, entry, "maxlen", now)
+                    return True
             else:
                 self.m_rejected.inc(queue=q.name)
                 if q.overflow == "reject-publish-dlx":
@@ -473,12 +495,14 @@ class Broker:
 
     def _settle(self, entry: QueuedMessage, now: float) -> None:
         """This copy no longer needs the disk to confirm its publish."""
-        pending = entry.confirm
+        pending, entry.confirm = entry.confirm, None
         if pending is not None:
-            entry.confirm = None
-            pending.waiting -= 1
-            if pending.waiting == 0:
-                self._send_confirm(pending, "ack", now)
+            self._count_down(pending, now)
+
+    def _count_down(self, pending: PendingConfirm, now: float) -> None:
+        pending.waiting -= 1
+        if pending.waiting == 0:
+            self._send_confirm(pending, "ack", now)
 
     def _maybe_flush(self, now: float) -> None:
         if self.store.due(now):
@@ -494,10 +518,10 @@ class Broker:
 
     def _dead_letter(self, q: Queue, entry: QueuedMessage, reason: str, now: float) -> None:
         """Republish to the queue's dead-letter exchange with an ``x-death`` entry, or drop."""
-        self._forget(q, entry, now)
         msg = entry.message
         props = msg.properties
         if q.dlx is None or (q.dlx and q.dlx not in self.exchanges):  # "" is the default exchange
+            self._forget(q, entry, now)
             self.m_dropped.inc(queue=q.name, reason=reason)
             return
         deaths = [dict(d) for d in props.headers.get("x-death", [])]
@@ -522,20 +546,42 @@ class Broker:
         # The per-message TTL is not carried over: it would expire again at once in the next queue.
         new = Message(q.dlx, q.dl_routing_key or msg.routing_key, msg.body, props.with_headers(headers, None),
                       next(self._seqs), msg.published_at)
+        # The publisher may still wait for this copy's fsync. The dead-letter copies take that wait over:
+        # an ack now would promise a message that is only in the write buffer.
+        pending, entry.confirm = entry.confirm, None
+        self._forget(q, entry, now)
         self.m_dead.inc(queue=q.name, reason=reason)
         self._log("dead_lettered", props.correlation_id or props.message_id, queue=q.name, reason=reason,
                   dead_letter_exchange=q.dlx, count=deaths[0]["count"])
         targets, _ = self._route(q.dlx, new)
-        rejected_in_history = any(d["reason"] == "rejected" for d in deaths)
+        if not targets:
+            self.m_dropped.inc(queue=q.name, reason="dead_letter_unroutable")
         for t in targets:
-            # A cycle (the message is back in a queue it already died in) is dropped unless a
-            # consumer rejected it somewhere on the way: otherwise TTL alone would loop forever.
-            if not rejected_in_history and any(d["queue"] == t for d in deaths):
+            if self._automatic_cycle(deaths, t):
                 self.m_dropped.inc(queue=t, reason="dead_letter_cycle")
                 continue
             target = self.queues[t]
-            if self._enqueue(target, new, now, None):
+            if self._enqueue(target, new, now, pending):
                 self._dispatch(target)
+            elif target.overflow == "reject-publish":  # reject-publish-dlx has dead-lettered it further
+                self.m_dropped.inc(queue=q.name, reason="dead_letter_refused")
+        if pending is not None:
+            self._count_down(pending, now)
+
+    @staticmethod
+    def _automatic_cycle(deaths: list[dict[str, Any]], queue: str) -> bool:
+        """Is the message back in ``queue``, where it already died, with no rejection since that death?
+
+        Then no consumer had a say in this round, and TTLs or length limits alone would repeat it
+        forever. ``deaths`` is the ``x-death`` list, most recent first. (RabbitMQ documents the same rule:
+        a cycle is dropped if there was no rejection in the entire cycle.)
+        """
+        for d in deaths:
+            if d["reason"] == "rejected":
+                return False
+            if d["queue"] == queue:
+                return True
+        return False
 
     def _expire(self, q: Queue, now: float) -> None:
         for entry in q.expire(now):
@@ -562,7 +608,7 @@ class Broker:
                 on_delivery: Callable[[Delivery], None] | None = None) -> Consumer:
         """Start a push consumer with the channel's current prefetch."""
         with self._lock:
-            self._check_alive()
+            self._check_open(channel)
             q = self._queue(queue)
             tag = consumer_tag or f"ctag-{next(self._ctags)}"
             if tag in channel.consumers:
@@ -592,7 +638,7 @@ class Broker:
         now = self.clock.now_ms()
         for entry in q.expire(now, strict=True):  # a TTL of 0 still reaches a ready consumer
             self._dead_letter(q, entry, "expired", now)
-        active = q.consumers[:1] if q.single_active else q.consumers
+        active = q.receivers()
         while q.ready_count:
             picked = None
             n = len(active)
@@ -624,7 +670,7 @@ class Broker:
         if auto_ack or (consumer is not None and consumer.auto_ack):
             self._forget(q, entry, self.clock.now_ms())  # gone as soon as it is sent: no redelivery possible
         else:
-            ch.unacked[tag] = (q.name, entry, consumer)
+            ch.unacked[tag] = (q, entry, consumer)
             q.unacked_count += 1
             q.unacked_bytes += msg.size
             if consumer is not None:
@@ -639,7 +685,7 @@ class Broker:
     def get(self, channel: Channel, queue: str, auto_ack: bool = False) -> Delivery | None:
         """``basic.get``: one ready message or None (prefetch does not apply)."""
         with self._lock:
-            self._check_alive()
+            self._check_open(channel)
             q = self._queue(queue)
             now = self.clock.now_ms()
             self._maintain(now)
@@ -661,19 +707,19 @@ class Broker:
         return [tag]
 
     def _release(self, channel: Channel, tag: int) -> tuple[Queue | None, QueuedMessage]:
-        qname, entry, consumer = channel.unacked.pop(tag)
+        q, entry, consumer = channel.unacked.pop(tag)
         if consumer is not None:
             consumer.unacked -= 1
-        q = self.queues.get(qname)
-        if q is not None:
-            q.unacked_count -= 1
-            q.unacked_bytes -= entry.message.size
+        if self.queues.get(q.name) is not q:  # deleted since (perhaps declared again under the same name)
+            return None, entry
+        q.unacked_count -= 1
+        q.unacked_bytes -= entry.message.size
         return q, entry
 
     def ack(self, channel: Channel, delivery_tag: int, multiple: bool = False) -> None:
         """``basic.ack``."""
         with self._lock:
-            self._check_alive()
+            self._check_open(channel)
             now = self.clock.now_ms()
             touched: dict[str, Queue] = {}
             for tag in self._settle_tags(channel, delivery_tag, multiple):
@@ -690,7 +736,7 @@ class Broker:
     def nack(self, channel: Channel, delivery_tag: int, multiple: bool = False, requeue: bool = True) -> None:
         """``basic.nack`` / ``basic.reject``: requeue (redelivered) or dead-letter with reason ``rejected``."""
         with self._lock:
-            self._check_alive()
+            self._check_open(channel)
             now = self.clock.now_ms()
             touched: dict[str, Queue] = {}
             for tag in self._settle_tags(channel, delivery_tag, multiple):
@@ -714,6 +760,14 @@ class Broker:
             return
         q.requeue(entry)
         self.m_requeued.inc(queue=q.name)
+        self._trim(q, now)
+
+    def _trim(self, q: Queue, now: float) -> None:
+        """Hold ``x-max-length`` with ``drop-head`` when messages came back from a consumer or the disk."""
+        if q.max_length is None or q.overflow != "drop-head":
+            return
+        while q.ready_count > q.max_length and (head := q.drop_head()) is not None:
+            self._dead_letter(q, head, "maxlen", now)
 
     def close_channel(self, channel: Channel) -> None:
         """Requeue every unacked message of the channel (in tag order) and drop its consumers."""
@@ -754,7 +808,7 @@ class Broker:
 
     # ------------------------------------------------------------------ memory alarm
     def memory_used(self) -> int:
-        """Bytes of message bodies held (ready and unacked, once per queue copy)."""
+        """Bytes of message bodies and headers held (ready and unacked, once per queue copy)."""
         return sum(q.ready_bytes + q.unacked_bytes for q in self.queues.values())
 
     def _check_alarm(self) -> None:
@@ -776,6 +830,7 @@ class Broker:
             self.store.crash()
             for ch in list(self.channels.values()):
                 ch.open = False
+                ch.unacked.clear()  # the restarted broker hands these out again, on new channels
                 for c in ch.consumers.values():
                     c.active = False
             self.channels.clear()
@@ -815,6 +870,9 @@ class Broker:
                 if ex in self.exchanges and queue in self.queues:
                     self.exchanges[ex].bind(queue, key, args)
                     self.bindings.append((ex, queue, key, args))
+            now = self.clock.now_ms()
+            for q in list(self.queues.values()):
+                self._trim(q, now)  # unacked copies come back as ready ones
             self._log("restarted", None, recovered=recovered)
             return recovered
 

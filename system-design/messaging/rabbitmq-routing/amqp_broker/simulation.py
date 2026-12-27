@@ -623,6 +623,7 @@ def backpressure_run(mode: str, seed: int = 5) -> dict[str, Any]:
 
     def oom() -> None:
         st["crashes"] += 1
+        st["blocked_since"] = loop.now  # nothing can be sent until the node is back
         broker.crash()  # out of memory: every transient message in RAM is gone
         loop.after(w["restart_after_ms"], restart)
 
@@ -631,7 +632,7 @@ def backpressure_run(mode: str, seed: int = 5) -> dict[str, Any]:
         broker.declare_queue("telemetry", arguments=args)
         connect()
         start_consumers()
-        pump()
+        resume()
 
     def start_consumers() -> None:
         for k in range(w["consumers"]):

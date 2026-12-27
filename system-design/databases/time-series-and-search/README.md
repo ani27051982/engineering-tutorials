@@ -57,10 +57,10 @@ A common production shape uses all three: the database is the source of truth, a
 
 **Functional**
 
-- `POST /write` takes batches of `{labels, samples}`; each sample is accepted, accepted late (inside the out-of-order window), recognised as a duplicate (same timestamp, same value), or refused with a reason (`out_of_bounds`, `duplicate_conflict`, `series_limit`).
-- `GET /query` evaluates a PromQL subset: selectors with `=`, `!=`, `=~`, `!~`; `rate`, `increase`, `avg_over_time`, `max_over_time`, `min_over_time`, `sum_over_time`, `count_over_time`, `quantile_over_time`; `sum`, `avg`, `max`, `min`, `count`, `quantile` with `by (...)`; instant and range queries. A range query picks raw, 1m or 1h data from the age and the step.
-- `POST /docs` indexes a document (title, body, optional routing key, optional external version); `GET /docs/{id}` is a real-time get; `DELETE /docs/{id}` deletes; `?refresh=true|wait_for` controls visibility.
-- `GET /search` returns the top k by BM25 over all shards, with `mode=query_then_fetch|dfs_query_then_fetch`, `operator=or|and`, `preference` for sticky copies and `allow_partial=false` to turn partial results into an error.
+- `POST /write` takes batches of `{labels, samples}`; each sample is accepted, accepted late (inside the out-of-order window), recognised as a duplicate (same timestamp, same value), or refused with a reason (`out_of_bounds`, `too_far_in_future`, `duplicate_conflict`, `series_limit`).
+- `GET /query` evaluates a PromQL subset: selectors with `=`, `!=`, `=~`, `!~`; `rate`, `increase`, `avg_over_time`, `max_over_time`, `min_over_time`, `sum_over_time`, `count_over_time`, `quantile_over_time`; `sum`, `avg`, `max`, `min`, `count`, `quantile` with `by (...)`; instant and range queries. A range query picks raw, 1m or 1h data from its age, its step and the window of its function.
+- `POST /docs` indexes a document (title, body, optional routing key, optional external version or `if_version`); `GET /docs/{id}` is a real-time get; `DELETE /docs/{id}` deletes; `?refresh=true|wait_for` controls visibility.
+- `GET /search` returns the top k by BM25 over all shards, with `mode=query_then_fetch|dfs_query_then_fetch`, `operator=or|and`, `preference` for sticky copies, `routing=` to ask only the shards of one routing key, and `allow_partial=false` to turn partial results into an error.
 - `GET /metrics` exposes both stores in Prometheus text format; `GET /health` reports status.
 
 **Non-functional (all measured in this lesson)**
@@ -106,7 +106,8 @@ flowchart LR
 | Module | What it does |
 |---|---|
 | [`stores/gorilla.py`](stores/gorilla.py) | `XORChunk`: delta-of-delta timestamps in 1, 16, 20, 24 or 68 bits and XOR-compressed values with leading and trailing zero windows (the Gorilla and Prometheus format), 120 samples a chunk; `encoding_breakdown` counts which case every sample hit |
-| [`stores/tsdb.py`](stores/tsdb.py) | `TSDB`: the head (series, symbol table, `Postings` inverted index with `=`, `!=`, `=~`, `!~` matchers, out-of-order buffer), duplicate and late-sample rules, per-metric series limit, block cutting and series garbage collection, query limits checked on the index, the memory model |
+| [`stores/tsdb.py`](stores/tsdb.py) | `TSDB`: the head (series, symbol table, `Postings` inverted index with `=`, `!=`, `=~`, `!~` matchers, out-of-order buffer), duplicate and late-sample rules, per-metric series limit, block cutting and series garbage collection, the query series limit checked on the index, the memory model |
+| [`stores/linregex.py`](stores/linregex.py) | The matcher behind `=~` and `!~`: a small regular expression language whose time grows with the text and never exponentially, as RE2 in Prometheus, with a budget for each pattern |
 | [`stores/rollup.py`](stores/rollup.py) | `Rollups`: count, sum, min, max, last and a reset-adjusted counter per 1m and 1h window; retention per tier; `choose_tier` |
 | [`stores/tsquery.py`](stores/tsquery.py) | The PromQL subset: parser, `rate` with counter resets, `*_over_time`, aggregations, range queries that select once; over rollups it reads the right columns and refuses percentiles |
 | [`stores/tsshard.py`](stores/tsshard.py) | `ShardedTSDB`: routing by series hash, by metric or by time; which shards a query asks; global limits; `moved_fraction` for jump hash against hash mod n |
@@ -120,21 +121,25 @@ flowchart LR
 
 Both stores are in-process models with the real algorithms: the chunks are real bit streams that decode back to the input, the postings and segments are real inverted indexes, and BM25 is computed exactly. What is modelled is time (a clock you pass in) and cost (memory per part of the head, milliseconds per unit of query work), so every number is the same on every machine.
 
+What is **only modelled**, so that nobody takes it for more: nothing is written to a disk. Blocks, rollups, commits and the translog are Python objects, an "fsync" is a sequence number, and `make run` starts empty after every restart. A crash, the recovery of a replica and a shard split are library calls (`crash_and_recover`, `recover_replica`, `split`) that only the examples and the tests make, never the server, so a replica that left the in-sync set stays out. Shard timeouts, retries and `took_ms` compare and add modelled milliseconds, not measured ones. The version map keeps the ids of deleted documents for ever (Elasticsearch forgets them after a minute).
+
 ### A write, a late sample and a block cut (time series)
 
 ```mermaid
 sequenceDiagram
     participant S as Scraper
-    participant H as Head (shard 2)
+    participant H as Head (shard 3)
     participant B as Blocks
     participant R as Rollups
-    S->>H: up{job="api"} t=10:00:00 v=1 (new series: index its labels)
+    S->>H: up{job="api"} t=10:10:00 v=1 (new series: index its labels)
     H-->>S: ok (XOR chunk: first sample 16 bytes)
-    S->>H: t=10:00:10 v=1
+    S->>H: t=10:10:10 v=1
+    H-->>S: ok (first delta = 20 bits, same value = 1 bit)
+    S->>H: t=10:10:20 v=1
     H-->>S: ok (dod 0 = 1 bit, same value = 1 bit)
-    S->>H: t=09:58:00 (2 min late, inside the 10 min window)
+    S->>H: t=10:08:00 (2 min late, inside the 10 min window)
     H-->>S: out_of_order (kept in the buffer, sorted)
-    S->>H: t=10:00:10 v=1 again (a retry)
+    S->>H: t=10:10:20 v=1 again (a retry)
     H-->>S: duplicate (idempotent, not stored twice)
     Note over H,B: head time passes 12:00 + max(10 min, 1 h)
     H->>B: cut [10:00, 12:00): chunks + late samples, merged in order, + postings
@@ -171,45 +176,45 @@ sequenceDiagram
 
 **1. A series is a metric name plus its labels.** `http_requests_total{service="api",status="200"}` is one series; change one label value and it is another. The labels are validated and sorted into one canonical tuple, so the same series always gets the same id and the same shard. Every new series is indexed once: each distinct string goes into a symbol table, and each label pair gets a **postings list** of series ids. Points are never indexed.
 
-**2. Matching series is set algebra on postings.** `{service="api", status=~"5.."}` intersects the postings of `service="api"` with the union of the postings of every `status` value that matches `5..`, smallest list first. Negative matchers (`!=`, `!~`) and matchers that also match an absent label are applied as a filter on the result. Regexes are anchored, as in PromQL (`test_postings_matchers`, `test_matcher_regex_is_anchored`).
+**2. Matching series is set algebra on postings.** `{service="api", status=~"5.."}` intersects the postings of `service="api"` with the union of the postings of every `status` value that matches `5..`, smallest list first. Negative matchers (`!=`, `!~`) and matchers that also match an absent label are applied as a filter on the result. Regexes are anchored, as in PromQL (`test_postings_matchers`, `test_matcher_regex_is_anchored`). They are not matched with Python's `re`: the pattern comes from whoever sends the query, `re` backtracks, and `(a+)+b` against a label value of forty letters `a` would hold the store's lock for days. Prometheus uses RE2 for this reason; [`linregex.py`](stores/linregex.py) does the same in small, reading the value once and keeping the set of places in the pattern it could be in (`test_a_label_pattern_must_not_take_exponential_time`). Each step it works out is remembered, so a usual pattern costs a few hundred steps for any number of values. Linear can still be slow: `.*[a-f].{0,30}x` over 20,000 random ids makes nearly every letter a new step and took 17 s, so a pattern has a budget of one million places looked at, about half a second, and then the query is refused with 422 (`test_a_pattern_that_needs_too_many_steps_is_refused`).
 
 **3. Gorilla compression.** Each series appends to an open chunk of at most 120 samples. The first sample is written in full (64-bit timestamp, 64-bit float). After that a timestamp is stored as the **delta of the delta**: with a 10 s scrape every delta is 10,000 ms, so the delta-of-delta is 0 and costs one bit; otherwise it goes in a 14, 17 or 20 bit bucket behind a 2 to 4 bit prefix, or 64 bits behind `1111`. A value is XORed with the previous one: an unchanged value is one `0` bit; otherwise the meaningful bits of the XOR are written, reusing the previous leading and trailing zero window when they fit (`10`) or writing a new window (`11` + 5 bits of leading zeros + 6 bits of length). A regular slow counter costs 1.47 bytes a sample, a constant gauge 0.41, a random float 7.49 (example 1). Two things hurt: timestamps with jitter (dod is no longer 0: 3.16 bytes) and short chunks (the first sample's 16 bytes are shared by fewer samples: 3.20 bytes with 10 samples a chunk).
 
-**4. The head, blocks and the out-of-order window.** Recent data lives in memory (the head). Every 2 hours of data becomes an immutable **block** with its own chunks and postings, but only once no more samples for that window can arrive: when the newest sample is `max(out-of-order window, half a block)` past the window's end. A sample older than its series' newest one is accepted into a sorted out-of-order buffer if it is within the window (10 minutes) of the head's newest time, and merged in order when the block is cut (`test_samples_accepted_late_land_in_the_block`). The same timestamp with the same value is a `duplicate` (a retried batch is idempotent); with another value it is a `duplicate_conflict`. A **new** series must also start within the window: otherwise an agent coming back after 90 minutes would write into a window that is already cut (`test_a_new_series_must_not_start_far_behind_the_head`).
+**4. The head, blocks and the out-of-order window.** Recent data lives in memory (the head). Every 2 hours of data becomes an immutable **block** with its own chunks and postings, but only once no more samples for that window can arrive: when the newest sample is `max(out-of-order window, half a block)` past the window's end, or, on a shard that has received nothing for that long, when the clock is (`test_a_shard_whose_series_stopped_is_rolled_up_too`). A sample older than its series' newest one is accepted into a sorted out-of-order buffer if it is within the window (10 minutes) of the head's newest time, and merged in order when the block is cut (`test_samples_accepted_late_land_in_the_block`). The same timestamp with the same value is a `duplicate` (a retried batch is idempotent); with another value it is a `duplicate_conflict`. The first sample of a **new** series may be further behind, but at most one hour (half a block, or the out-of-order window if that is longer), the same margin after which a window is cut: otherwise an agent coming back after 90 minutes would write into a window that is already cut (`test_a_new_series_must_not_start_far_behind_the_head`). The other direction matters as much: a sample more than 10 minutes **ahead** of the server's clock is refused as `too_far_in_future`. If it were taken, one agent with a clock three hours fast would move the newest time, close the current window, and make every correct sample "too late" (`test_samples_from_the_future_are_refused_and_do_not_move_the_head`).
 
 **5. Churn and garbage collection.** When a block is cut, series with no samples left in the head (a pod that was replaced) are removed from the head's index and symbol table. Their data is still in the blocks. Without this, a deployment that replaces every pod would double the head's series every time.
 
-**6. Cardinality is memory.** Each series costs about 600 bytes of structure (the in-memory series, its open chunk buffer and references) plus 16 bytes per label reference, 8 bytes per posting and 64 bytes per distinct postings list, before any sample. 1,000 series cost 760 KB; adding a 20-value route label makes 20,000 series and 15.6 MB; adding a user id makes a new series per user, 16,520 postings lists, and 11.9 bytes a sample because short-lived series never get past the expensive first samples of a chunk (example 2). The **per-metric series limit** refuses the creation of new series of one metric (the write answers 429 if every sample in it was refused) and leaves existing series and other metrics alone. The **query limit** counts matching series on the index of every shard before any chunk is decoded, so the dashboard that would read the exploded metric is refused cheaply (`test_query_limit_is_checked_before_any_chunk_is_decoded`).
+**6. Cardinality is memory.** Each series costs about 600 bytes of structure (the in-memory series, its open chunk buffer and references) plus 16 bytes per label reference, 8 bytes per posting and 64 bytes per distinct postings list, before any sample. 1,000 series cost 760 KB; adding a 20-value route label makes 20,000 series and 15.6 MB; adding a user id makes a new series per user, 16,520 postings lists, and 11.9 bytes a sample because short-lived series never get past the expensive first samples of a chunk (example 2). The **per-metric series limit** refuses the creation of new series of one metric (the write answers 429 if every sample in it was refused) and leaves existing series and other metrics alone. The **query limit** counts matching series on the index of every shard, in the head and in the blocks of the range, before any chunk is decoded, so the dashboard that would read the exploded metric is refused cheaply (`test_query_limit_is_checked_before_any_chunk_is_decoded`, `test_query_limit_counts_series_that_live_only_in_blocks`). A second limit, on samples, is counted over all shards while chunks are decoded and stops the query as soon as it is passed. Both also hold for rollup rows.
 
-**7. Queries.** `rate(m[5m])` is the increase between the first and last sample in the window divided by their distance in seconds, where a value that goes down is a counter reset and the new value counts in full. Prometheus also extrapolates to the window edges; this lesson leaves that out, so its `rate` is the exact slope of the samples it has. `quantile_over_time` sorts the window and interpolates. A range query selects each series once over the whole range and evaluates every step on the cached samples (`test_range_query_selects_once_and_evaluates_each_step`).
+**7. Queries.** `rate(m[5m])` is the increase between the first and last sample in the window divided by their distance in seconds, where a value that goes down is a counter reset and the new value counts in full. Prometheus also extrapolates to the window edges; this lesson leaves that out, so its `rate` is the exact slope of the samples it has. `quantile_over_time` sorts the window and interpolates. A range query selects each series once over the whole range and evaluates every step on the cached samples (`test_range_query_selects_once_and_evaluates_each_step`). Functions drop the metric name, so a selector that matches two metrics with the same other labels is refused instead of mixed into one series, as in Prometheus.
 
-**8. Downsampling and retention tiers.** When a block is cut its samples are folded into 1m and 1h rows of `count, sum, min, max, last, counter`, where `counter` is a running total that carries across resets, so `rate` and `increase` over rollups stay right across restarts (as in Thanos). Rollups are written at the cut, not as samples arrive, so a late sample is never missed (`test_rolling_up_samples_as_they_arrive_misses_late_samples`). Raw data is kept 15 days, 1m rows 90 days, 1h rows 2 years. A range query uses the coarsest tier that still holds its start and whose resolution is not coarser than its step; if the range reaches past the newest rolled-up block and raw data still holds the start, raw answers instead, and when it does not, the answer carries a warning (`test_recent_range_query_must_not_read_an_empty_rollup_tier`). Percentiles do not roll up: the p99 of an hour is not a function of sixty minute rows, so `quantile_over_time` on a rollup tier is refused with 422 rather than answered wrongly.
+**8. Downsampling and retention tiers.** When a block is cut its samples are folded into 1m and 1h rows of `count, sum, min, max, last, counter`, where `counter` is a running total that carries across resets, so `rate` and `increase` over rollups stay right across restarts (as in Thanos). Rollups are written at the cut, not as samples arrive, so a late sample is never missed (`test_rolling_up_samples_as_they_arrive_misses_late_samples`). Raw data is kept 15 days, 1m rows 90 days, 1h rows 2 years. A range query uses the coarsest tier that still holds its start and whose resolution is not coarser than its step **and fits the window of its function**: `rate` and `increase` need two rows inside their range, the other functions one, a plain selector one inside its 5 minute lookback, and a percentile needs the samples. The step alone is not enough: `rate(m[5m])` at a 1 h step over last week would pick the 1h tier, where no 5 minute window ever holds two rows, and draw an empty graph (`test_a_dashboard_over_last_week_reads_a_tier_that_fits_its_window`). When only a tier too coarse for the window is left, the answer says so in a warning. An instant query reads raw data while it is kept and the finest rollup after that. If the range reaches past the newest rolled-up block and raw data still holds the start, raw answers instead, and when it does not, the answer carries a warning (`test_recent_range_query_must_not_read_an_empty_rollup_tier`). Percentiles do not roll up: the p99 of an hour is not a function of sixty minute rows, so `quantile_over_time` reads raw data while there is any, and on a rollup tier it is refused with 422 rather than answered wrongly.
 
 **9. Sharding a TSDB.** By **series hash** (jump consistent hash of the canonical labels), writes spread evenly and every query asks every shard. By **metric**, a query for one metric asks one shard, but one big metric makes one hot shard. By **time**, a query over the last hour asks one shard, but every current write lands on that same shard (example 4). This lesson shards by series hash and splits the per-metric limit evenly over the shards.
 
 ### Search
 
-**10. Analysis.** Text is lowercased, split on anything that is not a letter or a digit, stripped of stop words and stemmed with a few suffix rules (`indexing` and `indexed` both become `index`, `stores` and `store` both `stor`). The same analyzer runs on documents and on queries, which is the only thing that makes them meet (`test_index_and_query_forms_meet_on_the_same_term`). It is a light stemmer, not Porter: `compression` and `compressed` stay different terms.
+**10. Analysis.** Text is lowercased, split on anything that is not a letter or a digit (of any script; Chinese or Japanese text, written without spaces, stays one long word, which is why real engines have an analyzer per language), stripped of stop words and stemmed with a few suffix rules (`indexing` and `indexed` both become `index`, `stores` and `store` both `stor`). The same analyzer runs on documents and on queries, which is the only thing that makes them meet (`test_index_and_query_forms_meet_on_the_same_term`). It is a light stemmer, not Porter: `compression` and `compressed` stay different terms.
 
 **11. The inverted index and BM25.** A segment maps each term to the sorted list of local document numbers that contain it and the term frequency in each. A query scores each matching document with BM25: `sum over terms of idf(t) x tf x (k1 + 1) / (tf + k1 x (1 - b + b x len / avg_len))`, with `k1 = 1.2`, `b = 0.75` and `idf(t) = ln(1 + (N - df + 0.5) / (df + 0.5))`. `test_bm25_score_by_hand` checks the scores against this formula. Ties break by document id, so results are deterministic.
 
 **12. Near-real-time: buffer, refresh, segments.** An indexed document goes to the version map (so a get by id sees it at once), the translog and an in-memory buffer. It is **not searchable** until the next refresh turns the buffer into a new immutable segment (every 1 s by default). A segment is never changed: an update writes a new copy in a new segment and marks the old one deleted in a per-segment bitset (a **tombstone**). The search path reads only segments, so a search right after a write misses it while a real-time get finds it (example 5). `refresh=true` refreshes the shard now; `refresh=wait_for` returns when the later of the primary's and the replica's next refresh has run.
 
-**13. Merges.** Every refresh adds a segment, and every search visits every segment, so segments are merged in the background: ten segments of the same size tier (by powers of ten documents) become one, and a segment with more than half its documents deleted is rewritten on its own. Merging is where deleted documents really disappear. With a 1 s refresh over 60 s, 61 segments were made and merged 6 times, so each document was written 2.45 times; with 30 s, 3 segments and no merge (example 5).
+**13. Merges.** Every refresh adds a segment, and every search visits every segment, so segments are merged in the background: ten segments of the same size tier (by powers of ten documents) become one, and a segment with more than half its documents deleted is rewritten on its own. Merging is where deleted documents really disappear. With a 1 s refresh over 60 s, 61 segments were made and merged 5 times, so each document was written 1.83 times; with 30 s, 3 segments and no merge (example 5).
 
 **14. Tombstones skew scores until a merge.** Term statistics include deleted documents until their segment is merged, exactly as in Lucene: after deleting 66 of the 159 `kafka` documents, `df(kafka)` is still 159 and a probe document scores 2.44; after a merge, df is 93 and the same document scores 3.05.
 
-**15. Durability: the translog.** Every write is appended to the translog. With `request` durability the translog is fsynced before the write is acknowledged; with `async` it is fsynced every 5 s. A **flush** commits the segments and trims the translog; a crash reopens the last commit and replays the synced translog. In example 5, request durability lost none of 1,200 acknowledged documents; async lost 200.
+**15. Durability: the translog.** Every write is appended to the translog. With `request` durability the translog is fsynced before the write is acknowledged; with `async` it is fsynced every 5 s. A **flush** commits the segments and trims the translog; a crash reopens the last commit and replays the synced translog. The server flushes a copy at the first refresh that finds 10,000 writes in its translog, which would otherwise grow for as long as the process runs (`test_a_periodic_refresh_flushes_a_long_translog`). In example 5, request durability lost none of 1,200 acknowledged documents; async lost 200.
 
-**16. Routing and shards.** A document goes to `hash(id) mod shards`, or `hash(routing) mod shards` when a routing key (a tenant) is given, so a tenant's search asks one shard. One big tenant then makes one big shard; `routing_partition_size` spreads each tenant over that many shards. Because the shard count is in the formula, the shard count is fixed for an index; splitting `n` shards into `2n` keeps every document on shard `s` or `s + n`, so each new shard is filled from exactly one old one (example 6).
+**16. Routing and shards.** A document goes to `hash(id) mod shards`, or `hash(routing) mod shards` when a routing key (a tenant) is given, so a search with the same key (`GET /search?routing=`) asks one shard instead of all of them. The key says where to look, not what may be found: another tenant's documents on the same shard match too, as in Elasticsearch, so a tenant filter is still the application's job (`test_a_search_with_a_routing_key_asks_only_the_shards_of_that_key`). One big tenant then makes one big shard; `routing_partition_size` spreads each tenant over that many shards. Because the shard count is in the formula, the shard count is fixed for an index; splitting `n` shards into `2n` keeps every document on shard `s` or `s + n`, so each new shard is filled from exactly one old one (example 6).
 
 **17. Scatter, gather, merge.** The coordinator sends the analysed query to one copy of every shard; each returns its own top k (never fewer: a shard cannot know whether its tenth hit is in the global top ten, `test_asking_each_shard_for_fewer_than_k_hits_loses_results`); the coordinator merges by score and fetches the winners. The search takes as long as its slowest shard.
 
 **18. Local IDF and DFS.** Each shard scores with its own document frequencies. When routing makes shards very different (one tenant's 400 `kafka` documents on one shard), `kafka` is common there and rare elsewhere, so a passing mention on a quiet shard outranks the documents that are really about Kafka: the merged top 10 shared 0 documents with the single-shard top 10. `dfs_query_then_fetch` first asks every shard for its term statistics, sums them, and sends the global numbers with the query: 10 of 10, at the cost of a second round trip (example 6).
 
-**19. Replicas.** Every write goes to the primary and then to each in-sync replica with the primary's version as an **external version**, so a reordered older write is ignored (`test_replica_without_a_version_guard_keeps_a_reordered_old_write`). A replica that misses a write (it was down) leaves the in-sync set and serves no reads until it is recovered by copying the primary's segments. Each copy refreshes on its own schedule (here offset by half an interval), so two searches a millisecond apart can disagree; `preference=<session>` keeps a session on the same copies.
+**19. Replicas.** Every write goes to the primary and then to each in-sync replica with the primary's version as an **external version**, so a reordered older write is ignored (`test_replica_without_a_version_guard_keeps_a_reordered_old_write`). A replica that misses a write (it was down) leaves the in-sync set and serves no reads until it is recovered by copying the primary's segments. While the primary is down, writes and deletes answer 503 and a get by id is answered by an in-sync replica. Each copy refreshes on its own schedule (here offset by half an interval), so two searches a millisecond apart can disagree; `preference=<session>` keeps a session on the same copies.
 
-**20. Failures.** Each shard request has a timeout (100 ms). A copy that is down or too slow is retried on the next copy after a jittered exponential backoff; if every copy of a shard fails, the search returns the other shards' results and says so in `_shards.failed`, or answers 503 when `allow_partial=false`.
+**20. Failures.** Each shard request, also one of the statistics round, has a timeout (100 ms, compared with the modelled cost of the request). A copy that is down or too slow is retried on the next copy after a jittered exponential backoff; if every copy of a shard fails, the search returns the other shards' results and says so in `_shards.failed`, or answers 503 when `allow_partial=false`.
 
 ## Worked examples
 
@@ -281,12 +286,13 @@ All output below is from `make run-all` (`python3 -m stores.demo`), and the same
    raw (Gorilla chunks)    1440 rows,  6,839 bytes a day per series
    1m rollup               1440 rows, 80,640 bytes a day per series
    1h rollup                 24 rows,  1,344 bytes a day per series
-   tier: last hour, 15 s step -> raw; last 2 days, 5 min step -> 1m; last 7 days, 1 h step -> 1h; 30 days ago, 15 s step -> 1m; 200 days ago, 5 min step -> 1h; 3 years ago, 1 day step -> None
+   tier: last hour, 15 s step -> raw; last 2 days, 5 min step -> 1m; last 7 days, 1 h step -> 1h; last 7 days, 1 h step, rate over 5 min -> 1m; last 7 days, 1 h step, p99 over 1 h -> raw; 30 days ago, 15 s step -> 1m; 200 days ago, 5 min step -> 1h; 3 years ago, 1 day step -> None
 ```
 
-- A new series a couple of minutes behind the head is fine in both cases (the head accepts a new series up to half a block, or the window, behind its newest time). A sample **between** existing ones needs the out-of-order window. Nothing 15 minutes old gets in with a 10 minute window, and a series starting 90 minutes back is refused instead of landing in a window that is about to be cut.
+- A new series a couple of minutes behind the head is fine in both cases (the head accepts a new series up to half a block, or the window, behind its newest time). A sample **between** existing ones needs the out-of-order window. Nothing 15 minutes old gets into an existing series with a 10 minute window, and a series starting 90 minutes back is refused instead of landing in a window that is about to be cut.
 - Retries are idempotent; a conflicting value for an existing timestamp is refused and counted, never silently overwritten.
-- `rate` and `increase` over the 1m rollup match raw exactly, across a counter restart, because the rollup keeps the reset-adjusted running total. The 1h tier can only see whole hours, so a 6 h rate and a 24 h increase evaluated mid-hour differ; a 1 h window is shorter than two 1h points and returns nothing. Max and average roll up exactly. The p99 is refused on both rollup tiers.
+- `rate` and `increase` over the 1m rollup stay right across a counter restart, because the rollup keeps the reset-adjusted running total. Here they even match raw exactly, because a 60 s scrape puts one sample in each 1m row; with a 10 s scrape they differ by up to a few percent over short windows. A rate over 1h rows is the slope from the end of the first hour to the end of the last one, 5 of the 6 hours (23 of the 24), so it differs; a 1 h window is shorter than two 1h points and returns nothing. Max and average roll up exactly. The p99 is refused on both rollup tiers.
+- Tier choice (the last line; the function is `max_over_time(m[1h])` where none is named): the same 7 days at the same 1 h step read the 1h tier, the 1m tier for a 5 minute rate, and raw data for a percentile.
 - Storage: for a 60 s scrape the 1m tier is **larger** than raw (56 uncompressed bytes a row against 4.7 bytes a sample in a chunk). The 1h tier is 5 times smaller than raw. Downsampling pays for itself in query cost over long ranges (60 times fewer points for the 1h tier) and in long retention, not in disk for the 1m tier.
 
 ### 4. Sharding a TSDB (`tsdb_sharding.json`)
@@ -308,7 +314,7 @@ All output below is from `make run-all` (`python3 -m stores.demo`), and the same
 
 ```
 5. One search shard. Near real time (indexed at 300 ms, refresh every 1000 ms): t=300 search 0 get yes, t=600 search 0 get yes, t=999 search 0 get yes, t=1000 search 1 get yes, t=1500 search 1 get yes
-   refresh  1,000 ms: 61 segments, 6 merges (write amplification 2.45), 6.2 segments a search, lag mean 505 ms, max 1,000 ms
+   refresh  1,000 ms: 61 segments, 5 merges (write amplification 1.83), 10.0 segments a search, lag mean 505 ms, max 1,000 ms
    refresh 30,000 ms: 3 segments, 0 merges (write amplification 1.0), 0.7 segments a search, lag mean 15,005 ms, max 30,000 ms
    1,000 documents                              docs in stats 1,000, df(kafka)  159, live matches  159, score of doc-00013 2.44
    66 kafka documents deleted (tombstones)      docs in stats 1,000, df(kafka)  159, live matches   93, score of doc-00013 2.44
@@ -318,7 +324,7 @@ All output below is from `make run-all` (`python3 -m stores.demo`), and the same
 ```
 
 - The document is invisible to search for 700 ms and visible to a get by id at once.
-- The refresh interval trades freshness for segments and merge work: 1 s gives a mean lag of half a second and writes every document 2.45 times; 30 s gives a 15 s mean lag and no merges.
+- The refresh interval trades freshness for segments and merge work: 1 s gives a mean lag of half a second, ten segments to visit in every search, and writes every document 1.83 times; 30 s gives a 15 s mean lag and no merges.
 - Deleted documents keep counting in df and in the document count until a merge, which changes every score that uses the term.
 - With async durability the 200 documents indexed after the last fsync were acknowledged and then lost.
 
@@ -348,7 +354,7 @@ All output below is from `make run-all` (`python3 -m stores.demo`), and the same
 - Asking each of 8 shards for 2 hits misses 3 of the real top 10, because the best hits are not spread evenly.
 - In the half second where the replica has refreshed and the primary has not, round-robin searches flip 19 times in 20; a preference keeps each session consistent (one sees the old state, one the new, both stable). `wait_for` returned at 2,500 ms, the later of the two refreshes.
 - A dead primary costs a retry (p50 4.71 ms instead of 0.99 ms), not results. Both copies dead loses that shard's 281 hits and says so in every response. A slow copy costs one timeout (100 ms) and the other copy answers.
-- Routing by tenant concentrates load (one shard has 2.54 times the mean); a partition size of 3 brings it to 1.62 while a tenant's search still asks only 3 shards.
+- Routing by tenant concentrates load (one shard has 2.54 times the mean); a partition size of 3 brings it to 1.62 while a tenant's search (with `routing=`) still asks only 3 shards.
 
 ### Usage
 
@@ -401,7 +407,7 @@ Described from public papers, documentation and engineering posts at the time of
 ## Back-of-the-envelope numbers
 
 - **Metrics volume**: 100,000 series every 10 s = 10,000 samples/s = 864 million a day. At the 4.0 bytes of the mixed example that is 3.5 GB a day of chunks; as rows of 50 bytes it would be 43 GB a day plus the index.
-- **Head memory**: about 720 bytes a series of structure and index plus the open chunks, measured at 717 bytes a series and 72 MB for 100,000 series. A user id label adding 20,000 series a scrape adds about 15 MB a scrape and never stops.
+- **Head memory**: about 700 bytes a series of structure and index plus the open chunks, 717 bytes in all and 72 MB for 100,000 series in the simulation. A user id label adding 20,000 series a scrape adds about 17 MB a scrape and never stops.
 - **A 2 hour block** of 100,000 series at 10 s: 72 million samples, about 290 MB at 4 bytes a sample (106 MB if they were all slow counters).
 - **Rollups**: 1m rows of 56 bytes are 80 KB a day per series; 1h rows 1.3 KB a day. For 100,000 series, 2 years of 1h rows is about 98 GB.
 - **Search**: 300 documents/s with a 1 s refresh on 4 shards with a replica is 8 refreshes a second, each a new small segment. A search over 4 shards is 4 shard requests, 8 with DFS. At 20 searches a second over 16 shards that is 320 shard requests a second.
@@ -412,8 +418,10 @@ Described from public papers, documentation and engineering posts at the time of
 - **Cardinality explosion.** A label with unbounded values (user id, request id, full URL, error message) multiplies series until the head runs out of memory; ingestion stalls and every query slows down.
 - **Queries that read everything.** A dashboard over an exploded metric decodes millions of chunks; without limits checked on the index it takes the store down with it.
 - **Late and repeated data.** Agents that buffer and retry send samples late or twice; without a window they are lost, without duplicate detection they are double counted, with a conflicting value they are refused.
+- **A clock that runs ahead.** One sample from the future moves the newest time of its shard: windows close early, and correct samples are refused as too late.
+- **A query that never ends.** A label pattern with nested repeats, matched by a backtracking engine under the store's lock, stops both stores with one GET.
 - **Rollups that are wrong.** Rolled up before late data arrived, rated from the `last` column across a counter reset, or averaged percentiles.
-- **Empty answers from the wrong tier.** A recent range answered from a rollup tier that has not been written yet.
+- **Empty answers from the wrong tier.** A recent range answered from a rollup tier that has not been written yet, or a short window answered from rows that are further apart than the window is long.
 - **Search does not show a write.** Before the refresh, or on a replica that refreshes later; users report "my edit is gone".
 - **Merge storms and segment explosion.** A refresh interval that is too short under heavy indexing makes thousands of tiny segments; searches slow down and merges take the disk.
 - **Skewed relevance.** Routing or uneven data makes local IDF wrong; deleted documents keep skewing scores until a merge.
@@ -433,9 +441,9 @@ The six examples run both stores in one process. This section covers the six par
 
 - **Time series are partitioned by series**: jump consistent hash of the canonical label set ([`tsshard.py`](stores/tsshard.py)). Series per shard stay within 1.1% of the mean through the explosion in the simulation (`test_series_hash_sharding_stays_balanced`). Adding a fifth shard moves 19.9% of series, the ideal one in five (`test_jump_hash_moves_one_shard_in_n_and_mod_moves_most`).
 - **Not by metric, not by time**: one metric is one hot shard, and time sharding puts every current write on one shard (example 4, `test_time_strategy_puts_all_current_writes_on_one_shard`). Long-term storage is partitioned by time (blocks), which is fine because it is written once.
-- **Limits are global and split per shard**: a per-metric limit of 25,000 is 6,250 per shard; the query limit is checked on the sum of every shard's index before any shard reads chunks (`test_query_limit_counts_series_across_shards_before_decoding`).
+- **Limits are global and split per shard**: a per-metric limit of 25,000 is 6,250 per shard; the query limit is checked on the indexes of all shards together before any shard reads chunks (`test_query_limit_counts_series_across_shards_before_decoding`).
 - **Documents are partitioned by id**, or by a tenant routing key with a partition size. The shard count is fixed per index; grow by splitting `n` into `2n`, which moves each document to `s` or `s + n` only (`test_split_doubles_shards_without_moving_documents_between_old_shards`), or by reindexing into a new index behind an alias.
-- **Read capacity scales with replicas**, write capacity with primaries. Every search asks every shard, so more shards make each search more expensive and its tail longer (load test table 2).
+- **Read capacity scales with replicas**, write capacity with primaries. Every search without a routing key asks every shard, so more shards make each search more expensive and its tail longer (load test table 2).
 
 ### 2. Consistency
 
@@ -450,26 +458,30 @@ Neither store is linearizable. What a reader can see, and the knob that removes 
 | Search | results go back in time between two searches | the replica refresh offset (500 ms) | `preference` keeps a session on the same copies | `test_anomaly_results_go_back_in_time_between_replicas`, `test_preference_makes_a_session_monotonic` |
 | Search | a reordered replica write leaves an old version | none without a guard | external versions on replicas; stale writes ignored | `test_replica_without_a_version_guard_keeps_a_reordered_old_write` |
 | Search | a replica that missed writes serves stale data | until recovered | dropped from the in-sync set, recovered from the primary's segments | `test_a_replica_that_missed_a_write_stops_serving_reads` |
-| Search | concurrent updates overwrite each other | none | `if_version` (optimistic concurrency) and external versions answer 409 | `test_versions_internal_external_and_optimistic_concurrency`, `test_external_versions_give_409_for_stale_and_conflicting_writes` |
+| Search | concurrent updates overwrite each other | none | `if_version` (optimistic concurrency) and external versions answer 409 | `test_versions_internal_external_and_optimistic_concurrency`, `test_if_version_refuses_a_lost_update`, `test_external_versions_give_409_for_stale_and_conflicting_writes` |
 
 ### 3. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Cardinality explosion | `tsdb_active_series`, `tsdb_head_memory_bytes`, `tsdb_series_created_total` rate | per-metric series limit, 429 on the write, `tsdb_samples_rejected_total{reason="series_limit"}` | `test_per_metric_series_limit_refuses_new_series_only`, `test_write_refused_entirely_by_the_series_limit_is_429`, `test_a_cardinality_explosion_grows_memory_and_the_limit_caps_it` |
-| A query that would read everything | `tsdb_queries_total{result="limit"}`, `tsdb_query_series_total` | series and sample limits, checked on the index first, 422 | `test_query_limit_is_checked_before_any_chunk_is_decoded`, `test_query_errors` |
+| A query that would read everything | `tsdb_queries_total{result="limit"}`, `tsdb_query_series_total` | series limit, checked on the index first; sample limit, checked while decoding; both also on rollups; 422 | `test_query_limit_is_checked_before_any_chunk_is_decoded`, `test_query_limit_counts_series_that_live_only_in_blocks`, `test_the_sample_limit_stops_the_select_as_soon_as_it_is_passed`, `test_rollup_queries_have_limits_and_a_cost`, `test_query_errors` |
+| A pattern that takes for ever | `tsdb_query_duration_seconds` | linear-time matcher with a budget (422); limits on pattern length, label-value length and matchers in a query (400) | `test_a_label_pattern_must_not_take_exponential_time`, `test_a_pattern_that_needs_too_many_steps_is_refused`, `test_same_answers_as_re_on_random_patterns` |
 | Late or replayed samples | `tsdb_samples_out_of_order_total`, `tsdb_samples_duplicate_total`, `rejected{reason="out_of_bounds"}` | out-of-order window, idempotent duplicates, conflicts refused | `test_out_of_order_window`, `test_a_new_series_must_not_start_far_behind_the_head`, `test_write_counts_every_outcome` |
-| Wrong answers from rollups | `tsdb_queries_total{result="error"}` for refused percentiles, `warnings` in the answer | reset-adjusted counter column, percentiles refused, raw for ranges not rolled up yet | `test_rate_over_rollups_must_use_the_reset_adjusted_counter`, `test_a_percentile_is_refused_on_rollups_not_averaged`, `test_recent_range_query_must_not_read_an_empty_rollup_tier` |
+| A client clock that runs ahead | `tsdb_samples_rejected_total{reason="too_far_in_future"}` | samples more than 10 minutes ahead of the server's clock are refused | `test_samples_from_the_future_are_refused_and_do_not_move_the_head` |
+| Wrong answers from rollups | `tsdb_queries_total{result="error"}` for refused percentiles, `warnings` in the answer | reset-adjusted counter column, percentiles refused, raw for ranges not rolled up yet, a tier that fits the window | `test_rate_over_rollups_must_use_the_reset_adjusted_counter`, `test_a_percentile_is_refused_on_rollups_not_averaged`, `test_recent_range_query_must_not_read_an_empty_rollup_tier`, `test_a_dashboard_over_last_week_reads_a_tier_that_fits_its_window` |
 | Disk full from old data | block and row counts (`tsdb_blocks`, `tsdb_rollup_rows`) | retention per tier, run at most once a minute | `test_old_range_queries_read_rollups_and_refuse_percentiles` |
 | Search primary down | `search_shard_failures_total`, `search_shard_retries_total` | retry the replica after a jittered backoff | `test_a_down_primary_is_retried_on_the_replica`, `test_shard_failures_and_retries_are_counted` |
 | Every copy of a shard down | `search_partial_results_total`, `_shards.failed` in each answer | partial results reported, or 503 with `allow_partial=false`; writes answer 503 | `test_both_copies_down_gives_partial_results_or_an_error`, `test_search_parameters_and_partial_results` |
-| Slow shard copy (GC, merge) | `search_shard_timeouts_total`, `search_query_model_latency_seconds` p99 | per-shard timeout, then the other copy | `test_a_slow_copy_times_out_and_the_other_copy_answers` |
-| Replica misses writes | `search_replicas_out_of_sync` | leave the in-sync set; peer recovery | `test_write_while_a_replica_is_down_drops_it_from_in_sync_and_recovery_copies_segments` |
+| Slow shard copy (GC, merge) | `search_shard_timeouts_total`, `search_query_model_latency_seconds` p99 | per-shard timeout, then the other copy | `test_a_slow_copy_times_out_and_the_other_copy_answers`, `test_the_statistics_round_has_the_same_timeout_and_is_counted` |
+| Replica misses writes | `search_replicas_out_of_sync` | leave the in-sync set; peer recovery (`recover_replica`, a library call here) | `test_write_while_a_replica_is_down_drops_it_from_in_sync_and_recovery_copies_segments`, `test_a_recovered_replica_survives_a_crash` |
 | Crash of a search node | documents after restart against acknowledged | request translog durability, replay on recovery | `test_crash_recovery_replays_the_synced_translog`, `test_async_translog_loses_acknowledged_writes_on_a_crash` |
 | Skewed relevance | result quality checks, shard document and df imbalance | `dfs_query_then_fetch`, routing partition size, merges | `test_local_idf_on_skewed_shards_reorders_results_and_dfs_fixes_it`, `test_dfs_matches_a_single_shard_exactly` |
 | Top k merged from too few hits | recall checks against one shard | each shard returns k | `test_asking_each_shard_for_fewer_than_k_hits_loses_results` |
 | Hashes change between processes | shards disagree after a restart | BLAKE2b, never `hash()` | `test_hashes_must_not_use_pythons_randomised_hash` |
 | Oversized request | 413 in `http_requests_total` | body limit of 8 MB, refused before it is read | `test_a_body_above_8_mb_is_refused_before_it_is_read` |
+| Half-sent, chunked or malformed request | 400, 408, 411 in `http_requests_total` | 10 s for a body to arrive, a usable `Content-Length` required, the connection closed after such an answer | `test_a_body_that_stops_arriving_is_given_up`, `test_a_body_without_a_usable_length_is_refused_and_the_connection_closed`, `test_a_delete_hidden_behind_a_broken_header_line_is_not_carried_out`, `test_bad_input_is_answered_with_400` |
+| Monitoring blind during an explosion | `/metrics` scrapes that fail | the gauges are read under the service's lock | `test_metrics_are_read_under_the_service_lock` |
 
 ### 4. Observability
 
@@ -479,14 +491,14 @@ Neither store is linearizable. What a reader can see, and the knob that removes 
 |---|---|---|
 | `http_requests_total{method,route,status}`, `http_request_duration_seconds` | counter, histogram | every request by route template (`/docs/{id}`, never the id) |
 | `tsdb_samples_appended_total`, `tsdb_samples_out_of_order_total`, `tsdb_samples_duplicate_total` | counter | what the head accepted |
-| `tsdb_samples_rejected_total{reason}` | counter | `out_of_bounds`, `duplicate_conflict`, `series_limit`, `invalid` |
+| `tsdb_samples_rejected_total{reason}` | counter | `out_of_bounds`, `too_far_in_future`, `duplicate_conflict`, `series_limit` |
 | `tsdb_active_series`, `tsdb_series_created_total`, `tsdb_series_removed_total` | gauge, counter | cardinality and churn |
 | `tsdb_head_memory_bytes`, `tsdb_head_bytes_per_sample` | gauge | the memory model and the compression achieved |
-| `tsdb_blocks`, `tsdb_blocks_cut_total`, `tsdb_rollup_rows` | gauge, counter | blocks and rollups on disk |
+| `tsdb_blocks`, `tsdb_blocks_cut_total`, `tsdb_rollup_rows` | gauge, counter | blocks and rollups kept |
 | `tsdb_queries_total{result}`, `tsdb_query_duration_seconds`, `tsdb_query_series_total`, `tsdb_query_samples_total` | counter, histogram | `ok`, `limit`, `error`; work per query |
 | `search_docs_total{result}` | counter | `created`, `updated`, `noop`, `stale`, `conflict`, `deleted`, `not_found`, `unavailable` |
 | `search_queries_total{mode}`, `search_query_duration_seconds`, `search_query_model_latency_seconds` | counter, histogram | searches and their latency (real and modelled) |
-| `search_shard_requests_total`, `search_shard_failures_total`, `search_shard_timeouts_total`, `search_shard_retries_total`, `search_partial_results_total` | counter | the scatter-gather and its failures |
+| `search_shard_requests_total`, `search_shard_failures_total`, `search_shard_timeouts_total`, `search_shard_retries_total`, `search_partial_results_total` | counter | the scatter-gather (statistics rounds included) and its failures |
 | `search_refreshes_total`, `search_merges_total`, `search_segments`, `search_deleted_docs`, `search_docs_not_yet_searchable` | counter, gauge | refresh and merge work, tombstones, the freshness backlog |
 | `search_replicas_out_of_sync` | gauge | copies that missed writes |
 
@@ -515,7 +527,7 @@ No label value comes from user data: documents, users and series appear only in 
 - **Page**: `search_partial_results_total` rate above 0.1% of searches for 5 minutes, or any `search_replicas_out_of_sync` for 15 minutes.
 - **Page**: search p99 or the 5xx rate burning the 99.9% budget 14 times too fast over 1 hour.
 - **Ticket**: `search_docs_not_yet_searchable` growing for 10 minutes (refreshes falling behind), `search_segments` per shard above 50 (merges falling behind).
-- **Ticket**: `tsdb_samples_out_of_order_total` or `out_of_bounds` rising (a client's clock or buffering changed), `tsdb_queries_total{result="limit"}` rising (a dashboard needs fixing).
+- **Ticket**: `tsdb_samples_out_of_order_total`, `out_of_bounds` or `too_far_in_future` rising (a client's clock or buffering changed), `tsdb_queries_total{result="limit"}` rising (a dashboard needs fixing).
 - **Dashboard only**: bytes per sample, series per shard, fan-out per search, retries, timeouts.
 
 ### 5. Load test
@@ -541,14 +553,14 @@ Search: 12,000 documents bulk loaded, then 300 documents/s (Poisson) and 20 two-
 ```
 2. Search: 12,000 documents bulk loaded, then 300 documents/s and 20 searches/s for 15 s, 1 replica per shard (latency in ms: slowest shard + merge; lag = until every copy can return the document)
 configuration              docs/s lag mean lag p99    p50     p95     p99 >50 ms requests/q postings/q refresh/s segs/shard merges
-1 shard, refresh 1 s          300      750     994   3.16    5.25    6.43      2        1.0      6,098       2.2        7.5      2
-4 shards, refresh 1 s         300      750     994   1.64    2.28   61.46      7        4.0      6,098       8.8        7.5      8
-16 shards, refresh 1 s        300      750     994   1.45   61.25   61.56     19       16.0      6,098      35.2        7.5     32
-4 shards, refresh 30 s        300   22,495  29,865   1.34    1.80   61.29      7        4.0      5,251       1.1        2.0      0
+1 shard, refresh 1 s          300      750     994   3.16    5.25    6.43      2        1.0      6,098      2.00        7.5      2
+4 shards, refresh 1 s         300      750     994   1.64    2.28   61.46      7        4.0      6,098      8.00        7.5      8
+16 shards, refresh 1 s        300      750     994   1.45   61.25   61.56     19       16.0      6,098     32.00        7.5     32
+4 shards, refresh 30 s        300   22,495  29,865   1.34    1.80   61.29      7        4.0      5,251      0.27        2.0      0
 ```
 
 - More shards cut the median (each shard scans a quarter or a sixteenth of the postings) and raise the tail: with 16 shards one search in 16 meets a GC pause somewhere, so the p95 is the pause. One shard has the best tail and the worst median.
-- Refresh work grows with shards (35 refreshes a second for 16 shards with a replica) for the same documents.
+- Refresh work grows with shards (32 refreshes a second for 16 shards with a replica) for the same documents.
 - A 30 s refresh makes documents searchable after 22.5 s on average and leaves 2 segments a shard; queries scan fewer postings only because fewer documents are searchable yet.
 
 The regression test compares every number against `tests/regression/golden/load_simulation.json`.
@@ -587,7 +599,7 @@ A company with **10 million active series** scraped every 15 s, and a search ind
 | Search index size | 500 M x 2 KB = 1 TB of source; index about 1 to 1.5 times that, **about 1.5 TB** of primary shards |
 | Search shards | 30 to 50 GB a shard: **36 primaries**, 72 copies with one replica |
 | Indexing | 5,000 writes/s x 2 copies = 10,000 document writes/s across 72 copies, about 140 a copy per second; refresh 1 s gives 72 refreshes a second |
-| Search fan-out | 2,000 searches/s x 36 shards = 72,000 shard requests a second, about 1,000 a copy per second with one replica; a second replica halves that |
+| Search fan-out | 2,000 searches/s x 36 shards = 72,000 shard requests a second, about 1,000 a copy per second with one replica; a second replica (108 copies) brings that to about 670 |
 | Tail | with 36 shards a 0.1% slow-request rate per shard puts 3.5% of searches on the slow path; route tenants with a routing key so most searches ask a few shards |
 
 #### What changes at 10x and 100x
@@ -610,17 +622,17 @@ A company with **10 million active series** scraped every 15 s, and a search ind
 
 | Method and path | Body or query | Answers |
 |---|---|---|
-| `POST /write` | `{"series":[{"labels":{"__name__":"m",...},"samples":[[t_ms, value],...]}]}` | 200 `{"accepted","out_of_order","duplicates","rejected":{"out_of_bounds","duplicate_conflict","series_limit","invalid"}}`; 429 when every sample was refused by the series limit; 400 on a malformed body or labels |
-| `GET /query` | `q=<expr>` and `time=<ms>` (instant, default now), or `start`, `end`, `step` in ms (range) | 200 `{"status":"success","tier","data":{"resultType":"vector"\|"matrix","result"},"stats":{"series","samples","chunks","postings"},"warnings"?}`; 400 parse error; 422 query limit or a percentile on a rollup tier |
-| `POST /docs` | `{"id","title","body","routing"?,"version"?}`; query `refresh=true\|false\|wait_for` | 201 created, 200 updated or noop, 409 `conflict` or `stale`, 503 primary unavailable, 400 invalid; body has `_version`, `shard`, `replicated`, `searchable_at_ms` |
-| `GET /docs/{id}` | `routing=` | 200 `{"_id","_version","_source","shard"}` (real time), 404 |
-| `DELETE /docs/{id}` | `routing=`, `refresh=true` | 200 deleted, 404 |
-| `GET /search` | `q`, `k` (1 to 1,000, default 10), `mode=query_then_fetch\|dfs_query_then_fetch`, `operator=or\|and`, `preference=`, `allow_partial=true\|false` | 200 `{"hits":[{"_id","_score","shard","title"}],"total","took_ms","mode","_shards":{"total","successful","failed","retries","timed_out"},"cost"}`; 503 when shards failed and `allow_partial=false`; 400 invalid |
+| `POST /write` | `{"series":[{"labels":{"__name__":"m",...},"samples":[[t_ms, value],...]}]}` | 200 `{"accepted","out_of_order","duplicates","rejected":{"out_of_bounds","too_far_in_future","duplicate_conflict","series_limit"}}`; 429 when every sample was refused by the series limit; 400 on a malformed body, labels or sample (then nothing of the request is stored) |
+| `GET /query` | `q=<expr>` and `time=<ms>` (instant, default now), or `start`, `end`, `step` in ms (range) | 200 `{"status":"success","tier","data":{"resultType":"vector"\|"matrix","result"},"stats":{"series","samples","chunks","postings"},"warnings"?}`; 400 parse error; 422 query limit or a percentile on a rollup tier. On a rollup tier `samples` counts rows |
+| `POST /docs` | `{"id","title","body","routing"?,"version"?}` or `"if_version"?` in place of `version`; query `refresh=true\|false\|wait_for` | 201 created, 200 updated or noop, 409 `conflict` or `stale`, 503 primary unavailable, 400 invalid; body has `_version`, `shard`, `replicated`, `searchable_at_ms` |
+| `GET /docs/{id}` | `routing=` | 200 `{"_id","_version","_source","shard"}` (real time), 404, 503 when no in-sync copy is up |
+| `DELETE /docs/{id}` | `routing=`, `refresh=true\|false\|wait_for` | 200 deleted, 404, 503 primary unavailable |
+| `GET /search` | `q`, `k` (1 to 1,000, default 10), `mode=query_then_fetch\|dfs_query_then_fetch`, `operator=or\|and`, `preference=`, `routing=`, `allow_partial=true\|false` | 200 `{"hits":[{"_id","_score","shard","title"}],"total","took_ms","mode","_shards":{"total","successful","failed","retries","timed_out"},"cost"}`; 503 when shards failed and `allow_partial=false`; 400 invalid. `took_ms` is the cost model's time (work per shard, and a 60 ms pause on 0.4% of shard requests), not a measurement; the measured time is in `search_query_duration_seconds` |
 | `POST /refresh` | | 200 `{"refreshed":true,"segments"}` |
 | `GET /health` | | 200 `{"status":"ok","active_series","docs"}` |
 | `GET /metrics` | | Prometheus text format |
 
-Document ids are 1 to 128 characters of letters, digits and `. _ : -`. Bodies above 8 MB answer 413. Every response carries `X-Request-ID` (the caller's, if short and plain, otherwise `req-NNNNNN`). Unknown paths answer 404 and wrong methods 405.
+Document ids are 1 to 128 characters of letters, digits and `. _ : -`. `if_version` is the version the document must have now (0: it must not exist yet). A query has at most 30 label matchers. Label patterns are at most 500 characters and label values 2,048; look-around, back-references and flags such as `(?i)` are refused. Bodies above 8 MB answer 413, a body without a usable `Content-Length` 400 or 411, one that does not arrive within 10 s 408, a header line without a colon or with a space before it 400 (Python's parser stops there and could miss the length of a body); the connection is closed after these. Every response carries `X-Request-ID` (the caller's, if short and plain, otherwise `req-NNNNNN`). Unknown paths answer 404, wrong methods 405, and an unexpected error 500 (with its trace in the log).
 
 ## How to run
 
@@ -642,12 +654,12 @@ NOW=$(python3 -c 'import time; print(int(time.time() * 1000) // 1000 * 1000)')
 
 curl -s -X POST $B/write -d "{\"series\":[{\"labels\":{\"__name__\":\"http_requests_total\",\"service\":\"api\",\"status\":\"200\"},
   \"samples\":[[$((NOW-60000)),100],[$((NOW-50000)),130],[$((NOW-40000)),160],[$((NOW-30000)),190],[$((NOW-20000)),220],[$((NOW-10000)),250],[$NOW,280]]}]}"
-# {"accepted":7,"duplicates":0,"out_of_order":0,"rejected":{"duplicate_conflict":0,"invalid":0,"out_of_bounds":0,"series_limit":0}}
+# {"accepted":7,"duplicates":0,"out_of_order":0,"rejected":{"duplicate_conflict":0,"out_of_bounds":0,"series_limit":0,"too_far_in_future":0}}
 
 # a retry, a conflicting value, a sample 25 s late (inside the window) and one an hour old
 curl -s -X POST $B/write -d "{\"series\":[{\"labels\":{\"__name__\":\"http_requests_total\",\"service\":\"api\",\"status\":\"200\"},
   \"samples\":[[$NOW,280],[$NOW,999],[$((NOW-25000)),205],[$((NOW-3600000)),1]]}]}"
-# {"accepted":1,"duplicates":1,"out_of_order":1,"rejected":{"duplicate_conflict":1,"invalid":0,"out_of_bounds":1,"series_limit":0}}
+# {"accepted":1,"duplicates":1,"out_of_order":1,"rejected":{"duplicate_conflict":1,"out_of_bounds":1,"series_limit":0,"too_far_in_future":0}}
 
 curl -s -G $B/query --data-urlencode 'q=rate(http_requests_total{service="api"}[1m])' --data-urlencode "time=$NOW"
 # {"data":{"result":[{"metric":{"service":"api","status":"200"},"value":[1797553107000,"3.0"]}],"resultType":"vector"},"stats":{"chunks":1,"postings":2,"samples":8,"series":1},"status":"success","tier":"raw"}
@@ -685,15 +697,15 @@ curl -s $B/metrics | grep -E '^(tsdb_samples_(appended|duplicate|out_of_order)_t
 
 ```
 tests/
-  unit/         Gorilla chunks, the head, postings, rollups and queries, TSDB sharding, analysis, segments,
+  unit/         Gorilla chunks, the head, postings, label patterns, rollups and queries, TSDB sharding, analysis, segments,
                 the search cluster, the service, the simulation, metrics
   integration/  real HTTP server on port 0: every route and status code, metrics, logs, a small real load run
   regression/   golden files for the seven scenarios, named bug regressions, consistency anomalies
 ```
 
-- **Unit** (`make test-unit`, 130 tests): chunk round trips for random timestamps and values (NaN and infinities included) and the cost of each encoding case; appends, duplicates, the out-of-order window, new series far behind the head, series and query limits, block cuts with late samples and series garbage collection, the memory model; matchers on postings; `rate` and `increase` across a counter reset, `*_over_time`, aggregations, range queries; rollups and their counter column, tier choice; routing by series, metric and time, jump hash; the stemmer; NRT refresh, merges, tombstones, versions, translog crash recovery, BM25 against the formula; routing, DFS against one shard, replicas and preference, `wait_for`, retries, timeouts, partial results, replica recovery, split; the service end to end; the simulation's properties.
-- **Integration** (`make test-integration`, 25 tests): every route over real HTTP with its status codes (400, 404, 405, 409, 413, 422, 429, 503), write then query, documents from write to search, `wait_for`, partial results, metrics that match the requests, route templates instead of ids in labels, request ids in the logs, and a small version of the real load run.
-- **Regression** (`make test-regression`, 27 tests): `test_golden.py` regenerates the seven scenarios and compares them with `tests/regression/golden/`; `test_bug_regressions.py` holds one test per bug this design must not have, each named after it, for example `test_local_idf_on_skewed_shards_reorders_results_and_dfs_fixes_it`, `test_rolling_up_samples_as_they_arrive_misses_late_samples`, `test_query_limit_is_checked_before_any_chunk_is_decoded`, `test_recent_range_query_must_not_read_an_empty_rollup_tier` and `test_wait_for_must_wait_for_the_last_copy_to_refresh`; `test_consistency_anomalies.py` pins the anomalies of the consistency table.
+- **Unit** (`make test-unit`, 217 tests): chunk round trips for random timestamps and values (NaN and infinities included) and the cost of each encoding case; appends, duplicates, the out-of-order window, new series far behind the head, series and query limits, block cuts with late samples, after a gap and by the clock, series garbage collection, the memory model; matchers on postings, and label patterns compared with `re` on thousands of random ones; `rate` and `increase` across a counter reset, `*_over_time`, aggregations, range queries; rollups and their counter column, tier choice by age, step and window; routing by series, metric and time, jump hash; the stemmer; NRT refresh, merges and their size tiers, tombstones, versions, translog flush and crash recovery, BM25 against the formula; routing, DFS against one shard, replicas and preference, `wait_for`, retries, timeouts, partial results, replica recovery, split; the service end to end; the simulation's properties.
+- **Integration** (`make test-integration`, 61 tests): every route over real HTTP with its status codes (400, 404, 405, 409, 413, 422, 429, 503), requests that are malformed, half sent or too large (each answered, counted and followed by a working `/health`), write then query, documents from write to search, `wait_for`, partial results, metrics that match the requests, route templates instead of ids in labels, request ids in the logs, and a small version of the real load run.
+- **Regression** (`make test-regression`, 29 tests): `test_golden.py` regenerates the seven scenarios and compares them with `tests/regression/golden/`; `test_bug_regressions.py` holds one test per bug this design must not have, each named after it, for example `test_local_idf_on_skewed_shards_reorders_results_and_dfs_fixes_it`, `test_rolling_up_samples_as_they_arrive_misses_late_samples`, `test_query_limit_is_checked_before_any_chunk_is_decoded`, `test_recent_range_query_must_not_read_an_empty_rollup_tier` and `test_wait_for_must_wait_for_the_last_copy_to_refresh`; `test_consistency_anomalies.py` pins the anomalies of the consistency table.
 
 Tests are deterministic: clocks are injected (`FakeClock`), every random choice has a seed, hashes are BLAKE2b, HTTP tests bind port 0, and no test asserts wall-clock speed.
 

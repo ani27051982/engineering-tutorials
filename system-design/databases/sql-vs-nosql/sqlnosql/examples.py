@@ -30,7 +30,8 @@ from sqlnosql.models.document import MAX_DOC_BYTES, Collection, DocumentStore, d
 from sqlnosql.models.graph import GraphStore
 from sqlnosql.models.sql import SqlStore
 from sqlnosql.models.wide import Table, WideStore
-from sqlnosql.partitioning import HashRing, Router, mod_moved_share, moved_share, node_names
+from sqlnosql.partitioning import HashRing, Router, WriteLimiter, mod_moved_share, moved_share, node_names
+from sqlnosql.simulation import PARTITION_WRITE_LIMIT
 from sqlnosql.sharded_sql import CoordinatorCrash, ShardBlocked, ShardedSql, ShardTimeout
 
 #: "Now" for every example: the day after the dataset ends.
@@ -264,7 +265,8 @@ def scaling() -> dict:
                          "mod_n_moved": round(mod_moved_share(keys, n, n + 1), 3), "ideal": round(1 / (n + 1), 3)}
                         for n in (4, 16)]
 
-    # Hot partition: 3,000 orders in one second, partition write limit 1,000 writes/s.
+    # Hot partition: 3,000 orders in one second, 1,000 write units a second per partition key.
+    # An order is one transaction, so each of its writes takes two units.
     hot = []
     designs = (("feed in one partition per day, GSI by category", "single", 1),
                ("feed write-sharded x8, GSI by category", "sharded", 1),
@@ -274,14 +276,16 @@ def scaling() -> dict:
         clock = FakeClock(NOW_MS)
         w = fresh("wide", clock, report_feed=feed, gsi_shards=gsi_shards)
         per_key: dict[str, int] = {}
-        total = 0
+        limiter = WriteLimiter(PARTITION_WRITE_LIMIT)
+        total = throttled = 0
         for i, (uid, items) in enumerate(_sample_orders(3_000, 21)):
             clock.set(NOW_MS + i // 3)
             _, c = w.place_order(uid, items, f"h{i:05d}", int(clock.now_ms()))
-            for k, (_, wr) in c.touched.items():
-                per_key[k] = per_key.get(k, 0) + wr
-                total += wr
-        key, writes = max(per_key.items(), key=lambda kv: (kv[1], kv[0]))
+            throttled += not limiter.admit(clock.now_ms(), c)
+            for k, units in c.write_units().items():
+                per_key[k] = per_key.get(k, 0) + int(units)
+                total += int(units)
+        key, hottest = max(per_key.items(), key=lambda kv: (kv[1], kv[0]))
         router = Router(16)
         per_node: dict[str, int] = {}
         for k, wr in per_key.items():
@@ -292,15 +296,16 @@ def scaling() -> dict:
         gsi_keys = {k: v for k, v in per_key.items() if k.startswith("GSI1#")}
         top3 = sorted(per_key.items(), key=lambda kv: (-kv[1], kv[0]))[:3]
         hot.append({"design": design, "report_feed": feed, "gsi_shards": gsi_shards, "orders": 3_000,
-                    "writes": total, "hottest_partition": key, "top_partitions": [list(kv) for kv in top3],
-                    "hottest_partition_writes_per_s": writes, "hottest_partition_share": round(writes / total, 3),
-                    "throttled_writes": sum(max(0, v - 1_000) for v in per_key.values()),
-                    "feed_partitions": len(feed_keys), "feed_max_writes_per_s": max(feed_keys.values(), default=0),
-                    "gsi_max_writes_per_s": max(gsi_keys.values(), default=0),
+                    "write_units": total, "hottest_partition": key, "top_partitions": [list(kv) for kv in top3],
+                    "hottest_partition_units_per_s": hottest, "hottest_partition_share": round(hottest / total, 3),
+                    "throttled_orders": throttled,
+                    "feed_partitions": len(feed_keys), "feed_max_units_per_s": max(feed_keys.values(), default=0),
+                    "gsi_max_units_per_s": max(gsi_keys.values(), default=0),
+                    "best_seller_units_per_s": per_key[f"PRODUCT#{BEST_SELLER}"],
                     "top_sellers_round_trips": tc.round_trips,
                     "hottest_node_share_16": round(max(per_node.values()) / total, 3),
                     "report_round_trips": rc.round_trips, "report_reads": rc.reads})
-    out["hot_partition"] = {"partition_write_limit_per_s": 1_000, "runs": hot}
+    out["hot_partition"] = {"partition_write_units_per_s": PARTITION_WRITE_LIMIT, "runs": hot}
 
     # Document size: embed every order in the user document (unbounded array) until it fails.
     users = Collection("users_embedded")
@@ -320,18 +325,22 @@ def scaling() -> dict:
             break
     per_order = round((sizes[-1] - sizes[0]) / (len(sizes) - 1))
     reviews = [r for r in ds.reviews if r.product_id == BEST_SELLER]
-    one_review = {"review_id": "r000000", "user_id": "u0000", "rating": 5, "created_ms": 0}
+    embedded = [{"review_id": r.review_id, "user_id": r.user_id, "rating": r.rating, "created_ms": r.created_ms}
+                for r in reviews]
     d = fresh("document")
+    page = d.products.get(BEST_SELLER)
+    # Embed review after review (the 74 real ones again and again) until the next one does not fit.
+    fit = 0
+    while doc_size({**page, "recent_reviews": [embedded[i % len(embedded)] for i in range(fit + 1)]}) <= MAX_DOC_BYTES:
+        fit += 1
     out["document_size"] = {
         "limit_bytes": MAX_DOC_BYTES, "user": HEAVY_USER, "user_orders": len(heavy),
         "orders_embedded_before_limit": accepted, "bytes_per_embedded_order": per_order,
         "day_limit_reached": heavy[accepted].created_ms // DAY_MS if accepted < len(heavy) else None,
         "product": BEST_SELLER, "product_reviews": len(reviews),
-        "product_doc_bytes_subset": doc_size(d.products.get(BEST_SELLER)),
-        "product_doc_bytes_all_reviews_embedded": doc_size({**d.products.get(BEST_SELLER), "recent_reviews": [
-            dict(one_review, review_id=r.review_id, user_id=r.user_id, rating=r.rating, created_ms=r.created_ms)
-            for r in reviews]}),
-        "reviews_until_limit": (MAX_DOC_BYTES - doc_size(d.products.get(BEST_SELLER))) // doc_size(one_review),
+        "product_doc_bytes_subset": doc_size(page),
+        "product_doc_bytes_all_reviews_embedded": doc_size({**page, "recent_reviews": embedded}),
+        "embedded_reviews_that_fit": fit,
         "largest_document": dict(zip(("id", "bytes"), d.largest_document()))}
     return out
 

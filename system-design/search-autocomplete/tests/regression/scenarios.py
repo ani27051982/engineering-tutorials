@@ -133,6 +133,8 @@ def shard_routing():
             "queries_per_shard": [len(s.trie) for s in router.shards],
             "score_per_shard_x1000": [sum(scores[q] for q, _ in s.trie.items()) // 1_000 for s in router.shards],
             "keystroke_load": load,
+            # The same keystrokes with typo search on (the default): 3+ characters ask every shard.
+            "keystroke_load_with_typo_search": shard_loads(router, stream, fuzzy=True),
             "routes": {p: router.shards_for_prefix(p) for p in ["", "a", "m", "mi", "s", "t", "w", "weather", "z"]},
         }
     return {"keystrokes": len(stream), "layouts": out}

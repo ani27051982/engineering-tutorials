@@ -71,5 +71,12 @@ def test_more_shards_means_more_refreshes_and_a_worse_tail(search_rows):
     assert sixteen["query_ms"]["p99"] >= one["query_ms"]["p99"]
 
 
+def test_the_refresh_rate_is_one_per_copy_and_interval(search_rows):
+    """The bulk load's own refresh and the one after the run were counted, which made 30 s look four times busier."""
+    for name, shards in (("1", 1), ("4", 4), ("16", 16)):
+        assert search_rows[name]["refreshes_per_s"] == 2 * shards  # a primary and a replica
+    assert search_rows["4 slow refresh"]["refreshes_per_s"] == 0  # nothing is due inside this 6 s run
+
+
 def test_the_simulation_is_deterministic():
     assert run_search("x", 4, 1_000, SW) == run_search("x", 4, 1_000, SW)

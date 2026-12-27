@@ -12,7 +12,8 @@ scaling:      (1) the virtual-clock load test (evening peak plus a celebrity pos
               strategies; (2) the capacity plan chain; (3) adding a node to logical shards
               against hash mod N, and the celebrity's shard; (4) what changes at 10x and 100x.
 
-Every number drawn is read from full-systems/photo-feed/tests/regression/golden/.
+Every measured number drawn is read from full-systems/photo-feed/tests/regression/golden/; settings
+(lease, tries, page sizes, thresholds, id bits) are written out here.
 
 Author: Animesh Kumar Dubey
 """
@@ -130,6 +131,10 @@ def architecture() -> Canvas:
     c.arrow([(1696, feed.y1), (1696, fc.y0)])
     _num(c, 1696, 530, 6)
 
+    c.arrow([(mw.cx + 60, mw.y0), (mw.cx + 60, db.y1)])
+    c.text(mw.cx + 74, 608, "status, media row", 16, color=QUIET)
+    c.arrow([(fw.cx, db.y1), (fw.cx, fw.y0)])
+    c.text(fw.cx + 14, 608, "follower list", 16, color=QUIET)
     c.arrow([(mq.x1, mq.cy), (mw.x0, mq.cy)])
     c.arrow([(mw.x1, mw.cy), (fq.x0, mw.cy)])
     c.arrow([(fq.x1, fq.cy), (fw.x0, fq.cy)])
@@ -315,7 +320,7 @@ def _pipeline_panel(c, x0, y0, x1, y1):
 
 def algorithms() -> Canvas:
     c = Canvas(1154, "Photo feed: the four algorithms that make it work",
-               "Every number is from the lesson's golden files (tests/regression/golden/), "
+               "Every measured number is from the lesson's golden files (tests/regression/golden/), "
                "produced by the same code that serves the API.")
     _fanout_panel(c, 20, 125, 895, 610)
     _ranking_panel(c, 905, 125, 1780, 610)
@@ -362,7 +367,7 @@ def _sim_panel(c, x0, y0, x1, y1):
     _lines(c, x0 + 24, y + 34 + 4 * 40 + 6, [
         f"Errors = requests over the {wl['deadline_ms']:,.0f} ms deadline. Pull melts the post shards when the "
         f"storm triples reads; push spends {next(r for r in d['runs'] if r['strategy'] == 'push')['celebrity_post_writes']:,} "
-        f"writes on the celebrity post; one counter row queues every like for seconds. The chosen design "
+        f"writes on the posts of the three celebrities; one counter row queues every like for seconds. The chosen design "
         f"(green) keeps like p99 at {_ms(ch['like_ms']['p99'])} with {ch['storm_post_counter_rows']} counter rows, "
         f"CDN hit ratio {ch['cdn_hit_ratio']:.1%}, posts ready in {_ms(ch['time_to_ready_ms']['p99'])} (p99).",
     ], size=15, step=22, color=INK, width=x1 - x0 - 50)
@@ -395,8 +400,8 @@ def _partition_panel(c, x0, y0, x1, y1):
     a = p["add_node"]
     rp = p["rows_per_logical"]
     _lines(c, x0 + 24, y, [
-        f"{a['moved_shards']} shards copied, then the map version bumps; busiest node over the mean: "
-        f"{a['max_over_mean_before']:.3f} before, {a['max_over_mean_after']:.3f} after.",
+        f"{a['moved_shards']} shards move. Busiest of the five nodes over the mean: {a['max_over_mean_before']:.3f} "
+        f"while the new node is empty, {a['max_over_mean_after']:.3f} after the move.",
         f"Rows per logical shard: median {rp['median']:,}, max {rp['max']:,} (the celebrity's shard). A shard "
         f"heavier than a node's share cannot be fixed by moving it: split the celebrity's follower list and "
         f"counters instead.",
@@ -434,7 +439,7 @@ def _growth_panel(c, x0, y0, x1, y1):
         "cold storage after 30 days, split celebrity follower lists and counters into buckets, and add fan-out "
         "workers by queue age, not CPU.",
         ("At 100x", INK, True),
-        "More people than are online, so read it as 100x the traffic: regional cells (each with its own feed "
+        "5 billion daily users is nearly everybody online, so read it as 100x the traffic: regional cells (each with its own feed "
         "cache, queues and database shards), ranking as its own service with features precomputed, and "
         "storage per region with cross-region copies of originals only.",
     ], size=15, step=22, color=INK, width=x1 - x0 - 950)

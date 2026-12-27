@@ -22,8 +22,8 @@ import java.util.Map;
 
 /**
  * Worked example 3: the booking saga (hold, pay with an idempotency key, confirm, issue
- * tickets), its compensations, the race between hold expiry and a slow payment, and the
- * signed tickets at the gate.
+ * tickets), its compensations, the race between hold expiry and a slow payment, the signed
+ * tickets at the gate, and a cancelled booking whose seats are sold again.
  *
  * @author Animesh Kumar Dubey
  */
@@ -45,6 +45,7 @@ final class BookingExamples {
                 race("bug: confirm without the token check", false, true, true),
                 race("bug: no token check, no conditional write, no unique ticket key", false, false, false)));
         out.put("gate", gate(w, happy, timedOut));
+        out.put("cancelAndResale", cancelAndResale());
         BookingService.Audit a = w.bookings.audit();
         out.put("audit", World.ordered("bookings", a.bookings(), "seatsSoldTwice", a.seatsSoldTwice(),
                 "confirmedWithoutTickets", a.confirmedWithoutTickets(), "paidNotConfirmed", a.paidNotConfirmed(),
@@ -191,7 +192,7 @@ final class BookingExamples {
         scans.add("g1 four hours before the show: " + g1.scan(t2, show.startsAtEpochS() - 4 * 3_600));
         scans.add("g1 and g2 offline, one ticket shown at both (a shared screenshot): g1 " + g1.scan(t2, doors + 10)
                 + ", g2 " + g2.scan(t2, doors + 12));
-        List<String> revoked = w.bookings.cancelAndRevoke(cancelled.id(), 200 * SEC);
+        List<String> revoked = w.bookings.cancel(cancelled.id(), 200 * SEC);
         scans.add("booking " + cancelled.id() + " cancelled and refunded, tickets revoked " + revoked);
         List<String> dup1 = g1.sync(w.bookings.revokedTickets(), g2.scanLog());
         List<String> dup2 = g2.sync(w.bookings.revokedTickets(), g1.scanLog());
@@ -200,6 +201,51 @@ final class BookingExamples {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("doorsEpochSec", doors);
         m.put("scans", scans);
+        return m;
+    }
+
+    /** Ana cancels, Ben buys the same seats; one gate has not heard of it yet. */
+    private static Map<String, Object> cancelAndResale() {
+        World w = new World();
+        List<String> seats = List.of("E7", "E8");
+        String ha = w.holds.hold(SHOW, seats, "u-ana", 0).token();
+        Booking a = w.bookings.start("u-ana", SHOW, ha, "key-ana", 10 * SEC).booking();
+        w.bookings.runToEnd(a, () -> 20 * SEC);
+        Map<String, java.security.PublicKey> keys = Map.of(w.signer.keyId(), w.signer.publicKey());
+        GateVerifier online = new GateVerifier("g1", SHOW, keys);
+        GateVerifier offline = new GateVerifier("g2", SHOW, keys);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("rowESold", w.map(SHOW, 60 * SEC).get(4));
+        w.bookings.startCancel(a.id(), 100 * SEC);
+        w.bookings.revoke(a, 100 * SEC + 100_000);
+        w.bookings.refund(a, 100 * SEC + 400_000);
+        w.bookings.free(a, 100 * SEC + 500_000);
+        m.put("history", a.history().subList(3, a.history().size()));
+        m.put("rowEAfterTheCancel", w.map(SHOW, 101 * SEC).get(4));
+        m.put("cancelAgain", w.bookings.cancel(a.id(), 105 * SEC) + ", refunds "
+                + w.gateway.counters().get("refunds"));
+        HoldService.HoldResult hb = w.holds.hold(SHOW, seats, "u-ben", 110 * SEC);
+        Booking b = w.bookings.start("u-ben", SHOW, hb.token(), "key-ben", 120 * SEC).booking();
+        w.bookings.runToEnd(b, () -> 130 * SEC);
+        m.put("ben", hb.outcome() + ", " + b.id() + " " + b.status() + " with "
+                + b.tickets().stream().map(Booking.Ticket::ticketId).toList());
+        long doors = w.catalog.show(SHOW).startsAtEpochS() - 30 * 60;
+        String old = a.tickets().get(0).qr();
+        String now = b.tickets().get(0).qr();
+        online.sync(w.bookings.revokedTickets(), List.of());
+        List<Object> scans = new ArrayList<>();
+        scans.add("g1, synced since the cancel, the old bk-1-E7: " + online.scan(old, doors));
+        scans.add("g1 the new bk-2-E7: " + online.scan(now, doors + 5));
+        scans.add("g2, offline since before the cancel, the old bk-1-E8: "
+                + offline.scan(a.tickets().get(1).qr(), doors + 10));
+        scans.add("g2 the new bk-2-E8: " + offline.scan(b.tickets().get(1).qr(), doors + 15));
+        offline.sync(w.bookings.revokedTickets(), online.scanLog());
+        scans.add("g2 syncs, admitted although cancelled: " + offline.admittedThenRevoked());
+        scans.add("g2 the old bk-1-E8 again: " + offline.scan(a.tickets().get(1).qr(), doors + 30));
+        m.put("scans", scans);
+        BookingService.Audit audit = w.bookings.audit();
+        m.put("audit", World.ordered("seatsSold", w.db.soldTotal(), "seatsSoldTwice", audit.seatsSoldTwice(),
+                "paidNotConfirmed", audit.paidNotConfirmed(), "seatsStuck", audit.seatsStuck()));
         return m;
     }
 

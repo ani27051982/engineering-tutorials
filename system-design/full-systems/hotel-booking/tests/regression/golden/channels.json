@@ -37,7 +37,7 @@
         }
       },
       "roomed": 100,
-      "sold_out_at_s": 88.29,
+      "sold_out_at_s": 87.94,
       "stop_sell_triggered": false,
       "sync_calls": 0,
       "sync_lag_s": {
@@ -86,7 +86,7 @@
         }
       },
       "roomed": 100,
-      "sold_out_at_s": 88.29,
+      "sold_out_at_s": 87.94,
       "stop_sell_triggered": false,
       "sync_calls": 0,
       "sync_lag_s": {
@@ -106,7 +106,7 @@
       "name": "free sale, OTA lags 30 s / 120 s",
       "oversell_window_s": {
         "ota_a": 30.0,
-        "ota_b": 120.0
+        "ota_b": 32.06
       },
       "per_channel": {
         "direct": {
@@ -135,7 +135,7 @@
         }
       },
       "roomed": 100,
-      "sold_out_at_s": 88.29,
+      "sold_out_at_s": 87.94,
       "stop_sell_triggered": false,
       "sync_calls": 0,
       "sync_lag_s": {

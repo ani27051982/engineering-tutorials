@@ -12,14 +12,16 @@ Queue arguments (``x-`` arguments as in RabbitMQ):
 ``x-message-ttl``               per-queue TTL in ms
 ``x-max-length``                most ready messages
 ``x-overflow``                  ``drop-head`` (default), ``reject-publish``,
-                                ``reject-publish-dlx``
+                                ``reject-publish-dlx``; a requeue is never
+                                refused, so only ``drop-head`` also trims then
 ``x-max-priority``              priorities 0..n (a separate FIFO per level)
 ``x-dead-letter-exchange``      where expired, rejected or dropped messages go
 ``x-dead-letter-routing-key``   routing key for them (default: their own)
 ``x-single-active-consumer``    only one consumer receives, the others wait
 ``x-delivery-limit``            requeues allowed before dead-lettering
-``x-queue-type``                ``classic`` or ``quorum`` (quorum is durable;
-                                its replication is modelled in
+``x-queue-type``                ``classic`` or ``quorum`` (here a durable queue
+                                on this one node that writes every message;
+                                replication is a separate model,
                                 :mod:`amqp_broker.replication`)
 ==============================  ===============================================
 
@@ -39,7 +41,7 @@ from __future__ import annotations
 from collections import deque
 from typing import Any
 
-from amqp_broker.model import PreconditionFailed, QueuedMessage
+from amqp_broker.model import MAX_TTL_MS, PreconditionFailed, QueuedMessage, check_short
 
 OVERFLOW = ("drop-head", "reject-publish", "reject-publish-dlx")
 _INT_ARGS = ("x-message-ttl", "x-max-length", "x-max-priority", "x-delivery-limit")
@@ -60,6 +62,13 @@ class Queue:
             v = args.get(name_)
             if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
                 raise PreconditionFailed(f"{name_} must be a non-negative integer")
+        if (args.get("x-message-ttl") or 0) > MAX_TTL_MS:
+            raise PreconditionFailed(f"x-message-ttl must be at most {MAX_TTL_MS}")
+        for name_ in ("x-dead-letter-exchange", "x-dead-letter-routing-key"):
+            if args.get(name_) is not None:
+                check_short(args[name_], name_)
+        if not isinstance(args.get("x-single-active-consumer", False), bool):
+            raise PreconditionFailed("x-single-active-consumer must be true or false")
         self.queue_type = args.get("x-queue-type", "classic")
         if self.queue_type not in ("classic", "quorum"):
             raise PreconditionFailed("x-queue-type must be 'classic' or 'quorum'")
@@ -81,7 +90,7 @@ class Queue:
             raise PreconditionFailed("x-max-priority must be at most 255")
         self.dlx: str | None = args.get("x-dead-letter-exchange")
         self.dl_routing_key: str | None = args.get("x-dead-letter-routing-key")
-        self.single_active: bool = bool(args.get("x-single-active-consumer", False))
+        self.single_active: bool = args.get("x-single-active-consumer", False)
         self.delivery_limit: int | None = args.get("x-delivery-limit")
         self.levels: list[deque[QueuedMessage]] = [deque() for _ in range(self.max_priority + 1)]
         self.ready_count = 0
@@ -107,6 +116,10 @@ class Queue:
     def full(self) -> bool:
         """True when one more ready message would pass ``x-max-length``."""
         return self.max_length is not None and self.ready_count >= self.max_length
+
+    def receivers(self) -> list:
+        """The consumers that may get messages now: all, or the first with single active consumer."""
+        return self.consumers[:1] if self.single_active else self.consumers
 
     def push(self, entry: QueuedMessage) -> None:
         """Append a new message at the tail of its priority level."""

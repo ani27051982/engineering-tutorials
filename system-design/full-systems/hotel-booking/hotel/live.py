@@ -11,7 +11,8 @@ What ``make run`` starts:
 * a fake payment gateway, an idempotency store and the reservation replica
   behind "my bookings" (0.5 s behind);
 * a background thread that, every ``tick_s``, delivers due events to the
-  cache, expires holds older than ``hold_ttl_s`` and retries queued refunds.
+  cache, expires holds older than ``hold_ttl_s``, retries queued refunds and
+  deletes idempotency keys older than ``keep_keys_s`` (24 hours).
 
 The business date is fixed at 2027-04-20 so the cancellation policy gives
 the same answers on any day the lesson is run. ``POST /admin/faults``
@@ -52,6 +53,7 @@ class LiveConfig:
     hold_ttl_s: float = 600.0
     replica_lag_s: float = 0.5
     tick_s: float = 0.05
+    keep_keys_s: float = 86_400.0
     seed: int = 7
 
 
@@ -111,15 +113,24 @@ class LiveService:
                 fn=lambda: self.service.replica.lag(self.clock.now()))
         r.gauge("hotel_pending_money_movements", "Refunds and fees queued because the gateway did not answer.",
                 fn=lambda: len(self.service.pending_money))
-        r.gauge("hotel_nights_over_allowance",
-                "Inventory rows with more rooms reserved than inventory plus allowance (must be 0).",
-                fn=lambda: self.inventory.audit()["over_allowance"])
+        audit = {
+            "over_allowance": r.gauge("hotel_nights_over_allowance",
+                                      "Inventory rows whose counter is above inventory plus allowance (must be 0)."),
+            "drift": r.gauge("hotel_nights_with_drift",
+                             "Inventory rows whose counter differs from the active reservations (must be 0)."),
+            "sold_beyond_allowance": r.gauge("hotel_room_nights_oversold",
+                                             "Rooms sold beyond inventory plus allowance, counted from the "
+                                             "reservations (must be 0)."),
+        }
         by_status = r.gauge("hotel_reservations_by_status", "Reservations by status, over every shard.", ["status"])
 
         def refresh() -> None:
             counts = self.inventory.counts_by_status()
             for status in ("held", "confirmed", "cancelled", "expired"):
                 by_status.set(counts.get(status, 0), status=status)
+            found = self.inventory.audit()  # reads every inventory row: scrape this every minute, not every second
+            for key, gauge in audit.items():
+                gauge.set(found[key])
         r.before_expose(refresh)
 
     # -- lifecycle -----------------------------------------------------------------
@@ -146,6 +157,7 @@ class LiveService:
             applied = self.service.pump()
             expired = self.service.expire_holds()
             pending = self.service.retry_pending() if self.service.pending_money else 0
+            self.service.idem.purge(self.clock.now(), self.config.keep_keys_s)
         except Exception as err:  # noqa: BLE001 - the loop must survive one bad round
             log_event(LOGGER, "maintenance_error", None, error=repr(err))
             return {"error": repr(err)}

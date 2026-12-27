@@ -2,11 +2,11 @@
   "counter": [
     {
       "aggregate_every_ms": 200.0,
-      "aggregations": 15,
+      "aggregations": 4,
       "busiest_utilisation": 4.93,
       "count_behind": {
-        "max": 232,
-        "mean": 97.3
+        "max": 1408,
+        "mean": 572.6
       },
       "count_reads": 592,
       "counter_shards": 1,
@@ -24,11 +24,11 @@
     },
     {
       "aggregate_every_ms": 200.0,
-      "aggregations": 15,
+      "aggregations": 8,
       "busiest_utilisation": 1.27,
       "count_behind": {
-        "max": 971,
-        "mean": 387.6
+        "max": 2422,
+        "mean": 958.6
       },
       "count_reads": 592,
       "counter_shards": 4,
@@ -159,12 +159,12 @@
       "celebrity_errors": 5,
       "celebrity_latency_ms": {
         "p50": 0.02,
-        "p95": 0.02,
-        "p99": 31.602
+        "p95": 0.631,
+        "p99": 34.731
       },
       "celebrity_reads": 19181,
       "celebrity_writes": 10,
-      "coalesced": 417,
+      "coalesced": 676,
       "config": {
         "coalescing": true,
         "near_cache": true,
@@ -177,11 +177,11 @@
       "errors": 9,
       "latency_ms": {
         "p50": 2.0,
-        "p95": 3.435,
-        "p99": 17.949
+        "p95": 3.476,
+        "p99": 23.849
       },
       "name": "near cache (500 ms TTL)",
-      "near_hits": 18441,
+      "near_hits": 18182,
       "node_load_per_s": {
         "max": 549.5,
         "max_over_mean": 1.44,
@@ -190,11 +190,11 @@
       "origin_reads": 1,
       "reads": 43020,
       "stale_ms": {
-        "max": 519.2,
-        "p99": 473.0
+        "max": 547.2,
+        "p99": 493.2
       },
-      "stale_reads": 9659,
-      "stale_share": 0.22457,
+      "stale_reads": 9918,
+      "stale_share": 0.23059,
       "throughput_per_s": 10752.8
     },
     {
@@ -241,16 +241,16 @@
       "throughput_per_s": 10742.2
     },
     {
-      "busiest_utilisation": 0.5,
-      "celebrity_errors": 15,
+      "busiest_utilisation": 0.51,
+      "celebrity_errors": 19,
       "celebrity_latency_ms": {
         "p50": 0.02,
         "p95": 0.02,
-        "p99": 30.8
+        "p99": 34.316
       },
       "celebrity_reads": 19181,
       "celebrity_writes": 10,
-      "coalesced": 394,
+      "coalesced": 459,
       "config": {
         "coalescing": true,
         "near_cache": true,
@@ -259,29 +259,29 @@
       "copies": 15,
       "copy_update_failures": 0,
       "detected_after_ms": 104.0,
-      "error_rate": 0.00051,
-      "errors": 22,
+      "error_rate": 0.00063,
+      "errors": 27,
       "latency_ms": {
         "p50": 2.0,
-        "p95": 3.382,
-        "p99": 16.561
+        "p95": 3.422,
+        "p99": 20.594
       },
       "name": "near cache + key splitting",
-      "near_hits": 18431,
+      "near_hits": 18268,
       "node_load_per_s": {
-        "max": 504.5,
+        "max": 507.2,
         "max_over_mean": 1.32,
-        "mean": 383.6
+        "mean": 385.2
       },
-      "origin_reads": 13,
+      "origin_reads": 11,
       "reads": 43020,
       "stale_ms": {
-        "max": 460.8,
-        "p99": 422.5
+        "max": 451.1,
+        "p99": 413.5
       },
-      "stale_reads": 9403,
-      "stale_share": 0.21868,
-      "throughput_per_s": 10749.5
+      "stale_reads": 9236,
+      "stale_share": 0.21483,
+      "throughput_per_s": 10748.2
     },
     {
       "busiest_utilisation": 0.52,

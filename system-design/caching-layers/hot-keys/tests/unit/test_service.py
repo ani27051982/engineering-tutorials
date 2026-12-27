@@ -66,7 +66,7 @@ def test_write_updates_every_copy_and_drops_the_unsplit_entry():
     svc.get_item("celebrity")
     svc.splitter.update("celebrity", 1_200, 0)
     w = svc.put_item("celebrity")
-    assert w.version == 2 and w.copies == 4 and w.copies_updated == 5 and not w.copies_failed
+    assert w.version == 2 and w.copies == 4 and w.copies_updated == 4 and not w.copies_failed
     for i in range(4):
         shard = svc.shards[copy_owner(svc.ring, "celebrity", i, 4)]
         assert shard.get(f"celebrity#{i}", clock.now_ms()).version == 2
@@ -88,6 +88,21 @@ def test_session_min_version_never_returns_an_older_version():
         clock.advance(5)
         versions.append(svc.get_item("celebrity", min_version=2).version)
     assert set(versions) == {2}
+
+
+def test_min_version_the_origin_never_wrote_is_refused_and_asks_the_origin_once():
+    svc, clock = make(splitting=False)
+    heat(svc, clock)
+    before = svc.stats["origin_reads"]
+    for i in range(1_000):  # a made-up version would send every read past the near cache to the origin
+        clock.advance(10)
+        r = svc.get_item("celebrity", min_version=10**9 + i)
+        assert r.status == "version_unknown" and r.version == 1
+    assert svc.stats["origin_reads"] == before + 1
+    svc.put_item("celebrity")  # the write clears what was remembered
+    clock.advance(10)
+    r = svc.get_item("celebrity", min_version=2)
+    assert r.status == "ok" and r.version == 2
 
 
 def test_shed_cache_update_is_retried_with_backoff_and_heals_the_copy():
@@ -143,6 +158,23 @@ def test_likes_are_sharded_and_the_aggregate_lags_by_at_most_its_interval():
     assert len(nodes) == 8
 
 
+def test_shed_aggregation_shows_the_last_count_with_its_age():
+    svc, clock = make()
+    for shard in svc.shards.values():
+        shard.load.busy_until = 100
+    assert svc.likes("post") == {"key": "post", "likes": None, "age_ms": None, "sub_counters": 16}
+    clock.advance(1_000)
+    svc.like("post")
+    assert svc.likes("post")["likes"] == 1
+    clock.advance(1_000)
+    svc.like("post")
+    svc._counter_shard("post", 3).load.busy_until = clock.now_ms() + 100  # one of the 16 nodes is overloaded
+    assert svc.likes("post") == {"key": "post", "likes": 1, "age_ms": 1_000, "sub_counters": 16}
+    assert svc.stats["aggregations_shed"] == 2
+    clock.advance(200)
+    assert svc.likes("post")["likes"] == 2
+
+
 def test_one_counter_on_one_node_sheds_likes_at_high_rate():
     svc, clock = make(counter_shards=1)
     statuses = []
@@ -150,6 +182,28 @@ def test_one_counter_on_one_node_sheds_likes_at_high_rate():
         clock.advance(0.2)  # 5,000 likes/s on a node of 1,000 ops/s
         statuses.append(svc.like("celebrity")[0])
     assert statuses.count("overloaded") > 250 and svc.likes_exact("celebrity") == statuses.count("ok")
+
+
+def test_hot_view_says_since_when_the_key_is_hot_now():
+    svc, clock = make()
+    heat(svc, clock)
+    first = svc.hot_view()["hot"][0]["since_ms"]
+    clock.advance(60_000)
+    assert svc.hot_view()["hot"] == []  # cooled
+    heat(svc, clock)
+    assert first < 200 and svc.hot_view()["hot"][0]["since_ms"] > 60_000
+
+
+def test_scrape_lets_a_key_cool_when_no_reads_arrive():
+    svc, clock = make()
+    heat(svc, clock)
+    svc.refresh_metrics()
+    assert "hotkey_hot_keys 1" in svc.registry.expose()
+    for _ in range(2):  # merging waits for the hold time after the last change
+        clock.advance(5_000)
+        svc.refresh_metrics()
+    text = svc.registry.expose()
+    assert "hotkey_hot_keys 0" in text and "hotkey_split_keys 0" in text
 
 
 def test_refresh_metrics_exports_counters():

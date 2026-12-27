@@ -231,11 +231,12 @@
 <text x="1690" y="1089" font-size="14" fill="#4b5563" xml:space="preserve">53 / 236</text>
 <text x="920" y="1131" font-size="14" fill="#4b5563" xml:space="preserve">Amber: trie nodes the walk visited. Gray: strings one edit away (lookups the naive way).</text>
 <rect x="20" y="1180" width="1760" height="360" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
-<text x="38" y="1208" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Four range shards, 13,950 keystroke requests (shard_routing.json)</text>
+<text x="38" y="1208" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">5. Four range shards, 13,950 keystrokes, exact lookups only (shard_routing.json)</text>
 <text x="40" y="1247" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Equal letter ranges</text>
 <text x="40" y="1272" font-size="15" fill="#4b5563" xml:space="preserve">max / mean load 1.75</text>
 <text x="40" y="1296" font-size="15" fill="#4b5563" xml:space="preserve">0 requests asked 2+ shards</text>
 <text x="40" y="1320" font-size="15" fill="#4b5563" xml:space="preserve">13,950 shard requests in all</text>
+<text x="40" y="1344" font-size="15" fill="#4b5563" xml:space="preserve">(43,800 with typo search on)</text>
 <rect x="400" y="1226" width="330" height="124" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="414" y="1248" font-size="15" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">["", "g")</text>
 <text x="414" y="1274" font-size="15" fill="#4b5563" xml:space="preserve">21 queries</text>
@@ -260,6 +261,7 @@
 <text x="40" y="1432" font-size="15" fill="#4b5563" xml:space="preserve">max / mean load 1.22</text>
 <text x="40" y="1456" font-size="15" fill="#4b5563" xml:space="preserve">3,569 requests asked 2+ shards</text>
 <text x="40" y="1480" font-size="15" fill="#4b5563" xml:space="preserve">17,519 shard requests in all</text>
+<text x="40" y="1504" font-size="15" fill="#4b5563" xml:space="preserve">(45,000 with typo search on)</text>
 <rect x="400" y="1386" width="330" height="124" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="414" y="1408" font-size="15" fill="#1f2937" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">["", "mi")</text>
 <text x="414" y="1434" font-size="15" fill="#4b5563" xml:space="preserve">34 queries</text>

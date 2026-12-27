@@ -196,3 +196,35 @@ def test_hot_cache_serves_celebrity_timeline_from_memory_and_can_be_stale():
     assert feed.counters.timeline_reads == reads and feed.hot_stale_reads == 1
     clock.advance(500)
     assert ids(feed.read("cy", 10)) == [second.post_id, first.post_id]
+
+
+def test_feed_read_that_misses_counts_as_a_miss_and_not_also_as_a_hit():
+    clock, store, graph, feed = world(ttl_ms=1_000)
+    follow(graph, feed, "bo", "ana")
+    publish(clock, store, feed, "ana")
+    for _ in range(5):
+        clock.advance(5_000)
+        feed.read("bo", 10)
+    assert (feed.cache.stats.misses, feed.cache.stats.hits) == (5, 0)
+    feed.read("bo", 10)
+    assert (feed.cache.stats.misses, feed.cache.stats.hits) == (5, 1)
+
+
+def test_read_past_the_end_of_a_trimmed_timeline_falls_back_to_a_pull():
+    clock, store, graph, feed = world(max_len=5)
+    follow(graph, feed, "bo", "ana")
+    posts = [publish(clock, store, feed, "ana", str(i)) for i in range(20)]
+    feed.drain()
+    assert ids(feed.read("bo", 5)) == ids(posts[:-6:-1]) and feed.fallback_pulls == 0  # the timeline is enough
+    assert ids(feed.read("bo", 12)) == ids(posts[:-13:-1]) and feed.fallback_pulls == 1
+    assert ids(feed.read("bo", 5, as_of=posts[9].created_at)) == ids(posts[9:4:-1])
+
+
+def test_drain_sweeps_timelines_of_users_who_never_come_back():
+    clock, store, graph, feed = world(ttl_ms=1_000)
+    for i in range(30):
+        follow(graph, feed, f"u{i}", "ana")
+        feed.warm(f"u{i}")
+    clock.advance(5_000)
+    feed.drain()
+    assert feed.cache.timelines() == 0

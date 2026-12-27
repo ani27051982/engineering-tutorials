@@ -53,7 +53,7 @@
 <text x="960" y="550" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">query latency, log scale (green p50, amber p95, red p99)</text>
 <text x="40" y="586" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard, refresh 1 s</text>
 <text x="330" y="586" font-size="15" fill="#1f2937" xml:space="preserve">1</text>
-<text x="440" y="586" font-size="15" fill="#1f2937" xml:space="preserve">2.2</text>
+<text x="440" y="586" font-size="15" fill="#1f2937" xml:space="preserve">2.0</text>
 <text x="560" y="586" font-size="15" fill="#1f2937" xml:space="preserve">7.5</text>
 <text x="680" y="586" font-size="15" fill="#1f2937" xml:space="preserve">0.75 s</text>
 <text x="800" y="586" font-size="15" fill="#1f2937" xml:space="preserve">2 of 308</text>
@@ -63,7 +63,7 @@
 <circle cx="1326.5" cy="583" r="7" fill="#dc2626"/>
 <text x="40" y="634" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, refresh 1 s</text>
 <text x="330" y="634" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
-<text x="440" y="634" font-size="15" fill="#1f2937" xml:space="preserve">8.8</text>
+<text x="440" y="634" font-size="15" fill="#1f2937" xml:space="preserve">8.0</text>
 <text x="560" y="634" font-size="15" fill="#1f2937" xml:space="preserve">7.5</text>
 <text x="680" y="634" font-size="15" fill="#1f2937" xml:space="preserve">0.75 s</text>
 <text x="800" y="634" font-size="15" fill="#1f2937" xml:space="preserve">7 of 308</text>
@@ -73,7 +73,7 @@
 <circle cx="1650.2" cy="631" r="7" fill="#dc2626"/>
 <text x="40" y="682" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">16 shards, refresh 1 s</text>
 <text x="330" y="682" font-size="15" fill="#1f2937" xml:space="preserve">16</text>
-<text x="440" y="682" font-size="15" fill="#1f2937" xml:space="preserve">35.2</text>
+<text x="440" y="682" font-size="15" fill="#1f2937" xml:space="preserve">32.0</text>
 <text x="560" y="682" font-size="15" fill="#1f2937" xml:space="preserve">7.5</text>
 <text x="680" y="682" font-size="15" fill="#1f2937" xml:space="preserve">0.75 s</text>
 <text x="800" y="682" font-size="15" fill="#1f2937" xml:space="preserve">19 of 308</text>
@@ -83,7 +83,7 @@
 <circle cx="1650.4" cy="679" r="7" fill="#dc2626"/>
 <text x="40" y="730" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4 shards, refresh 30 s</text>
 <text x="330" y="730" font-size="15" fill="#1f2937" xml:space="preserve">4</text>
-<text x="440" y="730" font-size="15" fill="#1f2937" xml:space="preserve">1.1</text>
+<text x="440" y="730" font-size="15" fill="#1f2937" xml:space="preserve">0.27</text>
 <text x="560" y="730" font-size="15" fill="#1f2937" xml:space="preserve">2.0</text>
 <text x="680" y="730" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">22.50 s</text>
 <text x="800" y="730" font-size="15" fill="#1f2937" xml:space="preserve">7 of 308</text>

@@ -82,8 +82,19 @@ def test_single_report_partition_is_throttled_in_a_flash_sale():
     golden = json.loads((Path(__file__).parent / "golden" / "load_simulation.json").read_text())
     rows = {(r["name"], r["nodes"]): r for r in golden["rows"]}
     assert all(rows[("wide, bad keys", n)]["throttled"] > 0 for n in (1, 4, 16))
-    assert all(rows[("wide", n)]["throttled"] == 0 for n in (1, 4, 16))
+    # Suffixes cut it to a tenth. What is left is one category's index partition with the best seller in it.
+    assert all(rows[("wide", n)]["throttled"] * 5 < rows[("wide, bad keys", n)]["throttled"] for n in (1, 4, 16))
+    assert rows[("wide", 16)]["hottest_partition"].startswith("GSI1#CAT#")
     assert rows[("wide, bad keys", 16)]["hottest_partition"].startswith("DAY#")
+
+
+def test_throttled_orders_are_counted_once_however_many_partitions_are_full():
+    golden = json.loads((Path(__file__).parent / "golden" / "scaling.json").read_text())
+    runs = {r["design"]: r for r in golden["hot_partition"]["runs"]}
+    single = runs["feed in one partition per day, GSI by category"]
+    # 1,000 units a second at 2 units a write: 500 of the 3,000 orders fit into the one feed partition.
+    assert single["throttled_orders"] == 3_000 - 500 and single["hottest_partition_units_per_s"] == 6_000
+    assert all(r["throttled_orders"] <= r["orders"] for r in runs.values())
 
 
 def test_embedding_an_unbounded_array_hits_the_document_size_limit():

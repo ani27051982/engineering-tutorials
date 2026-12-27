@@ -9,10 +9,11 @@ import com.tutorials.tickets.inventory.InventoryDb;
 import com.tutorials.tickets.routing.ShowRouter;
 import com.tutorials.tickets.tickets.TicketIssuer;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +28,8 @@ import java.util.function.LongSupplier;
  *  start ──► PAY ──approved──► CONFIRM ──owned or still free──► ISSUE ──► CONFIRMED
  *             │  └timeout: retry same key, then ask status     │
  *             └declined: release hold ──► PAYMENT_DECLINED      └taken: refund ──► REFUNDED
+ *
+ *  cancel ──► CANCELLING ──► REVOKE the tickets ──► REFUND ──► FREE the seats ──► REFUNDED
  * </pre>
  *
  * <ul>
@@ -42,6 +45,12 @@ import java.util.function.LongSupplier;
  *   <li>At checkout start the hold is extended to cover the payment window. That makes the
  *       race (the hold expires while the payment is in flight) rare, not impossible: a
  *       payment can always take longer than any window. The confirm step handles it.</li>
+ *   <li>A cancel is written down first ({@code CANCELLING}); from then on there is only
+ *       forward, by the caller, by a repeated cancel or by {@link #recover}. The tickets are
+ *       revoked before the money goes back, so nobody has both. The seats are freed last, so
+ *       a new ticket for a seat can only exist once the old one is worth nothing. Every step
+ *       can be repeated: a revoked ticket stays revoked, the refund has the booking id as its
+ *       key, and a seat is freed only while it is still sold to this booking.</li>
  * </ul>
  * The steps are separate methods so that the simulations can schedule each one at a
  * virtual time; {@link #runToEnd} runs them back to back for the HTTP service.
@@ -74,6 +83,12 @@ public final class BookingService {
         CONFIRM,
         /** Issue and store the tickets. */
         ISSUE,
+        /** Cancelling: revoke the tickets. */
+        REVOKE,
+        /** Cancelling: pay the money back. */
+        REFUND,
+        /** Cancelling: put the seats back on sale. */
+        FREE,
         /** Final state reached. */
         DONE
     }
@@ -117,7 +132,6 @@ public final class BookingService {
     private final Map<String, Booking> byIdempotencyKey = new ConcurrentHashMap<>();
     /** Bookings not in a final state yet, for {@link #recover}. */
     private final Map<String, Booking> unfinished = new ConcurrentHashMap<>();
-    private final Set<String> revoked = ConcurrentHashMap.newKeySet();
     private final AtomicLong ids = new AtomicLong();
     private final Map<BookingStatus, AtomicLong> ended = new ConcurrentHashMap<>();
     private final AtomicLong replays = new AtomicLong();
@@ -283,6 +297,7 @@ public final class BookingService {
             HoldService.ConfirmResult r = holds.confirm(b.showId, b.seatIds, b.holdToken, b.id, b.userId, now);
             switch (r.outcome()) {
                 case CONFIRMED, REACQUIRED -> {
+                    b.seatVersions = r.versions();
                     if (!b.seatsSold) { // a repeated confirm is the same sale
                         b.seatsSold = true;
                         b.log(now, "seats " + b.seatIds + " sold to " + b.id
@@ -316,11 +331,11 @@ public final class BookingService {
      *
      * @param b   booking
      * @param now microseconds
-     * @return {@link Next#DONE}
+     * @return {@link Next#DONE}, or {@link Next#REVOKE} when the booking has to be taken back
      */
     public Next issue(Booking b, long now) {
         synchronized (b) {
-            if (b.status != BookingStatus.PAID) {
+            if (b.status != BookingStatus.PAID || !b.seatsSold) { // no ticket before the sale is known here
                 return next(b);
             }
             Show show = catalog.show(b.showId);
@@ -328,16 +343,15 @@ public final class BookingService {
             InventoryDb db = holds.db();
             List<Booking.Ticket> issued = new ArrayList<>();
             for (String seat : b.seatIds) {
-                String ticketId = b.id + "-" + seat;
+                String ticketId = ticketId(b, seat);
                 String qr = signer.sign(ticketId, b.showId, seat, b.id, show.startsAtEpochS() - config.admitBeforeSec,
                         show.startsAtEpochS() + config.admitAfterSec);
                 if (!db.insertTicket(new InventoryDb.TicketRow(ticketId, b.id, b.showId, screen.seat(seat).index()),
                         now)) {
                     // Only reachable with the other safeguards switched off: the unique key caught a double sale.
-                    gateway.refund(b.id);
-                    end(b, BookingStatus.REFUNDED, "seat " + seat + " already has a ticket (UNIQUE show_id, seat_id);"
+                    // Taken back like a cancel, or the tickets stored so far and the seats would stay behind.
+                    return takeBack(b, "seat " + seat + " already has a ticket (UNIQUE show_id, seat_id);"
                             + " refunded", now);
-                    return Next.DONE;
                 }
                 issued.add(new Booking.Ticket(ticketId, seat, qr));
             }
@@ -351,16 +365,21 @@ public final class BookingService {
     private Next next(Booking b) {
         return switch (b.status) {
             case PENDING_PAYMENT -> Next.PAY;
-            case PAID -> b.tickets.isEmpty() ? Next.CONFIRM : Next.DONE;
+            case PAID -> Next.CONFIRM;
+            case CANCELLING -> b.cancelStep;
             default -> Next.DONE;
         };
+    }
+
+    private static String ticketId(Booking b, String seat) {
+        return b.id + "-" + seat;
     }
 
     private void end(Booking b, BookingStatus s, String reason, long now) {
         b.status = s;
         b.reason = reason;
         b.endedAt = now;
-        ended.get(s).incrementAndGet();
+        (b.cancelledByCustomer ? cancelled : ended.get(s)).incrementAndGet();
         unfinished.remove(b.id);
         b.log(now, s + (reason == null ? " with " + b.tickets.size() + " tickets" : ": " + reason));
     }
@@ -373,22 +392,18 @@ public final class BookingService {
      * @return the booking, in a final state
      */
     public Booking runToEnd(Booking b, LongSupplier clock) {
-        Next n = Next.PAY;
+        Next n;
         synchronized (b) {
-            if (b.status == BookingStatus.PAID) {
-                n = Next.CONFIRM;
-            } else if (b.status.terminal()) {
-                return b;
-            }
+            n = next(b);
         }
         while (n != Next.DONE) {
             n = switch (n) {
                 case PAY -> pay(b, clock.getAsLong());
-                case CONFIRM -> {
-                    Next r = confirm(b, clock.getAsLong());
-                    yield r;
-                }
+                case CONFIRM -> confirm(b, clock.getAsLong());
                 case ISSUE -> issue(b, clock.getAsLong());
+                case REVOKE -> revoke(b, clock.getAsLong());
+                case REFUND -> refund(b, clock.getAsLong());
+                case FREE -> free(b, clock.getAsLong());
                 default -> Next.DONE;
             };
         }
@@ -396,9 +411,9 @@ public final class BookingService {
     }
 
     /**
-     * Finishes bookings that stopped halfway, for example because the ticket signer did not
-     * answer: the customer has paid and must get the tickets (or the refund) even if the
-     * client never asks again. Every step is safe to repeat, so a booking whose request is
+     * Finishes bookings and cancels that stopped halfway, for example because the ticket
+     * signer did not answer: the customer has paid and must get the tickets (or the refund)
+     * even if the client never asks again. Every step is safe to repeat, so a booking whose request is
      * only slow is not harmed.
      *
      * @param idleMicros only bookings whose last step is at least this long ago
@@ -422,41 +437,140 @@ public final class BookingService {
     }
 
     /**
-     * Cancels a confirmed booking: refunds it and revokes its tickets (gates learn on sync).
-     * The seats are not resold in this lesson. Counted on its own, not with the refunds after
-     * lost seats, which are a sign of trouble.
+     * Cancels a confirmed booking: revokes its tickets, refunds it and puts its seats back on
+     * sale. A repeat, also of a cancel that broke off halfway, carries it on to the end and
+     * returns the same tickets. Counted on its own, not with the refunds after lost seats,
+     * which are a sign of trouble.
      *
      * @param bookingId booking
      * @param now       microseconds
      * @return revoked ticket ids
+     * @throws IllegalStateException when the booking was never confirmed, or one of its
+     *                               tickets has been used at a gate
      */
-    public List<String> cancelAndRevoke(String bookingId, long now) {
+    public List<String> cancel(String bookingId, long now) {
+        startCancel(bookingId, now);
+        return runToEnd(byId.get(bookingId), () -> now).tickets().stream().map(Booking.Ticket::ticketId).toList();
+    }
+
+    /**
+     * The first step of {@link #cancel}: writes down that the booking is being cancelled.
+     *
+     * @param bookingId booking
+     * @param now       microseconds
+     * @return the next step ({@link Next#DONE} when it is cancelled already)
+     */
+    public Next startCancel(String bookingId, long now) {
         Booking b = byId.get(bookingId);
         if (b == null) {
-            throw new java.util.NoSuchElementException("no booking " + bookingId);
+            throw new NoSuchElementException("no booking " + bookingId);
         }
         synchronized (b) {
+            if (b.cancelledByCustomer) {
+                return next(b);
+            }
             if (b.status != BookingStatus.CONFIRMED) {
                 throw new IllegalStateException("only a confirmed booking can be cancelled");
             }
-            gateway.refund(b.id);
-            List<String> ids = new ArrayList<>();
-            for (Booking.Ticket t : b.tickets) {
-                revoked.add(t.ticketId());
-                ids.add(t.ticketId());
+            if (b.usedAtGate) {
+                throw new IllegalStateException("a ticket of this booking has been used at the gate");
             }
-            b.status = BookingStatus.REFUNDED;
-            b.reason = "cancelled by the user; tickets revoked " + ids;
-            b.endedAt = now;
-            cancelled.incrementAndGet();
-            b.log(now, b.status + ": " + b.reason);
-            return ids;
+            b.cancelledByCustomer = true;
+            return takeBack(b, "cancelled by the user; tickets revoked "
+                    + b.tickets.stream().map(Booking.Ticket::ticketId).toList(), now);
+        }
+    }
+
+    /** From here on the booking can only go forward to REFUNDED. Caller holds the booking's monitor. */
+    private Next takeBack(Booking b, String reason, long now) {
+        b.status = BookingStatus.CANCELLING;
+        b.reason = reason;
+        unfinished.put(b.id, b);
+        b.log(now, b.status + ": revoke the tickets, refund, free the seats");
+        return b.cancelStep = Next.REVOKE;
+    }
+
+    private static boolean at(Booking b, Next step) {
+        return b.status == BookingStatus.CANCELLING && b.cancelStep == step;
+    }
+
+    /**
+     * Cancelling, step 1: the tickets are worth nothing from here on.
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return the next step
+     */
+    public Next revoke(Booking b, long now) {
+        synchronized (b) {
+            if (!at(b, Next.REVOKE)) {
+                return next(b);
+            }
+            holds.db().revokeTickets(b.seatIds.stream().map(s -> ticketId(b, s)).toList(), now);
+            b.log(now, "tickets revoked");
+            return b.cancelStep = Next.REFUND;
+        }
+    }
+
+    /**
+     * Cancelling, step 2: the money goes back, once (the refund's key is the booking id).
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return the next step
+     */
+    public Next refund(Booking b, long now) {
+        synchronized (b) {
+            if (!at(b, Next.REFUND)) {
+                return next(b);
+            }
+            gateway.refund(b.id);
+            b.log(now, "payment refunded");
+            return b.cancelStep = Next.FREE;
+        }
+    }
+
+    /**
+     * Cancelling, last step: the seats go back on sale, if they are still this booking's.
+     *
+     * @param b   booking
+     * @param now microseconds
+     * @return {@link Next#DONE}
+     */
+    public Next free(Booking b, long now) {
+        synchronized (b) {
+            if (!at(b, Next.FREE)) {
+                return next(b);
+            }
+            holds.free(b.showId, b.seatIds, b.id, b.seatVersions, now);
+            b.log(now, "seats " + b.seatIds + " back on sale");
+            end(b, BookingStatus.REFUNDED, b.reason, now);
+            return Next.DONE;
+        }
+    }
+
+    /**
+     * The gates report what they have admitted. A booking with a used ticket can no longer be
+     * cancelled. For a booking cancelled before the report came in it is too late: its tickets
+     * stay revoked.
+     *
+     * @param ticketIds admitted tickets
+     */
+    public void recordAdmissions(Collection<String> ticketIds) {
+        for (String id : ticketIds) {
+            InventoryDb.TicketRow t = holds.db().ticket(id);
+            Booking b = t == null ? null : byId.get(t.bookingId());
+            if (b != null) {
+                synchronized (b) {
+                    b.usedAtGate = true;
+                }
+            }
         }
     }
 
     /** @return every revoked ticket id */
     public Set<String> revokedTickets() {
-        return new HashSet<>(revoked);
+        return holds.db().revokedTickets();
     }
 
     /**
@@ -494,6 +608,7 @@ public final class BookingService {
             }
         }
         m.put("cancelled", cancelled.get());
+        m.put("seats_freed", holds.seatsFreed());
         return m;
     }
 
@@ -507,6 +622,7 @@ public final class BookingService {
         int confirmedWithoutTickets = 0;
         int paidNotConfirmed = 0;
         int inFlight = 0;
+        int seatsStuck = 0;
         for (Booking b : all()) {
             synchronized (b) {
                 if (!b.status.terminal()) {
@@ -520,10 +636,17 @@ public final class BookingService {
                 if (b.status != BookingStatus.CONFIRMED && gateway.charged(b.id)) {
                     paidNotConfirmed++;
                 }
+                if (b.status != BookingStatus.CONFIRMED) {
+                    Screen screen = catalog.screenOf(b.showId);
+                    for (String seat : b.seatIds) {
+                        InventoryDb.Sale s = db.sale(b.showId, screen.seat(seat).index());
+                        seatsStuck += s != null && s.bookingId().equals(b.id) ? 1 : 0;
+                    }
+                }
             }
         }
         return new Audit(byId.size(), inFlight, db.seatsWithTwoTickets().size(), confirmedWithoutTickets,
-                paidNotConfirmed, gateway.chargedTwice().size());
+                paidNotConfirmed, gateway.chargedTwice().size(), seatsStuck);
     }
 
     /**
@@ -531,17 +654,19 @@ public final class BookingService {
      *
      * @param bookings                bookings started
      * @param inFlight                bookings not in a final state yet
-     * @param seatsSoldTwice          seats with two tickets
+     * @param seatsSoldTwice          seats with two valid tickets
      * @param confirmedWithoutTickets confirmed bookings missing a ticket
      * @param paidNotConfirmed        bookings that ended unconfirmed but kept the money
      * @param chargedTwice            bookings charged twice
+     * @param seatsStuck              seats still sold to a booking that ended without them
      */
     public record Audit(int bookings, int inFlight, int seatsSoldTwice, int confirmedWithoutTickets,
-                        int paidNotConfirmed, int chargedTwice) {
+                        int paidNotConfirmed, int chargedTwice, int seatsStuck) {
 
         /** @return true when no invariant is broken */
         public boolean ok() {
-            return seatsSoldTwice == 0 && confirmedWithoutTickets == 0 && paidNotConfirmed == 0 && chargedTwice == 0;
+            return seatsSoldTwice == 0 && confirmedWithoutTickets == 0 && paidNotConfirmed == 0 && chargedTwice == 0
+                    && seatsStuck == 0;
         }
     }
 }

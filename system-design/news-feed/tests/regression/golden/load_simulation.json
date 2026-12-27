@@ -2,7 +2,7 @@
   "degradation": [
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -60,6 +60,7 @@
       "reads": 4024,
       "served_per_s": 488,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,
@@ -68,7 +69,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -128,6 +129,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,
@@ -136,7 +138,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -199,6 +201,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,
@@ -207,7 +210,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": true,
@@ -271,6 +274,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,
@@ -281,7 +285,7 @@
   "operations": [
     {
       "cache_misses": 1339,
-      "cache_writes_per_s": 5769,
+      "cache_writes_per_s": 5762,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -339,15 +343,16 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.272,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 6879,
       "threshold": 800,
-      "timeline_memory_mb": 0.42,
-      "timelines_cached": 497
+      "timeline_memory_mb": 0.409,
+      "timelines_cached": 455
     },
     {
       "cache_misses": 68,
-      "cache_writes_per_s": 6308,
+      "cache_writes_per_s": 6302,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -405,15 +410,16 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.263,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 6700,
       "threshold": 800,
-      "timeline_memory_mb": 0.42,
-      "timelines_cached": 497
+      "timeline_memory_mb": 0.409,
+      "timelines_cached": 455
     },
     {
       "cache_misses": 80,
-      "cache_writes_per_s": 22751,
+      "cache_writes_per_s": 22726,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -471,6 +477,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.184,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2579,
       "threshold": 800,
@@ -479,7 +486,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 24889,
+      "cache_writes_per_s": 17675,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -537,6 +544,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.178,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,
@@ -545,7 +553,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 15349,
+      "cache_writes_per_s": 15269,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -603,6 +611,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.169,
+      "spilled_authors": 13,
       "spilled_posts": 2,
       "store_reads_per_s": 3406,
       "threshold": 800,
@@ -611,7 +620,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -652,25 +661,26 @@
       "error_rate": 0.0,
       "fallbacks": {},
       "freshness_lag_ms": {
-        "p50": 0.0,
-        "p95": 13.347,
-        "p99": 21.464
+        "p50": 74.0,
+        "p95": 236.0,
+        "p99": 248.0
       },
-      "hot_cache_stale_reads": 8262,
-      "hottest_author": "u00002",
-      "hottest_author_reads_per_s": 12,
+      "hot_cache_stale_reads": 8342,
+      "hottest_author": "u00005",
+      "hottest_author_reads_per_s": 4,
       "posts": 1522,
       "pulled_timeline_reads": 17263,
       "read_latency_ms": {
-        "p50": 3.957,
-        "p95": 6.597,
-        "p99": 8.152
+        "p50": 3.932,
+        "p95": 6.497,
+        "p99": 7.959
       },
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
-      "store_reads_per_s": 38,
+      "store_reads_per_s": 28,
       "threshold": 800,
       "timeline_memory_mb": 1.765,
       "timelines_cached": 2000
@@ -679,7 +689,7 @@
   "strategies": [
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 83930,
+      "cache_writes_per_s": 83668,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -737,6 +747,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.155,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 0,
       "threshold": null,
@@ -802,6 +813,7 @@
       },
       "reads": 4024,
       "served_per_s": 503,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 17303,
       "threshold": null,
@@ -810,7 +822,7 @@
     },
     {
       "cache_misses": 0,
-      "cache_writes_per_s": 23608,
+      "cache_writes_per_s": 23580,
       "config": {
         "batch_size": 100,
         "breaker": false,
@@ -868,6 +880,7 @@
       "reads": 4024,
       "served_per_s": 503,
       "shard_write_skew": 1.177,
+      "spilled_authors": 0,
       "spilled_posts": 0,
       "store_reads_per_s": 2158,
       "threshold": 800,

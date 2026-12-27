@@ -36,7 +36,7 @@
 <text x="1550" y="344" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">drain, then terminate</text>
 <text x="1550" y="368" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">breaker: 3 failed launches -&gt; pause</text>
 <rect x="980" y="455" width="300" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
-<text x="1130" y="495" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator, schedule</text>
+<text x="1130" y="495" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operator</text>
 <text x="1130" y="520" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">PUT /config: min and max</text>
 <polyline points="370,300 450,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="460,300 445.4,306.5 445.4,293.5" fill="#646e7d"/>
@@ -86,7 +86,7 @@
 <text x="1620" y="786" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Database</text>
 <text x="1620" y="811" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">cache misses from</text>
 <text x="1620" y="835" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">cold instances</text>
-<text x="1620" y="859" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">(a herd: example 7)</text>
+<text x="1620" y="859" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">(a herd: failure 7)</text>
 <polyline points="1370,815 1470,815" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1480,815 1465.4,821.5 1465.4,808.5" fill="#646e7d"/>
 <text x="1423" y="798.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">IO</text>

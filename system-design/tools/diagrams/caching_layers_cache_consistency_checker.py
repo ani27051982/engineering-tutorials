@@ -39,7 +39,7 @@ def architecture() -> Canvas:
                "caching-layers/cache-consistency-checker/ (Python 3.12, standard library). It follows the writes, "
                "asks every replica like a client, and reports by age.")
     purple, amber = PAL["purple"][0], PAL["amber"][0]
-    zone(c, 20, 130, 1780, 470, "The system under test", "gray")
+    zone(c, 20, 130, 1780, 510, "The system under test", "gray")
     app = box(c, 40, 240, 230, 340, "Application", ["reads, writes"], "gray", title_size=19, line_size=15)
     db = box(c, 330, 240, 530, 340, "Database", ["value + version", "per key"], "gray", title_size=19, line_size=15)
     st = box(c, 640, 240, 860, 340, "Change stream", ["offset, key, version,", "digest; heartbeats"], "blue",
@@ -51,6 +51,10 @@ def architecture() -> Canvas:
                                           (1540, 270, "r2", "entries, versions", "green"),
                                           (1310, 362, "r3", "entries, versions", "green"),
                                           (1540, 362, "r4", "added by a resize", "green"))]
+    tr = box(c, 40, 366, 250, 456, "Trace store", ["fills and deletes, 10 s", "after each write"], "purple",
+             title_size=19, line_size=15)
+    sd = box(c, 1076, 366, 1252, 456, "Service discovery", ["the serving", "replicas"], "gray", title_size=15,
+             line_size=15)
     c.arrow([(app.x1, 290), (db.x0, 290)], "write", at=(280, 268), label_size=15)
     c.arrow([(db.x1, 290), (st.x0, 290)], "commit", at=(585, 268), label_size=15)
     c.arrow([(st.x1, 290), (rl.x0, 290)])
@@ -59,10 +63,9 @@ def architecture() -> Canvas:
             "later", at=(760, 200), label_size=15)
 
     zone(c, 20, 530, 1780, 1070, "", "teal")
-    # The label sits between the arrows that enter the zone from above.
-    c.text(790, 542, "The checker (knows only the calls drawn here)", 19, bold=True, color=PAL["teal"][0])
-    tr = box(c, 40, 590, 250, 690, "Trace store", ["fills and deletes, 10 s", "after each write"], "purple",
-             title_size=19, line_size=15)
+    # The label sits between the arrows that cross the border of the zone.
+    c.text(790, 540, "The checker", 19, bold=True, color=PAL["teal"][0])
+    c.text(790, 566, "knows only the calls drawn here", 15, color=PAL["teal"][0])
     rd = box(c, 640, 590, 860, 690, "Follow the stream", ["sample keys, measure", "its own delay"], "teal",
              title_size=19, line_size=15)
     q = box(c, 960, 590, 1180, 690, "Sample queue", ["1 write on 1 replica;", "5, 10, 20, 40, 60 s ..."], "teal",
@@ -81,6 +84,8 @@ def architecture() -> Canvas:
     al = box(c, 1410, 950, 1760, 1050, "Alerts", ["CacheInconsistent: page", "CheckerBlind: page or ticket"], "red",
              title_size=19, line_size=15)
     c.arrow([(st.cx, st.y1), (st.cx, rd.y0)], "same events", at=(st.cx, 425), label_size=15)
+    c.arrow([(1290, 411), (sd.x1, 411)])
+    c.arrow([(1130, sd.y1), (1130, q.y0)], "list, every tick", at=(1130, 550), label_size=15)
     c.arrow([(rd.x1, 640), (q.x0, 640)])
     c.arrow([(q.x1, 640), (lk.x0, 640)], "due", at=(1235, 618), label_size=15)
     c.arrow([(lk.cx, lk.y0), (lk.cx, 450)], "get(key, offset)", at=(lk.cx, 560), label_size=15)
@@ -93,15 +98,15 @@ def architecture() -> Canvas:
             label_size=15, color=PAL["teal"][0])
     c.arrow([(se.cx, se.y0), (db.cx, db.y1)], "past the cache", at=(se.cx, 650), label_size=15, color=amber)
     c.arrow([(se.cx, se.y1), (di.cx, di.y0)], "wrong", at=(se.cx, 914), label_size=15)
-    c.arrow([(1340, 450), (1340, 490), (tr.cx, 490), (tr.cx, tr.y0)], "trace records",
-            at=(590, 490), label_size=15, color=purple, dash=True)
-    c.line([(rl.cx, rl.y1), (rl.cx, 490)], purple, dash=True)
-    c.arrow([(tr.cx, tr.y1), (tr.cx, 1000), (di.x0, 1000)], color=purple, dash=True)
+    c.arrow([(1340, 450), (1340, 486), (tr.cx, 486), (tr.cx, tr.y1)], "trace records",
+            at=(590, 486), label_size=15, color=purple, dash=True)
+    c.line([(rl.cx, rl.y1), (rl.cx, 486)], purple, dash=True)
+    c.arrow([(90, tr.y1), (90, 1000), (di.x0, 1000)], "trace(key)", at=(90, 740), label_size=15, color=purple, dash=True)
     c.arrow([(di.x1, 1000), (rp.x0, 1000)])
     c.arrow([(rd.cx, rd.y1), (rd.cx, rp.y0)], "delay", at=(rd.cx, 770), label_size=15, dash=True)
     c.arrow([(rp.x1, 1000), (ep.x0, 1000)])
     c.arrow([(ep.x1, 1000), (al.x0, 1000)])
-    legend(c, [("gray", "application"), ("blue", "stream, HTTP"), ("green", "cache"), ("teal", "checker"),
+    legend(c, [("gray", "application, database, discovery"), ("blue", "stream, HTTP"), ("green", "cache"), ("teal", "checker"),
                ("amber", "database read"), ("purple", "tracing"), ("red", "alert"), ("arrow", "call or data"),
                ("dash", "own delay"), ("arrow-amber", "ask the database"), ("arrow-teal", "sample closed"),
                ("dash-purple", "trace records")])
@@ -313,8 +318,8 @@ def _blind(c, d):
         c.text(970, y + 12, f"{max(m['delay_s'] for m in run['minutes']):.0f} s", 15)
         c.text(1075, y + 12, str(run["never_reported"]), 15, bold=run["never_reported"] > 0,
                color=PAL["red"][0] if run["never_reported"] else INK)
-    c.text(40, 1070, "Naive = green while no wrong answer is counted. A checker that reads nothing counts nothing.", 15,
-           color=QUIET)
+    c.text(40, 1070, "Minute 1: no write is 1 minute old yet. Naive = green while no wrong answer is counted: who reads "
+                     "nothing, counts nothing.", 15, color=QUIET)
     c.text(40, 1096, "Never told: wrong entries at the end that no finding names. A bug was planted while the stream "
                      "was lost.", 15, color=QUIET)
 

@@ -3,7 +3,7 @@
 (a) prints the tables of :func:`hotel.simulation.run_all` (virtual clock,
 same numbers on every machine; stored in ``golden/load_simulation.json``).
 
-(b) starts the real server on a free port and sends about 3,000 requests
+(b) starts the real server on a free port and sends about 3,800 requests
 from 16 client threads, each on its own keep-alive connection: searches,
 reservations for the holiday weekend in a few small hotels (so they sell
 out), "my bookings" right after a booking, cancellations and date changes.
@@ -15,6 +15,7 @@ checks, and exits 1 if any check fails:
 * no 5xx answer;
 * no night sold beyond inventory plus allowance, no counter drift, no
   double charge, and the search cache equal to the shards once settled;
+* the payment gateway holds exactly the money every reservation says;
 * no guest holds two active reservations (each guest made one booking
   attempt, under one key), and both copies of a duplicated request got the
   same answer;
@@ -57,7 +58,7 @@ def print_simulation(r: dict) -> None:
     """Print every table of the load simulation."""
     s = r["setup"]
     print(f"Simulation (virtual clock, deterministic): a holiday weekend in {s['city']} ({s['hotels']} hotels), "
-          f"{s['duration_s']:g} s of traffic rising from {s['base_rate']:g} to {s['peak_rate']:g} req/s when a "
+          f"{s['duration_s']:g} s of traffic rising from {s['base_rate']:g} to {s['peak_rate']:g} arrivals/s when a "
           f"stadium event goes on sale; mix {', '.join(f'{k} {v:.0%}' for k, v in s['mix'].items())}. "
           f"{s['payment_timeout_rate']:.0%} of payment calls time out, {s['duplicate_rate']:.0%} of bookings are "
           f"sent twice. A shard statement costs {s['stmt_ms']:g} ms + {s['row_ms']:g} ms per row read; requests "
@@ -84,7 +85,7 @@ def print_simulation(r: dict) -> None:
     a = p["add_shard"]
     print(f"\n{len(r['failures']) + 2}. Partitioning: {p['slots']} slots; hotels per shard {p['hotels_per_shard_4']}; "
           f"the stadium hotels sit on shards {p['stadium_shards_4']}. Adding a fifth shard moved {a['slots_moved']} "
-          f"slots, {a['hotels_moved']} hotels and {a['rows_moved']:,} inventory rows (now "
+          f"slots, {a['hotels_moved']} hotels and {a['rows_moved']:,} rows of theirs (now "
           f"{p['hotels_per_shard_5']}); pinning the stadium hotels to shards 0, 1 and 2 gives "
           f"{p['hotels_per_shard_pinned']}. Rows before and after: {p['inventory_rows_before']:,} and "
           f"{p['inventory_rows_after']:,}.")
@@ -247,10 +248,15 @@ def run_http_load(clients: int = 16, per_client: int = 190, duplicate_share: flo
     m = parse_prometheus_text(metrics_text)
 
     active_per_guest: Tally = Tally()
+    wrong_money = 0
     for store in live.inventory.stores:
         with store.lock:
             for row in store.conn.execute("SELECT guest_id FROM reservations WHERE status IN ('held', 'confirmed')"):
                 active_per_guest[row["guest_id"]] += 1
+            for row in store.conn.execute("SELECT * FROM reservations"):
+                owed = row["fee_cents"] + (row["amount_cents"] if row["status"] == "confirmed"
+                                           and row["payment_mode"] == "pay_now" else 0)
+                wrong_money += not owed == row["charged_cents"] == live.payments.net_for(row["reservation_id"])
     confirmed_keys = sum(1 for v in answers.values() if v[0][0] == 201)
     duplicates = [v for v in answers.values() if len(v) > 1]
     mismatched = sum(1 for v in duplicates if len(set(v)) > 1)
@@ -277,6 +283,7 @@ def run_http_load(clients: int = 16, per_client: int = 190, duplicate_share: flo
             "no guest with two active reservations": max(active_per_guest.values(), default=0) <= 1,
             "duplicated requests got the same answer": mismatched == 0,
             "no double charge": audit["double_charges"] == 0,
+            "the money taken is what every reservation says": wrong_money == 0 and audit["pending_money"] == 0,
             "read-your-writes showed every new booking": ryw_misses == 0,
             "search cache equals the shards once settled": settled and audit["stale_cache_entries"] == 0,
             "some rooms sold out (the run had contention)": statuses.get(409, 0) > 0,

@@ -98,6 +98,7 @@ def scaling() -> Canvas:
         c.text(xpos(r["p99_ms"]) + 8, y + 4, f"{r['p99_ms']:.1f} ms, {errs}", 15, bold=True)
     c.text(925, 640, "Busiest shard / mean, top to bottom: " + ", ".join(f"{r['max_over_mean']:.2f}" for r in rows)
            + ".", 15, color=QUIET)
+    c.text(925, 663, "p99 of successful requests. A request that took over 250 ms is an error, not a bar.", 15, color=QUIET)
 
     # -- 3. shard-key choice under a celebrity tenant ------------------------------
     skew = golden("sharding", "shard_key_skew.json")
@@ -112,13 +113,16 @@ def scaling() -> Canvas:
         c.text(740, y + 4, f"{r['max_over_mean']:.2f}x", 16, bold=True)
         fan = r["shards_per_tenant_query"]
         c.text(810, y + 4, f"busiest {100 * r['hottest_share']:.0f}%, tenant query: {fan} shard"
-               + ("s" if fan > 1 else ""), 15, color=QUIET)
+               + ("s" if fan > 1 else "")
+               + (f" (celebrity: {r['shards_per_celebrity_query']})" if r["shards_per_celebrity_query"] != fan else ""),
+               15, color=QUIET)
     y = 770
     for line in wrap("Bars: busiest shard divided by the mean (1.0 is even). A tenant key keeps a tenant on one shard but its "
                      "celebrity is one slot, so no split can help; tenant + user spreads load but every tenant "
-                     "query fans out to all shards. Salting only the celebrity keeps both. A created_at range key "
-                     "sends every new write to the last shard.", 16, 620):
-        c.text(1140, y, line, 16, color=QUIET)
+                     "query fans out to all shards. Salting only the celebrity spreads its load and keeps one-shard "
+                     "queries for all others; its own queries fan out. A created_at range key "
+                     "sends every new write to the last shard.", 16, 560):
+        c.text(1200, y, line, 16, color=QUIET)
         y += 25
     legend(c, [("blue", "uniform keys / cutover, new shard"), ("red", "celebrity on one shard / rollback"),
                ("green", "even enough / done"), ("purple", "copy + verify / online split, split shard"),

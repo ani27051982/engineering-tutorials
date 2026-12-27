@@ -11,7 +11,9 @@ provider gets it:
   share reaches ``failure_ratio`` it *opens*: calls are refused at once for
   ``open_ms`` instead of each one waiting for a connect timeout. Then it
   lets ``half_open_probes`` trial calls through; if they all succeed it
-  closes, if one fails it opens again.
+  closes, if one fails it opens again. A slow call that began before the
+  last change of state says nothing about the provider now, so its result
+  is ignored.
 * :class:`ProviderRouter` keeps a health score per provider (an EWMA of
   successes), a per-provider **concurrency limit** (in-flight calls, the
   usual limit of an HTTP/2 connection pool or the provider contract), a
@@ -29,20 +31,24 @@ provider gets it:
   interface of :class:`~notifications.channels.FakeProvider`, so
   :class:`~notifications.service.NotificationService` gets failover without
   any change: a definite failure on one provider is retried on the next one
-  inside the same attempt.
+  inside the same attempt. After a read timeout it does not go on to the
+  next provider: the retry returns to the same one.
 
 Failover is only safe when the failed attempt *definitely* did not reach the
 user (connection refused, a 5xx before acceptance, a 429). A read timeout is
 ambiguous: the provider may have sent the message. The pipeline
-(:mod:`notifications.pipeline`) handles that case by retrying on the same
-provider with the same dedup key, or waiting for a delivery receipt before
-failing over; see :mod:`notifications.receipts`.
+(:mod:`notifications.pipeline`) and :class:`RoutedProvider` handle that case
+by retrying on the same provider with the same dedup key; if that fails too
+they wait out a window before failing over. The pipeline also looks for a
+delivery receipt in that time (see :mod:`notifications.receipts`);
+RoutedProvider does not see receipts, so it only waits.
 
 Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations
 
+import math
 import threading
 from collections import deque
 from dataclasses import dataclass, field
@@ -56,7 +62,11 @@ STATE_VALUE = {CLOSED: 0, HALF_OPEN: 1, OPEN: 2}
 
 
 class ProviderRateLimited(ProviderError):
-    """HTTP 429 from a provider, with the ``Retry-After`` it asked for (milliseconds)."""
+    """HTTP 429 from a provider, with the ``Retry-After`` it asked for (milliseconds).
+
+    :class:`RoutedProvider` also raises it when no provider may be called right now, with the time
+    until one may. Either way nothing was sent and nobody failed, so it does not use up an attempt.
+    """
 
     def __init__(self, message: str, retry_after_ms: int) -> None:
         """A transient error that also says how long to stay away."""
@@ -80,6 +90,7 @@ class CircuitBreaker:
         self._calls: deque[bool] = deque(maxlen=window)  # True = failure
         self._state = CLOSED
         self._opened_at = 0.0
+        self._since = -math.inf  # when the current state began
         self._probes_in_flight = 0
         self._probe_successes = 0
         self.transitions: list[tuple[float, str]] = []  # (time, new state), for logs and the load test
@@ -103,12 +114,19 @@ class CircuitBreaker:
         if not self.would_allow(now):
             self.rejected += 1
             return False
+        self._since = min(self._since, now)  # if the clock has stepped back, this call still belongs to this state
         if self._state == HALF_OPEN:
             self._probes_in_flight += 1
         return True
 
-    def record_success(self, now: float) -> None:
-        """A call that was allowed succeeded."""
+    def _outdated(self, started: float | None) -> bool:
+        """True for a call that began before the current state: its result is old news, not a probe."""
+        return started is not None and started < self._since
+
+    def record_success(self, now: float, started: float | None = None) -> None:
+        """A call that was allowed (at ``started``, if given) succeeded."""
+        if self._outdated(started):
+            return
         if self._state == HALF_OPEN:
             self._probes_in_flight -= 1
             self._probe_successes += 1
@@ -118,8 +136,10 @@ class CircuitBreaker:
             return
         self._calls.append(False)
 
-    def record_failure(self, now: float) -> None:
-        """A call that was allowed failed (5xx, refused, timed out; not a 429)."""
+    def record_failure(self, now: float, started: float | None = None) -> None:
+        """A call that was allowed (at ``started``, if given) failed (5xx, refused, timed out; not a 429)."""
+        if self._outdated(started):
+            return
         if self._state == HALF_OPEN:
             self._probes_in_flight -= 1
             self._trip(now)
@@ -142,6 +162,7 @@ class CircuitBreaker:
     def _move(self, state: str, now: float) -> None:
         if state != self._state:
             self._state = state
+            self._since = now
             self.transitions.append((now, state))
 
 
@@ -220,8 +241,11 @@ class ProviderRouter:
         return best
 
     def release(self, name: str, now: float, outcome: str, bulk: bool = False,
-                retry_after_ms: float = 0.0) -> None:
-        """Return the slot and learn from the outcome: ``ok``, ``error``, ``ambiguous`` or ``throttled``."""
+                retry_after_ms: float = 0.0, started: float | None = None) -> None:
+        """Return the slot and learn from the outcome: ``ok``, ``error``, ``ambiguous`` or ``throttled``.
+
+        ``started`` is when the call began; the breaker uses it to tell a probe from an old, slow call.
+        """
         p = self.providers[name]
         p.in_flight -= 1
         if bulk:
@@ -230,18 +254,18 @@ class ProviderRouter:
         if outcome == "ok":
             p.health += a * (1.0 - p.health)
             if p.breaker is not None:
-                p.breaker.record_success(now)
+                p.breaker.record_success(now, started)
         elif outcome in ("error", "ambiguous"):
             p.failures += 1
             p.health -= a * p.health
             if p.breaker is not None:
-                p.breaker.record_failure(now)
+                p.breaker.record_failure(now, started)
         elif outcome == "throttled":
             # Healthy but asking us to slow down: cool off, never charge the breaker.
             p.throttled += 1
             p.cooling_until = max(p.cooling_until, now + retry_after_ms)
             if p.breaker is not None and p.breaker.state(now) == HALF_OPEN:
-                p.breaker.record_success(now)  # the probe reached a live provider
+                p.breaker.record_success(now, started)  # the probe reached a live provider
         else:
             raise ValueError(f"unknown outcome {outcome!r}")
 
@@ -296,19 +320,29 @@ class ScriptedProvider(FakeProvider):
 
 
 class RoutedProvider:
-    """Several providers for one channel behind the single ``send`` interface the service expects."""
+    """Several providers for one channel behind the single ``send`` interface the service expects.
+
+    Thread-safe. The lock covers the routing decision and the bookkeeping, never the call itself, so
+    ``max_in_flight`` calls can run at the same time and one slow call does not hold up the others.
+    """
+
+    #: How long an unresolved timeout is remembered. A job that comes back later may use any provider.
+    FORGET_MS = 60_000
 
     def __init__(self, channel: Channel, providers: list[ScriptedProvider], router: ProviderRouter,
-                 clock: Clock) -> None:
-        """``providers`` by name must match the router's providers."""
+                 clock: Clock, reconcile_ms: int = 5_000) -> None:
+        """``providers`` by name must match the router's; ``reconcile_ms`` is the wait before failing over a timeout."""
         self.channel = channel
         self.clock = clock
         self.router = router
+        self.reconcile_ms = reconcile_ms
         self.by_name = {p.name: p for p in providers}
         if set(self.by_name) != set(router.providers):
             raise ValueError("router and providers disagree")
         self.routed: dict[str, int] = dict.fromkeys(self.by_name, 0)
-        self.last_provider: str | None = None  # who accepted the last message (for receipts)
+        self.last_provider: str | None = None  # who accepted the last message (for tests and logs)
+        # Message key -> (provider, time of its last timeout, it failed again since), oldest first.
+        self._timeouts: dict[tuple[str, Channel], tuple[str, int, bool]] = {}
         self._lock = threading.Lock()
 
     @property
@@ -321,35 +355,101 @@ class RoutedProvider:
         """Calls made to any of the providers."""
         return sum(p.attempts for p in self.by_name.values())
 
+    def breaker_states(self) -> dict[str, str]:
+        """State of every breaker, read under the lock (reading can turn open into half-open)."""
+        with self._lock:
+            now = self.clock.now_ms()
+            return {n: p.breaker.state(now) for n, p in self.router.providers.items() if p.breaker is not None}
+
     def send(self, message: Message) -> str:
         """Try providers in routing order until one accepts; return its message id.
 
-        Fails over on definite errors only (5xx before acceptance, 429); a
-        permanent error (invalid number) is raised at once.
+        Fails over on definite errors only (5xx before acceptance, 429). A permanent error (invalid
+        number) is raised at once, and so is an ambiguous one (a read timeout, or any exception that
+        is not a :class:`ProviderError`): the provider may have sent the message, and the next one
+        does not know its key. The caller's retry then goes back to the same provider; if that fails
+        too, the message waits ``reconcile_ms`` and goes to another one.
         """
+        key = (message.notification_id, message.channel)
         tried: set[str] = set()
         errors: list[str] = []
-        with self._lock:
-            while True:
-                now = self.clock.now_ms()
-                name = self.router.acquire(now, exclude=frozenset(tried))
-                if name is None:
-                    break
-                tried.add(name)
-                try:
-                    message_id = self.by_name[name].send(message)
-                except ProviderRateLimited as err:
-                    self.router.release(name, now, "throttled", retry_after_ms=err.retry_after_ms)
-                    errors.append(str(err))
-                except ProviderError as err:
-                    if err.permanent:  # an invalid number is invalid on every gateway
-                        self.router.release(name, now, "ok")
-                        raise
-                    self.router.release(name, now, "error")
-                    errors.append(f"{name}: {err}")
-                else:
-                    self.router.release(name, now, "ok")
+        failed = False
+        while True:
+            with self._lock:
+                started = self.clock.now_ms()
+                same, deadline = self._after_timeout(key, tried, started)
+                name = self.router.acquire(started, only=same, exclude=frozenset(tried))
+                change = self.router.next_change_at(started)
+            if name is None:
+                break
+            tried.add(name)
+            try:
+                message_id = self.by_name[name].send(message)
+            except ProviderRateLimited as err:
+                self._release(name, started, "throttled", err.retry_after_ms)
+                if same is not None:  # still unresolved, so no failover yet
+                    left = max(0, deadline - self.clock.now_ms())
+                    raise ProviderRateLimited(str(err), min(err.retry_after_ms, left)) from err
+                errors.append(str(err))
+            except ProviderError as err:
+                if err.permanent:  # an invalid number is invalid on every gateway
+                    self._release(name, started, "ok")
+                    self._resolved(key)
+                    raise
+                self._release(name, started, "ambiguous" if err.ambiguous else "error")
+                if err.ambiguous or same is not None:
+                    self._unresolved(key, name, err.ambiguous, again=same is not None)
+                    raise
+                failed = True
+                errors.append(f"{name}: {err}")
+            except Exception:
+                self._release(name, started, "ambiguous")
+                self._unresolved(key, name, True, again=same is not None)
+                raise
+            else:
+                self._release(name, started, "ok")
+                self._resolved(key)
+                with self._lock:
                     self.routed[name] += 1
                     self.last_provider = name
-                    return message_id
-        raise ProviderError("no provider accepted: " + ("; ".join(errors) or "all unavailable"))
+                return message_id
+        text = "no provider accepted: " + ("; ".join(errors) or "all unavailable")
+        if failed:
+            raise ProviderError(text)
+        until = min((t for t in (deadline, change) if t is not None), default=started)
+        raise ProviderRateLimited(text, max(0, math.ceil(until - started)))
+
+    def _release(self, name: str, started: int, outcome: str, retry_after_ms: float = 0.0) -> None:
+        with self._lock:
+            self.router.release(name, self.clock.now_ms(), outcome, retry_after_ms=retry_after_ms, started=started)
+
+    def _after_timeout(self, key: tuple[str, Channel], tried: set[str], now: int) -> tuple[str | None, int | None]:
+        """``(the only provider this message may use, end of its window)``, or ``(None, None)`` for any provider."""
+        while self._timeouts:
+            oldest, (_, at, _) = next(iter(self._timeouts.items()))
+            if now - at < self.FORGET_MS:
+                break
+            del self._timeouts[oldest]
+        if key not in self._timeouts or len(self.by_name) == 1:
+            return None, None  # nothing unresolved, or no other provider to keep the message from
+        name, at, again = self._timeouts[key]
+        deadline = at + self.reconcile_ms
+        if now < deadline:
+            if again:
+                raise ProviderRateLimited(f"{name} timed out: waiting before another provider is tried", deadline - now)
+            return name, deadline
+        if again or not self.router.available(name, now):
+            del self._timeouts[key]  # the window is over: fail over to the others
+            tried.add(name)
+            return None, None
+        return name, deadline
+
+    def _unresolved(self, key: tuple[str, Channel], name: str, timed_out: bool, again: bool) -> None:
+        with self._lock:
+            old = self._timeouts.pop(key, None)
+            at = self.clock.now_ms() if timed_out or old is None else old[1]
+            self._timeouts[key] = (name, at, again)
+
+    def _resolved(self, key: tuple[str, Channel]) -> None:
+        with self._lock:
+            self._timeouts.pop(key, None)

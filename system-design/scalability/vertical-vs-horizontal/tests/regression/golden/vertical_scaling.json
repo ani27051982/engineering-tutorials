@@ -312,8 +312,8 @@
       "striped_cores_per_s": 2096.0,
       "usd_per_month_per_1k_rps": 33.43,
       "vcpus": 2,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 1756.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 1593.0
     },
     {
       "box": "gp.xlarge",
@@ -327,8 +327,8 @@
       "striped_cores_per_s": 4139.0,
       "usd_per_month_per_1k_rps": 33.86,
       "vcpus": 4,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 3605.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 3132.0
     },
     {
       "box": "gp.2xlarge",
@@ -342,8 +342,8 @@
       "striped_cores_per_s": 8072.0,
       "usd_per_month_per_1k_rps": 34.73,
       "vcpus": 8,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 7377.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 6049.0
     },
     {
       "box": "gp.4xlarge",
@@ -357,8 +357,8 @@
       "striped_cores_per_s": 15377.0,
       "usd_per_month_per_1k_rps": 36.46,
       "vcpus": 16,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 12576.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 11224.0
     },
     {
       "box": "gp.8xlarge",
@@ -372,8 +372,8 @@
       "striped_cores_per_s": 28085.0,
       "usd_per_month_per_1k_rps": 39.92,
       "vcpus": 32,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 25760.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 19067.0
     },
     {
       "box": "gp.16xlarge",
@@ -387,8 +387,8 @@
       "striped_cores_per_s": 47865.0,
       "usd_per_month_per_1k_rps": 46.85,
       "vcpus": 64,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 39643.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 26990.0
     },
     {
       "box": "gp.24xlarge",
@@ -402,8 +402,8 @@
       "striped_cores_per_s": 62549.0,
       "usd_per_month_per_1k_rps": 53.78,
       "vcpus": 96,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 53333.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 28967.0
     },
     {
       "box": "hm.32xlarge",
@@ -417,8 +417,8 @@
       "striped_cores_per_s": 73882.0,
       "usd_per_month_per_1k_rps": 131.79,
       "vcpus": 128,
-      "write_heavy_bottleneck": "disk",
-      "write_heavy_capacity_per_s": 66667.0
+      "write_heavy_bottleneck": "cores",
+      "write_heavy_capacity_per_s": 28400.0
     }
   ]
 }

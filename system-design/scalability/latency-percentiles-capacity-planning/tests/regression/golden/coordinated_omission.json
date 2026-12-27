@@ -5,12 +5,12 @@
     "rows": [
       {
         "closed": {
-          "littles_law_response_ms": 1.6693,
+          "littles_law_response_ms": 1.6796,
           "max_in_system": 10,
           "mean_ms": 1.8033,
           "p99_ms": 7.9205,
           "think_ms": 50.0,
-          "throughput_per_s": 503.2,
+          "throughput_per_s": 503.1,
           "users": 26
         },
         "offered_per_s": 500,
@@ -18,17 +18,17 @@
           "max_in_system": 15,
           "mean_ms": 2.0544,
           "p99_ms": 10.0978,
-          "throughput_per_s": 507.8333
+          "throughput_per_s": 507.8
         }
       },
       {
         "closed": {
-          "littles_law_response_ms": 3.6579,
+          "littles_law_response_ms": 3.6649,
           "max_in_system": 23,
           "mean_ms": 3.5075,
           "p99_ms": 14.1843,
           "think_ms": 50.0,
-          "throughput_per_s": 764.1,
+          "throughput_per_s": 764.0,
           "users": 41
         },
         "offered_per_s": 800,
@@ -36,17 +36,17 @@
           "max_in_system": 34,
           "mean_ms": 4.6253,
           "p99_ms": 20.5746,
-          "throughput_per_s": 796.9667
+          "throughput_per_s": 796.7667
         }
       },
       {
         "closed": {
-          "littles_law_response_ms": 4.6513,
+          "littles_law_response_ms": 4.66,
           "max_in_system": 21,
           "mean_ms": 4.4487,
           "p99_ms": 16.2512,
           "think_ms": 50.0,
-          "throughput_per_s": 841.7,
+          "throughput_per_s": 841.5667,
           "users": 46
         },
         "offered_per_s": 900,
@@ -54,7 +54,7 @@
           "max_in_system": 61,
           "mean_ms": 9.9903,
           "p99_ms": 41.4632,
-          "throughput_per_s": 902.5
+          "throughput_per_s": 902.0333
         }
       },
       {
@@ -72,17 +72,17 @@
           "max_in_system": 110,
           "mean_ms": 21.4596,
           "p99_ms": 90.9359,
-          "throughput_per_s": 954.8
+          "throughput_per_s": 953.3667
         }
       },
       {
         "closed": {
-          "littles_law_response_ms": 8.4958,
+          "littles_law_response_ms": 8.5264,
           "max_in_system": 29,
           "mean_ms": 8.5684,
           "p99_ms": 24.59,
           "think_ms": 50.0,
-          "throughput_per_s": 957.3333,
+          "throughput_per_s": 956.8333,
           "users": 56
         },
         "offered_per_s": 1100,
@@ -90,7 +90,7 @@
           "max_in_system": 2982,
           "mean_ms": 1617.0889,
           "p99_ms": 2925.038,
-          "throughput_per_s": 1100.0333
+          "throughput_per_s": 1000.7
         }
       }
     ],

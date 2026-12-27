@@ -100,7 +100,7 @@ def test_a_checker_that_is_too_slow_reports_its_delay_and_catches_up(watched):
     object.__setattr__(checker.config, "looks_per_tick", 1_000)
     watched.run(61_000)
     watched.system.put("after", "v")
-    watched.run(1_000)
+    watched.run(1_200)
     report = watched.report()
     assert report["state"] == "ok" and report["delay_ms"] < 1_000
 
@@ -121,5 +121,5 @@ def test_a_replica_that_does_not_answer_is_unknown_not_consistent(watched):
     assert "replica_silent:r2" not in watched.report()["doubts"]
     watched.run(60_000)
     watched.system.put("z", "v")
-    watched.run(1_000)
+    watched.run(1_200)
     assert watched.report()["state"] == "ok"

@@ -28,7 +28,7 @@ class Client:
             resp = conn.getresponse()
             raw = resp.read()
             ctype = resp.getheader("Content-Type", "")
-            out = json.loads(raw) if ctype == "application/json" else raw.decode()
+            out = json.loads(raw) if raw and ctype == "application/json" else raw.decode()
             return resp.status, {k.lower(): v for k, v in resp.getheaders()}, out
         finally:
             conn.close()

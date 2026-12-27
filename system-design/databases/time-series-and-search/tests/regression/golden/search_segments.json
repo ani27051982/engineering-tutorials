@@ -53,15 +53,15 @@
         "max": 1000,
         "mean": 505
       },
-      "max_segments": 12,
-      "merged_docs": 8700,
-      "merges": 6,
+      "max_segments": 15,
+      "merged_docs": 5000,
+      "merges": 5,
       "refresh_interval_ms": 1000,
       "refreshes": 61,
-      "segments_at_end": 7,
+      "segments_at_end": 16,
       "segments_created": 61,
-      "segments_per_search_avg": 6.2,
-      "write_amplification": 2.45
+      "segments_per_search_avg": 10.0,
+      "write_amplification": 1.83
     },
     {
       "docs": 6000,

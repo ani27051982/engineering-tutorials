@@ -41,11 +41,15 @@
 <text x="600" y="234" font-size="15" fill="#4b5563" xml:space="preserve">64 cores) with a standby. H1, H2,</text>
 <text x="600" y="254" font-size="15" fill="#4b5563" xml:space="preserve">H3: 8 or 16 boxes of 4 cores.</text>
 <text x="600" y="274" font-size="15" fill="#4b5563" xml:space="preserve">Names in full in the README.</text>
-<text x="600" y="344" font-size="15" fill="#4b5563" xml:space="preserve">Past the knee, p99 climbs to the</text>
-<text x="600" y="364" font-size="15" fill="#4b5563" xml:space="preserve">250 ms client deadline within one</text>
-<text x="600" y="384" font-size="15" fill="#4b5563" xml:space="preserve">step.</text>
+<text x="600" y="344" font-size="15" fill="#4b5563" xml:space="preserve">One step past the knee p99 is 29</text>
+<text x="600" y="364" font-size="15" fill="#4b5563" xml:space="preserve">to 175 ms; with more load it</text>
+<text x="600" y="384" font-size="15" fill="#4b5563" xml:space="preserve">climbs to the 250 ms client</text>
+<text x="600" y="404" font-size="15" fill="#4b5563" xml:space="preserve">deadline.</text>
+<text x="600" y="454" font-size="15" fill="#4b5563" xml:space="preserve">V3 is an upper bound: its 64 cores</text>
+<text x="600" y="474" font-size="15" fill="#4b5563" xml:space="preserve">come from a curve measured up</text>
+<text x="600" y="494" font-size="15" fill="#4b5563" xml:space="preserve">to 32 cores (README, example 1).</text>
 <rect x="920" y="130" width="850" height="520" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
-<text x="938" y="156" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">2. A crash 1 s into a 4 s run, at about 65% of the knee</text>
+<text x="938" y="156" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">2. A crash 1 s into a 4 s run, at 83% and 67% of the knee</text>
 <text x="1250" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 1</text>
 <text x="1390" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 2</text>
 <text x="1530" y="203" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">second 3</text>
@@ -54,12 +58,12 @@
 <text x="950" y="277" font-size="14" fill="#4b5563" xml:space="preserve">10,000/s offered</text>
 <text x="950" y="301" font-size="14" fill="#4b5563" xml:space="preserve">standby after 2 s, cold cache</text>
 <rect x="1190" y="230" width="120" height="130" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="1250" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.13% errors</text>
+<text x="1250" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.17% errors</text>
 <text x="1250" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 5.5 ms</text>
 <text x="1250" y="303" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hit 56%</text>
 <rect x="1330" y="230" width="120" height="130" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1390" y="253" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100% errors</text>
-<text x="1390" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 served</text>
+<text x="1390" y="279" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">0 served</text>
 <text x="1390" y="329" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,064</text>
 <text x="1390" y="349" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">retried</text>
 <rect x="1470" y="230" width="120" height="130" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
@@ -127,8 +131,8 @@
 <polyline points="706,1030 726,1050" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="706,1050 726,1030" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="716" y="1019" font-size="13" fill="#dc2626" text-anchor="middle" xml:space="preserve">none</text>
-<rect x="754" y="889.5" width="56" height="170.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="782" y="880.5" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$13.2k</text>
+<rect x="754" y="882.3" width="56" height="177.7" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="782" y="873.3" font-size="13" fill="#1f2937" text-anchor="middle" xml:space="preserve">$13.8k</text>
 <text x="60" y="1133" font-size="14" fill="#4b5563" xml:space="preserve">Blue: one box + standby per tier. Green: N + 1 boxes of 4 vCPU, primary + standby, replicas, load balancer. The</text>
 <text x="60" y="1152" font-size="14" fill="#4b5563" xml:space="preserve">40k/s box is past the price cliff.</text>
 <rect x="920" y="680" width="850" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>

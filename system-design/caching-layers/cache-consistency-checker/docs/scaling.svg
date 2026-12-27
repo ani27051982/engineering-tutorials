@@ -31,8 +31,8 @@
 <text x="1230" y="265" font-size="16" fill="#1f2937" xml:space="preserve">46.09</text>
 <text x="1330" y="265" font-size="16" fill="#1f2937" xml:space="preserve">11,465</text>
 <text x="1440" y="265" font-size="16" fill="#1f2937" xml:space="preserve">42,000</text>
-<text x="1550" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.40</text>
-<text x="1630" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.77</text>
+<text x="1550" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.39</text>
+<text x="1630" y="265" font-size="16" fill="#1f2937" xml:space="preserve">1.70</text>
 <text x="40" y="320" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">25%</text>
 <text x="130" y="319" font-size="16" fill="#1f2937" xml:space="preserve">65 s (56)</text>
 <text x="345" y="319" font-size="16" fill="#1f2937" xml:space="preserve">62 s (63)</text>
@@ -43,7 +43,7 @@
 <text x="1330" y="319" font-size="16" fill="#1f2937" xml:space="preserve">2,927</text>
 <text x="1440" y="319" font-size="16" fill="#1f2937" xml:space="preserve">10,803</text>
 <text x="1550" y="319" font-size="16" fill="#1f2937" xml:space="preserve">1.40</text>
-<text x="1630" y="319" font-size="16" fill="#1f2937" xml:space="preserve">1.78</text>
+<text x="1630" y="319" font-size="16" fill="#1f2937" xml:space="preserve">1.70</text>
 <text x="40" y="374" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">5%</text>
 <text x="130" y="373" font-size="16" fill="#1f2937" xml:space="preserve">65 s (10)</text>
 <text x="345" y="373" font-size="16" fill="#1f2937" xml:space="preserve">62 s (12)</text>
@@ -53,8 +53,8 @@
 <text x="1230" y="373" font-size="16" fill="#1f2937" xml:space="preserve">2.37</text>
 <text x="1330" y="373" font-size="16" fill="#1f2937" xml:space="preserve">614</text>
 <text x="1440" y="373" font-size="16" fill="#1f2937" xml:space="preserve">2,144</text>
-<text x="1550" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.39</text>
-<text x="1630" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.74</text>
+<text x="1550" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.38</text>
+<text x="1630" y="373" font-size="16" fill="#1f2937" xml:space="preserve">1.65</text>
 <text x="40" y="428" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">1%</text>
 <text x="130" y="427" font-size="16" fill="#d97706" font-weight="bold" xml:space="preserve">477 s (1)</text>
 <text x="345" y="427" font-size="16" fill="#1f2937" xml:space="preserve">62 s (2)</text>
@@ -64,8 +64,8 @@
 <text x="1230" y="427" font-size="16" fill="#1f2937" xml:space="preserve">0.59</text>
 <text x="1330" y="427" font-size="16" fill="#1f2937" xml:space="preserve">174</text>
 <text x="1440" y="427" font-size="16" fill="#1f2937" xml:space="preserve">504</text>
-<text x="1550" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.30</text>
-<text x="1630" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.70</text>
+<text x="1550" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.29</text>
+<text x="1630" y="427" font-size="16" fill="#1f2937" xml:space="preserve">1.63</text>
 <text x="40" y="488" font-size="15" fill="#4b5563" xml:space="preserve">The 100% checker against the truth: 5,626 true findings, 0 false alarms, 0 missed. 900 late deletes from a slow replica were reported at 1 minute and gone at 5.</text>
 <text x="40" y="516" font-size="15" fill="#4b5563" xml:space="preserve">At 1% every bug is still found, for 78 times fewer cache reads, but the rare ones take minutes longer and rest on one or two findings.</text>
 <text x="40" y="544" font-size="15" fill="#4b5563" xml:space="preserve">Naive db reads: one per checked write, without waiting for a reporting age.</text>
@@ -82,8 +82,8 @@
 <text x="40" y="689" font-size="14" fill="#4b5563" xml:space="preserve">events kept, read later</text>
 <text x="390" y="669" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
 <text x="390" y="697" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
-<rect x="400" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="412" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="654" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="412" y="670.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="400" y="682" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="412" y="698.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="427" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -138,8 +138,8 @@
 <text x="763" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
 <rect x="751" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
 <text x="763" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
-<rect x="778" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="790" y="670.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="778" y="654" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="790" y="670.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
 <rect x="778" y="682" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
 <text x="790" y="698.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
 <rect x="805" y="654" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -168,8 +168,8 @@
 <text x="40" y="771" font-size="14" fill="#4b5563" xml:space="preserve">events gone for good</text>
 <text x="390" y="751" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
 <text x="390" y="779" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
-<rect x="400" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="412" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="412" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="400" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="412" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="427" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -224,12 +224,12 @@
 <text x="763" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
 <rect x="751" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
 <text x="763" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
-<rect x="778" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
-<text x="790" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
+<rect x="778" y="736" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="790" y="752.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
 <rect x="778" y="764" width="24" height="24" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
 <text x="790" y="780.5" font-size="13" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">X</text>
-<rect x="805" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="817" y="752.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="805" y="736" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="817" y="752.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="805" y="764" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="817" y="780.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="832" y="736" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -254,8 +254,8 @@
 <text x="40" y="853" font-size="14" fill="#4b5563" xml:space="preserve">checker too slow</text>
 <text x="390" y="833" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
 <text x="390" y="861" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
-<rect x="400" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="412" y="834.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="818" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="412" y="834.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="400" y="846" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="412" y="862.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="427" y="818" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -340,8 +340,8 @@
 <text x="40" y="935" font-size="14" fill="#4b5563" xml:space="preserve">overdue samples closed unseen</text>
 <text x="390" y="915" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
 <text x="390" y="943" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
-<rect x="400" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="412" y="916.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="900" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="412" y="916.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="400" y="928" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="412" y="944.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="427" y="900" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -426,8 +426,8 @@
 <text x="40" y="1017" font-size="14" fill="#4b5563" xml:space="preserve"></text>
 <text x="390" y="997" font-size="13" fill="#1f2937" text-anchor="end" xml:space="preserve">checker</text>
 <text x="390" y="1025" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">naive</text>
-<rect x="400" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="412" y="998.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
+<rect x="400" y="982" width="24" height="24" rx="4" fill="#cbd0d8" stroke="#6b7280" stroke-width="1.4"/>
+<text x="412" y="998.5" font-size="13" fill="#6b7280" font-weight="bold" text-anchor="middle" xml:space="preserve">?</text>
 <rect x="400" y="1010" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="412" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <rect x="427" y="982" width="24" height="24" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -508,7 +508,7 @@
 <text x="925" y="1026.5" font-size="13" fill="#059669" text-anchor="middle" xml:space="preserve">o</text>
 <text x="970" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">0 s</text>
 <text x="1075" y="1008" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
-<text x="40" y="1084" font-size="15" fill="#4b5563" xml:space="preserve">Naive = green while no wrong answer is counted. A checker that reads nothing counts nothing.</text>
+<text x="40" y="1084" font-size="15" fill="#4b5563" xml:space="preserve">Minute 1: no write is 1 minute old yet. Naive = green while no wrong answer is counted: who reads nothing, counts nothing.</text>
 <text x="40" y="1110" font-size="15" fill="#4b5563" xml:space="preserve">Never told: wrong entries at the end that no finding names. A bug was planted while the stream was lost.</text>
 <rect x="1200" y="580" width="580" height="550" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="1218" y="608" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Clean samples a number of nines needs</text>

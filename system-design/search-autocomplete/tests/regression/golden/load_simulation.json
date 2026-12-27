@@ -146,14 +146,14 @@
       "hedged_pct": 0.0,
       "latency_ms": {
         "p50": 38.5,
-        "p95": 46.0,
-        "p99": 101.5,
-        "p999": 139.7
+        "p95": 56.3,
+        "p99": 134.8,
+        "p999": 153.8
       },
       "origin_latency_ms": {
         "p50": 3.7,
-        "p95": 11.2,
-        "p99": 66.9
+        "p95": 21.6,
+        "p99": 100.5
       },
       "origin_per_s": 1607,
       "partial": 0,
@@ -161,15 +161,16 @@
       "requests": 32139,
       "requests_per_s": 1607,
       "shard_qps": [
-        569,
-        502,
-        540,
-        681
+        596,
+        530,
+        562,
+        704
       ],
-      "shard_qps_max": 681,
-      "shard_qps_mean": 573,
+      "shard_qps_max": 704,
+      "shard_qps_mean": 598,
+      "shard_requests_per_origin": 1.49,
       "slow_replica": [
-        "shard-2/r1"
+        "shard-3/r1"
       ]
     },
     {
@@ -192,14 +193,14 @@
       "hedged_pct": 0.0,
       "latency_ms": {
         "p50": 35.3,
-        "p95": 41.6,
-        "p99": 46.9,
-        "p999": 130.7
+        "p95": 41.7,
+        "p99": 64.9,
+        "p999": 132.6
       },
       "origin_latency_ms": {
         "p50": 2.8,
-        "p95": 7.5,
-        "p99": 48.4
+        "p95": 7.8,
+        "p99": 64.9
       },
       "origin_per_s": 891,
       "partial": 0,
@@ -207,15 +208,16 @@
       "requests": 32139,
       "requests_per_s": 1607,
       "shard_qps": [
-        347,
-        292,
-        330,
-        403
+        374,
+        320,
+        351,
+        425
       ],
-      "shard_qps_max": 403,
-      "shard_qps_mean": 343,
+      "shard_qps_max": 425,
+      "shard_qps_mean": 368,
+      "shard_requests_per_origin": 1.65,
       "slow_replica": [
-        "shard-2/r1"
+        "shard-3/r1"
       ]
     },
     {
@@ -234,34 +236,35 @@
       },
       "edge_hit_ratio": 0.445,
       "fuzzy_fallback_pct": 11.09,
-      "hedge_wins": 579,
-      "hedged_pct": 5.26,
+      "hedge_wins": 595,
+      "hedged_pct": 5.02,
       "latency_ms": {
         "p50": 35.3,
-        "p95": 42.3,
-        "p99": 49.5,
-        "p999": 62.0
+        "p95": 42.7,
+        "p99": 57.3,
+        "p999": 96.8
       },
       "origin_latency_ms": {
-        "p50": 2.8,
-        "p95": 9.2,
-        "p99": 17.8
+        "p50": 2.9,
+        "p95": 10.4,
+        "p99": 32.0
       },
       "origin_per_s": 891,
       "partial": 0,
-      "replica_util_max": 0.517,
+      "replica_util_max": 0.533,
       "requests": 32139,
       "requests_per_s": 1607,
       "shard_qps": [
-        347,
-        292,
-        330,
-        403
+        391,
+        334,
+        370,
+        449
       ],
-      "shard_qps_max": 403,
-      "shard_qps_mean": 343,
+      "shard_qps_max": 449,
+      "shard_qps_mean": 386,
+      "shard_requests_per_origin": 1.73,
       "slow_replica": [
-        "shard-2/r1"
+        "shard-3/r1"
       ]
     },
     {
@@ -299,25 +302,26 @@
       "requests": 32139,
       "requests_per_s": 1607,
       "shard_qps": [
-        158,
+        164,
+        191,
+        138,
         182,
-        135,
-        172,
-        146,
-        124,
-        166,
-        154,
-        321,
-        283,
-        290,
-        107,
-        105,
+        153,
+        130,
+        173,
+        161,
+        330,
+        296,
+        296,
+        108,
         106,
-        196,
-        104
+        106,
+        208,
+        105
       ],
-      "shard_qps_max": 321,
-      "shard_qps_mean": 172,
+      "shard_qps_max": 330,
+      "shard_qps_mean": 178,
+      "shard_requests_per_origin": 3.19,
       "slow_replica": [
         "shard-8/r1"
       ]
@@ -339,7 +343,7 @@
       "edge_hit_ratio": 0.445,
       "fuzzy_fallback_pct": 11.09,
       "hedge_wins": 569,
-      "hedged_pct": 5.13,
+      "hedged_pct": 4.95,
       "latency_ms": {
         "p50": 35.2,
         "p95": 41.5,
@@ -357,25 +361,26 @@
       "requests": 32139,
       "requests_per_s": 1607,
       "shard_qps": [
-        158,
-        182,
-        135,
         172,
-        146,
-        124,
-        166,
-        154,
-        321,
-        283,
-        290,
-        107,
-        105,
-        106,
-        196,
-        104
+        201,
+        144,
+        191,
+        160,
+        136,
+        181,
+        168,
+        348,
+        312,
+        311,
+        113,
+        110,
+        111,
+        218,
+        110
       ],
-      "shard_qps_max": 321,
-      "shard_qps_mean": 172,
+      "shard_qps_max": 348,
+      "shard_qps_mean": 187,
+      "shard_requests_per_origin": 3.35,
       "slow_replica": [
         "shard-8/r1"
       ]
@@ -411,26 +416,26 @@
           ],
           "qps": [
             66,
-            93,
-            40,
-            84,
-            55,
+            92,
+            39,
+            83,
+            54,
             32,
-            75,
+            74,
             62,
-            232,
-            198,
-            198,
+            231,
+            197,
+            197,
             9,
             7,
-            8,
+            7,
             110,
-            7
+            6
           ],
           "replicas": [
             3,
             3,
-            3,
+            2,
             3,
             3,
             2,
@@ -438,22 +443,22 @@
             3,
             5,
             5,
-            4,
+            5,
             2,
             2,
             2,
             3,
             2
           ],
-          "scatter_pct": 41.6,
-          "skew_x100": 290
+          "scatter_pct": 41.9,
+          "skew_x100": 291
         },
         "balanced by traffic": {
           "boundaries": [
             "",
             "ap",
             "ch",
-            "el",
+            "fl",
             "ja",
             "mu",
             "nf",
@@ -462,21 +467,21 @@
             "tv",
             "we",
             "wo",
-            "x",
+            "xb",
             "yo",
-            "z",
+            "zi",
             "zo"
           ],
           "qps": [
-            56,
-            72,
-            54,
             55,
-            58,
-            70,
-            37,
-            68,
-            64,
+            71,
+            55,
+            52,
+            57,
+            69,
+            36,
+            67,
+            63,
             21,
             214,
             27,
@@ -503,8 +508,8 @@
             2,
             2
           ],
-          "scatter_pct": 0.1,
-          "skew_x100": 380
+          "scatter_pct": 0.0,
+          "skew_x100": 383
         },
         "equal letters": {
           "boundaries": [
@@ -526,22 +531,22 @@
             "y"
           ],
           "qps": [
-            60,
-            96,
+            59,
+            95,
             24,
-            10,
+            9,
             41,
             7,
-            21,
-            46,
-            71,
-            25,
+            20,
+            45,
+            70,
+            24,
             3,
-            97,
+            96,
             43,
             0,
-            258,
-            99
+            257,
+            98
           ],
           "replicas": [
             3,
@@ -562,7 +567,7 @@
             4
           ],
           "scatter_pct": 0.0,
-          "skew_x100": 458
+          "skew_x100": 461
         }
       },
       "4": {
@@ -574,10 +579,10 @@
             "weather t"
           ],
           "qps": [
-            279,
-            223,
-            253,
-            328
+            276,
+            221,
+            252,
+            326
           ],
           "replicas": [
             3,
@@ -585,8 +590,8 @@
             3,
             3
           ],
-          "scatter_pct": 20.5,
-          "skew_x100": 120
+          "scatter_pct": 20.6,
+          "skew_x100": 121
         },
         "balanced by traffic": {
           "boundaries": [
@@ -596,10 +601,10 @@
             "y"
           ],
           "qps": [
+            257,
+            276,
             260,
-            279,
-            261,
-            99
+            98
           ],
           "replicas": [
             3,
@@ -608,7 +613,7 @@
             3
           ],
           "scatter_pct": 0.0,
-          "skew_x100": 124
+          "skew_x100": 123
         },
         "equal letters": {
           "boundaries": [
@@ -618,10 +623,10 @@
             "t"
           ],
           "qps": [
-            189,
-            115,
-            196,
-            400
+            187,
+            113,
+            194,
+            398
           ],
           "replicas": [
             3,
@@ -630,11 +635,11 @@
             4
           ],
           "scatter_pct": 0.0,
-          "skew_x100": 177
+          "skew_x100": 178
         }
       }
     },
-    "origin_requests": 17982,
+    "origin_requests": 17829,
     "prefix_length_share_pct": {
       "1": 13.9,
       "2": 16.0,

@@ -48,7 +48,7 @@ def print_simulation(results: dict) -> None:
           f"t = {w['sale_from_ms'] / 1000:g} s to {w['sale_to_ms'] / 1000:g} s.")
     print("Mix: " + ", ".join(f"{op} {share:.1%}" for op, share in w["mix"].items())
           + f". Node queue bounded at {w['queue_limit_ms']:g} ms; wide partitions accept "
-          f"{w['partition_write_limit_per_s']:,} writes/s.")
+          f"{w['partition_write_units_per_s']:,} write units/s.")
     print(f"Cost model: {w['rtt_ms']} ms per sequential round trip, {w['request_ms']} ms per request, {w['read_ms']} ms "
           f"per item read, {w['write_ms']} ms per item written (x{w['txn_factor']:g} in a multi-item transaction).")
     head = (f"\n{'model':<34}{'nodes':>6}{'ops/s':>8}{'err %':>8}{'p50':>8}{'p95':>8}{'p99':>8}{'cross':>7}"

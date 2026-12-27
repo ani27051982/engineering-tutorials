@@ -111,6 +111,13 @@ def _handler(name: str, door: Any, loop: Loop, requests: Requests, parked: set[_
         timeout = SILENCE  # http.server closes a connection whose client says nothing for so long
 
         def _serve(self) -> None:
+            if self.request_version != "HTTP/0.9":  # that is a path alone, without headers and without a body
+                lengths = set(self.headers.get_all("Content-Length", ["0"]))
+                if self.headers.defects or self.headers.get_payload() or len(lengths) > 1:
+                    # A line without a colon or "Content-Length : 5" hides from the parser that a body follows, and of
+                    # two lengths one is wrong. Read on, and three pieces in the body become a checkout of one.
+                    self._refuse(400, "bad_request")
+                    return
             length = self.headers.get("Content-Length", "0")
             if "Transfer-Encoding" in self.headers:
                 self._refuse(411, "length_required")  # a body in chunks would be read as no body at all

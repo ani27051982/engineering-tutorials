@@ -9,7 +9,8 @@ the hotel can sell a room twice:
   updated by pushes from the channel manager that arrive with a lag, and
   confirms a guest against that copy at once; the booking reaches the hotel
   later. Between the moment the hotel sells its last room and the moment an
-  OTA hears about it, that OTA keeps selling: the **oversell window**. Each
+  OTA hears about it, that OTA keeps selling: the **oversell window**
+  (measured up to ``duration_s``, when the last request arrives). Each
   booking that lands on a full night is a guest who holds a confirmation
   but has no room (a walk).
 * ``stop-sell buffer``: free sale, but the channel manager closes the OTAs
@@ -113,6 +114,7 @@ def run(setup: ChannelSetup) -> dict:
             heapq.heappush(heap, (now + lag, next(seq), "push", (ota, shown)))
 
     def track_window(now: float) -> None:
+        now = min(now, setup.duration_s)  # pushes still arrive after the last request, but nobody books any more
         left = central_sellable()
         for ota in ("ota_a", "ota_b"):
             open_ = left <= 0 and view[ota] > 0 and setup.mode in ("free_sale", "stop_sell")
@@ -153,8 +155,6 @@ def run(setup: ChannelSetup) -> dict:
                 else:
                     s["turned_away"] += 1
                     s["turned_away_with_rooms_left"] += left_before > 0
-            if sold_out_at is None and central_sellable() <= 0:
-                sold_out_at = now
         elif kind == "deliver":
             if store.increment_if_available("h", "std", NIGHT):
                 push_all(now)
@@ -163,6 +163,8 @@ def run(setup: ChannelSetup) -> dict:
         elif kind == "push":
             ota, shown = arg
             view[ota] = shown
+        if sold_out_at is None and central_sellable() <= 0:  # also when an OTA's sale takes the last room
+            sold_out_at = now
         track_window(now)
     for ota in ("ota_a", "ota_b"):
         if window_start[ota] is not None:

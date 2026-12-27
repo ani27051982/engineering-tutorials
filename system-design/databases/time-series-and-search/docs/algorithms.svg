@@ -58,7 +58,7 @@
 <rect x="930" y="436" width="99.8" height="20" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
 <text x="1037.8" y="450" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">4.2 MB, 7.2 B a sample</text>
 <text x="1760" y="427" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">5,000 series, 845 B each, 15,998 samples refused</text>
-<text x="930" y="507" font-size="14" fill="#4b5563" xml:space="preserve">Each series costs about 760 bytes before its first sample (struct, label references, postings). A user_id label makes</text>
+<text x="930" y="507" font-size="14" fill="#4b5563" xml:space="preserve">Each series costs about 723 bytes before its first sample (struct, label references, postings). A user_id label makes</text>
 <text x="930" y="527" font-size="14" fill="#4b5563" xml:space="preserve">16,520 postings lists and 11.9 bytes a sample: short-lived series never reach the cheap part of a chunk.</text>
 <text x="930" y="547" font-size="14" fill="#4b5563" xml:space="preserve">The limit refuses new series of one metric (429), keeps existing ones, and the query limit refuses a dashboard before</text>
 <text x="930" y="567" font-size="14" fill="#4b5563" xml:space="preserve">it decodes anything.</text>
@@ -83,9 +83,9 @@
 <text x="690" y="797" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">lag mean, max</text>
 <text x="40" y="825" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">1 s</text>
 <text x="170" y="825" font-size="14" fill="#1f2937" xml:space="preserve">61</text>
-<text x="330" y="825" font-size="14" fill="#1f2937" xml:space="preserve">6</text>
-<text x="430" y="825" font-size="14" fill="#1f2937" xml:space="preserve">2.45</text>
-<text x="560" y="825" font-size="14" fill="#1f2937" xml:space="preserve">6.2</text>
+<text x="330" y="825" font-size="14" fill="#1f2937" xml:space="preserve">5</text>
+<text x="430" y="825" font-size="14" fill="#1f2937" xml:space="preserve">1.83</text>
+<text x="560" y="825" font-size="14" fill="#1f2937" xml:space="preserve">10.0</text>
 <text x="690" y="825" font-size="14" fill="#1f2937" xml:space="preserve">505 / 1,000 ms</text>
 <text x="40" y="853" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">30 s</text>
 <text x="170" y="853" font-size="14" fill="#1f2937" xml:space="preserve">3</text>

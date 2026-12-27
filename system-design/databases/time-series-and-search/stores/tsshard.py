@@ -50,7 +50,9 @@ class ShardedTSDB:
         self.query_fanout = 0
         self.queries = 0
         self.last_shard_costs: list[QueryCost] = []
-        self._routes: dict[Labels, int] = {}  # label set -> shard (hashing every sample is wasted work)
+        # Label set -> shard, for series in a head only (hashing every sample is wasted work, but a
+        # route remembered for a refused or collected series would be memory that nothing ever frees).
+        self._routes: dict[Labels, int] = {}
 
     def shard_for(self, labels: Labels, t: int) -> int:
         """Which shard stores this sample."""
@@ -59,16 +61,24 @@ class ShardedTSDB:
         shard = self._routes.get(labels)
         if shard is None:
             key = series_key(labels) if self.strategy == "series" else metric_name(labels)
-            shard = self._routes[labels] = jump_hash(stable_hash(key), self.n)
+            shard = jump_hash(stable_hash(key), self.n)
         return shard
 
     def append(self, labels: Labels, t: int, v: float) -> str:
         i = self.shard_for(labels, t)
         self.appends[i] += 1
-        return self.shards[i].append(labels, t, v)
+        result = self.shards[i].append(labels, t, v)
+        if self.strategy != "time" and labels not in self._routes and labels in self.shards[i].by_labels:
+            self._routes[labels] = i
+        return result
 
-    def compact(self) -> int:
-        return sum(len(s.compact()) for s in self.shards)
+    def compact(self, now: int | None = None) -> int:
+        """Cut what is due on every shard (``now``: see :meth:`TSDB.compact`)."""
+        before = sum(s.stats.series_removed for s in self.shards)
+        cut = sum(len(s.compact(now)) for s in self.shards)
+        if sum(s.stats.series_removed for s in self.shards) != before:
+            self._routes = {lb: i for lb, i in self._routes.items() if lb in self.shards[i].by_labels}
+        return cut
 
     def shards_for_query(self, matchers: list[Matcher], start: int, end: int) -> list[int]:
         """The shards a select must ask."""
@@ -90,15 +100,16 @@ class ShardedTSDB:
         merged: dict[Labels, list] = {}
         asked = self.shards_for_query(matchers, start, end)
         limit = self.shards[0].max_query_series
-        # Check the limit on the index first, before any chunk is decoded on any shard.
-        matched = sum(self.shards[i].head_series_count(matchers) for i in asked)
+        # Check the limit on the index first (heads and blocks), before any chunk is decoded on any shard.
+        matched = len(set().union(*(self.shards[i].matching_labels(matchers, start, end) for i in asked)))
         if matched > limit:
             raise QueryLimitError(f"query selects {matched:,} series, limit {limit:,}")
         self.queries += 1
         self.query_fanout += len(asked)
         self.last_shard_costs = []
         for i in asked:
-            series, c = self.shards[i].select(matchers, start, end)
+            left = self.shards[i].max_query_samples - cost.samples  # the sample limit is for the whole query
+            series, c = self.shards[i].select(matchers, start, end, left)
             self.last_shard_costs.append(c)
             cost.add(c)
             for labels, samples in series:
@@ -108,8 +119,6 @@ class ShardedTSDB:
             samples = sorted(set(merged[labels]))
             out.append((labels, samples))
         cost.series = len(out)
-        if cost.series > limit:
-            raise QueryLimitError(f"query selects {cost.series:,} series, limit {limit:,}")
         return out, cost
 
     @property

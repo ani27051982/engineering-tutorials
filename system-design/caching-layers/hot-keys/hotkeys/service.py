@@ -23,11 +23,15 @@ published: new hot keys are near-cached, split to the number of copies their
 rate needs, and their shard gets read replicas when configured.
 
 A write (``put_item``) writes the origin first, then updates every copy of
-the key, version-guarded (a copy never goes back to an older version). A copy
+the key, version-guarded (a copy never goes back to an older version), and
+deletes the entries a later merge or split would find again: the unsplit
+entry while the key is split, and copies left over from a larger split. A copy
 whose shard sheds the update keeps the old value until a retry lands (the
 update is retried with jittered exponential backoff, ``repair_retries``
 times, always writing the origin's current version), its short TTL
 (``copy_ttl_ms``) or the next write: that is the divergence of split copies.
+An unsplit key has the long ``cache_ttl_ms`` instead, so there a dropped
+update can stay visible for minutes (``repairs_dropped`` counts it).
 Near caches are not invalidated: their staleness is bounded by their TTL.
 
 ``like`` increments a **sharded counter**: ``counter_shards`` sub-counters
@@ -35,7 +39,9 @@ Near caches are not invalidated: their staleness is bounded by their TTL.
 ``likes`` reads the aggregate, recomputed at most every
 ``aggregate_every_ms`` (so a hot counter costs one write per like and one
 fan-out read per interval, at the price of a count that lags by up to that
-interval).
+interval). The sub-counters are the only copy of the count, so they never
+expire and are never evicted. When a node sheds its part of the aggregation
+the last aggregate is shown, with its age, until the next interval.
 
 All times come from the injected clock. The shards' capacity is the model of
 :class:`~hotkeys.cache.ShardLoad`, so a wall-clock server overloads exactly
@@ -55,7 +61,7 @@ from hotkeys.cache import CacheShard, KeyRateLimiter, NearCache, Origin, SingleF
 from hotkeys.clock import Clock
 from hotkeys.detection import HotKeyDetector
 from hotkeys.metrics import Registry
-from hotkeys.partitioning import AdaptiveSplitter, HashRing, copy_name, copy_owner
+from hotkeys.partitioning import AdaptiveSplitter, HashRing, copy_name, copy_owner, forget_oldest
 
 #: Latency buckets in seconds: 50 us to 1 s (model latencies are small).
 LATENCY_BUCKETS = (0.00005, 0.0001, 0.00025, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 1.0)
@@ -63,11 +69,13 @@ LATENCY_BUCKETS = (0.00005, 0.0001, 0.00025, 0.0005, 0.001, 0.002, 0.005, 0.01, 
 
 @dataclass
 class Config:
-    """Every knob of the cache tier; the defaults are what ``make run`` serves."""
+    """Every knob of the cache tier; ``make run`` serves the defaults plus a rate limit per (client, key)."""
 
     shards: int = 16
     capacity_per_s: float = 1_000.0      # operations per second per cache node
     max_queue_ms: float = 50.0           # shed an operation that would wait longer
+    max_entries: int = 10_000            # entries per cache node, least recently used evicted
+    max_counters: int = 100_000          # sub-counters per cache node; beyond it a new counter is refused
     vnodes: int = 64
     app_nodes: int = 1                   # application servers, each with its own near cache
     near_cache: bool = True
@@ -110,7 +118,7 @@ class Config:
 class ReadResult:
     """What one read returned and how it got there."""
 
-    status: str                 # ok, overloaded, rate_limited
+    status: str                 # ok, overloaded, rate_limited, version_unknown
     key: str
     value: str | None = None
     version: int = 0
@@ -157,7 +165,8 @@ class HotKeyService:
         self.lock = threading.RLock()
         names = [f"shard-{i:02d}" for i in range(cfg.shards)]
         self.ring = HashRing(names, cfg.vnodes)
-        self.shards = {n: CacheShard(n, cfg.capacity_per_s, cfg.max_queue_ms) for n in names}
+        self.shards = {n: CacheShard(n, cfg.capacity_per_s, cfg.max_queue_ms, cfg.max_entries, cfg.max_counters)
+                       for n in names}
         self.detectors = {
             n: HotKeyDetector(cfg.capacity_per_s, clock, threshold=cfg.detect_threshold, sample_rate=cfg.sample_rate,
                               window_ms=cfg.window_ms, buckets=cfg.buckets, width=cfg.sketch_width,
@@ -166,7 +175,8 @@ class HotKeyService:
         self.near = [NearCache(cfg.near_ttl_ms, cfg.near_max_entries) for _ in range(cfg.app_nodes)]
         self.flights = [SingleFlight() for _ in range(cfg.app_nodes)]
         self.splitter = AdaptiveSplitter(cfg.capacity_per_s, target=cfg.split_target, max_copies=cfg.max_copies,
-                                         hold_ms=cfg.split_hold_ms, hysteresis=cfg.split_hysteresis)
+                                         hold_ms=cfg.split_hold_ms, hysteresis=cfg.split_hysteresis,
+                                         copy_ttl_ms=cfg.copy_ttl_ms)
         self.limiter = (KeyRateLimiter(cfg.rate_limit_per_s, cfg.rate_limit_burst)
                         if cfg.rate_limit_per_s else None)
         self.origin = Origin()
@@ -174,13 +184,15 @@ class HotKeyService:
         self.first_detected: dict[str, float] = {}  # key -> time it first became hot
         self.became_hot: dict[str, int] = {}        # key -> how many times it became hot (flapping)
         self._next_detect = 0.0
-        self._agg: dict[str, tuple[float, int]] = {}  # counter key -> (computed at, aggregate)
+        self._newest: dict[str, int] = {}  # key -> newest version, kept when a reader asked for a higher one
+        # counter key -> (computed at, aggregate or None, when to try again)
+        self._agg: dict[str, tuple[float, int | None, float]] = {}
         self._repairs: list[tuple[float, int, str, str, str, int]] = []  # (due, seq, key, cname, shard, attempt)
         self._repair_seq = 0
         self.stats = {k: 0 for k in (
             "reads", "near_hits", "coalesced", "origin_reads", "stale_reads", "overloaded", "rate_limited",
             "writes", "copy_update_failures", "repairs_done", "repairs_dropped", "likes", "likes_lost",
-            "aggregations", "split_changes", "replicas_added")}
+            "aggregations", "aggregations_shed", "split_changes", "replicas_added", "detected")}
         self.reads_by_source: dict[str, int] = {}
         self.registry = registry or Registry()
         self._init_metrics()
@@ -224,17 +236,16 @@ class HotKeyService:
     def refresh_metrics(self) -> None:
         """Copy the plain counters kept on the hot path into the registry (called before a scrape)."""
         with self.lock:
+            self.maybe_detect()  # without reads nothing else would let a key cool, and the gauges would stay up
             for source, n in self.reads_by_source.items():
                 self._sync(self.m_reads, {"source": source}, n)
             for shard in self.shards.values():
                 for node in (shard, *shard.replicas):
                     self._sync(self.m_shard_ops, {"node": node.name}, node.load.ops)
                     self._sync(self.m_shard_rej, {"node": node.name}, node.load.rejected)
-            for event in ("near_hits", "coalesced", "origin_reads", "stale_reads", "overloaded", "rate_limited",
-                          "writes", "copy_update_failures", "repairs_done", "repairs_dropped", "likes", "likes_lost", "aggregations", "split_changes",
-                          "replicas_added"):
-                self._sync(self.m_events, {"event": event}, self.stats[event])
-            self._sync(self.m_events, {"event": "detected"}, sum(self.became_hot.values()))
+            for event, n in self.stats.items():
+                if event != "reads":  # cache_reads_total has them, by source
+                    self._sync(self.m_events, {"event": event}, n)
 
     # ------------------------------------------------------------------ detection
     def owner(self, key: str) -> str:
@@ -255,6 +266,9 @@ class HotKeyService:
                 self.hot[hk.key] = hk.rate_per_s
                 self.first_detected.setdefault(hk.key, now)
                 self.became_hot[hk.key] = self.became_hot.get(hk.key, 0) + 1
+                forget_oldest(self.first_detected)
+                forget_oldest(self.became_hot)
+                self.stats["detected"] += 1
                 if self.cfg.hot_replicas:
                     shard = self.shards[self.owner(hk.key)]
                     while len(shard.replicas) < self.cfg.hot_replicas:
@@ -282,11 +296,12 @@ class HotKeyService:
             self.maybe_detect()
             hot = []
             for key in sorted(self.hot, key=lambda k: (-self.hot[k], k)):
+                now_hot = self.detectors[self.owner(key)].hot.get(key)
                 hot.append({"key": key, "rate_per_s": round(self.hot[key], 1), "shard": self.owner(key),
                             "copies": self.splitter.copies(key) if self.cfg.splitting else 1,
                             "near_cached": self.cfg.near_cache,
                             "replicas": len(self.shards[self.owner(key)].replicas),
-                            "since_ms": self.first_detected.get(key)})
+                            "since_ms": now_hot.since_ms if now_hot else None})
             candidates = []
             for name, detector in self.detectors.items():
                 for key, rate in detector.top(top):
@@ -301,7 +316,14 @@ class HotKeyService:
         self.reads_by_source[source] = self.reads_by_source.get(source, 0) + 1
 
     def get_item(self, key: str, app: int = 0, client: str | None = None, min_version: int = 0) -> ReadResult:
-        """Read ``key`` through the whole path; ``min_version`` enforces monotonic reads for a session."""
+        """Read ``key`` through the whole path; ``min_version`` enforces monotonic reads for a session.
+
+        A session only knows versions it was given, so a ``min_version`` the
+        origin has not reached yet is a mistake or an attack: the answer is
+        ``version_unknown``. The origin is asked once and the answer is
+        remembered until the next write, otherwise an invented version would
+        send every read of a hot key past the near cache to the origin.
+        """
         with self.lock:
             cfg, now = self.cfg, self.clock.now_ms()
             self.maybe_detect()
@@ -312,6 +334,9 @@ class HotKeyService:
                 return ReadResult("rate_limited", key, latency_ms=cfg.near_hit_ms)
             if cfg.detect_on == "logical":
                 self.detectors[self.owner(key)].record(key)
+            if min_version > self._newest.get(key, min_version):
+                self._count("version_unknown")
+                return ReadResult("version_unknown", key, version=self._newest[key], latency_ms=cfg.near_hit_ms)
             hot = key in self.hot
             near = self.near[app]
             if cfg.near_cache and hot:
@@ -332,8 +357,8 @@ class HotKeyService:
                     self.stats["coalesced"] += 1
                     r = ReadResult(leader.status, key, leader.value, leader.version, leader.source, leader.node,
                                    leader.copies, True, done_at - now)
-                    if r.status == "ok" and cfg.near_cache and hot:
-                        near.put(key, r.value, r.version, now)
+                    if cfg.near_cache and hot:
+                        near.put(key, r.value, r.version, now, done_at)
                     return self._done(r, now)
             shard = self.shards[copy_owner(self.ring, key, index, copies, cfg.copy_spread)]
             node = shard
@@ -358,13 +383,19 @@ class HotKeyService:
                 shard.set(cname, value, version, now, cfg.copy_ttl_ms if copies > 1 else cfg.cache_ttl_ms,
                           if_newer=cfg.copy_versioning)
                 source = "origin"
+                if version < min_version:
+                    self._newest[key] = version
+                    forget_oldest(self._newest)
+                    self._count("version_unknown")
+                    return ReadResult("version_unknown", key, version=version, node=node.name, copies=copies,
+                                      latency_ms=latency)
             else:
                 value, version = entry.value, entry.version
             r = ReadResult("ok", key, value, version, source, node.name, copies, False, latency)
             if cfg.coalescing:
                 self.flights[app].start(flight_key, now + latency, r)
             if cfg.near_cache and hot:
-                near.put(key, value, version, now + latency)
+                near.put(key, value, version, now, now + latency)
             return self._done(r, now)
 
     def _done(self, r: ReadResult, now: float) -> ReadResult:
@@ -379,33 +410,43 @@ class HotKeyService:
 
     # ------------------------------------------------------------------ writes
     def put_item(self, key: str) -> WriteResult:
-        """Write a new version to the origin, then update every copy (version-guarded)."""
+        """Write a new version to the origin, then update every copy (version-guarded).
+
+        Entries that are not in use now but may be read again are deleted: the
+        unsplit entry while the key is split, and the copies of a larger split
+        that have not expired yet. ``copies_failed`` names every entry whose
+        update or delete was shed; those are retried.
+        """
         with self.lock:
             cfg, now = self.cfg, self.clock.now_ms()
             self.maybe_detect()
             value, version = self.origin.write(key, now)
+            self._newest.pop(key, None)
             self.stats["writes"] += 1
             copies = self.splitter.copies(key) if cfg.splitting else 1
-            failed, latency = [], cfg.origin_ms
-            names = [(i, copy_name(key, i, copies)) for i in range(copies)]
-            if copies > 1:
-                names.append((0, key))  # the unsplit entry must not come back stale when the key merges
-            for i, cname in names:
-                shard = self.shards[copy_owner(self.ring, key, i, copies, cfg.copy_spread)
-                                    if cname != key or copies == 1 else self.owner(key)]
+            failed, latency, updated = [], cfg.origin_ms, 0
+            in_use = [(copy_name(key, i, copies), copy_owner(self.ring, key, i, copies, cfg.copy_spread))
+                      for i in range(copies)]
+            left_over = [(key, self.owner(key))] if copies > 1 else []  # a merge would read the unsplit entry again
+            high = self.splitter.recent_copies(key, now) if cfg.splitting else 1
+            left_over += [(copy_name(key, i, high), copy_owner(self.ring, key, i, high, cfg.copy_spread))
+                          for i in range(copies if copies > 1 else 0, high if high > copies else 0)]
+            for n, (cname, owner) in enumerate(in_use + left_over):
+                shard = self.shards[owner]
                 wait = shard.load.admit(now)
                 if wait is None:
                     failed.append(cname)
                     self._schedule_repair(now, key, cname, shard.name, 0)
                     continue
                 latency = max(latency, cfg.origin_ms + 2 * cfg.network_ms + wait)
-                if cname == key and copies > 1:
-                    shard.delete(cname)
+                if n >= copies:
+                    shard.delete(cname, now)
                 else:
+                    updated += 1
                     shard.set(cname, value, version, now, cfg.copy_ttl_ms if copies > 1 else cfg.cache_ttl_ms,
                               if_newer=cfg.copy_versioning)
             self.stats["copy_update_failures"] += len(failed)
-            return WriteResult(key, version, copies, len(names) - len(failed), failed, latency)
+            return WriteResult(key, version, copies, updated, failed, latency)
 
     def _schedule_repair(self, now: float, key: str, cname: str, shard: str, attempt: int) -> None:
         if attempt >= self.cfg.repair_retries:
@@ -416,19 +457,23 @@ class HotKeyService:
         heapq.heappush(self._repairs, (now + delay, self._repair_seq, key, cname, shard, attempt))
 
     def _run_repairs(self, now: float) -> None:
-        """Retry shed cache updates whose backoff has passed, writing the origin's *current* version."""
+        """Retry shed cache updates whose backoff has passed, writing the origin's *current* version.
+
+        The key may have been split or merged since: an entry that is no longer
+        in use is deleted, not filled again (later writes would not reach it).
+        """
         while self._repairs and self._repairs[0][0] <= now:
             _, _, key, cname, name, attempt = heapq.heappop(self._repairs)
             shard = self.shards[name]
             if shard.load.admit(now) is None:
                 self._schedule_repair(now, key, cname, name, attempt + 1)
                 continue
-            value, version = self.origin.read(key)
-            self.stats["origin_reads"] += 1
             copies = self.splitter.copies(key) if self.cfg.splitting else 1
-            if cname == key and copies > 1:
-                shard.delete(cname)
+            if cname not in {copy_name(key, i, copies) for i in range(copies)}:
+                shard.delete(cname, now)
             else:
+                value, version = self.origin.read(key)
+                self.stats["origin_reads"] += 1
                 shard.set(cname, value, version, now, self.cfg.copy_ttl_ms if copies > 1 else self.cfg.cache_ttl_ms,
                           if_newer=self.cfg.copy_versioning)
             self.stats["repairs_done"] += 1
@@ -455,7 +500,9 @@ class HotKeyService:
             if wait is None:
                 self.stats["likes_lost"] += 1
                 return "overloaded", index, 2 * cfg.network_ms
-            shard.incr(self.counter_name(key, index), 1, now, cfg.cache_ttl_ms)
+            if shard.incr(self.counter_name(key, index), 1, now) is None:  # no room for one more counter
+                self.stats["likes_lost"] += 1
+                return "overloaded", index, 2 * cfg.network_ms + wait
             self.stats["likes"] += 1
             return "ok", index, 2 * cfg.network_ms + wait
 
@@ -469,21 +516,34 @@ class HotKeyService:
         return total
 
     def likes(self, key: str) -> dict:
-        """The aggregated count, recomputed (one read per sub-counter) at most every ``aggregate_every_ms``."""
+        """The aggregated count, recomputed (one read per sub-counter) at most every ``aggregate_every_ms``.
+
+        A sum that misses a shed sub-counter would be wrong, so then the last
+        aggregate stays, with its age. ``likes`` and ``age_ms`` are None when
+        there is no earlier one.
+        """
         with self.lock:
             now = self.clock.now_ms()
-            at, value = self._agg.get(key, (-float("inf"), 0))
-            if now - at >= self.cfg.aggregate_every_ms:
-                total = 0
-                for i in range(max(1, self.cfg.counter_shards)):
+            n = max(1, self.cfg.counter_shards)
+            at, value, retry_at = self._agg.pop(key, (now, None, now))
+            if now >= retry_at:
+                total, shed = 0, 0
+                for i in range(n):
                     shard = self._counter_shard(key, i)
-                    shard.load.admit(now)  # the aggregation read costs each shard one operation
+                    if shard.load.admit(now) is None:  # the aggregation read costs each shard one operation
+                        shed += 1
+                        continue
                     entry = shard.get(self.counter_name(key, i), now)
                     total += int(entry.value) if entry else 0
-                at, value = now, total
-                self._agg[key] = (at, value)
-                self.stats["aggregations"] += 1
-            return {"key": key, "likes": value, "age_ms": now - at, "sub_counters": max(1, self.cfg.counter_shards)}
+                retry_at = now + self.cfg.aggregate_every_ms
+                if shed:
+                    self.stats["aggregations_shed"] += 1
+                else:
+                    at, value = now, total
+                    self.stats["aggregations"] += 1
+            self._agg[key] = (at, value, retry_at)
+            forget_oldest(self._agg)
+            return {"key": key, "likes": value, "age_ms": None if value is None else now - at, "sub_counters": n}
 
     # ------------------------------------------------------------------ helpers
     def warm(self, keys) -> None:

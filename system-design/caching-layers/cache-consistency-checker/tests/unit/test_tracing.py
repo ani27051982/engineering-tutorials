@@ -68,3 +68,9 @@ RECEIVED = record("r1", "received", 10)
 ])
 def test_diagnosis(records, cause):
     assert diagnose(records, "r1", 10) == cause and CAUSES[cause]
+
+
+def test_a_delete_the_replica_has_processed_without_a_record_came_after_the_window():
+    assert diagnose([COMMIT, SENT], "r1", 10, processed=True) == "outside_window" and CAUSES["outside_window"]
+    assert diagnose([COMMIT, SENT, RECEIVED], "r1", 10, processed=True) == "lost_delete"
+    assert diagnose([COMMIT, record("relay", "sent", 10, to=["r2"])], "r1", 10, processed=True) == "replica_skipped"

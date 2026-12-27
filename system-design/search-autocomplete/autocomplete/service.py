@@ -76,7 +76,9 @@ class AutocompleteService:
         reg = self.registry = Registry()
         self.m_requests = reg.counter("http_requests_total", "HTTP requests by route and status",
                                       ("method", "route", "status"))
-        self.m_latency = reg.histogram("http_request_duration_seconds", "HTTP request latency in seconds")
+        self.m_latency = reg.histogram("http_request_duration_seconds", "HTTP request latency in seconds, all routes")
+        self.m_suggest_latency = reg.histogram("suggest_origin_duration_seconds",
+                                               "GET /suggest latency in seconds, edge cache hits left out")
         self.m_suggest = reg.counter("suggest_requests_total", "Suggest calls by edge cache outcome", ("cache",))
         self.m_shard = reg.counter("shard_requests_total", "Requests the router sent to each shard", ("shard",))
         self.m_rebuilds = reg.counter("index_rebuilds_total", "Snapshots built and swapped in")

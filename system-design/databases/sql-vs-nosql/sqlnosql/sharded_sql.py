@@ -23,8 +23,14 @@ virtual clock, so a slow shard costs a bounded, reproducible amount of time
 and a dead one is skipped at once by the next query.
 
 Each shard has a writer connection and a reader connection on one shared
-in-memory database, so readers see only committed data, and a prepared
-(in-doubt) transaction's locks block them, as they would in a real database.
+in-memory database, so readers see only committed data. A prepared (in-doubt)
+transaction keeps its locks: here they refuse readers of the whole table, because
+that is how sqlite's shared cache locks. A multi-version database (PostgreSQL)
+would block other writers of the same rows and let plain readers see the old values.
+
+Only the reads (:meth:`ShardedSql.order_history`, :meth:`ShardedSql.top_sellers`)
+go through the guarded call; the two-phase commit talks to its shards directly and
+has no timeout in this model.
 
 Author: Animesh Kumar Dubey
 """
@@ -38,9 +44,9 @@ import sqlite3
 from sqlnosql.clock import FakeClock
 from sqlnosql.cost import NotFound, OutOfStock, StoreError
 from sqlnosql.domain import Dataset
+from sqlnosql.models.base import check_items
 from sqlnosql.models.sql import SCHEMA
 from sqlnosql.partitioning import HashRing, node_names
-
 
 
 def _shard_schema() -> str:
@@ -68,7 +74,7 @@ class ShardTimeout(StoreError):
 
 
 class ShardBlocked(StoreError):
-    """A shard holds an in-doubt transaction and refuses new writes until recovery."""
+    """A shard holds an in-doubt transaction: its locks refuse writes and reads until recovery."""
 
     code = "shard_blocked"
 
@@ -134,7 +140,7 @@ class ShardedSql:
                 "INSERT INTO products VALUES (?,?,?,?,?)", (p.product_id, p.name, p.category, p.price_cents, p.stock))
         for o in ds.orders:
             db = self.db[self.user_shard(o.user_id)]
-            db.execute("INSERT INTO orders VALUES (?,?,?,?,NULL)", (o.order_id, o.user_id, o.created_ms, o.total_cents))
+            db.execute("INSERT INTO orders VALUES (?,?,?,?,NULL,NULL)", (o.order_id, o.user_id, o.created_ms, o.total_cents))
             db.executemany("INSERT INTO order_lines VALUES (?,?,?,?,?)",
                            [(o.order_id, i, ln.product_id, ln.qty, ln.unit_price_cents) for i, ln in enumerate(o.lines)])
         for r in ds.reviews:
@@ -148,7 +154,9 @@ class ShardedSql:
         """Run a read on ``shard``; a slow shard times out and is retried after a jittered backoff.
 
         After the last retry fails the breaker opens: for ``breaker_ms`` every call
-        to that shard fails at once instead of waiting for timeouts again.
+        to that shard fails at once instead of waiting for timeouts again. A shard
+        whose rows are locked by an in-doubt transaction answers :class:`ShardBlocked`:
+        waiting does not help there, only :meth:`recover` does.
         """
         if self.clock.now_ms() < self.open_until.get(shard, -1.0):
             self.stats["fast_failures"] += 1
@@ -159,12 +167,12 @@ class ShardedSql:
             took = self.slow_ms if slow else self.shard_latency_ms
             if took <= self.timeout_ms:
                 self.clock.advance(took)
-                return self.reader[shard].execute(sql, params).fetchall()
+                return self._read_committed(shard, sql, params)
             self.clock.advance(self.timeout_ms)
             self.stats["timeouts"] += 1
             if attempt < self.retries:
                 self.stats["retries"] += 1
-                # Full jitter around the exponential step: retries from many clients do not line up.
+                # Jitter of +/-50% around the exponential step: retries from many clients do not line up.
                 self.clock.advance(self.base_backoff_ms * 2 ** attempt * self.rng.uniform(0.5, 1.5))
         self.open_until[shard] = self.clock.now_ms() + self.breaker_ms
         raise ShardTimeout(f"{shard} did not answer within {self.timeout_ms:g} ms, {self.retries} retries")
@@ -175,7 +183,7 @@ class ShardedSql:
         for shard in self.names:
             try:
                 rows.extend(self._call(shard, sql, params))
-            except ShardTimeout:
+            except (ShardTimeout, ShardBlocked):
                 if not partial_ok:
                     raise
                 missing.append(shard)
@@ -229,7 +237,7 @@ class ShardedSql:
             try:
                 for pid, units in self._call(shard, q, params):
                     total[pid] = total.get(pid, 0) + units
-            except ShardTimeout:
+            except (ShardTimeout, ShardBlocked):
                 if not partial_ok:
                     raise
                 missing.append(shard)
@@ -249,7 +257,13 @@ class ShardedSql:
         log, and phase 2 commits each participant. With ``crash_after_decision``
         the coordinator stops right after logging "commit": the participants stay
         prepared (in doubt) and refuse other writes until :meth:`recover`.
+        The order id names the transaction in the log, so a cross-shard order commits
+        only once. An order on one shard is not logged: there only the primary key of
+        that shard refuses the id a second time.
         """
+        items = check_items(items)
+        if self.decisions.get(order_id) == "commit":
+            raise ValueError(f"order {order_id} was already placed")
         home = self.user_shard(user_id)
         parts: dict[str, list[tuple[str, int]]] = {}
         for pid, qty in items:
@@ -280,13 +294,15 @@ class ShardedSql:
             if db.execute("SELECT 1 FROM users WHERE user_id = ?", (user_id,)).fetchone() is None:
                 raise NotFound(user_id)
             total = sum(qty * prices[pid] for pid, qty in items)
-            db.execute("INSERT INTO orders VALUES (?,?,?,?,NULL)", (order_id, user_id, now_ms, total))
+            db.execute("INSERT INTO orders VALUES (?,?,?,?,NULL,NULL)", (order_id, user_id, now_ms, total))
             db.executemany("INSERT INTO order_lines VALUES (?,?,?,?,?)",
                            [(order_id, i, pid, qty, prices[pid]) for i, (pid, qty) in enumerate(items)])
-        except (NotFound, OutOfStock):
+        except BaseException as exc:  # whatever went wrong, no participant keeps its locks
             for shard in prepared:
                 self.db[shard].execute("ROLLBACK")
             self.decisions[order_id] = "abort"
+            if isinstance(exc, sqlite3.IntegrityError):  # the order id is taken on this shard
+                raise ValueError(f"order rejected by a constraint: {exc}") from exc
             raise
         if len(participants) == 1:
             self.db[home].execute("COMMIT")

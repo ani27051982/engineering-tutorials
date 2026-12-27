@@ -90,6 +90,37 @@ def test_max_length_counts_ready_messages_only():
     assert ch.basic_publish("", "q", "m1").routed == ["q"]
 
 
+def test_drop_head_with_priorities_drops_the_oldest_of_the_lowest_priority():
+    b = Broker(FakeClock(0))
+    b.declare_queue("p", arguments={"x-max-length": 2, "x-max-priority": 5})
+    ch = b.channel()
+    for body, prio in (("old-high", 5), ("new-low", 1), ("newest", 1)):
+        ch.basic_publish("", "p", body, Properties(priority=prio))
+    assert _bodies(ch, "p") == ["old-high", "newest"]
+
+
+def test_max_length_zero_keeps_nothing_but_still_serves_a_consumer_with_room():
+    b, _, ch = _setup(**{"x-max-length": 0})
+    ch.basic_publish("", "q", "nobody")
+    assert b.queue_stats("q")["ready"] == 0
+    c = b.channel()
+    consumer = c.basic_consume("q")
+    ch.basic_publish("", "q", "taken")
+    assert [d.body for d in consumer.inbox] == [b"taken"]
+    assert _bodies(ch, "dead") == ["nobody"]
+
+
+def test_max_length_zero_does_not_count_the_room_of_a_waiting_single_active_consumer():
+    b, _, ch = _setup(**{"x-max-length": 0, "x-single-active-consumer": True})
+    active, standby = b.channel(), b.channel()
+    active.basic_qos(1)
+    active.basic_consume("q")
+    standby.basic_consume("q")
+    for body in ("taken", "no room"):
+        ch.basic_publish("", "q", body)
+    assert b.queue_stats("q")["ready"] == 0 and _bodies(ch, "dead") == ["no room"]
+
+
 def test_priorities_deliver_highest_first_and_fifo_within_a_level():
     b = Broker(FakeClock(0))
     b.declare_queue("p", arguments={"x-max-priority": 5})
@@ -138,6 +169,10 @@ def test_dead_letter_exchange_that_does_not_exist_drops_and_counts():
     {"x-queue-type": "stream"},
     {"x-max-priority": 300},
     {"x-unknown": 1},
+    {"x-message-ttl": 2**32},
+    {"x-dead-letter-exchange": ["dlx"]},
+    {"x-dead-letter-routing-key": 5},
+    {"x-single-active-consumer": "false"},
 ])
 def test_bad_queue_arguments_are_refused(args):
     with pytest.raises(PreconditionFailed):

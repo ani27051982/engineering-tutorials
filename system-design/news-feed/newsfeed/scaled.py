@@ -19,8 +19,9 @@ publish                author: at once              own timeline written synchro
                        (read-your-writes);          (and the author is always merged in)
                        followers: eventually
 follow                 eventually                   backfill task on the followee's partition
-unfollow               at once, for the follower    one timeline cleaned synchronously; a
-                                                    queued push re-checks the edge
+unfollow               at once, for the follower    one timeline cleaned synchronously (and
+                                                    refilled if it had been full); a queued
+                                                    push re-checks the edge
 delete                 at once, for everyone        reads hydrate IDs through the store; the
                                                     removal fan-out cleans caches later
 =====================  ==========================  ======================================
@@ -31,14 +32,22 @@ lag*; the load test measures it per strategy.
 Back-pressure: when an author's queue partition is full, the post is not
 dropped and the publish is not slowed down. The author is moved to the pull
 path (like a celebrity), so followers read the post straight from the store.
-That costs read work until a backfill job pushes the author again, which is
-why ``spilled_posts`` is a metric to alert on.
+That costs read work from then on: a real system would run a backfill job
+that pushes the author again, this lesson has none, so the author stays on
+the pull path until a restart. That is why ``spilled_posts`` is a metric to
+alert on.
+
+A timeline is bounded, so a read can run past its end (many deleted posts, or
+the next page of an old cursor after hundreds of new posts). A timeline that
+has ever been full may miss older posts, so such a read is served by a pull
+over every followee (``fallback_pulls``).
 
 Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from newsfeed.clock import Clock, SystemClock
@@ -46,6 +55,8 @@ from newsfeed.fanout_queue import FanoutTask, FanoutWorker, PartitionedQueue, Wo
 from newsfeed.model import FollowGraph, Post, PostStore
 from newsfeed.strategy import FeedStrategy, merge_newest
 from newsfeed.timeline_cache import HotTimelineCache, ShardedTimelineCache
+
+LOGGER = logging.getLogger("newsfeed.fanout")
 
 
 class ScaledFeed(FeedStrategy):
@@ -70,13 +81,15 @@ class ScaledFeed(FeedStrategy):
         check_edge_on_write: bool = True,
         filter_on_read: bool = True,
         hot_cache_ttl_ms: int | None = None,
-        hot_cache_depth: int = 200,
+        hot_cache_depth: int = 400,
     ) -> None:
         """See the module docstring; every knob is something the load test varies.
 
         ``ttl_ms`` None caches a timeline for every user (kept complete at
         follow and publish time); a number caches only users who read within
         that window (Mastodon and Twitter do this for inactive users).
+        ``hot_cache_depth`` should be well above the largest ``limit`` that
+        :meth:`read` is asked for (the service asks for 200).
         """
         if celebrity_threshold < 1 or batch_size < 1 or workers < 1:
             raise ValueError("celebrity_threshold, batch_size and workers must be at least 1")
@@ -105,7 +118,9 @@ class ScaledFeed(FeedStrategy):
         self.rebuild_reads = 0  # timelines read from the store to rebuild cache misses
         self.pulled_reads = 0  # author timelines served on the pull path (store or hot cache)
         self.hot_stale_reads = 0  # pulled reads that missed a post because the hot cache was stale
-        self.crashes = 0
+        self.fallback_pulls = 0  # reads past the end of a trimmed timeline, served from the store
+        self.crashes = 0  # fan-out tasks that did not finish (worker died or the task failed)
+        self._failing: dict[int, int] = {}  # partition -> task that failed last (log each task once)
 
     # -- policy -----------------------------------------------------------------------------
     def is_celebrity(self, author: str) -> bool:
@@ -177,21 +192,36 @@ class ScaledFeed(FeedStrategy):
             self.apply(task)  # one timeline, bounded work: do it inline rather than lose it
 
     def on_unfollow(self, follower: str, followee: str) -> None:
-        """Clean the follower's one timeline synchronously (cheap, and the follower expects it at once)."""
+        """Clean the follower's one timeline synchronously (cheap, and the follower expects it at once).
+
+        If the timeline had been full, older posts of the other followees were
+        trimmed to make room for the ones that go now: rebuild it, or they
+        would stay missing.
+        """
         def keep(key: tuple[int, int]) -> bool:
             post = self.store.get(key[1])
             return post is not None and post.author != followee
 
-        self.cache.remove(follower, keep)
+        if self.cache.remove(follower, keep) and self.cache.truncated(follower):
+            self.rebuild(follower)
 
     def on_delete(self, post: Post, followers: list[str]) -> None:
-        """Enqueue removal from followers' timelines. Reads already skip the post (hydration)."""
+        """Enqueue removal from followers' timelines. Reads already skip the post (hydration).
+
+        Not for pulled authors: their posts were not copied into the timelines,
+        so the tasks would do nothing but fill a partition (and spill whoever
+        posts next on it). A post pushed before its author became one stays
+        as a hidden ID until it is trimmed.
+        """
         self.cache.remove_post(post.author, post.key())
+        if post.author in self._pulled or self.is_celebrity(post.author):
+            return
         now = self.clock.now_ms()
         for i in range(0, len(followers), self.batch_size):
             batch = tuple(followers[i : i + self.batch_size])
-            # If the partition is full the entries simply stay until trimmed: reads never show them.
-            self.queue.offer(self.queue.new_task("remove", post.author, post.post_id, post.created_at, batch, now))
+            if not self.queue.offer(self.queue.new_task("remove", post.author, post.post_id, post.created_at,
+                                                        batch, now)):
+                break  # partition full: the other entries stay until trimmed, reads never show them
 
     # -- background work ----------------------------------------------------------------------
     def apply(self, task: FanoutTask) -> int:
@@ -229,23 +259,38 @@ class ScaledFeed(FeedStrategy):
         """Run the workers until the queue is empty (or ``max_tasks`` ran). Returns tasks completed.
 
         A :class:`WorkerCrash` leaves its task in flight; it is redelivered
-        and processed again, which the idempotent inserts make harmless.
+        and processed again, which the idempotent inserts make harmless. A
+        task that fails with any other exception is put back too, and its
+        partition then waits for the next call, so that a cache node that is
+        down is not hammered in a tight loop. There is no limit on the tries:
+        a task that can never work blocks its partition, which shows as
+        queue lag (a real system parks it in a dead-letter queue).
         """
+        self.cache.sweep()
         completed = 0
+        failed: set[int] = set()
         progress = True
         while progress and (max_tasks is None or completed < max_tasks):
             progress = False
             for worker in self.workers:
-                polled = worker.next_task()
+                polled = worker.next_task(skip=failed)
                 if polled is None:
                     continue
                 progress = True
+                partition, task = polled
                 try:
-                    worker.run_task(*polled)
+                    worker.run_task(partition, task)
                     completed += 1
                 except WorkerCrash:
                     self.crashes += 1
-                    self.queue.redeliver(polled[0])
+                    self.queue.redeliver(partition)
+                except Exception:
+                    self.crashes += 1
+                    self.queue.redeliver(partition)
+                    failed.add(partition)
+                    if self._failing.get(partition) != task.task_id:
+                        self._failing[partition] = task.task_id
+                        LOGGER.exception("fan-out task %d failed, it will be tried again", task.task_id)
                 if max_tasks is not None and completed >= max_tasks:
                     break
         return completed
@@ -260,9 +305,10 @@ class ScaledFeed(FeedStrategy):
             self.counters.timeline_reads += 1
             return self.store.recent(author, depth)
 
-        posts = [p for p in self.hot.get(author, load) if (as_of is None or p.created_at <= as_of)
+        copy = self.hot.get(author, load)
+        posts = [p for p in copy if (as_of is None or p.created_at <= as_of)
                  and self.store.get(p.post_id) is not None]
-        if len(posts) < limit and self.store.timeline_length(author) > self.hot.depth:
+        if len(posts) < limit and len(copy) >= self.hot.depth:
             return self._pull([author], limit, as_of)[0]  # deeper than the hot copy: go to the store
         # Audit for the metric only (in production a sampled comparison): is the store newer?
         # Called through the class so the load test's per-author read counter does not count it.
@@ -275,10 +321,13 @@ class ScaledFeed(FeedStrategy):
     def read(self, user: str, limit: int, as_of: int | None = None) -> list[Post]:
         """Cached timeline (rebuilt on a miss) merged with pulled authors, newest first."""
         self.counters.cache_reads += 1
+        authors = [user, *self.graph.following(user)]
         keys = self.cache.get(user, None, as_of)
         if keys is None:
+            if len(authors) == 1 and not self.store.timeline_length(user):
+                return []  # follows nobody, never posted: a name in a URL must not take up memory
             self.rebuild(user)
-            keys = self.cache.get(user, None, as_of) or []
+            keys = self.cache.get(user, None, as_of, count=False) or []
         cached: list[Post] = []
         for _, post_id in keys:
             post = self.store.get(post_id)
@@ -290,6 +339,15 @@ class ScaledFeed(FeedStrategy):
             cached.append(post)
             if len(cached) == limit:
                 break
-        pulled = [a for a in [user, *self.graph.following(user)] if a in self._pulled]
-        lists = [self._pull_one(a, limit, as_of) for a in pulled]
+        if len(cached) < limit and self.cache.truncated(user):
+            self.fallback_pulls += 1
+            return merge_newest(self._pull(authors, limit, as_of), limit)
+        lists = []
+        for author in authors:
+            if author == user and user in self._pulled:
+                # The hot copy may miss the reader's own newest post: read-your-writes needs the store.
+                self.pulled_reads += 1
+                lists += self._pull([user], limit, as_of)
+            elif author in self._pulled:
+                lists.append(self._pull_one(author, limit, as_of))
         return merge_newest([cached, *lists], limit)

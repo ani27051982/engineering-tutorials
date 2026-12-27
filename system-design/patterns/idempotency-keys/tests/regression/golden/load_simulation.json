@@ -73,7 +73,8 @@
         0.116
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 478.1,
       "worker_takeovers": 319
     },
@@ -150,7 +151,8 @@
         0.113
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 436.7,
       "worker_takeovers": 147
     },
@@ -227,7 +229,8 @@
         0.113
       ],
       "shed": 0,
-      "stuck_debited_unsent": 7,
+      "stuck_but_paid": 6,
+      "stuck_unfinished": 7,
       "throughput_per_s": 405.8,
       "worker_takeovers": 0
     },
@@ -304,7 +307,8 @@
         0.114
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 436.7,
       "worker_takeovers": 147
     }
@@ -313,7 +317,7 @@
     {
       "attempts": 73296,
       "attempts_per_intent": 7.266,
-      "busiest_shard_utilisation": 4.07,
+      "busiest_shard_utilisation": 4.038,
       "client_timeouts": 68857,
       "config": {
         "abandon_prob": 0.02,
@@ -351,11 +355,11 @@
         "worker_batch": 100,
         "worker_every_ms": 1000
       },
-      "conflicts_409": 21052,
-      "crashes": 428,
+      "conflicts_409": 21618,
+      "crashes": 443,
       "double_effects": 0,
       "error_rate": 0.6941,
-      "fenced_steps": 33000,
+      "fenced_steps": 31929,
       "finished": 3086,
       "gave_up": 7002,
       "intents": 10088,
@@ -369,20 +373,21 @@
         "p95": 2194.0,
         "p99": 2559.4
       },
-      "lost_requests": 702,
-      "lost_responses": 2166,
+      "lost_requests": 715,
+      "lost_responses": 2086,
       "payouts": 9942,
-      "rail_deduped": 7491,
-      "replays": 11047,
-      "request_takeovers": 30408,
+      "rail_deduped": 7852,
+      "replays": 11476,
+      "request_takeovers": 29400,
       "responses_503": 149,
       "shard_utilisation": [
-        4.07
+        4.038
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 308.6,
-      "worker_takeovers": 3174
+      "worker_takeovers": 3133
     },
     {
       "attempts": 32282,
@@ -454,7 +459,8 @@
         1.21
       ],
       "shed": 21199,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 537.4,
       "worker_takeovers": 221
     },
@@ -531,7 +537,8 @@
         0.259
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 683.5,
       "worker_takeovers": 143
     },
@@ -620,7 +627,8 @@
         0.089
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 746.1,
       "worker_takeovers": 121
     },
@@ -709,7 +717,8 @@
         0.108
       ],
       "shed": 0,
-      "stuck_debited_unsent": 0,
+      "stuck_but_paid": 0,
+      "stuck_unfinished": 0,
       "throughput_per_s": 644.2,
       "worker_takeovers": 146
     }

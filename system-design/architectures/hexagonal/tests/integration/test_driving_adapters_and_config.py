@@ -100,6 +100,13 @@ def test_adapters_are_chosen_by_environment(tmp_path, env, adapters):
         app.close()
 
 
+def test_a_variable_wins_against_the_defaults_of_make_run():
+    """Bug: make run and the CLI passed their 2 ms switch latency as an override, so the variable did nothing."""
+    defaults = {"legacy_base_ms": 2.0, "legacy_tail_ms": 1.0}
+    config = Config.from_env({"BANK_LEGACY_BASE_MS": "500"}, defaults=defaults)
+    assert (config.legacy_base_ms, config.legacy_tail_ms) == (500.0, 1.0)
+
+
 def test_unknown_adapter_names_are_refused():
     with pytest.raises(ValueError):
         Config.from_env({"BANK_STORE": "postgres"})

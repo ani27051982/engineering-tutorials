@@ -123,7 +123,7 @@ def architecture() -> Canvas:
               "purple", title_size=19, line_size=16)
     root = box(c, 580, 885, 1060, 1025, "Composition root: bootstrap.build(Config)", ["Config.from_env: BANK_STORE, BANK_SHARDS,",
                                                                     "BANK_PAYMENTS, BANK_NOTIFIER ...;",
-                                                                    "the only module that imports every adapter"],
+                                                                    "imports every driven adapter, the core none"],
                "purple", title_size=19, line_size=16)
     obs = box(c, 1180, 885, 1760, 1025, "PortObserver wraps store, payments and notifier",
               ["port_call_duration_seconds{port, adapter}", "p50 / p95 / p99 on GET /metrics",
@@ -199,8 +199,8 @@ def _idempotency(c, con):
         ("Same key + same body: the stored answer is replayed, money does not move again.", INK, True),
         "Same key + other body: 422, the key was reused by mistake. A rejection is stored too, so a "
         "retry gets the same answer after the balance changes.",
-        (f"Two copies at the same moment: one commits, the other hits the unique (account, key) record, "
-         f"retries and replays it: debits applied {d['debits_applied']}.", PAL["teal"][0], False),
+        (f"Two copies at the same moment: one commits, the other fails the version check of the debited account, "
+         f"retries, finds the record and replays it: debits applied {d['debits_applied']}.", PAL["teal"][0], False),
     ], size=15, step=22, width=840)
 
 
@@ -223,8 +223,10 @@ def _transactions(c, tr):
         c.text(40, y + 6, f"{r['backend']}, {r['commit']}", 14)
         chip(c, 560, y, f"money {r['money_before']:,} -> {r['money_after']:,}", "red" if bad else "green", size=14,
              h=30, pad=8)
-    c.text(40, 1064, "Shard by shard: the debit stays, the credit is refused. In-process 2PC: prepare all, then "
+    c.text(40, 1056, "Shard by shard: the debit stays, the credit is refused. In-process 2PC: prepare all, then "
                      "commit all.", 14, color=QUIET)
+    c.text(40, 1076, "A crash between the two commits: the first shard also holds a redo record, and the next start "
+                     "finishes the transfer.", 14, color=QUIET)
 
 
 def _acl(c, ac):
@@ -388,14 +390,17 @@ def _payments(c, sim):
         for x, s, bold, col in cells:
             c.text(x, y, s, 14, bold=bold, color=col)
         c.line([(1360, y + 9), (1760, y + 9)], LIGHT, 2)
-        kind = "red" if tp > 500 else "green"
+        kind = "red" if tp > 500 else "amber" if tp > 100 else "green"
         c.circle(px(tp), y + 9, 7, PAL[kind][0])
     for ms, label in ((1, "1 ms"), (100, "100 ms"), (10_000, "10 s")):
         c.text_c(px(ms), 818, label, 12, color=QUIET)
     nt, br = rows[0], rows[2]
+    opened = br["breaker_transitions"][0][0]
     c.text(40, 852, f"Without a timeout every worker ends up waiting on the switch, so transfers (which never call it) "
-                    f"wait too: {nt['transfer_latency_ms']['p99']:,.0f} ms. With timeout and breaker transfers stay "
-                    f"at {br['transfer_latency_ms']['p99']:,.0f} ms.", 14, color=QUIET)
+                    f"wait too: {nt['transfer_latency_ms']['p99']:,.0f} ms.", 14, color=QUIET)
+    c.text(40, 874, f"The breaker opens at {opened:.2f} s, after the first 1 s timeouts: transfers stall once, for "
+                    f"less than one timeout (p99 {br['transfer_latency_ms']['p99']:,.0f} ms). A worker pool of their "
+                    f"own for payouts would remove that too.", 14, color=QUIET)
 
 
 def _pyramid(c, tp, sim):

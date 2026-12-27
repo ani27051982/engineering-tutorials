@@ -39,8 +39,8 @@ A notification service puts one API in front of every channel and answers:
 - Users opt out by channel, by category, or both; security messages are mandatory.
 - An `Idempotency-Key` makes retries safe: the same key returns the original
   notification; the same key with a different body is a `409`.
-- At most N messages per user and channel in any sliding window; non-urgent
-  messages inside the user's local quiet hours wait until they end.
+- At most N messages accepted per user and channel in any sliding window;
+  non-urgent messages inside the user's local quiet hours wait until they end.
 - Failed sends retry with exponential back-off; jobs that keep failing land in
   a dead letter queue that operators can inspect and redrive.
 
@@ -48,7 +48,9 @@ A notification service puts one API in front of every channel and answers:
 
 - Accepting is fast and never waits for a provider: `202 Accepted`, delivery later.
 - No message is lost silently: every delivery ends `sent`, `dead_lettered` or
-  a recorded reason (`opted_out`, `no_address`, `rate_limited`).
+  a recorded reason (`opted_out`, `no_address`, `rate_limited`), whatever a
+  provider client raises. (The queue of this folder is in memory, so this holds
+  as long as the process lives; see the trade-offs.)
 - No duplicates from client retries, even concurrent ones.
 - Urgent messages (login codes) overtake bulk traffic in the queue.
 - Deterministic and testable: time is an injected clock, providers are fakes
@@ -69,7 +71,7 @@ flowchart LR
     Svc --> Pref
     QH -->|"job(priority, ready_at)"| Q[(DeliveryQueue<br/>delayed heap + ready heap)]
     Q -->|pop most urgent ready job| W[Worker<br/>process_due]
-    W -->|re-check opt-out| W
+    W -->|re-check opt-out and quiet hours| W
     W --> E[Email provider]
     W --> S[SMS provider]
     W --> P[Push provider]
@@ -123,13 +125,16 @@ sequenceDiagram
     participant D as Dead letter queue
     W->>Q: pop_ready(now)
     Q-->>W: most urgent job with ready_at <= now
-    W->>P: still allowed? (the user may have opted out meanwhile)
+    W->>P: still allowed, and not quiet hours? (the user may have opted out meanwhile)
     W->>E: send(message)
     alt accepted
         E-->>W: ok -> status "sent"
     else transient error and attempts < max
         E-->>W: timeout / 503
         W->>Q: push(job, ready_at = now + 1 s, 2 s, 4 s ...)
+    else 429 with Retry-After
+        E-->>W: slow down
+        W->>Q: push(job, ready_at = now + Retry-After), no attempt used up
     else permanent error or attempts used up
         E-->>W: invalid address / still failing
         W->>D: add(job with its error history)
@@ -169,7 +174,10 @@ clock and sequential IDs), [`notifications/service.py`](notifications/service.py
 Placeholders are `{{name}}` and nothing else: `str.format` would evaluate
 `{user.__class__}`-style lookups in templates edited outside engineering. A
 missing variable is an error, not an empty string, and an SMS body longer than
-one 160-character segment is rejected.
+one segment is rejected. A segment holds 160 characters of the GSM-7 alphabet
+(`€`, `[`, `{` and a few more count twice), but only 70 as soon as one character
+is outside it: "ą", Cyrillic or an emoji in a variable is enough, so
+`sms_length` counts the way the network does.
 
 ### 2-4. One day for three users
 
@@ -184,7 +192,7 @@ channel per hour.
 | 01:00 | ana `order_shipped`, normal, key `order-42` | email, push, sms **deferred to 07:00** (quiet hours) |
 | 01:01 | the same request again (client retry) | **duplicate**: returns `n1`, queues nothing |
 | 01:02 | ana `login_code`, **urgent**, sms | sent at 01:02: urgent ignores quiet hours |
-| 04:00 | bo `weekly_digest`, low | 23:00 in New York: deferred to **12:00 UTC** (07:00 local) |
+| 04:00 | bo `weekly_digest`, low | 23:00 in New York (winter time): deferred to **12:00 UTC** (07:00 local) |
 | 09:00 | cy `weekly_digest`, low | email and push **opted out** (marketing) |
 | 09:05 | cy `login_code`, urgent | sent on email and sms: `security` is mandatory |
 | 10:00-10:04 | ana `new_follower` x5, push | 3 sent, **2 rate limited** |
@@ -194,12 +202,22 @@ End of day ([`stats`](tests/regression/golden/delivery_day.json)): 11
 notifications, 12 deliveries sent, 2 opted out, 2 rate limited, nothing dead-lettered; the
 email provider saw 6 attempts for 4 sends.
 
+Two limits of this model. A profile stores a fixed UTC offset; in production
+store an IANA time zone (`zoneinfo`), because after a daylight saving change a
+fixed offset moves the quiet hours by an hour. And the rate limit counts messages
+when they are *accepted*: with 5 per hour, a night of quiet hours can collect 45
+pushes that all arrive at 07:00. A digest, or a second limit at delivery, is the cure.
+
 ### 5. Retries, back-off and the dead letter queue
 
 [`retry_timeline.json`](tests/regression/golden/retry_timeline.json), policy
 5 attempts, 1 s doubling: SMS fails twice and is sent after **3 s** on attempt
 3; the email provider is down, so attempts run at **0, 1, 3, 7 and 15 s** and
-the job lands in the dead letter queue with all five errors.
+the job lands in the dead letter queue with all five errors. A 429 is different:
+the provider is healthy and only asks for time, so the job comes back after
+`Retry-After` (or the back-off, if that is longer) with its attempts unchanged.
+A job that meets nothing but 429s is therefore never dead-lettered: watch the queue depth.
+The same rule holds while no provider may be called at all (every circuit breaker open).
 [`backoff_schedule.json`](tests/regression/golden/backoff_schedule.json):
 
 | policy | delays before retries 1-8 (ms) |
@@ -256,10 +274,25 @@ user, `ana`.
 | `POST /receipts` | `{"provider", "provider_message_id", "status", "event_at"?, "callback_id"?}` | `{"result": "applied" \| "duplicate" \| "stale" \| "parked"}`: the providers' delivery-status webhook |
 | `GET /notifications/<id>/receipts` | none | the delivery receipt per channel: status, provider message id, history |
 
-Errors: `400` for a bad body, an unknown priority or channel, or a template
-error (missing variable, SMS too long); `404` for an unknown user, template,
-notification, job or route. Every response carries an `X-Request-ID` header
-(the caller's own, or a new one), and error bodies repeat it as `request_id`.
+Errors: `400` for a bad or incomplete body, an unknown priority or channel, or a
+template error (missing variable, SMS too long); `404` for an unknown user, template,
+notification, job or route. A body needs a `Content-Length` (`411` for a chunked
+one) of at most 1 MiB (`413`) and has 10 seconds to arrive (`408`); after these
+three, after a broken `Content-Length` and after a method the API does not know
+(`501`) the server closes the connection, because it cannot tell where the next
+request begins. An unexpected error is a `500` whose reason is only in the log. Every
+response carries an `X-Request-ID` header (the caller's own, or a new one), and
+error bodies repeat it as `request_id`.
+
+Without `event_at` a receipt counts with its time of arrival. Then the last one to
+arrive decides between `delivered`, `failed` and `bounced`, so pass the provider's
+event time on when it has one.
+
+**No authentication.** Anyone who can reach the port can change users, send, and post
+receipts; message ids like `sms-1` are easy to guess, and a receipt posted *before* the
+send is parked and applied later. The server listens on 127.0.0.1 only. In production
+put caller authentication in front of it, and accept `POST /receipts` only after checking
+the provider's signature (usually an HMAC of the body with a shared secret).
 
 Delivery statuses: `queued`, `scheduled` (waiting for quiet hours to end),
 `retrying`, `sent`, `dead_lettered`, `opted_out`, `no_address`, `rate_limited`.
@@ -271,7 +304,7 @@ Delivery statuses: `queued`, `scheduled` (waiting for quiet hours to end),
 | **Stripe idempotency keys** (Stripe API documentation) | Clients send an `Idempotency-Key` header on POST requests; a repeat returns the stored result of the first request, a repeat with different parameters is an error, and keys can be pruned after they are at least 24 hours old. | [`notifications/dedup.py`](notifications/dedup.py): fingerprint check, `409` on mismatch, 24 h TTL. |
 | **Amazon SNS and SQS** | SNS fans one publish out to email, SMS, mobile push and other endpoints; deliveries to some endpoint types are retried with a configurable back-off, and a subscription can send undeliverable messages to an SQS dead-letter queue. SQS queues move a message to a DLQ after a maximum receive count and can redrive it later. | The provider interface in [`notifications/channels.py`](notifications/channels.py); back-off and DLQ with redrive in [`notifications/delivery.py`](notifications/delivery.py). |
 | **Apple Push Notification service, Firebase Cloud Messaging** | Push providers address devices by token and report tokens that are no longer valid; senders are expected to stop sending to them. | `ProviderError(permanent=True)` goes straight to the DLQ instead of burning retries. |
-| **SMS gateways and carriers** (for example Twilio) | A standard SMS segment holds 160 GSM-7 characters and longer texts are billed per segment; replies such as STOP opt the recipient out of further messages from that sender. | The 160-character limit in [`notifications/templates.py`](notifications/templates.py); channel opt-outs in [`notifications/preferences.py`](notifications/preferences.py). |
+| **SMS gateways and carriers** (for example Twilio) | A standard SMS segment holds 160 GSM-7 characters and longer texts are billed per segment; replies such as STOP opt the recipient out of further messages from that sender. | The one-segment limit (160 GSM-7 characters, otherwise 70) in [`notifications/templates.py`](notifications/templates.py); channel opt-outs in [`notifications/preferences.py`](notifications/preferences.py). |
 | **LinkedIn Air Traffic Controller** (LinkedIn engineering blog) | A central service decides whether, when and on which channel a member is notified, so that many teams sending independently do not overwhelm one member. | The per-user rate limit and quiet hours in [`notifications/throttling.py`](notifications/throttling.py), applied in one place for every caller. |
 | **iOS Focus and Android Do Not Disturb** | The operating system holds back notifications during the user's quiet periods, while time-sensitive or priority notifications can break through. | Quiet hours with the urgent bypass in [`notifications/throttling.py`](notifications/throttling.py). |
 
@@ -282,17 +315,18 @@ Delivery statuses: `queued`, `scheduled` (waiting for quiet hours to end),
 | Accept vs deliver | accept synchronously (`202`), deliver on a worker | send inside the request | a slow or down provider must not slow every caller; retries need somewhere to live |
 | Quiet hours | defer to the end of the window | drop, or send anyway | a shipping update at 07:00 is still useful; an urgent login code is useless at 07:00 |
 | Rate limit | drop (`rate_limited`), urgent included | defer, or exempt urgent | late floods are still floods; exempting urgent lets an attacker who can trigger login codes flood or bill a victim |
+| Where the limit counts | at accept: at most N accepted messages per window | at delivery | the caller learns at once that a message was dropped; the price is a burst when quiet hours end |
 | Rate-limit algorithm | sliding log per (user, channel) | fixed window, token bucket | exact and small per user; see `rate-limiting/` for the others |
 | Retries | exponential back-off, cap, optional jitter, max attempts | fixed interval, retry forever | gives a struggling provider room; jitter avoids synchronised retry waves; the cap bounds latency |
 | Giving up | dead letter queue with error history and redrive | drop, or log only | nothing is lost silently and operators can replay after a fix |
-| Dedup window | 24 h TTL, fingerprint check | keep keys forever | bounded memory; client retry loops last seconds to minutes |
-| Preference check | at accept and again at delivery | only at accept | a message deferred to 07:00 must respect an opt-out made at 23:00 |
-| Delivery guarantee | at least once from the queue | exactly once | providers rarely support idempotent sends; a crash between "sent" and "recorded" can repeat one message, which is the usual trade |
+| Dedup window | 24 h TTL, fingerprint check; every new key sweeps out the expired ones | keep keys forever | bounded memory; client retry loops last seconds to minutes |
+| Preference and quiet-hours check | at accept and again at delivery | only at accept | a message deferred to 07:00 must respect an opt-out made at 23:00, and a retry or a redrive can come due at 03:00 |
+| Delivery guarantee | failed calls are repeated (at least once); a worker or process crash loses the job, because the in-memory queue hands it out for good | a durable queue with a visibility timeout (at least once, also after a crash), or exactly once | keeps the five examples small; [Going deeper](#going-deeper-running-it-at-scale) simulates the durable queue. Exactly once needs providers that recognise a repeated key, and many do not |
 
 Alternatives at larger scale: one queue (or topic) per channel so an SMS
-outage does not back up push; a separate worker pool per priority; a
-provider failover (a second SMS gateway) before the dead letter queue; a
-digest step that merges many low-priority messages into one. The first three
+outage does not back up push; a separate lane per kind of traffic, with bulk
+capped at a share of the workers; a provider failover (a second SMS gateway)
+before the dead letter queue; a digest step that merges many low-priority messages into one. The first three
 are built and measured in [Going deeper](#going-deeper-running-it-at-scale).
 
 ## Back-of-the-envelope numbers
@@ -307,7 +341,7 @@ costs about one cent (prices vary by country and provider).
   providers' own rate limits are the bottleneck.
 - Per channel per day: 350 M push, 125 M email, 25 M SMS. At a cent per
   segment, SMS alone is about **$250,000 a day**, which is why rate limits,
-  opt-outs and the 160-character limit matter.
+  opt-outs and the one-segment limit matter.
 - Idempotency store: 500 M keys x about 100 bytes (key, fingerprint, ID,
   expiry) = **50 GB** for a 24-hour window, a sharded key-value store with TTLs.
 - Rate-limit state: one small log per active (user, channel): 50 M users x 3
@@ -325,15 +359,19 @@ costs about one cent (prices vary by country and provider).
 |---|---|---|
 | Client retries after a lost response | two identical texts | idempotency key (`test_concurrent_requests_with_one_idempotency_key_create_one_notification`) |
 | Same key, different request | wrong notification returned | fingerprint check, `409` |
-| Provider timeout or 503 | send fails | retry with exponential back-off (`retry_timeline.json`) |
+| Provider timeout or 503 | send fails | retry with exponential back-off, counted from the moment the call failed (`retry_timeline.json`, `test_backoff_starts_when_the_call_failed_not_when_it_began`) |
+| The provider's client library raises something unexpected | the job has left the queue and is gone | any exception counts as a failed attempt: retry, then the dead letter queue (`test_unexpected_exception_from_a_provider_client_does_not_lose_the_job`) |
 | Provider down for a long time | retries forever, or messages lost | `max_attempts`, then the dead letter queue; redrive after the fix (`test_failed_job_is_never_dropped_silently`) |
 | Invalid phone number or push token | retries wasted | permanent errors skip retries (`test_permanent_provider_error_is_not_retried`) |
 | Template error on one channel | other channels already sent; the caller retries; duplicates | render every channel before queueing any (`test_template_error_on_one_channel_queues_nothing`) |
 | Opt-out while a message waits | message sent after unsubscribing | preferences re-checked at delivery (`test_opt_out_after_scheduling_stops_a_deferred_message`) |
 | Quiet hours across midnight or time zones | 3 am messages | wrap-around and local-time logic (`test_quiet_hours_that_wrap_midnight_are_detected`, `test_quiet_hours_use_local_time_not_utc`) |
+| A retry or a redrive comes due at night | 3 am messages again | quiet hours re-checked at delivery (`test_retry_and_redrive_wait_for_the_end_of_quiet_hours`) |
 | Bulk traffic ahead of a login code | login code arrives minutes late | ready heap ordered by priority (`test_urgent_job_ready_later_still_overtakes_ready_low_priority_jobs`) |
-| Retries of many jobs at once | synchronised waves | seeded jitter in `RetryPolicy` |
-| Worker crash mid-send | a job lost or sent twice | a durable queue with visibility timeouts (at least once) plus dedup keys and an attempt log for an exactly-once effect: see [Going deeper](#going-deeper-running-it-at-scale), part 2 |
+| Retries of many jobs at once | synchronised waves | seeded jitter in `RetryPolicy`: off by default (the service and its server use the default), 20% in the pipeline of Going deeper |
+| Expired keys, idle users, receipts that match nothing | memory grows until the process dies | expired keys and idle rate-limit logs are dropped, parked receipts and remembered callback ids have a maximum (`test_expired_idempotency_keys_leave_memory`, `test_idle_users_leave_the_rate_limiter`, `test_unmatched_receipts_cannot_fill_memory`); the notification records themselves stay, in place of a database |
+| Slow, broken or hostile HTTP requests | threads and memory used up, a body read as the next request | time and size limits, every body read, a JSON error instead of a dropped connection (`test_client_that_sends_too_slowly_is_cut_off`, `test_unread_body_is_not_taken_for_the_next_request`, `test_body_without_a_usable_length_is_refused_and_the_connection_closed`) |
+| Worker crash mid-send | a job lost or sent twice | not covered by the in-memory queue here: the job is lost. A durable queue with visibility timeouts (at least once) plus dedup keys and an attempt log for an exactly-once effect: simulated in [Going deeper](#going-deeper-running-it-at-scale), part 2 |
 
 ## Going deeper: running it at scale
 
@@ -343,9 +381,11 @@ costs about one cent (prices vary by country and provider).
 
 The five examples above decide *whether* and *when* a message goes out. At 30,000 transactional messages a second plus a campaign to a million users, the hard part is everything behind the queue: keeping one user's messages in order across many workers, keeping a login code fast while a campaign floods the same channel, surviving a provider that goes down or says "slow down", and making sure a crash or a timeout never turns into a second SMS. This section builds that delivery tier and measures it.
 
+What runs where: the HTTP server (`make run`) uses the simple worker of `service.py`, everything in memory, with one fake provider per channel. From this section it has the receipts and the metrics, and it can use `RoutedProvider` (breakers, failover) if you pass one in, as `make load-test` does. Partitions, lanes, worker pools, campaigns, the attempt log and the reconciling with receipts run in the simulated pipeline (`pipeline.py`) only.
+
 | Module | What it adds |
 |---|---|
-| [`notifications/partitioning.py`](notifications/partitioning.py) | Stable hash partitions, a per-user ordered queue (`KeyedQueue`), consumer-group rebalancing (sticky and range) with generation fencing, skew reports |
+| [`notifications/partitioning.py`](notifications/partitioning.py) | Stable hash partitions, a per-user ordered queue (`KeyedQueue`), consumer-group rebalancing (sticky and range) with generation fencing (a model of its own: the pipeline assigns partitions once), skew reports |
 | [`notifications/providers.py`](notifications/providers.py) | Several providers per channel: smooth weighted routing on weight x health, circuit breakers, per-provider concurrency limits with a bulk share, Retry-After cool-downs, failover (`RoutedProvider` plugs into the service) |
 | [`notifications/receipts.py`](notifications/receipts.py) | Delivery receipts from provider callbacks (late, duplicated, out of order, before the send record), merged monotonically; provider-side dedup |
 | [`notifications/campaigns.py`](notifications/campaigns.py) | Campaign fan-out in batches of 500 with a checkpointed cursor and stable batch keys, a token-bucket throttle, AIMD on 429 |
@@ -382,9 +422,9 @@ flowchart LR
 
 **Routing.** The partition of a message is `stable_hash(user_id) % P` (BLAKE2b, [`partitioning.py`](notifications/partitioning.py)). Never Python's `hash()`: it is randomised per process, so two API servers would put one user's messages in different partitions (`test_stable_hash_is_not_pythons_randomised_hash` runs two processes with different `PYTHONHASHSEED`). Each channel has its own worker pool, and each pool has `P` partitions *per lane*: one set for transactional messages (OTPs, order updates) and one for bulk (campaign batches). A worker always takes transactional work first and lets bulk hold at most half of its slots, and the provider router gives bulk at most half of each provider's connections (`test_bulk_cannot_take_the_last_provider_slot`).
 
-**Ordering without head-of-line blocking.** A partition is a `KeyedQueue`: a FIFO per user, and a user's next message waits while the previous one is in flight or retrying. So "order shipped" never overtakes "order placed", but a user whose message is backing off for 8 s blocks only that user, not the partition (`test_retry_blocks_only_that_user_and_keeps_its_place`). Kafka orders per partition, so one slow message stalls every user hashed there; per-key ordering is what Kafka users build on top (Confluent's parallel consumer does this). The order holds through retries, failover and crashes: `test_per_user_ordering_holds_through_retries_and_a_hot_user_blocks_only_itself`.
+**Ordering without head-of-line blocking.** A partition is a `KeyedQueue`: a FIFO per user, and a user's next message waits while the previous one is in flight or retrying. So "order shipped" never overtakes "order placed", but a user whose message is backing off for 8 s blocks only that user, not the partition (`test_retry_blocks_only_that_user_and_keeps_its_place`). Kafka orders per partition, so one slow message stalls every user hashed there; per-key ordering is what Kafka users build on top (Confluent's parallel consumer does this). The order holds through retries (`test_per_user_ordering_holds_through_retries_and_a_hot_user_blocks_only_itself`) and through failover, timeouts and crashes: the full design in the table of part 2 has 0 violations with 64 worker crashes (`test_load_simulation_golden_keeps_its_invariants`).
 
-**Rebalancing.** Partitions are assigned to workers by a `ConsumerGroup`. Each rebalance bumps a *generation*; a worker holds a lease `(partition, worker, generation)` and every send checks it. A worker that was paused (a long GC, a network partition) through a rebalance wakes up with an old generation and is fenced (`StaleGeneration`) instead of sending for a partition that now belongs to someone else (`test_zombie_worker_after_rebalance_is_fenced`). Sticky assignment moves only what it must ([`partitioning.json`](tests/regression/golden/partitioning.json), 64 partitions):
+**Rebalancing.** Partitions are assigned to workers by a `ConsumerGroup`. Each rebalance bumps a *generation*; a worker holds a lease `(partition, worker, generation)`, and a real worker must call `ConsumerGroup.check` with it before every send. A worker that was paused (a long GC, a network partition) through a rebalance wakes up with an old generation and is fenced (`StaleGeneration`) instead of sending for a partition that now belongs to someone else (`test_zombie_worker_after_rebalance_is_fenced`). The simulated pipeline leaves this out: it assigns the partitions once, no worker joins or leaves, and no send calls `check`. Sticky assignment moves only what it must ([`partitioning.json`](tests/regression/golden/partitioning.json), 64 partitions):
 
 | Change | Sticky: partitions that change owner | Range (contiguous blocks): partitions that change owner |
 |---|---|---|
@@ -410,34 +450,34 @@ Throughput is concurrency (bulk slots) divided by call latency, until the provid
 
 Three choices, each named, each with the anomaly of the alternative reproduced in a test.
 
-- **Delivery: at-least-once attempts, exactly-once effect.** The queue redelivers after a crash and the worker retries after a timeout, so a message may be *sent* to a provider more than once. Every attempt carries the job's dedup key (`"<notification>:<channel>"`, or `"<campaign>:<batch>"`), written to an attempt log *before* the call; the provider keeps keys for a window and returns the first message id for a repeat. After a crash the redelivered job reads the attempt log and reconciles with receipts first. After a read timeout (ambiguous: did it go out?) the job retries the *same provider with the same key* and waits up to 5 s for a receipt before failing over, because a second provider cannot recognise the first one's key. Failover is immediate only after a *definite* failure (connection refused, connect timeout, 503).
+- **Delivery: at-least-once attempts, exactly-once effect.** The queue redelivers after a crash and the worker retries after a timeout, so a message may be *sent* to a provider more than once. Every attempt carries the job's dedup key (`"<notification>:<channel>"`, or `"<campaign>:<batch>"`), written to an attempt log *before* the call; the provider keeps keys for a window and returns the first message id for a repeat. After a crash the redelivered job reads the attempt log and reconciles with receipts first. After a read timeout (ambiguous: did it go out?) the job backs off briefly, looks for a receipt and, if there is none yet, retries the *same provider with the same key*, because a second provider cannot recognise the first one's key. If that provider fails again or cannot take the call, the job waits for a receipt until 5 s after the timeout and only then fails over. Failover is immediate only after a *definite* failure (connection refused, connect timeout, 503). `RoutedProvider` follows the same rule in the service, with one difference: it does not see receipts, so after the 5 s it fails over without knowing. A login code that comes twice in that rare case is better than one that never comes.
 - **Ordering: per-user FIFO**, not global. Users never see their own messages reordered; two users' messages have no order.
-- **Receipts: a monotonic merge.** A message's status only moves up `accepted < sent < delivered/failed/bounced < read`; ties are broken by the provider's event time; callback ids drop repeats. Like a CRDT, every replica that sees the same callbacks in any order ends in the same state: `test_any_order_and_any_repeats_converge_to_delivered` tries all 24 orders. A callback for a message id the worker has not recorded yet (the webhook beat the worker's own write) is parked and applied when the record arrives.
+- **Receipts: a monotonic merge.** A message's status only moves up `accepted < sent < delivered/failed/bounced < read`; ties are broken by the provider's event time and then by the status name, so that "delivered" and "failed" with the same time end the same everywhere (`test_two_final_receipts_with_the_same_time_end_the_same_in_any_order`); callback ids, per provider, drop repeats. Like a CRDT, every replica that sees the same callbacks in any order ends in the same state: `test_any_order_and_any_repeats_converge_to_delivered` tries all 24 orders of four callbacks. A callback for a message id the worker has not recorded yet (the webhook beat the worker's own write) is parked and applied when the record arrives.
 
 What happens when one piece is removed (30 s of transactional traffic, 1% worker crashes after the provider accepted, 2% read timeouts; `exactly_once` in `load_simulation.json`):
 
 ```text
 configuration                        messages  crashes timeouts reconciled duplicates order viol                    final statuses
-full design                             5,857       63      119         77          0          0                   delivered 5,857
+full design                             5,857       64      119         79          0          0                   delivered 5,857
 no per-user ordering                    5,857       67      119         78          0         34                   delivered 5,857
 no dedup keys, retry anywhere           5,857       70      121          0        132          0                   delivered 5,857
-receipts merged last-writer-wins        5,857       63      119         77          0          0       delivered 4,444, sent 1,413
+receipts merged last-writer-wins        5,857       64      119         79          0          0       delivered 4,426, sent 1,431
 ```
 
-Without per-user ordering a retried message is overtaken by the user's next one 34 times. Without dedup keys every crash or timeout that had in fact reached the provider becomes a second message: 132 users get one twice. With last-writer-wins receipts, 1,413 messages that were delivered show "sent" forever, because the "sent" callback arrived after "delivered" (`test_late_sent_callback_does_not_overwrite_delivered`). The tracker's two modes side by side are in [`receipts_and_breakers.json`](tests/regression/golden/receipts_and_breakers.json).
+Without per-user ordering a retried message is overtaken by the user's next one 34 times. Without dedup keys every crash or timeout that had in fact reached the provider becomes a second message: 132 users get one twice. With last-writer-wins receipts, 1,431 messages that were delivered show "sent" forever, because the "sent" callback arrived after "delivered" (`test_late_sent_callback_does_not_overwrite_delivered`). The tracker's two modes side by side are in [`receipts_and_breakers.json`](tests/regression/golden/receipts_and_breakers.json).
 
-The limit, said plainly: the exactly-once *effect* needs the provider to honour an idempotency key, for long enough to cover your retries. Check what each provider offers. Where it offers none, the reconcile step makes a duplicate rare (only when the receipt is slower than the reconcile window), not impossible. Exactly-once *delivery* to a phone is not something any sender controls.
+The limit, said plainly: the exactly-once *effect* needs the provider to honour an idempotency key, for long enough to cover your retries. Check what each provider offers. Where it offers none, the design protects much less. After a crash the job comes back 5 s later, when the receipt has nearly always arrived. After a read timeout the retry comes about half a second later, usually before the receipt, so most messages that had gone out in spite of the timeout go out twice. For such a provider, wait out the whole receipt window before you send again, and accept the slower retry. Exactly-once *delivery* to a phone is not something any sender controls.
 
 ### 3. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
-| Primary SMS provider down (connect timeouts) | failure ratio of the last 20 calls (at least 10) above 50%; `provider_breaker_state{provider="sms-a"} 2` | breaker opens, traffic goes to sms-b at once; one probe every 10 s; definite failures fail over immediately | `test_breaker_moves_traffic_to_the_healthy_provider_during_an_outage`, `test_service_with_two_sms_providers_fails_over_and_shows_breaker_state` |
+| Primary SMS provider down (connect timeouts) | failure ratio of the last 20 calls (at least 10) at or above 50%; `provider_breaker_state{provider="sms-a"} 2` | breaker opens, traffic goes to sms-b at once; one probe every 10 s (the defaults of `CircuitBreaker` are 3 probes after 5 s); a slow call from before the outage does not count as a probe; definite failures fail over immediately | `test_breaker_moves_traffic_to_the_healthy_provider_during_an_outage`, `test_service_with_two_sms_providers_fails_over_and_shows_breaker_state`, `test_breaker_ignores_the_result_of_a_call_older_than_its_state` |
 | Provider degraded (some errors) | health score: an exponential moving average of outcomes | weighted routing drains traffic before any breaker opens | `test_health_drains_traffic_away_from_a_failing_provider_before_any_breaker` |
-| Provider says 429 with Retry-After | the status code | that provider cools down until Retry-After; a 429 counts neither as a failure nor as an attempt; campaigns halve their rate (AIMD) | `test_retry_after_is_honoured_instead_of_hammering_the_provider`, `test_429_does_not_open_the_breaker`, `test_aimd_halves_on_429_once_per_hold_and_grows_back` |
-| Read timeout: did it go out? | timeout after the request was sent | same provider, same dedup key; wait for a receipt before failing over | `test_ambiguous_timeouts_are_reconciled_not_blindly_resent`, `test_reconcile_deadline_compared_with_floats_does_not_spin` |
+| Provider says 429 with Retry-After | the status code | that provider cools down until Retry-After; a 429 counts neither as a failure nor as an attempt; campaigns halve their rate (AIMD) | `test_retry_after_is_honoured_instead_of_hammering_the_provider`, `test_429_in_the_service_waits_for_retry_after_and_costs_no_attempt`, `test_429_does_not_open_the_breaker`, `test_aimd_halves_on_429_once_per_hold_and_grows_back` |
+| Read timeout: did it go out? | timeout after the request was sent | same provider, same dedup key; if it fails again, wait for a receipt until 5 s after the timeout, then fail over | `test_ambiguous_timeouts_are_reconciled_not_blindly_resent`, `test_job_that_fails_again_after_a_read_timeout_waits_and_then_fails_over`, `test_routed_provider_does_not_fail_over_after_a_read_timeout`, `test_reconcile_deadline_compared_with_floats_does_not_spin` |
 | Worker crash after the provider accepted | the queue's visibility timeout expires | redelivered job reads the attempt log, reconciles, reuses the key | `test_worker_crash_after_send_does_not_duplicate_with_dedup_keys`, `test_crash_after_send_does_not_duplicate_with_dedup_key` |
-| Paused worker returns after a rebalance | generation check on every send | fencing: `StaleGeneration` | `test_zombie_worker_after_rebalance_is_fenced` |
+| Paused worker returns after a rebalance | generation check, which a real worker makes before every send | fencing: `StaleGeneration` (modelled on its own, not wired into the pipeline) | `test_zombie_worker_after_rebalance_is_fenced` |
 | Campaign floods the channel | OTP p99, transactional queue depth | priority lanes; bulk capped at half the worker slots and half the provider connections; token-bucket throttle; backpressure when 64 batches wait | `test_priority_lanes_keep_otps_fast_while_a_campaign_floods_the_channel`, `test_bulk_cannot_take_the_last_provider_slot`, `test_token_bucket_float_rounding_does_not_spin` |
 | Fan-out worker crashes mid-campaign | checkpoint stops advancing | resume from the checkpoint; batch keys come from the batch index, so a re-sent batch has its old key | `test_campaign_resume_after_crash_reuses_batch_keys`, `test_campaign_completes_with_stable_batch_keys_and_no_duplicates` |
 | Callbacks late, duplicated, out of order, early | `receipt_callbacks_total{result="stale"}`, `"duplicate"`, `"parked"` | callback-id dedup, monotonic merge, parking | `test_receipts_are_idempotent_and_order_independent_over_http`, `test_callback_before_send_record_is_parked_not_dropped` |
@@ -448,12 +488,12 @@ Two bugs found while building this are worth knowing because they look harmless.
 
 ### 4. Observability
 
-`GET /metrics` returns Prometheus text ([`notifications/metrics.py`](notifications/metrics.py), registered in [`http_api.py`](notifications/http_api.py)). After one urgent SMS, one worker tick and one delivery callback (trimmed):
+`GET /metrics` returns Prometheus text ([`notifications/metrics.py`](notifications/metrics.py), registered in [`http_api.py`](notifications/http_api.py)). After one urgent SMS, one worker tick and one delivery callback (trimmed; a `/metrics` request is counted only after it was answered, so these are the three before it):
 
 ```text
 http_requests_total{method="POST",route="/notifications",status="202"} 1
 http_requests_total{method="POST",route="/receipts",status="200"} 1
-http_request_duration_seconds_count 5
+http_request_duration_seconds_count 3
 notification_sends_total{channel="sms",priority="urgent"} 1
 notification_deliveries{status="sent"} 1
 notification_delivery_latency_seconds_bucket{le="0.1"} 1
@@ -472,7 +512,7 @@ Labels are route templates (`/notifications/{id}`), channels, priorities and pro
 
 | SLI | SLO | Page when |
 |---|---|---|
-| OTP latency: p99 of accept to provider acceptance for urgent messages | under 1 s | above 1 s for 5 minutes (the simulation's full design holds 389 ms through an outage) |
+| OTP latency: p99 of accept to provider acceptance for urgent messages | under 1 s | above 1 s for 5 minutes (the simulation's full design holds 393 ms through an outage) |
 | Delivery success: share of deliveries that end sent, not dead-lettered | 99.9% over 30 days | the 1 h burn rate of the error budget is above 14, or `notification_dead_letters` grows for 15 minutes |
 | User-visible duplicates: dedup keys with more than one provider message id in receipts | 0 | any, for transactional messages |
 | Provider health: `provider_breaker_state` | at most one provider of a channel open | every provider of a channel open (page); one open for 15 minutes (ticket) |
@@ -482,23 +522,23 @@ Labels are route templates (`/notifications/{id}`), channels, priorities and pro
 
 ### 5. Load test
 
-`make load-test` first runs [`notifications/simulation.py`](notifications/simulation.py): a discrete-event simulation on a virtual clock that drives the real `KeyedQueue`, `ConsumerGroup`, `ProviderRouter`, `CircuitBreaker`, `ReceiptTracker`, `TokenBucket`, `AimdRate` and `RetryPolicy` (only the providers are modelled: latency, rate limits with Retry-After, errors, outages, read timeouts, idempotency keys, callbacks). 50 OTPs/s on SMS and 150 order updates/s on push (Zipf over 50,000 users) for 120 s, a 1,000,000-user push campaign from 10 s at a planned 20,000 recipients/s, sms-a (the primary, weight 3) down from 20 s to 60 s with connect timeouts, 0.1% read timeouts and 0.1% worker crashes. The same numbers come out on every machine and are checked against `golden/load_simulation.json`.
+`make load-test` first runs [`notifications/simulation.py`](notifications/simulation.py): a discrete-event simulation on a virtual clock that drives the real `KeyedQueue`, `ConsumerGroup` (one assignment at the start), `ProviderRouter`, `CircuitBreaker`, `ReceiptTracker`, `TokenBucket`, `AimdRate` and `RetryPolicy` (only the providers are modelled: latency, rate limits with Retry-After, errors, outages, read timeouts, idempotency keys, callbacks). 50 OTPs/s on SMS and 150 order updates/s on push (Zipf over 50,000 users) for 120 s, a 1,000,000-user push campaign from 10 s at a planned 20,000 recipients/s, sms-a (the primary, weight 3) down from 20 s to 60 s with connect timeouts, 0.1% read timeouts and 0.1% worker crashes. The same numbers come out on every machine and are checked against `golden/load_simulation.json`.
 
 ```text
 1. Transactional traffic during a campaign, one provider failing (latencies in ms)
 configuration                                       OTP p50      p95      p99  order p99  campaign  prov err   429s campaign/s   peak/s  DLQ  dups  order viol
 1. one FIFO, shared workers, 1 provider/channel         267   43,238   50,352     19,031     33.6s    15.91%     47     29,138   88,633    0     0         294
-2. lanes + pools per channel, 1 provider/channel        152   37,244   42,306        186     50.2s     0.67%      2     19,520   20,248    0     0           0
-3. + 2 providers, failover, no breakers                 136      621      717        136     50.3s     1.58%      0     19,471   20,056    0     0           0
-4. + circuit breakers (full design)                     136      251      389        135     50.3s     0.59%      0     19,471   20,054    0     0           0
+2. lanes + pools per channel, 1 provider/channel        146   37,892   48,553        238     50.2s    16.51%      3     19,520   20,248    0     0           0
+3. + 2 providers, failover, no breakers                 136      621      716        137     50.2s     1.58%      0     19,525   20,056    0     0           0
+4. + circuit breakers (full design)                     136      251      393        134     50.2s     0.59%      0     19,534   20,054    0     0           0
 ```
 
 How to read it, row by row:
 
 1. **One FIFO** for everything: the campaign runs fastest (33.6 s, unthrottled at up to 88,633 sends/s) and OTPs pay for it: p99 50 s, behind campaign batches and behind the dead primary. Retries without per-user order reorder 294 order updates.
-2. **Lanes and a pool per channel**: order updates are fast again (p99 186 ms) and the campaign is paced at its planned rate, but with one SMS provider the outage still holds OTPs for 42 s: every OTP waits for sms-a to come back.
-3. **A second SMS provider with failover**: OTP p99 717 ms. Each OTP that picks sms-a first waits out a 500 ms connect timeout before failing over (284 failed calls during the outage).
-4. **Circuit breakers**: after about 10 failed calls sms-a is cut off, and only one probe every 10 s reaches it (26 failed calls in total). OTP p99 389 ms, provider error rate 0.59%, zero duplicates, zero ordering violations, nothing dead-lettered. The campaign takes 50.3 s for 980,000 recipients (20,000 opted out), 19,471 sends/s against the 20,000 planned.
+2. **Lanes and a pool per channel**: order updates are fast again (p99 238 ms) and the campaign is paced at its planned rate, but with one SMS provider the outage still holds OTPs for up to 49 s: every OTP of that time waits for sms-a to come back and keeps trying, so 16.5% of all provider calls fail.
+3. **A second SMS provider with failover**: OTP p99 716 ms. Each OTP that picks sms-a first waits out a 500 ms connect timeout before failing over (284 failed calls during the outage).
+4. **Circuit breakers**: after about 10 failed calls sms-a is cut off, and only one probe every 10 s reaches it. With the calls that were already under way that makes 26 failed calls during the outage instead of 284. OTP p99 393 ms, provider error rate 0.59%, zero duplicates, zero ordering violations, nothing dead-lettered. The campaign takes 50.2 s for 980,000 recipients (20,000 opted out), 19,534 sends/s against the 20,000 planned.
 
 Table 2 (consistency) is in part 2 and table 3 (scaling) in part 1. Then `make load-test` starts the real HTTP server in-process on a free port, with two scripted SMS providers (sms-a throttles 3 calls and fails 6), and sends 3,000 `POST /notifications` from 8 keep-alive client threads, every tenth a client retry with the same idempotency key. Only correctness is checked. A sample run, **machine-dependent** (4 shared cores):
 
@@ -560,7 +600,7 @@ curl -s http://127.0.0.1:18013/notifications/n1/receipts
 make test-unit          # each example alone (tests/unit, marker "unit")
 make test-integration   # the service end to end, plus real HTTP on localhost
 make test-regression    # golden JSON + named bug regressions
-make test               # all three (about 10 s)
+make test               # all three (about 15 s)
 make golden             # regenerate tests/regression/golden/*.json (review the diff!)
 make load-test          # simulation tables, then a real HTTP run (correctness checks only)
 ```
@@ -587,19 +627,23 @@ make load-test          # simulation tables, then a real HTTP run (correctness c
   `test_reconcile_deadline_compared_with_floats_does_not_spin`,
   `test_429_does_not_open_the_breaker`, ...) and a check that the golden load-test
   numbers keep the promises above (no duplicates, OTP p99 under 500 ms).
+- Broken, slow and hostile requests, byte by byte over a socket:
+  [`tests/integration/test_http_limits.py`](tests/integration/test_http_limits.py).
 
 ## Common mistakes
 
 - Sending from inside the API request, so a slow provider slows every caller.
 - Checking opt-outs only when a campaign is scheduled, not when it is delivered.
 - Computing quiet hours in server time (UTC) instead of the user's local time,
-  or forgetting windows that wrap past midnight.
+  forgetting windows that wrap past midnight, or checking them only on accept and not for retries.
 - Letting urgent messages bypass the rate limit (an SMS-bombing vector).
 - Retrying at a fixed interval, forever, or without telling permanent errors from transient ones.
 - Idempotency keys checked and stored in two steps without a lock, so two concurrent retries both send.
 - `str.format` (or any template language that evaluates expressions) on templates edited outside engineering.
 - One queue for OTPs and campaigns: a million marketing pushes in front of a login code.
 - Counting a 429 as a provider failure: the breaker opens on a healthy provider that only asked you to slow down.
+- Catching only the errors you expect from a provider client: a `ConnectionResetError` nobody caught loses a job that has already left the queue.
+- A delivery-status webhook without a signature check: anyone can mark a message as delivered or failed.
 - Failing over after a read timeout with a new key: the first provider may have sent it, and the second one sends it again.
 - Partitioning by `hash()` (randomised per process) or by sender (one big tenant in one partition).
 - Last-writer-wins on delivery receipts: callbacks arrive out of order, and "sent" overwrites "delivered".

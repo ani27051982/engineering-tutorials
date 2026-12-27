@@ -186,7 +186,7 @@
 <circle cx="1332" cy="850" r="7" fill="#059669"/>
 <text x="406.3" y="814.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">delivered 01:02</text>
 <text x="1020" y="814.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">delivered 07:00 (x3)</text>
-<text x="1328.6" y="814.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">delivered 10:00 (x3)</text>
+<text x="1328.6" y="814.5" font-size="14" fill="#059669" text-anchor="middle" xml:space="preserve">delivered 10:00-10:02 (x3)</text>
 <text x="40" y="998" font-size="19" fill="#1f2937" font-weight="bold" xml:space="preserve">bo</text>
 <text x="40" y="1020" font-size="15" fill="#4b5563" xml:space="preserve">UTC-05:00</text>
 <text x="40" y="1042" font-size="15" fill="#4b5563" xml:space="preserve">quiet 22:00-07:00 local</text>
@@ -245,7 +245,7 @@
 <text x="1155.2" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">low</text>
 <rect x="1215.9" y="1339" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1257.9" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">quiet hours</text>
-<polyline points="1390.2,1350 1426.2,1350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1436.2,1350 1421.6,1356.5 1421.6,1343.5" fill="#646e7d"/>
+<polyline points="1390.2,1350 1426.2,1350" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1436.2,1350 1421.6,1356.5 1421.6,1343.5" fill="#7c3aed"/>
 <text x="1448.2" y="1356" font-size="18" fill="#4b5563" xml:space="preserve">deferred</text>
 </svg>

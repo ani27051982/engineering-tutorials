@@ -29,7 +29,14 @@ from dataclasses import dataclass
 
 
 class RailUnavailable(Exception):
-    """A transient failure: nothing happened, try again later."""
+    """A transient failure: no answer to rely on, call again later with the same transfer id.
+
+    A client for a real rail must set a timeout on its call and raise this
+    when it runs out. The money may have moved by then, and that is safe only
+    because the next call carries the same transfer id and the rail dedupes
+    by it. :class:`~idempotency.service.TransferService` sets no timeout of
+    its own: it waits as long as :meth:`ExternalRail.send` does.
+    """
 
 
 @dataclass(frozen=True)

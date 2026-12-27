@@ -4,21 +4,21 @@
       {
         "ambiguous": 119,
         "config": "full design",
-        "crashes": 63,
+        "crashes": 64,
         "duplicates": 0,
         "final_status": {
           "delivered": 5857
         },
         "messages": 5857,
-        "order_p99_ms": 5037.0,
+        "order_p99_ms": 5038.6,
         "ordering_violations": 0,
         "receipts": {
-          "applied": 10301,
-          "duplicate": 591,
+          "applied": 10283,
+          "duplicate": 592,
           "parked": 0,
-          "stale": 1413
+          "stale": 1431
         },
-        "reconciled": 77
+        "reconciled": 79
       },
       {
         "ambiguous": 119,
@@ -61,22 +61,22 @@
       {
         "ambiguous": 119,
         "config": "receipts merged last-writer-wins",
-        "crashes": 63,
+        "crashes": 64,
         "duplicates": 0,
         "final_status": {
-          "delivered": 4444,
-          "sent": 1413
+          "delivered": 4426,
+          "sent": 1431
         },
         "messages": 5857,
-        "order_p99_ms": 5037.0,
+        "order_p99_ms": 5038.6,
         "ordering_violations": 0,
         "receipts": {
           "applied": 11714,
-          "duplicate": 591,
+          "duplicate": 592,
           "parked": 0,
           "stale": 0
         },
-        "reconciled": 77
+        "reconciled": 79
       }
     ]
   },
@@ -92,7 +92,7 @@
         "dead_lettered": 0,
         "duplicates": 0,
         "events": 109959,
-        "failovers": 1,
+        "failovers": 0,
         "makespan_s": 123.99,
         "order_count": 18101,
         "order_ms": {
@@ -145,89 +145,89 @@
       },
       {
         "campaign_recipients": 980000,
-        "campaign_s": 50.21,
+        "campaign_s": 50.2,
         "campaign_sends_per_s": 19520,
         "config": "2. lanes + pools per channel, 1 provider/channel",
-        "crashes": 22,
+        "crashes": 26,
         "dead_by_kind": {},
         "dead_lettered": 0,
         "duplicates": 0,
-        "events": 106816,
+        "events": 112445,
         "failovers": 0,
         "makespan_s": 123.99,
         "order_count": 18101,
         "order_ms": {
-          "p50": 44.7,
-          "p95": 96.0,
-          "p99": 186.4
+          "p50": 44.8,
+          "p95": 95.4,
+          "p99": 238.4
         },
         "ordering_violations": 0,
         "otp_count": 5886,
         "otp_ms": {
-          "p50": 151.7,
-          "p95": 37244.1,
-          "p99": 42306.1
+          "p50": 145.5,
+          "p95": 37891.8,
+          "p99": 48553.0
         },
         "peak_sends_per_s": 20248,
-        "provider_calls": 26162,
-        "provider_error_rate": 0.0067,
+        "provider_calls": 31128,
+        "provider_error_rate": 0.1651,
         "providers": {
           "push-a": {
             "ambiguous": 20,
             "breaker_opens": 0,
-            "calls": 20221,
+            "calls": 20222,
             "channel": "push",
             "error": 102,
             "error_rate": 0.006,
-            "ok": 20099,
+            "ok": 20100,
             "throttled": 0
           },
           "sms-a": {
             "ambiguous": 8,
-            "breaker_opens": 4,
-            "calls": 5941,
+            "breaker_opens": 0,
+            "calls": 10906,
             "channel": "sms",
-            "error": 46,
-            "error_rate": 0.0091,
+            "error": 5010,
+            "error_rate": 0.4601,
             "ok": 5885,
-            "throttled": 2
+            "throttled": 3
           }
         },
         "rate_cuts": 0,
         "receipts": {
-          "applied": 44070,
-          "duplicate": 2507,
+          "applied": 44029,
+          "duplicate": 2512,
           "parked": 0,
-          "stale": 5904
+          "stale": 5945
         },
-        "reconciled": 25,
-        "sends_per_s": 8097,
-        "throttled_429": 2
+        "reconciled": 28,
+        "sends_per_s": 8098,
+        "throttled_429": 3
       },
       {
         "campaign_recipients": 980000,
-        "campaign_s": 50.33,
-        "campaign_sends_per_s": 19471,
+        "campaign_s": 50.19,
+        "campaign_sends_per_s": 19525,
         "config": "3. + 2 providers, failover, no breakers",
-        "crashes": 20,
+        "crashes": 22,
         "dead_by_kind": {},
         "dead_lettered": 0,
         "duplicates": 0,
-        "events": 106840,
+        "events": 106839,
         "failovers": 385,
-        "makespan_s": 124.07,
+        "makespan_s": 124.08,
         "order_count": 18101,
         "order_ms": {
           "p50": 44.6,
-          "p95": 93.5,
-          "p99": 135.9
+          "p95": 93.7,
+          "p99": 136.8
         },
         "ordering_violations": 0,
         "otp_count": 5886,
         "otp_ms": {
           "p50": 136.5,
-          "p95": 620.8,
-          "p99": 717.1
+          "p95": 620.7,
+          "p99": 715.5
         },
         "peak_sends_per_s": 20056,
         "provider_calls": 26401,
@@ -236,21 +236,21 @@
           "push-a": {
             "ambiguous": 11,
             "breaker_opens": 0,
-            "calls": 10099,
+            "calls": 10098,
             "channel": "push",
             "error": 50,
             "error_rate": 0.006,
-            "ok": 10038,
+            "ok": 10037,
             "throttled": 0
           },
           "push-b": {
             "ambiguous": 9,
             "breaker_opens": 0,
-            "calls": 10112,
+            "calls": 10113,
             "channel": "push",
             "error": 42,
             "error_rate": 0.005,
-            "ok": 10061,
+            "ok": 10062,
             "throttled": 0
           },
           "sms-a": {
@@ -276,52 +276,52 @@
         },
         "rate_cuts": 0,
         "receipts": {
-          "applied": 44049,
-          "duplicate": 2423,
+          "applied": 44042,
+          "duplicate": 2417,
           "parked": 0,
-          "stale": 5925
+          "stale": 5932
         },
-        "reconciled": 23,
+        "reconciled": 25,
         "sends_per_s": 8092,
         "throttled_429": 0
       },
       {
         "campaign_recipients": 980000,
-        "campaign_s": 50.33,
-        "campaign_sends_per_s": 19471,
+        "campaign_s": 50.17,
+        "campaign_sends_per_s": 19534,
         "config": "4. + circuit breakers (full design)",
         "crashes": 27,
         "dead_by_kind": {},
         "dead_lettered": 0,
         "duplicates": 0,
-        "events": 106667,
+        "events": 106677,
         "failovers": 127,
-        "makespan_s": 124.01,
+        "makespan_s": 124.02,
         "order_count": 18101,
         "order_ms": {
           "p50": 44.6,
-          "p95": 93.4,
-          "p99": 134.7
+          "p95": 93.3,
+          "p99": 133.9
         },
         "ordering_violations": 0,
         "otp_count": 5886,
         "otp_ms": {
           "p50": 136.2,
-          "p95": 251.1,
-          "p99": 388.8
+          "p95": 251.2,
+          "p99": 392.8
         },
         "peak_sends_per_s": 20054,
-        "provider_calls": 26141,
+        "provider_calls": 26139,
         "provider_error_rate": 0.0059,
         "providers": {
           "push-a": {
             "ambiguous": 11,
             "breaker_opens": 0,
-            "calls": 10100,
+            "calls": 10098,
             "channel": "push",
             "error": 50,
             "error_rate": 0.006,
-            "ok": 10039,
+            "ok": 10037,
             "throttled": 0
           },
           "push-b": {
@@ -357,12 +357,12 @@
         },
         "rate_cuts": 0,
         "receipts": {
-          "applied": 44042,
-          "duplicate": 2505,
+          "applied": 44032,
+          "duplicate": 2513,
           "parked": 0,
-          "stale": 5932
+          "stale": 5942
         },
-        "reconciled": 28,
+        "reconciled": 30,
         "sends_per_s": 8096,
         "throttled_429": 0
       }
@@ -602,7 +602,7 @@
           "start_s": 56.0
         },
         {
-          "campaign_per_s": 19600,
+          "campaign_per_s": 19845,
           "otp_done": 102,
           "sms_a_failed": 12,
           "sms_a_ok": 0,
@@ -610,7 +610,7 @@
           "start_s": 58.0
         },
         {
-          "campaign_per_s": 1960,
+          "campaign_per_s": 1715,
           "otp_done": 103,
           "sms_a_failed": 4,
           "sms_a_ok": 50,
@@ -755,7 +755,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 119,
+          "otp_done": 120,
           "sms_a_failed": 0,
           "sms_a_ok": 89,
           "sms_b_ok": 31,
@@ -771,7 +771,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 121,
+          "otp_done": 120,
           "sms_a_failed": 1,
           "sms_a_ok": 90,
           "sms_b_ok": 30,
@@ -1084,7 +1084,7 @@
           "start_s": 56.0
         },
         {
-          "campaign_per_s": 19600,
+          "campaign_per_s": 19845,
           "otp_done": 104,
           "sms_a_failed": 0,
           "sms_a_ok": 0,
@@ -1092,7 +1092,7 @@
           "start_s": 58.0
         },
         {
-          "campaign_per_s": 1960,
+          "campaign_per_s": 1715,
           "otp_done": 96,
           "sms_a_failed": 0,
           "sms_a_ok": 0,
@@ -1109,7 +1109,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 108,
+          "otp_done": 107,
           "sms_a_failed": 1,
           "sms_a_ok": 80,
           "sms_b_ok": 28,
@@ -1133,7 +1133,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 109,
+          "otp_done": 110,
           "sms_a_failed": 0,
           "sms_a_ok": 83,
           "sms_b_ok": 27,
@@ -1141,7 +1141,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 97,
+          "otp_done": 96,
           "sms_a_failed": 0,
           "sms_a_ok": 72,
           "sms_b_ok": 25,
@@ -1149,7 +1149,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 96,
+          "otp_done": 95,
           "sms_a_failed": 0,
           "sms_a_ok": 71,
           "sms_b_ok": 24,
@@ -1157,7 +1157,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 107,
+          "otp_done": 109,
           "sms_a_failed": 0,
           "sms_a_ok": 81,
           "sms_b_ok": 26,
@@ -1277,7 +1277,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 103,
+          "otp_done": 102,
           "sms_a_failed": 0,
           "sms_a_ok": 77,
           "sms_b_ok": 26,
@@ -1301,7 +1301,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 79,
+          "otp_done": 81,
           "sms_a_failed": 2,
           "sms_a_ok": 58,
           "sms_b_ok": 22,
@@ -1309,7 +1309,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 102,
+          "otp_done": 103,
           "sms_a_failed": 2,
           "sms_a_ok": 74,
           "sms_b_ok": 28,
@@ -1325,7 +1325,7 @@
         },
         {
           "campaign_per_s": 0,
-          "otp_done": 98,
+          "otp_done": 96,
           "sms_a_failed": 0,
           "sms_a_ok": 72,
           "sms_b_ok": 25,

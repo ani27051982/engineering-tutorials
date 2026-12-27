@@ -88,8 +88,9 @@ def test_random_copy_reads_without_a_session_version_go_back_in_time():
 
 def test_resplitting_without_hysteresis_flaps_on_a_noisy_rate():
     """Bug: the copy count was recomputed from every estimate. A key whose rate wobbled around a
-    copy boundary was split and merged every 100 ms, and every merge threw away warm copies
-    (a burst of origin reads). Grow at once, shrink only below half and after a hold time."""
+    copy boundary was split and merged every 100 ms. Each change leaves copies behind that the
+    next write has to delete, and a copy that comes back after that starts cold. Grow at once,
+    shrink only below half and after a hold time."""
     rates = [1_450, 1_550] * 20
     flappy = AdaptiveSplitter(1_000, target=0.3, hysteresis=False)
     steady = AdaptiveSplitter(1_000, target=0.3, hysteresis=True)
@@ -127,6 +128,80 @@ def test_writes_while_split_must_drop_the_unsplit_entry_or_a_merge_serves_stale_
     svc.splitter.update("celebrity", 0, 20)  # merged back to one copy
     clock.advance(20)
     assert svc.splitter.copies("celebrity") == 1 and svc.get_item("celebrity").version == 2
+
+
+def test_likes_must_not_expire_with_the_cache_ttl():
+    """Bug: a sub-counter was stored with the cache TTL (10 min), renewed by each like. The likes
+    exist nowhere else, so a post with one like a minute lost most of them for good: every
+    sub-counter that got no like for 10 minutes started again at 0. Counters have no TTL."""
+    svc, clock = make()
+    for _ in range(300):
+        clock.advance(60_000)
+        assert svc.like("post")[0] == "ok"
+    assert svc.likes("post")["likes"] == 300
+
+
+def test_copies_left_over_from_a_larger_split_must_not_serve_an_old_value():
+    """Bug: a write updated only the copies in use. The copies of a larger split stay on their
+    nodes for 5 s, so a key that merged, was written and split again within that time served the
+    value from before the write, with no overload anywhere. A write deletes them."""
+    for merged_rate in (0, 700):  # back to one copy, and to three
+        svc, clock = make(near_cache=False)
+        svc.splitter.update("celebrity", 3_000, 0)
+        for _ in range(100):  # ten warm copies at version 1
+            clock.advance(1)
+            svc.get_item("celebrity")
+        clock.set(2_100)  # the hold time is over
+        assert svc.splitter.update("celebrity", merged_rate, 2_100) < 10
+        svc.put_item("celebrity")
+        clock.advance(100)
+        assert svc.splitter.update("celebrity", 3_000, 2_200) == 10
+        versions = set()
+        for _ in range(100):
+            clock.advance(1)
+            versions.add(svc.get_item("celebrity").version)
+        assert versions == {2}
+
+
+def test_repair_after_a_merge_must_not_leave_a_copy_for_the_long_ttl():
+    """Bug: the retry of a shed copy update landed after the key had merged to one copy and stored
+    key#i with the TTL of an unsplit key (10 min). Later writes did not reach it, so when the key
+    turned hot again a minute later that copy served the old version. A retry deletes an entry
+    that is no longer in use."""
+    svc, clock = make(near_cache=False)
+    svc.splitter.update("celebrity", 1_200, 0)
+    node = svc.shards[copy_owner(svc.ring, "celebrity", 2, 4)]
+    node.load.busy_until = 100
+    assert svc.put_item("celebrity").copies_failed == ["celebrity#2"]
+    svc.splitter.update("celebrity", 0, 3_000)  # merged before the retry runs
+    clock.advance(3_001)
+    svc.get_item("item-1")  # any request runs due repairs
+    assert svc.stats["repairs_done"] == 1 and "celebrity#2" not in node.store
+
+
+def test_replicas_must_follow_the_delete_of_the_unsplit_entry():
+    """Bug: a write to a split key deleted the unsplit entry on the primary only. Its read replicas
+    kept the value from before the split and served it after the merge."""
+    svc, clock = make(near_cache=False, coalescing=False)
+    svc.get_item("celebrity")
+    shard = svc.shards[svc.owner("celebrity")]
+    replicas = [shard.add_replica(20, 0) for _ in range(3)]
+    svc.splitter.update("celebrity", 1_200, 0)
+    svc.put_item("celebrity")
+    svc.splitter.update("celebrity", 0, 3_000)
+    clock.advance(3_000)
+    assert [r.get("celebrity", clock.now_ms()) for r in replicas] == [None] * 3
+    assert {svc.get_item("celebrity").version for _ in range(20)} == {2}
+
+
+def test_reads_of_made_up_keys_must_not_grow_memory_without_end():
+    """Bug: a node dropped an expired entry only when the same key was read again and had no size
+    limit, so anybody could fill the server's memory with GET /items/<random>."""
+    svc, clock = make(max_entries=50, shards=4)
+    for i in range(2_000):
+        clock.advance(5)
+        svc.get_item(f"made-up-{i}")
+    assert all(len(s.store) == 50 for s in svc.shards.values())
 
 
 def test_detector_bucket_reused_without_clearing_kept_a_key_hot_forever():

@@ -11,7 +11,7 @@ one process. This module runs them the way a fleet does:
   validated (:func:`autocomplete.snapshot.validate`), loaded into the idle
   slot of *every* replica (each one verifies its shard's checksum), and only
   then does the cluster flip its one ``serving`` pointer. A rollback
-  (:meth:`ServingCluster.rollback`) flips it back; nothing is reloaded.
+  (:meth:`ServingCluster.rollback`) flips it back, once; nothing is reloaded.
 * **Version pinning.** The router reads ``serving`` once per request and
   asks every shard for *that* version, so one answer never mixes two builds.
   Without it (``pin_version=False``, replicas flipping one by one in a
@@ -35,12 +35,15 @@ one process. This module runs them the way a fleet does:
   suggestions are still useful).
 
 Time is whatever the **transport** says: in the HTTP service a call is a
-plain function call (latency 0); the load-test simulation passes a transport
-that models queueing, slow replicas and network time on a virtual clock, so
-the same router code is measured.
+plain function call that reports latency 0, so nothing there is ever hedged or
+timed out (a slow call just makes the caller wait), and the shards are asked
+one after the other. The load-test simulation passes a transport that models
+queueing, slow replicas and network time on a virtual clock, so the same
+router code is measured with hedging and timeouts at work.
 
 Rebalancing helpers at the end pick boundaries from *observed traffic* and
-give hot ranges more replicas.
+give hot ranges more replicas. They are for planning: the simulation prints
+what they suggest, and no build or cluster applies it.
 
 Author: Animesh Kumar Dubey
 """
@@ -49,6 +52,7 @@ from __future__ import annotations
 
 import bisect
 import threading
+from collections import deque
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
@@ -62,6 +66,9 @@ from autocomplete.text import normalize_prefix
 from autocomplete.trie import Trie
 
 SLOTS = ("blue", "green")
+
+#: Deploy history shown by ``/stats``; without a limit it would grow with every hourly build.
+DEPLOYS_KEPT = 20
 
 
 class ReplicaDown(Exception):
@@ -192,7 +199,12 @@ class HedgePolicy:
 
 @dataclass
 class RouteResult:
-    """One answered request and how it was answered."""
+    """One answered request and how it was answered.
+
+    ``shards`` are the shards that were asked. ``sent`` counts every request
+    that went to each of them: one shard can get two for one keystroke (the
+    exact lookup, then the correction lookup), plus failovers and hedges.
+    """
 
     suggestions: list[Suggestion]
     version: int | None
@@ -204,6 +216,7 @@ class RouteResult:
     partial: bool = False
     fuzzy_fallback: bool = False
     shard_latency_ms: dict[int, float] = field(default_factory=dict)
+    sent: dict[int, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -245,7 +258,7 @@ class ServingCluster:
         self.previous: IndexSnapshot | None = None
         self.routing: IndexSnapshot | None = None  # what the router routes by in rolling mode
         self.stats = RouterStats()
-        self.deploys: list[dict] = []
+        self.deploys: deque[dict] = deque(maxlen=DEPLOYS_KEPT)
         self._rr = [0] * shards
         self._lock = threading.Lock()  # router counters and replica choice
         self._deploy_lock = threading.Lock()  # one deploy at a time
@@ -268,6 +281,14 @@ class ServingCluster:
             except ValueError as err:
                 failed.append(str(err))
         if failed:
+            # The replicas that did load overwrote the previous version. Put it back, or the
+            # failed deploy would also have taken away the rollback.
+            if self.previous is not None and self.previous.version != keep:
+                for r in self.replicas:
+                    try:
+                        r.load(self.previous, keep, self.transfer)
+                    except ValueError:
+                        pass  # this replica cannot download anything: rollback() will notice and refuse
             raise DeployRejected(snapshot.version, failed)
 
     def flip(self, snapshot: IndexSnapshot) -> None:
@@ -298,14 +319,18 @@ class ServingCluster:
             return dict(record)
 
     def rollback(self) -> int:
-        """Serve the previous version again (still loaded in the other slot); return its number."""
+        """Serve the previous version again (still loaded in the other slot); return its number.
+
+        The version that was rolled back is not kept as "previous": a second
+        rollback (two people on call, a retried request) must not bring the
+        bad build back. It is refused until the next deploy.
+        """
         with self._deploy_lock:
             prev = self.previous
             if prev is None or any(prev.version not in r.versions().values() for r in self.replicas):
                 raise RuntimeError("no previous version loaded on every replica")
-            bad = self.serving
             self.flip(prev)
-            self.previous = bad
+            self.previous = None
             self.deploys.append({"version": prev.version, "result": "rolled_back_to", "problems": []})
             return prev.version
 
@@ -328,6 +353,12 @@ class ServingCluster:
             self._rr[shard] = (start + 1) % len(group)
         return group[start:] + group[:start]
 
+    def _count_sent(self, shard: int, res: RouteResult) -> None:
+        # Called with the lock held.
+        self.stats.shard_requests += 1
+        self.stats.per_shard[shard] = self.stats.per_shard.get(shard, 0) + 1
+        res.sent[shard] = res.sent.get(shard, 0) + 1
+
     def _ask_shard(self, shard: int, version: int | None, prefix: str, k: int, fuzzy: bool,
                    send_ms: float, res: RouteResult) -> tuple[list[Suggestion], float] | None:
         """One shard: primary, failover on refusal, hedge after p95. None if the shard did not answer in time."""
@@ -339,8 +370,7 @@ class ServingCluster:
             replica = order.pop(0)
             tried += 1
             with self._lock:
-                self.stats.shard_requests += 1
-                self.stats.per_shard[shard] = self.stats.per_shard.get(shard, 0) + 1
+                self._count_sent(shard, res)
                 self.hedge.shard_requests += 1
             try:
                 primary_answer = self.transport(replica, version, prefix, k, fuzzy, clock)
@@ -361,8 +391,7 @@ class ServingCluster:
             res.hedged += 1
             backup = order.pop(0)
             with self._lock:
-                self.stats.shard_requests += 1
-                self.stats.per_shard[shard] = self.stats.per_shard.get(shard, 0) + 1
+                self._count_sent(shard, res)
             try:
                 b_suggestions, b_latency = self.transport(backup, version, prefix, k, fuzzy, clock + delay)
                 if delay + b_latency < latency:
@@ -391,12 +420,13 @@ class ServingCluster:
     def suggest(self, prefix: str, k: int = 5, fuzzy: bool = True, now_ms: float = 0.0) -> RouteResult:
         """Route one keystroke: exact on the overlapping shards, corrections from all only if that is empty."""
         p = normalize_prefix(prefix)
+        sent: dict[int, int] = {}  # one count for both attempts
         for attempt in range(2):
             snap = self.serving if self.pin_version else self.routing
             if snap is None:
                 return RouteResult([], None, [])
             version = snap.version if self.pin_version else None
-            res = RouteResult([], snap.version, [])
+            res = RouteResult([], snap.version, [], sent=sent)
             try:
                 targets = snap.shards_for_prefix(p)
                 found, latency = self._scatter(version, targets, p, k, False, now_ms, res)
@@ -547,11 +577,18 @@ def rebalance(boundaries: list[str], prefix_counts: Mapping[str, int], max_skew_
     """New boundaries if the busiest range is more than ``max_skew_x100``/100 of the mean, else the same ones.
 
     Moving ranges costs a full deploy (every replica loads a new snapshot),
-    so a small imbalance is left alone; replicas absorb it.
+    so a small imbalance is left alone; replicas absorb it. So is a layout
+    that the new cuts would not improve. Cuts are made between first letters;
+    with more ranges than letters, between prefixes of two (or more) letters.
     """
-    if skew_x100(range_loads(boundaries, prefix_counts)) <= max_skew_x100:
+    loads = range_loads(boundaries, prefix_counts)
+    if skew_x100(loads) <= max_skew_x100:
         return list(boundaries)
-    return traffic_boundaries(prefix_counts, len(boundaries))
+    n = len(boundaries)
+    longest = max(len(p) for p in prefix_counts)
+    cut = next((c for c in range(1, longest) if len({p[:c] for p in prefix_counts if p}) >= n), max(1, longest))
+    moved = traffic_boundaries(prefix_counts, n, cut)
+    return moved if max(range_loads(moved, prefix_counts)) < max(loads) else list(boundaries)
 
 
 def replica_plan(loads: list[int], total: int, minimum: int = 2) -> list[int]:

@@ -94,7 +94,35 @@ def test_bad_requests(running):
     assert client.call("GET", "/users/U..1/orders")[0] == 400
     assert client.call("GET", "/products/p9999")[0] == 404
     assert client.call("GET", "/nothing")[0] == 404
-    assert client.call("PUT", "/orders")[0] == 405
+    assert client.call("GET", "/users")[0] == 404 and client.call("GET", "/products/p0001/foo")[0] == 404
+
+
+@pytest.mark.parametrize("method,path,allow", [
+    ("PUT", "/orders", "POST"), ("GET", "/orders", "POST"), ("DELETE", "/reviews", "POST"),
+    ("PATCH", "/products/p0001", "GET"), ("HEAD", "/users/u0001/orders", "GET"), ("OPTIONS", "/reports/revenue", "GET"),
+    ("POST", "/health", "GET"), ("PUT", "/metrics", "GET")])
+def test_a_wrong_method_is_405_with_the_allowed_one(running, method, path, allow):
+    client, _, _ = running
+    status, headers, _ = client.call(method, path)
+    assert status == 405 and headers["allow"] == allow and headers["x-request-id"]
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_idempotency_key_with_another_body_or_user(running, model):
+    client, _, _ = running
+    path, key = f"/orders?model={model}", {"Idempotency-Key": "k9"}
+    first = client.call("POST", path, ORDER, key)[2]["result"]
+    status, _, body = client.call("POST", path, {**ORDER, "items": [{"product_id": "p0002", "qty": 9}]}, key)
+    assert status == 422 and body["error"] == "idempotency_key_reused"
+    status, _, body = client.call("POST", path, {**ORDER, "user_id": "u0001"}, key)
+    assert status == 201 and body["result"]["order_id"] != first["order_id"]
+
+
+def test_ids_with_a_newline_are_refused(running):
+    client, _, _ = running
+    assert client.call("GET", "/users/u0001%0A/orders")[0] == 400
+    assert client.call("GET", "/products/p0001%0A")[0] == 400
+    assert client.call("POST", "/orders", {**ORDER, "user_id": "u0054\n"})[0] == 400
 
 
 def test_wide_top_sellers_catch_up_after_the_gsi_lag(running):

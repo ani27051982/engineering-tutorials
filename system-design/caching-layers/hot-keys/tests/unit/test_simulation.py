@@ -43,7 +43,7 @@ def test_every_mitigation_cuts_errors_by_more_than_ten_times(rows):
 def test_near_cache_staleness_is_bounded_by_its_ttl(rows):
     r = rows["near cache (500 ms TTL)"]
     assert r["stale_share"] > rows["key splitting (adaptive copies)"]["stale_share"]
-    assert r["stale_ms"]["max"] <= 500 + 50  # TTL plus one fetch
+    assert r["stale_ms"]["max"] <= 500 + 57  # TTL plus one fetch: 50 queued + 1 served + 1 network + 5 origin
 
 
 def test_split_copies_spread_the_load_and_stay_fresh(rows):

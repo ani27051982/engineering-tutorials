@@ -49,7 +49,7 @@ def test_order_reserves_stock_and_invalidates_the_cache():
     assert "a" in cat.cache
     order = cat.place_order([("a", 2), ("a", 1)])
     assert order.items == [("a", 3)]
-    assert order.order_id == "ord-0000001"
+    assert order.order_id == "ord-0000002" and order.lsn == 2  # named after its log entry
     assert "a" not in cat.cache
     assert cat.get_product("a", "primary")[0]["stock"] == 2
 
@@ -106,3 +106,23 @@ def test_concurrent_orders_with_threads_never_oversell():
     left = sum(cat.get_product(p, "primary")[0]["stock"] for p in "abcd")
     assert left == 200 - sum(sold)
     assert left >= 0 and errors
+
+
+def test_edit_keeps_what_it_does_not_name():
+    cat, _ = make()
+    with pytest.raises(ValueError):
+        cat.edit_product("a", 100)  # a new product needs a stock
+    assert cat.edit_product("a", 100, stock=5) == ({"id": "a", "name": "a", "price_cents": 100, "stock": 5}, 1)
+    cat.place_order([("a", 2)])
+    assert cat.edit_product("a", 90, "lamp")[0] == {"id": "a", "name": "lamp", "price_cents": 90, "stock": 3}
+    assert cat.edit_product("a", 80)[0]["name"] == "lamp"
+    with pytest.raises(ValueError):
+        cat.edit_product("a", -1)
+
+
+def test_busy_tells_whether_an_order_would_wait():
+    locks = StripedLocks(8)
+    assert not locks.busy(["p0"])
+    with locks.hold(["p0"]):
+        assert locks.busy(["p0"]) and not locks.busy(["p1"])
+    assert not StripedLocks(0).busy(["p0"])

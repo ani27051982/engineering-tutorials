@@ -19,8 +19,9 @@ in one transaction on the follower's shard; a relay then applies the
 ``followers`` row on the followee's shard, idempotently, and retries until it
 succeeds. If the relay is down, the follow exists for the follower (their
 feed reads it at once) and the followee's follower list catches up later,
-so fan-out may miss that follower for a while (the read path still pulls
-recent posts of followees, see :mod:`photofeed.feed`).
+so fan-out misses that follower for a while. Posts of a pushed author made in
+that time are not in the follower's feed until the relay runs: applying the
+row backfills them (see :meth:`photofeed.feed.FeedService.backfill`).
 
 A celebrity's follower list is one huge partition. Fan-out reads it in pages
 (``followers_page``); in production it is also split into buckets
@@ -83,9 +84,12 @@ class SocialGraph:
             return self.users.get(user_id)
 
     def set_private(self, user_id: int, private: bool) -> None:
-        """Switch an account to private or public (existing followers stay)."""
+        """Switch an account to private or public. Followers stay; going public accepts the pending requests."""
         with self._lock:
             self.users[user_id].private = private
+            if not private:
+                for requester in self.requests_of(user_id):
+                    self.approve(user_id, requester)
 
     # -- follows ----------------------------------------------------------------
     def follow(self, follower: int, followee: int) -> str:

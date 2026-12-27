@@ -19,6 +19,7 @@ def test_nights_are_check_in_inclusive_and_check_out_exclusive():
 
 @pytest.mark.parametrize("ci,co", [("2027-05-03", "2027-05-03"), ("2027-05-03", "2027-05-01"),
                                    ("2027-13-01", "2027-13-02"), (None, "2027-05-01"),
+                                   ("2027-W17-5", "2027-05-03"), ("2027-W17-5", "2027-W17-7"),
                                    ("2027-01-01", add_days("2027-01-01", MAX_NIGHTS + 1))])
 def test_invalid_stays_are_refused(ci, co):
     with pytest.raises(InvalidStay):
@@ -85,3 +86,26 @@ def test_idempotency_lease_lets_a_retry_take_over_a_crashed_request():
     assert s.begin("ana", "k", "fp", now=9.0)[0] == "in_progress"
     assert s.begin("ana", "k", "fp", now=10.5)[0] == "new"
     assert s.takeovers == 1
+
+
+def test_an_old_claim_can_neither_finish_nor_abandon_a_key_that_was_taken_over():
+    s = IdempotencyStore(lease_s=10)
+    old = s.begin("ana", "k", "fp", now=0.0)[1]["claim"]
+    new = s.begin("ana", "k", "fp", now=11.0)[1]["claim"]
+    assert s.finish("ana", "k", 409, {"error": "late"}, old) is False
+    s.abandon("ana", "k", old)
+    assert s.begin("ana", "k", "fp", now=12.0)[0] == "in_progress"
+    assert s.finish("ana", "k", 201, {"ok": 1}, new) is True
+    assert s.finish("ana", "k", 409, {"error": "late"}) is False  # a stored answer never changes
+    assert s.begin("ana", "k", "fp", now=13.0)[1]["status"] == 201
+
+
+def test_keys_are_deleted_after_a_day_but_not_while_their_request_runs():
+    s = IdempotencyStore(lease_s=30)
+    s.begin("ana", "done", "fp", now=0.0)
+    s.finish("ana", "done", 201, {})
+    s.begin("ana", "crashed", "fp", now=0.0)
+    assert s.purge(now=86_400.0) == 0
+    s.begin("ana", "crashed", "fp", now=86_390.0)  # a retry took it over: its lease runs until 86,420
+    assert s.purge(now=86_401.0) == 1 and s.count() == {"in_progress": 1}
+    assert s.purge(now=86_421.0) == 1 and s.count() == {}

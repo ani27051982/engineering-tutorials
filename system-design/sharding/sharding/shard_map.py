@@ -14,7 +14,9 @@ heart of safe resharding:
   :class:`~sharding.node.WrongShard` (Redis says ``MOVED``, MongoDB says
   ``StaleConfig``) and the router refreshes its map and retries;
 * :meth:`ShardMapService.publish` is a compare-and-set on the version, so two
-  operators (or two resharding jobs) can never both install "version 8".
+  operators (or two resharding jobs) can never both install "version 8";
+* :meth:`ShardMapService.begin_move` lets one job at a time claim a slot, so two
+  jobs never copy the same data.
 
 Hash tags: a key like ``"{acme}:order-7"`` is hashed only on ``acme`` (the text
 between the first ``{`` and the next ``}``), the same rule as Redis Cluster.
@@ -145,6 +147,10 @@ class StaleMapVersion(Exception):
     """A publish raced with another one: the expected version is no longer current."""
 
 
+class SlotsBusy(Exception):
+    """Another resharding job has claimed some of these slots."""
+
+
 @dataclass
 class ShardMapService:
     """The source of truth for the shard map (ZooKeeper, etcd or a config DB in production).
@@ -155,6 +161,7 @@ class ShardMapService:
 
     current: ShardMap
     history: list[ShardMap] = field(default_factory=list)
+    moves: list[tuple[int, int, str]] = field(default_factory=list)  # (lo, hi, job id) of unfinished moves
     fetches: int = 0
 
     def __post_init__(self) -> None:
@@ -173,7 +180,9 @@ class ShardMapService:
         """Install ``new_map`` if the current version is still ``expected_version``.
 
         This compare-and-set is what keeps two concurrent resharding jobs from
-        both believing they installed the next layout.
+        both believing they installed the next layout. Shards are told one
+        after another, outside the lock, so for a moment they hold different
+        versions (see :meth:`ShardNode.hand_over`).
         """
         with self._lock:
             if self.current.version != expected_version:
@@ -187,6 +196,25 @@ class ShardMapService:
             listener(new_map)
         return new_map
 
+    def begin_move(self, lo: int, hi: int, job_id: str) -> None:
+        """Claim slots ``[lo, hi)`` for one job, or raise :class:`SlotsBusy` if the claim overlaps another.
+
+        The version check in :meth:`publish` cannot see such a conflict: two
+        jobs that copy the same slots may well publish one after the other. The
+        claim outlives a crashed job, which has to be resumed or rolled back.
+        """
+        with self._lock:
+            for a, b, other in self.moves:
+                if a < hi and lo < b:
+                    raise SlotsBusy(f"slots [{max(a, lo)}, {min(b, hi)}) are in the unfinished move {other}")
+            self.moves.append((lo, hi, job_id))
+
+    def end_move(self, lo: int, hi: int, job_id: str) -> None:
+        """Release the claim: the move is done or rolled back, copies cleaned up."""
+        with self._lock:
+            self.moves.remove((lo, hi, job_id))
+
     def subscribe(self, listener) -> None:
         """Call ``listener(new_map)`` after every publish (shards use it to learn ownership)."""
-        self._listeners.append(listener)
+        with self._lock:
+            self._listeners.append(listener)

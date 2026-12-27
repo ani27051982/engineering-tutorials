@@ -7,7 +7,9 @@ in any ``window_ms``. A sliding log, not a fixed window, because a fixed
 "3 per clock hour" lets 6 through in two minutes around the hour boundary
 (see ``rate-limiting/`` for the comparison). Over-limit messages are dropped
 with status ``rate_limited``: a notification that arrives an hour late is
-usually worse than none.
+usually worse than none. The service asks when a request is *accepted*, so the
+limit counts accepted messages, not deliveries: messages accepted over several
+hours of a quiet night all arrive when it ends.
 
 The limit applies to every priority, *including urgent*. Urgent messages are
 things like login codes, and an attacker who can trigger them (by typing a
@@ -17,7 +19,10 @@ victim or run up an SMS bill.
 **Quiet hours.** Non-urgent messages that would arrive between, say, 22:00 and
 07:00 in the user's local time are not dropped but *deferred* to the end of
 the quiet period. Urgent messages ignore quiet hours. Windows may wrap past
-midnight (22:00 to 07:00), which is the case most often gotten wrong.
+midnight (22:00 to 07:00), which is the case most often gotten wrong. The
+user's local time comes from a fixed UTC offset here; a production profile
+should store an IANA time zone (``zoneinfo``), because a fixed offset is an
+hour off after a daylight saving change.
 
 Author: Animesh Kumar Dubey
 """
@@ -44,21 +49,32 @@ class RateLimiter:
         self.clock = clock
         self.limit = limit
         self.window_ms = window_ms
-        self._logs: dict[tuple, deque[int]] = {}
+        self._logs: dict[tuple, deque[int]] = {}  # least recently used first, so idle keys can be dropped
         self._lock = threading.Lock()
 
     def allow(self, key: tuple) -> bool:
         """Record and allow an event for ``key``, or refuse it (nothing recorded)."""
         now = self.clock.now_ms()
         with self._lock:
-            log = self._logs.setdefault(key, deque())
+            self._drop_idle(now)
+            log = self._logs.get(key) or deque()
             # An event exactly window_ms old has left the window.
             while log and log[0] <= now - self.window_ms:
                 log.popleft()
             if len(log) >= self.limit:
                 return False
             log.append(now)
+            self._logs.pop(key, None)
+            self._logs[key] = log  # to the end: the most recent event of all keys
             return True
+
+    def _drop_idle(self, now: int) -> None:
+        """Forget keys whose last event has left the window; without this every user ever seen stays in memory."""
+        while self._logs:
+            key, log = next(iter(self._logs.items()))
+            if log[-1] > now - self.window_ms:
+                return
+            del self._logs[key]
 
     def remaining(self, key: tuple) -> int:
         """How many more events ``key`` may have right now."""

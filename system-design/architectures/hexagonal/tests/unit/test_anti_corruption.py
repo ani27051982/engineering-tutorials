@@ -8,8 +8,8 @@ Author: Animesh Kumar Dubey
 import pytest
 
 from bank.adapters.legacy_switch import LegacySwitch
-from bank.adapters.payments import (CLOSED, HALF_OPEN, OPEN, CircuitBreaker, LegacyPaymentGateway,
-                                    to_legacy_beneficiary, to_legacy_reference, to_major_units)
+from bank.adapters.payments import (CLOSED, HALF_OPEN, OPEN, RESPONSE_CODES, CircuitBreaker,
+                                    LegacyPaymentGateway, to_legacy_beneficiary, to_legacy_reference, to_major_units)
 from bank.clock import FakeClock
 from bank.domain.errors import PaymentDeclined, PaymentUnavailable
 from bank.domain.model import PayoutRequest
@@ -40,14 +40,36 @@ def test_references_are_12_characters_stable_and_distinct():
 
 def test_beneficiary_names_are_mapped_to_the_switch_alphabet():
     assert to_legacy_beneficiary("acme supplies_ltd") == "ACME-SUPPLIES-LTD"
-    assert len(to_legacy_beneficiary("x" * 50)) == 20
+    assert to_legacy_beneficiary("x" * 20) == "X" * 20
+
+
+def test_a_name_longer_than_the_field_is_declined_not_cut():
+    """Bug: "acme international uk" and "acme international us" were both paid out to ACME-INTERNATIONAL-U."""
+    _, sw, _, gw = acl()
+    for i, name in enumerate(("acme international uk", "acme international us")):
+        with pytest.raises(PaymentDeclined) as info:
+            gw.pay_out(PayoutRequest(f"po_{i}", name, 100, "USD"))
+        assert info.value.reason == "invalid_beneficiary"
+    assert sw.payments == [] and sw.calls["PAY"] == 0
+
+
+def test_a_field_separator_in_a_name_is_a_decline_and_does_not_open_the_breaker():
+    """Bug: "acme|1" made a PAY with six fields; the format error (30) was read as an outage, so the payout stayed
+    pending for ever and its retries opened the breaker for everybody."""
+    _, sw, br, gw = acl(breaker=True)
+    for i in range(10):
+        with pytest.raises(PaymentDeclined):
+            gw.pay_out(PayoutRequest(f"po_{i}", "acme|1", 100, "USD", resumed=i % 2 == 1))
+    assert br.state == CLOSED and sw.payments == [] and sw.calls["PAY"] == 0
+    assert gw.pay_out(PayoutRequest("po_good", "acme", 100, "USD")).external_ref == "TXN0000001"
+    assert RESPONSE_CODES["30"] == ("declined", "format_error")
 
 
 def test_approved_payment_becomes_a_receipt_and_the_wire_format_is_exact():
     _, sw, _, gw = acl()
     receipt = gw.pay_out(PayoutRequest("po_1", "acme supplies", 1234, "USD"))
     assert receipt.external_ref == "TXN0000001"
-    assert gw.translated == [(f"PAY|{to_legacy_reference('po_1')}|ACME-SUPPLIES|12.34|USD", "00|TXN0000001")]
+    assert list(gw.translated) == [(f"PAY|{to_legacy_reference('po_1')}|ACME-SUPPLIES|12.34|USD", "00|TXN0000001")]
 
 
 @pytest.mark.parametrize("setup, error, reason", [
@@ -131,6 +153,30 @@ def test_only_one_probe_at_a_time_in_half_open():
     br.record(False)
     clock.advance(10)
     assert br.allow() is True and br.allow() is False
+
+
+def test_a_call_from_before_the_outage_is_not_taken_for_the_probe():
+    """Bug: a slow call let through while the breaker was closed answered while it was half open, and closed it
+    although the probe was still out."""
+    clock, _, br, gw = acl(breaker=True, slow_prob=0.0)
+    late = br.enter()
+    for _ in range(4):
+        br.record(False, br.enter())
+    clock.advance(5_000)
+    probe = br.enter()
+    br.record(True, late)
+    assert br.state == HALF_OPEN and br.enter() is None  # the probe is still out
+    br.record(True, probe)
+    assert br.state == CLOSED
+
+
+def test_a_claim_too_short_for_another_payment_timeout_sends_nothing():
+    clock, sw, _, _ = acl()
+    gw = LegacyPaymentGateway(sw, 1_000, clock=clock)
+    with pytest.raises(PaymentUnavailable) as info:
+        gw.pay_out(PayoutRequest("po_1", "acme", 100, "USD", claim_ends_ms=999))
+    assert info.value.reason == "claim_expired" and sw.calls["PAY"] == 0
+    assert gw.pay_out(PayoutRequest("po_1", "acme", 100, "USD", claim_ends_ms=1_000)).external_ref
 
 
 def test_declines_never_open_the_breaker():

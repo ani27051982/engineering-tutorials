@@ -21,13 +21,13 @@
       "writes": 0
     },
     "wide": {
-      "model_latency_ms": 236.2,
+      "model_latency_ms": 248.2,
       "reads": 7690,
       "round_trips": 128,
       "scatter": true,
       "serial": 128,
       "two_phase_write": false,
-      "writes": 120
+      "writes": 240
     }
   },
   "adhoc_revenue_by_city": {
@@ -108,7 +108,7 @@
       "wide": {
         "old_orders_show": "Compact Novel 0",
         "stored_copies_of_name": 305,
-        "writes": 1
+        "writes": 2
       }
     },
     "product": "p0000"

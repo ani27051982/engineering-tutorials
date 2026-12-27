@@ -62,12 +62,12 @@ def print_simulation(results: dict) -> None:
         print(row(r))
     print("\n2. Operating the hybrid\n" + head + f"{'misses':>8}{'spilled':>8}")
     for r in results["operations"]:
-        print(row(r) + f"{r['cache_misses']:>8,}{r['spilled_posts']:>8}")
+        print(row(r) + f"{r['cache_misses']:>8,}{r['spilled_authors']:>8}")
     hot = results["operations"][-1]
     if hot["pulled_timeline_reads"]:
-        print(f"   hot cache: hottest author read {hot['hottest_author_reads_per_s']}/s from the store "
-              f"(was {base['hottest_author_reads_per_s']}/s); {hot['hot_cache_stale_reads']:,} of "
-              f"{hot['pulled_timeline_reads']:,} pulled reads missed a newer post")
+        print(f"   spilled = authors moved to the pull path; hot cache: the most-read author costs the store "
+              f"{hot['hottest_author_reads_per_s']} reads/s (was {base['hottest_author_reads_per_s']}); "
+              f"{hot['hot_cache_stale_reads']:,} of {hot['pulled_timeline_reads']:,} pulled reads missed a newer post")
     head3 = f"{'configuration':<52}{'served/s':>9}{'errors':>8}{'read p50':>9}{'p95':>8}{'p99':>8}{'degraded':>10}"
     print("\n3. Slow ranking features: deadline, recency fallback, circuit breaker\n" + head3)
     for r in results["degradation"]:

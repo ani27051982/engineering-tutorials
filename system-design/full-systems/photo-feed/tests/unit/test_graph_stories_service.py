@@ -59,7 +59,7 @@ def test_story_store_expires_on_read_even_before_the_sweep():
     s.add(1, 7, "h", 0)
     assert len(s.active(7, DAY_MS - 1)) == 1
     assert s.active(7, DAY_MS) == [] and s.count() == 1
-    assert s.sweep(DAY_MS) == 1 and s.count() == 0
+    assert [x.story_id for x in s.sweep(DAY_MS)] == [1] and s.count() == 0
 
 
 def test_service_stories_respect_privacy_and_ttl():
@@ -77,6 +77,7 @@ def test_validation_errors():
     svc, _ = make_service()
     (ann,) = users(svc, "ann")
     for call, status in [(lambda: svc.create_user("Bad Name"), 400), (lambda: svc.create_user("ann"), 409),
+                         (lambda: svc.create_user("ann\n"), 400), (lambda: svc.comments(12345, 99), 404),
                          (lambda: svc.follow(ann, ann), 400), (lambda: svc.block(ann, ann), 400),
                          (lambda: svc.follow(ann, 12345), 404), (lambda: svc.request_upload(ann, 0), 400),
                          (lambda: svc.create_post(ann, "up-nope"), 404), (lambda: svc.get_post(ann, 99), 404),
@@ -104,6 +105,18 @@ def test_rebalance_adds_a_node_and_routing_still_works():
     plan = svc.rebalance("db-4")
     assert plan["moved_shards"] > 0 and "db-4" in svc.shard_map.nodes
     assert feed_ids(svc, ids[5]) == [pid]
+
+
+@pytest.mark.parametrize("node,status", [(["x"], 400), (7, 400), ("", 400), ("a b", 400), ("x" * 65, 400),
+                                         ("db-0", 409)])
+def test_a_refused_node_name_leaves_the_map_as_it_was(node, status):
+    svc, _ = make_service()
+    users(svc, "ann")
+    with pytest.raises(ApiError) as e:
+        svc.rebalance(node)
+    assert e.value.status == status
+    assert svc.shard_map.nodes == ["db-0", "db-1", "db-2", "db-3"]
+    assert svc.rebalance()["load_after"].keys() == set(svc.shard_map.nodes)  # and the next call works
 
 
 def test_losing_a_cache_node_makes_feeds_cold_not_wrong():

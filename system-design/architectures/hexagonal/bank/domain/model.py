@@ -25,6 +25,10 @@ from bank.domain.errors import InsufficientFunds, InvalidCommand
 #: Minor units per major unit; the anti-corruption layer needs this to talk to the legacy API.
 CURRENCY_EXPONENT = {"USD": 2, "EUR": 2, "GBP": 2, "INR": 2, "JPY": 0}
 
+#: Largest amount of one command, and largest balance a deposit or transfer may leave (minor units: 10^13
+#: dollars). Far below 2^63, where sqlite's INTEGER ends and the in-memory adapter would just go on.
+MAX_AMOUNT = 10**15
+
 PENDING = "pending"
 SUCCEEDED = "succeeded"
 FAILED = "failed"
@@ -68,7 +72,11 @@ class Account:
 
 @dataclass
 class Payout:
-    """Money sent out through the payment port. ``status`` is pending, succeeded or failed."""
+    """Money sent out through the payment port. ``status`` is pending, succeeded or failed.
+
+    While it is pending, ``updated_ms`` is when the last call of the payment port was claimed: until the claim
+    runs out nobody else may call the port for this payout. ``attempts`` counts those claims.
+    """
 
     id: str
     account_id: str
@@ -126,13 +134,18 @@ class Notification:
 
 @dataclass(frozen=True)
 class PayoutRequest:
-    """What the core asks the payment port to do. ``resumed`` means an earlier try may have reached it."""
+    """What the core asks the payment port to do. ``resumed`` means an earlier try may have reached it.
+
+    ``claim_ends_ms``: from then on somebody else may resume this payout, so an adapter must not start a
+    payment that could still be under way at that time.
+    """
 
     payout_id: str
     beneficiary: str
     amount: int
     currency: str
     resumed: bool = False
+    claim_ends_ms: float | None = None
 
 
 @dataclass(frozen=True)
@@ -162,11 +175,13 @@ def validate_amount(amount: Any) -> int:
     """A positive whole number of minor units (``True`` is not a number here)."""
     if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
         raise InvalidCommand("amount must be a positive integer of minor units")
+    if amount > MAX_AMOUNT:
+        raise InvalidCommand(f"amount must be at most {MAX_AMOUNT}")
     return amount
 
 
 def validate_currency(currency: Any) -> str:
     """One of the currencies the bank knows."""
-    if currency not in CURRENCY_EXPONENT:
+    if not isinstance(currency, str) or currency not in CURRENCY_EXPONENT:
         raise InvalidCommand(f"unknown currency {currency!r}")
     return currency

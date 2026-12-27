@@ -108,7 +108,7 @@ def architecture() -> Canvas:
             hot = b
     c.text(469, 806, f"Without help the celebrity's owner gets {sim['reads'][0]['busiest_utilisation']:.1f}x its", 17,
            bold=True, color=PAL["red"][0])
-    c.text(469, 832, "capacity: it sheds reads while 15 nodes idle.", 17, bold=True, color=PAL["red"][0])
+    c.text(469, 832, "capacity: it sheds reads while 15 nodes have room.", 17, bold=True, color=PAL["red"][0])
     c.text(1090, 806, "16 nodes x 1,000 ops/s, each with a queue of 50 ms:", 17, color=QUIET)
     c.text(1090, 832, "an operation that would wait longer is shed (503).", 17, color=QUIET)
     c.arrow([(hot.cx, rt.y1), (hot.cx, hot.y0)])
@@ -225,8 +225,8 @@ def _resplit(c, p):
     for t in (0, 5, 10, 15, 20):
         c.text_c(x0 + t * 10 * cw, y0 + 16, f"{t} s", 13, color=QUIET)
     _lines(c, 40, 1020, [
-        "Grow at once; shrink only below half the copies and after 2 s. Each merge drops warm copies, "
-        "so flapping costs origin reads.",
+        "Grow at once; shrink when half the copies are enough and the last change is 2 s old. A dropped copy "
+        "stays on its node for up to 5 s, so the next write must delete it.",
     ], size=14, step=20, width=830)
 
 
@@ -295,7 +295,7 @@ def _load(c, sim):
     def px(ms):
         return 1300 + (math.log10(min(max(ms, 0.01), 100)) - lo) / (hi - lo) * 440
 
-    full = 80
+    full = 76
     for i, r in enumerate(rows):
         y = 222 + i * 56
         c.text(40, y, r["name"], 15, bold=True)

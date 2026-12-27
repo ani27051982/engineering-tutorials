@@ -37,10 +37,13 @@ def test_salting_only_the_celebrity_keeps_single_shard_queries(rows):
     salted, plain = rows["tenant_id, celebrity salted"], rows["tenant_id"]
     assert salted["max_over_mean"] < plain["max_over_mean"] - 0.5
     assert salted["shards_per_tenant_query"] == 1
+    assert salted["shards_per_celebrity_query"] == 7  # the price: 16 salts lie on 7 of the 8 shards
 
 
 def test_monotonic_range_key_sends_everything_to_one_shard(rows):
-    assert rows["created_at (range)"]["hottest_share"] == 1.0
+    row = rows["created_at (range)"]
+    assert row["hottest_share"] == 1.0 and row["hottest_shard"] == "s7"
+    assert row["hot_split_helps"] is False  # the next rows are newer than the new split point, too
 
 
 def test_key_for_rejects_unknown_strategy():

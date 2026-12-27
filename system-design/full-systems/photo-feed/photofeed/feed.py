@@ -30,15 +30,17 @@ immediately; followers see it once processing and fan-out are done
 (eventual).
 
 **Ranking.** score = 1000 x recency (half-life 6 h) + 300 x affinity (how
-often the viewer liked or commented on the author, capped at 10) + 200 x
+often the viewer liked or commented on the author, a like taken back not
+counted, capped at 10) + 200 x
 engagement (log of likes and comments), an integer, ties broken by newer
 id. **Pagination** must not repeat or skip posts when new posts arrive or
 scores change while the user scrolls: the first page ranks every candidate
-up to the *watermark* (the newest id at that moment) and stores the ranked
-id list in a feed session (about 4 KB, 15 minutes); the cursor is
-``session:offset``. New posts above the watermark are counted for a "new
-posts" pill instead of shifting the list. An expired session answers 410
-and the client starts again from the top.
+once and stores the ranked id list in a feed session (about 4 KB, 15
+minutes, at most ``sessions_max`` of them); the cursor is
+``session:offset``. The page also returns a *watermark*, the largest id
+that could exist at that moment. Posts that became ready after it are counted
+for a "new posts" pill instead of shifting the list. An expired session
+answers 410 and the client starts again from the top.
 
 Author: Animesh Kumar Dubey
 """
@@ -151,13 +153,13 @@ class FeedConfig:
     threshold: int = 1_000  # followers above which an author is pulled (hybrid)
     exit_ratio: float = 0.8  # leave celebrity mode below threshold x exit_ratio
     pull_window_ms: int = 7 * 86_400_000  # keep pulling an author this long after their last pulled post
-    pull_per_author: int = 20
-    max_pull_authors: int = 100
+    pull_per_author: int = 20  # newest posts taken from one author by a pull, a backfill or a cold rebuild
+    max_pull_authors: int = 100  # at most this many celebrities per read, the latest to post first
     own_posts: int = 20
     page_size_max: int = 50
     session_cap: int = 500  # ranked ids kept per session
     session_ttl_ms: int = 15 * 60_000
-    sessions_max: int = 10_000
+    sessions_max: int = 10_000  # for all viewers together; the least recently used goes first (410)
     filter_on_read: bool = True
     half_life_ms: int = 6 * 3_600_000
     w_recency: int = 1_000
@@ -195,12 +197,26 @@ class FeedSessions:
 
     def create(self, viewer: int, ids: list[int], watermark: int, now: int) -> str:
         """Store a ranked list; returns the session id."""
+        self.sweep(now)
         with self._lock:
             sid = f"s{next(self._ids)}"
             self._s[sid] = (viewer, ids, watermark, now)
             while len(self._s) > self.cap:
                 self._s.popitem(last=False)
             return sid
+
+    def sweep(self, now: int) -> int:
+        """Drop expired sessions from the least recently used end; returns how many.
+
+        A session used after its neighbours can hide behind them for a while,
+        never longer than one more ``ttl_ms``.
+        """
+        n = 0
+        with self._lock:
+            while self._s and now - next(iter(self._s.values()))[3] > self.ttl_ms:
+                self._s.popitem(last=False)
+                n += 1
+        return n
 
     def get(self, sid: str, viewer: int, now: int) -> tuple[list[int], int] | None:
         """(ids, watermark), or None if unknown, expired or another viewer's."""
@@ -294,7 +310,8 @@ class FeedService:
     def fanout_page(self, post: Post, crash_after: int | None = None) -> dict:
         """Push the post into one page of followers' feeds, then checkpoint.
 
-        Returns ``{"done", "writes", "inserted"}``. ``crash_after`` simulates
+        Returns ``{"done", "writes", "inserted"}``; a follower whose feed is
+        cold is skipped and is not a write. ``crash_after`` simulates
         a worker dying after that many writes of this page (before the
         checkpoint): the retried job replays the page, and the inserts it
         repeats are duplicates, not double posts.
@@ -306,7 +323,7 @@ class FeedService:
             if crash_after is not None and i >= crash_after:
                 raise RuntimeError(f"fan-out worker crashed after {i} writes")
             got = self.cache.insert(follower, post.post_id, post.author_id)
-            writes += 1
+            writes += got != "cold"
             inserted += got == "inserted"
             self.stats["fanout_skipped_cold"] += got == "cold"
         self.stats["fanout_writes"] += writes
@@ -319,20 +336,24 @@ class FeedService:
         return {"done": done, "writes": writes, "inserted": inserted}
 
     def backfill(self, follower: int, followee: int) -> int:
-        """A new follow: push the followee's recent posts into the follower's warm feed."""
-        if self.mode_for(followee) == "pull" or self.cfg.strategy == "pull":
-            return 0
+        """A new follow: push the followee's recent posts into the follower's warm feed.
+
+        What counts is how each post was delivered, not the followee's mode
+        now: a pull post is read from the timeline by every follower, a
+        pushed one is only in the feeds it was written to.
+        """
+        self.mode_for(followee)  # the follower count changed: the hysteresis may switch
         n = 0
         for pid in self.posts.recent(followee, self.cfg.pull_per_author):
             p = self.posts.get(pid)
-            if p and p.status == "ready" and not p.deleted:
+            if p and p.status == "ready" and p.delivery == "push" and not p.deleted:
                 n += self.cache.insert(follower, pid, followee) == "inserted"
         return n
 
-    def note_interaction(self, viewer: int, author: int) -> None:
-        """A like or a comment from ``viewer`` on ``author``'s post (affinity)."""
+    def note_interaction(self, viewer: int, author: int, delta: int = 1) -> None:
+        """A like or a comment from ``viewer`` on ``author``'s post (affinity); -1 takes a like back."""
         if viewer != author:
-            self.interactions[(viewer, author)] = self.interactions.get((viewer, author), 0) + 1
+            self.interactions[(viewer, author)] = max(0, self.interactions.get((viewer, author), 0) + delta)
 
     # -- read path ------------------------------------------------------------------
     def visible(self, viewer: int, post: Post | None) -> bool:
@@ -415,7 +436,9 @@ class FeedService:
             ids, watermark = got
         else:
             cands = self.candidates(viewer, stats)
-            watermark = cands[0][0] if cands else 0
+            # The time of this page, written as an id. Not the newest post's id: a post can be created before
+            # this page and become ready after it, and the pill must count it.
+            watermark = min_id_at(now + 1) - 1
             visible = []
             for pid, _ in cands:
                 p = self.posts.get(pid)
@@ -426,7 +449,9 @@ class FeedService:
                     stats.filtered += 1
             stats.ranked = len(visible)
             ids = [p.post_id for p in self.rank(viewer, visible, now)][:self.cfg.session_cap]
-            sid, offset = self.sessions.create(viewer, ids, watermark, now), 0
+            offset = 0
+            # a feed that fits on one page needs no session
+            sid = self.sessions.create(viewer, ids, watermark, now) if len(ids) > limit else ""
         out = []
         for pid in ids[offset:offset + limit]:
             p = self.posts.get(pid)
@@ -441,10 +466,20 @@ class FeedService:
         return {"posts": out, "next_cursor": nxt, "watermark": watermark, "session": sid}, stats
 
     def new_posts_count(self, viewer: int, watermark: int) -> int:
-        """Visible posts newer than ``watermark`` (the "new posts" pill)."""
+        """Visible posts the page behind ``watermark`` could not show (the "new posts" pill).
+
+        Created after it, or created before and ready after it. The viewer's
+        own post is on the page while it is processing, so there only the
+        creation counts.
+        """
         stats = ReadStats()
-        return sum(1 for pid, _ in self.candidates(viewer, stats)
-                   if pid > watermark and self.visible(viewer, self.posts.get(pid)))
+        since = id_time_ms(watermark)
+        n = 0
+        for pid, _ in self.candidates(viewer, stats):
+            p = self.posts.get(pid)
+            if self.visible(viewer, p) and (pid > watermark or (p.author_id != viewer and p.ready_ms > since)):
+                n += 1
+        return n
 
     def naive_offset_page(self, viewer: int, offset: int, limit: int) -> list[int]:
         """The bug: rank live candidates on every page and slice by offset (repeats and skips)."""

@@ -82,12 +82,24 @@ def test_store_hands_out_versions_once_and_keeps_the_newest():
         SnapshotStore(keep=1)
 
 
+def test_store_never_drops_a_version_that_is_in_use():
+    store = SnapshotStore(keep=2)
+    b = IndexBuilder(1)
+    for _ in range(5):
+        store.publish(b.build(SCORES, store.next_version(), 0, 0), in_use=[1])
+    assert store.versions() == [1, 4, 5]
+    store.publish(b.build(SCORES, store.next_version(), 0, 0), in_use=[5])
+    assert store.versions() == [5, 6]
+
+
 def test_blocklist_matches_whole_words_only():
     bl = Blocklist(["scam", "free gift card"])
     assert bl.blocks("crypto scam alert") and bl.blocks("SCAM") and bl.blocks("Free  Gift Card now")
     assert not bl.blocks("scampi recipe")  # a substring is not a word
     assert not bl.blocks("free card gift")  # a phrase must appear in order
     assert bl.filter([{"q": "scam"}, {"q": "scampi"}], key=lambda r: r["q"]) == ([{"q": "scampi"}], 1)
+    assert bl.blocks("crypto 'scam' alert") and bl.blocks("the scam's victims")  # quotes and 's change nothing
+    assert Blocklist(["kid's club"]).blocks("kid's club opening") and not Blocklist(["kid's club"]).blocks("kid club")
     v = bl.version
     assert bl.add("scam") is False and bl.version == v  # already there: no change, no new version
     assert bl.remove("scam") is True and bl.version == v + 1 and not bl.blocks("scam")

@@ -14,6 +14,11 @@ def test_tokenize_lowercases_and_splits_on_punctuation():
     assert tokenize("Kafka-Partition, re-balance! v2.1") == ["kafka", "partition", "re", "balance", "v2", "1"]
 
 
+def test_letters_of_every_script_belong_to_words():
+    assert tokenize("Caf\u00e9 Z\u00fcrich \u6771\u4eac snake_case") == ["caf\u00e9", "z\u00fcrich", "\u6771\u4eac",
+                                                                        "snake", "case"]
+
+
 @pytest.mark.parametrize("word,stemmed", [
     ("queries", "query"), ("indexes", "index"), ("classes", "class"), ("stores", "stor"),
     ("indexing", "index"), ("running", "run"), ("stopped", "stop"), ("shards", "shard"),

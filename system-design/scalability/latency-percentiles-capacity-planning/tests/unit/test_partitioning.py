@@ -61,6 +61,14 @@ def test_a_key_bigger_than_the_target_is_reported_not_moved():
     assert plan["utilisation_after"][0] >= 0.9  # still hot: it needs splitting, not moving
 
 
+def test_a_shard_that_nothing_can_leave_does_not_stop_the_others_from_being_relieved():
+    loads = {"giant": 95.0, **{f"k{i}": 10.0 for i in range(9)}}
+    r = plan_rebalance(loads, lambda k: 0 if k == "giant" else 1, 4, 100.0, target=0.7)
+    assert r["utilisation_before"] == [0.95, 0.9, 0.0, 0.0]
+    assert r["too_big_to_move"] == ["giant"] and len(r["moves"]) == 2
+    assert r["utilisation_after"][1] == pytest.approx(0.7)
+
+
 def test_balanced_shards_need_no_moves():
     plan = plan_rebalance({"a": 10.0, "b": 10.0}, {"a": 0, "b": 1}.get, 2, 100.0, target=0.7)
     assert plan["moves"] == [] and plan["moved_share_of_load"] == 0.0

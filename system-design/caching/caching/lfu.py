@@ -97,14 +97,16 @@ class LFUCache:
 
     def _evict(self) -> None:
         bucket = self._buckets[self._min_freq]
-        victim, _ = bucket.popitem(last=False)  # least recent among least frequent
+        victim = next(iter(bucket))  # least recent among least frequent
+        # Hook first, as in LRUCache: if saving the entry fails, it stays.
+        if self._on_evict is not None:
+            self._on_evict(victim, self._values[victim])
+        del bucket[victim]
         if not bucket:
             del self._buckets[self._min_freq]
-        value = self._values.pop(victim)
+        del self._values[victim]
         del self._freq[victim]
         self.stats.evictions += 1
-        if self._on_evict is not None:
-            self._on_evict(victim, value)
 
     def delete(self, key: Hashable) -> bool:
         """Remove ``key``. Returns True if it was present."""

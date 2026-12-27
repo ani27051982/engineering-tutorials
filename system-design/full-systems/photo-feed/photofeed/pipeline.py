@@ -16,7 +16,10 @@ It behaves like a hosted queue (SQS-style visibility timeouts):
   that failed together on one bad dependency do not retry together.
   Permanent errors (a corrupt file) skip the retries.
 * After ``max_attempts`` a job goes to the **dead-letter queue** with its
-  last error, for a human or a repair job.
+  last error, for a human or a repair job. A job that *kills* its worker
+  never reaches ``fail``, so ``receive`` counts too: when the lease of the
+  last attempt runs out, the job is dead-lettered instead of handed out
+  again (``on_dead`` tells the owner of the queue).
 
 Author: Animesh Kumar Dubey
 """
@@ -60,6 +63,7 @@ class JobQueue:
         self._jobs: dict[str, Job] = {}
         self._dedupe: dict[str, str] = {}
         self.dead: list[Job] = []
+        self.on_dead = None  # called with a job that receive() dead-lettered (its last lease ran out)
         self._ids = itertools.count(1)
         self._receipts = itertools.count(1)
         self._lock = threading.Lock()
@@ -80,21 +84,38 @@ class JobQueue:
             return job_id
 
     def receive(self) -> Job | None:
-        """Lease the oldest visible job (or None). Redelivers jobs whose lease expired."""
+        """Lease the oldest visible job (or None). Redelivers jobs whose lease expired, ``max_attempts`` times."""
         now = self.clock.now_ms()
+        crashed: list[Job] = []
         with self._lock:
-            ready = [j for j in self._jobs.values() if j.visible_at <= now]
-            if not ready:
-                return None
-            job = min(ready, key=lambda j: (j.visible_at, j.job_id))
-            if job.receipt:
-                self.stats["redelivered"] += 1
-            job.attempts += 1
-            job.receipt = f"r{next(self._receipts)}"
-            job.visible_at = now + self.visibility_ms
-            self.stats["received"] += 1
-            return Job(job.job_id, job.kind, dict(job.payload), job.attempts, job.visible_at, job.receipt,
-                       list(job.errors))
+            ready = []
+            for j in list(self._jobs.values()):
+                if j.visible_at > now:
+                    continue
+                if j.receipt and j.attempts >= self.max_attempts:  # every worker that took it died
+                    del self._jobs[j.job_id]
+                    j.errors.append(f"no answer from the worker in {j.attempts} attempts")
+                    self.dead.append(j)
+                    self.stats["dead_lettered"] += 1
+                    crashed.append(j)
+                else:
+                    ready.append(j)
+            out = self._lease(min(ready, key=lambda j: (j.visible_at, j.job_id)), now) if ready else None
+        for j in crashed:  # outside the lock: the callback may use the queue
+            if self.on_dead is not None:
+                self.on_dead(j)
+        return out
+
+    def _lease(self, job: Job, now: int) -> Job:
+        """Hide ``job`` under a fresh receipt; the caller holds the lock."""
+        if job.receipt:
+            self.stats["redelivered"] += 1
+        job.attempts += 1
+        job.receipt = f"r{next(self._receipts)}"
+        job.visible_at = now + self.visibility_ms
+        self.stats["received"] += 1
+        return Job(job.job_id, job.kind, dict(job.payload), job.attempts, job.visible_at, job.receipt,
+                   list(job.errors))
 
     def ack(self, job: Job) -> bool:
         """Delete a job; refused (False) if ``job.receipt`` is not the current lease."""

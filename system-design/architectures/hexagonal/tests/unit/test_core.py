@@ -12,6 +12,7 @@ from bank.adapters.memory import memory_store
 from bank.domain.commands import OpenAccount, RequestPayout, TransferMoney
 from bank.domain.errors import (AccountExists, AccountNotFound, CurrencyMismatch, IdempotencyKeyReused, InvalidCommand,
                                 TooMuchContention)
+from bank.domain.model import MAX_AMOUNT
 from bank.domain.service import render
 from tests.conftest import Interfering, make_core
 
@@ -76,6 +77,8 @@ def test_a_rejection_is_stored_and_replayed_even_after_the_balance_changes(core)
     (TransferMoney("alice", "bob", 0, "USD", "k"), InvalidCommand),
     (TransferMoney("alice", "bob", 100, "usd", "k"), InvalidCommand),
     (TransferMoney("alice", "bob", 100, "USD", ""), InvalidCommand),
+    (TransferMoney("alice", "bob", 100, ["USD"], "k"), InvalidCommand),
+    (TransferMoney("alice", "bob", MAX_AMOUNT + 1, "USD", "k"), InvalidCommand),
 ])
 def test_invalid_transfers_raise_domain_errors_and_change_nothing(core, cmd, error):
     with pytest.raises(error):
@@ -130,8 +133,8 @@ def test_unavailable_payment_port_leaves_the_payout_pending_until_resumed(core):
     assert balances(core, "alice") == [9_300]  # debited, money is in flight
     core.payments.available = True
     assert core.service.resume_payouts(min_age_ms=2_000)["resumed"] == 0  # too young
-    core.clock.advance(2_000)
-    assert core.service.resume_payouts(min_age_ms=2_000) == {"resumed": 1, "completed": 1, "rejected": 0,
+    core.clock.advance(3_000)
+    assert core.service.resume_payouts() == {"resumed": 1, "completed": 1, "rejected": 0,
                                                             "pending": 0}
     assert core.service.payout(RequestPayout("alice", "acme", 700, "USD", "p3")).body["status"] == "succeeded"
 
@@ -144,9 +147,27 @@ def test_retry_of_a_young_pending_payout_does_not_call_the_port_again(core):
     young = core.service.payout(RequestPayout("alice", "acme", 700, "USD", "p4"))
     assert (young.kind, young.code, young.replayed) == ("pending", "in_progress", True)
     assert core.payments.calls == calls
-    core.clock.advance(2_000)
+    core.clock.advance(3_000)
     old = core.service.payout(RequestPayout("alice", "acme", 700, "USD", "p4"))
     assert old.kind == "completed" and core.payments.calls == calls + 1
+
+
+def test_a_failed_resume_starts_a_new_claim(core):
+    core.payments.available = False
+    core.service.payout(RequestPayout("alice", "acme", 700, "USD", "p6"))
+    core.clock.advance(3_000)
+    assert core.service.resume_payouts()["pending"] == 1
+    assert core.service.resume_payouts()["resumed"] == 0  # that call was only just made
+    core.clock.advance(3_000)
+    core.payments.available = True
+    assert core.service.resume_payouts()["completed"] == 1
+
+
+def test_a_transfer_may_not_push_a_balance_over_the_maximum(core):
+    core.service.open_account(OpenAccount("rich", "Rich", "USD", MAX_AMOUNT))
+    with pytest.raises(InvalidCommand):
+        core.service.transfer(TransferMoney("alice", "rich", 1, "USD", "k"))
+    assert balances(core, "alice", "rich") == [10_000, MAX_AMOUNT]
 
 
 def test_payout_with_insufficient_funds_never_reaches_the_port(core):

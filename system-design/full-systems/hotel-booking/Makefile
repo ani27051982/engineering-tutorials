@@ -29,10 +29,10 @@ run:
 	$(PYTHON) -m hotel.http_api
 
 # (a) the deterministic holiday-weekend simulation (also in golden/load_simulation.json),
-# (b) a real HTTP run on a free port: 16 clients, about 4,000 requests, one booking
+# (b) a real HTTP run on a free port: 16 clients, about 3,800 requests, one booking
 # in five sent twice at once with the same Idempotency-Key; exits 1 if a night is
 # sold beyond its allowance, a guest is booked twice, a duplicate got another
-# answer, or /metrics disagrees (timings are machine-dependent, the checks are not).
+# answer, the money taken is not what the bookings say, or /metrics disagrees (timings are machine-dependent, the checks are not).
 load-test:
 	$(PYTHON) -m hotel.loadtest
 

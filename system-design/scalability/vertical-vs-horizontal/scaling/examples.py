@@ -10,7 +10,7 @@
    hashing and fixed slots; balance, data moved, and a hot product.
 4. :func:`consistency`: one primary against asynchronous replicas: stale reads,
    read-your-writes, monotonic reads, writes lost on failover, and the lost update
-   that the order lock prevents.
+   that a lock prevents on one node and only a conditional write prevents on several.
 5. :func:`cost_and_availability`: the price table and its cliff, plans at four loads,
    availability in nines, and the capacity plan of a large deployment.
 
@@ -19,11 +19,12 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import random
 
 from scaling import availability
-from scaling.catalog import Catalog
+from scaling.catalog import Catalog, OutOfStock
 from scaling.clock import FakeClock
 from scaling.cluster import Setup, Traffic, cache_walk
 from scaling.cores import CoreModel, fitted, scaling_curve, zipf_cumulative
@@ -277,29 +278,48 @@ def _failover_loss(lag_ms: float, writes_per_s: int = 1_000) -> dict:
     return {"replica_lag_ms": lag_ms, "writes_per_s": writes_per_s, "acknowledged_writes_lost": lost}
 
 
-def _lost_update(stripes: int) -> dict:
-    """Two orders for the last 3 units of a product, interleaved step by step (deterministic)."""
-    clock = FakeClock(0)
-    store = ReplicatedStore(clock, ())
-    catalog = Catalog(store, stripes=stripes)
-    catalog.put_product("p1", "lamp", 2_500, 3)
-    if stripes == 0:
-        # Without a lock both orders read stock 3, both check 3 >= 2, both write 3 - 2 = 1.
-        a = store.read_primary("p1").value
-        b = store.read_primary("p1").value
-        store.write("p1", {**a, "stock": a["stock"] - 2})
-        store.write("p1", {**b, "stock": b["stock"] - 2})
-        accepted = 2
-    else:
-        accepted = 0
-        for _ in range(2):
-            try:
-                catalog.place_order([("p1", 2)])
-                accepted += 1
-            except Exception:  # noqa: BLE001 - OutOfStock is the expected outcome of the second
-                pass
-    final = store.read_primary("p1").value["stock"]
-    return {"stripes": stripes, "orders_accepted": accepted, "units_sold": 2 * accepted, "stock_left": final,
+class _PausingStore(ReplicatedStore):
+    """Runs ``pause`` once, right after a read on the primary: the moment between check and write."""
+
+    pause = None
+
+    def read_primary(self, key: str):
+        result = super().read_primary(key)
+        pause, self.pause = self.pause, None
+        if pause is not None:
+            pause()
+        return result
+
+
+def _lost_update(nodes: int, stripes: int, conditional_writes: bool) -> dict:
+    """Two orders for 2 of the last 3 units; the second one arrives while the first has read but not written.
+
+    Both go through the real ``place_order``. With two nodes the second order
+    runs on the other node, which has locks of its own and the same primary.
+    """
+    store = _PausingStore(FakeClock(0), ())
+    apps = [Catalog(store, stripes=stripes, conditional_writes=conditional_writes) for _ in range(nodes)]
+    apps[0].put_product("p1", "lamp", 2_500, 3)
+    accepted, waiting = 0, []
+
+    def order(app: Catalog) -> None:
+        nonlocal accepted
+        with contextlib.suppress(OutOfStock):
+            app.place_order([("p1", 2)])
+            accepted += 1
+
+    def second_order() -> None:
+        if apps[-1].locks.busy(["p1"]):
+            waiting.append(apps[-1])  # it queues for the stripe until the first order is done
+        else:
+            order(apps[-1])
+
+    store.pause = second_order
+    order(apps[0])
+    for app in waiting:
+        order(app)
+    return {"nodes": nodes, "stripes": stripes, "conditional_writes": conditional_writes, "orders_accepted": accepted,
+            "units_sold": 2 * accepted, "stock_left": store.read_primary("p1").value["stock"],
             "oversold_units": max(0, 2 * accepted - 3)}
 
 
@@ -312,7 +332,8 @@ def consistency() -> dict:
         "read_after_write": stale,
         "monotonic_reads": {p: _time_goes_backwards(p) for p in ("eventual", "monotonic", "primary")},
         "failover": [_failover_loss(lag) for lag in (0.0, 50.0, 200.0)],
-        "lost_update": [_lost_update(0), _lost_update(1), _lost_update(64)],
+        "lost_update": [_lost_update(1, 0, False), _lost_update(1, 1, False), _lost_update(1, 64, False),
+                        _lost_update(2, 64, False), _lost_update(2, 64, True)],
     }
 
 

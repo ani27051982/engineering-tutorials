@@ -9,10 +9,13 @@ exactly one node, chosen from the user ID:
   Adding a node moves only about 1/N of the timelines; ``hash % N`` would
   move almost all of them, and a moved timeline is a cache miss.
 * **Bounded length**: every timeline is a sorted list of ``(created_at,
-  post_id)`` keys trimmed to ``max_len`` (``LPUSH`` + ``LTRIM`` in Redis).
-  Nobody scrolls back 800 posts; older posts are read from the post store.
+  post_id)`` keys trimmed to ``max_len`` (a Redis sorted set: ``ZADD`` +
+  ``ZREMRANGEBYRANK``; a list with ``LPUSH`` + ``LTRIM`` is smaller but neither
+  sorted nor idempotent, and both matter here). Few people scroll back 800
+  posts; :class:`newsfeed.scaled.ScaledFeed` reads older ones from the post store.
 * **Only active users**: with ``ttl_ms`` set, a timeline nobody has read for
-  that long expires (lazily, like a Redis ``EXPIRE``). Fan-out writes go only
+  that long expires: when it is next touched, and otherwise in a small sweep
+  (:meth:`ShardedTimelineCache.sweep`), as Redis does. Fan-out writes go only
   to timelines that exist (:meth:`ShardedTimelineCache.insert` never
   creates one), so the work and the memory are spent on people who will read
   them. The first read after an absence is a *miss* and the caller rebuilds
@@ -24,7 +27,8 @@ exactly one node, chosen from the user ID:
 
 Memory is estimated the way a capacity plan would: ``ENTRY_BYTES`` per cached
 post ID plus ``TIMELINE_OVERHEAD_BYTES`` per timeline (key, list header,
-expiry).
+expiry). That is the packed minimum; a Redis sorted set needs several times
+as much per entry.
 
 Author: Animesh Kumar Dubey
 """
@@ -41,8 +45,10 @@ from newsfeed.clock import Clock, SystemClock
 
 #: Bytes per cached entry: one 64-bit post ID (a Snowflake ID already carries its time).
 ENTRY_BYTES = 8
-#: Bytes per timeline: key, list header and expiry entry, as in a Redis list of IDs.
+#: Bytes per timeline: key, list header and expiry entry.
 TIMELINE_OVERHEAD_BYTES = 96
+#: Most users whose shard is remembered; user names come from clients, so the memo needs a bound.
+ROUTE_MEMO_MAX = 100_000
 
 Key = tuple[int, int]  # (created_at, post_id)
 
@@ -125,12 +131,21 @@ class TimelineShard:
         """An empty node called ``name``."""
         self.name = name
         self.timelines: dict[str, list[Key]] = {}
-        self.last_read: dict[str, int] = {}
+        self.last_read: OrderedDict[str, int] = OrderedDict()  # longest unread first
+        # Users whose timeline has been full -> its oldest key at that time. Everything from there on
+        # is in the timeline; older posts may be missing.
+        self.floor: dict[str, Key] = {}
         self.writes = 0  # entries written to this node (for skew reports)
 
     def entries(self) -> int:
         """Cached entries on this node."""
         return sum(len(t) for t in self.timelines.values())
+
+    def drop(self, user: str) -> bool:
+        """Forget ``user``'s timeline; False if there was none."""
+        self.last_read.pop(user, None)
+        self.floor.pop(user, None)
+        return self.timelines.pop(user, None) is not None
 
 
 class ShardedTimelineCache:
@@ -168,21 +183,46 @@ class ShardedTimelineCache:
         shard = self._route.get(user)
         if shard is None:
             shard = self.shards[self.ring.owner(user)]
+            if len(self._route) >= ROUTE_MEMO_MAX:
+                self._route.clear()  # only a memo: the ring gives the same answer again
             self._route[user] = shard
         return shard
 
     def _live(self, user: str) -> list[Key] | None:
-        """The user's timeline if present and not expired (expiry is lazy, as in Redis)."""
+        """The user's timeline if present and not expired (an expired one is dropped here)."""
         shard = self.shard_for(user)
         timeline = shard.timelines.get(user)
         if timeline is None:
             return None
         if self.ttl_ms is not None and self.clock.now_ms() - shard.last_read[user] > self.ttl_ms:
-            del shard.timelines[user]
-            del shard.last_read[user]
+            shard.drop(user)
             self.stats.expired += 1
             return None
         return timeline
+
+    def sweep(self, limit: int = 100) -> int:
+        """Free up to ``limit`` expired timelines that nobody touches any more; return how many.
+
+        Without it the timeline of a user who never comes back would stay in
+        memory for ever. Each shard keeps its users in last-read order, so
+        this looks only at the front of that order.
+        """
+        if self.ttl_ms is None:
+            return 0
+        now, freed = self.clock.now_ms(), 0
+        for shard in self.shards.values():
+            while freed < limit and shard.last_read:
+                user, last_read = next(iter(shard.last_read.items()))
+                if now - last_read <= self.ttl_ms:
+                    break
+                shard.drop(user)
+                freed += 1
+        self.stats.expired += freed
+        return freed
+
+    def truncated(self, user: str) -> bool:
+        """True if older posts may be missing from ``user``'s timeline: past its end, ask the post store."""
+        return user in self.shard_for(user).floor
 
     def has(self, user: str) -> bool:
         """True if ``user`` has a live timeline (so fan-out will write to it)."""
@@ -200,19 +240,24 @@ class ShardedTimelineCache:
         if timeline is None:
             self.stats.skipped += 1
             return False
+        shard = self.shard_for(user)
+        if user in shard.floor and key < shard.floor[user]:
+            # Older than what was trimmed before. Also when deletes have made room again: taking it
+            # would leave a gap, an old post shown while newer trimmed ones are missing.
+            self.stats.trimmed += 1
+            return True
         i = len(timeline) if not timeline or key > timeline[-1] else bisect.bisect_left(timeline, key)
         if i < len(timeline) and timeline[i] == key:
             self.stats.duplicates += 1
             return True
-        if len(timeline) >= self.max_len and i == 0:
-            self.stats.trimmed += 1  # older than everything kept: it would be trimmed at once
-            return True
         timeline.insert(i, key)
         self.stats.writes += 1
-        self.shard_for(user).writes += 1
+        shard.writes += 1
         if len(timeline) > self.max_len:
             del timeline[0]
             self.stats.trimmed += 1
+        if len(timeline) == self.max_len:
+            shard.floor[user] = timeline[0]  # full: the store may hold older posts (a backfill stops here too)
         return True
 
     def put(self, user: str, keys: Iterable[Key]) -> None:
@@ -221,7 +266,13 @@ class ShardedTimelineCache:
         timeline = sorted(set(keys))[-self.max_len :]
         shard.timelines[user] = timeline
         shard.last_read[user] = self.clock.now_ms()
+        shard.last_read.move_to_end(user)
+        if len(timeline) >= self.max_len:
+            shard.floor[user] = timeline[0]  # full: the store may hold older posts
+        else:
+            shard.floor.pop(user, None)
         self.stats.rebuilds += 1
+        self.sweep()  # each new timeline pays for freeing a few old ones
 
     def remove(self, user: str, keep: Callable[[Key], bool]) -> int:
         """Remove the entries of ``user``'s timeline for which ``keep`` is False; return how many."""
@@ -249,22 +300,25 @@ class ShardedTimelineCache:
 
     def evict(self, user: str) -> bool:
         """Drop ``user``'s timeline (for tests and admin tools)."""
-        shard = self.shard_for(user)
-        shard.last_read.pop(user, None)
-        return shard.timelines.pop(user, None) is not None
+        return self.shard_for(user).drop(user)
 
     # -- reads ----------------------------------------------------------------------------
-    def get(self, user: str, limit: int | None = None, as_of: int | None = None) -> list[Key] | None:
+    def get(self, user: str, limit: int | None = None, as_of: int | None = None,
+            count: bool = True) -> list[Key] | None:
         """Up to ``limit`` keys made at or before ``as_of``, newest first; None on a miss.
 
-        A read refreshes the timeline's last-read time, so readers stay cached.
+        A read refreshes the timeline's last-read time, so readers stay
+        cached. ``count=False`` is for the second look after a rebuild: that
+        feed read is already counted as a miss and must not count as a hit too.
         """
         timeline = self._live(user)
         if timeline is None:
-            self.stats.misses += 1
+            self.stats.misses += count
             return None
-        self.stats.hits += 1
-        self.shard_for(user).last_read[user] = self.clock.now_ms()
+        self.stats.hits += count
+        shard = self.shard_for(user)
+        shard.last_read[user] = self.clock.now_ms()
+        shard.last_read.move_to_end(user)
         end = len(timeline) if as_of is None else bisect.bisect_right(timeline, (as_of, float("inf")))
         start = 0 if limit is None else max(0, end - limit)
         return timeline[start:end][::-1]
@@ -288,7 +342,11 @@ class ShardedTimelineCache:
             for user in [u for u in shard.timelines if self.ring.owner(u) == name]:
                 new.timelines[user] = shard.timelines.pop(user)
                 new.last_read[user] = shard.last_read.pop(user)
+                if user in shard.floor:
+                    new.floor[user] = shard.floor.pop(user)
                 moved += 1
+        # The users come from several shards: put them back in last-read order for the sweep.
+        new.last_read = OrderedDict(sorted(new.last_read.items(), key=lambda item: item[1]))
         self.stats.moved += moved
         return moved
 
@@ -303,7 +361,7 @@ class ShardedTimelineCache:
 
     # -- sizes ----------------------------------------------------------------------------
     def timelines(self) -> int:
-        """Timelines currently stored (expired ones count until touched, as in Redis)."""
+        """Timelines currently stored (an expired one counts until it is touched or swept)."""
         return sum(len(s.timelines) for s in self.shards.values())
 
     def entries(self) -> int:
@@ -331,11 +389,13 @@ class HotTimelineCache:
     (one shard of the post store) takes a large share of all reads. This
     L1 cache keeps the newest ``depth`` posts of a pulled author for ``ttl_ms``
     and answers from memory, so the post store sees one read per author per
-    TTL per feed server instead of one per feed read.
+    TTL per feed server instead of one per feed read. Choose ``depth`` larger
+    than any reader asks for: posts deleted since the copy was made, and posts
+    newer than a cursor's ``as_of``, take up places in it.
 
     The price is freshness: a celebrity post can be up to ``ttl_ms`` late
-    (``stale_reads`` counts reads that missed a post because of it; the load
-    test measures it).
+    (``ScaledFeed.hot_stale_reads`` counts reads that missed a post because
+    of it; the load test measures it).
     """
 
     def __init__(self, ttl_ms: int, depth: int, clock: Clock) -> None:
@@ -360,3 +420,8 @@ class HotTimelineCache:
         self.loads += 1
         self._entries[author] = (now, posts)
         return posts
+
+    def stale_for_ms(self, author: str) -> int:
+        """How long the copy of ``author``'s posts will still be served: how late a post made now is."""
+        entry = self._entries.get(author)
+        return 0 if entry is None else max(0, entry[0] + self.ttl_ms - self.clock.now_ms())

@@ -105,7 +105,11 @@ class Trie:
         return new
 
     def remove(self, term: str) -> bool:
-        """Delete ``term`` (for example a blocked query); return False if it was not stored."""
+        """Delete ``term``; return False if it was not stored.
+
+        The services do not call it: their tries are never edited in place, and
+        :mod:`autocomplete.safety` keeps blocked queries out of answers and builds.
+        """
         if self.score(term) == 0:
             return False
         self.set_score(term, 0)

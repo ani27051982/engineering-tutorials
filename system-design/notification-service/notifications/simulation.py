@@ -64,7 +64,7 @@ SHARED_POOL = {"all": PoolSpec(("sms", "push"), partitions=48, workers=12, slots
 CONFIGS = [
     (PipelineConfig("1. one FIFO, shared workers, 1 provider/channel", lanes=False, ordered=False,
                     breakers=False, failover=False, campaign_rate=None, aimd=False, bulk_backlog=None), SHARED_POOL),
-    (PipelineConfig("2. lanes + pools per channel, 1 provider/channel", failover=False), FULL_POOLS),
+    (PipelineConfig("2. lanes + pools per channel, 1 provider/channel", breakers=False, failover=False), FULL_POOLS),
     (PipelineConfig("3. + 2 providers, failover, no breakers", breakers=False), FULL_POOLS),
     (PipelineConfig("4. + circuit breakers (full design)"), FULL_POOLS),
 ]

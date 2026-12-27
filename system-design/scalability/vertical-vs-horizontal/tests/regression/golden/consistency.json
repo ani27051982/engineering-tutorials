@@ -18,6 +18,8 @@
   ],
   "lost_update": [
     {
+      "conditional_writes": false,
+      "nodes": 1,
       "orders_accepted": 2,
       "oversold_units": 1,
       "stock_left": 1,
@@ -25,6 +27,8 @@
       "units_sold": 4
     },
     {
+      "conditional_writes": false,
+      "nodes": 1,
       "orders_accepted": 1,
       "oversold_units": 0,
       "stock_left": 1,
@@ -32,6 +36,26 @@
       "units_sold": 2
     },
     {
+      "conditional_writes": false,
+      "nodes": 1,
+      "orders_accepted": 1,
+      "oversold_units": 0,
+      "stock_left": 1,
+      "stripes": 64,
+      "units_sold": 2
+    },
+    {
+      "conditional_writes": false,
+      "nodes": 2,
+      "orders_accepted": 2,
+      "oversold_units": 1,
+      "stock_left": 1,
+      "stripes": 64,
+      "units_sold": 4
+    },
+    {
+      "conditional_writes": true,
+      "nodes": 2,
       "orders_accepted": 1,
       "oversold_units": 0,
       "stock_left": 1,

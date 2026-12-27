@@ -19,6 +19,17 @@
         ],
         "requests": 13950
       },
+      "keystroke_load_with_typo_search": {
+        "fanned_out": 11150,
+        "max_over_mean_x100": 101,
+        "per_shard": [
+          11264,
+          11151,
+          11113,
+          11472
+        ],
+        "requests": 13950
+      },
       "queries_per_shard": [
         34,
         21,
@@ -83,6 +94,17 @@
           1712,
           3048,
           6124
+        ],
+        "requests": 13950
+      },
+      "keystroke_load_with_typo_search": {
+        "fanned_out": 9950,
+        "max_over_mean_x100": 106,
+        "per_shard": [
+          10780,
+          10492,
+          10878,
+          11650
         ],
         "requests": 13950
       },

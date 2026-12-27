@@ -168,8 +168,10 @@ class ShardIndex:
     """One copy of one shard: version map, buffer, translog, searchable segments, merges, commits."""
 
     def __init__(self, name: str, clock, refresh_interval_ms: float | None = 1_000, refresh_offset_ms: float = 0,
-                 merge_factor: int = 10, translog_durability: str = "request", sync_interval_ms: float = 5_000) -> None:
-        """``refresh_interval_ms=None`` disables periodic refresh (bulk loading)."""
+                 merge_factor: int = 10, translog_durability: str = "request", sync_interval_ms: float = 5_000,
+                 flush_threshold_ops: int = 10_000) -> None:
+        """``refresh_interval_ms=None`` disables periodic refresh (bulk loading). A periodic refresh that finds
+        ``flush_threshold_ops`` writes in the translog also flushes, so the translog cannot grow for ever."""
         if translog_durability not in ("request", "async"):
             raise ValueError("translog_durability must be 'request' or 'async'")
         self.name = name
@@ -179,6 +181,7 @@ class ShardIndex:
         self.merge_factor = merge_factor
         self.translog_durability = translog_durability
         self.sync_interval_ms = sync_interval_ms
+        self.flush_threshold_ops = flush_threshold_ops
         self.segments: list[Segment] = []
         self.buffer: list[tuple[str, int, dict, list[str]]] = []
         self.pending_deletes: set[str] = set()
@@ -263,6 +266,13 @@ class ShardIndex:
         cur = self.live.get(doc_id)
         return cur if cur and cur[1] is not None else None
 
+    def is_searchable(self, doc_id: str) -> bool:
+        """Is the current version of the document (or its deletion) what a search on this copy sees?"""
+        cur, hit = self.live.get(doc_id), self.loc.get(doc_id)
+        if cur is None or cur[1] is None:
+            return hit is None
+        return hit is not None and hit[0].versions[hit[1]] == cur[0]
+
     # ---------------------------------------------------------------- refresh
     def _next_after(self, now: float) -> float:
         if self.refresh_interval_ms is None:
@@ -297,7 +307,12 @@ class ShardIndex:
         return seg
 
     def _tier(self, seg: Segment) -> int:
-        return int(math.log(max(1, seg.doc_count), self.merge_factor))
+        # Whole-number steps: math.log(1000, 10) is 2.9999999999999996 and would put 1,000 documents one tier low.
+        tier, n = 0, seg.doc_count
+        while n >= self.merge_factor:
+            n //= self.merge_factor
+            tier += 1
+        return tier
 
     def _merge(self, group: list[Segment]) -> None:
         docs = [d for s in group for d in s.live_docs()]
@@ -333,20 +348,26 @@ class ShardIndex:
             self._merge(list(self.segments))
 
     def tick(self) -> bool:
-        """Refresh if the interval elapsed, fsync the translog if due; True if a refresh ran."""
+        """Refresh if the interval elapsed, fsync or flush the translog if due; True if a refresh ran."""
         now = self.clock.now_ms()
         if self.translog_durability == "async" and now - self.last_sync >= self.sync_interval_ms:
             self.synced_seq = self.seq
             self.last_sync = now
         if now >= self.next_refresh:
             self.refresh()
+            if len(self.translog) >= self.flush_threshold_ops:
+                self._commit()
             return True
         return False
 
     # ------------------------------------------------------ durability, crash
     def flush(self) -> None:
-        """Refresh, commit every segment to disk and trim the translog (Elasticsearch's flush)."""
+        """Refresh, commit every segment and trim the translog (Elasticsearch's flush; "disk" is a copy here)."""
         self.refresh()
+        self._commit()
+
+    def _commit(self) -> None:
+        """What a crash can reopen: every segment, right after a refresh emptied the buffer."""
         self.synced_seq = self.seq
         self._committed = (
             [(s, set(s.deleted)) for s in self.segments],

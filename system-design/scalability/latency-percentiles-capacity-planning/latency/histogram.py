@@ -287,8 +287,11 @@ def delta_since(now: LogLinearHistogram, before: LogLinearHistogram) -> tuple[Lo
     Prometheus treats any decrease of a cumulative counter as a reset and
     takes the new value as the increase since the reset. Returns ``(delta,
     reset_detected)``. Without this, a restart makes ``now - before``
-    negative (or silently wrong when added bucket by bucket).
+    negative (or silently wrong when added bucket by bucket). Snapshots with
+    different layouts raise ``ValueError``: that is a mistake, not a restart.
     """
+    if not now.same_layout(before):
+        raise ValueError("histograms with different layouts cannot be compared")
     try:
         return now.subtract(before), False
     except ValueError:
@@ -349,7 +352,11 @@ class WindowedHistogram:
             del self._ring[slot]
 
     def window(self, now_ms: float, window_ms: float) -> LogLinearHistogram:
-        """Merge of the slots that end inside ``(now - window, now]`` (whole slots only)."""
+        """Merge of whole slots: the current one, still filling, and those before it.
+
+        ``ceil(window / interval)`` slots, at most the ring. With 10 s slots a
+        60 s window therefore covers the last 50 to 60 s.
+        """
         last = self.slot_of(now_ms)
         count = max(1, min(self.slots, math.ceil(window_ms / self.interval_ms)))
         out = LogLinearHistogram(self.digits, self.highest)

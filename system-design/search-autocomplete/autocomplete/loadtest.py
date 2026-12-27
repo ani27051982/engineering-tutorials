@@ -8,8 +8,8 @@ Part 2 starts the real HTTP API in this process on a free port (port 0),
 serving :class:`~autocomplete.scaled.ScaledAutocomplete` (4 shards x 2
 replicas, edge cache, trending, blocklist, history), then sends a few
 thousand requests from several client threads over keep-alive connections:
-keystrokes of popular queries (``GET /suggest``), some of them with a user,
-submitted searches (``POST /queries``), and one ``POST /rebuild`` in the
+keystrokes of popular queries (``GET /suggest``), some of them for a user
+(with that user's signed token), submitted searches (``POST /queries``), and one ``POST /rebuild`` in the
 middle, so a blue-green flip happens under load. It prints requests per
 second and p50/p95/p99. Those timings depend on the machine, so the run only
 *checks correctness*:
@@ -37,6 +37,7 @@ from autocomplete.aggregation import DAY_MS
 from autocomplete.clock import FakeClock
 from autocomplete.cluster import ServingCluster
 from autocomplete.http_api import make_server, serve_in_background
+from autocomplete.identity import UserTokens
 from autocomplete.metrics import Histogram, parse_prometheus_text
 from autocomplete.scaled import ScaledAutocomplete
 from autocomplete.simulation import run_all
@@ -64,8 +65,8 @@ def print_simulation(results: dict) -> None:
     for r in results["client"]:
         print(f"{r['policy']:<30}{r['requests']:>10,}{r['per_search']:>12.2f}")
     part = results["partitioning"]
-    print(f"\n3. Partitioning: requests per second per range at the origin (after the edge cache); "
-          f"first letters: 'a' {part['first_letter_share_pct']['a']}% vs 'x' {part['first_letter_share_pct']['x']}%, "
+    print(f"\n3. Partitioning: exact lookups per second per range at the origin (after the edge cache); "
+          f"first letters of requests: 'a' {part['first_letter_share_pct']['a']}% vs 'x' {part['first_letter_share_pct']['x']}%, "
           f"'w' {part['first_letter_share_pct']['w']}%")
     order = ["equal letters", "balanced by score", "balanced by traffic"]
     for shards, layouts in sorted(part["layouts"].items(), key=lambda kv: int(kv[0])):  # JSON keys are text
@@ -81,15 +82,18 @@ def print_simulation(results: dict) -> None:
         print(f"{r['config']['name']:<42}{cells}{r['shown_pct']:>7.1f}%")
 
 
-def _get(conn: http.client.HTTPConnection, path: str, rid: str) -> tuple[int, dict]:
-    conn.request("GET", path, headers={"X-Request-ID": rid})
+def _get(conn: http.client.HTTPConnection, path: str, rid: str, token: str | None = None) -> tuple[int, dict]:
+    auth = {"Authorization": f"Bearer {token}"} if token else {}
+    conn.request("GET", path, headers={"X-Request-ID": rid, **auth})
     resp = conn.getresponse()
     return resp.status, json.loads(resp.read())
 
 
-def _post(conn: http.client.HTTPConnection, path: str, body: dict | None, rid: str) -> tuple[int, dict]:
+def _post(conn: http.client.HTTPConnection, path: str, body: dict | None, rid: str,
+          token: str | None = None) -> tuple[int, dict]:
+    auth = {"Authorization": f"Bearer {token}"} if token else {}
     conn.request("POST", path, body=json.dumps(body or {}).encode(),
-                 headers={"Content-Type": "application/json", "X-Request-ID": rid})
+                 headers={"Content-Type": "application/json", "X-Request-ID": rid, **auth})
     resp = conn.getresponse()
     return resp.status, json.loads(resp.read())
 
@@ -100,7 +104,8 @@ def run_http_load(total: int = 3_000, clients: int = 8, seed: int = 7) -> dict:
     service = ScaledAutocomplete(clock, shards=4, replicas_per_shard=2)
     service.ingest(query_log())
     service.rebuild()
-    server = make_server(service)
+    tokens = UserTokens.random()
+    server = make_server(service, tokens=tokens)
     serve_in_background(server)
     port = server.server_address[1]
     prefixes = keystroke_stream(seed, total)
@@ -120,6 +125,7 @@ def run_http_load(total: int = 3_000, clients: int = 8, seed: int = 7) -> dict:
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
         last_version = 0
         user = f"client{index}"
+        token = tokens.issue(user)
         pending_ryw: str | None = None
         try:
             for n in range(count):
@@ -134,7 +140,8 @@ def run_http_load(total: int = 3_000, clients: int = 8, seed: int = 7) -> dict:
                 elif pending_ryw is not None:
                     q = pending_ryw
                     kind = "suggest"
-                    status, body = _get(conn, "/suggest?" + urllib.parse.urlencode({"q": q[:2], "user": user}), rid)
+                    status, body = _get(conn, "/suggest?" + urllib.parse.urlencode({"q": q[:2], "user": user}), rid,
+                                        token)
                     if not any(r["query"] == q and r["source"] == "history" for r in body.get("suggestions", [])):
                         with lock:
                             problems.append(f"{user} did not see its own search {q!r}")
@@ -142,7 +149,7 @@ def run_http_load(total: int = 3_000, clients: int = 8, seed: int = 7) -> dict:
                 elif rng.random() < 0.1:
                     kind = "search"
                     q = rng.choice(VOCABULARY)
-                    status, body = _post(conn, "/queries", {"query": q, "user": user}, rid)
+                    status, body = _post(conn, "/queries", {"query": q, "user": user}, rid, token)
                     pending_ryw = q  # the very next keystroke of this user must show it
                 else:
                     kind = "suggest"

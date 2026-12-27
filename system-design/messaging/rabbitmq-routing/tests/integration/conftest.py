@@ -16,8 +16,9 @@ from amqp_broker.http_api import make_server, serve_in_background
 class Client:
     """A tiny HTTP client that returns (status, headers, parsed JSON or raw text)."""
 
-    def __init__(self, port: int) -> None:
+    def __init__(self, port: int, api=None) -> None:
         self.port = port
+        self.api = api  # the server's Api object, for what a client cannot see (its channels)
 
     def call(self, method, path, body=None, channel="test", raw=None, headers=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
@@ -45,6 +46,6 @@ def running():
     build_routing_topology(broker)
     server = make_server(broker)
     serve_in_background(server)
-    yield Client(server.server_address[1]), broker, clock
+    yield Client(server.server_address[1], server.api), broker, clock
     server.shutdown()
     server.server_close()

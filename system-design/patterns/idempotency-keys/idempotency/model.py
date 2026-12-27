@@ -18,7 +18,7 @@ answer a retry or to finish the work after a crash:
 * ``token`` and ``locked_until``: the lease. Whoever holds the current token
   may advance the record; a takeover after the lease expired bumps the token,
   so the old holder is fenced off if it wakes up;
-* ``expires_at``: when a finished key may be forgotten (created + TTL).
+* ``expires_at``: when a finished key may be forgotten (finished + TTL).
 
 Author: Animesh Kumar Dubey
 """

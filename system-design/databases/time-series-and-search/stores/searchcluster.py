@@ -106,6 +106,10 @@ class PartialResultsError(Exception):
     """Some shards failed and the caller did not allow partial results."""
 
 
+class ShardUnavailableError(Exception):
+    """No copy of the document's shard is up, so nobody can say whether the document exists."""
+
+
 @dataclass
 class ClusterStats:
     searches: int = 0
@@ -159,9 +163,15 @@ class SearchCluster:
         p = self.routing_partition_size
         return (stable_hash(routing) + (stable_hash(doc_id) % p if p > 1 else 0)) % self.n
 
+    def shards_for(self, routing: str | None = None) -> list[int]:
+        """The shards a search must ask: all of them, or only those that may hold documents of ``routing``."""
+        if routing is None:
+            return list(range(self.n))
+        return sorted({(stable_hash(routing) + i) % self.n for i in range(self.routing_partition_size)})
+
     # ----------------------------------------------------------------- writes
     def index(self, doc_id: str, source: dict, routing: str | None = None, version: int | None = None,
-              version_type: str = "internal", refresh: str | None = None) -> dict:
+              version_type: str = "internal", refresh: str | None = None, if_version: int | None = None) -> dict:
         """Index on the primary, then on every in-sync replica. ``refresh``: ``None``, ``"true"`` or ``"wait_for"``."""
         s = self.route(doc_id, routing)
         if routing is not None:
@@ -169,7 +179,7 @@ class SearchCluster:
         primary = self.copies[s][0]
         if primary.down:
             return {"result": "unavailable", "shard": s, "_id": doc_id}
-        result, v = primary.index(doc_id, source, version, version_type)
+        result, v = primary.index(doc_id, source, version, version_type, if_version)
         replicated = 0
         if result in ("created", "updated"):
             for j in sorted(self.in_sync[s] - {0}):
@@ -180,14 +190,14 @@ class SearchCluster:
                     continue
                 copy.index(doc_id, source, v, "external")
                 replicated += 1
-        out = {"result": result, "_id": doc_id, "_version": v, "shard": s, "replicated": replicated,
-               "searchable_at_ms": self._searchable_at(s)}
-        self._after_write(s, refresh)
-        return out
+        out = {"result": result, "_id": doc_id, "_version": v, "shard": s, "replicated": replicated}
+        return self._after_write(out, refresh)
 
     def delete(self, doc_id: str, routing: str | None = None, refresh: str | None = None) -> dict:
         s = self.route(doc_id, routing)
         primary = self.copies[s][0]
+        if primary.down:
+            return {"result": "unavailable", "shard": s, "_id": doc_id}
         result, v = primary.delete(doc_id)
         if result == "deleted":
             for j in sorted(self.in_sync[s] - {0}):
@@ -197,28 +207,33 @@ class SearchCluster:
                     self.stats.replica_drops += 1
                     continue
                 copy.delete(doc_id)
-        out = {"result": result, "_id": doc_id, "_version": v, "shard": s}
-        self._after_write(s, refresh)
-        return out
+        return self._after_write({"result": result, "_id": doc_id, "_version": v, "shard": s}, refresh)
 
-    def _searchable_at(self, s: int) -> float:
-        """When the write becomes visible on every in-sync copy (the latest next refresh)."""
-        return max(self.copies[s][j].next_refresh for j in self.in_sync[s])
+    def _searchable_at(self, s: int, doc_id: str) -> float:
+        """When every in-sync copy shows the document as it is now: at once, or at the latest next refresh."""
+        waiting = [copy.next_refresh for copy in (self.copies[s][j] for j in self.in_sync[s])
+                   if not copy.is_searchable(doc_id)]
+        return max(waiting, default=self.clock.now_ms())
 
-    def _after_write(self, s: int, refresh: str | None) -> None:
+    def _after_write(self, out: dict, refresh: str | None) -> dict:
+        s = out["shard"]
         if refresh == "true":
             for j in self.in_sync[s]:
                 self.copies[s][j].refresh()
-        elif refresh == "wait_for":
-            until = self._searchable_at(s)
+        out["searchable_at_ms"] = until = self._searchable_at(s, out["_id"])
+        if refresh == "wait_for":
             if until != float("inf"):
                 self.clock.sleep(until - self.clock.now_ms())
             self.tick()
+        return out
 
     def get(self, doc_id: str, routing: str | None = None) -> dict | None:
-        """Real-time get from the primary's version map."""
+        """Real-time get from the version map of the primary, or of an in-sync replica while the primary is down."""
         s = self.route(doc_id, routing)
-        hit = self.copies[s][0].get(doc_id)
+        up = [self.copies[s][j] for j in sorted(self.in_sync[s]) if not self.copies[s][j].down]
+        if not up:
+            raise ShardUnavailableError(f"no copy of shard {s} is up")
+        hit = up[0].get(doc_id)
         if hit is None:
             return None
         return {"_id": doc_id, "_version": hit[0], "_source": hit[1], "shard": s}
@@ -265,6 +280,8 @@ class SearchCluster:
                 rep.segments.append(copy_seg)
                 for i, doc_id in enumerate(copy_seg.ids):
                     rep.loc[doc_id] = (copy_seg, i)
+        rep.seq = primary.seq
+        rep._commit()  # its own old translog and commit describe a copy that no longer exists
         self.in_sync[shard].add(copy)
         self.stats.recoveries += 1
         return sum(s.doc_count for s in rep.segments)
@@ -287,56 +304,80 @@ class SearchCluster:
         return ms
 
     def search(self, query: str, k: int = 10, mode: str = "query_then_fetch", preference: str | None = None,
-               operator: str = "or", allow_partial_results: bool = True) -> SearchResult:
-        """Scatter the query to one copy of every shard, gather each top k, merge, fetch."""
+               operator: str = "or", allow_partial_results: bool = True, routing: str | None = None) -> SearchResult:
+        """Scatter the query to one copy of every shard, gather each top k, merge, fetch.
+
+        ``routing`` asks only the shards that hold that routing key. It narrows *where* to look, not what
+        matches: documents of other keys on the same shards are found too (as in Elasticsearch).
+        """
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
         terms = analyze(query)
         lm = self.latency
         self.stats.searches += 1
         self._rr += 1
-        plan = {s: self._order(s, preference) for s in range(self.n)}
+        plan = {s: self._order(s, preference)[: self.max_retries + 1] for s in self.shards_for(routing)}
         took = 0.0
         stats = None
-        fanout = 0
+        fanout = retries = timeouts = 0
+
+        def backoff(attempt: int) -> float:
+            nonlocal retries
+            retries += 1
+            self.stats.retries += 1
+            return lm.backoff_base_ms * (2 ** (attempt - 1)) * (0.5 + self.rng.random())
+
+        def failed_after(copy: ShardIndex, cost: float) -> float | None:
+            """Time lost on a copy that is down or slower than the timeout; ``None`` when it answers."""
+            nonlocal timeouts
+            if copy.down:
+                self.stats.shard_failures += 1
+                return lm.down_fail_ms
+            if cost > self.shard_timeout_ms:
+                timeouts += 1
+                self.stats.shard_timeouts += 1
+                return self.shard_timeout_ms
+            return None
+
         if mode == "dfs_query_then_fetch" and terms:
             stats = TermStats()
             phase = 0.0
-            for s in range(self.n):
-                for j in plan[s]:
+            for s in plan:  # a shard that cannot answer here leaves its statistics out; the query round reports it
+                elapsed = 0.0
+                for attempt, j in enumerate(plan[s]):
+                    if attempt:
+                        elapsed += backoff(attempt)
                     copy = self.copies[s][j]
-                    if copy.down:
+                    fanout += 1
+                    self.stats.shard_requests += 1
+                    cost = lm.rtt_ms + lm.stats_base_ms + lm.per_segment_ms * len(copy.segments) + copy.slow_ms
+                    lost = failed_after(copy, cost)
+                    if lost is not None:
+                        elapsed += lost
                         continue
                     stats.add(copy.term_stats(terms))
-                    fanout += 1
-                    phase = max(phase, lm.rtt_ms + lm.stats_base_ms + lm.per_segment_ms * len(copy.segments)
-                                + copy.slow_ms)
+                    elapsed += cost
                     break
+                phase = max(phase, elapsed)
             took += phase
         gathered: list[tuple[float, str, dict, int]] = []
-        total = ok = failed = retries = timeouts = postings = segments = 0
+        total = ok = failed = postings = segments = 0
         slowest = 0.0
-        for s in range(self.n):
+        for s in plan:
             elapsed = 0.0
             answered = False
-            for attempt, j in enumerate(plan[s][: self.max_retries + 1]):
+            for attempt, j in enumerate(plan[s]):
                 if attempt:
-                    retries += 1
-                    self.stats.retries += 1
-                    elapsed += lm.backoff_base_ms * (2 ** (attempt - 1)) * (0.5 + self.rng.random())
+                    elapsed += backoff(attempt)
                 copy = self.copies[s][j]
                 fanout += 1
                 self.stats.shard_requests += 1
-                if copy.down:
-                    elapsed += lm.down_fail_ms
-                    self.stats.shard_failures += 1
-                    continue
-                res = copy.search(terms, k, stats, operator) if terms else None
-                cost = self._shard_cost(copy, res.segments if res else 0, res.postings if res else 0)
-                if cost > self.shard_timeout_ms:
-                    elapsed += self.shard_timeout_ms
-                    timeouts += 1
-                    self.stats.shard_timeouts += 1
+                res = copy.search(terms, k, stats, operator) if terms and not copy.down else None
+                cost = 0.0 if copy.down else self._shard_cost(copy, res.segments if res else 0,
+                                                              res.postings if res else 0)
+                lost = failed_after(copy, cost)
+                if lost is not None:
+                    elapsed += lost
                     continue
                 elapsed += cost
                 answered = True
@@ -354,13 +395,13 @@ class SearchCluster:
         if failed:
             self.stats.partial += 1
             if not allow_partial_results:
-                raise PartialResultsError(f"{failed} of {self.n} shards failed")
+                raise PartialResultsError(f"{failed} of {len(plan)} shards failed")
         gathered.sort(key=lambda x: (-x[0], x[1]))
         top = gathered[:k]
         took += slowest + lm.merge_per_hit_ms * len(gathered) + (lm.rtt_ms if top else 0.0)  # merge, then fetch
         hits = [{"_id": doc_id, "_score": round(score, 6), "shard": s, "title": src.get("title", "")}
                 for score, doc_id, src, s in top]
-        return SearchResult(hits, total, self.n, ok, failed, retries, timeouts, took, fanout, postings, segments,
+        return SearchResult(hits, total, len(plan), ok, failed, retries, timeouts, took, fanout, postings, segments,
                             mode)
 
     # ------------------------------------------------------------- resharding

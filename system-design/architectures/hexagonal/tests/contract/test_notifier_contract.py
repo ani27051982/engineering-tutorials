@@ -78,6 +78,41 @@ def test_an_outage_raises_notifier_unavailable_and_delivery_resumes_after(harnes
     assert harness.notifier.delivered_ids() == ["ev1"]
 
 
+def test_a_line_that_could_not_be_written_is_not_written_later_as_well(tmp_path):
+    """Bug: after a real write error Python kept the line in the file's buffer and wrote it again with every retry."""
+    resource = pytest.importorskip("resource")  # a file size limit stands in for a full disk; Unix only
+    path = tmp_path / "n.jsonl"
+    n = JsonlNotifier(path)
+    n.send(note(0))
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (path.stat().st_size + 10, hard))  # room for part of a line only
+    try:
+        for _ in range(2):
+            with pytest.raises(NotifierUnavailable):
+                n.send(note(1))
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+    assert n.delivered_ids() == ["ev0"]  # nothing half written is left either
+    n.send(note(1))
+    n.send(note(2))
+    assert n.delivered_ids() == ["ev0", "ev1", "ev2"]
+    n.close()
+
+
+def test_a_line_torn_by_a_crash_is_cut_off_at_the_next_start(tmp_path):
+    """Bug: half a line at the end of the file (killed while writing) made every later start fail."""
+    path = tmp_path / "n.jsonl"
+    first = JsonlNotifier(path)
+    first.send(note(1))
+    first.close()
+    with path.open("a") as f:
+        f.write('{"id": "ev2", "ki')
+    second = JsonlNotifier(path)
+    second.send(note(2))
+    assert second.delivered_ids() == ["ev1", "ev2"]
+    second.close()
+
+
 def test_jsonl_file_remembers_what_it_sent_across_a_restart(tmp_path):
     first = JsonlNotifier(tmp_path / "n.jsonl")
     first.send(note(1))

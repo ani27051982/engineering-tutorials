@@ -90,6 +90,6 @@ def parse_metrics(text: str) -> dict[str, float]:
     return {series: float(value) for series, _, value in pairs}
 
 
-def log_event(logger: logging.Logger, event: str, **fields: Any) -> None:
+def log_event(logger: logging.Logger, event: str, *, level: int = logging.INFO, **fields: Any) -> None:
     """Write one JSON object per line, the event name first."""
-    logger.info(json.dumps({"event": event, **dict(sorted(fields.items()))}, default=str))
+    logger.log(level, json.dumps({"event": event, **dict(sorted(fields.items()))}, default=str))

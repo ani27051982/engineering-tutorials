@@ -77,11 +77,13 @@ class MessageStore:
         """Copies of ``queue`` that were on disk, oldest position first."""
         return sorted(self.disk.get(queue, {}).values(), key=lambda e: e.pos)
 
-    def drop_queue(self, queue: str) -> None:
-        """A deleted queue takes its messages with it."""
+    def drop_queue(self, queue: str) -> list[QueuedMessage]:
+        """A deleted queue takes its messages with it. Returns the copies that were still in the buffer."""
         self.disk.pop(queue, None)
-        for uid in [u for u, (q, _) in self.pending_enqueues.items() if q == queue]:
-            del self.pending_enqueues[uid]
+        dropped = [entry for q, entry in self.pending_enqueues.values() if q == queue]
+        for entry in dropped:
+            del self.pending_enqueues[entry.uid]
+        return dropped
 
     def messages_on_disk(self) -> int:
         """Total copies on disk (for tests)."""

@@ -74,6 +74,10 @@ class TooMuchContention(DomainError):
 
     code = "too_much_contention"
 
+    def __init__(self, message: str = "", attempts: int = 0) -> None:
+        super().__init__(message)
+        self.attempts = attempts  # all of them were thrown away; the metric counts them
+
 
 class PaymentUnavailable(DomainError):
     """The payment port could not give a definitive answer (timeout, outage, circuit open)."""

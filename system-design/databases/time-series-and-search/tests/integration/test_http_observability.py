@@ -5,6 +5,7 @@ Author: Animesh Kumar Dubey
 
 import json
 import logging
+import threading
 
 import pytest
 
@@ -36,6 +37,26 @@ def test_metrics_count_requests_and_both_stores(running):
     assert m['search_docs_total{result="created"}'] == 1 and m["search_shard_requests_total"] == 4
     assert m['search_queries_total{mode="query_then_fetch"}'] == 1
     assert m["search_replicas_out_of_sync"] == 0
+
+
+def test_metrics_are_read_under_the_service_lock(running):
+    """Bug: the gauges walked the head while writers added series ("dictionary changed size during
+    iteration"), so /metrics got no answer exactly while a cardinality explosion was going on."""
+    client, service, _ = running
+    free = []
+
+    def probe():
+        def attempt():
+            free.append(service.lock.acquire(blocking=False))
+            if free[-1]:
+                service.lock.release()
+        other = threading.Thread(target=attempt)
+        other.start()
+        other.join()
+        return 0
+
+    service.registry.gauge("lock_probe", "is the lock free while the gauges are read?", fn=probe)
+    assert client.call("GET", "/metrics")[0] == 200 and free == [False]
 
 
 def test_metric_labels_use_route_templates_not_ids(running):

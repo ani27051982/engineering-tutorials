@@ -3,7 +3,7 @@
 <rect x="0" y="0" width="1800" height="1200" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Cache consistency checker: a monitor beside a live cache</text>
 <text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">caching-layers/cache-consistency-checker/ (Python 3.12, standard library). It follows the writes, asks every replica like a client, and reports by age.</text>
-<rect x="20" y="130" width="1760" height="340" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
+<rect x="20" y="130" width="1760" height="380" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
 <text x="38" y="158" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">The system under test</text>
 <rect x="40" y="240" width="190" height="100" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="135" y="285" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Application</text>
@@ -34,6 +34,14 @@
 <rect x="1540" y="362" width="200" height="72" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1640" y="393" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">r4</text>
 <text x="1640" y="416" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">added by a resize</text>
+<rect x="40" y="366" width="210" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="145" y="394.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Trace store</text>
+<text x="145" y="418.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fills and deletes, 10 s</text>
+<text x="145" y="441.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after each write</text>
+<rect x="1076" y="366" width="176" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="1164" y="393" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service discovery</text>
+<text x="1164" y="416" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">the serving</text>
+<text x="1164" y="439" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">replicas</text>
 <polyline points="230,290 320,290" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="330,290 315.4,296.5 315.4,283.5" fill="#646e7d"/>
 <rect x="255.1" y="257" width="49.7" height="22" rx="6" fill="#ffffff"/>
@@ -54,11 +62,8 @@
 <text x="760" y="205" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">read; a miss loads the row and fills the cache later</text>
 <rect x="20" y="530" width="1760" height="540" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="558" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve"></text>
-<text x="790" y="560" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">The checker (knows only the calls drawn here)</text>
-<rect x="40" y="590" width="210" height="100" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="145" y="623.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Trace store</text>
-<text x="145" y="647.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fills and deletes, 10 s</text>
-<text x="145" y="670.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">after each write</text>
+<text x="790" y="558" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">The checker</text>
+<text x="790" y="580" font-size="15" fill="#0d9488" xml:space="preserve">knows only the calls drawn here</text>
 <rect x="640" y="590" width="220" height="100" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="750" y="623.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Follow the stream</text>
 <text x="750" y="647.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">sample keys, measure</text>
@@ -99,6 +104,12 @@
 <polygon points="750,590 743.5,575.4 756.5,575.4" fill="#646e7d"/>
 <rect x="695.9" y="414" width="108.1" height="22" rx="6" fill="#ffffff"/>
 <text x="750" y="430" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">same events</text>
+<polyline points="1290,411 1262,411" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1252,411 1266.6,404.5 1266.6,417.5" fill="#646e7d"/>
+<polyline points="1130,456 1130,580" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1130,590 1123.5,575.4 1136.5,575.4" fill="#646e7d"/>
+<rect x="1071.1" y="539" width="117.7" height="22" rx="6" fill="#ffffff"/>
+<text x="1130" y="555" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">list, every tick</text>
 <polyline points="860,640 950,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="960,640 945.4,646.5 945.4,633.5" fill="#646e7d"/>
 <polyline points="1180,640 1280,640" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -131,13 +142,15 @@
 <polygon points="430,950 423.5,935.4 436.5,935.4" fill="#646e7d"/>
 <rect x="400.9" y="903" width="58.3" height="22" rx="6" fill="#ffffff"/>
 <text x="430" y="919" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">wrong</text>
-<polyline points="1340,450 1340,490 145,490 145,580" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="145,590 138.5,575.4 151.5,575.4" fill="#7c3aed"/>
-<rect x="534.4" y="479" width="111.2" height="22" rx="6" fill="#ffffff"/>
-<text x="590" y="495" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">trace records</text>
-<polyline points="1060,340 1060,490" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polyline points="145,690 145,1000 320,1000" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1340,450 1340,486 145,486 145,466" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="145,456 151.5,470.6 138.5,470.6" fill="#7c3aed"/>
+<rect x="534.4" y="475" width="111.2" height="22" rx="6" fill="#ffffff"/>
+<text x="590" y="491" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">trace records</text>
+<polyline points="1060,340 1060,486" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="90,456 90,1000 320,1000" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="330,1000 315.4,1006.5 315.4,993.5" fill="#7c3aed"/>
+<rect x="45.6" y="729" width="88.7" height="22" rx="6" fill="#ffffff"/>
+<text x="90" y="745" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">trace(key)</text>
 <polyline points="530,1000 630,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="640,1000 625.4,1006.5 625.4,993.5" fill="#646e7d"/>
 <polyline points="750,690 750,940" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
@@ -151,25 +164,25 @@
 <rect x="20" y="1102" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1132" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1115" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="182.5" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">application</text>
-<rect x="311.8" y="1115" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="353.8" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">stream, HTTP</text>
-<rect x="504.4" y="1115" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="546.4" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
-<rect x="629.7" y="1115" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="671.7" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
-<rect x="772.2" y="1115" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-<text x="814.2" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">database read</text>
-<rect x="973.9" y="1115" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
-<text x="1015.9" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
-<rect x="1109.1" y="1115" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1151.1" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">alert</text>
-<polyline points="1222.7,1126 1258.7,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1268.7,1126 1254.1,1132.5 1254.1,1119.5" fill="#646e7d"/>
-<text x="1280.7" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">call or data</text>
-<polyline points="1412,1126 1448,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1458,1126 1443.4,1132.5 1443.4,1119.5" fill="#646e7d"/>
-<text x="1470" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">own delay</text>
+<text x="182.5" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">application, database, discovery</text>
+<rect x="504.6" y="1115" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="546.6" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">stream, HTTP</text>
+<rect x="697.2" y="1115" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="739.2" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">cache</text>
+<rect x="822.5" y="1115" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="864.5" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">checker</text>
+<rect x="965" y="1115" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="1007" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">database read</text>
+<rect x="1166.7" y="1115" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1208.7" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">tracing</text>
+<rect x="1302" y="1115" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1344" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">alert</text>
+<polyline points="1415.5,1126 1451.5,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1461.5,1126 1446.9,1132.5 1446.9,1119.5" fill="#646e7d"/>
+<text x="1473.5" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">call or data</text>
+<polyline points="1604.9,1126 1640.9,1126" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1650.9,1126 1636.2,1132.5 1636.2,1119.5" fill="#646e7d"/>
+<text x="1662.9" y="1132" font-size="18" fill="#4b5563" xml:space="preserve">own delay</text>
 <polyline points="140.5,1160 176.5,1160" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="186.5,1160 171.9,1166.5 171.9,1153.5" fill="#d97706"/>
 <text x="198.5" y="1166" font-size="18" fill="#4b5563" xml:space="preserve">ask the database</text>

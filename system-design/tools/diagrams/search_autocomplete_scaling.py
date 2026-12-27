@@ -28,8 +28,8 @@ def _latency_panel(c: Canvas) -> None:
     wl = sim["workload"]
     rows = sim["latency"]
     zone(c, 20, 140, 890, 660, "1. Latency a user sees, one slow replica (load_simulation.json)", "blue")
-    c.text(40, 176, f"{wl['searches_per_s']:.0f} searches/s, {wl['requests_per_search']} requests per search, "
-                    f"index of {wl['index_queries']} queries; one replica pauses 100 ms every 2 s", 15, color=QUIET)
+    c.text(40, 176, f"{wl['searches_per_s']:.0f} searches/s, {wl['requests_per_search']} requests per search; "
+                    "one replica of the busiest shard pauses 100 ms every 2 s", 15, color=QUIET)
     bx0, bx1 = 430, 790
     peak = max(r["latency_ms"]["p999"] for r in rows)
     top = math.ceil(peak / 50) * 50
@@ -50,8 +50,8 @@ def _latency_panel(c: Canvas) -> None:
             yy = y + j * 26
             c.rect(bx0, yy, B(v), yy + 22, 3, fill, stroke, 1.6)
             c.text(B(v) + 8, yy + 2, f"{'p99.9' if key == 'p999' else 'p99'} {v:.0f}", 14, color=QUIET)
-    c.text(40, 640 - line_height(15), "Edge cache: about half the keystrokes never reach the origin. Hedging "
-                                      "after the shard p95 hides the pause.", 15, color=QUIET)
+    c.text(40, 640 - line_height(15), "Edge cache: almost half the requests never reach the origin. Hedging "
+                                      "after the shard p95 shortens the tail.", 15, color=QUIET)
 
 
 def _client_panel(c: Canvas) -> None:
@@ -79,8 +79,8 @@ def _partition_panel(c: Canvas) -> None:
     four = part["layouts"]["4"]
     sixteen = part["layouts"]["16"]["balanced by traffic"]
     share = part["first_letter_share_pct"]
-    zone(c, 20, 680, 890, 1200, "3. Prefix ranges on 4 shards: origin req/s per range", "amber")
-    c.text(40, 716, f"First letters are not equal: 'w' {share['w']}% of keystrokes, 'a' {share['a']}%, "
+    zone(c, 20, 680, 890, 1200, "3. Prefix ranges on 4 shards: exact lookups/s per range (origin)", "amber")
+    c.text(40, 716, f"First letters are not equal: 'w' {share['w']}% of requests, 'a' {share['a']}%, "
                     f"'x' {share['x']}%", 15, color=QUIET)
     order = ["equal letters", "balanced by score", "balanced by traffic"]
     peak = max(max(four[n]["qps"]) for n in order)

@@ -87,3 +87,13 @@ def test_oldest_enqueued_at_gives_the_queue_lag():
     p = q.partition_for("ana")
     q.ack(p, q.poll(p).task_id)
     assert q.oldest_enqueued_at() == 100
+
+
+def test_worker_passes_over_the_partitions_it_is_told_to_skip():
+    q = PartitionedQueue(partitions=2, capacity=5)
+    names = {q.partition_for(n): n for n in ("ana", "bo", "cy", "di", "ed", "flo")}
+    for author in names.values():
+        q.put(task(q, author, 1))
+    worker = FanoutWorker("w", q, [0, 1], lambda t: None)
+    assert worker.next_task(skip={0})[0] == 1
+    assert worker.next_task(skip={0}) is None and q.depth(0) == 1

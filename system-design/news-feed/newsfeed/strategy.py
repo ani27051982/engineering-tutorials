@@ -8,8 +8,9 @@ A strategy answers two events and one question:
   before ``as_of``, newest first.
 
 The three strategies return *the same posts* for the same history (an
-integration test checks it); they differ only in when the work happens and
-how much of it there is, which :class:`WorkCounters` records.
+integration test checks it), except that pure push ends at the ``size`` posts
+its bounded cache holds. They differ only in when the work happens and how
+much of it there is, which :class:`WorkCounters` records.
 
 Author: Animesh Kumar Dubey
 """
@@ -31,7 +32,8 @@ class WorkCounters:
 
     * ``feed_writes``: entries written into some user's feed cache (fan-out on write).
     * ``cache_reads``: feed caches read (one per read with push or hybrid).
-    * ``timeline_reads``: author timelines fetched at read time (fan-out on read).
+    * ``timeline_reads``: author timelines fetched at read time (fan-out on read), or to refill
+      a cache after an unfollow.
     * ``posts_scanned``: posts taken from those timelines and merged.
     """
 
@@ -126,6 +128,27 @@ class FeedCache:
         self.size = size
         self.counters = counters
         self._feeds: dict[str, list[tuple[int, int]]] = {}
+        self._truncated: set[str] = set()
+
+    def truncated(self, user: str) -> bool:
+        """True if ``user``'s cache may have dropped older posts: past its end there can be more in the store."""
+        return user in self._truncated
+
+    def refill(self, user: str, authors: Iterable[str]) -> None:
+        """Replace ``user``'s cache by the newest stored posts of ``authors``.
+
+        Needed after entries are removed from a cache that was full: the
+        posts it dropped to stay within ``size`` belong back in it now, and
+        only the post store still knows them.
+        """
+        lists = [self.store.recent(a, self.size) for a in authors]
+        self.counters.timeline_reads += len(lists)
+        old = set(self._feeds.get(user, []))
+        feed = [p.key() for p in merge_newest(lists, self.size)][::-1]
+        self._feeds[user] = feed
+        self.counters.feed_writes += sum(1 for key in feed if key not in old)
+        if len(feed) < self.size:
+            self._truncated.discard(user)
 
     def insert(self, user: str, post: Post) -> None:
         """Add ``post`` to ``user``'s cache, dropping the oldest entry if it is full."""
@@ -139,6 +162,8 @@ class FeedCache:
         self.counters.feed_writes += 1
         if len(feed) > self.size:
             del feed[0]  # the bound is what keeps a celebrity-heavy feed from growing forever
+        if len(feed) == self.size:
+            self._truncated.add(user)  # full (a backfill stops at ``size`` posts too)
 
     def remove_author(self, user: str, author: str) -> int:
         """Drop every cached post by ``author`` from ``user``'s cache; return how many."""

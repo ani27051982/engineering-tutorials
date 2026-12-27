@@ -20,9 +20,10 @@ Author: Animesh Kumar Dubey
 
 from __future__ import annotations
 
+import hashlib
 from typing import Protocol
 
-from sqlnosql.cost import Cost
+from sqlnosql.cost import Cost, IdempotencyKeyReused
 from sqlnosql.domain import DAY_MS, MONTH_DAYS, Dataset
 
 #: Orders shown on the order history page.
@@ -57,7 +58,11 @@ class Store(Protocol):
 
     def place_order(self, user_id: str, items: list[tuple[str, int]], order_id: str, now_ms: int,
                     idempotency_key: str | None = None) -> tuple[dict, Cost]:
-        """All or nothing: ``{"order_id","total_cents","duplicate"}`` or :class:`OutOfStock`."""
+        """All or nothing: ``{"order_id","total_cents","duplicate"}`` or :class:`OutOfStock`.
+
+        An idempotency key belongs to one user and one order: the same user sending
+        it again with other items gets :class:`IdempotencyKeyReused`.
+        """
 
     def add_review(self, review_id: str, user_id: str, product_id: str, rating: int,
                    now_ms: int) -> tuple[dict, Cost]:
@@ -99,6 +104,23 @@ def top(counts: dict[str, int], names: dict[str, str], n: int, field: str) -> li
     """The ``n`` largest counts, ties broken by product id (the order every store uses)."""
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
     return [{"product_id": pid, "name": names[pid], field: c} for pid, c in ranked]
+
+
+def request_hash(items: list[tuple[str, int]]) -> str:
+    """Fingerprint of the ordered items, stored beside the idempotency key (line order does not matter)."""
+    text = ",".join(f"{pid}:{qty}" for pid, qty in sorted(items))
+    return hashlib.blake2b(text.encode(), digest_size=16).hexdigest()
+
+
+def first_order(order_id: str, total_cents: int, stored_hash: str, items: list[tuple[str, int]]) -> dict:
+    """The answer to a retry: the first order, or an error when the key came with other items.
+
+    Without the comparison a client that reuses a key by mistake is told "placed"
+    for an order that was never placed.
+    """
+    if stored_hash != request_hash(items):
+        raise IdempotencyKeyReused(f"the key was already used for order {order_id} with other items")
+    return {"order_id": order_id, "total_cents": total_cents, "duplicate": True}
 
 
 def check_items(items: list[tuple[str, int]]) -> list[tuple[str, int]]:

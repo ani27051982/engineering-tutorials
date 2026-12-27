@@ -93,7 +93,8 @@
 <polyline points="40,1141 80,1141" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="90" y="1145" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">target 6 req/s per instance: 4 -&gt; 32 instances, 75 s after the spike (metric at 780 s: 6.54)</text>
 <text x="40" y="1177" font-size="14" fill="#4b5563" xml:space="preserve">CPU saturates, so its fleet grows about 1.67x per step at best; requests per instance measures demand, not what the</text>
-<text x="40" y="1197" font-size="14" fill="#4b5563" xml:space="preserve">busy fleet can do, so it asks for the full size within seconds. Both wait 70 s for each launch to become ready.</text>
+<text x="40" y="1197" font-size="14" fill="#4b5563" xml:space="preserve">busy fleet can do, so it asks for 32 instances within 75 s (the metric is a 60 s average). Both wait 70 s for each launch</text>
+<text x="40" y="1217" font-size="14" fill="#4b5563" xml:space="preserve">to become ready.</text>
 <rect x="910" y="660" width="870" height="630" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="688" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Which metric, for an IO-bound service (metric_choice.json)</text>
 <text x="930" y="715" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">0.01 s CPU and 0.39 s waiting per request: full slots at 10% CPU</text>
@@ -128,8 +129,8 @@
 <text x="1414.6" y="1014.5" font-size="13" fill="#d97706" font-weight="bold" xml:space="preserve">9.8</text>
 <text x="1590" y="1015" font-size="13" fill="#dc2626" font-weight="bold" xml:space="preserve">659 (0.5%)</text>
 <text x="930" y="1057" font-size="14" fill="#dc2626" font-weight="bold" xml:space="preserve">CPU never passes 10%, so CPU rules keep the minimum while half the requests time out.</text>
-<text x="930" y="1077" font-size="14" fill="#4b5563" xml:space="preserve">In flight, backlog and requests per instance track the slots and meet the SLO at the same cost. A latency target below</text>
-<text x="930" y="1097" font-size="14" fill="#4b5563" xml:space="preserve">what one request takes (0.4 s) can never be met, so it runs to max.</text>
+<text x="930" y="1077" font-size="14" fill="#4b5563" xml:space="preserve">In flight, backlog and requests per instance track the slots and meet the SLO at the same cost. A latency target just</text>
+<text x="930" y="1097" font-size="14" fill="#4b5563" xml:space="preserve">below the p95 of an idle fleet can never be met: it runs to max and stays there.</text>
 <rect x="20" y="1326" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1356" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1339" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

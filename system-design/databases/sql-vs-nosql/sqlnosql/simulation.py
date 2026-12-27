@@ -16,8 +16,10 @@ the request: that operation fails.
 The stream is a steady mix at 500 operations a second plus a one-second
 flash sale (t = 2 s to 3 s) of 1,500 extra orders a second. For the
 wide-column model each partition key also has DynamoDB's limit of 1,000
-writes a second; writes beyond it in one second are throttled (the operation
-fails), which is what a bad partition key turns a flash sale into.
+write units a second (a transactional write takes two); an operation beyond it
+is throttled (it fails as a whole), which is what a bad partition key turns a
+flash sale into. The other models have no such limit here, although the row or
+document of a hot product limits them as well.
 
 Reported per model and node count: completed operations per second, error
 rate, p50/p95/p99 latency, the share of operations that touched more than
@@ -37,7 +39,7 @@ from sqlnosql.cost import READ_MS, REQUEST_MS, RTT_MS, TXN_FACTOR, WRITE_MS, Cos
 from sqlnosql.domain import CATEGORIES, DAY_MS, DAYS, Zipf, generate, product_id, user_id
 from sqlnosql.metrics import Histogram
 from sqlnosql.models import build
-from sqlnosql.partitioning import Router
+from sqlnosql.partitioning import Router, WriteLimiter
 
 #: Offered load, duration and mix (shares of operations).
 RATE_PER_S = 500.0
@@ -45,7 +47,7 @@ DURATION_MS = 5_000.0
 #: The flash sale: extra orders per second between these times.
 SALE_RATE_PER_S = 1_500.0
 SALE_FROM_MS, SALE_TO_MS = 2_000.0, 3_000.0
-#: Writes per second one partition key accepts (wide-column model only).
+#: Write units per second one partition key accepts (wide-column model only).
 PARTITION_WRITE_LIMIT = 1_000
 MIX: tuple[tuple[str, float], ...] = (
     ("order_history", 0.36), ("product_page", 0.34), ("top_sellers", 0.06), ("place_order", 0.12),
@@ -137,12 +139,12 @@ def replay(costs: list[tuple[float, str, Cost | None]], nodes: int, replicated: 
            partition_limit: int | None = None, duration_ms: float = DURATION_MS) -> dict:
     """Queue the recorded costs on ``nodes`` nodes; return the table row.
 
-    ``partition_limit`` caps the writes each partition key takes per second
+    ``partition_limit`` caps the write units each partition key takes per second
     (DynamoDB's per-partition throughput); an operation that would exceed it is
     throttled and fails.
     """
     router = Router(nodes, replicated=replicated)
-    window: dict[str, tuple[int, int]] = {}  # partition key -> (second, writes in it)
+    limiter = WriteLimiter(partition_limit) if partition_limit is not None else None
     key_writes: dict[str, int] = {}
     throttled = 0
     busy_until: dict[str, float] = {}
@@ -158,18 +160,11 @@ def replay(costs: list[tuple[float, str, Cost | None]], nodes: int, replicated: 
             continue
         for key, (_, w) in cost.touched.items():
             key_writes[key] = key_writes.get(key, 0) + w
-        if partition_limit is not None:
-            sec = int(t // 1_000)
-            if any(w and (window.get(k, (sec, 0))[1] if window.get(k, (sec, 0))[0] == sec else 0) + w > partition_limit
-                   for k, (_, w) in cost.touched.items()):
-                throttled += 1
-                errors += 1
-                stats[1] += 1
-                continue
-            for k, (_, w) in cost.touched.items():
-                if w:
-                    s0, c0 = window.get(k, (sec, 0))
-                    window[k] = (sec, (c0 if s0 == sec else 0) + w)
+        if limiter is not None and not limiter.admit(t, cost):
+            throttled += 1
+            errors += 1
+            stats[1] += 1
+            continue
         routed = router.route(cost)
         factor = TXN_FACTOR if cost.txn else 1.0
         plan = []
@@ -235,7 +230,7 @@ def run_all() -> dict:
                          "single_node_work_ms_per_op": round(sum(single) / len(single), 3)})
     return {"workload": {"rate_per_s": RATE_PER_S, "duration_ms": DURATION_MS, "operations": len(stream),
                          "sale_rate_per_s": SALE_RATE_PER_S, "sale_from_ms": SALE_FROM_MS, "sale_to_ms": SALE_TO_MS,
-                         "partition_write_limit_per_s": PARTITION_WRITE_LIMIT,
+                         "partition_write_units_per_s": PARTITION_WRITE_LIMIT,
                          "mix": dict(MIX), "operations_by_type": dict(sorted(counts.items())),
                          "queue_limit_ms": QUEUE_LIMIT_MS, "rtt_ms": RTT_MS, "request_ms": REQUEST_MS,
                          "read_ms": READ_MS, "write_ms": WRITE_MS, "txn_factor": TXN_FACTOR, "seed": SEED},

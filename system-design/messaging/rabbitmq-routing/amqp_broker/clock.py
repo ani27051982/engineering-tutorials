@@ -27,11 +27,20 @@ class Clock(Protocol):
 
 
 class SystemClock:
-    """The real wall clock, used by the HTTP server of ``make run``."""
+    """Real time, used by the HTTP server of ``make run``.
+
+    It reads the wall clock once and then counts with the monotonic clock,
+    because the wall clock can be set back (NTP, an operator): fsync batches
+    would stop and TTLs would grow until it had caught up.
+    """
+
+    def __init__(self) -> None:
+        """Start at the current wall-clock time."""
+        self._offset_ns = time.time_ns() - time.monotonic_ns()
 
     def now_ms(self) -> float:
-        """Return the current wall-clock time in milliseconds."""
-        return time.time_ns() / 1_000_000
+        """Return the current time in milliseconds; it never goes backwards."""
+        return (self._offset_ns + time.monotonic_ns()) / 1_000_000
 
 
 class FakeClock:

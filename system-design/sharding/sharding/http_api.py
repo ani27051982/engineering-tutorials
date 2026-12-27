@@ -11,6 +11,9 @@ In production this layer is the "query router" (``mongos`` in MongoDB, VTGate
 in Vitess): clients talk to it and never need to know the shard layout, which
 is what lets operators reshard without changing clients.
 
+Limits and error handling (body size, timeouts, bad requests) are in
+:mod:`sharding.http_base`.
+
 Author: Animesh Kumar Dubey
 """
 
@@ -19,72 +22,40 @@ from __future__ import annotations
 import json
 import threading
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from typing import Any
-from urllib.parse import unquote
 
+from sharding.http_base import SafeHandler, decode_key, parse_value
 from sharding.store import ShardedKeyValueStore
 
 _MISSING = object()
 
 
-def _make_handler(store: ShardedKeyValueStore) -> type[BaseHTTPRequestHandler]:
+def _make_handler(store: ShardedKeyValueStore) -> type[SafeHandler]:
     """Build a handler class bound to ``store`` (http.server wants a class)."""
 
-    class Handler(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
+    class Handler(SafeHandler):
+        def send_json(self, route: str, status: int, body: Any) -> None:
+            self.write_answer(status, "application/json", json.dumps(body, sort_keys=True).encode(), {})
 
-        def _send(self, status: HTTPStatus, body: Any) -> None:
-            payload = json.dumps(body, sort_keys=True).encode()
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-        def _key(self) -> str | None:
-            prefix = "/kv/"
-            if self.path.startswith(prefix) and len(self.path) > len(prefix):
-                return unquote(self.path[len(prefix) :])
-            return None
-
-        def do_GET(self) -> None:  # noqa: N802 - name fixed by http.server
-            if self.path == "/shards":
-                self._send(HTTPStatus.OK, {"shards": store.distribution(), "migrating": store.migrating})
-                return
-            key = self._key()
-            if key is None:
-                self._send(HTTPStatus.NOT_FOUND, {"error": "unknown route"})
-                return
-            value = store.get(key, _MISSING)
-            if value is _MISSING:
-                self._send(HTTPStatus.NOT_FOUND, {"error": "no such key", "key": key})
+        def route(self, method: str, path: str, query: str, body: bytes) -> None:
+            key = decode_key(path)
+            if method == "GET" and path == "/shards":
+                self.send_json("shards", HTTPStatus.OK,
+                               {"shards": store.distribution(), "migrating": store.migrating})
+            elif key is None or method == "POST":
+                self.send_json("unknown", HTTPStatus.NOT_FOUND, {"error": "unknown route"})
+            elif method == "GET":
+                value = store.get(key, _MISSING)
+                if value is _MISSING:
+                    self.send_json("kv", HTTPStatus.NOT_FOUND, {"error": "no such key", "key": key})
+                else:
+                    self.send_json("kv", HTTPStatus.OK, {"key": key, "value": value, "shard": store.owner(key)})
+            elif method == "PUT":
+                value = parse_value(body)
+                self.send_json("kv", HTTPStatus.OK, {"key": key, "value": value, "shard": store.put(key, value)})
             else:
-                self._send(HTTPStatus.OK, {"key": key, "value": value, "shard": store.owner(key)})
-
-        def do_PUT(self) -> None:  # noqa: N802
-            key = self._key()
-            if key is None:
-                self._send(HTTPStatus.NOT_FOUND, {"error": "unknown route"})
-                return
-            try:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
-                value = body["value"]
-            except (ValueError, KeyError, TypeError):
-                self._send(HTTPStatus.BAD_REQUEST, {"error": 'expected {"value": ...}'})
-                return
-            shard = store.put(key, value)
-            self._send(HTTPStatus.OK, {"key": key, "value": value, "shard": shard})
-
-        def do_DELETE(self) -> None:  # noqa: N802
-            key = self._key()
-            if key is None:
-                self._send(HTTPStatus.NOT_FOUND, {"error": "unknown route"})
-                return
-            self._send(HTTPStatus.OK, {"deleted": store.delete(key)})
-
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            """Silence per-request logging to keep test output readable."""
+                self.send_json("kv", HTTPStatus.OK, {"deleted": store.delete(key)})
 
     return Handler
 

@@ -43,6 +43,17 @@ def test_node_loss_spikes_database_then_recovers_partly():
     assert w[3]["db_qps"] < w[2]["db_qps"]  # new owners warm up
 
 
+def test_cold_cache_warms_up_because_the_database_keeps_answering():
+    """The load test's 10,000-entry LRU, started empty. Two shards with a loss
+    just before the end, because only a node-loss run reports its windows."""
+    r = simulate(SimConfig("cold", cache_entries=10_000, shards=2, fail_node_at_s=1.24, warmup_s=0.0,
+                           duration_s=1.25, window_s=0.25))
+    first, second, *_, last = r["windows"][:4]
+    assert first["error_rate"] == pytest.approx(0.082, abs=0.001) and second["error_rate"] < 0.01
+    assert last["error_rate"] == 0
+    assert first["hit_ratio"] == pytest.approx(0.528, abs=0.001) and last["hit_ratio"] > 0.78
+
+
 def test_retries_help_with_headroom_and_storm_when_saturated_unless_budgeted():
     base = dict(SMALL, qps=40_000, db_failure_rate=0.05)
     roomy = dict(base, cache_entries=1_000)

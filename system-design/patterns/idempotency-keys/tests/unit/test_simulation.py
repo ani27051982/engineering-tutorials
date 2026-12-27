@@ -20,7 +20,7 @@ def test_keys_remove_every_double_effect_that_retries_cause():
     without = run(use_keys=False)
     with_keys = run()
     assert without["double_effects"] > 0
-    assert with_keys["double_effects"] == 0 and with_keys["stuck_debited_unsent"] == 0
+    assert with_keys["double_effects"] == 0 and with_keys["stuck_unfinished"] == 0
     assert with_keys["replays"] > 0 and with_keys["intents"] == without["intents"]
 
 
@@ -31,8 +31,8 @@ def test_ttl_shorter_than_the_retry_horizon_brings_double_effects_back():
 
 def test_without_the_worker_abandoned_requests_stay_debited():
     r = run(recovery_worker=False, abandon_prob=0.3, crash_prob=0.03)
-    assert r["stuck_debited_unsent"] > 0
-    assert run(abandon_prob=0.3, crash_prob=0.03)["stuck_debited_unsent"] == 0
+    assert r["stuck_unfinished"] > 0
+    assert run(abandon_prob=0.3, crash_prob=0.03)["stuck_unfinished"] == 0
 
 
 def test_simulation_is_deterministic():

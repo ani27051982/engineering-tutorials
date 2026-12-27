@@ -28,12 +28,22 @@ class SystemClock:
     """The real wall clock, used by the demo server.
 
     Wall time (not ``time.monotonic``) because post timestamps are shown to
-    people and compared across machines.
+    people and compared across machines. Wall time can step back (an NTP
+    correction), and posts must be stored in time order, so this clock then
+    stands still until the wall clock has caught up; post IDs keep the order
+    of posts stamped in the same millisecond. Thread-safe.
     """
 
+    def __init__(self) -> None:
+        """Start at the wall clock's current time."""
+        self._last = 0
+        self._lock = threading.Lock()
+
     def now_ms(self) -> int:
-        """Return the current wall-clock time in milliseconds."""
-        return time.time_ns() // 1_000_000
+        """Return the wall-clock time in milliseconds, never less than the call before."""
+        with self._lock:
+            self._last = max(self._last, time.time_ns() // 1_000_000)
+            return self._last
 
 
 class FakeClock:

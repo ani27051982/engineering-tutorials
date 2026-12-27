@@ -162,3 +162,60 @@ def test_refund_that_times_out_is_queued_and_retried_later():
     assert len(svc.pending_money) == 1 and pay.net_for(rid) == 40_000
     pay.down = False
     assert svc.retry_pending() == 0 and pay.net_for(rid) == 0
+
+
+def test_replica_keeps_the_newest_version_when_two_requests_log_out_of_order():
+    svc, *_ = service()
+    rid = svc.reserve(body(), "k1").body["reservation_id"]
+    old = svc.inventory.for_reservation(rid).reservation(rid)
+    svc.cancel(rid)
+    svc.replica.record(old, now=0.0)  # a slower request writes its older copy last
+    svc.replica.catch_up(now=1.0)
+    assert svc.replica.rows[rid]["status"] == "cancelled"
+
+
+def test_a_hold_that_expires_in_the_confirm_call_reaches_the_replica():
+    svc, clock, pay, _ = service(config=BookingConfig(hold_ttl_s=60))
+    card = {"mode": "pay_now", "card": "tok_visa"}
+    early, late = (svc.create_hold(body(g), "h").body["reservation_id"] for g in ("ana", "bob"))
+    clock.advance(59)
+    pay.fail_next(1, processed=False)
+    svc.sleep = lambda s: clock.advance(2)  # bob's hold runs out while his payment is retried
+    assert svc.confirm_hold(late, card).body == {"error": "hold_expired"}
+    assert svc.confirm_hold(early, card).body == {"error": "hold_expired"}  # found expired before paying
+    assert svc.expire_holds() == 0 and svc.m.expired.total() == 2 and pay.net_for(late) == 0
+    for guest in ("ana", "bob"):
+        assert svc.my_bookings(guest)["reservations"][0]["status"] == "expired"  # the guest's own write
+    clock.advance(1)
+    svc.pump()
+    assert svc.my_bookings("ana")["source"] == "replica" and svc.session_lsn == {}
+    assert svc.my_bookings("ana")["reservations"][0]["status"] == "expired"
+
+
+def test_hotels_that_do_not_exist_leave_nothing_in_memory():
+    svc, *_ = service()
+    for i in range(300):
+        assert svc.reserve({**body(f"g{i}"), "hotel_id": f"nope-{i}"}, "k").status == 404
+    assert sum(len(s._city) for s in svc.inventory.stores) == 1 and svc.idem.count() == {}
+
+
+def test_moving_a_stay_to_nights_that_are_not_on_sale_is_404_and_changes_nothing():
+    svc, _, pay, _ = service()
+    rid = svc.reserve(body(), "k1").body["reservation_id"]
+    res = svc.modify(rid, "2027-06-01", "2027-06-02")
+    assert (res.status, res.body["error"]) == (404, "not_found")
+    assert svc.get(rid).body["check_in"] == "2027-04-30" and pay.net_for(rid) == 40_000
+
+
+def test_a_queued_movement_the_bank_declines_stays_queued_and_does_not_block_the_others():
+    svc, _, pay, _ = service()
+    first, second = (svc.reserve(body(g), "k").body["reservation_id"] for g in ("ana", "bob"))
+    pay.down = True
+    svc.cancel(first)
+    svc.cancel(second)
+    pay.down = False
+    real = pay.refund
+    pay.refund = lambda key, ref, cents: pay.charge_guaranteed(key, ref, "no such card", cents) if ref == first \
+        else real(key, ref, cents)
+    assert svc.retry_pending() == 1
+    assert (pay.net_for(first), pay.net_for(second)) == (40_000, 0)

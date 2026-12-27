@@ -3,7 +3,8 @@
 architecture: clients and channels, the HTTP API, the booking service (hold, pay, confirm under an
               idempotency key), inventory shards routed by hotel id, the event-fed availability
               cache for search, the payment gateway, the reservations replica for "my bookings",
-              the channel manager and the maintenance loop; plus the data model and the API.
+              the maintenance loop, and the channel manager (modelled in example 5, not part of
+              the server); plus the data model and the API.
 algorithms:   (1) a multi-night stay one night at a time against one transaction; (2) the last
               room under contention for four strategies; (3) overbooking: net revenue and walks
               against the allowance; (4) the booking flow as a saga with the cancellation policy.
@@ -56,8 +57,8 @@ def architecture() -> Canvas:
               title_size=19, line_size=16)
     ota = box(c, 34, 560, 256, 690, "OTA A, OTA B", ["sell the same rooms", "through the channel", "manager"],
               "gray", title_size=19, line_size=16)
-    cm = box(c, 34, 760, 256, 940, "Channel manager", ["central holds: every", "OTA sale is a hold on", "the shard (no free",
-                                                       "sale on a copy)"], "gray", title_size=18, line_size=16)
+    cm = box(c, 34, 760, 256, 940, "Channel manager", ["central holds: every", "OTA sale is a hold.", "Modelled in example 5,",
+                                                       "not in the server"], "gray", title_size=18, line_size=16)
 
     zone(c, 340, 160, 790, 1010, "Edge and booking service", "blue")
     api = box(c, 354, 210, 776, 490, "HTTP API (port 18144)", [
@@ -66,12 +67,12 @@ def architecture() -> Canvas:
         "GET /admin/audit, /health, /metrics", "X-Request-ID, JSON logs"], "blue", title_size=20, line_size=16)
     book = box(c, 354, 540, 776, 780, "Booking service", ["1 hold: every night in one transaction",
                                                           "2 pay now, or guarantee the card",
-                                                          "3 confirm; on failure release (saga)",
+                                                          "3 confirm; else release and refund",
                                                           "cancel by policy; modify = one tx"],
                "blue", title_size=20, line_size=17)
     idem = box(c, 354, 850, 567, 980, "Idempotency store", ["(guest, key): answer;", "422 on a new body,",
                                                             "409 while in progress"], "teal", title_size=17, line_size=16)
-    sweep = box(c, 578, 850, 776, 980, "Maintenance loop", ["expire holds,", "deliver events,", "retry refunds"],
+    sweep = box(c, 578, 850, 776, 980, "Maintenance loop", ["expire holds + keys,", "deliver events,", "retry refunds"],
                 "blue", title_size=17, line_size=16)
 
     zone(c, 910, 160, 1730, 580, "Source of truth: conditional UPDATE per night, ordered by night", "green")
@@ -80,7 +81,7 @@ def architecture() -> Canvas:
                   "a hot hotel can be pinned to its own shard"], "green", title_size=19, line_size=16)
     hp = sim["partitioning"]["hotels_per_shard_4"]
     shards = [box(c, 924 + i * 201, 380, 1113 + i * 201, 560, f"Shard {i}", [
-        "one primary", f"{hp[i]} hotels:", "room_inventory,", "reservations;", "CHECK reserved <=", "rooms + allowance"],
+        "one primary (load", f"test: {hp[i]} hotels)", "room_inventory,", "reservations;", "CHECK reserved <=", "rooms + allowance"],
         "green", title_size=18, line_size=16) for i in range(4)]
 
     zone(c, 910, 640, 1730, 1010, "Read side and money", "purple")
@@ -94,10 +95,10 @@ def architecture() -> Canvas:
                                                            "status query after a timeout"], "amber", title_size=18, line_size=16)
 
     c.arrow([(hotel.x1, 265), (305, 265), (305, 134), (1680, 134), (1680, router.y0)],
-            "room counts, rates, overbooking allowance", at=(990, 134), label_size=17)
+            "when a hotel is loaded: room counts, rates, overbooking allowance", at=(990, 134), label_size=17)
     c.arrow([(web.x1, web.cy), (api.x0, web.cy)])
-    c.arrow([(ota.cx, ota.y1), (ota.cx, cm.y0)])
-    c.arrow([(cm.x1, 850), (305, 850), (305, 465), (api.x0, 465)], "holds", at=(305, 640), label_size=16)
+    c.arrow([(ota.cx, ota.y1), (ota.cx, cm.y0)], dash=True)
+    c.arrow([(cm.x1, 850), (305, 850), (305, 465), (api.x0, 465)], "holds", at=(305, 640), label_size=16, dash=True)
     c.arrow([(api.cx, api.y1), (api.cx, book.y0)])
     c.arrow([(idem.cx, book.y1), (idem.cx, idem.y0)], both=True)
     c.arrow([(sweep.cx, sweep.y0), (sweep.cx, book.y1)])
@@ -132,7 +133,7 @@ def architecture() -> Canvas:
         y = _lines(c, 1030, y + 23, plan, size=16, step=22, width=730) + 6
     legend(c, [("blue", "API and booking"), ("green", "inventory (strong)"), ("purple", "eventual reads"),
                ("teal", "idempotency"), ("amber", "money"), ("gray", "outside"),
-               ("arrow", "call"), ("dash", "event or replication"), ("dash-green", "detail of")])
+               ("arrow", "call"), ("dash", "event, replication or model only"), ("dash-green", "detail of")])
     return c
 
 
@@ -218,17 +219,19 @@ def _overbooking(c, ob):
     b = ob["best"]
     bx = px(b["allowance"])
     c.line([(bx, y0), (bx, y1)], PAL["green"][0], 2, dash=True)
-    c.text(bx + 14, y1 - 200, f"best: allowance {b['allowance']}, net {_money(b['net_cents'])}", 14, bold=True,
+    c.text(bx + 14, y1 - 130, f"best: allowance {b['allowance']}, net {_money(b['net_cents'])}", 14, bold=True,
            color=PAL["green"][0])
-    c.text(bx + 14, y1 - 176, f"{b['expected_walks']} walks per night, P(any walk) {b['p_any_walk']:.0%}", 13,
+    c.text(bx + 14, y1 - 106, f"{b['expected_walks']} walks per night, P(any walk) {b['p_any_walk']:.0%}", 13,
            color=QUIET)
     c.text(40, y0 - 4, _money(hi), 12, color=QUIET)
     c.text(40, y1 - 16, _money(lo), 12, color=QUIET)
     c.text(x0, y1 + 40, "rooms sold beyond capacity (allowance); line: expected net revenue per night; red "
                         "bars: expected walks", 13, color=QUIET)
     mc = ob["monte_carlo"]
-    c.text(40, 1050, f"Monte Carlo through the store: sold {mc['sold']}, the next sale refused by the CHECK; "
-                     f"mean walks {mc['mean_walks']} over {mc['nights']:,} nights.", 14, color=INK)
+    c.text(40, 1050, f"Monte Carlo through the store: sold {mc['sold']}, the next sale refused by the conditional UPDATE,",
+           14, color=INK)
+    c.text(40, 1072, f"a raw increment by the CHECK; mean walks {mc['mean_walks']} over {mc['nights']:,} nights.", 14,
+           color=INK)
 
 
 def _flow(c, bf):
@@ -280,7 +283,7 @@ def algorithms() -> Canvas:
 # scaling
 # ---------------------------------------------------------------------------
 def _configs(c, sim):
-    zone(c, 20, 130, 880, 620, "1. Holiday weekend load test (virtual clock, 40 to 160 req/s)", "blue")
+    zone(c, 20, 130, 880, 620, "1. Holiday weekend load test (virtual clock, 40 to 160 arrivals/s)", "blue")
     runs = sim["runs"]
     worst = max(r["latency_ms"]["p99"] for r in runs)
     for i, r in enumerate(runs):

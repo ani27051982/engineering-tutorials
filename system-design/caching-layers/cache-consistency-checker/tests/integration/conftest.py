@@ -27,7 +27,7 @@ class Client:
             raw = response.read()
             kind = response.getheader("Content-Type")
             return (response.status, {k.lower(): v for k, v in response.getheaders()},
-                    json.loads(raw) if kind == "application/json" else raw.decode())
+                    json.loads(raw) if raw and kind == "application/json" else raw.decode())
         finally:
             connection.close()
 
@@ -79,7 +79,7 @@ def open_server():
             server.server_close()
             servers.remove(server)
 
-        client.close = close
+        client.close, client.server = close, server
         servers.append(server)
         return client
 

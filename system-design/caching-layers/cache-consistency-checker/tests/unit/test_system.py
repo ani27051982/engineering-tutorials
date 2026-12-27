@@ -59,6 +59,15 @@ def test_a_write_removes_the_key_everywhere_after_the_lag():
     assert fleet.get("r1", "x", event.offset).processed and fleet.wrong_entries() == []
 
 
+def test_a_value_that_is_not_valid_text_changes_no_row():
+    """Bug: the row was stored first, then the digest failed. The row was new and no event said so."""
+    _, fleet = make()
+    fleet.write("x", "v")
+    with pytest.raises(UnicodeEncodeError):
+        fleet.write("x", "\ud800")  # half of an emoji
+    assert fleet.read_database("x") == Row(1, "v") and fleet.stream.end_offset == 1
+
+
 def test_deletes_reach_a_replica_in_order():
     clock, fleet = make(lag_ms=100)
     fleet.lag_ms["r1"] = 10_000
@@ -180,6 +189,14 @@ def test_resizing_the_fleet():
     assert fleet.replicas() == ["r1", "r2", "r3"]
     with pytest.raises(Unreachable):
         fleet.get("r4", "x", 0)
+
+
+def test_a_replica_the_relay_never_knew_can_be_removed():
+    _, fleet = make()
+    fleet.plant("skip_new_replica")
+    fleet.add_replica("r4")
+    fleet.remove_replica("r4")
+    assert fleet.replicas() == fleet._relay_targets == ["r1", "r2", "r3"]
 
 
 def test_what_is_down_does_not_answer():

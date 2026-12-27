@@ -100,7 +100,7 @@ def architecture() -> Canvas:
         c.arrow([(305, y), (395, y)])
 
     # ingest
-    part(645, 185, 945, 305, "Validate", ["5 s future limit, 10,000", "samples, series and host caps"], "red")
+    part(645, 185, 945, 305, "Validate", ["5 s future limit, 10,000", "samples, valid names, values"], "red")
     part(1040, 185, 1300, 305, "Shard map", ["BLAKE2b % 8", "+ overrides"], "purple")
     c.arrow([(570, 245), (645, 245)])
     c.arrow([(945, 245), (1040, 245)])
@@ -110,15 +110,15 @@ def architecture() -> Canvas:
         box(c, x, 416, x + 115, 472, f"shard {i}", [], "green", title_size=17)
     c.arrow([(1170, 305), (1170, 375)])
     c.text(1182, 330, "the shard that owns the series", 17, color=QUIET)
-    part(645, 560, 925, 690, "Batch-id dedupe", ["under the shard's lock:", "10 min TTL, retry = no-op,", "other samples = 409"],
+    part(645, 560, 925, 690, "Batch-id dedupe", ["under the shard's lock:", "10 min TTL, retry = no-op,", "other content = 409"],
          "amber")
     c.arrow([(785, 490), (785, 560)])
     c.text(797, 514, "batch", 17, color=QUIET)
     part(1000, 560, 1715, 690, "Series: a histogram per host, each a ring of 60 aligned 10 s slots",
          [f"log-linear, 2 significant digits: {meas['layout']['buckets_by_digits']['2']:,} counters, "
           f"{h2['memory_bytes']:,} bytes, error at most {meas['layout']['relative_error_bound']:.2%},",
-          "same size for 1 sample or 1 billion. Late samples (older than the ring) count since",
-          "start only; slots are cut on event time, so hosts merge"], "teal")
+          "whatever the sample count. Samples older than the ring count since start only; slots",
+          "are cut on event time, so hosts merge. At most 1,000 series, 256 hosts each"], "teal")
     c.arrow([(925, 625), (1000, 625)])
     c.text_c(962, 606, "new", 17, color=QUIET)
 

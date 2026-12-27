@@ -40,7 +40,7 @@
 <text x="50" y="537" font-size="16" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">products</text>
 <text x="192" y="537" font-size="16" fill="#1f2937" xml:space="preserve">stock CHECK &gt;= 0</text>
 <text x="50" y="571" font-size="16" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">orders</text>
-<text x="192" y="571" font-size="16" fill="#1f2937" xml:space="preserve">idempotency_key UNIQUE</text>
+<text x="192" y="571" font-size="16" fill="#1f2937" xml:space="preserve">key UNIQUE per user</text>
 <text x="50" y="605" font-size="16" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">order_lines</text>
 <text x="192" y="605" font-size="16" fill="#1f2937" xml:space="preserve">FK order, FK product</text>
 <text x="50" y="639" font-size="16" fill="#2563eb" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">reviews</text>
@@ -132,13 +132,13 @@
 <text x="48" y="1033" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Scaling out (simulated): the same routing for every model</text>
 <rect x="60" y="1055" width="420" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="270" y="1098" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write sharding</text>
-<text x="270" y="1124" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">the wide model throttles a</text>
-<text x="270" y="1150" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">partition above 1,000 writes/s, so</text>
-<text x="270" y="1176" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">its keys get a suffix (#0..7, #0..3)</text>
+<text x="270" y="1124" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">a wide partition key takes 1,000</text>
+<text x="270" y="1150" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">write units/s (2 per order write),</text>
+<text x="270" y="1176" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">so hot keys get suffixes (#0..7)</text>
 <rect x="590" y="1055" width="420" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="800" y="1085" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Routing keys</text>
 <text x="800" y="1111" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">u:&lt;user&gt; orders and lines</text>
-<text x="800" y="1137" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">pr:&lt;product&gt; stock, page</text>
+<text x="800" y="1137" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">pr:&lt;product&gt; stock, page, reviews</text>
 <text x="800" y="1163" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">PK itself in the wide model</text>
 <text x="800" y="1189" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">n:&lt;node&gt; in the graph</text>
 <rect x="1120" y="1055" width="620" height="150" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>

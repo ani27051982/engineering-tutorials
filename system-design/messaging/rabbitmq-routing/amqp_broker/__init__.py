@@ -17,6 +17,7 @@ from amqp_broker.model import (
     PERSISTENT,
     TRANSIENT,
     BrokerDown,
+    ChannelClosed,
     Conflict,
     ConnectionBlocked,
     Delivery,
@@ -29,7 +30,7 @@ from amqp_broker.model import (
 from amqp_broker.replication import MirroredQueue, QuorumQueue, Unavailable
 
 __all__ = [
-    "PERSISTENT", "TRANSIENT", "Broker", "BrokerDown", "Channel", "Conflict", "ConnectionBlocked", "Consumer",
-    "Delivery", "FakeClock", "MirroredQueue", "NotFound", "PreconditionFailed", "Properties", "PublishResult",
+    "PERSISTENT", "TRANSIENT", "Broker", "BrokerDown", "Channel", "ChannelClosed", "Conflict", "ConnectionBlocked",
+    "Consumer", "Delivery", "FakeClock", "MirroredQueue", "NotFound", "PreconditionFailed", "Properties", "PublishResult",
     "QuorumQueue", "SystemClock", "Unavailable", "UnknownDeliveryTag",
 ]

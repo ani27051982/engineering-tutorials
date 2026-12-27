@@ -21,6 +21,19 @@ def test_normalize():
     assert len(normalize("x" * 80)) == 50
 
 
+def test_normalize_keeps_the_marks_of_a_letter_and_one_form_per_word():
+    assert normalize("मौसम") == "मौसम" and normalize("வானிலை") == "வானிலை"  # vowel signs belong to the word
+    assert normalize("cafe\u0301") == normalize("caf\u00e9") == "caf\u00e9"  # the accent as a separate character
+    assert normalize("I \u2764\ufe0f maps") == "i maps"  # the mark after an emoji belongs to no letter
+    assert normalize("'Weather' o'neil's don't") == "weather o'neil's don't"  # quotes go, apostrophes stay
+
+
+@pytest.mark.parametrize("raw", ["a" * 49 + " bcd", "a" * 49 + "'s", "\u0130stanbul", "''a'' '", "\ufb01\u0301 '\u0301x"])
+def test_normalizing_twice_changes_nothing(raw):
+    once = normalize(raw)
+    assert once and normalize(once) == once
+
+
 def test_normalize_prefix_keeps_a_meaningful_trailing_space():
     assert normalize_prefix("New ") == "new "
     assert normalize_prefix("New") == "new"

@@ -10,16 +10,25 @@ virtual-clock simulations and by the live HTTP service:
    ``hold_ttl_s``. This is where "sold out" is decided, never in search.
 3. **Pay**: pay now charges the full amount; pay at the hotel guarantees the
    card. Timeouts are retried with jittered backoff and the *same* key, and
-   (by default) a status query first. A decline or an outage **compensates**
-   by releasing the hold (the saga's undo step).
-4. **Confirm**: ``held`` to ``confirmed``, unless the hold expired meanwhile
-   (then the charge is refunded and the answer is 409 ``hold_expired``).
+   (by default) a status query first; after the last one the status is always
+   asked once more. A decline or an outage **compensates** by releasing the
+   hold (the saga's undo step).
+4. **Confirm**: ``held`` to ``confirmed``, unless the hold ended meanwhile
+   (then the charge is refunded and the answer is 409 ``hold_expired`` or
+   ``reservation_cancelled``).
+
+Whenever a hold ends without a confirmation (payment failed, expired,
+cancelled), the service looks for a charge made for it and gives it back
+(:meth:`BookingService._return_unused_charge`). While the gateway cannot
+answer, that check waits in ``pending_money``.
 
 The whole of ``POST /reservations`` runs under an idempotency key
 (:mod:`hotel.idempotency`). Cancellations follow :class:`CancellationPolicy`
 (free until N days before check-in, then one night); a modification is a
 cancel plus a rebook in **one** transaction, so a guest never loses the old
-room because the new dates were full.
+room because the new dates were full. Both write the row's new charged total
+in the transaction that changes the booking and then move the difference, and
+both start again if the row changed after they read it.
 
 Consistency, per kind of data: inventory is **strong** (one primary per
 hotel, conditional writes); search is **eventual** (seconds behind);
@@ -43,7 +52,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from hotel.idempotency import IdempotencyStore
-from hotel.inventory import HoldExpired, InvalidState, NotFound, SoldOut
+from hotel.inventory import HoldExpired, InvalidState, KeyReused, NotFound, SoldOut
 from hotel.metrics import Registry, log_event
 from hotel.model import InvalidStay, days_between, fingerprint, nights
 from hotel.payments import Declined, FakePaymentGateway, PaymentTimeout, PaymentUnavailable
@@ -52,7 +61,7 @@ from hotel.sharding import ShardedInventory
 
 LOGGER = logging.getLogger("hotel.booking")
 
-_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 PAYMENT_MODES = ("pay_now", "pay_at_hotel")
 CHANNELS = ("direct", "ota_a", "ota_b")
 MAX_ROOMS = 9
@@ -143,7 +152,9 @@ class ReservationReplica:
         with self._lock:
             while self._log and self._log[0][1] <= now - self.lag_s:
                 lsn, _, row = self._log.popleft()
-                self.rows[row["reservation_id"]] = row
+                seen = self.rows.get(row["reservation_id"])
+                if seen is None or row["version"] >= seen["version"]:  # two requests may have logged out of order
+                    self.rows[row["reservation_id"]] = row
                 self.applied_lsn = lsn
             return self.applied_lsn
 
@@ -193,7 +204,7 @@ def validate_reservation(body: dict, today: str) -> dict:
     out: dict = {}
     for k in ("guest_id", "hotel_id", "room_type"):
         v = body.get(k)
-        if not isinstance(v, str) or not _ID.match(v):
+        if not isinstance(v, str) or not _ID.fullmatch(v):
             raise BadRequest(f"{k} must be 1 to 64 letters, digits, '.', '_' or '-'")
         out[k] = v
     try:
@@ -211,7 +222,7 @@ def validate_reservation(body: dict, today: str) -> dict:
     if not isinstance(pay, dict) or pay.get("mode") not in PAYMENT_MODES:
         raise BadRequest(f"payment.mode must be one of {', '.join(PAYMENT_MODES)}")
     card = pay.get("card")
-    if not isinstance(card, str) or not _ID.match(card):
+    if not isinstance(card, str) or not _ID.fullmatch(card):
         raise BadRequest("payment.card must be a card token such as tok_visa")
     out["payment"] = {"mode": pay["mode"], "card": card}
     channel = body.get("channel", "direct")
@@ -280,13 +291,15 @@ class BookingService:
         if self.bus is not None and self.cache is not None:
             for ev in self.bus.due(now):
                 n += self.cache.apply(ev)
-        self.replica.catch_up(now)
+        applied = self.replica.catch_up(now)
+        with self._lock:  # positions the replica has passed say nothing any more
+            self.session_lsn = {g: lsn for g, lsn in self.session_lsn.items() if lsn > applied}
         return n
 
     def _wrote(self, row: dict) -> None:
         lsn = self.replica.record(row, self.clock.now())
         with self._lock:
-            self.session_lsn[row["guest_id"]] = lsn
+            self.session_lsn[row["guest_id"]] = max(lsn, self.session_lsn.get(row["guest_id"], 0))
 
     # -- search --------------------------------------------------------------------
     def search(self, city: str, check_in: str, check_out: str, rooms: int = 1, source: str = "cache") -> dict:
@@ -347,7 +360,11 @@ class BookingService:
 
         Raises :class:`Declined` or :class:`PaymentUnavailable`. Retries use the
         same idempotency key, so a charge that went through behind a timeout is
-        found (status query) or replayed, never made twice.
+        found (status query) or replayed, never made twice. After the last
+        timeout the status is asked once more: the money may have moved. When
+        the gateway is down even that stays unknown, and whoever ends the hold
+        returns the charge (:meth:`_return_unused_charge`); if it has ended
+        already, the caller does.
         """
         rid = row["reservation_id"]
         key = f"{rid}:charge" if mode == "pay_now" else f"{rid}:guarantee"
@@ -355,7 +372,7 @@ class BookingService:
         waited = 0.0
         for attempt in range(self.config.payment_retries + 1):
             if attempt and self.config.status_query:
-                found = self.payments.lookup(key)
+                found = self._status(key)
                 if found is not None:
                     self.m.payments.inc(op="status_query", result="found")
                     return PaymentResult(found["amount_cents"], attempts, timeouts, waited, True)
@@ -382,7 +399,40 @@ class BookingService:
                 backoff = self._rng.uniform(0, self.config.payment_backoff_s * 2 ** attempt)  # full jitter
                 waited += backoff
                 self.sleep(backoff)
+        found = self._status(key)
+        if found is not None:
+            self.m.payments.inc(op="status_query", result="found")
+            return PaymentResult(found["amount_cents"], attempts, timeouts, waited, True)
         raise PaymentUnavailable(f"payment for {rid} timed out {timeouts} times")
+
+    def _status(self, key: str) -> dict | None:
+        """The gateway's record for ``key``, or None; :class:`PaymentUnavailable` if it cannot say."""
+        try:
+            return self.payments.lookup(key)
+        except PaymentUnavailable:
+            self.m.payments.inc(op="status_query", result="unavailable")
+            raise
+
+    def _return_unused_charge(self, row: dict) -> None:
+        """Refund the charge behind a hold that did not become a pay-now booking, if there is one.
+
+        Safe to call twice and from two requests at once: the refund has one key
+        per reservation. ``payment_mode`` is only set by the confirmation, so a
+        pay-now row (even one cancelled since) has used its charge.
+        """
+        if row["payment_mode"] == "pay_now":
+            return
+        rid = row["reservation_id"]
+
+        def give_back() -> dict:
+            paid = self._status(f"{rid}:charge")
+            return {} if paid is None else self.payments.refund(f"{rid}:refund", rid, paid["amount_cents"])
+        try:
+            if self._status(f"{rid}:charge") is None:
+                return
+        except PaymentUnavailable:
+            pass  # nobody knows yet: settle() queues the question
+        self.settle("refund", f"{rid}:refund", give_back)
 
     def settle(self, op: str, key: str, call: Callable[[], dict]) -> dict | None:
         """Run a money movement that follows a committed change (refund, fee, price difference).
@@ -390,22 +440,24 @@ class BookingService:
         The inventory change is already committed, so this must not fail the
         request: timeouts are retried with the same key (after a status query),
         and if the gateway still does not answer, the movement is queued in
-        ``pending_money`` for :meth:`retry_pending` (an outbox for payments).
+        ``pending_money`` for :meth:`retry_pending`. The queue lives in this
+        process: a real outbox is a row written in the same transaction.
         """
         for attempt in range(self.config.payment_retries + 1):
-            if attempt:
-                found = self.payments.lookup(key)
-                if found is not None:
-                    self.m.payments.inc(op="status_query", result="found")
-                    return found
             try:
+                if attempt:
+                    found = self._status(key)
+                    if found is not None:
+                        self.m.payments.inc(op="status_query", result="found")
+                        return found
                 rec = call()
-                self.m.payments.inc(op=op, result="ok")
+                if rec:  # empty: there was nothing to give back
+                    self.m.payments.inc(op=op, result="ok")
                 return rec
             except PaymentTimeout:
                 self.m.payments.inc(op=op, result="timeout")
-            except PaymentUnavailable:
-                self.m.payments.inc(op=op, result="unavailable")
+            except (PaymentUnavailable, Declined) as err:  # a declined fee waits for a person, not for the guest
+                self.m.payments.inc(op=op, result="declined" if isinstance(err, Declined) else "unavailable")
                 break
         with self._lock:
             self.pending_money.append((op, key, call))
@@ -415,36 +467,74 @@ class BookingService:
     def retry_pending(self) -> int:
         """Try the queued money movements again; returns how many are still pending."""
         with self._lock:
-            todo, self.pending_money = self.pending_money, []
-        for op, key, call in todo:
-            if self.payments.lookup(key) is not None:
-                continue
-            try:
-                call()
-                self.m.payments.inc(op=op, result="ok")
-            except (PaymentTimeout, PaymentUnavailable):
-                with self._lock:
-                    self.pending_money.append((op, key, call))
-        with self._lock:
-            return len(self.pending_money)
+            todo = list(self.pending_money)
+        done: set[int] = set()
+        try:
+            for item in todo:
+                op, key, call = item
+                try:
+                    if self._status(key) is None and call():
+                        self.m.payments.inc(op=op, result="ok")
+                    done.add(id(item))
+                except (PaymentTimeout, Declined):
+                    continue  # stays in the queue
+                except PaymentUnavailable:
+                    break  # the gateway is still down: no need to ask it about all the others
+        finally:
+            with self._lock:
+                self.pending_money = [item for item in self.pending_money if id(item) not in done]
+                left = len(self.pending_money)
+        return left
 
     def confirm(self, row: dict, mode: str, charged_cents: int) -> dict:
         """Step 3: ``held`` -> ``confirmed``; raises :class:`HoldExpired` if the hold ran out."""
         store = self.inventory.for_reservation(row["reservation_id"])
         try:
             out = store.confirm(row["reservation_id"], mode, charged_cents, self.clock.now())
+        except HoldExpired:  # this very call released the rooms
+            self.m.expired.inc()
+            self._wrote(store.reservation(row["reservation_id"]))
+            raise
         finally:
             self.publish()
         self._wrote(out)
         return out
 
+    def _confirm_paid(self, row: dict, mode: str, paid: PaymentResult) -> tuple[dict, str | None]:
+        """Confirm after the payment: ``(row, None)``, or ``(row, error code)`` with the charge given back.
+
+        The hold can end while the payment runs: the sweeper or a cancel came
+        first, or another confirm with another payment mode did.
+        """
+        error = None
+        try:
+            out = self.confirm(row, mode, paid.charged_cents)
+        except (HoldExpired, InvalidState):
+            out = self.inventory.for_reservation(row["reservation_id"]).reservation(row["reservation_id"])
+            error = "hold_expired" if out["status"] == "expired" else f"reservation_{out['status']}"
+            self.m.compensations.inc(reason=error)
+        # also for a card guarantee: an earlier pay-now attempt may have charged without an answer
+        self._return_unused_charge(out)
+        return out, error
+
     def compensate(self, row: dict, reason: str) -> dict:
-        """Undo a hold whose payment failed: release every night (the saga's compensating step)."""
+        """Undo a hold whose payment failed: release every night (the saga's compensating step).
+
+        Returns the row as it is now: still ``confirmed`` if another request
+        with the same key paid and confirmed it in the meantime.
+        """
         store = self.inventory.for_reservation(row["reservation_id"])
-        # free the key: a retry after a payment outage must book afresh, not replay this cancelled hold
-        out = store.release(row["reservation_id"], "cancelled", free_key=True)
+        try:
+            # free the key: a retry after a payment outage must book afresh, not replay this cancelled hold
+            out = store.release(row["reservation_id"], "cancelled", free_key=True,
+                                only_if=lambda r: r["status"] != "confirmed")
+        except InvalidState:
+            out = store.reservation(row["reservation_id"])
+            self._return_unused_charge(out)  # the other request may have confirmed it with another payment mode
+            return out
         self.publish()
         self._wrote(out)
+        self._return_unused_charge(out)
         self.m.compensations.inc(reason=reason)
         return out
 
@@ -457,6 +547,7 @@ class BookingService:
             raise BadRequest("the Idempotency-Key header is required")
         fp = fingerprint(req)
         scope = req["guest_id"]
+        claim = None
         if self.config.use_idempotency:
             state, rec = self.idem.begin(scope, idem_key, fp, self.clock.now())
             if state == "replay":
@@ -465,35 +556,52 @@ class BookingService:
                 return Result(rec["status"], rec["body"], replayed=True)
             if state == "mismatch":
                 self.m.reservations.inc(result="key_reused")
-                return Result(422, {"error": "idempotency_key_reused",
-                                    "message": f"key {idem_key} was used with another request body"})
+                return self._key_reused(idem_key)
             if state == "in_progress":
                 self.m.reservations.inc(result="in_progress")
                 return Result(409, {"error": "in_progress", "message": "the same request is still running"},
                               headers=[("Retry-After", "1")])
+            claim = rec["claim"]
         try:
             result = self._reserve_steps(req, idem_key, fp)
         except BaseException:
             if self.config.use_idempotency:
-                self.idem.abandon(scope, idem_key)
+                self.idem.abandon(scope, idem_key, claim)
             raise
         if self.config.use_idempotency:
             if result.status in (201, 402, 409):
-                self.idem.finish(scope, idem_key, result.status, result.body)
+                self.idem.finish(scope, idem_key, result.status, result.body, claim)
             else:
-                self.idem.abandon(scope, idem_key)
+                self.idem.abandon(scope, idem_key, claim)
         self.m.reserve_latency.observe(time.perf_counter() - started)
         log_event(LOGGER, "reservation", request_id, status=result.status, result=result.body.get("error", "confirmed"),
                   reservation_id=result.body.get("reservation_id"), hotel_id=req["hotel_id"], idem_key=idem_key)
         return result
 
+    @staticmethod
+    def _key_reused(idem_key: str | None) -> Result:
+        return Result(422, {"error": "idempotency_key_reused",
+                            "message": f"key {idem_key} was used with another request body"})
+
+    @staticmethod
+    def _no_room(err: SoldOut) -> Result:
+        """409 for a full night, 404 for a hotel, room type or night that is not on sale at all."""
+        if err.reason == "no_inventory":
+            return Result(404, {"error": "not_found", "night": err.night, "message":
+                                f"hotel {err.hotel_id} sells no {err.room_type} for the night of {err.night}"})
+        return Result(409, {"error": "sold_out", "night": err.night, "hotel_id": err.hotel_id,
+                            "room_type": err.room_type})
+
     def _reserve_steps(self, req: dict, idem_key: str | None, fp: str) -> Result:
         try:
             row, replayed = self.hold(req, idem_key, fp)
+        except KeyReused:  # the key was used at POST /holds, for another body
+            self.m.reservations.inc(result="key_reused")
+            return self._key_reused(idem_key)
         except SoldOut as err:
-            self.m.reservations.inc(result="sold_out")
-            return Result(409, {"error": "sold_out", "night": err.night, "hotel_id": err.hotel_id,
-                                "room_type": err.room_type})
+            res = self._no_room(err)
+            self.m.reservations.inc(result=res.body["error"])
+            return res
         if replayed and row["status"] == "confirmed":
             self.m.reservations.inc(result="confirmed")
             return Result(201, public(row))
@@ -503,26 +611,21 @@ class BookingService:
         mode, card = req["payment"]["mode"], req["payment"]["card"]
         try:
             paid = self.pay(row, mode, card)
-        except Declined:
-            self.compensate(row, "declined")
-            self.m.reservations.inc(result="declined")
-            return Result(402, {"error": "payment_declined", "reservation_id": row["reservation_id"]})
-        except PaymentUnavailable:
-            self.compensate(row, "payment_unavailable")
-            self.m.reservations.inc(result="payment_unavailable")
+        except (Declined, PaymentUnavailable) as err:
+            reason = "declined" if isinstance(err, Declined) else "payment_unavailable"
+            row = self.compensate(row, reason)
+            if row["status"] == "confirmed":  # by another request, while this one failed to pay
+                self.m.reservations.inc(result="confirmed")
+                return Result(201, public(row))
+            self.m.reservations.inc(result=reason)
+            if reason == "declined":
+                return Result(402, {"error": "payment_declined", "reservation_id": row["reservation_id"]})
             return Result(503, {"error": "payment_unavailable", "message": "try again with the same Idempotency-Key"},
                           headers=[("Retry-After", "2")])
-        try:
-            row = self.confirm(row, mode, paid.charged_cents)
-        except HoldExpired:
-            if paid.charged_cents:
-                rid = row["reservation_id"]
-                self.settle("refund", f"{rid}:refund",
-                            lambda: self.payments.refund(f"{rid}:refund", rid, paid.charged_cents))
-            self.m.compensations.inc(reason="hold_expired")
-            self.m.reservations.inc(result="hold_expired")
-            return Result(409, {"error": "hold_expired", "reservation_id": row["reservation_id"]})
-        self.m.reservations.inc(result="confirmed")
+        row, error = self._confirm_paid(row, mode, paid)
+        self.m.reservations.inc(result=error or "confirmed")
+        if error:
+            return Result(409, {"error": error, "reservation_id": row["reservation_id"]})
         return Result(201, public(row))
 
     # -- holds as a separate step (POST /holds, then POST /reservations/{id}/confirm) -----------
@@ -531,14 +634,16 @@ class BookingService:
         req = validate_reservation(body, self.today())
         try:
             row, replayed = self.hold(req, idem_key, fingerprint(req))
+        except KeyReused:
+            return self._key_reused(idem_key)
         except SoldOut as err:
-            return Result(409, {"error": "sold_out", "night": err.night})
+            return self._no_room(err)
         return Result(200 if replayed else 201, public(row), replayed=replayed)
 
     def confirm_hold(self, reservation_id: str, payment: dict) -> Result:
         """Pay for and confirm a hold made by :meth:`create_hold`. Safe to retry (same payment key)."""
         if not isinstance(payment, dict) or payment.get("mode") not in PAYMENT_MODES \
-                or not isinstance(payment.get("card"), str) or not _ID.match(payment["card"]):
+                or not isinstance(payment.get("card"), str) or not _ID.fullmatch(payment["card"]):
             raise BadRequest("payment must be {\"mode\": \"pay_now\" | \"pay_at_hotel\", \"card\": \"tok_...\"}")
         row = self._find(reservation_id)
         if row is None:
@@ -547,39 +652,43 @@ class BookingService:
             return Result(200, public(row), replayed=True)
         if row["status"] != "held":
             return Result(409, {"error": f"reservation_{row['status']}"})
-        if row["hold_expires_at"] <= self.clock.now():
-            self.inventory.for_reservation(reservation_id).release(reservation_id, "expired")
+        now = self.clock.now()
+        if row["hold_expires_at"] <= now:
+            if not self._expire(reservation_id, now):
+                return self.confirm_hold(reservation_id, payment)  # it ended or was confirmed meanwhile
             self.publish()
-            self.m.expired.inc()
             return Result(409, {"error": "hold_expired"})
         try:
             paid = self.pay(row, payment["mode"], payment["card"])
         except Declined:
             return Result(402, {"error": "payment_declined", "message": "the hold is kept until it expires"})
         except PaymentUnavailable:
+            row = self._find(reservation_id)
+            if row["status"] != "held":  # it ended before the charge was made, so whoever ended it found none
+                self._return_unused_charge(row)
             return Result(503, {"error": "payment_unavailable"}, headers=[("Retry-After", "2")])
+        row, error = self._confirm_paid(row, payment["mode"], paid)
+        return Result(409, {"error": error}) if error else Result(200, public(row))
+
+    def _expire(self, reservation_id: str, now: float) -> bool:
+        """Release one hold if it is still a hold and its time is up, and return a charge made for it."""
+        store = self.inventory.for_reservation(reservation_id)
         try:
-            row = self.confirm(row, payment["mode"], paid.charged_cents)
-        except HoldExpired:
-            if paid.charged_cents:
-                self.settle("refund", f"{reservation_id}:refund",
-                            lambda: self.payments.refund(f"{reservation_id}:refund", reservation_id,
-                                                         paid.charged_cents))
-            return Result(409, {"error": "hold_expired"})
-        return Result(200, public(row))
+            row = store.release(reservation_id, "expired",
+                                only_if=lambda r: r["status"] == "held" and r["hold_expires_at"] <= now)
+        except InvalidState:
+            return False
+        self._wrote(row)
+        self.m.expired.inc()
+        self._return_unused_charge(row)
+        return True
 
     def expire_holds(self) -> int:
         """Release every hold whose time is up (the sweeper); returns how many."""
         now = self.clock.now()
-        n = 0
-        for store in self.inventory.stores:
-            for rid in store.expiring_holds(now):
-                row = store.release(rid, "expired")
-                self._wrote(row)
-                n += 1
+        n = sum(self._expire(rid, now) for store in self.inventory.stores for rid in store.expiring_holds(now))
         if n:
             self.publish()
-            self.m.expired.inc(n)
         return n
 
     # -- reads ---------------------------------------------------------------------
@@ -617,94 +726,97 @@ class BookingService:
     # -- cancel and modify ---------------------------------------------------------
     def _first_night_cents(self, row: dict) -> int:
         store = self.inventory.for_reservation(row["reservation_id"])
-        night = store.night_row(row["hotel_id"], row["room_type"], row["check_in"])
-        return (night["rate_cents"] if night else row["amount_cents"]) * row["rooms"]
+        return store.night_row(row["hotel_id"], row["room_type"], row["check_in"])["rate_cents"] * row["rooms"]
 
     def cancel(self, reservation_id: str) -> Result:
-        """Cancel under the policy: release every night, then refund or charge the fee. Idempotent."""
-        row = self._find(reservation_id)
-        if row is None:
-            return Result(404, {"error": "not_found"})
-        if row["status"] in ("cancelled", "expired"):
-            return Result(200, {**public(row), "rule": "already_" + row["status"]}, replayed=True)
-        store = self.inventory.for_reservation(reservation_id)
-        if row["status"] == "held":
+        """Cancel under the policy: release every night, then refund or charge the fee. Idempotent.
+
+        ``fee_cents`` of the row is the sum of every fee: what earlier late
+        changes cost stays paid.
+        """
+        while True:
+            row = self._find(reservation_id)
+            if row is None:
+                return Result(404, {"error": "not_found"})
+            if row["status"] in ("cancelled", "expired"):
+                return Result(200, {**public(row), "rule": "already_" + row["status"]}, replayed=True)
+            store = self.inventory.for_reservation(reservation_id)
             fee, rule = 0, "free"
-        else:
-            fee, rule = self.policy.assess(self.today(), row["check_in"], self._first_night_cents(row))
-            if fee is None:
-                return Result(409, {"error": "stay_started", "message": "the stay has started; ask the hotel"})
-        charged = row["charged_cents"]
-        out = store.release(reservation_id, "cancelled", fee_cents=fee)
+            if row["status"] == "confirmed":
+                fee, rule = self.policy.assess(self.today(), row["check_in"], self._first_night_cents(row))
+                if fee is None:
+                    return Result(409, {"error": "stay_started", "message": "the stay has started; ask the hotel"})
+            refund = max(0, row["amount_cents"] - fee) if row["payment_mode"] == "pay_now" else 0
+            charge = fee if row["payment_mode"] == "pay_at_hotel" else 0
+            try:
+                out = store.release(reservation_id, "cancelled", fee_cents=row["fee_cents"] + fee,
+                                    charged_cents=row["charged_cents"] + charge - refund,
+                                    only_if=lambda r, v=row["version"]: r["version"] == v)
+                break
+            except InvalidState:
+                continue  # confirmed, changed or ended since we read it: decide again from the new row
         self.publish()
-        if row["payment_mode"] == "pay_now":
-            refund = max(0, charged - fee)
-            if refund:
-                self.settle("refund", f"{reservation_id}:refund",
-                            lambda: self.payments.refund(f"{reservation_id}:refund", reservation_id, refund))
-            charged = charged - refund
-        elif row["payment_mode"] == "pay_at_hotel" and fee:
-            self.settle("fee", f"{reservation_id}:fee", lambda: self.payments.charge_guaranteed(
-                f"{reservation_id}:fee", reservation_id, f"{reservation_id}:guarantee", fee))
-            charged = fee
-        out = store.set_charged(reservation_id, charged, fee)
         self._wrote(out)
+        if refund:
+            self.settle("refund", f"{reservation_id}:refund",
+                        lambda: self.payments.refund(f"{reservation_id}:refund", reservation_id, refund))
+        elif charge:
+            self.settle("fee", f"{reservation_id}:fee", lambda: self.payments.charge_guaranteed(
+                f"{reservation_id}:fee", reservation_id, f"{reservation_id}:guarantee", charge))
+        elif row["status"] == "held":
+            self._return_unused_charge(out)
         self.m.cancellations.inc(rule=rule)
-        return Result(200, {**public(out), "rule": rule, "refund_cents": row["charged_cents"] - charged
-                            if row["payment_mode"] == "pay_now" else 0})
+        return Result(200, {**public(out), "rule": rule, "refund_cents": refund})
 
     def modify(self, reservation_id: str, check_in: str, check_out: str) -> Result:
         """Change the dates: release the old nights and reserve the new ones in one transaction.
 
         If any new night is full the answer is 409 and the old booking is
-        untouched. Inside the free-cancellation window the one-night fee
-        applies (a date change is a cancel plus a rebook). Pay-now bookings
-        are charged or refunded the price difference.
+        untouched. Inside the fee window the one-night fee applies (a date
+        change is a cancel plus a rebook) and is never given back. Pay-now
+        bookings are charged or refunded the price difference.
         """
         try:
             new_nights = nights(check_in, check_out)
         except InvalidStay as err:
             raise BadRequest(str(err)) from None
-        row = self._find(reservation_id)
-        if row is None:
-            return Result(404, {"error": "not_found"})
-        if row["status"] != "confirmed":
-            return Result(409, {"error": f"reservation_{row['status']}"})
-        if new_nights[0] < self.today():
-            raise BadRequest("the new check_in is in the past")
-        fee, rule = self.policy.assess(self.today(), row["check_in"], self._first_night_cents(row))
-        if fee is None:
-            return Result(409, {"error": "stay_started"})
-        store = self.inventory.for_reservation(reservation_id)
-        try:
-            old, new = store.modify(reservation_id, check_in, check_out)
-        except SoldOut as err:
-            self.publish()
-            self.m.modifications.inc(result="sold_out")
-            return Result(409, {"error": "sold_out", "night": err.night,
-                                "message": "the new dates are not available; your booking is unchanged"})
+        while True:
+            row = self._find(reservation_id)
+            if row is None:
+                return Result(404, {"error": "not_found"})
+            if row["status"] != "confirmed":
+                return Result(409, {"error": f"reservation_{row['status']}"})
+            if new_nights[0] < self.today():
+                raise BadRequest("the new check_in is in the past")
+            fee, rule = self.policy.assess(self.today(), row["check_in"], self._first_night_cents(row))
+            if fee is None:
+                return Result(409, {"error": "stay_started"})
+            store = self.inventory.for_reservation(reservation_id)
+            try:
+                old, new = store.modify(reservation_id, check_in, check_out, fee, row["version"])
+                break
+            except InvalidState:
+                continue  # changed or cancelled since we read it: decide again from the new row
+            except SoldOut as err:
+                res = self._no_room(err)
+                self.m.modifications.inc(result=res.body["error"])
+                if res.status == 409:
+                    res.body = {"error": "sold_out", "night": err.night,
+                                "message": "the new dates are not available; your booking is unchanged"}
+                return res
         self.publish()
-        charged = old["charged_cents"]
-        version = new["version"]
+        self._wrote(new)
+        diff = new["charged_cents"] - old["charged_cents"]  # what this change, and no other, has to move
         if old["payment_mode"] == "pay_now":
-            target = new["amount_cents"] + fee
-            key = f"{reservation_id}:modify-{version}"
-            diff = target - charged
-            if diff > 0:
-                self.settle("charge", key, lambda: self.payments.charge_guaranteed(
-                    key, reservation_id, f"{reservation_id}:charge", diff))
-            elif diff < 0:
-                self.settle("refund", key, lambda: self.payments.refund(key, reservation_id, -diff))
-            charged = target
-        elif fee:
-            key = f"{reservation_id}:fee-{version}"
-            self.settle("fee", key, lambda: self.payments.charge_guaranteed(
-                key, reservation_id, f"{reservation_id}:guarantee", fee))
-            charged += fee
-        out = store.set_charged(reservation_id, charged, old["fee_cents"] + fee)
-        self._wrote(out)
+            op, key, card_key = "charge", f"{reservation_id}:modify-{new['version']}", f"{reservation_id}:charge"
+        else:
+            op, key, card_key = "fee", f"{reservation_id}:fee-{new['version']}", f"{reservation_id}:guarantee"
+        if diff > 0:
+            self.settle(op, key, lambda: self.payments.charge_guaranteed(key, reservation_id, card_key, diff))
+        elif diff < 0:
+            self.settle("refund", key, lambda: self.payments.refund(key, reservation_id, -diff))
         self.m.modifications.inc(result="changed")
-        return Result(200, {**public(out), "rule": rule, "previous": {"check_in": old["check_in"],
+        return Result(200, {**public(new), "rule": rule, "previous": {"check_in": old["check_in"],
                                                                       "check_out": old["check_out"],
                                                                       "amount_cents": old["amount_cents"]}})
 

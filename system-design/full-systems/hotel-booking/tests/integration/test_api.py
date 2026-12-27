@@ -5,7 +5,8 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from tests.integration.conftest import booking
+from hotel.live import LiveService
+from tests.integration.conftest import booking, fast_config
 
 pytestmark = pytest.mark.integration
 
@@ -104,3 +105,13 @@ def test_faults_payment_outage_is_503_and_a_retry_with_the_key_succeeds(running)
     assert client.call("POST", "/admin/faults", {"payment_timeout_rate": 2})[0] == 400
     assert client.call("GET", "/admin/faults")[2] == {"event_lag_s": 0.05, "payment_down": False,
                                                        "payment_timeout_rate": 0.0}
+
+
+def test_the_maintenance_loop_deletes_old_keys_and_a_late_retry_still_finds_its_booking():
+    live = LiveService(fast_config(keep_keys_s=0.0))  # not started: the test runs the round itself
+    first = live.service.reserve(booking(), "k")
+    assert live.service.idem.count() == {"done": 1}
+    assert "error" not in live.tick() and live.service.idem.count() == {}
+    again = live.service.reserve(booking(), "k")
+    assert (again.status, again.body["reservation_id"]) == (201, first.body["reservation_id"])
+    assert live.service.audit()["active_reservations"] == 1

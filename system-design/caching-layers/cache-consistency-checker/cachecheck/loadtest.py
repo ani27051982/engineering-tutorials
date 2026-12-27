@@ -32,12 +32,13 @@ from cachecheck.simulation import load_simulation
 def print_simulation(d: dict[str, Any]) -> None:
     """Print the simulation tables."""
     w = d["workload"]
+    # The order in which they are planted. A golden file keeps its names sorted, so do not take it from there.
+    bugs = sorted(w["bug_starts_min"], key=w["bug_starts_min"].get)
     print(f"Simulation (virtual clock, deterministic): {w['minutes']} minutes, {w['writes']:,} writes on {w['keys']:,} "
           f"keys, {w['reads_per_s']} reads/s, {w['replicas']} replicas.")
     print("Minutes 3 to 7: r2 is slow twice. From minute 10: five bugs, ten minutes each. One checker per sampling "
           "rate watches the same fleet.\n")
     print("1. What each checker found, and the time from planting a bug to its first report")
-    bugs = list(w["bug_starts_min"])
     print(f"{'sampled':>8}{'bugs':>6}" + "".join(f"{bug:>18}" for bug in bugs))
     for r in d["checkers"]:
         cells = [r["found"][bug] for bug in bugs]
@@ -121,7 +122,8 @@ def run_http_load(requests: int = 2_000, clients: int = 8, planted: int = 40, se
     healthy = {"decided": decided(), "wrong": decided("wrong"), "findings": len(checker.findings)}
 
     fleet.plant("lost_delete")
-    client = workers[0]
+    client = _Client(server.server_address[1])  # the others may have been idle for longer than the server waits
+    workers.append(client)
     for i in range(planted):
         client.item("PUT", f"bad-{i}", "old")
         client.item("GET", f"bad-{i}")

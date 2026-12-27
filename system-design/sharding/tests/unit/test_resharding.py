@@ -75,7 +75,9 @@ def test_backfill_resumes_from_its_cursor_after_a_crash(loaded):
     assert resumed.cursor == tuple(saved["cursor"])
     before = cluster.nodes["s4"].copies_in
     resumed.backfill()
-    assert cluster.nodes["s4"].copies_in - before == resumed.copied - 100  # nothing copied twice
+    # The crash came between two batches, so nothing is copied twice. A crash
+    # inside a batch would repeat that batch, which changes nothing.
+    assert cluster.nodes["s4"].copies_in - before == resumed.copied - 100
     assert resumed.verify().ok
 
 
@@ -154,7 +156,8 @@ def test_steps_out_of_order_are_refused(loaded):
         ReshardJob(cluster.map_service, cluster.nodes, 1000, 1100, "s4")  # spans s0 and s1
 
 
-def test_concurrent_jobs_cannot_both_publish(loaded):
+def test_jobs_on_different_ranges_both_finish(loaded):
+    """Jobs that overlap are refused: see test_overlapping_moves_are_refused_and_lose_no_key."""
     cluster, _ = loaded
     cluster.add_node("s5")
     a = ReshardJob(cluster.map_service, cluster.nodes, 0, 512, "s4", job_id="a")
@@ -182,6 +185,7 @@ def test_hot_split_refuses_a_single_celebrity_slot():
     plan = plan_hot_split(m, "s0", load)
     assert not plan.splittable and plan.hottest_slot == 77
     assert "salting" in plan.reason
+    assert not plan_hot_split(m, "s1", load).splittable  # no load at all: nothing to halve
 
 
 def test_split_moves_only_the_upper_half(loaded):

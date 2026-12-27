@@ -42,7 +42,7 @@
   "queue": {
     "acked": 4,
     "dead_lettered": 1,
-    "deduped": 0,
+    "deduped": 1,
     "enqueued": 5,
     "received": 8,
     "redelivered": 1,

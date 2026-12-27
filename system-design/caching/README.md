@@ -36,11 +36,13 @@ Caching raises four questions, and each example below answers one of them:
 
 **Non-functional**
 
-- O(1) `get` and `put` for every eviction policy.
+- O(1) `get` and `put` for every eviction policy, also in a full TTL cache.
 - Thread-safe: one cache instance is shared by the threads of an HTTP server.
 - Deterministic and testable: time comes from an injected clock, randomness from a seed.
-- Bounded staleness (TTL) and, for write-back, bounded data loss (`max_dirty`).
+- Bounded staleness (the TTL, plus its jitter) and, for write-back, bounded data loss (`max_dirty`).
 - A hot-key miss costs **one** database query, however many requests arrive at once.
+- A `GET` that starts after a `PUT` was answered sees the new value (one server process).
+- One client cannot use up memory or threads: small bodies only, and silent connections are closed.
 - At 40,000 reads/s (the load test) the misses must fit in a database that serves about
   12,800 queries/s: a hit ratio of at least 70%, with p99 under 50 ms.
 - Losing one of four cache nodes must not overload the database (headroom for +33%).
@@ -100,6 +102,7 @@ sequenceDiagram
     Note over App,DB: write-through
     App->>Cache: put(k, v)
     Cache->>DB: write(k, v) (synchronous)
+    Cache->>Cache: store v once the DB has it
     Note over App,DB: write-back
     App->>Cache: put(k, v) (marked dirty)
     Cache-->>DB: later: flush / eviction / max_dirty
@@ -155,15 +158,15 @@ Run the HTTP service by hand with `python3 -m caching.http_service` and open
 
 | Policy | Read latency | Write latency | Consistency | Durability risk | DB writes | Typical use |
 |---|---|---|---|---|---|---|
-| Cache-aside | miss = cache + DB | DB only | short stale window between DB write and invalidate | none | 1 per update | Redis/Memcached in front of SQL |
-| Write-through | read-through | DB + cache (slowest) | cache never ahead of DB | none | 1 per update | read-after-write paths, sessions |
+| Cache-aside | miss = cache + DB | DB + delete the key | short stale window between DB write and invalidate | none | 1 per update | Redis/Memcached in front of SQL |
+| Write-through | read-through | DB + cache (slowest) | cache never ahead of DB; a lock keeps two writers in order (several processes: versioned set) | none | 1 per update | read-after-write paths, sessions |
 | Write-back | read-through | cache only (fastest) | DB lags behind | **dirty data lost on crash** | coalesced (golden file: 569 vs 628) | counters, metrics, game state |
 
 | Eviction | Good at | Bad at | Cost |
 |---|---|---|---|
 | LRU | recency, simple, scan of new data | one big scan flushes it | O(1), one linked list |
 | LFU | stable popularity, scan resistance | yesterday's hot keys linger (needs ageing) | O(1), list per count |
-| TTL | bounded staleness | does not bound memory alone (add `max_entries`) | O(1) lazy, O(n) sweep |
+| TTL | bounded staleness | does not bound memory alone (add `max_entries`) | O(1) lazy, O(n) for a full sweep (`purge_expired`) |
 
 | Stampede mitigation | Idea | Cost |
 |---|---|---|
@@ -186,14 +189,15 @@ Run the HTTP service by hand with `python3 -m caching.http_service` and open
 
 ## Failure modes
 
-| Failure | Symptom | Mitigation in this folder |
+| Failure | Symptom | Mitigation |
 |---|---|---|
 | Cache stampede / thundering herd | DB spike when a hot key expires | single-flight (`stampede.py`), TTL jitter (`ttl.py`) |
-| Cache penetration (lookups for keys that do not exist) | every request misses and hits the DB | negative caching with a short TTL (not cached by default here, see `CacheAsideRepository.get`) |
-| Stale data after a write | readers see the old value | cache-aside invalidates after the DB write; TTL bounds the worst case |
+| Cache penetration (lookups for keys that do not exist) | every request misses and hits the DB | negative caching with a short TTL (not in this folder, see `CacheAsideRepository.get`) |
+| Stale data after a write | readers see the old value | cache-aside invalidates after the DB write, and `CoalescingLoader.invalidate` cuts off older loads; the TTL bounds the worst case (with 10% jitter: 1.1 x TTL) |
 | Write-back crash | dirty writes lost | `max_dirty` bounds the loss, `flush` on eviction (`crash()` shows it) |
-| Cache node down | all traffic hits the DB | cache-aside degrades to "slow" not "down"; keep DB capacity for the cold start |
-| Hot key on one shard | one cache node overloaded | replicate hot keys or add a small in-process L1 cache |
+| Write-back while the DB is down | a dirty entry cannot be saved | it stays in the cache and stays dirty; a full cache refuses new entries instead of losing an accepted write |
+| Cache node down | all traffic hits the DB | cache-aside can degrade to "slow" not "down" if the application treats a cache error as a miss (not in this folder: its caches cannot fail); keep DB capacity for the cold start |
+| Hot key on one shard | one cache node overloaded | replicate hot keys or add a small in-process L1 cache (both in the [hot keys](../caching-layers/hot-keys/) lesson) |
 | Failed load cached | errors served until expiry | failures are never cached (regression test) |
 
 ## Going deeper: running it at scale
@@ -255,14 +259,16 @@ The fixes, in order of strength:
 - **Delete after commit**, never before: otherwise a reader refills the old row between the delete and the commit (`test_race_delete_before_commit_and_fix_delete_after_commit`).
 - **Delayed second delete**: delete again some time later (a delayed job, typically a few hundred milliseconds). It removes a stale fill that landed in between, so the stale window shrinks from "until the TTL" to "until the second delete". It does not close it: `test_fix_double_delete_cleans_up_when_second_delete_comes_after_the_fill` shows both orders.
 - **Versioned sets**: every row has a version (a counter, an `updated_at` with enough precision, or the binlog position). The invalidation leaves a small *tombstone* with the new version, and a fill is a compare-and-set that lands only if its version is not older (`CacheServer.set_if_newer`, `invalidate`). In Redis this is a short Lua script; in memcached, `gets`/`cas`. Tombstones must live longer than the slowest read-to-set, a few seconds is usual.
-- **Leases** ("Scaling Memcache at Facebook", NSDI 2013): a miss returns a lease token; a delete invalidates outstanding tokens; a set with a dead token is refused (`lease_get`, `lease_set`). Leases also tame thundering herds: only the token holder fills, the others wait briefly or read the database without filling.
+- **Leases** ("Scaling Memcache at Facebook", NSDI 2013): a miss returns a lease token; a delete invalidates outstanding tokens; a set with a dead token is refused (`lease_get`, `lease_set`). Leases also tame thundering herds: only the token holder fills, the others wait briefly or read the database without filling. A lease must expire (Facebook hands out a new token after 10 seconds), or a holder that crashed leaves its key uncached; `CacheServer` leaves that out.
 - **Reordered or duplicated invalidations** (invalidations sent by a change-data-capture stream can arrive late or twice): the tombstone keeps the *maximum* version, so an old message can never lower it (`test_reordered_and_duplicate_invalidations_keep_the_newest_tombstone`). Deletes are idempotent.
 
-**Consistency model, named.** Plain cache-aside is *eventually consistent*: a reader may see an old value, and a stale fill can stick until the TTL, so the TTL is the only hard bound. With versioned sets or leases the cache becomes *monotonic* per key: once a newer version is committed and invalidated, no older version can be installed again; together with delete-after-commit that gives *read-your-writes* to the writer as soon as its invalidation returns. *Strong* consistency (every read sees the latest commit) needs the read to go to the primary database, or the write to hold a lock across database and cache, which gives away most of the cache's benefit. This lesson picks cache-aside with delete after commit and versioned sets for keys where a stale value matters (prices, stock), plain TTL for the rest. Reading the fill from a lagging *replica* is the same race in a new place: version the fill or read the primary for keys written in the last few seconds.
+**Consistency model, named.** Plain cache-aside is *eventually consistent*: a reader may see an old value, and a stale fill can stick until the TTL, so the TTL is the only hard bound. With versioned sets or leases the cache becomes *monotonic* per key: once a newer version is committed and invalidated, no older version can be installed again; together with delete-after-commit that gives *read-your-writes* to the writer as soon as its invalidation returns. *Strong* consistency (every read sees the latest commit) needs the read to go to the primary database, or the write to hold a lock across database and cache, which gives away most of the cache's benefit. A sensible choice is cache-aside with delete after commit and versioned sets for keys where a stale value matters (prices, stock), and a plain TTL for the rest. Reading the fill from a lagging *replica* is the same race in a new place: version the fill or read the primary for keys written in the last few seconds.
+
+**What the HTTP service here does.** Delete after commit alone would leave it open to the race above, and single-flight makes that race worse: a `GET` that starts after the `PUT` was answered could join a load that began before it and get the old value. So `CoalescingLoader.invalidate` works like a lease inside the process: every load holds a token, the invalidation cancels it, a load without a token returns its value but does not cache it, and the next `GET` starts a new load instead of joining the old one (`test_get_after_put_sees_the_new_value_although_an_older_read_is_still_running`). This holds for one server process with its own cache. With several, a `PUT` on one does not reach the caches of the others, which keep their copy until the TTL: that needs a shared cache with versioned sets or leases, or an invalidation message to every server.
 
 ### 2. Admission: TinyLFU in front of LRU
 
-LRU decides what to evict but never asks whether a new key deserves a slot. TinyLFU ([`caching/tinylfu.py`](caching/tinylfu.py)) counts every access in a **count-min sketch**: 4 rows of small counters, a key's estimate is the minimum of its 4 counters (collisions can only overestimate). When the cache is full, the newcomer is admitted only if its estimate is higher than that of the LRU victim. Every `10 x capacity` accesses all counters are halved, so old popularity fades. W-TinyLFU (Java's Caffeine) adds a 1% LRU window in front so bursts of new keys can build up a count.
+LRU decides what to evict but never asks whether a new key deserves a slot. TinyLFU ([`caching/tinylfu.py`](caching/tinylfu.py)) counts every access in a **count-min sketch**: 4 rows of small counters, a key's estimate is the minimum of its 4 counters (collisions can only overestimate). When the cache is full, the newcomer is admitted only if its estimate is higher than that of the LRU victim. After `10 x capacity` accesses all counters are halved, and from then on every `5 x capacity` (the number of counted accesses is halved with them), so old popularity fades. W-TinyLFU (Java's Caffeine) adds a 1% LRU window in front so bursts of new keys can build up a count.
 
 `admission.json`: 85,000 requests. Zipf(0.9) over 10,000 keys, a scan of 5,000 one-off keys in the middle, then the hot set changes completely (10,000 new keys). Hit ratio per phase, cache of 1,000 entries:
 
@@ -273,14 +279,14 @@ LRU decides what to evict but never asks whether a new key deserves a slot. Tiny
 | TinyLFU | 58.3% | 55.4% | 57.2% | **53.7%** |
 | W-TinyLFU (1% window) | 58.1% | 54.1% | 57.9% | 53.6% |
 
-With 100 entries the gap is wider: LRU 24.8%, LFU 17.7%, TinyLFU 31.3% overall. What the table teaches: exact LFU is the best policy while popularity stands still, and collapses when it moves (yesterday's counts squat in the cache). LRU adapts at once but wastes slots on one-hit wonders. TinyLFU gets most of LFU's benefit, follows the shift, and its sketch for 1,000 entries is 4,096 four-bit counters (2 KB) instead of a count and two list pointers per key. The scan test (`test_scan_does_not_flush_tinylfu_but_flushes_lru`) shows the scan resistance directly: a 100-key scan pushes every hot key out of LRU and none out of TinyLFU.
+With 100 entries the gap is wider: LRU 24.8%, LFU 17.7%, TinyLFU 31.3% overall. What the table teaches: exact LFU is the best policy while popularity stands still, and collapses when it moves (yesterday's counts squat in the cache). LRU adapts at once but wastes slots on one-hit wonders. TinyLFU gets most of LFU's benefit before the scan and follows the shift. A scan five times the size of the cache still hurts it: thousands of different keys share 1,024 counters per row, so a key seen once is estimated at several uses, and about 400 of the 1,000 entries are replaced (LRU loses all of them, LFU about 140). Its lead over LRU nearly disappears for a while. Four times as many counters, as Caffeine has, let only about 230 scan keys in (`test_long_scan_gets_in_through_collisions_and_a_wider_sketch_admits_less`). The sketch for 1,000 entries has 4,096 counters, 2 KB when each is packed into 4 bits (the code here keeps them in plain Python lists and only caps them at 15), instead of a count and two list pointers per key. The scan test (`test_scan_does_not_flush_tinylfu_but_flushes_lru`) shows the scan resistance against a short scan: 100 keys push every hot key out of LRU and none out of TinyLFU.
 
 ### 3. Sizing: working set, hit ratio curve, memory per entry
 
 [`caching/sizing.py`](caching/sizing.py) on a trace of 60,000 requests, Zipf(0.9) over 10,000 keys (`sizing_curve.json`):
 
 - **Working set**: about 3,500 distinct keys per 10,000 requests (8,325 in the whole trace). The hottest 226 keys take 50% of requests, 2,258 take 80%, 4,126 take 90%, 5,626 take 95%.
-- **Hit ratio curve**: Mattson's stack algorithm gives LRU's hit ratio for *every* size in one pass. The *stack distance* of an access is the number of distinct keys used since the previous access of the same key, and an LRU of size C hits exactly the accesses with distance at most C. A Fenwick tree makes each distance O(log n). `test_mattson_curve_equals_simulated_lru_at_every_size` checks it against the real `LRUCache`. LFU and TinyLFU have no such shortcut and are simulated size by size.
+- **Hit ratio curve**: Mattson's stack algorithm gives LRU's hit ratio for *every* size in one pass. The *stack distance* of an access is the number of distinct keys used since the previous access of the same key, the key itself included (1 = it was the last one used), and an LRU of size C hits exactly the accesses with distance at most C. A Fenwick tree makes each distance O(log n). `test_mattson_curve_equals_simulated_lru_at_every_size` checks it against the real `LRUCache`. LFU and TinyLFU have no such shortcut and are simulated size by size.
 
 | Entries | 125 | 250 | 500 | 1,000 | 2,000 | 4,000 |
 |---|---|---|---|---|---|---|
@@ -290,7 +296,7 @@ With 100 entries the gap is wider: LRU 24.8%, LFU 17.7%, TinyLFU 31.3% overall. 
 
 For Zipf traffic the curve is almost a straight line in log(size): each doubling buys 8 to 11 points here, with no knee until the working set fits. So size from the database side: decide the miss rate the database can absorb, turn it into a target hit ratio and read the size off the curve. For 70%: LRU needs about 2,500 entries, TinyLFU 2,086, LFU 1,982. The admission policy is worth about 17% of the memory.
 
-- **Memory per entry**: a 16-byte key and a 1 KB value take about 1,112 bytes in Redis (dict entry, object headers, SDS headers, the expiry entry, allocator rounding; `redis_entry_bytes`) and a 1,184-byte chunk in memcached (56-byte item header, then rounded up to its slab class with growth factor 1.25; `memcached_entry_bytes`). Overhead matters most for small values: a 100-byte value costs about twice its size. 10 million such entries with 25% headroom for fragmentation need about 13 GiB.
+- **Memory per entry**: a 16-byte key and a 1 KB value take about 1,416 bytes in Redis (two dict entries, one of them for the expiry, the object header, both strings with their headers, the hash table slots; `redis_entry_bytes`; a real Redis 7.0 with 200,000 such keys used 1,413 per entry) and a 1,184-byte chunk in memcached (56-byte item header, then rounded up to its slab class with growth factor 1.25; `memcached_entry_bytes`). The largest part is the allocator's rounding: the 1,030 bytes of the value string occupy a 1,280-byte block. Overhead matters most for small values: a 100-byte value costs about two and a half times its size. 10 million entries of 1 KB with 25% headroom for fragmentation need about 16.5 GiB.
 
 ### 4. Scaling and partitioning: sharding the cache
 
@@ -303,7 +309,9 @@ Past one node (tens of GB, a few hundred thousand operations per second), the cl
 
 For a cache, a moved key is a miss, so `hash % N` turns any resize into an outage of the hit ratio. Redis Cluster does the same with 16,384 fixed hash slots moved between nodes; memcached clients, Twemproxy and mcrouter use rings.
 
-**What a node loss does to the database.** With N nodes and hit ratio h, every key of the lost node misses until its new owner has it, so database load jumps from `qps x (1 - h)` to about `qps x (1 - h) + qps x h / N`, then decays as the new owners warm up. It also settles *lower* than before, because 1/N of the cache memory is gone. Measured by the load test (4 LRU nodes, 10,000 entries in total, 40,000 req/s, node `cache-3` crashes at 1.0 s): database queries per second go 8,264 -> 11,020 (+33%) in the first 250 ms, hit ratio 79.0% -> 72.6%, then settle around 9,700 q/s and 75.7%. `test_node_crash_sends_only_that_nodes_keys_to_the_database` shows that only the lost node's keys are reloaded. Mitigations: keep database headroom for at least one node loss, replace the node quickly, give each shard a replica that takes over (Redis Cluster), or send the lost node's keys to a small *gutter pool* with a short TTL instead of rehashing them (Facebook), so a crash cannot cascade onto the other nodes.
+**What a node loss does to the database.** With N nodes and hit ratio h, every key of the lost node misses until its new owner has it, so database load jumps from `qps x (1 - h)` to about `qps x (1 - h) + qps x h / N`, then decays as the new owners warm up. It settles *higher* than before (and the hit ratio lower), because 1/N of the cache memory is gone. Measured by the load test (4 LRU nodes, 10,000 entries in total, 40,000 req/s, node `cache-3` crashes at 1.0 s): database queries per second go 8,264 -> 11,020 (+33%) in the first 250 ms, hit ratio 79.0% -> 72.6%, then settle around 9,700 q/s and 75.7% (before the crash: about 8,400 q/s). `test_node_crash_sends_only_that_nodes_keys_to_the_database` shows that only the lost node's keys are reloaded. Mitigations: keep database headroom for at least one node loss, replace the node quickly, give each shard a replica that takes over (Redis Cluster), or send the lost node's keys to a small *gutter pool* with a short TTL instead of rehashing them (Facebook), so a crash cannot cascade onto the other nodes.
+
+**A node that joins** has the mirror image of the problem. A key that moves to it leaves a copy behind on its old owner, and later deletes go only to the new one. If the new node then fails, the key moves back and the forgotten copy, by now long out of date, is served again. `ShardedCache.add_node` makes the old owners drop the entries that moved (`test_old_copy_does_not_come_back_when_a_joined_node_fails`); real cache servers do not know the ring, so there a TTL on every entry has to bound that risk.
 
 **Hot keys and skew.** Sharding spreads keys, not requests. In the same file, key `k0` alone gets 9.1% of a Zipf(0.99) workload, so its node `cache-1` serves 37.6% of requests while owning 25.4% of the keys. Adding nodes does not help: one key always lives on one node. The fixes (a small in-process L1 cache, replicating the hottest keys under several names, request coalescing) are in the [hot keys](../caching-layers/hot-keys/) and [multi-level cache](../caching-layers/multi-level-cache/) lessons.
 
@@ -316,14 +324,17 @@ For a cache, a moved key is a miss, so `hash % N` turns any resize into an outag
 | Two writers update the cache out of order | same | delete instead of set, or versioned update | `test_race_update_on_write_two_writers_and_versioned_fix` |
 | Duplicate or reordered invalidation messages | version on each message | tombstone keeps the maximum version; delete is idempotent | `test_reordered_and_duplicate_invalidations_keep_the_newest_tombstone` |
 | Cache node crash | connection errors, hit ratio drop, database q/s spike | consistent hashing moves only that node's keys; database headroom; replica or gutter pool | `test_node_crash_sends_only_that_nodes_keys_to_the_database`, `test_node_loss_spikes_database_then_recovers_partly` |
-| Slow or timed-out database read | `db_errors_total{kind="TimeoutError"}` | 3 attempts with full-jitter backoff (5 ms base, 50 ms cap), reads only | `test_transient_database_timeout_is_retried_with_backoff` |
-| Database down | `http_requests_total{status="503"}`, `db_errors_total` | 503 with the request id; the failure is never cached, so recovery is immediate | `test_database_down_gives_503_with_request_id_and_is_not_cached` |
-| Retry storm on a saturated database | `db_retries_total` / requests, database q/s | retry budget: retries at most 10% of requests | `test_retries_help_with_headroom_and_storm_when_saturated_unless_budgeted` |
-| Database overload (cache too small or cold) | database busy 100%, shed queries | shed queries that wait more than 50 ms for a connection; bigger cache or better policy; warm before taking traffic | `test_cache_cuts_database_load_and_errors` |
-| Scan flushes the hot set | hit ratio drops after batch jobs | TinyLFU admission | `test_scan_does_not_flush_tinylfu_but_flushes_lru` |
+| Database read that ends in a timeout or a lost connection | `db_errors_total{kind="TimeoutError"}` | 3 attempts with full-jitter backoff (5 ms base, 50 ms cap), reads only. The database driver must have a query timeout: the service sets none, and while a read hangs, every request for that key waits with it | `test_transient_database_timeout_is_retried_with_backoff` |
+| Database down | `http_requests_total{status="503"}`, `db_errors_total` | 503 with the request id, for reads and writes; the failure is never cached, so recovery is immediate. After a 503 on a `PUT` the write may or may not have been saved, so the cached copy is dropped too | `test_database_down_gives_503_with_request_id_and_is_not_cached`, `test_every_kind_of_database_error_is_answered_and_counted` |
+| Retry storm on a saturated database | `db_retries_total` / requests, database q/s | retry budget (simulation only): retries add at most 10% to the database reads, after a starting allowance of 100 | `test_retries_help_with_headroom_and_storm_when_saturated_unless_budgeted` |
+| Database overload (cache too small or cold) | database busy 100%, shed queries | shed queries that wait more than 50 ms for a connection (simulation only); bigger cache or better policy; warm before taking traffic | `test_cache_cuts_database_load_and_errors` |
+| Scan flushes the hot set | hit ratio drops after batch jobs | TinyLFU admission (in `tinylfu.py`; the service evicts by LRU) | `test_scan_does_not_flush_tinylfu_but_flushes_lru` |
 | Stampede on a hot key | many identical database reads | single-flight (example 5) | `test_stampede_of_concurrent_http_requests_reaches_database_once` |
+| Broken or hostile request (no or a wrong `Content-Length`, a malformed header line that can hide one, chunks, a huge or never-ending body, JSON that cannot be sent back) | `http_requests_total{status="400"}`, `408`, `411`, `413` | an answer in the usual shape, at most 64 KB of body, 10 s of silence at most; when the body was not read, the connection is closed, so its bytes are never taken for the next request | `test_request_that_cannot_be_read_gets_one_answer_and_the_connection_is_closed`, `test_body_is_never_taken_for_the_next_request`, `test_silent_clients_are_cut_off` |
 
-Two things the load test shows that are easy to get wrong. First, a cold cache in front of an overloaded database may never warm up: every fill depends on a query that is shed or times out, so warm the cache (or ramp traffic) before switching it on. Second, retries help when the database has headroom (with 5% of queries failing, request errors drop from 1.1% to 0.0%) and hurt when it is saturated: 2 retries take the database from 14,827 to 26,729 q/s and the p99 from 56 ms to 164 ms, without reducing errors. A 10% retry budget keeps it at 16,330 q/s.
+The server starts one thread per connection and has no upper limit for them; in production a reverse proxy in front limits connections and slow clients.
+
+Two things that are easy to get wrong. First, a cold cache. In this model it warms up by itself: started empty at 40,000 req/s, the 10,000-entry LRU has 53% hits and 8% errors in the first 250 ms, and 78% hits and no errors after a second (`test_cold_cache_warms_up_because_the_database_keeps_answering`). That works because the database sheds what it cannot do in time and answers the rest, and every answer fills the cache. A database without shedding spends its time on queries whose clients have already given up, no answer reaches the cache, and it may never warm up. So shed load, and warm the cache (or ramp traffic) before switching it on. Second, the load test shows that retries help when the database has headroom (with 5% of queries failing, request errors drop from 1.1% to 0.0%) and hurt when it is saturated: 2 retries take the database from 14,827 to 26,729 q/s and the p99 from 56 ms to 164 ms, and hardly reduce errors (6.3% to 5.9%). A 10% retry budget keeps it at 16,330 q/s.
 
 ### 6. Observability
 
@@ -342,7 +353,7 @@ cache_evictions_total 0
 single_flight_executions_total 1
 ```
 
-`result="shared"` counts callers that waited for another caller's load (single-flight followers). Every response has an `X-Request-ID` header (the caller's, or a new `req-000001`), and every request writes one JSON log line with it:
+`result="shared"` counts callers that waited for another caller's load (single-flight followers). Every response has an `X-Request-ID` header (the caller's, or a new `req-000001`), and every request writes one JSON log line with it, also one that was refused as unreadable (its method label is `other` unless it is GET or PUT):
 
 ```json
 {"event": "http_request", "request_id": "demo-1", "cache": "hit", "duration_ms": 0.222, "method": "GET", "path": "/products/p1", "route": "/products/{id}", "status": 200}
@@ -352,13 +363,13 @@ single_flight_executions_total 1
 |---|---|---|
 | Availability: share of product reads that are not 5xx | 99.9% over 30 days | the 1 h burn rate of the error budget is above 14 (2% of the month's budget gone in an hour) |
 | Latency: p99 of `http_request_duration_seconds` | under 50 ms | above 50 ms for 10 minutes |
-| Hit ratio: `rate(cache_lookups_total{result="hit"}[5m]) / rate(cache_lookups_total[5m])` | above the size you planned (for example 90%) | 10 points below plan for 10 minutes (a node loss, a deploy that changed keys, a scan) |
+| Hit ratio: `sum(rate(cache_lookups_total{result="hit"}[5m])) / sum(rate(cache_lookups_total[5m]))` (without the two `sum`s the hit series is divided by itself) | above the size you planned (for example 90%) | 10 points below plan for 10 minutes (a node loss, a deploy that changed keys, a scan) |
 | Database load: `rate(db_reads_total[5m])` | below 70% of database capacity | above 85% of capacity: the next node loss will overload it |
 | Retry share: `rate(db_retries_total[5m]) / rate(db_reads_total[5m])` | below 1% | above 10%: a storm is starting |
 
 ### 7. Load test
 
-`make load-test` first runs [`caching/simulation.py`](caching/simulation.py): a discrete-event simulation on a virtual clock that drives the real `LRUCache`, `LFUCache`, `TinyLFUCache`, `ShardedCache`, retry backoff and `Histogram`. 40,000 requests per second (Poisson arrivals), Zipf(0.99) over 50,000 keys, 3 s measured after a 1 s warm-up. The database is 32 connections in front of a FIFO queue, about 2.5 ms per query (so about 12,800 q/s at most), and it sheds queries that would wait more than 50 ms. The same numbers come out on every machine and are checked against `golden/load_simulation.json`.
+`make load-test` first runs [`caching/simulation.py`](caching/simulation.py): a discrete-event simulation on a virtual clock that drives the real `LRUCache`, `LFUCache`, `TinyLFUCache`, `ShardedCache`, retry backoff and `Histogram`. 40,000 requests per second (Poisson arrivals), Zipf(0.99) over 50,000 keys, 3 s measured after a 1 s warm-up. The database is 32 connections in front of a FIFO queue, about 2.5 ms per query (so about 12,800 q/s at most), and it sheds queries that would wait more than 50 ms: they end with an error after those 50 ms. The latencies include these errors, which is why the overloaded rows show a p50 or p95 of 50 ms and a little more. The same numbers come out on every machine and are checked against `golden/load_simulation.json`.
 
 ```text
 1. Policy and size
@@ -399,14 +410,14 @@ Real HTTP run (machine-dependent): 3,000 GET requests from 8 keep-alive clients 
 A large product catalogue: 50 million products, 2 KB each as cached JSON, 200,000 reads per second on average and a peak factor of 3, so **600,000 reads/s** at peak; 2,000 writes per second.
 
 - **Hit ratio target**: a database tier (one primary, a few replicas) that serves about 20,000 simple reads/s needs a hit ratio of at least 1 - 20,000 / 600,000 = **96.7%** at peak; plan for 97% to 98%.
-- **Node loss headroom**: with 16 cache nodes and 97% hits, losing one adds about 600,000 x 0.97 / 16 = **36,000 reads/s** on the database for the warm-up period, nearly three times its normal miss load. This is why large deployments give each shard a replica or a gutter pool instead of relying on rehashing.
-- **Memory**: if the hottest 20% (10 million products) give the target hit ratio, 10 million x about 2.1 KB = 21 GB, plus 25% headroom = **about 27 GB**, doubled for replicas = 54 GB.
-- **Operations per node**: one Redis primary does about 100,000 to 200,000 simple operations per second. 600,000/s at 50% target utilisation needs **about 12 primaries** (plus 12 replicas), about 2.3 GB of data each: this tier is bound by operations, not memory.
+- **Node loss headroom**: with the 12 primaries from below and 97% hits, losing one adds about 600,000 x 0.97 / 12 = **48,500 reads/s** on the database for the warm-up period, on top of its normal miss load of 600,000 x 0.03 = 18,000: 3.7 times the load, and more than three times what the database can serve. This is why large deployments give each shard a replica or a gutter pool instead of relying on rehashing.
+- **Memory**: how many products give 97%? With the Zipf(0.99) popularity used above, the hottest 20% of 50 million products get only about 90% of the reads. 97% needs about 30 million of them (60%), even if the cache always holds exactly the right ones. A 2 KB value takes about 2.7 KB in Redis (`redis_entry_bytes(16, 2048)`), so 30 million x 2.7 KB = 81 GB, plus 25% headroom = **about 100 GB**, doubled for replicas = 200 GB. Real traffic may be more skewed and need less: measure the curve (part 3) first.
+- **Operations per node**: one Redis primary does about 100,000 to 200,000 simple operations per second. 600,000/s at 50% target utilisation needs **about 12 primaries** (plus 12 replicas), about 8.5 GB each: this tier is bound by operations, not memory.
 - **Bandwidth**: 600,000 x 2 KB = 1.2 GB/s (about 10 Gbit/s) out of the cache tier, about 100 MB/s per node. Fine for 10 Gbit NICs; keep clients and cache in the same zone to avoid cross-zone transfer costs.
 - **Invalidations**: 2,000 writes/s means 2,000 deletes/s, negligible; versioned tombstones kept for 10 s are about 20,000 small entries.
 - **Logs per day**: one 200-byte log line per request at 200,000/s is about 3.5 TB/day. Log every miss, error and slow request, and sample hits (1%).
 
-**What changes at 10x** (6 million reads/s): about 120 cache nodes, so a node failure is a weekly event and replacement must be automatic. The hottest key alone (9% of a Zipf(0.99) workload) would be 540,000 reads/s, more than one node can serve: an in-process L1 cache with a TTL of a second or two, or the key replicated under several names, becomes necessary (hot keys lesson). Client connection counts explode, so a proxy tier (mcrouter, Twemproxy, Envoy) pools connections. Invalidations move to a change-data-capture stream (for example the MySQL binlog read by a consumer that issues deletes, as Facebook's mcsqueal does) so application code cannot forget them.
+**What changes at 10x** (6 million reads/s): about 120 cache nodes, so a node failure is a weekly event and replacement must be automatic. The hottest key alone (5% of a Zipf(0.99) workload over 50 million products; the 9.1% in part 4 is for 20,000 keys) would be 300,000 reads/s, more than one node can serve: an in-process L1 cache with a TTL of a second or two, or the key replicated under several names, becomes necessary (hot keys lesson). Client connection counts explode, so a proxy tier (mcrouter, Twemproxy, Envoy) pools connections. Invalidations move to a change-data-capture stream (for example the MySQL binlog read by a consumer that issues deletes, as Facebook's mcsqueal does) so application code cannot forget them.
 
 **What changes at 100x**: one region cannot hold it. Each region gets its own cache tier in front of read replicas, writes go to one primary region, and invalidations are shipped across regions by the CDC stream; a region that serves a fill from a lagging replica needs versioned sets or Facebook's "remote markers" to avoid the stale fill race across regions. Public data moves to a CDN in front of everything ([CDN and edge caching](../caching-layers/cdn-edge-cache/)). RAM becomes the cost driver, so the cold part of the cache moves to flash (for example CacheLib, Facebook's open-source cache engine), with the admission policy deciding what deserves a write to flash.
 
@@ -444,9 +455,12 @@ make load-test          # deterministic simulation + real HTTP run (see "Load te
   sizing curves, key movement on the ring and every load-test number.
 - The interleaving tests live in [`tests/unit/test_consistency.py`](tests/unit/test_consistency.py);
   `/metrics`, request ids, retries and 503s over real HTTP in
-  [`tests/integration/test_http_observability.py`](tests/integration/test_http_observability.py).
+  [`tests/integration/test_http_observability.py`](tests/integration/test_http_observability.py),
+  and broken requests sent as raw bytes (wrong lengths, malformed headers, chunks, silent clients) in
+  [`tests/integration/test_http_limits.py`](tests/integration/test_http_limits.py).
 - Named bug regressions live in [`tests/regression/test_bug_regressions.py`](tests/regression/test_bug_regressions.py),
-  for example `test_lru_get_refreshes_recency`, `test_write_back_flushes_dirty_entry_on_eviction`
+  for example `test_lru_get_refreshes_recency`, `test_write_back_flushes_dirty_entry_on_eviction`,
+  `test_write_back_keeps_a_dirty_entry_when_the_database_refuses_it`
   and `test_single_flight_releases_waiters_when_loader_raises`, and in
   [`tests/regression/test_advanced_bug_regressions.py`](tests/regression/test_advanced_bug_regressions.py),
   for example `test_sketch_hash_is_stable_across_processes`,

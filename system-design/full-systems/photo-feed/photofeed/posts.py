@@ -10,7 +10,8 @@ posts           post_id (Snowflake) -> author_id,           author's logical sha
                 created_ms, deleted, delivery               the author's timeline
 post_idem       (author_id, idempotency_key) -> post_id     author's shard; a retried
                                                             ``POST /posts`` returns the first post
-media           content_hash -> variants, refs (post ids)   hash of the content
+media           content_hash -> variants, refs (post and    hash of the content
+                story ids that use the photo)
 comments        (post_id, comment_id) -> user_id, text      the post's logical shard, so a post
                                                             and its comments are one shard read
 likes           (post_id, user_id) -> liked, version        post's shard (see counters.py)
@@ -47,6 +48,7 @@ class Post:
     delivery: str = ""  # "push" or "pull" once fanned out
     comment_count: int = 0
     error: str = ""
+    ready_ms: int = 0  # when it became ready (0 before that)
 
 
 @dataclass
@@ -62,7 +64,7 @@ class Comment:
 
 @dataclass
 class MediaRow:
-    """One stored photo, shared by every post with the same content hash."""
+    """One stored photo, shared by every post and story with the same content hash."""
 
     content_hash: str
     width: int

@@ -25,7 +25,8 @@ nothing is consumed (CP in CAP terms).
 
 * the leader confirms once every live mirror holds the message (no quorum);
 * a mirror that restarts comes back **empty and unsynchronised**: it gets new
-  messages but not the backlog;
+  messages but not the backlog; a node that is down while another one leads
+  misses what happens and is unsynchronised too;
 * when the leader dies, the oldest synchronised mirror is promoted. If none
   is left, ``promote="when-synced"`` keeps the queue unavailable until a
   synchronised node returns, and ``promote="always"`` promotes an
@@ -312,14 +313,22 @@ class MirroredQueue:
             self.leader = None
             self.leaderless_since = self.clock.now_ms()
             self._in_flight.clear()
+        elif self.leader is not None:
+            self.synced[node] = False  # the queue goes on without it
+
+    def _lead(self, node: str) -> None:
+        """``node`` takes over; whoever is down now will miss what it does."""
+        self.leader = node
+        self.leaderless_since = None
+        self.elections += 1
+        for n in self.nodes:
+            self.synced[n] = n == node or (self.alive[n] and self.synced[n])
 
     def restart(self, node: str) -> None:
         """A mirror rejoins empty and unsynchronised, unless the queue has no leader and it was synced."""
         self.alive[node] = True
         if self.leader is None and self.synced[node]:
-            self.leader = node  # the last synchronised node recovers the queue from its disk
-            self.leaderless_since = None
-            self.elections += 1
+            self._lead(node)  # the last synchronised node recovers the queue from its disk
             return
         self.contents[node] = OrderedDict()
         self.synced[node] = False
@@ -338,7 +347,4 @@ class MirroredQueue:
             winner = live[0]  # what the dead leader had and this mirror never got is gone
         else:
             return
-        self.leader = winner
-        self.synced[winner] = True
-        self.leaderless_since = None
-        self.elections += 1
+        self._lead(winner)

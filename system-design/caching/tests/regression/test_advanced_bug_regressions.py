@@ -7,6 +7,7 @@ Author: Animesh Kumar Dubey
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,8 @@ import pytest
 from caching import consistency as c
 from caching.http_service import ProductCatalogService, _make_handler
 from caching.metrics import Histogram, Registry
-from caching.sharded import HashRing
+from caching.lru import LRUCache
+from caching.sharded import HashRing, ShardedCache
 from caching.simulation import SimConfig, simulate
 from caching.tinylfu import CountMinSketch, TinyLFUCache, stable_hash64
 from caching.ttl import TTLCache
@@ -118,6 +120,65 @@ def test_consistent_hash_node_removal_moves_only_its_keys():
     owners = {f"k{i}": ring.node_for(f"k{i}") for i in range(3000)}
     ring.remove_node("b")
     assert all(ring.node_for(k) == n for k, n in owners.items() if n != "b")
+
+
+def test_node_that_joins_can_be_asked_at_once():
+    """Bug: a joining node was on the ring before its cache existed (and a
+    failing one left the ring first), so readers got a KeyError meanwhile."""
+    keys = [f"k{i}" for i in range(500)]
+    cache = None
+
+    def factory(capacity):
+        if cache is not None:  # in the middle of add_node("n2")
+            for k in keys:
+                cache.get(k)
+        return LRUCache(capacity)
+
+    cache = ShardedCache(["n0", "n1"], 1_000, factory=factory)
+    for k in keys:
+        cache.put(k, k)
+    cache.add_node("n2")
+
+    errors, stop = [], threading.Event()
+
+    def reader():
+        while not stop.is_set():
+            for k in keys:
+                try:
+                    cache.get(k)
+                except Exception as exc:  # noqa: BLE001 - any error is the bug
+                    errors.append(exc)
+                    return
+
+    interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)  # switch threads often, so the old gap would show
+    threads = [threading.Thread(target=reader) for _ in range(3)]
+    try:
+        for t in threads:
+            t.start()
+        for _ in range(60):
+            cache.fail_node("n2")
+            cache.add_node("n2")
+    finally:
+        stop.set()
+        for t in threads:
+            t.join()
+        sys.setswitchinterval(interval)
+    assert errors == []
+
+
+def test_old_copy_does_not_come_back_when_a_joined_node_fails():
+    """Bug: the old owner kept its copy of a key that moved to a new node. It
+    missed the later deletes and was served again when the new node failed."""
+    cache = ShardedCache(["n0", "n1"], 1_000)
+    keys = [f"k{i}" for i in range(300)]
+    for k in keys:
+        cache.put(k, "v1")
+    cache.add_node("n2")
+    for k in keys:
+        cache.delete(k)  # the rows have changed
+    cache.fail_node("n2")
+    assert [k for k in keys if cache.get(k) is not None] == []
 
 
 def test_http_handler_disables_nagle_so_keep_alive_is_not_delayed():

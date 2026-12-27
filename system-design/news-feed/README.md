@@ -31,15 +31,18 @@ A feed design has to answer:
 
 - Publish a post (text up to 280 characters); follow and unfollow; like a post.
 - `GET /feed/<user>` returns the newest posts of the user and everyone they
-  follow, ranked, `limit` at a time, with an opaque `next_cursor`.
-- Following someone shows their recent posts at once; unfollowing removes them.
+  follow, ranked, `limit` at a time, with an opaque `next_cursor`. One scroll
+  covers the newest 200 posts (`candidate_limit`); after them `next_cursor` is null.
+- Following someone shows their recent posts at once (on the scaled path as soon
+  as the backfill task has run); unfollowing removes them.
 
 **Non-functional**
 
 - Feed reads are fast and do bounded work, however many accounts the reader follows.
 - One post by an account with millions of followers must not cause millions of
   synchronous writes.
-- Pagination is stable: no duplicates or skipped posts while new posts arrive.
+- Pagination is stable: no duplicates or skipped posts while new posts arrive
+  (what can still move a post: [Cursor pagination](#5-cursor-pagination)).
 - Deterministic and testable: the clock and post IDs are injected; graph
   iteration never depends on Python's per-process hash seed.
 
@@ -214,6 +217,15 @@ score 1,438, post 6). Later pages only consider posts made at or before
 minutes move anything; "strictly after `(score, post_id)`" is exact even when
 scores tie. New posts appear on the next pull-to-refresh.
 
+Hundreds of new posts between two pages can push the older ones out of the
+reader's bounded cache. The read notices that the cache ran out and pulls that
+page from the post store instead (`test_old_cursor_still_finds_its_page_after_hundreds_of_new_posts`).
+
+The cursor freezes time, not affinity. If the reader likes a post mid-scroll, or
+the feature store of the [ranking pipeline](#3-failure-handling) fails after a
+fully ranked page 1, the order changes under the cursor and a post can be shown
+twice or missed. A feed that must rule this out stores the ranked list per scroll.
+
 ### Usage
 
 ```python
@@ -237,28 +249,41 @@ fan-out of [Going deeper](#going-deeper-running-it-at-scale) (celebrity threshol
 | Method and path | Body | Response |
 |---|---|---|
 | `POST /posts` | `{"author": "ana", "text": "hello"}` | `201` the post: `post_id`, `author`, `text`, `created_at` |
-| `DELETE /posts/<id>?author=ana` | none | `{"deleted": 7}` (`403` if `author` did not write it) |
+| `DELETE /posts/<id>?author=ana` | none | `{"deleted": 7}` (`400` without `author`, `403` if `author` did not write it) |
 | `PUT /follows/<follower>/<followee>` | none | `{"followed": true}` (`false` if already following) |
 | `DELETE /follows/<follower>/<followee>` | none | `{"unfollowed": true}` |
 | `POST /likes` | `{"user": "bo", "post_id": 7}` | `{"interactions": 3}` |
-| `POST /sessions/<user>` | none | the app opened: warm the timeline, `{"warmed": true}` |
+| `POST /sessions/<user>` | none | the app opened: warm the timeline, `{"warmed": true}` (`false` if it is already cached) |
 | `GET /feed/<user>?limit=20&cursor=...&hide_seen=1` | none | `{"items": [post + score, recency, affinity], "next_cursor": "..." or null, "as_of": ms, "ranking": "full" or "recency_fallback"}` |
-| `GET /stats` | none | post and user counts, pulled authors, work counters, queue depth, timeline cache |
+| `GET /stats` | none | number of posts, accounts in the follow graph (`users`), pulled authors, work counters, queue depth, timeline cache |
 | `GET /metrics` | none | Prometheus text (see [Observability](#4-observability)) |
 
-Errors: `400` for bad input or a malformed cursor, `404` for an unknown post
-or route. `limit` is 1 to 100. Every response carries an `X-Request-ID` header
-(the caller's, or a generated one).
+**There is no login in this lesson.** A user is whatever name the request gives,
+so anyone can read any feed and post, follow, like or delete under any name. The
+`author` of a delete must match the post, but that only prevents mistakes: it
+proves nothing about who is calling. A real API takes the user from the session
+or token and ignores a name in the request.
+
+Errors are JSON, `{"error": "..."}`: `400` for bad input or a malformed cursor,
+`404` for an unknown post or route, `501` for a method other than `GET`, `POST`,
+`PUT` and `DELETE`, `500` for a bug (with the traceback in the log). `limit` is 1
+to 100 and a user name has at most 100 characters. A body is limited to 64 KB
+(`413`), a chunked one is refused (`411`), and one that takes longer than 10 s to
+arrive gets a `408`. A connection that is idle for 10 s, or that needs longer to send
+the first line and the headers of a request, is closed. The server reads the body of every request, also where a
+route ignores it, because on a keep-alive connection a body left unread is taken
+for the next request. Every response carries an `X-Request-ID` header (the
+caller's, or a generated one).
 
 ## Real-world examples
 
 | System | What it does | Same idea in this folder |
 |---|---|---|
-| **Twitter home timeline** ("Timelines at Scale", QCon 2013, and Twitter engineering posts) | Tweets are fanned out on write into per-user home timelines held in a Redis cluster, as lists of tweet IDs; accounts with very large follower counts are not fanned out but merged in when the timeline is read. | Push into ID-only caches ([`newsfeed/strategy.py`](newsfeed/strategy.py) `FeedCache`), and the celebrity split in [`newsfeed/hybrid.py`](newsfeed/hybrid.py). |
+| **Twitter home timeline** ("Timelines at Scale", QCon 2012, and Twitter engineering posts) | Tweets are fanned out on write into per-user home timelines held in a Redis cluster, as lists of tweet IDs; accounts with very large follower counts are not fanned out but merged in when the timeline is read. | Push into ID-only caches ([`newsfeed/strategy.py`](newsfeed/strategy.py) `FeedCache`), and the celebrity split in [`newsfeed/hybrid.py`](newsfeed/hybrid.py). |
 | **Facebook News Feed** (Multifeed, described by Facebook engineering) | Feeds are assembled at read time: recent activity is stored per user and an aggregator queries it for everyone the reader is connected to, then ranks the candidates. EdgeRank (described publicly in 2010) scored stories by affinity, edge weight and time decay; later ranking is machine-learned. | Fan-out on read in [`newsfeed/fanout_read.py`](newsfeed/fanout_read.py); affinity plus recency in [`newsfeed/ranking.py`](newsfeed/ranking.py). |
 | **Instagram** | Moved its feed from reverse-chronological to ranked in 2016, ordering posts by predicted interest, relationship with the author and timeliness. | The recency + affinity score and the two-stage candidates-then-rank shape in [`newsfeed/service.py`](newsfeed/service.py). |
 | **Mastodon** | Each server pushes new statuses into the home feeds of local followers, stored in Redis; feeds of inactive users are not kept up to date and are rebuilt when they return. | Fan-out on write ([`newsfeed/fanout_write.py`](newsfeed/fanout_write.py)) with a bounded cache and backfill on follow. |
-| **Cursor-paginated APIs** (Twitter's `since_id`/`max_id`, Facebook Graph API `before`/`after`, Slack's `cursor`) | Clients pass back an opaque position rather than an offset, precisely because the underlying lists change while they are paged. | [`newsfeed/pagination.py`](newsfeed/pagination.py). |
+| **Cursor-paginated APIs** (Twitter's `since_id`/`max_id`, Facebook Graph API `before`/`after`, Slack's `cursor`) | Clients pass back a position (a tweet ID for Twitter, an opaque cursor for the others) rather than an offset, precisely because the underlying lists change while they are paged. | [`newsfeed/pagination.py`](newsfeed/pagination.py). |
 
 ## Trade-offs
 
@@ -271,7 +296,7 @@ or route. `limit` is 1 to 100. Every response carries an `X-Request-ID` header
 | Ordering | Pros | Cons |
 |---|---|---|
 | Chronological | predictable, trivially pageable, cheap | buries what the reader cares about |
-| Ranked (score) | relevance | must freeze `as_of` for stable pages; affinity changes mid-scroll can still reorder |
+| Ranked (score) | relevance | must freeze `as_of` for stable pages; affinity changes, or a feature store that fails, mid-scroll can still reorder |
 
 | Pagination | Stable while items arrive | Random access | Cost |
 |---|---|---|---|
@@ -300,7 +325,8 @@ day; 10% post once a day; 200 followers on average; 500 post IDs cached per user
   across many nodes and kept only for active users.
 - Pull for a user who follows 1,000 accounts: 1,000 timeline fetches per
   refresh; even at 1 ms each in parallel batches of 100, that is 10 ms of
-  fan-in work per page and 10,000x the read amplification of push.
+  fan-in work per page and 1,000x the read amplification of push (1,000 fetches
+  against 1 cache read).
 
 ## Failure modes
 
@@ -312,9 +338,11 @@ day; 10% post once a day; 200 followers on average; 500 post IDs cached per user
 | New posts during scrolling | duplicates or gaps between pages | cursor with frozen `as_of` (`test_cursor_pagination_does_not_repeat_posts_when_new_posts_arrive`) |
 | Ties in score | posts skipped or repeated at page boundaries | `post_id` in the cursor (`test_equal_scores_page_without_gaps_or_repeats`) |
 | Unfollow | old posts linger in the cache | remove the author's pushed entries (`test_unfollow_removes_already_pushed_posts`) |
+| Unfollow of an author who had filled the bounded cache | posts of quieter authors, dropped earlier to make room, stay missing | refill a cache that had been full from the post store (`test_unfollow_of_a_chatty_author_brings_back_the_posts_it_pushed_out`) |
 | Feed cache lost (node restart) | empty feeds | the post store is the source of truth: rebuild by pulling, then resume pushing |
 | Unbounded caches | memory grows with activity | `cache_size` bound; production keeps caches only for active users |
-| Clock skew between servers | a post "from the future" | age is clamped at 0; IDs, not clocks, break ties |
+| Clock skew between servers | a post "from the future" | reads drop posts newer than their own `as_of`, so it stays hidden until the reading server's clock reaches it (the ranker also clamps age at 0); IDs, not clocks, break ties |
+| Wall clock steps back (NTP) | an author's next post would be older than the last one | `SystemClock` stands still until the time has caught up; IDs keep the order (`test_author_can_still_post_after_the_wall_clock_steps_back`) |
 
 ## Going deeper: running it at scale
 
@@ -326,7 +354,7 @@ The five examples above build one feed in one process. A real home feed serves h
 
 | Module | What it adds |
 |---|---|
-| [`newsfeed/timeline_cache.py`](newsfeed/timeline_cache.py) | Timeline cache sharded by user ID on a consistent hash ring: bounded lists (insert and trim, like Redis `LPUSH` + `LTRIM`), rebuild on miss, optional TTL for inactive users, shard add and loss, memory estimate; `HotTimelineCache` for celebrity timelines |
+| [`newsfeed/timeline_cache.py`](newsfeed/timeline_cache.py) | Timeline cache sharded by user ID on a consistent hash ring: bounded sorted lists (insert and trim, like a Redis sorted set with `ZADD` + `ZREMRANGEBYRANK`; `LPUSH` + `LTRIM` is smaller but neither sorted nor idempotent), rebuild on miss, optional TTL for inactive users, shard add and loss, memory estimate; `HotTimelineCache` for celebrity timelines |
 | [`newsfeed/fanout_queue.py`](newsfeed/fanout_queue.py) | Partitioned, bounded fan-out queue keyed by author (per-author order), at-least-once delivery with redelivery after a worker crash, fan-out workers |
 | [`newsfeed/scaled.py`](newsfeed/scaled.py) | `ScaledFeed`: the hybrid strategy on top of the two modules above, with back-pressure, follow backfill, unfollow and delete, warm-up on app open |
 | [`newsfeed/threshold.py`](newsfeed/threshold.py) | Celebrity threshold chosen from measured cost (cache writes against timeline reads, counted on the same events) |
@@ -334,7 +362,7 @@ The five examples above build one feed in one process. A real home feed serves h
 | [`newsfeed/metrics.py`](newsfeed/metrics.py) | Counters, gauges, latency histogram (p50/p95/p99), Prometheus text, JSON log lines |
 | [`newsfeed/simulation.py`](newsfeed/simulation.py), [`newsfeed/loadtest.py`](newsfeed/loadtest.py) | `make load-test`: discrete-event simulation on a virtual clock, then a short real HTTP run |
 
-`NewsFeedService` still uses `HybridFeed` by default, so every example above is unchanged. `NewsFeedService(clock, fanout_factory=scaled_fanout(...))` switches to the scaled path, and `make run` serves it. Related lessons: [caching](../caching/) (cache-aside, stampedes, node loss), [sharding](../sharding/) and [consistent hashing](../consistent-hashing/) (the ring used here), [message queue](../message-queue/) (partitions, at-least-once delivery).
+`NewsFeedService` still uses `HybridFeed` by default, so every example above is unchanged. `NewsFeedService(clock, fanout_factory=scaled_fanout(...))` switches to the scaled path, and `make run` serves it, with the 250 ms hot celebrity cache, the 30 ms feature timeout and the circuit breaker described below. Related lessons: [caching](../caching/) (cache-aside, stampedes, node loss), [sharding](../sharding/) and [consistent hashing](../consistent-hashing/) (the ring used here), [message queue](../message-queue/) (partitions, at-least-once delivery).
 
 ### The scaled write and read paths
 
@@ -364,13 +392,15 @@ Three rules keep the cache correct while it is incomplete:
 - **A rebuild skips pulled authors**, so celebrity posts are never copied into millions of timelines after a node loss (`test_rebuild_does_not_copy_celebrity_posts_into_timelines`).
 - **Inserts are sorted, idempotent and trimmed**, so a backfill of old posts into a full timeline drops the old posts, not the newest ones (`test_backfill_into_a_full_timeline_keeps_the_newest_posts`).
 
-**Timelines for active users only.** With `ttl_ms` set, a timeline that nobody read for that long expires, and the user's next read rebuilds it. In the load test (`ttl_ms` 2 s, so most users expire between sessions) timeline memory falls from 1.76 MB to 0.42 MB and cache writes from 23,608/s to 5,769/s, at the price of 1,339 misses (rebuilds) and a read p99 of 13.1 ms instead of 9.4 ms. **Warm-up** fixes most of that: `POST /sessions/<user>` (the app opened) rebuilds the timeline before the first feed request, which cuts misses to 68 and read p99 to 10.0 ms.
+A timeline that has ever been full may miss older posts. A read that runs past its end (many deleted posts, or an old cursor) is served by a pull over every followee, and an unfollow rebuilds it. `test_random_history_shows_what_pull_shows_even_with_tiny_timelines` plays random histories against both rules and compares every read with a pull.
+
+**Timelines for active users only.** With `ttl_ms` set, a timeline that nobody read for that long expires, and the user's next read rebuilds it. Timelines of users who never come back are freed by a small sweep that runs with every new timeline and every round of the workers (without a TTL, as in `make run`, a timeline stays until the process ends). In the load test (`ttl_ms` 2 s, so most users expire between sessions) timeline memory falls from 1.76 MB to 0.41 MB and cache writes from 23,580/s to 5,762/s, at the price of 1,339 misses (rebuilds) and a read p99 of 13.1 ms instead of 9.4 ms. **Warm-up** fixes most of that: `POST /sessions/<user>` (the app opened) rebuilds the timeline before the first feed request, which cuts misses to 68 and read p99 to 10.0 ms.
 
 **Fan-out queue.** A post by an author below the threshold becomes tasks of up to `batch_size` (500) followers on a partition chosen by the author's hash ([`fanout_queue.py`](newsfeed/fanout_queue.py)). One author's tasks share a partition and a partition hands out one task at a time, so an author's posts reach a timeline in publish order, and a follow backfill is ordered with that author's pushes. Workers poll their partitions round robin; adding workers spreads partitions, adding partitions raises the ceiling.
 
-**Back-pressure.** Each partition holds at most `queue_capacity` tasks. When a partition is full, the publish does not block and the post is not dropped: the author is *spilled* to the pull path (treated as a celebrity from then on), so readers merge their posts at read time (`test_full_queue_spills_author_to_pull_and_the_post_is_still_visible`). In the load test, with fan-out writes made slow (50 us each) and one worker, an unbounded queue lets freshness lag p99 grow to **6,226 ms** and keeps growing; a limit of 20 tasks per partition holds it at 406 ms by spilling 2 authors to pull.
+**Back-pressure.** Each partition holds at most `queue_capacity` tasks. When a partition is full, the publish does not block and the post is not dropped: the author is *spilled* to the pull path (treated as a celebrity from then on; the job that would push them again is not built here), so readers merge their posts at read time (`test_full_queue_spills_author_to_pull_and_the_post_is_still_visible`). In the load test, with fan-out writes made slow (50 us each) and one worker, an unbounded queue lets freshness lag p99 grow to **6,226 ms** and keeps growing; a limit of 20 tasks per partition holds it at 406 ms by spilling 13 authors to pull (11 of them during the warm-up, two with only 8 followers). They stay there, so post store reads rise from 2,158/s to 3,406/s.
 
-**Hot keys and skew.** Sharding spreads users, not load. Writes are skewed by follower count: the busiest timeline shard gets 1.18x the average shard's writes in the hybrid run (`shard_write_skew`). Reads are skewed much more: everyone who follows the top account pulls its timeline, 421 reads/s against the post store for one author. A small in-process cache of celebrity timelines (`HotTimelineCache`, 250 ms) cuts that author to 12 reads/s and all post store reads from 2,158/s to 38/s; the price is staleness: 8,262 of 17,263 pulled reads missed a post younger than 250 ms (`test_hot_cache_serves_celebrity_timeline_from_memory_and_can_be_stale`).
+**Hot keys and skew.** Sharding spreads users, not load. Writes are skewed by follower count: the busiest timeline shard gets 1.18x the average shard's writes in the hybrid run (`shard_write_skew`). Reads are skewed much more: everyone who follows the top account pulls its timeline, 421 reads/s against the post store for one author. A small in-process cache of celebrity timelines (`HotTimelineCache`, 250 ms) cuts that to one read per author per 250 ms (4 reads/s for the most-read author) and all post store reads from 2,158/s to 28/s. The price is staleness: 8,342 of 17,263 pulled reads missed a post younger than 250 ms, and the freshness lag p99 goes from 21.5 ms to 248 ms (`test_hot_cache_serves_celebrity_timeline_from_memory_and_can_be_stale`). The copy holds twice as many posts as a read asks for, so that a few deleted or newer posts do not send every read back to the store (`test_hot_cache_still_protects_the_store_after_a_delete_and_on_page_two`), and celebrities read their own posts past it.
 
 **Celebrity threshold from measured cost.** [`threshold.py`](newsfeed/threshold.py) replays the same follows and posts for every candidate threshold and counts what the hybrid would do: cache writes (cost 20 us each) and celebrity timeline reads (250 us each, a fetch plus a merge). `test_threshold_costs_match_what_the_hybrid_really_does` checks the counts against the real `HybridFeed`. On the load-test workload the minimum is at **800 followers, 0.99 cores**; pushing everyone costs 1.65 cores (all writes), pulling at 10 followers costs 2.24 cores (all reads). The threshold moves with the ratio of the two unit costs and of reads to posts (`test_choose_threshold_picks_the_cheapest_and_moves_with_unit_costs`), so re-measure when either changes.
 
@@ -381,29 +411,31 @@ Three rules keep the cache correct while it is incomplete:
 | Publish, as seen by the author | read-your-writes | none | the author's own timeline is written synchronously |
 | Publish, as seen by followers | eventual | until the fan-out task runs (hybrid lag p99 21.5 ms in the load test; seconds under load) | queue + workers |
 | Follow (backfill) | eventual | until the backfill task runs | backfill task on the followee's partition, so it stays ordered with their pushes |
-| Unfollow | immediate | none | the follower's timeline is cleaned synchronously; queued pushes re-check the edge; reads filter by the current graph |
+| Unfollow | immediate | none | the follower's timeline is cleaned synchronously (and rebuilt if it had been full); queued pushes re-check the edge; reads filter by the current graph |
 | Delete | immediate | none for readers; cached IDs linger until the removal tasks run | reads hydrate IDs through the post store and skip deleted posts |
 | Pulled (celebrity) posts | immediate, or bounded by the hot cache TTL | 0, or up to 250 ms with the hot cache | read at request time |
 
 The `consistency_window.json` scenario (panel 5 of the image) walks through all four operations and records every feed before and after the queue drains. The **anomaly**, reproduced in `test_stale_read_without_the_read_filter_shows_the_eventual_consistency_anomaly`: `bo` unfollows `ana` while a push of `ana`'s new post for `bo` is still queued; the unfollow cleans `bo`'s timeline, then the queued push writes the post back, and `bo` sees a post from an account they no longer follow. The same test then shows the two guards that close it (the edge check when the task is applied and the read filter), and `test_queued_push_does_not_readd_a_post_after_unfollow` keeps it closed.
 
-The cursor keeps page boundaries exact under all of this: page 2 is cut from the same `as_of` and the same ranking as page 1 (the cursor carries a recency-fallback flag, `test_cursor_keeps_recency_fallback_so_pages_do_not_mix_rankers`), and the seen filter only drops posts seen at or before `as_of` (`test_hide_seen_keeps_cursor_pages_exact`).
+The cursor keeps page boundaries exact under all of this: page 2 is cut from the same `as_of`, and a scroll that started on the recency fallback stays on it (the cursor carries a flag, `test_cursor_keeps_recency_fallback_so_pages_do_not_mix_rankers`). The other direction is not covered: if page 1 was fully ranked and the feature store fails before page 2, page 2 is ranked by recency and can repeat or skip posts. And the seen filter only drops posts seen at or before `as_of` (`test_hide_seen_keeps_cursor_pages_exact`).
 
 ### 3. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Timeline shard lost | `timeline_cache_misses_total` jumps; shard health check | users of that shard miss on the new owner and rebuild from the post store; fan-out never creates partial timelines | `test_rebuild_after_shard_loss_restores_the_feed`, `test_fanout_after_cache_node_loss_does_not_create_a_partial_timeline` |
-| Fan-out worker crashes mid-task | `fanout_worker_crashes_total`; task not acknowledged | the task is redelivered at the head of its partition; inserts are idempotent | `test_worker_crash_redelivers_and_inserts_stay_idempotent`, `test_redelivered_fanout_task_does_not_duplicate_posts` |
+| Fan-out worker crashes mid-task, or a task fails (cache node down) | `fanout_worker_crashes_total`; task not acknowledged; queue lag if it fails every time | the task is redelivered at the head of its partition and tried again; the other partitions go on; inserts are idempotent. A task that can never work blocks its partition: a real system parks it in a [dead-letter queue](../messaging/dead-letter-queues/) | `test_worker_crash_redelivers_and_inserts_stay_idempotent`, `test_redelivered_fanout_task_does_not_duplicate_posts`, `test_failing_fanout_task_is_retried_and_does_not_stop_the_other_partitions` |
 | Fan-out slower than posting | `fanout_queue_lag_ms`, `fanout_queue_depth` | bounded partitions; a full partition spills the author to pull | `test_full_partition_refuses_tasks_back_pressure`, `test_full_queue_spills_author_to_pull_and_the_post_is_still_visible` |
 | Queued push after unfollow | `ScaledFeed.edge_skips` counter | edge re-checked when the task is applied; read filter | `test_queued_push_does_not_readd_a_post_after_unfollow` |
 | Deleted post still cached | none needed | hydrate through the post store on read; removal fan-out cleans caches later | `test_deleted_post_is_never_shown_while_the_removal_fanout_is_queued` |
 | Feature store slow | `ranking_fallbacks_total{reason="timeout"}`, `feed_reads_total{ranking="recency_fallback"}` | 30 ms timeout, then rank by recency (the page says `"ranking": "recency_fallback"`) | `test_slow_feature_store_times_out_and_falls_back_to_recency` |
-| Feature store down | `ranking_fallbacks_total{reason="breaker_open"}` | circuit breaker opens after 5 failures, fails fast, probes once after 1 s | `test_breaker_opens_after_consecutive_timeouts_and_recovers_half_open`, `test_half_open_breaker_failure_reopens_for_a_full_cooldown` |
+| Feature store down | `ranking_fallbacks_total{reason="breaker_open"}` | circuit breaker opens after 5 failures, fails fast, lets one trial call through after 1 s | `test_breaker_opens_after_consecutive_timeouts_and_recovers_half_open`, `test_half_open_breaker_lets_one_trial_through_until_it_reports`, `test_half_open_breaker_failure_reopens_for_a_full_cooldown` |
 | Celebrity timeline hot key | per-author store reads; post store load | 250 ms in-process cache of hot timelines | `test_hot_cache_serves_celebrity_timeline_from_memory_and_can_be_stale` |
 | Metric cardinality explosion | Prometheus series count | route templates as labels (`/feed/{user}`), never raw paths | `test_metric_labels_use_route_templates_not_user_names` |
 
-What the load test shows for the feature store (3% of calls take 200 ms, client deadline 100 ms): without a timeout, 3.0% of reads miss the deadline (errors) and p99 is 100 ms; with a 30 ms timeout and recency fallback there are no errors, p99 is 32.7 ms and 3.0% of pages are degraded. With the store down for 2 s, the timeout alone still costs every read 30 ms (p95 33.1 ms); with the breaker the same 26% of reads are degraded but answered in p95 7.7 ms.
+The feature store here is simulated: it reports how long a call took, and the pipeline compares that number with the timeout. In `make run` it is a dict in the same process that answers in 0 ms, so its timeout and breaker never trip there; the load test and the unit tests make it slow. With a real feature service, set the timeout on the client's socket.
+
+What the load test shows for the feature store (3% of calls take 200 ms, client deadline 100 ms): without a timeout, 3.0% of reads miss the deadline (errors) and p99 is 100 ms; with a 30 ms timeout and recency fallback there are no errors, p99 is 32.7 ms and 3.0% of pages are degraded. With the store down for 2 s, the timeout alone still costs every read 30 ms (p95 33.1 ms); with the breaker (cooldown 500 ms in this run) the same 26% of reads are degraded but answered in p95 7.7 ms.
 
 ### 4. Observability
 
@@ -433,32 +465,34 @@ Every request is logged as one JSON line with a request ID, taken from the `X-Re
 
 | SLI | SLO | Alert |
 |---|---|---|
-| Feed availability: share of `GET /feed` answered 2xx | 99.9% over 30 days | error budget burning 14x too fast over 1 hour (page), 6x over 6 hours (ticket) |
-| Feed latency: `http_request_duration_seconds` for `/feed/{user}` | p99 under 100 ms | p99 over 100 ms for 10 minutes |
+| Feed availability: share of `GET /feed` answered 2xx (a failed one is counted under `route="/feed"`, a good one under `/feed/{user}`: add both) | 99.9% over 30 days | error budget burning 14x too fast over 1 hour (page), 6x over 6 hours (ticket) |
+| Feed latency: `http_request_duration_seconds` (all routes together: the histogram has no route label here, add one to alert on `/feed/{user}` alone) | p99 under 100 ms | p99 over 100 ms for 10 minutes |
 | Freshness: `fanout_queue_lag_ms` | 99% of posts in followers' feeds within 5 s | lag over 30 s for 5 minutes; `fanout_tasks_rejected_total` or `fanout_spilled_posts_total` rising |
 | Ranking quality: share of reads with `ranking="recency_fallback"` | under 1% | over 5% for 10 minutes, or any `reason="breaker_open"` |
 | Cache health: misses / (hits + misses) | under 5% | over 20% for 5 minutes (shard lost or TTL too short) |
 
 ### 5. Load test
 
-`make load-test` runs [`newsfeed/loadtest.py`](newsfeed/loadtest.py) (about 15 s). Part one is a discrete-event simulation on a virtual clock ([`simulation.py`](newsfeed/simulation.py)): 2,000 users with power-law follower counts (61,051 follows, max 1,636 followers, median 11, 4 accounts with 1,000+), 200 posts/s and 500 feed reads/s from Zipf-skewed authors and readers, 8 timeline shards, 16 queue partitions, 4 workers, 2 s warm-up and 8 s measured. It drives the real `ShardedTimelineCache`, `PartitionedQueue` and `CircuitBreaker`; latencies come from a fixed cost model (0.5 ms per cache round trip, 1 ms per post store round trip, 32 fetches in parallel, 0.3 ms to rank). Every config shares the same graph and events, and the results are pinned in `load_simulation.json`, so the numbers below are the same on every machine.
+`make load-test` runs [`newsfeed/loadtest.py`](newsfeed/loadtest.py) (about 15 s). Part one is a discrete-event simulation on a virtual clock ([`simulation.py`](newsfeed/simulation.py)): 2,000 users with power-law follower counts (61,051 follows, max 1,636 followers, median 11, 4 accounts with 1,000+), 200 posts/s and 500 feed reads/s from Zipf-skewed authors and readers, 8 timeline shards, 16 queue partitions, 4 workers, 2 s warm-up and 8 s measured. It drives the real `ShardedTimelineCache`, `PartitionedQueue` and `CircuitBreaker`; latencies come from a fixed cost model (0.5 ms per cache round trip, 1 ms per post store round trip, 32 fetches in parallel, 0.3 ms to rank). Every config shares the same graph and events, and the results are pinned in `load_simulation.json`, so the numbers below are the same on every machine. Rates count only what happened inside the 8 s; what the workers still write afterwards, while the queue empties, is not throughput.
 
 | Configuration | Cache writes/s | Read p50 / p95 / p99 (ms) | Freshness lag p95 / p99 (ms) | Timeline memory | Post store reads/s |
 |---|---|---|---|---|---|
-| Push (fan-out on write) | 83,930 | 3.6 / 6.0 / 7.6 | 201.6 / 299.3 | 3.07 MB | 0 |
+| Push (fan-out on write) | 83,668 | 3.6 / 6.0 / 7.6 | 201.6 / 299.3 | 3.07 MB | 0 |
 | Pull (fan-out on read) | 0 | 5.8 / 10.3 / 14.0 | 0 / 0 | 0 | 17,303 |
-| Hybrid (threshold 800, measured) | 23,608 | 5.4 / 7.9 / 9.4 | 13.3 / 21.5 | 1.76 MB | 2,158 |
+| Hybrid (threshold 800, measured) | 23,580 | 5.4 / 7.9 / 9.4 | 13.3 / 21.5 | 1.76 MB | 2,158 |
 
-Push writes 3.6x as much as the hybrid, and its lag comes from big authors' fan-out queuing ahead of everyone else's. Pull keeps no timelines but reads the post store 8x as often as the hybrid. The hybrid sits between them on every row.
+Push writes 3.5x as much as the hybrid, and its lag comes from big authors' fan-out queuing ahead of everyone else's. Pull keeps no timelines but reads the post store 8x as often as the hybrid. The hybrid sits between them on every row.
 
 | Operating the hybrid | Cache writes/s | Read p99 (ms) | Lag p99 (ms) | Misses | Memory | Store reads/s |
 |---|---|---|---|---|---|---|
-| Timelines for active users only (TTL 2 s) | 5,769 | 13.1 | 16.0 | 1,339 | 0.42 MB | 6,879 |
-| + warm-up on app open | 6,308 | 10.0 | 16.6 | 68 | 0.42 MB | 6,700 |
-| 1 of 8 cache shards lost at 5 s | 22,751 | 10.0 | 21.2 | 80 | 1.63 MB | 2,579 |
-| Slow writes, 1 worker, unbounded queue | 24,889 | 9.6 | **6,226.2** | 0 | 1.76 MB | 2,158 |
-| Slow writes, 1 worker, 20 tasks per partition | 15,349 | 9.8 | 406.1 | 0 | 1.36 MB | 3,406 |
-| Hot celebrity timelines cached 250 ms | 23,608 | 8.2 | 21.5 | 0 | 1.76 MB | 38 |
+| Timelines for active users only (TTL 2 s) | 5,762 | 13.1 | 16.0 | 1,339 | 0.41 MB | 6,879 |
+| + warm-up on app open | 6,302 | 10.0 | 16.6 | 68 | 0.41 MB | 6,700 |
+| 1 of 8 cache shards lost at 5 s | 22,726 | 10.0 | 21.2 | 80 | 1.63 MB | 2,579 |
+| Slow writes, 1 worker, unbounded queue | 17,675 | 9.6 | **6,226.2** | 0 | 1.76 MB | 2,158 |
+| Slow writes, 1 worker, 20 tasks per partition | 15,269 | 9.8 | 406.1 | 0 | 1.36 MB | 3,406 |
+| Hot celebrity timelines cached 250 ms | 23,580 | 8.0 | 248.0 | 0 | 1.76 MB | 28 |
+
+The slow worker is the ceiling in both overloaded rows: at 50 us a write plus 0.5 ms a task, one worker cannot reach 20,000 writes/s. With the unbounded queue it does 17,675/s while 23,580/s are needed, so the lag grows for as long as the load lasts. Posts read from the pull path have lag 0, except with the hot cache: there a celebrity's post is as late as the rest of the copy's 250 ms.
 
 | Ranking under a slow feature store | Served/s | Errors | Read p95 / p99 (ms) | Degraded |
 |---|---|---|---|---|
@@ -483,18 +517,18 @@ Real HTTP run (machine-dependent): 3,000 requests (607 posts, 2,393 feed reads) 
 
 ### 6. Capacity planning
 
-Start from the [back-of-the-envelope numbers](#back-of-the-envelope-numbers) (300 million daily users, 100,000 feed reads/s and about 1,000 posts/s at peak, 200 followers on average) and the unit costs measured here.
+Start from the [back-of-the-envelope numbers](#back-of-the-envelope-numbers) (300 million daily users, 100,000 feed reads/s and about 1,000 posts/s at peak, 200 followers on average) and the unit costs assumed in the load test (20 us a cache write, 250 us an author timeline read, 0.3 ms to rank): measure your own.
 
 | Resource | Sizing | Result |
 |---|---|---|
-| Timeline cache memory | 300 M active timelines x (800 IDs x 8 bytes + 96 bytes overhead) | about 2 TB raw; x2 for a replica, filled to 70%: about 5.6 TB, 90 nodes of 64 GB |
-| Cache writes | 1,000 posts/s x 200 followers, minus celebrity posts (about 70% of writes in the hybrid run were avoided) | about 60,000 writes/s at peak; batched by 500 per task, 120 tasks/s |
-| Fan-out workers | 20 us per write | about 1.2 cores of pure write work; run 8 to 16 workers over 64 partitions so one slow partition or worker leaves headroom |
+| Timeline cache memory | 300 M active timelines x (800 IDs x 8 bytes + 96 bytes overhead) | about 2 TB raw; x2 for a replica, filled to 70%: about 5.6 TB, 90 nodes of 64 GB. That is for packed 8-byte IDs; a Redis sorted set needs several times as much per entry |
+| Cache writes | 1,000 posts/s x 200 followers, minus celebrity posts (about 70% of writes in the hybrid run were avoided) | about 60,000 writes/s at peak; at least one task per pushed post, so about 1,000 tasks/s with some 60 writes each |
+| Fan-out workers | 20 us per write, 0.5 ms per task | about 1.2 + 0.5 cores of work; run 8 to 16 workers over 64 partitions so one slow partition or worker leaves headroom |
 | Cache reads | 100,000 reads/s, 1 timeline each | 100,000/s, about 1,100/s per node on 90 nodes: reads are not the limit, memory is |
-| Post store reads | about 4 celebrity timelines per read (2,158 / 500 in the load test) | 430,000/s without the hot cache; about 8,000/s with it (57x fewer, as in the load test) |
+| Post store reads | about 4 celebrity timelines per read (2,158 / 500 in the load test) | 430,000/s without the hot cache. With it at most (hot authors) x (feed servers) x 4/s, however many people read: 1,000 hot authors on 50 feed servers can still ask 200,000 times/s, so at that size share the cache between servers or accept a longer TTL |
 | Ranking | 50 candidates, 0.3 ms per read, plus a feature fetch | about 30 cores of ranking; the feature store sized for 100,000 batched lookups/s |
 
-Shrinking `max_len` is the cheapest lever: 300 IDs instead of 800 cuts timeline memory by 60%, and the few readers who scroll past 300 posts fall back to a pull.
+Shrinking `max_len` is the cheapest lever: 300 IDs instead of 800 cuts timeline memory by 60%, and a read that needs older posts falls back to a pull (300 still covers the 200 candidates of a fresh page).
 
 **What changes at 10x and 100x**
 
@@ -547,7 +581,8 @@ make load-test          # simulation tables + a short real HTTP run (about 15 s)
   threshold and the simulation, and metrics (`tests/unit/test_timeline_cache.py`, `test_fanout_queue.py`,
   `test_scaled.py`, `test_pipeline.py`, `test_threshold_and_simulation.py`, `test_metrics.py`); real HTTP
   tests for `/metrics`, request IDs and the concurrent load run (`tests/integration/test_http_observability.py`,
-  `test_http_load.py`, `test_scaled_together.py`); golden `consistency_window.json` and `load_simulation.json`;
+  `test_http_load.py`, `test_scaled_together.py`); broken and hostile requests as raw bytes
+  (`tests/integration/test_http_bad_requests.py`); golden `consistency_window.json` and `load_simulation.json`;
   named regressions in [`tests/regression/test_advanced_bug_regressions.py`](tests/regression/test_advanced_bug_regressions.py)
   (`test_queued_push_does_not_readd_a_post_after_unfollow`,
   `test_redelivered_fanout_task_does_not_duplicate_posts`,
@@ -563,13 +598,14 @@ make load-test          # simulation tables + a short real HTTP run (about 15 s)
 - Forgetting the follow and unfollow paths: backfill on follow, removal on unfollow.
 - Letting fan-out create a timeline that does not exist: after a cache node loss it holds one post and hides the rest.
 - Applying a queued fan-out task without re-checking the follow edge (the unfollowed author comes back).
+- Removing entries from a bounded timeline without refilling it: the posts it had trimmed never come back.
 - An unbounded fan-out queue: lag grows without limit instead of spilling the author to the pull path.
 - Waiting for a slow feature store on every read instead of a timeout, a recency fallback and a circuit breaker.
 - Raw paths as metric labels (`/feed/ana`): one time series per user.
 
 ## Further reading
 
-- *Timelines at Scale*, Raffi Krikorian (QCon San Francisco 2013)
+- *Timelines at Scale*, Raffi Krikorian (QCon San Francisco 2012)
 - *Feeding Frenzy: Selectively Materializing Users' Event Feeds*, Silberstein et al. (SIGMOD 2010)
 - *Designing Data-Intensive Applications*, Martin Kleppmann, chapter 1 (the Twitter home-timeline example)
 - *System Design Interview*, Alex Xu, chapter "Design a News Feed System"

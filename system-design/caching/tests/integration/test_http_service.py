@@ -72,7 +72,8 @@ def test_get_hits_database_once_then_cache(running):
     assert db.reads == 1
     status, stats = request(f"{base}/stats")
     assert status == 200
-    assert stats["cache"]["hits"] == 2 and stats["db"] == {"reads": 1, "writes": 0}
+    assert stats["cache"]["hits"] == 2 and stats["cache"]["misses"] == 1
+    assert stats["db"] == {"reads": 1, "writes": 0}
 
 
 def test_unknown_product_and_route_return_404(running):
@@ -88,6 +89,47 @@ def test_put_invalidates_so_next_get_sees_new_value(running):
     assert request(f"{base}/products/p1")[1]["value"] == "steel kettle"
     assert db.counters() == {"reads": 2, "writes": 1}
     assert request(f"{base}/products/p1", "PUT", {"wrong": 1})[0] == 400
+
+
+class SlowAnswerDb(FakeDatabase):
+    """The row is read at once, but its answer travels back only when ``go`` is set."""
+
+    def __init__(self, rows):
+        super().__init__(rows)
+        self.slow, self.started, self.go = threading.Event(), threading.Event(), threading.Event()
+
+    def read(self, key):
+        row = super().read(key)
+        if self.slow.is_set():
+            self.started.set()
+            self.go.wait(10)
+        return row
+
+
+def test_get_after_put_sees_the_new_value_although_an_older_read_is_still_running():
+    db = SlowAnswerDb({"p1": "old"})
+    service = ProductCatalogService(db, TTLCache(ttl=60, clock=FakeClock()))
+    server = make_server(service)
+    serve_in_background(server)
+    url = f"http://127.0.0.1:{server.server_address[1]}/products/p1"
+    try:
+        db.slow.set()
+        early = []
+        reader = threading.Thread(target=lambda: early.append(request(url)))
+        reader.start()
+        assert db.started.wait(10)
+        db.slow.clear()  # only the first read is slow
+        assert request(url, "PUT", {"value": "new"})[0] == 200
+        assert request(url)[1]["value"] == "new"  # it does not join the old read
+        db.go.set()
+        reader.join(10)
+        assert early[0][1]["value"] == "old"  # that request began before the write
+        assert request(url)[1]["value"] == "new"  # and its late answer was not cached
+        assert db.counters() == {"reads": 2, "writes": 1}
+    finally:
+        db.go.set()
+        server.shutdown()
+        server.server_close()
 
 
 def test_ttl_expiry_reloads_from_database(running):

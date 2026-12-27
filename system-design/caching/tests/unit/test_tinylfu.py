@@ -7,6 +7,7 @@ import pytest
 
 from caching import LRUCache
 from caching.tinylfu import CountMinSketch, TinyLFUCache, stable_hash64
+from caching.workload import ZipfKeys
 
 pytestmark = pytest.mark.unit
 
@@ -34,6 +35,17 @@ def test_sketch_halves_counters_after_sample_size():
     assert sketch.estimate("hot") == 9 and sketch.resets == 0
     sketch.increment("hot")  # 10th addition triggers the halving
     assert sketch.resets == 1 and sketch.estimate("hot") == 5
+
+
+def test_halvings_after_the_first_come_twice_as_often():
+    cache = TinyLFUCache(100)  # sample of 10 x 100 accesses
+    halved_at, resets = [], 0
+    for access in range(1, 2_501):
+        cache.get(access % 7)
+        if cache.sketch.resets != resets:
+            resets = cache.sketch.resets
+            halved_at.append(access)
+    assert halved_at == [1_000, 1_500, 2_000, 2_500]
 
 
 def test_one_hit_wonder_is_not_admitted_over_a_popular_key():
@@ -71,6 +83,22 @@ def test_scan_does_not_flush_tinylfu_but_flushes_lru():
                 cache.put(f"scan{i}", i)
     assert not any(k in caches["lru"] for k in hot)
     assert all(k in caches["tinylfu"] for k in hot)
+
+
+def test_long_scan_gets_in_through_collisions_and_a_wider_sketch_admits_less():
+    """The README's trace: 20,000 Zipf requests, then a scan of 5,000 one-off keys."""
+    keys = ZipfKeys(10_000, 0.9, seed=7, prefix="a")
+    trace = [keys.next() for _ in range(20_000)] + [f"scan{i}" for i in range(5_000)]
+    scan_keys_let_in = {}
+    for width in (1_024, 4_096):  # 1 and 4 counters per entry and row
+        cache = TinyLFUCache(1_000)
+        cache.sketch = CountMinSketch(width, depth=4, sample_size=10_000)
+        for key in trace:
+            if cache.get(key) is None:
+                cache.put(key, key)
+        scan_keys_let_in[width] = sum(str(k).startswith("scan") for k in cache.keys())
+    assert TinyLFUCache(1_000).sketch.width == 1_024
+    assert scan_keys_let_in == {1_024: 398, 4_096: 231}
 
 
 def test_window_variant_lets_new_keys_in_through_the_window():

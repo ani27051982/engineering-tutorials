@@ -11,13 +11,16 @@ name any hotel):
 
 * ``in_progress``: claimed by the first request, with a **lease**; a copy
   that arrives meanwhile gets 409 ``in_progress`` (retry shortly), and if the
-  first request crashed, the lease runs out and the next copy takes over.
+  first request crashed, the lease runs out and the next copy takes over
+  (with a ``claim`` of its own, so the old request, if it was only slow, can
+  no longer write or delete the record).
 * ``done``: the status and body to replay, with the request's fingerprint.
   The same key with another body is a client bug: 422, never a booking.
 
 Definitive answers are stored (201 confirmed, 409 sold out, 402 declined);
 retryable ones (503 payment unavailable) delete the record so a retry can
-run again. The inventory shard adds a second guard,
+run again. Finished keys are deleted after a day (:meth:`purge`, called by the
+maintenance loop). The inventory shard adds a second guard,
 ``UNIQUE (guest_id, idem_key)`` on reservations, so even two copies that
 both got past this table cannot hold two rooms (see
 :meth:`hotel.inventory.InventoryStore.hold`).
@@ -30,6 +33,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import uuid
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS idempotency_keys (
@@ -40,9 +44,11 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
     status       INTEGER,
     response     TEXT,
     locked_until REAL,
+    claim        TEXT NOT NULL,
     created_at   REAL NOT NULL,
     PRIMARY KEY (scope, idem_key)
 ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idempotency_by_age ON idempotency_keys (created_at);
 """
 
 
@@ -59,7 +65,11 @@ class IdempotencyStore:
         self.takeovers = 0
 
     def begin(self, scope: str, key: str, fp: str, now: float) -> tuple[str, dict | None]:
-        """Claim ``(scope, key)``: returns ``("new" | "replay" | "mismatch" | "in_progress", record)``."""
+        """Claim ``(scope, key)``: returns ``("new" | "replay" | "mismatch" | "in_progress", record)``.
+
+        The record of ``new`` holds the ``claim`` to give to :meth:`finish` or :meth:`abandon`.
+        """
+        claim = uuid.uuid4().hex
         with self.lock:
             self.conn.execute("BEGIN IMMEDIATE")
             try:
@@ -67,9 +77,9 @@ class IdempotencyStore:
                                         (scope, key)).fetchone()
                 if row is None:
                     self.conn.execute("INSERT INTO idempotency_keys (scope, idem_key, fingerprint, state, "
-                                      "locked_until, created_at) VALUES (?, ?, ?, 'in_progress', ?, ?)",
-                                      (scope, key, fp, now + self.lease_s, now))
-                    out = ("new", None)
+                                      "locked_until, claim, created_at) VALUES (?, ?, ?, 'in_progress', ?, ?, ?)",
+                                      (scope, key, fp, now + self.lease_s, claim, now))
+                    out = ("new", {"claim": claim})
                 elif row["fingerprint"] != fp:
                     out = ("mismatch", dict(row))
                 elif row["state"] == "done":
@@ -77,28 +87,36 @@ class IdempotencyStore:
                 elif row["locked_until"] is not None and row["locked_until"] > now:
                     out = ("in_progress", dict(row))
                 else:
-                    self.conn.execute("UPDATE idempotency_keys SET locked_until = ? WHERE scope = ? AND idem_key = ?",
-                                      (now + self.lease_s, scope, key))
+                    self.conn.execute("UPDATE idempotency_keys SET locked_until = ?, claim = ? "
+                                      "WHERE scope = ? AND idem_key = ?", (now + self.lease_s, claim, scope, key))
                     self.takeovers += 1
-                    out = ("new", None)
+                    out = ("new", {"claim": claim})
                 self.conn.execute("COMMIT")
                 return out
             except BaseException:
                 self.conn.execute("ROLLBACK")
                 raise
 
-    def finish(self, scope: str, key: str, status: int, body: dict) -> None:
-        """Store the definitive answer to replay."""
+    def finish(self, scope: str, key: str, status: int, body: dict, claim: str | None = None) -> bool:
+        """Store the definitive answer to replay; False if another request took the key over meanwhile."""
         with self.lock:
-            self.conn.execute("UPDATE idempotency_keys SET state = 'done', status = ?, response = ?, "
-                              "locked_until = NULL WHERE scope = ? AND idem_key = ?",
-                              (status, json.dumps(body, sort_keys=True), scope, key))
+            cur = self.conn.execute("UPDATE idempotency_keys SET state = 'done', status = ?, response = ?, "
+                                    "locked_until = NULL WHERE scope = ? AND idem_key = ? "
+                                    "AND state = 'in_progress' AND (? IS NULL OR claim = ?)",
+                                    (status, json.dumps(body, sort_keys=True), scope, key, claim, claim))
+            return cur.rowcount == 1
 
-    def abandon(self, scope: str, key: str) -> None:
+    def abandon(self, scope: str, key: str, claim: str | None = None) -> None:
         """Forget a claim whose request failed in a retryable way, so a retry runs again."""
         with self.lock:
-            self.conn.execute("DELETE FROM idempotency_keys WHERE scope = ? AND idem_key = ? AND state = 'in_progress'",
-                              (scope, key))
+            self.conn.execute("DELETE FROM idempotency_keys WHERE scope = ? AND idem_key = ? "
+                              "AND state = 'in_progress' AND (? IS NULL OR claim = ?)", (scope, key, claim, claim))
+
+    def purge(self, now: float, keep_s: float = 86_400.0) -> int:
+        """Delete keys claimed more than ``keep_s`` ago (not one whose lease still runs); returns how many."""
+        with self.lock:
+            return self.conn.execute("DELETE FROM idempotency_keys WHERE created_at < ? "
+                                     "AND (locked_until IS NULL OR locked_until <= ?)", (now - keep_s, now)).rowcount
 
     def count(self) -> dict[str, int]:
         """Keys by state."""

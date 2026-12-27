@@ -120,3 +120,26 @@ def test_cursor_round_trips_the_recency_flag_and_old_cursors_still_decode():
     assert Cursor.decode(plain.encode()) == plain and not plain.recency_only
     with pytest.raises(ValueError):
         Cursor.decode(Cursor(5, 7, 9).encode()[:-1] + "x")
+
+
+def test_half_open_breaker_lets_one_trial_through_until_it_reports():
+    clock = FakeClock()
+    breaker = CircuitBreaker(clock, failures=1, cooldown_ms=100)
+    breaker.record(False)
+    clock.advance(100)
+    assert [breaker.allow() for _ in range(4)] == [True, False, False, False]
+    assert breaker.short_circuited == 3
+    breaker.record(True)
+    assert breaker.state == "closed" and breaker.allow() and breaker.allow()
+
+
+def test_half_open_trial_that_never_reports_is_replaced_after_a_cooldown():
+    clock = FakeClock()
+    breaker = CircuitBreaker(clock, failures=1, cooldown_ms=100)
+    breaker.record(False)
+    clock.advance(100)
+    assert breaker.allow()  # this caller dies and never calls record()
+    clock.advance(99)
+    assert not breaker.allow()
+    clock.advance(1)
+    assert breaker.allow() and not breaker.allow()

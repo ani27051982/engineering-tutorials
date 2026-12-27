@@ -128,6 +128,12 @@
 <polygon points="1696,675 1689.5,660.4 1702.5,660.4" fill="#646e7d"/>
 <rect x="1682.5" y="516.5" width="27" height="27" rx="13.5" fill="#2563eb"/>
 <text x="1696" y="535.5" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<polyline points="869.5,675 869.5,608" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="869.5,598 876,612.6 863,612.6" fill="#646e7d"/>
+<text x="883.5" y="623" font-size="16" fill="#4b5563" xml:space="preserve">status, media row</text>
+<polyline points="1338.5,598 1338.5,665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1338.5,675 1332,660.4 1345,660.4" fill="#646e7d"/>
+<text x="1352.5" y="623" font-size="16" fill="#4b5563" xml:space="preserve">follower list</text>
 <polyline points="645,738.5 687,738.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="697,738.5 682.4,745 682.4,732" fill="#646e7d"/>
 <polyline points="922,738.5 964,738.5" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

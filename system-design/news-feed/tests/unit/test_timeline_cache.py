@@ -121,3 +121,85 @@ def test_hot_timeline_cache_serves_from_memory_until_ttl():
     assert hot.get("star", load) == ["v1"] and hot.hits == 1
     clock.advance(1)
     assert hot.get("star", load) == ["v2"] and loads == [5, 5]
+
+
+def test_sweep_frees_expired_timelines_that_nobody_touches_again():
+    clock = FakeClock()
+    cache = ShardedTimelineCache(2, ttl_ms=1_000, clock=clock)
+    for u in USERS[:300]:
+        cache.put(u, [(1, 1)])
+    clock.advance(600)
+    cache.get(USERS[0])  # still active
+    clock.advance(600)
+    assert cache.sweep(limit=100) == 100 and cache.timelines() == 200  # bounded work per call
+    assert cache.sweep(limit=1_000) == 199 and cache.sweep() == 0
+    assert cache.has(USERS[0]) and cache.timelines() == 1 and cache.stats.expired == 299
+
+
+def test_new_timelines_pay_for_freeing_the_expired_ones():
+    clock = FakeClock()
+    cache = ShardedTimelineCache(4, ttl_ms=1_000, clock=clock)
+    for i in range(1_000):
+        clock.advance(100)
+        cache.put(f"visitor{i}", [])  # reads the feed once and never comes back
+    assert cache.timelines() <= 11  # those of the last second, not all 1,000
+
+
+def test_sweep_still_finds_the_oldest_first_after_a_rebalance():
+    clock = FakeClock()
+    cache = ShardedTimelineCache(3, ttl_ms=10_000, clock=clock)
+    for u in USERS[:300]:
+        clock.advance(10)
+        cache.put(u, [])
+    moved = cache.add_shard("timeline-new")
+    times = list(cache.shards["timeline-new"].last_read.values())
+    assert moved > 10 and times == sorted(times)
+
+
+def test_truncated_tells_whether_older_posts_may_exist_and_moves_with_the_timeline():
+    cache = ShardedTimelineCache(1, max_len=2, clock=FakeClock())
+    for u in USERS[:50]:
+        cache.put(u, [])
+        cache.insert(u, (1, 1))
+        assert not cache.truncated(u)
+        cache.insert(u, (2, 2))
+        assert cache.truncated(u)  # full: whoever filled it may have had more
+        cache.remove_post(u, (2, 2))
+        assert cache.truncated(u)  # and it stays so when the timeline shrinks again
+    assert cache.add_shard("timeline-1") > 0
+    assert all(cache.truncated(u) for u in USERS[:50])
+    cache.put(USERS[0], [(3, 3)])
+    assert not cache.truncated(USERS[0])
+    cache.evict(USERS[1])
+    assert not cache.truncated(USERS[1]) and not cache.truncated("nobody")
+
+
+def test_the_memo_of_routes_is_bounded(monkeypatch):
+    monkeypatch.setattr("newsfeed.timeline_cache.ROUTE_MEMO_MAX", 50)
+    cache = ShardedTimelineCache(4, clock=FakeClock())
+    owners = [cache.shard_for(u).name for u in USERS[:500]]
+    assert len(cache._route) <= 50
+    assert owners == [cache.shard_for(u).name for u in USERS[:500]]
+
+
+def test_hot_copy_tells_how_late_a_new_post_will_be():
+    clock = FakeClock()
+    hot = HotTimelineCache(ttl_ms=100, depth=5, clock=clock)
+    assert hot.stale_for_ms("star") == 0
+    hot.get("star", lambda depth: [])
+    clock.advance(30)
+    assert hot.stale_for_ms("star") == 70
+    clock.advance(500)
+    assert hot.stale_for_ms("star") == 0
+
+
+def test_room_made_by_deletes_is_not_filled_with_posts_older_than_the_trimmed_ones():
+    cache = ShardedTimelineCache(1, max_len=2, clock=FakeClock())
+    cache.put("bo", [])
+    for key in [(20, 2), (30, 3), (40, 4)]:
+        cache.insert("bo", key)  # (20, 2) is trimmed
+    cache.remove_post("bo", (30, 3))
+    cache.insert("bo", (10, 1))  # a backfill: showing it without (20, 2) would be a gap
+    assert cache.get("bo") == [(40, 4)] and cache.truncated("bo")
+    cache.insert("bo", (35, 5))  # a delayed push of a newer post still belongs in
+    assert cache.get("bo") == [(40, 4), (35, 5)]

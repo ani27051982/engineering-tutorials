@@ -17,10 +17,16 @@ Author: Animesh Kumar Dubey
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from typing import Any
 
 TRANSIENT = 1
 PERSISTENT = 2
+
+#: AMQP sends names and keys as "short strings": one length byte, so at most 255 bytes of UTF-8.
+MAX_SHORT_BYTES = 255
+#: Longest TTL accepted (about 49 days; RabbitMQ has the same limit).
+MAX_TTL_MS = 4_294_967_295
 
 
 class BrokerError(Exception):
@@ -43,12 +49,38 @@ class UnknownDeliveryTag(BrokerError):
     """An ack or nack for a tag that is not outstanding on this channel (AMQP 406)."""
 
 
+class ChannelClosed(BrokerError):
+    """The channel was closed, or died with the broker: its delivery tags mean nothing any more (AMQP 504)."""
+
+
 class ConnectionBlocked(BrokerError):
     """A memory alarm is on: publishing connections are blocked until it clears."""
 
 
 class BrokerDown(BrokerError):
     """The broker process is not running (the connection was lost)."""
+
+
+def check_short(value: Any, what: str) -> str:
+    """Refuse a name or key that is not text or does not fit an AMQP short string."""
+    if not isinstance(value, str):
+        raise PreconditionFailed(f"{what} must be a string")
+    try:
+        size = len(value.encode())
+    except UnicodeEncodeError:  # half of a surrogate pair is not text
+        raise PreconditionFailed(f"{what} is not valid text") from None
+    if size > MAX_SHORT_BYTES:
+        raise PreconditionFailed(f"{what} must be at most {MAX_SHORT_BYTES} bytes")
+    return value
+
+
+def _check_x_death(value: Any) -> None:
+    """The broker reads ``x-death`` when it dead-letters, so a header of another shape is refused up front."""
+    ok = isinstance(value, list) and all(
+        isinstance(d, dict) and isinstance(d.get("queue"), str) and isinstance(d.get("reason"), str)
+        and isinstance(d.get("count"), int) and not isinstance(d["count"], bool) and d["count"] > 0 for d in value)
+    if not ok:
+        raise PreconditionFailed("x-death must be a list of objects with queue, reason and a positive count")
 
 
 @dataclass(frozen=True)
@@ -61,6 +93,16 @@ class Properties:
     message_id: str | None = None
     correlation_id: str | None = None
     headers: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        """A client may copy ``x-death`` from a delivery (to park it), so it is checked, not forbidden."""
+        if "x-death" in self.headers:
+            _check_x_death(self.headers["x-death"])
+
+    @cached_property
+    def headers_size(self) -> int:
+        """Bytes the headers take, written out as text (computed once: every copy shares it)."""
+        return len(repr(self.headers).encode("utf-8", "replace")) if self.headers else 0
 
     @property
     def persistent(self) -> bool:
@@ -85,6 +127,8 @@ class Properties:
     @classmethod
     def parse(cls, raw: dict[str, Any] | None) -> "Properties":
         """Build from a JSON object; unknown fields are refused so typos are visible."""
+        if raw is not None and not isinstance(raw, dict):
+            raise PreconditionFailed("properties must be an object")
         raw = dict(raw or {})
         allowed = {"delivery_mode", "priority", "expiration_ms", "message_id", "correlation_id", "headers"}
         unknown = set(raw) - allowed
@@ -97,6 +141,11 @@ class Properties:
             value = raw.get(name)
             if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
                 raise PreconditionFailed(f"{name} must be a non-negative integer")
+        if (raw.get("expiration_ms") or 0) > MAX_TTL_MS:
+            raise PreconditionFailed(f"expiration_ms must be at most {MAX_TTL_MS}")
+        for name in ("message_id", "correlation_id"):
+            if raw.get(name) is not None:
+                check_short(raw[name], name)
         headers = raw.get("headers")
         headers = {} if headers is None else headers
         if not isinstance(headers, dict):
@@ -118,8 +167,8 @@ class Message:
 
     @property
     def size(self) -> int:
-        """Bytes the body takes (what memory accounting counts)."""
-        return len(self.body)
+        """Bytes of body and headers (what memory accounting counts)."""
+        return len(self.body) + self.properties.headers_size
 
 
 @dataclass(eq=False)

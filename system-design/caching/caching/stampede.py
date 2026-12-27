@@ -89,9 +89,18 @@ class SingleFlight:
             # would join a finished call and get its stale error forever; see
             # test_single_flight_releases_waiters_when_loader_raises.
             with self._lock:
-                del self._calls[key]
+                if self._calls.get(key) is call:  # not after forget(): that is somebody else's call
+                    del self._calls[key]
             call.done.set()
         return call.value, False
+
+    def forget(self, key: Hashable) -> None:
+        """Let the next caller for ``key`` start a new call instead of joining the running one.
+
+        Callers that already wait still get the running call's result.
+        """
+        with self._lock:
+            self._calls.pop(key, None)
 
     def pending_waiters(self, key: Hashable) -> int:
         """Followers currently blocked on ``key`` (0 when no call is running)."""
@@ -110,6 +119,13 @@ class CoalescingLoader:
 
     However many threads miss on the same key at the same time, the loader
     (usually a database query) runs once.
+
+    After a write, call :meth:`invalidate` rather than ``cache.delete``. A load
+    that began before the write may still be on its way back with the old row;
+    a plain delete would let it fill the cache with that row, and would let new
+    callers join it. So every load holds a token, an invalidation cancels the
+    token, and a load without a token returns its value but does not cache it.
+    This is the lease of :mod:`caching.consistency`, inside one process.
     """
 
     def __init__(
@@ -122,6 +138,15 @@ class CoalescingLoader:
         self.cache = cache
         self.loader = loader
         self.flight = flight or SingleFlight()
+        self._tokens: dict[Hashable, object] = {}  # one per load that may still fill the cache
+        self._tokens_lock = threading.Lock()
+
+    def invalidate(self, key: Hashable) -> None:
+        """Drop the cached value and cut off every load that began before now."""
+        with self._tokens_lock:
+            self._tokens.pop(key, None)
+            self.flight.forget(key)
+            self.cache.delete(key)
 
     def get(self, key: Hashable) -> Any:
         """Return the cached value or load it once for all concurrent callers."""
@@ -134,6 +159,7 @@ class CoalescingLoader:
         loader as leader) or ``"shared"`` (this caller waited for another
         caller's load). The HTTP service puts it in logs and metrics.
         """
+        source = "load"
         value = self.cache.get(key, _MISSING)
         if value is not _MISSING:
             return value, "hit"
@@ -141,14 +167,26 @@ class CoalescingLoader:
         def load() -> Any:
             # Double-check: between our miss and becoming leader, a previous
             # leader may have filled the cache and left. Without this check a
-            # late arrival would run a second, needless query.
-            cached = self.cache.get(key, _MISSING)
+            # late arrival would run a second, needless query. ``peek``: this
+            # lookup was already counted as a miss above.
+            nonlocal source
+            cached = self.cache.peek(key, _MISSING)
             if cached is not _MISSING:
+                source = "hit"
                 return cached
-            loaded = self.loader(key)
-            if loaded is not None:
-                self.cache.put(key, loaded)
+            token = object()
+            with self._tokens_lock:
+                self._tokens[key] = token
+            try:
+                loaded = self.loader(key)
+                with self._tokens_lock:
+                    if loaded is not None and self._tokens.get(key) is token:
+                        self.cache.put(key, loaded)
+            finally:
+                with self._tokens_lock:
+                    if self._tokens.get(key) is token:
+                        del self._tokens[key]
             return loaded
 
         value, shared = self.flight.do(key, load)
-        return value, ("shared" if shared else "load")
+        return value, ("shared" if shared else source)

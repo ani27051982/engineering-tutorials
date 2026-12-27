@@ -21,13 +21,14 @@ do not build their own and the server can change the format later.
 
 The cursor also remembers whether page 1 was ranked by recency alone
 (``recency_only``, set when the ranking pipeline fell back because the
-feature store was slow). Later pages then use the same ranking, so a page
-sequence never mixes two orders, which would repeat or skip posts.
+feature store was slow). Later pages then use the same ranking, because a
+page sequence that mixes two orders repeats or skips posts.
 
 One honest limit: a cursor freezes time, not affinity. If the reader likes a
 post's author mid-scroll, that author's other posts move up and can be seen
-twice or missed; feeds that need perfect stability store the ranked list per
-session instead.
+twice or missed. The same happens when page 1 had the full ranking and the
+feature store fails before page 2: that page can only be ranked by recency.
+Feeds that need perfect stability store the ranked list per session instead.
 
 Author: Animesh Kumar Dubey
 """

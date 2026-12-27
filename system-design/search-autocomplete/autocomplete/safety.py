@@ -17,7 +17,7 @@ apply it, for two different reasons:
   it changes (see :mod:`autocomplete.edge`).
 
 Terms match **whole words** of the normalised query, as a contiguous run:
-the term ``scam`` blocks ``crypto scam alert`` but not ``scampi recipe``. A
+the term ``scam`` blocks ``crypto scam alert`` and ``the scam's victims`` but not ``scampi recipe``. A
 substring match would block innocent queries (the "Scunthorpe problem"); a
 whole-word match keeps the list short and predictable. Real systems add
 classifiers, per-country lists and human review on top.
@@ -86,12 +86,13 @@ class Blocklist:
 
     def blocks(self, query: str) -> bool:
         """True if some blocked term appears in ``query`` as a run of whole words."""
-        words = normalize(query).split()
+        # "scam's" is the word "scam" too: each word is compared as typed and without a possessive 's.
+        words = [(w, w.removesuffix("'s")) for w in normalize(query).split()]
         with self._lock:
             terms = list(self._terms)
         for term in terms:
             n = len(term)
-            if any(tuple(words[i:i + n]) == term for i in range(len(words) - n + 1)):
+            if any(all(t in w for t, w in zip(term, words[i:i + n])) for i in range(len(words) - n + 1)):
                 return True
         return False
 

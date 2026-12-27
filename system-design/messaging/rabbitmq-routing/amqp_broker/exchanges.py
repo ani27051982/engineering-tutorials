@@ -29,7 +29,10 @@ import hashlib
 from typing import Any
 
 from amqp_broker.matching import TopicTrie
-from amqp_broker.model import Message, PreconditionFailed
+from amqp_broker.model import Message, PreconditionFailed, check_short
+
+#: Most points one queue may have on a consistent-hash ring (every bind sorts them under the broker lock).
+MAX_WEIGHT = 10_000
 
 TYPES = ("direct", "topic", "fanout", "headers", "x-consistent-hash")
 
@@ -65,7 +68,8 @@ class Exchange:
         if (queue, key, args) not in self.bindings:
             return False
         self.bindings.remove((queue, key, args))
-        self._remove(queue, key, args)
+        if not any(q == queue and k == key for q, k, _ in self.bindings):  # same key, other arguments
+            self._remove(queue, key, args)
         return True
 
     def unbind_queue(self, queue: str) -> None:
@@ -185,8 +189,8 @@ class HashRing:
 
     def add(self, queue: str, weight: int) -> None:
         """Give ``queue`` ``weight`` points."""
-        for i in range(weight):
-            bisect.insort(self.points, (stable_hash(f"{queue}#{i}"), queue))
+        self.points.extend((stable_hash(f"{queue}#{i}"), queue) for i in range(weight))
+        self.points.sort()
         self._hashes = [h for h, _ in self.points]
 
     def remove(self, queue: str) -> None:
@@ -227,8 +231,8 @@ class ConsistentHashExchange(Exchange):
             weight = int(key)
         except ValueError:
             raise PreconditionFailed("a consistent-hash binding key is a weight, such as '100'") from None
-        if weight <= 0 or any(q == queue for q, _, _ in self.bindings):
-            raise PreconditionFailed("one binding per queue, with a positive weight")
+        if not 0 < weight <= MAX_WEIGHT or any(q == queue for q, _, _ in self.bindings):
+            raise PreconditionFailed(f"one binding per queue, with a weight from 1 to {MAX_WEIGHT}")
         self.ring.add(queue, weight)
 
     def _remove(self, queue, key, args):
@@ -253,6 +257,9 @@ class ConsistentHashExchange(Exchange):
 def make_exchange(name: str, kind: str, durable: bool = True, alternate_exchange: str | None = None,
                   hash_header: str | None = None) -> Exchange:
     """Create an exchange of type ``kind``."""
+    for value, what in ((alternate_exchange, "alternate_exchange"), (hash_header, "hash_header")):
+        if value is not None:
+            check_short(value, what)
     classes = {"direct": DirectExchange, "topic": TopicExchange, "fanout": FanoutExchange,
                "headers": HeadersExchange}
     if kind == "x-consistent-hash":

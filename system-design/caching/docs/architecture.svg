@@ -80,6 +80,12 @@
 <polyline points="1475,775 1475,685 1420,685" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="928" y="689.5" width="464" height="25" rx="6" fill="#ffffff"/>
 <text x="1160" y="707.5" font-size="17" fill="#0d9488" text-anchor="middle" xml:space="preserve">each policy reads and writes the DB; write-back later</text>
+<polyline points="1640,720 1640,390" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1640,380 1646.5,394.6 1633.5,394.6" fill="#0d9488"/>
+<rect x="1545.3" y="495.5" width="189.3" height="25" rx="6" fill="#ffffff"/>
+<text x="1640" y="513.5" font-size="17" fill="#0d9488" text-anchor="middle" xml:space="preserve">each policy keeps its</text>
+<rect x="1538.4" y="519.5" width="203.3" height="25" rx="6" fill="#ffffff"/>
+<text x="1640" y="537.5" font-size="17" fill="#0d9488" text-anchor="middle" xml:space="preserve">entries in one of these</text>
 <rect x="20" y="928" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="958" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="941" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
@@ -99,8 +105,8 @@
 <text x="1352.9" y="958" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
 <polyline points="1413.8,952 1449.8,952" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1459.8,952 1445.2,958.5 1445.2,945.5" fill="#0d9488"/>
-<text x="1471.8" y="958" font-size="18" fill="#4b5563" xml:space="preserve">policy's database calls</text>
+<text x="1471.8" y="958" font-size="18" fill="#4b5563" xml:space="preserve">policy's calls</text>
 <polyline points="140.5,986 176.5,986" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="186.5,986 171.9,992.5 171.9,979.5" fill="#646e7d"/>
-<text x="198.5" y="992" font-size="18" fill="#4b5563" xml:space="preserve">pluggable policy</text>
+<text x="198.5" y="992" font-size="18" fill="#4b5563" xml:space="preserve">same interface, not a call: TTLCache has its own LRU eviction</text>
 </svg>

@@ -36,7 +36,7 @@ from stores.segments import ShardIndex
 from stores.tsdb import TSDB, QueryCost, make_labels
 from stores.analysis import analyze
 from stores.segments import TermStats
-from stores.tsquery import Engine, QueryError, _selectors, parse
+from stores.tsquery import Engine, QueryError, _selectors, max_resolution, parse
 from stores.tsshard import STRATEGIES, ShardedTSDB, imbalance, moved_fraction
 
 T0 = 1_700_000_000_000 - (1_700_000_000_000 % (2 * HOUR_MS))  # a block boundary
@@ -274,13 +274,17 @@ def ooo_and_rollups() -> dict:
     ]
     now = T0 + 400 * DAY_MS
     choices = []
-    for age_label, age, step in (("last hour, 15 s step", HOUR_MS, 15_000), ("last 2 days, 5 min step", 2 * DAY_MS,
-                                                                              300_000),
-                                 ("last 7 days, 1 h step", 7 * DAY_MS, HOUR_MS),
-                                 ("30 days ago, 15 s step", 30 * DAY_MS, 15_000),
-                                 ("200 days ago, 5 min step", 200 * DAY_MS, 300_000),
-                                 ("3 years ago, 1 day step", 1_095 * DAY_MS, DAY_MS)):
-        choices.append({"query": age_label, "tier": choose_tier(now, now - age, step)})
+    for age_label, age, step, q in (
+            ("last hour, 15 s step", HOUR_MS, 15_000, "max_over_time(m[1h])"),
+            ("last 2 days, 5 min step", 2 * DAY_MS, 300_000, "max_over_time(m[1h])"),
+            ("last 7 days, 1 h step", 7 * DAY_MS, HOUR_MS, "max_over_time(m[1h])"),
+            ("last 7 days, 1 h step, rate over 5 min", 7 * DAY_MS, HOUR_MS, "rate(m[5m])"),
+            ("last 7 days, 1 h step, p99 over 1 h", 7 * DAY_MS, HOUR_MS, "quantile_over_time(0.99, m[1h])"),
+            ("30 days ago, 15 s step", 30 * DAY_MS, 15_000, "max_over_time(m[1h])"),
+            ("200 days ago, 5 min step", 200 * DAY_MS, 300_000, "max_over_time(m[1h])"),
+            ("3 years ago, 1 day step", 1_095 * DAY_MS, DAY_MS, "max_over_time(m[1h])")):
+        choices.append({"query": age_label, "promql": q,
+                        "tier": choose_tier(now, now - age, step, max_resolution=max_resolution(q))})
     return {
         "ooo": ooo,
         "rollup_input": {"days": 3, "interval_s": 60, "blocks": len(db.blocks),
@@ -598,7 +602,7 @@ def _routing() -> dict:
                 touched.add(s)
         rows.append({"routing": label, "docs_per_shard": per, "max_over_mean": _r(imbalance_list(per), 2),
                      "shards_holding_top_tenant": len(touched),
-                     "shards_a_tenant_search_asks": 8 if not use_tenant else part})
+                     "shards_a_tenant_search_asks": len(cl.shards_for(tenants[0] if use_tenant else None))})
     return {"docs": len(docs), "tenants": 50, "top_tenant_share": _r(sum(1 for t, _ in docs if t == tenants[0]) /
                                                                      len(docs)), "rows": rows}
 

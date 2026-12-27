@@ -359,10 +359,11 @@ def coordinated_omission(seed: int = 31) -> dict:
     dur = 30_000.0
     for offered in (500, 800, 900, 950, 1_100):
         o = run_open(mm1, offered, dur, seed + offered)
-        so = summarise([r.corrected_ms for r in o], dur)
+        # Throughput is what finished inside the run: past 100% the rest is still queued when it ends.
+        so = summarise([r.corrected_ms for r in o], dur, completed=sum(1 for r in o if r.done_ms <= dur))
         users = round(offered * (think + 1.0) / 1000)
         c = run_closed_users(mm1, users, think, dur, seed + offered)
-        sc = summarise([r.corrected_ms for r in c], dur)
+        sc = summarise([r.corrected_ms for r in c], dur, completed=sum(1 for r in c if r.done_ms <= dur))
         models.append({
             "offered_per_s": offered,
             "open": {"throughput_per_s": so["throughput_per_s"], "mean_ms": so["mean_ms"], "p99_ms": so["p99_ms"],

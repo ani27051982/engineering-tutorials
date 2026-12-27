@@ -134,7 +134,10 @@ UnitOfWorkFactory = Callable[[], UnitOfWork]
 
 
 class PaymentGateway(Protocol):
-    """Pay a beneficiary outside the bank, at most once per ``payout_id``."""
+    """Pay a beneficiary outside the bank, at most once per ``payout_id``.
+
+    The core helps: it never has two calls for one payout under way (see ``claim_ends_ms`` of the request).
+    """
 
     def pay_out(self, request: PayoutRequest) -> PayoutReceipt:
         """A receipt, or :class:`~bank.domain.errors.PaymentDeclined` (definitive no), or

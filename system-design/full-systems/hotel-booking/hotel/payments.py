@@ -17,7 +17,10 @@ Timeouts are the interesting failure: with ``timeout_rate`` a call raises
 :class:`PaymentTimeout`, and with probability ``processed_on_timeout`` the
 charge was made anyway (the answer was lost, not the request). The caller
 cannot tell which, so it retries with the same key, or asks ``lookup(key)``
-first.
+first. During an outage (``down``) the status query gets no answer either.
+What the model leaves out: here "no record" means the charge will not come;
+at a real provider it can still be on its way, so ask again later (or cancel
+by key) before you treat it as never made.
 
 Author: Animesh Kumar Dubey
 """
@@ -118,8 +121,13 @@ class FakePaymentGateway:
         return self._call("charge", key, ref, amount_cents, g["card"])
 
     def lookup(self, key: str) -> dict | None:
-        """Status query: the record made with this key, if any (what a client asks after a timeout)."""
+        """Status query: the record made with this key, if any (what a client asks after a timeout).
+
+        Raises :class:`PaymentUnavailable` while the gateway is down: then nobody knows yet.
+        """
         with self._lock:
+            if self.down:
+                raise PaymentUnavailable("payment gateway unavailable")
             r = self.by_key.get(key)
             return dict(r) if r else None
 

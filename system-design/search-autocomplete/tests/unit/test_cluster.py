@@ -42,7 +42,7 @@ def test_deploy_loads_the_idle_slot_then_flips_and_rollback_flips_back():
         f"shard-{s}/r{i}": [1, 2] for s in range(2) for i in range(2)}
     assert c.suggest("", 1).version == 2 and queries(c.suggest("", 1)) == ["dog"]
     assert c.rollback() == 1
-    assert queries(c.suggest("", 1)) == ["cat"] and c.previous.version == 2
+    assert queries(c.suggest("", 1)) == ["cat"] and c.previous is None
     assert [d["result"] for d in c.deploys] == ["serving", "serving", "rolled_back_to"]
 
 
@@ -180,6 +180,19 @@ def test_rebalance_leaves_a_small_imbalance_alone():
     counts = {"a": 50, "m": 50}
     assert rebalance(["", "m"], counts) == ["", "m"]
     assert rebalance(["", "n"], counts) == ["", "m"]  # everything on one range: move the cut
+
+
+def test_rebalance_with_more_ranges_than_letters_cuts_between_longer_prefixes():
+    counts = {a + b: 10 for a in "abc" for b in "xyz"} | {"ax": 100}
+    bounds = rebalance(["", "b", "c", "ca", "cb"], counts)
+    assert len(bounds) == 5 and bounds == sorted(set(bounds))
+    assert max(range_loads(bounds, counts)) < max(range_loads(["", "b", "c", "ca", "cb"], counts))
+
+
+def test_rebalance_keeps_the_cuts_when_moving_them_would_not_help():
+    counts = {"a": 1, "b": 1, "wa": 100, "we": 100}
+    now = ["", "wa", "we"]  # 2, 100, 100; cuts between letters would put all of 'w' on one range
+    assert rebalance(now, counts) == now
 
 
 def test_replica_plan_gives_hot_ranges_more_replicas():

@@ -43,6 +43,20 @@ def test_metrics_count_requests_results_and_invariants(running):
     assert m["hotel_idempotent_replays_total"] == 1
     assert m['hotel_search_requests_total{source="cache"}'] == 1
     assert m['http_requests_total{method="POST",route="/reservations",status="201"}'] == 2
-    assert m["hotel_nights_over_allowance"] == 0
+    assert m["hotel_nights_over_allowance"] == 0 and m["hotel_nights_with_drift"] == 0
     assert m['hotel_reservations_by_status{status="confirmed"}'] == 1
     assert "hotel_cache_lag_seconds" in m and "hotel_reserve_duration_seconds_count" in m
+
+
+def test_metrics_show_a_lost_update_that_the_check_constraint_cannot_see(running):
+    client, live = running
+    night = ("lis-004", "suite", "2027-05-01")
+    store = live.inventory.for_hotel(night[0])
+    rooms = store.read_night(*night)["total_inventory"]
+    for guest, amount in (("ana", rooms), ("ben", 1)):
+        req = {**booking(guest, "lis-004", co="2027-05-02", rooms=amount), "room_type": "suite"}
+        assert client.call("POST", "/reservations", req, headers={"Idempotency-Key": "k"})[0] == 201
+        store.write_reserved_blind(*night, 0)  # a second writer that read the counter before the booking
+    m = parse_prometheus_text(client.call("GET", "/metrics")[2])
+    assert m["hotel_nights_over_allowance"] == 0  # the counter itself never passed the limit
+    assert m["hotel_nights_with_drift"] == 1 and m["hotel_room_nights_oversold"] == 1

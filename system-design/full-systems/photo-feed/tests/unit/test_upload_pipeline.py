@@ -10,6 +10,7 @@ from photofeed.clock import FakeClock
 from photofeed.media import decode_image
 from photofeed.pipeline import JobQueue
 from photofeed.service import ApiError
+from photofeed.stories import DAY_MS
 from tests.helpers import feed_ids, make_service, publish, users
 
 pytestmark = pytest.mark.unit
@@ -55,6 +56,20 @@ def test_permanent_failure_skips_retries():
     q = JobQueue(FakeClock(0), "q")
     q.put("k", {})
     assert q.fail(q.receive(), "corrupt", permanent=True) == "dead" and q.stats["retries"] == 0
+
+
+def test_a_retried_job_may_use_all_its_attempts():
+    clock = FakeClock(0)
+    q = JobQueue(clock, "q", visibility_ms=100, max_attempts=2)
+    lost = []
+    q.on_dead = lost.append
+    q.put("k", {})
+    assert q.fail(q.receive(), "timeout") == "retry"
+    clock.advance(2_000)
+    assert q.receive().attempts == 2  # the second and last attempt is handed out
+    assert q.receive() is None and not lost  # and its lease still runs
+    clock.advance(100)
+    assert q.receive() is None and [j.attempts for j in lost] == [2] and q.depth() == 0
 
 
 # -- the service pipeline ------------------------------------------------------------------
@@ -170,6 +185,81 @@ def test_variants_have_no_metadata():
         assert decode_image(svc.store.get(key)).metadata == {}
     assert decode_image(sample_photo("gps")).metadata["gps"]  # the upload had it
     assert svc.posts.get(pid).status == "ready"
+
+
+def test_an_unexpected_error_costs_the_job_an_attempt_and_not_the_worker(monkeypatch):
+    svc, clock = make_service()
+    ann, ben = users(svc, "ann", "ben")
+    svc.follow(ben, ann)
+    bad = publish(svc, clock, ann, "bad", process=False)
+    good = publish(svc, clock, ann, "good", process=False)
+    real = svc._materialize  # noqa: SLF001
+    broken = svc.posts.get(bad).upload_id
+
+    def materialize(upload_id):
+        if upload_id == broken:
+            raise KeyError("a bug")
+        return real(upload_id)
+
+    monkeypatch.setattr(svc, "_materialize", materialize)
+    for _ in range(svc.cfg.max_attempts):
+        svc.process_pending()
+        clock.advance(svc.cfg.max_backoff_ms)
+    assert feed_ids(svc, ben) == [good]
+    assert svc.posts.get(bad).status == "failed" and svc.posts.get(bad).error == "unexpected KeyError"
+    assert len(svc.media_q.dead) == 1 and svc.media_q.dead[0].attempts == 4
+
+
+def test_a_failed_post_keeps_its_raw_upload_for_one_day():
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    pid = publish(svc, clock, ann, "p", process=False)
+    up = svc.posts.get(pid).upload_id
+    svc.faults["media_fail"][up] = 99
+    for _ in range(svc.cfg.max_attempts):
+        svc.process_pending()
+        clock.advance(svc.cfg.max_backoff_ms)
+    assert svc.posts.get(pid).status == "failed" and svc.store.exists(f"uploads/{up}")
+    clock.advance(DAY_MS)
+    svc.tick()
+    assert not svc.store.exists(f"uploads/{up}")
+
+
+def test_a_deleted_post_leaves_nothing_of_a_crashed_worker_behind():
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    pid = publish(svc, clock, ann, "p", process=False)
+    svc.faults["media_crash_after"][svc.posts.get(pid).upload_id] = 2
+    svc.process_pending()
+    svc.delete_post(ann, pid)
+    assert len(svc.store.keys("media/")) == 2
+    clock.advance(svc.cfg.visibility_ms)
+    assert svc.process_pending() == {"media_skipped": 1}
+    assert svc.store.keys() == []
+
+
+def test_deleting_a_post_whose_job_was_lost_still_deletes_the_raw_upload():
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    pid = publish(svc, clock, ann, "p", process=False)
+    svc.media_q.ack(svc.media_q.receive())  # as if the process had died before it queued the job
+    svc.delete_post(ann, pid)
+    svc.process_pending()
+    assert svc.store.keys() == []
+
+
+def test_an_upload_makes_one_post_or_one_story():
+    svc, _ = make_service()
+    (ann,) = users(svc, "ann")
+    pending = svc.request_upload(ann, 100)["upload_id"]
+    up = upload(svc, ann, sample_photo("s"))
+    svc.add_story(ann, up)
+    for call, code in [(lambda: svc.add_story(ann, pending), "upload_incomplete"),
+                       (lambda: svc.add_story(ann, up), "upload_used"),
+                       (lambda: svc.create_post(ann, up), "upload_used")]:
+        with pytest.raises(ApiError) as e:
+            call()
+        assert (e.value.status, e.value.code) == (409, code)
 
 
 def test_story_from_a_corrupt_upload_is_422():

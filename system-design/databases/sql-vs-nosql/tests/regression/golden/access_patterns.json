@@ -409,8 +409,8 @@
           "writes": 9
         },
         "sql": {
-          "model_latency_ms": 5.06,
-          "reads": 8,
+          "model_latency_ms": 5.08,
+          "reads": 9,
           "round_trips": 8,
           "scatter": false,
           "serial": 8,
@@ -441,17 +441,17 @@
       "case": "add a review",
       "models": {
         "document": {
-          "model_latency_ms": 1.32,
-          "reads": 1,
-          "round_trips": 2,
+          "model_latency_ms": 2.71,
+          "reads": 3,
+          "round_trips": 5,
           "scatter": false,
-          "serial": 2,
-          "two_phase_write": false,
+          "serial": 4,
+          "two_phase_write": true,
           "writes": 2
         },
         "graph": {
-          "model_latency_ms": 0.79,
-          "reads": 2,
+          "model_latency_ms": 0.91,
+          "reads": 8,
           "round_trips": 1,
           "scatter": false,
           "serial": 1,
@@ -459,20 +459,20 @@
           "writes": 2
         },
         "sql": {
-          "model_latency_ms": 0.69,
-          "reads": 2,
-          "round_trips": 1,
+          "model_latency_ms": 1.36,
+          "reads": 8,
+          "round_trips": 2,
           "scatter": false,
-          "serial": 1,
+          "serial": 2,
           "two_phase_write": false,
           "writes": 1
         },
         "wide": {
-          "model_latency_ms": 1.19,
-          "reads": 2,
-          "round_trips": 1,
+          "model_latency_ms": 1.78,
+          "reads": 4,
+          "round_trips": 2,
           "scatter": false,
-          "serial": 1,
+          "serial": 2,
           "two_phase_write": true,
           "writes": 3
         }

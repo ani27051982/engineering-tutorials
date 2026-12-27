@@ -77,12 +77,13 @@ def architecture() -> Canvas:
 
     # time-series store
     zone(c, 20, 420, 890, 1210, f"TSDB: {mw['shards']} shards by series hash", "blue")
-    lim = box(c, 45, 480, 455, 620, "Write limits",
+    lim = box(c, 45, 480, 455, 630, "Write limits",
               ["series per metric (cardinality)", "out_of_bounds: too late",
+               "too_far_in_future: a clock ahead",
                "duplicate_conflict: same time, other value"], "red", title_size=19, line_size=17)
     eng = box(c, 555, 480, 850, 630, "Query engine",
-              ["selectors, rate, increase,", "*_over_time, sum/avg/max by;", "limits checked on",
-               "the index first"], "blue", title_size=19, line_size=17)
+              ["selectors, rate, increase,", "*_over_time, sum/avg/max by;", "series limit checked",
+               "on the index first"], "blue", title_size=19, line_size=17)
     head = box(c, 45, 710, 455, 880, "Head (memory), per shard",
                ["series: metric + sorted labels", "postings: label pair -> series refs",
                 "open XOR chunk, 120 samples", "out-of-order buffer, 10 min"], "blue", title_size=19, line_size=17)
@@ -90,7 +91,7 @@ def architecture() -> Canvas:
               ["one per 2 h window, cut", "once late samples can no", "longer arrive: chunks and",
                "their own postings"], "teal", title_size=19, line_size=17)
     ret = box(c, 45, 950, 455, 1095, "Retention tiers",
-              ["raw 15 days, 1m 90 days, 1h 2 years", "a query picks the tier", "from its age and step"], "amber",
+              ["raw 15 days, 1m 90 days, 1h 2 years", "a query picks the tier from", "its age, step and window"], "amber",
               title_size=19, line_size=17)
     roll = box(c, 555, 950, 850, 1095, "Rollups",
                ["1m and 1h rows: count sum", "min max last counter;", "percentiles do not roll up"], "amber",
@@ -111,7 +112,7 @@ def architecture() -> Canvas:
     c.arrow([(ret.x1, 990), (505, 990), (505, 840), (blk.x0, 840)], color=amber)
     c.arrow([(ret.x1, 1050), (roll.x0, 1050)], color=amber)
     c.text(45, 1116, f"Steady state: {steady['ingest_points_per_s']:,} points/s, {steady['bytes_per_series']} bytes "
-                     f"a series in the head, {steady['marginal_bytes_per_point']} bytes a sample.", 17, color=QUIET)
+                     f"a series in the head, {steady['marginal_bytes_per_point']} bytes for each further sample.", 17, color=QUIET)
     c.text(45, 1146, "Memory follows series, not samples: a label with unbounded values is the outage.", 17,
            bold=True, color=PAL["red"][0])
 
@@ -209,8 +210,9 @@ def _cardinality(c, d):
         c.text(1760, y + 2, f"{r['series']:,} series, {r['bytes_per_series']} B each{refused}", 13, color=QUIET,
                anchor="r")
     base, user = cases[0], cases[2]
+    empty = (base["memory_bytes"]["total"] - base["memory_bytes"]["chunks"]) / base["series"]
     _lines(c, 930, 494, [
-        (f"Each series costs about {base['bytes_per_series']} bytes before its first sample (struct, label "
+        (f"Each series costs about {empty:.0f} bytes before its first sample (struct, label "
          f"references, postings). A user_id label makes {user['postings_lists']:,} postings lists and "
          f"{user['chunk_bytes_per_sample']:.1f} bytes a sample: short-lived series never reach the cheap part of "
          "a chunk.", QUIET, False),

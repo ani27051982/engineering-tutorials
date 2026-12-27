@@ -8,7 +8,7 @@
   behind (MongoDB's TTL monitor, for example, runs about once a minute and
   documents that expired documents may linger). A read therefore checks
   ``expires_ms > now`` itself: a sweeper that lags must never show a story
-  older than 24 h (``test_expired_story_must_not_show_when_the_sweeper_lags``).
+  older than 24 h (``test_bug_expired_story_shows_while_the_ttl_sweeper_lags``).
 * **Who sees them.** The same rule as posts: the author, and followers who
   are not blocked; private accounts only to accepted followers.
 
@@ -63,16 +63,17 @@ class StoryStore:
             stories = [s for s in stories if s.expires_ms > now_ms]
         return stories
 
-    def sweep(self, now_ms: int, limit: int = 100_000) -> int:
-        """Delete expired stories in expiry order (at most ``limit``); returns how many."""
-        n = 0
+    def sweep(self, now_ms: int, limit: int = 100_000) -> list[Story]:
+        """Delete expired stories in expiry order (at most ``limit``) and return them: their photos may go too."""
+        gone: list[Story] = []
         with self._lock:
-            while self._ttl and self._ttl[0][0] <= now_ms and n < limit:
+            while self._ttl and self._ttl[0][0] <= now_ms and len(gone) < limit:
                 _, sid, author = heapq.heappop(self._ttl)
-                if self._by_author.get(author, {}).pop(sid, None) is not None:
-                    n += 1
-            self.swept += n
-        return n
+                story = self._by_author.get(author, {}).pop(sid, None)
+                if story is not None:
+                    gone.append(story)
+            self.swept += len(gone)
+        return gone
 
     def count(self) -> int:
         """Stories stored (expired ones the sweeper has not reached included)."""

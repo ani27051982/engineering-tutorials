@@ -39,10 +39,38 @@ def test_sql_queries_use_the_indexes():
         "orders_by_user": "SELECT * FROM orders WHERE user_id = 'u0001' ORDER BY created_ms DESC",
         "lines_by_product": "SELECT * FROM order_lines WHERE product_id = 'p0001'",
         "reviews_by_product": "SELECT * FROM reviews WHERE product_id = 'p0001' ORDER BY created_ms DESC",
+        "products_by_category": "SELECT * FROM products WHERE category = 'books'",
     }
     for index, q in plans.items():
         plan = " ".join(r[-1] for r in s.db.execute("EXPLAIN QUERY PLAN " + q))
         assert index in plan, (index, plan)
+
+
+@pytest.mark.parametrize("op,args,indexes", [
+    ("order_history", ("u0001",), {"orders_by_user"}),
+    ("product_page", ("p0001",), {"reviews_by_product"}),
+    ("top_sellers", ("books",), {"products_by_category", "lines_by_product"}),
+    ("also_bought", ("p0001",), {"lines_by_product"}),
+])
+def test_sql_pages_never_scan_a_table(op, args, indexes):
+    s = fresh("sql")
+    statements, q = [], s._q
+    s._q = lambda cost, sql, params=(): statements.append((sql, params)) or q(cost, sql, params)
+    getattr(s, op)(*args)
+    plan = [r[-1] for sql, params in statements for r in s.db.execute("EXPLAIN QUERY PLAN " + sql, params)]
+    tables = ("users", "products", "orders", "order_lines", "reviews")
+    aliases = ("o", "l", "p", "r")
+    assert not [line for line in plan if line.startswith("SCAN") and line.split()[1] in (*tables, *aliases)], plan
+    assert all(any(ix in line for line in plan) for ix in indexes), plan
+
+
+def test_sql_product_page_reads_each_review_once():
+    s = fresh("sql")
+    statements, q = [], s._q
+    s._q = lambda cost, sql, params=(): statements.append((sql, params)) or q(cost, sql, params)
+    s.product_page("p0000")
+    plan = [r[-1] for r in s.db.execute("EXPLAIN QUERY PLAN " + statements[0][0], statements[0][1])]
+    assert sum("reviews" in line or line.split()[1] == "r" for line in plan) == 1, plan
 
 
 def test_sql_top_sellers_and_reports_are_scatter_gather_when_sharded_by_user():
@@ -82,6 +110,12 @@ def test_graph_also_bought_is_a_two_hop_traversal():
     got, cost = g.also_bought("p0058")
     assert got == ref.also_bought("p0058")[0]
     assert cost.round_trips == 1 and not cost.scatter  # index-free adjacency: no scatter
+
+
+def test_graph_order_keeps_its_idempotency_key_as_a_property():
+    g = fresh("graph")
+    g.place_order("u0054", [("p0058", 1)], "o1", NOW, "k")
+    assert g.g.props["o1"]["idempotency_key"] == "k"
 
 
 def test_graph_writes_are_atomic_and_rename_reaches_old_orders():

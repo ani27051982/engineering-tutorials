@@ -56,7 +56,7 @@ def print_simulation(results: dict) -> None:
     print("\n1. With and without idempotency keys (latency in ms, first attempt to definitive answer)\n" + head)
     for r in results["correctness"]:
         print(f"{r['config']['name']:<52}{r['throughput_per_s']:>8,.0f}{r['gave_up']:>8}{r['error_rate']:>8.2%}"
-              f"{r['double_effects']:>8}{r['stuck_debited_unsent']:>7}{r['replays']:>9,}{r['conflicts_409']:>7,}"
+              f"{r['double_effects']:>8}{r['stuck_unfinished']:>7}{r['replays']:>9,}{r['conflicts_409']:>7,}"
               f"{r['attempts_per_intent']:>7.2f}{_lat(r)}{r['key_storage_gb_per_day']:>13.2f}")
     head2 = (f"{'configuration':<52}{'done/s':>8}{'gave up':>8}{'errors':>8}{'double':>8}{'busiest':>9}{'tries':>7}"
              f"{'fenced':>8}{'shed':>8}{'p50':>8}{'p95':>8}{'p99':>9}")

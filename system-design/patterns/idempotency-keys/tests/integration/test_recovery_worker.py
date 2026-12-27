@@ -3,6 +3,7 @@
 Author: Animesh Kumar Dubey
 """
 
+import threading
 import time
 
 import pytest
@@ -38,3 +39,23 @@ def test_worker_thread_completes_crashed_transfers_without_any_retry():
     assert service.m_recovered.total() == 3
     assert len(service.rail.movements) == 3 and service.get_account("acme", "acc-1").balance == 10_000 - 3 * 700
     assert all(service.submit("acme", k, BODY).replayed for k in ("a", "b", "c"))
+
+
+def test_worker_thread_survives_a_run_that_fails():
+    service = TransferService(clock=SystemClock())
+    runs = []
+    third_run = threading.Event()
+
+    def recover():
+        runs.append(1)
+        if len(runs) == 1:
+            raise ConnectionError("the database is restarting")
+        if len(runs) == 3:
+            third_run.set()
+
+    service.recover = recover
+    stop = service.start_workers(interval_s=0.001)
+    try:
+        assert third_run.wait(10)
+    finally:
+        stop.set()

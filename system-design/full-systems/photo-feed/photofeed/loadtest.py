@@ -151,6 +151,8 @@ def run_http_load(clients: int = 8, users_per_client: int = 5, ops_per_client: i
     setup.call("POST", "/admin/process", "/admin/process")
     likable = [p for p in seed_posts if posts[p] not in private]
 
+    setup.close()  # it would sit idle past the server's timeout on a slow machine; the next call reconnects
+
     # -- concurrent phase -------------------------------------------------------------
     intents: dict[tuple[int, str], tuple[int, bool]] = {}  # (user, post) -> (seq, liked)
     comments: dict[str, int] = {}
@@ -325,11 +327,11 @@ def print_simulation(results: dict) -> None:
         lat, ph = r["read_ms"], r["read_p99_by_phase_ms"]
         print(f"{r['name']:<38}{r['reads']:>7,}{lat['p50']:>8,.1f}{lat['p95']:>8,.1f}{lat['p99']:>9,.1f}"
               f"{r['read_error_rate']:>7.1%}  {ph['before']:>8,.1f} /{ph['storm']:>8,.1f} /{ph['after']:>7,.1f}")
-    print(f"\n2. Writes and likes\n{'configuration':<38}{'fan-out':>9}{'per post':>9}{'star post':>10}"
+    print(f"\n2. Writes and likes\n{'configuration':<38}{'fan-out':>9}{'per post':>9}{'star posts':>11}"
           f"{'lag p99':>9}{'like p99':>10}{'like err':>9}{'DB storm':>9}{'rows':>5}")
     for r in results["runs"]:
         print(f"{r['name']:<38}{r['fanout_writes']:>9,}{r['write_amplification']:>9.1f}"
-              f"{r['celebrity_post_writes']:>10,}{r['fanout_lag_ms']['p99']:>9,.1f}{r['like_ms']['p99']:>10,.1f}"
+              f"{r['celebrity_post_writes']:>11,}{r['fanout_lag_ms']['p99']:>9,.1f}{r['like_ms']['p99']:>10,.1f}"
               f"{r['like_error_rate']:>9.1%}{r['db_utilisation_storm_max']:>9.0%}{r['storm_post_counter_rows']:>5}")
     r = results["runs"][-1]
     print(f"\n3. The chosen design (hybrid, sharded counters): {r['posts']} posts ({r['media_deduped']} deduplicated), "

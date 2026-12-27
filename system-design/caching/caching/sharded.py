@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import bisect
 import hashlib
+import threading
 from collections import Counter
 from collections.abc import Callable, Hashable, Iterable
 from typing import Any
@@ -46,7 +47,11 @@ def ring_hash(value: str) -> int:
 
 
 class HashRing:
-    """Consistent hash ring with ``vnodes`` points per node."""
+    """Consistent hash ring with ``vnodes`` points per node.
+
+    Not thread-safe while nodes join or leave (its two lists change one after
+    the other); :class:`ShardedCache` puts a lock around it.
+    """
 
     def __init__(self, nodes: Iterable[str] = (), vnodes: int = 160) -> None:
         """Create a ring holding ``nodes``; 160 points per node as in ketama."""
@@ -124,6 +129,10 @@ class ShardedCache:
     node leaves the ring and its contents are gone. ``add_node`` joins an
     empty node. Same ``get``/``put``/``delete`` interface as one cache, so the
     simulation can drive it like any other cache.
+
+    Thread-safe: one lock covers the routing and the operation, so no call
+    reaches a node that has just left, or leaves a copy on a node that no
+    longer owns the key.
     """
 
     def __init__(
@@ -139,48 +148,69 @@ class ShardedCache:
         self.ring = HashRing(vnodes=vnodes)
         self.shards: dict[str, Any] = {}
         self.failed: list[str] = []
+        self._lock = threading.RLock()
         for node in nodes:
             self.add_node(node)
 
     def add_node(self, node: str) -> None:
-        """Join an empty node; it takes over about 1/N of the keys (they miss once)."""
-        self.ring.add_node(node)
-        self.shards[node] = self._factory(self.capacity_per_node)
+        """Join an empty node; it takes over about 1/N of the keys (they miss once).
+
+        The old owners drop their copies of those keys. Left there, a copy
+        would miss every later delete, and it would be served again, long out
+        of date, as soon as the new node failed. Real cache servers cannot do
+        this for you: there, a TTL on every entry bounds that risk.
+        """
+        shard = self._factory(self.capacity_per_node)
+        with self._lock:
+            self.ring.add_node(node)
+            for old in self.shards.values():
+                for key in old.keys():
+                    if self.ring.node_for(key) == node:
+                        old.delete(key)
+            self.shards[node] = shard
 
     def fail_node(self, node: str) -> int:
         """Crash ``node``: drop it from the ring and lose its entries. Returns entries lost."""
-        self.ring.remove_node(node)
-        lost = len(self.shards.pop(node))
-        self.failed.append(node)
-        return lost
+        with self._lock:
+            self.ring.remove_node(node)
+            lost = len(self.shards.pop(node))
+            self.failed.append(node)
+            return lost
 
     def node_for(self, key: Hashable) -> str:
         """The node that currently owns ``key``."""
-        return self.ring.node_for(key)
+        with self._lock:
+            return self.ring.node_for(key)
 
     def get(self, key: Hashable, default: Any = None) -> Any:
         """Read ``key`` from its owner."""
-        return self.shards[self.ring.node_for(key)].get(key, default)
+        with self._lock:
+            return self.shards[self.ring.node_for(key)].get(key, default)
 
     def put(self, key: Hashable, value: Any) -> None:
         """Write ``key`` to its owner."""
-        self.shards[self.ring.node_for(key)].put(key, value)
+        with self._lock:
+            self.shards[self.ring.node_for(key)].put(key, value)
 
     def delete(self, key: Hashable) -> bool:
         """Delete ``key`` from its owner."""
-        return self.shards[self.ring.node_for(key)].delete(key)
+        with self._lock:
+            return self.shards[self.ring.node_for(key)].delete(key)
 
     @property
     def stats(self) -> CacheStats:
         """Counters summed over the live nodes."""
         total = CacheStats()
-        for shard in self.shards.values():
-            for field in ("hits", "misses", "evictions", "expirations"):
-                setattr(total, field, getattr(total, field) + getattr(shard.stats, field))
+        with self._lock:
+            for shard in self.shards.values():
+                for field in ("hits", "misses", "evictions", "expirations"):
+                    setattr(total, field, getattr(total, field) + getattr(shard.stats, field))
         return total
 
     def __len__(self) -> int:
-        return sum(len(s) for s in self.shards.values())
+        with self._lock:
+            return sum(len(s) for s in self.shards.values())
 
     def __contains__(self, key: object) -> bool:
-        return key in self.shards[self.ring.node_for(key)]  # type: ignore[arg-type]
+        with self._lock:
+            return key in self.shards[self.ring.node_for(key)]  # type: ignore[arg-type]

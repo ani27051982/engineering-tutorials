@@ -6,10 +6,10 @@ Author: Animesh Kumar Dubey
 import pytest
 
 from sqlnosql.clock import FakeClock
-from sqlnosql.cost import ConditionFailed, Cost, OutOfStock
+from sqlnosql.cost import ConditionFailed, Cost, FailureInjector, InjectedCrash, OutOfStock
 from sqlnosql.domain import DAY_MS, DAYS
 from sqlnosql.examples import fresh
-from sqlnosql.models.wide import MAX_TXN_ITEMS, GlobalSecondaryIndex, Table
+from sqlnosql.models.wide import MAX_TXN_ITEMS, GlobalSecondaryIndex, Table, Update
 
 pytestmark = pytest.mark.unit
 
@@ -135,5 +135,64 @@ def test_also_bought_is_one_query_plus_one_per_buyer():
 def test_backfill_writes_every_product():
     s = fresh("wide")
     cost = s.backfill("currency", "EUR")
-    assert cost.writes == 120 and cost.scatter
+    assert cost.writes == 240 and cost.scatter  # every product and its GSI1 entry (all 120 have sold)
     assert s.table.get("PRODUCT#p0001", "~META")["currency"] == "EUR"
+    s.gsi.catch_up()
+    assert all(i["currency"] == "EUR" for i in s.gsi.table.scan())
+
+
+def test_order_and_review_keep_attributes_they_do_not_know():
+    s = fresh("wide")
+    s.backfill("currency", "EUR")
+    s.place_order("u0054", [("p0058", 1)], "o1", NOW)
+    s.add_review("r1", "u0054", "p0001", 5, NOW)
+    for pid in ("p0058", "p0001"):  # a Put of a rebuilt item would have dropped the backfilled field
+        assert s.table.get(f"PRODUCT#{pid}", "~META")["currency"] == "EUR"
+
+
+def test_stock_update_starts_from_the_stored_item_not_from_an_earlier_read():
+    s = fresh("wide")
+    op = (Update("PRODUCT#p0039", "~META", s._sell(1)), lambda old: old["stock"] >= 1)
+    before = s.table.get("PRODUCT#p0039", "~META")
+    sold = 0
+    for _ in range(50):  # every buyer built the same operation from the same page, before any of them wrote
+        try:
+            s.transact_write(Cost("wide", "t"), [op])
+            sold += 1
+        except ConditionFailed:
+            pass
+    after = s.table.get("PRODUCT#p0039", "~META")
+    assert sold == before["stock"] == 20 and after["stock"] == 0
+    assert after["units_sold"] == before["units_sold"] + 20
+
+
+def test_crash_between_two_items_of_a_transaction_puts_them_back():
+    fail = FailureInjector()
+    s = fresh("wide", fail=fail)
+    before = s.table.get("PRODUCT#p0000", "~META")
+    fail.arm(3)  # both products are written, then the process dies
+    with pytest.raises(InjectedCrash):
+        s.place_order("u0054", [("p0000", 1), ("p0058", 1)], "o1", NOW, "k")
+    assert s.table.get("PRODUCT#p0000", "~META") == before
+    assert s.table.get("IDEMP#u0054#k", "IDEMP") is None and not s.gsi.pending
+    assert s.place_order("u0054", [("p0000", 1)], "o2", NOW, "k")[0]["duplicate"] is False
+
+
+def test_update_of_a_missing_item_fails_the_transaction():
+    s = fresh("wide")
+    with pytest.raises(ConditionFailed):
+        s.transact_write(Cost("wide", "t"), [(Update("PRODUCT#p9999", "~META", lambda m: {"stock": 1}), None)])
+    assert s.table.get("PRODUCT#p9999", "~META") is None
+
+
+def test_more_gsi_shards_do_not_help_one_hot_product():
+    for shards in (4, 32):
+        s = fresh("wide", gsi_shards=shards)
+        units: dict[str, float] = {}
+        for i in range(100):
+            _, c = s.place_order(f"u{i:04d}", [("p0000", 1)], f"o{i}", NOW)
+            for k, u in c.write_units().items():
+                units[k] = units.get(k, 0) + u
+        # A product lives in one index partition, so all its sales land there, and on its own item and buyers.
+        gsi = f"GSI1#{s.gsi_pk('books', 'p0000')}"
+        assert units[gsi] == units["PRODUCT#p0000"] == units["BUYERS#p0000"] == 200

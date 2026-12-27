@@ -25,7 +25,7 @@ class Client:
             resp = conn.getresponse()
             raw = resp.read()
             ctype = resp.getheader("Content-Type", "")
-            body = json.loads(raw) if ctype == "application/json" else raw.decode()
+            body = json.loads(raw) if raw and ctype == "application/json" else raw.decode()
             return resp.status, {k.lower(): v for k, v in resp.getheaders()}, body
         finally:
             conn.close()
@@ -42,7 +42,9 @@ def make_running():
         server = make_server(service)
         serve_in_background(server)
         servers.append(server)
-        return Client(server.server_address[1]), service, clock
+        client = Client(server.server_address[1])
+        client.handler = server.RequestHandlerClass  # for the tests that shorten its timeout
+        return client, service, clock
 
     yield start
     for server in servers:

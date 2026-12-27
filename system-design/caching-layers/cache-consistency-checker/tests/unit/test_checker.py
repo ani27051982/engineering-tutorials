@@ -5,7 +5,8 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
-from cachecheck import Answer, CheckerConfig, ConsistencyChecker, FakeClock, Row, judge, nines, settle
+from cachecheck import (Answer, CheckerConfig, ConsistencyChecker, FakeClock, Row, Unreachable, judge, nines,
+                        settle)
 from cachecheck.model import digest_of
 from tests.helpers import MISS, NEW, NOT_FOUND, OLD, ScriptedSystem, by_age, run, scripted
 
@@ -89,6 +90,11 @@ def test_a_late_replica_clears_and_its_finding_says_when():
     assert by_age(checker, "wrong") == [1, 0, 0] and by_age(checker, "consistent") == [0, 1, 1]
 
 
+def test_the_limit_counts_unknown_samples_as_wrong():
+    assert nines(9_995, 0, 5) == (3.09, "at least"), "3 + 5 of 10,000"
+    assert nines(9_995, 5, 5) == (3.3, "measured"), "a measured share speaks for the known ones only"
+
+
 def test_what_a_finding_says_it_saw():
     for answer, text in ((Answer("hit", 4, digest_of("old"), True), "another value at version 4"),
                          (NOT_FOUND, "not found")):
@@ -130,6 +136,24 @@ def test_the_breaker_sends_one_call_per_period_to_a_silent_replica():
     system.answers["r1"] = MISS
     run(checker, clock, 30)
     assert by_age(checker, "consistent") == [21, 21, 21], "one probe closes the breaker"
+
+
+def test_the_pause_of_the_breaker_starts_when_the_call_has_failed():
+    """Bug: it started before the call, so a timeout of half a second used up half of the pause."""
+    system, clock, checker = scripted(None, breaker_ms=1_000)
+    system.write("y", 1, "v", 1_100)
+
+    def time_out(replica, key, offset):
+        system.gets.append(clock.now_ms())
+        clock.advance(500)
+        raise Unreachable(replica)
+
+    system.get = time_out
+    clock.set(5_000)
+    checker.tick()  # x, and the answer is given up at 5.5 s
+    clock.set(6_200)
+    checker.tick()  # y is due
+    assert system.gets == [5_000] and checker.stats["breaker_skips"] == 1
 
 
 def test_a_silent_database_makes_a_suspect_unknown_not_wrong():
@@ -174,9 +198,10 @@ def test_shedding_closes_overdue_samples_but_never_a_suspect():
     assert [key for _, key, _ in system.gets] == ["x", "x"], "the suspect is looked at again, the other one is not"
 
 
-def test_an_unreadable_trace_store_leaves_the_cause_open():
+@pytest.mark.parametrize("records", [None, [{"at": "another shape"}]])
+def test_an_unreadable_trace_store_leaves_the_cause_open(records):
     system, clock, checker = scripted(OLD)
-    system.records = None
+    system.records = records
     run(checker, clock, 61)
     assert checker.findings_view()[0]["cause"] == "no_trace"
 
@@ -200,18 +225,21 @@ def test_a_dead_stream_is_named_and_recovers_from_the_same_offset():
     system.events = events
     system.write(None, 0, None, 35_000)
     checker.tick()
-    assert checker.report()["doubts"] == [] and by_age(checker, "consistent") == [1, 1, 1]
+    assert by_age(checker, "consistent") == [1, 1, 1]
+    assert checker.report()["doubts"] == ["no_samples"], "no write is 5 minutes old yet"
 
 
-def test_trimmed_events_are_counted_and_stay_a_doubt_for_one_window():
-    system, clock, checker = scripted(NEW, window_ms=120_000)
+def test_trimmed_events_are_counted_and_stay_a_doubt_until_their_age_has_left_the_window():
+    system, clock, checker = scripted(NEW, window_ms=120_000, alert_age_ms=60_000)
     system.first_offset = 7
     beat = lambda: system.write(None, 0, None, clock.now_ms())  # noqa: E731
     run(checker, clock, 60, heartbeat=beat)
     report = checker.report()
     assert report["events_missed"] == 7 and "events_missed" in report["doubts"]
     assert {"name": "CheckerBlind", "severity": "page"} in report["alerts"]
-    run(checker, clock, 122, heartbeat=beat)
+    run(checker, clock, 181, heartbeat=beat)
+    assert "events_missed" in checker.report()["doubts"]
+    run(checker, clock, 182, heartbeat=beat)
     assert "events_missed" not in checker.report()["doubts"]
 
 
@@ -296,9 +324,10 @@ def test_a_fault_within_the_objective_is_ok_and_old_results_leave_the_window():
     assert checker.report()["state"] == "ok" and checker.report()["ages"][0]["wrong"] == 1
     run(checker, clock, 420, heartbeat=beat)
     assert checker.report()["ages"][0]["wrong"] == 0
-    system.write("z", 1, "v", 420_000)
-    run(checker, clock, 426)
-    assert len(checker._buckets) == 2, "the counters of old buckets are dropped"
+    run(checker, clock, 1_400, heartbeat=beat)
+    system.write("z", 1, "v", 1_400_000)
+    run(checker, clock, 1_406)
+    assert len(checker._buckets) == 3, "one for each age of z; the counters of old steps are dropped"
 
 
 def test_a_proven_fault_outranks_the_doubts():

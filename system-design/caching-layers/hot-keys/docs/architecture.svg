@@ -158,7 +158,7 @@
 <text x="1705" y="749" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">s15</text>
 <text x="1705" y="773" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keys</text>
 <text x="469" y="822" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">Without help the celebrity's owner gets 5.3x its</text>
-<text x="469" y="848" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">capacity: it sheds reads while 15 nodes idle.</text>
+<text x="469" y="848" font-size="17" fill="#dc2626" font-weight="bold" xml:space="preserve">capacity: it sheds reads while 15 nodes have room.</text>
 <text x="1090" y="822" font-size="17" fill="#4b5563" xml:space="preserve">16 nodes x 1,000 ops/s, each with a queue of 50 ms:</text>
 <text x="1090" y="848" font-size="17" fill="#4b5563" xml:space="preserve">an operation that would wait longer is shed (503).</text>
 <polyline points="1065,550 1065,708" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

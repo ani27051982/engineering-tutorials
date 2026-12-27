@@ -82,17 +82,27 @@ def test_without_single_flight_every_concurrent_miss_hits_the_database():
 
 
 def test_single_flight_with_ttl_jitter_after_mass_expiry():
-    """Expire a batch of keys together and reload them all concurrently."""
+    """Expire a batch of keys together and reload them all concurrently: one read per key."""
     clock = FakeClock()
-    db = FakeDatabase({f"k{i}": i for i in range(10)})
-    loader = CoalescingLoader(TTLCache(ttl=10, clock=clock, jitter=0.2, seed=1), db.read, SingleFlight())
+    release = threading.Event()
+    release.set()
+    db = FakeDatabase({f"k{i}": i for i in range(10)}, on_read=lambda _k: release.wait(10))
+    flight = SingleFlight()
+    loader = CoalescingLoader(TTLCache(ttl=10, clock=clock, jitter=0.2, seed=1), db.read, flight)
     for i in range(10):
         loader.get(f"k{i}")
     clock.advance(12.5)  # past the largest jittered TTL (10 * 1.2)
+    release.clear()  # the reloads now wait until all 50 callers have arrived
     threads = [threading.Thread(target=loader.get, args=(f"k{i % 10}",)) for i in range(50)]
     for t in threads:
         t.start()
+    tick = threading.Event()
+    for _ in range(2_000):
+        if sum(flight.pending_waiters(f"k{i}") for i in range(10)) == 40:
+            break
+        tick.wait(0.005)
+    release.set()
     for t in threads:
         t.join(5)
-    assert all(db.reads_by_key[f"k{i}"] >= 2 for i in range(10))
+    assert all(db.reads_by_key[f"k{i}"] == 2 for i in range(10))  # first load + one reload for 5 callers
     assert all(loader.get(f"k{i}") == i for i in range(10))

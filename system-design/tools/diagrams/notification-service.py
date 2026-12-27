@@ -41,11 +41,12 @@ def architecture() -> Canvas:
 
     q = box(c, 50, 690, 400, 850, "DeliveryQueue", ["delivery.py: delayed heap", "by ready_at, ready heap by",
                                                     "(priority, ready_at, seq)"], "purple")
-    wk = box(c, 520, 690, 850, 850, "Worker", ["process_due(): pop ready,", "re-check opt-outs, send"], "blue")
+    wk = box(c, 520, 690, 850, 850, "Worker", ["process_due(): pop ready,", "re-check opt-outs and",
+                                                   "quiet hours, send"], "blue")
     dlq = box(c, 520, 965, 850, 1070, "Dead letter queue", ["max attempts reached", "or a permanent error"], "red")
     zone(c, 980, 660, 1750, 880, "Fake providers (channels.py), one interface", "green")
     prov = [box(c, 1000 + i * 255, 752, 1220 + i * 255, 862, name, [line, "records sends"], "green")
-            for i, (name, line) in enumerate([("Email", "subject + body"), ("SMS", "<= 160 chars"),
+            for i, (name, line) in enumerate([("Email", "subject + body"), ("SMS", "one segment"),
                                               ("Push", "device token")])]
     rec = box(c, 980, 965, 1750, 1070, "Notification records", ["status per channel, attempts, sent_at, last error;",
                                                                 "read with GET /notifications/<id>"], "gray")
@@ -83,6 +84,12 @@ def _minutes(label: str) -> float:
     day, hms = label.split()
     h, m, s = (int(x) for x in hms.split(":"))
     return int(day[1:]) * 1_440 + h * 60 + m + s / 60
+
+
+def _hms(minutes: float) -> str:
+    """Minutes since midnight as ``"10:02"``, with seconds only when there are any."""
+    seconds = round(minutes * 60)
+    return f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}" + (f":{seconds % 60:02d}" if seconds % 60 else "")
 
 
 def _quiet_utc_spans(user: dict, lo: int, hi: int) -> list[tuple[int, int]]:
@@ -273,9 +280,8 @@ def algorithms() -> Canvas:
         for group in labels:
             parts = []
             for cl in group:
-                seconds = round(cl[0] * 60)
-                hms = f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}" + (f":{seconds % 60:02d}" if seconds % 60 else "")
-                parts.append(hms + (f" (x{len(cl)})" if len(cl) > 1 else ""))
+                first, last = _hms(cl[0]), _hms(cl[-1])
+                parts.append((first if first == last else f"{first}-{last}") + (f" (x{len(cl)})" if len(cl) > 1 else ""))
             label = "delivered " + ", ".join(parts)
             x = min(T(group[0][0]), 1760 - text_width(label, 14) / 2)
             c.text_c(x, y - 40, label, 14, color=green)
@@ -287,7 +293,7 @@ def algorithms() -> Canvas:
 
     legend(c, [("x-red", "failed attempt / rate limited"), ("dot-green", "delivered"),
                ("amber", "back-off delay / high"), ("red", "urgent"), ("blue", "normal"), ("gray", "low"),
-               ("purple", "quiet hours"), ("dash", "deferred")])
+               ("purple", "quiet hours"), ("dash-purple", "deferred")])
     return c
 
 

@@ -30,7 +30,8 @@ import javax.crypto.spec.SecretKeySpec;
  *       slot at once. A shopper whose admission ran out is told so ({@code EXPIRED}) and
  *       may join again, at the end of the line.</li>
  *   <li>When no seat is free and none is held, everyone still waiting is told it is sold
- *       out. While seats are only held (they may come back) the line waits.</li>
+ *       out. While seats are only held (they may come back) the line waits. Sold out is not
+ *       for ever: when a cancelled seat is free again, the line moves on where it stopped.</li>
  * </ul>
  * The token is {@code base64url(showId|userId|expiresAt) + "." + HMAC-SHA256}, so any edge
  * node can check it without asking the room.
@@ -63,7 +64,7 @@ public final class WaitingRoom {
         ADMITTED,
         /** Was let in, but the admission has run out: join again for a new place. */
         EXPIRED,
-        /** Nothing left. */
+        /** Nothing left, unless somebody cancels: then it is WAITING again, at the same place. */
         SOLD_OUT,
         /** Never joined. */
         UNKNOWN
@@ -154,9 +155,7 @@ public final class WaitingRoom {
         expire(now);
         credit = Math.min(config.admitPerSec, credit + (now - lastTick) * config.admitPerSec / 1e6);
         lastTick = now;
-        if (freeSeats == 0 && heldSeats == 0) {
-            soldOut = true;
-        }
+        soldOut = freeSeats == 0 && heldSeats == 0; // a cancelled booking opens the show again
         int admitted = 0;
         while (!soldOut && next < line.size() && credit >= 1 && activeUntil.size() < config.maxActive
                 && (config.seatsPerShopper == 0 || freeSeats > activeUntil.size() * config.seatsPerShopper)) {
@@ -255,7 +254,7 @@ public final class WaitingRoom {
         }
     }
 
-    /** @return true once the room has declared the show sold out */
+    /** @return true while no seat is free or held */
     public synchronized boolean soldOut() {
         return soldOut;
     }

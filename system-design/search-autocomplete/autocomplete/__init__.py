@@ -18,7 +18,8 @@ Running it at scale (the README's "Going deeper" section):
 * :mod:`autocomplete.trending` - distinct users per minute, merged with the snapshot at query time.
 * :mod:`autocomplete.edge` - edge cache with TTLs by prefix length; :mod:`autocomplete.client` - debounce,
   minimum length, browser cache, dead prefixes.
-* :mod:`autocomplete.personalize` - a user's own history within a budget; :mod:`autocomplete.safety` - the blocklist.
+* :mod:`autocomplete.personalize` - a user's own history within a budget; :mod:`autocomplete.identity` - the signed
+  token that proves who is asking; :mod:`autocomplete.safety` - the blocklist.
 * :class:`autocomplete.scaled.ScaledAutocomplete` - all of it behind the same HTTP API, with
   :mod:`autocomplete.metrics` (``GET /metrics``).
 * :mod:`autocomplete.lifecycle` - an index's life step by step; :mod:`autocomplete.simulation` and

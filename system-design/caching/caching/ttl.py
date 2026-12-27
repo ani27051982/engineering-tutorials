@@ -1,35 +1,43 @@
 """Example 3: TTL (time-to-live) cache with an injected clock.
 
 Idea: every entry carries a deadline. After it, the entry is treated as gone,
-so a cache never serves data older than the TTL. TTL is how most caches bound
-staleness when nobody tells them that the source data changed.
+so a cache never serves data older than the TTL (plus the jitter, see below).
+TTL is how most caches bound staleness when nobody tells them that the source
+data changed.
 
 Two ways to remove expired entries, and this cache uses both:
 
 * lazy: ``get`` notices an expired entry and drops it (cheap, but an expired
   entry that is never read again would sit in memory forever);
 * active: :meth:`TTLCache.purge_expired` sweeps everything (what Redis does
-  with its periodic sampling).
+  with its periodic sampling). It looks at every entry, so ``put`` does not
+  call it: a full cache only checks the few entries it would evict next.
 
 Optional jitter spreads deadlines out. If 10,000 keys are written at the same
 moment with the same TTL, they all expire at the same moment too and the
 database takes 10,000 misses at once. Adding up to +/-10% random jitter turns
-that spike into a ramp.
+that spike into a ramp. The price: an entry can live up to 10% longer than the
+TTL.
 
 Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations
 
+import itertools
 import random
 import threading
 from collections import OrderedDict
-from collections.abc import Hashable
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from typing import Any
 
 from caching.clock import Clock, SystemClock
 from caching.stats import CacheStats
+
+#: How many entries at the LRU end a full cache checks for expiry before it
+#: evicts a live one. A fixed number keeps ``put`` O(1).
+EXPIRY_CHECKS = 8
 
 
 @dataclass
@@ -97,8 +105,10 @@ class TTLCache:
             if key in self._data:
                 self._data.move_to_end(key)
             elif self.max_entries is not None and len(self._data) >= self.max_entries:
-                # Prefer throwing away something already dead over a live entry.
-                if not self._purge_locked():
+                # Prefer throwing away something already dead over a live entry,
+                # but look only at the next few victims: sweeping the whole
+                # cache here would make every put into a full cache O(n).
+                if not self._drop_expired(itertools.islice(self._data.items(), EXPIRY_CHECKS)):
                     self._data.popitem(last=False)
                     self.stats.evictions += 1
             self._data[key] = _Entry(value, expires_at)
@@ -119,6 +129,17 @@ class TTLCache:
             self.stats.hits += 1
             return entry.value
 
+    def peek(self, key: Hashable, default: Any = None) -> Any:
+        """The live value without changing recency or stats, or ``default``."""
+        with self._lock:
+            entry = self._data.get(key)
+            return default if entry is None or self._clock.now() >= entry.expires_at else entry.value
+
+    def keys(self) -> list[Hashable]:
+        """Keys from least to most recently used, including expired ones not yet purged."""
+        with self._lock:
+            return list(self._data)
+
     def ttl_remaining(self, key: Hashable) -> float | None:
         """Seconds until ``key`` expires, or None if it is missing or expired."""
         with self._lock:
@@ -136,11 +157,11 @@ class TTLCache:
     def purge_expired(self) -> int:
         """Actively drop every expired entry. Returns how many were removed."""
         with self._lock:
-            return self._purge_locked()
+            return self._drop_expired(self._data.items())
 
-    def _purge_locked(self) -> int:
+    def _drop_expired(self, candidates: Iterable[tuple[Hashable, _Entry]]) -> int:
         now = self._clock.now()
-        dead = [k for k, e in self._data.items() if now >= e.expires_at]
+        dead = [k for k, e in candidates if now >= e.expires_at]
         for k in dead:
             del self._data[k]
         self.stats.expirations += len(dead)

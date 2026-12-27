@@ -22,9 +22,9 @@ def architecture() -> Canvas:
                "search-autocomplete/ (Python). Keystrokes read an immutable snapshot of sharded tries; "
                "searches are logged and a periodic rebuild makes the next snapshot.")
     cl = box(c, 30, 200, 210, 320, "Client", ["search box,", "every keystroke"], "gray")
-    api = box(c, 280, 190, 580, 330, "HTTP API", ["http_api.py", "GET /suggest?q=wea"], "blue")
+    api = box(c, 280, 190, 580, 330, "HTTP API", ["http_api.py", "GET /suggest?q=we"], "blue")
     sv = box(c, 650, 190, 960, 330, "AutocompleteService", ["service.py: read the", "current snapshot"], "blue")
-    rt = box(c, 650, 420, 960, 560, "PrefixRangeRouter", ["sharding.py: prefix ->", "overlapping ranges"], "amber")
+    rt = box(c, 650, 420, 960, 560, "PrefixRangeRouter", ["sharding.py: prefix ->", "overlapping ranges;", "typo search (3+): all"], "amber")
     mg = box(c, 280, 420, 580, 560, "merge_ranked", ["suggest.py: best k by", "(-score, fuzzy, query)"], "gray")
 
     zone(c, 1040, 150, 1780, 640, f"Snapshot: {len(bounds)} shards by prefix range (rebuilt, then swapped)",
@@ -200,8 +200,8 @@ def algorithms() -> Canvas:
            14, color=QUIET)
 
     # 5. Shards ------------------------------------------------------------------------------------
-    zone(c, 20, 1180, 1780, 1540, f"5. Four range shards, {shards['keystrokes']:,} keystroke requests "
-                                  "(shard_routing.json)", "purple")
+    zone(c, 20, 1180, 1780, 1540, f"5. Four range shards, {shards['keystrokes']:,} keystrokes, exact lookups "
+                                  "only (shard_routing.json)", "purple")
     layouts = [("equal_letters", "Equal letter ranges"), ("balanced", "Balanced by score")]
     for row, (key, title) in enumerate(layouts):
         lay = shards["layouts"][key]
@@ -211,6 +211,8 @@ def algorithms() -> Canvas:
         c.text(40, y + 28, f"max / mean load {load['max_over_mean_x100'] / 100:.2f}", 15, color=QUIET)
         c.text(40, y + 52, f"{load['fanned_out']:,} requests asked 2+ shards", 15, color=QUIET)
         c.text(40, y + 76, f"{sum(load['per_shard']):,} shard requests in all", 15, color=QUIET)
+        typo = lay["keystroke_load_with_typo_search"]
+        c.text(40, y + 100, f"({sum(typo['per_shard']):,} with typo search on)", 15, color=QUIET)
         bounds = lay["boundaries"]
         uppers = [*bounds[1:], None]
         top_load = max(max(shards["layouts"][k]["keystroke_load"]["per_shard"]) for k, _ in layouts)

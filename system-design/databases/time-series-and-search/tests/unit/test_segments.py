@@ -58,6 +58,15 @@ def test_each_refresh_writes_one_immutable_segment_and_merges_ten_of_a_tier():
     assert s.doc_count == 10 and s.search(["kafka"]).total == 10
 
 
+@pytest.mark.parametrize("docs,tier", [(1, 0), (9, 0), (10, 1), (99, 1), (100, 2), (999, 2), (1_000, 3), (1_001, 3)])
+def test_a_size_tier_starts_at_every_power_of_ten(docs, tier):
+    """int(math.log(1000, 10)) is 2: segments of exactly 1,000 documents were merged again too early."""
+    s, _ = shard(None)
+    for i in range(docs):
+        s.index(f"d{i}", doc("x"))
+    assert s._tier(s.refresh()) == tier
+
+
 def test_an_update_writes_a_new_copy_and_tombstones_the_old_one():
     s, _ = shard()
     s.index("d1", doc("kafka"))
@@ -107,7 +116,7 @@ def test_versions_internal_external_and_optimistic_concurrency():
     assert s.index("d", doc("a"), 5, "external") == ("noop", 5)  # a retry
     assert s.index("d", doc("b"), 5, "external") == ("conflict", 5)
     assert s.index("d", doc("old"), 3, "external") == ("stale", 5)  # a late, reordered write
-    assert s.index("d", doc("c"), 7, "external") == ("created", 7) or s.get("d")[0] == 7
+    assert s.index("d", doc("c"), 7, "external") == ("updated", 7)
     assert s.index("d", doc("d"), if_version=6) == ("conflict", 7)
     assert s.index("d", doc("d"), if_version=7) == ("updated", 8)
     with pytest.raises(ValueError):
@@ -135,6 +144,19 @@ def test_crash_recovery_replays_the_synced_translog(durability, lost):
     out = s.crash_and_recover()
     assert out == {"replayed": 3 - lost, "lost": lost}
     assert s.search(["x"], k=20).total == 8 - lost
+
+
+def test_a_periodic_refresh_flushes_a_long_translog():
+    """Without it the translog keeps every version of every document for as long as the process runs."""
+    s, clock = shard(1_000, flush_threshold_ops=50)
+    longest = 0
+    for i in range(400):  # 20 writes between two refreshes, all to one document
+        s.index("d", doc(f"word{i}"))
+        clock.advance(50)
+        s.tick()
+        longest = max(longest, len(s.translog))
+    assert longest <= 60 and s.stats.flushes == 400 // 60
+    assert s.crash_and_recover()["lost"] == 0 and s.get("d") == (400, doc("word399"))
 
 
 def test_unknown_durability_is_refused():

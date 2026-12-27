@@ -130,6 +130,13 @@ def test_delta_since_detects_a_restart():
     assert reset and delta.total == 1
 
 
+def test_delta_since_does_not_take_another_layout_for_a_restart():
+    before, now = LogLinearHistogram(3), LogLinearHistogram(2)
+    now.record(10)
+    with pytest.raises(ValueError):
+        delta_since(now, before)
+
+
 def test_record_corrected_adds_the_samples_a_stalled_generator_never_sent():
     h = LogLinearHistogram(2)
     n = h.record_corrected(100_000, 10_000)  # 100 ms answer, one request every 10 ms intended

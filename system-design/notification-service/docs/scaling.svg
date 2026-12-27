@@ -22,26 +22,26 @@
 <text x="338" y="307" font-size="14" fill="#4b5563" xml:space="preserve">campaign 33.6 s, prov. err 15.9%, dups 0, order viol. 294</text>
 <text x="40" y="356" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">2. priority lanes, a pool</text>
 <text x="62" y="378" font-size="15" fill="#4b5563" xml:space="preserve">per channel, 1 provider</text>
-<rect x="330" y="344" width="464" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="786" y="361" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">42.3 s</text>
-<text x="338" y="389" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.2 s, prov. err 0.7%, dups 0, order viol. 0</text>
+<rect x="330" y="344" width="474.6" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="796.6" y="361" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="end" xml:space="preserve">48.6 s</text>
+<text x="338" y="389" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.2 s, prov. err 16.5%, dups 0, order viol. 0</text>
 <text x="40" y="438" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">3. + 2 providers, failover</text>
 <text x="62" y="460" font-size="15" fill="#4b5563" xml:space="preserve">no circuit breakers</text>
-<rect x="330" y="426" width="151.2" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="489.2" y="443" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">717 ms</text>
-<text x="338" y="471" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.3 s, prov. err 1.6%, dups 0, order viol. 0</text>
+<rect x="330" y="426" width="151" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="489" y="443" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">716 ms</text>
+<text x="338" y="471" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.2 s, prov. err 1.6%, dups 0, order viol. 0</text>
 <text x="40" y="520" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">4. + circuit breakers</text>
 <text x="62" y="542" font-size="15" fill="#4b5563" xml:space="preserve">(the full design)</text>
-<rect x="330" y="508" width="104.2" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="442.2" y="525" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">389 ms</text>
-<text x="338" y="553" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.3 s, prov. err 0.6%, dups 0, order viol. 0</text>
-<text x="40" y="610" font-size="15" fill="#4b5563" xml:space="preserve">Full design: 980,000 campaign pushes at 19,471/s (target 20,000/s), OTP p99 389 ms,</text>
+<rect x="330" y="508" width="105" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="443" y="525" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">393 ms</text>
+<text x="338" y="553" font-size="14" fill="#4b5563" xml:space="preserve">campaign 50.2 s, prov. err 0.6%, dups 0, order viol. 0</text>
+<text x="40" y="610" font-size="15" fill="#4b5563" xml:space="preserve">Full design: 980,000 campaign pushes at 19,534/s (target 20,000/s), OTP p99 393 ms,</text>
 <text x="40" y="634" font-size="15" fill="#4b5563" xml:space="preserve">zero duplicates and zero ordering violations. One FIFO puts OTPs behind campaign batches.</text>
 <rect x="910" y="140" width="870" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="928" y="168" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">2. SMS calls per 2 s window while sms-a is down (load_simulation.json)</text>
 <text x="930" y="191" font-size="16" fill="#4b5563" xml:space="preserve">Up: accepted by sms-a (blue) and sms-b (green). Down: failed calls to sms-a, each</text>
 <text x="930" y="215" font-size="16" fill="#4b5563" xml:space="preserve">one a 500 ms connect timeout some OTP waited out before failing over.</text>
-<text x="960" y="247" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without breakers: 284 failed calls to sms-a during the outage, OTP p99 717 ms</text>
+<text x="960" y="247" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">without breakers: 284 failed calls to sms-a during the outage, OTP p99 716 ms</text>
 <rect x="961" y="317" width="11.2" height="48" rx="1" fill="#2563eb"/>
 <rect x="961" y="301.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
 <rect x="974.2" y="313.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
@@ -174,7 +174,7 @@
 <polyline points="960,365 1750,365" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="1091.7,261 1091.7,401" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polyline points="1355,261 1355,401" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<text x="960" y="447" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with circuit breakers: 26 failed calls to sms-a during the outage, OTP p99 389 ms</text>
+<text x="960" y="447" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">with circuit breakers: 26 failed calls to sms-a during the outage, OTP p99 393 ms</text>
 <rect x="961" y="517" width="11.2" height="48" rx="1" fill="#2563eb"/>
 <rect x="961" y="501.2" width="11.2" height="15.8" rx="1" fill="#059669"/>
 <rect x="974.2" y="513.2" width="11.2" height="51.8" rx="1" fill="#2563eb"/>
@@ -300,7 +300,7 @@
 <text x="1330" y="633" font-size="14" fill="#d97706" xml:space="preserve">dashed: sms-a outage start and end</text>
 <rect x="20" y="680" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Exactly-once effect: remove one piece at a time (load_simulation.json)</text>
-<text x="40" y="731" font-size="16" fill="#4b5563" xml:space="preserve">5,857 messages in 30 s with 63 worker crashes after the provider accepted and 119 read timeouts</text>
+<text x="40" y="731" font-size="16" fill="#4b5563" xml:space="preserve">5,857 messages in 30 s with 64 worker crashes after the provider accepted and 119 read timeouts</text>
 <text x="40" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">design</text>
 <text x="350" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">duplicates</text>
 <text x="480" y="774" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">order viol.</text>
@@ -320,7 +320,7 @@
 <text x="40" y="924" font-size="15" fill="#1f2937" xml:space="preserve">receipts merged last-writer-wins</text>
 <text x="350" y="924" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
 <text x="480" y="924" font-size="15" fill="#059669" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">0</text>
-<text x="600" y="924" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">delivered 4,444, sent 1,413</text>
+<text x="600" y="924" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">delivered 4,426, sent 1,431</text>
 <text x="40" y="974" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Late callbacks: a "sent" arriving after "delivered" for the same message.</text>
 <text x="40" y="1014" font-size="15" fill="#1f2937" xml:space="preserve">merge by rank (kept)</text>
 <rect x="270" y="996" width="118.7" height="30" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

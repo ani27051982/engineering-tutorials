@@ -13,6 +13,9 @@ directly, with the same commands the HTTP adapter builds:
     notify
     resume
 
+``resume`` finishes pending payouts, but only those whose last call of the
+payment port is certainly over (see ``retry_pending_after_ms`` in the core).
+
 It prints one JSON line per input line. The idempotency keys make a batch
 safe to run twice: a rerun replays every line instead of moving money again.
 
@@ -34,7 +37,6 @@ from typing import Any, TextIO
 
 from bank.adapters.instrument import REQUEST_ID
 from bank.bootstrap import App, Config, build
-from bank.clock import run_ids
 from bank.domain.commands import OpenAccount, RequestPayout, TransferMoney
 from bank.domain.errors import DomainError, InvalidCommand
 from bank.domain.model import Outcome
@@ -72,7 +74,7 @@ def run_line(app: App, fields: list[str], request_id: str) -> dict[str, Any]:
             raise InvalidCommand(f"cannot read line: {','.join(fields)}")
     except DomainError as err:
         if verb in ("open", "transfer", "payout"):
-            app.record({"open": "open_account"}.get(verb, verb), None, err.code)
+            app.record({"open": "open_account"}.get(verb, verb), None, err.code, getattr(err, "attempts", 0))
         return {"command": verb, "result": "error", "error": err.code, "message": err.message}
     app.record({"open": "open_account"}.get(verb, verb), outcome)
     return {"command": verb, "result": outcome.kind, "code": outcome.code, "replayed": outcome.replayed,
@@ -108,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argv:
         print(__doc__.split("Usage")[1], file=sys.stderr)
         return 2
-    app = build(Config.from_env(legacy_base_ms=2.0, legacy_tail_ms=1.0), ids=run_ids())
+    app = build(Config.from_env(defaults={"legacy_base_ms": 2.0, "legacy_tail_ms": 1.0}))
     failed = errors = 0
     try:
         for name in argv:

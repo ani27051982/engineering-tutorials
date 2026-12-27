@@ -104,6 +104,23 @@ def test_splitter_grows_at_once_and_shrinks_only_after_the_hold_and_below_half()
     assert sp.changes["k"] == 3
 
 
+def test_splitter_remembers_dropped_copies_until_they_expire():
+    sp = AdaptiveSplitter(1_000, target=0.3, hysteresis=False, copy_ttl_ms=5_000)
+    assert sp.recent_copies("k", 0) == 1
+    sp.update("k", 3_000, 0)
+    sp.update("k", 1_200, 1_000)
+    assert sp.recent_copies("k", 1_000) == 10 and sp.copies("k") == 4
+    sp.update("k", 0, 4_000)  # the ten copies of t = 1 s may still be there
+    assert sp.recent_copies("k", 8_999) == 10 and sp.recent_copies("k", 9_000) == 1
+
+
+def test_ring_forgets_the_oldest_keys_it_placed(monkeypatch):
+    monkeypatch.setattr("hotkeys.partitioning.MEMO_KEYS", 100)
+    ring = HashRing(SHARDS, 4)
+    owners = {k: ring.owner(k) for k in KEYS[:500]}
+    assert len(ring._cache) == 100 and all(ring.owner(k) == s for k, s in owners.items())
+
+
 def test_splitter_without_hysteresis_follows_every_wiggle():
     sp = AdaptiveSplitter(1_000, target=0.3, hysteresis=False)
     counts = [sp.update("k", rate, t * 100) for t, rate in enumerate((1_450, 1_550, 1_450, 1_550))]

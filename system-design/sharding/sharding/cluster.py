@@ -40,8 +40,9 @@ class Cluster:
         if name in self.nodes:
             raise ValueError(f"node {name!r} exists")
         node = ShardNode(name, self.num_slots, self.index_fields, self.latency_s)
-        node.on_map(self.map_service.current)
+        # Subscribe first: a map published between the two calls is then not missed.
         self.map_service.subscribe(node.on_map)
+        node.on_map(self.map_service.current)
         self.nodes[name] = node
         return node
 

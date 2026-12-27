@@ -18,6 +18,10 @@ pulling them; the merge drops the duplicates that appear when an author has
 both pushed and pulled posts. (A production system would run a backfill job
 to push those posts and forget the author again.)
 
+The cache is bounded, so it can run out before the read is satisfied (a page
+far down, or many posts deleted). A cache that has ever been full may miss
+older posts, so such a read falls back to a pull over every followee (example 2).
+
 Author: Animesh Kumar Dubey
 """
 
@@ -67,11 +71,20 @@ class HybridFeed(FeedStrategy):
             self.cache.insert(follower, post)
 
     def on_unfollow(self, follower: str, followee: str) -> None:
-        """Remove pushed posts; pulled posts disappear because the edge is gone."""
-        self.cache.remove_author(follower, followee)
+        """Remove pushed posts; pulled posts disappear because the edge is gone.
+
+        Posts of other authors that the removed ones had squeezed out of the
+        bounded cache are read back from the store.
+        """
+        if self.cache.remove_author(follower, followee) and self.cache.truncated(follower):
+            authors = [follower, *self.graph.following(follower)]
+            self.cache.refill(follower, [a for a in authors if a not in self._pulled])
 
     def read(self, user: str, limit: int, as_of: int | None = None) -> list[Post]:
         """Cache (pushed posts) merged with pulled timelines, duplicates removed."""
         cached = self.cache.newest(user, limit, as_of)
-        pulled = [a for a in [user, *self.graph.following(user)] if a in self._pulled]
+        authors = [user, *self.graph.following(user)]
+        if len(cached) < limit and self.cache.truncated(user):
+            return merge_newest(self._pull(authors, limit, as_of), limit)  # past the end of the cache
+        pulled = [a for a in authors if a in self._pulled]
         return merge_newest([cached, *self._pull(pulled, limit, as_of)], limit)

@@ -1019,9 +1019,12 @@ def caching_architecture() -> Canvas:
     c.line([(wt.cx, wt.y0), (wt.cx, 685)], teal)
     c.line([(1475, wb.y0), (1475, 685), (1420, 685)], teal)
     c.text_c(1160, 702, "each policy reads and writes the DB; write-back later", 17, color=teal, bg=WHITE)
+    c.arrow([(1640, 720), (1640, 380)], color=teal)
+    c.text_c(1640, 508, "each policy keeps its", 17, color=teal, bg=WHITE)
+    c.text_c(1640, 532, "entries in one of these", 17, color=teal, bg=WHITE)
     legend(c, [("blue", "read path"), ("amber", "stampede protection"), ("green", "source of truth"),
                ("purple", "eviction"), ("teal", "write policy"), ("gray", "client, counters"), ("arrow", "call"),
-               ("arrow-teal", "policy's database calls"), ("dash", "pluggable policy")])
+               ("arrow-teal", "policy's calls"), ("dash", "same interface, not a call: TTLCache has its own LRU eviction")])
     return c
 
 

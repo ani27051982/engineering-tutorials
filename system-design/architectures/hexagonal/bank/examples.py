@@ -64,6 +64,13 @@ def _service(store: Store, payments: Any = None, notifier: Any = None, clock: An
                ids or SequentialIds())
 
 
+def _reset_statements(store: Store) -> None:
+    """Count the SQL of the scenario, not the SQL that opens the store."""
+    for b in store.backends:
+        if hasattr(b, "statements"):
+            b.statements = 0
+
+
 def _total(store: Store) -> int:
     return sum(a.balance for a in store.all_accounts())
 
@@ -160,8 +167,9 @@ def ports_and_adapters() -> dict:
     rows, first = [], None
     for name, config in ADAPTER_SETS:
         clock = FakeClock(0)
-        app = build(config, clock=clock, now=lambda c=clock: c.now_ms() / 1000,
+        app = build(config, clock=clock, ids=SequentialIds(), now=lambda c=clock: c.now_ms() / 1000,
                     sleep_ms=lambda ms, c=clock: c.advance(ms))
+        _reset_statements(app.store)
         if app.config.notifier == "jsonl":
             app.notifier.__init__(None)  # write to memory, not to a file in /tmp
         if app.switch is not None:
@@ -591,8 +599,7 @@ def _scenario_counts(layer: str) -> dict:
     if layer == "e2e":
         app = build(Config(store="sqlite", payments="fake"), clock=clock, registry=registry,
                     now=lambda: clock.now_ms() / 1000)
-        for b in app.store.backends:
-            b.statements = 0
+        _reset_statements(app.store)
         server = make_server(app)
         serve_in_background(server, poll_interval=0.005)
         conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
@@ -622,9 +629,7 @@ def _scenario_counts(layer: str) -> dict:
                 "threads": "server thread per connection", "alice_balance": alice["balance"]}
     observer = PortObserver(registry, now=lambda: clock.now_ms() / 1000)
     store = memory_store() if layer == "unit" else sqlite_store()
-    for b in store.backends:
-        if hasattr(b, "statements"):
-            b.statements = 0
+    _reset_statements(store)
     svc = BankService(timed_uow_factory(store, store.name, observer),
                       timed_port(FakePaymentGateway(), "payments", "fake", observer, {"pay_out"}),
                       timed_port(RecordingNotifier(), "notifier", "memory", observer, {"send"}), clock,

@@ -70,13 +70,17 @@ class ProviderError(Exception):
     ``permanent`` distinguishes errors that retrying cannot fix (an invalid
     phone number, an unregistered push token) from transient ones (timeouts,
     HTTP 503, throttling). Permanent errors go straight to the dead letter
-    queue instead of burning retries.
+    queue instead of burning retries. ``ambiguous`` marks a transient error
+    after which the message may have gone out anyway (a read timeout, a
+    connection lost before the answer): it is not safe to hand the message to
+    another provider at once.
     """
 
-    def __init__(self, message: str, permanent: bool = False) -> None:
-        """Create an error; ``permanent`` disables retries."""
+    def __init__(self, message: str, permanent: bool = False, ambiguous: bool = False) -> None:
+        """Create an error; ``permanent`` disables retries, ``ambiguous`` holds back a failover."""
         super().__init__(message)
         self.permanent = permanent
+        self.ambiguous = ambiguous
 
 
 class FakeProvider:
@@ -114,7 +118,7 @@ class FakeProvider:
                 raise ProviderError(f"{self.channel} provider unavailable")
             if self._fail_next:
                 self._fail_next -= 1
-                raise ProviderError(f"{self.channel} provider timed out")
+                raise ProviderError(f"{self.channel} provider answered 503")
             self.sent.append({"at": self.clock.now_ms(), **message.as_dict()})
             # Real providers answer with their own id (a Twilio SID, an SES MessageId); delivery
             # receipts refer to it. The record above stays as it was.

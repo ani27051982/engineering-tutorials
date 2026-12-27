@@ -13,8 +13,10 @@ one box is a single point of failure) and :func:`plan_horizontal` sizes N
 small boxes plus one spare (**N+1**: lose any one and the rest still carry
 the load at the target utilisation). Both add the database tier: the vertical
 plan runs it on its own big box with a standby, the horizontal plan on a
-primary with read replicas. :func:`advise` turns the numbers into the
-decision guide of the README.
+primary with read replicas. Replicas share the reads, but **each one applies
+every order**, so more replicas never help with orders: as orders grow the
+replicas need bigger boxes, and past the biggest primary the answer is to
+shard. :func:`advise` turns the numbers into the decision guide of the README.
 
 Author: Animesh Kumar Dubey
 """
@@ -23,7 +25,7 @@ from __future__ import annotations
 
 import math
 
-from scaling.cores import fitted
+from scaling.cores import CoreModel, fitted
 from scaling.machine import Instance
 
 #: Illustrative on-demand prices (USD per hour), shaped like a cloud price list; not a quote.
@@ -44,7 +46,7 @@ SMALL = "gp.xlarge"  # the horizontal building block: 4 vCPUs
 TARGET_UTILISATION = 0.6  # headroom for spikes, deploys and a failed neighbour
 DB_READ_MS = 0.5  # database cost of one cache-miss read (per core)
 DB_WRITE_MS = 2.5  # database cost of one order (per core): log, fsync, indexes
-DB_REPLICA = "gp.4xlarge"  # the largest replica type before adding more replicas
+DB_APPLY_MS = 0.5  # cost for a replica to apply one order from the log; every replica applies every order
 LB_USD_PER_MONTH = 25.0  # a managed load balancer at this traffic (illustrative)
 HOURS_PER_MONTH = 730
 
@@ -57,23 +59,29 @@ def instance(name: str) -> Instance:
     raise KeyError(name)
 
 
-def app_capacity(box: Instance, stripes: int = 64) -> float:
-    """Requests/s the catalogue app does on ``box`` at 100% (USL fit of example 1)."""
-    return fitted(stripes).predict(box.vcpus)
+def app_capacity(box: Instance, stripes: int = 64, write_share: float = 0.10) -> float:
+    """Requests/s the catalogue app does on ``box`` at 100% (USL fit of example 1 at that share of orders).
+
+    The fit is measured on 1 to 32 cores; for a bigger box it is an upper bound (the README, example 1).
+    """
+    return fitted(stripes, CoreModel(write_share=write_share)).predict(box.vcpus)
 
 
 def db_cores_needed(rps: float, write_share: float, miss_rate: float, reads_on_primary: bool) -> dict:
-    """Database cores for ``rps``: writes on the primary, cache-miss reads on the primary or replicas."""
+    """Database cores for ``rps``: writes on the primary, cache-miss reads on the primary or on replicas.
+
+    ``replica_reads`` is shared by the replicas; ``apply_per_replica`` is needed on each of them.
+    """
     writes = rps * write_share
     reads = rps * (1 - write_share) * miss_rate
     primary = writes * DB_WRITE_MS / 1000 + (reads * DB_READ_MS / 1000 if reads_on_primary else 0.0)
-    replicas = 0.0 if reads_on_primary else reads * DB_READ_MS / 1000 + writes * DB_READ_MS / 1000
-    return {"primary": primary, "replicas": replicas}
+    return {"primary": primary, "replica_reads": 0.0 if reads_on_primary else reads * DB_READ_MS / 1000,
+            "apply_per_replica": writes * DB_APPLY_MS / 1000}
 
 
 def plan_vertical(rps: float, stripes: int = 64, write_share: float = 0.10, miss_rate: float = 0.15) -> dict:
     """The smallest single app box (and database box) that carries ``rps`` at the target utilisation."""
-    app = next((b for b in PRICE_TABLE if app_capacity(b, stripes) * TARGET_UTILISATION >= rps), None)
+    app = next((b for b in PRICE_TABLE if app_capacity(b, stripes, write_share) * TARGET_UTILISATION >= rps), None)
     db_need = db_cores_needed(rps, write_share, miss_rate, reads_on_primary=True)["primary"]
     db = next((b for b in PRICE_TABLE if b.vcpus * TARGET_UTILISATION >= db_need), None)
     if app is None or db is None:
@@ -88,7 +96,7 @@ def plan_vertical(rps: float, stripes: int = 64, write_share: float = 0.10, miss
         "app_vcpus": app.vcpus,
         "usd_per_month": round(monthly, 2),
         "usd_per_1k_rps_month": round(monthly / (rps / 1000), 2),
-        "app_utilisation": round(rps / app_capacity(app, stripes), 3),
+        "app_utilisation": round(rps / app_capacity(app, stripes, write_share), 3),
         "capacity_after_one_failure": 0.0,  # until the standby takes over
         "blast_radius": 1.0,
         "usd_per_vcpu_hour": round(app.usd_per_vcpu_hour, 4),
@@ -100,17 +108,20 @@ def plan_horizontal(rps: float, stripes: int = 64, write_share: float = 0.10, mi
                     node: str = SMALL, spares: int = 1) -> dict:
     """N small app nodes + ``spares`` (N+1), a database primary and enough read replicas."""
     box = instance(node)
-    per_node = app_capacity(box, stripes) * TARGET_UTILISATION
+    per_node = app_capacity(box, stripes, write_share) * TARGET_UTILISATION
     n = max(1, math.ceil(rps / per_node))
     need = db_cores_needed(rps, write_share, miss_rate, reads_on_primary=False)
     primary = next((b for b in PRICE_TABLE if b.vcpus * TARGET_UTILISATION >= need["primary"]), None)
     if primary is None:
         return {"possible": False, "rps": rps, "reason": "writes exceed the biggest primary: shard the database",
                 "app_nodes": n + spares, "primary_cores_needed": round(need["primary"], 1)}
-    # Replicas: the smallest box that carries the replica load, or several of the replica type; plus one spare.
-    replica = next((b for b in PRICE_TABLE if b.vcpus * TARGET_UTILISATION >= need["replicas"]
-                    and b.vcpus <= instance(DB_REPLICA).vcpus), instance(DB_REPLICA))
-    replicas = max(1, math.ceil(need["replicas"] / (replica.vcpus * TARGET_UTILISATION))) + 1
+    # Replicas: the cheapest number and size that carry the reads, plus one spare. Only the reads are divided;
+    # each replica applies every order, so a box that the applies alone would fill is no candidate. A box as
+    # big as the primary always is one: applying an order costs less than taking it.
+    reads, apply = need["replica_reads"], need["apply_per_replica"]
+    options = [(b, max(1, math.ceil(reads / (b.vcpus * TARGET_UTILISATION - apply))) + 1)
+               for b in PRICE_TABLE if b.vcpus * TARGET_UTILISATION > apply]
+    replica, replicas = min(options, key=lambda option: round(option[0].usd_per_month * option[1], 2))
     monthly = ((n + spares) * box.usd_per_month + 2 * primary.usd_per_month + replicas * replica.usd_per_month
                + LB_USD_PER_MONTH)
     return {
@@ -121,7 +132,7 @@ def plan_horizontal(rps: float, stripes: int = 64, write_share: float = 0.10, mi
         "app_nodes": n + spares,
         "usd_per_month": round(monthly, 2),
         "usd_per_1k_rps_month": round(monthly / (rps / 1000), 2),
-        "app_utilisation": round(rps / ((n + spares) * app_capacity(box, stripes)), 3),
+        "app_utilisation": round(rps / ((n + spares) * app_capacity(box, stripes, write_share)), 3),
         "capacity_after_one_failure": round(n / (n + spares), 3),
         "blast_radius": round(1 / (n + spares), 3),
         "usd_per_vcpu_hour": round(box.usd_per_vcpu_hour, 4),
@@ -153,7 +164,7 @@ def advise(rps: float, write_share: float = 0.10, needs_ha: bool = True, global_
     elif not vertical["possible"]:
         choice = "horizontal"
         reasons.append(vertical["reason"])
-    elif rps <= app_capacity(instance("gp.2xlarge")) * TARGET_UTILISATION and not needs_ha:
+    elif rps <= app_capacity(instance("gp.2xlarge"), write_share=write_share) * TARGET_UTILISATION and not needs_ha:
         choice = "vertical"
         reasons.append("one small box carries it; no load balancer, no cache coordination, strong reads")
     elif strict_consistency and vertical["possible"]:
@@ -165,7 +176,7 @@ def advise(rps: float, write_share: float = 0.10, needs_ha: bool = True, global_
         reasons.append("a box plus a standby is cheaper here and avoids replica lag")
     else:
         choice = "horizontal"
-        reasons.append("N+1 small boxes lose 1/N of capacity on a failure instead of all of it, and grow "
+        reasons.append("N+1 small boxes lose 1/(N+1) of capacity on a failure instead of all of it, and grow "
                        "one box at a time")
     return {"rps": rps, "choice": choice, "reasons": reasons, "vertical": vertical, "horizontal": horizontal}
 
@@ -177,7 +188,7 @@ def capacity_plan(daily_requests: float = 2e9, peak_factor: float = 3.0, write_s
     avg = daily_requests / 86_400
     peak = avg * peak_factor
     node = instance(SMALL)
-    per_node = app_capacity(node) * TARGET_UTILISATION
+    per_node = app_capacity(node, write_share=write_share) * TARGET_UTILISATION
     app_nodes = math.ceil(peak / per_node)
     # Survive the loss of one zone: the other zones must carry the peak.
     app_nodes_zones = math.ceil(app_nodes * zones / (zones - 1))
@@ -185,8 +196,10 @@ def capacity_plan(daily_requests: float = 2e9, peak_factor: float = 3.0, write_s
     primary_cores = writes * DB_WRITE_MS / 1000
     shard_box = instance("gp.2xlarge")
     shards = 2 ** math.ceil(math.log2(max(1.0, primary_cores / (shard_box.vcpus * TARGET_UTILISATION))))
-    replica_cores = (peak * (1 - write_share) * miss_rate * DB_READ_MS + writes * DB_READ_MS) / 1000
-    replicas_per_shard = max(2, math.ceil(replica_cores / shards / (shard_box.vcpus * TARGET_UTILISATION)))
+    # Per shard: the replicas divide the reads, and each of them applies every order of the shard.
+    read_cores = peak * (1 - write_share) * miss_rate * DB_READ_MS / 1000 / shards
+    apply_cores = writes * DB_APPLY_MS / 1000 / shards
+    replicas_per_shard = max(2, math.ceil(read_cores / (shard_box.vcpus * TARGET_UTILISATION - apply_cores)))
     orders_per_day = daily_requests * write_share
     return {
         "daily_requests": daily_requests,
@@ -205,5 +218,5 @@ def capacity_plan(daily_requests: float = 2e9, peak_factor: float = 3.0, write_s
         "replicas_per_shard": replicas_per_shard,
         "db_boxes": shards * (2 + replicas_per_shard),
         "db_usd_per_month": round(shards * (2 + replicas_per_shard) * shard_box.usd_per_month, 0),
-        "biggest_single_box_per_s": round(app_capacity(PRICE_TABLE[-1]), 0),
+        "biggest_single_box_per_s": round(app_capacity(PRICE_TABLE[-1], write_share=write_share), 0),
     }

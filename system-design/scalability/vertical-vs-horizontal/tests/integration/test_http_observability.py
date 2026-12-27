@@ -52,7 +52,10 @@ def test_metrics_count_requests_orders_reads_locks_and_lag(running):
     assert m["catalog_lock_acquisitions_total"] >= 3
     assert m["catalog_primary_lsn"] == 2
     assert m['catalog_replica_lag_writes{replica="1"}'] == 2
-    assert m['catalog_replica_lag_ms{replica="1"}'] == 200
+    assert m['catalog_replica_lag_ms{replica="1"}'] == 0  # the oldest missing write is 0 ms old
+    clock.advance(120)
+    m = parse_prometheus_text(client.call("GET", "/metrics")[2].decode())
+    assert m['catalog_replica_lag_ms{replica="0"}'] == 0 and m['catalog_replica_lag_ms{replica="1"}'] == 120
     clock.advance(250)
     m = parse_prometheus_text(client.call("GET", "/metrics")[2].decode())
     assert m['catalog_replica_lag_writes{replica="1"}'] == 0
@@ -69,3 +72,32 @@ def test_stale_reads_are_counted(running):
     m = parse_prometheus_text(client.call("GET", "/metrics")[2].decode())
     assert m['catalog_stale_reads_total{source="replica"}'] >= 1
     assert m["cache_invalidations_total"] >= 1
+
+
+def test_a_404_from_a_replica_that_lags_is_a_stale_read(running):
+    client, _, _ = running
+    client.put("new", stock=5)
+    assert client.call("GET", "/products/new")[0] == 404  # no replica has the product yet
+    m = parse_prometheus_text(client.call("GET", "/metrics")[2].decode())
+    assert m['catalog_reads_total{source="replica"}'] == 1
+    assert m['catalog_stale_reads_total{source="replica"}'] == 1
+
+
+def test_a_primary_read_is_never_counted_as_stale(running, monkeypatch):
+    """An order that lands right after the read must not make the read look old."""
+    client, service, _ = running
+    client.put("p1", stock=5)
+    catalog = service.catalog
+    read = catalog.store.read_primary
+
+    def read_then_sell(key):
+        result = read(key)
+        monkeypatch.setattr(catalog.store, "read_primary", read)
+        catalog.place_order([("p1", 1)])
+        return result
+
+    monkeypatch.setattr(catalog.store, "read_primary", read_then_sell)
+    assert client.call("GET", "/products/p1?consistency=primary")[2]["stock"] == 5
+    m = parse_prometheus_text(client.call("GET", "/metrics")[2].decode())
+    assert m['catalog_reads_total{source="primary"}'] == 1
+    assert not [name for name in m if name.startswith("catalog_stale_reads_total{")]

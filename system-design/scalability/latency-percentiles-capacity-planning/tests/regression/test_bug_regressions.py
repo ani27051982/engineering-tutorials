@@ -8,6 +8,7 @@ Author: Animesh Kumar Dubey
 import random
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -26,8 +27,8 @@ LESSON = Path(__file__).resolve().parents[2]
 
 
 def test_averaging_host_p99s_is_reported_as_the_fleet_p99():
-    """Bug: the fleet p99 was computed as the mean of each host's p99. With 99 fast hosts and
-    one slow host holding 0.5% of the requests, that mean says 30 ms while the real p99 of all
+    """Bug: the fleet p99 was computed as the mean of each host's p99. With 4 fast hosts and
+    one slow host holding 0.5% of the requests, that mean says 408 ms while the real p99 of all
     requests is still the fast hosts' 10 ms (and with more slow traffic the mean is too low
     instead). The only right answer comes from merging the histograms."""
     svc = LatencyService(FakeClock(0), Config())
@@ -212,6 +213,91 @@ def test_late_batch_must_not_land_in_the_ring_slot_that_now_holds_a_newer_window
     w.record(5_000, now, now)
     assert w.record(900_000, now - 600_000, now) == "late"
     assert w.window(now, 10_000).total == 1 and w.cumulative.total == 2
+
+
+class _WatchedLock:
+    """A shard lock that says when somebody comes for it."""
+
+    def __init__(self, on_enter=None):
+        self.lock = threading.Lock()
+        self.wanted = threading.Event()
+        self.on_enter = on_enter
+
+    def __enter__(self):
+        self.wanted.set()
+        if self.on_enter:
+            self.on_enter()
+        self.lock.acquire()
+
+    def __exit__(self, *_):
+        self.lock.release()
+
+
+def _move_while_waiting(call):
+    """Run ``call(service)`` on a thread that waits for shard 5 while series "s" moves to shard 2.
+
+    Returns ``(old shard's lock was free while the call waited for the new one, what the call returned)``.
+    """
+    svc = LatencyService(FakeClock(0), Config())
+    svc.ingest("s", "h", [1.0])
+    svc.move_series("s", 5)
+    src, dst = svc.shards[5], svc.shards[2]
+    src.lock, dst.lock = _WatchedLock(), _WatchedLock()
+    result = []
+    src.lock.lock.acquire()
+    dst.lock.lock.acquire()
+    thread = threading.Thread(target=lambda: result.append(call(svc)), daemon=True)
+    thread.start()
+    assert src.lock.wanted.wait(30)
+    dst.series["s"] = src.series.pop("s")
+    svc.shard_map.move("s", 2)
+    src.lock.lock.release()
+    dst.lock.wanted.wait(2)  # comes at once when the call follows the series
+    free = src.lock.lock.acquire(timeout=2)
+    dst.lock.lock.release()
+    thread.join(30)
+    return free, result[0]
+
+
+def test_an_ingest_that_follows_a_moved_series_must_let_go_of_the_old_shard():
+    """Bug: an ingest that found its series moved tried again *inside* the ``with`` block, so it
+    waited for the new shard's lock while it held the old one. A move needs both locks and may
+    hold the new one while it waits for the old one: both waited for ever, and every later
+    request for the two shards (and every scrape of /metrics) hung with them."""
+    free, result = _move_while_waiting(lambda svc: svc.ingest("s", "h", [2.0]))
+    assert free, "the ingest still holds the old shard's lock"
+    assert result.status == "ok" and result.shard == 2
+
+
+def test_a_query_during_a_move_must_not_say_that_the_series_is_unknown():
+    """Bug: a query looked up the shard, waited for its lock and read it without asking again
+    whether the series still lived there. During a rebalance, dashboards got 404 for a series
+    that exists."""
+    _, result = _move_while_waiting(lambda svc: svc.query("s"))
+    assert result is not None and result["count"] == 1 and result["shard"] == 2
+
+
+def test_a_scrape_during_a_move_lists_every_series_once():
+    """Bug: /metrics read the shards one after the other. A series that moved from a shard already
+    read to one not read yet was listed twice, and Prometheus refuses a scrape with a
+    duplicate series (a move the other way made it disappear). A move now waits for the scan."""
+    svc = LatencyService(FakeClock(0), Config())
+    svc.ingest("s", "h", [1.0])
+    svc.move_series("s", 1)
+    svc.ingest("filler", "h", [1.0])
+    done = threading.Event()
+    movers = []
+
+    def move_once():
+        if not movers:
+            movers.append(threading.Thread(target=lambda: (svc.move_series("s", 6), done.set()), daemon=True))
+            movers[0].start()
+            done.wait(0.3)  # an unprotected move finishes at once; a protected one waits for the scan
+
+    svc.shards[3].lock = _WatchedLock(on_enter=move_once)
+    names = [labels["series"] for labels, *_ in svc._expose_series()]
+    assert names == ["filler", "s"]
+    assert done.wait(30) and svc.query("s")["shard"] == 6
 
 
 def test_ms_to_us_truncation_loses_a_microsecond():

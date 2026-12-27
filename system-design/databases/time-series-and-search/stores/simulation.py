@@ -273,6 +273,7 @@ def run_search(name: str, shards: int, refresh_ms: int, w: SearchWorkload = Sear
         c.searches = c.shard_requests = 0
     before_merges = sum(c.stats.merges for row in cl.copies for c in row)
     before_merged = sum(c.stats.merged_docs for row in cl.copies for c in row)
+    before_refreshes = sum(c.stats.refreshes for row in cl.copies for c in row)  # the bulk load's own refresh
 
     events: list[tuple[float, int, str]] = []
     t = 0.0
@@ -310,6 +311,10 @@ def run_search(name: str, shards: int, refresh_ms: int, w: SearchWorkload = Sear
             fanout += r.fanout
             postings += r.postings
             queries += 1
+    clock.set(w.duration_ms)
+    cl.tick()
+    # Counted at the end of the run, before the last jump below makes the tail of the documents searchable.
+    refreshes = sum(c.stats.refreshes for row in cl.copies for c in row) - before_refreshes
     clock.advance(refresh_ms)
     cl.tick()
     lags.sort()
@@ -327,7 +332,7 @@ def run_search(name: str, shards: int, refresh_ms: int, w: SearchWorkload = Sear
         "query_ms": _pct(lat),
         "shard_requests_per_query": round(fanout / queries, 2),
         "postings_per_query": round(postings / queries),
-        "refreshes_per_s": round(sum(c.stats.refreshes for row in cl.copies for c in row) / secs, 1),
+        "refreshes_per_s": round(refreshes / secs, 2),
         "segments_per_shard": round(sum(len(c.segments) for row in cl.copies for c in row) /
                                     (shards * (w.replicas + 1)), 1),
         "merges": merges,

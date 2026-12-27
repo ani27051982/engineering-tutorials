@@ -1439,7 +1439,8 @@ Every error is JSON with one word in `error`, and sometimes a sentence in `messa
 | 503 | `limited` (the limit of the guard), `full` (no room), `busy` (a line is full), `breaker_open`, `down`, `database`, `dropped`; `closing` (the server stops) | `unreachable` (a service does not answer); `closing` |
 | 504 | `too_late` | |
 
-A request that is no HTTP gets 400, 414, 431 or 505, each with `bad_request`. Between the services there are also 401 `unsigned`
+A request that is no HTTP gets 400, 414, 431 or 505, each with `bad_request`. So does, with 400, one with a malformed header line
+or with two different lengths: read on, and a checkout of three pieces could become a checkout of one. Between the services there are also 401 `unsigned`
 and `old_signature`, and 409 `stale_term` for an order that has been there before.
 
 ## How to run
@@ -1489,12 +1490,12 @@ you, and is worth nothing once the process has ended, unless you gave the keys y
 
 ## Tests
 
-`make test` runs 397 tests. No test depends on how fast the machine is. There is no pause followed by a check: the clock of the
+`make test` runs 402 tests. No test depends on how fast the machine is. There is no pause followed by a check: the clock of the
 shop is moved by the test, also over real HTTP, and where a test uses the real clock it waits for a state and not for a time.
 
 * **Unit** ([tests/unit](tests/unit/), 257): each part with its edges: lines and their rules, the cache, fetches that are shared or
   late, retries and budgets, signatures, every state of the judge, every step of the guard, the formulas.
-* **Integration** ([tests/integration](tests/integration/), 70): most of them over HTTP. `test_server.py` and `test_service.py`
+* **Integration** ([tests/integration](tests/integration/), 75): most of them over HTTP. `test_server.py` and `test_service.py`
   knock on the running servers. `test_drill.py` is the failure test: it brings the shop into the stuck state, removes the cause,
   proves that it stays down, does the wrong order and proves that it falls again, and then the right one. Also with a dead guard,
   with a second guard, and with a database that dies halfway. `test_histories.py` plays random histories, with function calls

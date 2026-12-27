@@ -82,6 +82,68 @@ def test_coalescing_loader_caches_and_reloads_after_expiry():
     assert loads == ["a", "a"]
 
 
+def test_forget_lets_the_next_caller_start_a_new_call():
+    flight = SingleFlight()
+    release = threading.Event()
+    first = []
+    t = threading.Thread(target=lambda: first.append(flight.do("k", lambda: release.wait(5) and "old")))
+    t.start()
+    wait_until(lambda: flight.in_flight("k"))
+    flight.forget("k")
+    flight.forget("never started")  # harmless
+    started, go = threading.Event(), threading.Event()
+    second = []
+
+    def new():
+        started.set()
+        go.wait(5)
+        return "new"
+
+    u = threading.Thread(target=lambda: second.append(flight.do("k", new)))
+    u.start()
+    assert started.wait(5)  # it did not join the first call
+    release.set()
+    t.join(5)
+    assert first == [("old", False)]
+    assert flight.in_flight("k")  # the old call ended without removing the new one
+    go.set()
+    u.join(5)
+    assert second == [("new", False)] and not flight.in_flight("k")
+
+
+def test_loader_counts_one_miss_per_miss_and_peeks_for_the_double_check():
+    cache = TTLCache(ttl=10, clock=FakeClock())
+    loader = CoalescingLoader(cache, lambda k: k.upper())
+    assert loader.get_with_source("a") == ("A", "load")
+    assert loader.get_with_source("a") == ("A", "hit")
+    assert (cache.stats.hits, cache.stats.misses) == (1, 1) and cache.stats.hit_ratio == 0.5
+
+
+def test_late_leader_that_finds_the_value_reports_a_hit_and_runs_no_load():
+    """A caller misses, and before it becomes leader a previous leader fills the cache."""
+    loads = []
+    cache = TTLCache(ttl=10, clock=FakeClock())
+    loader = CoalescingLoader(cache, lambda k: loads.append(k) or "v")
+
+    class FilledInBetween(SingleFlight):
+        def do(self, key, fn):
+            cache.put(key, "v")
+            return super().do(key, fn)
+
+    loader.flight = FilledInBetween()
+    assert loader.get_with_source("k") == ("v", "hit")
+    assert loads == []
+
+
+def test_failed_or_cancelled_loads_leave_no_token_behind():
+    loader = CoalescingLoader(TTLCache(ttl=10, clock=FakeClock()), lambda k: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        loader.get("k")
+    loader.loader = lambda k: loader.invalidate(k) or "read before the write"
+    assert loader.get("k") == "read before the write"
+    assert "k" not in loader.cache and loader._tokens == {}
+
+
 def test_coalescing_loader_does_not_cache_none():
     loads = []
     loader = CoalescingLoader(TTLCache(ttl=10, clock=FakeClock()), lambda k: loads.append(k))

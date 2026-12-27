@@ -13,13 +13,19 @@ Layout (most significant bit first)::
   photo-sharing app like Instagram described the same idea in a public 2012
   engineering post (ids generated inside each logical shard); this is a
   simplified version.
-* **No coordination.** Each logical shard has its own sequence, so 512 ids
-  per millisecond per shard (512,000/s per shard) need no central counter.
+* **No coordination between shards.** Each logical shard has its own
+  sequence, so 512 ids per millisecond per shard (512,000/s per shard) need
+  no central counter. Inside a shard there must be only **one** generator:
+  here that is this object, in production the shard's own database. Two
+  API servers that each kept a sequence for the same shard would hand out
+  the same id.
 * **Clock going backwards.** An NTP step back must not produce an id that
   sorts before one already issued (a cursor would skip it). The generator
   keeps the last millisecond it used and never goes below it; when the
   sequence runs out it borrows the next millisecond. The borrowed time is
-  repaid as the real clock catches up.
+  repaid as the real clock catches up. The last millisecond is in memory
+  only: after a restart, a generator must wait until the clock has passed
+  the newest id stored in its shard (not modelled).
 * **JSON.** 64-bit ids do not fit in a JavaScript number (2^53), so the
   HTTP API sends them as strings.
 

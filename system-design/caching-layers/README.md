@@ -23,7 +23,7 @@ Back to [the system-design index](../README.md).
 | [Write policies](write-policies/README.md) | Java 21 | Cache-aside, read-through, write-through, write-back and refresh-ahead compared on races, crash loss and load |
 | [Multi-level cache](multi-level-cache/README.md) | Rust | An in-process L1 in front of a shared L2: invalidation windows, version races, admission policies and sizing |
 | [Stampede protection](stampede-protection/README.md) | Go | A cache stampede reproduced, then fixed with leases and fencing, stale-while-revalidate, XFetch and TTL jitter |
-| [Hot keys](hot-keys/README.md) | Python 3.12 | Detecting a hot key, spreading it with copies and bounded load, re-splitting with hysteresis, and what each fix costs in freshness |
+| [Hot keys](hot-keys/README.md) | Python 3.12 | Detecting a hot key, spreading it with copies (and why bounded load does not help), re-splitting with hysteresis, and what each fix costs in freshness |
 | [Change-log invalidation](change-log-invalidation/README.md) | Java 21 | Cache keys deleted from the database commit log, so a crashed app server leaves nothing stale: batching, replay, versioned tombstones and dead cache nodes |
 | [Query-result caching](query-result-caching/README.md) | Node.js 22 | Cached lists, counts and pages when one write changes many of them: row tags and the rows they miss, range tags with an index over cached queries, group versions, in-place updates and the store race |
 | [Cross-region cache](cross-region-cache/README.md) | Go | Caches in front of lagging replicas: deletes that travel with the row, remote markers, freshness tokens that follow a user between regions, warming a cold region, and a region that is cut off |

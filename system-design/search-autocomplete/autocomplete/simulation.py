@@ -27,10 +27,12 @@ Latency model, end to end as the user sees it:
 * edge to origin round trip 20 ms + exponential(1.5 ms), plus 0.2 ms in the router;
 * each replica is one FIFO server: 1.6 ms + exponential(0.6 ms) per request,
   plus 10 us per trie node visited (a one-edit walk visits dozens);
-* **one slow replica** (the second replica of the shard that serves the
-  ``w`` range, the busiest) stalls for 100 ms every 2 s, like a process
-  with long garbage-collection pauses or a noisy neighbour;
-* the router waits for the slowest shard it asked; a hedge goes to the other
+* **one slow replica** (the second replica of the shard that gets the most
+  requests, see :func:`busiest_shard`) stalls for 100 ms every 2 s, like a
+  process with long garbage-collection pauses or a noisy neighbour;
+* the router waits for the slowest shard it asked, for at most
+  ``SHARD_TIMEOUT_MS`` (150 ms: longer than the pause, so that the pause shows
+  as latency and hardly ever as a partial answer); a hedge goes to the other
   replica of the shard after the shard's p95. Hedged backups are queued when
   they are sent (a small simplification in their favour) and are never
   cancelled (they cost capacity, which is counted).
@@ -54,6 +56,7 @@ import math
 import random
 import zlib
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, replace
 
 from autocomplete.aggregation import DAY_MS, FrequencyAggregator
@@ -73,7 +76,7 @@ from autocomplete.fuzzy import prefixes_within_one_edit
 from autocomplete.metrics import Histogram
 from autocomplete.scaled import ScaledAutocomplete
 from autocomplete.sharding import equal_letter_boundaries
-from autocomplete.snapshot import IndexBuilder
+from autocomplete.snapshot import IndexBuilder, IndexSnapshot
 from autocomplete.text import normalize_prefix
 from autocomplete.workload import DAY0_MS, VOCABULARY, query_log, weight
 
@@ -90,6 +93,7 @@ SERVICE_JITTER_MS = 0.6
 NODE_US = 10.0
 PAUSE_EVERY_MS = 2_000.0
 PAUSE_MS = 100.0
+SHARD_TIMEOUT_MS = 150.0
 K = 5
 
 #: Words appended to everyday queries to make long-tail searches.
@@ -312,6 +316,25 @@ def _pct(h: Histogram) -> dict[str, float]:
     return {k: round(v, 1) for k, v in h.percentiles().items()}
 
 
+def busiest_shard(cfg: SimConfig, snap: IndexSnapshot, reqs: list[tuple[int, str, str]]) -> int:
+    """The shard that gets the most requests in the measured window: the one whose slow replica hurts most.
+
+    Counted by routing the same keystrokes without a clock. The shard that
+    holds the most popular query is not always the busiest: ranges cut inside
+    ``weather`` both answer ``w``, and every shard gets the correction lookups.
+    """
+    cluster = ServingCluster(cfg.shards)
+    cluster.deploy(snap)
+    asked: dict[str, dict[int, int]] = {}
+    loads: Counter[int] = Counter()
+    for t, p in origin_requests(reqs, cfg.edge_cache):
+        if p not in asked:
+            asked[p] = cluster.suggest(p, K).sent
+        if t >= START_MS + cfg.warmup_s * 1000:
+            loads.update(asked[p])
+    return max(range(cfg.shards), key=lambda s: (loads[s], -s))
+
+
 def run_latency(cfg: SimConfig, reqs: list[tuple[int, str, str]] | None = None,
                 scores: dict[str, int] | None = None) -> dict:
     """One configuration: user latency, edge hit ratio, load per shard and replica, hedges."""
@@ -321,10 +344,10 @@ def run_latency(cfg: SimConfig, reqs: list[tuple[int, str, str]] | None = None,
                            ClientPolicy(cfg.debounce_ms), empty_answer_oracle(scores))
     snap = IndexBuilder(cfg.shards).build(scores, 1, START_MS, START_MS - 1)
     measure_from = START_MS + cfg.warmup_s * 1000
-    hot_shard = snap.shard_for_query("w")
-    slow = {f"shard-{hot_shard}/r1"} if cfg.slow_replica else set()
+    slow = {f"shard-{busiest_shard(cfg, snap, reqs)}/r1"} if cfg.slow_replica else set()
     transport = SimTransport(slow, measure_from)
-    cluster = ServingCluster(cfg.shards, cfg.replicas_per_shard, transport=transport, shard_timeout_ms=150.0,
+    cluster = ServingCluster(cfg.shards, cfg.replicas_per_shard, transport=transport,
+                             shard_timeout_ms=SHARD_TIMEOUT_MS,
                              hedge=HedgePolicy(enabled=cfg.hedging))
     cluster.deploy(snap)
     clock = FakeClock(START_MS)
@@ -349,7 +372,7 @@ def run_latency(cfg: SimConfig, reqs: list[tuple[int, str, str]] | None = None,
         else:
             route = cluster.suggest(p, K, True, now_ms=t + rtt / 2 + origin_rtt / 2 + ROUTER_MS)
             latency = rtt + origin_rtt + ROUTER_MS + route.latency_ms
-            if edge is not None and edge.ttl_for(p):
+            if edge is not None and edge.ttl_for(p) and not route.partial:
                 edge.put((p, True), route.suggestions, edge.ttl_for(p))
             if in_window:
                 origin += 1
@@ -357,13 +380,13 @@ def run_latency(cfg: SimConfig, reqs: list[tuple[int, str, str]] | None = None,
                 hedged += route.hedged
                 fallbacks += route.fuzzy_fallback
                 partial += route.partial
-                for s in route.shards:
-                    per_shard[s] += 1
+                per_shard.update(route.sent)  # everything the router sent: both phases, and hedges
         if in_window:
             measured += 1
             user_lat.observe(latency)
     secs = cfg.duration_s
     shard_qps = [round(per_shard[i] / secs) for i in range(cfg.shards)]
+    sent = sum(per_shard.values())
     util = {name: transport.busy[name] / (secs * 1000) for name in transport.busy}
     return {
         "config": asdict(cfg),
@@ -378,7 +401,9 @@ def run_latency(cfg: SimConfig, reqs: list[tuple[int, str, str]] | None = None,
         "slow_replica": sorted(slow),
         "latency_ms": {**_pct(user_lat), "p999": round(user_lat.quantile(0.999), 1)},
         "origin_latency_ms": _pct(origin_lat),
-        "hedged_pct": round(100 * hedged / sum(per_shard.values()), 2) if per_shard else 0.0,
+        "shard_requests_per_origin": round(sent / origin, 2) if origin else 0.0,
+        # The budget is a share of the primary requests, so the hedges themselves are not in the base.
+        "hedged_pct": round(100 * hedged / (sent - hedged), 2) if sent else 0.0,
         "hedge_wins": cluster.stats.hedge_wins,
         "fuzzy_fallback_pct": round(100 * fallbacks / origin, 2) if origin else 0.0,
         "partial": partial,
@@ -418,11 +443,10 @@ def run_client(all_sessions: list[dict], came_back_empty) -> list[dict]:
 
 
 # -- partitioning ---------------------------------------------------------------------------------
-def origin_prefixes(reqs: list[tuple[int, str, str]], edge_cache: bool) -> Counter[str]:
-    """Normalised prefixes that reach the shards (after the edge cache, if there is one)."""
+def origin_requests(reqs: list[tuple[int, str, str]], edge_cache: bool) -> Iterator[tuple[int, str]]:
+    """``(time, normalised prefix)`` of the requests that reach the origin (after the edge cache, if there is one)."""
     clock = FakeClock(START_MS)
     edge = EdgeCache(clock) if edge_cache else None
-    counts: Counter[str] = Counter()
     for t, text, _ in reqs:
         if t > clock.now_ms():
             clock.advance(t - clock.now_ms())
@@ -431,18 +455,19 @@ def origin_prefixes(reqs: list[tuple[int, str, str]], edge_cache: bool) -> Count
             if edge.get((p, True)) is not None:
                 continue
             edge.put((p, True), True, edge.ttl_for(p))
-        counts[p] += 1
-    return counts
+        yield t, p
 
 
 def run_partitioning(reqs: list[tuple[int, str, str]], measure_from_ms: float, seconds: float,
                      scores: dict[str, int]) -> dict:
-    """Load per range for three ways to cut the ranges (4 and 16 shards), and replicas spread by load."""
+    """Load per range for three ways to cut the ranges (4 and 16 shards), and replicas spread by load.
+
+    Only exact lookups are counted: a correction lookup goes to every shard,
+    so it adds the same to each range whatever the cuts are.
+    """
     everything = Counter(normalize_prefix(text) for t, text, _ in reqs if t >= measure_from_ms)
-    origin = origin_prefixes(reqs, True)
-    # Only the measured window counts (the edge cache was warmed by the earlier requests).
-    measured_origin = origin_prefixes([r for r in reqs if r[0] >= measure_from_ms], True)
-    del origin
+    # Only the measured window counts, but the earlier requests warm the edge cache.
+    measured_origin = Counter(p for t, p in origin_requests(reqs, True) if t >= measure_from_ms)
     total = sum(everything.values())
     first = Counter()
     for p, n in everything.items():

@@ -96,7 +96,7 @@ def test_rail_decline_refunds_the_debit_and_is_stored(world):
 
 @pytest.mark.parametrize("bad", [
     {**BODY, "amount": "ten"}, {**BODY, "amount": 0}, {**BODY, "amount": True}, {**BODY, "currency": "usd"},
-    {**BODY, "extra": 1}, ["not", "an", "object"], {k: v for k, v in BODY.items() if k != "to"},
+    {**BODY, "to": "\ud800"}, {**BODY, "reference": "\ud800"}, {**BODY, "extra": 1}, ["not", "an", "object"], {k: v for k, v in BODY.items() if k != "to"},
 ])
 def test_malformed_requests_are_400_and_do_not_use_up_the_key(world, bad):
     svc, _ = world
@@ -109,6 +109,8 @@ def test_invalid_key_is_400(world):
     svc, _ = world
     assert svc.submit("acme", "has space", BODY).status == 400
     assert svc.submit("acme", "x" * 256, BODY).status == 400
+    assert svc.submit("acme", "k1\n", BODY).status == 400
+    assert svc.submit("acme", "", BODY).status == 400
 
 
 @pytest.mark.parametrize("point, left_at", [
@@ -244,6 +246,60 @@ def test_wait_policy_gives_up_with_409_after_wait_s():
     assert svc.submit("acme", "k1", BODY).status == 409
     rail.gate.set()
     t.join()
+
+
+def test_waiting_request_is_counted_once_however_often_it_looks():
+    svc = TransferService(clock=FakeClock(0), conflict_policy="wait", wait_s=60)
+    svc.put_account("acme", "acc-1", 10_000)
+    holder = svc.begin("acme", "k1", BODY).handle
+    looks = []
+
+    def wait(timeout):  # stands in for the condition: the holder finishes while we wait the fifth time
+        looks.append(timeout)
+        if len(looks) == 5:
+            svc.drive(holder)
+
+    svc._changed.wait = wait
+    assert svc.submit("acme", "k1", BODY).replayed and len(looks) == 5
+    assert svc.m_conflicts.value(reason="in_progress") == 0 and svc.m_replays.total() == 1
+    assert svc.m_outcomes.value(outcome="in_progress") == 0 and svc.m_outcomes.value(outcome="replay") == 1
+    svc.begin("acme", "k2", BODY)
+    svc.wait_s = 0
+    assert svc.submit("acme", "k2", BODY).status == 409
+    assert svc.m_conflicts.value(reason="in_progress") == svc.m_outcomes.value(outcome="in_progress") == 1
+
+
+@pytest.mark.parametrize("finished", [True, False])
+def test_holder_that_lost_its_lease_counts_as_the_answer_it_got(world, finished):
+    svc, clock = world
+
+    def take_over(point):
+        svc.fault = None
+        clock.advance(5_000)
+        if finished:
+            svc.submit("acme", "k1", BODY)
+        else:
+            svc.begin("acme", "k1", BODY)
+
+    svc.fault = take_over
+    late = svc.submit("acme", "k1", BODY)
+    assert (late.status, late.replayed) == ((201, True) if finished else (409, False))
+    assert svc.m_replays.total() == finished and svc.m_conflicts.value(reason="in_progress") == (not finished)
+
+
+def test_worker_that_lost_the_key_does_not_count_it_as_recovered(world):
+    svc, clock = world
+    svc.begin("acme", "k1", BODY)
+    clock.advance(5_000)
+
+    def take_over(point):
+        svc.fault = None
+        clock.advance(5_000)
+        svc.submit("acme", "k1", BODY)
+
+    svc.fault = take_over
+    assert len(svc.recover()) == 1
+    assert svc.m_recovered.total() == 0 and svc.m_replays.total() == 0 and len(svc.rail.movements) == 1
 
 
 def test_key_metrics_count_outcomes_and_bytes(world):

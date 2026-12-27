@@ -62,10 +62,10 @@ def main() -> None:
               f"(ideal {r['ideal']:.1%}), hash mod N moves {r['mod_n_moved']:.1%}")
     hp = s["hot_partition"]
     print(f"   wide, flash sale of {hp['runs'][0]['orders']:,} orders in 1 s, partition limit "
-          f"{hp['partition_write_limit_per_s']:,} writes/s:")
+          f"{hp['partition_write_units_per_s']:,} write units/s (a transactional write takes 2):")
     for r in hp["runs"]:
-        print(f"     {r['design']:<48} hottest {r['hottest_partition']:<18} {r['hottest_partition_writes_per_s']:>5,}/s"
-              f", throttled {r['throttled_writes']:>5,}, report {r['report_round_trips']} trips/"
+        print(f"     {r['design']:<48} hottest {r['hottest_partition']:<18} {r['hottest_partition_units_per_s']:>5,}/s"
+              f", throttled {r['throttled_orders']:>5,} orders, report {r['report_round_trips']} trips/"
               f"{r['report_reads']:,} reads")
     d = s["document_size"]
     print(f"   document: embedding orders in the user ({d['bytes_per_embedded_order']} bytes each) hits the "

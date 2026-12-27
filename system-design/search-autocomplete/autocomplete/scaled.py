@@ -6,7 +6,9 @@ examples in one process), a request here goes through:
 1. the **edge cache** for short prefixes (:mod:`autocomplete.edge`), unless
    the answer is personalised;
 2. the **cluster router**: version-pinned scatter-gather over prefix-range
-   shards with replicas, hedging and failover (:mod:`autocomplete.cluster`);
+   shards with replicas and failover (:mod:`autocomplete.cluster`). Hedging is
+   off here unless a ``hedge`` policy is passed: the calls are function calls
+   in one process, and only the simulation's transport gives them a latency;
 3. the **trending layer** merged in at query time, at most ``trending_slots``
    entries (:mod:`autocomplete.trending`);
 4. the **query-time blocklist** (:mod:`autocomplete.safety`);
@@ -22,6 +24,10 @@ purges cached answers that contain it.
 The edge cache lives in this object to keep the lesson in one process; in
 production it is the CDN in front of the service, driven by the same
 ``Cache-Control`` header.
+
+A ``user`` passed to :meth:`record` or :meth:`suggest` is taken as proven: the
+HTTP API checks the user's signed token before it calls either
+(:mod:`autocomplete.identity`).
 
 Author: Animesh Kumar Dubey
 """
@@ -80,6 +86,7 @@ class ScaledAutocomplete:
         self.edge = EdgeCache(self.clock) if edge else None
         self._log_lock = threading.Lock()
         self._build_lock = threading.Lock()
+        self._baseline_lock = threading.Lock()
         self._init_metrics()
 
     # -- metrics ------------------------------------------------------------------------
@@ -88,7 +95,9 @@ class ScaledAutocomplete:
         stats = self.cluster.stats
         self.m_requests = reg.counter("http_requests_total", "HTTP requests by route and status",
                                       ("method", "route", "status"))
-        self.m_latency = reg.histogram("http_request_duration_seconds", "HTTP request latency in seconds")
+        self.m_latency = reg.histogram("http_request_duration_seconds", "HTTP request latency in seconds, all routes")
+        self.m_suggest_latency = reg.histogram("suggest_origin_duration_seconds",
+                                               "GET /suggest latency in seconds, edge cache hits left out")
         self.m_suggest = reg.counter("suggest_requests_total", "Suggest calls by edge cache outcome", ("cache",))
         self.m_shard = reg.counter("shard_requests_total", "Requests the router sent to each shard", ("shard",))
         self.m_blocked = reg.counter("blocked_suggestions_total", "Suggestions removed by the blocklist",
@@ -115,7 +124,8 @@ class ScaledAutocomplete:
         reg.gauge("index_age_seconds", "Time since the serving snapshot's log watermark",
                   fn=lambda: (self.clock.now_ms() - self.cluster.serving.watermark) / 1000
                   if self.cluster.serving else 0)
-        reg.gauge("edge_cache_entries", "Answers held by the edge cache", fn=lambda: len(self.edge) if self.edge else 0)
+        reg.gauge("edge_cache_entries", "Answers held by the edge cache",
+                  fn=lambda: len(self.edge) if self.edge is not None else 0)
         reg.gauge("trending_queries", "Queries the trending layer boosts right now",
                   fn=lambda: len(self.trending.trending()) if self.trending else 0)
         reg.gauge("blocklist_terms", "Terms blocked at query time", fn=lambda: len(self.blocklist))
@@ -144,10 +154,13 @@ class ScaledAutocomplete:
         """Offline build + blue-green deploy. Raises :class:`DeployRejected` (the old version keeps serving)."""
         with self._build_lock:
             now = self.clock.now_ms()
+            # Only the scoring reads the log. Building the tries takes far longer, and
+            # searches must not wait for it to be logged.
             with self._log_lock:
-                snap = self.builder.build_from_log(self.aggregator, now, self.store.next_version(),
-                                                   boundaries=boundaries)
-            self.store.publish(snap)
+                self.aggregator.expire(now)
+                scores = self.aggregator.scores(now)
+            snap = self.builder.build(scores, self.store.next_version(), now, now, boundaries=boundaries)
+            self.store.publish(snap, in_use=self._versions_in_use())
             self.m_blocked.inc(len(snap.removed), stage="build")
             try:
                 self.cluster.deploy(snap, self.blocklist, check=check)
@@ -155,9 +168,19 @@ class ScaledAutocomplete:
                 self.m_deploys.inc(result="rejected")
                 raise
             self.m_deploys.inc(result="serving")
-            if self.trending is not None:
-                self.trending.set_baseline(snap.scores)
+            self._sync_baseline()
             return self.describe()
+
+    def _versions_in_use(self) -> list[int]:
+        return [s.version for s in (self.cluster.serving, self.cluster.previous) if s is not None]
+
+    def _sync_baseline(self) -> None:
+        """Trending compares with what is served *now*: a rollback may have landed right after a deploy."""
+        if self.trending is None:
+            return
+        with self._baseline_lock:
+            if self.cluster.serving is not None:
+                self.trending.set_baseline(self.cluster.serving.scores)
 
     def deploy(self, version: int, check: bool = True) -> dict:
         """Deploy an already published build (used to show validation and rollback)."""
@@ -168,16 +191,14 @@ class ScaledAutocomplete:
             self.m_deploys.inc(result="rejected")
             raise
         self.m_deploys.inc(result="serving")
-        if self.trending is not None:
-            self.trending.set_baseline(snap.scores)
+        self._sync_baseline()
         return self.describe()
 
     def rollback(self) -> dict:
         """Flip back to the previous snapshot (still loaded in the other slot)."""
         self.cluster.rollback()
         self.m_rollbacks.inc()
-        if self.trending is not None and self.cluster.serving is not None:
-            self.trending.set_baseline(self.cluster.serving.scores)
+        self._sync_baseline()
         if self.edge is not None:
             self.edge.clear()  # answers from the bad version must not outlive it
         return self.describe()
@@ -195,8 +216,8 @@ class ScaledAutocomplete:
     def _global_rows(self, p: str, fuzzy: bool) -> dict:
         """The shared (non-personal) answer for ``p``: cluster + trending + query-time blocklist."""
         route = self.cluster.suggest(p, self.cache_k, fuzzy, float(self.clock.now_ms()))
-        for shard in route.shards:
-            self.m_shard.inc(shard=f"shard-{shard}")
+        for shard, n in route.sent.items():
+            self.m_shard.inc(n, shard=f"shard-{shard}")
         rows = [{**s.as_dict(), "source": "index"} for s in route.suggestions]
         if self.trending is not None:
             rows = blend_trending(rows, self.trending.top(p, self.cache_k), self.cache_k, self.trending_slots, p)
@@ -204,19 +225,23 @@ class ScaledAutocomplete:
         if dropped:
             self.m_blocked.inc(dropped, stage="query")
         return {"rows": rows, "version": route.version, "shards": [f"shard-{i}" for i in route.shards],
-                "partial": route.partial, "blocklist_version": self.blocklist.version}
+                "partial": route.partial}
 
     def suggest(self, prefix: str, k: int = 5, fuzzy: bool = True, user: str | None = None) -> dict:
-        """Ranked suggestions for ``prefix``; ``user`` adds their own history (and turns shared caching off)."""
+        """Ranked suggestions for ``prefix``; ``user`` adds their own history (and turns shared caching off).
+
+        Pass a ``user`` only after checking who is asking: the answer shows that user's searches.
+        """
         if not 1 <= k <= self.cache_k:
             raise ValueError(f"k must be between 1 and {self.cache_k}")
         p = normalize_prefix(prefix)
-        history = self.history.matches(user, p, self.history_budget) if user and self.history_budget else []
-        if history:
-            history, dropped = self.blocklist.filter(history, key=lambda h: h[0])
+        history: list[tuple[str, int]] = []
+        if user and self.history_budget:
+            # Filter every match, then cut: a blocked search must not use up one of the slots.
+            history, dropped = self.blocklist.filter(
+                self.history.matches(user, p, self.history.max_per_user), key=lambda h: h[0])
             if dropped:
-                self.m_blocked.inc(dropped, stage="query")
-        personalized = bool(history)
+                self.m_blocked.inc(dropped, stage="history")
         key = (p, fuzzy)
         answer, outcome = None, "bypass"
         # A request that carries a user goes past the shared cache to the origin (a CDN
@@ -227,12 +252,17 @@ class ScaledAutocomplete:
             outcome = "hit" if answer is not None else "miss"
         elif self.edge is not None and user:
             self.edge.bypass()
+        storable = True
         if answer is None:
+            generation = self.edge.generation if self.edge is not None else 0
             answer = self._global_rows(p, fuzzy)
-            if shared:
-                self.edge.put(key, answer, self.edge.ttl_for(p))
+            # A partial answer would outlive the outage by a whole TTL; one that was computed
+            # before a purge would bring back what the purge removed.
+            storable = not answer["partial"]
+            if shared and storable:
+                storable = self.edge.put(key, answer, self.edge.ttl_for(p), generation)
         rows = answer["rows"]
-        if personalized:
+        if history:
             rows = blend_history(rows, history, k, self.history_budget, p)
         rows = [dict(r) for r in rows[:k]]
         self.m_suggest.inc(cache=outcome)
@@ -244,11 +274,12 @@ class ScaledAutocomplete:
             self.m_history_served.inc(served_history)
         return {"prefix": p, "suggestions": rows, "version": answer["version"], "shards": answer["shards"],
                 "partial": answer["partial"], "cache": outcome,
-                "cache_control": cache_control(p, personalized, self.edge.ttls if self.edge else {})}
+                "cache_control": cache_control(p, bool(user), self.edge.ttls if self.edge is not None else {},
+                                               storable)}
 
     # -- introspection ------------------------------------------------------------------
     def describe(self) -> dict:
-        """Serving snapshot, previous one, shard layout and the deploy history."""
+        """Serving snapshot, previous one, shard layout and the last deploys."""
         serving, previous = self.cluster.serving, self.cluster.previous
         return {"version": serving.version if serving else 0,
                 "previous": previous.version if previous else None,
@@ -261,7 +292,7 @@ class ScaledAutocomplete:
         with self._log_lock:
             logged = {"ingested": self.aggregator.ingested, "dropped": self.aggregator.dropped}
         s = self.cluster.stats
-        edge = self.edge.stats if self.edge else None
+        edge = self.edge.stats if self.edge is not None else None
         return {
             "log": logged,
             "router": {"requests": s.requests, "shard_requests": s.shard_requests, "hedges": s.hedges,

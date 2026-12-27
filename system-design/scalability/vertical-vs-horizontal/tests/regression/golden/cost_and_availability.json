@@ -115,7 +115,7 @@
         "usd_per_vcpu_hour": 0.048
       },
       "reasons": [
-        "N+1 small boxes lose 1/N of capacity on a failure instead of all of it, and grow one box at a time"
+        "N+1 small boxes lose 1/(N+1) of capacity on a failure instead of all of it, and grow one box at a time"
       ],
       "rps": 10000,
       "vertical": {
@@ -150,7 +150,7 @@
         "usd_per_vcpu_hour": 0.048
       },
       "reasons": [
-        "N+1 small boxes lose 1/N of capacity on a failure instead of all of it, and grow one box at a time"
+        "N+1 small boxes lose 1/(N+1) of capacity on a failure instead of all of it, and grow one box at a time"
       ],
       "rps": 40000,
       "vertical": {
@@ -176,12 +176,12 @@
         "app_utilisation": 0.58,
         "blast_radius": 0.02,
         "capacity_after_one_failure": 0.98,
-        "db": "2 x gp.16xlarge (primary + standby) + 3 x gp.4xlarge replicas",
+        "db": "2 x gp.16xlarge (primary + standby) + 4 x gp.4xlarge replicas",
         "possible": true,
         "price_family": "general purpose",
         "rps": 120000,
-        "usd_per_1k_rps_month": 110.0,
-        "usd_per_month": 13200.04,
+        "usd_per_1k_rps_month": 114.67,
+        "usd_per_month": 13760.68,
         "usd_per_vcpu_hour": 0.048
       },
       "reasons": [

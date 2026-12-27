@@ -145,7 +145,7 @@
       "port_calls": {
         "notifier": 7,
         "payments": 2,
-        "repository": 38
+        "repository": 36
       },
       "repository": "memory",
       "same_balances_as_first": true,
@@ -256,12 +256,12 @@
       "port_calls": {
         "notifier": 7,
         "payments": 2,
-        "repository": 38
+        "repository": 36
       },
       "repository": "sqlite",
       "same_balances_as_first": true,
       "same_outcomes_as_first": true,
-      "sql_statements": 91
+      "sql_statements": 89
     },
     {
       "adapters": "memory, 4 shards",
@@ -367,7 +367,7 @@
       "port_calls": {
         "notifier": 7,
         "payments": 2,
-        "repository": 38
+        "repository": 36
       },
       "repository": "sharded-memory",
       "same_balances_as_first": true,
@@ -478,12 +478,12 @@
       "port_calls": {
         "notifier": 7,
         "payments": 2,
-        "repository": 38
+        "repository": 36
       },
       "repository": "sharded-sqlite",
       "same_balances_as_first": true,
       "same_outcomes_as_first": true,
-      "sql_statements": 101
+      "sql_statements": 100
     },
     {
       "adapters": "sqlite, 4 shards, fake payments, jsonl notifier",
@@ -580,12 +580,12 @@
       "port_calls": {
         "notifier": 7,
         "payments": 2,
-        "repository": 38
+        "repository": 36
       },
       "repository": "sharded-sqlite",
       "same_balances_as_first": true,
       "same_outcomes_as_first": true,
-      "sql_statements": 101
+      "sql_statements": 100
     }
   ],
   "script": [

@@ -172,9 +172,9 @@ def _cores_panel(c: Canvas, v: dict) -> None:
     x = 660
     c.text(x, 180, "64 striped locks", 16, bold=True, color=PAL["blue"][0])
     y = _para(c, x, 204, f"{_n(last['striped_64'])}/s at 32 cores; sigma {s['usl']['sigma']:.4f}, kappa "
-                         f"{s['usl']['kappa']:g}: no peak", 200, 15, step=20)
+                         f"{s['usl']['kappa']:g}: no peak up to 32", 200, 15, step=20)
     c.text(x, y + 10, "flash sale", 16, bold=True, color=PAL["amber"][0])
-    y = _para(c, x, y + 34, f"30% of orders on one product: peak {_n(f['rows'][-2]['throughput_per_s'])}/s at 16, "
+    y = _para(c, x, y + 34, f"30% of all requests on one product: peak {_n(f['rows'][-2]['throughput_per_s'])}/s at 16, "
                             f"{_n(last['striped_64_flash_sale'])}/s at 32", 200, 15, step=20)
     c.text(x, y + 10, "1 global lock", 16, bold=True, color=PAL["red"][0])
     _para(c, x, y + 34, f"peak {_n(best_g['throughput_per_s'])}/s at {best_g['cores']} cores, "
@@ -248,12 +248,12 @@ def _consistency_panel(c: Canvas, k: dict) -> None:
     for r in k["read_after_write"]:
         rows.setdefault(r["policy"], {})[r["read_after_ms"]] = r
     cols = [10.0, 100.0, 300.0]
-    x_name, xs = 960, [1300, 1420, 1540, 1660]
+    x_name, xs = 960, [1290, 1400, 1510, 1660]
     y = 780
     c.text(x_name, y, "read policy, read after the write", 15, bold=True)
     for x, d in zip(xs, cols):
         c.text(x, y, f"{d:.0f} ms", 15, bold=True, anchor="m")
-    c.text(xs[3], y, "on primary", 15, bold=True, anchor="m")
+    c.text(xs[3], y, "on primary (10 ms)", 15, bold=True, anchor="m")
     names = {"primary": "primary (one box: always this)", "eventual": "eventual (any replica)",
              "read_your_writes": "read your writes (LSN token)", "monotonic": "monotonic (sticky replica)"}
     for policy, label in names.items():
@@ -266,15 +266,17 @@ def _consistency_panel(c: Canvas, k: dict) -> None:
         c.text(xs[3], y, f"{rows[policy][10.0]['reads_on_primary_share']:.0%}", 15, anchor="m", color=QUIET)
     mono = k["monotonic_reads"]
     fail = {r["replica_lag_ms"]: r["acknowledged_writes_lost"] for r in k["failover"]}
-    lost = {r["stripes"]: r for r in k["lost_update"]}
+    lost = {(r["nodes"], r["stripes"], r["conditional_writes"]): r for r in k["lost_update"]}
+    none, one, two, cond = (lost[c] for c in ((1, 0, False), (1, 64, False), (2, 64, False), (2, 64, True)))
     y = _para(c, 950, y + 50, f"Time going backwards (new price, then the old one, 20 ms apart) in 1,000 sessions: "
                               f"eventual {mono['eventual']}, monotonic {mono['monotonic']}, primary {mono['primary']}.",
               790, 15, step=20)
     y = _para(c, 950, y + 8, f"Promoting a replica that is 50 ms or 200 ms behind at 1,000 writes/s loses "
                              f"{fail[50.0]} or {fail[200.0]} acknowledged writes.", 790, 15, step=20)
-    _para(c, 950, y + 8, f"Two orders for the last 3 units with no lock: {lost[0]['orders_accepted']} accepted, "
-                         f"{lost[0]['oversold_units']} unit oversold; with 1 or 64 stripes: "
-                         f"{lost[64]['orders_accepted']} accepted.", 790, 15, step=20)
+    _para(c, 950, y + 8, f"Two orders for 2 of the last 3 units. One node: no lock {none['orders_accepted']} accepted "
+                         f"({none['oversold_units']} unit oversold), 1 or 64 stripes {one['orders_accepted']}. Two nodes, "
+                         f"each with its own stripes: {two['orders_accepted']} accepted ({two['oversold_units']} oversold); with a "
+                         f"conditional write on the primary {cond['orders_accepted']}.", 790, 15, step=20)
 
 
 def algorithms() -> Canvas:
@@ -313,12 +315,19 @@ def _knee_panel(c: Canvas, sim: dict) -> None:
         c.text(x0, y + 36, tail, 13, color=QUIET)
     _para(c, 600, 200, "V1, V2, V3: one box (16, 16 and 64 cores) with a standby. H1, H2, H3: 8 or 16 boxes of 4 "
                        "cores. Names in full in the README.", 260, 15, step=20)
-    _para(c, 600, 330, "Past the knee, p99 climbs to the 250 ms client deadline within one step.", 260, 15, step=20)
+    past = [r["past_knee"]["latency_ms"]["p99"] for r in sim["ramps"]]
+    _para(c, 600, 330, f"One step past the knee p99 is {min(past):.0f} to {max(past):.0f} ms; with more load it climbs "
+                       "to the 250 ms client deadline.", 260, 15, step=20)
+    _para(c, 600, 440, "V3 is an upper bound: its 64 cores come from a curve measured up to 32 cores (README, "
+                       "example 1).", 260, 15, step=20)
 
 
 def _failure_panel(c: Canvas, sim: dict) -> None:
-    zone(c, 920, 130, 1770, 650, "2. A crash 1 s into a 4 s run, at about 65% of the knee", "red", size=17)
     f = sim["failures"]
+    knee = {r["name"]: r["knee_per_s"] for r in sim["ramps"]}
+    share = [f"{f[side]['rate_per_s'] / knee[f[side]['setup']]:.0%}" for side in ("vertical", "horizontal")]
+    zone(c, 920, 130, 1770, 650, f"2. A crash 1 s into a 4 s run, at {share[0]} and {share[1]} of the knee", "red",
+         size=17)
     xs = [1190, 1330, 1470, 1610]
     for i, x in enumerate(xs):
         c.text(x + 60, 190, f"second {i + 1}", 14, bold=True, anchor="m")

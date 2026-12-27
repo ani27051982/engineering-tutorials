@@ -13,7 +13,9 @@ every request:
 * The layer counts **distinct users** per query, not searches: a bot that
   searches one phrase 10,000 times counts once. Together with ``min_users``
   this is the main defence against people trying to push a phrase into
-  everyone's suggestions.
+  everyone's suggestions. It only works if the user names are real: one script
+  can invent any number of names, so the HTTP API records a search for a user
+  only with that user's signed token (:mod:`autocomplete.identity`).
 * "Trending" means **more than expected**, not merely popular. The expected
   share of a query comes from the serving snapshot (the *baseline*): with
   ``weather`` at 20% of all index points, 20% of today's searches being
@@ -84,9 +86,10 @@ class TrendingLayer:
 
     def set_baseline(self, scores: Mapping[str, int]) -> None:
         """Expected popularity: the scores of the snapshot now being served."""
+        copy, total = dict(scores), sum(scores.values())  # millions of entries: not while keystrokes wait
         with self._lock:
-            self._baseline = dict(scores)
-            self._baseline_total = sum(scores.values())
+            self._baseline = copy
+            self._baseline_total = total
             self._baseline_gen += 1
 
     def record(self, raw_query: str, user: str) -> str | None:

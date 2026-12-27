@@ -24,7 +24,11 @@ Model (times in milliseconds):
   followers takes ``task_ms + n * write_ms``. The task's timeline writes
   happen when it *finishes*, so the time from publish to write is the
   follower's **freshness lag** (queueing plus work). Posts read from the
-  pull path have lag 0.
+  pull path have lag 0, or with the hot cache the time until the copy that
+  was made before the post runs out.
+* **Rates** are counts inside the measured window divided by its length. The
+  run goes on after the window until the queue is empty, so that the lag of
+  every post is known, but the writes done in that tail are not counted.
 * **Feed read latency**: one timeline-cache round trip (0.5 ms + jitter); on
   a miss, the rebuild reads every pushed followee's timeline from the post
   store in parallel batches of ``FANIN`` (1 ms + jitter per batch); pulled
@@ -223,7 +227,7 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
             store, graph, clock, celebrity_threshold=t, shards=cfg.shards, max_len=cfg.max_len,
             ttl_ms=cfg.ttl_ms, partitions=cfg.partitions, queue_capacity=cfg.queue_capacity,
             batch_size=cfg.batch_size, workers=cfg.workers, hot_cache_ttl_ms=cfg.hot_cache_ttl_ms,
-            hot_cache_depth=cfg.candidates,
+            hot_cache_depth=2 * cfg.candidates,
         )
 
     lat_rng = random.Random(cfg.seed + 4)
@@ -247,7 +251,8 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
     lags: list[float] = []
     lag_zeros = 0
     totals = {"reads": 0, "errors": 0, "posts": 0, "degraded": 0, "misses": 0}
-    writes_at_start = 0
+    writes_at_start, writes_at_end = 0, None
+    end_ms = cfg.duration_s * 1000.0
 
     def on_write(task, user) -> None:
         if measuring:
@@ -309,6 +314,8 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
                     "fallbacks": dict(pipeline.fallbacks),
                     "stale": scaled.hot_stale_reads if scaled else 0,
                     "pulled": scaled.pulled_reads if scaled else 0}
+        if writes_at_end is None and now >= end_ms:
+            writes_at_end = scaled.cache.stats.writes if scaled else 0  # the queue's tail is outside the window
         if kind == "done":
             i, (partition, task) = data
             scaled.workers[i].run_task(partition, task)
@@ -320,7 +327,12 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
             if measuring:
                 totals["posts"] += 1
                 if scaled is None or post.author in scaled._pulled:
-                    lag_zeros += graph.follower_count(post.author)  # read live: visible at once
+                    # Read live: visible at once, or when the hot copy made before this post runs out.
+                    late = scaled.hot.stale_for_ms(post.author) if scaled is not None and scaled.hot else 0
+                    if late:
+                        lags.extend([float(late)] * graph.follower_count(post.author))
+                    else:
+                        lag_zeros += graph.follower_count(post.author)
             if scaled is not None:
                 kick()
         elif kind == "warm":
@@ -359,6 +371,8 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
                 latency = cfg.deadline_ms
             read_lat.append(latency)
 
+    if writes_at_end is None:
+        writes_at_end = scaled.cache.stats.writes if scaled else 0
     duration = cfg.duration_s
     reads = totals["reads"]
     hottest = max(store_reads.items(), key=lambda kv: (kv[1], kv[0]), default=("-", 0))
@@ -370,7 +384,7 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
         "served_per_s": round((reads - totals["errors"]) / duration),
         "error_rate": round(totals["errors"] / reads, 4) if reads else 0.0,
         "read_latency_ms": _quantiles(read_lat),
-        "cache_writes_per_s": round(((scaled.cache.stats.writes if scaled else 0) - writes_at_start) / duration),
+        "cache_writes_per_s": round((writes_at_end - writes_at_start) / duration),
         "freshness_lag_ms": _quantiles(lags, lag_zeros),
         "timeline_memory_mb": round(scaled.cache.memory_bytes() / 1e6, 3) if scaled else 0.0,
         "timelines_cached": scaled.cache.timelines() if scaled else 0,
@@ -380,6 +394,8 @@ def simulate(cfg: SimConfig, graph: FollowGraph | None = None, events: list | No
         "cache_misses": totals["misses"],
         "degraded_rate": round(totals["degraded"] / reads, 4) if reads else 0.0,
         "spilled_posts": (scaled.spilled_posts - base["spilled"]) if scaled else 0,
+        # Whole run, warm-up included: a spilled author stays on the pull path.
+        "spilled_authors": sum(1 for a in scaled.pulled_authors if not scaled.is_celebrity(a)) if scaled else 0,
         "fallbacks": {k: v - base["fallbacks"].get(k, 0) for k, v in sorted(pipeline.fallbacks.items())},
         "pulled_timeline_reads": (scaled.pulled_reads - base["pulled"]) if scaled else 0,
         "hot_cache_stale_reads": (scaled.hot_stale_reads - base["stale"]) if scaled else 0,

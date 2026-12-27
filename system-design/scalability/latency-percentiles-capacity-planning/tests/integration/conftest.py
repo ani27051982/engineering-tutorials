@@ -45,7 +45,9 @@ def make_running():
         server = make_server(service)
         serve_in_background(server)
         servers.append(server)
-        return Client(server.server_address[1]), service, clock
+        client = Client(server.server_address[1])
+        client.server = server
+        return client, service, clock
 
     yield start
     for server in servers:

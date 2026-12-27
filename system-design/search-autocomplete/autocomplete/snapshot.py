@@ -32,7 +32,7 @@ import bisect
 import hashlib
 import json
 import threading
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
@@ -175,13 +175,17 @@ class SnapshotStore:
             self._next += 1
             return v
 
-    def publish(self, snapshot: IndexSnapshot) -> None:
-        """Store a finished build; old ones beyond ``keep`` are deleted."""
+    def publish(self, snapshot: IndexSnapshot, in_use: Iterable[int] = ()) -> None:
+        """Store a finished build; old ones beyond ``keep`` are deleted, except the versions ``in_use``.
+
+        Builds are published before they are validated, so a row of refused
+        builds would otherwise push the serving one out of the store.
+        """
         with self._lock:
             if snapshot.version in self._builds:
                 raise ValueError(f"version {snapshot.version} already published")
             self._builds[snapshot.version] = snapshot
-            for v in sorted(self._builds)[:-self.keep]:
+            for v in sorted(set(sorted(self._builds)[:-self.keep]) - set(in_use)):
                 del self._builds[v]
 
     def get(self, version: int) -> IndexSnapshot:

@@ -6,7 +6,9 @@ Author: Animesh Kumar Dubey
 import pytest
 
 from sqlnosql.cost import READ_MS, REQUEST_MS, RTT_MS, TXN_FACTOR, WRITE_MS, Cost
-from sqlnosql.partitioning import HashRing, Router, mod_moved_share, moved_share, node_names, stable_hash
+from sqlnosql.examples import fresh
+from sqlnosql.partitioning import (HashRing, Router, WriteLimiter, mod_moved_share, moved_share, node_names,
+                                   stable_hash)
 
 pytestmark = pytest.mark.unit
 
@@ -94,3 +96,33 @@ def test_router_replicated_table_reads_locally_but_writes_everywhere():
     w.trip()
     w.write("pr:p1")
     assert len(r.route(w).per_node) == 4
+
+
+def test_router_keeps_reviews_on_their_products_node():
+    r = Router(16)
+    assert all(r.node(f"rv:p{i:04d}") == r.node(f"pr:p{i:04d}") for i in range(120))
+    s = fresh("sql")
+    for pid in ("p0000", "p0001", "p0058"):  # a product page is one node, as in ShardedSql
+        assert not r.route(s.product_page(pid)[1]).cross_shard
+
+
+def test_write_limiter_counts_two_units_for_a_transactional_write():
+    def cost(txn):
+        c = Cost("wide", "op", txn=txn)
+        c.write("DAY#1")
+        return c
+    limiter = WriteLimiter(10)
+    assert sum(limiter.admit(i, cost(True)) for i in range(20)) == 5
+    assert sum(limiter.admit(1_000 + i, cost(False)) for i in range(20)) == 10  # a new second, plain writes
+
+
+def test_write_limiter_refuses_the_whole_operation_and_counts_none_of_it():
+    limiter = WriteLimiter(2)
+    a, both = Cost("wide", "op"), Cost("wide", "op")
+    a.write("hot", 2)
+    both.write("hot")
+    both.write("cold", 2)
+    assert limiter.admit(0, a) and not limiter.admit(1, both)
+    cold = Cost("wide", "op")
+    cold.write("cold", 2)
+    assert limiter.admit(2, cold)  # the refused operation took nothing from the other key

@@ -53,13 +53,21 @@ def test_rebalance_mid_run_is_reported_and_keeps_money():
     assert r["rebalance"]["slots_moved"] == 64 // 4 and r["money_conserved"]
 
 
-def test_a_hanging_payment_api_without_timeout_starves_transfers_and_the_breaker_protects_them():
+def test_a_hanging_payment_api_without_timeout_starves_transfers_and_the_breaker_shortens_the_stall():
     base = replace(SMALL, store="memory", shards=1, rate_per_s=200.0, duration_s=3.0, payout_share=0.3,
                    workers=16, outage=(0.5, 2.0), outage_hang_ms=5_000.0)
     none = run(replace(base, payment_timeout_ms=5_000.0, breaker=False))
     guarded = run(base)
     assert none["transfer_latency_ms"]["p99"] > 1_000
-    assert guarded["transfer_latency_ms"]["p99"] < 50 and guarded["breaker_rejected"] > 0
+    # the breaker needs ten timeouts before it opens, so transfers wait for about one timeout, not for the hang
+    assert guarded["transfer_latency_ms"]["p99"] < 1_100 and guarded["breaker_rejected"] > 0
+    assert none["transfer_latency_ms"]["p99"] > 2 * guarded["transfer_latency_ms"]["p99"]
+
+
+def test_every_payout_is_finished_after_the_outage_and_the_drain_time_is_measured():
+    r = run(replace(SMALL, store="memory", shards=1, payout_share=0.3, outage=(0.2, 1.0)))
+    assert r["payouts_pending_at_end"] > 0 and r["payouts_stuck"] == 0
+    assert r["payouts_drained_after_s"] > 1  # a claim has to run out before a payout is tried again
 
 
 def test_resuming_without_a_status_query_pays_slow_payments_twice():

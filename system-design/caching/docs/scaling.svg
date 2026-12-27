@@ -204,6 +204,4 @@
 <text x="909.1" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">over capacity / stale</text>
 <rect x="1122" y="1239" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1164" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">safe step</text>
-<rect x="1276.5" y="1239" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="1318.5" y="1256" font-size="18" fill="#4b5563" xml:space="preserve">no cache</text>
 </svg>

@@ -51,7 +51,7 @@
 <rect x="645" y="185" width="300" height="120" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
 <text x="795" y="226" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Validate</text>
 <text x="795" y="252" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s future limit, 10,000</text>
-<text x="795" y="276" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples, series and host caps</text>
+<text x="795" y="276" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">samples, valid names, values</text>
 <rect x="1040" y="185" width="260" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1170" y="226" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shard map</text>
 <text x="1170" y="252" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">BLAKE2b % 8</text>
@@ -85,15 +85,15 @@
 <text x="785" y="594" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Batch-id dedupe</text>
 <text x="785" y="620" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">under the shard's lock:</text>
 <text x="785" y="644" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10 min TTL, retry = no-op,</text>
-<text x="785" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">other samples = 409</text>
+<text x="785" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">other content = 409</text>
 <polyline points="785,490 785,550" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="785,560 778.5,545.4 791.5,545.4" fill="#646e7d"/>
 <text x="797" y="530" font-size="17" fill="#4b5563" xml:space="preserve">batch</text>
 <rect x="1000" y="560" width="715" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1357.5" y="594" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Series: a histogram per host, each a ring of 60 aligned 10 s slots</text>
 <text x="1357.5" y="620" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">log-linear, 2 significant digits: 1,708 counters, 13,664 bytes, error at most 0.78%,</text>
-<text x="1357.5" y="644" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">same size for 1 sample or 1 billion. Late samples (older than the ring) count since</text>
-<text x="1357.5" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">start only; slots are cut on event time, so hosts merge</text>
+<text x="1357.5" y="644" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">whatever the sample count. Samples older than the ring count since start only; slots</text>
+<text x="1357.5" y="668" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">are cut on event time, so hosts merge. At most 1,000 series, 256 hosts each</text>
 <polyline points="925,625 990,625" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1000,625 985.4,631.5 985.4,618.5" fill="#646e7d"/>
 <text x="962" y="611.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">new</text>

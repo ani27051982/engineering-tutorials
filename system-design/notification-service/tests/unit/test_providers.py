@@ -157,3 +157,56 @@ def test_routed_provider_raises_when_every_provider_fails():
 def test_rate_limited_error_carries_retry_after():
     err = ProviderRateLimited("429", 2_000)
     assert isinstance(err, ProviderError) and not err.permanent and err.retry_after_ms == 2_000
+
+
+class TimesOut(ScriptedProvider):
+    """Loses the answer of the next ``timeouts`` calls."""
+
+    timeouts = 0
+
+    def send(self, message):
+        message_id = super().send(message)
+        if self.timeouts:
+            self.timeouts -= 1
+            raise ProviderError("read timed out", ambiguous=True)
+        return message_id
+
+
+def after_a_timeout():
+    """sms-a (nearly all the traffic) has just timed out on message 1; sms-b is healthy."""
+    clock = FakeClock(0)
+    a, b = TimesOut(Channel.SMS, clock, "sms-a"), TimesOut(Channel.SMS, clock, "sms-b")
+    router = ProviderRouter([ProviderState("sms-a", weight=1_000), ProviderState("sms-b")])
+    routed = RoutedProvider(Channel.SMS, [a, b], router, clock, reconcile_ms=5_000)
+    a.timeouts = 1
+    with pytest.raises(ProviderError):
+        routed.send(msg(1))
+    return clock, a, b, routed
+
+
+def test_429_after_a_timeout_does_not_fail_over_before_the_window_ends():
+    clock, a, b, routed = after_a_timeout()
+    clock.advance(1_000)
+    a.throttle_next(1, retry_after_ms=60_000)
+    with pytest.raises(ProviderRateLimited) as err:
+        routed.send(msg(1))
+    assert err.value.retry_after_ms == 4_000 and b.attempts == 0  # the end of the window, not a minute
+    with pytest.raises(ProviderRateLimited):  # sms-a is still cooling down: wait, but do not go elsewhere
+        routed.send(msg(1))
+    clock.advance(4_000)
+    assert routed.send(msg(1)).startswith("sms-b")
+
+
+def test_retry_after_the_window_still_prefers_the_provider_that_knows_the_key():
+    clock, a, b, routed = after_a_timeout()
+    routed.router.providers["sms-b"].weight = 1_000_000  # any other message would go to sms-b
+    clock.advance(6_000)
+    assert routed.send(msg(1)).startswith("sms-a") and b.attempts == 0
+    assert routed.send(msg(2)).startswith("sms-b")
+
+
+def test_unresolved_timeout_is_forgotten_after_a_minute():
+    clock, a, b, routed = after_a_timeout()
+    routed.router.providers["sms-b"].weight = 1_000_000
+    clock.advance(RoutedProvider.FORGET_MS)
+    assert routed.send(msg(1)).startswith("sms-b") and routed._timeouts == {}

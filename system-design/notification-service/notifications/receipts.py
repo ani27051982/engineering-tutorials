@@ -11,19 +11,25 @@ order and the number of callbacks do not matter:
 
 * **Monotonic merge.** Each status has a rank (``accepted`` 1, ``sent`` 2,
   ``delivered`` / ``failed`` / ``bounced`` 3, ``read`` 4). A callback only
-  replaces the stored status if ``(rank, provider event time)`` is larger,
-  so a late "sent" never overwrites "delivered". The merge is commutative,
+  replaces the stored status if ``(rank, provider event time, status name)``
+  is larger, so a late "sent" never overwrites "delivered", and the name
+  settles "delivered" against "failed" at the same time the same way on every
+  replica. The merge is commutative,
   associative and idempotent (a join on a lattice, the idea behind CRDTs):
   any order and any number of repeats converge to the same state. The
   ``merge="last"`` mode shows the anomaly the rule prevents (last writer
   wins: a late "sent" makes a delivered message look stuck).
-* **Idempotent by callback id.** A repeated callback id is counted and
-  ignored, so it never re-triggers side effects (analytics, a "delivered"
-  event to the product).
+* **Idempotent by callback id.** A repeated callback id of the same provider
+  is counted and ignored, so it never re-triggers side effects (analytics, a
+  "delivered" event to the product). Two providers may use the same id.
 * **Callbacks that beat the send record.** A fast provider can call back
   before our worker has stored the provider's message id. Such callbacks
   are parked and applied as soon as the send is registered, instead of
   being dropped as "unknown".
+* **Bounded side tables.** Anyone who can reach the webhook can post ids that
+  never match, so the parked callbacks and the remembered callback ids have a
+  maximum; the oldest go first. A forgotten callback id does no harm: the
+  merge then answers "stale" instead of "duplicate".
 
 **Exactly-once user-visible effect.** Queues and workers give *at least
 once*: a worker that crashes after the provider accepted, but before it
@@ -37,8 +43,9 @@ together make the *user* see the message once:
    the retry after a crash goes to the *same* provider, where the key works;
 3. **reconcile before failover**: after an ambiguous failure (a read timeout:
    the provider may have sent it) the job does not jump to another provider,
-   whose dedup table has never seen the key. It retries the same provider,
-   or waits up to a reconcile window for a receipt and only then fails over.
+   whose dedup table has never seen the key. It retries the same provider
+   once; if that fails too, it waits up to a reconcile window for a receipt
+   and only then fails over.
 
 Author: Animesh Kumar Dubey
 """
@@ -79,15 +86,18 @@ class Receipt:
 class ReceiptTracker:
     """Status per dedup key from provider callbacks: idempotent, order-independent. Thread-safe."""
 
-    def __init__(self, merge: str = "max") -> None:
+    def __init__(self, merge: str = "max", max_parked: int = 10_000, max_callback_ids: int = 100_000) -> None:
         """``merge="max"`` (the fix) or ``"last"`` (last writer wins, to show the anomaly)."""
         if merge not in ("max", "last"):
             raise ValueError("merge is 'max' or 'last'")
         self.merge = merge
+        self.max_parked = max_parked
+        self.max_callback_ids = max_callback_ids
         self._by_key: dict[str, Receipt] = {}
         self._by_provider_id: dict[tuple[str, str], str] = {}
-        self._seen_callbacks: set[str] = set()
-        self._parked: dict[tuple[str, str], list[tuple[str, float, str]]] = {}
+        self._seen_callbacks: dict[tuple[str, str], None] = {}  # (provider, callback id), oldest first
+        self._parked: dict[tuple[str, str], list[tuple[str, float]]] = {}  # oldest message id first
+        self._parked_count = 0
         self._lock = threading.Lock()
         self.counts = {"applied": 0, "duplicate": 0, "stale": 0, "parked": 0}
 
@@ -99,7 +109,9 @@ class ReceiptTracker:
                 rec = self._by_key[key] = Receipt(key, provider, provider_message_id, "accepted", at)
                 rec.history.append("accepted")
             self._by_provider_id[(provider, provider_message_id)] = key
-            for status, event_at, cb_id in self._parked.pop((provider, provider_message_id), []):
+            parked = self._parked.pop((provider, provider_message_id), [])
+            self._parked_count -= len(parked)
+            for status, event_at in parked:
                 self._apply(rec, status, event_at)
             return rec
 
@@ -116,10 +128,12 @@ class ReceiptTracker:
             raise ValueError(f"unknown receipt status {status!r}")
         with self._lock:
             if callback_id is not None:
-                if callback_id in self._seen_callbacks:
+                if (provider, callback_id) in self._seen_callbacks:
                     self.counts["duplicate"] += 1
                     return "duplicate"
-                self._seen_callbacks.add(callback_id)
+                self._seen_callbacks[(provider, callback_id)] = None
+                if len(self._seen_callbacks) > self.max_callback_ids:
+                    del self._seen_callbacks[next(iter(self._seen_callbacks))]
             known = self._by_provider_id.get((provider, provider_message_id))
             if known is None and key is not None:
                 rec = self._by_key.get(key)
@@ -130,15 +144,17 @@ class ReceiptTracker:
                 known = key
             key = known
             if key is None:
-                self._parked.setdefault((provider, provider_message_id), []).append(
-                    (status, event_at, callback_id or ""))
+                self._parked.setdefault((provider, provider_message_id), []).append((status, event_at))
+                self._parked_count += 1
+                while self._parked_count > self.max_parked:
+                    self._parked_count -= len(self._parked.pop(next(iter(self._parked))))
                 self.counts["parked"] += 1
                 return "parked"
             return self._apply(self._by_key[key], status, event_at)
 
     def _apply(self, rec: Receipt, status: str, event_at: float) -> str:
         rec.callbacks += 1
-        newer = (RANK[status], event_at) > (RANK[rec.status], rec.event_at)
+        newer = (RANK[status], event_at, status) > (RANK[rec.status], rec.event_at, rec.status)
         if self.merge == "last" or newer:
             rec.status, rec.event_at = status, event_at
             rec.history.append(status)

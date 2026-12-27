@@ -8,14 +8,21 @@ language out of the core.
   ``PAY|R0A1B2C3D4E5|ACME-SUPPLIES|12.34|USD`` (major units, upper-case
   beneficiary, our payout id hashed to the switch's 12-character reference).
 * **Translation, back.** ``00`` becomes a :class:`PayoutReceipt`; ``05``,
-  ``13``, ``14`` and ``51`` become :class:`PaymentDeclined` with a domain
-  reason; ``91``, ``96``, an unknown code or a timeout become
+  ``13``, ``14``, ``30`` and ``51`` become :class:`PaymentDeclined` with a
+  domain reason; ``91``, ``96``, an unknown code or a timeout become
   :class:`PaymentUnavailable`. The core only ever sees those three.
+* **Names it cannot say.** A beneficiary that is longer than the switch's 20
+  characters, or that contains the ``|`` that separates its fields, is
+  declined here and never sent: a name cut to 20 characters can be somebody
+  else's (``test_a_name_longer_than_the_field_is_declined_not_cut``).
 * **Timeouts.** Every call has a deadline (``timeout_ms``). A timeout is not
   a "no": the switch may have paid. So a **resumed** payout first asks
   ``STAT|ref`` and only sends ``PAY`` if the switch has never heard of it.
   That turns a switch without idempotency into a port that pays at most
-  once per payout id (``test_resumed_payout_without_status_query_pays_twice``).
+  once per payout id (``test_resumed_payout_without_status_query_pays_twice``),
+  as long as two calls for it never overlap. The core sees to that with a
+  claim that runs out (``claim_ends_ms``); this adapter does its part and
+  sends no ``PAY`` whose deadline lies after the end of the claim.
 * **Circuit breaker.** When half of the last calls failed, stop calling for
   ``open_ms`` and answer :class:`PaymentUnavailable` ("circuit_open") at
   once, then let one probe through. A declined payment is a correct answer,
@@ -45,6 +52,7 @@ RESPONSE_CODES: dict[str, tuple[str, str]] = {
     "05": ("declined", "do_not_honour"),
     "13": ("declined", "invalid_amount"),
     "14": ("declined", "invalid_beneficiary"),
+    "30": ("declined", "format_error"),
     "51": ("declined", "beneficiary_bank_refused"),
     "91": ("unavailable", "switch_down"),
     "96": ("unavailable", "switch_error"),
@@ -78,8 +86,15 @@ def to_legacy_reference(payout_id: str) -> str:
 
 
 def to_legacy_beneficiary(beneficiary: str) -> str:
-    """The switch wants ``[A-Z0-9-]{1,20}``: upper-case, spaces and underscores to dashes."""
-    return beneficiary.upper().replace(" ", "-").replace("_", "-")[:20]
+    """The switch wants ``[A-Z0-9-]{1,20}``: upper-case, spaces and underscores to dashes.
+
+    Other characters are left for the switch to refuse with code 14. A name that is too long or contains
+    the field separator raises :class:`PaymentDeclined`: it must not be cut, and must not break the message.
+    """
+    name = beneficiary.upper().replace(" ", "-").replace("_", "-")
+    if len(name) > 20 or "|" in name:
+        raise PaymentDeclined("invalid_beneficiary")
+    return name
 
 
 class CircuitBreaker:
@@ -95,28 +110,40 @@ class CircuitBreaker:
         self.transitions: list[tuple[float, str, str]] = []
         self.rejected = 0
         self._probe_in_flight = False
+        self._generation = 0  # goes up with every change of state
         self._lock = threading.Lock()
 
     def _move(self, to: str) -> None:
         self.transitions.append((self.clock.now_ms(), self.state, to))
         self.state = to
+        self._generation += 1
 
     def allow(self) -> bool:
         """May a call go through now? (Open: no, until ``open_ms`` passed; then one probe.)"""
+        return self.enter() is not None
+
+    def enter(self) -> int | None:
+        """Like :meth:`allow`, but returns a ticket for :meth:`record`, or None when the call is refused."""
         with self._lock:
             if self.state == OPEN and self.clock.now_ms() - self.opened_at >= self.open_ms:
                 self._move(HALF_OPEN)
             if self.state == CLOSED:
-                return True
+                return self._generation
             if self.state == HALF_OPEN and not self._probe_in_flight:
                 self._probe_in_flight = True
-                return True
+                return self._generation
             self.rejected += 1
-            return False
+            return None
 
-    def record(self, ok: bool) -> None:
-        """Record the outcome of a call that was allowed."""
+    def record(self, ok: bool, ticket: int | None = None) -> None:
+        """Record the outcome of a call that was allowed.
+
+        With a ticket, a call that was let through before the last change of state is ignored: it says
+        nothing about the switch now, and must not be taken for the probe.
+        """
         with self._lock:
+            if ticket is not None and ticket != self._generation:
+                return
             if self.state == HALF_OPEN:
                 self._probe_in_flight = False
                 if ok:
@@ -141,18 +168,26 @@ class LegacyPaymentGateway:
     kind = "legacy-acl"
 
     def __init__(self, switch: LegacySwitch, timeout_ms: float = 1_000, breaker: CircuitBreaker | None = None,
-                 query_before_retry: bool = True) -> None:
+                 query_before_retry: bool = True, clock: Clock | None = None) -> None:
+        """``clock`` is needed to honour ``claim_ends_ms``; without one the claim is not checked here."""
         self.switch = switch
+        self.clock = clock
         self.timeout_ms = timeout_ms
         self.breaker = breaker
         self.query_before_retry = query_before_retry
-        self.translated: list[tuple[str, str]] = []  # (request line, answer line) for the worked example
+        # the last (request line, answer line) pairs, for the worked example and for debugging
+        self.translated: deque[tuple[str, str]] = deque(maxlen=1_000)
         self._lock = threading.Lock()
 
     def pay_out(self, request: PayoutRequest) -> PayoutReceipt:
         """Pay at most once per payout id; translate every answer into the domain's three outcomes."""
-        if self.breaker is not None and not self.breaker.allow():
-            raise PaymentUnavailable("circuit_open")
+        if not request.resumed:
+            self._pay_line(request)  # a name we cannot send, or a claim that has run out, is not the switch's fault
+        ticket = None
+        if self.breaker is not None:
+            ticket = self.breaker.enter()
+            if ticket is None:
+                raise PaymentUnavailable("circuit_open")
         ok = False
         try:
             if request.resumed and self.query_before_retry:
@@ -165,8 +200,9 @@ class LegacyPaymentGateway:
                     raise PaymentDeclined(detail)
                 if outcome != "unknown":
                     raise PaymentUnavailable(detail)
-            line = "|".join(("PAY", to_legacy_reference(request.payout_id), to_legacy_beneficiary(request.beneficiary),
-                             to_major_units(request.amount, request.currency), request.currency))
+                ok = True  # the switch answers; if no PAY follows, that was a good call
+            line = self._pay_line(request)
+            ok = False
             outcome, detail = self._call(line)
             if outcome == "approved":
                 ok = True
@@ -179,7 +215,16 @@ class LegacyPaymentGateway:
             raise PaymentUnavailable("timeout") from None
         finally:
             if self.breaker is not None:
-                self.breaker.record(ok)
+                self.breaker.record(ok, ticket)
+
+    def _pay_line(self, request: PayoutRequest) -> str:
+        """The PAY message; raises instead if the name cannot be sent or the claim ends before our deadline."""
+        line = "|".join(("PAY", to_legacy_reference(request.payout_id), to_legacy_beneficiary(request.beneficiary),
+                         to_major_units(request.amount, request.currency), request.currency))
+        if (self.clock is not None and request.claim_ends_ms is not None
+                and self.clock.now_ms() + self.timeout_ms > request.claim_ends_ms):
+            raise PaymentUnavailable("claim_expired")
+        return line
 
     def _call(self, line: str) -> tuple[str, str]:
         """One round trip; returns (approved|declined|unavailable|unknown, receipt or reason)."""

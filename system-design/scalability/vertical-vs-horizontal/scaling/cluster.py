@@ -22,7 +22,8 @@ It runs in three passes, which is exact for FIFO stations without feedback:
    still queued after its deadline is dropped (the client gave up).
 3. **Databases**: primaries first (orders, and cache-miss reads when there are
    no replicas), then replicas (cache-miss reads, plus applying every write
-   of their primary as background work).
+   of their primary as background work). An answer that comes back to a node
+   that has crashed in the meantime is an error for the client.
 
 Author: Animesh Kumar Dubey
 """
@@ -38,7 +39,7 @@ from dataclasses import dataclass, field
 
 from scaling.cache import LocalCache
 from scaling.clock import FakeClock
-from scaling.cores import fitted, slowdown, zipf_cumulative
+from scaling.cores import CoreModel, fitted, slowdown, zipf_cumulative
 from scaling.metrics import Histogram
 from scaling.routing import ConsistentHashRing, RoundRobin, SlotRouter
 
@@ -261,7 +262,7 @@ def run(setup: Setup, steps: list[tuple[float, float]], traffic: Traffic = Traff
     shards = SlotRouter([f"db-{i}" for i in range(setup.shards)], slots=1024)
     replica_rr = defaultdict(int)
 
-    slow = slowdown(fitted(setup.stripes), setup.app_cores)
+    slow = slowdown(fitted(setup.stripes, CoreModel(write_share=traffic.write_share)), setup.app_cores)
     jobs: list[_Job] = []
     dead: str | None = None
     pulled = False
@@ -345,6 +346,10 @@ def run(setup: Setup, steps: list[tuple[float, float]], traffic: Traffic = Traff
             if overlap > 0:
                 busy[(station, index)] += overlap
     crashed = nodes[failure.node] if failure is not None else None
+
+    def cut_off(job: _Job) -> bool:
+        """The app node died while the job waited for the database: nobody is left to send the answer."""
+        return job.node == crashed and job.done > t0 + failure.at_ms
     for node, node_jobs in per_node.items():
         for jid, start, finish in _fifo(node_jobs, setup.app_cores, traffic.deadline_ms):
             job = jobs[jid]
@@ -373,6 +378,7 @@ def run(setup: Setup, steps: list[tuple[float, float]], traffic: Traffic = Traff
                 job.dropped = True
                 continue
             job.done = finish
+            job.failed = cut_off(job)
             account(db, start, finish)
             if setup.replicas:
                 for r in range(setup.replicas):
@@ -391,6 +397,7 @@ def run(setup: Setup, steps: list[tuple[float, float]], traffic: Traffic = Traff
                 job.dropped = True
                 continue
             job.done = finish
+            job.failed = cut_off(job)
 
     return _summarise(setup, steps, bounds, jobs, state, busy)
 

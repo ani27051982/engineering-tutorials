@@ -41,11 +41,12 @@
 <circle cx="730" cy="366" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="730" y="371.5" font-size="16" fill="#059669" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
 <text x="820" y="371" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">4</text>
-<text x="40" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Same shard: claim, debit and recovery point commit in one transaction, so the retry resumes from the truth.</text>
-<text x="40" y="456" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Own shard: the debit commits on one database and the recovery point on another; a crash</text>
-<text x="40" y="478" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">between them debits twice.</text>
-<text x="40" y="500" font-size="15" fill="#4b5563" xml:space="preserve">Two-phase: store the transfer id with the claim, apply it with a uniqueness check: one more round trip, no</text>
-<text x="40" y="522" font-size="15" fill="#4b5563" xml:space="preserve">double debit.</text>
+<text x="40" y="434" font-size="15" fill="#4b5563" xml:space="preserve">Same shard: debit, transfer row and recovery point commit in one transaction, so the retry resumes from</text>
+<text x="40" y="456" font-size="15" fill="#4b5563" xml:space="preserve">the truth.</text>
+<text x="40" y="478" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">Own shard: the debit commits on one database and the recovery point on another; a crash</text>
+<text x="40" y="500" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">between them debits twice.</text>
+<text x="40" y="522" font-size="15" fill="#4b5563" xml:space="preserve">Two-phase: store the transfer id with the claim, apply it with a uniqueness check: one more round trip, no</text>
+<text x="40" y="544" font-size="15" fill="#4b5563" xml:space="preserve">double debit.</text>
 <rect x="900" y="140" width="880" height="460" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="918" y="168" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. Adding a fifth shard: slots move, keys move with them</text>
 <text x="920" y="208" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">before</text>
@@ -151,8 +152,8 @@
 <text x="1483.3" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
 <text x="1616.7" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
 <text x="1750" y="900.5" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
-<text x="40" y="936" font-size="15" fill="#4b5563" xml:space="preserve">Without keys every lost response or timeout that was retried paid again: 677 double payouts. With keys: 0, at the price of a longer tail (a crashed request waits for its 2 s lease) and 471 bytes per key. Markers: green p50,</text>
-<text x="40" y="958" font-size="15" fill="#4b5563" xml:space="preserve">amber p95, red p99.</text>
+<text x="40" y="936" font-size="15" fill="#4b5563" xml:space="preserve">Without keys most retries after a lost response or a timeout paid again: 677 double payouts from 779 retries. With keys: 0, at the price of a longer tail (a crashed request waits for its 2 s lease) and 471 bytes per key. Markers:</text>
+<text x="40" y="958" font-size="15" fill="#4b5563" xml:space="preserve">green p50, amber p95, red p99.</text>
 <rect x="20" y="1030" width="1760" height="370" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="1058" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Partitioning at 1,000 transfers/s, one client sends 15%: busiest shard (work per second) and what the clients saw</text>
 <text x="40" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">configuration</text>
@@ -163,10 +164,10 @@
 <text x="1500" y="1088" font-size="15" fill="#7c3aed" font-weight="bold" xml:space="preserve">p99</text>
 <text x="40" y="1128" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard (overloaded)</text>
 <rect x="560" y="1110" width="520" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
-<text x="1088" y="1128" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4.07</text>
+<text x="1088" y="1128" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">4.04</text>
 <text x="1190" y="1128" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">7,002</text>
 <text x="1300" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">7.27</text>
-<text x="1390" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">33,000</text>
+<text x="1390" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">31,929</text>
 <text x="1500" y="1128" font-size="15" fill="#1f2937" xml:space="preserve">2,559 ms</text>
 <text x="40" y="1172" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">1 shard, shed load when the queue passes 100 ms</text>
 <rect x="560" y="1154" width="157.3" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
@@ -197,7 +198,7 @@
 <text x="1390" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">0</text>
 <text x="1500" y="1304" font-size="15" fill="#1f2937" xml:space="preserve">2,693 ms</text>
 <polyline points="690,1100 690,1330" fill="none" stroke="#cbd0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="40" y="1353" font-size="14" fill="#4b5563" xml:space="preserve">One shard is over capacity: timeouts turn into 7.3 tries per transfer and leases expire in the queue (33,000 fenced steps). Shedding at 100 ms of queue keeps 537/s served.</text>
+<text x="40" y="1353" font-size="14" fill="#4b5563" xml:space="preserve">One shard is over capacity: timeouts turn into 7.3 tries per transfer and leases expire in the queue (31,929 fenced steps). Shedding at 100 ms of queue keeps 537/s served.</text>
 <text x="40" y="1377" font-size="14" fill="#4b5563" xml:space="preserve">More shards stop at the hot client's share; splitting it by account (keys scoped client + account) removes that floor.</text>
 <rect x="20" y="1426" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1456" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>

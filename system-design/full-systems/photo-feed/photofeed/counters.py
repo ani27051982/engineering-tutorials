@@ -7,8 +7,8 @@
 * **Reordered like and unlike.** A user taps like, then unlike; the requests
   race and the unlike arrives first. Without a version the like lands last
   and the post stays liked. Each intent carries a version (the client's
-  sequence number, or the server's arrival order when the client sends
-  none) and an older version is ignored.
+  sequence number, or the stored version plus 1 when the client sends none,
+  which is arrival order) and an older version is ignored.
 * **Sharded counters.** One counter row per post is fine until a post goes
   viral: every like then waits for the same row lock. :class:`ShardedCounters`
   spreads a post's count over N rows (N = 1 normally, 16 once the post is

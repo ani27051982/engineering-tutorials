@@ -58,6 +58,22 @@ def test_service_metrics_follow_the_work():
     assert m['objects_stored_bytes{prefix="uploads"}'] == 0 and m['objects_stored_bytes{prefix="media"}'] > 0
 
 
+def test_metrics_show_waiting_jobs_skipped_jobs_and_a_clock_behind():
+    svc, clock = make_service()
+    (ann,) = users(svc, "ann")
+    pid = publish(svc, clock, ann, "p", process=False)
+    clock.advance(4_000)
+    m = parse_prometheus_text(svc.registry.expose())
+    assert m['queue_oldest_job_age_seconds{queue="media"}'] == 4 and m["clock_backwards"] == 0
+    svc.delete_post(ann, pid)
+    svc.process_pending()
+    clock.set_back(5_000)
+    svc.request_upload(ann, 10)
+    m = parse_prometheus_text(svc.registry.expose())
+    assert m['queue_oldest_job_age_seconds{queue="media"}'] == 0 and m["clock_backwards"] == 1
+    assert m['media_jobs_total{queue="media",result="skipped"}'] == 1
+
+
 def test_capacity_plan_numbers_hang_together():
     p = plan()["numbers"]
     a = Assumptions()

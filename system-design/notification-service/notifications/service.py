@@ -12,12 +12,13 @@
 5. enqueue one job per channel (example 5) and record the outcome.
 
 ``process_due`` is the worker: it pops ready jobs by priority, checks the
-user's preferences again (they may have opted out while the job waited) and
-calls the providers, retrying with back-off and dead-lettering what keeps
-failing. In
-production the API and the workers are separate processes connected by a
+user's preferences and quiet hours again (they may have opted out while the
+job waited, and a retry can come due at night) and calls the providers,
+retrying with back-off and dead-lettering what keeps failing. A 429 is not a
+failure: the job comes back after ``Retry-After`` with its attempts unchanged.
+In production the API and the workers are separate processes connected by a
 durable queue; here they share memory so the whole pipeline is testable with
-a fake clock.
+a fake clock, and a restart loses the queue, the keys and the records.
 
 Each accepted send is registered in ``receipts`` (a
 :class:`~notifications.receipts.ReceiptTracker`) under the dedup key
@@ -42,6 +43,7 @@ from notifications.clock import Clock, SequentialIds, SystemClock
 from notifications.dedup import DAY_MS, IdempotencyStore, fingerprint
 from notifications.delivery import DeadLetterQueue, DeliveryJob, DeliveryQueue, RetryPolicy
 from notifications.preferences import PreferenceStore
+from notifications.providers import ProviderRateLimited
 from notifications.receipts import ReceiptTracker, dedup_key
 from notifications.templates import TemplateError, TemplateRegistry
 from notifications.throttling import RateLimiter, quiet_hours_end
@@ -171,21 +173,34 @@ class NotificationService:
         if not self.preferences.allows(job.message.user_id, job.message.channel, job.category):
             self._update(job, status="opted_out", ready_at=None)
             return
+        # Quiet hours too: a retry, a redrive or a late worker can reach this point at night.
+        if job.priority is not Priority.URGENT:
+            wake = quiet_hours_end(self.preferences.profile(job.message.user_id), now)
+            if wake > now:
+                self._requeue(job, wake, status="scheduled")
+                return
         provider = self.providers.get(job.message.channel)
         job.attempts += 1
         try:
             if provider is None:
                 raise ProviderError(f"no provider for {job.message.channel}", permanent=True)
             provider_message_id = provider.send(job.message)
-        except ProviderError as err:
-            job.errors.append({"at": now, "error": str(err), "permanent": err.permanent})
-            if self.retry.should_retry(job.attempts, err.permanent):
-                job.ready_at = now + self.retry.delay_ms(job.attempts)
-                self.queue.push(job)
-                self._update(job, status="retrying", ready_at=job.ready_at, last_error=str(err))
+        except ProviderRateLimited as err:
+            # Nothing was sent and nobody failed: give the attempt back and stay away as long as we were told.
+            job.attempts -= 1
+            wait = max(self.retry.delay_ms(max(1, job.attempts)), err.retry_after_ms)
+            self._requeue(job, self.clock.now_ms() + wait, status="retrying", last_error=str(err))
+        except Exception as err:  # noqa: BLE001 - a client library may raise anything; the job must survive it
+            text = str(err) if isinstance(err, ProviderError) else f"{type(err).__name__}: {err}"
+            permanent = isinstance(err, ProviderError) and err.permanent
+            job.errors.append({"at": now, "error": text, "permanent": permanent})
+            if self.retry.should_retry(job.attempts, permanent):
+                # Back off from the moment the call failed: a 10 s timeout would already have eaten a 1 s delay.
+                ready_at = self.clock.now_ms() + self.retry.delay_ms(job.attempts)
+                self._requeue(job, ready_at, status="retrying", last_error=text)
             else:
+                self._update(job, status="dead_lettered", ready_at=None, last_error=text)
                 self.dead_letters.add(job)
-                self._update(job, status="dead_lettered", ready_at=None, last_error=str(err))
         else:
             self._update(job, status="sent", sent_at=now, ready_at=None)
             # Receipts are matched on (channel, provider message id): one webhook URL per channel.
@@ -194,6 +209,12 @@ class NotificationService:
                                         provider_message_id or f"{channel}-{job.job_id}", now)
             for observe in self.observers:
                 observe(job, now)
+
+    def _requeue(self, job: DeliveryJob, ready_at: int, **fields) -> None:
+        job.ready_at = ready_at
+        # Record first: once the job is in the queue another worker may finish it, and must have the last word.
+        self._update(job, ready_at=ready_at, **fields)
+        self.queue.push(job)
 
     def _update(self, job: DeliveryJob, **fields) -> None:
         with self._lock:
@@ -223,13 +244,11 @@ class NotificationService:
         raise RuntimeError("queue did not drain")
 
     def redrive(self, job_id: str) -> dict:
-        """Move a dead-lettered job back to the queue (after the cause is fixed)."""
+        """Move a dead-lettered job back to the queue (after the cause is fixed); quiet hours still apply."""
         with self._lock:
             job = self.dead_letters.take(job_id)  # KeyError -> 404
             job.attempts = 0
-            job.ready_at = self.clock.now_ms()
-            self.queue.push(job)
-            self._update(job, status="queued", ready_at=job.ready_at)
+            self._requeue(job, self.clock.now_ms(), status="queued")
             return job.as_dict()
 
     # -- reading -------------------------------------------------------------------------

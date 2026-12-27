@@ -109,6 +109,25 @@ def test_a_body_that_is_too_large_is_refused_before_it_has_come(stage):
     assert raw(port, chunks) == (411, b'{"error": "length_required"}')  # and not a checkout of one piece
 
 
+@pytest.mark.parametrize("lines", [b"no colon\r\nContent-Length: 14", b"Content-Length : 14",
+                                   b"X: a\r\rX: b\r\nContent-Length: 14", b"Content-Length: 2\r\nContent-Length: 14"],
+                         ids=["line without a colon", "space before the colon", "bare carriage returns", "two lengths"])
+def test_a_request_whose_length_is_hidden_or_said_twice_is_refused(stage, lines):
+    s = stage()
+    port = s.shop.front.port
+    for begin in (b"GET /health", b"POST /products/p-007/checkout"):  # without a length a checkout is one of one piece
+        data = begin + b" HTTP/1.1\r\nHost: x\r\n" + lines + b'\r\n\r\n{"quantity":3}'
+        assert raw(port, data) == (400, b'{"error": "bad_request"}')
+    assert parse(s.ask("GET", "/metrics", None)[2])['http_requests_total{service="gateway",status="400"}'] == 2
+
+
+def test_a_path_without_a_version_gets_the_bare_body(stage):
+    """HTTP/0.9: no headers in either direction, so there is also none to look into."""
+    with socket.create_connection(("127.0.0.1", stage().shop.front.port), timeout=30) as connection:
+        connection.sendall(b"GET /health\r\n\r\n")
+        assert connection.makefile("rb").read() == b'{"status": "ok"}'
+
+
 def test_what_the_server_itself_refuses_is_json_and_counted(stage):
     s = stage()
     port = s.shop.front.port

@@ -12,10 +12,12 @@ copying        the source mirrors every new write in the range to the target (du
                resumes where it stopped instead of starting over
 verified       per-slot checksums (count + order-independent digest) match on both
                sides; mismatching slots are re-copied ("repair") and checked again
-frozen         writes to the range get ``ShardFrozen`` (retryable) for a moment so the
-               last in-flight writes settle and a final checksum can be exact
-cut_over       a new map version gives the range to the target (compare-and-set on
-               the version); stale routers get ``WrongShard`` and refresh. The
+frozen         writes to the range get ``ShardFrozen`` (retryable) while the last
+               in-flight writes settle and a final checksum runs over every row of
+               the range, so the freeze grows with the size of the range
+cut_over       the op ids of the range go to the target, the source stops serving the
+               range, and a new map version gives it to the target (compare-and-set
+               on the version); stale routers get ``WrongShard`` and refresh. The
                target now mirrors writes *back* to the source, so the move can still
                be rolled back without losing a write
 done           cleanup: the reverse mirror stops and the source drops its old copy
@@ -26,22 +28,33 @@ rolled_back    before cutover: drop the target's copy. After cutover: publish th
 Every copy uses "install only if newer" (:meth:`ShardNode.apply`), so the
 order of backfill and dual writes does not matter: the highest version wins.
 
+Two jobs must never move the same slot at once. A job claims its range at the
+map service from start to cleanup or rollback, and checks that the source still
+owns all of it when it starts and again right before it publishes. The
+compare-and-set alone would not notice a conflict: it only says that the map
+did not change between that last check and the publish.
+
 :func:`plan_hot_split` picks where to cut a hot shard so both halves get the
-same *load* (not the same number of slots), and refuses when one slot carries
-more than half of it: a celebrity key cannot be split by moving slots.
+same *load* (not the same number of slots; the caller supplies the load per
+slot), and says no when one slot carries more than half of it: a celebrity key
+cannot be split by moving slots.
 
 Author: Animesh Kumar Dubey
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
 from sharding.metrics import Registry, log_event
 from sharding.node import ShardNode
-from sharding.shard_map import ShardMapService
+from sharding.shard_map import ShardMap, ShardMapService, SlotsBusy
+
+
+#: Slots per checksum call. A node is locked for one call, so a small number keeps it serving.
+CHECKSUM_SLOTS = 16
 
 
 class Phase(str, Enum):
@@ -93,8 +106,12 @@ class ReshardJob:
         batch_size: int = 200,
         metrics: Registry | None = None,
         job_id: str = "reshard-1",
+        request_id: str | None = None,
     ) -> None:
-        """Plan the move. The range must belong to exactly one source shard today."""
+        """Plan the move. The range must belong to exactly one source shard today.
+
+        ``request_id`` is written into the job's log lines, next to ``job_id``.
+        """
         owners = {s for a, b, s in map_service.current.ranges() if a < hi and b > lo}
         if len(owners) != 1:
             raise ReshardError(f"slots [{lo}, {hi}) span shards {sorted(owners)}; move one source at a time")
@@ -106,7 +123,7 @@ class ReshardJob:
         self.map_service, self.nodes = map_service, nodes
         self.lo, self.hi, self.target_name = lo, hi, target
         self.batch_size = batch_size
-        self.job_id = job_id
+        self.job_id, self.request_id = job_id, request_id
         self.phase = Phase.PLANNED
         self.cursor: tuple[int, str] | None = None
         self.backfill_done = False
@@ -132,18 +149,36 @@ class ReshardJob:
         self._phase_metric.set(0, job=self.job_id, phase=self.phase.value)
         self.phase = phase
         self._phase_metric.set(1, job=self.job_id, phase=phase.value)
-        log_event("reshard_phase", self.job_id, phase=phase.value, lo=self.lo, hi=self.hi,
+        log_event("reshard_phase", self.request_id, job_id=self.job_id, phase=phase.value, lo=self.lo, hi=self.hi,
                   source=self.source_name, target=self.target_name, cursor=self.cursor)
 
     def _require(self, *phases: Phase) -> None:
         if self.phase not in phases:
             raise ReshardError(f"{self.job_id} is {self.phase.value}, expected {[p.value for p in phases]}")
 
+    def _require_owner(self, shard_map: ShardMap, owner: str) -> None:
+        for lo, hi, shard in shard_map.ranges():
+            if lo < self.hi and self.lo < hi and shard != owner:
+                raise ReshardError(f"slots [{max(lo, self.lo)}, {min(hi, self.hi)}) belong to {shard} in map "
+                                   f"v{shard_map.version}, not to {owner} any more; plan the move again")
+
     # -- 1. dual writes + backfill ---------------------------------------------------
 
     def start(self) -> None:
         """Turn on dual writes (source mirrors to target) and begin the backfill."""
         self._require(Phase.PLANNED)
+        try:
+            self.map_service.begin_move(self.lo, self.hi, self.job_id)
+        except SlotsBusy as err:
+            raise ReshardError(str(err)) from err
+        try:
+            self._require_owner(self.map_service.current, self.source_name)
+        except ReshardError:
+            self.map_service.end_move(self.lo, self.hi, self.job_id)
+            raise
+        # The first write on the new shard must already emit its change event,
+        # or the global index never hears of it.
+        self.target.emit_changes = self.target.emit_changes or self.source.emit_changes
         self.target.accept_incoming(self.lo, self.hi)
         # Mirror first, then copy: a write that lands after the backfill passed
         # its key still reaches the target through the mirror.
@@ -171,7 +206,10 @@ class ReshardJob:
         return self.copied
 
     def state(self) -> dict[str, object]:
-        """What a real job persists after each batch so it can resume after a crash."""
+        """What a real job persists after each batch so it can resume after a crash.
+
+        A crash inside a batch repeats that batch on resume; the versions make that harmless.
+        """
         return {"job_id": self.job_id, "lo": self.lo, "hi": self.hi, "source": self.source_name,
                 "target": self.target_name, "phase": self.phase.value,
                 "cursor": list(self.cursor) if self.cursor else None, "copied": self.copied}
@@ -183,6 +221,7 @@ class ReshardJob:
         if state["phase"] != Phase.COPYING.value:
             raise ReshardError("only a copying job can be resumed in this lesson")
         job = cls(map_service, nodes, state["lo"], state["hi"], state["target"], batch_size, metrics, state["job_id"])
+        job._require_owner(map_service.current, str(state["source"]))
         job.phase = Phase.COPYING
         job.cursor = tuple(state["cursor"]) if state["cursor"] else None
         job.copied = int(state["copied"])
@@ -190,15 +229,32 @@ class ReshardJob:
 
     # -- 2. verification ---------------------------------------------------------------
 
-    def compare(self) -> VerifyReport:
-        """Checksum both sides of the range without changing anything."""
-        a = self.source.checksums(self.lo, self.hi)
-        b = self.target.checksums(self.lo, self.hi)
+    def compare(self, slots: Iterable[int] | None = None) -> VerifyReport:
+        """Checksum both sides of the range (or only ``slots``) without changing anything."""
+        chunks = ([(s, min(s + CHECKSUM_SLOTS, self.hi)) for s in range(self.lo, self.hi, CHECKSUM_SLOTS)]
+                  if slots is None else [(s, s + 1) for s in slots])
+        a: dict[int, tuple[int, int]] = {}
+        b: dict[int, tuple[int, int]] = {}
+        for lo, hi in chunks:
+            a.update(self.source.checksums(lo, hi))
+            b.update(self.target.checksums(lo, hi))
         return VerifyReport(len(set(a) | set(b)), sum(c for c, _ in a.values()),
                             sum(c for c, _ in b.values()), _compare(a, b))
 
+    @staticmethod
+    def _repair(good: ShardNode, bad: ShardNode, slots: Iterable[int]) -> None:
+        for slot in slots:
+            bad.drop_range(slot, slot + 1)
+            for _, key, record in good.scan_range(slot, slot + 1, None, limit=10**9):
+                bad.apply(key, record)
+
     def verify(self, repair: bool = True, max_rounds: int = 3) -> VerifyReport:
-        """Compare checksums; re-copy mismatching slots up to ``max_rounds`` times."""
+        """Compare checksums; re-copy mismatching slots up to ``max_rounds`` times.
+
+        Writes go on meanwhile, so a busy slot can differ just because its two
+        checksums were taken at different moments. Each round therefore looks
+        only at the slots that still differ.
+        """
         self._require(Phase.COPYING, Phase.VERIFIED)
         if not self.backfill_done:
             raise ReshardError("verify after the backfill has finished")
@@ -207,15 +263,14 @@ class ReshardJob:
         rounds = 0
         while not report.ok and repair and rounds < max_rounds:
             rounds += 1
-            for slot in report.mismatched_slots:
-                self.target.drop_range(slot, slot + 1)
-                for _, key, record in self.source.scan_range(slot, slot + 1, None, limit=10**9):
-                    self.target.apply(key, record)
-                repaired.append(slot)
-            report = self.compare()
+            self._repair(self.source, self.target, report.mismatched_slots)
+            repaired += report.mismatched_slots
+            report.mismatched_slots = self.compare(report.mismatched_slots).mismatched_slots
+        if repaired and report.ok:
+            report.target_keys = report.source_keys  # every slot matches now
         report.repaired_slots = repaired
         self.repaired_slots += repaired
-        log_event("reshard_verify", self.job_id, ok=report.ok, slots=report.slots_checked,
+        log_event("reshard_verify", self.request_id, job_id=self.job_id, ok=report.ok, slots=report.slots_checked,
                   source_keys=report.source_keys, target_keys=report.target_keys,
                   mismatched=len(report.mismatched_slots), repaired=len(repaired))
         if report.ok:
@@ -231,23 +286,49 @@ class ReshardJob:
         self._set_phase(Phase.FROZEN)
 
     def finish_cutover(self) -> int:
-        """Final check, publish the new map, reverse the mirror, unfreeze. Returns the new map version."""
+        """Final check, publish the new map, reverse the mirror, unfreeze. Returns the new map version.
+
+        If any step fails (checksum, target down, a map that changed under the
+        job), nothing is published, writes are accepted again and the job is
+        back in ``verified``.
+        """
         self._require(Phase.FROZEN)
-        final = self.compare()
-        if not final.ok:
+        try:
+            final = self.compare()
+            if not final.ok:
+                raise ReshardError(f"final checksum mismatch in slots {final.mismatched_slots[:5]}; not cutting over")
+            version = self._publish_owner(self.source, self.target, reverse_mirror=True)
+        except Exception:
             self.source.unfreeze(self.lo, self.hi)
             self._set_phase(Phase.VERIFIED)
-            raise ReshardError(f"final checksum mismatch in slots {final.mismatched_slots[:5]}; not cutting over")
-        current = self.map_service.current
-        new_map = current.with_move(self.lo, self.hi, self.target_name)
-        self.map_service.publish(new_map, expected_version=current.version)  # nodes learn ownership here
-        self.map_version_after = new_map.version
-        self.target.stop_incoming(self.lo, self.hi)
+            raise
         self.source.remove_mirror(self.lo, self.hi)
-        self.source.accept_incoming(self.lo, self.hi)
-        self.target.add_mirror(self.lo, self.hi, self.source)  # reverse replication: rollback stays possible
+        self.target.stop_incoming(self.lo, self.hi)
         self.source.unfreeze(self.lo, self.hi)
         self._set_phase(Phase.CUT_OVER)
+        return version
+
+    def _publish_owner(self, old: ShardNode, new: ShardNode, reverse_mirror: bool) -> int:
+        """Give the frozen range from ``old`` to ``new``; undo everything if the publish is refused."""
+        current = self.map_service.current
+        self._require_owner(current, old.name)
+        new.learn_ops(old.ops_in(self.lo, self.hi))  # writes are frozen, so no op id can be missed
+        if reverse_mirror:
+            # Before the publish: the first write on the new owner is mirrored too.
+            old.accept_incoming(self.lo, self.hi)
+            new.add_mirror(self.lo, self.hi, old)
+        old.hand_over(self.lo, self.hi)  # the old owner stops serving before the new one starts
+        try:
+            new_map = current.with_move(self.lo, self.hi, new.name)
+            self.map_service.publish(new_map, expected_version=current.version)  # nodes learn ownership here
+        except Exception:
+            if reverse_mirror:
+                new.remove_mirror(self.lo, self.hi)
+                old.stop_incoming(self.lo, self.hi)
+            raise
+        finally:
+            old.end_hand_over(self.lo, self.hi)
+        self.map_version_after = new_map.version
         return new_map.version
 
     def cutover(self) -> int:
@@ -263,6 +344,7 @@ class ReshardJob:
         self.target.remove_mirror(self.lo, self.hi)
         self.source.stop_incoming(self.lo, self.hi)
         dropped = self.source.drop_range(self.lo, self.hi)
+        self.map_service.end_move(self.lo, self.hi, self.job_id)  # last: now others may move these slots
         self._set_phase(Phase.DONE)
         return dropped
 
@@ -271,15 +353,17 @@ class ReshardJob:
         self._require(Phase.COPYING, Phase.VERIFIED, Phase.FROZEN, Phase.CUT_OVER)
         if self.phase is Phase.CUT_OVER:
             self.target.freeze(self.lo, self.hi)
-            if not self.compare().ok:
-                self.target.unfreeze(self.lo, self.hi)
-                raise ReshardError("source fell behind the reverse mirror; repair before rolling back")
-            current = self.map_service.current
-            back = current.with_move(self.lo, self.hi, self.source_name)
-            self.map_service.publish(back, expected_version=current.version)
-            self.map_version_after = back.version
-            self.source.stop_incoming(self.lo, self.hi)
+            try:
+                behind = self.compare().mismatched_slots  # the source missed a mirrored write (it was down)
+                self._repair(self.target, self.source, behind)
+                if not self.compare(behind).ok:
+                    raise ReshardError("the source could not be brought up to date; not rolling back")
+                self._publish_owner(self.target, self.source, reverse_mirror=False)
+            except Exception:
+                self.target.unfreeze(self.lo, self.hi)  # the target stays the owner
+                raise
             self.target.remove_mirror(self.lo, self.hi)
+            self.source.stop_incoming(self.lo, self.hi)
             self.target.unfreeze(self.lo, self.hi)
             self.target.drop_range(self.lo, self.hi)
         else:
@@ -287,15 +371,24 @@ class ReshardJob:
             self.source.unfreeze(self.lo, self.hi)
             self.target.drop_range(self.lo, self.hi)
             self.target.stop_incoming(self.lo, self.hi)
+        self.map_service.end_move(self.lo, self.hi, self.job_id)
         self._set_phase(Phase.ROLLED_BACK)
 
     def run(self) -> dict[str, object]:
-        """Every step in order (no traffic in between); returns :meth:`summary`."""
+        """Every step in order, with no pause between them; returns :meth:`summary`.
+
+        If a step before the cutover fails, the move is rolled back, so the
+        cluster is as it was, and the error is raised.
+        """
         self.start()
-        self.backfill()
-        if not self.verify().ok:
-            raise ReshardError("verification failed after repair")
-        self.cutover()
+        try:
+            self.backfill()
+            if not self.verify().ok:
+                raise ReshardError("verification failed after repair")
+            self.cutover()
+        except Exception:
+            self.rollback()
+            raise
         self.cleanup()
         return self.summary()
 
@@ -318,7 +411,7 @@ class SplitPlan:
     left_load: float
     right_load: float
     hottest_slot: int
-    hottest_slot_share: float  # of the shard's load
+    hottest_slot_share: float  # of the load of the range [lo, hi)
     splittable: bool
     reason: str
 
@@ -335,8 +428,10 @@ def plan_hot_split(shard_map, shard: str, slot_load: Mapping[int, float]) -> Spl
 
     ``slot_load`` is requests (or bytes, or keys) per slot over a recent window.
     The new shard takes ``[at, hi)``. If a single slot carries more than half
-    of the shard's load, the best split still leaves that slot's shard hot, so
+    of the range's load, the best split still leaves that slot's shard hot, so
     the plan is marked unsplittable: fix the key (salt it), not the layout.
+    Without any load there is nothing to halve, so that is unsplittable too.
+    The plan only gives advice; the caller has to look at ``splittable``.
     """
     ranges = shard_map.ranges_of(shard)
     if not ranges:
@@ -358,7 +453,12 @@ def plan_hot_split(shard_map, shard: str, slot_load: Mapping[int, float]) -> Spl
         gap = abs(running - (total - running))
         if best_gap is None or gap < best_gap:
             best_at, best_gap, left = at, gap, running
-    splittable = share <= 0.5
-    reason = ("halves the load" if splittable else
-              f"slot {hottest} alone carries {share:.0%} of {shard}'s load; split the key (salting), not the shard")
+    splittable = total > 0 and share <= 0.5
+    if splittable:
+        reason = "halves the load"
+    elif not total:
+        reason = f"{shard} carries no load, there is nothing to split"
+    else:
+        reason = (f"slot {hottest} alone carries {share:.0%} of the load of {shard}'s busiest range; "
+                  "split the key (salting), not the shard")
     return SplitPlan(shard, lo, best_at, hi, left, total - left, hottest, share, splittable, reason)

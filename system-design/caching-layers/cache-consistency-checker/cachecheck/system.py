@@ -193,8 +193,8 @@ class Fleet:
         with self._lock:
             now = self._catch_up()
             row = Row(self._rows.get(key, ABSENT).version + 1, value)
+            event = self.stream.append(key, row, now)  # first: it refuses a value that has no digest
             self._rows[key] = row
-            event = self.stream.append(key, row, now)
             self.tracer.open_window(key, now)
             self.tracer.record(now, key, "database", "commit", row.version, digest=row.digest)
             self.tracer.record(now, key, "relay", "sent", row.version, to=list(self._relay_targets))
@@ -239,7 +239,8 @@ class Fleet:
         """Resize the other way: ``name`` stops serving."""
         with self._lock:
             del self._replicas[name]
-            self._relay_targets.remove(name)
+            if name in self._relay_targets:  # not if skip_new_replica was planted when it joined
+                self._relay_targets.remove(name)
 
     def set_reachable(self, name: str, reachable: bool) -> None:
         """Make a replica answer its clients or not. It keeps processing the stream."""

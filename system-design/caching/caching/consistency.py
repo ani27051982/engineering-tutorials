@@ -18,11 +18,12 @@ cache keeps an old value *after* the write finished, until the TTL expires
      a read slower than the delay still wins.
    * *versioned sets*: every row has a version; the invalidation leaves a
      small tombstone with the new version, and a fill is a compare-and-set
-     that only lands if its version is newer than what the cache knows.
+     that only lands if its version is not older than what the cache knows.
    * *leases* ("Scaling Memcache at Facebook", NSDI 2013): a miss hands out a
      lease token; a delete invalidates outstanding tokens; a set with a dead
      token is refused. Leases also stop thundering herds: only the holder
      fills the key, other readers wait or go to the database without filling.
+     A lease must expire, or a holder that crashed leaves its key uncached.
 
 3. **Set after update in the wrong order.** If writers *update* the cache
    instead of deleting (write-through, update-on-write), two writers can
@@ -98,7 +99,10 @@ class CacheServer:
       older version is refused even though the value is gone. Tombstones must
       outlive the slowest read-to-set; a real server expires them after a few
       seconds (left out here to keep the example small).
-    * ``lease_get`` / ``lease_set``: Facebook-style leases.
+    * ``lease_get`` / ``lease_set``: Facebook-style leases. A real server lets
+      a lease expire (memcache at Facebook hands out a new token after 10
+      seconds). That is left out here, so if the holder crashes or its database
+      read fails, the key stays uncached until somebody deletes it.
     """
 
     def __init__(self) -> None:

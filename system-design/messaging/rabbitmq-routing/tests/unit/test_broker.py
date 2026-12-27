@@ -3,6 +3,8 @@
 Author: Animesh Kumar Dubey
 """
 
+import time
+
 import pytest
 
 from amqp_broker import (
@@ -13,6 +15,7 @@ from amqp_broker import (
     FakeClock,
     PreconditionFailed,
     Properties,
+    SystemClock,
     UnknownDeliveryTag,
 )
 
@@ -259,9 +262,30 @@ def test_memory_counts_each_queue_copy_and_unacked_bytes():
     assert b.memory_used() == 10
 
 
+def test_memory_counts_headers_too():
+    b, _ = _broker(memory_high_watermark_bytes=1_000)
+    b.declare_queue("q")
+    ch = b.channel()
+    ch.basic_publish("", "q", "", Properties(headers={"h": "x" * 2_000}))
+    assert b.memory_used() > 2_000
+    with pytest.raises(ConnectionBlocked):
+        ch.basic_publish("", "q", "more")
+
+
+def test_system_clock_never_goes_back_when_the_wall_clock_is_set_back(monkeypatch):
+    clock = SystemClock()
+    before = clock.now_ms()
+    wall = time.time_ns()
+    monkeypatch.setattr(time, "time_ns", lambda: wall - 3_600 * 10**9)
+    assert before <= clock.now_ms() < before + 60_000
+    assert abs(before - wall / 1e6) < 60_000  # and it starts at the wall clock
+
+
 def test_properties_parse_validates_input():
     assert Properties.parse({"delivery_mode": 2, "priority": 3}).persistent
     for bad in ({"delivery_mode": 3}, {"priority": -1}, {"expiration_ms": "5"}, {"colour": "red"},
-                {"headers": []}):
+                {"headers": []}, [["delivery_mode", 2]], {"expiration_ms": 2**32}, {"message_id": 5},
+                {"correlation_id": "x" * 256}, {"headers": {"x-death": "abc"}}, {"headers": {"x-death": [{}]}},
+                {"headers": {"x-death": [{"queue": "q", "reason": "expired", "count": "1"}]}}):
         with pytest.raises(PreconditionFailed):
             Properties.parse(bad)

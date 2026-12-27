@@ -5,8 +5,10 @@ Author: Animesh Kumar Dubey
 
 import pytest
 
+from latency.examples import coordinated_omission
 from latency.histogram import LogLinearHistogram
 from latency.loadgen import ServerModel, max_in_system, run_closed_schedule, run_closed_users, run_open, summarise
+from latency.simulation import run_config
 from latency.tail import ClusterModel, leaf_quantile_for_root, p_any_slow, simulate_cluster, simulate_fanout
 
 pytestmark = pytest.mark.unit
@@ -54,6 +56,18 @@ def test_open_overload_builds_a_queue_closed_cannot():
     c = run_closed_users(mm1, 56, 50.0, 10_000, seed=2)
     assert max_in_system(o) > 500 and max_in_system(c) <= 56
     assert summarise([r.corrected_ms for r in c], 10_000)["throughput_per_s"] < 1_000
+
+
+def test_an_overloaded_open_system_does_not_deliver_what_is_offered():
+    row = next(r for r in coordinated_omission()["open_vs_closed"]["rows"] if r["offered_per_s"] == 1_100)
+    assert 980 < row["open"]["throughput_per_s"] < 1_020  # one worker, 1 ms each: about 1,000/s, not 1,100
+    assert row["closed"]["throughput_per_s"] < row["open"]["throughput_per_s"]
+
+
+def test_load_test_throughput_leaves_out_the_answers_it_counts_as_errors():
+    row, reqs = run_config("closed loop, from intended start", seed=71)
+    assert row["errors"] > 1_900
+    assert row["throughput_per_s"] == pytest.approx((len(reqs) - row["errors"]) / 30)
 
 
 def test_fanout_math():

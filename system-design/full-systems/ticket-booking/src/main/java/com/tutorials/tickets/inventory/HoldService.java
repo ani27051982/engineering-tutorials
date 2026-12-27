@@ -35,6 +35,8 @@ import java.util.function.Supplier;
  *       every seat (or, if the hold expired or was lost, the seats are still free and are
  *       taken back), then writes SOLD to the database with a conditional write. Anything
  *       else is {@code LOST} and the caller must refund.</li>
+ *   <li>{@link #free}: a cancelled booking's seats go back on sale, first in the database,
+ *       then here, then on the change feed.</li>
  *   <li>A node crash loses the holds on it (they are only in memory) unless the node is
  *       replicated; SOLD is reloaded from the database, so a sale is never lost.</li>
  * </ul>
@@ -117,8 +119,10 @@ public final class HoldService {
      *
      * @param outcome   what happened
      * @param conflicts seat ids that were taken
+     * @param versions  the row version of each seat after the sale (empty when not sold);
+     *                  {@link #free} asks for them
      */
-    public record ConfirmResult(ConfirmOutcome outcome, List<String> conflicts) {
+    public record ConfirmResult(ConfirmOutcome outcome, List<String> conflicts, List<Long> versions) {
     }
 
     private static final class Hold {
@@ -146,7 +150,8 @@ public final class HoldService {
         final String key;
         final String[] token;
         final long[] expiry;
-        final boolean[] sold;
+        /** Who bought each seat, or null: the mirror of SOLD in the database. */
+        final String[] buyer;
         final Map<String, Hold> holds = new HashMap<>();
         final PriorityQueue<Deadline> deadlines = new PriorityQueue<>((a, b) -> Long.compare(a.at, b.at));
         final Map<String, Integer> seatsByUser = new HashMap<>();
@@ -156,7 +161,30 @@ public final class HoldService {
             this.key = key;
             token = new String[capacity];
             expiry = new long[capacity];
-            sold = new boolean[capacity];
+            buyer = new String[capacity];
+        }
+
+        boolean sold(int i) {
+            return buyer[i] != null;
+        }
+
+        /** Notes who owns a seat now (null: nobody) and keeps the per-user counts right. */
+        void setBuyer(int i, String userId) {
+            count(buyer[i], -1);
+            count(userId, 1);
+            buyer[i] = userId;
+        }
+
+        void count(String userId, int seats) {
+            if (userId == null) {
+                return;
+            }
+            int n = seatsByUser.getOrDefault(userId, 0) + seats;
+            if (n > 0) {
+                seatsByUser.put(userId, n);
+            } else {
+                seatsByUser.remove(userId);
+            }
         }
 
         boolean liveHold(int i, long now) {
@@ -164,14 +192,14 @@ public final class HoldService {
         }
 
         boolean taken(int i, long now) {
-            return sold[i] || liveHold(i, now);
+            return sold(i) || liveHold(i, now);
         }
 
         Unit copy() {
             Unit u = new Unit(showId, key, token.length);
             System.arraycopy(token, 0, u.token, 0, token.length);
             System.arraycopy(expiry, 0, u.expiry, 0, expiry.length);
-            System.arraycopy(sold, 0, u.sold, 0, sold.length);
+            System.arraycopy(buyer, 0, u.buyer, 0, buyer.length);
             for (Hold h : holds.values()) {
                 Hold c = new Hold(h.token, h.unitKey, h.seats, h.userId, h.expiresAt);
                 u.holds.put(c.token, c);
@@ -221,6 +249,7 @@ public final class HoldService {
     private final AtomicLong reacquired = new AtomicLong();
     private final AtomicLong lost = new AtomicLong();
     private final AtomicLong lostInCrash = new AtomicLong();
+    private final AtomicLong seatsFreed = new AtomicLong();
 
     /**
      * @param catalog shows and seat maps
@@ -288,11 +317,10 @@ public final class HoldService {
         if (u == null) {
             u = new Unit(showId, unitKey, screen.capacity());
             for (int i : db.soldSeats(showId)) {
-                u.sold[i] = true;
                 InventoryDb.Sale s = db.sale(showId, i);
                 if (s != null && unitKey.equals(router.unitKey(showId, screen.seats().get(i).row(),
                         screen.rows().size()))) {
-                    u.seatsByUser.merge(s.userId(), 1, Integer::sum);
+                    u.setBuyer(i, s.userId());
                 }
             }
             n.units.put(unitKey, u);
@@ -301,6 +329,11 @@ public final class HoldService {
             }
         }
         return u;
+    }
+
+    /** The unit and, on a replicated node, its copy: every change goes to both. */
+    private List<Unit> copies(Node n, Unit u) {
+        return config.replicated ? List.of(u, n.replica.get(u.key)) : List.of(u);
     }
 
     private AtomicLong versionOf(String showId) {
@@ -434,7 +467,7 @@ public final class HoldService {
         }
         u.holds.put(h.token, h);
         u.addDeadline(h);
-        u.seatsByUser.merge(h.userId, h.seats.length, Integer::sum);
+        u.count(h.userId, h.seats.length);
     }
 
     /** Removes a hold's bookkeeping (not its seats' sold flags). */
@@ -448,10 +481,7 @@ public final class HoldService {
                 u.expiry[s] = 0;
             }
         }
-        u.seatsByUser.merge(h.userId, -h.seats.length, Integer::sum);
-        if (u.seatsByUser.get(h.userId) <= 0) {
-            u.seatsByUser.remove(h.userId);
-        }
+        u.count(h.userId, -h.seats.length);
     }
 
     /**
@@ -474,7 +504,7 @@ public final class HoldService {
                     reused |= e == s;
                 }
             }
-            if (!reused && !u.sold[s] && u.token[s] == null) {
+            if (!reused && !u.sold(s) && u.token[s] == null) {
                 publish(u.showId, s, SeatStatus.FREE, now);
             }
         }
@@ -538,7 +568,7 @@ public final class HoldService {
             }
             released.incrementAndGet();
             for (int s : h.seats) {
-                if (!u.sold[s]) {
+                if (!u.sold(s)) {
                     publish(showId, s, SeatStatus.FREE, now);
                 }
             }
@@ -567,7 +597,7 @@ public final class HoldService {
             if (!n.up || h == null || h.expiresAt <= now) {
                 return false;
             }
-            for (Unit x : config.replicated ? List.of(u, n.replica.get(found.unitKey)) : List.of(u)) {
+            for (Unit x : copies(n, u)) {
                 Hold hx = x.holds.get(token);
                 hx.expiresAt = Math.max(hx.expiresAt, expiresAt);
                 for (int s : hx.seats) {
@@ -623,27 +653,33 @@ public final class HoldService {
     public ConfirmResult confirm(String showId, List<String> seatIds, String token, String bookingId, String userId,
                                  long now) {
         Screen screen = catalog.screenOf(showId);
-        int[] seats = new int[seatIds.size()];
-        for (int k = 0; k < seats.length; k++) {
-            seats[k] = screen.seat(seatIds.get(k)).index();
-        }
+        int[] seats = indexes(screen, seatIds);
         String unitKey = router.unitKey(showId, screen.seats().get(seats[0]).row(), screen.rows().size());
         Node n = node(unitKey);
         synchronized (n) {
             n.ops++;
             if (soldTo(showId, seats, bookingId)) {
                 // A repeat after a break: its own sale must not look like somebody else's.
-                return new ConfirmResult(ConfirmOutcome.CONFIRMED, List.of());
+                if (n.up) {
+                    Unit u = unit(n, unitKey, showId, screen);
+                    for (int s : seats) {
+                        if (!u.sold(s)) { // the first try broke off between the database and here
+                            mirrorSale(n, u, seats, token, userId, now);
+                            break;
+                        }
+                    }
+                }
+                return new ConfirmResult(ConfirmOutcome.CONFIRMED, List.of(), db.versions(showId, seats));
             }
             if (!n.up) {
-                return new ConfirmResult(ConfirmOutcome.NODE_DOWN, List.of());
+                return new ConfirmResult(ConfirmOutcome.NODE_DOWN, List.of(), List.of());
             }
             Unit u = unit(n, unitKey, showId, screen);
             boolean ownsAll = true;
             List<String> conflicts = new ArrayList<>();
             for (int k = 0; k < seats.length; k++) {
                 int s = seats[k];
-                boolean mine = token.equals(u.token[s]) && u.expiry[s] > now && !u.sold[s];
+                boolean mine = token.equals(u.token[s]) && u.expiry[s] > now && !u.sold(s);
                 if (!mine) {
                     ownsAll = false;
                     if (u.taken(s, now)) {
@@ -660,48 +696,104 @@ public final class HoldService {
                 outcome = ConfirmOutcome.REACQUIRED;
             } else {
                 lost.incrementAndGet();
-                return new ConfirmResult(ConfirmOutcome.LOST, conflicts);
+                return new ConfirmResult(ConfirmOutcome.LOST, conflicts, List.of());
             }
             int clash = db.markSold(showId, screen.capacity(), seats, bookingId, userId, now);
             if (clash >= 0) {
                 lost.incrementAndGet();
-                u.sold[clash] = true; // the mirror was behind the database
-                return new ConfirmResult(ConfirmOutcome.LOST, List.of(screen.seats().get(clash).id()));
-            }
-            Hold mine = u.holds.get(token);
-            if (mine != null) {
-                dropHold(u, mine);
-                if (config.replicated) {
-                    Unit r = n.replica.get(unitKey);
-                    dropHold(r, r.holds.get(token));
+                for (Unit x : copies(n, u)) {
+                    x.setBuyer(clash, db.sale(showId, clash).userId()); // the mirror was behind the database
                 }
-                tokenUnit.remove(token);
+                return new ConfirmResult(ConfirmOutcome.LOST, List.of(screen.seats().get(clash).id()), List.of());
             }
-            for (int s : seats) {
-                String other = u.token[s];
-                Hold h = other == null ? null : u.holds.get(other);
-                if (h != null) {
-                    // An expired hold (reacquire), or, with the token check off, a live one: the bug.
-                    expireHold(n, u, h, now, seats);
-                }
-            }
-            for (Unit x : config.replicated ? List.of(u, n.replica.get(unitKey)) : List.of(u)) {
-                for (int s : seats) {
-                    x.token[s] = null;
-                    x.sold[s] = true;
-                }
-                x.seatsByUser.merge(userId, seats.length, Integer::sum);
-            }
+            mirrorSale(n, u, seats, token, userId, now);
             if (outcome == ConfirmOutcome.REACQUIRED) {
                 reacquired.incrementAndGet();
             } else {
                 confirmed.incrementAndGet();
             }
-            for (int s : seats) {
-                publish(showId, s, SeatStatus.SOLD, now);
-            }
-            return new ConfirmResult(outcome, List.of());
+            return new ConfirmResult(outcome, List.of(), db.versions(showId, seats));
         }
+    }
+
+    private static int[] indexes(Screen screen, List<String> seatIds) {
+        int[] seats = new int[seatIds.size()];
+        for (int k = 0; k < seats.length; k++) {
+            seats[k] = screen.seat(seatIds.get(k)).index();
+        }
+        return seats;
+    }
+
+    /** The database has the sale: drops the hold, notes the buyer and tells the change feed. */
+    private void mirrorSale(Node n, Unit u, int[] seats, String token, String userId, long now) {
+        Hold mine = u.holds.get(token);
+        if (mine != null) {
+            for (Unit x : copies(n, u)) {
+                dropHold(x, x.holds.get(token));
+            }
+            tokenUnit.remove(token);
+        }
+        for (int s : seats) {
+            String other = u.token[s];
+            Hold h = other == null ? null : u.holds.get(other);
+            if (h != null) {
+                // An expired hold (reacquire), or, with the token check off, a live one: the bug.
+                expireHold(n, u, h, now, seats);
+            }
+        }
+        for (Unit x : copies(n, u)) {
+            for (int s : seats) {
+                x.token[s] = null;
+                x.setBuyer(s, userId);
+            }
+        }
+        for (int s : seats) {
+            publish(u.showId, s, SeatStatus.SOLD, now);
+        }
+    }
+
+    /**
+     * Puts the seats of a cancelled booking back on sale. The database comes first, with a
+     * conditional write (still sold to this booking, still the version of its sale); then this
+     * node's mirror and the buyer's seat count; then the change feed. Safe to repeat: whatever
+     * the first try left undone is done by the next, and a seat that somebody else has bought
+     * since is not touched.
+     *
+     * <p>Works while the node is down, too: the database is what counts, and the node loads
+     * SOLD from it when it is back.
+     *
+     * @param showId    show
+     * @param seatIds   the booking's seats
+     * @param bookingId the cancelled booking
+     * @param versions  {@link ConfirmResult#versions} of its sale
+     * @param now       microseconds
+     */
+    public void free(String showId, List<String> seatIds, String bookingId, List<Long> versions, long now) {
+        Screen screen = catalog.screenOf(showId);
+        int[] seats = indexes(screen, seatIds);
+        String unitKey = router.unitKey(showId, screen.seats().get(seats[0]).row(), screen.rows().size());
+        Node n = node(unitKey);
+        synchronized (n) {
+            n.ops++;
+            Unit u = n.up ? unit(n, unitKey, showId, screen) : null;
+            seatsFreed.addAndGet(db.freeSold(showId, seats, bookingId, versions, now));
+            for (int s : seats) {
+                InventoryDb.Sale sale = db.sale(showId, s);
+                if (u != null) {
+                    for (Unit x : copies(n, u)) {
+                        x.setBuyer(s, sale == null ? null : sale.userId());
+                    }
+                }
+                if (sale == null && (u == null || !u.liveHold(s, now))) {
+                    publish(showId, s, SeatStatus.FREE, now);
+                }
+            }
+        }
+    }
+
+    /** @return seats put back on sale by cancels so far */
+    public long seatsFreed() {
+        return seatsFreed.get();
     }
 
     private boolean soldTo(String showId, int[] seats, String bookingId) {
@@ -765,7 +857,7 @@ public final class HoldService {
                 return db.sale(showId, seatIndex) != null ? SeatStatus.SOLD : SeatStatus.FREE;
             }
             Unit u = unit(n, unitKey, showId, screen);
-            return u.sold[seatIndex] ? SeatStatus.SOLD : u.liveHold(seatIndex, now) ? SeatStatus.HELD : SeatStatus.FREE;
+            return u.sold(seatIndex) ? SeatStatus.SOLD : u.liveHold(seatIndex, now) ? SeatStatus.HELD : SeatStatus.FREE;
         }
     }
 
@@ -791,7 +883,7 @@ public final class HoldService {
                     }
                     int i = s.index();
                     out[i] = u == null ? (db.sale(showId, i) != null ? SeatStatus.SOLD : SeatStatus.FREE)
-                            : u.sold[i] ? SeatStatus.SOLD : u.liveHold(i, now) ? SeatStatus.HELD : SeatStatus.FREE;
+                            : u.sold(i) ? SeatStatus.SOLD : u.liveHold(i, now) ? SeatStatus.HELD : SeatStatus.FREE;
                 }
             }
         }
