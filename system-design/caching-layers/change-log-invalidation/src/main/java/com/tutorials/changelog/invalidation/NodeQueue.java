@@ -23,6 +23,8 @@ final class NodeQueue {
     boolean down;
     /** Log positions that must be settled before the node opens; null when it is not catching up. */
     long[] openAfter;
+    /** Which return of the node {@link #openAfter} belongs to. */
+    long returns;
     /** A packet of hints is on its way. */
     boolean hintsInFlight;
 }

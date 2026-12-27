@@ -18,8 +18,8 @@ import java.util.List;
  *       batch) is recognised by the broker, which answers with the original offset.</li>
  *   <li><b>Reordering.</b> With two requests in flight, if the first fails and the second
  *       succeeds, the retry of the first lands after the second. Without idempotence the
- *       only cure is {@code max.in.flight.requests.per.connection=1}, which halves the
- *       throughput of a high-latency link. With idempotence the broker refuses the second
+ *       only cure is {@code max.in.flight.requests.per.connection=1}: one batch per round
+ *       trip, however long the round trip is. With idempotence the broker refuses the second
  *       (its sequence skips one: {@code OUT_OF_ORDER_SEQUENCE}), the producer retries both
  *       in sequence order and up to 5 requests may stay in flight.</li>
  * </ul>

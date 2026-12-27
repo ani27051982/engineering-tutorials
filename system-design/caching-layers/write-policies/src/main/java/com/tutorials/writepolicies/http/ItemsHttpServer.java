@@ -3,6 +3,7 @@ package com.tutorials.writepolicies.http;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.tutorials.writepolicies.WritePoliciesService;
+import com.tutorials.writepolicies.db.DbException;
 import com.tutorials.writepolicies.metrics.Metrics;
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,7 +35,8 @@ import java.util.function.Consumer;
  *       database counters, stale reads)</li>
  *   <li>{@code POST /admin/nodes/{id}/crash|detect|restart?policy=...},
  *       {@code POST /admin/db?policy=...} {@code {"down":true,"failureRate":0.1}},
- *       {@code POST /admin/flush?policy=...}</li>
+ *       {@code POST /admin/flush?policy=...}: 503 with {@code Retry-After} when the database
+ *       refuses the rows (nothing is lost, call again), 409 for detect on a node that answers</li>
  *   <li>{@code GET /health}, {@code GET /metrics} (Prometheus text format)</li>
  * </ul>
  * The policy defaults to {@code cache-aside}; {@code write-around} and {@code write-behind}
@@ -51,6 +53,12 @@ public final class ItemsHttpServer {
         // the second waits for the client's delayed ACK (about 40 ms per request).
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
+        }
+        // Off by default in the JDK: sixteen clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected. With this limit the server
+        // closes a connection whose request has not arrived completely after 10 seconds.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
         }
     }
 
@@ -75,6 +83,7 @@ public final class ItemsHttpServer {
         String result;
         String source;
         Long modelledMicros;
+        String error;
     }
 
     private final ThreadLocal<RequestState> current = new ThreadLocal<>();
@@ -125,11 +134,16 @@ public final class ItemsHttpServer {
         state.requestId = requestId;
         exchange.getResponseHeaders().set("X-Request-Id", requestId);
         try (exchange) {
-            handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
-                    query(exchange.getRequestURI().getRawQuery()));
-        } catch (RuntimeException unexpected) {
-            if (state.status == null) {
-                send(exchange, 500, error("internal error: " + unexpected));
+            // Caught inside the try block: once it ends the exchange is closed, and a client
+            // would get no answer at all.
+            try {
+                handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
+                        query(exchange.getRequestURI().getRawQuery()));
+            } catch (RuntimeException unexpected) {
+                if (state.status == null) {
+                    state.error = unexpected.toString();
+                    send(exchange, 500, error("internal error"));
+                }
             }
         } finally {
             current.remove();
@@ -168,11 +182,15 @@ public final class ItemsHttpServer {
             line.put("modelledMs", state.modelledMicros / 1000.0);
         }
         line.put("latencyMs", micros / 1000.0);
+        if (state.error != null) {
+            line.put("error", state.error);
+        }
         log.accept(Json.write(line));
     }
 
     private void handle(HttpExchange ex, String method, String path, Map<String, String> q) throws IOException {
-        String[] p = path.replaceAll("/+$", "").split("/");
+        // The look-behind keeps this linear: "/+$" alone retries from every slash of a long run.
+        String[] p = path.replaceAll("(?<!/)/+$", "").split("/");
         if (p.length < 2) {
             send(ex, 404, error("unknown route"));
             return;
@@ -194,6 +212,10 @@ public final class ItemsHttpServer {
             send(ex, 404, error(e.getMessage()));
         } catch (IllegalArgumentException e) {
             send(ex, 400, error(e.getMessage()));
+        } catch (DbException e) {
+            // An admin call that needs the database (flush, detect, restart). Nothing was lost.
+            ex.getResponseHeaders().set("Retry-After", "1");
+            send(ex, 503, error(e.getMessage()));
         }
     }
 
@@ -276,7 +298,13 @@ public final class ItemsHttpServer {
         if (p.length == 5 && p[2].equals("nodes")) {
             switch (p[4]) {
                 case "crash" -> send(ex, 200, service.crash(policy, p[3]));
-                case "detect" -> send(ex, 200, service.detect(policy, p[3]));
+                case "detect" -> {
+                    try {
+                        send(ex, 200, service.detect(policy, p[3]));
+                    } catch (IllegalStateException alive) {
+                        send(ex, 409, error(alive.getMessage()));
+                    }
+                }
                 case "restart" -> send(ex, 200, service.restart(policy, p[3]));
                 default -> send(ex, 404, error("unknown route"));
             }

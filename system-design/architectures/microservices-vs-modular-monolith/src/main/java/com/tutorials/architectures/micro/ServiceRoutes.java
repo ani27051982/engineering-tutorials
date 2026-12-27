@@ -10,6 +10,7 @@ import com.tutorials.architectures.modules.inventory.InventoryApi;
 import com.tutorials.architectures.modules.orders.CheckoutResult;
 import com.tutorials.architectures.modules.orders.Order;
 import com.tutorials.architectures.modules.orders.SagaOrders;
+import com.tutorials.architectures.modules.payments.Payment;
 import com.tutorials.architectures.modules.payments.PaymentResult;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
 import java.util.ArrayList;
@@ -91,8 +92,9 @@ public final class ServiceRoutes {
         });
         s.route("GET", "/carts/{user}", r -> Response.ok(Wire.cart(cart.cart(r.param("user")))));
         s.route("POST", "/carts/{user}/clear", r -> {
-            cart.clear(r.param("user"));
-            return Response.ok(obj("cleared", true));
+            Map<String, Object> b = r.json();
+            return Response.ok(obj("cleared", cart.clear(Wire.str(b, "orderId"), r.param("user"),
+                    Wire.parseLines(Wire.list(b, "lines")))));
         });
     }
 
@@ -146,6 +148,13 @@ public final class ServiceRoutes {
         });
         s.route("POST", "/charges/{id}/refund", r -> Response.ok(obj("status",
                 payments.refundIfCharged(r.param("id")).name())));
+        s.route("GET", "/charges", r -> {
+            List<Object> out = new ArrayList<>();
+            for (Payment p : payments.unsettled()) {
+                out.add(Wire.payment(p));
+            }
+            return Response.ok(obj("unsettled", out));
+        });
         s.route("GET", "/charges/{id}", r -> Response.ok(Wire.payment(payments.payment(r.param("id"))
                 .orElseThrow(() -> new NoSuchElementException("no payment " + r.param("id"))))));
     }

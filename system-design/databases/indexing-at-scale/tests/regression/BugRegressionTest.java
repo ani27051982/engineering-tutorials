@@ -15,6 +15,7 @@ import com.tutorials.indexing.planner.Statistics;
 import com.tutorials.indexing.shard.ShardedOrders;
 import com.tutorials.indexing.shard.ShardedOrders.Config;
 import com.tutorials.indexing.shard.ShardedOrders.GlobalMode;
+import com.tutorials.indexing.sim.DiskModel;
 import com.tutorials.indexing.storage.BufferPool;
 import com.tutorials.indexing.storage.PageStore;
 import com.tutorials.indexing.table.IndexBuild;
@@ -250,5 +251,33 @@ class BugRegressionTest {
             }
         }
         assertTrue(leaves[0] > 3 * leaves[1], "pages at 10% fill stay allocated: " + leaves[0] + " vs " + leaves[1]);
+    }
+
+    @Test
+    void bugOneRangeScanBlockedEveryDiskChannel() {
+        // Each of a scan's dependent reads was booked on the next free channel until its own end, so
+        // the time before it was lost there: all four channels were taken while three stood idle.
+        DiskModel disk = new DiskModel(4, 200_000);
+        assertEquals(8 * DiskModel.READ_MICROS, disk.read(0, 8), "eight dependent reads, one after the other");
+        for (int i = 0; i < 3; i++) {
+            assertEquals(DiskModel.READ_MICROS, disk.read(0, 1), "point read " + i + " finds an idle channel");
+        }
+        assertEquals(2 * DiskModel.READ_MICROS, disk.read(0, 1), "the next one queues behind a point read");
+    }
+
+    @Test
+    void bugAGlobalIndexReadLeftOutTheRowsOfADownShard() {
+        ShardedOrders o = loadSharded(Config.defaults(GlobalMode.SYNC), 5_000, 100);
+        long user = 7;
+        int indexShard = o.map().shardOf(user);
+        int rowShard = o.truth(user).stream().mapToInt(x -> o.map().shardOf(x.id())).filter(s -> s != indexShard)
+                .findFirst().orElseThrow();
+        o.setDown(rowShard, true);
+        ShardedOrders.QueryResult r = o.queryGlobal(user, false);
+        assertEquals("shard " + rowShard + " is down", r.error(), "not a short answer that looks complete");
+        assertTrue(r.partial());
+        assertNull(o.queryGlobal(user, true).error(), "a covering read needs only the index shard");
+        o.setDown(rowShard, false);
+        assertEquals(o.truth(user), o.queryGlobal(user, false).rows());
     }
 }

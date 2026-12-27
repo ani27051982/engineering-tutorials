@@ -23,7 +23,7 @@ public record CheckoutResult(String orderId, CheckoutOutcome outcome, long amoun
         compensations = List.copyOf(compensations);
     }
 
-    /** @return true if the customer will get the goods */
+    /** @return true if the order is confirmed or on its way there */
     public boolean ok() {
         return outcome == CheckoutOutcome.CONFIRMED || outcome == CheckoutOutcome.PENDING;
     }

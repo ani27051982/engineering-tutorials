@@ -20,8 +20,11 @@ import com.tutorials.tickets.inventory.SeatStatus;
 import com.tutorials.tickets.tickets.GateVerifier;
 import com.tutorials.tickets.tickets.GateVerifier.Verdict;
 import com.tutorials.tickets.tickets.TicketSigner;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -59,10 +62,73 @@ class BookingAndTicketsTest {
     void theSameIdempotencyKeyReturnsTheSameBooking() {
         World w = new World();
         Booking b = book(w, "ana", List.of("E7", "E8"), "k1", 0);
-        BookingService.Started again = w.bookings.start("ana", SHOW, "whatever", "k1", 5 * SEC);
+        BookingService.Started again = w.bookings.start("ana", SHOW, b.holdToken(), "k1", 5 * SEC);
         assertTrue(again.replay());
         assertSame(b, again.booking());
         assertEquals(1, w.bookings.all().size());
+    }
+
+    @Test
+    void aKeyUsedAgainForAnotherHoldIsRefused() {
+        World w = new World();
+        Booking b = book(w, "ana", List.of("E7", "E8"), "k1", 0);
+        String other = w.holds.hold(SHOW, List.of("F7", "F8"), "ana", SEC).token();
+        BookingService.CheckoutException e = assertThrows(BookingService.CheckoutException.class,
+                () -> w.bookings.start("ana", SHOW, other, "k1", 2 * SEC));
+        assertEquals(422, e.httpStatus(), "the old booking would look like the new seats");
+        e = assertThrows(BookingService.CheckoutException.class,
+                () -> w.bookings.start("ana", "shw-mum-2", b.holdToken(), "k1", 2 * SEC));
+        assertEquals(422, e.httpStatus());
+        assertEquals(1, w.bookings.all().size());
+    }
+
+    @Test
+    void simultaneousRequestsWithOneKeyAllGetTheBooking() throws Exception {
+        World w = new World();
+        String h = w.holds.hold(SHOW, List.of("E7", "E8"), "ana", 0).token();
+        int keys = 50_000;
+        AtomicInteger withoutBooking = new AtomicInteger();
+        List<Thread> ts = new ArrayList<>();
+        for (int k = 0; k < 4; k++) {
+            ts.add(Thread.ofPlatform().start(() -> {
+                for (int i = 0; i < keys; i++) { // the threads walk through the same keys side by side
+                    if (w.bookings.start("ana", SHOW, h, "k" + i, SEC).booking() == null) {
+                        withoutBooking.incrementAndGet();
+                    }
+                }
+            }));
+        }
+        for (Thread t : ts) {
+            t.join();
+        }
+        assertEquals(0, withoutBooking.get(), "a replay that found the key but not yet the booking");
+        assertEquals(keys, w.bookings.all().size());
+        assertEquals(3L * keys, w.bookings.counters().get("replays"));
+    }
+
+    @Test
+    void aBookingWhoseTicketsCouldNotBeSignedIsFinishedLaterAndNotRefunded() {
+        World w = new World();
+        AtomicBoolean kmsUp = new AtomicBoolean();
+        BookingService saga = new BookingService(w.catalog, w.holds, w.gateway, (t, show, seat, b, from, to) -> {
+            if (!kmsUp.get()) {
+                throw new IllegalStateException("the KMS does not answer");
+            }
+            return w.signer.sign(t, show, seat, b, from, to);
+        }, new BookingService.Config());
+        String h = w.holds.hold(SHOW, List.of("E7", "E8"), "ana", 0).token();
+        Booking b = saga.start("ana", SHOW, h, "k1", SEC).booking();
+        assertThrows(IllegalStateException.class, () -> saga.runToEnd(b, () -> 2 * SEC));
+        assertEquals(BookingStatus.PAID, b.status(), "charged, the seats are sold, no ticket yet");
+        assertEquals(0, saga.recover(30 * SEC, () -> 3 * SEC), "too early: the request may only be slow");
+        assertEquals(0, saga.recover(30 * SEC, () -> 40 * SEC), "still down");
+        kmsUp.set(true);
+        assertEquals(1, saga.recover(30 * SEC, () -> 80 * SEC));
+        assertEquals(BookingStatus.CONFIRMED, b.status(), String.valueOf(b.reason()));
+        assertEquals(2, b.tickets().size());
+        assertTrue(w.gateway.charged(b.id()));
+        assertEquals(0, saga.recover(30 * SEC, () -> 200 * SEC), "nothing left to do");
+        assertEquals(1, b.history().stream().filter(l -> l.contains(" sold to ")).count(), "sold once");
     }
 
     @Test
@@ -156,6 +222,8 @@ class BookingAndTicketsTest {
         assertEquals(List.of("bk-1-E7", "bk-1-E8"), revoked);
         assertTrue(w.gateway.refunded(b.id()));
         assertThrows(IllegalStateException.class, () -> w.bookings.cancelAndRevoke(b.id(), 4 * SEC));
+        assertEquals(0L, w.bookings.counters().get("ended_refunded"), "that one counts lost seats, an alert");
+        assertEquals(1L, w.bookings.counters().get("cancelled"));
     }
 
     @Test

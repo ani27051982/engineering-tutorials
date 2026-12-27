@@ -15,7 +15,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -194,5 +197,170 @@ class ShardingTest {
         assertEquals(0, ledger.clearingBalance("USD"));
         ledger.capture("pay_new", "ch_new", "m_3", "USD", 1_000, 59);
         assertEquals(4_825 + 941, ledger.balance(Accounts.merchantPayable("m_3", "USD")));
+    }
+
+    @Test
+    void aMoveWhoseFirstLegIsRefusedInventsNoMoneyAndCanBeRetried() {
+        // Bug: the move counted as in flight before its first leg, and as done before its last: recovery
+        // credited money nobody had been debited, and a retry of a refused move did nothing.
+        String from = Accounts.merchantPayable("m_1", "USD"); // not opened yet
+        String[] to = new String[2]; // one on another shard, one on the same
+        for (int i = 2; to[0] == null || to[1] == null; i++) {
+            String a = Accounts.merchantPayable("m_" + i, "USD");
+            to[ledger.shardOf(a) == ledger.shardOf(from) ? 1 : 0] = a;
+        }
+        for (String target : to) {
+            ledger.open(target, AccountType.LIABILITY, "USD");
+            assertThrows(NoSuchElementException.class, () -> ledger.move("mv-" + target, from, target, 1_000, "USD"));
+        }
+        assertEquals(0, ledger.completeInFlightMoves());
+        assertEquals(0, ledger.clearingBalance("USD"));
+        ledger.open(from, AccountType.LIABILITY, "USD");
+        for (String target : to) {
+            assertEquals(0, ledger.balance(target));
+            ledger.move("mv-" + target, from, target, 1_000, "USD");
+            assertEquals(1_000, ledger.balance(target));
+        }
+        assertEquals(-2_000, ledger.balance(from));
+    }
+
+    @Test
+    void aMoveWhoseSecondLegCouldNeverBePostedIsRefusedBeforeItsFirst() {
+        // Bug: a move to an account that does not exist debited the payer, failed at the other end, and
+        // left the money in clearing for good.
+        String hot = hotMerchant(8);
+        String from = ledger.merchantAccount("m_1", "USD");
+        List<String> elsewhere = merchants(50).stream().filter(a -> ledger.shardOf(a) != ledger.shardOf(from)).toList();
+        String missing = elsewhere.get(0);
+        String euro = elsewhere.get(1);
+        ledger.open(euro, AccountType.LIABILITY, "EUR");
+        assertThrows(NoSuchElementException.class, () -> ledger.move("mv-1", from, missing, 1_000, "USD"));
+        assertThrows(IllegalArgumentException.class, () -> ledger.move("mv-2", from, euro, 1_000, "USD"));
+        assertEquals(0, ledger.balance(from));
+        assertEquals(0, ledger.clearingBalance("USD"));
+        assertEquals(8 * 941, ledger.rollUp(hot), "nothing is left that recovery would stumble over");
+        ledger.open(missing, AccountType.LIABILITY, "USD");
+        ledger.move("mv-1", from, missing, 1_000, "USD");
+        assertEquals(1_000, ledger.balance(missing));
+    }
+
+    @Test
+    void growingTheLedgerFinishesTheMovesInFlightFirst() {
+        // Bug: the second leg still named the old shard after the target account had moved, was refused, and
+        // the money stayed in clearing for good.
+        ShardMap five = ledger.shardMap().rebalance(5);
+        String from = ledger.merchantAccount("m_1", "USD");
+        String to = merchants(500).stream().filter(a -> five.shardOf(a) != ledger.shardOf(a)
+                && ledger.shardOf(a) != ledger.shardOf(from)).findFirst().orElseThrow();
+        ledger.open(to, AccountType.LIABILITY, "USD");
+        ledger.capture("pay_1", "ch_1", "m_1", "USD", 10_000, 320);
+        ledger.crashBetweenLegs(id -> id.equals("mv-1"));
+        assertThrows(ShardedLedger.SimulatedCrash.class, () -> ledger.move("mv-1", from, to, 5_000, "USD"));
+        ledger.rebalance(5);
+        ledger.completeInFlightMoves();
+        assertEquals(5_000, ledger.balance(to));
+        assertEquals(0, ledger.clearingBalance("USD"));
+        assertEquals(0, ledger.inFlightMoves().size());
+    }
+
+    private String hotMerchant(int captures) {
+        String hot = ledger.merchantAccount("m_hot", "USD");
+        ledger.splitHotAccount(hot, 8);
+        for (int i = 0; i < captures; i++) {
+            ledger.capture("pay_" + i, "ch_" + i, "m_hot", "USD", 1_000, 59);
+        }
+        return hot;
+    }
+
+    @Test
+    void theExactBalanceCountsARollUpThatStoppedBetweenItsLegs() {
+        String hot = hotMerchant(40);
+        ledger.crashBetweenLegs(id -> true);
+        assertThrows(ShardedLedger.SimulatedCrash.class, () -> ledger.rollUp(hot));
+        assertEquals(40 * 941, ledger.exactBalance(hot));
+        ledger.crashBetweenLegs(id -> false);
+        ledger.rollUp(hot); // finishes the interrupted move, too
+        assertEquals(40 * 941, ledger.balance(hot));
+        assertEquals(0, ledger.clearingBalance("USD"));
+    }
+
+    @Test
+    void theExactBalanceCountsARebalanceThatStoppedBetweenItsLegs() {
+        // Both signs: the main row of a split merchant is negative after a refund, until the roll-up.
+        String hot = hotMerchant(40);
+        ledger.refund("pay_0", "re_0", "m_hot", "USD", 1_000);
+        long owed = 40 * 941 - 1_000;
+        int crashes = 0;
+        for (boolean crashed = true; crashed; crashes++) {
+            AtomicLong once = new AtomicLong(1);
+            ledger.crashBetweenLegs(id -> once.getAndDecrement() == 1);
+            try {
+                ledger.rebalance(ShardMap.SLOTS);
+                crashed = false;
+            } catch (ShardedLedger.SimulatedCrash e) {
+                assertEquals(owed, ledger.exactBalance(hot), e.getMessage());
+            }
+        }
+        assertTrue(crashes > 2, "every row that moves was caught between its legs");
+        assertEquals(owed, ledger.exactBalance(hot));
+    }
+
+    @Test
+    void anExactReadDuringARollUpWaitsForItInsteadOfMissingTheMoneyOnItsWay() throws Exception {
+        String hot = hotMerchant(40);
+        AtomicLong seen = new AtomicLong(-1);
+        Thread reader = new Thread(() -> seen.set(ledger.exactBalance(hot)));
+        ledger.crashBetweenLegs(id -> { // not a crash: a look at the ledger between two legs
+            if (reader.getState() == Thread.State.NEW) {
+                reader.start();
+                while (reader.getState() == Thread.State.RUNNABLE) {
+                    Thread.onSpinWait(); // until it has its answer or waits for ours
+                }
+                assertEquals(-1, seen.get(), "no answer while money is between two rows");
+            }
+            return false;
+        });
+        assertEquals(40 * 941, ledger.rollUp(hot));
+        reader.join();
+        assertEquals(40 * 941, seen.get());
+    }
+
+    @Test
+    void twoRollUpsAtOnceMoveEveryBalanceOnce() throws Exception {
+        // Bug: both read the same sub-balance and both moved it, so the main row, which a payout reads
+        // after a roll-up, was too high. A race: the old code failed here within a few rounds.
+        String hot = hotMerchant(0);
+        long owed = 0;
+        for (int round = 0; round < 300; round++) {
+            for (int i = 0; i < 16; i++) {
+                ledger.capture("pay_" + round + "_" + i, "ch_" + round + "_" + i, "m_hot", "USD", 1_000, 59);
+            }
+            owed += 16 * 941;
+            AtomicLong moved = new AtomicLong();
+            CountDownLatch bothRunning = new CountDownLatch(2);
+            Runnable rollUp = () -> {
+                bothRunning.countDown();
+                while (bothRunning.getCount() > 0) {
+                    Thread.onSpinWait();
+                }
+                moved.addAndGet(ledger.rollUp(hot));
+            };
+            Thread other = new Thread(rollUp);
+            other.start();
+            rollUp.run();
+            other.join();
+            assertEquals(16 * 941, moved.get(), "moved once, round " + round);
+            assertEquals(owed, ledger.balance(hot), "main row after the roll-ups, round " + round);
+        }
+    }
+
+    @Test
+    void aSplitAccountCannotBeSplitIntoFewerSubAccounts() {
+        // Bug: the sub-accounts above the new number, and their money, were no longer counted or rolled up.
+        String hot = hotMerchant(40);
+        assertThrows(IllegalArgumentException.class, () -> ledger.splitHotAccount(hot, 4));
+        ledger.splitHotAccount(hot, 16);
+        assertEquals(40 * 941, ledger.exactBalance(hot));
+        assertEquals(40 * 941, ledger.rollUp(hot));
     }
 }

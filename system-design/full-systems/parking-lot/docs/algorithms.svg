@@ -71,9 +71,9 @@
 <text x="60" y="742" font-size="15" fill="#4b5563" xml:space="preserve">barriers opened.</text>
 <text x="60" y="764" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">with it: X1 200 EXITED charged 700; X2 409 PAYMENT_IN_PROGRESS, then 409</text>
 <text x="60" y="786" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">ALREADY_EXITED; 1 charge, 1 barrier.</text>
-<text x="60" y="808" font-size="15" fill="#4b5563" xml:space="preserve">Each transition is one compare-and-set on the ticket. A payment left in PAYING by a request that gave</text>
-<text x="60" y="830" font-size="15" fill="#4b5563" xml:space="preserve">up is taken over with the SAME provider key, so a charge that timed out is found, not repeated. The</text>
-<text x="60" y="852" font-size="15" fill="#4b5563" xml:space="preserve">price is read after taking the PAYING slot, never before.</text>
+<text x="60" y="808" font-size="15" fill="#4b5563" xml:space="preserve">Each step is one compare-and-set; an exit gate goes from PAYING to EXITED in one. A payment left open</text>
+<text x="60" y="830" font-size="15" fill="#4b5563" xml:space="preserve">by a request that gave up is taken over with the SAME provider key and amount: the old charge is</text>
+<text x="60" y="852" font-size="15" fill="#4b5563" xml:space="preserve">found, not repeated. The price is read after taking the PAYING slot.</text>
 <rect x="900" y="422" width="870" height="460" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="918" y="450" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Pricing: a pipeline of rules on one quote</text>
 <text x="925" y="488" font-size="15" fill="#1f2937" xml:space="preserve">8 minutes</text>

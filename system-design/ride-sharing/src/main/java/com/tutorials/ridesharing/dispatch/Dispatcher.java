@@ -19,9 +19,10 @@ import java.util.Set;
  *   <li>Try to reserve them in order of distance; the first {@link DriverRegistry#tryReserve}
  *       that succeeds wins. A failure means another rider reserved that driver after our
  *       search: move on to the next candidate rather than give up.</li>
- *   <li>Record the driver and ETA on the trip and move it to {@code MATCHED}. If the trip
- *       was cancelled meanwhile, the move fails and the reservation is released, so a
- *       cancelled trip never keeps a driver.</li>
+ *   <li>Record the driver and ETA on the trip and move it to {@code MATCHED}, in one step
+ *       ({@link Trip#match}). If the trip was cancelled or matched by another request
+ *       meanwhile, that step fails and only the driver reserved here is released, so a
+ *       cancelled trip never keeps a driver and a matched one never loses its driver.</li>
  * </ol>
  * Nearest by straight line is a simplification: production dispatch ranks by road ETA
  * and often batches several riders and drivers to minimise total wait.
@@ -87,12 +88,10 @@ public final class Dispatcher {
                 }
                 long seconds = eta.etaSeconds(candidate.distanceMetres());
                 try {
-                    trip.setDriver(candidate.driverId(), candidate.distanceMetres(), seconds);
-                    trip.moveTo(TripStatus.MATCHED, clock.instant(), candidate.driverId());
-                } catch (IllegalTransitionException cancelledMeanwhile) {
-                    trip.setDriver(null, 0, 0);
+                    trip.match(candidate.driverId(), candidate.distanceMetres(), seconds, clock.instant());
+                } catch (IllegalTransitionException overtaken) { // cancelled, or matched by another request
                     registry.release(candidate.driverId(), trip.id());
-                    throw cancelledMeanwhile;
+                    throw overtaken;
                 }
                 return Optional.of(new Match(candidate.driverId(), candidate.distanceMetres(), seconds,
                         result.rings(), result.cellsScanned(), attempts));

@@ -57,7 +57,7 @@ That moves the hard part to other places, and this lesson builds all of them: wh
 
 - `GET /items/{id}` and `GET /categories/{category}` read through the cache and say where the answer came from.
 - `PUT` and `DELETE /items/{id}` commit to the database. By default the application also deletes the keys; `?delete=log` leaves it to the invalidator.
-- After a crash of an application server or of the invalidator, at any step, every cached key becomes equal to the database again without help from a person.
+- After a crash of an application server or of the invalidator, at any step, every cached key becomes equal to the database again, and nobody has to find out which keys were missed. A dead invalidator must be replaced by a new one: here with `POST /admin/invalidator/start`, in production by whatever restarts your processes.
 - A cache node that was cut off gives no old value when it comes back.
 - Admin routes break things on purpose, and `GET /check` compares every cached value with the database.
 
@@ -94,14 +94,14 @@ flowchart LR
 ```
 
 - **`Database`** ([db/Database.java](src/main/java/com/tutorials/changelog/db/Database.java)) is a table of items with a commit log. The row and its log record change in one step. The log has several partitions, one per shard, chosen by the item id.
-- **`CommitLog`** ([db/CommitLog.java](src/main/java/com/tutorials/changelog/db/CommitLog.java)) is read by position. Reading removes nothing. `truncateBefore` removes old records, as a database does after its retention time.
+- **`CommitLog`** ([db/CommitLog.java](src/main/java/com/tutorials/changelog/db/CommitLog.java)) is read by position. Reading removes nothing. `truncateBefore` removes old records, as a database does after its retention time. The service keeps the last 10,000 records of each partition.
 - **`CacheKeys`** ([db/CacheKeys.java](src/main/java/com/tutorials/changelog/db/CacheKeys.java)) maps a change to keys: the item, the category it was in and the category it is in now.
 - **`CacheNode`** ([cache/CacheNode.java](src/main/java/com/tutorials/changelog/cache/CacheNode.java)) is an LRU cache with a TTL and the version rule described below. **`HashRing`** places keys on nodes.
 - **`Invalidator`** ([invalidation/Invalidator.java](src/main/java/com/tutorials/changelog/invalidation/Invalidator.java)) reads, queues, sends and saves. **`CheckpointStore`** is its durable memory.
 - **`AppServer`** ([app/AppServer.java](src/main/java/com/tutorials/changelog/app/AppServer.java)) is the usual cache-aside code.
 - **`CatalogService`** and **`CatalogHttpServer`** put all of it behind HTTP on port 18150.
 
-**What is real and what is simulated.** The HTTP server, the threads, the log, the invalidator and the cache rules are real code. The database and the cache nodes are objects in the same process; their round trips are waiting time (0.25 ms for the cache, about 2 ms and 4 ms for a database read and write). "Durable" means that the checkpoint object outlives the invalidator object. A crash is an exception after which the object is thrown away. The worked examples and the simulation run the same classes on a virtual clock.
+**What is real and what is simulated.** The HTTP server, the threads, the log, the invalidator and the cache rules are real code. The database and the cache nodes are objects in the same process; their round trips are waiting time (0.25 ms for the cache, about 2 ms and 4 ms for a database read and write). "Durable" means that the checkpoint object outlives the invalidator object. A crash is an exception after which the object is thrown away. The items and the instrument that counts stale reads stay in memory for as long as the server runs, so its memory grows with the number of different items you write; only the log has a limit. The worked examples and the simulation run the same classes on a virtual clock.
 
 ### One write whose app server dies (sequence)
 
@@ -148,7 +148,7 @@ One record can become deletes for three nodes, in three packets, that are acknow
 
 The tempting shortcut is to save the position when the records are *read*. Then a crash loses everything that was read and not yet sent (`bugSavingThePositionBeforeTheDeletesAreAcknowledgedLosesThem`).
 
-The position does not have to be saved after every packet. The service saves it at most every 100 ms; a crash repeats at most the deletes of that time.
+The position does not have to be saved after every packet. The service saves it at most every 100 ms; a crash repeats the deletes of that time and the few that were still open at the last save.
 
 ### 4. The version rule
 
@@ -171,9 +171,9 @@ This detail is easy to get wrong. The random test in this folder found that a la
 
 A dead node must not stop the log for everybody. When a packet fails, the node is marked as down, and its deletes become **hints**: a map from key to highest version, saved in the checkpoint together with the position. Position and hints must be saved in one write. A position that has moved past a delete, without the hint, is a lost delete.
 
-Hints are bounded. Above 10,000 keys the list is dropped and replaced by one number, the version up to which the node has missed something. When the node is back, everything it read before that version is flushed.
+Hints are bounded. Above 10,000 keys the list is dropped and replaced by one number, the version up to which the node has missed something. When the node is back, everything it read before that version is flushed. The number must be the highest version of all the dropped hints, and not the version of the delete that broke the bound: the invalidator reads one log partition after the other, so an older change can come last (`bugDroppingHintsMustFlushUpToTheNewestOfThemAndNotOnlyToTheLastOneRead`).
 
-**The gate.** A node that was cut off still has its memory, and that memory is old. It must not answer until it has caught up. So it comes back *closed*: it accepts deletes and refuses reads and fills, and the application reads the database for its keys. The invalidator opens it when the hints (or the flush) are done **and** the log is settled up to where it was when the node came back. The second condition matters when the invalidator crashed as well and lost hints that it had not saved: the replay brings them again (`bugOpeningANodeBeforeTheReplayIsDoneWhenTheInvalidatorCrashedToo`).
+**The gate.** A node that was cut off still has its memory, and that memory is old. It must not answer until it has caught up. So it comes back *closed*: it accepts deletes and refuses reads and fills, and the application reads the database for its keys. The invalidator opens it when the hints (or the flush) are done **and** the log is settled up to where it was when the node came back. The second condition matters when the invalidator crashed as well and lost hints that it had not saved: the replay brings them again (`bugOpeningANodeBeforeTheReplayIsDoneWhenTheInvalidatorCrashedToo`). If the node goes away and comes back once more before it is open, the wait starts again from its last return.
 
 A node that restarts with empty memory has nothing old, but it has also forgotten its tombstones and its floor. It is opened with the last version that the invalidator has read as its floor.
 
@@ -223,8 +223,8 @@ Four cache nodes, two keys per write, two seconds of writes, one round of the in
 
 The delay is the time from the commit to the acknowledged delete, so it is also how long the cache can be stale. Three things to see:
 
-- **At a low rate the flush delay decides.** With 1,000 writes/s, batch size 50 and 500 give the same result at 100 ms, because the packet never fills.
-- **At a high rate the batch size decides.** With 10,000 writes/s, a delay of 20 ms and one of 100 ms give the same number of packets, because packets are full before the delay ends. The mean delay stays at 7.55 ms.
+- **At a low rate the flush delay decides.** With 1,000 writes/s, batch size 50 and 500 give almost the same result at 100 ms, because a packet seldom fills (9 of 80 did).
+- **At a high rate the batch size decides.** With 10,000 writes/s, a delay of 20 ms and one of 100 ms give almost the same number of packets (586 and 585), because most packets are full before the delay ends. The mean delay stays below 8 ms.
 - **5 ms is a good place to start.** It costs 3.93 ms of mean delay and saves 73% of the packets at 1,000 writes/s, and 97% at 10,000.
 
 ### 3. Downtime and replay (`downtime_and_replay.json`)
@@ -318,7 +318,7 @@ Each of these was read on the linked page.
 | The log | none after the replay | log lag + flush delay | few | the invalidator and its position | several writers, or a bound on staleness is needed |
 | Both | none after the replay | a few ms | the most | the same | users must see their own writes at once |
 
-**Delete or update?** The invalidator could write the new value into the cache instead of deleting the key. That avoids a miss. But the log holds rows, and a cached value is often built from several rows. A delete is always right, and only a part of the changed keys is read again soon. In the load test only about 30% of the deletes find an entry at all.
+**Delete or update?** The invalidator could write the new value into the cache instead of deleting the key. That avoids a miss. But the log holds rows, and a cached value is often built from several rows. A delete is always right, also for such a value. How many misses an update would save depends on the load. In the load test about 75% of the log's deletes find an entry, because the items that change most are also the ones that are read most. In Facebook's paper it is 4%, and most updates would be work for nothing.
 
 **Hints or flush?** Hints keep a node warm and need memory for every key. A flush needs one number and gives the database a burst of reads. The bound between them should follow from the node's size: when half of its keys are in the list, a flush costs little more.
 
@@ -347,9 +347,14 @@ Each of these was read on the linked page.
 | Item moves to another list | the old list still shows it | keys from the row before and after | `bugMappingOnlyTheNewRowForgetsTheListTheItemLeft` |
 | Cache node cut off | failed packets, hints grow | the log goes on, hints are saved with the position | `bugThePositionMovesPastADeadNodesDeletesOnlyTogetherWithItsHints` |
 | Node returns with old memory | old values right after the return | closed until it has caught up | `bugANodeThatServesBeforeItGotItsHintsGivesOldValues` |
-| Node away for too long | hint bound reached | drop the hints, flush the node | `bugDroppingHintsWithoutAFlushLeavesOldEntriesUntilTheTtl` |
+| Node away for too long | hint bound reached | drop the hints, flush the node up to the newest missed delete | `bugDroppingHintsWithoutAFlushLeavesOldEntriesUntilTheTtl`, `bugDroppingHintsMustFlushUpToTheNewestOfThemAndNotOnlyToTheLastOneRead` |
+| Node comes back twice in a short time | old values after the second return | the wait counts from the last return | `bugANodeThatComesBackTwiceMustAlsoCatchUpWithWhatItMissedTheSecondTime` |
+| Node goes away again while it is flushed or opened | failed packets again | the invalidator goes on, and the node starts over when it is back | `bugANodeThatIsCutAgainWhileItIsWelcomedBackMustNotKillTheInvalidator` |
+| Invalidator fails for a reason nobody planned | `invalidator_up` 0, one log line with the error | it counts as dead, and the next one starts from the saved position | `bugAnInvalidatorThatFailsForAnUnknownReasonMustNotCountAsRunning` |
 | Node restarts empty | misses | opened with the last version as its floor | `bugARestartedNodeTakesAFillFromBeforeADeleteItForgot` |
 | Log shorter than the downtime | the saved position is gone | flush every node, go on at the end | `bugJumpingOverRemovedLogRecordsWithoutAFlushKeepsOldEntries` |
+| Server runs for a long time | the log would fill the memory | only the last 10,000 records of each partition are kept | `bugTheServiceMustNotKeepItsLogForEver` |
+| Clients that never finish their request | `GET /health` stops answering | the server closes a connection whose request, body included, has not arrived after 10 s | `clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver` |
 | Everything at once | | | `noHistoryOfFaultsLeavesAnOldValueBehind` |
 
 ## Going deeper: running it at scale
@@ -395,9 +400,9 @@ Keep the **TTL** as well. It is the last safety net for mistakes that no log can
 
 | Metric | Type | Meaning |
 |---|---|---|
-| `invalidator_log_lag_seconds` | gauge | age of the oldest change that is not settled: how stale the caches can be. It is computed from the saved position when the invalidator is down |
-| `invalidator_log_lag_records` | gauge | how many changes that is |
-| `invalidator_up` | gauge | 1 while it runs |
+| `invalidator_log_lag_seconds` | gauge | age of the oldest change that is not settled: how stale the caches can be. It is computed from the saved position when the invalidator is down. When the log was cut past that position, the age counts only the records that are left (0 when there are none), so read it together with the next two |
+| `invalidator_log_lag_records` | gauge | records from the oldest change that is not settled to the end of the log; also right when the log was cut |
+| `invalidator_up` | gauge | 1 while it runs, 0 after a stop, a crash or any other failure |
 | `invalidation_delay_seconds` | histogram | commit to acknowledged delete |
 | `invalidator_packets_total`, `invalidator_deletes_total` | counter | their ratio is the batching you really get |
 | `invalidator_failed_packets_total`, `invalidator_hints` | counter, gauge | a cache node is away |
@@ -416,6 +421,7 @@ Every request and every fault writes one JSON log line, requests with their `X-R
 | Signal | Objective | Alert |
 |---|---|---|
 | `invalidator_log_lag_seconds` | under 1 s for 99.9% of minutes | page above 30 s for 2 minutes: every cache in the region is getting old |
+| `invalidator_up` | 1 | page when it is 0 for 1 minute: the lag in seconds can look small when the log is cut meanwhile |
 | `invalidation_delay_seconds`, p99 | under 50 ms | ticket above 200 ms for 15 minutes |
 | Log retention minus lag | above 12 hours | page below 2 hours: soon every node must be flushed |
 | `invalidator_log_truncations_total` | 0 | page on any increase, and watch the database load |
@@ -434,32 +440,32 @@ Watch the lag from **outside** the invalidator. A process that is stuck does not
   the invalidator runs all the time
   who deletes                hit % stale reads  longest ms  packets  deletes  useful%   DB rd/s stale left
   app deletes                 82.4         894     17269.7    10032    10032     74.4       830         15
-  log deletes, unbatched      82.4         464         2.9    10128    10128     29.8       837          0
-  log deletes, batched        82.5        1019         7.8     5274    10034     30.4       834          0
-  log batched, no versions    82.4        1036        99.4     5255     9947     30.4       833          0
-  both                        82.3         360         7.2    15402    20179     21.6       836          0
-  both, no versions           82.1         318         7.7    14957    19482     22.5       849          0
+  log deletes, unbatched      82.4         464         2.9    10128    10128     73.9       837          0
+  log deletes, batched        82.5        1019         7.8     5274    10034     74.7       834          0
+  log batched, no versions    82.4        1036        99.4     5255     9947     75.1       833          0
+  both                        82.3         360         7.2    15402    20179     37.3       836          0
+  both, no versions           82.1         318         7.7    14957    19482     39.4       849          0
 
   the invalidator is down from second 8 to 10
   who deletes                hit % stale reads  longest ms  packets  deletes  useful%   DB rd/s stale left
-  log deletes, unbatched      82.8        3510      1990.2     9684     9684     28.7       813          0
-  log deletes, batched        83.0        4003      1945.9     4715     9449     29.2       808          0
-  log batched, no versions    82.9        3987      2005.6     4734     9493     29.7       814          0
-  both                        82.4         352      1641.9    14604    19384     21.9       834          0
-  both, no versions           81.9         379      1794.9    14510    19075     23.5       860          0
+  log deletes, unbatched      82.8        3510      1990.2     9684     9684     73.2       813          0
+  log deletes, batched        83.0        4003      1945.9     4715     9449     74.2       808          0
+  log batched, no versions    82.9        3987      2005.6     4734     9493     75.3       814          0
+  both                        82.4         352      1641.9    14604    19384     38.4       834          0
+  both, no versions           81.9         379      1794.9    14510    19075     41.4       860          0
 ```
 
-`stale reads` returned a value older than a commit from before the read began. `useful%` is the share of deletes that removed an entry. `stale left` counts cached keys that differ from the database after everything has settled. What it shows (each point is a test in `LoadSimulationTest`, the first two also with other seeds):
+`stale reads` returned a value older than a commit from before the read began. `useful%` is the share of deletes that removed an entry, counted from the first request on; with both, each key is deleted twice, so the share is about half as high. `stale left` counts cached keys that differ from the database after everything has settled. What it shows (each point is a test in `LoadSimulationTest`, the first two also with other seeds):
 
 - **Only app deletes leave stale keys behind.** 15 keys are still wrong at the end, and one of them was served 17 seconds after its change. With the log, staleness ends after 2.9 ms, or 7.8 ms with batching.
 - **Without versions, an old fill outlives its delete.** The longest staleness grows from 7.8 to 99.4 ms here, and ended only because the same key changed again. In a run with another seed it was 1.4 s. On a key that rarely changes it would be the TTL.
 - **Batching halves the packets** even at this low rate of 250 writes/s, and more than doubles the stale reads (464 to 1,019), because each delete waits up to 5 ms. That is the price from example 2, seen by readers.
-- **Both together give the fewest stale reads** (360) and need the most packets (15,402). During the stop, the log alone gives 4,003 stale reads and both together 352: the application still deletes its own keys, and only the crashed ones wait for the replay.
+- **Both together give the fewest stale reads** (360) and need the most packets (15,402). In the run with the stop, the log alone gives 4,003 stale reads and both together 352; 3,069 and 49 of them fall into the two seconds of the stop: the application still deletes its own keys, and only the crashed ones wait for the replay.
 - **The database load is about the same** for all of them, within 4% of the first row. The highest is the one without versions, where a repeated delete throws a fresh entry away.
 
 The runs use the same seed but draw in a different order, so the number of writes differs by a few percent from row to row. Do not read anything into small differences, such as 318 against 360.
 
-**(b) Real HTTP** ([sim/HttpLoadRun.java](src/main/java/com/tutorials/changelog/sim/HttpLoadRun.java)). Eight clients send 4,000 requests to a server on a free port, one write for every three reads, all on 40 keys. All their writes use `?delete=log`. The invalidator is killed and restarted on the way. The checks: every answer is 200, no cached key differs from the database at the end, and the metrics agree with the clients. Speed depends on the machine and is only printed:
+**(b) Real HTTP** ([sim/HttpLoadRun.java](src/main/java/com/tutorials/changelog/sim/HttpLoadRun.java)). Eight clients send 4,000 requests to a server on a free port, one write for every three reads, all on 40 items and their 4 category lists. All their writes use `?delete=log`. The invalidator is killed and restarted on the way. The checks: every answer is 200, no cached key differs from the database at the end, and the metrics agree with the clients. Speed depends on the machine and is only printed:
 
 ```
 (b) Real HTTP, 8 clients, port 0 (depends on the machine, only printed)
@@ -494,7 +500,7 @@ The machine has 4 cores and was shared with other builds; the slowest run seen t
 | `?delete=log` on `PUT` and `DELETE` | | the app deletes no key; `delete=both` is the default |
 | `GET /check` | | `{cachedKeys, staleKeys}`: every cached value compared with the database |
 | `GET /stats`, `GET /metrics`, `GET /health` | | state and counters, Prometheus text, `{"status":"ok"}` |
-| `POST /admin/app/crash-next-write` | `{"atStep":2}` | the next write dies at that step; 2 is right after the commit |
+| `POST /admin/app/crash-next-write` | `{"atStep":2}` | the next `PUT` dies at that step; 2 is right after the commit. A `DELETE` is not hit |
 | `POST /admin/invalidator/stop` | | kills the invalidator; what it had not saved is lost |
 | `POST /admin/invalidator/start` | `{"crashAtStep":7}`, optional | starts a new one from the saved position |
 | `POST /admin/drain` | | runs until everything is settled: `{"settled":true}`, or `false` when it is not running |
@@ -555,10 +561,10 @@ tests/
 ```
 
 - **Unit** (`make test-unit`): the version rule from every side, the floor, LRU and TTL, the gate; packets by size and by age, merged deletes, the position with packets acknowledged in the wrong order, the save interval, hints, overflow, a node that fails again while it catches up.
-- **Integration** (`make test-integration`): `InvalidatorCrashTest` is the failure test of this lesson. It kills the invalidator at position 1, 2, 3 and so on, until a run ends without a crash. After each replay it compares every key with the database over HTTP.
-- **Regression** (`make test-regression`): `BugRegressionTest` has one test per mistake, most with the wrong result first and the fix next to it. `RandomFaultsTest` plays 2,000 seeded histories with tiny caches, slow fills, late deletes, cuts, restarts, a cut log and more than 2,000 crashes. When it fails, it names the seed.
+- **Integration** (`make test-integration`): `HttpApiTest` covers every route, the faults and clients that never finish a request. `InvalidatorCrashTest` is the failure test of this lesson. It kills the invalidator at position 1, 2, 3 and so on, until a run ends without a crash. After each replay it compares every key with the database over HTTP.
+- **Regression** (`make test-regression`): `BugRegressionTest` has one test per mistake. Where the code has a switch for the mistake, the test shows the wrong result first and the fix next to it. `RandomFaultsTest` plays 2,000 seeded histories with tiny caches, slow fills, late deletes, cuts, restarts, a cut log and more than 2,000 crashes. When it fails, it names the seed.
 
-Tests use a virtual clock or wait for a state, never for a time. HTTP tests use port 0. No test checks speed.
+Almost all tests use a virtual clock or wait for a state. One checks that the real pause waits, and the HTTP load run leaves the invalidator down for 50 ms; a slow machine cannot break either. HTTP tests use port 0. No test checks speed.
 
 ## Common mistakes
 

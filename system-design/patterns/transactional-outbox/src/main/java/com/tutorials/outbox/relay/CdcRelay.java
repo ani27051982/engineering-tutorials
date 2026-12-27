@@ -9,11 +9,13 @@ import com.tutorials.outbox.store.Database;
 import com.tutorials.outbox.store.SimulatedCrashException;
 import com.tutorials.outbox.store.Transaction;
 import com.tutorials.outbox.store.WalRecord;
+import com.tutorials.outbox.support.Backoff;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * The log-tailing relay (change data capture): instead of querying the outbox table it
@@ -24,7 +26,9 @@ import java.util.Map;
  *   <li><b>Read</b>: log records after the slot position. Changes are buffered per
  *       transaction and released only at its COMMIT record, so an uncommitted or crashed
  *       transaction is never published, and events come out in commit order.</li>
- *   <li><b>Publish</b>: in that order; stop at the first retryable failure.</li>
+ *   <li><b>Publish</b>: in that order; stop at the first retryable failure. {@link #step} then
+ *       pauses for a jittered back-off: the log is one ordered stream, so nothing behind the
+ *       failed event may go out before it.</li>
  *   <li><b>Store position</b>: advance the slot to the COMMIT of the last transaction whose
  *       events were all acknowledged. A crash before this step means the same events are
  *       read and published again after the restart (at least once).</li>
@@ -77,7 +81,11 @@ public final class CdcRelay {
     private final String slot;
     private final int maxRecords;
     private final PublishObserver observer;
+    private final Backoff backoff;
+    private final Random random;
     private long position;
+    private long pausedUntilMs;
+    private int consecutiveFailures;
     private boolean crashed;
     private boolean crashAfterPublish;
     private long recordsRead;
@@ -93,11 +101,31 @@ public final class CdcRelay {
      * @param outbox     the outbox (in {@code CDC} mode, its table stays empty)
      * @param broker     where to publish
      * @param slot       the replication slot name
-     * @param maxRecords log records read per step
+     * @param maxRecords log records read per step (more if one transaction is longer than that)
      * @param observer   told about every acknowledged publish
      */
     public CdcRelay(String relayId, Outbox outbox, MessageBroker broker, String slot, int maxRecords,
                     PublishObserver observer) {
+        this(relayId, outbox, broker, slot, maxRecords, observer, RelayConfig.defaults().backoff(), 1);
+    }
+
+    /**
+     * Creates the relay with its own back-off.
+     *
+     * @param relayId    relay id
+     * @param outbox     the outbox (in {@code CDC} mode, its table stays empty)
+     * @param broker     where to publish
+     * @param slot       the replication slot name
+     * @param maxRecords log records read per step (more if one transaction is longer than that)
+     * @param observer   told about every acknowledged publish
+     * @param backoff    pause of {@link #step} after a retryable publish failure
+     * @param seed       seed for the back-off jitter
+     */
+    public CdcRelay(String relayId, Outbox outbox, MessageBroker broker, String slot, int maxRecords,
+                    PublishObserver observer, Backoff backoff, long seed) {
+        if (maxRecords < 1) {
+            throw new IllegalArgumentException("maxRecords must be >= 1");
+        }
         this.relayId = relayId;
         this.outbox = outbox;
         this.db = outbox.db();
@@ -105,6 +133,8 @@ public final class CdcRelay {
         this.slot = slot;
         this.maxRecords = maxRecords;
         this.observer = observer;
+        this.backoff = backoff;
+        this.random = new Random(seed);
         this.position = db.createSlot(slot);
     }
 
@@ -122,8 +152,22 @@ public final class CdcRelay {
     public synchronized Batch read() {
         ensureUp();
         reads++;
-        List<WalRecord> records = db.wal().readFrom(position + 1, maxRecords);
-        recordsRead += records.size();
+        int limit = maxRecords;
+        while (true) {
+            List<WalRecord> records = db.wal().readFrom(position + 1, limit);
+            recordsRead += records.size();
+            Batch batch = decode(records, position);
+            if (batch.endLsn() > position || records.size() < limit) {
+                return batch;
+            }
+            // A full read without one COMMIT: a transaction longer than the limit. Read further, or
+            // the relay would read these same records for ever and publish nothing again.
+            limit = (int) Math.min(Integer.MAX_VALUE, limit * 2L);
+        }
+    }
+
+    /** The outbox inserts of the transactions whose COMMIT is in {@code records}, in commit order. */
+    static Batch decode(List<WalRecord> records, long position) {
         Map<Long, List<OutboxEvent>> open = new HashMap<>();
         List<Pending> out = new ArrayList<>();
         long end = position;
@@ -219,13 +263,23 @@ public final class CdcRelay {
     }
 
     /**
-     * Read, publish and store once.
+     * Read, publish and store once; does nothing while backing off from a failed publish.
      *
      * @return events acknowledged
      */
-    public int step() {
+    public synchronized int step() {
+        ensureUp();
+        long now = db.clock().millis();
+        if (now < pausedUntilMs) {
+            return 0;
+        }
         Published p = publish(read());
         storePosition(p);
+        if (p.failure() == null) {
+            consecutiveFailures = 0;
+        } else {
+            pausedUntilMs = now + backoff.delayMs(++consecutiveFailures, random);
+        }
         return p.published();
     }
 
@@ -234,10 +288,12 @@ public final class CdcRelay {
         crashAfterPublish = true;
     }
 
-    /** Restarts after a crash: the position is reloaded from the slot. */
+    /** Restarts after a crash: the position is reloaded from the slot, the back-off is forgotten. */
     public synchronized void restart() {
         crashed = false;
         crashAfterPublish = false;
+        pausedUntilMs = 0;
+        consecutiveFailures = 0;
         position = db.slotPosition(slot);
     }
 

@@ -103,7 +103,7 @@ def architecture() -> Canvas:
                 "purple", line_size=16)
     reg = box(c, 1300, 375, 1750, 485, "DriverRegistry", ["tryReserve: AVAILABLE -> RESERVED", "one atomic compare-and-set"],
               "teal", line_size=16)
-    disp = box(c, 1300, 545, 1750, 655, "Dispatcher", ["nearest available, not declined;", "ETA = road x 1.4 at 30 km/h"],
+    disp = box(c, 1300, 545, 1750, 655, "Dispatcher", ["nearest available, not declined;", "ETA = straight line x 1.4 at 30 km/h"],
                "amber", line_size=16)
     c.arrow([(1525, disp.y0), (1525, reg.y1)])
     c.text(1538, 505, "reserve", 16, color=QUIET)
@@ -261,7 +261,7 @@ def algorithms() -> Canvas:
     c.text(rx, 930, "Cells looked up after rings 0, 1, 2, 3: " + ", ".join(str(n) for n in counts)
            + " ((2r + 1) squared); the grid is drawn to scale.", 17, color=QUIET)
     c.text(rx, 1000, f"k = 1 finds {q['k1']['drivers'][0]} at {q['k1']['distances_m'][0]} m after "
-                    f"{q['k1']['cells_scanned']} cells; the edge cost one extra ring, not a wrong answer.", 17,
+                    f"{q['k1']['cells_scanned']} cells: one extra ring to prove that nothing is closer.", 17,
            color=QUIET)
 
     # 3. Matching and surge timelines.

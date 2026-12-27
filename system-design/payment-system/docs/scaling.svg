@@ -204,7 +204,7 @@
 <rect x="910" y="690" width="870" height="460" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="928" y="718" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Streaming reconciliation: spill by id, sort-merge per partition</text>
 <text x="940" y="744" font-size="15" fill="#4b5563" xml:space="preserve">200,000 ledger lines and 198,046 settlement lines, 16 partitions (largest 24,907 lines), matched in parallel;</text>
-<text x="940" y="766" font-size="15" fill="#4b5563" xml:space="preserve">only one partition is in memory per worker.</text>
+<text x="940" y="766" font-size="15" fill="#4b5563" xml:space="preserve">spilled to files, a worker needs only one in memory.</text>
 <text x="940" y="808" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">matched</text>
 <rect x="1180" y="790" width="359.7" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="1549.7" y="808" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">197,993</text>
@@ -305,7 +305,7 @@
 <text x="1250" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">100 ms</text>
 <text x="1495" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">1 s</text>
 <text x="1740" y="1462.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">10 s</text>
-<text x="50" y="1496" font-size="15" fill="#4b5563" xml:space="preserve">One provider: 16% of checkouts fail while psp_a degrades and the slow ones wait out the 5 s timeout. Two with health and breakers: 96.9% succeed, p99 1,124 ms, psp_a carries 47% (it is cheaper).</text>
+<text x="50" y="1496" font-size="15" fill="#4b5563" xml:space="preserve">One provider: 16% of approved checkouts are not charged (3% are card declines), unanswered calls wait out the 5 s timeout. Two with health and breakers: 96.9% succeed, p99 1,124 ms, psp_a carries 47% (it is cheaper).</text>
 <text x="50" y="1518" font-size="15" fill="#4b5563" xml:space="preserve">Without sub-accounts the hot merchant's row queues (1,530 ms at p99). Blind retry looks as fast but charged 53 cards twice. Markers: green p50, amber p95, red p99.</text>
 <rect x="20" y="1576" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1606" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>

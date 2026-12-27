@@ -9,8 +9,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <pre>
  *   BOOKED --(start - hold lead)--> HOLDING --(entry with the code)--> CHECKED_IN
- *     |                                \--(start + grace passed)--> NO_SHOW (spot released, fee)
- *     \--cancel--> CANCELLED
+ *     \                                \--(start + grace passed)--> NO_SHOW (spot released)
+ *      \--(start + grace passed, no spot was free)--> NO_SHOW
  * </pre>
  *
  * @author Animesh Kumar Dubey
@@ -26,9 +26,7 @@ public final class Reservation {
         /** The driver arrived and the spot became theirs. */
         CHECKED_IN,
         /** Nobody came in time; the spot went back to the pool. */
-        NO_SHOW,
-        /** Cancelled before the hold. */
-        CANCELLED
+        NO_SHOW
     }
 
     private final String id;

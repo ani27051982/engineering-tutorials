@@ -2,7 +2,7 @@
 <title>Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes</title>
 <rect x="0" y="0" width="1800" height="1520" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/indexing-at-scale/ (Java 21). Every page access goes through a buffer pool over a simulated disk, so page I/O is counted, not guessed.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">databases/indexing-at-scale/ (Java 21). The table reads and writes its pages through a buffer pool over a simulated disk, so page I/O is counted.</text>
 <rect x="30" y="140" width="210" height="150" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="135" y="183" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
 <text x="135" y="209" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">POST /orders</text>
@@ -113,9 +113,9 @@
 <polygon points="1120,645 1113.5,630.4 1126.5,630.4" fill="#d97706"/>
 <text x="1106" y="618" font-size="17" fill="#d97706" text-anchor="end" xml:space="preserve">new index entries</text>
 <rect x="1340" y="130" width="430" height="800" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
-<text x="1358" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Storage under every engine</text>
+<text x="1358" y="158" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">Storage: pages and a disk</text>
 <rect x="1360" y="180" width="390" height="220" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="1555" y="232" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LSM tree (storage examples)</text>
+<text x="1555" y="232" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">LSM tree (only compared)</text>
 <text x="1555" y="258" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">memtable + WAL, SSTables with</text>
 <text x="1555" y="284" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">fence keys and Bloom filters,</text>
 <text x="1555" y="310" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">levelled (here 4 levels) or tiered;</text>
@@ -138,6 +138,8 @@
 <text x="1569" y="705" font-size="17" fill="#4b5563" xml:space="preserve">miss, write back</text>
 <polyline points="1555,400 1555,470" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1555,480 1548.5,465.4 1561.5,465.4" fill="#646e7d"/>
+<text x="1569" y="433" font-size="17" fill="#4b5563" xml:space="preserve">reads; flushes and</text>
+<text x="1569" y="456" font-size="17" fill="#4b5563" xml:space="preserve">merges bypass it</text>
 <rect x="30" y="1010" width="1740" height="390" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="48" y="1038" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">Sharded copy: 16 shards, 256 hash slots (rows by order id), secondary index on userId</text>
 <polyline points="365,290 365,1000" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -171,7 +173,7 @@
 <polygon points="1470,1190 1463.5,1175.4 1476.5,1175.4" fill="#0d9488"/>
 <text x="1484" y="1162" font-size="17" fill="#0d9488" xml:space="preserve">through an outbox, later</text>
 <text x="60" y="1352" font-size="16" fill="#1f2937" xml:space="preserve">An index on userId stays with the rows (local: cheap writes, scatter-gather reads) or is partitioned by userId (global: one-shard reads, a second shard per write).</text>
-<text x="60" y="1376" font-size="16" fill="#4b5563" xml:space="preserve">The asynchronous index is eventually consistent: a read right after a write can miss it, and a stale entry can point at a row that moved, so every fetched row is checked again.</text>
+<text x="60" y="1376" font-size="16" fill="#4b5563" xml:space="preserve">The asynchronous index is eventually consistent: a read right after a write can miss it, and a stale entry can point at a row that moved, so every fetched row is checked again (a covering read fetches none).</text>
 <rect x="20" y="1422" width="1760" height="82" rx="12" fill="#eff6ff"/>
 <text x="40" y="1452" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1435" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
@@ -196,11 +198,11 @@
 <text x="407" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">index build</text>
 <polyline points="536.2,1480 572.2,1480" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="582.2,1480 567.6,1486.5 567.6,1473.5" fill="#646e7d"/>
-<text x="594.2" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">in the examples only</text>
-<polyline points="812.2,1480 848.2,1480" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="858.2,1480 843.6,1486.5 843.6,1473.5" fill="#0d9488"/>
-<text x="870.2" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">index write, at once</text>
-<polyline points="1079.1,1480 1115.1,1480" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="1125.1,1480 1110.5,1486.5 1110.5,1473.5" fill="#0d9488"/>
-<text x="1137.1" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">index write, later</text>
+<text x="594.2" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">examples, simulation</text>
+<polyline points="816.3,1480 852.3,1480" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="862.3,1480 847.7,1486.5 847.7,1473.5" fill="#0d9488"/>
+<text x="874.3" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">index write, at once</text>
+<polyline points="1083.2,1480 1119.2,1480" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1129.2,1480 1114.6,1486.5 1114.6,1473.5" fill="#0d9488"/>
+<text x="1141.2" y="1486" font-size="18" fill="#4b5563" xml:space="preserve">index write, later</text>
 </svg>

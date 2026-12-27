@@ -24,14 +24,18 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
@@ -48,15 +52,18 @@ import java.util.function.Consumer;
  *       {@code GET /waiting-room/{showId}/status?userId=u1}: hot shows only; once admitted
  *       the status carries the admission token to send as {@code X-Admission-Token}</li>
  *   <li>{@code POST /holds} {@code {"userId":"u1","showId":"...","seats":["E7","E8"]}}:
- *       201 held, 409 taken, 422 would strand a single seat, 429 seat cap, 403 no
- *       admission token for a hot show, 503 hold node down</li>
+ *       201 held, 400 no such seat or too many, 409 taken, 422 would strand a single seat,
+ *       429 seat cap, 403 no admission token for a hot show, 503 hold node down</li>
  *   <li>{@code DELETE /holds/{token}?showId=...}: releases a hold</li>
  *   <li>{@code POST /bookings} {@code {"userId":"u1","showId":"...","holdToken":"h_..."}}
  *       with header {@code Idempotency-Key}: runs the booking saga (pay, confirm, issue
- *       tickets); 201 confirmed, 402 declined, 409 hold lost (refunded), 502 payment
- *       failed; the same key again answers 200 with {@code Idempotent-Replayed: true}</li>
+ *       tickets); 201 confirmed, 402 declined, 409 hold expired (nothing charged) or seats
+ *       lost (refunded), 502 payment failed; the same key again answers 200 with
+ *       {@code Idempotent-Replayed: true}, and 422 when it comes with another hold</li>
  *   <li>{@code GET /bookings/{id}}, {@code POST /bookings/{id}/cancel} (refund and revoke
- *       the tickets)</li>
+ *       the tickets): only with the header {@code X-Hold-Token}, the hold token the booking
+ *       was made with. Booking ids are counted (bk-1, bk-2, ...), so an id alone proves
+ *       nothing; anyone without the token gets the same 404 as for an unknown id</li>
  *   <li>{@code POST /gate/verify} {@code {"showId":"...","gateId":"g1","qr":"..."}}: the
  *       offline gate check; {@code POST /gate/sync} {@code {"showId":"..."}}</li>
  *   <li>{@code GET /nodes}, {@code POST /nodes/{id}/crash}, {@code POST /nodes/{id}/restart}</li>
@@ -68,7 +75,7 @@ import java.util.function.Consumer;
  * many requests are in flight, browsing is shed first, then the waiting room, then
  * checkout (503 with {@code Retry-After}). Every response carries {@code X-Request-Id};
  * every request writes one JSON log line with it. The user id in the body stands in for an
- * authenticated session.
+ * authenticated session. A body over {@value #MAX_BODY_BYTES} bytes is refused with 413.
  *
  * @author Animesh Kumar Dubey
  */
@@ -76,11 +83,23 @@ public final class TicketHttpServer {
 
     /** Header carrying the request id. */
     public static final String REQUEST_ID = "X-Request-Id";
+    /** Header with the hold token that proves a booking is the caller's. */
+    public static final String HOLD_TOKEN = "X-Hold-Token";
+    /** Largest request body read; every body of this API is far smaller. */
+    public static final int MAX_BODY_BYTES = 64 * 1024;
+
+    /** Every route the metrics know. A path the client made up must not become a new series. */
+    private static final Set<String> ROUTES = Set.of("GET /health", "GET /metrics", "GET /cities", "GET /shows",
+            "GET /shows/{id}", "GET /shows/{id}/seats", "POST /waiting-room/{id}/join",
+            "GET /waiting-room/{id}/status", "POST /holds", "DELETE /holds/{id}", "POST /bookings",
+            "GET /bookings/{id}", "POST /bookings/{id}/cancel", "POST /gate/verify", "POST /gate/sync", "GET /nodes",
+            "POST /nodes/{id}/crash", "POST /nodes/{id}/restart", "POST /faults", "GET /audit");
 
     // Per-request state lives in locals and these ThreadLocals, never in HttpExchange
     // attributes: those are shared by the whole context on JDK 21.
     private static final ThreadLocal<Integer> STATUS = new ThreadLocal<>();
     private static final ThreadLocal<String> BOOKING = new ThreadLocal<>();
+    private static final ThreadLocal<String> FAILURE = new ThreadLocal<>();
 
     private final HttpServer server;
     private final ExecutorService executor;
@@ -101,11 +120,22 @@ public final class TicketHttpServer {
     public TicketHttpServer(int port, TicketPlatform platform, Metrics metrics, Consumer<String> log)
             throws IOException {
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        // A client that sends half a request, or never reads its answer, would keep a thread for
+        // ever: after this many seconds the server closes the connection.
+        System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        System.setProperty("sun.net.httpserver.maxRspTime", "30");
         this.p = platform;
         this.metrics = metrics;
         this.log = log;
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        this.executor = Executors.newFixedThreadPool(16);
+        // Many more threads than the shed limit: a request has to reach a thread before the
+        // shedder can count and refuse it. With fewer threads than the limit the rest would wait
+        // unseen in the executor's queue, browsing and checkout alike, and nothing would be shed.
+        int threads = 4 * platform.settings().shedLimit;
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(threads, threads, 10, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>());
+        pool.allowCoreThreadTimeOut(true);
+        this.executor = pool;
         server.setExecutor(executor);
         server.createContext("/", this::route);
     }
@@ -132,13 +162,16 @@ public final class TicketHttpServer {
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
         BOOKING.remove();
+        FAILURE.remove();
         String method = ex.getRequestMethod();
-        String[] path = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        // The look-behind matters: without it a path of 100,000 slashes and one letter costs the
+        // regex engine a try from every slash, which is minutes of CPU for one request.
+        String[] path = ex.getRequestURI().getPath().replaceAll("(?<!/)/+$", "").split("/");
         String route = routeLabel(method, path);
         Priority priority = priority(method, path);
-        p.inFlight().incrementAndGet();
+        boolean admitted = enter(priority);
         try {
-            if (priority != null && !p.shedder().admit(priority, p.inFlight().get() - 1)) {
+            if (!admitted) {
                 ex.getResponseHeaders().set("Retry-After", "1");
                 try (ex) {
                     send(ex, 503, error("busy: " + priority.name().toLowerCase() + " requests are shed, retry"));
@@ -147,11 +180,15 @@ public final class TicketHttpServer {
                 dispatch(ex, method, path);
             }
         } finally {
-            p.inFlight().decrementAndGet();
+            if (admitted) {
+                p.inFlight().decrementAndGet();
+            }
             int status = STATUS.get();
             String bookingId = BOOKING.get();
+            String failure = FAILURE.get();
             STATUS.remove();
             BOOKING.remove();
+            FAILURE.remove();
             long micros = (System.nanoTime() - started) / 1000;
             metrics.counter("tickets_http_requests_total", "HTTP requests by route and status", "route", route,
                     "status", Integer.toString(status)).inc();
@@ -166,12 +203,30 @@ public final class TicketHttpServer {
                 line.put("bookingId", bookingId);
             }
             line.put("method", method);
-            line.put("path", ex.getRequestURI().getPath());
+            // a hold token is a key to the hold and its booking, so it stays out of the log
+            boolean secret = path.length > 2 && path[1].equals("holds");
+            line.put("path", secret ? "/holds/{token}" : ex.getRequestURI().getPath());
             line.put("route", route);
             line.put("status", status);
             line.put("latencyMs", micros / 1000.0);
+            if (failure != null) {
+                line.put("error", failure);
+            }
             log.accept(Json.write(line));
         }
+    }
+
+    /**
+     * Asks the shedder and counts the request in one step, so that two requests cannot both
+     * take the last place. A refused request is not counted: a flood of browsing that is shed
+     * must not push the load over the checkout limit.
+     */
+    private synchronized boolean enter(Priority priority) {
+        if (priority != null && !p.shedder().admit(priority, p.inFlight().get())) {
+            return false;
+        }
+        p.inFlight().incrementAndGet();
+        return true;
     }
 
     private String requestId(HttpExchange ex) {
@@ -203,18 +258,19 @@ public final class TicketHttpServer {
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label: ids replaced by {id}
+     * @return the route with ids replaced by {id}, or {@code other} for anything that is not a
+     *         route of this API: the label set stays fixed whatever paths a scanner tries
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
+        if (p.length > 4) {
+            return "other";
         }
         StringBuilder b = new StringBuilder(method).append(' ');
         for (int i = 1; i < p.length; i++) {
             boolean id = i == 2 && List.of("shows", "holds", "bookings", "nodes", "waiting-room").contains(p[1]);
             b.append('/').append(id ? "{id}" : p[i]);
         }
-        return b.toString();
+        return ROUTES.contains(b.toString()) ? b.toString() : "other";
     }
 
     private void dispatch(HttpExchange ex, String method, String[] path) throws IOException {
@@ -239,10 +295,14 @@ public final class TicketHttpServer {
                 send(ex, 404, error(e.getMessage()));
             } catch (IllegalArgumentException e) {
                 send(ex, 400, error(e.getMessage()));
-            } catch (IllegalStateException e) {
-                send(ex, 409, error(e.getMessage()));
             } catch (BookingService.CheckoutException e) {
                 send(ex, e.httpStatus(), error(e.getMessage()));
+            } catch (TooLargeException e) {
+                send(ex, 413, error(e.getMessage()));
+            } catch (RuntimeException e) {
+                // A bug or a broken dependency: the client gets an answer, the log gets the reason.
+                FAILURE.set(e.toString());
+                send(ex, 500, error("internal error"));
             }
         }
     }
@@ -425,7 +485,11 @@ public final class TicketHttpServer {
         String userId;
         if (path[3].equals("join") && method.equals("POST")) {
             userId = requireId(Json.parseObject(rawBody(ex)), "userId");
-            room.join(userId, p.nowMicros());
+            if (room.join(userId, p.nowMicros()) == 0) {
+                ex.getResponseHeaders().set("Retry-After", "60");
+                send(ex, 503, error("the line is full, try again later"));
+                return;
+            }
         } else if (path[3].equals("status") && method.equals("GET")) {
             userId = query(ex).get("userId");
             if (userId == null) {
@@ -524,9 +588,10 @@ public final class TicketHttpServer {
             BookingService.Started st = p.bookings().start(userId, showId, holdToken, key, p.nowMicros());
             Booking b = st.booking();
             BOOKING.set(b.id());
-            if (!st.replay()) {
-                p.bookings().runToEnd(b, p::nowMicros);
-            } else {
+            // Also on a replay: steps already done are skipped, so a resend that overtakes the
+            // first request, or comes after it broke off, still gets the final answer.
+            p.bookings().runToEnd(b, p::nowMicros);
+            if (st.replay()) {
                 ex.getResponseHeaders().set("Idempotent-Replayed", "true");
             }
             int status = st.replay() ? 200 : switch (b.status()) {
@@ -538,22 +603,35 @@ public final class TicketHttpServer {
             };
             send(ex, status, bookingView(b));
         } else if (path.length == 3 && method.equals("GET")) {
-            BOOKING.set(path[2]);
-            send(ex, 200, bookingView(booking(path[2])));
+            Booking b = ownBooking(ex, path[2]);
+            BOOKING.set(b.id());
+            send(ex, 200, bookingView(b));
         } else if (path.length == 4 && path[3].equals("cancel") && method.equals("POST")) {
-            BOOKING.set(path[2]);
-            booking(path[2]);
-            List<String> revoked = p.bookings().cancelAndRevoke(path[2], p.nowMicros());
-            send(ex, 200, Map.of("bookingId", path[2], "status", "REFUNDED", "revokedTickets", revoked));
+            Booking b = ownBooking(ex, path[2]);
+            BOOKING.set(b.id());
+            List<String> revoked;
+            try {
+                revoked = p.bookings().cancelAndRevoke(b.id(), p.nowMicros());
+            } catch (IllegalStateException e) {
+                send(ex, 409, error(e.getMessage()));
+                return;
+            }
+            send(ex, 200, Map.of("bookingId", b.id(), "status", "REFUNDED", "revokedTickets", revoked));
         } else {
             send(ex, 404, error("unknown route"));
         }
     }
 
-    private Booking booking(String id) {
+    /**
+     * The booking, if the caller sent the hold token it was made with. A wrong token and an
+     * unknown id get the same answer, so nobody can find out which ids exist.
+     */
+    private Booking ownBooking(HttpExchange ex, String id) {
         Booking b = p.bookings().find(id);
-        if (b == null) {
-            throw new NoSuchElementException("no booking " + id);
+        String token = ex.getRequestHeaders().getFirst(HOLD_TOKEN);
+        if (b == null || token == null || !MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8),
+                b.holdToken().getBytes(StandardCharsets.UTF_8))) {
+            throw new NoSuchElementException("no booking " + id + " for this " + HOLD_TOKEN + " header");
         }
         return b;
     }
@@ -597,7 +675,7 @@ public final class TicketHttpServer {
         Map<String, Object> body = Json.parseObject(rawBody(ex));
         Show s = show(requireString(body, "showId"));
         if (path[2].equals("verify")) {
-            String gateId = body.get("gateId") instanceof String g ? g : "g1";
+            String gateId = body.containsKey("gateId") ? requireId(body, "gateId") : "g1";
             long at = body.get("atEpochSec") instanceof Long l ? l : s.startsAtEpochS() - 1_800;
             GateVerifier.Verdict v = p.gate(s.id(), gateId).scan(requireString(body, "qr"), at);
             send(ex, 200, Map.of("gateId", gateId, "verdict", v.name()));
@@ -703,10 +781,21 @@ public final class TicketHttpServer {
         return out;
     }
 
-    private static String rawBody(HttpExchange ex) throws IOException {
-        try (InputStream in = ex.getRequestBody()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    private static final class TooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        TooLargeException() {
+            super("the body is over " + MAX_BODY_BYTES + " bytes");
         }
+    }
+
+    private static String rawBody(HttpExchange ex) throws IOException {
+        InputStream in = ex.getRequestBody(); // closed with the exchange, after the answer
+        byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+        if (bytes.length > MAX_BODY_BYTES) {
+            throw new TooLargeException();
+        }
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     private static String requireString(Map<String, Object> body, String field) {

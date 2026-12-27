@@ -515,6 +515,23 @@ public final class Examples {
 
     // ------------------------------------------------------------------ 5
 
+    /** The broker outage of example 5a again, with a back-off of 1 ms: over before the next poll. */
+    private static long publishCallsRetryingEveryPoll() {
+        World w = new World(4, Outbox.Mode.POLLING, new BackPressure(250, 100));
+        PollingRelay relay = w.relay("relay-1", new RelayConfig(100, 5_000, new Backoff(1, 1)), 7);
+        w.broker.setDown(true);
+        for (int i = 1; i <= 300; i++) {
+            try {
+                w.orders.create("o-" + i, "c-" + i, 100 + i);
+            } catch (BackPressureException e) {
+                // refused, as in 5a: the outbox is full
+            }
+            w.clock.advance(10);
+            relay.pollAll(List.of(0, 1, 2, 3));
+        }
+        return w.broker.publishCalls();
+    }
+
     /** Example 5: broker down and back-pressure, lost acks, a poison message, reordered delivery. */
     static Object failures() {
         Map<String, Object> out = new LinkedHashMap<>();
@@ -564,7 +581,7 @@ public final class Examples {
         }
         out.put("brokerDown", map("writesAccepted", accepted, "writesRefusedByBackPressure", refused,
                 "pendingAtPeak", pendingAtPeak, "publishCallsFailedWhileDown", failedWhileDown,
-                "publishCallsWithoutBackoffWouldBe", 300 * 4, "drainedInMs", w.clock.millis() - recoveredAt,
+                "publishCallsWithoutBackoffWouldBe", publishCallsRetryingEveryPoll(), "drainedInMs", w.clock.millis() - recoveredAt,
                 "acceptsWritesAgain", acceptsAgain, "backoffCeilingsMs", ceilings, "jitteredDelaysMs", delays));
 
         // 5b. lost acknowledgements: stored, but the relay sees a timeout and publishes again

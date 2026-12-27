@@ -7,6 +7,7 @@ import com.tutorials.degradation.core.DependencySpec;
 import com.tutorials.degradation.core.Granularity;
 import com.tutorials.degradation.core.Rand;
 import com.tutorials.degradation.core.RecsFallback;
+import com.tutorials.degradation.core.StaleCache;
 import com.tutorials.degradation.engine.CallRunner;
 import com.tutorials.degradation.engine.CheckoutService;
 import com.tutorials.degradation.engine.PageService;
@@ -165,7 +166,7 @@ public final class Scenarios {
                 component(ks.components().get(Dependency.ADS))));
         World w4 = World.eu(cfg.copy());
         w4.render("eu", "sku-1", 0.5);
-        w4.pages().controller("eu").override(3);
+        w4.pages().controller("eu").override(3, w4.now());
         Page l3 = w4.render("eu", "sku-1", 90);
         Map<String, Object> comps = new LinkedHashMap<>();
         l3.components().forEach((d, c) -> comps.put(d.label(), component(c)));
@@ -509,7 +510,7 @@ public final class Scenarios {
                 oversell.add(row);
             }
         }
-        out.put("oversellWorkload", "one SKU, 40 units, 10 page views/s, 10% of orderable views buy one, 120 s; below the threshold the page says \"few left, confirmed at checkout\" and that order checks live stock");
+        out.put("oversellWorkload", "one SKU, 40 units, 10 page views/s, 10% of orderable views buy one, 120 s; below the threshold the page says \"limited, confirmed at checkout\" and that order checks live stock");
         out.put("oversellRisk", oversell);
         return out;
     }
@@ -619,6 +620,7 @@ public final class Scenarios {
         hot.put("cacheEntriesPerRegion", cfg.cacheCapacity);
         hot.put("skusCachedPct", ChaosSimulationPct.pct(cfg.cacheCapacity, w30.skus()));
         hot.put("requestsCoveredPct", r3(z.shareOfTop(cfg.cacheCapacity) * 100));
+        hot.put("lruHitPct", lruHitPct(cfg.cacheCapacity, z));
         hot.put("hottestSkuRequestPct", r3(z.shareOfTop(1) * 100));
         hot.put("hottestSkuShard", com.tutorials.degradation.core.Hashing.shard("sku-1", cfg.shards));
         int[] perShard = new int[cfg.shards];
@@ -655,6 +657,26 @@ public final class Scenarios {
         out.put("evacuation", Map.of("event", "ap is evacuated at 10 s: its users go half to eu, half to us",
                 "results", ev));
         return out;
+    }
+
+    /**
+     * The top SKUs' share is what a cache that knew the ranking would cover; an LRU only knows what
+     * was asked for lately. Measures the real cache: 400,000 requests, after 400,000 to fill it.
+     */
+    private static double lruHitPct(int capacity, Rand.Zipf z) {
+        StaleCache cache = new StaleCache(capacity);
+        Rand rand = new Rand(42);
+        int n = 400_000;
+        long before = 0;
+        for (int i = 0; i < 2 * n; i++) {
+            if (i == n) {
+                before = cache.hits();
+            }
+            String sku = "sku-" + (z.sample(rand.uniform()) + 1);
+            cache.get(sku, i, Long.MAX_VALUE);
+            cache.put(sku, "page", i);
+        }
+        return Math.round((cache.hits() - before) * 1000.0 / n) / 10.0;
     }
 
     /** Percent helper shared with the simulation's rounding. */

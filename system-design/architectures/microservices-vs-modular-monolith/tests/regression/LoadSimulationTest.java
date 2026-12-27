@@ -84,6 +84,7 @@ class LoadSimulationTest {
         assertTrue(r(MICRO, SLOW).lateConfirmed() > 0, "the gateway timed out while the saga finished");
         assertEquals(0, r(MONO, SLOW).lateConfirmed());
         assertTrue(r(MICRO, SLOW).compensations() > 500);
-        assertEquals(0, r(MONO, SLOW).compensations(), "the monolith's failures leave nothing to undo");
+        assertTrue(r(MONO, SLOW).compensations() > 500, "the monolith has the payment to undo, and only that");
+        assertEquals(0, r(MONO, SPIKE).compensations(), "a declined card leaves nothing to undo there");
     }
 }

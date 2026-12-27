@@ -18,6 +18,7 @@ import com.tutorials.parking.model.GeoPoint;
 import com.tutorials.parking.model.SpotState;
 import com.tutorials.parking.model.SpotType;
 import com.tutorials.parking.model.Vehicle;
+import com.tutorials.parking.model.VehicleType;
 import com.tutorials.parking.partition.PartitionMap;
 import com.tutorials.parking.search.SearchService;
 import com.tutorials.parking.sensor.SensorService;
@@ -161,5 +162,119 @@ class SearchSensorGateTest {
         assertEquals("DUPLICATE_EXIT_IGNORED", again.get(again.size() - 1).get("resolution"));
         assertEquals(1, lab.provider.charges());
         assertEquals(0L, s.audit().get("doubleAssignedSpots"));
+    }
+
+    private static Lab oneFloor() {
+        return new Lab(new ServiceConfig(), Lab.at(8, 0), List.of(
+                SiteLayout.uniform("s1", "Test", CITY, 1, SiteLayout.standardFloor())));
+    }
+
+    private static GateController gate(Lab lab, String id, int lease) {
+        GateController g = new GateController(lab.service, "s1", id, lab.clock, lease, lab.service.paidTokens());
+        g.refreshLease();
+        g.goOffline();
+        return g;
+    }
+
+    @Test
+    void anOfflineGateGivesAVanNoneOfItsLeasedCarBays() {
+        Lab lab = oneFloor();
+        GateController gate = gate(lab, "E1", 2);
+        assertEquals("any free spot", gate.enter(new Vehicle("VAN1", VehicleType.VAN, false, false, false), "g1").str("spot"));
+        assertEquals("F0-C-01", gate.enter(Vehicle.car("CAR1"), "g2").str("spot"));
+        List<Map<String, Object>> report = gate.reconnect(0);
+        assertEquals("FLOATING_BOUND", report.get(0).get("resolution"));
+        assertEquals("in F0-L-01", report.get(0).get("detail"));
+        assertEquals("ACCEPTED", report.get(1).get("resolution"));
+    }
+
+    @Test
+    void anExitWaitsForTheJournalOfTheGateThatPrintedItsTicket() {
+        Lab lab = oneFloor();
+        ParkingService s = lab.service;
+        GateController in = gate(lab, "E1", 1);
+        GateController out = gate(lab, "X1", 0);
+        String id = in.enter(Vehicle.car("OFF1"), "g1").str("ticketId");
+        lab.advanceMinutes(90);
+        out.exitOffline(id, null);
+        assertEquals("UNKNOWN_TICKET", out.reconnect(0).get(0).get("resolution"), "the exit gate is back first");
+        assertEquals(1, s.waitingExits());
+        lab.advanceMinutes(30);
+        assertEquals("ACCEPTED", in.reconnect(0).get(0).get("resolution"));
+        s.tick();
+        assertEquals(0, s.waitingExits());
+        assertEquals("EXITED", s.ticket(id).state().name());
+        assertEquals(700, lab.provider.chargedMinor(), "90 minutes, up to the exit and not up to the upload");
+        assertEquals(0, s.audit().get("occupiedSpots"));
+    }
+
+    @Test
+    void aJournalIsMergedInTheOrderInWhichThingsHappened() {
+        Lab lab = oneFloor();
+        ParkingService s = lab.service;
+        GateController gate = gate(lab, "E1", 2);
+        String first = gate.enter(Vehicle.car("TWICE"), "g1").str("ticketId");
+        lab.advanceMinutes(60);
+        gate.exitOffline(first, null);
+        lab.advanceMinutes(60);
+        String second = gate.enter(Vehicle.car("TWICE"), "g2").str("ticketId");
+        List<Map<String, Object>> report = gate.reconnect(0);
+        assertEquals(List.of("ACCEPTED", "EXITED_CHARGED_LATER", "ACCEPTED"),
+                report.stream().map(r -> r.get("resolution")).toList());
+        assertEquals("EXITED", s.ticket(first).state().name());
+        assertEquals("ISSUED", s.ticket(second).state().name());
+        assertEquals(400, lab.provider.chargedMinor());
+    }
+
+    @Test
+    void aLostEntryAnswerOfACarThatAlreadyLeftGivesItsLeasedBayBack() {
+        Lab lab = oneFloor();
+        ParkingService s = lab.service;
+        GateController gate = new GateController(s, "s1", "E1", lab.clock, 1, s.paidTokens());
+        gate.refreshLease();
+        gate.enterAckLost(Vehicle.car("GONE1"), "g1");
+        lab.advanceMinutes(30);
+        assertEquals(200, s.exit("s1", "X1", "s1-T000001", 0, "x").status(), "an attendant found the ticket by its plate");
+        assertEquals("DUPLICATE_ACK_LOST", gate.reconnect(0).get(0).get("resolution"));
+        assertEquals(0, s.audit().get("occupiedSpots"));
+    }
+
+    @Test
+    void anOfflineExitWaitsForAPaymentThatIsRunningAndThenSettlesTheRest() {
+        Lab lab = oneFloor();
+        ParkingService s = lab.service;
+        String id = s.enter("s1", "E1", Vehicle.car("BUSY1"), null, "e").str("ticketId");
+        lab.advanceMinutes(60);
+        GateController out = gate(lab, "X1", 0);
+        out.exitOffline(id, null);
+        List<Object> seen = new ArrayList<>();
+        lab.scripted.hook(() -> seen.add(out.reconnect(0).get(0).get("resolution")));
+        assertEquals(200, s.pay(id, 0, "ps").status());
+        assertEquals(List.of("PAYMENT_IN_PROGRESS"), seen);
+        s.tick();
+        assertEquals("EXITED", s.ticket(id).state().name());
+        assertEquals(400, lab.provider.chargedMinor());
+        // a pay station gave up on a timeout; the offline exit takes that payment over
+        String two = s.enter("s1", "E1", Vehicle.car("BUSY2"), null, "e2").str("ticketId");
+        lab.advanceMinutes(60);
+        lab.scripted.next("after", "before", "before");
+        assertEquals(503, s.pay(two, 0, "ps2").status());
+        GateController again = gate(lab, "X1", 0);
+        again.exitOffline(two, null);
+        assertEquals("EXITED_CHARGED_LATER", again.reconnect(0).get(0).get("resolution"));
+        assertEquals(800, lab.provider.chargedMinor());
+        assertEquals(400, s.ticket(two).paidMinor());
+    }
+
+    @Test
+    void aGateLeaseLeavesTheBaysThatBookingsNeed() {
+        Lab lab = oneFloor();
+        ParkingService s = lab.service;
+        assertEquals(201, s.reserve("s1", SpotType.COMPACT, Lab.at(8, 40)).status());
+        for (int i = 0; i < 59; i++) {
+            assertEquals("compact", s.enter("s1", "E1", Vehicle.car("C" + i), null, "c" + i).str("spotType"));
+        }
+        int leased = s.leaseSpots("s1", "E1", 1).get(0);
+        assertEquals(SpotType.LARGE, s.garage("s1").info(leased).type(), "the last compact bay is for the booking");
     }
 }

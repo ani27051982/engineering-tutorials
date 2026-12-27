@@ -12,7 +12,7 @@ import java.util.TreeSet;
  * Routes location pings to partitions by geo cell, splits hot cells and rebalances.
  *
  * <p>A ping is keyed by the driver's geohash cell at the <em>base precision</em> (5, about
- * 4.9 x 4.9 km in mid latitudes): all drivers of one neighbourhood land on the same
+ * 4.9 x 4.9 km at the equator, 4.9 x 3.0 km in Berlin): all drivers of one neighbourhood land on the same
  * partition, so a nearest-driver search usually reads one partition. A cell's partition
  * comes from an explicit table; a cell the table does not name falls back to
  * {@code FNV-1a(cell) mod partitions}. The table is what makes rebalancing possible without
@@ -20,8 +20,8 @@ import java.util.TreeSet;
  *
  * <p>Cities are not uniform: a stadium, an airport or downtown at rush hour can hold a
  * large share of all drivers. {@link #split(String)} routes such a <em>hot</em> base cell by
- * its 32 children (one more geohash character) instead, and {@link #rebalance} moves the
- * fewest routing cells needed to bring the busiest partition close to the average.
+ * its 32 children (one more geohash character) instead, and {@link #rebalance} moves a
+ * few routing cells to bring the busiest partition close to the average.
  *
  * <p>Thread safety: methods are synchronized; lookups are cheap (two map reads).
  *

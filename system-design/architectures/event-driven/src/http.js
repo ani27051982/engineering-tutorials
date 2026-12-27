@@ -2,7 +2,8 @@
  * The HTTP API on node:http, no framework:
  *
  *   POST /orders                    place an order (write side); 201 with the order id,
- *                                   the correlation id and X-Order-Version: 1
+ *                                   the correlation id and X-Order-Version: 1; with an
+ *                                   Idempotency-Key a repeat gets the first answer again
  *   GET  /orders/{id}               the order view (read model, eventually consistent);
  *                                   with X-Min-Version (or ?minVersion=) it reads your own write:
  *                                   waits briefly for the view, then falls back to the write model
@@ -99,10 +100,11 @@ export function createHandler({ sys, registry, metrics, logStore, logger = silen
       const header = req.headers['x-correlation-id'];
       const correlationId = header === undefined ? undefined : idFrom(header);
       try {
-        const { order: o, event } = sys.place(body, { correlationId });
-        const out = { orderId: o.orderId, correlationId: event.correlationId, status: 'PLACED', version: 1, total: o.total, currency: o.currency, links: { self: `/orders/${o.orderId}`, flow: `/flows/${event.correlationId}` } };
-        json(res, 201, out, { location: `/orders/${o.orderId}`, 'x-correlation-id': event.correlationId, 'x-order-version': '1' });
-        return { status: 201, correlationId: event.correlationId };
+        const { order: o, correlationId: cid, replayed } = sys.place(body, { correlationId, idempotencyKey: req.headers['idempotency-key'] });
+        // An order never changes in the write model, so a repeat gets the same bytes as the first request.
+        const out = { orderId: o.orderId, correlationId: cid, status: 'PLACED', version: 1, total: o.total, currency: o.currency, links: { self: `/orders/${o.orderId}`, flow: `/flows/${cid}` } };
+        json(res, 201, out, { location: `/orders/${o.orderId}`, 'x-correlation-id': cid, 'x-order-version': '1', ...(replayed ? { 'idempotent-replayed': 'true' } : {}) });
+        return { status: 201, correlationId: cid, replayed };
       } catch (err) {
         if (err instanceof ValidationError) {
           json(res, 400, { error: 'invalid order', problems: err.problems });
@@ -255,7 +257,7 @@ export function createHandler({ sys, registry, metrics, logStore, logger = silen
       metrics.http.inc({ route, status: String(out.status) });
       metrics.httpLatency.observe({ route }, s);
       if (route === 'orders_post' || route === 'orders_get' || route === 'flows') {
-        logger.info('request', { method: req.method, route, status: out.status, ms: Math.round(s * 100_000) / 100, ...(out.correlationId ? { correlationId: out.correlationId } : {}) });
+        logger.info('request', { method: req.method, route, status: out.status, ms: Math.round(s * 100_000) / 100, ...(out.correlationId ? { correlationId: out.correlationId } : {}), ...(out.replayed ? { replayed: true } : {}) });
       }
     }
   };

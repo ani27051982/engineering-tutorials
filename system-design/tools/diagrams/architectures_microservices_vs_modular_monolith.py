@@ -100,7 +100,7 @@ def architecture() -> Canvas:
     # -- microservices --------------------------------------------------------------------
     zone(c, 1050, 310, 1780, 1140, "Microservices: a database per service", "purple")
     c.arrow([(1490, api.y1), (1490, 360)])
-    c.text(1504, 270, "HTTP", 17, color=QUIET)
+    c.text(1504, 270, "in process (one server)", 17, color=QUIET)
     gw = box(c, 1065, 360, 1520, 490, "Gateway (edge)",
              ["routes, deadlines, X-Request-Id, traceparent", "RpcClient: round robin, timeout per call,",
               "retry only 'unavailable' with jittered backoff"],
@@ -140,6 +140,7 @@ def architecture() -> Canvas:
         (f"{s['databases']} databases, {s['database connections']} DB connections.", INK, True),
         (f"One checkout: {one['microservices']['network_hops']} network hops, "
          f"{sum(one['microservices']['transactions_committed'].values())} commits in "
+         f"{sum(v > 0 for v in one['microservices']['transactions_committed'].values())} of the "
          f"{one['microservices']['databases']} databases, {one['microservices']['unloaded_latency_ms']['total']:g} ms "
          f"unloaded ({one['microservices']['unloaded_latency_ms']['total_without_provider']:g} ms without the "
          "provider).", QUIET, False),
@@ -198,17 +199,19 @@ def algorithms() -> Canvas:
         ("Step 4 reserves and sells stock, writes the order CONFIRMED and clears the cart in one commit: "
          "all or nothing.", QUIET, False),
         ("If the provider declines or fails: nothing to undo but the payment (void).", QUIET, False),
+        ("If the process dies after step 3 or a refund fails: a job compares payments with orders and "
+         "refunds what has no order.", QUIET, False),
     ], size=15, step=22, width=640, gap=4)
 
     zone(c, 720, 140, 1780, 620, "Microservices: a saga with a durable log and compensations", "purple")
     ss = one["microservices"]["result"]["steps"]
-    kinds = ["blue", "blue", "teal", "purple", "amber", "purple", "teal", "blue"]
+    kinds = ["blue", "blue", "teal", "purple", "amber", "purple", "purple", "teal"]
     _steps(c, 740, 190, ss, kinds, 600)
     comp = [("payment fails", "release stock, cancel order"),
             ("reply lost after charge", "refund, release, cancel"),
-            ("commit fails", "void/refund, release, cancel"),
+            ("selling the stock fails", "202 PENDING, recovery finishes forward"),
             ("crash mid-saga", "recovery reads the log")]
-    c.text(1360, 190, "If a step fails, undo in reverse:", 15, bold=True, color=PAL["red"][0])
+    c.text(1360, 190, "If a step fails, undo or finish forward:", 15, bold=True, color=PAL["red"][0])
     yy = 224
     for what, undo in comp:
         c.text(1360, yy, what, 15, bold=True)

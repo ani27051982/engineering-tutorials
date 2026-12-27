@@ -1,5 +1,6 @@
 package com.tutorials.controlplane.settings;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -23,6 +24,7 @@ public final class Rules {
 
     private static final String NAME = "[a-z0-9][a-z0-9-]{0,30}";
     private static final String ADDRESS = "[a-z0-9][a-z0-9.-]{0,24}:[1-9][0-9]{0,4}";
+    private static final int LAST_PORT = 65_535;
     private static final String PREFIX = "(/[a-z0-9][a-z0-9-]*)+";
 
     private Rules() {
@@ -52,14 +54,16 @@ public final class Rules {
         for (Backend b : s.backends()) {
             named(out, "backend", b.name(), NAME);
             if (b.addresses().isEmpty() || b.addresses().size() > 3
-                    || !b.addresses().stream().allMatch(a -> a.matches(ADDRESS))) {
+                    || !b.addresses().stream().allMatch(Rules::address)) {
                 out.add("backend " + b.name() + ": one to three addresses like host:8080");
             }
         }
         for (Route r : s.routes()) {
-            named(out, "route", r.prefix(), PREFIX);
+            // The length first: on a text of thousands of characters the pattern needs more stack than there is.
             if (r.prefix().length() > 64) {
                 out.add("route " + r.prefix() + ": longer than 64 characters");
+            } else {
+                named(out, "route", r.prefix(), PREFIX);
             }
         }
         Set<String> hashes = new HashSet<>();
@@ -76,6 +80,15 @@ public final class Rules {
         }
         s.switches().forEach(w -> named(out, "switch", w.name(), NAME));
         return out;
+    }
+
+    /** The pattern alone would let 10.0.0.300:80 and orders-1:99999 pass, and no request can be sent to those. */
+    private static boolean address(String text) {
+        if (!text.matches(ADDRESS)) {
+            return false;
+        }
+        URI uri = URI.create("http://" + text);
+        return uri.getHost() != null && uri.getPort() <= LAST_PORT;
     }
 
     private static void limit(List<String> out, String what, int n, int room) {
@@ -128,8 +141,20 @@ public final class Rules {
      * @return the problem, or null
      */
     public static String shrunk(Settings before, Settings after) {
-        String customers = shrunk("customers", before.customers().size(), after.customers().size());
-        return customers != null ? customers : shrunk("routes", before.routes().size(), after.routes().size());
+        return shrunk(before.customers().size(), before.routes().size(), after);
+    }
+
+    /**
+     * The same, if only the numbers are known.
+     *
+     * @param customers customers so far
+     * @param routes    routes so far
+     * @param after     the new settings
+     * @return the problem, or null
+     */
+    public static String shrunk(int customers, int routes, Settings after) {
+        String problem = shrunk("customers", customers, after.customers().size());
+        return problem != null ? problem : shrunk("routes", routes, after.routes().size());
     }
 
     private static String shrunk(String what, int before, int after) {

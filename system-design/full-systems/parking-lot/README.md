@@ -77,7 +77,8 @@ Functional:
 8. Gates keep working offline and reconcile when the link comes back.
 9. Sensors may report bays as occupied or free; they must not free a bay with a ticket.
 
-Non-functional (the numbers the load test checks):
+Non-functional (the load test checks the first five rows; the others come from the worked
+examples 5 and 6):
 
 | Requirement | Target |
 |---|---|
@@ -100,7 +101,7 @@ flowchart LR
     EN[Entry lanes] --- EX[Exit lanes] --- PS[Pay stations] --- SN[Bay sensors]
   end
   APP[Driver app]
-  subgraph Site["Site service (one per site, owned by one partition)"]
+  subgraph Site["Site service (one per partition; each site belongs to one)"]
     API[HTTP API + idempotency store]
     AL[Allocator: strategy + compare-and-set]
     TK[Ticket state machine]
@@ -147,13 +148,29 @@ flowchart LR
   its floor and type with a per-site sequence number. Floor boards and the central
   search index consume these. Nothing reads them back to make a decision.
 * **Central search** is a read model over all sites. It lags by design (a feed delay);
-  the lesson measures what that lag costs and fixes it with a margin and with a short
-  hold at search time.
+  the lesson measures what that lag costs and fixes it with a margin (in the server) and
+  with a short hold at search time (in the simulation only).
 * **Payments** go through one service that owns the provider key per ticket payment and
   the retry policy.
 * **Gates are clients with a fallback**: online they call the site service with an
   idempotency key; offline they use a small lease of pre-held bays and a signed
   paid-token, journal every car, and replay the journal on reconnect.
+
+**What runs where.** `make run` starts one process that owns all three demo sites, with the
+API below, boards, sensors, reservations, payments and the search index. It always uses
+`HOLD`. Four parts of the design run only in the worked examples, the simulations and the
+tests, called directly as Java objects: the offline gate with its lease and journal and the
+reconciler (there is no route for a journal), `DEFER` with `settleDeferred()`, the hold at
+search time, and the bugs with their safeguards switched off. Routing requests by the
+partition map and moving a site to another node is design only: the code computes the
+placement, and `GET /sites` prints it.
+
+**What the demo leaves out on purpose: security.** The server binds to 127.0.0.1 and asks
+nobody who they are. Whoever reaches the port can report another driver's ticket as lost, let
+it exit, or move the clock under `/admin`, and ticket ids count up, so they are easy to
+guess. In production every gate, pay station and app user signs in, `/admin` sits on another
+port, the printed code is long and random, and each site has its own paid-token key (here it
+is one fixed string in `ServiceConfig`).
 
 ### API design
 
@@ -162,13 +179,13 @@ response carries `X-Request-Id` (echoed if the caller sent one).
 
 | Method and path | What it does | Key? | Main answers |
 |---|---|---|---|
-| `POST /sites/{site}/entries` | car at an entry lane: allocate a bay, issue a ticket | yes | 201 ticket, 409 `FULL` or `DUPLICATE_PLATE`, 422 key reused |
+| `POST /sites/{site}/entries` | car at an entry lane: allocate a bay, issue a ticket | yes | 201 ticket, 409 `FULL`, `DUPLICATE_PLATE` or a booking problem (`WRONG_SITE`, `WRONG_VEHICLE`, `EXPIRED`, `NO_SPOT`), 422 key reused |
 | `POST /sites/{site}/exits` | car at an exit lane: price, charge, open once | required | 200 `EXITED`, 402 `DECLINED`, 409 `PAYMENT_IN_PROGRESS` or `ALREADY_EXITED`, 503 + `Retry-After` |
 | `GET /tickets/{id}` | ticket view (state, bay, entry time, surge) | | 200, 404 |
-| `GET /tickets/{id}/quote?kWh=` | what is due now, line by line | | 200 |
-| `POST /tickets/{id}/payments` | pay station: pay ahead, 15 min to leave | required | 200 `PAID` with a signed paid token |
+| `GET /tickets/{id}/quote?kWh=` | what is due now, line by line | | 200, 409 `ALREADY_EXITED` |
+| `POST /tickets/{id}/payments` | pay station: pay ahead, up to 15 min to leave | required | 200 `PAID` with `paidUntil` and a signed paid token, 402, 409, 503 |
 | `POST /tickets/{id}/lost` | the driver lost the ticket | | 200 state `LOST` |
-| `POST /sites/{site}/reservations` | book a bay type for a start time | | 201 `BOOKED`, 409 quota used |
+| `POST /sites/{site}/reservations` | book a bay type for a start time | | 201 `BOOKED` (`HOLDING` if it starts within 15 min), 409 `QUOTA` or `FULL` |
 | `GET /reservations/{id}` | reservation state | | 200, 404 |
 | `GET /search?lat=&lon=&type=&limit=` | nearest sites with free bays (eventually consistent) | | 200 with `consistency` field |
 | `GET /sites`, `GET /sites/{site}/boards` | sites with partition and free counts; floor boards | | 200 |
@@ -176,9 +193,12 @@ response carries `X-Request-Id` (echoed if the caller sent one).
 | `GET /metrics` | Prometheus text | | 200 |
 | `GET /admin/audit`, `POST/DELETE /admin/faults`, `POST /admin/clock` | invariants; payment fault injection; demo clock | | 200 |
 
-Why the key is *required* at exit but optional at entry: an entry resent without a key
-can at worst give the car a second ticket (the reconciler finds duplicate plates); an
-exit resent without a key can charge twice.
+Why the key is *required* at exit but optional at entry: it is not what prevents the second
+ticket or the second charge. A second entry of the same plate is refused with
+`DUPLICATE_PLATE` and the first ticket's id, and a second exit is refused by the ticket state
+machine. The key decides what a gate hears when it asks again because the first answer was
+lost: with the key it gets the original answer ("opened, charged 7.00") and opens the
+barrier; without it, it gets 409 `ALREADY_EXITED`, which looks the same as a copied ticket.
 
 ### Data model
 
@@ -189,12 +209,13 @@ site id first, so one site never spans two partitions.
 |---|---|---|---|
 | `site` | `site_id` | name, location, utc offset, floors, partition, secret | partition comes from the partition map |
 | `spot` | `(site_id, spot_id)` | floor, type, distance to the entrance, **state, holder, version** | the row every race is about; `spot_id` like `F0-C-01` |
-| `ticket` | `(site_id, ticket_id)` | plate, vehicle, spot, entry gate and time, surge, state, paid amount, closed payment intents, reservation id | state is the state machine below |
-| `payment_intent` | `provider_key` = `ticket_id:pay-N` | ticket, amount, status, charge id | N grows only when an intent closes (charged or declined) |
-| `idempotency_key` | `(site_id, scope, key)` | request fingerprint, stored status and body, created at | 24 h time to live; a different body with the same key is 422 |
-| `reservation` | `(site_id, reservation_id)` | type, start, state, held spot, ticket | `BOOKED`, `HOLDING`, `CHECKED_IN`, `NO_SHOW`, `CANCELLED` |
+| `ticket` | `(site_id, ticket_id)` | plate, vehicle, spot, entry gate and time, surge, state, paid amount, paid energy, closed payment intents, reservation id | state is the state machine below |
+| `ticket_alias` | `(site_id, printed_id)` | ticket id | an offline ticket that was merged into another ticket still opens it |
+| `payment_intent` | `provider_key` = `ticket_id:pay-N` | ticket, amount, status, charge id | N grows only when an intent closes (charged or declined); the amount never changes under one key |
+| `idempotency_key` | `(site_id, scope, key)` | request fingerprint, stored status and body, created at | dropped after 24 h; a different body with the same key is 422 |
+| `reservation` | `(site_id, reservation_id)` | type, start, state, held spot, ticket | `BOOKED`, `HOLDING`, `CHECKED_IN`, `NO_SHOW` (there is no cancel call and no no-show fee) |
 | `occupancy_event` | `(site_id, seq)` | floor, type, free, capacity, time | absolute counts, so a consumer can drop older ones |
-| `offline_journal` | `(site_id, gate_id, local_seq)` | ticket, plate, spot, gate time, key, paid token | uploaded on reconnect |
+| `offline_journal` | `(site_id, gate_id, local_seq)` | ticket, plate, spot, gate time, key, paid token, kWh | uploaded on reconnect |
 | `search_index` (central) | `(site_id, type)` | free, as of seq, as of time, location | the read model; may lag |
 
 ### Low-level design: classes, interfaces and patterns
@@ -218,7 +239,8 @@ Package `com.tutorials.parking`:
   rule (a weekend rate, a validation discount) is one class; the quote explains
   itself on the receipt.
 * **State, for tickets** (`ticket/`): `TicketState` is a sealed interface with records
-  `Issued`, `Paying`, `Paid`, `Lost`, `Exited`; each answers the events it accepts
+  `Issued`, `Paying`, `Paid`, `Lost`, `Exited` (and `Voided`, for a ticket cancelled by hand,
+  which only a unit test uses); each answers the events it accepts
   (`startPayment`, `paymentSucceeded`, `paymentFailed`, `exit`) and throws
   `IllegalTransitionException` with a code (`PAYMENT_IN_PROGRESS`, `ALREADY_EXITED`,
   `PAYMENT_REQUIRED`) for the rest. `Ticket.apply` moves the state with one
@@ -239,30 +261,34 @@ Package `com.tutorials.parking`:
 **Entry.** The gate sends the plate, the vehicle kind and its idempotency key. The
 service checks the key (a resend gets the stored answer), reads the surge multiplier
 from the current occupancy and stores it on the ticket, asks the strategy for up to
-four candidate bays of the best fitting type, and claims the first with
+four candidate bays, the best fitting type first, and claims the first with
 compare-and-set: `FREE@v7 -> OCCUPIED(ticket)@v8`. If another gate got there first
 the CAS fails and it tries the next candidate (that is a "conflict", counted in
 `parking_allocation_conflicts_total`). The bay change publishes the new absolute free
-count for that floor and type. Bays protected for reservations starting in the next 30
-minutes are kept back: a walk-in never takes the last bays of a type that a
-reservation will need.
+count for that floor and type. Bookings whose hold begins within the next 30 minutes (so
+those that start within 45) are protected: a walk-in is not given the last bays of a type
+that they will need. While there are such bookings, counting the free bays and taking one is
+one step under the site's booking lock; two walk-ins at once would otherwise both see one
+bay to spare. Earlier than 45 minutes nothing is kept back, so a garage that fills up in the
+morning can leave an afternoon booking without a bay: the driver gets 409 `NO_SPOT`.
 
-**Exit.** The gate sends the ticket id and a key (required). The ticket moves from
-`ISSUED` or `PAID` to `PAYING` with one compare-and-set, recording which request owns
-the payment. Only then is the stay priced, from the state the ticket was in when the
-slot was taken, and charged with the provider key `ticket_id:pay-N`. On success the
-ticket goes to `PAID`, then `EXITED`, the bay is released and the barrier opens. A
-second gate arriving meanwhile sees `PAYING` and gets 409 `PAYMENT_IN_PROGRESS`; after
-the exit it gets 409 `ALREADY_EXITED`.
+**Exit.** The gate sends the ticket id and a key (required). The ticket moves from `ISSUED`
+or `PAID` to `PAYING` with one compare-and-set, recording which request owns the payment.
+Only then is the stay priced, from the state the ticket was in when the slot was taken, and
+charged with the provider key `ticket_id:pay-N`. On success the ticket goes from `PAYING` to
+`EXITED` in one compare-and-set (at a pay station it goes to `PAID`), the bay is released
+and the barrier opens. A second gate arriving meanwhile sees `PAYING` and gets 409
+`PAYMENT_IN_PROGRESS`; after the exit it gets 409 `ALREADY_EXITED`.
 
 **Pricing** runs the rules in order on a context (minutes, entry and exit local time,
 lost flag, kWh, surge, reservation). The surge rule uses the multiplier stored at entry,
 never the occupancy at exit.
 
 **Reservations** take a quota (30% of each type). Fifteen minutes before the start the
-service holds a specific bay (`HELD`, holder `res:<id>`); a driver checking in turns
-the hold into the ticket's bay. Fifteen minutes after the start an unclaimed hold is
-released (`NO_SHOW`) and the bay goes back on the boards.
+service holds a specific bay (`HELD`, holder = the reservation id); a driver checking in, at
+the booked garage and with a vehicle that fits, turns the hold into the ticket's bay.
+Fifteen minutes after the start an unclaimed hold is released (`NO_SHOW`) and the bay goes
+back on the boards.
 
 ### Deep dive 1: concurrency, one bay and one exit
 
@@ -289,45 +315,60 @@ intent. The fix prices after taking the slot (`bugAQuoteReadBeforeAnotherGatePai
 ### Deep dive 2: exit payments and idempotency
 
 Two keys, two jobs. The **request key** (`Idempotency-Key`) makes a resent HTTP request
-return the stored answer instead of running again; it lives in the site's idempotency
-store for 24 hours and a different body with the same key is 422. The **provider key**
-(`ticket_id:pay-N`) makes a retried charge return the earlier charge at the provider
-instead of charging again. Retries (three, with full jitter) reuse the provider key, so
-"the provider charged, then timed out" ends with one charge. `N` grows only when an
-intent closes: after a charge (an overstay is a new payment) or a decline (the next card
-must not get the declined intent's answer). A timeout leaves the intent open.
+return the stored answer instead of running again; it lives in the site's idempotency store
+for 24 hours and a different body with the same key is 422. The **provider key**
+(`ticket_id:pay-N`) makes a retried charge return the earlier charge at the provider instead
+of charging again. A payment makes three attempts, so two retries, with full jitter; they
+reuse the provider key, so "the provider charged, then timed out" ends with one charge. `N`
+grows only when an intent closes: after a charge (an overstay is a new payment) or a decline
+(the next card must not get the declined intent's answer). A timeout leaves the intent open.
 
 If a request gives up (all attempts timed out) its request key is abandoned and the ticket
 stays `PAYING`. A later request, with another key, takes the payment over with the *same*
-provider key, so if the money was taken it is found, and if not it is taken now. When the
-provider is down the site chooses `HOLD` (503 with `Retry-After`, the car waits) or
-`DEFER` (open the barrier, record what is owed under the same provider key, collect on
-recovery).
+provider key and the *same* amount, so if the money was taken it is found, and if not it is
+taken now. That amount pays only up to the moment it was priced for. If the driver stayed on
+(4.00 timed out at the pay station at 10:00, the car leaves at 16:00 with 20.00 due), the
+exit charges the difference as the next payment, under the next key, before it opens
+(`bugAnOldTimedOutChargeWasTakenAsPaymentOfTheWholeLongerStay`). An overstay is priced up to
+15 minutes before now, so the walk to the car stays free. At a pay station that top-up pays up
+to the same moment, and `paidUntil` can then be less than 15 minutes away; the exit asks for
+nothing more until then (`anOverstayIsChargedOnceAndIsWhatTheQuoteSaid`).
+
+When the provider is down the service is set to `HOLD` (503 with `Retry-After`, the car
+waits) or `DEFER` (open the barrier, record what is owed under the same provider key, collect
+on recovery).
 
 ### Deep dive 3: many sites, one search
 
-Search is a read model across all sites, fed asynchronously by the occupancy events. It
-is eventually consistent: the counts it shows are as of a few seconds (or minutes, when
-the feed is behind) ago, and the response says so in its `consistency` field. The
-anomaly is a driver who drives to a garage the index showed as free and finds it full. The
-simulation (40 garages, one driver every 40 s, walk-ins at the garages) measures it:
-5.9% at 5 s of lag, 12.2% at 10 minutes. Two fixes: a **margin** (hide the last bays when
-the count is old: 12.2% to 9.2% at 10 minutes, no help when fresh) and a **hold at search
-time** (book the bay type for the drive: 0% arrive to a full garage, for 1,362
-bay-minutes of held bays and 57 searches sent to the next garage). Walk-ins at the
-garage itself are why even a 5 s lag shows 5.9%: the last bay can be taken by a car that
-never used the app.
+Search is a read model across all sites, fed asynchronously by the occupancy events. It is
+eventually consistent: the counts it shows are as of a few seconds (or minutes, when the
+feed is behind) ago, and the response says so in its `consistency` field. The anomaly is a
+driver who drives to a garage the index showed as free and finds it full. The simulation (40
+garages, one driver every 40 s, walk-ins at the garages) measures it: 5.9% at 5 s of lag,
+12.2% at 10 minutes. Two fixes: a **margin** (stop recommending a garage whose last bays
+will probably be gone after the feed delay and the drive: 12.2% to 9.2% at 10 minutes, no
+help when fresh) and a **hold at search time** (measured in the simulation, not built in the
+server; book the bay type for the drive: 0% arrive to a full garage, for 1,362 bay-minutes
+of held bays and 57 searches sent to the next garage). Walk-ins at the garage itself are why
+even a 5 s lag shows 5.9%: the last bay can be taken by a car that never used the app.
 
 ### Deep dive 4: failures at the edge
 
 * **Offline gate.** Online, the gate keeps a lease of three `HELD` bays. Offline it
-  prints its own tickets for leased bays (then for "any free bay"), opens for prepaid
-  tickets by verifying the HMAC paid token locally, opens for unpaid tickets and bills
-  later, and journals everything with its own idempotency keys and its own (possibly
-  skewed) clock. On reconnect the reconciler replays the journal: a ticket whose entry
-  reached the service before the link dropped is a duplicate (the offline one is voided),
-  a leased bay that was cancelled meanwhile is reassigned, a duplicate plate is voided,
-  unpaid exits are priced and charged.
+  prints its own tickets for leased bays (then, or for a vehicle that fits none of them, for
+  "any free bay"), opens for prepaid tickets by verifying the HMAC paid token locally, opens
+  for unpaid tickets and bills later, and journals everything with its own idempotency keys
+  and its own (possibly skewed) clock. Its ticket ids carry the time the gate started, so a
+  restart cannot print an old number again. On reconnect the reconciler replays the journal
+  in the order in which things happened. If the entry had reached the service before the link
+  dropped, or the plate already has a ticket, the offline ticket is merged into that one: the
+  driver holds only the printed id, so it stays valid as a second name of the kept ticket. A
+  leased bay that was cancelled meanwhile is reassigned, and unpaid exits are priced (energy
+  included) and charged. An entry that an earlier upload already brought is ignored, and an
+  exit whose entry gate is still offline waits for that gate's journal.
+  Two limits: until the journal arrives, an *online* exit gate answers 404 for an offline
+  ticket and an attendant must open; and lease and journal live in memory here, while a real
+  gate writes them to its disk before it opens the barrier.
 * **Sensors.** A single "free" reading is never trusted to free a bay with a ticket:
   three readings in a row are needed to change anything, and a ticket outranks a sensor
   (the result is an attendant alert). An "occupied" reading on a free bay blocks it
@@ -450,14 +491,14 @@ helps with a site that is bigger than a partition: that needs splitting the site
 
 ```
 offline gate (lease of 3, clock 90 s fast, link down 08:00 to 08:26):
-  s1-E1-OFF1  DUPLICATE_ACK_LOST    kept s1-T000003 in F0-C-03, offline ticket voided
-  s1-E1-OFF2  ACCEPTED              in F0-C-04
-  s1-E1-OFF3  CONFLICT_REASSIGNED   in F0-C-06 (its leased bay was cancelled and given away)
-  s1-E1-OFF4  FLOATING_BOUND        in F0-C-07 (lease used up)
-  s1-E1-OFF5  DUPLICATE_PLATE       plate already on s1-T000002, voided
-  s1-T000001  EXITED_PREPAID        paid token verified offline
-  s1-T000002  EXITED_CHARGED_LATER  charged 700 for 66 min
-  afterwards: doubleAssignedSpots 0, doubleCharges 0
+  s1-E1-tb9iai-OFF1  DUPLICATE_ACK_LOST    kept s1-T000003 in F0-C-03, the printed ticket now opens it too
+  s1-E1-tb9iai-OFF2  ACCEPTED              in F0-C-04
+  s1-E1-tb9iai-OFF3  CONFLICT_REASSIGNED   in F0-C-06 (its leased bay was cancelled and given away)
+  s1-E1-tb9iai-OFF4  FLOATING_BOUND        in F0-C-07 (lease used up)
+  s1-E1-tb9iai-OFF5  DUPLICATE_PLATE       plate already on s1-T000002, the printed ticket now opens it too
+  s1-T000001         EXITED_PREPAID        paid token verified offline
+  s1-T000002         EXITED_CHARGED_LATER  charged 700 for 66 min
+  afterwards: doubleAssignedSpots 0, baysPrintedOnTwoTickets 1, doubleCharges 0
 sensors, 4 h, 180 bays, 86,220 readings, 272 glitches:
   trust every reading (bug): 183 ticketed bays freed, 148 double-assigned, 210 false blocks
   debounce 3, ticket wins:   0 freed, 0 double-assigned, 0 false blocks, 1 attendant alert
@@ -467,6 +508,12 @@ payment provider down 22:05 to 22:20 while 250 cars leave a stadium:
   DEFER: max queue 3, wait p95 0.1 min, 143 cars out during the outage, 1,287.00 collected after recovery
   both: 2,250.00 charged in total, 0 owed, 0 double charges
 ```
+
+The one bay printed on two tickets is F0-C-05. The lease on it was cancelled at the service
+while the gate was offline, so ONLINE1 was sent there at 08:04 although OFF3 already had it on
+paper. The ledger is right again after the merge, but two drivers met at one bay and an
+attendant had to send OFF3 to F0-C-06. That is why a lease should not be taken back while its
+gate cannot hear about it.
 
 The load test (`load_test.json`) is the seventh golden file; see "Going deeper" below.
 
@@ -524,12 +571,13 @@ entries.
   machine; partitioning is for isolation and availability.
 * **Tickets**: about 430,000 a day x about 1 KB with their payment intents and events =
   about 430 MB a day, about 160 GB a year before compaction.
-* **Payments**: about 430,000 charges a day; at 36/s peak and 250 ms median provider
-  latency, about 9 calls in flight at the busiest moment.
+* **Payments**: about 430,000 charges a day, one per exit, so half of the operations: at
+  18/s peak and 250 ms median provider latency, about 5 calls in flight at the busiest
+  moment.
 * **Events**: each entry or exit changes one bay: about 860,000 events a day at about
   100 bytes = 86 MB a day into the search feed.
-* **Search**: assume 30% of drivers search twice: about 260,000 searches a day, about 20/s
-  at the peak hour. One indexed read model answers this easily.
+* **Search**: assume 30% of drivers search twice: about 260,000 searches a day, about 11/s
+  at the peak hour (15% of a day again). One indexed read model answers this easily.
 
 ## Failure modes
 
@@ -546,10 +594,17 @@ entries.
   never be charged).
 * **A stale quote**: priced before another gate paid; fixed by pricing after taking the
   `PAYING` slot.
-* **The provider is down**: `HOLD` or `DEFER`, chosen per site.
-* **The gate loses its link**: lease, paid tokens, journal, reconciliation.
+* **The provider is down**: `HOLD` or `DEFER`, one setting of the service.
+* **An old charge turns up late**: a payment that timed out is found when the driver leaves
+  hours later; it pays for the time it was priced for, the rest is the next payment.
+* **The gate loses its link**: lease, paid tokens, journal, reconciliation. A journal uploaded
+  twice changes nothing the second time.
 * **A sensor glitches or sticks**: debounce, the ticket wins, an attendant alert.
-* **The search feed lags**: margin and hold at search time.
+* **The search feed lags**: margin, and a hold at search time (simulated).
+* **Clients that never finish a request**: the server cuts a request off that has not arrived
+  completely after 10 seconds, so 32 slow clients cannot hold its 32 threads. A path of
+  thousands of slashes is answered at once; the usual pattern to trim them (`/+$`) needs time
+  that grows with the square of their number.
 * **Board events arrive out of order**: absolute counts with sequence numbers; deltas
   would drift (the bug test shows 9 free where 8 are).
 * **A hot site**: split into zones and placed by weight.
@@ -561,10 +616,12 @@ entries.
 ### 1. Scaling and partitioning
 
 The partition key is the site id. Routing: the gate and the app ask the partition map
-(cached, versioned) which node owns a site; the map is a consistent-hash ring with 64
-virtual nodes per partition, plus explicit pins. Rebalancing: adding a 17th partition
-moves 4.6% of the sites (the ideal is 5.9%), each one by copying its tables and switching
-ownership in the map while the old owner forwards. Hash mod N would move 93.8%.
+which node owns a site; the map is a consistent-hash ring with 64 virtual nodes per
+partition, plus explicit pins. Rebalancing: adding a 17th partition moves 4.6% of the sites
+(the ideal is 5.9%); hash mod N would move 93.8%. The lesson's `PartitionMap` computes this
+placement and nothing more. In production the map also has a version, gates cache it, and a
+site moves by copying its tables and switching the owner in the map while the old owner
+forwards.
 
 Hot key: the airport garage does 142,600 operations a day, 2.27x an average whole
 partition. No placement fixes a key bigger than a bucket. The fix is to split the site
@@ -582,7 +639,7 @@ as far as the code is concerned; only the search index groups them for drivers.
 * **Boards and search: eventually consistent**, with monotonic reads per floor (a board
   never goes back to an older count, `bugBoardAppliedReorderedDeltasAndShowedFreeSpotsThatWereTaken`).
   The anomaly, a driver sent to a full garage, is measured (`searchIsEventuallyConsistentAndTheAnomalyGrowsWithLag`)
-  and fixed where it matters with a hold, which moves that one decision back into the
+  and fixed where it matters with a hold (in the simulation), which moves that one decision back into the
   strongly consistent site.
 
 ### 3. Failure handling
@@ -591,17 +648,19 @@ as far as the code is concerned; only the search index groups them for drivers.
 |---|---|---|---|
 | two gates pick the same free bay | `parking_double_assignments_total`, audit | compare-and-set on (state, version) | `bugNaiveCheckThenSetGaveTwoGatesTheSameSpot`, `AllocationTest` |
 | two gates exit one ticket | audit `ticketsExitedTwice` | ticket state machine (`PAYING` owned by one request) | `bugTwoGatesExitedTheSameTicketAndChargedTwice` |
-| price read before another gate paid | `parking_double_charges_total` | price after taking the `PAYING` slot | `bugAQuoteReadBeforeAnotherGatePaidWasChargedAgainAfterIt` |
+| price read before another gate paid | no metric: each charge has its own intent, so `parking_double_charges_total` stays 0; compare the money taken per ticket with its price in the daily settlement (not built here) | price after taking the `PAYING` slot | `bugAQuoteReadBeforeAnotherGatePaidWasChargedAgainAfterIt` |
 | provider times out after charging | `parking_payment_failures_total{reason="timeout"}` | retry with the same provider key | `bugRetryWithAFreshIdempotencyKeyChargedTheDriverTwice`, `PaymentTest` |
+| old charge found hours later | quote lines on the receipt (`paidMinor` below the total) | the amount stays with its key; the rest is the next payment | `bugAnOldTimedOutChargeWasTakenAsPaymentOfTheWholeLongerStay` |
 | request abandoned mid-payment | age of tickets in `PAYING` (proposed alert, not built here) | takeover with the same provider key | `bugAbandonedPaymentLeftTheTicketStuckInPaying` |
 | card declined | `parking_payments_total{result="declined"}` | close the intent; next card, next key | `bugDeclinedCardReusedTheDeclinedIntentKeyAndTheNewCardWasNeverCharged` |
 | provider down | `reason="unavailable"`, 503 rate | `HOLD` (503 + `Retry-After`) or `DEFER` | `HttpApiTest`, `failures.json` (payment outage) |
 | answer lost, gate resends | `parking_idempotent_replays_total` | idempotency store | `HttpApiTest`, `exit_payments.json` |
 | gate offline | gate heartbeat missing (not built here); reconciliation report | lease, paid token, journal, reconciler | `bugLostEntryAnswerMadeTheOfflineGateIssueASecondTicket`, `failures.json` |
+| journal uploaded twice | `DUPLICATE_ENTRY_IGNORED` in the report | an offline ticket id is merged once | `bugAJournalUploadedAgainBroughtBackACarThatHadLeft` |
 | sensor glitch or stuck sensor | attendant alerts | debounce 3, ticket wins | `bugSingleSensorGlitchFreedAnOccupiedSpotAndItWasAssignedTwice` |
 | board events reordered | board seq behind the site's seq (not built here) | absolute counts + seq | `bugBoardAppliedReorderedDeltasAndShowedFreeSpotsThatWereTaken` |
 | surge read at exit | price disputes; quote lines on the receipt | multiplier stored on the ticket at entry | `bugSurgeReadAtExitChargedADriverForTheRushThatCameAfterThem` |
-| search feed lag | index age per site | margin; hold at search time | `LoadSimulationTest.searchIsEventuallyConsistentAndTheAnomalyGrowsWithLag` |
+| search feed lag | feed delay (proposed, not built here) | margin; hold at search time (simulated) | `LoadSimulationTest.searchIsEventuallyConsistentAndTheAnomalyGrowsWithLag` |
 | hot site | partition load | split into zones, weighted placement | `multi_site_search.json` |
 
 ### 4. Observability
@@ -619,6 +678,10 @@ as far as the code is concerned; only the search index groups them for drivers.
 * histograms: `parking_gate_operation_seconds{op}` (entry, exit, pay, quote, search) and
   `http_request_seconds{route}`, with buckets, so p50/p95/p99 can be computed.
 
+`route` and `gate` come from fixed lists: a path that the API does not have, or a gate that
+the site does not have, is counted as `other`. A label made from what clients send would add
+a time series for every path a scanner tries, until the memory is full.
+
 Every request writes one JSON log line with the request id, route, status, site, gate,
 plate or ticket, and latency:
 
@@ -633,10 +696,14 @@ SLIs, SLOs and alerts:
 | entry latency inside the service, p99 | under 300 ms, 99.9% of 5-minute windows | p99 over 300 ms for 10 minutes |
 | exit latency, p95 / p99 | under 1 s / under 3 s | p99 over 3 s for 10 minutes |
 | gate operations answered (not 5xx) | 99.95% per site per month | burn rate over 14x for 1 hour |
-| double assignments, double charges | exactly 0 | page on any increase |
+| double assignments, double charges (one intent charged twice) | exactly 0 | page on any increase |
 | deferred money | collected within 1 hour of recovery | `parking_deferred_minor` not falling 30 min after the provider is back |
-| tickets in `PAYING` | none older than 2 minutes | page |
-| search index age | under 30 s per site | warn at 30 s, page at 5 min |
+| tickets in `PAYING` (proposed, not built here) | none older than 2 minutes | page |
+| search feed delay: now minus the event's time when it is applied (proposed, not built here) | under 30 s per site | warn at 30 s, page at 5 min |
+
+The feed delay needs a heartbeat event per site. The `ageSeconds` of a search answer is not
+that signal: it is the time since the site's last bay change, so a quiet garage with a
+correct count looks an hour old at night.
 
 The tests check the metrics: `HttpApiTest.metricsExposeEntriesGaugesAndHistograms`, and the
 HTTP load run checks that `http_requests_total` per route equals the requests sent and that
@@ -709,7 +776,7 @@ run 1: 2840 requests in 1.57 s (1804/s): 960 tickets, 98 full, 960 exits, 390 re
 ### 6. Capacity planning
 
 From the numbers above: the whole operator's peak is about 36 gate operations a second
-and 20 searches a second. The real HTTP run serves 1,400 to 7,000 requests a second on
+and 11 searches a second. The real HTTP run serves 1,400 to 7,000 requests a second on
 one shared 4-core machine (cold to warm JVM over ten runs), including the payment
 retries; the service-side work per entry is one compare-and-set on an in-memory array. So throughput sets no limit; isolation
 and availability do:
@@ -720,15 +787,15 @@ and availability do:
 * Each gate keeps a lease of 3 bays and can run offline for as long as the lease and
   the paid tokens last; size the lease to the arrivals in the longest expected outage at
   the lane (15 cars a minute per lane at most).
-* The idempotency store keeps 24 hours of keys: about 860,000 entries a day at about
+* The idempotency store keeps 24 hours of keys (a purge runs once a minute): about 860,000 entries a day at about
   1 KB (stored answer included), under 1 GB in total.
-* The payment provider needs about 10 concurrent calls at the peak; the retry budget (3
+* The payment provider needs about 5 concurrent calls at the peak; the retry budget (3
   attempts) triples that in the worst case.
 * The search index: 500 sites x 5 types = 2,500 rows, updated about 10 times a second.
 
 #### What changes at 10x and 100x
 
-* **10x (5,000 sites, a national operator, about 360 operations/s and 200 searches/s at
+* **10x (5,000 sites, a national operator, about 360 operations/s and 110 searches/s at
   the peak).** The site service does not change; the partition count goes to about 160,
   still on a ring with weighted pins. The event feed becomes a durable partitioned log
   (by site id) instead of in-process delivery, so the search index and the boards can be
@@ -737,7 +804,7 @@ and availability do:
   provider, each with its own provider key space, and reconciliation of settlement
   files becomes a daily job.
 * **100x (50,000 sites, a marketplace across many operators, about 3,600 operations/s
-  and 2,000 searches/s).** Most sites are no longer yours: their gates talk to other
+  and 1,100 searches/s).** Most sites are no longer yours: their gates talk to other
   operators' systems, so the reservation quota becomes an inventory feed with its own
   lag, and the hold at search time becomes a two-phase reservation with the operator
   (hold, confirm, expire). Partition by operator and region first, then by site. Search
@@ -841,14 +908,19 @@ JUnit 5, tagged `unit`, `integration`, `regression` (and `golden` for the genera
   service with a timeout after charging, a fresh key per retry, bounded backoff, and the
   idempotency store (`PaymentTest`); the service end to end on a virtual clock: resent
   entries, a van turned away, exits that need a key, eight gates exiting one ticket and
-  many gates entering at once, reservations and protected capacity, deferred exits
-  (`ServiceTest`); boards, search, partitioning, sensors, the offline gate and the
-  reconciler (`SearchSensorGateTest`); metrics, histograms and JSON
-  (`MetricsAndJsonTest`).
+  many gates entering at once, reservations and protected capacity, bookings that do not fit
+  or find no bay, how long a receipt is good for, an overstay charged once and as quoted, the
+  24-hour limit of the keys, deferred
+  exits (`ServiceTest`); boards, search, partitioning, sensors, the offline gate and the
+  reconciler, also with exits that arrive before their entry (`SearchSensorGateTest`);
+  metrics, histograms and JSON (`MetricsAndJsonTest`); the JSON parser and writer
+  (`JsonCodecTest`).
 * **Integration** (`tests/integration/`): the HTTP API on port 0 (`HttpApiTest`: health,
   404/405/400, request ids echoed and logged, replays and reused keys, exit needs a key,
   one charge and `ALREADY_EXITED`, provider down then the same key succeeds, timeout after
-  charge, pay station then exit, boards, sites, search, reservations, sensors, metrics)
+  charge, pay station then exit, boards, sites, search, reservations, sensors, metrics, 300
+  unknown paths that share one series, a path of 300,000 slashes), 32 clients that never finish
+  their request (`SlowClientTest`, which takes the 10 s after which the server cuts them off)
   and the real HTTP load run (`HttpLoadRunTest`, 300 cars, 8 clients, faults on).
 * **Regression** (`tests/regression/`): every worked example against its golden file
   (`GoldenFilesTest`); the load-test invariants (`LoadSimulationTest`: same traffic in
@@ -865,12 +937,23 @@ JUnit 5, tagged `unit`, `integration`, `regression` (and `golden` for the genera
   `bugSingleSensorGlitchFreedAnOccupiedSpotAndItWasAssignedTwice`,
   `bugLostEntryAnswerMadeTheOfflineGateIssueASecondTicket`,
   `bugDeclinedCardReusedTheDeclinedIntentKeyAndTheNewCardWasNeverCharged`,
-  `bugAbandonedPaymentLeftTheTicketStuckInPaying`.
+  `bugAbandonedPaymentLeftTheTicketStuckInPaying`,
+  `bugAnOldTimedOutChargeWasTakenAsPaymentOfTheWholeLongerStay`,
+  `bugARetryAndATakeoverOfOnePaymentBothRecordedIt`,
+  `bugTheGateThatChargedWasRefusedBecauseAnotherGateLeftBetweenItsTwoSteps`,
+  `bugEnergyPaidAtThePayStationWasCountedAsMoneyForParking`,
+  `bugAnOfflineExitForgotTheChargingEnergy`,
+  `bugADebtWasRetriedForEverUnderTheKeyOfADeclinedCard`,
+  `bugABookingOfOneGarageWasCheckedInAtAnotherAndItsBayStayedTakenForEver`,
+  `bugTwoHoldsOfOneBookingClaimedTwoBaysAndOneWasNeverFreed`,
+  `bugBookingsAndWalkInsAtTheSameMomentCountedFirstAndActedLater`,
+  `bugAGateThatRestartedPrintedATicketNumberAgainAndReplacedAParkedCarsTicket`,
+  `bugAJournalUploadedAgainBroughtBackACarThatHadLeft`.
 
 Everything runs on a virtual clock with fixed seeds except the HTTP tests (which bind
-port 0 and assert correctness only, never timings) and the two tests that start real
-threads against one ticket (which assert that exactly one exit and one charge happen,
-however the threads interleave).
+port 0 and assert correctness only, never timings) and the nine tests that start real
+threads (five against one ticket, four for bays and bookings). These assert what must be true
+however the threads interleave: one exit, one charge, one car per bay.
 
 ## Further reading
 

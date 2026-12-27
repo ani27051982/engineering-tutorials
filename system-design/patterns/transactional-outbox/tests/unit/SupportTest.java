@@ -38,7 +38,7 @@ class SupportTest {
 
     @Test
     void hashingIsStableAndSpreadsSequentialIds() {
-        assertEquals(Hashing.bucket("o-42", 16), Hashing.bucket("o-42", 16));
+        assertEquals(15, Hashing.bucket("o-42", 16), "a new hash would move every order to another partition");
         int[] counts = new int[16];
         for (int i = 0; i < 16_000; i++) {
             counts[Hashing.bucket("o-" + i, 16)]++;

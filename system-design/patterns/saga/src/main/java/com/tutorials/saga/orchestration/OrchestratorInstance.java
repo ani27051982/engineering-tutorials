@@ -36,8 +36,8 @@ import java.util.TreeMap;
  *   <li><b>Leases.</b> Every third of the lease time it heartbeats, renews its leases,
  *       computes which partitions it should own (rendezvous hashing over live instances),
  *       hands off the ones it should not, and takes the free ones it should. Taking a
- *       partition means reading its open sagas from the log and resending each one's
- *       current command.</li>
+ *       partition means raising the log's fencing token, then reading its open sagas from
+ *       the log and resending each one's current command.</li>
  * </ul>
  * Between two lease checks it may act on a lease that has just expired (after a long GC
  * pause, for example); fencing is what makes that harmless.
@@ -112,7 +112,6 @@ public final class OrchestratorInstance {
     public List<Integer> crash() {
         List<Integer> had = new ArrayList<>(owned.keySet());
         crashed = true;
-        incarnation++;
         timers.values().forEach(Timer::cancel);
         timers.clear();
         cache.clear();
@@ -210,6 +209,8 @@ public final class OrchestratorInstance {
     }
 
     private void recover(int p) {
+        // Fence first, read second: from here on the old owner cannot change what is read below.
+        c.log.fence(p, owned.get(p).token());
         List<SagaRecord> open = c.log.open(p);
         c.event(null, "partition acquired", "instance", id, "partition", p, "token", owned.get(p).token(),
                 "openSagas", open.size());
@@ -352,7 +353,6 @@ public final class OrchestratorInstance {
             return;
         }
         long delay = c.config.retry.backoff(r.attempts, c.rng);
-        retries++;
         r.note(c.scheduler.now(), why + "; retry in " + String.format(java.util.Locale.ROOT, "%.1f", delay / 1000.0)
                 + " ms");
         String sagaId = r.sagaId;
@@ -360,15 +360,16 @@ public final class OrchestratorInstance {
         SagaState state = r.state;
         timers.put(sagaId, later(delay, () -> {
             SagaRecord cur = cache.get(sagaId);
-            if (cur != null && cur.attempts == attempt && cur.state == state) {
-                send(cur);
+            if (cur != null && cur.attempts == attempt && cur.state == state && send(cur)) {
+                retries++;
             }
         }));
     }
 
-    private void timedOut(String sagaId, int attempt) {
+    private void timedOut(String sagaId, SagaState state, int attempt) {
         SagaRecord r = cache.get(sagaId);
-        if (r == null || r.attempts != attempt || r.state.terminal()) {
+        // After a pause a queued reply may have moved the saga on before its old timer runs.
+        if (r == null || r.state != state || r.attempts != attempt) {
             return;
         }
         timers.remove(sagaId);
@@ -411,7 +412,8 @@ public final class OrchestratorInstance {
         }
     }
 
-    private void send(SagaRecord r) {
+    /** Sends the current step's command; false if the log refused the write, so nothing was sent. */
+    private boolean send(SagaRecord r) {
         Step step = r.state.step();
         SagaRecord n = r.copy();
         n.attempts++;
@@ -420,12 +422,14 @@ public final class OrchestratorInstance {
         n.note(c.scheduler.now(), "attempt " + n.attempts + ": " + kindOf(step) + " -> " + step.participant()
                 + " (" + id + ", token " + (lease == null ? "-" : lease.token()) + ")");
         if (!write(n)) {
-            return;
+            return false;
         }
         c.bus.publish(step.participant(), Message.command(commandId, kindOf(step), n.sagaId, n.partition, n.order));
         String sagaId = n.sagaId;
+        SagaState state = n.state;
         int attempt = n.attempts;
-        timers.put(sagaId, later(c.config.stepTimeout.get(step), () -> timedOut(sagaId, attempt)));
+        timers.put(sagaId, later(c.config.stepTimeout.get(step), () -> timedOut(sagaId, state, attempt)));
+        return true;
     }
 
     private static Kind kindOf(Step s) {
@@ -553,7 +557,7 @@ public final class OrchestratorInstance {
         return resumed;
     }
 
-    /** @return retries sent after a timeout or an "unavailable" */
+    /** @return commands sent again after a timeout or an "unavailable" */
     public long retries() {
         return retries;
     }

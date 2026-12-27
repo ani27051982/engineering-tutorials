@@ -93,10 +93,10 @@
 <text x="930" y="419" font-size="15" fill="#1f2937" xml:space="preserve">personalisation</text>
 <rect x="1110" y="400" width="52.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1136.2" y="418.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">static</text>
-<text x="1172.4" y="418" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.97</text>
+<text x="1172.4" y="418" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.975</text>
 <rect x="1450" y="400" width="52.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1476.2" y="418.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">static</text>
-<text x="1512.4" y="418" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.97</text>
+<text x="1512.4" y="418" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.975</text>
 <text x="930" y="457" font-size="15" fill="#1f2937" xml:space="preserve">ads</text>
 <rect x="1110" y="438" width="62" height="28" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
 <text x="1141" y="456.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">hidden</text>
@@ -107,14 +107,14 @@
 <text x="930" y="495" font-size="15" fill="#1f2937" xml:space="preserve">shipping</text>
 <rect x="1110" y="476" width="52.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1136.2" y="494.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">static</text>
-<text x="1172.4" y="494" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.98</text>
+<text x="1172.4" y="494" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.985</text>
 <rect x="1450" y="476" width="52.4" height="28" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
 <text x="1476.2" y="494.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">static</text>
-<text x="1512.4" y="494" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.98</text>
-<text x="930" y="536" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Only the catalogue can fail the page, and only if neither the cache nor the 6 h static snapshot has</text>
-<text x="930" y="557" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">it: 503.</text>
+<text x="1512.4" y="494" font-size="14" fill="#4b5563" xml:space="preserve">200, value 0.985</text>
+<text x="930" y="536" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Of the dependencies only the catalogue can fail the page, and only if neither the cache nor the 6 h</text>
+<text x="930" y="557" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">static snapshot has it: 503.</text>
 <text x="930" y="578" font-size="15" fill="#4b5563" xml:space="preserve">Cart down: read-only mode, page still 200 (value 0.30).</text>
-<text x="930" y="599" font-size="15" fill="#4b5563" xml:space="preserve">Approximate stock says "in stock" only above a safe threshold; checkout re-checks.</text>
+<text x="930" y="599" font-size="15" fill="#4b5563" xml:space="preserve">Approximate stock says "in stock" only at or above a safe threshold; checkout re-checks.</text>
 <rect x="20" y="680" width="870" height="500" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="708" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">3. Brownout under a flash sale (brownout_hysteresis.json)</text>
 <text x="40" y="734" font-size="15" fill="#4b5563" xml:space="preserve">us traffic doubles from 15 s to 40 s; at level 0 that is 125% of the page tier</text>
@@ -213,34 +213,34 @@
 <rect x="308" y="888" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="317" y="888" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="326" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="335" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="344" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="353" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="362" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="371" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="380" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="389" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="398" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="407" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="416" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="425" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="434" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="443" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="452" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="461" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="470" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="479" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="488" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="497" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="506" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="515" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="524" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="533" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="542" y="888" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="551" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="560" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
-<rect x="569" y="876" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="578" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="335" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="344" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="353" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="362" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="371" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="380" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="389" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="398" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="407" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="416" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="425" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="434" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="443" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="452" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="461" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="470" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="479" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="488" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="497" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="506" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="515" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="524" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="533" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="542" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="551" y="888" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="560" y="876" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="569" y="864" width="8" height="32" rx="1" fill="#dc2626"/>
+<rect x="578" y="876" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="587" y="888" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="596" y="888" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="605" y="888" width="8" height="8" rx="1" fill="#059669"/>
@@ -283,7 +283,7 @@
 <rect x="308" y="980" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="317" y="980" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="326" y="980" width="8" height="8" rx="1" fill="#059669"/>
-<rect x="335" y="968" width="8" height="20" rx="1" fill="#d97706"/>
+<rect x="335" y="980" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="344" y="968" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="353" y="968" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="362" y="968" width="8" height="20" rx="1" fill="#d97706"/>
@@ -312,7 +312,7 @@
 <rect x="569" y="968" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="578" y="968" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="587" y="968" width="8" height="20" rx="1" fill="#d97706"/>
-<rect x="596" y="980" width="8" height="8" rx="1" fill="#059669"/>
+<rect x="596" y="968" width="8" height="20" rx="1" fill="#d97706"/>
 <rect x="605" y="980" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="614" y="980" width="8" height="8" rx="1" fill="#059669"/>
 <rect x="623" y="980" width="8" height="8" rx="1" fill="#059669"/>
@@ -333,8 +333,8 @@
 <text x="750" y="983" font-size="14" fill="#1f2937" xml:space="preserve">revenue 92.2%</text>
 <text x="200" y="1031" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
 <text x="740" y="1031" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
-<text x="40" y="1056" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Bar height is the level; red underneath is the share of pages failed that second.</text>
-<text x="40" y="1077" font-size="15" fill="#4b5563" xml:space="preserve">Naive (one threshold, one window) drops a level, overloads, climbs again: every second.</text>
+<text x="40" y="1056" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Bar height is the level that second; red underneath is the share of pages failed that second.</text>
+<text x="40" y="1077" font-size="15" fill="#4b5563" xml:space="preserve">Naive (one threshold, one window) drops, overloads and climbs again, a full cycle every four seconds.</text>
 <text x="40" y="1098" font-size="15" fill="#4b5563" xml:space="preserve">Hysteresis: up after one bad window, down after five good ones, a dwell that doubles after</text>
 <text x="40" y="1119" font-size="15" fill="#4b5563" xml:space="preserve">a flap, and only if the lower level's predicted load fits under 80% of capacity.</text>
 <rect x="910" y="680" width="870" height="500" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
@@ -383,7 +383,7 @@
 <rect x="1682" y="764" width="12" height="40" rx="1" fill="#059669"/>
 <rect x="1696" y="764" width="12" height="40" rx="1" fill="#059669"/>
 <text x="930" y="858" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">DB, budgeted</text>
-<text x="930" y="879" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 2.22x, revenue 69%</text>
+<text x="930" y="879" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 2.12x, revenue 69%</text>
 <rect x="1150" y="844" width="12" height="40" rx="1" fill="#d97706"/>
 <rect x="1164" y="844" width="12" height="40" rx="1" fill="#d97706"/>
 <rect x="1178" y="844" width="12" height="40" rx="1" fill="#d97706"/>
@@ -425,7 +425,7 @@
 <rect x="1682" y="844" width="12" height="40" rx="1" fill="#d97706"/>
 <rect x="1696" y="844" width="12" height="40" rx="1" fill="#d97706"/>
 <text x="930" y="938" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">DB, no budget</text>
-<text x="930" y="959" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 1.24x, revenue 25%</text>
+<text x="930" y="959" font-size="14" fill="#4b5563" xml:space="preserve">DB peak 1.25x, revenue 25%</text>
 <rect x="1150" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
 <rect x="1164" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
 <rect x="1178" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
@@ -436,7 +436,7 @@
 <rect x="1248" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
 <rect x="1262" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
 <rect x="1276" y="924" width="12" height="40" rx="1" fill="#dc2626"/>
-<rect x="1290" y="957.6" width="12" height="6.4" rx="1" fill="#dc2626"/>
+<rect x="1290" y="956.2" width="12" height="7.8" rx="1" fill="#dc2626"/>
 <rect x="1304" y="963" width="12" height="1" rx="1" fill="#dc2626"/>
 <rect x="1318" y="963" width="12" height="1" rx="1" fill="#dc2626"/>
 <rect x="1332" y="963" width="12" height="1" rx="1" fill="#dc2626"/>

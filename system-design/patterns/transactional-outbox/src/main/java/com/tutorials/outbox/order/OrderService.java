@@ -9,6 +9,7 @@ import com.tutorials.outbox.store.Transaction;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.function.LongSupplier;
 
 /**
  * The order service, written the outbox way: every change to an order and the event that
@@ -33,21 +34,36 @@ public final class OrderService {
     private final Database db;
     private final Outbox outbox;
     private final BackPressure backPressure;
+    private final LongSupplier backlog;
 
     /**
-     * Creates the service.
+     * Creates the service; the gate watches the pending rows of the outbox table.
      *
      * @param db           the database
      * @param outbox       the outbox in the same database
      * @param backPressure the write gate
      */
     public OrderService(Database db, Outbox outbox, BackPressure backPressure) {
+        this(db, outbox, backPressure, outbox::pendingCount);
+    }
+
+    /**
+     * Creates the service with another measure of the backlog. A log-tailing outbox needs one:
+     * its table is always empty, so the events waiting in the log have to be counted.
+     *
+     * @param db           the database
+     * @param outbox       the outbox in the same database
+     * @param backPressure the write gate
+     * @param backlog      events committed but not yet published
+     */
+    public OrderService(Database db, Outbox outbox, BackPressure backPressure, LongSupplier backlog) {
         if (outbox.db() != db) {
             throw new IllegalArgumentException("the outbox must live in the same database as the orders");
         }
         this.db = db;
         this.outbox = outbox;
         this.backPressure = backPressure;
+        this.backlog = backlog;
     }
 
     /**
@@ -185,10 +201,15 @@ public final class OrderService {
     }
 
     private void admit() {
-        long pending = outbox.pendingCount();
+        long pending = backlog.getAsLong();
         if (!backPressure.admit(pending)) {
             throw new BackPressureException(pending);
         }
+    }
+
+    /** @return true if a write would be refused now (counts nothing, for metrics) */
+    public boolean refusingWrites() {
+        return backPressure.refusing(backlog.getAsLong());
     }
 
     /** @return the write gate */

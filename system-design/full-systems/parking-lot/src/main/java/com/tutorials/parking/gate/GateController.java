@@ -1,6 +1,7 @@
 package com.tutorials.parking.gate;
 
 import com.tutorials.parking.core.Clock;
+import com.tutorials.parking.core.FitRules;
 import com.tutorials.parking.model.Vehicle;
 import com.tutorials.parking.service.ParkingService;
 import com.tutorials.parking.service.Response;
@@ -8,6 +9,7 @@ import com.tutorials.parking.ticket.PaidToken;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,13 +21,15 @@ import java.util.Map;
  * <ul>
  *   <li>a <b>spot lease</b>: a few spots the service HELD for this gate, which it hands out
  *       itself, so an offline ticket still names a spot nobody else can be given;</li>
- *   <li>a <b>ticket id space</b> of its own ({@code site-gate-OFFn}), so its ids can never
- *       collide with the service's;</li>
+ *   <li>a <b>ticket id space</b> of its own ({@code site-gate-start-OFFn}), so its ids can never
+ *       collide with the service's, nor with those it printed before a restart: the counter
+ *       starts again at 1, the start time does not;</li>
  *   <li>the <b>paid-token key</b>, so an exit gate can verify "paid until" on a ticket without
  *       asking anyone.</li>
  * </ul>
  * Everything it does offline goes into a journal, uploaded on reconnect and merged by the
- * {@link Reconciler}.
+ * {@link Reconciler}. Lease and journal live in memory here; a real gate writes both to its disk
+ * before it opens the barrier, because a restart would lose them.
  *
  * @author Animesh Kumar Dubey
  */
@@ -36,7 +40,7 @@ public final class GateController {
      *
      * @param ticketId   offline ticket id
      * @param vehicle    vehicle
-     * @param spot       leased spot handed out, or -1 if the lease was used up (floating)
+     * @param spot       leased spot handed out, or -1 if no leased spot was left that fits (floating)
      * @param gateMillis gate clock at entry
      * @param idemKey    the idempotency key the gate used (or would have used) online
      */
@@ -49,8 +53,19 @@ public final class GateController {
      * @param ticketId   ticket
      * @param gateMillis gate clock at exit
      * @param paidToken  paid token read from the ticket, or null
+     * @param kWh        charging energy reported at the gate (0 if none)
      */
-    public record OfflineExit(String ticketId, long gateMillis, String paidToken) {
+    public record OfflineExit(String ticketId, long gateMillis, String paidToken, double kWh) {
+        /**
+         * A car that did not charge.
+         *
+         * @param ticketId   ticket
+         * @param gateMillis gate clock at exit
+         * @param paidToken  paid token, or null
+         */
+        public OfflineExit(String ticketId, long gateMillis, String paidToken) {
+            this(ticketId, gateMillis, paidToken, 0);
+        }
     }
 
     private final ParkingService service;
@@ -62,6 +77,7 @@ public final class GateController {
     private final Deque<Integer> lease = new ArrayDeque<>();
     private final List<OfflineEntry> entries = new ArrayList<>();
     private final List<OfflineExit> exits = new ArrayList<>();
+    private final String startId;
     private boolean online = true;
     private int offlineSeq;
 
@@ -81,6 +97,7 @@ public final class GateController {
         this.gateClock = gateClock;
         this.leaseSize = leaseSize;
         this.tokens = tokens;
+        this.startId = Long.toString(gateClock.nowMillis() / 1000, 36);
     }
 
     /** Tops the lease up to its size (online only). */
@@ -134,14 +151,26 @@ public final class GateController {
     }
 
     private Response issueOffline(Vehicle v, String idemKey) {
-        String id = siteId + "-" + gateId + "-OFF" + (++offlineSeq);
-        int spot = lease.isEmpty() ? -1 : lease.pollFirst();
+        String id = siteId + "-" + gateId + "-" + startId + "-OFF" + (++offlineSeq);
+        int spot = takeLeased(v);
         entries.add(new OfflineEntry(id, v, spot, gateClock.nowMillis(), idemKey));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("ticketId", id);
         m.put("offline", true);
         m.put("spot", spot >= 0 ? service.garage(siteId).info(spot).id() : "any free spot");
         return new Response(201, m);
+    }
+
+    /** The first leased spot this vehicle fits, or -1: the lease holds car bays, and a van needs a large one. */
+    private int takeLeased(Vehicle v) {
+        for (Iterator<Integer> it = lease.iterator(); it.hasNext();) {
+            int spot = it.next();
+            if (FitRules.fits(v, service.garage(siteId).info(spot).type())) {
+                it.remove();
+                return spot;
+            }
+        }
+        return -1;
     }
 
     /**
@@ -152,7 +181,19 @@ public final class GateController {
      * @return {@code OPEN_PAID} (token verified locally) or {@code OPEN_BILL_LATER}
      */
     public String exitOffline(String ticketId, String paidToken) {
-        exits.add(new OfflineExit(ticketId, gateClock.nowMillis(), paidToken));
+        return exitOffline(ticketId, paidToken, 0);
+    }
+
+    /**
+     * An electric car at an exit gate while offline.
+     *
+     * @param ticketId  ticket
+     * @param paidToken token printed by the pay station, or null
+     * @param kWh       charging energy the gate was told, billed with the stay on reconnect
+     * @return {@code OPEN_PAID} or {@code OPEN_BILL_LATER}
+     */
+    public String exitOffline(String ticketId, String paidToken, double kWh) {
+        exits.add(new OfflineExit(ticketId, gateClock.nowMillis(), paidToken, kWh));
         return tokens.valid(ticketId, paidToken, gateClock.nowMillis()) ? "OPEN_PAID" : "OPEN_BILL_LATER";
     }
 

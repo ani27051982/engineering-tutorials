@@ -52,6 +52,12 @@ public final class OutboxHttpServer {
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
         }
+        // Off by default in the JDK: eight clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected. With this limit the server
+        // closes a connection whose request has not arrived completely after 10 seconds.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        }
     }
 
     private final HttpServer server;
@@ -167,7 +173,9 @@ public final class OutboxHttpServer {
     }
 
     private void handle(HttpExchange ex, String method, String path) throws IOException {
-        String[] p = path.replaceAll("/+$", "").split("/");
+        // (?<!/): try each run of slashes once. Plain "/+$" starts again at every slash of a run,
+        // so a path of 60,000 slashes would keep this thread busy for many seconds.
+        String[] p = path.replaceAll("(?<!/)/+$", "").split("/");
         if (p.length < 2) {
             send(ex, 404, error("unknown route"));
             return;
@@ -198,6 +206,12 @@ public final class OutboxHttpServer {
         if (p.length == 2 && method.equals("POST")) {
             Map<String, Object> body = body(ex);
             String orderId = string(body, "orderId");
+            // The id becomes one segment of /orders/{id}: a slash or a dot-dot could be stored but
+            // never asked for again.
+            if (!orderId.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
+                throw new IllegalArgumentException("orderId may hold only letters, digits, '.', '_' and '-', "
+                        + "and starts with a letter or digit");
+            }
             String customerId = string(body, "customerId");
             Object amount = body.get("amountCents");
             if (!(amount instanceof Long cents)) {

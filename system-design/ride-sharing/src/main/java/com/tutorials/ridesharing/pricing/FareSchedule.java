@@ -1,8 +1,9 @@
 package com.tutorials.ridesharing.pricing;
 
 /**
- * The rate card (example 5). Integer cents everywhere: fractions of a cent are rounded
- * once, at the end, so the same trip always costs the same.
+ * The rate card (example 5). Integer cents everywhere: the distance part and the time part
+ * are each rounded down to a whole cent and the surged total is rounded half up (see
+ * {@link FareCalculator}), so the same trip always costs the same.
  *
  * @param baseCents         charged on every trip
  * @param perKmCents        per kilometre of estimated road distance

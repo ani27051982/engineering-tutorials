@@ -315,3 +315,23 @@ test('bug_replay_after_retention_forgets_history: a log that lost its start does
   assert.equal(r.replaced, false);
   assert.equal(sys.analytics.snapshot().orders, 30);
 });
+
+test('bug_repeated_post_charges_the_customer_twice: with an Idempotency-Key a repeated order is placed, charged and announced once', () => {
+  for (const [style, flow] of [['state', 'choreography'], ['notification', 'choreography'], ['state', 'orchestration']]) {
+    const post = (opts) => {
+      const { clock, sys, run } = simSystem({ style, flow });
+      sys.place(order(), opts);
+      clock.after(0, () => sys.place(order(), opts)); // the client's timeout was too short: the first order is still on its way
+      run();
+      sys.place(order(), opts); // and once more when it is delivered
+      run();
+      const { events, commands } = sys.published();
+      const { authorized, declined } = sys.services.payment.stats;
+      return { orders: sys.services.order.orders.size, charges: authorized + declined, events, commands, delivered: terminal(sys), pushes: sys.services.notification.stats.pushes };
+    };
+    const commands = flow === 'orchestration' ? 3 : 0;
+    // Idempotent consumers do not help: they dedupe by order id, and each POST has made a new one.
+    assert.deepEqual(post({}), { orders: 3, charges: 3, events: 18, commands: 3 * commands, delivered: 3, pushes: 6 }, `${style}, ${flow}: without a key`);
+    assert.deepEqual(post({ idempotencyKey: 'dinner-1' }), { orders: 1, charges: 1, events: 6, commands, delivered: 1, pushes: 2 }, `${style}, ${flow}: with a key`);
+  }
+});

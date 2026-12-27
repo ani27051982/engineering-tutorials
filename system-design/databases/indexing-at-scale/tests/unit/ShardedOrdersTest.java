@@ -171,4 +171,26 @@ class ShardedOrdersTest {
         assertEquals(2, next.id());
         assertNotNull(next);
     }
+
+    @Test
+    void growingLeavesEveryShardWithFloorOrCeilSlots() {
+        for (int[] g : new int[][] {{16, 20}, {2, 7}, {16, 90}, {1, 3}, {5, 256}, {7, 7}}) {
+            ShardMap m = new ShardMap(g[0], 256);
+            int[] before = new int[256];
+            for (int s = 0; s < 256; s++) {
+                before[s] = m.ownerOf(s);
+            }
+            List<ShardMap.Move> moves = m.grow(g[1]);
+            int[] perShard = new int[g[1]];
+            int changed = 0;
+            for (int s = 0; s < 256; s++) {
+                perShard[m.ownerOf(s)]++;
+                changed += m.ownerOf(s) == before[s] ? 0 : 1;
+            }
+            for (int c : perShard) {
+                assertTrue(c == 256 / g[1] || c == (256 + g[1] - 1) / g[1], g[0] + " to " + g[1] + " shards: " + c);
+            }
+            assertEquals(moves.size(), changed, "no slot moves twice");
+        }
+    }
 }

@@ -17,8 +17,8 @@ import java.util.TreeMap;
  *       two units, so one node is the single writer of every seat in a unit.</li>
  *   <li>Units hash to one of {@code P} partitions ({@code hash(unit) mod P}); partitions are
  *       spread over the general pool of nodes by bounded-load rendezvous hashing, so adding
- *       or removing a node moves only about {@code P / N} partitions and no node gets more
- *       than {@code ceil(P / N)}.</li>
+ *       or removing a node moves about {@code P / N} partitions, plus a few between the
+ *       other nodes, and no node gets more than {@code ceil(P / N)}.</li>
  *   <li>A hot show is pinned: its units go round robin to dedicated nodes that serve
  *       nothing else, so an on-sale cannot slow down the other shows (hot show
  *       isolation).</li>
@@ -138,7 +138,8 @@ public final class ShowRouter {
      * Adds a node to the general pool.
      *
      * @param node node id
-     * @return partitions that moved to it
+     * @return partitions that moved: its own share, and a few between the other nodes to
+     *         keep every node under the bound
      */
     public synchronized int addNode(String node) {
         if (pool.contains(node)) {

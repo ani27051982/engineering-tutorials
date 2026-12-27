@@ -16,8 +16,10 @@ public interface OrdersApi {
      *
      * @param userId     the customer
      * @param checkoutId client-chosen idempotency key (the order id becomes {@code ord-<checkoutId>});
-     *                   null to let the module number the order
+     *                   null to let the module number the order ({@code ordn-000001}, ...: another
+     *                   prefix, so a client can never pick a number the module will hand out)
      * @return the result
+     * @throws IllegalStateException if this checkout id already belongs to another customer's order
      */
     CheckoutResult checkout(String userId, String checkoutId);
 

@@ -100,7 +100,7 @@
 <text x="45" y="912" font-size="16" fill="#4b5563" xml:space="preserve">Partition = hash(orderId) mod P. The owner of a partition runs all its sagas.</text>
 <text x="45" y="934" font-size="16" fill="#4b5563" xml:space="preserve">A crash: leases expire, live instances take the partitions with a higher token and</text>
 <text x="45" y="956" font-size="16" fill="#4b5563" xml:space="preserve">resume every open saga from the log by resending its current step (same command id).</text>
-<text x="45" y="984" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Load test: orch-2 crashes, its partitions have a new owner in 2.67 s, 1,962 sagas resume.</text>
+<text x="45" y="984" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Load test: new owners 2.67 s after a crash; crash and restart resume 1,962 sagas.</text>
 <text x="45" y="1010" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">A zombie owner that wakes up later is refused by the log (fencing).</text>
 <rect x="995" y="135" width="190" height="895" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="1090" y="459.5" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Message bus</text>

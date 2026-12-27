@@ -4,6 +4,7 @@ import com.tutorials.eventsourcing.domain.AccountEvent;
 import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
 import com.tutorials.eventsourcing.domain.MoneyWithdrawn;
+import com.tutorials.eventsourcing.domain.TransferCreditCancelled;
 import com.tutorials.eventsourcing.domain.TransferCredited;
 import com.tutorials.eventsourcing.domain.TransferDebited;
 import com.tutorials.eventsourcing.domain.TransferRefunded;
@@ -47,6 +48,7 @@ public final class EventSerializer {
             "MoneyWithdrawn", 1,
             "TransferDebited", 1,
             "TransferCredited", 1,
+            "TransferCreditCancelled", 1,
             "TransferRefunded", 1);
 
     private final Map<String, Upcaster> upcasters = new HashMap<>();
@@ -103,6 +105,8 @@ public final class EventSerializer {
                     "toAccountId", e.toAccountId(), "amountCents", e.amountCents());
             case TransferCredited e -> fields("accountId", e.accountId(), "transferId", e.transferId(),
                     "fromAccountId", e.fromAccountId(), "amountCents", e.amountCents());
+            case TransferCreditCancelled e -> fields("accountId", e.accountId(), "transferId", e.transferId(),
+                    "reason", e.reason());
             case TransferRefunded e -> fields("accountId", e.accountId(), "transferId", e.transferId(),
                     "amountCents", e.amountCents());
         };
@@ -128,6 +132,8 @@ public final class EventSerializer {
                     (String) p.get("toAccountId"), (Long) p.get("amountCents"));
             case "TransferCredited" -> new TransferCredited(id, (String) p.get("transferId"),
                     (String) p.get("fromAccountId"), (Long) p.get("amountCents"));
+            case "TransferCreditCancelled" -> new TransferCreditCancelled(id, (String) p.get("transferId"),
+                    (String) p.get("reason"));
             case "TransferRefunded" -> new TransferRefunded(id, (String) p.get("transferId"),
                     (Long) p.get("amountCents"));
             default -> throw new IllegalStateException("unknown event type " + stored.type());

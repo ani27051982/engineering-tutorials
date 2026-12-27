@@ -1,5 +1,6 @@
 package com.tutorials.controlplane;
 
+import com.tutorials.controlplane.data.DataGateway;
 import com.tutorials.controlplane.http.Http;
 import com.tutorials.controlplane.support.Json;
 import java.io.IOException;
@@ -53,6 +54,10 @@ public final class FrontDoor {
         if (!request.path().matches("[A-Za-z0-9/_-]{1,200}")) {
             return failed(404, "no_route", "there is nothing at this path");
         }
+        // Nor is there anybody for other methods. The client in here even refuses to send some of them.
+        if (!DataGateway.METHODS.contains(request.method())) {
+            return failed(405, "method", "use GET, POST, PUT or DELETE");
+        }
         long start = turn.getAndIncrement();
         Set<String> asked = new HashSet<>();
         // The list is read again before each try: a server that restarts comes back at a new address.
@@ -88,7 +93,8 @@ public final class FrontDoor {
     }
 
     private static Http.Reply failed(int status, String reason, String text) {
-        return Http.Reply.json(status, Json.map("reason", reason, "error", text));
+        Http.Reply reply = Http.Reply.json(status, Json.map("reason", reason, "error", text));
+        return status == 503 ? new Http.Reply(status, reply.type(), reply.body(), Map.of("Retry-After", "1")) : reply;
     }
 
     private Http.Reply forward(String address, Http.Request request) throws IOException {

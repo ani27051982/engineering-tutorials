@@ -4,7 +4,8 @@ import com.tutorials.payments.support.Hashing;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -23,11 +24,15 @@ import java.util.function.Supplier;
  * </ul>
  * The claim on a key is taken atomically before the operation runs; that is what stops
  * two simultaneous retries from both charging. If the operation throws, the claim is
- * dropped so the client may retry (nothing was stored, so nothing was promised).
+ * dropped so the client may retry. An operation may therefore throw only while running it
+ * again is safe: once a charge may have left for the provider, it must return what it
+ * knows ("unknown" is an answer), never throw.
  *
  * <p>Keys expire after a time to live (24 hours here, a common choice); after that the
- * same key is treated as new. Production stores keep this table in the same database
- * transaction as the payment row, or in Redis with {@code SET NX}.
+ * same key is treated as new. Expired keys are dropped whenever a new one is claimed, so
+ * memory holds one time to live of keys, not every key ever sent. Production stores keep
+ * this table in the same database transaction as the payment row, or in Redis with
+ * {@code SET NX}.
  *
  * @author Animesh Kumar Dubey
  */
@@ -49,7 +54,8 @@ public final class IdempotencyStore {
 
     private final Clock clock;
     private final Duration ttl;
-    private final Map<String, Entry> entries = new HashMap<>();
+    /** In claim order, so the expired ones are always at the front. */
+    private final Map<String, Entry> entries = new LinkedHashMap<>();
 
     /**
      * @param clock injected clock (expiry)
@@ -96,12 +102,10 @@ public final class IdempotencyStore {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("an idempotency key is required");
         }
+        Entry claim;
         synchronized (this) {
+            dropExpired();
             Entry existing = entries.get(key);
-            if (existing != null && expired(existing)) {
-                entries.remove(key);
-                existing = null;
-            }
             if (existing != null) {
                 if (!existing.fingerprint.equals(fingerprint)) {
                     throw new IdempotencyKeyReusedException(key);
@@ -111,7 +115,8 @@ public final class IdempotencyStore {
                 }
                 return new IdempotentResult<>((T) existing.result, true);
             }
-            entries.put(key, new Entry(fingerprint, clock.instant())); // the claim
+            claim = new Entry(fingerprint, clock.instant());
+            entries.put(key, claim);
         }
         // The operation runs outside the lock: other keys are not blocked by a slow provider.
         T result;
@@ -119,22 +124,28 @@ public final class IdempotencyStore {
             result = operation.get();
         } catch (RuntimeException e) {
             synchronized (this) {
-                entries.remove(key);
+                entries.remove(key, claim); // only ours: it may have expired and been claimed again
             }
             throw e;
         }
         synchronized (this) {
-            Entry e = entries.get(key);
-            e.result = result;
-            e.state = State.COMPLETED;
+            claim.result = result;
+            claim.state = State.COMPLETED;
         }
         return new IdempotentResult<>(result, false);
     }
 
     /** @return keys currently remembered (expired ones are dropped first) */
     public synchronized int size() {
-        entries.values().removeIf(this::expired);
+        dropExpired();
         return entries.size();
+    }
+
+    private void dropExpired() {
+        Iterator<Entry> oldest = entries.values().iterator();
+        while (oldest.hasNext() && expired(oldest.next())) {
+            oldest.remove();
+        }
     }
 
     private boolean expired(Entry e) {

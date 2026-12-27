@@ -15,9 +15,9 @@
 <text x="500" y="244" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">operations of every policy</text>
 <rect x="830" y="140" width="370" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1015" y="171" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Consistency checker</text>
-<text x="1015" y="196" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stale read: older than</text>
-<text x="1015" y="220" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">an acknowledged write;</text>
-<text x="1015" y="244" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lost write: never in the database</text>
+<text x="1015" y="196" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">counts stale reads: older than</text>
+<text x="1015" y="220" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">an acknowledged write (lost writes:</text>
+<text x="1015" y="244" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">only in the simulation and tests)</text>
 <rect x="1340" y="140" width="430" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1555" y="171" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">GET /metrics</text>
 <text x="1555" y="196" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">served by the HTTP API: latency per policy,</text>
@@ -57,7 +57,7 @@
 <text x="552" y="476" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
 <text x="552" y="500" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
 <text x="552" y="524" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-back dirty buffer</text>
-<text x="552" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="552" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log</text>
 <text x="552" y="572" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replicas of a peer</text>
 <rect x="684" y="395" width="232" height="195" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="800" y="427" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cache-2</text>
@@ -65,7 +65,7 @@
 <text x="800" y="476" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
 <text x="800" y="500" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
 <text x="800" y="524" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-back dirty buffer</text>
-<text x="800" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="800" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log</text>
 <text x="800" y="572" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replicas of a peer</text>
 <rect x="932" y="395" width="232" height="195" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="1048" y="427" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cache-3</text>
@@ -73,13 +73,13 @@
 <text x="1048" y="476" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LRU, TTL</text>
 <text x="1048" y="500" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tombstones + leases</text>
 <text x="1048" y="524" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-back dirty buffer</text>
-<text x="1048" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log on disk</text>
+<text x="1048" y="548" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-ahead log</text>
 <text x="1048" y="572" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">replicas of a peer</text>
 <text x="440" y="621" font-size="17" fill="#1f2937" xml:space="preserve">owner(key) = first virtual node clockwise of hash(key); the next distinct node holds</text>
 <text x="440" y="645" font-size="17" fill="#1f2937" xml:space="preserve">the replica.</text>
 <text x="440" y="673" font-size="17" fill="#4b5563" xml:space="preserve">A node lost: its keys move to the next nodes; the rest stay put (about 1/N of the</text>
 <text x="440" y="697" font-size="17" fill="#4b5563" xml:space="preserve">keys move).</text>
-<text x="440" y="725" font-size="17" fill="#4b5563" xml:space="preserve">Round trip 0.25 ms; log append 0.5 ms.</text>
+<text x="440" y="725" font-size="17" fill="#4b5563" xml:space="preserve">Round trip 0.25 ms; log append 0.5 ms (the log models a disk in memory).</text>
 <rect x="1280" y="395" width="220" height="155" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="1390" y="431" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Flusher</text>
 <text x="1390" y="456" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">write-back: a batch</text>

@@ -14,6 +14,7 @@ import com.tutorials.outbox.relay.PartitionLeases;
 import com.tutorials.outbox.relay.PollingRelay;
 import com.tutorials.outbox.relay.PublishObserver;
 import com.tutorials.outbox.relay.RelayConfig;
+import com.tutorials.outbox.relay.SlotBacklog;
 import com.tutorials.outbox.store.Database;
 import com.tutorials.outbox.store.DbStats;
 import com.tutorials.outbox.store.SimulatedCrashException;
@@ -53,17 +54,18 @@ public final class OutboxService {
      * @param partitionLeaseMs   partition ownership lease
      * @param heartbeatMs        how often relays heartbeat
      * @param retentionMs        sent rows are deleted after this long
-     * @param backPressureHigh   refuse writes from this many pending rows
+     * @param backPressureHigh   refuse writes from this many pending events
      * @param backPressureLow    accept writes again at this many
+     * @param inboxRetentionMs   the consumer's inbox rows are deleted after this long
      */
     public record Settings(int partitions, int relays, Outbox.Mode mode, RelayConfig relayConfig,
                            long partitionLeaseMs, long heartbeatMs, long retentionMs, long backPressureHigh,
-                           long backPressureLow) {
+                           long backPressureLow, long inboxRetentionMs) {
 
-        /** @return 16 partitions, 3 polling relays, 3 s partition leases, 1 min retention */
+        /** @return 16 partitions, 3 polling relays, 3 s partition leases, 1 min retention, 10 min in the inbox */
         public static Settings defaults() {
             return new Settings(16, 3, Outbox.Mode.POLLING, new RelayConfig(100, 5_000, new Backoff(50, 5_000)),
-                    3_000, 1_000, 60_000, 50_000, 40_000);
+                    3_000, 1_000, 60_000, 50_000, 40_000, 600_000);
         }
 
         /**
@@ -72,7 +74,7 @@ public final class OutboxService {
          */
         public Settings withMode(Outbox.Mode newMode) {
             return new Settings(partitions, relays, newMode, relayConfig, partitionLeaseMs, heartbeatMs, retentionMs,
-                    backPressureHigh, backPressureLow);
+                    backPressureHigh, backPressureLow, inboxRetentionMs);
         }
 
         /**
@@ -82,7 +84,7 @@ public final class OutboxService {
          */
         public Settings withBackPressure(long high, long low) {
             return new Settings(partitions, relays, mode, relayConfig, partitionLeaseMs, heartbeatMs, retentionMs,
-                    high, low);
+                    high, low, inboxRetentionMs);
         }
     }
 
@@ -95,6 +97,7 @@ public final class OutboxService {
     private final List<PollingRelay> relays = new ArrayList<>();
     private final PartitionLeases leases;
     private final CdcRelay cdc;
+    private final SlotBacklog slotBacklog;
     private final InboxConsumer consumer;
     private final Map<String, List<Integer>> owned = new LinkedHashMap<>();
     private final Map<String, Long> lastHeartbeat = new LinkedHashMap<>();
@@ -120,8 +123,6 @@ public final class OutboxService {
         this.log = log;
         this.db = new Database(clock);
         this.outbox = new Outbox(db, settings.partitions(), settings.mode());
-        this.orders = new OrderService(db, outbox, new BackPressure(settings.backPressureHigh(),
-                settings.backPressureLow()));
         this.broker = new MessageBroker(clock, settings.partitions());
         this.consumer = new InboxConsumer("shipping", clock, 3);
         this.published = metrics.counter("outbox_events_published_total", "Events acknowledged by the broker");
@@ -133,9 +134,12 @@ public final class OutboxService {
         this.leases = new PartitionLeases(db, settings.partitions(), settings.partitionLeaseMs(),
                 settings.partitionLeaseMs());
         if (settings.mode() == Outbox.Mode.CDC) {
-            this.cdc = new CdcRelay("cdc-1", outbox, broker, "outbox_slot", 2_000, observer);
+            this.cdc = new CdcRelay("cdc-1", outbox, broker, "outbox_slot", 2_000, observer,
+                    settings.relayConfig().backoff(), 1_000);
+            this.slotBacklog = new SlotBacklog(db, "outbox_slot", settings.partitions());
         } else {
             this.cdc = null;
+            this.slotBacklog = null;
             for (int i = 1; i <= settings.relays(); i++) {
                 PollingRelay r = new PollingRelay("relay-" + i, outbox, broker, settings.relayConfig(), 1000 + i,
                         observer);
@@ -143,20 +147,29 @@ public final class OutboxService {
                 leases.join(r.id());
             }
         }
+        // In CDC mode the outbox table is always empty: the backlog is what waits in the log.
+        this.orders = new OrderService(db, outbox, new BackPressure(settings.backPressureHigh(),
+                settings.backPressureLow()), slotBacklog == null ? outbox::pendingCount : slotBacklog::pendingCount);
         registerGauges(metrics);
     }
 
+    /** The outbox counters; in CDC mode the pending part comes from the log behind the slot. */
+    private OutboxStats outboxStats(long now) {
+        OutboxStats table = outbox.stats(now);
+        return slotBacklog == null ? table : slotBacklog.stats(table, now);
+    }
+
     private void registerGauges(Metrics metrics) {
-        metrics.gauge("outbox_pending_rows", "Pending outbox rows per partition", () -> {
+        metrics.gauge("outbox_pending_rows", "Events not yet published, per partition", () -> {
             List<Metrics.Sample> out = new ArrayList<>();
-            OutboxStats s = outbox.stats(clock.millis());
+            OutboxStats s = outboxStats(clock.millis());
             for (int p = 0; p < s.pendingPerPartition().size(); p++) {
                 out.add(new Metrics.Sample(Map.of("partition", String.valueOf(p)), s.pendingPerPartition().get(p)));
             }
             return out;
         });
-        metrics.gauge("outbox_oldest_pending_age_seconds", "Age of the oldest pending outbox row (page on this)",
-                () -> outbox.stats(clock.millis()).oldestPendingAgeMs() / 1000.0);
+        metrics.gauge("outbox_oldest_pending_age_seconds", "Age of the oldest event not yet published (page on this)",
+                () -> outboxStats(clock.millis()).oldestPendingAgeMs() / 1000.0);
         metrics.gauge("outbox_dead_letter_rows", "Rows in outbox_dlq", outbox::deadLetteredCount);
         metrics.gauge("outbox_sent_rows_not_deleted", "Sent rows waiting for the cleanup job",
                 () -> outbox.stats(clock.millis()).sentNotDeleted());
@@ -174,7 +187,7 @@ public final class OutboxService {
                 () -> db.stats().rowsScanned());
         metrics.gauge("outbox_wal_records", "Write-ahead log records kept", () -> db.wal().size());
         metrics.gauge("outbox_backpressure_engaged", "1 while writes are refused",
-                () -> orders.backPressure().engaged() ? 1 : 0);
+                () -> orders.refusingWrites() ? 1 : 0);
     }
 
     /** @return the order service */
@@ -253,6 +266,10 @@ public final class OutboxService {
             cleaned = outbox.cleanup(now, settings.retentionMs(), 1_000);
             if (++cleanups % 10 == 0) {
                 db.checkpoint(); // truncates the log (up to the CDC slot in CDC mode)
+                // The consumer's database grows too: old inbox rows (the sequence check still
+                // catches later duplicates) and its own log.
+                consumer.cleanupInbox(now, settings.inboxRetentionMs());
+                consumer.db().checkpoint();
             }
         }
         Map<String, Object> out = new LinkedHashMap<>();
@@ -299,7 +316,7 @@ public final class OutboxService {
     /** @return the {@code GET /outbox/stats} body */
     public synchronized Map<String, Object> stats() {
         long now = clock.millis();
-        OutboxStats s = outbox.stats(now);
+        OutboxStats s = outboxStats(now);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("mode", settings.mode().name());
         out.put("partitions", settings.partitions());
@@ -309,7 +326,7 @@ public final class OutboxService {
         table.put("deadLettered", s.deadLettered());
         table.put("oldestPendingAgeMs", s.oldestPendingAgeMs());
         table.put("pendingPerPartition", s.pendingPerPartition());
-        table.put("backPressureEngaged", orders.backPressure().engaged());
+        table.put("backPressureEngaged", orders.refusingWrites());
         table.put("writesRefused", orders.backPressure().refused());
         out.put("outbox", table);
         List<Object> relayStats = new ArrayList<>();

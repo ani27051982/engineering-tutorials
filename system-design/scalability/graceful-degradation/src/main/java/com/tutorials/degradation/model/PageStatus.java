@@ -10,6 +10,6 @@ public enum PageStatus {
     FULL,
     /** Served, with at least one component from a fallback (or the site read-only). */
     DEGRADED,
-    /** Not served: the catalogue had no fallback left, or the budget ran out in the queue. */
+    /** Not served: the catalogue had no fallback left, or the page was over its budget. */
     FAILED
 }

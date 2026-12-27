@@ -13,6 +13,7 @@ import com.tutorials.architectures.modules.catalog.CatalogApi;
 import com.tutorials.architectures.modules.catalog.Product;
 import com.tutorials.architectures.modules.inventory.Inventory;
 import com.tutorials.architectures.modules.inventory.InventoryApi;
+import com.tutorials.architectures.modules.orders.CheckoutOutcome;
 import com.tutorials.architectures.modules.orders.CheckoutResult;
 import com.tutorials.architectures.modules.orders.Order;
 import com.tutorials.architectures.modules.orders.Orders;
@@ -21,6 +22,7 @@ import com.tutorials.architectures.modules.orders.SagaOrders;
 import com.tutorials.architectures.modules.payments.Payments;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
 import com.tutorials.architectures.psp.FakePaymentProvider;
+import com.tutorials.architectures.shared.DependencyException;
 import com.tutorials.architectures.support.TimeSource;
 import com.tutorials.architectures.tracing.Tracer;
 import java.io.IOException;
@@ -40,14 +42,15 @@ import java.util.function.Consumer;
  * The microservices: each module runs as its own HTTP service (in-process servers on free
  * ports), each with its OWN database, found through a {@link ServiceRegistry}, calling each
  * other through {@link RpcClient}s with deadlines, retries and tracing headers. The gateway
- * (this object, behind {@code ShopHttpServer}) calls catalog, cart and orders; orders runs
- * checkout as a saga over cart, catalog, inventory and payments.
+ * (this object, behind {@code ShopHttpServer}) calls catalog, cart, orders and
+ * inventory (for {@code GET /stock}); orders runs checkout as a saga over cart, catalog, inventory
+ * and payments.
  *
  * <pre>
  *   gateway -> catalog      (catalog-db)
  *           -> cart         (cart-db)      -> catalog
  *           -> orders       (orders-db)    -> cart, catalog, inventory, payments
- *                                             inventory (inventory-db)
+ *           -> inventory    (inventory-db)
  *                                             payments  (payments-db) -> external provider
  * </pre>
  *
@@ -104,6 +107,7 @@ public final class MicroservicesApp implements Shop {
     private final RemoteOrders gwOrders;
     private final RemoteInventory gwInventory;
     private ScheduledExecutorService heartbeats;
+    private ScheduledExecutorService recovery;
 
     /**
      * Builds and starts every service.
@@ -147,15 +151,14 @@ public final class MicroservicesApp implements Shop {
         }
         Seed.apply(catalogModule, inventoryModule, config.products(), config.stock());
         if (config.heartbeats()) {
-            heartbeats = Executors.newSingleThreadScheduledExecutor(r -> {
-                Thread t = new Thread(r, "heartbeats");
-                t.setDaemon(true);
-                return t;
-            });
+            heartbeats = background("heartbeats");
             heartbeats.scheduleAtFixedRate(this::heartbeatAll, 1, 1, TimeUnit.SECONDS);
             // The orders service's recovery loop: sagas stuck for 5 s (a compensation that
             // failed, a completion that could not reach inventory) are finished in the background.
-            heartbeats.scheduleWithFixedDelay(() -> {
+            // It has its own thread: it waits for slow services, and if the heartbeats waited with
+            // it, every instance would fall out of the registry.
+            recovery = background("saga-recovery");
+            recovery.scheduleWithFixedDelay(() -> {
                 try {
                     ordersModule.recoverOlderThan(5_000_000);
                 } catch (RuntimeException e) {
@@ -164,6 +167,14 @@ public final class MicroservicesApp implements Shop {
                 }
             }, 2, 2, TimeUnit.SECONDS);
         }
+    }
+
+    private static ScheduledExecutorService background(String name) {
+        return Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, name);
+            t.setDaemon(true);
+            return t;
+        });
     }
 
     private RpcClient client(String from) {
@@ -297,7 +308,18 @@ public final class MicroservicesApp implements Shop {
 
     @Override
     public CheckoutResult checkout(String userId, String checkoutId) {
-        return gwOrders.checkout(userId, checkoutId);
+        try {
+            return gwOrders.checkout(userId, checkoutId);
+        } catch (DependencyException e) {
+            if (checkoutId == null || e.kind() != DependencyException.Kind.TIMEOUT) {
+                throw e;
+            }
+            // The orders service did not answer in time, but its saga goes on and may well confirm
+            // the order. "Failed" would be a lie, and the id tells the customer where to look.
+            return new CheckoutResult("ord-" + checkoutId, CheckoutOutcome.PENDING, 0,
+                    List.of("gateway: " + e.getMessage() + "; the checkout goes on, ask GET /orders/ord-" + checkoutId),
+                    List.of(), null);
+        }
     }
 
     @Override
@@ -315,7 +337,7 @@ public final class MicroservicesApp implements Shop {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("mode", mode());
         List<Object> procs = new ArrayList<>();
-        procs.add(Map.of("name", "gateway", "calls", List.of("catalog", "cart", "orders")));
+        procs.add(Map.of("name", "gateway", "calls", List.of("catalog", "cart", "orders", "inventory")));
         for (Map.Entry<String, List<Host>> e : hosts.entrySet()) {
             for (Host h : e.getValue()) {
                 Map<String, Object> p = new LinkedHashMap<>();
@@ -354,6 +376,8 @@ public final class MicroservicesApp implements Shop {
             byStatus.merge(o.status().name(), 1, Integer::sum);
         }
         m.put("orders", byStatus);
+        SagaOrders.Backlog open = ordersModule.backlog();
+        m.put("sagas", Map.of("unfinished", (long) open.sagas(), "oldestSeconds", open.oldestAgeMicros() / 1e6));
         m.put("rpcAttempts", rpcAttempts());
         m.put("psp", psp.stats());
         return m;
@@ -422,6 +446,7 @@ public final class MicroservicesApp implements Shop {
     public synchronized void close() {
         if (heartbeats != null) {
             heartbeats.shutdownNow();
+            recovery.shutdownNow();
         }
         for (List<Host> list : hosts.values()) {
             for (Host h : list) {

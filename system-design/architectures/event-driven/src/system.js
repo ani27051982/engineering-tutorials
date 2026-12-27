@@ -90,6 +90,7 @@ export function subscriptions(flow, style) {
  * @param {number} [o.writeVersion] OrderPlaced version the order service writes
  * @param {number} [o.failPermille] payments declined per thousand
  * @param {number} [o.retentionRecords]
+ * @param {{maxKeys?: number, ttlMs?: number}} [o.idempotency] how many Idempotency-Keys the order service remembers, and how long
  * @param {object} [o.logger]
  * @param {(event: object, lagMs: number, flowMs: number|null) => void} [o.onViewApplied]
  */
@@ -97,7 +98,7 @@ export function createSystem({
   clock, seed = 1, style = 'state', flow = 'choreography', partitions = 8, instances = {}, costs = null, callbackMs = 0,
   fetchWaitMs = 0, batchOverheadMs = 0, maxBatch = 100, retry = { baseMs: 10, capMs: 1000, maxAttempts: 3 }, sessionTimeoutMs = 3000,
   dlq = true, producerDuplicateRate = 0, validateAtProducer = true, upcasting = true, writeVersion = 2, failPermille = 20,
-  retentionRecords = Infinity, logger = silentLogger, onViewApplied = () => {},
+  retentionRecords = Infinity, idempotency = {}, logger = silentLogger, onViewApplied = () => {},
 } = {}) {
   // A typo here would start a system on which every order stops half way.
   if (style !== 'state' && style !== 'notification') throw new RangeError(`style must be state or notification, not ${style}`);
@@ -116,7 +117,7 @@ export function createSystem({
   const producers = {};
   const producer = (name) => (producers[name] = new Producer({ bus, registry, name, validate: validateAtProducer, duplicateRate: producerDuplicateRate, rand, logger }));
 
-  const order = new OrderService({ producer: producer('order'), reader: readerFor('order'), ids, flow, style, clock, writeVersion });
+  const order = new OrderService({ producer: producer('order'), reader: readerFor('order'), ids, flow, style, clock, writeVersion, idempotency });
   const common = (name) => ({ producer: producer(name), reader: readerFor(name), ids, flow, style, orderApi: order });
   const services = {
     order,

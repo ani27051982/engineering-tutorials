@@ -4,8 +4,16 @@
     "acc-bob" : 2800
   },
   "eventsWrittenByFullRedelivery" : 0,
-  "journal" : [ "t1: debit acc-ada 2500", "t2: debit acc-ada 1000", "t3: debit rejected: INSUFFICIENT_FUNDS", "t4: debit acc-ada 300", "t5: debit acc-ada 700", "t1: saw TransferDebited at position 4", "t1: credit acc-bob 2500", "t2: saw TransferDebited at position 5", "t2: credit rejected: NOT_FOUND", "t2: refund acc-ada 1000", "t4: saw TransferDebited at position 6", "t4: credit attempt 1 failed: timeout", "t5: saw TransferDebited at position 7", "t5: credit attempt 1 failed: timeout", "t4: credit attempt 2 failed: timeout", "t5: credit attempt 2 failed: timeout", "t1: saw TransferCredited: completed", "t2: saw TransferRefunded: compensated", "t4: credit acc-bob 300", "t5: credit attempt 3 failed: timeout", "t5: refund acc-ada 700", "t4: saw TransferCredited: completed", "t5: saw TransferRefunded: compensated" ],
+  "eventsWrittenByRecovery" : 0,
+  "journal" : [ "t1: debit acc-ada 2500", "t2: debit acc-ada 1000", "t3: debit rejected: INSUFFICIENT_FUNDS", "t4: debit acc-ada 300", "t5: debit acc-ada 700", "t1: saw TransferDebited at position 4", "t1: credit acc-bob 2500", "t2: saw TransferDebited at position 5", "t2: credit rejected: NOT_FOUND", "t2: cancel credit at acc-ghost", "t4: saw TransferDebited at position 6", "t4: credit attempt 1 failed: timeout", "t5: saw TransferDebited at position 7", "t5: credit attempt 1 failed: timeout", "t4: credit attempt 2 failed: timeout", "t5: credit attempt 2 failed: timeout", "t1: saw TransferCredited: completed", "t2: saw TransferCreditCancelled at position 9", "t2: refund acc-ada 1000", "t4: credit acc-bob 300", "t5: credit attempt 3 failed: timeout", "t5: cancel credit at acc-bob", "t2: saw TransferRefunded: compensated", "t4: saw TransferCredited: completed", "t5: saw TransferCreditCancelled at position 12", "t5: refund acc-ada 700", "t5: saw TransferRefunded: compensated" ],
   "moneyConserved" : true,
+  "recoveredFromTheLog" : {
+    "t1" : "same as before",
+    "t2" : "same as before",
+    "t3" : "unknown: its debit was never written",
+    "t4" : "same as before",
+    "t5" : "same as before"
+  },
   "statuses" : {
     "t1" : "COMPLETED",
     "t2" : "COMPENSATED (credit rejected: NOT_FOUND)",
@@ -59,9 +67,17 @@
     "type" : "TransferCredited",
     "version" : 2
   }, {
-    "amountCents" : 1000,
     "position" : 9,
+    "reason" : "credit rejected: NOT_FOUND",
     "recordedAt" : "2026-01-01T09:00:08Z",
+    "stream" : "acc-ghost",
+    "transferId" : "t2",
+    "type" : "TransferCreditCancelled",
+    "version" : 1
+  }, {
+    "amountCents" : 1000,
+    "position" : 10,
+    "recordedAt" : "2026-01-01T09:00:09Z",
     "stream" : "acc-ada",
     "transferId" : "t2",
     "type" : "TransferRefunded",
@@ -69,16 +85,24 @@
   }, {
     "amountCents" : 300,
     "fromAccountId" : "acc-ada",
-    "position" : 10,
-    "recordedAt" : "2026-01-01T09:00:09Z",
+    "position" : 11,
+    "recordedAt" : "2026-01-01T09:00:10Z",
     "stream" : "acc-bob",
     "transferId" : "t4",
     "type" : "TransferCredited",
     "version" : 3
   }, {
+    "position" : 12,
+    "reason" : "credit failed 3 times",
+    "recordedAt" : "2026-01-01T09:00:11Z",
+    "stream" : "acc-bob",
+    "transferId" : "t5",
+    "type" : "TransferCreditCancelled",
+    "version" : 4
+  }, {
     "amountCents" : 700,
-    "position" : 11,
-    "recordedAt" : "2026-01-01T09:00:10Z",
+    "position" : 13,
+    "recordedAt" : "2026-01-01T09:00:12Z",
     "stream" : "acc-ada",
     "transferId" : "t5",
     "type" : "TransferRefunded",

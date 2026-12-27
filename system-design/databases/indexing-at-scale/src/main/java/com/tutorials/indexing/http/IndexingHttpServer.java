@@ -54,6 +54,12 @@ public final class IndexingHttpServer {
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
         }
+        // Off by default in the JDK: sixteen clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected. With this limit the server
+        // closes a connection whose request has not arrived completely after 10 seconds.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        }
     }
 
     private final HttpServer server;
@@ -74,6 +80,7 @@ public final class IndexingHttpServer {
         Integer status;
         String route = "unknown";
         String plan;
+        String failure;
     }
 
     private final ThreadLocal<RequestState> current = new ThreadLocal<>();
@@ -124,11 +131,16 @@ public final class IndexingHttpServer {
         state.requestId = requestId;
         exchange.getResponseHeaders().set("X-Request-Id", requestId);
         try (exchange) {
-            handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
-                    query(exchange.getRequestURI().getRawQuery()));
-        } catch (RuntimeException unexpected) {
-            if (state.status == null) {
-                send(exchange, 500, error("internal error: " + unexpected));
+            // The inner try answers before try-with-resources closes the exchange: a catch on the
+            // outer try would run after the close, and the client would get no answer at all.
+            try {
+                handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
+                        query(exchange.getRequestURI().getRawQuery()));
+            } catch (RuntimeException unexpected) {
+                if (state.status == null) {
+                    state.failure = unexpected.toString();
+                    send(exchange, 500, error("internal error"));
+                }
             }
         } finally {
             current.remove();
@@ -155,12 +167,16 @@ public final class IndexingHttpServer {
         if (state.plan != null) {
             line.put("plan", state.plan);
         }
+        if (state.failure != null) {
+            line.put("error", state.failure); // the cause goes to the log, not to the client
+        }
         line.put("latencyMs", micros / 1000.0);
         log.accept(Json.write(line));
     }
 
     private void handle(HttpExchange ex, String method, String path, Map<String, String> q) throws IOException {
-        String[] p = path.replaceAll("/+$", "").split("/");
+        // The look-behind keeps this linear: "/+$" alone retries from every slash of a long run.
+        String[] p = path.replaceAll("(?<!/)/+$", "").split("/");
         if (p.length < 2) {
             send(ex, 404, error("unknown route"));
             return;
@@ -170,20 +186,24 @@ public final class IndexingHttpServer {
             switch (p[1]) {
                 case "health" -> {
                     state.route = "health";
+                    requireGet(method, p);
                     send(ex, 200, Map.of("status", "ok"));
                 }
                 case "metrics" -> {
                     state.route = "metrics";
+                    requireGet(method, p);
                     sendText(ex, 200, metrics.scrape());
                 }
                 case "stats" -> {
                     state.route = "stats";
+                    requireGet(method, p);
                     send(ex, 200, service.stats());
                 }
                 case "orders" -> orders(ex, method, p);
                 case "query", "explain" -> query(ex, method, p, q);
                 case "analyze" -> {
                     state.route = "analyze";
+                    requireNoSubPath(p);
                     requirePost(method);
                     send(ex, 200, service.analyze());
                 }
@@ -215,6 +235,19 @@ public final class IndexingHttpServer {
     private static void requirePost(String method) {
         if (!method.equals("POST")) {
             throw new MethodNotAllowed("use POST");
+        }
+    }
+
+    private static void requireGet(String method, String[] p) {
+        requireNoSubPath(p);
+        if (!method.equals("GET")) {
+            throw new MethodNotAllowed("use GET");
+        }
+    }
+
+    private static void requireNoSubPath(String[] p) {
+        if (p.length > 2) {
+            throw new NoSuchElementException("unknown route");
         }
     }
 
@@ -255,9 +288,7 @@ public final class IndexingHttpServer {
     private void query(HttpExchange ex, String method, String[] p, Map<String, String> q) throws IOException {
         RequestState state = current.get();
         state.route = p[1];
-        if (!method.equals("GET")) {
-            throw new MethodNotAllowed("use GET");
-        }
+        requireGet(method, p);
         Query query = IndexingService.parse(q);
         Double rpc = null;
         if (q.containsKey("randomPageCost")) {
@@ -299,7 +330,7 @@ public final class IndexingHttpServer {
             requirePost(method);
             Map<String, Object> body = body(ex);
             Object mode = body.getOrDefault("mode", "online");
-            if (!mode.equals("online") && !mode.equals("blocking")) {
+            if (!"online".equals(mode) && !"blocking".equals(mode)) { // mode is null for {"mode":null}
                 throw new IllegalArgumentException("mode must be online or blocking");
             }
             IndexDef def = definition(body);
@@ -349,9 +380,7 @@ public final class IndexingHttpServer {
             if (!Schema.COLUMNS.contains(partialColumn)) {
                 throw new IllegalArgumentException("unknown partial-index column " + partialColumn);
             }
-            Object v = e.getValue();
-            partialValue = partialColumn.equals("status") ? Schema.status(String.valueOf(v))
-                    : v instanceof Number n ? n.longValue() : Long.parseLong(String.valueOf(v));
+            partialValue = IndexingService.value(partialColumn, e.getValue());
         } else if (body.containsKey("where")) {
             throw new IllegalArgumentException("where must be an object");
         }
@@ -381,8 +410,8 @@ public final class IndexingHttpServer {
         if (method.equals("POST")) {
             state.route = "sharded_insert";
             Map<String, Object> body = body(ex);
-            send(ex, 201, service.shardedInsert(number(body.get("userId"), "userId"),
-                    body.containsKey("amount") ? number(body.get("amount"), "amount") : 1000));
+            send(ex, 201, service.shardedInsert(IndexingService.value("userId", body.get("userId")),
+                    body.containsKey("amount") ? IndexingService.value("amount", body.get("amount")) : 1000));
             return;
         }
         if (!method.equals("GET")) {
@@ -392,20 +421,9 @@ public final class IndexingHttpServer {
         if (!q.containsKey("userId")) {
             throw new IllegalArgumentException("userId is required");
         }
-        long user = number(q.get("userId"), "userId");
+        long user = IndexingService.value("userId", q.get("userId"));
         send(ex, 200, service.shardedQuery(user, q.getOrDefault("index", "local"),
                 Boolean.parseBoolean(q.getOrDefault("covering", "false"))));
-    }
-
-    private static long number(Object v, String field) {
-        if (v instanceof Number n) {
-            return n.longValue();
-        }
-        try {
-            return Long.parseLong(String.valueOf(v));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(field + " must be a whole number");
-        }
     }
 
     static Map<String, String> query(String raw) {

@@ -65,12 +65,16 @@ public final class HttpLoadRun {
     /**
      * Runs the load.
      *
-     * @param clients  concurrent client threads
+     * @param clients  concurrent client threads, at most {@link BankHttpServer#MAX_WAITING_READS}: each one may
+     *                 wait for its own write, and the server turns further waiting reads away
      * @param requests total requests
      * @return the outcome
      * @throws Exception if the server cannot start
      */
     public static Result run(int clients, int requests) throws Exception {
+        if (clients < 1 || clients > BankHttpServer.MAX_WAITING_READS) {
+            throw new IllegalArgumentException("clients must be between 1 and " + BankHttpServer.MAX_WAITING_READS);
+        }
         ScaledBankApplication app = ScaledBankApplication.create(Clock.systemUTC(), 10, 4);
         app.startWorker();
         BankHttpServer server = app.httpServer(0, line -> { });

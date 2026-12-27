@@ -29,7 +29,8 @@ public final class DataGateway {
     /** Longest body of a request, in bytes. */
     public static final int MAX_BODY = 16 << 10;
 
-    private static final Set<String> METHODS = Set.of("GET", "POST", "PUT", "DELETE");
+    /** The methods that a route can have. */
+    public static final Set<String> METHODS = Set.of("GET", "POST", "PUT", "DELETE");
 
     /** A request that ends here, with a status and a reason. */
     private static final class Stop extends Exception {
@@ -68,6 +69,7 @@ public final class DataGateway {
     private long countedVersion;
     private long requests;
     private long failed;
+    private long turnedAway;
 
     /**
      * Creates the gateway.
@@ -115,6 +117,12 @@ public final class DataGateway {
             trace.reason = stop.reason;
             reply = Http.Reply.json(stop.status, Json.map("reason", stop.reason, "error", stop.getMessage(),
                     "requestId", id));
+        } catch (RuntimeException e) {
+            // A bug, perhaps one that only the new settings bring out. It must be counted and logged like any other
+            // failure, or the rollout controller takes the new settings for good.
+            trace.reason = "internal";
+            log.accept(Json.write(Json.map("msg", "bug", "requestId", id, "error", e.toString())));
+            reply = Http.Reply.json(500, Json.map("reason", "internal", "error", "internal error", "requestId", id));
         }
         long version = live == null ? 0 : live.version();
         count(version, trace.route, reply.status());
@@ -137,11 +145,15 @@ public final class DataGateway {
             countedVersion = version;
             requests = 0;
             failed = 0;
+            turnedAway = 0;
         }
         if (version == countedVersion) {
             requests++;
-            // Wrong keys and floods are the caller's doing, whatever the settings are.
-            failed += status >= 400 && status != 401 && status != 429 ? 1 : 0;
+            // Wrong keys and floods are mostly the caller's doing, but settings without a customer or with a wrong
+            // limit look just the same. So they have a number of their own.
+            boolean away = status == 401 || status == 429;
+            turnedAway += away ? 1 : 0;
+            failed += status >= 400 && !away ? 1 : 0;
         }
     }
 
@@ -238,9 +250,16 @@ public final class DataGateway {
         return new TreeMap<>(answers);
     }
 
-    /** @return requests answered with the newest version of the settings that was used, and how many of them failed */
+    /**
+     * What happened with the settings in use now.
+     *
+     * @return requests answered with them, how many of these failed, and how many were turned away (401 or 429)
+     */
     public synchronized long[] sinceLastChange() {
-        return new long[] {requests, failed};
+        Live live = settings.get();
+        // No request has come since the settings changed: the counts still belong to the version before.
+        return (live == null ? 0 : live.version()) == countedVersion ? new long[] {requests, failed, turnedAway}
+                : new long[3];
     }
 
     /** @return addresses of the backend servers that get no requests at the moment */

@@ -139,4 +139,35 @@ class ConsumerTest {
         assertEquals(1, c.refusedCommits());
         assertEquals(10, c.committed(tp));
     }
+
+    @Test
+    void anEagerRoundTakesTheRightToCommitFromTheOldOwner() {
+        GroupCoordinator c = coordinator(GroupCoordinator.Protocol.EAGER, "range");
+        c.join("a", List.of(), 0);
+        List<TopicPartition> all = c.assignment("a");
+        c.join("b", List.of(), 0);
+        c.join("a", all, 0); // a client that reports what it had
+        TopicPartition movedToB = c.assignment("b").get(0);
+        assertTrue(c.commit("b", Map.of(movedToB, 4L), SEC));
+        assertFalse(c.commit("a", Map.of(movedToB, 1L), SEC));
+        assertEquals(4, c.committed(movedToB));
+        assertTrue(c.commit("a", Map.of(c.assignment("a").get(0), 2L), SEC));
+    }
+
+    @Test
+    void movedCountsChangesOfOwnerAndNotTheFirstAssignment() {
+        GroupCoordinator c = coordinator(GroupCoordinator.Protocol.EAGER, "range");
+        assertEquals(0, c.join("a", List.of(), 0).moved());
+        c.join("b", List.of(), 0);
+        assertEquals(3, c.join("a", List.of(), 0).moved());
+        assertEquals(3, c.partitionsMoved());
+        c.leave("a", SEC);
+        assertEquals(3, c.join("b", List.of(), SEC).moved());
+        assertEquals(6, c.partitionsMoved());
+        for (int i = 0; i < 300; i++) {
+            c.join("b", List.of(), SEC);
+        }
+        assertEquals(100, c.history().size(), "only the latest rounds are kept");
+        assertEquals(303, c.rounds());
+    }
 }

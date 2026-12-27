@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * A virtual waiting room for one on-sale: everyone who arrives gets a place in line, and
  * the room lets people into seat selection at a controlled rate, in arrival order, with a
- * signed admission token that the hold and checkout endpoints require.
+ * signed admission token that the hold endpoint requires.
  *
  * <ul>
  *   <li>One place per account: joining again returns the same place, so refreshing or
@@ -27,7 +27,8 @@ import javax.crypto.spec.SecretKeySpec;
  *       inside at once, and only while the free seats exceed the active shoppers times the
  *       seats each is expected to buy. Nobody is let in to find nothing left.</li>
  *   <li>An admission lasts {@code admissionTtl}; a shopper who leaves or buys frees the
- *       slot at once.</li>
+ *       slot at once. A shopper whose admission ran out is told so ({@code EXPIRED}) and
+ *       may join again, at the end of the line.</li>
  *   <li>When no seat is free and none is held, everyone still waiting is told it is sold
  *       out. While seats are only held (they may come back) the line waits.</li>
  * </ul>
@@ -50,6 +51,8 @@ public final class WaitingRoom {
         public long admissionTtlMicros = 10 * 60 * 1_000_000L;
         /** Seats an active shopper is expected to take (0 turns the inventory check off). */
         public double seatsPerShopper = 2.5;
+        /** People waiting at once at most: the line is kept in memory. */
+        public int maxWaiting = 2_000_000;
     }
 
     /** Where a user stands. */
@@ -58,6 +61,8 @@ public final class WaitingRoom {
         WAITING,
         /** Let in; the token is valid. */
         ADMITTED,
+        /** Was let in, but the admission has run out: join again for a new place. */
+        EXPIRED,
         /** Nothing left. */
         SOLD_OUT,
         /** Never joined. */
@@ -79,12 +84,15 @@ public final class WaitingRoom {
     private record Active(String userId, long until) {
     }
 
+    private record Admission(String token, long until) {
+    }
+
     private final String showId;
     private final Config config;
     private final byte[] key;
     private final List<String> line = new ArrayList<>();
     private final Map<String, Integer> position = new HashMap<>();
-    private final Map<String, String> tokens = new HashMap<>();
+    private final Map<String, Admission> admissions = new HashMap<>();
     private final Map<String, Long> activeUntil = new HashMap<>();
     private final Deque<Active> activeOrder = new ArrayDeque<>();
     private int next;
@@ -112,17 +120,23 @@ public final class WaitingRoom {
     }
 
     /**
-     * Joins the line (once per account).
+     * Joins the line (once per account; again only after an admission has run out).
      *
      * @param userId account
      * @param now    microseconds
-     * @return the place in line, 1 being first
+     * @return the place in line, 1 being first, or 0 when the line is full
      */
     public synchronized long join(String userId, long now) {
         Integer p = position.get(userId);
-        if (p != null) {
+        Admission a = admissions.get(userId);
+        boolean ranOut = a != null && a.until <= now;
+        if (p != null && !ranOut) {
             return p + 1;
         }
+        if (line.size() - next >= config.maxWaiting) {
+            return 0;
+        }
+        admissions.remove(userId);
         position.put(userId, line.size());
         line.add(userId);
         return line.size();
@@ -150,7 +164,7 @@ public final class WaitingRoom {
             long until = now + config.admissionTtlMicros;
             activeUntil.put(user, until);
             activeOrder.addLast(new Active(user, until));
-            tokens.put(user, sign(user, until));
+            admissions.put(user, new Admission(sign(user, until), until));
             credit -= 1;
             admitted++;
             admittedTotal++;
@@ -187,7 +201,9 @@ public final class WaitingRoom {
             return new Status(State.UNKNOWN, 0, 0, null, 0);
         }
         if (p < next) {
-            return new Status(State.ADMITTED, p + 1, 0, tokens.get(userId), 0);
+            Admission a = admissions.get(userId);
+            return a.until <= now ? new Status(State.EXPIRED, p + 1, 0, null, 0)
+                    : new Status(State.ADMITTED, p + 1, 0, a.token, 0);
         }
         if (soldOut) {
             return new Status(State.SOLD_OUT, p + 1, 0, null, 0);

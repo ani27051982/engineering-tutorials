@@ -11,6 +11,7 @@ import com.tutorials.eventsourcing.store.InMemoryEventStore;
 import com.tutorials.eventsourcing.store.StoredEvent;
 import com.tutorials.eventsourcing.subscription.CatchUpSubscription;
 import com.tutorials.eventsourcing.subscription.CheckpointStore;
+import com.tutorials.eventsourcing.subscription.HandlerUnavailableException;
 import com.tutorials.eventsourcing.support.ManualClock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -104,5 +105,24 @@ class CatchUpSubscriptionTest {
         assertTrue(checkpoints.saves() >= 2);
         assertThrows(IllegalArgumentException.class,
                 () -> new CatchUpSubscription("x", store, checkpoints, e -> { }, 0, 1));
+    }
+
+    @Test
+    void anOutageOfTheReadModelParksNothing() {
+        List<Long> seen = new ArrayList<>();
+        boolean[] down = {true};
+        CatchUpSubscription sub = new CatchUpSubscription("o", store, checkpoints, e -> {
+            if (down[0]) {
+                throw new HandlerUnavailableException("database down", null);
+            }
+            seen.add(e.globalPosition());
+        }, 1, 3);
+        for (int i = 0; i < 50; i++) {
+            assertEquals(0, sub.poll(100), "waits at the first event");
+        }
+        down[0] = false;
+        assertEquals(10, sub.poll(100));
+        assertEquals(List.of(), sub.parked());
+        assertEquals(10, seen.size());
     }
 }

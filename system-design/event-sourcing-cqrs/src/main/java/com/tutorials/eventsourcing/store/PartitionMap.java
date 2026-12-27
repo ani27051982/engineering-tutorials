@@ -13,8 +13,8 @@ import java.util.Arrays;
  * of the streams. Routing with {@code hash mod partitions} instead moves about four
  * fifths (see {@link #movedByModulo}), and every moved stream has to be copied with its
  * whole history. Kafka-style "partition = hash mod N" works for a log whose old data
- * expires; an event store keeps history forever, so it needs slots (Cassandra's virtual
- * nodes, Redis Cluster's 16,384 hash slots, DynamoDB's partition splits).
+ * expires; an event store keeps history forever, so it needs slots (like Redis Cluster's
+ * 16,384 hash slots or Citus's fixed number of shards per table).
  *
  * <p>All events of one stream live in one partition, which is what keeps the expected
  * version check a local, single-partition operation. The price is that one hot stream

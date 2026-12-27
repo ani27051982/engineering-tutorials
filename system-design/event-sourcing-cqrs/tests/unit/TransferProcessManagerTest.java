@@ -159,4 +159,93 @@ class TransferProcessManagerTest {
         assertEquals(Status.COMPLETED, pm.get("t6").status());
         assertEquals(200, balance("bob"));
     }
+
+    @Test
+    void aCancelledTransferToAnUnknownAccountStaysOutWhenTheAccountIsOpenedLater() {
+        TransferProcessManager pm = manager(app.commands()::handle);
+        pm.start("t7", "ada", "carl", 300);
+        subscribe(pm).catchUp(100, 10);
+        assertEquals(Status.COMPENSATED, pm.get("t7").status());
+        assertEquals(2, app.commands().handle(new Command.OpenAccount("carl", "Carl")).newVersion());
+        assertThrows(DomainException.class, () -> app.commands().handle(new Command.OpenAccount("carl", "Eve")));
+        // The credit was still on its way and arrives now, after the refund.
+        assertThrows(DomainException.class,
+                () -> app.commands().handle(new Command.CreditForTransfer("carl", "t7", "ada", 300)));
+        assertEquals(1_000, balance("ada") + balance("carl"));
+        assertEquals(0, app.projection().find("carl").orElseThrow().transactionCount());
+    }
+
+    @Test
+    void theStateIsRebuiltFromTheEventLogWithoutMovingMoney() {
+        TransferProcessManager pm = manager(app.commands()::handle);
+        CatchUpSubscription sub = subscribe(pm);
+        pm.start("done", "ada", "bob", 100);
+        pm.start("undone", "ada", "nobody", 200);
+        sub.catchUp(100, 10);
+        pm.start("open", "ada", "bob", 50); // debited, its event not seen yet
+        Map<String, TransferProcessManager.Transfer> before = new HashMap<>(state);
+
+        state.clear(); // the table is lost: a new manager, an empty map, checkpoint 0
+        long head = app.store().headPosition();
+        TransferProcessManager rebuilt = manager(app.commands()::handle);
+        subscribe(rebuilt).catchUp(100, 10);
+        assertEquals(before.get("done"), rebuilt.get("done"));
+        assertEquals(before.get("undone"), rebuilt.get("undone"), "with its reason");
+        assertEquals(Status.COMPLETED, rebuilt.get("open").status(), "and the open transfer goes on");
+        assertEquals(head + 1, app.store().headPosition(), "one new event: the credit of the open transfer");
+        assertEquals(1_000, balance("ada") + balance("bob"));
+    }
+
+    @Test
+    void aDebitThatArrivesAfterItWasRefusedIsGivenBack() {
+        TransferProcessManager pm = manager(app.commands()::handle);
+        CatchUpSubscription sub = subscribe(pm);
+        assertEquals(Status.FAILED, pm.start("t8", "ada", "bob", 1_500).status());
+        app.commands().handle(new Command.Deposit("ada", 1_000));
+        app.commands().handle(new Command.DebitForTransfer("ada", "t8", "bob", 1_500)); // an old, slow message
+        sub.catchUp(100, 10);
+        assertEquals(Status.COMPENSATED, pm.get("t8").status());
+        assertEquals(2_000, balance("ada"));
+        assertEquals(0, balance("bob"));
+    }
+
+    @Test
+    void cancellationAndRefundAreRetriedUntilTheyGetAnAnswer() {
+        int[] failuresLeft = {4};
+        TransferProcessManager pm = manager(cmd -> {
+            if (!(cmd instanceof Command.DebitForTransfer) && failuresLeft[0] > 0) {
+                failuresLeft[0]--;
+                throw new IllegalStateException("timeout");
+            }
+            return app.commands().handle(cmd);
+        });
+        CatchUpSubscription sub = subscribe(pm);
+        pm.start("t10", "ada", "bob", 400);
+        sub.poll(100); // credit attempt 1
+        for (int i = 0; i < 2; i++) { // credit attempts 2 and 3, then the cancellation: all without an answer
+            clock.advance(Duration.ofSeconds(1));
+            pm.tick();
+        }
+        assertEquals(Status.CANCELLING, pm.get("t10").status());
+        assertEquals(600, balance("ada"), "no refund before the cancellation is certain");
+        clock.advance(Duration.ofSeconds(1));
+        pm.tick();
+        failuresLeft[0] = 1;
+        sub.poll(100); // cancellation seen, the refund gets no answer
+        assertEquals(Status.COMPENSATING, pm.get("t10").status());
+        clock.advance(Duration.ofSeconds(1));
+        pm.tick();
+        sub.poll(100);
+        assertEquals(Status.COMPENSATED, pm.get("t10").status());
+        assertEquals("credit failed 3 times", pm.get("t10").reason());
+        assertEquals(1_000, balance("ada"));
+    }
+
+    @Test
+    void aTransferIdCannotBeReusedForAnotherTransfer() {
+        TransferProcessManager pm = manager(app.commands()::handle);
+        pm.start("t1", "ada", "bob", 400);
+        assertThrows(IllegalArgumentException.class, () -> pm.start("t1", "ada", "bob", 401));
+        assertThrows(IllegalArgumentException.class, () -> pm.start("t1", "bob", "ada", 400));
+    }
 }

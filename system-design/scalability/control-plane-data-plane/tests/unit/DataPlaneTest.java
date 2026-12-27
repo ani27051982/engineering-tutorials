@@ -155,7 +155,7 @@ class DataPlaneTest {
         Agent again = w.agent("a", w.checks(Group.REST), disk, null);
         again.start();
         assertEquals(Set.of(Hashing.sha256Hex("x")), again.stopped());
-        assertEquals(1, again.stopListVersion());
+        assertEquals(World.START, again.stopListVersion());
 
         w.store.setDown(false);
         tool.stopKey("y");
@@ -171,14 +171,14 @@ class DataPlaneTest {
     @Test
     void reportsAreOptional() throws IOException {
         Agent agent = w.agent("a", w.checks(Group.REST), w.disk(), null);
-        agent.report(0, 0);
+        agent.report(new long[3]);
         publish();
         agent.start();
-        agent.report(12, 3);
+        agent.report(new long[] {12, 3, 2});
         Report r = Report.parse(w.store.get("report-a").orElseThrow().bytes()).orElseThrow();
-        assertEquals(new Report("a", Group.REST, 1, 12, 3, "", w.clock.nowMs()), r);
+        assertEquals(new Report("a", Group.REST, 1, 12, 3, 2, "", w.clock.nowMs()), r);
         w.store.setDown(true);
-        agent.report(13, 3);
+        agent.report(new long[] {13, 3, 2});
         assertTrue(Report.parse("{\"server\":7}".getBytes(StandardCharsets.UTF_8)).isEmpty());
         assertTrue(Report.parse("{}".getBytes(StandardCharsets.UTF_8)).isEmpty());
         assertTrue(Report.parse(r.text().replace("REST", "ALL").getBytes(StandardCharsets.UTF_8)).isEmpty());
@@ -221,8 +221,8 @@ class DataPlaneTest {
         assertEquals(405, g.handle(request("PATCH", "/orders", "slow")).status());
         assertEquals(404, get(g, "/orders/%2e%2e/admin").status());
         assertEquals(404, get(g, "/catalog/../orders").status());
-        // c-1 has sent two requests, both to paths that do not exist; keys and floods are not failures of the settings.
-        assertArrayEquals(new long[] {7, 3}, g.sinceLastChange());
+        // c-1 has sent two requests, both to paths that do not exist; keys and floods are counted by themselves.
+        assertArrayEquals(new long[] {7, 3, 2}, g.sinceLastChange());
         assertEquals(2, g.answers().get("route=\"/orders\",status=\"200\""));
         assertTrue(log.getFirst().contains("\"requestId\":\"id-1\"")
                 && log.getFirst().contains("\"customer\":\"slow\""),
@@ -322,13 +322,28 @@ class DataPlaneTest {
         World.Server s = w.server(w.agent("a", w.checks(Group.REST), w.disk(), null));
         s.agent.start();
         s.send(World.keyOf("c-1"), "GET", "/nothing");
-        assertArrayEquals(new long[] {1, 1}, s.gateway.sinceLastChange());
+        assertArrayEquals(new long[] {1, 1, 0}, s.gateway.sinceLastChange());
         w.commit(World.shop(4));
         publish();
         s.tick();
         s.tick();
         s.send(World.keyOf("c-1"), "GET", "/orders");
-        assertArrayEquals(new long[] {1, 0}, s.gateway.sinceLastChange());
+        assertArrayEquals(new long[] {1, 0, 0}, s.gateway.sinceLastChange());
+    }
+
+    @Test
+    void aBugIsAnsweredCountedAndLogged() {
+        List<String> log = new ArrayList<>();
+        DataGateway g = gateway(World.shop(1), (address, call, signature, timeoutMs) -> {
+            throw new IllegalStateException("a bug");
+        }, log);
+        Http.Reply reply = get(g, "/orders");
+        assertEquals(500, reply.status());
+        assertTrue(reply.text().contains("\"reason\":\"internal\""), reply.text());
+        assertFalse(reply.text().contains("a bug"), "that is only for the log");
+        assertArrayEquals(new long[] {1, 1, 0}, g.sinceLastChange());
+        assertEquals(1, g.answers().get("route=\"/orders\",status=\"500\""));
+        assertTrue(log.getFirst().contains("a bug") && log.getLast().contains("\"status\":500"), log.toString());
     }
 
     @Test
@@ -418,6 +433,9 @@ class DataPlaneTest {
             assertEquals(Why.TIMEOUT, failed(http, slow.address(), call, 50));
             never.countDown();
         }
+        for (String impossible : List.of("10.0.0.300:80", "10.0.0:80", "orders-1:99999")) {
+            assertEquals(Why.NOT_SENT, failed(http, impossible, call, 30_000), impossible);
+        }
     }
 
     private static Why failed(HttpBackendCaller http, String address, HopSigner.Call call, long timeoutMs) {
@@ -449,9 +467,32 @@ class DataPlaneTest {
             assertTrue(broken[0] >= 2);
             assertEquals(404, front.handle(request("GET", "/x y", "k")).status());
             FrontDoor none = new FrontDoor(() -> List.of(nobody, starting.address()), 30_000);
-            assertTrue(none.handle(request("POST", "/x", "k")).text().contains("no_server"));
+            Http.Reply nothing = none.handle(request("POST", "/x", "k"));
+            assertTrue(nothing.text().contains("no_server"));
+            assertEquals(Map.of("Retry-After", "1"), nothing.headers());
+            assertEquals(405, front.handle(request("CONNECT", "/x", "k")).status());
             FrontDoor honest = new FrontDoor(() -> List.of(busy.address(), good.address()), 30_000);
             assertEquals(503, honest.handle(request("GET", "/x", "k")).status(), "this server has worked on it");
+        }
+    }
+
+    @Test
+    void aFullDiskDoesNotKeepAServerFromStarting() {
+        publish();
+        for (boolean copy : new boolean[] {true, false}) {
+            for (boolean storeAway : new boolean[] {false, true}) {
+                MemoryDisk disk = w.disk();
+                if (copy) {
+                    w.agent("a", w.checks(Group.REST), disk, null).start();
+                }
+                disk.setFull(true);
+                w.store.setDown(storeAway);
+                // A new release: its image is newer than the copy on the disk, and nothing can be saved.
+                Agent agent = w.agent("a", w.checks(Group.REST), disk, file(2, World.shop(4)));
+                assertTrue(agent.start(), "it has a good file");
+                assertEquals(copy ? Live.Source.DISK : Live.Source.IMAGE, agent.live().source());
+                w.store.setDown(false);
+            }
         }
     }
 

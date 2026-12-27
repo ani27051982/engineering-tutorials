@@ -66,7 +66,7 @@
 <rect x="1300" y="545" width="450" height="110" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="1525" y="583.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Dispatcher</text>
 <text x="1525" y="609.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">nearest available, not declined;</text>
-<text x="1525" y="633.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ETA = road x 1.4 at 30 km/h</text>
+<text x="1525" y="633.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">ETA = straight line x 1.4 at 30 km/h</text>
 <polyline points="1525,545 1525,495" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1525,485 1531.5,499.6 1518.5,499.6" fill="#646e7d"/>
 <text x="1538" y="520" font-size="16" fill="#4b5563" xml:space="preserve">reserve</text>

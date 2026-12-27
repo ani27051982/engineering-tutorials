@@ -24,14 +24,14 @@
 <text x="611" y="534.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LIFO) until the acquire timeout</text>
 <rect x="870" y="416" width="294" height="150" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
 <text x="1017" y="461.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Lease (borrowed)</text>
-<text x="1017" y="486.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leak timer: warn with origin</text>
-<text x="1017" y="510.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">after the threshold; broken -&gt;</text>
-<text x="1017" y="534.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">close, flush, retry once</text>
+<text x="1017" y="486.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">leak timer: warns with origin</text>
+<text x="1017" y="510.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(on in the reports pool); broken</text>
+<text x="1017" y="534.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">-&gt; close, flush, retry once</text>
 <rect x="456" y="632" width="310" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="611" y="667.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Housekeeping</text>
-<text x="611" y="692.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">max lifetime with jitter</text>
-<text x="611" y="716.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 1 s: idle down to min idle</text>
-<text x="611" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">keepalive or check on borrow</text>
+<text x="611" y="692.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every 1 s: refill to min idle;</text>
+<text x="611" y="716.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lifetime, idle timeout, keepalive:</text>
+<text x="611" y="740.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">off here, on in the examples</text>
 <rect x="870" y="632" width="294" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="1017" y="667.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Creator</text>
 <text x="1017" y="692.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 4 opens at a time,</text>

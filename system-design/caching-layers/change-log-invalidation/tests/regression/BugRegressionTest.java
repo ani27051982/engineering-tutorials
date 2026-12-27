@@ -2,23 +2,33 @@ package regression;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.changelog.CatalogService;
 import com.tutorials.changelog.cache.CacheNode;
 import com.tutorials.changelog.cache.Delete;
 import com.tutorials.changelog.db.CacheKeys;
 import com.tutorials.changelog.db.Change;
+import com.tutorials.changelog.db.CommitLog;
 import com.tutorials.changelog.db.Snapshot;
 import com.tutorials.changelog.examples.World;
 import com.tutorials.changelog.invalidation.Checkpoint;
 import com.tutorials.changelog.invalidation.Invalidator;
 import com.tutorials.changelog.invalidation.Invalidator.Overflow;
 import com.tutorials.changelog.invalidation.Invalidator.SavePoint;
+import com.tutorials.changelog.invalidation.LogLag;
 import com.tutorials.changelog.support.CrashPlan;
+import com.tutorials.changelog.support.Latency;
 import com.tutorials.changelog.support.SimulatedCrash;
+import com.tutorials.changelog.support.VirtualClock;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -274,5 +284,161 @@ class BugRegressionTest {
     void bugDroppingHintsWithoutAFlushLeavesOldEntriesUntilTheTtl() {
         assertEquals(11, staleAfterTooManyHints(Overflow.WAIT_FOR_TTL));
         assertEquals(0, staleAfterTooManyHints(Overflow.FLUSH_NODE));
+    }
+
+    @Test
+    void bugDroppingHintsMustFlushUpToTheNewestOfThemAndNotOnlyToTheLastOneRead() {
+        World w = new World(1, 2, STANDARD, World.immediate().hinting(3, Overflow.FLUSH_NODE));
+        w.warm(10, "shoes");
+        // p3 is in log partition 1 and p1 in partition 0, which is read first.
+        Change early = w.put("p3", null, "v2");
+        w.cluster.node("cache-1").delete(new Delete("item:p1", early.version()), w.clock.micros());
+        w.app.read("item:p1"); // cached again, read at the version of the first change
+        Change late = w.put("p1", "bags", "v2");
+        w.cluster.node("cache-1").cut();
+        assertTrue(late.partition() < early.partition() && late.version() > early.version());
+        // Three hints for p1 fit. The first one for p3 is too many, and its version is lower.
+        w.settle();
+        assertEquals(Map.of("cache-1", late.version()), w.store.load().flushes());
+        w.cluster.node("cache-1").heal();
+        w.settle();
+        assertEquals(List.of(), w.staleKeys());
+        assertEquals("v2", w.app.read("item:p1").value());
+    }
+
+    /**
+     * Runs one round on another thread and cuts the node after that round has seen that it answers. The round
+     * asks the log for its end right after that question, so holding the log's lock stops it in between.
+     */
+    private static void pumpAndCutInTheMiddle(World w) throws InterruptedException {
+        AtomicReference<RuntimeException> died = new AtomicReference<>();
+        Thread round = new Thread(() -> {
+            try {
+                w.invalidator.pump(w.clock.micros());
+            } catch (RuntimeException e) {
+                died.set(e);
+            }
+        });
+        CommitLog log = w.db.log(0);
+        synchronized (log) {
+            round.start();
+            while (!isWaitingFor(round, log)) {
+                Thread.onSpinWait();
+            }
+            w.cluster.node("cache-1").cut();
+        }
+        round.join();
+        assertNull(died.get(), "the round must survive a node that goes away in the middle of it");
+    }
+
+    private static boolean isWaitingFor(Thread thread, Object lock) {
+        ThreadInfo info = ManagementFactory.getThreadMXBean().getThreadInfo(thread.threadId());
+        return info != null && info.getLockInfo() != null
+                && info.getLockInfo().getIdentityHashCode() == System.identityHashCode(lock);
+    }
+
+    @Test
+    void bugANodeThatIsCutAgainWhileItIsWelcomedBackMustNotKillTheInvalidator() throws Exception {
+        for (int maxHints : new int[] {0, 100}) { // the flush fails, or the last step, the opening
+            World w = new World(1, 2, STANDARD, World.immediate().hinting(maxHints, Overflow.FLUSH_NODE));
+            w.warm(4, "shoes");
+            CacheNode node = w.cluster.node("cache-1");
+            node.cut();
+            if (maxHints == 0) {
+                w.put("p1", null, "v2");
+                w.settle();
+            }
+            node.heal();
+            pumpAndCutInTheMiddle(w);
+            w.put("p2", null, "v2");
+            w.settle();
+            assertFalse(node.isOpen());
+            node.heal();
+            w.settle();
+            assertTrue(node.isOpen());
+            assertEquals(List.of(), w.staleKeys());
+        }
+    }
+
+    @Test
+    void bugANodeThatComesBackTwiceMustAlsoCatchUpWithWhatItMissedTheSecondTime() {
+        World w = new World(1, 1, STANDARD, World.immediate().reading(1, 0));
+        w.warm(3, "shoes");
+        CacheNode node = w.cluster.node("cache-1");
+        w.put("p1", null, "v2");
+        w.put("p2", null, "v2");
+        node.cut();
+        node.heal();
+        w.invalidator.pump(w.clock.micros()); // one of two records; the node stays closed
+        node.cut();
+        w.put("p3", null, "v2");
+        node.heal(); // so fast that the invalidator never saw the second cut
+        while (!node.isOpen()) {
+            w.invalidator.pump(w.clock.micros());
+        }
+        assertEquals("v2", w.app.read("item:p3").value(), "the change is older than the last return");
+        assertEquals(List.of(), w.staleKeys());
+    }
+
+    @Test
+    void bugAnInvalidatorThatFailsForAnUnknownReasonMustNotCountAsRunning() {
+        List<String> events = new ArrayList<>();
+        // A negative batch size is a mistake that nobody planned for: the first packet throws.
+        CatalogService.Config broken = new CatalogService.Config(1, 1, STANDARD, World.immediate().batching(-1, 0),
+                Latency.none());
+        try (CatalogService s = new CatalogService(broken, new VirtualClock(), micros -> { }, events::add)) {
+            s.write("p1", null, "v1", false);
+            assertFalse(s.drain());
+            assertFalse(s.isInvalidatorRunning());
+            assertTrue(s.metrics().contains("\ninvalidator_up 0\n"));
+            assertTrue(events.getLast().contains("invalidator failed: java.lang.IllegalArgumentException"),
+                    events::toString);
+        }
+    }
+
+    @Test
+    void bugTheLagMustNotFailWhenTheLogIsCutWhileItIsRead() throws Exception {
+        World w = new World(1, 1, STANDARD, World.immediate());
+        CommitLog log = w.db.log(0);
+        Thread writer = new Thread(() -> {
+            for (int i = 0; i < 100_000; i++) {
+                w.db.put("p1", null, "v");
+                log.truncateBefore(log.next() - 1);
+            }
+        });
+        writer.start();
+        while (writer.isAlive()) {
+            LogLag.of(w.db, List.of(0L), w.clock.micros());
+        }
+        writer.join();
+        assertEquals(100_000, LogLag.of(w.db, List.of(0L), w.clock.micros()).records());
+    }
+
+    @Test
+    void bugTheServiceMustNotKeepItsLogForEver() {
+        CatalogService.Config config = new CatalogService.Config(1, 1, STANDARD, World.immediate(), Latency.none());
+        List<String> events = new ArrayList<>();
+        try (CatalogService s = new CatalogService(config, new VirtualClock(), micros -> { }, events::add)) {
+            s.write("p1", null, "v0", true);
+            s.write("p2", null, "v0", true);
+            s.read("item:p2");
+            assertTrue(s.drain());
+            s.stopInvalidator();
+            for (int i = 1; i <= CatalogService.LOG_RETENTION; i++) {
+                s.write("p1", null, "v" + i, true);
+            }
+            s.startInvalidator(0);
+            assertTrue(s.drain());
+            assertTrue(s.metrics().contains("\ninvalidator_log_truncations_total 0\n"), "exactly the limit is kept");
+            s.stopInvalidator();
+            for (int i = 0; i < CatalogService.LOG_RETENTION; i++) {
+                s.write("p1", null, "w" + i, true);
+            }
+            s.remove("p2", false);
+            s.startInvalidator(0);
+            assertTrue(s.drain());
+            assertTrue(s.metrics().contains("\ninvalidator_log_truncations_total 1\n"), "one record too many");
+            assertEquals(List.of(), s.check().get("staleKeys"), "and the flush removes what nobody can name");
+        }
     }
 }

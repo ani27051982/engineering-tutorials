@@ -389,6 +389,18 @@ public final class Database {
         return p;
     }
 
+    /**
+     * Log records after an LSN, or after the slot's position if that is further on. One atomic
+     * read, so a checkpoint cannot truncate the log between looking up the position and reading.
+     *
+     * @param name     slot name
+     * @param afterLsn the last LSN the caller has already seen
+     * @return the records, possibly empty
+     */
+    public synchronized List<WalRecord> readPastSlot(String name, long afterLsn) {
+        return wal.readFrom(Math.max(afterLsn, slotPosition(name)) + 1, Integer.MAX_VALUE);
+    }
+
     /** @return load counters */
     public synchronized DbStats stats() {
         return new DbStats(statements, scans, rowsScanned, rowsWritten, commits, conflicts, wal.size());

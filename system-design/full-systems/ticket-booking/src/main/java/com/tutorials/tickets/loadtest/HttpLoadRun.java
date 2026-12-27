@@ -294,21 +294,31 @@ public final class HttpLoadRun {
         if (((Number) audit.get("seatsSold")).intValue() != seatsSold.get()) {
             problems.add("the server sold " + audit.get("seatsSold") + " seats, the clients were sold " + seatsSold);
         }
+        // A request is counted just after its answer has gone out, so the last ones may be a moment late.
         String metrics = get("/metrics").body();
+        for (int i = 0; i < 200 && bookingPosts(metrics) != bookingPosts.get(); i++) {
+            Thread.sleep(20);
+            metrics = get("/metrics").body();
+        }
         check(metrics, "tickets_seats_sold_twice", 0);
         check(metrics, "tickets_paid_without_tickets", 0);
         check(metrics, "tickets_charged_twice", 0);
         check(metrics, "tickets_bookings_total{event=\"ended_confirmed\"}", confirmed.get());
         check(metrics, "tickets_seats_sold", seatsSold.get());
+        long posts = bookingPosts(metrics);
+        if (posts != bookingPosts.get()) {
+            problems.add("/metrics counts " + posts + " POST /bookings, the clients sent " + bookingPosts.get());
+        }
+    }
+
+    private static long bookingPosts(String metrics) {
         long posts = 0;
         for (String line : metrics.split("\n")) {
             if (line.startsWith("tickets_http_requests_total{route=\"POST /bookings\"")) {
                 posts += (long) Double.parseDouble(line.substring(line.lastIndexOf(' ') + 1));
             }
         }
-        if (posts != bookingPosts.get()) {
-            problems.add("/metrics counts " + posts + " POST /bookings, the clients sent " + bookingPosts.get());
-        }
+        return posts;
     }
 
     private void check(String metrics, String series, long want) {

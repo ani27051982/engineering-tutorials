@@ -56,17 +56,17 @@
 <text x="1350" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">14</text>
 <text x="1450" y="344" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">84.7 / 92.2 / 99.2</text>
 <text x="40" y="374" font-size="15" fill="#dc2626" xml:space="preserve">full design, DB fallback</text>
-<text x="360" y="374" font-size="15" fill="#dc2626" xml:space="preserve">81,242</text>
-<text x="470" y="374" font-size="15" fill="#dc2626" xml:space="preserve">42.92%</text>
-<text x="590" y="374" font-size="15" fill="#dc2626" xml:space="preserve">15.1%</text>
-<text x="690" y="374" font-size="15" fill="#dc2626" xml:space="preserve">27.8%</text>
-<text x="810" y="374" font-size="15" fill="#dc2626" xml:space="preserve">41.8%</text>
+<text x="360" y="374" font-size="15" fill="#dc2626" xml:space="preserve">81,121</text>
+<text x="470" y="374" font-size="15" fill="#dc2626" xml:space="preserve">42.83%</text>
+<text x="590" y="374" font-size="15" fill="#dc2626" xml:space="preserve">25.0%</text>
+<text x="690" y="374" font-size="15" fill="#dc2626" xml:space="preserve">17.8%</text>
+<text x="810" y="374" font-size="15" fill="#dc2626" xml:space="preserve">42.2%</text>
 <text x="930" y="374" font-size="15" fill="#dc2626" xml:space="preserve">198</text>
-<text x="1040" y="374" font-size="15" fill="#dc2626" xml:space="preserve">520</text>
-<text x="1150" y="374" font-size="15" fill="#dc2626" xml:space="preserve">570</text>
+<text x="1040" y="374" font-size="15" fill="#dc2626" xml:space="preserve">585</text>
+<text x="1150" y="374" font-size="15" fill="#dc2626" xml:space="preserve">703</text>
 <text x="1260" y="374" font-size="15" fill="#dc2626" xml:space="preserve">6</text>
-<text x="1350" y="374" font-size="15" fill="#dc2626" xml:space="preserve">20</text>
-<text x="1450" y="374" font-size="15" fill="#dc2626" xml:space="preserve">16.9 / 40.3 / 98.7</text>
+<text x="1350" y="374" font-size="15" fill="#dc2626" xml:space="preserve">8</text>
+<text x="1450" y="374" font-size="15" fill="#dc2626" xml:space="preserve">16.7 / 40.8 / 99.1</text>
 <text x="40" y="404" font-size="15" fill="#1f2937" xml:space="preserve">full design, global scope</text>
 <text x="360" y="404" font-size="15" fill="#1f2937" xml:space="preserve">80,739</text>
 <text x="470" y="404" font-size="15" fill="#1f2937" xml:space="preserve">99.97%</text>
@@ -79,7 +79,7 @@
 <text x="1260" y="404" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
 <text x="1350" y="404" font-size="15" fill="#1f2937" xml:space="preserve">2</text>
 <text x="1450" y="404" font-size="15" fill="#1f2937" xml:space="preserve">81.5 / 92.4 / 95.7</text>
-<text x="40" y="442" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Revenue-weighted availability counts a page by what it can still sell: a missing price loses 40%, hidden ads 5%, a 503 everything.</text>
+<text x="40" y="442" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Revenue-weighted availability counts a page by what it can still sell: a missing price loses 70% (no buy box), hidden ads 5%, a 503 everything.</text>
 <text x="40" y="463" font-size="15" fill="#4b5563" xml:space="preserve">Timeouts and fallbacks turn most failures into degraded pages; breakers and the brownout add the capacity to survive the flash sale; a database fallback undoes all of it; a global scope browns out healthy regions.</text>
 <rect x="20" y="502" width="880" height="380" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="38" y="530" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">2. The full design, second by second</text>
@@ -129,7 +129,7 @@
 <rect x="624" y="556.1" width="10" height="59.9" rx="1" fill="#059669"/>
 <rect x="636" y="556.1" width="10" height="59.9" rx="1" fill="#059669"/>
 <rect x="648" y="556.2" width="10" height="59.8" rx="1" fill="#059669"/>
-<rect x="660" y="556.2" width="10" height="59.8" rx="1" fill="#7c3aed"/>
+<rect x="660" y="556.2" width="10" height="59.8" rx="1" fill="#059669"/>
 <rect x="672" y="596.2" width="10" height="19.8" rx="1" fill="#7c3aed"/>
 <rect x="684" y="598.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
 <rect x="696" y="598.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
@@ -140,7 +140,7 @@
 <rect x="756" y="598.2" width="10" height="17.8" rx="1" fill="#7c3aed"/>
 <rect x="768" y="598.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
 <rect x="780" y="598.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
-<rect x="792" y="598.1" width="10" height="17.9" rx="1" fill="#059669"/>
+<rect x="792" y="598.1" width="10" height="17.9" rx="1" fill="#7c3aed"/>
 <rect x="804" y="558.2" width="10" height="57.8" rx="1" fill="#059669"/>
 <rect x="816" y="556.2" width="10" height="59.8" rx="1" fill="#059669"/>
 <rect x="828" y="556.2" width="10" height="59.8" rx="1" fill="#059669"/>
@@ -175,7 +175,7 @@
 <rect x="444" y="644.2" width="10" height="55.8" rx="1" fill="#059669"/>
 <rect x="456" y="644.4" width="10" height="55.6" rx="1" fill="#059669"/>
 <rect x="468" y="645.3" width="10" height="54.7" rx="1" fill="#059669"/>
-<rect x="480" y="646.1" width="10" height="53.9" rx="1" fill="#d97706"/>
+<rect x="480" y="646.1" width="10" height="53.9" rx="1" fill="#059669"/>
 <rect x="492" y="652.1" width="10" height="47.9" rx="1" fill="#d97706"/>
 <rect x="504" y="650.6" width="10" height="49.4" rx="1" fill="#d97706"/>
 <rect x="516" y="650.9" width="10" height="49.1" rx="1" fill="#d97706"/>
@@ -194,7 +194,7 @@
 <rect x="672" y="646.6" width="10" height="53.4" rx="1" fill="#d97706"/>
 <rect x="684" y="646.6" width="10" height="53.4" rx="1" fill="#d97706"/>
 <rect x="696" y="646.6" width="10" height="53.4" rx="1" fill="#d97706"/>
-<rect x="708" y="646.6" width="10" height="53.4" rx="1" fill="#059669"/>
+<rect x="708" y="646.6" width="10" height="53.4" rx="1" fill="#d97706"/>
 <rect x="720" y="640.4" width="10" height="59.6" rx="1" fill="#059669"/>
 <rect x="732" y="640.2" width="10" height="59.8" rx="1" fill="#059669"/>
 <rect x="744" y="640.2" width="10" height="59.8" rx="1" fill="#059669"/>
@@ -269,8 +269,8 @@
 <text x="120" y="801" font-size="13" fill="#4b5563" xml:space="preserve">0 s</text>
 <text x="840" y="801" font-size="13" fill="#4b5563" text-anchor="end" xml:space="preserve">60 s</text>
 <text x="40" y="822" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Bar: revenue-weighted value served that second. Amber: brownout level 1; purple: read-only.</text>
-<text x="40" y="843" font-size="15" fill="#4b5563" xml:space="preserve">eu loses recommendations (10 to 25 s) then its cart: read-only from 45 s to 56 s. us goes to level 1 from 30 s</text>
-<text x="40" y="864" font-size="15" fill="#4b5563" xml:space="preserve">to 49 s for the flash sale. ap only notices shard 2.</text>
+<text x="40" y="843" font-size="15" fill="#4b5563" xml:space="preserve">eu loses recommendations (10 to 25 s) then its cart: read-only from 46 s to 57 s. us goes to level 1 from 31 s</text>
+<text x="40" y="864" font-size="15" fill="#4b5563" xml:space="preserve">to 50 s for the flash sale. ap loses only the slow reviews (15 to 30 s) and shard 2 (40 to 50 s).</text>
 <rect x="920" y="502" width="860" height="380" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="938" y="530" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">3. Degrade a shard or a region, not the world (partitioning.json)</text>
 <text x="940" y="556" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ap shard 2 slow for 15 s: breaker key</text>
@@ -302,7 +302,7 @@
 <text x="940" y="788" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">ap evacuated to eu and us: CPU load after, max level</text>
 <text x="940" y="813" font-size="14" fill="#d97706" xml:space="preserve">headroom 1.2: eu 1.04x, level 1; us 0.97x, level 0; revenue 97.1%</text>
 <text x="940" y="835" font-size="14" fill="#059669" xml:space="preserve">headroom 1.6: eu 0.78x, level 0; us 0.73x, level 0; revenue 99.7%</text>
-<text x="940" y="863" font-size="14" fill="#4b5563" xml:space="preserve">Hot keys: a 4,000-entry cache holds 20% of SKUs and covers 84.6% of requests.</text>
+<text x="940" y="863" font-size="14" fill="#4b5563" xml:space="preserve">Hot keys: a 4,000-entry LRU holds 20% of SKUs and answers 78.2% of requests (at best 84.6%).</text>
 <rect x="20" y="902" width="1760" height="310" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="38" y="930" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">4. Consistency: what a stale page may promise (consistency.json)</text>
 <text x="40" y="956" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Stale price shown, price changed underneath</text>

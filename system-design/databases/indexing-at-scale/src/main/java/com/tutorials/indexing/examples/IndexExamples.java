@@ -241,14 +241,17 @@ final class IndexExamples {
         return out;
     }
 
-    /** Modelled time of index-build work: page accesses, disk reads, entries and pages written. */
+    /**
+     * Modelled time of index-build work: page accesses, disk reads, entries, and pages written (the
+     * new index of a blocking build, the dirty pages an online step pushed out of the pool). A page
+     * read or written costs the sequential price for both builds, so the two can be compared.
+     */
     private static long buildMicros(BufferPool.Snapshot d, long entries, long pagesWritten) {
         return d.logical() * DiskModel.CPU_PER_PAGE_MICROS + d.misses() * DiskModel.SEQ_PAGE_MICROS + entries
                 + pagesWritten * DiskModel.SEQ_PAGE_MICROS;
     }
 
     private static final long INSERT_EVERY_MICROS = 100; // 10,000 inserts per second
-    private static final long INSERT_MICROS = 20;
     private static final long PAUSE_MICROS = 1_000;
 
     private static Object builds() {
@@ -291,8 +294,8 @@ final class IndexExamples {
             BufferPool.Snapshot before = t.pool().snapshot();
             long entriesBefore = build.backfilled() + build.applied();
             build.step();
-            long work = buildMicros(t.pool().snapshot().minus(before), build.backfilled() + build.applied()
-                    - entriesBefore, 0);
+            BufferPool.Snapshot did = t.pool().snapshot().minus(before);
+            long work = buildMicros(did, build.backfilled() + build.applied() - entriesBefore, did.diskWrites());
             longestStep = Math.max(longestStep, work);
             now += work;
             // inserts that arrived during the step waited for it

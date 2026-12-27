@@ -1,5 +1,7 @@
 package com.tutorials.writepolicies.policy;
 
+import java.util.concurrent.locks.Lock;
+
 /**
  * One request (or one piece of background work) written as a small state machine: each
  * {@link #step(long)} performs <b>one</b> atomic action against one component (a cache
@@ -26,6 +28,7 @@ public abstract class Operation {
     public enum Kind { READ, WRITE, FLUSH, REFRESH, INVALIDATE }
 
     private final Kind kind;
+    private final Lock membership;
     /** The item, or null for a flush. */
     protected final String key;
     private Outcome outcome;
@@ -34,12 +37,16 @@ public abstract class Operation {
     /**
      * Creates the operation.
      *
-     * @param kind what it is
-     * @param key  the item (null for a flush)
+     * @param kind       what it is
+     * @param key        the item (null for a flush)
+     * @param membership held (shared) during each step, so the ring never changes between
+     *                   "who owns this key" and the call to that node; not held while the
+     *                   operation waits between steps
      */
-    protected Operation(Kind kind, String key) {
+    protected Operation(Kind kind, String key, Lock membership) {
         this.kind = kind;
         this.key = key;
+        this.membership = membership;
     }
 
     /**
@@ -54,7 +61,12 @@ public abstract class Operation {
             throw new IllegalStateException("operation already finished");
         }
         steps++;
-        return doStep(now);
+        membership.lock();
+        try {
+            return doStep(now);
+        } finally {
+            membership.unlock();
+        }
     }
 
     /**

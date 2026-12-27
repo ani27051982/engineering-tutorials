@@ -14,6 +14,8 @@ import com.tutorials.payments.routing.RoutedCharge;
 import com.tutorials.payments.sharding.ShardedLedger;
 import com.tutorials.payments.support.Sleeper;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,21 +23,28 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The payment step of the checkout saga: risk check, routed charge, ledger capture.
  *
- * <p>Two local transactions around the provider call, never one: a database transaction
- * must not stay open for a 10-second provider timeout.
+ * <p>Local transactions around the provider call, never one that contains it: a database
+ * transaction must not stay open for a 10-second provider timeout.
  * <ol>
  *   <li>tx 1: inbox check, then create the payment as {@code PROCESSING} (the durable
- *       intent: if the process dies during the call, a sweeper finds it);</li>
- *   <li>risk check within its budget, then the router (outside any transaction);</li>
+ *       intent: if the process dies during the call, the sweeper finds it);</li>
+ *   <li>risk check within its budget, then the router (outside any transaction); before each
+ *       call the provider's name is written to the payment row, so that the sweeper knows
+ *       whom to ask;</li>
  *   <li>tx 2: post the capture to the merchant's ledger shard, mark the payment and write
  *       {@code PaymentCaptured} to the outbox, together. The payment row lives with the
  *       merchant's shard in production, so this is one database transaction.</li>
  * </ol>
- * The payment id is {@code pay_<orderId>}: one payment per order, whatever is redelivered.
+ * A refund (the compensation) has the same shape: tx 1 records {@code REFUNDING}, then the
+ * provider is called with a fixed key, then tx 2 books it. Whatever stops in between, a
+ * crash or an API that is down, is found by {@link #resolveUnknown} and carried on.
+ *
+ * <p>The payment id is {@code pay_<orderId>}: one payment per order, whatever is redelivered.
  * A second {@code ChargeRequested} for the same order (a new message id, so the inbox
  * cannot see it) is still refused by the payment row, which matters because the router
  * might send the second attempt to a different provider, where the first provider's
@@ -47,7 +56,7 @@ public final class PaymentParticipant {
 
     /** Status of a payment in the saga. */
     public enum Status {
-        /** Recorded, being charged. */
+        /** Recorded, being charged; when that takes too long the sweeper takes it over. */
         PROCESSING,
         /** Held by the risk check. */
         IN_REVIEW,
@@ -55,8 +64,10 @@ public final class PaymentParticipant {
         SUCCEEDED,
         /** Not charged (declined, refused, risk). */
         FAILED,
-        /** A provider timed out and could not say what happened; pinned to it. */
+        /** A provider was called and has not said what happened; pinned to it. */
         UNKNOWN,
+        /** Charged, its refund was asked for and is not confirmed yet. */
+        REFUNDING,
         /** Charged, then refunded by compensation. */
         REFUNDED
     }
@@ -69,13 +80,16 @@ public final class PaymentParticipant {
         private final long amountMinor;
         private final String currency;
         private final String cardToken;
-        private Status status = Status.PROCESSING;
-        private String psp;
-        private String chargeId;
-        private String risk;
-        private final List<String> trail = new ArrayList<>();
+        private volatile Status status = Status.PROCESSING;
+        private volatile String psp;
+        private volatile String chargeId;
+        private volatile String risk;
+        /** When the current step began: a PROCESSING payment that stands still has lost its process. */
+        private Instant stepAt;
+        private final List<String> trail = new CopyOnWriteArrayList<>(); // read while the saga appends
 
-        Payment(String paymentId, Message m) {
+        Payment(String paymentId, Message m, Instant now) {
+            this.stepAt = now;
             this.paymentId = paymentId;
             this.orderId = m.orderId();
             this.merchantId = m.stringField("merchantId");
@@ -109,7 +123,14 @@ public final class PaymentParticipant {
             return status;
         }
 
-        /** @return the provider that holds the charge (or that an UNKNOWN payment is pinned to) */
+        /** Appends a step the trail does not have yet: a sweeper may fail in the same way every 5 s for hours. */
+        private void note(String step) {
+            if (!trail.contains(step)) {
+                trail.add(step);
+            }
+        }
+
+        /** @return the provider that holds the charge, is being called, or that an UNKNOWN payment is pinned to */
         public String psp() {
             return psp;
         }
@@ -128,6 +149,17 @@ public final class PaymentParticipant {
         public List<String> trail() {
             return List.copyOf(trail);
         }
+    }
+
+    /**
+     * How long one step may take before the sweeper takes the payment over: far more than the
+     * longest provider call with its status queries (about 14 s with a 10 s timeout).
+     */
+    public static final Duration ABANDONED_AFTER = Duration.ofMinutes(1);
+
+    /** Stops the router: the sweeper has taken this payment over, so nothing more may be sent. */
+    private static final class TakenOver extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     private final ServiceDatabase db;
@@ -176,16 +208,20 @@ public final class PaymentParticipant {
             if (!tx.firstDelivery(m) || payments.containsKey(id)) {
                 return null; // redelivered message, or a second request for the same order
             }
-            Payment created = new Payment(id, m);
+            Payment created = new Payment(id, m, clock.instant());
             payments.put(id, created);
             return created;
         });
         if (p == null) {
             return;
         }
+        if (fees.feeFor(p.amountMinor) >= p.amountMinor) {
+            finish(p, null, null, "the amount does not cover our fee"); // a capture the ledger would refuse
+            return;
+        }
         RiskGate.Outcome r = risk.check(new RiskRequest(id, p.merchantId, p.amountMinor, p.currency, p.cardToken),
                 clock.instant());
-        sleeper.sleep(java.time.Duration.ofNanos(r.waitedMicros() * 1000));
+        sleeper.sleep(Duration.ofNanos(r.waitedMicros() * 1000));
         p.risk = r.decision() + (r.fallback() ? " (fallback)" : "") + ": " + r.reason();
         if (r.decision() == RiskDecision.DECLINE) {
             finish(p, null, null, "risk_declined");
@@ -193,8 +229,10 @@ public final class PaymentParticipant {
         }
         if (r.decision() == RiskDecision.REVIEW) {
             db.transaction(tx -> {
-                tx.send("PaymentHeld", p.orderId, Map.of("reason", "risk review: " + r.reason()));
-                p.status = Status.IN_REVIEW;
+                if (p.status == Status.PROCESSING) { // else the sweeper has taken it over and settled it
+                    tx.send("PaymentHeld", p.orderId, Map.of("reason", "risk review: " + r.reason()));
+                    p.status = Status.IN_REVIEW;
+                }
                 return null;
             });
             return;
@@ -203,25 +241,48 @@ public final class PaymentParticipant {
     }
 
     private void charge(Payment p) {
-        RoutedCharge routed = router.charge(new ChargeRequest(p.paymentId, p.amountMinor, p.currency, p.cardToken),
-                clock, sleeper);
+        RoutedCharge routed;
+        try {
+            routed = router.charge(new ChargeRequest(p.paymentId, p.amountMinor, p.currency, p.cardToken),
+                    clock, sleeper, psp -> recordCall(p, psp));
+        } catch (TakenOver sweeperHasIt) {
+            return;
+        }
         p.trail.addAll(routed.trail());
         switch (routed.status()) {
             case SUCCEEDED -> finish(p, routed.charge(), routed.psp(), null);
             case DECLINED -> finish(p, null, null, "card_declined");
             case FAILED -> finish(p, null, null, "no provider could take the payment");
             case UNKNOWN -> db.transaction(tx -> {
-                p.psp = routed.psp();
-                p.status = Status.UNKNOWN;
+                if (p.status == Status.PROCESSING) {
+                    p.psp = routed.psp();
+                    p.status = Status.UNKNOWN;
+                }
                 return null;
             });
         }
     }
 
+    /**
+     * Writes down whom we are about to call, before the call: after a crash this is the one
+     * provider that may hold a charge (the router leaves a provider only once it is certain
+     * that nothing was charged there).
+     */
+    private void recordCall(Payment p, String psp) {
+        db.transaction(tx -> {
+            if (p.status != Status.PROCESSING) {
+                throw new TakenOver();
+            }
+            p.psp = psp;
+            p.stepAt = clock.instant();
+            return null;
+        });
+    }
+
     /** Tx 2: ledger, payment row and outbox message commit together. */
     private void finish(Payment p, ProviderCharge charge, String psp, String failure) {
         db.transaction(tx -> {
-            if (p.status != Status.PROCESSING && p.status != Status.UNKNOWN && p.status != Status.IN_REVIEW) {
+            if (p.status != Status.PROCESSING && p.status != Status.UNKNOWN) {
                 return null;
             }
             if (charge != null) {
@@ -237,6 +298,7 @@ public final class PaymentParticipant {
                 p.status = Status.SUCCEEDED;
             } else {
                 tx.send("PaymentFailed", p.orderId, Map.of("reason", failure));
+                p.psp = null;
                 p.status = Status.FAILED;
                 p.trail.add("failed: " + failure);
             }
@@ -245,59 +307,126 @@ public final class PaymentParticipant {
     }
 
     /**
-     * Charges a payment the risk review approved.
+     * Charges a payment the risk review approved. Approving twice charges once: the payment
+     * leaves the review before the provider is called.
      *
      * @param orderId the order
      */
     public void approveReview(String orderId) {
         Payment p = payment(paymentIdFor(orderId));
-        if (p.status == Status.IN_REVIEW) {
+        boolean mine = db.transaction(tx -> {
+            if (p.status != Status.IN_REVIEW) {
+                return false;
+            }
+            p.status = Status.PROCESSING;
+            p.stepAt = clock.instant();
             p.trail.add("review approved");
+            return true;
+        });
+        if (mine) {
             charge(p);
         }
     }
 
     /**
-     * The sweeper: asks the pinned provider about every UNKNOWN payment. Charged: capture
-     * and confirm. Never processed (the key is now closed): fail, nothing was charged.
-     * Status API still down: leave it for the next run.
+     * The sweeper: finishes every payment that was left halfway.
+     * <ul>
+     *   <li>PROCESSING for longer than {@link #ABANDONED_AFTER}: the process that was charging
+     *       it is gone (or so slow that it must not send anything more). It becomes UNKNOWN,
+     *       pinned to the provider that was being called.</li>
+     *   <li>UNKNOWN: ask the pinned provider. Charged: capture and confirm. Never processed
+     *       (the key is now closed), or no provider had been called yet: fail, nothing was
+     *       charged. Status API still down: leave it for the next run.</li>
+     *   <li>REFUNDING: ask for the refund again, with the same key.</li>
+     * </ul>
+     * A payment that cannot be finished now never keeps the others from being looked at.
      *
-     * @return payments resolved
+     * @return payments settled
      */
     public int resolveUnknown() {
-        int resolved = 0;
-        List<Payment> unknown = db.transaction(tx -> payments.values().stream()
-                .filter(p -> p.status == Status.UNKNOWN).toList());
-        for (Payment p : unknown) {
-            Optional<ProviderCharge> found;
+        List<Payment> halfway = db.transaction(tx -> {
+            Instant abandoned = clock.instant().minus(ABANDONED_AFTER);
+            List<Payment> found = new ArrayList<>();
+            for (Payment p : payments.values()) {
+                if (p.status == Status.PROCESSING && !p.stepAt.isAfter(abandoned)) {
+                    p.trail.add("sweeper: charging was interrupted");
+                    p.status = Status.UNKNOWN; // from here on recordCall lets the old attempt send nothing
+                }
+                if (p.status == Status.UNKNOWN || p.status == Status.REFUNDING) {
+                    found.add(p);
+                }
+            }
+            return found;
+        });
+        int settled = 0;
+        for (Payment p : halfway) {
             try {
-                found = router.statusOf(p.psp, p.paymentId, clock.instant());
-            } catch (ProviderUnavailableException stillDown) {
-                p.trail.add("sweeper: " + p.psp + " status API still down");
-                continue;
+                if (p.status == Status.REFUNDING ? refund(p) : resolve(p)) {
+                    settled++;
+                }
+            } catch (RuntimeException e) {
+                p.note("sweeper: " + e);
             }
-            if (found.isPresent() && found.get().status() == ChargeStatus.SUCCEEDED) {
-                p.trail.add("sweeper: " + p.psp + " says charged " + found.get().chargeId());
-                finish(p, found.get(), p.psp, null);
-            } else {
-                p.trail.add("sweeper: " + p.psp + (found.isPresent() ? " says declined" : " never processed it"));
-                finish(p, null, null, found.isPresent() ? "card_declined" : "never processed");
-            }
-            resolved++;
         }
-        return resolved;
+        return settled;
     }
 
+    private boolean resolve(Payment p) {
+        String psp = p.psp;
+        if (psp == null) {
+            finish(p, null, null, "interrupted before any provider was called");
+            return true;
+        }
+        Optional<ProviderCharge> found;
+        try {
+            found = router.statusOf(psp, p.paymentId, clock.instant());
+        } catch (ProviderUnavailableException stillDown) {
+            p.note("sweeper: " + psp + " status API still down");
+            return false;
+        }
+        if (found.isPresent() && found.get().status() == ChargeStatus.SUCCEEDED) {
+            p.note("sweeper: " + psp + " says charged " + found.get().chargeId());
+            finish(p, found.get(), psp, null);
+        } else {
+            p.trail.add("sweeper: " + psp + (found.isPresent() ? " says declined" : " never processed it"));
+            finish(p, null, null, found.isPresent() ? "card_declined" : "never processed");
+        }
+        return true;
+    }
+
+    /** Tx 1 of the compensation: the wish to refund is recorded before the provider is asked. */
     private void onRefundRequested(Message m) {
         String id = paymentIdFor(m.orderId());
-        Payment p = db.transaction(tx -> tx.firstDelivery(m) ? payments.get(id) : null);
-        if (p == null || p.status != Status.SUCCEEDED) {
-            return;
+        Payment p = db.transaction(tx -> {
+            Payment charged = payments.get(id);
+            if (!tx.firstDelivery(m) || charged == null || charged.status != Status.SUCCEEDED) {
+                return null;
+            }
+            charged.status = Status.REFUNDING;
+            return charged;
+        });
+        if (p != null) {
+            refund(p);
         }
-        ProviderRefund refund = router.provider(p.psp).refund("refund_" + id, p.chargeId, p.amountMinor,
-                clock.instant());
+    }
+
+    /**
+     * Asks the provider for the refund and books it. Safe to repeat: the key is the same, so
+     * the provider refunds once, and tx 2 books it once.
+     *
+     * @return true if the refund is confirmed; false leaves the payment to the sweeper
+     */
+    private boolean refund(Payment p) {
+        ProviderRefund refund;
+        try {
+            refund = router.provider(p.psp).refund("refund_" + p.paymentId, p.chargeId, p.amountMinor,
+                    clock.instant());
+        } catch (RuntimeException notNow) {
+            p.note("refund not confirmed by " + p.psp + ", the sweeper asks again: " + notNow.getMessage());
+            return false;
+        }
         db.transaction(tx -> {
-            if (p.status != Status.SUCCEEDED) {
+            if (p.status != Status.REFUNDING) {
                 return null;
             }
             ledger.refund(p.paymentId, refund.refundId(), p.merchantId, p.currency, p.amountMinor);
@@ -309,6 +438,7 @@ public final class PaymentParticipant {
             p.trail.add("refunded " + refund.refundId() + " (compensation)");
             return null;
         });
+        return true;
     }
 
     /**

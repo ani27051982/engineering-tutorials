@@ -120,10 +120,9 @@
 <text x="40" y="1058" font-size="15" fill="#1f2937" xml:space="preserve">Random heap reads cost 4x a sequential page, so past a few percent of the rows the full scan wins.</text>
 <text x="40" y="1086" font-size="15" fill="#4b5563" xml:space="preserve">Without ANALYZE the planner guesses: status = paid is estimated at 500 rows (really 70,146) and it picks the</text>
 <text x="40" y="1108" font-size="15" fill="#4b5563" xml:space="preserve">index; a narrow amount range is guessed at 33,333 rows (really 102) and it scans the table.</text>
-<text x="40" y="1140" font-size="15" fill="#4b5563" xml:space="preserve">status = cancelled (1,979 rows): random_page_cost 4 picks the full scan, 1.1 (an SSD) picks the index, which</text>
-<text x="40" y="1162" font-size="15" fill="#4b5563" xml:space="preserve">really is cheaper (3,000 vs 4,281).</text>
-<text x="40" y="1190" font-size="15" fill="#4b5563" xml:space="preserve">status = shipped: the planner still scans, though the index costs 3,529: its heap fetches come in id order, so</text>
-<text x="40" y="1212" font-size="15" fill="#4b5563" xml:space="preserve">read-ahead makes them nearly sequential (a bitmap scan's trick).</text>
+<text x="40" y="1140" font-size="15" fill="#4b5563" xml:space="preserve">Two misses with random_page_cost 4: for status = shipped and cancelled it scans (4,281), though the index</text>
+<text x="40" y="1162" font-size="15" fill="#4b5563" xml:space="preserve">costs 3,529 and 3,032: the heap fetches come in id order, so read-ahead makes them nearly sequential.</text>
+<text x="40" y="1190" font-size="15" fill="#4b5563" xml:space="preserve">With 1.1 (an SSD) it picks the index for cancelled (1,979 rows), which really is cheaper (3,000 vs 4,281).</text>
 <rect x="910" y="760" width="870" height="490" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="928" y="788" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">4. Index writes, online builds and bloat (write_cost_and_builds.json)</text>
 <text x="930" y="816" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Pages touched per insert, by secondary indexes</text>
@@ -144,10 +143,10 @@
 <rect x="1100" y="990" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
 <text x="1438" y="1007" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">inserts wait up to 74.102 ms</text>
 <text x="940" y="1037" font-size="15" fill="#1f2937" xml:space="preserve">online build</text>
-<rect x="1100" y="1020" width="28.1" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
-<text x="1136.1" y="1037" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">up to 6.31 ms</text>
-<text x="930" y="1068" font-size="15" fill="#1f2937" xml:space="preserve">Online: 100 batches, 7,625 concurrent changes logged and applied in 16 catch-up steps; verify passes.</text>
-<text x="930" y="1094" font-size="15" fill="#dc2626" xml:space="preserve">Without the catch-up: the index is missing 6006 rows and has 274 entries for rows that are gone.</text>
+<rect x="1100" y="1020" width="35.6" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1143.6" y="1037" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">up to 7.988 ms</text>
+<text x="930" y="1068" font-size="15" fill="#1f2937" xml:space="preserve">Online: 100 batches, 8,746 concurrent changes logged and applied in 18 catch-up steps; verify passes.</text>
+<text x="930" y="1094" font-size="15" fill="#dc2626" xml:space="preserve">Without the catch-up: the index is missing 6622 rows and has 312 entries for rows that are gone.</text>
 <text x="930" y="1128" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Delete 90% of the rows, then REINDEX</text>
 <text x="940" y="1159" font-size="15" fill="#1f2937" xml:space="preserve">empty pages only: 9% full</text>
 <rect x="1190" y="1142" width="330" height="24" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>

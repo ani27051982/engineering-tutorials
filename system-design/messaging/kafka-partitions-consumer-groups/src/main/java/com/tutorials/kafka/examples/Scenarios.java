@@ -462,7 +462,7 @@ public final class Scenarios {
             }
         };
         List<Long> latencies = new ArrayList<>();
-        Producer p = new Producer(cfg, md, 1, 7, (batch, res, now) -> {
+        Producer p = new Producer(cfg, md, () -> 1, 7, (batch, res, now) -> {
             for (Message m : batch.messages()) {
                 latencies.add(now - m.timestampMicros());
             }
@@ -547,7 +547,7 @@ public final class Scenarios {
                 public int leader(TopicPartition tp) {
                     return cluster.leaderOf(tp);
                 }
-            }, cluster.initProducerId(), 1, (batch, res, at) -> {
+            }, cluster::initProducerId, 1, (batch, res, at) -> {
                 if (!res.written()) {
                     problems.add(batch.messages().get(0).value() + ": " + res.error().name());
                 }
@@ -565,7 +565,7 @@ public final class Scenarios {
             Map<Long, ProduceResult> results = new HashMap<>();
             for (Batch b : r.batches()) {
                 ProduceResult res = cluster.produce(r.broker(), b.tp(), b.messages(), Acks.ALL,
-                        producer.producerId(), b.firstSeq(), now);
+                        b.producerId(), b.firstSeq(), now);
                 cluster.replicate(b.tp(), now);
                 if (res.error() == Errors.OUT_OF_ORDER_SEQUENCE || res.error() == Errors.DUPLICATE_SEQUENCE) {
                     problems.add(b.messages().get(0).value() + ": broker answered " + res.error().name());

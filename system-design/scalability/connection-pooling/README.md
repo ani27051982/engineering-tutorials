@@ -61,7 +61,8 @@ Functional:
 * At most 4 opens at a time per pool, a connect timeout, back-off with full jitter
   after a refused connect; on a broken connection the caller marks it broken, the
   pool is flushed (idle closed now, borrowed closed on return) and the statement is
-  retried once.
+  retried once (safe for reads, and for writes only when they are idempotent: see
+  "Broken connections" below).
 * Pools per shard and per replica, routed by hash slot (64 slots); read-your-writes
   routing by the user's last write position (LSN); slots can be moved between shards.
 * A real HTTP service with `GET /health`, `GET /metrics` (Prometheus text), JSON log
@@ -100,7 +101,9 @@ flowchart LR
     H --> M[GET /metrics, GET /pools]
 ```
 
-Everything runs inside one JVM on one thread. `Scheduler` is a discrete-event clock;
+Everything runs inside one JVM, one step at a time: the examples have a single thread, and
+in the HTTP service the clock's thread and the 32 handler threads take turns under one
+lock. `Scheduler` is a discrete-event clock;
 `DatabaseServer` models sessions, a startup queue, processor sharing over its cores,
 replication and failover; `ConnectionPool` is the pool; `QueryRunner` is what the
 application calls (pooled or connect per request, retry once on a broken
@@ -110,6 +113,12 @@ so the same pool can be an HTTP client pool. All of them are asynchronous with
 callbacks, so the same code runs on the virtual clock in the examples and tests, and
 in real time in the HTTP service (`RealTimeDriver` runs the scheduler under a lock
 in step with the wall clock).
+
+The service uses only part of what the pool can do: fixed sizes, a bounded wait, back-off
+and flush-and-retry on every pool, and leak detection on the reports pool. Max lifetime,
+idle timeout, validation, keepalive and leak detection for checkout are off there
+(`PoolSystem` leaves the `PoolConfig` defaults); worked example 3 and the tests run them. In
+production, switch on the ones you need.
 
 | Package | Role |
 |---|---|
@@ -142,7 +151,9 @@ whenever one is closed. At most 4 opens run at a time (the database itself start
 sessions at a time, so more would only queue there), each with a connect timeout. A
 connect that completes after its timeout is closed and counted as wasted. After a
 refused connect the pool waits before the next attempt: `Backoff.standard()` is 50 ms
-doubling to 2 s with full jitter; the naive loop retries every 10 ms.
+doubling to 2 s with full jitter; the naive loop retries every 10 ms. The up to 4 opens that
+fail together count as one round, so the delay doubles once per round. A fail-fast pool that
+rejects a caller while it is below its maximum opens a connection for the next one.
 
 **Housekeeping.** Each connection gets its own max lifetime, `lifetime x (1 - jitter
 x U)` with U uniform in [0, 1), so connections opened together do not expire together.
@@ -168,6 +179,12 @@ returns `BROKEN`. `QueryRunner` marks the lease broken (the pool closes it inste
 reusing it), flushes the pool (`softEvictAll`: every other connection is from the same
 dead server) and retries the statement once on a fresh connection.
 
+The retry is always safe for a read. For a write it is safe only if the first try did not
+commit, or if doing it twice does no harm. A real connection can break after the commit and
+before the answer, and then a blind retry stores the order twice. The model never does that
+(a committed write always gets its answer), so `POST /orders` retries without a key. In
+production give each write an idempotency key with a unique constraint, or do not retry it.
+
 **Sizing.** Three ways to pick the size, compared in worked example 2:
 
 * the formula from the PostgreSQL wiki that HikariCP's "About Pool Sizing" page
@@ -176,10 +193,12 @@ dead server) and retries the statement once on a fresh connection.
   plus headroom for bursts;
 * measuring: a closed-loop sweep that shows where throughput peaks.
 
-The database model makes the sweep peak for the same reason a real one does: with
-`n` statements active on `c` cores each runs at `min(1, c/n) / (1 + 0.03 x max(0, n - c))`
-of full speed, so beyond the cores every extra session adds switching and lock cost
-without adding work done.
+The database model makes the sweep peak for the same reason a real one does. With `n`
+statements active on `c` cores, `m` of them in their CPU phase and the rest waiting for I/O,
+the CPU work of each runs at `min(1, c/m) / (1 + 0.03 x max(0, n - c))` of full speed. A
+little past the core count extra sessions still help, because about half of a statement is
+I/O wait during which another one can use the core; once the cores are busy all the time,
+every extra session only adds switching and lock cost.
 
 ## Worked examples
 
@@ -212,8 +231,8 @@ against 2.12 ms) and opens 5,021 sessions in 5 s. At 4,000/s the startup queue (
 a time, 3 ms each) cannot keep up: 95 sessions waiting to start, 13,173 refused.
 The pool opened 17 sessions once and served all 19,930. The same pool works for
 HTTPS: keep-alive turns a 6 ms request into 3 ms (9 handshakes instead of 1,911).
-Cross region the handshake is 183 ms, so keep-alive matters more, but a per-route
-limit that is too small (20 for 500 requests/s x 60 ms round trips) queues requests
+Cross region the handshake is 121 ms of a 183 ms request, so keep-alive matters more,
+but a per-route limit that is too small (20 for 500 requests/s x 60 ms round trips) queues requests
 until they time out; 64 per route is enough.
 
 ### 2. Sizing, acquire timeout and fairness (`sizing_and_waiting.json`)
@@ -279,8 +298,8 @@ Leak: pool 10, 500 requests/s for 10 s; 1% go through an export path that forget
 Max lifetime 20 s, 50 instances * pool 20 = 1,000 sessions opened at deploy, 2,000 requests/s for 80 s; most sessions opened per 100 ms around each expiry (cycle 1 to 4):
 jitter   reconnects  opens/100 ms by cycle  startup queue smallest pool   p99 quiet   p99 expiry
 0.0%           4000     132, 132, 132, 136             16             4        7.09         7.30
-2.5%           4000     132, 131, 122, 114             23            16        7.09         7.31
-10.0%          4000         57, 53, 47, 44              3            17        7.09         7.29
+2.5%           4000     132, 131, 122, 114             23            16        7.09         7.28
+10.0%          4000         57, 53, 47, 45              3            17        7.07         7.20
 Idle timeout 5 s (min idle 5, max 30): a burst of 6,000/s for 1 s grew the pool to 30; 25 connections closed for idle timeout; 5 left at the end.
 Firewall drops connections idle over 350 s; pool 5; 20 requests every 10 minutes for 1 hour:
 validation       ok   errors query timeouts   p99 ms      pings silent drops
@@ -293,7 +312,7 @@ Lifetime jitter has to be wide enough to matter at fleet scale: at 0% each expir
 reopens about 132 sessions within 100 ms and some instance is down to 4 of its 20
 connections; 2.5% (about what HikariCP subtracts at random from `maxLifetime`) spreads it a
 little over the cycles; 10% cuts the peak to less than half and no pool drops below 17. The database copes here
-(p99 7.3 ms in every case) because the model starts 4 sessions at a time; on a real
+(p99 7.2 to 7.3 ms around every expiry) because the model starts 4 sessions at a time; on a real
 server with TLS and process start the 0% row is a recurring latency spike every
 max lifetime. Keepalive is the only option that avoids paying for dead connections:
 validation on borrow finds the dead ones but each costs a 250 ms ping timeout.
@@ -301,9 +320,9 @@ validation on borrow finds the dead ones but each costs a 250 ms ping timeout.
 ### 4. Fleets, the external pooler, and bulkheads (`fleet_and_pooler.json`)
 
 ```
-50 instances * pool 20 = 1,000 connections wanted; database max_connections 500; 4,000 requests/s for 6 s with a burst to 8,000/s from 3 s to 4 s; clients give up after 1 s:
+50 instances * pool 20 = 1,000 connections wanted; database max_connections 500; 4,000 requests/s for 6 s with a burst to 8,000/s from 1 s to 2 s; clients give up after 1 s:
 setup                        sessions  refused   db MB db active goodput/s   errors   p99 ms   wait p99
-direct, pool 20                   500     2192    5000       500    1069.5    21408   957.41     249.66
+direct, pool 20                   500     2922    5000       500    1074.3    21379   958.85     249.62
 direct, pool 5                    250        0    2500       250    1528.3    18655   917.76     249.71
 pooler, 20 server sessions         20        0     200        20    4637.5        0   280.65     120.80
 What transaction pooling breaks: 100 clients, 10 server sessions; each client sets its time zone and prepares its statement once, then 20 rounds of SHOW and EXECUTE, about 20 ms apart:
@@ -317,17 +336,21 @@ shared pool of 20                  9479          653       254.86        107    
 split: checkout 16, reports 4      10132            0         7.02         58           64
 ```
 
-50 instances with pools of 20 open 500 sessions and are refused 2,192 times;
-the database then runs 500 statements at once on 8 cores and almost everything times
-out. Shrinking every pool to 5 still leaves 250 sessions and 18,655 errors. A
+50 instances with pools of 20 open 500 sessions and are refused 2,922 times; the
+database then runs 500 statements at once on 8 cores and three requests out of four fail.
+Shrinking every pool to 5 still leaves 250 sessions and 18,655 errors. A
 transaction-mode pooler with 20 server sessions keeps the database at its best
-concurrency, uses 200 MB instead of 5,000 MB and loses nothing. What it costs:
-session state no longer belongs to a client. A `SET` lands on whichever session the
-transaction got (1,965 of 2,000 `SHOW`s saw another client's time zone), and a named
-prepared statement exists only on the session that prepared it (1,720 of 2,000
-`EXECUTE`s failed with `prepared statement "get_cart_7" does not exist`, for
-example). Tracking prepared statements in the pooler fixes the second; session mode fixes both but pins a server
-session to each client, so 100 clients on 10 sessions take 4.96 s instead of 0.87 s.
+concurrency, uses 200 MB instead of 5,000 MB and loses nothing. What it costs: session
+state no longer belongs to a client. A `SET` lands on whichever session the transaction
+got (1,965 of 2,000 `SHOW`s saw another client's time zone), and a named prepared
+statement exists only on the session that prepared it (1,720 of 2,000 `EXECUTE`s failed
+with `prepared statement "get_cart_7" does not exist`, for example). Tracking prepared
+statements in the pooler fixes the second; session mode fixes both (the next client gets
+the session with settings and prepared statements dropped, as after PgBouncer's
+`DISCARD ALL`) but pins a server session to each client, so 100 clients on 10 sessions
+take 4.96 s instead of 0.87 s. The pooler is a pool too, so it needs the same care: a client that
+gives up while its statement runs takes the server session with it (it may be dead), and
+the first reset flushes the other server sessions.
 The bulkhead: a slow report (400 ms of I/O) sharing the checkout pool takes its
 connections and 653 checkout requests time out; a separate pool of 4 for reports
 costs the reports (64 errors) and checkout keeps p99 at 7 ms.
@@ -336,28 +359,31 @@ costs the reports (64 errors) and checkout keeps p99 at 7 ms.
 
 ```
 Stale connections: one instance, pool 17, 3,000 requests/s; the primary fails over at 3 s:
-config                                   downtime  broken  timeouts   attempts   retried  recovered     flushes
-naive (no flush, no retry, 10 ms loop)       0 ms      17         0         17         0      10 ms           0
+config                                   downtime  broken  timeouts   attempts   retried last error     flushes
+naive (no flush, no retry, 10 ms loop)       0 ms      17         0         17         0       3 ms           0
 flush + retry once + back-off                0 ms       0         0         17         4       0 ms           4
-naive (no flush, no retry, 10 ms loop)     500 ms      17       801        209         0     270 ms           0
-flush + retry once + back-off              500 ms       0      1189         25         4     390 ms           4
+naive (no flush, no retry, 10 ms loop)     500 ms      17       801        209         0     520 ms           0
+flush + retry once + back-off              500 ms       0      1787         37         4     843 ms           4
 Reconnect storm: 50 instances * pool 20 = 1,000 sessions, 2,000 requests/s; the new primary is down for 1 s and then starts 4 sessions at a time (3 ms CPU each); connect timeout 250 ms:
 reconnect policy                                    attempts  refused   wasted    queue all pools full errors 3-9 s  goodput
 fixed 10 ms retry, 20 at a time                       341683   328831    13996      984         never         8466    597.3
-back-off 50 ms to 2 s, full jitter, 2 at a time         1426      426        0       10        2.92 s         3172   1581.4
+back-off 50 ms to 2 s, full jitter, 2 at a time         1580      580        0       14        2.71 s         2844   1622.4
 ```
 
+The "last error" column is when the last error went out, counted from the failover.
 With a 0 ms failover every connection in the pool is stale; the naive setup returns
 17 errors (one per connection, as requests discover them one by one), the fixed one
 retries the 4 requests that hit a dead connection, flushes the rest and returns no
 error. With 500 ms of downtime nothing can succeed while the database is down
-either way; the naive loop reconnects 270 ms after the database is back because it
-hammers every 10 ms (209 attempts from one instance), the back-off takes 390 ms with
-25 attempts. That trade is worth it only at fleet scale, which is the second table:
-50 instances retrying every 10 ms, 20 at a time, fill the new primary's startup queue
-with 984 sessions that time out before they start (13,996 wasted connects) and never
-get every pool full during the run; with back-off and 2 opens at a time per pool,
-1,426 attempts fill every pool by 2.92 s and goodput is 2.6 times higher.
+either way: every borrower waits its 250 ms and gets an error. The naive loop hammers
+every 10 ms (209 attempts from one instance), so it has a new session 10 ms after the
+database is back and returns its last error at 520 ms. The back-off makes 37 attempts, but
+the database comes back in the middle of one of its pauses: the first new session opens
+339 ms later, and the last error goes out at 843 ms. That trade is worth it only at fleet
+scale, which is the second table: 50 instances retrying every 10 ms, 20 at a time, fill the
+new primary's startup queue with 984 sessions that time out before they start (13,996 wasted
+connects) and never get every pool full during the run; with back-off and 2 opens at a time
+per pool, 1,580 attempts fill every pool by 2.71 s and goodput is 2.7 times higher.
 
 ### 6. Pools per shard and replica (`shards_and_replicas.json`)
 
@@ -373,7 +399,7 @@ shard         share  pool before  wait p99 before   pool after   wait p99 after
 0             25.5%            8             1.85            8             1.78
 1             19.9%            8             1.09            6             2.21
 2             18.5%            8             0.74            6             3.79
-3             36.1%            8            38.63           11             1.45
+3             36.1%            8            38.50           12             1.04
 Rebalance: moved 8 slots (134 keys) off the hottest shard; slots per shard [16, 16, 16, 16] -> [18, 19, 19, 8]; 999 of 999 users who wrote found their rows after the move.
 ```
 
@@ -382,8 +408,8 @@ were stale with lag 30 ms). Read-your-writes routing remembers each user's last 
 LSN and sends the read to the replica only once the replica has applied that LSN, so
 the reads 5 ms later go to the primary, the reads 200 ms later to the replica, and
 none is stale. With Zipf-skewed users, shard 3 takes 36% of the writes and its pool
-of 8 queues (wait p99 38.6 ms); dividing a budget of 32 by measured busy time
-(Little's law) gives it 11 and its wait p99 drops to 1.45 ms, at a small cost on the
+of 8 queues (wait p99 38.5 ms); dividing a budget of 32 by measured busy time
+(Little's law) gives it 12 and its wait p99 drops to 1.04 ms, at a small cost on the
 shards that gave connections up. Moving 8 of its slots to the others rebalances the
 data itself.
 
@@ -429,7 +455,7 @@ Hedged descriptions; check the documentation of the version you run.
 | Unbounded wait | No acquire errors | Serves clients that gave up; long drain after overload |
 | FIFO waiters | Fair, predictable at moderate load | In overload serves the requests closest to their deadline |
 | LIFO waiters | Keeps fresh requests inside their deadline in overload | Old waiters starve and time out |
-| Validation on borrow | Never hands out a dead connection | A ping per borrow after idle; slow when connections are dead |
+| Validation on borrow | Rarely hands out a dead connection (only one that was used in the last 500 ms) | A ping per borrow after idle; slow when connections are dead |
 | Keepalive | Dead connections found off the request path; keeps firewalls happy | Background traffic per idle connection |
 | Max lifetime + jitter | Picks up DNS, credentials and failovers; avoids long-lived leaks on the server | Reconnect cost every lifetime; without jitter, all at once |
 | Transaction pooler | Fleet sessions decoupled from database sessions | Session state breaks; one more hop and one more thing to run |
@@ -439,7 +465,7 @@ Hedged descriptions; check the documentation of the version you run.
 
 * **Session cost.** Opening: 1 RTT for TCP, 1 to 2 for TLS, 1 to 3 for authentication,
   then the server's own start (process fork, catalog cache). Same zone that is a few
-  milliseconds; across regions (60 ms RTT) it is about 180 ms before the first byte.
+  milliseconds; across regions (60 ms RTT) it is 180 to 360 ms before the first query.
   Memory: a PostgreSQL backend commonly uses a few MB to tens of MB depending on
   `work_mem` and what it has cached; the model uses 10 MB, so 1,000 sessions = 10 GB.
 * **How many connections are busy.** Little's law: 4,000 requests/s x 2.46 ms = 9.8
@@ -448,11 +474,12 @@ Hedged descriptions; check the documentation of the version you run.
   8 cores) before contention costs more than it adds.
 * **Fleet arithmetic.** `instances x pool size <= max_connections - reserved`. 50
   instances and `max_connections` 500 with 20 reserved for admin and replication leave
-  9 per instance, already more than the 20 the database runs well in total; beyond a
+  9 per instance, 450 in total, far more than the 20 the database runs well; beyond a
   handful of instances a pooler is the only way to keep both numbers right.
 * **Reconnect storm.** 1,000 sessions at 4 starts per 3 ms take at least 0.75 s to
   reopen even if nobody retries early; a 10 ms retry loop from every pool multiplies
-  the attempts by the downtime in units of 10 ms (100 per second per pool).
+  the attempts by the downtime in units of 10 ms (100 per second per pool for each open it
+  runs at a time: about 400 with 4, about 2,000 with 20).
 * **HTTP keep-alive.** Per-route limit >= request rate x round trip time: 500/s x
   (60 ms + 2 ms) = 31 busy connections, so 20 is too few and 64 is enough.
 
@@ -481,9 +508,10 @@ Hedged descriptions; check the documentation of the version you run.
 **Pools per shard and per replica.** A connection belongs to one server, so the
 pools are partitioned exactly like the data: `ShardRouter` hashes the user id
 (FNV-1a, 64 slots), maps the slot to a shard, and each shard has a primary pool and a
-replica pool. One instance therefore holds `shards x roles x size` sessions (2 x 2 x 8
-here, plus the reports pool); this is the number to multiply by the fleet size when
-planning `max_connections` on each server.
+replica pool. One instance therefore holds `shards x roles x size` sessions in total (2 x 2
+x 8 here, plus the reports pool of 2). For `max_connections` count per server instead: each
+server sees one pool per instance, so multiply that pool's size by the fleet size (8 per
+instance here, 10 on `s0-replica`, which also serves the reports).
 
 ```java
 // ShardRouter: route by slot, re-divide a connection budget by Little's law
@@ -498,7 +526,7 @@ public int moveSlot(int slot, int toShard) { ... }                    // copy ro
 Zipf(1.1) popularity one shard took 36% of the writes (worked example 6), and its
 pool queued while the others idled. Two fixes, both in the code: re-divide a fixed
 connection budget by each pool's measured busy time (`resizeByLittlesLaw`, 8/8/8/8
-became 8/6/6/11 and the hot shard's wait p99 fell from 38.6 ms to 1.45 ms), and move
+became 8/6/6/12 and the hot shard's wait p99 fell from 38.5 ms to 1.04 ms), and move
 slots off the hot shard (`moveSlot`, 8 slots and 134 keys moved; every user found
 their rows afterwards). A single very hot key cannot be split by either; it needs a
 cache or a different key design.
@@ -512,8 +540,9 @@ put a pooler in front and size the pooler's server pool instead.
 
 * **Model: read-your-writes (session consistency) on top of asynchronous
   replication.** Writes go to the shard primary and return its LSN; the router keeps
-  the user's highest write LSN; a read goes to the replica only if the replica's
-  applied LSN has reached it, otherwise to the primary. Other users' writes may still
+  the user's highest write LSN until the replica has applied it (so the memory needed is
+  one replica lag of writers, not every user ever seen); a read goes to the replica only if
+  the replica's applied LSN has reached it, otherwise to the primary. Other users' writes may still
   be seen late (eventual consistency across users), which is the trade that makes
   replica reads worth having. See also
   [the replication lesson](../../databases/replication-read-replicas/).
@@ -540,14 +569,17 @@ put a pooler in front and size the pooler's server pool instead.
 | Connection leak | `pool_leaks_suspected_total`, WARN line with `requestId` and `origin` | Return in finally; fix the call site the warning names | `PoolTest.leakIsReportedOnceWithTheBorrowersOriginAndRequestId`, `HttpApiTest.heldConnectionIsReportedAsALeakWithItsOriginAndRequestId`, `bugLeakedConnectionExhaustedPool` |
 | Lease returned twice | `doubleReturns` in `/pools` | `close()` is idempotent | `PoolTest.returningALeaseTwiceIsCountedAndIgnored` |
 | Fleet over `max_connections` | `pool_connect_failures_total`, `too many clients` in logs, `db_connections` | Pooler; smaller pools | `DatabaseTest.refusesSessionsPastMaxConnectionsAndChargesMemoryPerSession`, `PoolerTest.manyClientsShareFewServerSessions`, `bugFleetOfPoolsExceededDatabaseMaxConnections` |
-| Failover, stale sessions | `BROKEN` outcomes, `pool flushed` log line, `pool_connections_closed_total{reason=...}` | Mark broken, flush, retry once | `CoreTest.runnerRetriesOnceOnABrokenConnectionAndFlushesThePool`, `HttpApiTest.failoverIsAbsorbedByFlushAndRetry`, `bugStaleConnectionsAfterFailoverFailedRequests` |
-| Reconnect storm | Connect failures across the fleet, startup queue on the database | Back-off with full jitter, 2 to 4 opens at a time | `CoreTest.backoffDoublesUpToTheCapAndJitterStaysBelowIt`, `bugReconnectLoopWithoutBackoffStormedNewPrimary` |
-| Silent idle drop | Query timeouts on the first use after idle | Keepalive, or validation on borrow | `PoolTest.keepaliveStopsTheFirewallFromDroppingIdleConnections`, `PoolTest.validationOnBorrowReplacesAConnectionTheFirewallDropped`, `bugFirewallDroppedIdleConnectionsWithoutKeepalive` |
+| Failover, stale sessions | `BROKEN` outcomes, `pool flushed` log line, `pool_connections_closed_total{reason=...}` | Mark broken, flush, retry once (writes only with an idempotency key); an outage close to the acquire timeout still ends in a 503 that the client retries | `CoreTest.runnerRetriesOnceOnABrokenConnectionAndFlushesThePool`, `HttpApiTest.failoverIsAbsorbedByFlushAndRetry` (no downtime), `PoolerTest.bugPoolerTriedEveryStaleSessionOnAClientAfterAFailover`, `bugStaleConnectionsAfterFailoverFailedRequests` |
+| Reconnect storm | Connect failures across the fleet, startup queue on the database | Back-off with full jitter, 2 to 4 opens at a time | `CoreTest.backoffDoublesUpToTheCapAndJitterStaysBelowIt`, `PoolTest.bugBackoffCountedEveryFailedOpenInsteadOfEveryRound`, `bugReconnectLoopWithoutBackoffStormedNewPrimary` |
+| Silent idle drop | Query timeouts on the first use after idle | Keepalive, or validation on borrow | `PoolTest.keepaliveStopsTheFirewallFromDroppingIdleConnections`, `PoolTest.validationOnBorrowReplacesAConnectionTheFirewallDropped`, `PoolerTest.bugClientThatGaveUpOnADeadSessionTookItAwayForGood`, `bugFirewallDroppedIdleConnectionsWithoutKeepalive` |
 | Mass expiry | Spikes in `pool_connections_created_total` every lifetime | Lifetime jitter | `PoolTest.jitterSpreadsTheLifetimesApart`, `bugNoJitterReconnectsEveryLifetimeTogether` |
-| Transaction pooler and session state | Wrong settings, missing prepared statements | `SET LOCAL`, tracking, session mode | `PoolerTest.transactionModeLeaksOneClientsSettingToAnother`, `PoolerTest.preparedStatementTrackingPreparesAgainOnTheNewSession`, `bugTransactionPoolerLostSessionSettings` |
+| Transaction pooler and session state | Wrong settings, missing prepared statements | `SET LOCAL`, tracking, session mode | `PoolerTest.transactionModeLeaksOneClientsSettingToAnother`, `PoolerTest.preparedStatementTrackingPreparesAgainOnTheNewSession`, `PoolerTest.bugSessionModeHandedOneClientsSettingsToTheNext`, `bugTransactionPoolerLostSessionSettings` |
 | Stale replica read | `router_stale_reads_total` | Read-your-writes by LSN | `RouterTest.replicaReadMissesTheUsersOwnWriteButReadYourWritesDoesNot`, `bugReadFromReplicaMissedOwnWrite` |
 | Slow workload starves another | One pool's `pool_pending` and timeouts while others are idle | A pool per workload ([bulkhead](../../patterns/bulkhead/)) | `HttpApiTest.reportsPoolFullAnswers503WithRetryAfter`, `bugSharedPoolLetReportsStarveCheckout` |
 | Connect per request under load | `db_connections` churn, startup queue, refused connects | Pool | `CoreTest.runnerWithoutAPoolOpensASessionPerQuery`, `bugConnectPerRequestRanOutOfSessionStartsAt4000PerSecond` |
+| Somebody scans random paths | `http_requests_total{route="other"}` | A fixed set of route labels, so a new path adds no metric series | `HttpApiTest.bugEveryUnknownPathAddedAMetricSeries` |
+| A path of tens of thousands of slashes | `http_request_seconds{route="other"}` | The path is split in one pass; a pattern like `/+$` starts again at every slash and needs seconds | `HttpApiTest.bugPathOfManySlashesKeptAHandlerThreadBusy` |
+| Requests that never finish their body | Every handler thread busy, `/health` slow | A connection whose request is not complete after 10 s is closed | `HttpApiTest.bugUnfinishedBodiesHeldEveryHandlerThread` |
 
 ### 4. Observability
 
@@ -561,23 +593,23 @@ put a pooler in front and size the pooler's server pool instead.
 | `pool_acquire_timeouts_total` | counter | Acquires that gave up |
 | `pool_connections_created_total` | counter | Connections opened |
 | `pool_connect_failures_total` | counter | Failed opens |
-| `pool_connections_closed_total` | counter, `reason` | `max lifetime`, `idle timeout`, `broken`, `validation failed`, `resized`, flush reason |
+| `pool_connections_closed_total` | counter, `reason` | `max lifetime`, `idle timeout`, `broken`, `validation failed`, `keepalive failed`, `resized`, `pool closed`, or the reason of the flush |
 | `pool_leaks_suspected_total` | counter | Borrows held past the leak threshold |
 | `pool_acquire_wait_seconds` | histogram (+ `_quantile_seconds` p50/p95/p99) | Time waiting for a connection |
 | `pool_usage_seconds` | histogram (+ quantiles) | Time a connection was held per borrow |
 | `db_connections`, `db_memory_bytes`, `db_active_statements` | gauge, `server` | What the database sees |
 | `router_stale_reads_total`, `router_primary_fallbacks_total` | counter | Replica reads that missed the user's write; read-your-writes reads sent to the primary |
-| `http_requests_total` | counter, `route`, `status` | Requests |
+| `http_requests_total` | counter, `route`, `status` | Requests; everything that is not a route of the API counts as `other` |
 | `http_request_seconds` | histogram (+ quantiles), `route` | Latency, acquire wait included |
 
 Every request writes one JSON line with its request id (from `X-Request-Id` when it
-is safe, otherwise `req-000001` and so on), and the pool's own warnings carry the same
+is safe and not in the server's own form, otherwise `req-000001` and so on), and the pool's own warnings carry the same
 id, so one grep finds the request and the leak it caused:
 
 ```
 {"ts":"2026-12-18T02:42:00.422543942Z","level":"INFO","msg":"request","requestId":"leak-1","method":"POST","path":"/admin/leak","route":"POST /admin/leak","status":202,"latencyMs":69.367}
-{"t":"3.467","level":"WARN","msg":"connection leak suspected","pool":"reports","conn":"s0-replica#6","requestId":"leak-1","origin":"PoolHttpServer.admin(PoolHttpServer.java:319) <- PoolHttpServer.dispatch(PoolHttpServer.java:193) <- PoolHttpServer.route(PoolHttpServer.java:119)","heldMs":2000.0}
-{"t":"4.467","level":"INFO","msg":"previously reported leaked connection returned","pool":"reports","conn":"s0-replica#6","requestId":"leak-1","origin":"PoolHttpServer.admin(PoolHttpServer.java:319) <- PoolHttpServer.dispatch(PoolHttpServer.java:193) <- PoolHttpServer.route(PoolHttpServer.java:119)"}
+{"t":"3.467","level":"WARN","msg":"connection leak suspected","pool":"reports","conn":"s0-replica#6","requestId":"leak-1","origin":"PoolHttpServer.admin(PoolHttpServer.java:334) <- PoolHttpServer.dispatch(PoolHttpServer.java:199) <- PoolHttpServer.route(PoolHttpServer.java:132)","heldMs":2000.0}
+{"t":"4.467","level":"INFO","msg":"previously reported leaked connection returned","pool":"reports","conn":"s0-replica#6","requestId":"leak-1","origin":"PoolHttpServer.admin(PoolHttpServer.java:334) <- PoolHttpServer.dispatch(PoolHttpServer.java:199) <- PoolHttpServer.route(PoolHttpServer.java:132)"}
 ```
 
 SLIs and SLOs:
@@ -613,32 +645,35 @@ numbers on every machine (checked by `LoadSimulationTest` and the golden file
 database 8 cores, max_connections 300; clients give up after 1000 ms; latency includes the acquire wait
 configuration                        requests  error% goodput/s   p50 ms   p95 ms   p99 ms  timeouts  created  db peak  refused
 no pool (connect per request)           33416  68.44%    1318.3   225.80   229.13   231.08         0    10550        9    22571
-pool 2 x 10 (20 total)                  33416   1.69%    4106.5     5.23   409.48   463.60       564       40       20       64
-pool 4 x 10 (40 total)                  33416  10.56%    3735.8    20.21   504.81   518.39      3530       80       40       84
-pool 25 x 10 (250 total)                33416  45.83%    2262.9     3.89   676.67   893.15     14995      500      250       84
-pool 2 x 10, acquire timeout 900 ms     33416   0.00%    4177.0     7.08   449.02   656.92         0       40       20       64
+pool 2 x 10 (20 total)                  33416   0.44%    4158.8     4.65   402.81   458.95       146       40       20       90
+pool 4 x 10 (40 total)                  33416   9.02%    3800.1    51.90   504.76   518.25      3015       80       40      180
+pool 25 x 10 (250 total)                33416  45.07%    2294.6     4.04   676.68   894.29     14746      500      250      180
+pool 2 x 10, acquire timeout 900 ms     33416   0.00%    4177.0     4.79   411.12   475.71         0       40       20       90
 ```
 
 | Configuration | Requests | Error % | Goodput/s | p50 ms | p95 ms | p99 ms | Acquire timeouts | Created | DB sessions |
 |---|---|---|---|---|---|---|---|---|---|
 | no pool (connect per request) | 33,416 | 68.44% | 1,318.3 | 225.80 | 229.13 | 231.08 | 0 | 10,550 | 9 |
-| pool 2 x 10 (20 total) | 33,416 | 1.69% | 4,106.5 | 5.23 | 409.48 | 463.60 | 564 | 40 | 20 |
-| pool 4 x 10 (40 total) | 33,416 | 10.56% | 3,735.8 | 20.21 | 504.81 | 518.39 | 3,530 | 80 | 40 |
-| pool 25 x 10 (250 total) | 33,416 | 45.83% | 2,262.9 | 3.89 | 676.67 | 893.15 | 14,995 | 500 | 250 |
-| pool 2 x 10, acquire timeout 900 ms | 33,416 | 0.00% | 4,177.0 | 7.08 | 449.02 | 656.92 | 0 | 40 | 20 |
+| pool 2 x 10 (20 total) | 33,416 | 0.44% | 4,158.8 | 4.65 | 402.81 | 458.95 | 146 | 40 | 20 |
+| pool 4 x 10 (40 total) | 33,416 | 9.02% | 3,800.1 | 51.90 | 504.76 | 518.25 | 3,015 | 80 | 40 |
+| pool 25 x 10 (250 total) | 33,416 | 45.07% | 2,294.6 | 4.04 | 676.68 | 894.29 | 14,746 | 500 | 250 |
+| pool 2 x 10, acquire timeout 900 ms | 33,416 | 0.00% | 4,177.0 | 4.79 | 411.12 | 475.71 | 0 | 40 | 20 |
 
 Reading it: with no pool every request pays the session start and the startup queue
 caps throughput at about 1,300/s. Pools that add up to 20 connections (the measured
-peak for 8 cores) carry the burst with 1.69% errors; 40 already loses 10%, and 250
-loses almost half because the database runs 250 statements at once during the burst.
-The acquire timeout is the other half: the same 20 connections with a 900 ms timeout
-(just under the 1 s client deadline) answer every request, at the price of a 657 ms
-p99 during the burst. The failover at 6 s costs nothing visible in any pooled row:
-every stale connection is flushed and the request that hit it is retried once, and
-the pools' reconnects during the 300 ms outage are refused (the 64 to 84 in the
-refused column) and retried with backoff, so no pooled row has a single
-stale-connection failure. Without a pool, 4 requests were caught mid-query by the
-failover.
+peak for 8 cores) carry the whole burst without an error; 40 already lose 9% of the
+requests, most of them in the burst, and 250 lose almost half, because the database runs
+250 statements at once.
+The acquire timeout decides how the 20 connections get through the failover at 6 s. All 146
+errors of the first 20-connection row are requests from around that moment: the database is
+down for 300 ms, a pool notices that it is back only at its next back-off attempt, and a
+500 ms wait does not always reach that far. With a 900 ms timeout (just under the 1 s client
+deadline) the same 20 connections answer every request; the price is a longer wait for a few
+(the slowest answer takes 776 ms instead of 502 ms, p99 476 ms instead of 459 ms).
+No pooled row has a single stale-connection failure: every stale connection is flushed and
+the request that hit it is retried once. The pools' reconnects during the 300 ms outage are
+refused (the 90 to 180 in the refused column) and retried with back-off. Without a pool, 4
+requests were caught mid-query by the failover.
 
 (b) Real HTTP run (machine-dependent; correctness is asserted, speed is only
 printed). A sample from one run of `make load-test` on a shared 4-core machine:
@@ -705,11 +740,14 @@ pools of 8), a reports pool of 2 on shard 0's replica, read-your-writes by defau
 | `GET /orders/{user}` | `?read=ryw` (default), `replica` or `primary` | 200 `{"user","read","shard","servedBy","stale","rows","acquireWaitMs","attempts"}` |
 | `GET /reports` | | 200 after a slow report through the reports pool; 503 when that pool is busy |
 | `GET /pools` | | Every pool's counters (size, active, idle, pending, created, timeouts, leaks, closed by reason) |
-| `POST /admin/failover` | `{"shard":0,"downMs":300}` | The shard's primary breaks every session and refuses new ones for `downMs` |
+| `POST /admin/failover` | `{"shard":0,"downMs":300}` | The shard's primary breaks every session and refuses new ones for `downMs` (default 300). Orders keep waiting for up to 500 ms, so with a `downMs` in the hundreds some answer 503 |
 | `POST /admin/leak` | `{"holdMs":3000}` | Borrows a reports connection and holds it (leak threshold 2 s), with the origin captured by `StackWalker` |
 | `GET /metrics` | | Prometheus text |
 
-Every answer carries `X-Request-Id`.
+Anything else is a 404, a wrong method on a known path a 405 (`/health` takes any) and
+bad input a 400, each with `{"error":"..."}`; an unexpected exception is logged and answered with 500. Every answer
+carries `X-Request-Id`, except the 400 that the JDK's HTTP server itself sends for a request
+line it cannot parse.
 
 ## How to run
 
@@ -729,7 +767,7 @@ With `make run` in one terminal:
 curl -s -X POST localhost:18136/orders -H 'X-Request-Id: demo-1' -d '{"user":"alice","item":"book"}'
 curl -s 'localhost:18136/orders/alice'                 # read-your-writes
 curl -s 'localhost:18136/orders/alice?read=replica'    # may be stale within 20 ms of the write
-curl -s -X POST localhost:18136/admin/failover -d '{"shard":0,"downMs":300}'
+curl -s -X POST localhost:18136/admin/failover -d '{"shard":1,"downMs":0}'   # alice lives on shard 1
 curl -s -X POST localhost:18136/orders -d '{"user":"alice","item":"pen"}'   # "attempts":2 after the flush
 curl -s -X POST localhost:18136/admin/leak -d '{"holdMs":3000}'             # watch the WARN line
 curl -s localhost:18136/pools
@@ -743,8 +781,8 @@ from the repository root (add `--check` to validate without writing).
 
 | Folder | Tag | What |
 |---|---|---|
-| `tests/unit` | `unit` | Pool (fill, wait, fail fast, FIFO and LIFO, leaks, double return, lifetime and jitter, idle timeout, validation, keepalive, flush, resize), database model, pooler modes, router (routing, read-your-writes, moving slots, Little's-law sizing), clock, back-off, hashing, statistics, query runner, HTTP keep-alive, metrics and JSON |
-| `tests/integration` | `integration` | Real HTTP on a free port: every endpoint, read-your-writes, the stale replica read, failover absorbed, leak warning with origin, the reports bulkhead, bad input; a short concurrent HTTP run |
+| `tests/unit` | `unit` | Pool (fill, wait, fail fast, FIFO and LIFO, leaks, double return, lifetime and jitter, idle timeout, validation, keepalive, flush, resize), database model, pooler modes, router (routing, read-your-writes, moving slots, Little's-law sizing), clock, back-off, hashing, statistics, query runner, HTTP keep-alive, metrics and JSON; tests named `bug...` keep fixed bugs from coming back |
+| `tests/integration` | `integration` | Real HTTP on a free port: every endpoint, read-your-writes, the stale replica read, failover absorbed, leak warning with origin, the reports bulkhead, bad input, unknown paths, a path of 60,000 slashes, unfinished bodies, an unexpected exception; a short concurrent HTTP run |
 | `tests/regression` | `regression` | Every worked example against its golden JSON; the load simulation's shape; named bug regressions (`bugLeakedConnectionExhaustedPool`, `bugNoJitterReconnectsEveryLifetimeTogether`, `bugTransactionPoolerLostSessionSettings`, `bugReadFromReplicaMissedOwnWrite`, `bugStaleConnectionsAfterFailoverFailedRequests`, `bugUnboundedWaitServedRequestsAfterClientGaveUp`, `bugSharedPoolLetReportsStarveCheckout`, `bugReconnectLoopWithoutBackoffStormedNewPrimary`, `bugPoolLargerThanDatabaseCoresCollapsedUnderBurst`, and more) |
 
 Everything except the HTTP tests runs on the virtual clock with fixed seeds, so no

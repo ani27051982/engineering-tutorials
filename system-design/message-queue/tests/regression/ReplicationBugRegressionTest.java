@@ -105,6 +105,77 @@ class ReplicationBugRegressionTest {
     }
 
     @Test
+    void bugCrashingADeadBrokerAgainKeptThePartitionOfflineForever() {
+        // The second crash call took the last leader out of the ISR, so nobody could lead.
+        ReplicationCluster c = new ReplicationCluster(3, now::get);
+        ReplicatedPartition p = c.createTopic("t", 1, 3, 2, false, 100).getFirst();
+        c.produce("t", null, "a", Acks.ALL, -1, (short) 0, 0);
+        for (int broker : new int[] {1, 2, 0, 0}) {
+            c.crash(broker);
+        }
+        assertEquals(List.of(0), p.isr(), "the last leader stays the one that may lead");
+        c.restart(0, false);
+        assertEquals(0, p.leader());
+        assertEquals("a", p.consumerFetch(0, 10).getFirst().value());
+    }
+
+    @Test
+    void bugTheLastInSyncReplicaCameBackEmptyAndWipedTheOthers() {
+        // Unclean election is off, so an empty copy must not lead and make brokers 1 and 2
+        // truncate the committed records they still hold.
+        ReplicationCluster c = new ReplicationCluster(3, now::get);
+        ReplicatedPartition p = c.createTopic("t", 1, 3, 2, false, 100).getFirst();
+        c.produce("t", null, "a", Acks.ALL, -1, (short) 0, 0);
+        for (int broker : new int[] {1, 2, 0}) {
+            c.crash(broker);
+        }
+        c.restart(1, false);
+        c.restart(2, false);
+        c.restart(0, true);
+        c.replicate();
+        assertTrue(p.offline(), "unavailable, not silently empty");
+        assertEquals(List.of("a"), p.log(1).values());
+        assertEquals(List.of("a"), p.log(2).values());
+        assertEquals(0, p.elections());
+    }
+
+    @Test
+    void anEmptyDiskStillLeadsWhereNothingCanBeSaved() {
+        // Replication factor 1 has no other copy, and a partition without records has nothing to lose.
+        ReplicationCluster c = new ReplicationCluster(3, now::get);
+        ReplicatedPartition single = c.createTopic("single", 1, 1, 1, false, 100).getFirst();
+        ReplicatedPartition unused = c.createTopic("unused", 1, 3, 2, false, 100).getFirst();
+        ReplicatedPartition unclean = c.createTopic("unclean", 1, 3, 1, true, 100).getFirst();
+        append(single, "gone");
+        append(unclean, "gone");
+        for (int broker : new int[] {1, 2, 0}) {
+            c.crash(broker);
+        }
+        c.restart(0, true);
+        for (ReplicatedPartition p : List.of(single, unused, unclean)) {
+            assertEquals(0, p.leader(), p.id().toString());
+            assertEquals(0, p.logEndOffset());
+        }
+        assertEquals(0, unused.uncleanElections());
+        assertEquals(1, unclean.uncleanElections());
+    }
+
+    @Test
+    void bugAQuietPartitionLostItsHealthyFollowersInTheReplicateCall() {
+        // Nobody fetches between two calls, so after a quiet time every follower looked
+        // late in exactly the call in which it copied everything.
+        ReplicationCluster c = new ReplicationCluster(3, now::get);
+        ReplicatedPartition p = c.createTopic("t", 1, 3, 2, false, 100).getFirst();
+        c.produce("t", null, "a", Acks.ALL, -1, (short) 0, 0);
+        now.set(1_000);
+        c.produce("t", null, "b", Acks.LEADER, -1, (short) 0, 0);
+        assertEquals(2, c.replicate(), "one record to each follower");
+        assertEquals(List.of(0, 1, 2), p.isr());
+        assertEquals(2, p.highWatermark(), "copied and reported in one call");
+        assertTrue(c.produce("t", null, "c", Acks.ALL, -1, (short) 0, 0).ok());
+    }
+
+    @Test
     void bugIndexEntryPointedAtTheWrongBytePosition() {
         PartitionLog log = new PartitionLog(new TopicPartition("t", 0), RetentionPolicy.keepForever(1_000_000), 20);
         for (int i = 0; i < 50; i++) {

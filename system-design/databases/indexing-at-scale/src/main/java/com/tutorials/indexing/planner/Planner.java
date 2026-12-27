@@ -122,7 +122,9 @@ public final class Planner {
         }
         double seekSel = 1;
         for (String c : seek) {
-            seekSel *= stats.eq(c, q.eq().get(c));
+            if (!def.partial() || !c.equals(def.partialColumn())) { // every entry of a partial index has its value
+                seekSel *= stats.eq(c, q.eq().get(c));
+            }
         }
         if (range != null) {
             seekSel *= stats.range(range, q.rangeFrom(), q.rangeTo());

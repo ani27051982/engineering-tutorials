@@ -25,6 +25,8 @@ import java.util.function.Supplier;
 public final class SettingsService {
 
     private static final int MAX_DRAFTS = 100;
+    /** The file has 32 bits for the end of a key, in seconds. That is enough until 2106. */
+    private static final long LAST_END_MS = 0xFFFF_FFFFL * 1000;
 
     private record Draft(long base, Settings settings) {
     }
@@ -34,7 +36,6 @@ public final class SettingsService {
     private final Supplier<String> newKey;
     private final TimeSource clock;
     private final Map<Long, Draft> drafts = new LinkedHashMap<>();
-    private long lastDraft;
 
     /**
      * Creates the service.
@@ -58,12 +59,13 @@ public final class SettingsService {
      */
     public synchronized long draft() {
         SettingsDatabase.Version newest = db.newest();
-        drafts.put(++lastDraft, new Draft(newest.number(), newest.settings()));
+        long id = db.nextDraft();
+        drafts.put(id, new Draft(newest.number(), newest.settings()));
         // Forgotten drafts must not fill the memory. The oldest one goes first.
         if (drafts.size() > MAX_DRAFTS) {
             drafts.remove(drafts.keySet().iterator().next());
         }
-        return lastDraft;
+        return id;
     }
 
     private Draft find(long id) {
@@ -76,9 +78,9 @@ public final class SettingsService {
 
     /**
      * Changes a draft. {@code op} says how: {@code put_backend} (name, addresses with commas), {@code put_route}
-     * (prefix, backend, onlyIf), {@code put_customer} (name, plan, perSecond, and expiresAt if the key shall end),
-     * {@code new_key} (name, keepOldMs), {@code set_switch} (name, on), and {@code remove_backend},
-     * {@code remove_route}, {@code remove_customer}, {@code remove_switch}.
+     * (prefix, backend, onlyIf), {@code put_customer} (name, plan, perSecond, and expiresAt if the key shall end; 0
+     * takes the end away), {@code new_key} (name, keepOldMs), {@code set_switch} (name, on), and
+     * {@code remove_backend}, {@code remove_route}, {@code remove_customer}, {@code remove_switch}.
      *
      * @param id     the draft
      * @param change the operation and its fields
@@ -99,7 +101,9 @@ public final class SettingsService {
             case "set_switch" -> s = s.withSwitch(name, new FeatureSwitch(name, value(change, "on", Boolean.class)));
             case "put_customer" -> {
                 Customer old = s.customer(name);
-                long expiresAt = change.containsKey("expiresAt") ? value(change, "expiresAt", Long.class) : 0;
+                // Without the field nothing changes: a new limit must not bring a key back that has ended.
+                long expiresAt = change.containsKey("expiresAt") ? end(value(change, "expiresAt", Long.class))
+                        : old == null ? 0 : old.key().expiresAt();
                 if (old == null) {
                     key = newKey.get();
                 }
@@ -115,8 +119,11 @@ public final class SettingsService {
                 }
                 key = newKey.get();
                 long keepMs = value(change, "keepOldMs", Long.class);
-                ApiKey before = keepMs <= 0 ? null
-                        : new ApiKey(old.key().hash(), clock.nowMs() + Math.min(keepMs, 30L * 24 * 3600 * 1000));
+                // The old key may stay for some time, but never longer than it would have been good for anyway.
+                long now = clock.nowMs();
+                long until = now + Math.min(keepMs, 30L * 24 * 3600 * 1000);
+                until = old.key().expiresAt() == 0 ? until : Math.min(until, old.key().expiresAt());
+                ApiKey before = keepMs <= 0 || until <= now ? null : new ApiKey(old.key().hash(), until);
                 s = s.withCustomer(name, new Customer(name, old.plan(), old.perSecond(),
                         new ApiKey(Hashing.sha256Hex(key), 0), before));
             }
@@ -134,6 +141,13 @@ public final class SettingsService {
         }
         drafts.put(id, new Draft(d.base(), s));
         return key;
+    }
+
+    private static long end(long expiresAt) {
+        if (expiresAt != 0 && (expiresAt < 1000 || expiresAt > LAST_END_MS)) {
+            throw new Rejected(400, "bad_request", "expiresAt is 0 for never, or milliseconds since 1970, before 2106");
+        }
+        return expiresAt;
     }
 
     private static String text(Map<String, Object> change, String field) {
@@ -181,7 +195,7 @@ public final class SettingsService {
         if (!problems.isEmpty()) {
             throw new Rejected(422, "invalid", String.join("; ", problems.subList(0, Math.min(5, problems.size()))));
         }
-        String shrunk = Rules.shrunk(db.version(d.base()).settings(), d.settings());
+        String shrunk = db.shrunk(d.settings());
         if (shrunk != null && !confirmDeletion) {
             throw new Rejected(422, "big_deletion", shrunk + "; publish with confirmDeletion if this is right");
         }
@@ -201,10 +215,9 @@ public final class SettingsService {
      * @return number of the new version
      */
     public synchronized long rollback(long to, long expected, String author) {
-        Settings before = db.newest().settings();
         Settings old = db.version(to).settings();
         // Asking for a rollback is a confirmation, even if the old settings have far fewer entries.
-        return db.commit(expected, old, Rules.shrunk(before, old) != null, true, author, "back to version " + to)
+        return db.commit(expected, old, db.shrunk(old) != null, true, author, "back to version " + to)
                 .number();
     }
 }

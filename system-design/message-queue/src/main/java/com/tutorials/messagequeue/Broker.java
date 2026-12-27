@@ -118,9 +118,6 @@ public final class Broker {
      */
     public ConsumerGroup createGroup(String groupId, List<String> topics, String assignor, Duration sessionTimeout,
                                      OffsetReset reset) {
-        if (groupId == null || groupId.isBlank()) {
-            throw new IllegalArgumentException("groupId is required");
-        }
         ConsumerGroup group = new ConsumerGroup(groupId, topics, Assignor.named(assignor), this::topic, clock,
                 sessionTimeout, reset);
         if (groups.putIfAbsent(groupId, group) != null) {

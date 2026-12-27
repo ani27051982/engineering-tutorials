@@ -23,6 +23,8 @@
 <text x="40" y="442" font-size="15" fill="#4b5563" xml:space="preserve">Step 4 reserves and sells stock, writes the order CONFIRMED and clears the cart in</text>
 <text x="40" y="464" font-size="15" fill="#4b5563" xml:space="preserve">one commit: all or nothing.</text>
 <text x="40" y="490" font-size="15" fill="#4b5563" xml:space="preserve">If the provider declines or fails: nothing to undo but the payment (void).</text>
+<text x="40" y="516" font-size="15" fill="#4b5563" xml:space="preserve">If the process dies after step 3 or a refund fails: a job compares payments with</text>
+<text x="40" y="538" font-size="15" fill="#4b5563" xml:space="preserve">orders and refunds what has no order.</text>
 <rect x="720" y="140" width="1060" height="480" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="738" y="168" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Microservices: a saga with a durable log and compensations</text>
 <rect x="740" y="190" width="226.8" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
@@ -47,21 +49,21 @@
 <text x="886.1" y="471" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6. inventory: committed (stock sold)</text>
 <polyline points="764,430 764,440" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="764,450 757.5,435.4 770.5,435.4" fill="#646e7d"/>
-<rect x="740" y="502" width="309.3" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-<text x="894.7" y="523" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7. orders: CONFIRMED, saga log DONE</text>
+<rect x="740" y="502" width="133.8" height="32" rx="10" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="806.9" y="523" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7. cart: cleared</text>
 <polyline points="764,482 764,492" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="764,502 757.5,487.4 770.5,487.4" fill="#646e7d"/>
-<rect x="740" y="554" width="133.8" height="32" rx="10" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
-<text x="806.9" y="575" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8. cart: cleared</text>
+<rect x="740" y="554" width="309.3" height="32" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="894.7" y="575" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8. orders: CONFIRMED, saga log DONE</text>
 <polyline points="764,534 764,544" fill="none" stroke="#646e7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="764,554 757.5,539.4 770.5,539.4" fill="#646e7d"/>
-<text x="1360" y="204" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">If a step fails, undo in reverse:</text>
+<text x="1360" y="204" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">If a step fails, undo or finish forward:</text>
 <text x="1360" y="238" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">payment fails</text>
 <text x="1380" y="260" font-size="15" fill="#dc2626" xml:space="preserve">release stock, cancel order</text>
 <text x="1360" y="294" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">reply lost after charge</text>
 <text x="1380" y="316" font-size="15" fill="#dc2626" xml:space="preserve">refund, release, cancel</text>
-<text x="1360" y="350" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">commit fails</text>
-<text x="1380" y="372" font-size="15" fill="#dc2626" xml:space="preserve">void/refund, release, cancel</text>
+<text x="1360" y="350" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">selling the stock fails</text>
+<text x="1380" y="372" font-size="15" fill="#dc2626" xml:space="preserve">202 PENDING, recovery finishes forward</text>
 <text x="1360" y="406" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">crash mid-saga</text>
 <text x="1380" y="428" font-size="15" fill="#dc2626" xml:space="preserve">recovery reads the log</text>
 <text x="1360" y="467" font-size="14" fill="#1f2937" xml:space="preserve">Idempotency key = order id, so a retry never charges</text>

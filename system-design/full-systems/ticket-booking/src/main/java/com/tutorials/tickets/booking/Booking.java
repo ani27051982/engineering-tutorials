@@ -45,6 +45,8 @@ public final class Booking {
     long endedAt = -1;
     int paymentAttempts;
     int confirmAttempts;
+    boolean seatsSold;
+    long lastStepAt;
     final List<Ticket> tickets = new ArrayList<>();
     final List<String> history = new ArrayList<>();
 
@@ -141,7 +143,17 @@ public final class Booking {
         return List.copyOf(history);
     }
 
+    /** @return when something last happened to it, microseconds */
+    synchronized long lastStepAt() {
+        return lastStepAt;
+    }
+
+    synchronized void touch(long now) {
+        lastStepAt = now;
+    }
+
     synchronized void log(long now, String what) {
+        lastStepAt = now;
         history.add(String.format(java.util.Locale.ROOT, "%10.3f s  %s", now / 1e6, what));
     }
 }

@@ -162,7 +162,7 @@
       "buyable" : true
     }
   } ],
-  "oversellWorkload" : "one SKU, 40 units, 10 page views/s, 10% of orderable views buy one, 120 s; below the threshold the page says \"few left, confirmed at checkout\" and that order checks live stock",
+  "oversellWorkload" : "one SKU, 40 units, 10 page views/s, 10% of orderable views buy one, 120 s; below the threshold the page says \"limited, confirmed at checkout\" and that order checks live stock",
   "oversellRisk" : [ {
     "cacheRefreshS" : 5,
     "safeThreshold" : 1,

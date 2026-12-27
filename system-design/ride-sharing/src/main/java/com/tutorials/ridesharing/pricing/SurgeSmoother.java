@@ -16,8 +16,11 @@ import java.util.Map;
  * <ol>
  *   <li><b>Exponential moving average</b> of the raw value:
  *       {@code avg = alpha x raw + (1 - alpha) x avg}. A small alpha reacts slowly.</li>
- *   <li><b>Hysteresis</b>: the published value moves only when the average is at least
- *       {@code band} percentage points away from it (a dead band around the current price).</li>
+ *   <li><b>Hysteresis</b>: the published value moves only when the average, rounded down to a
+ *       step of 10, is at least {@code band} percentage points away from it (a dead band
+ *       around the current price). The way back to 100 has no band: 110 or 120 is closer to
+ *       100 than a band of 30, so with it the last bit of surge would stay for ever after the
+ *       crowd has gone.</li>
  *   <li><b>Minimum hold</b>: a published value stays at least {@code minHold}, so a price a
  *       rider was shown is still valid when they confirm.</li>
  * </ol>
@@ -81,7 +84,8 @@ public final class SurgeSmoother {
         CellState s = cells.computeIfAbsent(cell, c -> new CellState());
         s.average = alpha * rawPercent + (1 - alpha) * s.average;
         long candidate = Math.max(100, Math.min(capPercent, (long) Math.floor(s.average) / 10 * 10));
-        boolean farEnough = Math.abs(candidate - s.published) >= Math.max(band, 1);
+        boolean farEnough = Math.abs(candidate - s.published) >= Math.max(band, 1)
+                || (candidate == 100 && s.published > 100);
         boolean heldLongEnough = !now.isBefore(s.changedAt.plus(minHold));
         if (farEnough && heldLongEnough) {
             s.published = candidate;

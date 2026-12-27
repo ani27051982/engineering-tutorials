@@ -70,6 +70,7 @@ public final class RoutingAttempt {
     private int attempts;
     private int queries;
     private RoutedPsp current;
+    private long startedIn;
 
     RoutingAttempt(PspRouter router, ChargeRequest request) {
         this.router = router;
@@ -93,7 +94,8 @@ public final class RoutingAttempt {
     private Action nextCall(Instant now) {
         while (next < plan.size()) {
             RoutedPsp p = plan.get(next++);
-            if (!router.acquire(p, now)) {
+            startedIn = router.acquire(p, now);
+            if (startedIn < 0) {
                 trail.add(p.name() + ": breaker open, skipped");
                 continue;
             }
@@ -106,6 +108,11 @@ public final class RoutingAttempt {
         return done(RoutedCharge.Status.FAILED, null, null);
     }
 
+    /** The call this attempt asked for was not made: gives its place at the breaker back. */
+    void notSent() {
+        router.release(current, startedIn);
+    }
+
     /**
      * @param now     when the answer (or the timeout) arrived
      * @param outcome what the caller observed
@@ -114,19 +121,19 @@ public final class RoutingAttempt {
     public Action onCall(Instant now, PspAttempt outcome) {
         switch (outcome.kind()) {
             case ANSWERED -> {
-                router.observe(current, now, true);
+                router.observe(current, now, true, startedIn);
                 ProviderCharge c = outcome.charge();
                 trail.add(current.name() + ": " + c.status().name().toLowerCase() + " " + c.chargeId());
                 return done(c.status() == ChargeStatus.SUCCEEDED ? RoutedCharge.Status.SUCCEEDED
                         : RoutedCharge.Status.DECLINED, current.name(), c);
             }
             case UNAVAILABLE -> {
-                router.observe(current, now, false);
+                router.observe(current, now, false, startedIn);
                 trail.add(current.name() + ": refused (503), nothing charged");
                 return nextCall(now);
             }
             default -> {
-                router.observe(current, now, false);
+                router.observe(current, now, false, startedIn);
                 if (router.policy() == PspRouter.Policy.BLIND_RETRY_ON_TIMEOUT) {
                     trail.add(current.name() + ": timed out, retried elsewhere without asking (unsafe)");
                     return nextCall(now);

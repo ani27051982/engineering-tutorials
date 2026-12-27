@@ -15,6 +15,7 @@ import com.tutorials.payments.payment.RetryPolicy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +38,16 @@ class PaymentModelTest {
         assertTrue(PaymentStateMachine.next(PaymentStatus.FAILED).isEmpty());
         assertFalse(PaymentStateMachine.canMove(PaymentStatus.CREATED, PaymentStatus.SUCCEEDED));
         assertFalse(PaymentStateMachine.canMove(PaymentStatus.UNKNOWN, PaymentStatus.PROCESSING));
+    }
+
+    @Test
+    void aMerchantIdCannotRunIntoAnotherMerchantsKeys() {
+        // Keys are stored as <merchant>/payments/<key>: with a slash in the merchant id, merchant
+        // "a/payments/x" with key "k" and merchant "a" with key "x/payments/k" would share one entry.
+        for (String bad : List.of("a/payments/x", "a b", "m".repeat(65))) {
+            assertThrows(IllegalArgumentException.class, () -> new PaymentRequest(bad, 2000, "USD", "tok"), bad);
+        }
+        assertEquals("m_coffee.eu-1", new PaymentRequest("m_coffee.eu-1", 2000, "USD", "tok").merchantId());
     }
 
     @Test

@@ -15,7 +15,9 @@ import java.util.function.Consumer;
  * under failover and consumer rebalancing.
  *
  * <p>A handler that throws gets the message again on a later pass, up to five times;
- * after that it is parked as a dead letter for a person to look at.
+ * after that it is parked as a dead letter for a person to look at. A handler that dies (an
+ * {@code Error}: the process is gone) has acknowledged nothing, so its message and the rest
+ * of the batch stay in the queue.
  *
  * @author Animesh Kumar Dubey
  */
@@ -96,7 +98,8 @@ public final class MessageBus {
                     }
                 }
             }
-            for (Pending p : batch) {
+            for (int i = 0; i < batch.size(); i++) {
+                Pending p = batch.get(i);
                 List<Consumer<Message>> handlers;
                 synchronized (this) {
                     delivered++;
@@ -113,6 +116,11 @@ public final class MessageBus {
                             queue.add(new Pending(p.message(), p.failures() + 1));
                         }
                     }
+                } catch (Error died) {
+                    synchronized (this) {
+                        queue.addAll(batch.subList(i, batch.size()));
+                    }
+                    throw died;
                 }
             }
         }

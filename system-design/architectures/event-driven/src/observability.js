@@ -42,6 +42,7 @@ export function createMetrics(registry) {
     rejected: registry.counter('producer_rejected_total', 'Events a producer refused to publish because they did not match the registry, by service.'),
     producerDuplicates: registry.counter('producer_duplicates_total', 'Events written twice by a producer retry, by service.'),
     orderApi: registry.counter('order_api_calls_total', 'Call-backs to the order service read API, by result.'),
+    replays: registry.counter('idempotency_replays_total', 'POST /orders repeated with an Idempotency-Key and answered with the first order.'),
     pushes: registry.counter('notifications_sent_total', 'Push notifications sent to customers.'),
     dlq: registry.gauge('dlq_depth', 'Records held in all dead-letter topics.'),
     viewLag: registry.histogram('read_model_lag_seconds', 'Time from publish to visible in the order view, by event type.', { buckets: LAG_BUCKETS }),
@@ -99,6 +100,7 @@ export function attachSystem(registry, m, sys) {
     const o = sys.services.order.stats;
     m.orderApi.sync({ result: 'ok' }, o.apiCalls - o.apiFailures);
     m.orderApi.sync({ result: 'unavailable' }, o.apiFailures);
+    m.replays.sync({}, o.replays);
     m.pushes.sync({}, sys.services.notification.stats.pushes);
     m.dlq.set({}, sys.dlqCount());
   });

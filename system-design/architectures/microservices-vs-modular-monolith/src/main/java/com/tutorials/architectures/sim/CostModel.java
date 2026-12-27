@@ -4,7 +4,8 @@ package com.tutorials.architectures.sim;
  * What each piece of work costs in the simulation, in microseconds. The domain work (CPU
  * to render a product, database time to reserve stock) is the same in both architectures;
  * the microservices add, per RPC, a network round trip and the CPU to serialise and parse
- * the request and the response on both sides.
+ * the request and the response on both sides, and per internal call 0.2 to 0.3 ms of request
+ * handling in the called service (in {@code Capacity} and {@code Simulation}).
  *
  * @param productCpu     CPU to build a product page answer
  * @param productDb      database time to read a product
@@ -33,7 +34,6 @@ package com.tutorials.architectures.sim;
  * @param rpcTimeout     deadline of a short internal RPC
  * @param paymentRpcTimeout deadline of the orders to payments RPC (above the provider timeout)
  * @param checkoutRpcTimeout deadline of the gateway to orders RPC
- * @param clientDeadline when the customer gives up
  * @author Animesh Kumar Dubey
  */
 public record CostModel(long productCpu, long productDb, long cartAddCpu, long cartWriteDb, long validateDb,
@@ -41,7 +41,7 @@ public record CostModel(long productCpu, long productDb, long cartAddCpu, long c
                         long orderWriteDb, long paymentDb, long monolithTxDb, long pspMean, double pspTailFactor,
                         long pspTimeout, long pspSlow, long networkOneWay, long callerSerCpu, long calleeSerCpu,
                         long gatewayCpu, long parseCpu, long rpcTimeout, long paymentRpcTimeout,
-                        long checkoutRpcTimeout, long clientDeadline) {
+                        long checkoutRpcTimeout) {
 
     /** @return the numbers used in the lesson (see the README's cost table) */
     public static CostModel standard() {
@@ -51,6 +51,6 @@ public record CostModel(long productCpu, long productDb, long cartAddCpu, long c
                 600, 400, 2_500, 80_000, 4.0,
                 2_000_000, 2_500_000, 250, 100, 150,
                 300, 200, 500_000, 2_500_000,
-                3_000_000, 5_000_000);
+                3_000_000);
     }
 }

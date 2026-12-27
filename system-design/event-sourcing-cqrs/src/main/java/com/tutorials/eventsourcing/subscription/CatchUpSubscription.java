@@ -2,9 +2,9 @@ package com.tutorials.eventsourcing.subscription;
 
 import com.tutorials.eventsourcing.store.EventStore;
 import com.tutorials.eventsourcing.store.StoredEvent;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -28,7 +28,11 @@ import java.util.function.Consumer;
  * <p><b>Poison events.</b> A handler that throws stops the batch at that event; the next
  * poll retries it. After {@code maxAttempts} failures on the same position the event is
  * parked (kept in {@link #parked()}, the dead-letter list) and the subscription moves on,
- * so one bad event cannot stop the read model for everyone.
+ * so one bad event cannot stop the read model for everyone. A handler that tracks
+ * positions itself has to be told, or it would take the parked event for a gap: that is
+ * what {@code onParked} is for. Attempts are counted without a delay between them, so an
+ * outage must not look like a bad event: a handler reports it with
+ * {@link HandlerUnavailableException}, which is retried for as long as it takes.
  *
  * <p>Not thread-safe: one thread polls one subscription.
  *
@@ -40,6 +44,7 @@ public final class CatchUpSubscription {
     private final EventStore store;
     private final CheckpointStore checkpoints;
     private final Consumer<StoredEvent> handler;
+    private final Consumer<StoredEvent> onParked;
     private final int checkpointEvery;
     private final int maxAttempts;
     private long position;
@@ -47,7 +52,7 @@ public final class CatchUpSubscription {
     private long failingPosition;
     private int failures;
     private long delivered;
-    private final List<StoredEvent> parked = new ArrayList<>();
+    private final List<StoredEvent> parked = new CopyOnWriteArrayList<>(); // read by the metrics thread
 
     /**
      * Starts (or restarts) a subscription from its saved checkpoint.
@@ -61,6 +66,24 @@ public final class CatchUpSubscription {
      */
     public CatchUpSubscription(String name, EventStore store, CheckpointStore checkpoints,
                                Consumer<StoredEvent> handler, int checkpointEvery, int maxAttempts) {
+        this(name, store, checkpoints, handler, checkpointEvery, maxAttempts, e -> { });
+    }
+
+    /**
+     * Starts (or restarts) a subscription whose handler wants to know about parked events.
+     *
+     * @param name            the checkpoint name
+     * @param store           the event store
+     * @param checkpoints     where checkpoints are kept
+     * @param handler         called once per event, in global order (at least once)
+     * @param checkpointEvery save the position after this many handled events (at least 1)
+     * @param maxAttempts     failures on one event before it is parked (at least 1)
+     * @param onParked        called with an event that was given up on, before the next one is
+     *                        delivered, for example {@code AccountSummaryProjection::skip}
+     */
+    public CatchUpSubscription(String name, EventStore store, CheckpointStore checkpoints,
+                               Consumer<StoredEvent> handler, int checkpointEvery, int maxAttempts,
+                               Consumer<StoredEvent> onParked) {
         if (checkpointEvery < 1 || maxAttempts < 1) {
             throw new IllegalArgumentException("checkpointEvery and maxAttempts must be at least 1");
         }
@@ -68,6 +91,7 @@ public final class CatchUpSubscription {
         this.store = Objects.requireNonNull(store, "store");
         this.checkpoints = Objects.requireNonNull(checkpoints, "checkpoints");
         this.handler = Objects.requireNonNull(handler, "handler");
+        this.onParked = Objects.requireNonNull(onParked, "onParked");
         this.checkpointEvery = checkpointEvery;
         this.maxAttempts = maxAttempts;
         this.position = checkpoints.load(name);
@@ -86,6 +110,8 @@ public final class CatchUpSubscription {
             try {
                 handler.accept(e);
                 failures = 0;
+            } catch (HandlerUnavailableException outage) {
+                break; // not this event's fault: do not count it, try again on the next poll
             } catch (RuntimeException failure) {
                 if (failingPosition != e.globalPosition()) {
                     failingPosition = e.globalPosition();
@@ -96,6 +122,7 @@ public final class CatchUpSubscription {
                     break; // retry this event on the next poll
                 }
                 parked.add(e); // dead letter: give up on it, keep the read model moving
+                onParked.accept(e);
                 failures = 0;
             }
             position = e.globalPosition();

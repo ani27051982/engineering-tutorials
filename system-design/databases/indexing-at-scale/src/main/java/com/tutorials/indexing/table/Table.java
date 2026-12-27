@@ -17,7 +17,7 @@ import java.util.function.Predicate;
  * pages behind one buffer pool, so every statement's cost is measured in page reads and writes.
  *
  * <ul>
- *   <li><b>Heap.</b> Rows are appended to the last heap page (about 32 rows per 4 KiB page), so
+ *   <li><b>Heap.</b> Rows are appended to the last heap page (33 rows per 4 KiB page), so
  *       the physical order is the id order and {@code createdAt} is correlated with it.</li>
  *   <li><b>Primary key</b> {@code orders_pkey} maps the id to the heap page (the "TID").</li>
  *   <li><b>Secondary indexes</b> map their key (columns plus row id) to the heap page and the

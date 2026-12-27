@@ -3,7 +3,7 @@
 scaling: (1) routing account ids through 256 slots to 4 partitions, and the global
          sequencer whose publish watermark stops a reader from skipping a hole;
          (2) streams moved by adding partitions, slots versus hash mod N; (3) the
-         transfer saga with its retries and compensations; (4) the read side: a crash
+         transfer saga: retries, the cancelled credit and the refund; (4) the read side: a crash
          and redelivery, read-your-writes, and a blue-green rebuild; (5) the load-test
          table with a log-scale latency strip and the projection lag.
 
@@ -87,13 +87,18 @@ def saga(c, sg):
     zone(c, 20, 680, 890, 1090, "3. Transfer saga across two accounts, with compensation", "amber")
     a = chip(c, 50, 722, "debit source", "blue", size=16)
     b = chip(c, a.x1 + 46, 722, "credit target", "blue", size=16)
-    d = chip(c, b.x1 + 46, 722, "COMPLETED", "green", size=16, bold=True)
+    d = chip(c, 640, 722, "COMPLETED", "green", size=16, bold=True)
     c.arrow([(a.x1, a.cy), (b.x0, b.cy)])
     c.arrow([(b.x1, b.cy), (d.x0, d.cy)])
-    r = chip(c, b.x0, 800, "rejected, or failed 3 times: refund source", "amber", size=16)
+    # The target's stream decides: the refund only follows a cancelled credit.
+    x = chip(c, b.x0, 800, "cancel credit at target", "amber", size=16)
+    r = chip(c, x.x1 + 46, 800, "refund source", "amber", size=16)
     e = chip(c, r.x1 + 46, 800, "COMPENSATED", "amber", size=16, bold=True)
-    c.arrow([(b.cx, b.y1), (b.cx, r.y0)], dash=True)
+    c.arrow([(b.cx, b.y1), (b.cx, x.y0)], dash=True)
+    c.arrow([(x.x1, x.cy), (r.x0, r.cy)])
     c.arrow([(r.x1, r.cy), (e.x0, e.cy)])
+    c.arrow([(x.x1 - 40, x.y0), (x.x1 - 40, 776), (d.x0 + 30, 776), (d.x0 + 30, d.y1)])
+    c.text(x.x1 - 30, 780, "it was credited after all", 14, color=QUIET)
     debits = {e["transferId"]: e for e in sg["transferEvents"] if e["type"] == "TransferDebited"}
     kinds = {"COMPLETED": "green", "COMPENSATED": "amber", "FAILED": "red"}
     for i, (tid, status) in enumerate(sg["statuses"].items()):
@@ -105,9 +110,10 @@ def saga(c, sg):
         c.text(96, y + 6, what, 16)
         chip(c, 470, y, status, kinds[word], size=15, h=30, pad=10)
     bal = sg["balances"]
-    conserved = "money conserved" if sg["moneyConserved"] else "MONEY NOT CONSERVED"
+    conserved = "conserved" if sg["moneyConserved"] else "MONEY NOT CONSERVED"
     lines(c, 50, 1050, [(f"Final {', '.join(f'{k} {v:,}' for k, v in sorted(bal.items()))} ({conserved}); "
-                         f"full redelivery wrote {sg['eventsWrittenByFullRedelivery']} events.",
+                         f"redelivery and recovery wrote "
+                         f"{sg['eventsWrittenByFullRedelivery'] + sg['eventsWrittenByRecovery']} events.",
                          PAL["green"][0] if sg["moneyConserved"] else PAL["red"][0], True)], width=820)
 
 
@@ -135,11 +141,12 @@ def read_side(c, subs, cons):
                3 if p == rb["switchedAtPosition"] else 2)
     c.text(x0, by + 34, "0", 15, color=QUIET)
     c.text(px(rb["headAtStart"]), by + 34, f"head at start {rb['headAtStart']}", 15, color=QUIET, anchor="r")
-    c.text(px(head), by - 30, f"switch at {rb['switchedAtPosition']}, head {head}", 15, color=PAL["purple"][0],
+    c.text(px(head), by - 30, f"caught up, then switched at {rb['switchedAtPosition']}", 15, color=PAL["purple"][0],
            anchor="r", bold=True)
     lines(c, 940, by + 62, [
-        f"Blue-green rebuild: {rb['batches']} batches, {rb['eventsReplayed']} events replayed while "
-        f"{rb['liveCommandsDuringRebuild']} commands arrived; balance {rb['balanceBeforeRebuild']:,} to "
+        f"Blue-green rebuild: {rb['batches']} batches ({rb['eventsReplayed']} events) while "
+        f"{rb['liveCommandsDuringRebuild']} commands arrived, then the last "
+        f"{rb['switchedAtPosition'] - rb['eventsReplayed']} before the switch; balance {rb['balanceBeforeRebuild']:,} to "
         f"{rb['balanceAfterSwitch']:,}, generation {rb['readModelGeneration']}.",
     ], width=820)
 
@@ -212,7 +219,7 @@ def scaling() -> Canvas:
     legend(c, [("green", "kept or correct"), ("amber", "compensated, or appended during a rebuild"),
                ("red", "lost, wrong or over budget"), ("purple", "global order"), ("gray", "unused"),
                ("blue", "routing, partition, saga step"), ("teal", "events replayed by the rebuild"),
-               ("arrow", "next step"), ("dash", "credit failed")])
+               ("arrow", "next step"), ("dash", "credit rejected, or no answer 3 times")])
     return c
 
 

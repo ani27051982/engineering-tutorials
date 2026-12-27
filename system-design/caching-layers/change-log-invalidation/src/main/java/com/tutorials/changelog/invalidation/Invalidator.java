@@ -295,10 +295,12 @@ public final class Invalidator {
             q.overflowed = q.hints.size() > config.maxHints();
         }
         if (q.overflowed) {
-            q.hints.clear();
             if (config.overflow() == Overflow.FLUSH_NODE) {
-                q.flushVersion = Math.max(q.flushVersion, version);
+                // The log partitions are read one after the other, so a hint that is dropped here can be
+                // newer than the delete that broke the bound. The flush must cover the newest of them.
+                q.flushVersion = q.hints.values().stream().reduce(Math.max(q.flushVersion, version), Math::max);
             }
+            q.hints.clear();
         }
     }
 
@@ -407,26 +409,40 @@ public final class Invalidator {
             if (!node.isReachable()) {
                 return;
             }
-            if (q.openAfter == null && (q.down || !node.isOpen())) {
-                q.down = false;
-                q.openAfter = new long[next.length];
-                for (int p = 0; p < next.length; p++) {
-                    q.openAfter[p] = db.log(p).next();
-                }
-            }
-            if (q.flushVersion > 0) {
-                node.flushOlderThan(q.flushVersion);
-                q.flushVersion = 0;
-                nodeFlushes++;
-                crash.reached(Step.NODE_FLUSHED);
-            }
-            if (q.openAfter != null && q.hints.isEmpty() && settledUpTo(q.openAfter)) {
-                node.open(lastVersion);
+            try {
+                catchUp(node, q);
+            } catch (CacheUnavailableException cutAgain) {
+                // The node answered a moment ago and is gone again. Hints and flush are still noted here,
+                // so everything starts over when it is back.
                 q.openAfter = null;
-                q.overflowed = false;
-                crash.reached(Step.NODE_OPENED);
             }
         });
+    }
+
+    private void catchUp(CacheNode node, NodeQueue q) {
+        long returns = node.returns();
+        // A node can go and come back while it is still catching up. Then more was missed than before.
+        boolean backAgain = q.openAfter != null && q.returns != returns;
+        if (backAgain || q.openAfter == null && (q.down || !node.isOpen())) {
+            q.down = false;
+            q.returns = returns;
+            q.openAfter = new long[next.length];
+            for (int p = 0; p < next.length; p++) {
+                q.openAfter[p] = db.log(p).next();
+            }
+        }
+        if (q.flushVersion > 0) {
+            node.flushOlderThan(q.flushVersion);
+            q.flushVersion = 0;
+            nodeFlushes++;
+            crash.reached(Step.NODE_FLUSHED);
+        }
+        if (q.openAfter != null && q.hints.isEmpty() && settledUpTo(q.openAfter)) {
+            node.open(lastVersion);
+            q.openAfter = null;
+            q.overflowed = false;
+            crash.reached(Step.NODE_OPENED);
+        }
     }
 
     private boolean settledUpTo(long[] target) {

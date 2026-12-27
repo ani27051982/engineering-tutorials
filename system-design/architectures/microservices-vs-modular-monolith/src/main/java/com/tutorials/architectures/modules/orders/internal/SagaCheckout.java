@@ -24,6 +24,7 @@ import com.tutorials.architectures.support.TimeSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -33,7 +34,12 @@ import java.util.Optional;
  * row, and every step is logged BEFORE its remote call. After a crash, {@link #recover} reads
  * the log: a saga that had not taken the money is compensated (backward recovery), one that
  * had is completed (forward recovery). Every remote call carries the order id as its
- * idempotency key, so a retry or a recovery that repeats a call is harmless.
+ * idempotency key, so a retry or a recovery that repeats a call is harmless. A log step is only
+ * written over the step its writer last saw, so a request that stalled until recovery took its
+ * saga over cannot carry on from an outdated state.
+ *
+ * <p>{@code orders.open_carts} lets one saga at a time buy a user's cart. Without it, two parallel
+ * checkouts (a double click) both read the cart, both charge and both sell.
  *
  * @author Animesh Kumar Dubey
  */
@@ -41,13 +47,26 @@ public final class SagaCheckout implements SagaOrders {
 
     /** One row of the saga log. */
     record SagaLog(String orderId, String userId, List<CartLine> lines, long amountCents, SagaStep step,
-                   String failure, long updatedAtMicros) {
+                   String failure, long startedAtMicros, long updatedAtMicros) {
         SagaLog {
             lines = List.copyOf(lines);
         }
+
+        SagaLog at(SagaStep next, String why, long now) {
+            return new SagaLog(orderId, userId, lines, amountCents, next, why, startedAtMicros, now);
+        }
+    }
+
+    /**
+     * The last saga that took a user's cart. The row is kept when that saga is over
+     * ({@code open = false}): the changed order id tells a checkout that read the cart before
+     * then that its copy is out of date.
+     */
+    record OpenCart(String orderId, boolean open) {
     }
 
     private static final String SAGAS = "sagas";
+    private static final String OPEN_CARTS = "open_carts";
 
     private final OrderBook book;
     private final Schema schema;
@@ -110,21 +129,13 @@ public final class SagaCheckout implements SagaOrders {
     public SagaRun start(String userId, String checkoutId) {
         String orderId = book.orderId(checkoutId);
         List<String> steps = new ArrayList<>();
-        Optional<Order> existing = book.get(orderId);
+        Optional<Order> existing = book.repeated(orderId, userId);
         if (existing.isPresent()) {
-            Order o = existing.get();
-            steps.add("orders: " + orderId + " already exists (repeated checkout), nothing done again");
-            CheckoutOutcome out = switch (o.status()) {
-                case CONFIRMED -> CheckoutOutcome.CONFIRMED;
-                case PENDING -> null;
-                case REJECTED -> "out of stock".equals(o.reason()) ? CheckoutOutcome.OUT_OF_STOCK
-                        : "empty cart".equals(o.reason()) ? CheckoutOutcome.EMPTY_CART
-                        : CheckoutOutcome.PAYMENT_DECLINED;
-                case CANCELLED -> o.reason() != null && o.reason().contains("DECLINED")
-                        ? CheckoutOutcome.PAYMENT_DECLINED : CheckoutOutcome.FAILED;
-            };
-            return new SagaRun(orderId, o.userId(), o.lines(), o.amountCents(), SagaStep.DONE, out,
-                    out == CheckoutOutcome.CONFIRMED ? null : o.reason(), steps, List.of());
+            return repeated(existing.get());
+        }
+        OpenCart before = openCart(userId); // read BEFORE the cart, checked again when the order is written
+        if (before != null && before.open()) {
+            return cartChanged(orderId, userId, before, steps);
         }
         Cart c;
         Map<String, Long> prices;
@@ -144,28 +155,64 @@ public final class SagaCheckout implements SagaOrders {
         long amount = OrderBook.total(c.lines(), prices);
         steps.add("catalog: priced " + prices.size() + " SKUs, total " + amount + " cents");
         Order order = new Order(orderId, userId, c.lines(), amount, OrderStatus.PENDING, null);
-        schema.inTransaction(5, () -> {
+        SagaRun refused = schema.inTransaction(5, () -> {
+            // Both checks again: the calls above took time, and a parallel checkout with the same
+            // id or of the same cart may have written its order meanwhile.
+            Optional<Order> other = book.repeated(orderId, userId);
+            if (other.isPresent()) {
+                return repeated(other.get());
+            }
+            OpenCart latest = openCart(userId);
+            if (!Objects.equals(before, latest)) {
+                return cartChanged(orderId, userId, latest, steps);
+            }
             book.put(order);
-            log(new SagaLog(orderId, userId, c.lines(), amount, SagaStep.STARTED, null, clock.micros()));
+            long now = clock.micros();
+            log(new SagaLog(orderId, userId, c.lines(), amount, SagaStep.STARTED, null, now, now));
+            openCart(userId, new OpenCart(orderId, true));
             return null;
         });
+        if (refused != null) {
+            return refused;
+        }
         steps.add("orders: order PENDING" + (options.durableLog() ? " + saga log STARTED (one local commit)" : ""));
         SagaRun run = new SagaRun(orderId, userId, c.lines(), amount, SagaStep.STARTED, null, null, steps, List.of());
         crashPoint(SagaStep.STARTED);
         return run;
     }
 
+    private SagaRun repeated(Order o) {
+        CheckoutOutcome out = OrderBook.outcomeOf(o);
+        return new SagaRun(o.id(), o.userId(), o.lines(), o.amountCents(), SagaStep.DONE,
+                out == CheckoutOutcome.PENDING ? null : out, out == CheckoutOutcome.CONFIRMED ? null : o.reason(),
+                List.of("orders: " + o.id() + " already exists (repeated checkout), nothing done again"), List.of());
+    }
+
+    private static SagaRun cartChanged(String orderId, String userId, OpenCart by, List<String> steps) {
+        List<String> s = new ArrayList<>(steps);
+        s.add("orders: " + by.orderId() + (by.open() ? " is buying this cart" : " bought this cart")
+                + ", nothing done");
+        return new SagaRun(orderId, userId, List.of(), 0, SagaStep.STARTED, CheckoutOutcome.CART_CHANGED,
+                OrderBook.CART_CHANGED, s, List.of());
+    }
+
     @Override
     public SagaRun reserve(SagaRun run) {
         run = advance(run, SagaStep.RESERVING, null);
+        if (run.failed()) {
+            return run;
+        }
         ReserveResult r;
         try {
             r = inventory.reserve(run.orderId(), OrderBook.quantities(run.lines()));
         } catch (DependencyException e) {
             return run.fail(CheckoutOutcome.FAILED, e.getMessage(), "inventory: " + e.getMessage());
         }
+        if (r == ReserveResult.ALREADY_RELEASED) {
+            return run.fail(CheckoutOutcome.FAILED, "undone by recovery", "inventory: " + r);
+        }
         if (r != ReserveResult.RESERVED) {
-            return run.fail(CheckoutOutcome.OUT_OF_STOCK, "out of stock", "inventory: " + r);
+            return run.fail(CheckoutOutcome.OUT_OF_STOCK, OrderBook.OUT_OF_STOCK, "inventory: " + r);
         }
         run = advance(run, SagaStep.RESERVED, "inventory: RESERVED");
         crashPoint(SagaStep.RESERVED);
@@ -175,6 +222,9 @@ public final class SagaCheckout implements SagaOrders {
     @Override
     public SagaRun charge(SagaRun run) {
         run = advance(run, SagaStep.CHARGING, null);
+        if (run.failed()) {
+            return run;
+        }
         crashPoint(SagaStep.CHARGING);
         PaymentResult paid;
         try {
@@ -194,6 +244,9 @@ public final class SagaCheckout implements SagaOrders {
     @Override
     public CheckoutResult complete(SagaRun run) {
         run = advance(run, SagaStep.COMPLETING, null);
+        if (run.failed()) {
+            return compensate(run);
+        }
         try {
             inventory.commit(run.orderId());
             run = run.forward(SagaStep.COMPLETING, "inventory: committed (stock sold)");
@@ -202,19 +255,29 @@ public final class SagaCheckout implements SagaOrders {
             return result(run, CheckoutOutcome.PENDING);
         }
         String orderId = run.orderId();
+        String userId = run.userId();
+        SagaStep end = SagaStep.DONE;
+        try {
+            cart.clear(orderId, userId, run.lines());
+            run = run.forward(SagaStep.COMPLETING, "cart: cleared");
+        } catch (DependencyException e) {
+            // The goods are sold, so the order is confirmed all the same. The saga stays open (and
+            // keeps the cart) until recovery has cleared it: a cart that still shows bought goods
+            // would be bought and paid a second time.
+            end = SagaStep.COMPLETING;
+            run = run.forward(SagaStep.COMPLETING, "cart: clear failed (" + e.getMessage()
+                    + "), recovery will clear it");
+        }
+        SagaStep logged = end;
         schema.inTransaction(5, () -> {
             book.get(orderId).ifPresent(o -> book.put(o.with(OrderStatus.CONFIRMED, null)));
-            log(logOf(runFor(orderId), SagaStep.DONE));
+            log(logOf(runFor(orderId), logged));
+            if (logged == SagaStep.DONE) {
+                release(userId, orderId);
+            }
             return null;
         });
-        run = run.forward(SagaStep.DONE, "orders: CONFIRMED" + (options.durableLog() ? ", saga log DONE" : ""));
-        try {
-            cart.clear(run.userId());
-            run = run.forward(SagaStep.DONE, "cart: cleared");
-        } catch (DependencyException e) {
-            run = run.forward(SagaStep.DONE, "cart: clear failed (" + e.getMessage() + "), harmless: the order is "
-                    + "confirmed");
-        }
+        run = run.forward(logged, "orders: CONFIRMED" + (options.durableLog() ? ", saga log " + logged : ""));
         return result(run, CheckoutOutcome.CONFIRMED);
     }
 
@@ -227,7 +290,9 @@ public final class SagaCheckout implements SagaOrders {
         SagaStep reached = run.step();
         String why = run.reason();
         run = run.undo(SagaStep.COMPENSATING, null);
-        logStep(run.orderId(), SagaStep.COMPENSATING, why);
+        if (!logStep(run.orderId(), reached, SagaStep.COMPENSATING, why)) {
+            return result(run, CheckoutOutcome.PENDING); // somebody else has moved this saga forward: let it finish
+        }
         // Newest step first. Each compensation is tried even if an earlier one failed, so a
         // payments outage does not keep the stock held; what failed stays in the log.
         boolean complete = true;
@@ -255,10 +320,12 @@ public final class SagaCheckout implements SagaOrders {
         OrderStatus end = nothingTaken && outcome != CheckoutOutcome.FAILED ? OrderStatus.REJECTED
                 : OrderStatus.CANCELLED;
         String orderId = run.orderId();
+        String userId = run.userId();
         SagaStep logged = complete ? SagaStep.COMPENSATED : SagaStep.COMPENSATING;
         schema.inTransaction(5, () -> {
             book.get(orderId).ifPresent(o -> book.put(o.with(end, why)));
             log(logOf(runFor(orderId), logged));
+            release(userId, orderId); // the cart was not touched: the customer may check out again
             return null;
         });
         run = run.undo(logged, "orders: " + end + (complete ? "" : ", saga log COMPENSATING"));
@@ -276,40 +343,55 @@ public final class SagaCheckout implements SagaOrders {
             return 0;
         }
         int finished = 0;
+        RuntimeException first = null;
         long now = clock.micros();
         for (SagaLog l : schema.scan(SAGAS, SagaLog.class)) {
             if (l.step().terminal() || (ageMicros >= 0 && now - l.updatedAtMicros() < ageMicros)) {
                 continue;
             }
-            SagaRun run = new SagaRun(l.orderId(), l.userId(), l.lines(), l.amountCents(), l.step(), null, null,
-                    List.of("recovery: found saga at " + l.step()), List.of());
-            if (l.step() == SagaStep.CHARGED || l.step() == SagaStep.COMPLETING) {
-                complete(run); // the money is taken: finish forward
-            } else {
-                // Not paid (or compensation unfinished): undo everything that may have happened.
-                // Every compensation is idempotent, so undoing a step that never ran is harmless.
-                SagaStep from = l.step() == SagaStep.COMPENSATING ? SagaStep.CHARGING : l.step();
-                compensate(new SagaRun(l.orderId(), l.userId(), l.lines(), l.amountCents(), from,
-                        CheckoutOutcome.FAILED, l.failure() == null ? "recovered after a crash" : l.failure(),
-                        run.steps(), List.of()));
+            try {
+                recover(l);
+            } catch (RuntimeException e) {
+                first = first == null ? e : first; // one saga that cannot be finished must not stop the others
             }
             SagaLog after = schema.get(SAGAS, l.orderId(), SagaLog.class);
             if (after != null && after.step().terminal()) {
                 finished++;
             }
         }
+        if (first != null) {
+            throw first;
+        }
         return finished;
     }
 
-    /** @return the saga log rows that are not finished (tests and stats) */
-    public List<String> unfinished() {
-        List<String> out = new ArrayList<>();
+    private void recover(SagaLog l) {
+        SagaRun run = new SagaRun(l.orderId(), l.userId(), l.lines(), l.amountCents(), l.step(), null, null,
+                List.of("recovery: found saga at " + l.step()), List.of());
+        if (l.step() == SagaStep.CHARGED || l.step() == SagaStep.COMPLETING) {
+            complete(run); // the money is taken: finish forward
+        } else {
+            // Not paid (or compensation unfinished): undo everything that may have happened.
+            // Every compensation is idempotent, so undoing a step that never ran is harmless.
+            SagaStep from = l.step() == SagaStep.COMPENSATING ? SagaStep.CHARGING : l.step();
+            compensate(new SagaRun(l.orderId(), l.userId(), l.lines(), l.amountCents(), from,
+                    CheckoutOutcome.FAILED, l.failure() == null ? "recovered after a crash" : l.failure(),
+                    run.steps(), List.of()));
+        }
+    }
+
+    @Override
+    public Backlog backlog() {
+        int open = 0;
+        long oldest = 0;
+        long now = clock.micros();
         for (SagaLog l : schema.scan(SAGAS, SagaLog.class)) {
             if (!l.step().terminal()) {
-                out.add(l.orderId() + "@" + l.step());
+                open++;
+                oldest = Math.max(oldest, now - l.startedAtMicros());
             }
         }
-        return out;
+        return new Backlog(open, oldest);
     }
 
     @Override
@@ -322,23 +404,56 @@ public final class SagaCheckout implements SagaOrders {
         return book.all();
     }
 
+    /** The next step forward, or a failed run if recovery has started to undo this saga meanwhile. */
     private SagaRun advance(SagaRun run, SagaStep next, String note) {
-        logStep(run.orderId(), next, null);
+        if (!logStep(run.orderId(), run.step(), next, null)) {
+            return run.fail(CheckoutOutcome.FAILED, "undone by recovery",
+                    "orders: recovery has taken this saga over, going no further");
+        }
         return run.forward(next, note);
     }
 
-    private void logStep(String orderId, SagaStep step, String failure) {
+    /**
+     * Writes a step into the saga log if the log still allows it.
+     *
+     * @param from the step the caller's run is at
+     * @return false if another worker (recovery, or the request recovery took over from) went the
+     *         other way: a saga being undone never goes forward again, and one that moved past
+     *         {@code from} is not undone
+     */
+    private boolean logStep(String orderId, SagaStep from, SagaStep next, String failure) {
         if (!options.durableLog()) {
-            return;
+            return true;
         }
-        schema.inTransaction(5, () -> {
+        return schema.inTransaction(5, () -> {
             SagaLog l = schema.get(SAGAS, orderId, SagaLog.class);
-            if (l != null) {
-                schema.put(SAGAS, orderId, new SagaLog(orderId, l.userId(), l.lines(), l.amountCents(), step,
-                        failure != null ? failure : l.failure(), clock.micros()));
+            boolean undoing = l.step() == SagaStep.COMPENSATING || l.step() == SagaStep.COMPENSATED;
+            if (next == SagaStep.COMPENSATING ? !undoing && l.step() != from : undoing) {
+                return false;
             }
-            return null;
+            if (l.step() != SagaStep.DONE) { // two workers may finish the same saga: every step is idempotent
+                schema.put(SAGAS, orderId, l.at(next, failure != null ? failure : l.failure(), clock.micros()));
+            }
+            return true;
         });
+    }
+
+    private OpenCart openCart(String userId) {
+        return options.durableLog() ? schema.get(OPEN_CARTS, userId, OpenCart.class) : null;
+    }
+
+    private void openCart(String userId, OpenCart row) {
+        // without the log nobody could close the row again after a crash
+        if (options.durableLog()) {
+            schema.put(OPEN_CARTS, userId, row);
+        }
+    }
+
+    /** The saga no longer needs the cart (unless another one has it by now). */
+    private void release(String userId, String orderId) {
+        if (new OpenCart(orderId, true).equals(openCart(userId))) {
+            openCart(userId, new OpenCart(orderId, false));
+        }
     }
 
     private void log(SagaLog l) {
@@ -352,8 +467,7 @@ public final class SagaCheckout implements SagaOrders {
     }
 
     private SagaLog logOf(SagaLog l, SagaStep step) {
-        return l == null ? null : new SagaLog(l.orderId(), l.userId(), l.lines(), l.amountCents(), step, l.failure(),
-                clock.micros());
+        return l == null ? null : l.at(step, l.failure(), clock.micros());
     }
 
     private void crashPoint(SagaStep step) {

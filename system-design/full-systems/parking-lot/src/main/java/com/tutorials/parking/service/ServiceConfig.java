@@ -42,7 +42,7 @@ public final class ServiceConfig {
     public int holdLeadMinutes = 15;
     /** Minutes after the start before a no-show is released. */
     public int noShowGraceMinutes = 15;
-    /** Bookings due within this many minutes count against walk-ins. */
+    /** Bookings whose hold begins within this many minutes count against walk-ins. */
     public int protectWindowMinutes = 30;
     /** Key shared by pay stations and gates for paid tokens. */
     public String siteSecret = "demo-site-secret";

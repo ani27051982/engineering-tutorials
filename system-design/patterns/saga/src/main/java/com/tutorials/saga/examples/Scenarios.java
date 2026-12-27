@@ -224,8 +224,8 @@ public final class Scenarios {
         out.put("stock", sys.inventory().stockReport());
         out.put("consistency", consistency(sys));
         Map<String, Object> storm = new LinkedHashMap<>();
-        storm.put("setup", "200 sagas reach shipping together while it is down for 3 s; shipping calls counted "
-                + "per 10 ms window");
+        storm.put("setup", "200 sagas reach shipping together while it is down for 3 s; shipping calls after the "
+                + "first 200 (the retries) counted per 10 ms window");
         storm.put("withoutJitter", retryStorm(false));
         storm.put("withEqualJitter", retryStorm(true));
         out.put("retryStorm", storm);

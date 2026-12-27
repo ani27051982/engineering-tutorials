@@ -27,7 +27,7 @@ public final class Schema {
     /** Status code of pending orders. */
     public static final long PENDING = 2;
 
-    /** Bytes of one heap row (header, id, eight columns, padding), so about 32 rows fit a 4 KiB page. */
+    /** Bytes of one heap row (header, id, eight columns, padding), so 33 rows fit a 4 KiB page. */
     public static final int ROW_BYTES = 120;
 
     private Schema() {
@@ -69,10 +69,11 @@ public final class Schema {
         if (i >= 0) {
             return i;
         }
-        long v = Long.parseLong(s);
-        if (v < 0 || v >= STATUS.size()) {
-            throw new IllegalArgumentException("status must be one of " + STATUS);
+        for (int code = 0; code < STATUS.size(); code++) {
+            if (s.equals(String.valueOf(code))) {
+                return code;
+            }
         }
-        return v;
+        throw new IllegalArgumentException("status must be one of " + STATUS);
     }
 }

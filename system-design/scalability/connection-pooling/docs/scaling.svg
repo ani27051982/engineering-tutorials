@@ -23,38 +23,38 @@
 <text x="1560" y="285" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">10,550</text>
 <text x="1740" y="285" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9</text>
 <text x="40" y="340" font-size="15" fill="#1f2937" xml:space="preserve">pool 2 x 10 (20 total)</text>
-<rect x="400" y="322" width="294.9" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="702.9" y="339.5" font-size="14" fill="#4b5563" xml:space="preserve">4,106/s</text>
-<text x="1010" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1.69%</text>
-<text x="1150" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">5.2 ms</text>
-<text x="1290" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">464 ms</text>
-<text x="1430" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">564</text>
+<rect x="400" y="322" width="298.7" height="26" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="706.7" y="339.5" font-size="14" fill="#4b5563" xml:space="preserve">4,159/s</text>
+<text x="1010" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0.44%</text>
+<text x="1150" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.7 ms</text>
+<text x="1290" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">459 ms</text>
+<text x="1430" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">146</text>
 <text x="1560" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">40</text>
 <text x="1740" y="339" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20</text>
 <text x="40" y="394" font-size="15" fill="#1f2937" xml:space="preserve">pool 4 x 10 (40 total)</text>
-<rect x="400" y="376" width="268.3" height="26" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="676.3" y="393.5" font-size="14" fill="#4b5563" xml:space="preserve">3,736/s</text>
-<text x="1010" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">10.56%</text>
-<text x="1150" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20.2 ms</text>
+<rect x="400" y="376" width="272.9" height="26" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+<text x="680.9" y="393.5" font-size="14" fill="#4b5563" xml:space="preserve">3,800/s</text>
+<text x="1010" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">9.02%</text>
+<text x="1150" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">51.9 ms</text>
 <text x="1290" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">518 ms</text>
-<text x="1430" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3,530</text>
+<text x="1430" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3,015</text>
 <text x="1560" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">80</text>
 <text x="1740" y="393" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">40</text>
 <text x="40" y="448" font-size="15" fill="#1f2937" xml:space="preserve">pool 25 x 10 (250 total)</text>
-<rect x="400" y="430" width="162.5" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="570.5" y="447.5" font-size="14" fill="#4b5563" xml:space="preserve">2,263/s</text>
-<text x="1010" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">45.83%</text>
-<text x="1150" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">3.9 ms</text>
-<text x="1290" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">893 ms</text>
-<text x="1430" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">14,995</text>
+<rect x="400" y="430" width="164.8" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="572.8" y="447.5" font-size="14" fill="#4b5563" xml:space="preserve">2,295/s</text>
+<text x="1010" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">45.07%</text>
+<text x="1150" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.0 ms</text>
+<text x="1290" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">894 ms</text>
+<text x="1430" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">14,746</text>
 <text x="1560" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">500</text>
 <text x="1740" y="447" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">250</text>
 <text x="40" y="502" font-size="15" fill="#1f2937" xml:space="preserve">pool 2 x 10, acquire timeout 900 ms</text>
 <rect x="400" y="484" width="300" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="708" y="501.5" font-size="14" fill="#4b5563" xml:space="preserve">4,177/s</text>
 <text x="1010" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0.00%</text>
-<text x="1150" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">7.1 ms</text>
-<text x="1290" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">657 ms</text>
+<text x="1150" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4.8 ms</text>
+<text x="1290" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">476 ms</text>
 <text x="1430" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
 <text x="1560" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">40</text>
 <text x="1740" y="501" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20</text>
@@ -65,8 +65,8 @@
 <text x="40" y="655" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">direct, pool 20</text>
 <rect x="60" y="668" width="350" height="22" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="418" y="683.5" font-size="14" fill="#4b5563" xml:space="preserve">500 sessions, 5,000 MB</text>
-<rect x="60" y="696" width="85.6" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="153.6" y="711.5" font-size="14" fill="#4b5563" xml:space="preserve">goodput 1,070/s, 21,408 errors</text>
+<rect x="60" y="696" width="85.9" height="22" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="153.9" y="711.5" font-size="14" fill="#4b5563" xml:space="preserve">goodput 1,074/s, 21,379 errors</text>
 <text x="40" y="755" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">direct, pool 5</text>
 <rect x="60" y="768" width="175" height="22" rx="4" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="243" y="783.5" font-size="14" fill="#4b5563" xml:space="preserve">250 sessions, 2,500 MB</text>
@@ -119,9 +119,9 @@
 <text x="1107.3" y="860.5" font-size="13" fill="#4b5563" xml:space="preserve">goodput 597/s</text>
 <text x="930" y="898" font-size="15" fill="#1f2937" xml:space="preserve">back-off 50 ms to 2 s, full jitter, 2 at a time</text>
 <rect x="950" y="910" width="3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="961" y="924.5" font-size="13" fill="#4b5563" xml:space="preserve">1,426 connects, pools full: 2.92 s</text>
-<rect x="950" y="936" width="395.3" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1353.3" y="950.5" font-size="13" fill="#4b5563" xml:space="preserve">goodput 1,581/s</text>
+<text x="961" y="924.5" font-size="13" fill="#4b5563" xml:space="preserve">1,580 connects, pools full: 2.71 s</text>
+<rect x="950" y="936" width="405.6" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1363.6" y="950.5" font-size="13" fill="#4b5563" xml:space="preserve">goodput 1,622/s</text>
 <rect x="20" y="1030" width="1760" height="290" rx="18" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
 <text x="38" y="1058" font-size="19" fill="#0d9488" font-weight="bold" xml:space="preserve">4. Pools per shard and replica (shards_and_replicas.json)</text>
 <text x="40" y="1082" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Read 5 ms and 200 ms after your own write (replica lag 30 ms):</text>
@@ -174,9 +174,9 @@
 <text x="910" y="1221" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">s3 (hot)</text>
 <text x="1080" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">36.1%</text>
 <text x="1240" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">8</text>
-<text x="1440" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">38.63 ms</text>
-<text x="1580" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">11</text>
-<text x="1760" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1.45 ms</text>
+<text x="1440" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">38.50 ms</text>
+<text x="1580" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">12</text>
+<text x="1760" y="1221" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">1.04 ms</text>
 <text x="910" y="1258" font-size="15" fill="#4b5563" xml:space="preserve">Moving 8 hash slots (134 keys) off the hot shard: slots [16, 16, 16, 16] -&gt; [18, 19, 19, 8]; 999 of 999 users still</text>
 <text x="910" y="1279" font-size="15" fill="#4b5563" xml:space="preserve">found their rows.</text>
 <rect x="20" y="1356" width="1760" height="48" rx="12" fill="#eff6ff"/>

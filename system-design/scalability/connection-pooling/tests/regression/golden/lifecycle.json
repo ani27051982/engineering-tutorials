@@ -78,7 +78,7 @@
     } ],
     "smallestPool" : 16,
     "p99QuietMs" : 7.09,
-    "p99AroundExpiryMs" : 7.31,
+    "p99AroundExpiryMs" : 7.28,
     "requests" : 159763,
     "ok" : 159763,
     "errors" : 0,
@@ -107,12 +107,12 @@
       "peakStartupQueue" : 2
     }, {
       "cycle" : 4,
-      "maxOpensPer100ms" : 44,
+      "maxOpensPer100ms" : 45,
       "peakStartupQueue" : 2
     } ],
     "smallestPool" : 17,
-    "p99QuietMs" : 7.09,
-    "p99AroundExpiryMs" : 7.29,
+    "p99QuietMs" : 7.07,
+    "p99AroundExpiryMs" : 7.2,
     "requests" : 159763,
     "ok" : 159763,
     "errors" : 0,
@@ -162,5 +162,5 @@
     "pingFailures" : 0,
     "silentDrops" : 0
   } ],
-  "summary" : [ "Leak: pool 10, 500 requests/s for 10 s; 1% go through an export path that forgets to return the connection on its error branch; leak threshold 2 s:", "  buggy: 10 leaked, pool exhausted at 2.02 s, then 4148 of 5086 requests timed out waiting; 10 leak warnings", "  first warning: {\"t\":\"3.078\",\"level\":\"WARN\",\"msg\":\"connection leak suspected\",\"pool\":\"app\",\"conn\":\"db#7\",\"requestId\":\"req-37\",\"origin\":\"OrderExport.exportCsv(OrderExport.java:42) <- ReportController.export(ReportController.java:17) <- ConnectionPool.acquire\",\"heldMs\":2000.0}", "  fixed (return in finally): 0 leaked, 0 timed out, 0 warnings (the 50 exports still fail on the bad row, as they should)", "Max lifetime 20 s, 50 instances * pool 20 = 1,000 sessions opened at deploy, 2,000 requests/s for 80 s; most sessions opened per 100 ms around each expiry (cycle 1 to 4):", "jitter   reconnects  opens/100 ms by cycle  startup queue smallest pool   p99 quiet   p99 expiry", "0.0%           4000     132, 132, 132, 136             16             4        7.09         7.30", "2.5%           4000     132, 131, 122, 114             23            16        7.09         7.31", "10.0%          4000         57, 53, 47, 44              3            17        7.09         7.29", "Idle timeout 5 s (min idle 5, max 30): a burst of 6,000/s for 1 s grew the pool to 30; 25 connections closed for idle timeout; 5 left at the end.", "Firewall drops connections idle over 350 s; pool 5; 20 requests every 10 minutes for 1 hour:", "validation       ok   errors query timeouts   p99 ms      pings silent drops", "NONE             95       25            25  1758.00          0           25", "ON_BORROW       120        0             0   258.00         26           25", "KEEPALIVE       120        0             0     2.50        160            0" ]
+  "summary" : [ "Leak: pool 10, 500 requests/s for 10 s; 1% go through an export path that forgets to return the connection on its error branch; leak threshold 2 s:", "  buggy: 10 leaked, pool exhausted at 2.02 s, then 4148 of 5086 requests timed out waiting; 10 leak warnings", "  first warning: {\"t\":\"3.078\",\"level\":\"WARN\",\"msg\":\"connection leak suspected\",\"pool\":\"app\",\"conn\":\"db#7\",\"requestId\":\"req-37\",\"origin\":\"OrderExport.exportCsv(OrderExport.java:42) <- ReportController.export(ReportController.java:17) <- ConnectionPool.acquire\",\"heldMs\":2000.0}", "  fixed (return in finally): 0 leaked, 0 timed out, 0 warnings (the 50 exports still fail on the bad row, as they should)", "Max lifetime 20 s, 50 instances * pool 20 = 1,000 sessions opened at deploy, 2,000 requests/s for 80 s; most sessions opened per 100 ms around each expiry (cycle 1 to 4):", "jitter   reconnects  opens/100 ms by cycle  startup queue smallest pool   p99 quiet   p99 expiry", "0.0%           4000     132, 132, 132, 136             16             4        7.09         7.30", "2.5%           4000     132, 131, 122, 114             23            16        7.09         7.28", "10.0%          4000         57, 53, 47, 45              3            17        7.07         7.20", "Idle timeout 5 s (min idle 5, max 30): a burst of 6,000/s for 1 s grew the pool to 30; 25 connections closed for idle timeout; 5 left at the end.", "Firewall drops connections idle over 350 s; pool 5; 20 requests every 10 minutes for 1 hour:", "validation       ok   errors query timeouts   p99 ms      pings silent drops", "NONE             95       25            25  1758.00          0           25", "ON_BORROW       120        0             0   258.00         26           25", "KEEPALIVE       120        0             0     2.50        160            0" ]
 }

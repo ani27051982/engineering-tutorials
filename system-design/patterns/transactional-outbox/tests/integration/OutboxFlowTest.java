@@ -1,10 +1,13 @@
 package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.outbox.OutboxService;
+import com.tutorials.outbox.consumer.InboxConsumer;
 import com.tutorials.outbox.metrics.Metrics;
+import com.tutorials.outbox.order.BackPressureException;
 import com.tutorials.outbox.outbox.Outbox;
 import com.tutorials.outbox.support.VirtualClock;
 import java.util.ArrayList;
@@ -95,5 +98,76 @@ class OutboxFlowTest {
         assertEquals(50, s.consumer().applied());
         assertEquals(0, s.consumer().duplicateApplies());
         assertEquals(0L, ((Map<?, ?>) s.stats().get("database")).get("rowsScanned"));
+    }
+
+    @Test
+    void inCdcModeAnOutageStillShowsInTheBacklogAndStopsNewWrites() {
+        Metrics metrics = new Metrics();
+        OutboxService s = new OutboxService(OutboxService.Settings.defaults().withMode(Outbox.Mode.CDC)
+                .withBackPressure(100, 50), clock, metrics, logs::add);
+        s.broker().setDown(true);
+        int accepted = 0;
+        int refused = 0;
+        for (int i = 1; i <= 120; i++) {
+            try {
+                s.orders().create("o-" + i, "c-1", 100);
+                accepted++;
+            } catch (BackPressureException e) {
+                refused++;
+            }
+            s.pump();
+            clock.advance(100);
+        }
+        assertEquals(100, accepted, "the empty table must not hide the events waiting in the log");
+        assertEquals(20, refused);
+        assertEquals(100L, table(s).get("pending"));
+        assertEquals(12_000L, table(s).get("oldestPendingAgeMs"));
+        assertTrue(metrics.scrape().contains("outbox_oldest_pending_age_seconds 12\n"));
+        assertTrue(metrics.scrape().contains("outbox_backpressure_engaged 1\n"));
+
+        s.broker().setDown(false);
+        clock.advance(5_000); // past the longest back-off
+        run(s, 5);
+        assertEquals(0L, table(s).get("pending"));
+        assertEquals(100, s.consumer().applied());
+        s.orders().create("o-after", "c-1", 100);
+    }
+
+    @Test
+    void theBackPressureGaugeClearsWithoutANewWrite() {
+        Metrics metrics = new Metrics();
+        OutboxService s = new OutboxService(OutboxService.Settings.defaults().withBackPressure(3, 1), clock, metrics,
+                logs::add);
+        s.broker().setDown(true);
+        for (int i = 1; i <= 3; i++) {
+            s.orders().create("o-" + i, "c-1", 100);
+        }
+        assertThrows(BackPressureException.class, () -> s.orders().create("o-4", "c-1", 100));
+        assertTrue(metrics.scrape().contains("outbox_backpressure_engaged 1\n"));
+        s.broker().setDown(false);
+        run(s, 3);
+        assertEquals(0L, table(s).get("pending"));
+        assertTrue(metrics.scrape().contains("outbox_backpressure_engaged 0\n"), "no client wrote since");
+        assertEquals(false, table(s).get("backPressureEngaged"));
+        assertEquals(1L, table(s).get("writesRefused"), "reading the gauge counts no refusal");
+    }
+
+    @Test
+    void theConsumersInboxAndLogAreCleanedUpToo() {
+        OutboxService s = service(OutboxService.Settings.defaults());
+        for (int second = 1; second <= 1_200; second++) { // 20 minutes, one order a second
+            s.orders().create("o-" + second, "c-1", 100);
+            s.pump();
+            clock.advance(1_000);
+        }
+        assertEquals(1_200, s.consumer().applied());
+        int inbox = s.consumer().db().count(InboxConsumer.INBOX, "", "\uffff");
+        assertTrue(inbox >= 600 && inbox <= 611, "10 minutes of inbox rows, cleaned every 10 s: " + inbox);
+        assertTrue(s.consumer().db().wal().size() < 100, "the log is trimmed: " + s.consumer().db().wal().size());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> table(OutboxService s) {
+        return (Map<String, Object>) s.stats().get("outbox");
     }
 }

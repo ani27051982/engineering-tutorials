@@ -109,6 +109,7 @@ public final class CacheNode {
     private long floor;
     private boolean reachable = true;
     private boolean open = true;
+    private long returns;
     private long hits;
     private long misses;
     private long fills;
@@ -247,6 +248,7 @@ public final class CacheNode {
     /** The network finds the node again. It waits for {@link #open} before it serves. */
     public synchronized void heal() {
         reachable = true;
+        returns++;
         open = !config.gated();
     }
 
@@ -277,6 +279,11 @@ public final class CacheNode {
     /** @return true when the node may serve reads and fills */
     public synchronized boolean isOpen() {
         return open;
+    }
+
+    /** @return how often the node came back after a cut or a restart */
+    public synchronized long returns() {
+        return returns;
     }
 
     /** @return a copy of the entries, sorted by key (expired ones included) */

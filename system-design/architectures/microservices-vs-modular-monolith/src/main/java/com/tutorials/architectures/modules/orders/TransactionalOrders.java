@@ -11,10 +11,13 @@ import com.tutorials.architectures.modules.payments.PaymentResult;
  *   <li>{@link #pay}: call the payment provider through the payments module, OUTSIDE any
  *       database transaction;</li>
  *   <li>{@link #commit}: ONE local ACID transaction that reserves and sells the stock,
- *       writes the order and clears the cart, across four modules' schemas. If the stock is
- *       short, the whole transaction rolls back and the payment is refunded (the only
- *       compensation the monolith needs, because the provider is outside its database).</li>
+ *       writes the order and clears the bought lines out of the cart, across the schemas of three
+ *       modules. If the stock is short or the cart has changed, the whole transaction rolls back
+ *       and the payment is refunded (the only compensation the monolith needs, because the
+ *       provider is outside its database).</li>
  * </ol>
+ * The provider is outside the transaction, so a refund that fails, or a crash between {@link #pay}
+ * and {@link #commit}, leaves a payment without an order. {@link #reconcile} finds and refunds it.
  *
  * @author Animesh Kumar Dubey
  */
@@ -49,11 +52,24 @@ public interface TransactionalOrders extends OrdersApi {
     CheckoutResult commit(Prepared p, PaymentResult payment);
 
     /**
-     * Finishes a checkout whose payment call failed: voids the payment, writes nothing else.
+     * Finishes a checkout whose payment call failed: stores the order as cancelled and voids the
+     * payment. No stock or cart row changes.
      *
      * @param p     the prepared checkout
      * @param error the failure
-     * @return a {@code FAILED} result
+     * @return a {@code FAILED} result (or the confirmed order, if a parallel repeat of this
+     *         checkout finished it with the same payment)
      */
     CheckoutResult paymentFailed(Prepared p, RuntimeException error);
+
+    /**
+     * The background job that gives stranded money back: compares the payments with the orders
+     * and refunds or voids every payment that had no confirmed order in this pass and in the pass
+     * before. Call it at an interval longer than a checkout can take (a payment seen only once
+     * probably belongs to a checkout that is still running). If a slow checkout is overtaken all
+     * the same, it finds its order cancelled and sells nothing.
+     *
+     * @return how many payments were settled
+     */
+    int reconcile();
 }

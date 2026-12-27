@@ -58,8 +58,8 @@
       "outcome" : "FAILED",
       "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "payments: APPROVED", "transaction: failed and rolled back (cart unavailable: injected unavailable)" ]
     },
-    "order stored" : false,
-    "result" : "the orders database rolled back, but the inventory service had already committed: 2 units sold for an order that does not exist",
+    "order" : "CANCELLED",
+    "result" : "the orders database rolled back, but the inventory service had already committed: 2 units sold for an order that was cancelled and refunded",
     "setup" : "the monolith's checkout code, unchanged, with each module in its own service and database; the cart service fails on the last step (clear the cart)",
     "sku-001 available (was 10, cart had 2)" : 8
   }

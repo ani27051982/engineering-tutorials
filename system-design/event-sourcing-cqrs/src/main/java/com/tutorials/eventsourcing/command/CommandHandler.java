@@ -63,12 +63,6 @@ public final class CommandHandler {
         for (int attempt = 1; ; attempt++) {
             BankAccount account = repository.load(command.accountId());
             if (clientChecksVersion && account.version() != command.expectedVersion()) {
-                // For OpenAccount the expected version is 0, so an existing account
-                // is reported as ALREADY_EXISTS rather than a version conflict.
-                if (command instanceof Command.OpenAccount && account.isOpen()) {
-                    throw new DomainException(DomainException.Reason.ALREADY_EXISTS,
-                            "account " + command.accountId() + " already exists");
-                }
                 throw new ConcurrencyException(command.accountId(), command.expectedVersion(), account.version());
             }
             List<AccountEvent> decided = decide(account, command);
@@ -81,18 +75,18 @@ public final class CommandHandler {
                 List<StoredEvent> stored = repository.save(account, decided);
                 return new CommandResult(account.id(), account.version(), stored, attempt);
             } catch (ConcurrencyException conflict) {
-                if (command instanceof Command.OpenAccount) {
-                    // Two opens raced and the other one won: same outcome as
-                    // finding the account already there.
-                    throw new DomainException(DomainException.Reason.ALREADY_EXISTS,
-                            "account " + command.accountId() + " already exists");
-                }
                 if (attempt >= attempts) {
                     throw conflict;
                 }
-                // Someone else appended first; reload and decide again.
+                // Someone else appended first; reload and decide again. The loser of two
+                // racing opens finds the account open now and is told ALREADY_EXISTS.
             }
         }
+    }
+
+    /** @return how many times a command without an expected version is tried */
+    public int maxAttempts() {
+        return maxAttempts;
     }
 
     private static List<AccountEvent> decide(BankAccount account, Command command) {
@@ -103,6 +97,7 @@ public final class CommandHandler {
             case Command.DebitForTransfer c -> account.debitForTransfer(c.transferId(), c.toAccountId(), c.amountCents());
             case Command.CreditForTransfer c -> account.creditForTransfer(c.transferId(), c.fromAccountId(),
                     c.amountCents());
+            case Command.CancelCredit c -> account.cancelCredit(c.transferId(), c.reason());
             case Command.RefundTransfer c -> account.refundTransfer(c.transferId(), c.amountCents());
         };
     }

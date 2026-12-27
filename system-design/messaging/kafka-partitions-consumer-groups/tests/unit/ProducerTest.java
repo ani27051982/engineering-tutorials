@@ -3,15 +3,18 @@ package unit;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.kafka.broker.Acks;
+import com.tutorials.kafka.broker.Cluster;
 import com.tutorials.kafka.broker.Errors;
 import com.tutorials.kafka.broker.ProduceResult;
 import com.tutorials.kafka.core.Lz;
 import com.tutorials.kafka.core.Murmur2;
 import com.tutorials.kafka.core.TopicPartition;
 import com.tutorials.kafka.core.Zipf;
+import com.tutorials.kafka.log.LogConfig;
 import com.tutorials.kafka.producer.Batch;
 import com.tutorials.kafka.producer.Partitioner;
 import com.tutorials.kafka.producer.ProduceRequest;
@@ -25,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -99,6 +103,7 @@ class ProducerTest {
     /** A producer whose requests the test answers by hand. */
     static final class Harness {
         final List<String> done = new ArrayList<>();
+        final AtomicLong ids = new AtomicLong(77);
         final Producer producer;
 
         Harness(ProducerConfig cfg) {
@@ -112,7 +117,7 @@ class ProducerTest {
                 public int leader(TopicPartition tp) {
                     return 1;
                 }
-            }, 77, 1, (batch, res, now) -> batch.messages().forEach(m -> done.add(m.value() + ":" + res.error())));
+            }, ids::getAndIncrement, 1, (batch, res, now) -> batch.messages().forEach(m -> done.add(m.value() + ":" + res.error())));
         }
 
         void answer(ProduceRequest r, Errors error) {
@@ -200,5 +205,118 @@ class ProducerTest {
         assertEquals(50, b.size());
         assertTrue(b.wireBytes(true) < b.bytes() / 3, b.wireBytes(true) + " vs " + b.bytes());
         assertTrue(h.producer.bytesSent() < h.producer.uncompressedBytes());
+    }
+
+    /** A producer wired to a real cluster with one partition; every request is answered at once. */
+    private static final class Wired {
+        static final TopicPartition TP = new TopicPartition("t", 0);
+        final Cluster cluster = new Cluster(3, Cluster.Config.defaults());
+        final List<String> done = new ArrayList<>();
+        final Producer producer;
+
+        Wired() {
+            cluster.createTopic("t", 1, 3, 2, LogConfig.defaults());
+            producer = new Producer(ProducerConfig.defaults().withLinger(0), new Producer.Metadata() {
+                @Override
+                public int partitions(String topic) {
+                    return 1;
+                }
+
+                @Override
+                public int leader(TopicPartition tp) {
+                    return cluster.leaderOf(tp);
+                }
+            }, cluster::initProducerId, 1,
+                    (batch, res, now) -> batch.messages().forEach(m -> done.add(m.value() + ":" + res.error())));
+        }
+
+        ProduceRequest send(String value, long now) {
+            producer.send("t", "k", value, null, now);
+            List<ProduceRequest> rs = producer.drain(now);
+            return rs.isEmpty() ? null : rs.get(0);
+        }
+
+        void deliver(ProduceRequest r, long now) {
+            Batch b = r.batches().get(0);
+            ProduceResult res = cluster.produce(r.broker(), TP, b.messages(), Acks.ALL, b.producerId(), b.firstSeq(),
+                    now);
+            cluster.replicate(TP, now);
+            producer.onResponse(r.id(), Map.of(b.id(), res), now);
+        }
+
+        /** Sends and answers whatever is ready, every 100 ms up to {@code until}. */
+        void run(long from, long until) {
+            for (long now = from; now <= until; now += 100 * MS) {
+                for (ProduceRequest r : producer.drain(now)) {
+                    deliver(r, now);
+                }
+            }
+        }
+
+        List<String> log() {
+            return cluster.fetch(TP, 0, 100).stream().map(com.tutorials.kafka.log.Record::value).toList();
+        }
+    }
+
+    @Test
+    void afterGivingUpABatchTheProducerStartsThePartitionAgain() {
+        Wired w = new Wired();
+        w.deliver(w.send("a", 0), 0);
+        w.cluster.crashBroker(2, 0);
+        w.cluster.crashBroker(3, 0); // acks=all is refused for longer than delivery.timeout.ms (10 s)
+        w.producer.send("t", "k", "b", null, 0);
+        w.run(0, 11_000 * MS);
+        assertEquals(List.of("a:NONE", "b:NOT_ENOUGH_REPLICAS"), w.done);
+        w.cluster.restartBroker(2, 11_000 * MS);
+        w.cluster.restartBroker(3, 11_000 * MS);
+        w.cluster.replicate(Wired.TP, 11_000 * MS);
+        w.producer.send("t", "k", "c", null, 12_000 * MS);
+        w.run(12_000 * MS, 13_000 * MS);
+        w.producer.send("t", "k", "d", null, 13_000 * MS);
+        w.run(13_000 * MS, 14_000 * MS);
+        assertEquals(List.of("a", "c", "d"), w.log());
+        assertEquals(1, w.producer.outOfOrderAnswers(), "one refusal is enough to notice the gap");
+    }
+
+    @Test
+    void batchesInFlightBehindAGivenUpOneKeepTheirOrderAndAreWrittenOnce() {
+        Wired w = new Wired();
+        ProduceRequest lost = w.send("a", 0); // the network drops it, again and again
+        for (long now = 1_000 * MS; now < 10_000 * MS; now += 1_100 * MS) {
+            w.producer.onTimeout(lost.id(), now);
+            lost = w.producer.drain(now + 100 * MS).get(0);
+        }
+        w.producer.onTimeout(lost.id(), 10_000 * MS);
+        assertEquals(List.of("a:REQUEST_TIMED_OUT"), w.done);
+        ProduceRequest b = w.send("b", 10_000 * MS);
+        ProduceRequest c = w.send("c", 10_001 * MS);
+        w.producer.send("t", "k", "d", null, 10_002 * MS);
+        w.deliver(b, 10_003 * MS);
+        assertEquals(List.of(), w.producer.drain(10_200 * MS), "waits until c is back");
+        w.deliver(c, 10_200 * MS);
+        w.run(10_300 * MS, 11_000 * MS);
+        assertEquals(List.of("b", "c", "d"), w.log());
+        assertEquals(0, w.producer.queuedRecords());
+    }
+
+    @Test
+    void aBatchThatCannotBeSentIsGivenUpAfterTheDeliveryTimeout() {
+        Wired w = new Wired();
+        for (int broker = 1; broker <= 3; broker++) {
+            w.cluster.crashBroker(broker, 0);
+        }
+        w.producer.send("t", "k", "a", null, 0);
+        assertEquals(List.of(), w.producer.drain(9_999 * MS));
+        assertEquals(List.of(), w.done);
+        assertEquals(List.of(), w.producer.drain(10_000 * MS));
+        assertEquals(List.of("a:LEADER_NOT_AVAILABLE"), w.done);
+        assertEquals(0, w.producer.queuedRecords());
+        assertEquals(1, w.producer.failedRecords());
+    }
+
+    @Test
+    void idempotenceNeedsAcksAll() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Harness(ProducerConfig.defaults().withAcks(Acks.ONE)));
     }
 }

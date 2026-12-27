@@ -25,6 +25,7 @@ public final class Recorder {
     private long late;
     private long total;
     private long retried;
+    private long lastErrorAt = -1;
 
     /**
      * @param clientDeadlineMicros the client gives up after this long; answers later than that
@@ -56,6 +57,9 @@ public final class Recorder {
         }
         if (o.ok() || o.status() == Outcome.Status.QUERY_TIMEOUT || o.status() == Outcome.Status.BROKEN) {
             waits.add(o.waitMicros());
+        }
+        if (!o.ok() || isLate) {
+            lastErrorAt = Math.max(lastErrorAt, startMicros + o.totalMicros());
         }
         if (windowMicros > 0) {
             long[] w = timeline.computeIfAbsent(startMicros / windowMicros, k -> new long[3]);
@@ -94,6 +98,11 @@ public final class Recorder {
     /** @return answers that came after the client deadline */
     public long late() {
         return late;
+    }
+
+    /** @return when the last request that got no useful answer ended, in microseconds; -1 without one */
+    public long lastErrorAt() {
+        return lastErrorAt;
     }
 
     /** @return requests that needed a second attempt */

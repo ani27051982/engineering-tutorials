@@ -6,8 +6,9 @@ package com.tutorials.saga.system;
  * <p>One daemon thread holds the system's monitor while it runs every task that is due,
  * then waits on the same monitor until the next task is due or another thread schedules
  * something (HTTP handlers call {@code notifyAll} after starting a saga). Waiting clients
- * wait on the monitor too and are woken after each batch. Every piece of saga code
- * therefore runs on this one thread, exactly as in the simulation.
+ * wait on the monitor too and are woken after each batch. HTTP handlers also run the tasks
+ * that are due before they act, under the same monitor. So saga code runs on one thread at a
+ * time and in time order, exactly as in the simulation, though not always on this thread.
  *
  * @author Animesh Kumar Dubey
  */

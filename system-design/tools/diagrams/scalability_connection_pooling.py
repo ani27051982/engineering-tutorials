@@ -10,6 +10,8 @@ the load test).
 Author: Animesh Kumar Dubey
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 from render_diagrams import (EDGE, PAL, QUIET, Canvas, box, chip, golden, legend, line_height, wrap, zone)
 
 PATTERN = "scalability/connection-pooling"
@@ -19,6 +21,11 @@ GRID = (226, 230, 236)
 
 def _g(name):
     return golden(PATTERN, name + ".json")
+
+
+def _n(value, places=0):
+    """Rounds halves up, as the lesson's Java tables do (Python's own format rounds them to even)."""
+    return f"{Decimal(str(value)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP):,}"
 
 
 def _para(c: Canvas, x, y, s, width, size=16, color=QUIET, step=22):
@@ -60,10 +67,10 @@ def architecture() -> Canvas:
              ["idle? hand out the most recent", "else wait in a queue (FIFO or", "LIFO) until the acquire timeout"],
              "teal", title_size=19, line_size=16)
     lk = box(c, 870, 416, 1164, 566, "Lease (borrowed)",
-             ["leak timer: warn with origin", "after the threshold; broken ->", "close, flush, retry once"], "amber",
+             ["leak timer: warns with origin", "(on in the reports pool); broken", "-> close, flush, retry once"], "amber",
              title_size=19, line_size=16)
     hk = box(c, 456, 632, 766, 762, "Housekeeping", [
-        "max lifetime with jitter", "every 1 s: idle down to min idle", "keepalive or check on borrow"],
+        "every 1 s: refill to min idle;", "lifetime, idle timeout, keepalive:", "off here, on in the examples"],
              "teal", title_size=19, line_size=16)
     cr = box(c, 870, 632, 1164, 762, "Creator", ["at most 4 opens at a time,", "connect timeout, back-off with",
                                                  "jitter after a refused connect"], "teal", title_size=19, line_size=16)
@@ -156,8 +163,8 @@ def _sizing_panel(c: Canvas) -> None:
         c.text(90, y + 2, str(r["size"]), 14, anchor="r")
         w = 430 * r["throughputPerSec"] / top
         _bar(c, 100, y, w, 20, kind)
-        c.text(100 + w + 8, y + 2, f"{r['throughputPerSec']:,.0f} q/s", 14, color=QUIET)
-        c.text(860, y + 2, f"p99 {r['p99Ms']:,.0f} ms", 14, color=QUIET, anchor="r")
+        c.text(100 + w + 8, y + 2, f"{_n(r['throughputPerSec'])} q/s", 14, color=QUIET)
+        c.text(860, y + 2, f"p99 {_n(r['p99Ms'])} ms", 14, color=QUIET, anchor="r")
         y += 30
     _para(c, 40, y + 8, f"The peak is {s['bestSize']} connections; past it, more sessions only contend for the "
                         "same 8 cores and p99 explodes.", 830, 15, step=21)
@@ -176,7 +183,7 @@ def _waiting_panel(c: Canvas) -> None:
         kind = "red" if r["late"] else "green"
         chip(c, 930, y - 6, r["config"], kind, size=14, h=28, pad=8)
         _row(c, y, [(1300, f"{r['ok']:,}", "r"), (1410, f"{r['late']:,}", "r"),
-                    (1530, f"{r['rejectedOrTimedOut']:,}", "r"), (1640, f"{r['p99Ms']:,.0f} ms", "r"),
+                    (1530, f"{r['rejectedOrTimedOut']:,}", "r"), (1640, f"{_n(r['p99Ms'])} ms", "r"),
                     (1760, f"{r['drainedAtMs']:,} ms", "r")], 14)
     y += 44
     y = _para(c, 930, y, "Unbounded waiting looks kind but does work for clients that already left (late) and "
@@ -192,7 +199,7 @@ def _waiting_panel(c: Canvas) -> None:
         kind = "green" if r["config"] == "LIFO" else "blue"
         chip(c, 930, y - 5, r["config"], kind, size=14, h=26, pad=8)
         _row(c, y, [(1100, f"{r['rate']:,}", "r"), (1260, f"{r['ok']:,}", "r"), (1390, f"{r['late']:,}", "r"),
-                    (1530, f"{r['p50Ms']:.2f} ms", "r"), (1660, f"{r['p99Ms']:.0f} ms", "r")], 14)
+                    (1530, f"{r['p50Ms']:.2f} ms", "r"), (1660, f"{_n(r['p99Ms'])} ms", "r")], 14)
     _para(c, 930, y + 40, "In overload FIFO serves the oldest waiters, whose clients are about to give up; LIFO "
                           "serves the freshest and sacrifices a few old ones.", 830, 15, step=21)
 
@@ -224,7 +231,8 @@ def _lifetime_panel(c: Canvas) -> None:
         y += 28
         kind = "red" if r["errors"] else "green"
         chip(c, 40, y - 5, r["validation"], kind, size=14, h=26, pad=8)
-        _row(c, y, [(330, str(r["errors"]), "r"), (470, f"{r['p99Ms']:,.0f} ms", "r"), (600, str(r["pings"]), "r"),
+        p99 = _n(r["p99Ms"], 0 if r["p99Ms"] >= 10 else 1)
+        _row(c, y, [(330, str(r["errors"]), "r"), (470, f"{p99} ms", "r"), (600, str(r["pings"]), "r"),
                     (760, str(r["silentDrops"]), "r")], 14)
 
 
@@ -255,7 +263,7 @@ def _leak_panel(c: Canvas) -> None:
         kind = "red" if r["wrongSettings"] and r["missingStatements"] else ("amber" if r["wrongSettings"] else "green")
         chip(c, 930, y - 5, r["mode"], kind, size=14, h=26, pad=8)
         _row(c, y, [(1460, f"{r['wrongSettings']:,}", "r"), (1600, f"{r['missingStatements']:,}", "r"),
-                    (1760, f"{r['makespanMs']:,.0f} ms", "r")], 14)
+                    (1760, f"{_n(r['makespanMs'])} ms", "r")], 14)
     _para(c, 930, y + 40, "Transaction mode hands each transaction any session: SET leaks between clients and "
                           "prepared statements vanish. Tracking fixes statements; session mode fixes both but "
                           "no longer multiplexes.", 830, 15, step=21)
@@ -282,8 +290,8 @@ def _load_panel(c: Canvas) -> None:
     w = lt["workload"]
     zone(c, 20, 130, 1780, 520, "1. Load test: 10 instances, one database, a burst and a failover (load_test.json)",
          "blue")
-    _para(c, 40, 168, f"{w['ratePerSec']:,.0f} queries/s for {w['durationMs'] // 1000} s, burst to "
-                      f"{w['burstPerSec']:,.0f}/s from {w['burstFromMs'] // 1000} s to {w['burstToMs'] // 1000} s, "
+    _para(c, 40, 168, f"{_n(w['ratePerSec'])} queries/s for {w['durationMs'] // 1000} s, burst to "
+                      f"{_n(w['burstPerSec'])}/s from {w['burstFromMs'] // 1000} s to {w['burstToMs'] // 1000} s, "
                       f"failover at {w['failoverAtMs'] // 1000} s (down {w['failoverDownMs']} ms), max_connections "
                       f"{w['maxConnections']}, clients give up after {w['deadlineMs']} ms. Same arrivals for every row.",
           1700, 15, step=21)
@@ -294,12 +302,12 @@ def _load_panel(c: Canvas) -> None:
     for r in lt["rows"]:
         y += 54
         err = r["errorRatePct"]
-        kind = "green" if err < 1 else ("blue" if err < 5 else ("amber" if err < 20 else "red"))
+        kind = "green" if err == 0 else ("blue" if err < 5 else ("amber" if err < 20 else "red"))
         c.text(40, y + 4, r["config"], 15)
         w2 = 300 * r["goodputPerSec"] / top
-        _bar(c, 400, y, w2, 26, kind, f"{r['goodputPerSec']:,.0f}/s", 14)
-        _row(c, y + 4, [(1010, f"{err:.2f}%", "r"), (1150, f"{r['p50Ms']:.1f} ms", "r"),
-                        (1290, f"{r['p99Ms']:.0f} ms", "r"), (1430, f"{r['acquireTimeouts']:,}", "r"),
+        _bar(c, 400, y, w2, 26, kind, f"{_n(r['goodputPerSec'])}/s", 14)
+        _row(c, y + 4, [(1010, f"{err:.2f}%", "r"), (1150, f"{_n(r['p50Ms'], 1)} ms", "r"),
+                        (1290, f"{_n(r['p99Ms'])} ms", "r"), (1430, f"{r['acquireTimeouts']:,}", "r"),
                         (1560, f"{r['created']:,}", "r"), (1740, str(r["peakDbSessions"]), "r")], 14)
 
 
@@ -316,7 +324,7 @@ def _fleet_panel(c: Canvas) -> None:
         _bar(c, 60, y, 0.7 * r["dbSessions"], 22, "gray", f"{r['dbSessions']} sessions, {r['dbMemoryMb']:,} MB", 14)
         y += 28
         _bar(c, 60, y, 0.08 * r["goodputPerSec"], 22, kind,
-             f"goodput {r['goodputPerSec']:,.0f}/s, {r['errors']:,} errors", 14)
+             f"goodput {_n(r['goodputPerSec'])}/s, {r['errors']:,} errors", 14)
         y += 44
     _para(c, 40, y, "With 500 sessions the database runs 500 statements at once on 8 cores; the pooler keeps "
                     "20 busy and queues the rest in memory.", 830, 15, step=21)
@@ -349,7 +357,7 @@ def _failover_panel(c: Canvas) -> None:
         _bar(c, 950, y, min(400, 400 * r["connectAttempts"] / 341_683), 20, kind,
              f"{r['connectAttempts']:,} connects, pools full: {full}", 13)
         y += 26
-        _bar(c, 950, y, 0.25 * r["goodputPerSec"], 20, kind, f"goodput {r['goodputPerSec']:,.0f}/s", 13)
+        _bar(c, 950, y, 0.25 * r["goodputPerSec"], 20, kind, f"goodput {_n(r['goodputPerSec'])}/s", 13)
         y += 38
 
 
@@ -365,7 +373,7 @@ def _shard_panel(c: Canvas) -> None:
         y += 30
         kind = "red" if r["staleReads"] else ("green" if r["replicaSharePct"] else "gray")
         chip(c, 40, y - 5, r["mode"], kind, size=14, h=26, pad=8)
-        _row(c, y, [(420, f"{r['staleReads']:,}", "r"), (560, f"{r['replicaSharePct']:.0f}%", "r"),
+        _row(c, y, [(420, f"{r['staleReads']:,}", "r"), (560, f"{_n(r['replicaSharePct'])}%", "r"),
                     (740, f"{r['primaryFallbacks']:,}", "r")], 14)
     _para(c, 40, y + 40, "Read-your-writes keeps the user's last write LSN and sends the read to the replica "
                          "only once the replica has applied it.", 820, 15, step=21)
@@ -379,7 +387,7 @@ def _shard_panel(c: Canvas) -> None:
         y += 28
         hot = r["shard"] == sk["hottestShard"]
         c.text(910, y, f"s{r['shard']}" + (" (hot)" if hot else ""), 14, bold=hot)
-        _row(c, y, [(1080, f"{r['sharePct']:.1f}%", "r"), (1240, str(r["poolBefore"]), "r"),
+        _row(c, y, [(1080, f"{_n(r['sharePct'], 1)}%", "r"), (1240, str(r["poolBefore"]), "r"),
                     (1440, f"{r['waitP99BeforeMs']:.2f} ms", "r"), (1580, str(r["poolAfter"]), "r"),
                     (1760, f"{r['waitP99AfterMs']:.2f} ms", "r")], 14)
     rb = sk["rebalance"]

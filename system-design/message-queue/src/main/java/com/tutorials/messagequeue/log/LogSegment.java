@@ -12,15 +12,16 @@ import java.util.List;
  * <ul>
  *   <li>the <b>offset index</b> ({@code .index}): every {@code indexIntervalBytes} of
  *       appended data it notes (offset, byte position), so a read binary-searches the
- *       index and then scans at most one interval of the file instead of the whole
- *       segment;</li>
+ *       index and then scans about one interval of the file instead of the whole
+ *       segment (here only {@link #lookup} does that; reads of this in-memory log take the
+ *       record straight from a list);</li>
  *   <li>the <b>time index</b> ({@code .timeindex}): (largest timestamp so far, offset) at
  *       the same points, so "the first offset at or after 09:00" needs no full scan
  *       either (Kafka's {@code ListOffsets} by timestamp, used to rewind a group to a
  *       point in time).</li>
  * </ul>
- * Both are sparse on purpose: a dense index would be as big as the data and would not fit
- * in the page cache.
+ * Both are sparse on purpose: with one entry per record the index would be several times
+ * larger for 1 KB records, and as large as the data itself for records of a few bytes.
  *
  * @author Animesh Kumar Dubey
  */

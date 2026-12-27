@@ -10,7 +10,8 @@ import java.util.List;
  * it can also be asked for an invalidator that is not running, which is when it matters most.
  *
  * @param records   records from the reader's position to the end
- * @param ageMicros age of the oldest of them, 0 when there is none
+ * @param ageMicros age of the oldest of them that is still in the log, 0 when there is none. When the
+ *                  log was cut, the real age is higher, so look at {@code records} as well
  * @author Animesh Kumar Dubey
  */
 public record LogLag(long records, long ageMicros) {
@@ -29,7 +30,8 @@ public record LogLag(long records, long ageMicros) {
         for (int p = 0; p < positions.size(); p++) {
             CommitLog log = db.log(p);
             records += log.next() - positions.get(p);
-            for (Change c : log.read(Math.max(positions.get(p), log.first()), 1, now)) {
+            Change c = log.oldestFrom(positions.get(p));
+            if (c != null) {
                 oldest = Math.min(oldest, c.committedAt());
             }
         }

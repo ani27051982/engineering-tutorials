@@ -118,7 +118,12 @@ public final class PartitionLeases {
             int fair = (partitions + live.size() - 1) / live.size();
             List<Integer> owned = new ArrayList<>();
             Map<Integer, Lease> leases = new LinkedHashMap<>();
+            Map<Integer, Long> versions = new LinkedHashMap<>();
             for (int p = 0; p < partitions; p++) {
+                // The version first: if another relay commits in between, we hold the new lease with
+                // the old version and the commit is refused. The other way round it would pass and
+                // overwrite a lease this relay never saw.
+                versions.put(p, tx.version(LEASES, key(p)));
                 Lease l = (Lease) tx.get(LEASES, key(p));
                 leases.put(p, l);
                 if (l != null && relayId.equals(l.owner()) && l.leaseUntilMs() > now) {
@@ -129,21 +134,19 @@ public final class PartitionLeases {
             while (owned.size() > fair) {
                 int p = owned.remove(owned.size() - 1);
                 Lease l = leases.get(p);
-                tx.putIfVersion(LEASES, key(p), new Lease(p, null, 0, l.epoch()), tx.version(LEASES, key(p)));
+                tx.putIfVersion(LEASES, key(p), new Lease(p, null, 0, l.epoch()), versions.get(p));
                 changes++;
             }
             for (int p : owned) {
                 Lease l = leases.get(p);
-                tx.putIfVersion(LEASES, key(p), new Lease(p, relayId, now + leaseMs, l.epoch()),
-                        tx.version(LEASES, key(p)));
+                tx.putIfVersion(LEASES, key(p), new Lease(p, relayId, now + leaseMs, l.epoch()), versions.get(p));
             }
             for (int p = 0; p < partitions && owned.size() < fair; p++) {
                 Lease l = leases.get(p);
                 boolean free = l == null || l.owner() == null || l.leaseUntilMs() <= now;
                 if (free) {
                     long epoch = l == null ? 1 : l.epoch() + 1;
-                    tx.putIfVersion(LEASES, key(p), new Lease(p, relayId, now + leaseMs, epoch),
-                            tx.version(LEASES, key(p)));
+                    tx.putIfVersion(LEASES, key(p), new Lease(p, relayId, now + leaseMs, epoch), versions.get(p));
                     owned.add(p);
                     changes++;
                 }

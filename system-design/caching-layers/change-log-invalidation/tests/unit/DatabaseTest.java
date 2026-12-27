@@ -97,6 +97,9 @@ class DatabaseTest {
         assertEquals(3, log.read(3, 10, Long.MAX_VALUE).get(0).position());
         LogTruncatedException e = assertThrows(LogTruncatedException.class, () -> log.read(2, 10, Long.MAX_VALUE));
         assertEquals("position 2 was removed; the log starts at 3", e.getMessage());
+        assertEquals(3, log.oldestFrom(2).position(), "the oldest one left");
+        assertEquals(4, log.oldestFrom(4).position());
+        assertNull(log.oldestFrom(5));
         log.truncateBefore(1);
         assertEquals(3, log.first(), "it never grows back");
         log.truncateBefore(99);

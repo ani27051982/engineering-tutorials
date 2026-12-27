@@ -15,7 +15,10 @@ import java.util.Set;
  * shows: {@code transferRefs} (the transfer steps already applied) is what makes a
  * repeated transfer command a no-op. A snapshot that dropped it would make a redelivered
  * transfer pay twice after the next snapshot (see the regression test
- * {@code bugSnapshotWithoutTransferRefsLetARedeliveredCreditPayTwice}).
+ * {@code bugSnapshotWithoutTransferRefsLetARedeliveredCreditPayTwice}). The price: these ids
+ * are never removed, so the snapshot of an account that takes part in many transfers grows
+ * with every one of them. A real ledger keeps them in an index by account and transfer id,
+ * or forgets ids older than the longest possible retry.
  *
  * @param accountId    the account
  * @param version      number of events the state includes

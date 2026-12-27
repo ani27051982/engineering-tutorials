@@ -11,9 +11,13 @@ import com.tutorials.payments.idempotency.IdempotencyStore;
 import com.tutorials.payments.idempotency.IdempotentResult;
 import com.tutorials.payments.idempotency.RequestInProgressException;
 import com.tutorials.payments.support.ManualClock;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -77,6 +81,47 @@ class IdempotencyStoreTest {
         assertFalse(store.execute("k1", fp, runs::incrementAndGet).replayed());
         assertEquals(2, runs.get());
         assertEquals(1, store.size());
+    }
+
+    @Test
+    void claimingANewKeyDropsEveryExpiredOneSoMemoryIsBounded() {
+        AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-05-01T09:00:00Z"));
+        IdempotencyStore keys = new IdempotencyStore(new Clock() {
+            @Override
+            public Instant instant() {
+                return now.get();
+            }
+
+            @Override
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+
+            @Override
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+        }, Duration.ofHours(24));
+        for (int i = 0; i < 100; i++) {
+            keys.execute("k" + i, "fp", runs::incrementAndGet);
+        }
+        Instant start = now.get();
+        now.set(start.plus(Duration.ofDays(2)));
+        keys.execute("new", "fp", runs::incrementAndGet);
+        // Look at the store as of the first day again: what is still held would be replayed.
+        now.set(start.plusSeconds(1));
+        assertEquals(1, keys.size(), "only the new key is held");
+        assertFalse(keys.execute("k0", "fp", runs::incrementAndGet).replayed());
+    }
+
+    @Test
+    void anOperationThatOutlastsItsKeyDoesNotTouchTheNextClaim() {
+        IdempotentResult<Integer> late = store.execute("k1", "fp", () -> {
+            clock.advance(Duration.ofHours(25)); // the claim has expired while the operation still runs
+            return store.execute("k1", "fp", () -> 2).value() - 1;
+        });
+        assertEquals(1, late.value());
+        assertEquals(2, store.execute("k1", "fp", () -> 3).value(), "the later claim keeps its own result");
     }
 
     @Test

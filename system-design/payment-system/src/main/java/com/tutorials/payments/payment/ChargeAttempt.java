@@ -7,7 +7,8 @@ import java.time.Instant;
  *
  * @param number        attempt number, from 1
  * @param at            when it was made
- * @param outcome       {@code succeeded}, {@code declined}, {@code timeout} or {@code unavailable}
+ * @param outcome       {@code succeeded}, {@code declined}, {@code timeout}, {@code unavailable} or
+ *                      {@code error} (the call broke in a way we did not expect)
  * @param backoffMillis wait before the next attempt (0 if none followed)
  *
  * @author Animesh Kumar Dubey

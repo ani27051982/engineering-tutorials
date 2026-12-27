@@ -188,4 +188,42 @@ class PlannerTest {
         assertEquals("orders_user_created", d.get("index"));
         assertTrue(((List<?>) d.get("rejected")).size() >= 1);
     }
+
+    @Test
+    void aRangeWithNoUpperBoundIsEstimatedAsTheWholeTable() {
+        Query open = Query.all().between("amount", 0, Long.MAX_VALUE);
+        Plan p = plan(open).chosen();
+        assertEquals("SeqScan", p.name(), "every row matches");
+        assertEquals(50_000, p.estimatedRows(), 1);
+        assertEquals(0.5, stats.range("amount", 50_050, Long.MAX_VALUE), 0.03);
+    }
+
+    @Test
+    void aColumnWithExtremeValuesKeepsItsEstimatesBetweenZeroAndOne() {
+        Table far = new Table("orders", new BufferPool(new PageStore(4096), 100));
+        RowGenerator g = new RowGenerator(4, 10);
+        for (int i = 0; i < 100; i++) {
+            long[] c = g.next(far.nextId());
+            c[Schema.index("createdAt")] = i % 2 == 0 ? Long.MIN_VALUE + i : Long.MAX_VALUE - i;
+            far.insert(c);
+        }
+        Statistics s = Statistics.analyze(far, 100, 1);
+        assertEquals(0.5, s.range("createdAt", Long.MIN_VALUE, 0), 0.05, "half of the rows are below zero");
+        assertEquals(0.5, s.range("createdAt", 0, Long.MAX_VALUE), 0.05, "and half above");
+    }
+
+    @Test
+    void thePartialColumnIsNotCountedTwiceWhenItIsAlsoAKeyColumn() {
+        Table own = new Table("orders", new BufferPool(new PageStore(4096), 1_000));
+        RowGenerator g = new RowGenerator(5, 1_000);
+        for (int i = 0; i < 20_000; i++) {
+            own.insert(g.next(own.nextId()));
+        }
+        own.createIndex(IndexDef.on("pending_by_time", "status", "createdAt").where("status", Schema.PENDING));
+        Query q = Query.where("status", Schema.PENDING);
+        Plan p = Planner.plan(q, own, Statistics.analyze(own, 20_000, 1), CostModel.postgres()).considered().stream()
+                .filter(x -> "pending_by_time".equals(x.index())).findFirst().orElseThrow();
+        long read = Executor.run(p, q, own, 0).actual().indexEntries();
+        assertEquals(read, p.estimatedEntries(), read * 0.05, "the whole index is read: about 8% of the rows");
+    }
 }

@@ -15,7 +15,7 @@ public enum PaymentStatus {
     SUCCEEDED,
     /** Declined, or the provider never processed it. No money moved. */
     FAILED,
-    /** Every attempt timed out: the card may or may not have been charged. Resolve by lookup or webhook. */
+    /** No answer, and at least one attempt may have reached the provider. Resolve by lookup or webhook. */
     UNKNOWN,
     /** Some of the amount was refunded. */
     PARTIALLY_REFUNDED,

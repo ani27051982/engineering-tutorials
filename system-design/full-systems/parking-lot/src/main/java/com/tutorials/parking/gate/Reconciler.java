@@ -17,11 +17,14 @@ import java.util.Map;
  * writer wins":
  *
  * <ol>
+ *   <li>Entry whose offline ticket the service already knows: the journal was uploaded before and
+ *       only the acknowledgement was lost: {@code DUPLICATE_ENTRY_IGNORED}.</li>
  *   <li>Entry whose idempotency key the service already processed: the online request had
  *       succeeded and only its answer was lost. Keep the service's ticket, move it to the spot
- *       the driver was actually given, free the spot it had reserved: {@code DUPLICATE_ACK_LOST}.</li>
- *   <li>Entry for a plate that already has an active ticket: a misread or a re-entry. Void the
- *       offline ticket and return its spot to the lease pool: {@code DUPLICATE_PLATE}.</li>
+ *       the driver was actually given, free the spot it had reserved: {@code DUPLICATE_ACK_LOST}.
+ *       The driver holds only the offline ticket, so its id becomes an alias of the kept one.</li>
+ *   <li>Entry for a plate that already has an active ticket: a misread or a re-entry. Free the
+ *       spot the offline ticket named; its id becomes an alias too: {@code DUPLICATE_PLATE}.</li>
  *   <li>Entry in a spot the gate still holds by lease: turn HELD into OCCUPIED:
  *       {@code ACCEPTED}.</li>
  *   <li>Entry in a spot the gate no longer holds: give the ticket another spot and alert an
@@ -31,7 +34,8 @@ import java.util.Map;
  *       at the (clock-corrected) exit time with the intent key of that ticket's next payment,
  *       so a second upload of the same journal cannot charge twice: {@code EXITED_CHARGED_LATER},
  *       or {@code DEBT_RECORDED} if the charge fails. Exit of a ticket that already left:
- *       {@code DUPLICATE_EXIT_IGNORED}.</li>
+ *       {@code DUPLICATE_EXIT_IGNORED}. Exit of a ticket nobody has heard of (its entry gate is
+ *       still offline): kept until that journal arrives: {@code UNKNOWN_TICKET}.</li>
  * </ol>
  * Gate timestamps are corrected by the clock skew measured at reconnect before they are used
  * for prices.
@@ -59,68 +63,85 @@ public final class Reconciler {
      */
     public List<Map<String, Object>> reconcile(String siteId, String gateId, List<GateController.OfflineEntry> entries,
                                                List<GateController.OfflineExit> exits, long skewMillis) {
-        Garage g = service.garage(siteId);
-        String lease = "lease:" + gateId;
         List<Map<String, Object>> out = new ArrayList<>();
+        // In the order things happened: a car may leave and come back while the gate is offline.
+        int x = 0;
         for (GateController.OfflineEntry e : entries) {
-            long at = e.gateMillis() - skewMillis;
-            String scoped = siteId + "/" + gateId + "/entry/" + e.idemKey();
-            IdempotencyStore.Stored online = service.idempotency().answer(scoped);
-            Ticket active = service.tickets().activeFor(siteId, e.vehicle().plate());
-            if (online != null && online.status() == 201) {
-                Ticket t = service.ticket(online.body().get("ticketId").toString());
-                if (e.spot() >= 0) {
-                    SpotSlot s = g.slot(e.spot());
-                    if (s.state() == SpotState.HELD && lease.equals(s.holder())
-                            && g.compareAndSet(e.spot(), s, SpotState.OCCUPIED, t.id())) {
-                        g.release(t.spot(), t.id());
-                        t.moveTo(e.spot());
-                    }
-                }
-                out.add(line(e.ticketId(), "entry", "DUPLICATE_ACK_LOST", "kept " + t.id() + " in "
-                        + (t.spot() >= 0 ? g.info(t.spot()).id() : "no spot") + ", offline ticket voided"));
-                continue;
+            while (x < exits.size() && exits.get(x).gateMillis() < e.gateMillis()) {
+                out.add(exit(gateId, exits.get(x++), skewMillis));
             }
-            if (active != null) {
-                if (e.spot() >= 0) {
-                    g.release(e.spot(), lease);
-                }
-                out.add(line(e.ticketId(), "entry", "DUPLICATE_PLATE", "plate already on " + active.id()
-                        + ", offline ticket voided, leased spot returned"));
-                continue;
-            }
-            int spot = -1;
-            String resolution;
-            if (e.spot() >= 0) {
-                SpotSlot s = g.slot(e.spot());
-                if (s.state() == SpotState.HELD && lease.equals(s.holder())
-                        && g.compareAndSet(e.spot(), s, SpotState.OCCUPIED, e.ticketId())) {
-                    spot = e.spot();
-                    resolution = "ACCEPTED";
-                } else {
-                    resolution = "CONFLICT_REASSIGNED";
-                }
-            } else {
-                resolution = "FLOATING_BOUND";
-            }
-            if (spot < 0) {
-                Allocation a = service.allocator().allocate(g, e.vehicle(), e.ticketId(), SpotState.OCCUPIED);
-                spot = a.spot();
-            }
-            service.openTicket(g, gateId, e.vehicle(), spot, e.ticketId(), null, 0.0, at);
-            out.add(line(e.ticketId(), "entry", resolution, spot >= 0 ? "in " + g.info(spot).id() : "no spot left"));
+            out.add(entry(siteId, gateId, e, e.gateMillis() - skewMillis));
         }
-        for (GateController.OfflineExit x : exits) {
-            long at = x.gateMillis() - skewMillis;
-            Ticket t = service.tickets().get(x.ticketId());
-            if (t == null) {
-                out.add(line(x.ticketId(), "exit", "UNKNOWN_TICKET", "billed by plate from the camera"));
-                continue;
-            }
-            Map<String, Object> r = service.offlineExit(t, gateId, at, x.paidToken());
-            out.add(line(x.ticketId(), "exit", r.get("resolution").toString(), r.get("detail").toString()));
+        while (x < exits.size()) {
+            out.add(exit(gateId, exits.get(x++), skewMillis));
         }
         return out;
+    }
+
+    private Map<String, Object> entry(String siteId, String gateId, GateController.OfflineEntry e, long at) {
+        Garage g = service.garage(siteId);
+        String lease = "lease:" + gateId;
+        if (service.tickets().get(e.ticketId()) != null) {
+            return line(e.ticketId(), "entry", "DUPLICATE_ENTRY_IGNORED", "already merged by an earlier upload");
+        }
+        IdempotencyStore.Stored online = service.idempotency().answer(siteId + "/" + gateId + "/entry/" + e.idemKey());
+        if (online != null && online.status() == 201) {
+            Ticket t = service.ticket(online.body().get("ticketId").toString());
+            if (e.spot() >= 0) {
+                moveToLeased(g, t, e.spot(), lease);
+            }
+            service.tickets().alias(e.ticketId(), t.id());
+            return line(e.ticketId(), "entry", "DUPLICATE_ACK_LOST", "kept " + t.id() + " in "
+                    + (t.spot() >= 0 ? g.info(t.spot()).id() : "no spot") + ", the printed ticket now opens it too");
+        }
+        String other = service.tickets().claimPlate(siteId, e.vehicle().plate(), e.ticketId());
+        if (other != null) {
+            boolean returned = e.spot() >= 0 && g.release(e.spot(), lease);
+            service.tickets().alias(e.ticketId(), other);
+            return line(e.ticketId(), "entry", "DUPLICATE_PLATE", "plate already on " + other
+                    + ", the printed ticket now opens it too" + (returned ? ", leased spot returned" : ""));
+        }
+        int spot = -1;
+        String resolution;
+        if (e.spot() >= 0) {
+            SpotSlot s = g.slot(e.spot());
+            if (s.state() == SpotState.HELD && lease.equals(s.holder())
+                    && g.compareAndSet(e.spot(), s, SpotState.OCCUPIED, e.ticketId())) {
+                spot = e.spot();
+                resolution = "ACCEPTED";
+            } else {
+                resolution = "CONFLICT_REASSIGNED";
+            }
+        } else {
+            resolution = "FLOATING_BOUND";
+        }
+        if (spot < 0) {
+            Allocation a = service.allocator().allocate(g, e.vehicle(), e.ticketId(), SpotState.OCCUPIED);
+            spot = a.spot();
+        }
+        service.openTicket(g, gateId, e.vehicle(), spot, e.ticketId(), null, 0.0, at);
+        return line(e.ticketId(), "entry", resolution, spot >= 0 ? "in " + g.info(spot).id() : "no spot left");
+    }
+
+    /** The driver parked in the leased spot, not in the one of the ticket the gate never heard of. */
+    private static void moveToLeased(Garage g, Ticket t, int leased, String lease) {
+        SpotSlot s = g.slot(leased);
+        if (t.state().active() && s.state() == SpotState.HELD && lease.equals(s.holder())
+                && g.compareAndSet(leased, s, SpotState.OCCUPIED, t.id())) {
+            g.release(t.spot(), t.id());
+            t.moveTo(leased);
+            if (!t.state().active()) {
+                g.release(leased, t.id()); // the car left while we moved it
+            }
+        } else {
+            g.release(leased, lease); // the car is gone (or the lease was cancelled): nobody needs the spot
+        }
+    }
+
+    private Map<String, Object> exit(String gateId, GateController.OfflineExit x, long skewMillis) {
+        Map<String, Object> r = service.offlineExit(x.ticketId(), gateId, x.gateMillis() - skewMillis, x.paidToken(),
+                x.kWh());
+        return line(x.ticketId(), "exit", r.get("resolution").toString(), r.get("detail").toString());
     }
 
     private static Map<String, Object> line(String ticketId, String kind, String resolution, String detail) {

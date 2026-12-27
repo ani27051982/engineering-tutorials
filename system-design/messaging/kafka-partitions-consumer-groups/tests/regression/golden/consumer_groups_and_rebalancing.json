@@ -55,7 +55,7 @@
     "results" : [ {
       "protocol" : "eager/range",
       "rebalanceRounds" : 1,
-      "partitionsMoved" : 13,
+      "partitionsMoved" : 1,
       "partitionsStopped" : 12,
       "pausedPartitionSec" : 0.69,
       "longestPauseMs" : 105.49,
@@ -63,7 +63,7 @@
     }, {
       "protocol" : "eager/cooperative-sticky",
       "rebalanceRounds" : 1,
-      "partitionsMoved" : 18,
+      "partitionsMoved" : 6,
       "partitionsStopped" : 12,
       "pausedPartitionSec" : 0.66,
       "longestPauseMs" : 97.73,

@@ -78,7 +78,8 @@
 <text x="55" y="944" font-size="15" fill="#4b5563" xml:space="preserve">broker: paid: broker answered OUT_OF_ORDER_SEQUENCE</text>
 <text x="55" y="980" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">Lost reply, then retry: log holds 2 copies without idempotence, 1 with it</text>
 <text x="55" y="1002" font-size="15" fill="#4b5563" font-weight="bold" xml:space="preserve">(DUPLICATE_SEQUENCE).</text>
-<text x="55" y="1024" font-size="15" fill="#4b5563" xml:space="preserve">The broker keeps the last 5 batches per producer and partition, so max.in.flight must stay at 5 or less.</text>
+<text x="55" y="1024" font-size="15" fill="#4b5563" xml:space="preserve">The broker keeps at least the last 5 batches per producer and partition, so max.in.flight must stay at 5 or</text>
+<text x="55" y="1046" font-size="15" fill="#4b5563" xml:space="preserve">less.</text>
 <rect x="920" y="670" width="850" height="400" rx="18" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
 <text x="938" y="698" font-size="19" fill="#059669" font-weight="bold" xml:space="preserve">4. Rebalancing and commit timing</text>
 <text x="945" y="729" font-size="15" fill="#4b5563" xml:space="preserve">A 7th consumer joins 6 (12 partitions):</text>
@@ -89,12 +90,12 @@
 <text x="1650" y="764" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">longest</text>
 <text x="945" y="794" font-size="15" fill="#4b5563" xml:space="preserve">eager/range</text>
 <text x="1255" y="794" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
-<text x="1400" y="794" font-size="15" fill="#4b5563" xml:space="preserve">13</text>
+<text x="1400" y="794" font-size="15" fill="#4b5563" xml:space="preserve">1</text>
 <text x="1530" y="794" font-size="15" fill="#4b5563" xml:space="preserve">0.69</text>
 <text x="1650" y="794" font-size="15" fill="#4b5563" xml:space="preserve">105 ms</text>
 <text x="945" y="822" font-size="15" fill="#4b5563" xml:space="preserve">eager/cooperative-sticky</text>
 <text x="1255" y="822" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">12</text>
-<text x="1400" y="822" font-size="15" fill="#4b5563" xml:space="preserve">18</text>
+<text x="1400" y="822" font-size="15" fill="#4b5563" xml:space="preserve">6</text>
 <text x="1530" y="822" font-size="15" fill="#4b5563" xml:space="preserve">0.66</text>
 <text x="1650" y="822" font-size="15" fill="#4b5563" xml:space="preserve">98 ms</text>
 <text x="945" y="850" font-size="15" fill="#4b5563" xml:space="preserve">cooperative/cooperative-sticky</text>

@@ -167,8 +167,7 @@ public final class Lifecycle {
             fleet.get((int) (seq % fleet.size())).run("req-" + seq, "checkout", Common.checkout(rnd), o -> {
                 all.record(start, o);
                 if (o.ok()) {
-                    long phase = start % life;
-                    (phase >= life - 2 * SEC || phase < 2 * SEC ? expiry : quiet).add(o.totalMicros());
+                    (nearExpiry(start, life, jitter) ? expiry : quiet).add(o.totalMicros());
                 }
             });
         });
@@ -176,7 +175,8 @@ public final class Lifecycle {
         List<Object> cycles = new ArrayList<>();
         int smallest = Integer.MAX_VALUE;
         for (int cycle = 1; cycle <= 4; cycle++) {
-            long from = cycle * life - 3 * SEC;
+            // Every reopened connection draws its lifetime again, so the expiries spread further each cycle.
+            long from = firstExpiry(cycle, life, jitter) - 3 * SEC;
             s.runUntil(from);
             db.resetPeaks();
             long last = db.accepted();
@@ -204,6 +204,20 @@ public final class Lifecycle {
         m.put("p99AroundExpiryMs", expiry.ms(0.99));
         m.putAll(all.summary(80));
         return m;
+    }
+
+    /** @return the earliest a session can reach the end of its n-th lifetime when each may be shorter by the jitter */
+    private static long firstExpiry(int cycle, long life, double jitter) {
+        return Math.round(cycle * life * (1 - jitter));
+    }
+
+    private static boolean nearExpiry(long t, long life, double jitter) {
+        for (int cycle = 1; cycle <= 4; cycle++) {
+            if (t >= firstExpiry(cycle, life, jitter) - 2 * SEC && t < cycle * life + 2 * SEC) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static Map<String, Object> idleTimeout() {

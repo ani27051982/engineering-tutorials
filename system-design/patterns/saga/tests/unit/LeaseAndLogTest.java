@@ -79,6 +79,20 @@ class LeaseAndLogTest {
     }
 
     @Test
+    void takingAPartitionFencesTheOldOwnerBeforeTheNewOneWritesAnything() {
+        SagaLog log = new SagaLog(2, true);
+        log.insert(row("s1", 0, SagaState.NEW));
+        log.write(row("s1", 0, SagaState.RESERVING), 1);
+        log.fence(0, 2);
+        assertThrows(FencedException.class, () -> log.write(row("s1", 0, SagaState.COMPENSATING), 1));
+        assertEquals(SagaState.RESERVING, log.get("s1").state);
+        log.write(row("s1", 0, SagaState.CHARGING), 2);
+        log.fence(0, 1);
+        assertEquals(2, log.highestToken(0), "a token never goes back");
+        assertEquals(0, log.highestToken(1), "other partitions are not touched");
+    }
+
+    @Test
     void withoutFencingTheStaleWriteWins() {
         SagaLog log = new SagaLog(1, false);
         log.insert(row("s1", 0, SagaState.NEW));

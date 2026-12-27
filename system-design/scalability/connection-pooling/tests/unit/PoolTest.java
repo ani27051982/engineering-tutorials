@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static unit.Fixtures.MS;
 import static unit.Fixtures.SEC;
 
+import com.tutorials.pool.core.Backoff;
 import com.tutorials.pool.core.Scheduler;
 import com.tutorials.pool.db.DatabaseServer;
 import com.tutorials.pool.pool.ConnectionPool;
@@ -290,5 +291,110 @@ class PoolTest {
     void sizingHelpersFollowTheFormulaAndLittlesLaw() {
         assertEquals(17, PoolConfig.formulaSize(8, 1));
         assertEquals(9.84, PoolConfig.littlesLaw(4_000, 2_460), 1e-9);
+    }
+
+    @Test
+    void bugBackoffCountedEveryFailedOpenInsteadOfEveryRound() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s);
+        PoolConfig c = Fixtures.fixed(8);
+        c.reconnect = new Backoff(50 * MS, 2 * SEC, true, false);
+        ConnectionPool p = Fixtures.pool(db, c, null);
+        s.runUntil(SEC);
+        db.failover(60 * SEC);
+        p.softEvictAll("failover"); // the first round: four opens, all refused after one round trip
+        long attempts = p.connectAttempts();
+        long roundAt = s.now();
+        List<Long> gapsMs = new ArrayList<>();
+        while (gapsMs.size() < 7) {
+            assertTrue(s.runNext());
+            if (p.connectAttempts() > attempts) {
+                gapsMs.add((s.now() - roundAt) / MS);
+                roundAt = s.now();
+                attempts = p.connectAttempts();
+            }
+        }
+        assertEquals(List.of(50L, 100L, 200L, 400L, 800L, 1_600L, 2_000L), gapsMs,
+                "one doubling per round of attempts, not one per refused connection");
+    }
+
+    @Test
+    void bugFailFastPoolBelowItsMaximumNeverGrew() {
+        Scheduler s = new Scheduler();
+        PoolConfig c = Fixtures.fixed(3);
+        c.minIdle = 0;
+        c.acquireTimeoutMicros = 0;
+        ConnectionPool p = Fixtures.pool(Fixtures.db(s), c, null);
+        assertEquals(Failure.REJECTED, Fixtures.borrow(s, p, "first").failure);
+        s.runUntil(100 * MS);
+        assertNotNull(Fixtures.borrow(s, p, "second").lease, "the rejected call opened a connection for the next one");
+        for (int i = 0; i < 20; i++) {
+            Fixtures.borrow(s, p, "more-" + i);
+        }
+        s.runUntil(SEC);
+        assertEquals(3, p.total(), "grows to the maximum and not past it");
+    }
+
+    private static ConnectionPool poolWithAKeepalivePingInFlight(Scheduler s, DatabaseServer db) {
+        PoolConfig c = Fixtures.fixed(1);
+        c.validation = PoolConfig.Validation.KEEPALIVE;
+        c.keepaliveMicros = SEC;
+        ConnectionPool p = Fixtures.pool(db, c, null);
+        while (p.keepalives() == 0) {
+            assertTrue(s.runNext());
+        }
+        assertEquals(1, p.active(), "the ping is on its way");
+        return p;
+    }
+
+    @Test
+    void bugConnectionBeingPingedSurvivedTheClose() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s);
+        ConnectionPool p = poolWithAKeepalivePingInFlight(s, db);
+        p.close();
+        s.runUntil(s.now() + 10 * SEC);
+        assertEquals(0, p.total());
+        assertEquals(0, db.connections(), "a closed pool leaves no session behind");
+        assertEquals(1, p.keepalives(), "and pings nothing any more");
+    }
+
+    @Test
+    void bugConnectionBeingPingedSurvivedTheFlush() {
+        Scheduler s = new Scheduler();
+        ConnectionPool p = poolWithAKeepalivePingInFlight(s, Fixtures.db(s));
+        p.softEvictAll("failover");
+        s.runUntil(s.now() + 100 * MS);
+        assertEquals(1, p.closedBy().get("failover"));
+        assertEquals(2, p.created(), "a fresh connection took its place");
+        assertEquals(1, p.idle());
+    }
+
+    @Test
+    void bugShrunkPoolKeptTheConnectionsThatWereStillOpening() {
+        Scheduler s = new Scheduler();
+        ConnectionPool p = Fixtures.pool(Fixtures.db(s), Fixtures.fixed(8), null);
+        assertEquals(4, p.creating());
+        p.resize(1);
+        s.runUntil(SEC);
+        assertEquals(1, p.total());
+        assertEquals(3, p.closedBy().get("resized"));
+    }
+
+    @Test
+    void bugBorrowerWaitingForAPingNeverHeardThatThePoolClosed() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s, d -> d.firewallIdleMicros = 2 * SEC);
+        PoolConfig c = Fixtures.fixed(1);
+        c.validation = PoolConfig.Validation.ON_BORROW;
+        c.acquireTimeoutMicros = Long.MAX_VALUE;
+        ConnectionPool p = Fixtures.pool(db, c, null);
+        s.runUntil(5 * SEC);
+        Fixtures.Borrow b = Fixtures.borrow(s, p, "r"); // the firewall dropped the connection: no pong comes
+        p.close();
+        s.runUntil(60 * SEC);
+        assertEquals(Failure.CLOSED, b.failure);
+        assertEquals(0, p.pending());
+        assertEquals(0, p.total());
     }
 }

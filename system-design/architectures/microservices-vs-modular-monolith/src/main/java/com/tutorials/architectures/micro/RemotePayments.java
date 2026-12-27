@@ -4,7 +4,9 @@ import com.tutorials.architectures.modules.payments.Payment;
 import com.tutorials.architectures.modules.payments.PaymentResult;
 import com.tutorials.architectures.modules.payments.PaymentStatus;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -48,5 +50,16 @@ public final class RemotePayments implements PaymentsApi {
             return Optional.empty();
         }
         return Optional.of(Wire.payment(Remote.ok(SERVICE, r).json()));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Payment> unsettled() {
+        List<Payment> out = new ArrayList<>();
+        for (Object o : Wire.list(Remote.ok(SERVICE, rpc.call(SERVICE, "GET", "/charges", null, true)).json(),
+                "unsettled")) {
+            out.add(Wire.payment((Map<String, Object>) o));
+        }
+        return out;
     }
 }

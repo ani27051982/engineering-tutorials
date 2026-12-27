@@ -165,7 +165,7 @@ public final class Views {
         out.put("totalDebits", tb[0]);
         out.put("totalCredits", tb[1]);
         out.put("imbalance", tb[0] - tb[1]);
-        out.put("clearingInFlight", ledger.clearingBalance("USD"));
+        out.put("clearingInFlight", ledger.clearingBalances());
         out.put("inFlightMoves", ledger.inFlightMoves().size());
         out.put("balances", new LinkedHashMap<String, Object>(ledger.balances()));
         return out;

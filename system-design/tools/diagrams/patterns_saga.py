@@ -105,9 +105,9 @@ def architecture() -> Canvas:
         "A crash: leases expire, live instances take the partitions with a higher token and",
         "resume every open saga from the log by resending its current step (same command id).",
     ], size=16, step=22, width=800)
-    c.text(45, Z + 504, f"Load test: orch-2 crashes, its partitions have a new owner in "
-                        f"{load['results'][0]['takeoverMs'] / 1000:.2f} s, {_num(load['results'][0]['resumed'])} "
-                        f"sagas resume.", 16, bold=True, color=INK)
+    c.text(45, Z + 504, f"Load test: new owners {load['results'][0]['takeoverMs'] / 1000:.2f} s after a crash; "
+                        f"crash and restart resume {_num(load['results'][0]['resumed'])} sagas.", 16, bold=True,
+           color=INK)
     c.text(45, Z + 530, "A zombie owner that wakes up later is refused by the log (fencing).", 16, bold=True,
            color=INK)
 
@@ -173,13 +173,21 @@ def _state_machine(c, basics):
         x = b.x1 + 34
     for a, b in zip(xs, xs[1:]):
         c.arrow([(a.x1 + 2, a.cy), (b.x0 - 2, b.cy)])
-    c.text(xs[1].cx, y + 44, "the pivot", 15, bold=True, color=PAL["red"][0], anchor="m")
-    comp = chip(c, 40, 320, "COMPENSATING", "red", size=15, h=34, pad=9, bold=True)
-    done = chip(c, comp.x1 + 40, 320, "COMPENSATED", "gray", size=15, h=34, pad=9, bold=True)
-    c.arrow([(comp.x1 + 2, comp.cy), (done.x0 - 2, done.cy)])
-    c.arrow([(xs[1].cx, xs[1].y1 + 30), (xs[1].cx, 290), (comp.cx, 290), (comp.cx, comp.y0)], dash=True)
-    c.text(done.x1 + 20, 310, "declined, out of stock, no answer from", 15, color=QUIET)
-    c.text(done.x1 + 20, 332, "inventory, or cancelled before the pivot", 15, color=QUIET)
+    c.text(xs[1].cx, y - 21, "the pivot", 15, bold=True, color=PAL["red"][0], anchor="m")
+    res, chg = xs[0], xs[1]
+    done = chip(c, 40, 322, "COMPENSATED", "gray", size=15, h=34, pad=9, bold=True)
+    comp = chip(c, 350, 322, "COMPENSATING", "red", size=15, h=34, pad=9, bold=True)
+    c.arrow([(comp.x0 - 2, comp.cy), (done.x1 + 2, done.cy)])
+    # Three ways to fail, each drawn from the state it really leaves: out of stock has nothing
+    # to release, no answer and a cancel release the reservation, and so does a declined card.
+    c.arrow([(62, res.y1 + 2), (62, done.y0 - 2)], dash=True)
+    c.text(72, 298, "out of stock", 14, color=QUIET)
+    c.arrow([(135, res.y1 + 2), (135, 290), (375, 290), (375, comp.y0 - 2)], dash=True)
+    c.text(148, 268, "no answer from inventory, or cancelled", 14, color=QUIET)
+    c.arrow([(270, chg.y1 + 2), (270, 254), (460, 254), (460, comp.y0 - 2)], dash=True)
+    c.text(472, 272, "card declined", 14, color=QUIET)
+    c.text(comp.x1 + 20, 318, "COMPENSATING gives the reserved stock", 15, color=QUIET)
+    c.text(comp.x1 + 20, 340, "back; out of stock has nothing to give back", 15, color=QUIET)
     _lines(c, 40, 380, [
         ("Before the pivot every step can be undone, so a failure compensates.", INK, True),
         "After the pivot (the card is charged) the saga only goes forward: shipping and commit are",
@@ -390,10 +398,11 @@ def _rebalance(c, cr):
         f"{_ms(at['slowestSagaElsewhereMs'])} ms elsewhere.",
     ], size=15, step=22, width=410)
     ob, oa = owners(cr["ownershipBefore"]), owners(cs["ownershipAfter"])
+    moved_twice = sum(1 for t in rs["tokensAfterRestart"] if t == 3)
     healthy = [p for p in range(16) if ob[p] != oa[p] and p not in cs["partitionsAbandoned"]]
     _lines(c, 40, 870, [
         f"tN is the fencing token: it goes up every time a partition gets a new owner session, so the "
-        f"restart hands back {rs['handoffs']} partitions with token 3. Bounded load also moves healthy "
+        f"{moved_twice} partitions that moved twice have token 3 after the restart. Bounded load also moves healthy "
         f"partitions ({', '.join(str(p) for p in healthy)}) to keep every instance at its share.",
     ], size=15, step=22, width=840)
 
@@ -420,8 +429,8 @@ def _zombie(c, cr):
             c.text(960, y, "problem: " + r["problem"].split(" (")[0], 14, color=PAL["red"][0])
         y += 50
     _lines(c, 940, y, [
-        "Every write carries the writer's token; the log keeps the highest token per partition and",
-        "refuses lower ones. The zombie's first write fails, it drops the partition and sends nothing.",
+        "Every write carries the writer's token; a new owner first raises the partition's token in the",
+        "log, which refuses lower ones. The zombie's first write fails and it sends nothing.",
     ], size=15, step=22, width=820)
 
 

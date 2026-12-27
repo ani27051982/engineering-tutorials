@@ -22,7 +22,7 @@ public record Workload(String name, double ratePerSec, double readFraction, int 
         return new Workload("95/5", 5_000, 0.95, 10_000, 0.9, 10_000_000, 11);
     }
 
-    /** @return 50% writes on hot keys (Zipf 1.1: item-1 alone gets about 1 request in 5) */
+    /** @return 50% writes on hot keys (Zipf 1.1: item-1 alone gets about 15% of the requests) */
     public static Workload writeHeavyHotKeys() {
         return new Workload("50/50 hot", 5_000, 0.50, 10_000, 1.1, 10_000_000, 12);
     }

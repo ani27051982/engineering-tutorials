@@ -8,14 +8,17 @@ import com.tutorials.payments.ledger.LedgerTransaction;
 import com.tutorials.payments.payment.Accounts;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * A double-entry ledger split into shards by account id, with hot-account sub-accounts.
@@ -34,14 +37,18 @@ import java.util.function.Predicate;
  * balance holds at every instant; the clearing accounts sum to zero once both legs are
  * posted, and to the money in flight before that. A crash between the legs leaves a
  * visible, recoverable state ({@link #inFlightMoves}, {@link #completeInFlightMoves});
- * every leg is idempotent by its move id.
+ * every leg is idempotent by its move id. The order matters: a move is in flight only once
+ * its first leg is posted, and completed only once its last one is, so a leg that is refused
+ * neither invents money at the other end nor uses the move id up. (The list of moves in
+ * flight is kept in memory here; production reads it from the first legs in the ledger.)
  *
  * <p><b>Hot accounts.</b> A merchant receiving thousands of payments a second would make
  * its one account row the bottleneck (every capture locks it). {@link #splitHotAccount}
  * gives it {@code k} sub-accounts with their own home shards; a capture credits the
  * sub-account chosen by the payment id, and {@link #rollUp} periodically moves the
- * sub-balances into the main account. {@link #exactBalance} (main plus subs) is always
- * right; reading the main account alone is stale by up to one roll-up interval.
+ * sub-balances into the main account. {@link #exactBalance} (main plus subs, read at one
+ * instant) is always right; reading the main account alone is stale by up to one roll-up
+ * interval.
  *
  * @author Animesh Kumar Dubey
  */
@@ -94,6 +101,10 @@ public final class ShardedLedger {
     private final Map<String, Integer> hot = new ConcurrentHashMap<>();
     private final Map<String, Move> inFlight = new ConcurrentHashMap<>();
     private final Map<String, Boolean> completedMoves = new ConcurrentHashMap<>();
+    /** One lock per group of move ids: the steps of one move never run twice at the same time. */
+    private final Object[] moveLocks = Stream.generate(Object::new).limit(64).toArray();
+    /** One roll-up at a time: two would read the same sub-balance and move it twice. */
+    private final Object rollUpLock = new Object();
     private volatile ShardMap map;
     private volatile Predicate<String> crashBetweenLegs = id -> false;
     private long rollUps;
@@ -244,10 +255,13 @@ public final class ShardedLedger {
                            long feeMinor) {
         String merchant = merchantAccount(merchantId, currency);
         String credited = creditTarget(merchant, paymentId);
-        return post(credited, "CAPTURE", paymentId, chargeId, List.of(
+        List<Entry> entries = new ArrayList<>(List.of(
                 Entry.debit(Accounts.pspReceivable(currency), amountMinor),
-                Entry.credit(credited, amountMinor - feeMinor),
-                Entry.credit(Accounts.feeRevenue(currency), feeMinor)));
+                Entry.credit(credited, amountMinor - feeMinor)));
+        if (feeMinor != 0) {
+            entries.add(Entry.credit(Accounts.feeRevenue(currency), feeMinor));
+        }
+        return post(credited, "CAPTURE", paymentId, chargeId, entries);
     }
 
     /**
@@ -301,10 +315,12 @@ public final class ShardedLedger {
 
     /**
      * Spreads future credits to {@code account} over {@code k} sub-accounts, each with its
-     * own home shard, so captures stop queueing on one row.
+     * own home shard, so captures stop queueing on one row. A split account may be split
+     * again into more sub-accounts, never into fewer: the money on the ones dropped would no
+     * longer be counted or rolled up.
      *
      * @param account an open account
-     * @param k       number of sub-accounts, at least 2
+     * @param k       number of sub-accounts, at least 2 and at least the current number
      */
     public void splitHotAccount(String account, int k) {
         if (k < 2) {
@@ -317,7 +333,12 @@ public final class ShardedLedger {
         for (int i = 0; i < k; i++) {
             open(subAccount(account, i), a.type(), a.currency());
         }
-        hot.put(account, k);
+        hot.merge(account, k, (now, wanted) -> {
+            if (wanted < now) {
+                throw new IllegalArgumentException(account + " already has " + now + " sub-accounts");
+            }
+            return wanted;
+        });
     }
 
     /**
@@ -330,7 +351,8 @@ public final class ShardedLedger {
 
     /**
      * Moves every sub-account balance into the main account (one move per non-empty
-     * sub-account). Run it periodically; between runs the main account alone is stale.
+     * sub-account), after completing any move an earlier crash left in flight. Run it
+     * periodically; between runs the main account alone is stale.
      *
      * @param account a split main account
      * @return the amount moved, in minor units
@@ -338,26 +360,26 @@ public final class ShardedLedger {
     public long rollUp(String account) {
         int k = hot.getOrDefault(account, 0);
         String currency = registry.get(account).currency();
-        long seq;
-        synchronized (this) {
-            seq = ++rollUps;
-        }
-        long moved = 0;
-        for (int i = 0; i < k; i++) {
-            String sub = subAccount(account, i);
-            long bal = balance(sub);
-            if (bal == 0) {
-                continue;
+        synchronized (rollUpLock) {
+            completeInFlightMoves();
+            long seq = ++rollUps;
+            long moved = 0;
+            for (int i = 0; i < k; i++) {
+                String sub = subAccount(account, i);
+                long bal = balance(sub);
+                if (bal == 0) {
+                    continue;
+                }
+                String id = "rollup:" + account + ":" + seq + ":" + i;
+                if (bal > 0) {
+                    move(id, sub, account, bal, currency);
+                } else {
+                    move(id, account, sub, -bal, currency);
+                }
+                moved += bal;
             }
-            String id = "rollup:" + account + ":" + seq + ":" + i;
-            if (bal > 0) {
-                move(id, sub, account, bal, currency);
-            } else {
-                move(id, account, sub, -bal, currency);
-            }
-            moved += bal;
+            return moved;
         }
-        return moved;
     }
 
     // ------------------------------------------------------------------ moves
@@ -381,9 +403,16 @@ public final class ShardedLedger {
      * @param debitAccount  account to debit (for a liability, the one whose balance drops)
      * @param creditAccount account to credit
      * @param amountMinor   positive amount
-     * @param currency      ISO code
+     * @param currency      ISO code, the currency of both accounts
      */
     public void move(String moveId, String debitAccount, String creditAccount, long amountMinor, String currency) {
+        for (String name : List.of(debitAccount, creditAccount)) {
+            // Checked before the first leg: a second leg that can never be posted leaves the money in
+            // clearing, and recovery would stumble over it before every roll-up.
+            if (!accountFor(name, currency).currency().equals(currency)) {
+                throw new IllegalArgumentException(name + " is not a " + currency + " account");
+            }
+        }
         topology.readLock().lock();
         try {
             int from = map.shardOf(debitAccount);
@@ -401,41 +430,42 @@ public final class ShardedLedger {
     }
 
     private void twoLegs(Move m, String kind) {
-        if (completedMoves.containsKey(m.moveId())) {
-            return;
-        }
-        if (m.fromShard() == m.toShard() && m.outCredit().equals(m.inDebit())) {
-            synchronized (completedMoves) {
-                if (completedMoves.putIfAbsent(m.moveId(), true) != null) {
-                    return;
-                }
+        synchronized (moveLock(m.moveId())) {
+            if (completedMoves.containsKey(m.moveId()) || inFlight.containsKey(m.moveId())) {
+                return; // done, or waiting for recovery to post its second leg
             }
-            postOn(m.fromShard(), kind, m.moveId(), m.moveId(), List.of(Entry.debit(m.outDebit(), m.amountMinor()),
-                    Entry.credit(m.inCredit(), m.amountMinor())));
-            return;
-        }
-        synchronized (completedMoves) {
-            if (completedMoves.containsKey(m.moveId()) || inFlight.putIfAbsent(m.moveId(), m) != null) {
+            if (m.fromShard() == m.toShard() && m.outCredit().equals(m.inDebit())) {
+                postOn(m.fromShard(), kind, m.moveId(), m.moveId(), List.of(
+                        Entry.debit(m.outDebit(), m.amountMinor()), Entry.credit(m.inCredit(), m.amountMinor())));
+                completedMoves.put(m.moveId(), true);
                 return;
             }
+            postOn(m.fromShard(), kind + "_OUT", m.moveId(), m.moveId() + ":out", List.of(
+                    Entry.debit(m.outDebit(), m.amountMinor()), Entry.credit(m.outCredit(), m.amountMinor())));
+            inFlight.put(m.moveId(), m);
+            if (crashBetweenLegs.test(m.moveId())) {
+                throw new SimulatedCrash("crashed after the first leg of " + m.moveId());
+            }
+            secondLeg(m, kind);
         }
-        postOn(m.fromShard(), kind + "_OUT", m.moveId(), m.moveId() + ":out", List.of(
-                Entry.debit(m.outDebit(), m.amountMinor()), Entry.credit(m.outCredit(), m.amountMinor())));
-        if (crashBetweenLegs.test(m.moveId())) {
-            throw new SimulatedCrash("crashed after the first leg of " + m.moveId());
-        }
-        secondLeg(m, kind);
     }
 
-    private void secondLeg(Move m, String kind) {
-        synchronized (completedMoves) {
-            if (inFlight.remove(m.moveId()) == null) {
-                return; // another recovery finished it
+    /** @return true if this call posted it, false if somebody else had */
+    private boolean secondLeg(Move m, String kind) {
+        synchronized (moveLock(m.moveId())) {
+            if (!inFlight.containsKey(m.moveId())) {
+                return false;
             }
+            postOn(m.toShard(), kind + "_IN", m.moveId(), m.moveId() + ":in", List.of(
+                    Entry.debit(m.inDebit(), m.amountMinor()), Entry.credit(m.inCredit(), m.amountMinor())));
             completedMoves.put(m.moveId(), true);
+            inFlight.remove(m.moveId());
+            return true;
         }
-        postOn(m.toShard(), kind + "_IN", m.moveId(), m.moveId() + ":in", List.of(
-                Entry.debit(m.inDebit(), m.amountMinor()), Entry.credit(m.inCredit(), m.amountMinor())));
+    }
+
+    private Object moveLock(String moveId) {
+        return moveLocks[Math.floorMod(ShardMap.hash(moveId), moveLocks.length)];
     }
 
     /** @return moves whose first leg is posted and second is not, by id */
@@ -455,8 +485,9 @@ public final class ShardedLedger {
             int done = 0;
             for (Move m : new ArrayList<>(inFlight.values())) {
                 String kind = m.moveId().startsWith("carry:") ? "CARRY" : "MOVE";
-                secondLeg(m, kind);
-                done++;
+                if (secondLeg(m, kind)) {
+                    done++;
+                }
             }
             return done;
         } finally {
@@ -471,6 +502,7 @@ public final class ShardedLedger {
      * moved slot is carried to its new home with two balanced legs ({@code CARRY_OUT} on
      * the old shard, {@code CARRY_IN} on the new). Posting stops for the switch (topology
      * write lock); production systems copy in the background and fence only the switch.
+     * Moves in flight are completed first: their second leg names a shard of the old map.
      *
      * @param newShards the new shard count, at least the current one
      * @return how many accounts were carried over
@@ -481,6 +513,7 @@ public final class ShardedLedger {
             if (newShards < map.shards()) {
                 throw new IllegalArgumentException("this ledger only grows");
             }
+            completeInFlightMoves();
             ShardMap next = map.rebalance(newShards);
             while (shards.size() < newShards) {
                 shards.add(new Ledger(clock));
@@ -533,15 +566,36 @@ public final class ShardedLedger {
     }
 
     /**
+     * What the merchant is really owed: the main balance, every sub-account, and a roll-up
+     * or rebalance that stopped between its legs. It is read at one instant, with postings held off, as a
+     * database would read it in one snapshot; adding up the rows while a roll-up moves money
+     * between them would miss or double what is on its way.
+     *
      * @param account a main account
-     * @return main balance plus every sub-account: what the merchant is really owed
+     * @return the exact balance
      */
     public long exactBalance(String account) {
-        long sum = balance(account);
-        for (int i = 0; i < hot.getOrDefault(account, 0); i++) {
-            sum += balance(subAccount(account, i));
+        topology.writeLock().lock();
+        try {
+            Set<String> own = new HashSet<>(Set.of(account));
+            for (int i = 0; i < hot.getOrDefault(account, 0); i++) {
+                own.add(subAccount(account, i));
+            }
+            long sum = 0;
+            for (String row : own) {
+                sum += balance(row);
+            }
+            for (Move m : inFlight.values()) {
+                if (own.contains(m.outDebit()) && own.contains(m.inCredit())) {
+                    sum += m.amountMinor();
+                } else if (own.contains(m.outCredit()) && own.contains(m.inDebit())) {
+                    sum -= m.amountMinor(); // a negative row on its way to its new shard
+                }
+            }
+            return sum;
+        } finally {
+            topology.writeLock().unlock();
         }
-        return sum;
     }
 
     /** @return {total debits, total credits} over every shard: always equal */
@@ -619,6 +673,15 @@ public final class ShardedLedger {
      */
     public long clearingBalance(String currency) {
         return balance(clearing(currency));
+    }
+
+    /** @return {@link #clearingBalance} for every currency an account was opened in */
+    public Map<String, Long> clearingBalances() {
+        Map<String, Long> out = new TreeMap<>();
+        for (Account a : registry.values()) {
+            out.computeIfAbsent(a.currency(), this::clearingBalance);
+        }
+        return out;
     }
 
     /** @return per-shard summary rows for views: shard, postings, debits, credits */

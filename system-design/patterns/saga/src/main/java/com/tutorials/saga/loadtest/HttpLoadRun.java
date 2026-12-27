@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * A short load run against the real HTTP server on a free port, with the bus dropping 1%
  * and duplicating 2% of deliveries and every participant failing 1% of calls. N client
- * threads send new orders (60%, alternating orchestration and choreography, one in ten
+ * threads send new orders (60%, alternating orchestration and choreography, one in twelve
  * with a card that is declined), retries of their last order with the same body (15%, as
  * a client does after a lost response) and reads of the saga (25%).
  *

@@ -206,8 +206,58 @@ class CacheNodeTest {
         n.storeReplica("p", new Row("a", "x", 1));
         n.storeReplica("p", new Row("b", "y", 2));
         n.dropReplica("a", 1);
-        assertEquals(List.of(new Row("b", "y", 2)), n.takeReplicasOf("p"));
-        assertTrue(n.takeReplicasOf("p").isEmpty());
+        assertEquals(List.of(new Row("b", "y", 2)), n.replicasOf("p"), "still held: the database may refuse them");
+        n.dropReplica("b", 2);
+        assertTrue(n.replicasOf("p").isEmpty());
+    }
+
+    @Test
+    void aReplicaCopyFollowsTheKeyToItsNewOwner() {
+        CacheNode n = new CacheNode("c", 10);
+        n.storeReplica("p", new Row("a", "x", 1));
+        n.storeReplica("q", new Row("a", "x", 1)); // the key moved to q before p stored the write
+        assertTrue(n.replicasOf("p").isEmpty());
+        assertEquals(List.of(new Row("a", "x", 1)), n.replicasOf("q"));
+    }
+
+    @Test
+    void aRowBeingFlushedStaysReadableAndRefusesAnOlderFill() {
+        CacheNode n = new CacheNode("c", 1);
+        n.writeDirty("a", "v1", 1, TTL, 0);
+        n.set("b", "y", 2, TTL, 1); // evicts a
+        List<Row> batch = n.takeFlushBatch(10, true, 2);
+        assertEquals("v1", n.getIncludingDirty("a", 3).value());
+        assertFalse(n.setIfNewer("a", "v0", 0, TTL, 3), "a slow reader's fill of the old row");
+        n.flushSucceeded(batch);
+        assertEquals(0, n.dirtyCount());
+        assertNull(n.getIncludingDirty("a", 4), "now the database has it: a normal miss");
+    }
+
+    @Test
+    void theLogKeepsOnlyTheNewestRecordOfAKey() {
+        CacheNode n = new CacheNode("c", 10);
+        n.walAppend(new Row("a", "v1", 1));
+        n.walAppend(new Row("b", "v2", 2));
+        for (int v = 3; v <= 1_000; v++) {
+            n.walAppend(new Row("a", "v" + v, v));
+        }
+        n.walAppend(new Row("a", "late", 5)); // an older writer appends last
+        assertEquals(List.of(new Row("b", "v2", 2), new Row("a", "v1000", 1_000)), n.wal().pending());
+        n.wal().trim("a", 999);
+        assertEquals(2, n.wal().size(), "v1000 is not in the database yet");
+        n.wal().trim("a", 1_000);
+        assertEquals(1, n.wal().size());
+    }
+
+    @Test
+    void anInvalidationDropsTheOvertakenDirtyRecordAndItsLogRecord() {
+        CacheNode n = new CacheNode("c", 10);
+        n.walAppend(new Row("a", "v1", 1));
+        n.writeDirty("a", "v1", 1, TTL, 0);
+        n.invalidate("a", 2, TTL, 1); // version 2 went straight to the database
+        assertEquals(0, n.dirtyCount());
+        assertEquals(0, n.wal().size());
+        assertNull(n.getIncludingDirty("a", 2));
     }
 
     @Test

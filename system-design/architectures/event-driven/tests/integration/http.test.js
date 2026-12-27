@@ -82,6 +82,69 @@ test('POST /orders rejects bad input with 400 and the problems', async () => {
   assert.equal(bad.status, 400);
 });
 
+test('POST /orders with an Idempotency-Key: a repeat gets the first answer, another body 422, a bad key 400', async () => {
+  const post = (body, key, extra = {}) => req('POST', '/orders', { body, headers: { 'idempotency-key': key, ...extra } });
+  const first = await post(order(), 'it-key-1', { 'x-correlation-id': 'it-key-flow' });
+  assert.equal(first.status, 201);
+  assert.equal(first.headers.get('idempotent-replayed'), null);
+  const again = await post(order(), 'it-key-1', { 'x-correlation-id': 'it-key-other' });
+  assert.equal(again.status, 201);
+  assert.equal(again.text, first.text, 'the same bytes');
+  for (const h of ['location', 'x-correlation-id', 'x-order-version']) assert.equal(again.headers.get(h), first.headers.get(h), h);
+  assert.equal(again.headers.get('idempotent-replayed'), 'true');
+  const other = await post(order({ city: 'Paris' }), 'it-key-1');
+  assert.equal(other.status, 422);
+  assert.deepEqual(other.json, { error: 'this Idempotency-Key was used with another body' });
+  for (const key of ['', 'has space', 'x'.repeat(65)]) {
+    const bad = await post(order(), key);
+    assert.equal(bad.status, 400, JSON.stringify(key));
+    assert.deepEqual(bad.json.problems, ['Idempotency-Key must be 1 to 64 letters, digits, ., _, : or -']);
+  }
+});
+
+test('a POST that failed does not use up its Idempotency-Key', async () => {
+  const post = (body) => req('POST', '/orders', { body, headers: { 'idempotency-key': 'it-key-2' } });
+  assert.equal((await post(order({ city: 'Atlantis' }))).status, 400);
+  const producer = app.sys.producers.order;
+  const publish = producer.publish;
+  producer.publish = () => {
+    throw new Error('broker not reachable');
+  };
+  try {
+    assert.equal((await post(order())).status, 500);
+  } finally {
+    producer.publish = publish;
+  }
+  const ok = await post(order());
+  assert.equal(ok.status, 201);
+  assert.equal(ok.headers.get('idempotent-replayed'), null);
+});
+
+for (const [style, flow] of [['state', 'choreography'], ['notification', 'choreography'], ['state', 'orchestration']]) {
+  test(`20 equal POSTs at once with one Idempotency-Key make one order and one charge (${style}, ${flow})`, async () => {
+    const other = await startServer({ port: 0, style, flow });
+    try {
+      const answers = await Promise.all(Array.from({ length: 20 }, async () => {
+        const res = await fetch(`${other.url}/orders`, { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': 'double-click' }, body: JSON.stringify(order()) });
+        return { status: res.status, replayed: res.headers.get('idempotent-replayed'), body: await res.text() };
+      }));
+      assert.ok(answers.every((a) => a.status === 201));
+      assert.equal(new Set(answers.map((a) => a.body)).size, 1, 'one answer for all');
+      assert.equal(answers.filter((a) => a.replayed === 'true').length, 19);
+      const { orderId } = JSON.parse(answers[0].body);
+      await until(() => other.sys.view.get(orderId)?.status === 'DELIVERED');
+      await until(() => Object.values(other.sys.lags()).every((n) => n === 0));
+      assert.equal(other.sys.services.order.orders.size, 1);
+      assert.equal(other.sys.services.payment.stats.authorized, 1);
+      assert.deepEqual([other.sys.published().events, other.sys.published().commands], [6, flow === 'orchestration' ? 3 : 0]);
+      const metrics = await (await fetch(`${other.url}/metrics`)).text();
+      assert.match(metrics, /^idempotency_replays_total 19$/m);
+    } finally {
+      await other.close();
+    }
+  });
+}
+
 test('the order reaches DELIVERED in the read model and the flow is rebuilt from logs', async () => {
   const p = await req('POST', '/orders', { body: order(), headers: { 'x-correlation-id': 'it-flow-1' } });
   const id = p.json.orderId;

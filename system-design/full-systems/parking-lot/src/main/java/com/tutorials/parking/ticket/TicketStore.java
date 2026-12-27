@@ -16,6 +16,7 @@ public final class TicketStore {
 
     private final ConcurrentHashMap<String, Ticket> byId = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> activeByPlate = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, String> aliases = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, AtomicLong> sequences = new ConcurrentHashMap<>();
 
     /**
@@ -68,11 +69,27 @@ public final class TicketStore {
     }
 
     /**
-     * @param id ticket id
+     * Makes a second printed ticket open the same ticket: the driver of a merged offline entry
+     * holds only the offline ticket and must be able to pay and leave with it.
+     *
+     * @param printedId the id on the driver's paper
+     * @param ticketId  the ticket it stands for
+     */
+    public void alias(String printedId, String ticketId) {
+        aliases.put(printedId, ticketId);
+    }
+
+    /**
+     * @param id ticket id, or the id of an offline ticket that was merged into another one
      * @return the ticket or null
      */
     public Ticket get(String id) {
-        return byId.get(id);
+        Ticket t = byId.get(id);
+        if (t != null) {
+            return t;
+        }
+        String kept = aliases.get(id);
+        return kept == null ? null : byId.get(kept);
     }
 
     /** @return every ticket */

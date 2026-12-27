@@ -33,6 +33,9 @@ import java.util.Optional;
  */
 public final class VisibilityQueue {
 
+    /** Longest visibility timeout, the same as in SQS. */
+    public static final Duration MAX_VISIBILITY_TIMEOUT = Duration.ofHours(12);
+
     private final String name;
     private final Clock clock;
     private final Duration visibilityTimeout;
@@ -63,7 +66,7 @@ public final class VisibilityQueue {
      *
      * @param name              queue name
      * @param clock             injected clock
-     * @param visibilityTimeout how long a received message stays hidden by default
+     * @param visibilityTimeout how long a received message stays hidden by default, 0 to 12 hours
      * @param maxReceiveCount   receives allowed before a message goes to the DLQ (ignored without a DLQ)
      * @param deadLetterQueue   where poison messages go, or {@code null} for none
      */
@@ -72,9 +75,7 @@ public final class VisibilityQueue {
         if (name == null || !name.matches("[A-Za-z0-9_-]{1,80}")) {
             throw new IllegalArgumentException("queue name must be 1-80 of [A-Za-z0-9_-]");
         }
-        if (visibilityTimeout.isNegative()) {
-            throw new IllegalArgumentException("visibility timeout must be >= 0");
-        }
+        requireValid(visibilityTimeout);
         if (deadLetterQueue != null && maxReceiveCount < 1) {
             throw new IllegalArgumentException("maxReceiveCount must be >= 1 with a dead letter queue");
         }
@@ -117,13 +118,14 @@ public final class VisibilityQueue {
      * Receives up to {@code max} visible messages, hiding them for {@code timeout}.
      *
      * @param max     1 to 10, as in SQS
-     * @param timeout how long they stay invisible
+     * @param timeout how long they stay invisible, 0 to 12 hours
      * @return the leased messages, oldest first
      */
     public synchronized List<ReceivedMessage> receive(int max, Duration timeout) {
         if (max < 1 || max > 10) {
             throw new IllegalArgumentException("max must be between 1 and 10");
         }
+        requireValid(timeout);
         long now = clock.millis();
         List<ReceivedMessage> out = new ArrayList<>();
         Iterator<Message> it = messages.values().iterator();
@@ -165,13 +167,11 @@ public final class VisibilityQueue {
      * makes the message visible again at once (give it back).
      *
      * @param receiptHandle the handle from the latest receive
-     * @param timeout       new invisibility period, counted from now
+     * @param timeout       new invisibility period, counted from now, 0 to 12 hours
      * @return true if changed; false for a stale or unknown handle
      */
     public synchronized boolean changeVisibility(String receiptHandle, Duration timeout) {
-        if (timeout.isNegative()) {
-            throw new IllegalArgumentException("timeout must be >= 0");
-        }
+        requireValid(timeout);
         Optional<Message> m = byReceipt(receiptHandle);
         m.ifPresent(found -> found.invisibleUntil = clock.millis() + timeout.toMillis());
         return m.isPresent();
@@ -202,6 +202,13 @@ public final class VisibilityQueue {
     /** @return the default visibility timeout */
     public Duration visibilityTimeout() {
         return visibilityTimeout;
+    }
+
+    private static void requireValid(Duration timeout) {
+        // Without an upper limit, now + timeout can overflow to a time in the past.
+        if (timeout.isNegative() || timeout.compareTo(MAX_VISIBILITY_TIMEOUT) > 0) {
+            throw new IllegalArgumentException("visibility timeout must be between 0 and 12 hours");
+        }
     }
 
     private synchronized void moveIn(String id, String body, long sentAt) {

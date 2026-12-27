@@ -55,7 +55,9 @@ public final class Config {
     public boolean staticSnapshot = true;
     /** Age of the static snapshot at time 0 (it is rebuilt nightly). */
     public long snapshotAgeMicros = 6L * 3_600_000_000L;
-    /** How old the snapshot may be and still be served. */
+    /** How often the snapshot is rebuilt (a very large value: the nightly job has stopped). */
+    public long snapshotRebuildMicros = 24L * 3_600_000_000L;
+    /** How old the snapshot may be and still be served: what catches a rebuild that stopped. */
     public long snapshotBoundMicros = 24L * 3_600_000_000L;
     /** Entries per (region, dependency) in the last-known-good cache. */
     public int cacheCapacity = 4_000;
@@ -112,6 +114,9 @@ public final class Config {
     public long maxDwellMicros = 60_000_000;
     /** A step up within this long of a step down counts as a flap. */
     public long flapWindowMicros = 30_000_000;
+
+    /** Threads that handle HTTP requests; a request that finds them all busy waits. */
+    public int httpWorkers = 32;
 
     /** Brownout window and write-path probe interval. */
     public long tickMicros = 1_000_000;

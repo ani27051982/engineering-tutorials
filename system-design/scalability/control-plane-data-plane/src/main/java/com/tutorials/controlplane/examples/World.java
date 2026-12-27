@@ -84,8 +84,7 @@ public final class World {
             if (clock.nowMs() >= nextRound) {
                 agent.poll();
                 agent.pollStopList();
-                long[] counts = gateway.sinceLastChange();
-                agent.report(counts[0], counts[1]);
+                agent.report(gateway.sinceLastChange());
                 nextRound = clock.nowMs() + agent.nextDelayMs();
             }
         }

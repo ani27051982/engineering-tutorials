@@ -59,12 +59,14 @@ import java.util.function.Consumer;
  *   <li>{@code GET /topics/{t}/partitions/{p}/records?offset=0&max=10} - direct read; 416 if out of range</li>
  *   <li>{@code POST /groups} {@code {"groupId":"billing","topics":["orders"],"assignor":"range"}}
  *       (optional {@code sessionTimeoutMs}, {@code offsetReset}) -> 201</li>
- *   <li>{@code GET /groups/{g}} - generation, members, assignment, committed offsets, lag</li>
- *   <li>{@code POST /groups/{g}/members} {@code {"memberId":"c1"}} - join, returns the assignment</li>
+ *   <li>{@code GET /groups/{g}} - generation, members, assignment, committed offsets</li>
+ *   <li>{@code POST /groups/{g}/members} {@code {"memberId":"c1"}} - join, returns the assignment;
+ *       joining again restarts the member at the committed offsets</li>
  *   <li>{@code GET /groups/{g}/members/{m}} - current assignment (also a heartbeat)</li>
  *   <li>{@code DELETE /groups/{g}/members/{m}} - leave</li>
  *   <li>{@code POST /groups/{g}/members/{m}/poll} {@code {"generation":1,"max":10}}</li>
- *   <li>{@code POST /groups/{g}/members/{m}/commit} {@code {"generation":1}} - commit positions</li>
+ *   <li>{@code POST /groups/{g}/members/{m}/commit} {@code {"generation":1}} - commit positions, or
+ *       only the {@code offsets} given ({@code {"orders-2":4}}, the next offset to read)</li>
  *   <li>{@code POST /groups/{g}/members/{m}/heartbeat} {@code {"generation":1}}</li>
  *   <li>{@code POST /admin/retention} - run retention now</li>
  * </ul>
@@ -89,31 +91,45 @@ import java.util.function.Consumer;
  *       "minInsyncReplicas":2,"uncleanLeaderElection":false}} -> 201</li>
  *   <li>{@code GET /cluster/topics/{t}} - leader, epoch, ISR, high watermark, log end offsets</li>
  *   <li>{@code POST /cluster/topics/{t}/records} {@code {"key":"k","value":"v","acks":"all"}}
- *       (optional {@code producerId}, {@code producerEpoch}, {@code sequence})</li>
+ *       (optional {@code partition}, {@code producerId}, {@code producerEpoch}, {@code sequence})</li>
  *   <li>{@code GET /cluster/topics/{t}/partitions/{p}/records?offset=0&max=10} - committed records only</li>
  *   <li>{@code POST /cluster/producers} - a new idempotent producer id</li>
- *   <li>{@code POST /cluster/replicate} - one follower fetch round plus ISR maintenance</li>
+ *   <li>{@code POST /cluster/replicate} - followers copy what is missing and report it</li>
  *   <li>{@code POST /cluster/brokers/{id}/crash}, {@code POST /cluster/brokers/{id}/restart}
  *       {@code {"diskLost":false}}, {@code POST /cluster/preferred-leaders}</li>
  *   <li>{@code GET /metrics} - Prometheus text format</li>
  * </ul>
- * Every response carries an {@code X-Request-Id} header (the caller's, or a new one) and
- * every request is logged as one JSON line with that id.
+ * Every response written here carries an {@code X-Request-Id} header (the caller's, or a
+ * new one) and every request that gets here is logged as one JSON line with that id. (The
+ * JDK server refuses a malformed request line itself, with a bare 400.)
  *
  * <p>Status codes: 400 bad input, 404 unknown topic/group/member/queue, 409 already
  * exists or stale generation (body has {@code currentGeneration}) or a rejected producer
- * sequence or epoch, 416 offset out of range, 503 partition offline or not enough in-sync
- * replicas, 504 {@code acks=all} not confirmed by the followers.
+ * sequence or epoch, 413 body over {@link #MAX_BODY_BYTES}, 416 offset out of range, 500
+ * unexpected error (details only in the log), 503 partition offline or not enough in-sync
+ * replicas, 504 {@code acks=all} not confirmed by the followers (which cannot happen while
+ * the followers fetch inside the produce call, as they do here).
  *
  * @author Animesh Kumar Dubey
  */
 public final class MessageQueueHttpServer {
+
+    /** Largest request body accepted, 1 MiB (Kafka's default record limit is about the same). */
+    public static final int MAX_BODY_BYTES = 1 << 20;
+
+    /** A request that has not arrived completely after this many seconds is cut off. */
+    static final int MAX_REQUEST_SECONDS = 10;
 
     static {
         // The JDK server sends headers and body in two writes; with Nagle's algorithm on,
         // the second waits for the client's delayed ACK (about 40 ms per request).
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
+        }
+        // By default the JDK server waits forever for a body that was announced and never
+        // sent, and eight such clients would hold all eight request threads.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", String.valueOf(MAX_REQUEST_SECONDS));
         }
     }
 
@@ -222,6 +238,12 @@ public final class MessageQueueHttpServer {
         final long started = System.nanoTime();
         String requestId;
         Integer status;
+        Throwable failure;
+    }
+
+    /** The request body is larger than {@link #MAX_BODY_BYTES}. */
+    private static final class BodyTooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     private final ThreadLocal<RequestState> current = new ThreadLocal<>();
@@ -235,12 +257,23 @@ public final class MessageQueueHttpServer {
         }
         state.requestId = requestId;
         exchange.getResponseHeaders().set("X-Request-Id", requestId);
-        try (exchange) {
+        // Not try-with-resources: that would close the exchange before a catch block can answer.
+        try {
             handle(exchange, exchange.getRequestMethod(), exchange.getRequestURI().getPath());
-        } finally {
+        } catch (IOException gone) {
             if (state.status == null) {
-                observe(exchange, 500); // an unexpected exception: no response was written
+                // The body did not arrive: the client went away or was cut off after
+                // MAX_REQUEST_SECONDS. Nobody is left to answer, so this is only logged.
+                observe(exchange, 408);
             }
+        } catch (RuntimeException | Error unexpected) {
+            state.failure = unexpected;
+            if (state.status != null) {
+                throw unexpected; // the answer is already on its way
+            }
+            send(exchange, 500, error("internal error"));
+        } finally {
+            exchange.close();
             current.remove();
         }
     }
@@ -275,12 +308,15 @@ public final class MessageQueueHttpServer {
         line.put("op", op);
         line.put("status", status);
         line.put("latencyMs", micros / 1000.0);
+        if (state.failure != null) {
+            line.put("exception", state.failure.toString());
+        }
         log.accept(Json.write(line));
     }
 
     /** produce, fetch or admin: the label of the latency histogram and the request counters. */
     static String operation(String method, String path) {
-        String[] p = path.replaceAll("/+$", "").split("/");
+        String[] p = segments(path);
         if (method.equals("POST") && p.length >= 4 && p[p.length - 1].equals("records")) {
             return "produce";
         }
@@ -293,8 +329,21 @@ public final class MessageQueueHttpServer {
         return "admin";
     }
 
+    /**
+     * The path between its slashes, without trailing ones; element 0 is the empty text before
+     * the first slash. A loop, because the regular expression {@code /+$} takes quadratic
+     * time on a long run of slashes in the middle of a path.
+     */
+    private static String[] segments(String path) {
+        int end = path.length();
+        while (end > 0 && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return path.substring(0, end).split("/");
+    }
+
     private void handle(HttpExchange exchange, String method, String path) throws IOException {
-        String[] p = path.replaceAll("/+$", "").split("/");
+        String[] p = segments(path);
         try {
             if (p.length < 2) {
                 send(exchange, 404, error("unknown route"));
@@ -332,6 +381,8 @@ public final class MessageQueueHttpServer {
             body.put("logStartOffset", range.logStartOffset());
             body.put("logEndOffset", range.logEndOffset());
             send(exchange, 416, body);
+        } catch (BodyTooLargeException tooLarge) {
+            send(exchange, 413, error("the body is larger than " + MAX_BODY_BYTES + " bytes"));
         } catch (PartitionUnavailableException offline) {
             send(exchange, 503, error(offline.getMessage()));
         } catch (IllegalStateException conflict) {
@@ -347,10 +398,10 @@ public final class MessageQueueHttpServer {
         if (p.length == 2 && method.equals("POST")) {
             Map<String, Object> body = body(ex);
             RetentionPolicy policy = new RetentionPolicy(
-                    (int) optionalLong(body, "segmentBytes", 1_048_576),
+                    optionalInt(body, "segmentBytes", 1_048_576),
                     optionalLong(body, "retentionBytes", RetentionPolicy.UNLIMITED),
                     optionalLong(body, "retentionMs", RetentionPolicy.UNLIMITED));
-            Topic t = broker.createTopic(requireString(body, "name"), (int) requireLong(body, "partitions"), policy);
+            Topic t = broker.createTopic(requireString(body, "name"), requireInt(body, "partitions"), policy);
             send(ex, 201, topicJson(t));
         } else if (p.length == 2 && method.equals("GET")) {
             send(ex, 200, broker.topics().values().stream().map(MessageQueueHttpServer::topicJson).toList());
@@ -440,10 +491,10 @@ public final class MessageQueueHttpServer {
             send(ex, 200, Map.of("left", p[4], "generation", g.generation()));
         } else if (p.length == 6 && p[3].equals("members") && method.equals("POST")) {
             Map<String, Object> body = body(ex);
-            int generation = (int) requireLong(body, "generation");
+            int generation = requireInt(body, "generation");
             switch (p[5]) {
                 case "poll" -> {
-                    List<Delivery> batch = g.poll(p[4], generation, (int) optionalLong(body, "max", 100));
+                    List<Delivery> batch = g.poll(p[4], generation, optionalInt(body, "max", 100));
                     recordsFetched.add(batch.size());
                     send(ex, 200, batch.stream().map(d -> {
                         Map<String, Object> m = recordJson(d.record());
@@ -451,7 +502,15 @@ public final class MessageQueueHttpServer {
                         return m;
                     }).toList());
                 }
-                case "commit" -> send(ex, 200, offsetsJson(g.commit(p[4], generation)));
+                case "commit" -> {
+                    if (body.containsKey("offsets")) {
+                        Map<TopicPartition, Long> offsets = explicitOffsets(body.get("offsets"));
+                        g.commit(p[4], generation, offsets);
+                        send(ex, 200, offsetsJson(offsets));
+                    } else {
+                        send(ex, 200, offsetsJson(g.commit(p[4], generation)));
+                    }
+                }
                 case "heartbeat" -> {
                     g.heartbeat(p[4], generation);
                     send(ex, 200, Map.of("generation", g.generation()));
@@ -470,7 +529,7 @@ public final class MessageQueueHttpServer {
             Map<String, Object> body = body(ex);
             VisibilityQueue q = broker.createQueue(requireString(body, "name"),
                     Duration.ofMillis(optionalLong(body, "visibilityTimeoutMs", 30_000)),
-                    (int) optionalLong(body, "maxReceiveCount", 0));
+                    optionalInt(body, "maxReceiveCount", 0));
             send(ex, 201, queueJson(q));
             return;
         }
@@ -486,7 +545,7 @@ public final class MessageQueueHttpServer {
             switch (p[3]) {
                 case "messages" -> send(ex, 201, Map.of("messageId", q.send(requireString(body, "body"))));
                 case "receive" -> {
-                    int max = (int) optionalLong(body, "max", 1);
+                    int max = optionalInt(body, "max", 1);
                     List<ReceivedMessage> got = body.containsKey("visibilityTimeoutMs")
                             ? q.receive(max, Duration.ofMillis(requireLong(body, "visibilityTimeoutMs")))
                             : q.receive(max);
@@ -526,8 +585,8 @@ public final class MessageQueueHttpServer {
         } else if (p.length == 3 && p[2].equals("topics") && method.equals("POST")) {
             Map<String, Object> body = body(ex);
             String name = requireString(body, "name");
-            c.createTopic(name, (int) requireLong(body, "partitions"),
-                    (int) optionalLong(body, "replicationFactor", 3), (int) optionalLong(body, "minInsyncReplicas", 2),
+            c.createTopic(name, requireInt(body, "partitions"),
+                    optionalInt(body, "replicationFactor", 3), optionalInt(body, "minInsyncReplicas", 2),
                     Boolean.TRUE.equals(body.get("uncleanLeaderElection")),
                     optionalLong(body, "replicaLagMs", ReplicationCluster.DEFAULT_REPLICA_LAG_MS));
             send(ex, 201, clusterTopicJson(c, name));
@@ -540,9 +599,17 @@ public final class MessageQueueHttpServer {
                 throw new IllegalArgumentException("key must be a string or null");
             }
             Acks acks = Acks.parse(body.get("acks") == null ? "all" : String.valueOf(body.get("acks")));
-            ProduceResult r = c.produce(p[3], (String) key, requireString(body, "value"), acks,
-                    optionalLong(body, "producerId", -1), (short) optionalLong(body, "producerEpoch", 0),
-                    (int) optionalLong(body, "sequence", 0));
+            String value = requireString(body, "value");
+            long producerId = optionalLong(body, "producerId", ReplicationCluster.NO_PRODUCER_ID);
+            int epoch = optionalInt(body, "producerEpoch", 0);
+            if (epoch < 0 || epoch > Short.MAX_VALUE) {
+                throw new IllegalArgumentException("producerEpoch must be between 0 and " + Short.MAX_VALUE);
+            }
+            int sequence = optionalInt(body, "sequence", 0);
+            ProduceResult r = body.containsKey("partition")
+                    ? c.produceTo(p[3], requireInt(body, "partition"), (String) key, value, acks, producerId,
+                            (short) epoch, sequence)
+                    : c.produce(p[3], (String) key, value, acks, producerId, (short) epoch, sequence);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("partition", r.partition().toString());
             out.put("acks", acks.label());
@@ -719,8 +786,29 @@ public final class MessageQueueHttpServer {
 
     private static Map<String, Object> body(HttpExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
-            return Json.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                throw new BodyTooLargeException();
+            }
+            return Json.parseObject(new String(bytes, StandardCharsets.UTF_8));
         }
+    }
+
+    /** Reads {@code {"orders-2":4}}: partition to the next offset to read. */
+    private static Map<TopicPartition, Long> explicitOffsets(Object raw) {
+        if (!(raw instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException("offsets must be an object like {\"orders-2\":4}");
+        }
+        Map<TopicPartition, Long> out = new LinkedHashMap<>();
+        map.forEach((name, offset) -> {
+            String tp = (String) name;
+            int dash = tp.lastIndexOf('-');
+            if (dash < 1 || !(offset instanceof Long next)) {
+                throw new IllegalArgumentException("offsets must be an object like {\"orders-2\":4}");
+            }
+            out.put(new TopicPartition(tp.substring(0, dash), parseInt(tp.substring(dash + 1), "partition")), next);
+        });
+        return out;
     }
 
     private static Map<String, String> query(HttpExchange ex) {
@@ -754,6 +842,19 @@ public final class MessageQueueHttpServer {
 
     private static long optionalLong(Map<String, Object> body, String field, long fallback) {
         return body.containsKey(field) ? requireLong(body, field) : fallback;
+    }
+
+    private static int requireInt(Map<String, Object> body, String field) {
+        long value = requireLong(body, field);
+        // A plain cast would keep only the low 32 bits: generation 4294967297 would be 1.
+        if (value != (int) value) {
+            throw new IllegalArgumentException(field + " is out of range");
+        }
+        return (int) value;
+    }
+
+    private static int optionalInt(Map<String, Object> body, String field, int fallback) {
+        return body.containsKey(field) ? requireInt(body, field) : fallback;
     }
 
     private static int parseInt(String s, String what) {

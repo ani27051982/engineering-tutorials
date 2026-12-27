@@ -122,10 +122,14 @@ public final class SeatMapCache implements SeatListener {
      *
      * @param showId  show
      * @param version the version the client has
-     * @return the changes in order, or null when the client is too far behind (it should
-     *         fetch a snapshot)
+     * @return the changes in order, or null when the client is too far behind, or has a
+     *         version this show has not reached (a map from before a restart): it should
+     *         fetch a snapshot
      */
     public List<Delta> deltasSince(String showId, long version) {
+        if (version > holds.version(showId)) {
+            return null;
+        }
         Deque<Delta> d = deltas.get(showId);
         if (d == null) {
             return version >= holds.version(showId) ? List.of() : null;

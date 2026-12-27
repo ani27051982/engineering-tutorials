@@ -2,6 +2,7 @@ package regression;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.ridesharing.RideService;
@@ -21,12 +22,14 @@ import com.tutorials.ridesharing.outbox.SimulatedCrash;
 import com.tutorials.ridesharing.outbox.TripDatabase;
 import com.tutorials.ridesharing.outbox.TripEvent;
 import com.tutorials.ridesharing.outbox.TripEventProcessor;
+import com.tutorials.ridesharing.pricing.SurgeSmoother;
 import com.tutorials.ridesharing.region.CityRegionMap;
 import com.tutorials.ridesharing.region.ReplicatedTripStore;
 import com.tutorials.ridesharing.support.ManualClock;
 import com.tutorials.ridesharing.trip.TripStatus;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -183,5 +186,137 @@ class AdvancedBugRegressionTest {
         assertEquals(a.trip().id(), b.trip().id());
         assertEquals(1, rides.trips().size());
         assertEquals(1, rides.drivers().values().stream().filter(s -> s.name().equals("AVAILABLE")).count());
+    }
+
+    /**
+     * Bug: the dead band also applied on the way back to 1.0x. A published 1.1x or 1.2x is
+     * closer to 1.0x than the band of 0.3x, so riders paid it for ever after the crowd had gone.
+     */
+    @Test
+    void bugSurgeNeverCameBackToNormalAfterTheCrowdHadGone() {
+        for (int spike = 1; spike <= 20; spike++) { // samples of 5 s at the cap; 3, 8 and 9 got stuck
+            SurgeSmoother smooth = new SurgeSmoother(0.4, 30, Duration.ofSeconds(30), 300);
+            int second = 0;
+            for (int i = 0; i < spike; i++) {
+                smooth.update("u336x", 300, T0.plusSeconds(second += 5));
+            }
+            assertTrue(smooth.published("u336x") > 100, "the spike raised the price");
+            for (int i = 0; i < 24; i++) {
+                smooth.update("u336x", 100, T0.plusSeconds(second += 5));
+            }
+            assertEquals(100, smooth.published("u336x"), "two quiet minutes after " + spike + " samples");
+            int changes = smooth.changes("u336x");
+            smooth.update("u336x", 100, T0.plusSeconds(second + 60));
+            assertEquals(changes, smooth.changes("u336x"), "and it stays there");
+        }
+    }
+
+    /**
+     * Bug: dispatch took a second copy of a request (redelivered by the queue in front of it)
+     * for a new one and gave the trip a second driver. The lease protects a driver from a
+     * second trip, not a trip from a second driver.
+     */
+    @Test
+    void bugRequestDeliveredTwiceGotTwoDrivers() {
+        ManualClock clock = new ManualClock(T0);
+        LocationIngestor in = new LocationIngestor(new CellPartitionMap(5, 4), new DriverIndex(6),
+                Duration.ofSeconds(15), clock, 100);
+        in.ping("dA", AdvancedGoldenScenarios.east(300), 1);
+        in.ping("dB", AdvancedGoldenScenarios.east(900), 1);
+        in.drainAll();
+        DriverLeases leases = new DriverLeases();
+        CityDispatcher d = new CityDispatcher(in, leases, AdvancedGoldenScenarios.etaService(clock), clock,
+                CityDispatcher.Config.city(Mode.GREEDY));
+        Request request = new Request("t1", AdvancedGoldenScenarios.east(0), T0);
+        Offer offer = d.submit(request).get(0);
+        assertTrue(d.submit(request).isEmpty(), "offered already");
+        assertTrue(d.accept(offer).isPresent());
+        assertTrue(d.submit(request).isEmpty(), "assigned already");
+        assertEquals(1, leases.snapshot().size(), "one driver for one trip");
+        assertTrue(d.tripEnded(offer.driverId(), offer.token()));
+        assertEquals(0, d.waitingCount() + d.outstandingCount());
+    }
+
+    /** Starts a thread and returns once it waits for a lock. */
+    private static Thread blocked(Runnable work) {
+        Thread t = new Thread(work);
+        t.start();
+        while (t.getState() != Thread.State.BLOCKED && t.getState() != Thread.State.TERMINATED) {
+            Thread.onSpinWait();
+        }
+        return t;
+    }
+
+    /**
+     * Bug: the sequence check and the writes after it were separate steps. The workers of two
+     * partitions, each with one ping of the same driver, both passed the check, and the older
+     * position could be written last. The held index lock keeps both workers at the write.
+     */
+    @Test
+    void bugTwoPartitionWorkersCouldWriteTheOlderPositionLast() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            LocationIngestor in = new LocationIngestor(new CellPartitionMap(5, 64), new DriverIndex(6),
+                    Duration.ofSeconds(15), new ManualClock(T0), 100);
+            int oldPartition = in.map().partitionOf(Geohash.encode(ALEX, 6));
+            int newPartition = in.map().partitionOf(Geohash.encode(ZOO, 6));
+            in.ping("d1", ALEX, 8);
+            in.ping("d1", ZOO, 9);
+            Thread first;
+            Thread second;
+            synchronized (in.index()) {
+                first = blocked(() -> in.drain(oldPartition));
+                second = blocked(() -> in.drain(newPartition));
+            }
+            first.join();
+            second.join();
+            assertEquals(ZOO, in.index().location("d1").orElseThrow(), "the newest ping wins");
+        }
+    }
+
+    /**
+     * Bug: the expiry sweep removed a driver from the index after a new ping had just been
+     * applied: the driver was online and pinging, but no search found it until its next ping.
+     * In every second round the sweep is held at a silent driver "d0", after it took both
+     * records out of the store and before it looks at d1.
+     */
+    @Test
+    void bugSweepRemovedADriverWhoHadJustPingedAgain() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            ManualClock clock = new ManualClock(T0);
+            LocationIngestor in = new LocationIngestor(new CellPartitionMap(5, 4), new DriverIndex(6),
+                    Duration.ofSeconds(15), clock, 100);
+            in.ping("d1", ALEX, 1);
+            if (round % 2 == 1) {
+                in.ping("d0", ALEX, 1);
+            }
+            in.drainAll();
+            clock.advance(Duration.ofSeconds(15));
+            in.ping("d1", ALEX, 2);
+            Thread sweep;
+            Thread worker;
+            synchronized (in.index()) {
+                sweep = blocked(in::expire);
+                worker = blocked(in::drainAll);
+            }
+            sweep.join();
+            worker.join();
+            assertTrue(in.isFresh("d1"));
+            assertTrue(in.index().location("d1").isPresent(), "a driver with a fresh ping can be found");
+            assertFalse(in.index().location("d0").isPresent(), "a silent one cannot");
+        }
+    }
+
+    /**
+     * Bug: the key alone decided what a retry is. A rider app that reused a key for another
+     * route was told "ok" and given the trip of the old route.
+     */
+    @Test
+    void bugReusedKeyForAnotherRouteGotTheOldTrip() {
+        RideService rides = new RideService(new ManualClock(T0));
+        rides.requestRide("r1", ALEX, ZOO, "key-1");
+        assertThrows(RideService.KeyReusedException.class, () -> rides.requestRide("r1", ZOO, ALEX, "key-1"));
+        assertThrows(RideService.KeyReusedException.class, () -> rides.requestRide("r1", ALEX, ALEX, "key-1"));
+        assertTrue(rides.requestRide("r2", ZOO, ALEX, "key-1").created(), "another rider's key is another key");
+        assertEquals(List.of("trip-1", "trip-2"), List.copyOf(rides.trips().keySet()));
     }
 }

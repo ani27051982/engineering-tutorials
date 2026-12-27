@@ -67,7 +67,9 @@ public final class ParkingService {
     private final Allocator allocator;
     private final ReservationService reservations;
     private final PaidToken paidTokens;
-    private final ConcurrentHashMap<String, Long> deferred = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Debt> deferred = new ConcurrentHashMap<>(); // by ticket id
+    private final ConcurrentHashMap<String, WaitingExit> waitingExits = new ConcurrentHashMap<>(); // by printed ticket id
+    private final AtomicLong lastPurge = new AtomicLong();
     private final ConcurrentHashMap<String, AtomicInteger> exitsByTicket = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, RateWindow> entryRates = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, RateWindow> exitRates = new ConcurrentHashMap<>();
@@ -140,7 +142,8 @@ public final class ParkingService {
             throw e;
         }
         finish(key, r, r.ok() || "DUPLICATE_PLATE".equals(r.str("error")));
-        count("parking_entries_total", "Entry attempts by site, gate and result", "site", siteId, "gate", gateId,
+        count("parking_entries_total", "Entry attempts by site, gate and result", "site", siteId, "gate",
+                gateLabel('E', g.layout().entryGates(), gateId),
                 "result", r.ok() ? "ok" : r.str("error").toLowerCase(java.util.Locale.ROOT));
         observe("entry", t0);
         return r;
@@ -160,20 +163,13 @@ public final class ParkingService {
         int spot;
         if (reservationId != null) {
             try {
-                spot = reservations.checkIn(reservationId, ticketId);
+                spot = reservations.checkIn(reservationId, g.id(), v, ticketId);
             } catch (IllegalStateException e) {
                 tickets.releasePlate(g.id(), v.plate(), ticketId);
                 return Response.error(409, e.getMessage(), "reservation " + reservationId + ": " + e.getMessage());
             }
         } else {
-            if (!admit(g, v)) {
-                tickets.releasePlate(g.id(), v.plate(), ticketId);
-                return Response.error(409, "FULL", "no free spot for a " + v.describe());
-            }
-            Set<SpotType> blocked = protectedTypes(g);
-            Allocator alloc = blocked.isEmpty() ? allocator
-                    : Allocator.named(cfg.allocator, AllocationStrategy.excluding(allocator.strategy(), blocked));
-            Allocation a = alloc.allocate(g, v, ticketId, SpotState.OCCUPIED);
+            Allocation a = allocateWalkIn(g, v, ticketId, SpotState.OCCUPIED);
             allocationConflicts.addAndGet(a.conflicts());
             if (!a.ok()) {
                 tickets.releasePlate(g.id(), v.plate(), ticketId);
@@ -183,6 +179,26 @@ public final class ParkingService {
         }
         Ticket t = openTicket(g, gateId, v, spot, ticketId, reservationId, occupancyAtEntry, clock.nowMillis());
         return new Response(201, ticketView(t, g));
+    }
+
+    /**
+     * Claims a spot that no booking due soon needs. While there are such bookings, counting the
+     * free spots and taking one must be a single step, or two walk-ins at once both see one spot
+     * to spare; the site's booking lock makes it one. Without such bookings no lock is taken.
+     */
+    private Allocation allocateWalkIn(Garage g, Vehicle v, String holder, SpotState target) {
+        if (!reservations.protecting(g.id())) {
+            return allocator.allocate(g, v, holder, target);
+        }
+        synchronized (reservations.siteLock(g.id())) {
+            if (!admit(g, v)) {
+                return Allocation.none(0, 0, 0);
+            }
+            Set<SpotType> blocked = protectedTypes(g);
+            Allocator alloc = blocked.isEmpty() ? allocator
+                    : Allocator.named(cfg.allocator, AllocationStrategy.excluding(allocator.strategy(), blocked));
+            return alloc.allocate(g, v, holder, target);
+        }
     }
 
     private static Response duplicatePlate(String ticketId) {
@@ -286,7 +302,8 @@ public final class ParkingService {
         boolean store = r.ok() || r.status() == 402 || "ALREADY_EXITED".equals(r.str("error"))
                 || r.status() == 404;
         finish(key, r, store);
-        count("parking_exits_total", "Exit attempts by site, gate and result", "site", siteId, "gate", gateId, "result",
+        count("parking_exits_total", "Exit attempts by site, gate and result", "site", siteId, "gate",
+                gateLabel('X', g.layout().exitGates(), gateId), "result",
                 r.ok() ? "ok" : r.str("error").toLowerCase(java.util.Locale.ROOT));
         observe("exit", t0);
         return r;
@@ -298,37 +315,32 @@ public final class ParkingService {
         long charged = 0;
         long deferredMinor = 0;
         String chargeId = null;
-        boolean resumed = t.state() instanceof TicketState.Paying p
-                && (p.by().equals(requestKey) || !idempotency.seen(p.by()));
-        if (q.dueMinor() > 0 || resumed) {
-            PayStep step = payStep(t, requestKey, now, g.layout().utcOffsetMinutes(), kWh);
-            if (step.response != null) {
-                return step.response;
+        boolean left = false;
+        if (q.dueMinor() > 0 || t.state() instanceof TicketState.Paying) {
+            PayStep step = payStep(g, t, requestKey, now, kWh, gateId);
+            if (step.refused != null) {
+                return step.refused;
             }
             q = step.quote;
-            if (step.nothingDue()) {
-                charged = 0;
-            } else if (step.outcome.status() == PaymentOutcome.Status.CHARGED) {
-                charged = step.outcome.amountMinor();
-                chargeId = step.outcome.chargeId();
-            } else if (cfg.onPaymentFailure == ServiceConfig.OnPaymentFailure.DEFER) {
-                deferredMinor = q.dueMinor();
-                deferred.put(step.intentKey, deferredMinor);
+            charged = step.charged;
+            chargeId = step.chargeId;
+            left = step.left;
+            if (step.open != null) {
+                if (cfg.onPaymentFailure != ServiceConfig.OnPaymentFailure.DEFER) {
+                    return unavailable(t, charged, "payment could not be completed; retry with the same Idempotency-Key");
+                }
+                deferredMinor = step.open.totalMinor();
+                deferred.put(t.id(), step.open);
                 count("parking_deferred_exits_total", "Exits let out with the amount billed later", "site", g.id());
-            } else {
-                Response r = Response.error(503, "PAYMENT_UNAVAILABLE",
-                        "payment could not be completed; retry with the same Idempotency-Key");
-                r.body().put("ticketId", t.id());
-                return r;
             }
         }
         long dueAfter = deferredMinor;
-        try {
-            t.apply(s -> s.exit(now, gateId, dueAfter, dueAfter > 0));
-        } catch (IllegalTransitionException e) {
-            Response r = Response.error(409, e.code(), e.getMessage());
-            r.body().put("ticketId", t.id());
-            return r;
+        if (!left) {
+            try {
+                t.apply(s -> s.exit(now, gateId, dueAfter, dueAfter > 0));
+            } catch (IllegalTransitionException e) {
+                return refusal(409, e.code(), e.getMessage(), t, charged);
+            }
         }
         exitsByTicket.computeIfAbsent(t.id(), k -> new AtomicInteger()).incrementAndGet();
         leave(g, t);
@@ -345,72 +357,127 @@ public final class ParkingService {
         return new Response(200, m);
     }
 
-    /** The payment part of an exit or a pay-station payment. */
-    private record PayStep(Response response, PaymentOutcome outcome, String intentKey, Quote quote) {
-        /** Nothing was owed once the payment slot was taken (another gate or the pay station paid first). */
-        boolean nothingDue() {
-            return response == null && outcome == null;
+    /**
+     * What a deferred exit still owes.
+     *
+     * @param intentKey provider key whose outcome is open: a retry must reuse it with the same amount
+     * @param openMinor the amount of that key
+     * @param restMinor due on top of it, because the driver stayed on after it was priced; charged
+     *                  under the next key
+     * @param kWh       charging energy included
+     */
+    private record Debt(String intentKey, long openMinor, long restMinor, double kWh) {
+        long totalMinor() {
+            return openMinor + restMinor;
         }
     }
 
-    private PayStep payStep(Ticket t, String requestKey, long now, int utcOffsetMinutes, double kWh) {
-        String intent;
-        Quote q;
-        try {
-            Ticket.Transition tr = t.apply(s -> {
-                // A payment left in flight by a request that gave up (its key was abandoned after
-                // a timeout) is taken over with the SAME intent key: the provider then answers
-                // with the earlier charge if there was one, instead of charging again.
-                if (s instanceof TicketState.Paying p && !p.by().equals(requestKey) && !idempotency.seen(p.by())) {
-                    return new TicketState.Paying(p.intentKey(), requestKey, p.before());
-                }
-                return s.startPayment(t.nextIntentKey(), requestKey);
-            });
-            TicketState.Paying mine = (TicketState.Paying) tr.after();
-            intent = mine.intentKey();
+    /**
+     * How the payment part of an exit or a pay-station payment ended.
+     *
+     * @param refused  the answer to give when the payment was declined or is another request's
+     * @param quote    the last price
+     * @param charged  money taken by this request (one charge, or two when an older charge is found
+     *                 and the driver stayed on after it)
+     * @param chargeId its charge ids, or null
+     * @param open     what is still open when the provider gave no answer, or null
+     * @param left     the ticket is already EXITED
+     */
+    private record PayStep(Response refused, Quote quote, long charged, String chargeId, Debt open, boolean left) {
+    }
+
+    private static Response refusal(int status, String code, String message, Ticket t, long charged) {
+        Response r = Response.error(status, code, message);
+        r.body().put("ticketId", t.id());
+        if (charged > 0) {
+            r.body().put("chargedMinor", charged); // an older charge was found before this step failed
+        }
+        return r;
+    }
+
+    private static Response unavailable(Ticket t, long charged, String message) {
+        return refusal(503, "PAYMENT_UNAVAILABLE", message, t, charged);
+    }
+
+    /**
+     * Takes the ticket's payment slot, charges what is due and hands the slot back.
+     *
+     * @param exitGate the gate that lets the car out when everything is paid, or null at a pay
+     *                 station
+     */
+    private PayStep payStep(Garage g, Ticket t, String requestKey, long now, double kWh, String exitGate) {
+        int offset = g.layout().utcOffsetMinutes();
+        long charged = 0;
+        String chargeId = null;
+        while (true) {
+            TicketState.Paying slot;
+            try {
+                slot = (TicketState.Paying) t.apply(s -> {
+                    // A payment left in flight by a request that gave up (its key was abandoned after
+                    // a timeout) is taken over with the SAME intent key and amount: the provider then
+                    // answers with the earlier charge if there was one, instead of charging again.
+                    if (s instanceof TicketState.Paying p && (p.by().equals(requestKey) || !idempotency.seen(p.by()))) {
+                        return p.continuedBy(requestKey);
+                    }
+                    return s.startPayment(t.nextIntentKey(), requestKey);
+                }).after();
+            } catch (IllegalTransitionException e) {
+                return new PayStep(refusal(409, e.code(), e.getMessage(), t, charged), null, charged, chargeId, null, false);
+            }
             // Price AFTER taking the payment slot, from the state the ticket was in when we took
             // it. A quote read before that can be stale: another gate may have just been paid.
-            q = pricing.quote(t, mine.before(), now, utcOffsetMinutes, kWh);
-            boolean takeover = tr.before() instanceof TicketState.Paying;
-            if (q.dueMinor() == 0 && !takeover) {
-                t.apply(s -> s == mine ? mine.before() : s);
-                return new PayStep(null, null, null, q);
+            Quote q = pricing.quote(t, slot.before(), now, offset, kWh);
+            if (slot.amountMinor() == 0) {
+                if (q.dueMinor() == 0) {
+                    t.apply(TicketState::paymentFailed); // nothing owed after all: give the slot back
+                    return new PayStep(null, q, charged, chargeId, null, false);
+                }
+                slot = slot.priced(pricing.paysUpTo(slot.before(), now), q.dueMinor(), kWh);
+                TicketState.Paying priced = slot;
+                t.apply(s -> priced);
             }
-        } catch (IllegalTransitionException e) {
-            Response r = Response.error(409, e.code(), e.getMessage());
-            r.body().put("ticketId", t.id());
-            return new PayStep(r, null, null, null);
-        }
-        long amount = q.dueMinor();
-        PaymentOutcome o = payments.charge(intent, amount);
-        count("parking_payments_total", "Payment outcomes", "result", o.status().name().toLowerCase(java.util.Locale.ROOT));
-        if (o.timeouts() > 0) {
-            count("parking_payment_failures_total", "Payment provider timeouts, declines and outages", "reason",
-                    "timeout", o.timeouts());
-        }
-        switch (o.status()) {
-            case CHARGED -> {
-                t.recordPayment(o.amountMinor());
-                t.apply(s -> s.paymentSucceeded(now));
-                return new PayStep(null, o, intent, q);
+            TicketState.Paying mine = slot;
+            PaymentOutcome o = payments.charge(mine.intentKey(), mine.amountMinor());
+            countPayment(o);
+            if (o.status() == PaymentOutcome.Status.CHARGED) {
+                t.recordPayment(o.amountMinor(), mine.kWh());
+                charged += o.amountMinor();
+                chargeId = chargeId == null ? o.chargeId() : chargeId + "," + o.chargeId();
+                TicketState paid = mine.paymentSucceeded(mine.pricedAtMillis());
+                if (pricing.quote(t, paid, now, offset, kWh).dueMinor() > 0) {
+                    // The charge was priced earlier and the driver stayed on: keep the slot and
+                    // charge the difference as the next payment, under the next key.
+                    t.apply(s -> paid.startPayment(t.nextIntentKey(), requestKey));
+                    continue;
+                }
+                // An exit gate goes from PAYING to EXITED in this one step. With PAID in between, a
+                // second gate could leave with the ticket and the gate that charged would be refused.
+                t.apply(s -> exitGate == null ? paid : paid.exit(now, exitGate, 0, false));
+                return new PayStep(null, q, charged, chargeId, null, exitGate != null);
             }
-            case DECLINED -> {
-                count("parking_payment_failures_total", "Payment provider timeouts, declines and outages", "reason",
-                        "declined");
+            if (o.status() == PaymentOutcome.Status.DECLINED) {
                 t.recordDecline();
                 t.apply(TicketState::paymentFailed);
-                Response r = Response.error(402, "DECLINED", "card declined");
-                r.body().put("ticketId", t.id());
-                return new PayStep(r, o, intent, q);
+                return new PayStep(refusal(402, "DECLINED", "card declined", t, charged), q, charged, chargeId, null, false);
             }
-            default -> {
-                if (o.status() == PaymentOutcome.Status.UNAVAILABLE) {
-                    count("parking_payment_failures_total", "Payment provider timeouts, declines and outages", "reason",
-                            "unavailable");
-                }
-                // stay PAYING with this intent: a retry of the same request resumes with the same key
-                return new PayStep(null, o, intent, q);
-            }
+            // stay PAYING with this intent: a retry of the same request resumes with the same key
+            Debt open = new Debt(mine.intentKey(), mine.amountMinor(), pricing.dueBeyond(t, mine, now, offset, kWh),
+                    Math.max(kWh, mine.kWh()));
+            return new PayStep(null, q, charged, chargeId, open, false);
+        }
+    }
+
+    private void countPayment(PaymentOutcome o) {
+        String help = "Payment provider timeouts, declines and outages";
+        count("parking_payments_total", "Payment outcomes", "result", o.status().name().toLowerCase(java.util.Locale.ROOT));
+        if (o.timeouts() > 0) {
+            count("parking_payment_failures_total", help, "reason", "timeout", o.timeouts());
+        }
+        if (o.status() == PaymentOutcome.Status.DECLINED) {
+            count("parking_payment_failures_total", help, "reason", "declined");
+        }
+        if (o.status() == PaymentOutcome.Status.UNAVAILABLE) {
+            count("parking_payment_failures_total", help, "reason", "unavailable");
         }
     }
 
@@ -481,21 +548,18 @@ public final class ParkingService {
             Garage g = garage(t.siteId());
             long now = clock.nowMillis();
             Quote q = pricing.quote(t, now, g.layout().utcOffsetMinutes(), kWh);
-            boolean resumed = t.state() instanceof TicketState.Paying p && p.by().equals(key);
             if (!t.state().active()) {
                 r = Response.error(409, "ALREADY_EXITED", "ticket already exited");
-            } else if (q.dueMinor() == 0 && !resumed) {
-                r = paidView(t, 0, null, q, now);
+            } else if (q.dueMinor() == 0 && !(t.state() instanceof TicketState.Paying)) {
+                r = paidView(g, t, 0, null, q, now, kWh);
             } else {
-                PayStep step = payStep(t, key, now, g.layout().utcOffsetMinutes(), kWh);
-                if (step.response != null) {
-                    r = step.response;
-                } else if (step.nothingDue()) {
-                    r = paidView(t, 0, null, step.quote, now);
-                } else if (step.outcome.status() == PaymentOutcome.Status.CHARGED) {
-                    r = paidView(t, step.outcome.amountMinor(), step.outcome.chargeId(), step.quote, now);
+                PayStep step = payStep(g, t, key, now, kWh, null);
+                if (step.refused != null) {
+                    r = step.refused;
+                } else if (step.open != null) {
+                    r = unavailable(t, step.charged, "retry with the same Idempotency-Key");
                 } else {
-                    r = Response.error(503, "PAYMENT_UNAVAILABLE", "retry with the same Idempotency-Key");
+                    r = paidView(g, t, step.charged, step.chargeId, step.quote, now, kWh);
                 }
             }
         } catch (RuntimeException e) {
@@ -507,8 +571,9 @@ public final class ParkingService {
         return r;
     }
 
-    private Response paidView(Ticket t, long charged, String chargeId, Quote q, long now) {
-        long until = now + cfg.tariff.paidGraceMinutes() * 60_000L;
+    private Response paidView(Garage g, Ticket t, long charged, String chargeId, Quote q, long now, double kWh) {
+        // not simply now + 15 min: with nothing to pay, the receipt must not promise more than the exit honours
+        long until = pricing.nothingDueUntil(t, now, g.layout().utcOffsetMinutes(), kWh);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("ticketId", t.id());
         m.put("result", "PAID");
@@ -541,11 +606,14 @@ public final class ParkingService {
     /**
      * @param ticketId ticket
      * @param kWh      energy
-     * @return 200 with what is due now
+     * @return 200 with what is due now; 409 {@code ALREADY_EXITED} once the car has left
      */
     public Response quote(String ticketId, double kWh) {
         long t0 = System.nanoTime();
         Ticket t = ticket(ticketId);
+        if (!t.state().active()) {
+            return refusal(409, "ALREADY_EXITED", "ticket already exited", t, 0);
+        }
         Quote q = pricing.quote(t, clock.nowMillis(), garage(t.siteId()).layout().utcOffsetMinutes(), kWh);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("ticketId", t.id());
@@ -556,17 +624,35 @@ public final class ParkingService {
     }
 
     /**
-     * Retries every deferred charge (same intent keys, so nothing is charged twice).
+     * Retries every deferred charge (same intent keys and amounts, so nothing is charged twice).
+     * A decline closes its key like at a gate, so the next call tries the card under a new one.
      *
      * @return amount collected
      */
-    public long settleDeferred() {
+    public synchronized long settleDeferred() {
         long collected = 0;
-        for (Map.Entry<String, Long> e : new ArrayList<>(deferred.entrySet())) {
-            PaymentOutcome o = payments.charge(e.getKey(), e.getValue());
-            if (o.status() == PaymentOutcome.Status.CHARGED) {
-                collected += o.amountMinor();
-                deferred.remove(e.getKey());
+        for (String ticketId : new ArrayList<>(deferred.keySet())) {
+            Ticket t = ticket(ticketId);
+            Debt d = deferred.get(ticketId);
+            while (d != null) {
+                PaymentOutcome o = payments.charge(d.intentKey(), d.openMinor());
+                if (o.status() == PaymentOutcome.Status.CHARGED) {
+                    t.recordPayment(o.amountMinor(), d.kWh());
+                    collected += o.amountMinor();
+                    d = d.restMinor() == 0 ? null : new Debt(t.nextIntentKey(), d.restMinor(), 0, d.kWh());
+                    if (d != null) {
+                        deferred.put(ticketId, d);
+                    }
+                } else {
+                    if (o.status() == PaymentOutcome.Status.DECLINED) {
+                        t.recordDecline();
+                        deferred.put(ticketId, new Debt(t.nextIntentKey(), d.openMinor(), d.restMinor(), d.kWh()));
+                    }
+                    break;
+                }
+            }
+            if (d == null) {
+                deferred.remove(ticketId);
             }
         }
         return collected;
@@ -574,7 +660,7 @@ public final class ParkingService {
 
     /** @return amount still to collect from deferred exits */
     public long deferredMinor() {
-        return deferred.values().stream().mapToLong(Long::longValue).sum();
+        return deferred.values().stream().mapToLong(Debt::totalMinor).sum();
     }
 
     // ------------------------------------------------------------------ reservations
@@ -585,7 +671,7 @@ public final class ParkingService {
      * @param siteId      site
      * @param type        type
      * @param startMillis expected arrival
-     * @return 201 with the reservation, or 409 {@code QUOTA}
+     * @return 201 with the reservation, or 409 {@code QUOTA} or {@code FULL}
      */
     public Response reserve(String siteId, SpotType type, long startMillis) {
         Garage g = garage(siteId);
@@ -593,7 +679,9 @@ public final class ParkingService {
             Reservation r = reservations.reserve(siteId, type, startMillis);
             return new Response(201, reservationView(r, g));
         } catch (IllegalStateException e) {
-            return Response.error(409, e.getMessage(), "the reservation quota for " + type.label() + " is used up");
+            return Response.error(409, e.getMessage(), "FULL".equals(e.getMessage())
+                    ? "no free " + type.label() + " spot to hold now"
+                    : "the reservation quota for " + type.label() + " is used up");
         }
     }
 
@@ -609,9 +697,23 @@ public final class ParkingService {
         return new Response(200, reservationView(r, garage(r.siteId())));
     }
 
-    /** Moves reservations into their holds and releases no-shows. */
+    /**
+     * Housekeeping, called every second: moves reservations into their holds, releases no-shows,
+     * applies offline exits that had to wait, and once a minute drops old idempotency keys.
+     */
     public void tick() {
         reservations.tick();
+        for (Map.Entry<String, WaitingExit> e : waitingExits.entrySet()) {
+            WaitingExit x = e.getValue();
+            if (tickets.get(e.getKey()) != null && waitingExits.remove(e.getKey(), x)) {
+                offlineExit(e.getKey(), x.gateId(), x.atMillis(), x.paidToken(), x.kWh());
+            }
+        }
+        long now = clock.nowMillis();
+        long last = lastPurge.get();
+        if (now - last >= 60_000 && lastPurge.compareAndSet(last, now)) {
+            idempotency.purge(now);
+        }
     }
 
     // ------------------------------------------------------------------ gates offline
@@ -631,7 +733,7 @@ public final class ParkingService {
         List<Integer> out = new ArrayList<>();
         Vehicle any = Vehicle.car("LEASE");
         for (int i = 0; i < n; i++) {
-            Allocation a = allocator.allocate(g, any, "lease:" + gateId, SpotState.HELD);
+            Allocation a = allocateWalkIn(g, any, "lease:" + gateId, SpotState.HELD);
             if (!a.ok()) {
                 break;
             }
@@ -640,53 +742,102 @@ public final class ParkingService {
         return out;
     }
 
+    /** An offline exit that cannot be applied yet; {@link #tick} tries it again. */
+    private record WaitingExit(String gateId, long atMillis, String paidToken, double kWh) {
+    }
+
+    /** @return offline exits that wait for their ticket (or for a payment in flight on it) */
+    public int waitingExits() {
+        return waitingExits.size();
+    }
+
     /**
      * Applies an exit that an offline gate let through (called by the reconciler).
      *
-     * @param t         ticket
+     * @param ticketId  ticket id read at the gate
      * @param gateId    gate
      * @param atMillis  exit time, already corrected for the gate's clock skew
      * @param paidToken token read from the ticket, or null
+     * @param kWh       charging energy the gate was told (0 if none)
      * @return {@code resolution} and {@code detail}
      */
-    public Map<String, Object> offlineExit(Ticket t, String gateId, long atMillis, String paidToken) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        Garage g = garage(t.siteId());
+    public Map<String, Object> offlineExit(String ticketId, String gateId, long atMillis, String paidToken, double kWh) {
+        WaitingExit again = new WaitingExit(gateId, atMillis, paidToken, kWh);
+        Ticket t = tickets.get(ticketId);
+        if (t == null) {
+            // the gate that printed this ticket may still be offline: its journal brings the entry
+            waitingExits.put(ticketId, again);
+            return resolution("UNKNOWN_TICKET", "kept until the entry gate uploads its journal");
+        }
         if (!t.state().active()) {
-            m.put("resolution", t.state() instanceof TicketState.Exited ? "DUPLICATE_EXIT_IGNORED" : "VOIDED");
-            m.put("detail", "ticket is " + t.state().name());
-            return m;
+            return resolution(t.state() instanceof TicketState.Exited ? "DUPLICATE_EXIT_IGNORED" : "VOIDED",
+                    "ticket is " + t.state().name());
         }
-        if (paidTokens.valid(t.id(), paidToken, atMillis)) {
-            t.apply(s -> s.exit(atMillis, gateId, 0, true));
+        // The key is registered like a gate's, so no gate takes this payment for an abandoned one.
+        String key = "reconcile:" + t.id();
+        if (idempotency.begin(key, "", clock.nowMillis()) != IdempotencyStore.Begin.NEW) {
+            waitingExits.put(ticketId, again);
+            return resolution("PAYMENT_IN_PROGRESS", "tried again in a moment");
+        }
+        try {
+            Map<String, Object> m = offlineExit(garage(t.siteId()), t, key, again);
+            if ("PAYMENT_IN_PROGRESS".equals(m.get("resolution"))) {
+                waitingExits.put(ticketId, again);
+            }
+            return m;
+        } finally {
+            idempotency.abandon(key);
+        }
+    }
+
+    private Map<String, Object> offlineExit(Garage g, Ticket t, String key, WaitingExit x) {
+        long at = x.atMillis();
+        try {
+            boolean paying = t.state() instanceof TicketState.Paying; // an open payment is settled first
+            if (!paying && paidTokens.valid(t.id(), x.paidToken(), at)) {
+                t.apply(s -> s.exit(at, x.gateId(), 0, !(s instanceof TicketState.Paying)));
+                leave(g, t);
+                return resolution("EXITED_PREPAID", "paid token verified offline");
+            }
+            Quote q = pricing.quote(t, at, g.layout().utcOffsetMinutes(), x.kWh());
+            PayStep step = q.dueMinor() == 0 && !paying ? new PayStep(null, q, 0, null, null, false)
+                    : payStep(g, t, key, at, x.kWh(), x.gateId());
+            if (step.refused == null && step.open == null && !step.left) {
+                t.apply(s -> s.exit(at, x.gateId(), 0, false));
+                leave(g, t);
+                return resolution("EXITED_NOTHING_DUE", q.minutes() + " min");
+            }
+            if (step.left) {
+                leave(g, t);
+                return resolution("EXITED_CHARGED_LATER", "charged " + step.charged + " for " + q.minutes() + " min");
+            }
+            if (step.refused != null && step.refused.status() == 409) {
+                return resolution(step.refused.str("error"), step.refused.str("message"));
+            }
+            // The car is gone: an outage or a decline leaves a debt. A decline closed its key and gave
+            // the payment slot back, so a pay station may start or finish a payment before we record
+            // the debt: then the ticket is no longer in the state we priced, and we try again.
+            TicketState priced = t.state();
+            long due = pricing.quote(t, priced, at, g.layout().utcOffsetMinutes(), x.kWh()).dueMinor();
+            Debt debt = step.open != null ? step.open : new Debt(t.nextIntentKey(), due, 0, x.kWh());
+            t.apply(s -> {
+                if (step.open == null && (s != priced || s instanceof TicketState.Paying || due == 0)) {
+                    throw new IllegalTransitionException("PAYMENT_IN_PROGRESS", "tried again in a moment");
+                }
+                return s.exit(at, x.gateId(), debt.totalMinor(), true);
+            });
+            deferred.put(t.id(), debt);
             leave(g, t);
-            m.put("resolution", "EXITED_PREPAID");
-            m.put("detail", "paid token verified offline");
-            return m;
+            return resolution("DEBT_RECORDED", debt.totalMinor() + " owed by plate " + t.vehicle().plate());
+        } catch (IllegalTransitionException e) {
+            return resolution(e.code(), e.getMessage()); // another gate moved the ticket meanwhile
         }
-        Quote q = pricing.quote(t, atMillis, g.layout().utcOffsetMinutes(), 0);
-        if (q.dueMinor() == 0) {
-            t.apply(s -> s.exit(atMillis, gateId, 0, false));
-            leave(g, t);
-            m.put("resolution", "EXITED_NOTHING_DUE");
-            m.put("detail", q.minutes() + " min");
-            return m;
-        }
-        PayStep step = payStep(t, "reconcile:" + t.id(), atMillis, g.layout().utcOffsetMinutes(), 0);
-        if (step.nothingDue() || (step.response == null && step.outcome.status() == PaymentOutcome.Status.CHARGED)) {
-            t.apply(s -> s.exit(atMillis, gateId, 0, false));
-            leave(g, t);
-            m.put("resolution", "EXITED_CHARGED_LATER");
-            m.put("detail", "charged " + (step.outcome == null ? 0 : step.outcome.amountMinor()) + " for " + q.minutes() + " min");
-            return m;
-        }
-        t.apply(s -> s.exit(atMillis, gateId, q.dueMinor(), true));
-        if (step.intentKey != null) {
-            deferred.put(step.intentKey, q.dueMinor());
-        }
-        leave(g, t);
-        m.put("resolution", "DEBT_RECORDED");
-        m.put("detail", q.dueMinor() + " owed by plate " + t.vehicle().plate());
+    }
+
+    private static Map<String, Object> resolution(String resolution, String detail) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("resolution", resolution);
+        m.put("detail", detail);
         return m;
     }
 
@@ -700,6 +851,9 @@ public final class ParkingService {
             case NEW -> null;
             case REPLAY -> {
                 IdempotencyStore.Stored s = idempotency.answer(key);
+                if (s == null) {
+                    yield idempotent(key, fp); // it expired between the two reads: start over
+                }
                 count("parking_idempotent_replays_total", "Requests answered from the idempotency store");
                 yield new Response(s.status(), s.body(), true);
             }
@@ -963,6 +1117,16 @@ public final class ParkingService {
         if (m != null) {
             m.counter(name, help, labels).add(n);
         }
+    }
+
+    /** The gate id comes from the client: only the site's own lanes get a series of their own. */
+    private static String gateLabel(char lane, int lanes, String gateId) {
+        for (int i = 1; i <= lanes; i++) {
+            if ((lane + Integer.toString(i)).equals(gateId)) {
+                return gateId;
+            }
+        }
+        return "other";
     }
 
     private void observe(String op, long t0) {

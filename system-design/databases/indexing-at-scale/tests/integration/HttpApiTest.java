@@ -9,11 +9,14 @@ import com.tutorials.indexing.IndexingService;
 import com.tutorials.indexing.http.IndexingHttpServer;
 import com.tutorials.indexing.metrics.Metrics;
 import com.tutorials.indexing.support.VirtualClock;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
@@ -34,6 +37,7 @@ class HttpApiTest {
 
     private IndexingService service;
     private IndexingHttpServer server;
+    private final Metrics metrics = new Metrics();
     private final VirtualClock clock = new VirtualClock();
     private final List<String> log = new CopyOnWriteArrayList<>();
     private final HttpClient http = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY)
@@ -42,7 +46,6 @@ class HttpApiTest {
 
     @BeforeEach
     void start() throws Exception {
-        Metrics metrics = new Metrics();
         service = new IndexingService(IndexingService.Config.forTests(), clock, metrics, log::add);
         server = new IndexingHttpServer(0, service, metrics, log::add);
         server.start();
@@ -195,5 +198,76 @@ class HttpApiTest {
         assertTrue(metrics.contains("indexing_index_build_progress{index=\"orders_user_created\"} 1\n"), metrics);
         assertTrue(metrics.contains("indexing_table_rows 5002\n"), metrics);
         assertTrue(metrics.contains("indexing_http_request_latency_seconds_count{route=\"query\"} 1\n"), metrics);
+    }
+
+    @Test
+    void aNumberWithAFractionIs400OnEveryRouteThatStoresOne() throws Exception {
+        for (String body : List.of("{\"userId\":1,\"amount\":19.99}", "{\"userId\":1,\"amount\":1e300}",
+                "{\"userId\":1.9,\"amount\":5}", "{\"userId\":1,\"amount\":-5}", "{\"userId\":0,\"amount\":5}")) {
+            for (String path : List.of("/orders", "/sharded/orders")) {
+                HttpResponse<String> r = call("POST", path, body);
+                assertEquals(400, r.statusCode(), path + " " + body);
+                assertTrue(json(r).get("error").asText().matches(".*(whole number|must be positive).*"), r.body());
+            }
+        }
+        assertEquals(400, call("POST", "/indexes", "{\"name\":\"x\",\"columns\":[\"amount\"],\"where\":"
+                + "{\"country\":1.5}}").statusCode());
+        assertEquals("status must be one of [paid, shipped, pending, cancelled]",
+                json(call("POST", "/orders", "{\"status\":\"lost\"}")).get("error").asText());
+    }
+
+    @Test
+    void everyFailureGetsAnAnswer() throws Exception {
+        HttpResponse<String> noMode = call("POST", "/indexes", "{\"name\":\"x\",\"columns\":[\"amount\"],\"mode\":null}");
+        assertEquals(400, noMode.statusCode());
+        assertEquals("mode must be online or blocking", json(noMode).get("error").asText());
+        metrics.gauge("indexing_broken", "a gauge that throws", (java.util.function.DoubleSupplier) () -> {
+            throw new IndexOutOfBoundsException("secret detail");
+        });
+        HttpResponse<String> r = call("GET", "/metrics", null, "trace-500");
+        assertEquals(500, r.statusCode(), "an unexpected exception is answered, not a closed connection");
+        assertEquals("internal error", json(r).get("error").asText());
+        assertEquals("trace-500", r.headers().firstValue("X-Request-Id").orElseThrow());
+        assertTrue(log.stream().anyMatch(l -> l.contains("trace-500") && l.contains("secret detail")), "the log has the cause");
+        assertEquals(200, call("GET", "/health", null).statusCode());
+    }
+
+    @Test
+    void readOnlyRoutesRefuseOtherMethodsAndLongerPaths() throws Exception {
+        for (String path : List.of("/health", "/metrics", "/stats", "/query", "/explain")) {
+            assertEquals(200, call("GET", path, null).statusCode(), path);
+            assertEquals(405, call("DELETE", path, null).statusCode(), path);
+            assertEquals(404, call("GET", path + "/more/parts", null).statusCode(), path);
+        }
+        assertEquals(405, call("GET", "/analyze", null).statusCode());
+        assertEquals(404, call("POST", "/analyze/more", null).statusCode());
+    }
+
+    @Test
+    void aPathWithALongRunOfSlashesIsAnsweredAtOnce() throws Exception {
+        // Bug: the pattern "/+$" took time that grows with the square of the run, so this path kept
+        // a request thread busy for about a minute. The client here waits 10 s.
+        assertEquals(404, call("GET", "/x" + "/".repeat(150_000) + "y", null).statusCode());
+        assertEquals(200, call("GET", "/indexes///", null).statusCode(), "slashes at the end are still ignored");
+    }
+
+    /** Takes as long as the server gives a request to arrive (10 s); waits for the answer, not for a fixed time. */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver() throws Exception {
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 16; i++) { // as many as the server has threads
+                Socket s = new Socket("127.0.0.1", server.port());
+                stalled.add(s);
+                s.getOutputStream().write("POST /orders HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            HttpRequest health = HttpRequest.newBuilder(URI.create(base + "/health")).timeout(Duration.ofSeconds(60)).build();
+            assertEquals(200, http.send(health, HttpResponse.BodyHandlers.ofString()).statusCode());
+        } finally {
+            for (Socket s : stalled) {
+                s.close();
+            }
+        }
     }
 }

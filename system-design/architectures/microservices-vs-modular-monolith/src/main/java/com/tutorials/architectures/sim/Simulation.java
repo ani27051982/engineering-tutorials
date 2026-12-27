@@ -388,7 +388,9 @@ public final class Simulation {
                 byName.put(u.name(), unit);
             }
             // The gateway is an asynchronous proxy (like Envoy or NGINX): thousands of requests in
-            // flight cost it memory, not threads, so only its CPU is modelled.
+            // flight cost it memory, not threads, so only its CPU is modelled. The gateway that
+            // `make run` starts is not like that: it has 32 blocking threads for every route, so
+            // it would need the same bulkhead as the monolith.
             gateway = byName.get("gateway");
             catalogU = byName.get("catalog");
             cartU = byName.get("cart");
@@ -676,6 +678,9 @@ public final class Simulation {
                     return;
                 }
                 Consumer<CheckoutResult> finish = r -> cpu(in, c.checkoutCpu() / 2, () -> {
+                    if (!r.compensations().isEmpty()) {
+                        compensations++;
+                    }
                     if (bulkhead) {
                         in.checkoutPermits.release();
                     }
@@ -860,6 +865,10 @@ public final class Simulation {
                     }));
         }
 
+        /**
+         * The last three pieces of work. The saga clears the cart before it writes the confirmation;
+         * here the write comes first, which costs exactly the same.
+         */
         void sagaComplete(Unit.Instance o, SagaRun run, Consumer<CheckoutResult> end) {
             db(o, c.orderWriteDb(), () -> rpc(o, inventoryU, c.rpcTimeout(),
                     (in, done) -> cpu(in, 200, () -> dbLocked(in, c.stockCommitDb(), skus(run.lines()),

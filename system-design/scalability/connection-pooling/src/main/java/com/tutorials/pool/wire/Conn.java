@@ -35,7 +35,7 @@ public final class Conn {
     public final Map<String, String> settings = new HashMap<>();
     /** Prepared statement names of this session. */
     public final Set<String> prepared = new HashSet<>();
-    /** Anything else the backend wants to keep per connection (the pooler pins a server lease). */
+    /** Anything else the backend wants to keep per connection (the pooler: which server sessions the client uses). */
     public Object attachment;
 
     /**

@@ -18,7 +18,7 @@ Back to [the system-design index](../README.md).
 | Lesson | Language | Summary |
 |---|---|---|
 | [Saga](saga/README.md) | Java 21 | An order saga by orchestration and by choreography over a faulty bus, with a fenced saga log, partitioned orchestrators and the isolation anomalies a saga allows |
-| [Transactional outbox](transactional-outbox/README.md) | Java 21 | Why dual writes lose events, and how polling relays and log tailing publish every committed change once, in order, with an inbox absorbing duplicates |
+| [Transactional outbox](transactional-outbox/README.md) | Java 21 | Why dual writes lose events, and how polling relays and log tailing publish every committed change at least once, in order, with an inbox absorbing duplicates |
 | [Circuit breaker](circuit-breaker/README.md) | Go | Breaker states, count and time windows, fallbacks and shared vs local breakers, measured through an outage at 1, 10 and 100 instances |
 | [Retry with backoff](retry-backoff/README.md) | Go | Backoff and jitter, deadlines, retry amplification across layers, hedged requests and retry budgets |
 | [Bulkhead](bulkhead/README.md) | Rust | Isolating capacity with pools and per-tenant caps, sizing with Little's law and Erlang B, adaptive limits, cells and shuffle shards |

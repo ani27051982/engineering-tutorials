@@ -119,8 +119,8 @@ public final class CheckoutSystem {
      */
     public synchronized OrderService.Order checkout(String orderId, String merchantId, long amountMinor,
                                                     String currency, String cardToken) {
-        ledger.open(Accounts.merchantPayable(merchantId, currency), AccountType.LIABILITY, currency);
         OrderService.Order o = orders.place(orderId, merchantId, amountMinor, currency, cardToken, "sku-1");
+        ledger.open(Accounts.merchantPayable(merchantId, currency), AccountType.LIABILITY, currency);
         pump();
         return o;
     }
@@ -143,9 +143,10 @@ public final class CheckoutSystem {
     }
 
     /**
-     * Runs the sweeper for UNKNOWN payments, then the saga.
+     * Runs the sweeper over every payment left halfway (outcome unknown, abandoned while
+     * charging, refund not confirmed), then the saga.
      *
-     * @return payments resolved
+     * @return payments settled
      */
     public synchronized int sweep() {
         int n = payments.resolveUnknown();
@@ -176,7 +177,8 @@ public final class CheckoutSystem {
     }
 
     /**
-     * Rolls every hot merchant's sub-accounts up into its main account.
+     * Rolls every hot merchant's sub-accounts up into its main account (and completes a move
+     * that an earlier crash left between its legs).
      *
      * @return minor units moved
      */
@@ -297,8 +299,11 @@ public final class CheckoutSystem {
         });
         m.gauge("ledger_imbalance_minor", "Total debits minus total credits over every shard (must be 0)",
                 ledger::imbalance);
-        m.gauge("ledger_clearing_in_flight_minor", "Money between the two legs of cross-shard moves",
-                () -> ledger.clearingBalance("USD"));
+        m.gauge("ledger_clearing_in_flight_minor", "Money between the two legs of cross-shard moves", () -> {
+            List<Metrics.Sample> out = new ArrayList<>();
+            ledger.clearingBalances().forEach((c, n) -> out.add(new Metrics.Sample(Map.of("currency", c), n)));
+            return out;
+        });
         m.gauge("ledger_shard_postings", "Ledger transactions per shard", () -> {
             List<Metrics.Sample> out = new ArrayList<>();
             int[] per = ledger.postingsPerShard();

@@ -22,9 +22,9 @@ class PartitionMapTest {
     @Test
     void hashIsStableAcrossRuns() {
         // FNV-1a of "acc-ada": a fixed number, so routing never changes between JVMs.
-        assertEquals(PartitionMap.hash("acc-ada"), PartitionMap.hash("acc-ada"));
-        assertEquals(PartitionMap.hash("acc-ada") % PartitionMap.SLOTS, PartitionMap.slotOf("acc-ada"));
-        assertTrue(PartitionMap.hash("") >= 0);
+        assertEquals(791_399_467, PartitionMap.hash("acc-ada"));
+        assertEquals(43, PartitionMap.slotOf("acc-ada"));
+        assertEquals(68, PartitionMap.slotOf("acc-bob"));
     }
 
     @Test

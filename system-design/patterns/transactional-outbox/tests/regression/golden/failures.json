@@ -6,7 +6,7 @@
     "jitteredDelaysMs" : [ 37, 75, 70, 359, 567, 564, 242 ],
     "pendingAtPeak" : 250,
     "publishCallsFailedWhileDown" : 32,
-    "publishCallsWithoutBackoffWouldBe" : 1200,
+    "publishCallsWithoutBackoffWouldBe" : 1194,
     "writesAccepted" : 250,
     "writesRefusedByBackPressure" : 50
   },

@@ -9,12 +9,14 @@ import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.BankAccount;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
 import com.tutorials.eventsourcing.domain.MoneyWithdrawn;
+import com.tutorials.eventsourcing.domain.TransferCreditCancelled;
 import com.tutorials.eventsourcing.domain.TransferCredited;
 import com.tutorials.eventsourcing.domain.TransferDebited;
 import com.tutorials.eventsourcing.domain.TransferRefunded;
 import com.tutorials.eventsourcing.serialization.EventSerializer;
 import com.tutorials.eventsourcing.serialization.SerializedEvent;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -48,7 +50,10 @@ class SchemaEvolutionTest {
     void currentEventsRoundTripWithoutUpcasting() {
         List<AccountEvent> events = List.of(new AccountOpened("a", "Ada \"the\" first"), new MoneyDeposited("a", 5),
                 new MoneyWithdrawn("a", 3), new TransferDebited("a", "t1", "b", 2),
-                new TransferCredited("a", "t2", "b", 9), new TransferRefunded("a", "t1", 2));
+                new TransferCredited("a", "t2", "b", 9), new TransferCreditCancelled("b", "t1", "gave up"),
+                new TransferRefunded("a", "t1", 2));
+        assertEquals(EventSerializer.currentVersions().keySet(),
+                events.stream().map(AccountEvent::type).collect(Collectors.toSet()), "every event type is covered");
         for (AccountEvent e : events) {
             SerializedEvent s = serializer.serialize(e);
             assertEquals(EventSerializer.currentVersions().get(e.type()), s.schemaVersion());

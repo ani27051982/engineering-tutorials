@@ -2,6 +2,7 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -148,6 +149,19 @@ class ControlPlaneTest {
         assertEquals("call 5", audit.entries().getFirst().what());
     }
 
+    @Test
+    void callsWithoutALoginDoNotPushTheAuditLogOut() {
+        call(pat, "POST", "/admin/drafts", "");
+        for (int i = 0; i < 1_200; i++) {
+            call(null, "POST", "/admin/" + i + "x".repeat(500), "");
+        }
+        List<AuditLog.Entry> entries = audit.entries();
+        assertEquals("pat", entries.getFirst().who(), "what an operator did is still there");
+        assertEquals(101, entries.size());
+        assertTrue(entries.getLast().what().startsWith("POST /admin/1199x"), "of the strangers the newest ones");
+        assertTrue(entries.stream().allMatch(e -> e.what().length() <= 200));
+    }
+
     // ---- drafts ---------------------------------------------------------------------------------
 
     private String change(long draft, Object... fields) {
@@ -164,8 +178,8 @@ class ControlPlaneTest {
         String key = change(d, "op", "put_customer", "name", "newco", "plan", "gold", "perSecond", 9L, "expiresAt",
                 World.START + 5_000);
         assertEquals("new-key-1", key);
-        assertNull(change(d, "op", "put_customer", "name", "newco", "plan", "gold", "perSecond", 10L),
-                "a customer that is there keeps the key");
+        assertNull(change(d, "op", "put_customer", "name", "newco", "plan", "gold", "perSecond", 10L, "expiresAt",
+                0L), "a customer that is there keeps the key");
         assertEquals(List.of(), service.problems(d));
         assertEquals(2, service.publish(d, false, true, "pat", ""));
         Customer newco = w.db.newest().settings().customer("newco");
@@ -191,6 +205,55 @@ class ControlPlaneTest {
         assertNull(w.db.newest().settings().customer("newco").oldKey());
         assertNull(w.db.newest().settings().customer("c-1"));
         assertEquals(3, w.db.newest().settings().backends().size());
+    }
+
+    private String gateway(String key) {
+        w.publisher("a", StepHook.none()).cycle();
+        World.Server s = w.server(w.agent("gateway-1", w.checks(Group.REST), w.disk(), null));
+        s.agent.start();
+        Http.Reply reply = s.send(key, "GET", "/orders");
+        return reply.status() == 200 ? "ok" : reply.text().split("\"")[3];
+    }
+
+    private void now(Object... fields) {
+        long d = service.draft();
+        change(d, fields);
+        service.publish(d, false, true, "pat", "");
+    }
+
+    @Test
+    void aKeyThatHasEndedDoesNotComeBack() {
+        String key = World.keyOf("c-1");
+        now("op", "put_customer", "name", "c-1", "plan", "gold", "perSecond", 5L, "expiresAt", World.START + 5_000);
+        w.clock.advance(5_000);
+        assertEquals("key_expired", gateway(key));
+        now("op", "put_customer", "name", "c-1", "plan", "gold", "perSecond", 9L);
+        assertEquals("key_expired", gateway(key), "only the limit was to change");
+        now("op", "new_key", "name", "c-1", "keepOldMs", 60_000L);
+        assertEquals("key", gateway(key), "there is nothing left to keep");
+
+        now("op", "put_customer", "name", "c-2", "plan", "gold", "perSecond", 9L, "expiresAt",
+                World.START + 15_000);
+        now("op", "new_key", "name", "c-2", "keepOldMs", 60_000L);
+        assertEquals("ok", gateway(World.keyOf("c-2")));
+        w.clock.advance(10_000);
+        assertEquals("key_expired", gateway(World.keyOf("c-2")), "not longer than it was good for");
+
+        now("op", "put_customer", "name", "c-3", "plan", "gold", "perSecond", 9L, "expiresAt", World.START + 1_000);
+        assertEquals("key_expired", gateway(World.keyOf("c-3")));
+        now("op", "put_customer", "name", "c-3", "plan", "gold", "perSecond", 9L, "expiresAt", 0L);
+        assertEquals("ok", gateway(World.keyOf("c-3")), "an operator can still say so");
+    }
+
+    @Test
+    void theEndOfAKeyMustFitIntoTheFile() {
+        long d = service.draft();
+        for (long end : new long[] {-1_000, -1, 1, 999, 4_294_967_296_000L, 1_767_603_600_000_000L, Long.MAX_VALUE}) {
+            rejected(400, "bad_request", () -> change(d, "op", "put_customer", "name", "c-1", "plan", "gold",
+                    "perSecond", 5L, "expiresAt", end));
+        }
+        now("op", "put_customer", "name", "c-1", "plan", "gold", "perSecond", 5L, "expiresAt", 4_294_967_295_000L);
+        assertEquals("ok", gateway(World.keyOf("c-1")));
     }
 
     @Test
@@ -239,6 +302,14 @@ class ControlPlaneTest {
         service.publish(a, false, true, "pat", "");
         rejected(409, "stale", () -> service.publish(b, false, true, "pat", ""));
         rejected(404, "unknown_draft", () -> service.publish(a, false, true, "pat", ""));
+    }
+
+    @Test
+    void aDraftNumberIsNotUsedAgainAfterARestart() {
+        long eddies = service.draft();
+        SettingsService restarted = new SettingsService(w.db, w.layout, () -> "", w.clock);
+        assertNotEquals(eddies, restarted.draft(), "number 1 would now be the draft of somebody else");
+        rejected(404, "unknown_draft", () -> restarted.publish(eddies, false, true, "pat", ""));
     }
 
     @Test
@@ -340,12 +411,46 @@ class ControlPlaneTest {
         // The database is lost and comes back from a backup, at version 1. The store is at 3.
         SettingsDatabase restored = new SettingsDatabase(World.shop(20), w.clock);
         Publisher q = new Publisher("b", restored, w.store, w.layout, w.key, w.clock, 1_000, StepHook.none());
-        restored.lease("c", 0);
         assertEquals(Publisher.Outcome.DATABASE_BEHIND, q.cycle());
         restored.skipTo(3);
         restored.commit(1, World.shop(20), false, true, "pat", "after the restore");
         assertEquals(4, restored.newest().number());
         assertEquals(Publisher.Outcome.PUBLISHED, q.cycle());
+    }
+
+    @Test
+    void theTermsOfADatabaseFromABackupAreBehindAsWell() throws StoreException {
+        w.commit(World.shop(21));
+        for (String name : List.of("a", "b", "c")) {
+            w.publisher(name, StepHook.none()).cycle();
+            w.clock.advance(60_000);
+        }
+        assertEquals(3, pointer(Group.REST).term());
+        SettingsDatabase restored = new SettingsDatabase(World.shop(20), w.clock);
+        Publisher q = new Publisher("d", restored, w.store, w.layout, w.key, w.clock, 60_000, StepHook.none());
+        assertEquals(Publisher.Outcome.DATABASE_BEHIND, q.cycle(), "nobody has overtaken it");
+        assertEquals(Publisher.Outcome.DATABASE_BEHIND, q.cycle(), "now because of the version");
+        restored.skipTo(2);
+        restored.commit(1, World.shop(20), false, true, "pat", "after the restore");
+        assertEquals(Publisher.Outcome.PUBLISHED, q.cycle());
+        assertEquals(3, pointer(Group.REST).version());
+        assertEquals(4, pointer(Group.REST).term());
+
+        // Whoever can write to the store can write any term, and must not use up all the numbers with it.
+        w.store.put(Pointer.name(Group.FIRST), new Pointer("settings-first-x", 999_999_999_999_999_999L, 1, 1).bytes());
+        assertEquals(Publisher.Outcome.DATABASE_BEHIND, q.cycle());
+        assertEquals(4, restored.lease("d", 60_000).orElseThrow().term());
+    }
+
+    @Test
+    void onlySomeNumbersCanBeLeftOut() {
+        assertEquals(422, call(pat, "POST", "/admin/skip", "{\"to\":999999999999999999}").status());
+        assertEquals(422, call(pat, "POST", "/admin/skip", "{\"to\":9223372036854775807}").status());
+        w.commit(World.shop(21));
+        assertEquals(2, w.db.newest().number(), "a slip of the hand has not used up all the numbers");
+        w.db.skipTo(1_000_000);
+        w.commit(World.shop(20));
+        assertEquals(1_000_001, w.db.newest().number());
     }
 
     @Test
@@ -365,7 +470,12 @@ class ControlPlaneTest {
             new Rollout.Rule(60_000, 100, 5, 0.05));
 
     private void report(String server, Group group, long version, long requests, long failed) throws StoreException {
-        w.store.put(Report.PREFIX + server, new Report(server, group, version, requests, failed, "", 0).text()
+        report(server, group, version, requests, failed, 0);
+    }
+
+    private void report(String server, Group group, long version, long requests, long failed, long away)
+            throws StoreException {
+        w.store.put(Report.PREFIX + server, new Report(server, group, version, requests, failed, away, "", 0).text()
                 .getBytes(StandardCharsets.UTF_8));
     }
 
@@ -396,6 +506,43 @@ class ControlPlaneTest {
         assertEquals(3, w.db.wanted(Group.FIRST).number());
         assertEquals(World.shop(20), w.db.newest().settings());
         assertEquals("rollout", w.db.newest().author());
+    }
+
+    @Test
+    void aVersionThatTurnsGoodCustomersAwayIsTakenBack() throws StoreException {
+        w.db.commit(1, World.shop(11), false, false, "pat", "nine customers are missing");
+        report("a", Group.FIRST, 2, 100, 0, 45);
+        report("b", Group.REST, 1, 100, 0, 1);
+        assertEquals(Rollout.Step.ROLLED_BACK, rollout.step());
+        assertTrue(audit.entries().getLast().outcome().contains("45 of 100 requests were turned away"));
+    }
+
+    @Test
+    void aFloodThatHitsBothGroupsIsNotTheFaultOfTheNewVersion() throws StoreException {
+        report("b", Group.REST, 1, 1_000_000, 0, 0);
+        report("c", Group.REST, 1, 500, 100, 0);
+        w.db.commit(1, World.shop(21), false, false, "pat", "");
+        assertEquals(Rollout.Step.WAITING, rollout.step());
+        // Since then every second request has a wrong key. Server c has started again in the meantime.
+        report("a", Group.FIRST, 2, 200, 0, 100);
+        report("b", Group.REST, 1, 1_000_200, 0, 100);
+        report("c", Group.REST, 1, 600, 0, 300);
+        w.clock.advance(60_000);
+        assertEquals(Rollout.Step.PROMOTED, rollout.step(), "half of the requests, but of the others as well");
+    }
+
+    @Test
+    void aFewRequestsOfTheOthersAreEnoughForADoubt() throws StoreException {
+        report("b", Group.REST, 1, 1_000_000, 0, 0);
+        w.db.commit(1, World.shop(21), false, false, "pat", "");
+        assertEquals(Rollout.Step.WAITING, rollout.step());
+        w.clock.advance(60_000);
+        // Every second request has a wrong key, in both groups. The others have answered less than 100 since then.
+        report("a", Group.FIRST, 2, 100, 0, 50);
+        report("b", Group.REST, 1, 1_000_040, 0, 20);
+        assertEquals(Rollout.Step.WAITING, rollout.step(), "neither guilty nor innocent");
+        report("b", Group.REST, 1, 1_000_100, 0, 50);
+        assertEquals(Rollout.Step.PROMOTED, rollout.step());
     }
 
     @Test
@@ -459,13 +606,73 @@ class ControlPlaneTest {
         change(d, "op", "new_key", "name", "c-1", "keepOldMs", 60_000L);
         service.publish(d, false, true, "pat", "");
         w.publisher("a", StepHook.none()).cycle();
-        assertEquals(1, tool.stopCustomer("c-1"));
+        assertEquals(World.START, tool.stopCustomer("c-1"), "the time is the version");
         assertEquals(Set.of(Hashing.sha256Hex("new-key-1"), Hashing.sha256Hex(World.keyOf("c-1"))), stopped());
-        assertEquals(2, tool.stopCustomer("c-2"));
+        assertEquals(World.START + 1, tool.stopCustomer("c-2"));
         assertEquals(3, stopped().size());
-        assertEquals(3, tool.allowCustomer("c-1"));
+        assertEquals(World.START + 2, tool.allowCustomer("c-1"));
         assertEquals(Set.of(Hashing.sha256Hex(World.keyOf("c-2"))), stopped());
         rejected(404, "unknown_customer", () -> tool.stopCustomer("nobody"));
+    }
+
+    @Test
+    void aCustomerIsStoppedInBothGroupsWhileAVersionIsTriedOut() throws Exception {
+        long d = service.draft();
+        change(d, "op", "new_key", "name", "c-1", "keepOldMs", 0L);
+        change(d, "op", "put_customer", "name", "newco", "plan", "gold", "perSecond", 5L);
+        service.publish(d, false, false, "pat", "");
+        w.publisher("a", StepHook.none()).cycle();
+        StopListTool tool = tool(w.store);
+        tool.stopCustomer("c-1");
+        assertEquals(Set.of(Hashing.sha256Hex("new-key-1"), Hashing.sha256Hex(World.keyOf("c-1"))), stopped());
+        tool.stopCustomer("newco");
+        assertTrue(stopped().contains(Hashing.sha256Hex("new-key-2")), "newco is only at the first group yet");
+    }
+
+    @Test
+    void keysThatAreInNoSettingsAnyMoreCanLeaveTheList() throws Exception {
+        w.publisher("a", StepHook.none()).cycle();
+        StopListTool tool = tool(w.store);
+        tool.stopCustomer("c-1");
+        tool.stopCustomer("c-2");
+        tool.stopCustomer("c-3");
+        long d = service.draft();
+        change(d, "op", "new_key", "name", "c-1", "keepOldMs", 0L);
+        change(d, "op", "remove_customer", "name", "c-2");
+        service.publish(d, false, false, "pat", "");
+        w.publisher("a", StepHook.none()).cycle();
+        tool.allowUnused();
+        assertEquals(3, stopped().size(), "the other servers still accept these keys");
+        w.db.promote(2);
+        w.publisher("a", StepHook.none()).cycle();
+        tool.allowUnused();
+        assertEquals(Set.of(Hashing.sha256Hex(World.keyOf("c-3"))), stopped());
+    }
+
+    @Test
+    void aStopListCountsAlsoAfterTheStoreHasLostTheOldOne() throws Exception {
+        StopListTool tool = tool(w.store);
+        w.publisher("a", StepHook.none()).cycle();
+        World.Server s = w.server(w.agent("gateway-1", w.checks(Group.REST), w.disk(), null));
+        s.agent.start();
+        tool.stopKey("one");
+        byte[] backup = w.store.get(StopListTool.OBJECT).orElseThrow().bytes();
+        tool.stopKey("two");
+        tool.stopKey("three");
+        assertTrue(s.agent.pollStopList());
+        for (byte[] store : new byte[][] {backup, null}) {
+            w.clock.advance(1_000);
+            if (store == null) {
+                w.store.delete(StopListTool.OBJECT);
+            } else {
+                w.store.put(StopListTool.OBJECT, store);
+            }
+            tool.stopCustomer("c-9");
+            assertTrue(s.agent.pollStopList(), s.agent.problem());
+            assertEquals(401, s.send(World.keyOf("c-9"), "GET", "/orders").status());
+            tool.allowCustomer("c-9");
+            assertTrue(s.agent.pollStopList());
+        }
     }
 
     @Test
@@ -495,7 +702,7 @@ class ControlPlaneTest {
         }
         w.store.put(StopListTool.OBJECT, StopList.write(1, 0, full, w.stopListKey).bytes());
         StopListTool tool = tool(w.store);
-        assertEquals(2, tool.stopKey("k1"), "one that is on it already still fits");
+        assertEquals(World.START, tool.stopKey("k1"), "one that is on it already still fits");
         rejected(422, "full", () -> tool.stopKey("one more"));
     }
 }

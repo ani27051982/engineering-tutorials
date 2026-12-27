@@ -2,10 +2,12 @@ package com.tutorials.parking.reservation;
 
 import com.tutorials.parking.alloc.AllocationStrategy;
 import com.tutorials.parking.core.Clock;
+import com.tutorials.parking.core.FitRules;
 import com.tutorials.parking.core.Garage;
 import com.tutorials.parking.model.SpotSlot;
 import com.tutorials.parking.model.SpotState;
 import com.tutorials.parking.model.SpotType;
+import com.tutorials.parking.model.Vehicle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,15 +19,19 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <ul>
  *   <li><b>Quota.</b> At most {@code quota} of a type's spots may be reserved at once, so
- *       walk-in drivers are never locked out by bookings.</li>
+ *       walk-in drivers are never locked out by bookings. Counting and booking happen under
+ *       one lock per site.</li>
  *   <li><b>Protected capacity.</b> Bookings whose hold starts within the protection window
  *       count against walk-ins: a lot with 3 free EV bays and 3 bookings due in 20 minutes is
  *       full for walk-in EVs.</li>
  *   <li><b>Hold.</b> {@code holdLead} before the start a concrete spot is claimed with
  *       compare-and-set into state HELD; the driver's entry turns HELD into OCCUPIED.</li>
  *   <li><b>No-show.</b> {@code grace} after the start a hold that nobody used goes back to
- *       FREE and the booking is charged the no-show fee.</li>
+ *       FREE. This lesson charges no fee for it.</li>
  * </ul>
+ * One booking is touched by the background tick, a demo clock move and the driver's check-in, so
+ * every change to it happens while holding its monitor: two holds at once would claim two bays
+ * and remember only one.
  *
  * @author Animesh Kumar Dubey
  */
@@ -39,6 +45,7 @@ public final class ReservationService {
     private final long graceMillis;
     private final long protectWindowMillis;
     private final ConcurrentHashMap<String, Reservation> byId = new ConcurrentHashMap<>();
+    private final Map<String, Object> siteLocks = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong();
     private final AtomicLong noShows = new AtomicLong();
     private final AtomicLong holdFailures = new AtomicLong();
@@ -50,7 +57,7 @@ public final class ReservationService {
      * @param quota               share of a type's spots that may be reserved, e.g. 0.3
      * @param holdLeadMinutes     hold starts this long before the start
      * @param graceMinutes        no-show after start plus this
-     * @param protectWindowMinutes bookings due within this count against walk-ins
+     * @param protectWindowMinutes bookings whose hold begins within this count against walk-ins
      */
     public ReservationService(Map<String, Garage> garages, AllocationStrategy strategy, Clock clock, double quota,
                               int holdLeadMinutes, int graceMinutes, int protectWindowMinutes) {
@@ -70,10 +77,28 @@ public final class ReservationService {
      * @param type        spot type
      * @param startMillis expected arrival
      * @return the reservation (already holding a spot if the start is near)
-     * @throws IllegalStateException with message {@code QUOTA} if the type's quota is used up
+     * @throws IllegalStateException with message {@code QUOTA} if the type's quota is used up, or
+     *                               {@code FULL} if a spot is needed now and none is free
      */
     public Reservation reserve(String siteId, SpotType type, long startMillis) {
         Garage g = garage(siteId);
+        synchronized (siteLock(siteId)) {
+            return book(g, siteId, type, startMillis);
+        }
+    }
+
+    /**
+     * The lock that makes "count, then act" one step at a site: for the quota here, and for a
+     * walk-in entry while bookings are protected.
+     *
+     * @param siteId site
+     * @return its lock
+     */
+    public Object siteLock(String siteId) {
+        return siteLocks.computeIfAbsent(siteId, s -> new Object());
+    }
+
+    private Reservation book(Garage g, String siteId, SpotType type, long startMillis) {
         int cap = g.layout().capacity(type);
         long active = byId.values().stream().filter(r -> r.siteId().equals(siteId) && r.type() == type
                 && (r.state() == Reservation.State.BOOKED || r.state() == Reservation.State.HOLDING)).count();
@@ -82,10 +107,10 @@ public final class ReservationService {
         }
         Reservation r = new Reservation(String.format("%s-R%05d", siteId, ids.incrementAndGet()), siteId, type,
                 startMillis);
-        byId.put(r.id(), r);
-        if (clock.nowMillis() >= startMillis - holdLeadMillis) {
-            hold(r);
+        if (clock.nowMillis() >= startMillis - holdLeadMillis && !hold(r)) {
+            throw new IllegalStateException("FULL"); // better to refuse than to sell a spot that is not there
         }
+        byId.put(r.id(), r);
         return r;
     }
 
@@ -98,13 +123,13 @@ public final class ReservationService {
         long now = clock.nowMillis();
         List<Reservation> released = new ArrayList<>();
         for (Reservation r : byId.values()) {
-            if (r.state() == Reservation.State.BOOKED && now >= r.startMillis() - holdLeadMillis) {
-                hold(r);
-            }
-            if ((r.state() == Reservation.State.HOLDING || r.state() == Reservation.State.BOOKED)
-                    && now > r.startMillis() + graceMillis) {
-                Reservation.State from = r.state();
-                if (r.move(from, Reservation.State.NO_SHOW)) {
+            synchronized (r) {
+                if (r.state() == Reservation.State.BOOKED && now >= r.startMillis() - holdLeadMillis) {
+                    hold(r);
+                }
+                if ((r.state() == Reservation.State.HOLDING || r.state() == Reservation.State.BOOKED)
+                        && now > r.startMillis() + graceMillis) {
+                    r.move(r.state(), Reservation.State.NO_SHOW);
                     if (r.spot() >= 0) {
                         garage(r.siteId()).release(r.spot(), r.id());
                     }
@@ -116,7 +141,8 @@ public final class ReservationService {
         return released;
     }
 
-    private void hold(Reservation r) {
+    /** Claims a spot for a booking that has none. The caller holds the booking's monitor (or has not shared it yet). */
+    private boolean hold(Reservation r) {
         Garage g = garage(r.siteId());
         for (int round = 0; round < 4; round++) {
             for (int c : strategy.candidatesOfType(g, r.type(), 4, r.id().hashCode() + round)) {
@@ -124,29 +150,45 @@ public final class ReservationService {
                 if (s.state() == SpotState.FREE && g.compareAndSet(c, s, SpotState.HELD, r.id())) {
                     r.spot(c);
                     r.move(Reservation.State.BOOKED, Reservation.State.HOLDING);
-                    return;
+                    return true;
                 }
             }
         }
         holdFailures.incrementAndGet();
+        return false;
     }
 
     /**
      * The driver arrives with the reservation code.
      *
      * @param reservationId reservation
+     * @param siteId        the site the driver is at
+     * @param v             the vehicle at the gate
      * @param ticketId      the ticket being issued
      * @return the spot index now OCCUPIED by the ticket
-     * @throws IllegalStateException with the reason ({@code UNKNOWN_RESERVATION}, {@code EXPIRED},
+     * @throws IllegalStateException with the reason ({@code UNKNOWN_RESERVATION}, {@code WRONG_SITE},
+     *                               {@code WRONG_VEHICLE}, {@code ALREADY_USED}, {@code EXPIRED},
      *                               {@code NO_SPOT})
      */
-    public int checkIn(String reservationId, String ticketId) {
+    public int checkIn(String reservationId, String siteId, Vehicle v, String ticketId) {
         Reservation r = byId.get(reservationId);
         if (r == null) {
             throw new IllegalStateException("UNKNOWN_RESERVATION");
         }
-        if (r.state() == Reservation.State.BOOKED) {
-            hold(r); // early arrival: hold now
+        if (!r.siteId().equals(siteId)) {
+            throw new IllegalStateException("WRONG_SITE"); // spot numbers mean something else there
+        }
+        if (!FitRules.fits(v, r.type())) {
+            throw new IllegalStateException("WRONG_VEHICLE");
+        }
+        synchronized (r) {
+            return checkIn(r, ticketId);
+        }
+    }
+
+    private int checkIn(Reservation r, String ticketId) {
+        if (r.state() == Reservation.State.BOOKED && !hold(r)) { // early arrival, or no spot was free before
+            throw new IllegalStateException("NO_SPOT");
         }
         if (r.state() != Reservation.State.HOLDING) {
             throw new IllegalStateException(r.state() == Reservation.State.CHECKED_IN ? "ALREADY_USED" : "EXPIRED");
@@ -179,6 +221,19 @@ public final class ReservationService {
             }
         }
         return n;
+    }
+
+    /**
+     * @param siteId site
+     * @return whether any type at the site has bookings that walk-ins must leave a spot for
+     */
+    public boolean protecting(String siteId) {
+        for (SpotType t : SpotType.values()) {
+            if (protectedCount(siteId, t) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

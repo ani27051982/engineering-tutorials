@@ -180,7 +180,7 @@ final class StorageExamples {
                     : LsmTree.Config.tiered("lsm", KEY, VALUE, 1_000);
             LsmTree t = new LsmTree(cfg, p);
             SplittableRandom r = new SplittableRandom(4);
-            // 100,000 inserts of 50,000 keys (half are overwrites), then 10,000 deletes.
+            // 100,000 writes of 50,000 possible keys (57% are overwrites), then 10,000 deletes.
             for (int i = 0; i < 100_000; i++) {
                 t.put(Key.of(r.nextLong(50_000)), i);
             }
@@ -274,7 +274,7 @@ final class StorageExamples {
             }
             SplittableRandom r = new SplittableRandom(5);
             long userBytes = 0;
-            // 60,000 writes of 40,000 keys (a third are updates); a checkpoint every 1,000 writes
+            // 60,000 writes of 40,000 possible keys (48% are updates); a checkpoint every 1,000 writes
             for (int i = 0; i < 60_000; i++) {
                 Key k = Key.of(Long.reverse(r.nextLong(40_000)));
                 if (bt != null) {

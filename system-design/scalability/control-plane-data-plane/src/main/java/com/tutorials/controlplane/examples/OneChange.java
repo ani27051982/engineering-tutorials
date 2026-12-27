@@ -101,8 +101,7 @@ final class OneChange {
             first.send(World.keyOf("acme"), "GET", "/catalog/7");
             other.send(World.keyOf("acme"), "GET", "/catalog/7");
         }
-        long[] counts = first.gateway.sinceLastChange();
-        first.agent.report(counts[0], counts[1]);
+        first.agent.report(first.gateway.sinceLastChange());
         w.clock.advance(120_000);
         control.round();
         step("rollout", "looks at the first group", "version " + w.db.wanted(Group.REST).number()

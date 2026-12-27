@@ -10,6 +10,8 @@ import com.tutorials.pool.wire.Backend;
 import com.tutorials.pool.wire.Conn;
 import com.tutorials.pool.wire.Query;
 import com.tutorials.pool.wire.QueryResult;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -31,8 +33,12 @@ import java.util.function.Consumer;
  *       (newer PgBouncer versions do something similar at the protocol level).</li>
  *   <li><b>SESSION mode</b>: a server session is pinned to the client connection until it
  *       closes. Everything works, and nothing is multiplexed: you need as many sessions as
- *       client connections.</li>
+ *       client connections. The next client gets the session clean: its settings and prepared
+ *       statements are dropped first (PgBouncer runs {@code DISCARD ALL}).</li>
  * </ul>
+ *
+ * <p>A client that closes while its statement still runs takes its server session with it: the
+ * session's state is unknown and it may even be dead, so the pooler opens a fresh one.
  *
  * @author Animesh Kumar Dubey
  */
@@ -44,6 +50,14 @@ public final class ExternalPooler implements Backend {
         TRANSACTION,
         /** Pin a server session to each client connection. */
         SESSION
+    }
+
+    /** What the pooler keeps per client connection. */
+    private static final class Client {
+        /** Session mode: the server session this client owns. */
+        Lease pinned;
+        /** Server sessions with a statement of this client on them now. */
+        final List<Lease> running = new ArrayList<>();
     }
 
     private final Scheduler s;
@@ -108,7 +122,9 @@ public final class ExternalPooler implements Backend {
             }
             clients++;
             peakClients = Math.max(peakClients, clients);
-            ok.accept(new Conn(name + "-client#" + (++nextId), this, s.now()));
+            Conn c = new Conn(name + "-client#" + (++nextId), this, s.now());
+            c.attachment = new Client();
+            ok.accept(c);
         });
     }
 
@@ -119,10 +135,19 @@ public final class ExternalPooler implements Backend {
         }
         c.closed = true;
         clients--;
-        if (c.attachment instanceof Lease pinned) {
-            c.attachment = null;
-            pinned.close();
+        Client client = (Client) c.attachment;
+        boolean pinnedIsRunning = client.running.contains(client.pinned);
+        for (Lease lease : client.running) {
+            lease.markBroken(); // nobody waits for this statement: do not lend its session again
+            lease.close();
         }
+        client.running.clear();
+        if (client.pinned != null && !pinnedIsRunning) {
+            client.pinned.conn().settings.clear();
+            client.pinned.conn().prepared.clear();
+            client.pinned.close();
+        }
+        client.pinned = null;
     }
 
     @Override
@@ -131,6 +156,8 @@ public final class ExternalPooler implements Backend {
         long half = hopMicros / 2;
         s.schedule(half, () -> serverFor(c, lease -> {
             Conn server = lease.conn();
+            Client client = (Client) c.attachment;
+            client.running.add(lease);
             Runnable run = () -> server.backend().execute(server, q, r -> {
                 if (q.op() == Query.Op.PREPARE && r.ok()) {
                     c.prepared.add(q.key()); // remember it per client, for re-preparing
@@ -138,8 +165,14 @@ public final class ExternalPooler implements Backend {
                 if (r.status() == QueryResult.Status.BROKEN) {
                     lease.markBroken();
                 }
-                if (mode == Mode.TRANSACTION) {
+                // Not in the list any more: the client closed, and close() gave the session back.
+                boolean stillOurs = client.running.remove(lease);
+                if (stillOurs && mode == Mode.TRANSACTION) {
                     lease.close();
+                }
+                if (stillOurs && r.status() == QueryResult.Status.BROKEN) {
+                    // The other sessions lead to the same dead server: do not try them on clients.
+                    servers.softEvictAll("connection reset: failover suspected");
                 }
                 s.schedule(half, () -> done.accept(r));
             });
@@ -153,14 +186,20 @@ public final class ExternalPooler implements Backend {
         }, why -> s.schedule(half, () -> done.accept(QueryResult.error(why, name)))));
     }
 
-    private void serverFor(Conn client, Consumer<Lease> ok, Consumer<String> failed) {
-        if (mode == Mode.SESSION && client.attachment instanceof Lease pinned) {
-            ok.accept(pinned);
+    private void serverFor(Conn c, Consumer<Lease> ok, Consumer<String> failed) {
+        Client client = (Client) c.attachment;
+        if (mode == Mode.SESSION && client.pinned != null) {
+            ok.accept(client.pinned);
             return;
         }
-        servers.acquire(client.id(), "pooler", lease -> {
+        servers.acquire(c.id(), "pooler", lease -> {
+            if (c.closed) {
+                lease.close(); // it left while it queued
+                failed.accept("client closed the connection");
+                return;
+            }
             if (mode == Mode.SESSION) {
-                client.attachment = lease;
+                client.pinned = lease;
             }
             ok.accept(lease);
         }, f -> failed.accept("query_wait_timeout: no server connection (" + f + ")"));

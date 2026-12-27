@@ -88,7 +88,8 @@ public final class ShardMap {
     /**
      * Adds shards and moves the fewest slots that leave every shard with {@code floor} or
      * {@code ceil(slots / shards)} slots: each new shard takes slots, one at a time, from the
-     * shard that holds the most.
+     * shard that holds the most, until it has {@code floor}; then slots of shards that still hold
+     * more than {@code ceil} go to the new shards that hold the fewest.
      *
      * @param newCount the new number of shards
      * @return the slots that moved
@@ -105,26 +106,42 @@ public final class ShardMap {
         List<Move> moves = new ArrayList<>();
         for (int to = shards; to < newCount; to++) {
             while (count[to] < floor) {
-                int from = 0;
-                for (int s = 1; s < newCount; s++) {
-                    if (count[s] > count[from]) {
-                        from = s;
-                    }
-                }
-                int slot = -1;
-                for (int s = owner.length - 1; s >= 0; s--) {
-                    if (owner[s] == from) {
-                        slot = s;
-                        break;
-                    }
-                }
-                owner[slot] = to;
-                count[from]--;
-                count[to]++;
-                moves.add(new Move(slot, from, to));
+                moves.add(move(fullest(count), to, count));
             }
+        }
+        int ceil = (owner.length + newCount - 1) / newCount;
+        while (count[fullest(count)] > ceil) {
+            int to = shards;
+            for (int s = shards + 1; s < newCount; s++) {
+                if (count[s] < count[to]) {
+                    to = s;
+                }
+            }
+            moves.add(move(fullest(count), to, count));
         }
         shards = newCount;
         return moves;
+    }
+
+    private static int fullest(int[] count) {
+        int f = 0;
+        for (int s = 1; s < count.length; s++) {
+            if (count[s] > count[f]) {
+                f = s;
+            }
+        }
+        return f;
+    }
+
+    /** Hands the last slot of {@code from} to {@code to}. */
+    private Move move(int from, int to, int[] count) {
+        int slot = owner.length - 1;
+        while (owner[slot] != from) {
+            slot--;
+        }
+        owner[slot] = to;
+        count[from]--;
+        count[to]++;
+        return new Move(slot, from, to);
     }
 }

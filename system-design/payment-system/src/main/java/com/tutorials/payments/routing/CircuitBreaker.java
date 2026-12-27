@@ -20,6 +20,12 @@ import java.util.List;
  * A failure is a timeout or a refusal (503); a declined card is a healthy answer. Time
  * comes from the caller, so the breaker runs on a virtual clock in the simulation.
  *
+ * <p>Every state change starts a new {@link #generation}, and an outcome counts only in the
+ * generation its call started in. A timeout takes as long to arrive as the breaker stays
+ * open, so without that check the late answers of calls sent <em>before</em> it opened would
+ * be taken for the trial calls: three late successes would close it, one late timeout would
+ * open it again, whatever the provider is like now.
+ *
  * @author Animesh Kumar Dubey
  */
 public final class CircuitBreaker {
@@ -58,6 +64,7 @@ public final class CircuitBreaker {
     private int probesStarted;
     private int probesSucceeded;
     private long opens;
+    private long generation;
     private final List<Transition> transitions = new ArrayList<>();
 
     /**
@@ -120,13 +127,22 @@ public final class CircuitBreaker {
         };
     }
 
+    /** @return the number of state changes so far: keep it with a call {@link #tryAcquire} just allowed */
+    public synchronized long generation() {
+        return generation;
+    }
+
     /**
      * Records the outcome of a call that {@link #tryAcquire} allowed.
      *
-     * @param now     when it finished
-     * @param success true for an answer (succeeded or declined), false for a timeout or refusal
+     * @param now       when it finished
+     * @param success   true for an answer (succeeded or declined), false for a timeout or refusal
+     * @param startedIn {@link #generation} when the call was allowed; an older one is ignored
      */
-    public synchronized void record(Instant now, boolean success) {
+    public synchronized void record(Instant now, boolean success, long startedIn) {
+        if (startedIn != generation) {
+            return; // the call started before the last state change: it says nothing about now
+        }
         switch (state) {
             case CLOSED -> {
                 int slot = recorded % window;
@@ -153,8 +169,19 @@ public final class CircuitBreaker {
                 }
             }
             case OPEN -> {
-                // A call that started before the breaker opened: nothing to learn.
+                // No call starts while open, so there is nothing to record.
             }
+        }
+    }
+
+    /**
+     * Gives back a call that {@link #tryAcquire} allowed and that was never sent.
+     *
+     * @param startedIn {@link #generation} when it was allowed
+     */
+    public synchronized void release(long startedIn) {
+        if (startedIn == generation && state == State.HALF_OPEN) {
+            probesStarted--;
         }
     }
 
@@ -167,6 +194,7 @@ public final class CircuitBreaker {
     private void move(Instant now, State to, String reason) {
         transitions.add(new Transition(now, state, to, reason));
         state = to;
+        generation++;
     }
 
     /** @return the current state (an OPEN breaker whose time is up still reads OPEN until asked) */

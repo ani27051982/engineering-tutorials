@@ -26,6 +26,8 @@ import java.util.function.LongSupplier;
  */
 public final class ReplicationCluster {
 
+    /** Producer id of a plain (not idempotent) producer. */
+    public static final long NO_PRODUCER_ID = -1;
     /** Default {@code replica.lag.time.max.ms} for topics created over HTTP (Kafka's is 30 s). */
     public static final long DEFAULT_REPLICA_LAG_MS = 10_000;
 
@@ -138,18 +140,50 @@ public final class ReplicationCluster {
      * {@code acks=all} the live followers then fetch (twice: once to copy, once to report
      * their new log end) and the request succeeds only if the high watermark passed it.
      *
+     * <p>Sequence numbers count per partition, so a retry must reach the partition of the
+     * first try. Round robin would pick another one: an idempotent record without a key has
+     * to name its partition when the topic has several
+     * ({@link #produceTo(String, int, String, String, Acks, long, short, int)}).
+     *
      * @param topic         topic name
      * @param key           optional key
      * @param value         payload
      * @param acks          acks setting
-     * @param producerId    idempotent producer id or -1
+     * @param producerId    an id from {@link #initProducerId()} or -1
      * @param producerEpoch producer epoch
      * @param sequence      per-partition sequence number (ignored without producer id)
      * @return the outcome
      */
     public synchronized ProduceResult produce(String topic, String key, String value, Acks acks, long producerId,
                                               short producerEpoch, int sequence) {
-        ReplicatedPartition p = partition(topic, partitionFor(topic, key));
+        if (producerId != NO_PRODUCER_ID && key == null && topic(topic).size() > 1) {
+            throw new IllegalArgumentException("an idempotent record needs a key or a partition, "
+                    + "so that a retry goes to the same partition");
+        }
+        return produceTo(topic, partitionFor(topic, key), key, value, acks, producerId, producerEpoch, sequence);
+    }
+
+    /**
+     * Produces one record to a partition the producer chose itself.
+     *
+     * @param topic         topic name
+     * @param partition     partition number
+     * @param key           optional key (stored, not used to choose the partition)
+     * @param value         payload
+     * @param acks          acks setting
+     * @param producerId    an id from {@link #initProducerId()} or -1
+     * @param producerEpoch producer epoch
+     * @param sequence      per-partition sequence number (ignored without producer id)
+     * @return the outcome
+     */
+    public synchronized ProduceResult produceTo(String topic, int partition, String key, String value, Acks acks,
+                                                long producerId, short producerEpoch, int sequence) {
+        if (producerId != NO_PRODUCER_ID && (producerId < 1 || producerId >= nextProducerId)) {
+            // An invented id would share its sequence numbers with the producer that is given
+            // the same id later, whose records would then look like duplicates.
+            throw new IllegalArgumentException("unknown producerId " + producerId + ": ask for one first");
+        }
+        ReplicatedPartition p = partition(topic, partition);
         ProduceResult r = p.append(ReplicatedPartition.ANY_BROKER, acks, producerId, producerEpoch, sequence,
                 List.of(new KeyValue(key, value)), nowMs.getAsLong());
         if (r.ok() && acks == Acks.ALL && p.highWatermark() <= r.lastOffset()) {
@@ -166,8 +200,11 @@ public final class ReplicationCluster {
     }
 
     /**
-     * One replication round on every partition: each live follower fetches once, then
-     * leaders drop followers that fell too far behind.
+     * Lets every live follower of every partition catch up: one fetch copies what is
+     * missing, a second one reports the new log end, which moves the high watermark and
+     * brings the follower back into the ISR. There is no lag check here
+     * ({@link ReplicatedPartition#maybeShrinkIsr}), because nobody fetches between two calls:
+     * after a quiet time every healthy follower would look late.
      *
      * @return records copied
      */
@@ -176,12 +213,13 @@ public final class ReplicationCluster {
         for (List<ReplicatedPartition> t : topics.values()) {
             for (ReplicatedPartition p : t) {
                 copied += replicate(p);
-                p.maybeShrinkIsr(nowMs.getAsLong());
+                replicate(p);
             }
         }
         return copied;
     }
 
+    /** One fetch by each live follower of one partition. */
     private int replicate(ReplicatedPartition p) {
         int leader = p.leader();
         if (leader == ReplicatedPartition.NO_LEADER || !alive[leader]) {
@@ -198,12 +236,16 @@ public final class ReplicationCluster {
 
     /**
      * Kills a broker; the controller reacts at once (in production after the broker's
-     * session times out): new leaders for its partitions, smaller ISRs elsewhere.
+     * session times out): new leaders for its partitions, smaller ISRs elsewhere. A
+     * broker that is already down stays as it is.
      *
      * @param broker broker id
      */
     public synchronized void crash(int broker) {
         checkBroker(broker);
+        if (!alive[broker]) {
+            return; // a second "failure" would take the last leader out of the ISR of an offline partition
+        }
         alive[broker] = false;
         for (List<ReplicatedPartition> t : topics.values()) {
             for (ReplicatedPartition p : t) {
@@ -213,13 +255,18 @@ public final class ReplicationCluster {
     }
 
     /**
-     * Brings a broker back.
+     * Brings a crashed broker back.
      *
      * @param broker   broker id
      * @param diskLost true when the machine was replaced and the broker starts empty
+     * @throws IllegalStateException if the broker is up: emptying the log of a working
+     *                               leader would lose records without any failover
      */
     public synchronized void restart(int broker, boolean diskLost) {
         checkBroker(broker);
+        if (alive[broker]) {
+            throw new IllegalStateException("broker " + broker + " is up; crash it first");
+        }
         alive[broker] = true;
         for (List<ReplicatedPartition> t : topics.values()) {
             for (ReplicatedPartition p : t) {

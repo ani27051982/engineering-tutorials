@@ -76,10 +76,10 @@ class LoadSimulationTest {
             assertTrue(r.parked() > 0, name + ": reordered deliveries were parked, not applied early");
             // About 30,000 writes, every 5,000th is poison: 5 with this seed (29,9xx arrivals).
             assertEquals(5, r.deadLettered(), name + ": every poison write dead-lettered, nothing else");
-            assertTrue(r.p99Ms() > 1_000, name + ": the one-second broker outage shows in the tail");
+            assertTrue(r.p99Ms() > 1_000, name + ": the broker outage and the waits for leases show in the tail");
         }
-        assertTrue(named("polling, 4 relays + faults").fencedRows() > 0, "the crashed and the paused relay "
-                + "were fenced when they tried to mark rows another relay had re-claimed");
+        assertTrue(named("polling, 4 relays + faults").fencedRows() > 0, "the paused relay was "
+                + "fenced when it tried to mark rows another relay had re-claimed (the crashed one never tried)");
     }
 
     @Test

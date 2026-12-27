@@ -13,10 +13,10 @@ import java.util.Objects;
  *   <li>Create an empty projection (in production: a new table, {@code summary_v2}).</li>
  *   <li>Read the global stream in batches of {@code batchSize} and apply them. Live
  *       writes continue meanwhile, so the head keeps moving.</li>
- *   <li>When the new projection is within {@code switchWithin} events of the head,
- *       switch the {@link SwitchableReadModel} to it, then catch up the last few events.
- *       Live events delivered to the new projection after the switch may overlap or
- *       leave a gap; its duplicate and gap checks handle both.</li>
+ *   <li>When the new projection is within {@code switchWithin} events of the head, stop
+ *       reading batches. {@link SwitchableReadModel#switchTo} applies the last few events
+ *       and only then moves the queries over. Switching first and catching up afterwards
+ *       would serve balances that go back in time.</li>
  *   <li>Drop the old table later, once nothing reads it.</li>
  * </ol>
  * Throwing the old read model away first and replaying in place would serve empty or
@@ -30,11 +30,11 @@ public final class ProjectionRebuild {
      * What a rebuild did.
      *
      * @param batches               batches read
-     * @param eventsReplayed        events applied to the new projection before the switch
+     * @param eventsReplayed        events read in those batches
      * @param headAtStart           store head when the rebuild started
-     * @param switchedAtPosition    new projection's position at the switch
+     * @param switchedAtPosition    new projection's position right after the switch
      * @param appendedDuringRebuild events written by live traffic while it ran
-     * @param finalPosition         new projection's position after the final catch-up
+     * @param finalPosition         new projection's position when the rebuild returned
      */
     public record Result(int batches, long eventsReplayed, long headAtStart, long switchedAtPosition,
                          long appendedDuringRebuild, long finalPosition) {
@@ -49,7 +49,7 @@ public final class ProjectionRebuild {
      * @param store        the event store
      * @param target       the read model to switch
      * @param batchSize    events per batch
-     * @param switchWithin switch once at most this many events are left
+     * @param switchWithin stop reading batches once at most this many events are left
      * @param afterBatch   called after every batch (live traffic in tests and the load test)
      * @return what happened
      */
@@ -70,9 +70,8 @@ public final class ProjectionRebuild {
                 break;
             }
         }
-        long switchedAt = fresh.lastPosition();
         target.switchTo(fresh);
-        fresh.catchUp();
+        long switchedAt = fresh.lastPosition();
         return new Result(batches, replayed, headAtStart, switchedAt, store.headPosition() - headAtStart,
                 fresh.lastPosition());
     }

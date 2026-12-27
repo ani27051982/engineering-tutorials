@@ -15,10 +15,12 @@ import com.tutorials.architectures.modules.inventory.Inventory;
 import com.tutorials.architectures.modules.inventory.InventoryApi;
 import com.tutorials.architectures.modules.inventory.ReservationState;
 import com.tutorials.architectures.modules.inventory.ReserveResult;
+import com.tutorials.architectures.modules.payments.PaymentProvider;
 import com.tutorials.architectures.modules.payments.PaymentResult;
 import com.tutorials.architectures.modules.payments.PaymentStatus;
 import com.tutorials.architectures.modules.payments.Payments;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
+import com.tutorials.architectures.modules.payments.ProviderCharge;
 import com.tutorials.architectures.psp.FakePaymentProvider;
 import com.tutorials.architectures.shared.DependencyException;
 import java.util.List;
@@ -65,8 +67,9 @@ class ModulesTest {
         assertEquals(3, cart.cart("alice").lines().get(0).qty());
         assertThrows(NoSuchElementException.class, () -> cart.add("alice", "sku-404", 1));
         assertThrows(IllegalArgumentException.class, () -> cart.add("alice", "sku-002", 101));
-        cart.clear("alice");
+        assertTrue(cart.clear("ord-1", "alice", cart.cart("alice").lines()));
         assertTrue(cart.cart("alice").isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> cart.clear("ord/1", "alice", List.of()));
     }
 
     @Test
@@ -111,6 +114,30 @@ class ModulesTest {
         payments.charge("ord-4", "alice", 2_500);
         assertEquals(PaymentStatus.REFUNDED, payments.refundIfCharged("ord-4"));
         assertEquals(0, psp.moneyKept());
+    }
+
+    @Test
+    void aChargeThatRacesWithTheVoidOfAnUnknownPaymentIsNotRecordedAsTaken() {
+        // Found in review: the void asked the provider first and stored the tombstone afterwards.
+        // A charge in between was refunded at the provider, but stayed APPROVED in our table.
+        PaymentsApi[] racing = new PaymentsApi[1];
+        racing[0] = Payments.create(new Database("payments-db").claimSchema(Payments.MODULE, Payments.MODULE),
+                new PaymentProvider() {
+                    @Override
+                    public ProviderCharge charge(String key, String userId, long amountCents) {
+                        return psp.charge(key, userId, amountCents);
+                    }
+
+                    @Override
+                    public boolean refund(String key) {
+                        racing[0].charge(key, "alice", 100);
+                        return psp.refund(key);
+                    }
+                });
+        racing[0].refundIfCharged("ord-6");
+        assertEquals(PaymentStatus.VOIDED, racing[0].payment("ord-6").orElseThrow().status());
+        assertEquals(0, psp.moneyKept());
+        assertEquals(List.of(), racing[0].unsettled());
     }
 
     @Test

@@ -190,4 +190,124 @@ class ServiceTest {
         assertEquals(1, lab.provider.charges());
         assertEquals(0, lab.provider.doubleCharges());
     }
+
+    @Test
+    void aBookingIsOnlyForAVehicleThatFitsItsBay() {
+        ParkingService s = lab(new ServiceConfig()).service;
+        String small = s.reserve("s1", SpotType.MOTORCYCLE, Lab.at(9, 0)).str("reservationId");
+        Response van = s.enter("s1", "E1", new Vehicle("VAN1", VehicleType.VAN, false, false, false), small, "k1");
+        assertEquals(409, van.status());
+        assertEquals("WRONG_VEHICLE", van.str("error"));
+        String charger = s.reserve("s1", SpotType.EV, Lab.at(9, 0)).str("reservationId");
+        assertEquals("WRONG_VEHICLE", s.enter("s1", "E1", Vehicle.car("PETROL"), charger, "k2").str("error"));
+        assertEquals("ev", s.enter("s1", "E1", Vehicle.ev("EV1"), charger, "k3").str("spotType"));
+        assertEquals("ALREADY_USED", s.enter("s1", "E1", Vehicle.ev("EV2"), charger, "k4").str("error"));
+        assertEquals("UNKNOWN_RESERVATION", s.enter("s1", "E1", Vehicle.ev("EV2"), "s1-R99999", "k5").str("error"));
+    }
+
+    @Test
+    void aBookingForNowIsRefusedWhenNoBayIsFreeAndABookedDriverWithoutABayIsToldSo() {
+        Lab lab = lab(new ServiceConfig());
+        ParkingService s = lab.service;
+        String later = s.reserve("s1", SpotType.EV, Lab.at(10, 0)).str("reservationId");
+        for (int i = 0; i < 8; i++) { // more than 45 minutes before the start nothing is kept back
+            assertEquals("ev", s.enter("s1", "E1", Vehicle.ev("W" + i), null, "w" + i).str("spotType"));
+        }
+        assertEquals("FULL", s.reserve("s1", SpotType.EV, Lab.at(9, 0)).str("error"));
+        lab.advanceMinutes(60);
+        assertEquals("NO_SPOT", s.enter("s1", "E1", Vehicle.ev("BOOKED"), later, "k").str("error"),
+                "not EXPIRED: the driver is on time, the garage has no bay");
+        lab.advanceMinutes(20);
+        assertEquals("EXPIRED", s.enter("s1", "E1", Vehicle.ev("BOOKED"), later, "k").str("error"));
+    }
+
+    @Test
+    void thePayStationNeverPromisesMoreTimeThanTheExitHonours() {
+        Lab lab = lab(new ServiceConfig());
+        ParkingService s = lab.service;
+        String id = s.enter("s1", "E1", Vehicle.car("AB12"), null, "k1").str("ticketId");
+        lab.advanceMinutes(9);
+        Response free = s.pay(id, 0, "ps-0");
+        assertEquals(0, free.num("chargedMinor"));
+        assertEquals("2026-03-02T09:10:00Z", free.str("paidUntil"), "the end of the 10 free minutes");
+        assertEquals(false, s.paidTokens().valid(id, free.str("paidToken"), Lab.at(9, 11)));
+        lab.advanceMinutes(111);
+        assertEquals("2026-03-02T11:15:00Z", s.pay(id, 0, "ps-1").str("paidUntil"));
+        lab.advanceMinutes(14);
+        Response again = s.pay(id, 0, "ps-2");
+        assertEquals(0, again.num("chargedMinor"));
+        assertEquals("2026-03-02T11:15:00Z", again.str("paidUntil"), "asking again does not buy more time");
+        lab.advanceMinutes(14);
+        assertEquals(300, s.exit("s1", "X1", id, 0, "x").num("chargedMinor"));
+    }
+
+    @Test
+    void anOverstayIsChargedOnceAndIsWhatTheQuoteSaid() {
+        for (int late = 16; late <= 240; late += 7) {
+            Lab lab = lab(new ServiceConfig());
+            ParkingService s = lab.service;
+            String id = s.enter("s1", "E1", Vehicle.car("AB12"), null, "k1").str("ticketId");
+            lab.advanceMinutes(20);
+            s.pay(id, 0, "ps-1");
+            lab.advanceMinutes(late);
+            long due = s.quote(id, 0).num("dueMinor");
+            if (late % 2 == 0) {
+                assertEquals(due, s.exit("s1", "X1", id, 0, "x").num("chargedMinor"), late + " minutes later");
+                continue;
+            }
+            Response again = s.pay(id, 0, "ps-2");
+            assertEquals(due, again.num("chargedMinor"), "the pay station asks for the same, " + late + " minutes later");
+            long left = java.time.Instant.parse(again.str("paidUntil")).toEpochMilli() - lab.clock.nowMillis();
+            lab.clock.advanceMicros(left * 1_000);
+            assertEquals(0, s.exit("s1", "X1", id, 0, "x").num("chargedMinor"), "its receipt is honoured");
+        }
+    }
+
+    @Test
+    void aTicketThatLeftOwesNothingAndSaysSo() {
+        Lab lab = lab(new ServiceConfig());
+        ParkingService s = lab.service;
+        String id = s.enter("s1", "E1", Vehicle.car("AB12"), null, "k1").str("ticketId");
+        lab.advanceMinutes(120);
+        assertEquals(700, s.exit("s1", "X1", id, 0, "x").num("chargedMinor"));
+        lab.advanceMinutes(240);
+        Response q = s.quote(id, 0);
+        assertEquals(409, q.status(), "the clock of a stay stops when the car leaves");
+        assertEquals("ALREADY_EXITED", q.str("error"));
+    }
+
+    @Test
+    void oldIdempotencyKeysAreDroppedAfterADay() {
+        Lab lab = lab(new ServiceConfig());
+        ParkingService s = lab.service;
+        for (int i = 0; i < 50; i++) {
+            String id = s.enter("s1", "E1", Vehicle.car("C" + i), null, "e" + i).str("ticketId");
+            s.exit("s1", "X1", id, 0, "x" + i);
+        }
+        assertEquals(100, s.idempotency().size());
+        lab.advanceMinutes(24 * 60);
+        assertEquals(100, s.idempotency().size(), "a gate may still resend");
+        lab.advanceMinutes(2);
+        assertEquals(0, s.idempotency().size());
+    }
+
+    @Test
+    void aDeferredExitOwesTheOpenChargeAndTheTimeAfterIt() {
+        ServiceConfig cfg = new ServiceConfig();
+        cfg.onPaymentFailure = ServiceConfig.OnPaymentFailure.DEFER;
+        Lab lab = lab(cfg);
+        ParkingService s = lab.service;
+        String id = s.enter("s1", "E1", Vehicle.car("AB12"), null, "k1").str("ticketId");
+        lab.advanceMinutes(60);
+        lab.scripted.next("after", "before", "before");
+        assertEquals(503, s.pay(id, 0, "ps").status());
+        lab.advanceMinutes(360);
+        lab.scripted.next("down", "down", "down");
+        assertEquals(2000, s.exit("s1", "X1", id, 0, "x").num("deferredMinor"));
+        assertEquals(2000, s.deferredMinor());
+        assertEquals(2000, s.settleDeferred(), "the 400 taken at 10:00 is found, 1600 is charged");
+        assertEquals(2000, lab.provider.chargedMinor());
+        assertEquals(2000, s.ticket(id).paidMinor());
+        assertEquals(0, s.deferredMinor());
+    }
 }

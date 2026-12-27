@@ -15,7 +15,9 @@ import java.util.Map;
  * before it takes money.
  *
  * <ul>
- *   <li>Read-only mode (write path down or switched off): refused with READ_ONLY.</li>
+ *   <li>Read-only mode (write path down or switched off): refused with READ_ONLY. The monitor
+ *       needs two failed probes to notice an outage, so checkout also calls the cart service
+ *       itself before it takes stock or money, and refuses in the same way if that fails.</li>
  *   <li>The live price is read from the price service; if it cannot be read, refused with
  *       PRICE_UNAVAILABLE (never charge a price you could not confirm).</li>
  *   <li>If it differs from the price the page showed: PRICE_CHANGED, with the live price,
@@ -38,7 +40,7 @@ public final class CheckoutService {
         PRICE_CHANGED,
         /** Not enough stock. */
         OUT_OF_STOCK,
-        /** Read-only mode. */
+        /** Read-only mode, or the cart service did not take the order: nothing charged. */
         READ_ONLY,
         /** The price service did not answer: nothing charged. */
         PRICE_UNAVAILABLE
@@ -120,6 +122,11 @@ public final class CheckoutService {
             }
         } else {
             live = backends.price(sku); // for the report only: the charge below ignores it
+        }
+        Backends.Sample cart = backends.call(Dependency.CART, region, sku, "checkout",
+                Hashing.shard(sku, cfg.shards), now);
+        if (cart.error() || cart.latencyMicros() > cfg.spec(Dependency.CART).timeoutMicros()) {
+            return new Outcome(Result.READ_ONLY, shown, live, 0, backends.stock(sku));
         }
         if (cfg.recheckStockAtCheckout) {
             if (!backends.tryReserve(sku, qty)) {

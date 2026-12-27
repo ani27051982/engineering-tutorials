@@ -1,31 +1,31 @@
 {
   "offlineGate" : {
-    "timeline" : [ "08:00 gate E1 leases 3 bays for offline use (HELD lease:E1)", "08:00 OFF1: the service issued a ticket but the answer was lost; the link drops; the gate prints offline ticket s1-E1-OFF1 for F0-C-03", "08:02 OFF2 offline: s1-E1-OFF2 for F0-C-04", "08:03 OFF3 offline: s1-E1-OFF3 for F0-C-05", "08:04 the lease on F0-C-05 is cancelled at the service; gate E2 (online) gives ONLINE1 F0-C-05", "08:05 OFF4 offline, lease used up: s1-E1-OFF4 for any free spot", "08:06 EARLY2 again at E1 (a misread plate or a re-entry): s1-E1-OFF5", "08:06 exit offline s1-T000001 with a paid token: OPEN_PAID", "08:06 exit offline s1-T000002 without one: OPEN_BILL_LATER", "08:26 link back; the gate uploads its journal; measured clock skew 90 s" ],
+    "timeline" : [ "08:00 gate E1 leases 3 bays for offline use (HELD lease:E1)", "08:00 OFF1: the service issued a ticket but the answer was lost; the link drops; the gate prints offline ticket s1-E1-tb9iai-OFF1 for F0-C-03", "08:02 OFF2 offline: s1-E1-tb9iai-OFF2 for F0-C-04", "08:03 OFF3 offline: s1-E1-tb9iai-OFF3 for F0-C-05", "08:04 the lease on F0-C-05 is cancelled at the service; gate E2 (online) gives ONLINE1 F0-C-05", "08:05 OFF4 offline, lease used up: s1-E1-tb9iai-OFF4 for any free spot", "08:06 EARLY2 again at E1 (a misread plate or a re-entry): s1-E1-tb9iai-OFF5", "08:06 exit offline s1-T000001 with a paid token: OPEN_PAID", "08:06 exit offline s1-T000002 without one: OPEN_BILL_LATER", "08:26 link back; the gate uploads its journal; measured clock skew 90 s" ],
     "reconciliation" : [ {
-      "ticketId" : "s1-E1-OFF1",
+      "ticketId" : "s1-E1-tb9iai-OFF1",
       "kind" : "entry",
       "resolution" : "DUPLICATE_ACK_LOST",
-      "detail" : "kept s1-T000003 in F0-C-03, offline ticket voided"
+      "detail" : "kept s1-T000003 in F0-C-03, the printed ticket now opens it too"
     }, {
-      "ticketId" : "s1-E1-OFF2",
+      "ticketId" : "s1-E1-tb9iai-OFF2",
       "kind" : "entry",
       "resolution" : "ACCEPTED",
       "detail" : "in F0-C-04"
     }, {
-      "ticketId" : "s1-E1-OFF3",
+      "ticketId" : "s1-E1-tb9iai-OFF3",
       "kind" : "entry",
       "resolution" : "CONFLICT_REASSIGNED",
       "detail" : "in F0-C-06"
     }, {
-      "ticketId" : "s1-E1-OFF4",
+      "ticketId" : "s1-E1-tb9iai-OFF4",
       "kind" : "entry",
       "resolution" : "FLOATING_BOUND",
       "detail" : "in F0-C-07"
     }, {
-      "ticketId" : "s1-E1-OFF5",
+      "ticketId" : "s1-E1-tb9iai-OFF5",
       "kind" : "entry",
       "resolution" : "DUPLICATE_PLATE",
-      "detail" : "plate already on s1-T000002, offline ticket voided, leased spot returned"
+      "detail" : "plate already on s1-T000002, the printed ticket now opens it too"
     }, {
       "ticketId" : "s1-T000001",
       "kind" : "exit",
@@ -39,6 +39,7 @@
     } ],
     "afterwards" : {
       "doubleAssignedSpots" : 0,
+      "baysPrintedOnTwoTickets" : 1,
       "doubleCharges" : 0,
       "activeTickets" : 5,
       "unpaidExitChargedMinor" : 700

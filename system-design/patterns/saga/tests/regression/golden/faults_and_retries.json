@@ -142,7 +142,7 @@
       "payment" : 1,
       "shipping" : 0
     },
-    "retries" : 32,
+    "retries" : 31,
     "timeouts" : 6,
     "staleRepliesIgnored" : 6,
     "busDelivered" : 97,
@@ -172,7 +172,7 @@
     "examples" : [ ]
   },
   "retryStorm" : {
-    "setup" : "200 sagas reach shipping together while it is down for 3 s; shipping calls counted per 10 ms window",
+    "setup" : "200 sagas reach shipping together while it is down for 3 s; shipping calls after the first 200 (the retries) counted per 10 ms window",
     "withoutJitter" : {
       "completed" : 200,
       "shippingCalls" : 1000,

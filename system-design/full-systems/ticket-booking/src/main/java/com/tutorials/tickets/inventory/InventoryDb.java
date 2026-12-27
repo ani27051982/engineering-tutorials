@@ -13,13 +13,13 @@ import java.util.TreeMap;
  * The durable inventory: which booking bought each seat of each show, and the tickets
  * issued for them. This is the source of truth for SOLD; the hold service only mirrors it.
  *
- * <p>Two tables, written in one database per show partition:
+ * <p>Two tables of a regional database, both keyed by show:
  * <pre>
  * show_seats (show_id K, seat_id K, status, booking_id, user_id, version)
  * tickets    (ticket_id K, booking_id I, show_id, seat_id, UNIQUE (show_id, seat_id))
  * </pre>
  * A sale is a conditional write, {@code UPDATE show_seats SET status = 'SOLD', booking_id = ?
- * WHERE show_id = ? AND seat_id IN (...) AND status = 'AVAILABLE'}, which must change every
+ * WHERE show_id = ? AND seat_id IN (...) AND status = 'FREE'}, which must change every
  * row or none; the unique key on {@code tickets} is the last line of defence against a seat
  * sold twice.
  *
@@ -101,7 +101,7 @@ public final class InventoryDb {
     private long lostOnFailover;
     private long conflicts;
 
-    /** Conditional sale (status must be AVAILABLE). Off only in the bug regressions. */
+    /** Conditional sale (status must be FREE). Off only in the bug regressions. */
     public boolean conditionalWrites = true;
     /** UNIQUE (show_id, seat_id) on tickets. Off only in the bug regressions. */
     public boolean uniqueTickets = true;

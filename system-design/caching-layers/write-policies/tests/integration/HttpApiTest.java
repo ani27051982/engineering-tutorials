@@ -11,13 +11,17 @@ import com.tutorials.writepolicies.http.ItemsHttpServer;
 import com.tutorials.writepolicies.metrics.Metrics;
 import com.tutorials.writepolicies.policy.Settings;
 import com.tutorials.writepolicies.support.TimeSource;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -191,5 +195,75 @@ class HttpApiTest {
         assertTrue(text.contains("cache_stale_reads_total{policy=\"write-back\"} 0\n"));
         assertTrue(text.contains("db_rows_written_total{policy=\"write-back\"} 0\n"), "nothing flushed yet");
         assertTrue(text.contains("cache_request_latency_seconds_count{policy=\"write-back\",op=\"read\"} 2\n"), text);
+    }
+
+    @Test
+    void bugAdminCallsClosedTheConnectionWithoutAnAnswerWhenTheDatabaseWasDown() throws Exception {
+        String replicated = "?policy=write-back-replicated";
+        String node = json(call("PUT", "/items/i" + replicated, "{\"value\":\"x\"}")).get("node").asText();
+        call("POST", "/admin/db" + replicated, "{\"down\":true}");
+        HttpResponse<String> flush = call("POST", "/admin/flush" + replicated, null);
+        assertEquals(503, flush.statusCode(), flush.body());
+        assertTrue(flush.headers().firstValue("Retry-After").isPresent());
+        assertTrue(json(flush).get("error").asText().contains("database unavailable"));
+        assertEquals(409, call("POST", "/admin/nodes/" + node + "/detect" + replicated, null).statusCode(),
+                "the node still answers");
+        JsonNode crash = json(call("POST", "/admin/nodes/" + node + "/crash" + replicated, null));
+        assertEquals(1, crash.get("lostDirtyRecordsUnlessLoggedOrReplicated").asInt());
+        assertEquals(503, call("POST", "/admin/nodes/" + node + "/detect" + replicated, null).statusCode());
+        assertEquals(503, call("POST", "/admin/nodes/" + node + "/restart" + replicated, null).statusCode());
+        call("POST", "/admin/db" + replicated, "{\"down\":false}");
+        assertEquals(1, json(call("POST", "/admin/nodes/" + node + "/detect" + replicated, null))
+                .get("replicaRowsWritten").asInt(), "the refused calls lost nothing");
+        assertEquals("x", json(call("GET", "/items/i" + replicated, null)).get("value").asText());
+    }
+
+    @Test
+    void bugAnUnexpectedErrorClosedTheConnectionWithoutAnAnswer() throws Exception {
+        Supplier<List<Metrics.Sample>> broken = () -> {
+            throw new IllegalStateException("no such sensor");
+        };
+        metrics.gauge("broken", "a gauge with a bug", broken);
+        HttpResponse<String> r = call("GET", "/metrics", null, "broken-1");
+        assertEquals(500, r.statusCode());
+        assertEquals("internal error", json(r).get("error").asText());
+        JsonNode line = JSON.readTree(log.stream().filter(l -> l.contains("broken-1")).findFirst().orElseThrow());
+        assertEquals(500, line.get("status").asInt());
+        assertTrue(line.get("error").asText().contains("no such sensor"), "the cause is in the log");
+        assertEquals(200, call("GET", "/health", null).statusCode());
+    }
+
+    @Test
+    void bugARefusedDatabaseChangeWasAppliedByHalf() throws Exception {
+        assertEquals(400, call("POST", "/admin/db", "{\"down\":true,\"failureRate\":7}").statusCode());
+        assertEquals(200, call("PUT", "/items/j", "{\"value\":\"x\"}").statusCode(), "the database is still up");
+    }
+
+    @Test
+    void aPathWithALongRunOfSlashesIsAnsweredAtOnce() throws Exception {
+        // Bug: the pattern "/+$" took time that grows with the square of the run, so this path kept
+        // a request thread busy for about a minute. The client here waits 10 s.
+        assertEquals(404, call("GET", "/x" + "/".repeat(150_000) + "y", null).statusCode());
+        assertEquals(200, call("GET", "/policies///", null).statusCode(), "slashes at the end are still ignored");
+    }
+
+    /** Takes as long as the server gives a request to arrive (10 s); waits for the answer, not for a fixed time. */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver() throws Exception {
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 16; i++) { // as many as the server has threads
+                Socket s = new Socket("127.0.0.1", server.port());
+                stalled.add(s);
+                s.getOutputStream().write("PUT /items/a HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            HttpRequest health = HttpRequest.newBuilder(URI.create(base + "/health")).timeout(Duration.ofSeconds(60)).build();
+            assertEquals(200, http.send(health, HttpResponse.BodyHandlers.ofString()).statusCode());
+        } finally {
+            for (Socket s : stalled) {
+                s.close();
+            }
+        }
     }
 }

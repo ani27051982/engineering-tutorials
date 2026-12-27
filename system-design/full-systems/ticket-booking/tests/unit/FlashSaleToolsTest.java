@@ -15,6 +15,7 @@ import com.tutorials.tickets.flash.RateLimiter;
 import com.tutorials.tickets.flash.SeatMapCache;
 import com.tutorials.tickets.flash.TokenBucket;
 import com.tutorials.tickets.flash.WaitingRoom;
+import com.tutorials.tickets.inventory.HoldService;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -46,7 +47,9 @@ class FlashSaleToolsTest {
         assertTrue(r.allow("ip-2", 0), "keys have their own buckets");
         assertEquals(2, r.allowed());
         assertEquals(1, r.limited());
+        assertEquals(2, r.keys());
         assertEquals(2, r.evictIdle(10 * SEC));
+        assertEquals(0, r.keys());
     }
 
     @Test
@@ -130,6 +133,62 @@ class FlashSaleToolsTest {
         assertFalse(r.verify(null, "ana", 2 * SEC));
         WaitingRoom other = new WaitingRoom("other", new WaitingRoom.Config(), KEY, 0);
         assertFalse(other.verify(token, "ana", 2 * SEC), "a token is for one show");
+    }
+
+    @Test
+    void aShopperWhoseAdmissionRanOutIsToldSoAndCanJoinAgainAtTheEnd() {
+        WaitingRoom r = room(1, 10);
+        r.join("ana", 0);
+        r.join("ben", 0);
+        r.tick(SEC, 1_000, 0);
+        assertEquals(1, r.join("ana", 2 * SEC), "a live admission keeps its place");
+        long later = 62 * SEC; // ana was let in at 1 s for 60 s and took a phone call
+        WaitingRoom.Status st = r.status("ana", later);
+        assertEquals(WaitingRoom.State.EXPIRED, st.state());
+        assertNull(st.token(), "a dead token helps nobody");
+        assertEquals(3, r.join("ana", later), "a new place behind everyone");
+        assertEquals(WaitingRoom.State.WAITING, r.status("ana", later).state());
+        r.tick(later + SEC, 1_000, 0);
+        r.tick(later + 2 * SEC, 1_000, 0);
+        String token = r.status("ana", later + 2 * SEC).token();
+        assertTrue(r.verify(token, "ana", later + 3 * SEC));
+    }
+
+    @Test
+    void theLineHasAnEnd() {
+        WaitingRoom.Config c = new WaitingRoom.Config();
+        c.admitPerSec = 1;
+        c.seatsPerShopper = 0;
+        c.maxWaiting = 2;
+        WaitingRoom r = new WaitingRoom("show", c, KEY, 0);
+        assertEquals(1, r.join("a", 0));
+        assertEquals(2, r.join("b", 0));
+        assertEquals(0, r.join("c", 0), "full");
+        assertEquals(WaitingRoom.State.UNKNOWN, r.status("c", 0).state());
+        assertEquals(1, r.join("a", 0), "people in line keep their place");
+        r.tick(SEC, 1_000, 0);
+        assertEquals(3, r.join("c", SEC), "one was let in, so there is room again");
+    }
+
+    @Test
+    void aSeatMapFromBeforeARestartIsTooOldWhateverItsVersion() {
+        World before = new World();
+        SeatMapCache c = new SeatMapCache(before.holds, SEC, 100);
+        assertNull(c.deltasSince("shw-mum-1", 99_999), "a version this show has not reached");
+        before.holds.hold("shw-mum-1", List.of("E7", "E8"), "a", 0);
+        assertNull(c.deltasSince("shw-mum-1", 3));
+        assertEquals(0, c.deltasSince("shw-mum-1", 2).size());
+
+        // the restarted service counts on from its clock, so an old number can never be reached again
+        HoldService.Config hc = new HoldService.Config();
+        hc.firstVersion = 1_000;
+        World after = new World(hc);
+        SeatMapCache fresh = new SeatMapCache(after.holds, SEC, 100);
+        assertNull(fresh.deltasSince("shw-mum-1", 2), "nothing has changed yet, but the client's map is not this one");
+        assertEquals(1_000, fresh.snapshot("shw-mum-1", 0).version());
+        after.holds.hold("shw-mum-1", List.of("C7", "C8"), "b", SEC);
+        assertNull(fresh.deltasSince("shw-mum-1", 2));
+        assertEquals(2, fresh.deltasSince("shw-mum-1", 1_000).size());
     }
 
     @Test

@@ -76,7 +76,7 @@
 <text x="1068" y="338" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">Microservices: a database per service</text>
 <polyline points="1490,250 1490,350" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1490,360 1483.5,345.4 1496.5,345.4" fill="#646e7d"/>
-<text x="1504" y="286" font-size="17" fill="#4b5563" xml:space="preserve">HTTP</text>
+<text x="1504" y="286" font-size="17" fill="#4b5563" xml:space="preserve">in process (one server)</text>
 <rect x="1065" y="360" width="455" height="130" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1292.5" y="395.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gateway (edge)</text>
 <text x="1292.5" y="420.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">routes, deadlines, X-Request-Id, traceparent</text>
@@ -151,8 +151,8 @@
 <text x="1065" y="989" font-size="16" fill="#1f2937" xml:space="preserve">orders writes a durable saga log in orders-db before every step.</text>
 <text x="1065" y="1015" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">Baseline: 6 deployables, 14 processes, 18 app cores,</text>
 <text x="1065" y="1041" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">5 databases, 104 DB connections.</text>
-<text x="1065" y="1067" font-size="16" fill="#4b5563" xml:space="preserve">One checkout: 7 network hops, 12 commits in 5 databases, 96.45 ms unloaded (16.45</text>
-<text x="1065" y="1091" font-size="16" fill="#4b5563" xml:space="preserve">ms without the provider).</text>
+<text x="1065" y="1067" font-size="16" fill="#4b5563" xml:space="preserve">One checkout: 7 network hops, 12 commits in 4 of the 5 databases, 96.45 ms unloaded</text>
+<text x="1065" y="1091" font-size="16" fill="#4b5563" xml:space="preserve">(16.45 ms without the provider).</text>
 <rect x="20" y="1210" width="1760" height="206" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
 <text x="38" y="1238" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">What a change costs (deployment_and_ownership.json)</text>
 <polyline points="600,1210 600,1150" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>

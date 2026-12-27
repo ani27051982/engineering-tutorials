@@ -31,8 +31,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -45,7 +48,8 @@ import java.util.function.LongSupplier;
  *       503 (failed). Headers: {@code X-Degradation-Level}, {@code X-Degraded} (what is not
  *       live, e.g. {@code price=stale-42s,ads=hidden}), {@code X-Stale-Max-Age} (seconds),
  *       {@code X-Read-Only}, {@code X-Served-By}</li>
- *   <li>{@code POST /checkout}: re-validates price and stock; 200, 409 or 503</li>
+ *   <li>{@code POST /checkout}: routed like the page, re-validates price and stock; 200, 409 or
+ *       503</li>
  *   <li>{@code GET|POST /brownout}, {@code GET|POST|DELETE /flags}, {@code GET /breakers},
  *       {@code GET|POST|DELETE /faults}, {@code GET|POST|DELETE /routes},
  *       {@code POST /prices}, {@code POST /stock}, {@code GET /dependencies}</li>
@@ -53,6 +57,10 @@ import java.util.function.LongSupplier;
  * </ul>
  * Every response carries {@code X-Request-Id}; every request writes one JSON log line with
  * the request id, and for pages the region, brownout level and degraded components.
+ *
+ * <p>Requests wait for one of {@code Config.httpWorkers} worker threads. That wait is part of a
+ * page's budget and of its latency: a page that waited its whole budget out is failed without being
+ * rendered, and the brownout controller sees the wait, which is how it notices an overload.
  *
  * @author Animesh Kumar Dubey
  */
@@ -65,9 +73,20 @@ public final class DegradationHttpServer {
     // attributes: on JDK 21 those belong to the shared HttpContext, not to the request.
     private static final ThreadLocal<Integer> STATUS = new ThreadLocal<>();
     private static final ThreadLocal<Map<String, Object>> EXTRA = new ThreadLocal<>();
+    // How long this request waited for a worker, in nanoseconds.
+    private static final ThreadLocal<Long> WAITED = new ThreadLocal<>();
+
+    /** Seconds a client may take to send a whole request before its connection is closed. */
+    static final int REQUEST_SECONDS = 5;
+
+    /** Every route, as it appears in metrics and logs; anything else is {@code other}. */
+    private static final Set<String> ROUTES = Set.of("GET /health", "GET /products/{sku}", "POST /checkout",
+            "POST /prices", "POST /stock", "GET /brownout", "POST /brownout", "GET /flags", "POST /flags",
+            "DELETE /flags", "GET /breakers", "GET /faults", "POST /faults", "DELETE /faults", "GET /routes",
+            "POST /routes", "DELETE /routes", "GET /dependencies", "GET /metrics");
 
     private final HttpServer server;
-    private final ExecutorService executor;
+    private final ThreadPoolExecutor executor;
     private final Config cfg;
     private final PageService pages;
     private final CheckoutService checkout;
@@ -76,6 +95,9 @@ public final class DegradationHttpServer {
     private final Metrics metrics;
     private final LongSupplier clock;
     private final Consumer<String> log;
+    // A client may send any id, so generated ones carry a random prefix: an id a client makes up does
+    // not meet one by accident, and two runs of the service do not reuse each other's in the logs.
+    private final String idPrefix = "req-" + UUID.randomUUID().toString().substring(0, 8) + "-";
     private final AtomicLong requestIds = new AtomicLong();
 
     /**
@@ -95,6 +117,11 @@ public final class DegradationHttpServer {
                                  RealCalls runner, Metrics metrics, LongSupplier clock, Consumer<String> log)
             throws IOException {
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        // The server reads a body on a worker thread and has no time limit of its own, so as many
+        // clients as there are workers could block every request by never finishing theirs.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", Integer.toString(REQUEST_SECONDS));
+        }
         this.cfg = pages.config();
         this.pages = pages;
         this.checkout = checkout;
@@ -104,8 +131,15 @@ public final class DegradationHttpServer {
         this.clock = clock;
         this.log = log;
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        this.executor = Executors.newFixedThreadPool(32);
-        server.setExecutor(executor);
+        this.executor = new ThreadPoolExecutor(cfg.httpWorkers, cfg.httpWorkers, 0, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>());
+        server.setExecutor(request -> {
+            long queued = System.nanoTime();
+            executor.execute(() -> {
+                WAITED.set(System.nanoTime() - queued);
+                request.run();
+            });
+        });
         server.createContext("/", this::route);
     }
 
@@ -125,13 +159,19 @@ public final class DegradationHttpServer {
         return server.getAddress().getPort();
     }
 
+    /** @return requests waiting for a worker right now */
+    public int waiting() {
+        return executor.getQueue().size();
+    }
+
     private void route(HttpExchange ex) throws IOException {
         long started = System.nanoTime();
         String requestId = requestId(ex);
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
         EXTRA.set(new LinkedHashMap<>());
-        String[] p = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        // Without (?<!/) the pattern starts again at every slash of a long row of them: quadratic time.
+        String[] p = ex.getRequestURI().getPath().replaceAll("(?<!/)/+$", "").split("/");
         String routeLabel = routeLabel(ex.getRequestMethod(), p);
         try {
             dispatch(ex, requestId, ex.getRequestMethod(), p);
@@ -165,32 +205,27 @@ public final class DegradationHttpServer {
         if (given != null && given.matches("[A-Za-z0-9._-]{1,64}")) {
             return given;
         }
-        return String.format("req-%06d", requestIds.incrementAndGet());
+        return idPrefix + requestIds.incrementAndGet();
     }
 
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label (the SKU replaced by {sku})
+     * @return the route it matches, or {@code other}: a label taken from the path itself would let
+     *         any client create as many metric series (each with its own histogram) as it likes
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
-        }
-        StringBuilder b = new StringBuilder(method).append(' ');
-        for (int i = 1; i < p.length; i++) {
-            boolean id = i == 2 && p[1].equals("products");
-            b.append('/').append(id ? "{sku}" : p[i]);
-        }
-        return b.toString();
+        String route = p.length == 3 && p[1].equals("products") ? method + " /products/{sku}"
+                : p.length == 2 ? method + " /" + p[1] : "";
+        return ROUTES.contains(route) ? route : "other";
     }
 
     private void dispatch(HttpExchange ex, String requestId, String method, String[] p) throws IOException {
         try (ex) {
             try {
-                String head = p.length < 2 ? "" : p[1];
+                String head = p.length == 2 || p.length == 3 && p[1].equals("products") ? p[1] : "";
                 switch (head) {
-                    case "health" -> send(ex, 200, Map.of("status", "ok"));
+                    case "health" -> requireGet(ex, method, () -> Map.of("status", "ok"));
                     case "products" -> product(ex, requestId, method, p);
                     case "checkout" -> checkout(ex, method);
                     case "prices" -> prices(ex, method);
@@ -206,8 +241,12 @@ public final class DegradationHttpServer {
                 }
             } catch (NoSuchElementException e) {
                 send(ex, 404, error(e.getMessage()));
-            } catch (IllegalArgumentException | ClassCastException | NullPointerException e) {
+            } catch (IllegalArgumentException e) {
                 send(ex, 400, error(e.getMessage() == null ? "bad request" : e.getMessage()));
+            } catch (RuntimeException e) {
+                // a defect of ours: say so instead of closing the connection without an answer
+                EXTRA.get().put("error", e.toString());
+                send(ex, 500, error("internal error"));
             }
         }
     }
@@ -233,19 +272,20 @@ public final class DegradationHttpServer {
             send(ex, 405, error("use GET"));
             return;
         }
-        String sku = p[2];
-        if (!sku.matches("[A-Za-z0-9._-]{1,64}")) {
-            throw new IllegalArgumentException("bad sku");
-        }
+        String sku = validSku(p[2]);
         Map<String, String> q = query(ex);
         String home = q.getOrDefault("region", pages.regions().get(0));
         if (!pages.regions().contains(home)) {
             throw new IllegalArgumentException("unknown region " + home + "; use one of " + pages.regions());
         }
         String user = q.getOrDefault("user", "anonymous");
-        String serving = router.route(home, Math.floorMod(Hashing.fnv(user), 10_000) / 10_000.0);
+        String serving = servingRegion(home, user);
         long now = clock.getAsLong();
-        Page page = pages.render(new PageRequest(requestId, serving, sku, user), now, now, runner, (t, r) -> r.run());
+        long arrival = now - WAITED.get() / 1_000; // waiting for a worker used up part of the budget
+        PageRequest req = new PageRequest(requestId, serving, sku, user);
+        Page page = cfg.deadlineCheckBeforeStart && now - arrival >= cfg.budgetMicros
+                ? pages.failQueued(req, arrival, now)
+                : pages.render(req, arrival, now, runner, (t, r) -> r.run());
         pages.pageDone(page);
         Map<String, Object> extra = EXTRA.get();
         extra.put("region", serving);
@@ -276,21 +316,23 @@ public final class DegradationHttpServer {
         }
     }
 
+    private String servingRegion(String home, String user) {
+        return router.route(home, Math.floorMod(Hashing.fnv(user), 10_000) / 10_000.0);
+    }
+
     private void checkout(HttpExchange ex, String method) throws IOException {
         if (!method.equals("POST")) {
             send(ex, 405, error("use POST"));
             return;
         }
         Map<String, Object> b = Json.parseObject(body(ex));
-        String region = str(b, "region", pages.regions().get(0));
-        if (!pages.regions().contains(region)) {
-            throw new IllegalArgumentException("unknown region " + region);
+        String home = str(b, "region", pages.regions().get(0));
+        if (!pages.regions().contains(home)) {
+            throw new IllegalArgumentException("unknown region " + home);
         }
-        String sku = str(b, "sku", null);
-        if (sku == null) {
-            throw new IllegalArgumentException("sku is required");
-        }
-        int qty = (int) whole(b, "qty", 1);
+        String region = servingRegion(home, str(b, "user", "anonymous")); // the same one that serves the page
+        String sku = validSku(str(b, "sku", null));
+        int qty = (int) whole(b, "qty", 1, 1, 100);
         long shown = whole(b, "shownPriceMinor", -1);
         if (shown <= 0) {
             throw new IllegalArgumentException("shownPriceMinor (the price the page showed) is required");
@@ -298,6 +340,7 @@ public final class DegradationHttpServer {
         CheckoutService.Outcome o = checkout.checkout(region, sku, qty, shown, clock.getAsLong());
         EXTRA.get().put("region", region);
         EXTRA.get().put("checkout", o.result().name());
+        ex.getResponseHeaders().set("X-Served-By", region);
         int status = switch (o.result()) {
             case CHARGED -> 200;
             case PRICE_CHANGED, OUT_OF_STOCK -> 409;
@@ -312,10 +355,10 @@ public final class DegradationHttpServer {
             return;
         }
         Map<String, Object> b = Json.parseObject(body(ex));
-        String sku = str(b, "sku", null);
+        String sku = validSku(str(b, "sku", null));
         long price = whole(b, "priceMinor", -1);
-        if (sku == null || price <= 0) {
-            throw new IllegalArgumentException("sku and priceMinor > 0 are required");
+        if (price <= 0) {
+            throw new IllegalArgumentException("priceMinor > 0 is required");
         }
         pages.backends().setPrice(sku, price);
         send(ex, 200, Map.of("sku", sku, "priceMinor", price));
@@ -327,12 +370,9 @@ public final class DegradationHttpServer {
             return;
         }
         Map<String, Object> b = Json.parseObject(body(ex));
-        String sku = str(b, "sku", null);
-        long units = whole(b, "units", -1);
-        if (sku == null || units < 0) {
-            throw new IllegalArgumentException("sku and units >= 0 are required");
-        }
-        pages.backends().setStock(sku, (int) units);
+        String sku = validSku(str(b, "sku", null));
+        int units = (int) whole(b, "units", -1, 0, Integer.MAX_VALUE);
+        pages.backends().setStock(sku, units);
         send(ex, 200, Map.of("sku", sku, "units", units));
     }
 
@@ -352,9 +392,9 @@ public final class DegradationHttpServer {
         }
         Object level = b.get("level");
         if (level == null || "auto".equals(level)) {
-            pages.controller(region).override(null);
-        } else if (level instanceof Long l) {
-            pages.controller(region).override(l.intValue());
+            pages.controller(region).override(null, clock.getAsLong());
+        } else if (level instanceof Long l && l >= 0 && l <= Levels.MAX) {
+            pages.controller(region).override(l.intValue(), clock.getAsLong());
         } else {
             throw new IllegalArgumentException("level must be 0 to 3 or \"auto\"");
         }
@@ -423,8 +463,11 @@ public final class DegradationHttpServer {
 
     private void faults(HttpExchange ex, String method) throws IOException {
         switch (method) {
-            case "GET" -> send(ex, 200, Map.of("faults", pages.backends().faults().describe(), "nowS",
-                    clock.getAsLong() / 1e6));
+            case "GET" -> {
+                long now = clock.getAsLong();
+                pages.backends().faults().removeEnded(now);
+                send(ex, 200, Map.of("faults", pages.backends().faults().describe(), "nowS", now / 1e6));
+            }
             case "DELETE" -> {
                 pages.backends().faults().clear();
                 send(ex, 200, Map.of("faults", List.of()));
@@ -436,28 +479,22 @@ public final class DegradationHttpServer {
                 if (region != null && !pages.regions().contains(region)) {
                     throw new IllegalArgumentException("unknown region " + region);
                 }
-                int shard = (int) whole(b, "shard", -1);
-                if (shard >= cfg.shards) {
-                    throw new IllegalArgumentException("shard must be below " + cfg.shards);
-                }
-                long seconds = whole(b, "seconds", 300);
-                if (seconds < 1 || seconds > 86_400) {
-                    throw new IllegalArgumentException("seconds must be 1 to 86400");
-                }
+                int shard = (int) whole(b, "shard", -1, -1, cfg.shards - 1); // -1: every shard
+                long seconds = whole(b, "seconds", 300, 1, 86_400);
                 long now = clock.getAsLong();
                 long to = now + seconds * 1_000_000L;
                 String mode = str(b, "mode", "hang");
                 Fault f = switch (mode) {
                     case "hang" -> new Fault(region, d, shard, now, to, 0, 0, true);
                     case "errors" -> {
-                        double rate = b.get("errorRate") == null ? 1.0 : ((Number) b.get("errorRate")).doubleValue();
+                        double rate = number(b, "errorRate", 1.0);
                         if (rate < 0 || rate > 1) {
                             throw new IllegalArgumentException("errorRate must be 0 to 1");
                         }
                         yield new Fault(region, d, shard, now, to, 0, rate, false);
                     }
                     case "slow" -> {
-                        double add = b.get("addMs") == null ? 50 : ((Number) b.get("addMs")).doubleValue();
+                        double add = number(b, "addMs", 50);
                         if (add < 0 || add > 60_000) {
                             throw new IllegalArgumentException("addMs must be 0 to 60000");
                         }
@@ -465,6 +502,7 @@ public final class DegradationHttpServer {
                     }
                     default -> throw new IllegalArgumentException("mode must be hang, errors or slow");
                 };
+                pages.backends().faults().removeEnded(now);
                 pages.backends().faults().add(f);
                 send(ex, 201, Map.of("fault", f.describe(), "nowS", now / 1e6));
             }
@@ -487,7 +525,8 @@ public final class DegradationHttpServer {
                     throw new IllegalArgumentException("to must be an object of region to weight");
                 }
                 Map<String, Double> targets = new LinkedHashMap<>();
-                ((Map<String, Object>) to).forEach((k, v) -> targets.put(k, ((Number) v).doubleValue()));
+                Map<String, Object> weights = (Map<String, Object>) to;
+                weights.keySet().forEach(k -> targets.put(k, number(weights, k, 0)));
                 router.evacuate(from, targets);
                 send(ex, 200, Map.of("routes", router.table()));
             }
@@ -572,6 +611,32 @@ public final class DegradationHttpServer {
             throw new IllegalArgumentException(key + " must be a whole number");
         }
         return l;
+    }
+
+    private static long whole(Map<String, Object> b, String key, long dflt, long min, long max) {
+        long v = whole(b, key, dflt);
+        if (v < min || v > max) {
+            throw new IllegalArgumentException(key + " must be " + min + " to " + max);
+        }
+        return v;
+    }
+
+    private static double number(Map<String, Object> b, String key, double dflt) {
+        Object v = b.get(key);
+        if (v == null) {
+            return dflt;
+        }
+        if (!(v instanceof Number n)) {
+            throw new IllegalArgumentException(key + " must be a number");
+        }
+        return n.doubleValue();
+    }
+
+    private static String validSku(String sku) {
+        if (sku == null || !sku.matches("[A-Za-z0-9._-]{1,64}")) {
+            throw new IllegalArgumentException("sku is required: 1 to 64 letters, digits, dots, dashes or underscores");
+        }
+        return sku;
     }
 
     private static Map<String, Object> error(String message) {

@@ -14,7 +14,7 @@ The basic version is in [designpatterns/java/microservices/saga](../../../design
 
 ## The problem
 
-An order touches three services that each own their data: inventory must hold the items, payment must charge the card, shipping must book a courier. There is no transaction that spans three databases, and a two-phase commit across services would couple their availability and hold locks while a card network thinks. A saga replaces the one big transaction with a sequence of local transactions, each committed on its own, plus a compensating action for every step that can still be undone. The hard part is everything around the happy path: the bus delivers at least once, so every message can arrive twice, late, out of order or not at all; the process that drives an order can die at any instruction, or pause and wake up acting on an old view; two orders race for the last unit; a customer presses Cancel while the card is being charged; and some step never succeeds. Every order must still end in exactly one state that all services agree on: sold (stock committed, card charged once, one shipment) or not sold (stock back on the shelf, no charge, no shipment). A saga gives up isolation and cross-service atomicity, so the design has to put back enough of both by other means: idempotent participants, semantic locks, commutative updates, a pivot after which the saga only moves forward, and fencing so that only one orchestrator writes a saga at a time.
+An order touches three services that each own their data: inventory must hold the items, payment must charge the card, shipping must book a courier. There is no transaction that spans three databases, and a two-phase commit across services would couple their availability and hold locks while a card network thinks. A saga replaces the one big transaction with a sequence of local transactions, each committed on its own, plus a compensating action for every step that can still be undone. The hard part is everything around the happy path: the bus can lose, delay and reorder a message, and duplicates come from the bus and from every retry; the process that drives an order can die at any instruction, or pause and wake up acting on an old view; two orders race for the last unit; a customer presses Cancel while the card is being charged; and some step never succeeds. Every order must still end in exactly one state that all services agree on: sold (stock committed, card charged once, one shipment) or not sold (stock back on the shelf, no charge, no shipment). A saga gives up isolation and cross-service atomicity, so the design has to put back enough of both by other means: idempotent participants, semantic locks, commutative updates, a pivot after which the saga only moves forward, and fencing so that only one orchestrator writes a saga at a time.
 
 ## When to use it and when not to
 
@@ -53,11 +53,13 @@ Functional:
   refused (422).
 * The saga reserves stock (a pending reservation, only if enough is available),
   charges the card (the pivot), books shipping, then commits the reservation. A
-  decline, an out-of-stock answer, a reserve that never answers, or a cancel before
-  the pivot compensates (release the reservation) and rejects the order. After the
-  pivot, shipping and commit are retried until they work.
-* A cancel is accepted only before the pivot; after it the API answers 409
-  (`TOO_LATE_PAYMENT_STARTED`).
+  decline or an out-of-stock answer undoes what was done (release the reservation, if
+  there is one) and rejects the order. In orchestration so do a reserve that never
+  answers and a cancel before the pivot. After the pivot, shipping and commit are
+  retried until they work.
+* A cancel is accepted only in orchestration and only before the pivot; after it the
+  API answers 409 (`TOO_LATE_PAYMENT_STARTED`). A choreographed order cannot be
+  cancelled (409 `NOT_SUPPORTED`).
 * `GET /sagas/{id}` shows the saga's state, owner, fencing token, attempts, effects
   in each service, a consistency verdict and its history.
 * Orchestrator instances can be crashed and restarted through the API; their sagas
@@ -74,10 +76,13 @@ deterministic simulation unless marked):
   charges, stock conserved to the unit.
 * Saga duration p99 under 3 s in that run (measured 2,793 ms), p50 under 100 ms
   (94.3 ms).
-* An orchestrator's partitions are owned again within lease TTL plus one tick:
-  under 3 s with a 2 s lease (measured 2.67 s).
+* An orchestrator's partitions are owned again within lease TTL plus two ticks (a tick
+  is a third of the TTL): under 3.4 s with a 2 s lease (measured 2.67 s). The second
+  tick is needed only when a healthy partition moves too: its old owner hands it off
+  at one tick, and the new owner may take it only at its next one.
 * At most about 9 messages per saga including retries (measured 8.42).
-* A saga that makes no progress is flagged within 35 s (30 s threshold, 5 s sweep).
+* A saga that makes no progress is flagged within 35 s (30 s threshold, 5 s sweep); in
+  choreography at the next re-publish, within 36 s.
 * Real HTTP on one machine (machine-dependent): every POST waits for its saga to end;
   p50 around 7 ms with 1% of messages dropped.
 
@@ -113,13 +118,21 @@ flowchart LR
   Instances heartbeat and renew every third of the TTL. A new owner session always
   gets a higher token than any earlier one.
 * **Saga log.** One row per saga. A write carries the writer's token; the log keeps
-  the highest token seen per partition and refuses anything lower.
+  the highest token seen per partition and refuses anything lower. A new owner raises
+  that token before it reads the partition's open sagas.
 * **Message bus.** In-process, but faulty on purpose: per-delivery drop and duplicate
   rates, log-normal delays (which reorder messages), and scripted faults for the
   worked examples.
 * **Participants.** Each runs one local transaction per command and records the
   answer in an inbox keyed by message id; a second copy is answered from the inbox
   and never runs again.
+
+What this lesson simplifies: the saga log, the leases, the orders, the stock and the
+inboxes are maps in the memory of one server process, and nothing in them expires. They
+outlive a crashed orchestrator instance, not a restart of the server: after that, the
+same order id is a new order. In production the log and the leases are replicated tables,
+and each participant writes its inbox row and its effect in one transaction of its own
+database.
 
 ## How it works
 
@@ -128,8 +141,10 @@ flowchart LR
 **The state machine.** `NEW, RESERVING, CHARGING, SHIPPING, COMMITTING, COMPLETED` on
 the forward path, `COMPENSATING, COMPENSATED` on the way back, and `FAILED` for a
 saga whose services ended up disagreeing (only reachable with a countermeasure
-switched off). Each state names the step in flight. Charging is the pivot: a failure
-in RESERVING or CHARGING compensates, a failure in SHIPPING or COMMITTING is retried.
+switched off). Each state names the step in flight. Charging is the pivot. A refusal
+before it ends the saga: out of stock goes from RESERVING straight to COMPENSATED
+(nothing to release), a declined card from CHARGING to COMPENSATING. A failure in
+SHIPPING or COMMITTING is retried.
 
 **One step.** `enter(state)` writes the row (state, attempt number, command id, token)
 to the log, then publishes the command, then arms a timer (reserve 300 ms, charge 1 s,
@@ -141,8 +156,10 @@ command is stale and ignored.
 **Retries.** On a timeout or an "unavailable" answer the step is retried after
 `min(cap, base * 2^(n-1))` with equal jitter (half fixed, half random), base 100 ms,
 cap 5 s. "Unavailable" answers are not stored in the inbox, so the retry really runs.
-Reserve is given up after 5 attempts and compensated; the steps after the pivot are
-never given up.
+In orchestration the reserve is given up after 5 attempts and compensated. No other step
+is ever given up, not even the charge: when its answer is missing the card may already
+be charged, so undoing the order would be a guess. The saga keeps its stock and is
+flagged stuck after 30 s. Choreography gives up no step at all.
 
 **Compensation.** Release the reservation. If the release arrives before the reserve
 it undoes (the reserve was delayed on the bus), inventory writes a tombstone, and the
@@ -151,13 +168,17 @@ late reserve is refused instead of locking stock forever.
 **Crash recovery.** Every tick (ttl / 3) each instance heartbeats, renews its leases,
 computes which partitions it should own (bounded-load rendezvous over the live
 members), hands off the ones it should not own, and acquires free ones. Acquiring a
-partition means reading its open sagas from the log and resending each one's current
-step with the same command id, spread over 0 to 50 ms.
+partition means raising the partition's token in the log, reading its open sagas from
+the log and resending each one's current step with the same command id, spread over 0 to
+50 ms.
 
 **Fencing.** If an instance pauses (a long GC, a stalled VM) past its lease, another
 instance takes the partition with a higher token. When the paused one wakes up and
 tries to write, the log refuses the write; the instance drops the partition and sends
-nothing, because it always writes before it sends.
+nothing, because it always writes before it sends. The order matters: the new owner
+raises the token in the log first and reads the open sagas second. If the log learned
+the new token only from the new owner's first write, a zombie that woke up just before
+that write could still change a saga the new owner has already read.
 
 **Choreography.** No orchestrator: inventory reacts to `ORDER_CREATED`, payment to
 `INVENTORY_RESERVED`, shipping to `PAYMENT_CHARGED`, inventory again to
@@ -168,12 +189,13 @@ service is the only place that knows where a saga is.
 **The sweeper.** Every 5 s each instance scans its open sagas; one that has been in
 the same state for 30 s is flagged stuck (`saga_stuck` gauge, a log line, an alert)
 but keeps retrying, because after the pivot the right answer is a person, not an
-automatic undo.
+automatic undo. A choreographed saga has no sweeper: the order service's tracker makes
+the same check each time it re-publishes an event.
 
 **Countermeasures for the missing isolation.** Reserve is a conditional, commutative
 update ("take 1 if at least 1 is left"), never read-then-write. The PENDING
-reservation and the PENDING order are semantic locks: a cancel during RESERVING is
-honoured by compensating, a cancel once CHARGING has started is refused.
+reservation and the PENDING order are semantic locks: in orchestration a cancel during
+RESERVING is honoured by compensating, a cancel once CHARGING has started is refused.
 
 ## Worked examples
 
@@ -218,21 +240,21 @@ Consistency check: 0 inconsistent, stock imbalance 0.
 | o-4 | every reserve held up 5 s on the bus | 5 timeouts, COMPENSATED at 2,428.9 ms; the release found nothing and wrote a tombstone; the 5 late reserves were refused once and answered from the inbox 4 times |
 | o-5 | address shipping can never book | still SHIPPING at 60 s after 21 attempts, flagged stuck at 35,000 ms ("SHIPPING for 34 s, 14 attempts"); charged once, stock still PENDING, not inconsistent |
 
-Counters: 6 duplicates answered from inboxes, 6 stale replies ignored, 32 retries, 1
+Counters: 6 duplicates answered from inboxes, 6 stale replies ignored, 31 retries, 1
 tombstone, 1 late reserve refused, 1 saga flagged stuck. Stock: 96 available, 1
 pending (o-5), 3 committed.
 
 Retry storm in the same file: 200 sagas reach shipping together while it is down for
 3 s.
 
-| | shipping calls | busiest 10 ms | 10 ms windows with calls | last saga done |
+| | shipping retries | busiest 10 ms | 10 ms windows with retries | last saga done |
 |---|---|---|---|---|
 | no jitter | 1,000 | 200 | 5 | 3,215.4 ms |
 | equal jitter | 1,199 | 45 | 321 | 6,098.7 ms |
 
 Without jitter all 200 retries land in the same 10 ms, five times over. Jitter cuts
 the peak by 4.4x. It is not free: equal jitter waits half as long at minimum, so in
-this run it made more calls during the outage and the last saga finished later. The
+this run it made more retries during the outage and the last saga finished later. The
 point is the peak the recovering service sees, not the mean.
 
 ### 3. Crash, takeover, restart and a zombie (`crash_and_rebalance.json`)
@@ -243,8 +265,8 @@ point is the peak the recovering service sees, not the mean.
 ```
 before:   orch-1 [8,13,14,15]  orch-2 [1,2,3,11]  orch-3 [4,6,10,12]  orch-4 [0,5,7,9]   all token 1
 crash:    orch-2 abandons [1,2,3,11] with 6 sagas in flight
-+2,676 ms orch-1 [1,3,8,14]    orch-2 []          orch-3 [2,4,6,11,12,15]  orch-4 [0,5,7,9,10,13]
-restart:  same as before (10 handoffs); the 7 partitions that moved twice now have token 3
++2,670 ms orch-1 [1,3,8,14]    orch-2 []          orch-3 [2,4,6,11,12,15]  orch-4 [0,5,7,9,10,13]
+restart:  same as before (7 handoffs, after 3 at the takeover); the 7 partitions that moved twice have token 3
 ```
 
 All 40 sagas completed; 6 resumed from the log; 6 replies arrived while their
@@ -272,7 +294,10 @@ SHIPPING. orch-1 wakes up at 2,732.0 ms and runs its stale timer: the second res
 | without fencing | accepted | FAILED: commit refused after the pivot | reservation RELEASED, 1 charge, 1 shipment | no |
 
 Without fencing the zombie released the stock of an order that had been charged and
-shipped: the next customer can buy a unit that is already in a box.
+shipped: the next customer can buy a unit that is already in a box. With fencing it makes
+no difference when orch-1 wakes up: even between 2,666.7 ms and orch-2's first write the
+log refuses it, because taking the partition already raised the token
+(`bugZombieThatWokeBeforeTheNewOwnersFirstWriteSlippedPastTheFence`).
 
 ### 4. Lost update and dirty read (`isolation.json`)
 
@@ -352,8 +377,8 @@ current internals may differ.
 | Choice | Gain | Cost |
 |---|---|---|
 | Orchestration | One place knows each saga's state; easy to add steps, timeouts and a sweeper; easy to answer "where is order 42?" | An extra service to run and partition; one more hop per step |
-| Choreography | No coordinator; services stay decoupled; one hop fewer per step (p50 80.5 ms vs 94.3 ms) | The flow is spread over subscriptions; progress tracking and stuck detection still need someone (here the order service); cycles and fan-out are easy to get wrong |
-| Write the log before each send | Recovery is a resend of the current step | One log write per step (about 10 per saga) on the hot path |
+| Choreography | No coordinator; services stay decoupled; one hop fewer per step (p50 80.5 ms vs 94.3 ms) | The flow is spread over subscriptions; progress tracking and stuck detection still need someone (here the order service); cycles and fan-out are easy to get wrong; nobody can stop the saga before the pivot, so a cancel is refused |
+| Write the log before each send | Recovery is a resend of the current step | Two log writes per step (about 10 per saga) on the hot path |
 | Same command id on every retry | Participant dedupe makes retries safe | Participants must keep an inbox (storage, TTL) |
 | Short leases (2 s) | Takeover in 2.67 s, p99 2.8 s | More lease traffic, and a pause longer than 2 s makes a zombie, so fencing is required |
 | Long leases (10 s) | Fewer false takeovers | Takeover in 11.67 s; p99 11.6 s |
@@ -388,7 +413,10 @@ For a shop with 50 million orders a day:
   once.
 * **Reordered compensation:** a release that overtakes its reserve leaves a tombstone;
   the late reserve is refused.
-* **Participant down before the pivot:** retried 5 times, then compensated.
+* **Inventory down before the pivot:** tried 5 times, then compensated (orchestration);
+  choreography keeps trying.
+* **Payment down:** retried until it answers, because a charge without an answer may have
+  gone through; the stock stays reserved, a cancel is refused, flagged stuck after 30 s.
 * **Participant down after the pivot:** retried with back-off until it answers;
   flagged stuck after 30 s.
 * **Orchestrator crash:** leases expire, partitions move, open sagas resume from the
@@ -399,7 +427,8 @@ For a shop with 50 million orders a day:
   PENDING and stock stays reserved forever (shown by
   `bugOrchestratorStateOnlyInMemoryLostSagasOnCrash`).
 * **Concurrent sagas on the same stock:** conditional reserve; no read-modify-write.
-* **Cancel during a saga:** honoured before the pivot, refused after it.
+* **Cancel during a saga:** honoured before the pivot, refused after it; choreography
+  refuses every cancel.
 
 ## Going deeper: running it at scale
 
@@ -415,8 +444,8 @@ larger than the number of instances, so instances can be added without rehashing
 sagas.
 
 **Ownership and rebalancing.** `Hashing.assign` computes a bounded-load rendezvous
-assignment over the live members: partitions are taken in order of their rendezvous
-preference, and an instance stops accepting at `ceil(P / N)`. Plain rendezvous is
+assignment over the live members: partitions are taken in number order, and each goes to
+its highest-ranked instance that still has room under `ceil(P / N)`. Plain rendezvous is
 lumpy (32 partitions on 4 instances gave 4, 6, 11, 11); bounded load gives 8, 8, 8,
 8. Every instance computes the same answer from the same live list, hands off what it
 should not own and acquires what is free, so rebalancing needs no coordinator. When
@@ -447,11 +476,12 @@ sharded counter.
   `bugZombieOrchestratorWithoutFencingReleasedStockOfARunningSaga` and
   `theLogRefusesAWriteWithAnOlderTokenThanItHasSeen` show the lost update a zombie
   causes without it.
-* **Effects: exactly once per step by deduplication.** Delivery is at least once;
-  the inbox makes the effect exactly once, as long as retries keep the message id
+* **Effects: exactly once per step by deduplication.** Retries make delivery at least
+  once; the inbox makes the effect exactly once, as long as retries keep the message id
   (`bugRetryWithANewMessageIdBypassedDedupeAndShippedTwice`).
 * **Reads of `GET /sagas/{id}`: read from the log, so they see the last committed
-  step** (never a step that was sent but not yet logged).
+  step** (never a step that was sent but not yet logged). A choreographed saga is read
+  from the order service's tracker, which can be a step behind the services.
 
 ### 3. Failure handling
 
@@ -461,18 +491,23 @@ sharded counter.
 | Duplicated command or event | Inbox hit; `participant_duplicates_skipped_total` | Answer from the inbox, do not run again | `aDuplicateCommandIsAnsweredFromTheInboxWithoutRunningAgain`, `duplicatedEventsDoNotRepeatEffects`, `bugParticipantWithoutDedupeChargedTwiceOnADuplicatedCommand` |
 | Retry with a new message id | Two effects for one saga; `saga_inconsistent` | Command id is `<sagaId>/<step>` on every attempt | `bugRetryWithANewMessageIdBypassedDedupeAndShippedTwice` |
 | Reordered messages (release before reserve) | Release finds no reservation | Tombstone; late reserve refused | `aReleaseThatArrivesFirstLeavesATombstoneThatRefusesTheLateReserve`, `bugReleaseThatOvertookItsReserveLeakedStock` |
-| Participant unavailable before the pivot | "unavailable" reply or timeout | Retry up to 5 times, then compensate | `aReserveThatNeverAnswersIsGivenUpAndCompensatedBeforeThePivot`, `unavailableAnswersAreNotRememberedSoTheRetrySucceeds` |
+| Inventory unavailable before the pivot | "unavailable" reply or timeout | At most 5 attempts, then compensate (orchestration) | `aReserveThatNeverAnswersIsGivenUpAndCompensatedBeforeThePivot`, `unavailableAnswersAreNotRememberedSoTheRetrySucceeds` |
+| Payment does not answer | Timeout or "unavailable" reply; `saga_stuck` | Retry with the same command id until it answers: the charge may have gone through | `aChargeWithoutAnAnswerIsRetriedAndNeverGivenUp` |
 | Participant down after the pivot | Retries; `saga_step_retries_total` | Retry forever with back-off | `stepsAfterThePivotAreRetriedUntilTheyWorkNeverCompensated` |
 | Retry storm after an outage | Peak calls per window on the recovering service | Equal jitter | `bugRetriesWithoutJitterArrivedInLockstep` (200 to 45 per 10 ms) |
-| Saga that never finishes | Sweeper: no progress for 30 s; `saga_stuck` | Flag, alert, keep retrying, a person decides | `theSweeperFlagsASagaThatMakesNoProgress` |
+| Saga that never finishes | Sweeper: no progress for 30 s; `saga_stuck` | Flag, log, alert, keep retrying, a person decides | `theSweeperFlagsASagaThatMakesNoProgress`, `aStuckChoreographedSagaIsFlaggedOnceAndLogged` |
 | Orchestrator crash | Lease expiry; `orchestrator_up`, `saga_resumed_total` | Take over partitions, resume from the log | `sagasResumeFromTheLogWhenTheirOrchestratorCrashes`, `instancesCanBeCrashedAndRestartedAndSagasStillEnd`, crash golden, load test |
 | State only in memory | Orders stuck PENDING after a crash | Durable saga log, written before each send | `bugOrchestratorStateOnlyInMemoryLostSagasOnCrash` |
-| Paused orchestrator (zombie) | Write refused; `saga_log_fenced_writes_total` | Fencing tokens checked by the log | `bugZombieOrchestratorWithoutFencingReleasedStockOfARunningSaga`, `theLogRefusesAWriteWithAnOlderTokenThanItHasSeen` |
-| Restarted instance reusing its old leases | Same token for a new process | Leases held by session (`orch-2/2`), new token | `aRestartedInstanceIsANewSessionAndGetsANewToken` |
+| Paused orchestrator (zombie) | Write refused; `saga_log_fenced_writes_total` | Fencing tokens checked by the log, raised before the new owner reads | `bugZombieOrchestratorWithoutFencingReleasedStockOfARunningSaga`, `bugZombieThatWokeBeforeTheNewOwnersFirstWriteSlippedPastTheFence`, `theLogRefusesAWriteWithAnOlderTokenThanItHasSeen`, `takingAPartitionFencesTheOldOwnerBeforeTheNewOneWritesAnything` |
+| Restarted instance reusing its old leases | Same token for a new process | Leases held by session (`orch-2/2`), new token | `aRestartedInstanceIsANewSessionAndGetsANewToken`, `aRestartedInstanceCarriesItsStartNumberInItsSession` |
 | Two sagas racing for the last unit | Oversold stock; `inventory_imbalance_units` | Conditional reserve, or versioned write | `bugReadModifyWriteAcrossServicesOversoldTheLastItem`, `versionedWriteRefusesAStaleRead` |
-| Cancel during the saga | Cancel on a PENDING order | Semantic lock: compensate before the pivot, 409 after | `cancelBeforeThePivotCompensatesAndCancelAfterItIsRefused`, `bugCancelDuringPendingSagaChargedACancelledOrder` |
+| Cancel during the saga | Cancel on a PENDING order | Semantic lock (orchestration): compensate before the pivot, 409 after | `cancelBeforeThePivotCompensatesAndCancelAfterItIsRefused`, `aCancelWhileTheSagaIsRollingBackDoesNotClaimThatPaymentStarted`, `bugCancelDuringPendingSagaChargedACancelledOrder` |
 | Lost choreography event | Tracker sees no progress | Re-publish the last event | `aLostEventIsRepublishedByTheOrderServiceAndHandledOnce` |
 | Client retries POST /orders | Same order id | Replay (200), or 422 if the body differs | `aRetryWithTheSameBodyReplaysAndADifferentBodyIsRefused`, `startingTheSameOrderTwiceStartsOneSaga` |
+| New order without an id taken for a retry | Generated id already in use | Random generated ids, never a counter | `aGeneratedOrderIdNeverMeetsAnIdAClientChose` |
+| Waiting orders hold every request thread | `GET /health` stops answering | At most 12 of the 16 threads wait; one more order gets its 202 at once | `ordersThatWaitDoNotUseUpTheThreadsOfOtherRequests` |
+| Clients that never finish their request | `GET /health` stops answering | The server closes a connection whose request, body included, has not arrived after 10 s | `clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver` |
+| Careless or hostile requests | 400, 413; `route="other"` in the metrics | Types, ranges and body size (64 KB) are checked; unknown paths share one metric label; a path of 200,000 slashes takes no longer than any other | `fieldsOfTheWrongTypeOrOutOfRangeAreRefusedAndStartNothing`, `aBodyOver64KilobytesAnswers413`, `unknownPathsAndMethodsShareOneMetricSeries`, `aPathFullOfSlashesIsAnsweredAtOnce` |
 
 ### 4. Observability
 
@@ -490,21 +525,22 @@ sharded counter.
 | `saga_step_retries_total`, `saga_step_timeouts_total` | counter | |
 | `saga_resumed_total` | counter (sagas picked up from the log) | |
 | `saga_log_fenced_writes_total` | counter (zombie writes refused) | |
-| `participant_duplicates_skipped_total`, `participant_transient_failures_total` | counter | `participant` |
+| `participant_duplicates_skipped_total`, `participant_transient_failures_total` | counter | `service` |
 | `bus_messages_total` | counter | `fate` (`delivered`, `dropped`, `duplicated`) |
 | `choreography_republished_total` | counter | |
 | `orchestrator_partitions_owned`, `orchestrator_up` | gauge | `instance` |
-| `saga_http_requests_total` | counter | `route`, `status` |
+| `saga_http_requests_total` | counter | `route` (a known route, or `other`), `status` |
 | `saga_http_request_seconds` | histogram | `route` |
 
 Every request writes one JSON line with its `requestId` (from `X-Request-Id` or
 generated) and the `sagaId` it touched, and the saga code writes lines such as
-`partition acquired`, `write fenced`, `saga stuck` and `saga ended` with the same
-`sagaId`, so one grep follows an order across the API and the orchestrators:
+`saga started`, `write fenced`, `saga stuck` and `saga ended` with the same `sagaId`, so
+one grep follows an order across the API and the orchestrators (the first request after a
+cold start, so most of its latency is class loading):
 
 ```
-{"ts":"...","level":"INFO","msg":"request","requestId":"demo-1","sagaId":"saga-o-100","method":"POST","path":"/orders","route":"POST /orders","status":201,"latencyMs":91.312}
-{"t":"1.934","level":"INFO","msg":"saga ended","sagaId":"saga-o-100","mode":"ORCHESTRATION","state":"COMPLETED","durationMs":7.019,"reason":null}
+{"ts":"...","level":"INFO","msg":"request","requestId":"demo-1","sagaId":"saga-o-100","method":"POST","path":"/orders","route":"POST /orders","status":201,"latencyMs":121.902}
+{"t":"1.892","level":"INFO","msg":"saga ended","sagaId":"saga-o-100","mode":"ORCHESTRATION","state":"COMPLETED","durationMs":7.019,"reason":null}
 ```
 
 SLIs and SLOs:
@@ -519,8 +555,8 @@ Alerts (page):
 * `saga_inconsistent > 0` or `inventory_imbalance_units != 0` for any duration.
 * `saga_stuck > 0` for 10 minutes, or growing.
 * `sum(orchestrator_partitions_owned) < P` for 30 s (a partition has no owner).
-* `saga_in_flight` growing for 10 minutes while `saga_started_total` is flat (sagas
-  not ending).
+* `rate(saga_ended_total)` below `rate(saga_started_total)` for 10 minutes, so that
+  `saga_in_flight` keeps growing (sagas not ending).
 
 Alerts (ticket): `saga_log_fenced_writes_total` increasing (instances pausing past
 their lease), duplicate and retry rates well above baseline (bus or participant
@@ -545,9 +581,10 @@ shipping 3%; 3% of cards declined; shipping down from 8.0 s to 9.5 s; 1,000 SKUs
 | choreography | 39,670 | 36,297 | 3,364 | 9 | **0** | 80.5 | 1,064.2 | 2,382.2 | 8.06 | n/a | n/a |
 | orchestration, no dedupe | 39,670 | 36,293 | 3,368 | 9 | **1,117** | 93.9 | 1,394.9 | 2,768.7 | 8.42 | 1,940 | 2.67 s |
 
-For the first row: 14,978 step retries, 1,557 timeouts, 2,392 duplicates answered
+For the first row: 14,489 step retries, 1,557 timeouts, 2,392 duplicates answered
 from inboxes, 101 replies lost while a partition had no owner; 0 double charges,
-stock imbalance 0. The 9 stuck sagas have an address shipping cannot route; the
+stock imbalance 0. Its 1,962 resumed sagas include those that moved again when partitions were
+handed back after the restart. The 9 stuck sagas have an address shipping cannot route; the
 sweeper flagged all of them. Without dedupe the same faults charge 581 cards twice.
 The choreography row has no orchestrator, so the crash does not apply to it.
 
@@ -563,9 +600,9 @@ half choreography, 1 in 12 declined), retries of their last order (15%) and saga
 reads (25%). Each POST waits until its saga ends.
 
 ```
-(b) Real HTTP run (machine-dependent): 8 clients, 4000 requests (2400 new orders, 600 client retries, 1000 reads) in 6.95 s;
+(b) Real HTTP run (machine-dependent): 8 clients, 4000 requests (2400 new orders, 600 client retries, 1000 reads) in 6.77 s;
     bus drops 1% and duplicates 2%, each participant fails 1% of calls;
-    576 req/s, p50 7.31 ms, p95 31.04 ms, p99 207.91 ms, errors 0; sagas completed 2200, compensated 200, inconsistent 0
+    591 req/s, p50 7.03 ms, p95 27.20 ms, p99 206.44 ms, errors 0; sagas completed 2200, compensated 200, inconsistent 0
     correctness: OK (no errors, retries replayed the same saga, every saga ended, none inconsistent, stock conserved, metrics counters match)
 ```
 
@@ -585,7 +622,7 @@ at peak):
 | Bus | 24,000 messages/s, 12 MB/s; topics partitioned by order id |
 | Participant inboxes | 40 GB/day in total, 7-day TTL, about 280 GB |
 | Lease store | 256 leases, under 400 writes/s; a small consensus-backed store |
-| Takeover | lease TTL 2 s plus one tick: under 3 s; at 2,900/s about 900 open sagas move with a dead instance's partitions |
+| Takeover | lease TTL 2 s plus up to two ticks: under 3.4 s. A dead instance holds 1/16 of the traffic: about 55 open sagas at the crash, and in 2.67 s about 480 more arrive for its partitions and wait |
 
 #### What changes at 10x and 100x
 
@@ -593,8 +630,8 @@ at peak):
 partitioned store where each partition is its own log (one owner, one sequence), and
 the writes for one step should be batched per partition (group commit) rather than one
 fsync each. 1,024 partitions over about 150 instances. Hot SKUs need split stock
-buckets. Inbox storage grows to hundreds of GB; dedupe windows need TTLs matched to
-the longest possible retry. Choreography's fan-out to a tracker doubles event traffic,
+buckets. Inbox storage grows to about 2.8 TB (400 GB a day for 7 days); dedupe windows need TTLs
+matched to the longest possible retry. Choreography's fan-out to a tracker doubles event traffic,
 so tracking moves to a stream processor reading the event log.
 
 **100x (290,000 sagas/s).** One global set of orchestrators is too big a failure
@@ -607,15 +644,16 @@ membership change does not resume tens of thousands of sagas at once.
 
 ## API
 
-All bodies are JSON. Every response carries `X-Request-Id`.
+All bodies are JSON, at most 64 KB (413 above that); errors are `{"error":"..."}`. Every response carries
+`X-Request-Id`.
 
 | Method and path | What it does |
 |---|---|
 | `GET /health` | `{"status":"ok"}` |
-| `POST /orders` | Start the saga. Body: `orderId` (optional, generated), `sku`, `qty` (default 1), `amountMinor` (required), `card` (`tok_decline` is declined), `address` (`nowhere` cannot be shipped), `mode` (`orchestration` or `choreography`), `wait` (default true), `waitMs` (default 5,000, at most 30,000). 201 when the saga ended, 202 while it runs, 200 replay with `Idempotent-Replayed: true`, 422 for the same id with other details, 400 for a bad body |
+| `POST /orders` | Start the saga. Body: `orderId` (optional; without one a random `o-<uuid>` is generated and a retry is a new order), `sku`, `qty` (default 1), `amountMinor` (required), `card` (`tok_decline` is declined), `address` (`nowhere` cannot be shipped), `mode` (`orchestration` or `choreography`), `wait` (default true), `waitMs` (default 5,000, at most 30,000). 201 when the saga ended, 202 while it runs (at once when 12 requests are already waiting), 200 replay with `Idempotent-Replayed: true`, 422 for the same id with other details, 400 for a bad body |
 | `GET /orders/{id}` | Order status, cancel flag, reason |
-| `POST /orders/{id}/cancel` | 202 `WILL_CANCEL_BEFORE_PAYMENT`, or 409 `TOO_LATE_PAYMENT_STARTED` / `ALREADY_ENDED` |
-| `GET /sagas/{id}` | Saga view (below) |
+| `POST /orders/{id}/cancel` | 202 `WILL_CANCEL_BEFORE_PAYMENT`, or 409 `TOO_LATE_PAYMENT_STARTED`, `ALREADY_COMPENSATING`, `ALREADY_ENDED` or `NOT_SUPPORTED` (choreography) |
+| `GET /sagas/{id}` | Saga view (below); `history` keeps the first 20 and the latest 180 lines |
 | `GET /instances` | Each orchestrator: up, session, partitions with tokens, counters |
 | `POST /instances/{id}/crash`, `POST /instances/{id}/restart` | Crash or restart an orchestrator instance |
 | `GET /inventory` | Stock per SKU: initial, available, pending, committed |
@@ -682,11 +720,13 @@ JUnit 5, tagged `unit`, `integration`, `regression` (and `golden` for the genera
   reordering, determinism); participants (pending reservations, conditional reserve,
   tombstones, versioned writes, inbox dedupe, unavailable not remembered); leases and
   the fenced log; orchestration (three outcomes, lost reply, retries after the pivot,
-  give-up before it, cancel, sweeper, crash recovery); choreography (outcomes, lost
-  event, duplicates); metrics scrape and JSON.
+  give-up before it, cancel, timers and retry counts, sweeper, bounded history, crash
+  recovery); choreography (outcomes, lost event, duplicates, stuck sagas); metrics scrape
+  and JSON.
 * **Integration** (`tests/integration/`): the HTTP API on port 0 (orders, replays,
-  422, cancel, errors, crash and restart, request ids, log lines, metrics) and the
-  real HTTP load run with faults (`HttpLoadRunTest`).
+  422, cancel, errors, crash and restart, request ids, log lines, metrics); careless and
+  hostile requests (`HttpHardeningTest`); and the real HTTP load run with faults
+  (`HttpLoadRunTest`).
 * **Regression** (`tests/regression/`): every worked example against its golden file;
   the load-test invariants (`LoadSimulationTest`); and one test per prevented bug,
   each showing the bug with the countermeasure off and gone with it on:
@@ -697,9 +737,11 @@ JUnit 5, tagged `unit`, `integration`, `regression` (and `golden` for the genera
   `bugReadModifyWriteAcrossServicesOversoldTheLastItem`,
   `bugCancelDuringPendingSagaChargedACancelledOrder`,
   `bugOrchestratorStateOnlyInMemoryLostSagasOnCrash`,
-  `bugRetriesWithoutJitterArrivedInLockstep`.
+  `bugRetriesWithoutJitterArrivedInLockstep`. One more test,
+  `bugZombieThatWokeBeforeTheNewOwnersFirstWriteSlippedPastTheFence`, guards against a
+  gap that fencing itself once had.
 
-Everything runs on a virtual clock with fixed seeds except the two HTTP test
+Everything runs on a virtual clock with fixed seeds except the three HTTP test
 classes, which bind port 0 and assert correctness only. `make test` takes well under
 a minute.
 

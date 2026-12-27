@@ -36,8 +36,8 @@ import java.util.function.Consumer;
  *   <li><b>Election:</b> when a leader dies the controller picks the first live replica in
  *       the ISR (clean). With none left it either keeps the partition offline or, with
  *       {@code unclean.leader.election.enable}, picks any live replica and loses whatever
- *       only the old ISR had. A replica that comes back truncates its log to where its last
- *       leader epoch ended on the new leader (leader-epoch truncation).</li>
+ *       only the old ISR had. A replica that comes back truncates its log to where the history
+ *       it shares with the new leader ends (leader-epoch truncation).</li>
  * </ul>
  * Every method takes {@code now} (microseconds) instead of reading a clock. Not thread-safe:
  * the HTTP server holds one lock, the simulation runs on one thread.
@@ -93,6 +93,9 @@ public final class Cluster {
         LEADER_CHANGED
     }
 
+    /** Runs of sequence numbers kept per producer: five batches, each of which may be in two runs. */
+    private static final int REMEMBERED_RUNS = 10;
+
     private final Config config;
     private final TreeMap<Integer, Boolean> alive = new TreeMap<>();
     private final Set<Integer> replicationPaused = new HashSet<>();
@@ -109,7 +112,6 @@ public final class Cluster {
     private long isrShrinks;
     private long isrExpands;
     private long truncatedRecords;
-    private final List<Record> truncated = new ArrayList<>();
 
     /**
      * @param brokers number of brokers (ids 1..brokers)
@@ -335,37 +337,53 @@ public final class Cluster {
         if (acks == Acks.ALL && ps.isr.size() < ps.minIsr) {
             return ProduceResult.failed(Errors.NOT_ENOUGH_REPLICAS);
         }
+        int known = 0; // leading records of the batch that are in the log already
         if (producerId >= 0) {
             ArrayDeque<PartitionState.SeqRun> runs = ps.producers.get(producerId);
             int lastSeq = runs == null || runs.isEmpty() ? -1 : runs.peekLast().lastSeq();
             int batchLast = firstSeq + batch.size() - 1;
-            if (runs != null) {
-                for (PartitionState.SeqRun run : runs) {
-                    if (firstSeq >= run.firstSeq() && batchLast <= run.lastSeq()) {
-                        long base = run.baseOffset() + (firstSeq - run.firstSeq());
-                        return new ProduceResult(Errors.DUPLICATE_SEQUENCE, base, base + batch.size() - 1,
-                                ps.leaderEpoch);
-                    }
-                }
+            // Sequence numbers are written without a gap, so all from the oldest one remembered to the
+            // last one are in the log. They may lie in more than one run, see below.
+            boolean remembered = lastSeq >= 0 && firstSeq >= runs.peekFirst().firstSeq();
+            if (remembered && batchLast <= lastSeq) {
+                return new ProduceResult(Errors.DUPLICATE_SEQUENCE, offsetOf(runs, firstSeq),
+                        offsetOf(runs, batchLast), ps.leaderEpoch);
             }
-            if (firstSeq != lastSeq + 1) {
+            if (remembered && firstSeq <= lastSeq) {
+                // A follower copies records, not whole batches, so one that became leader in the
+                // middle of a copy holds the first part of this batch. Only the rest is written,
+                // perhaps behind records of other producers: then the batch is in two runs.
+                known = lastSeq - firstSeq + 1;
+            } else if (firstSeq != lastSeq + 1) {
                 return ProduceResult.failed(Errors.OUT_OF_ORDER_SEQUENCE);
             }
         }
         PartitionLog log = log(broker, tp);
-        long base = log.logEndOffset();
-        for (int i = 0; i < batch.size(); i++) {
+        long next = log.logEndOffset();
+        long base = known == 0 ? next : offsetOf(ps.producers.get(producerId), firstSeq);
+        for (int i = known; i < batch.size(); i++) {
             Message m = batch.get(i);
             Record r = log.append(m.key(), m.value(), m.timestampMicros(), producerId,
                     producerId >= 0 ? firstSeq + i : -1, ps.leaderEpoch, now);
             bytesAppended += r.sizeBytes();
         }
-        recordsAppended += batch.size();
+        recordsAppended += batch.size() - known;
         if (producerId >= 0) {
-            remember(ps, producerId, firstSeq, firstSeq + batch.size() - 1, base);
+            remember(ps, producerId, firstSeq + known, firstSeq + batch.size() - 1, next);
         }
         updateHighWatermark(ps);
-        return new ProduceResult(Errors.NONE, base, base + batch.size() - 1, ps.leaderEpoch);
+        return new ProduceResult(Errors.NONE, base, log.logEndOffset() - 1, ps.leaderEpoch);
+    }
+
+    /** The offset of a remembered sequence number. */
+    private static long offsetOf(ArrayDeque<PartitionState.SeqRun> runs, int seq) {
+        long offset = -1;
+        for (PartitionState.SeqRun run : runs) {
+            if (seq >= run.firstSeq()) {
+                offset = run.baseOffset() + Math.min(seq, run.lastSeq()) - run.firstSeq();
+            }
+        }
+        return offset;
     }
 
     private static void remember(PartitionState ps, long producerId, int firstSeq, int lastSeq, long base) {
@@ -377,7 +395,7 @@ public final class Cluster {
         } else {
             runs.addLast(new PartitionState.SeqRun(firstSeq, lastSeq, base));
         }
-        while (runs.size() > 5) {
+        while (runs.size() > REMEMBERED_RUNS) {
             runs.pollFirst();
         }
     }
@@ -396,13 +414,12 @@ public final class Cluster {
         if (ps.leaderEpoch != epoch) {
             return Commit.LEADER_CHANGED;
         }
-        if (ps.highWatermark > lastOffset) {
-            return Commit.COMMITTED;
-        }
+        // Checked first: with an ISR of one the high watermark is just the leader's log end, so
+        // it passes records that only one broker has.
         if (ps.isr.size() < ps.minIsr) {
             return Commit.NOT_ENOUGH_REPLICAS_AFTER_APPEND;
         }
-        return Commit.WAITING;
+        return ps.highWatermark > lastOffset ? Commit.COMMITTED : Commit.WAITING;
     }
 
     // ------------------------------------------------------------------ replication
@@ -463,7 +480,7 @@ public final class Cluster {
         ps.lastFetchLeaderLeo.put(follower, lead.logEndOffset());
         ps.lastFetchTime.put(follower, now);
         if (!ps.isr.contains(follower) && fetchOffset >= ps.highWatermark
-                && fetchOffset >= ps.epochStart.get(ps.leaderEpoch)) {
+                && fetchOffset >= ps.leaderStartOffset) {
             ps.isr.add(follower);
             isrExpands++;
             event("isr expanded", "partition", tp.toString(), "broker", follower, "isr", ps.isr());
@@ -473,22 +490,26 @@ public final class Cluster {
         for (Record r : missing) {
             f.appendReplica(r, now);
         }
+        f.copyEpochs(lead);
         return missing.size();
     }
 
     /**
-     * Lets every follower fetch until it has caught up (two rounds, so the leader also
-     * learns the new positions). The HTTP service calls this after each produce; the
-     * simulation schedules {@link #followerFetch} itself.
+     * Lets every follower fetch until it has caught up. A fetch copies a limited number of
+     * records, and the leader learns that the follower has them only from its next fetch, so
+     * this goes on until a whole round copies nothing. The HTTP service calls this after each
+     * produce; the simulation schedules {@link #followerFetch} itself.
      *
      * @param tp  partition
      * @param now current time
      */
     public void replicate(TopicPartition tp, long now) {
         PartitionState ps = state(tp);
-        for (int round = 0; round < 2; round++) {
+        boolean copied = true;
+        while (copied) {
+            copied = false;
             for (int b : ps.replicas) {
-                followerFetch(tp, b, now);
+                copied |= followerFetch(tp, b, now) > 0;
             }
         }
     }
@@ -621,7 +642,7 @@ public final class Cluster {
         ps.leader = chosen;
         ps.leaderEpoch++;
         PartitionLog lead = log(chosen, ps.tp);
-        ps.epochStart.put(ps.leaderEpoch, lead.logEndOffset());
+        ps.leaderStartOffset = lead.logEndOffset();
         if (unclean) {
             ps.isr.clear();
             ps.isr.add(chosen);
@@ -659,21 +680,20 @@ public final class Cluster {
         return -1;
     }
 
-    /** Leader-epoch truncation: drop the part of a replica's log the current leader does not have. */
+    /**
+     * Leader-epoch truncation: drop the part of a replica's log the current leader does not have.
+     * The two logs themselves are compared: the leader may never have seen an epoch in between.
+     */
     private void becomeFollower(PartitionState ps, int broker) {
         PartitionLog f = log(broker, ps.tp);
-        int lastEpoch = f.lastEpoch();
-        long endOfEpoch;
-        if (lastEpoch < 0 || lastEpoch >= ps.leaderEpoch) {
-            endOfEpoch = log(ps.leader, ps.tp).logEndOffset();
-        } else {
-            Map.Entry<Integer, Long> next = ps.epochStart.higherEntry(lastEpoch);
-            endOfEpoch = next == null ? log(ps.leader, ps.tp).logEndOffset() : next.getValue();
+        PartitionLog lead = log(ps.leader, ps.tp);
+        long shared = f.sharedEnd(lead);
+        List<Record> removed = f.truncateTo(shared);
+        if (shared < f.logStartOffset()) {
+            f.resetTo(lead.logStartOffset()); // nothing in common is left: copy the leader's log
         }
-        List<Record> removed = f.truncateTo(Math.min(endOfEpoch, f.logEndOffset()));
         if (!removed.isEmpty()) {
             truncatedRecords += removed.size();
-            truncated.addAll(removed);
             event("replica truncated", "partition", ps.tp.toString(), "broker", broker, "records", removed.size(),
                     "from", removed.get(0).offset(), "leaderEpoch", ps.leaderEpoch);
         }
@@ -717,20 +737,26 @@ public final class Cluster {
     }
 
     /**
-     * Runs retention and compaction on every replica.
+     * Runs retention and compaction on every replica of every partition that has a leader, below
+     * the high watermark only. A broker that is down does nothing: its log may still end in
+     * records that it has to truncate.
      *
      * @param now current time
-     * @return records removed
+     * @return records removed, counting each replica
      */
     public long maintain(long now) {
         long removed = 0;
-        for (Map<TopicPartition, PartitionLog> byBroker : logs.values()) {
-            for (PartitionLog l : byBroker.values()) {
+        for (PartitionState ps : partitions.values()) {
+            for (int b : ps.replicas) {
+                if (ps.leader < 0 || !alive.get(b)) {
+                    continue;
+                }
+                PartitionLog l = log(b, ps.tp);
                 if (l.config().compact()) {
-                    PartitionLog.CompactionResult c = l.compact(now);
+                    PartitionLog.CompactionResult c = l.compact(now, ps.highWatermark);
                     removed += c.recordsBefore() - c.recordsAfter();
                 } else {
-                    removed += l.enforceRetention(now).records();
+                    removed += l.enforceRetention(now, ps.highWatermark).records();
                 }
             }
         }
@@ -772,11 +798,6 @@ public final class Cluster {
     /** @return records removed from diverged replicas */
     public long truncatedRecords() {
         return truncatedRecords;
-    }
-
-    /** @return the records removed from diverged replicas, in order */
-    public List<Record> truncated() {
-        return List.copyOf(truncated);
     }
 
     /** @return partitions whose ISR is smaller than their replica list */

@@ -4,6 +4,7 @@ package unit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static unit.Fixtures.MS;
 import static unit.Fixtures.SEC;
@@ -130,5 +131,38 @@ class RouterTest {
         assertEquals(2, sizes.get(r.shardFor(cold).id()));
         assertEquals(18, r.shardFor(hot).primaryPool().maxSize());
         s.runUntil(s.now() + SEC);
+    }
+
+    @Test
+    void bugResizedPoolsAddedUpToMoreThanTheBudget() {
+        for (int budget : new int[] {8, 9, 11, 32, 33}) {
+            Scheduler s = new Scheduler();
+            ShardRouter r = cluster(s, 4, ShardRouter.ReadMode.PRIMARY);
+            for (int i = 0; i < 60; i++) {
+                write(s, r, i < 45 ? "hot" : "k" + i, "x");
+            }
+            Map<Integer, Integer> sizes = r.resizeByLittlesLaw(budget);
+            assertEquals(budget, sizes.values().stream().mapToInt(Integer::intValue).sum(), sizes.toString());
+            assertTrue(sizes.values().stream().allMatch(n -> n >= 2), sizes.toString());
+            Map<Integer, Integer> idle = r.resizeByLittlesLaw(budget); // no traffic since: even shares
+            assertEquals(budget, idle.values().stream().mapToInt(Integer::intValue).sum(), idle.toString());
+        }
+        ShardRouter r = cluster(new Scheduler(), 4, ShardRouter.ReadMode.PRIMARY);
+        assertThrows(IllegalArgumentException.class, () -> r.resizeByLittlesLaw(7), "2 per shard do not fit");
+        assertEquals(4, r.shards().get(0).primaryPool().maxSize(), "a refused budget changes nothing");
+    }
+
+    @Test
+    void bugLastWritePositionOfEveryUserWasKeptForEver() {
+        Scheduler s = new Scheduler();
+        ShardRouter r = cluster(s, 2, ShardRouter.ReadMode.READ_YOUR_WRITES);
+        for (int i = 0; i < 1_000; i++) {
+            write(s, r, "user-" + i, "x"); // one write every 10 ms, replica lag 30 ms
+        }
+        assertTrue(r.rememberedWrites() > 0, "a write the replica has not applied yet is remembered");
+        assertTrue(r.rememberedWrites() <= 20, "only those: " + r.rememberedWrites());
+        ShardRouter.Read last = read(s, r, "user-999", ShardRouter.ReadMode.READ_YOUR_WRITES);
+        assertEquals("primary", last.role());
+        assertEquals("replica", read(s, r, "user-0", ShardRouter.ReadMode.READ_YOUR_WRITES).role());
     }
 }

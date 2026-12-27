@@ -16,9 +16,10 @@ import java.util.function.Consumer;
  * An event store split into partitions by aggregate id, with one global ordered stream.
  *
  * <p><b>Writes scale with partitions.</b> Each partition has its own lock and its own
- * stream index, so appends to accounts in different partitions never wait for each
- * other. The expected-version check only needs the lock of the stream's own partition,
- * because a stream never spans partitions ({@link PartitionMap}).
+ * stream index, so appends to accounts in different partitions run side by side and share
+ * only two short steps under the sequencer lock (reserve, publish). The expected-version
+ * check only needs the lock of the stream's own partition, because a stream never spans
+ * partitions ({@link PartitionMap}).
  *
  * <p><b>Readers still get one total order.</b> Every append reserves consecutive global
  * positions from a sequencer. An append is done in two steps: (1) write to its partition
@@ -47,7 +48,6 @@ public final class PartitionedEventStore implements EventStore {
     /** One partition: the streams it owns, behind its own lock. */
     private static final class Partition {
         final Map<String, List<StoredEvent>> streams = new HashMap<>();
-        long appends;
         long events;
     }
 
@@ -169,7 +169,6 @@ public final class PartitionedEventStore implements EventStore {
                     stored.add(new StoredEvent(streamId, ++current, first + stored.size(), now, e));
                 }
                 stream.addAll(stored);
-                p.appends++;
                 p.events += stored.size();
                 return new PendingPublish(List.copyOf(stored));
             }

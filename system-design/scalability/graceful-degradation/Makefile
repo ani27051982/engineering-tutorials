@@ -82,7 +82,10 @@ run-all:
 	curl -fs --max-time 5 -D - -o /dev/null "$(BASE)/products/sku-1?region=eu" | grep -qi '^X-Degraded:.*recommendations=static' \
 	  || { echo "run-all: with recommendations hung the page was not served degraded" >&2; exit 1; }; \
 	echo "OK: recommendations hung; page served with X-Degraded: recommendations=static"; \
-	price=$$(curl -fs --max-time 5 "$(BASE)/products/sku-1?region=eu" | grep -o '"amountMinor":[0-9]*' | head -1 | cut -d: -f2); \
+	price=; i=0; while [ -z "$$price" ] && [ $$i -lt 20 ]; do \
+	  price=$$(curl -fs --max-time 5 "$(BASE)/products/sku-1?region=eu" | grep -o '"amountMinor":[0-9]*' | head -1 | cut -d: -f2); \
+	  i=$$((i+1)); \
+	done; \
 	[ -n "$$price" ] || { echo "run-all: no price on the page" >&2; exit 1; }; \
 	curl -fs --max-time 5 -X POST "$(BASE)/checkout" -H 'Content-Type: application/json' \
 	  -d "{\"region\":\"eu\",\"sku\":\"sku-1\",\"qty\":1,\"shownPriceMinor\":$$price}" | grep -q '"result":"CHARGED"' \

@@ -3,7 +3,8 @@
  * others only through the bus:
  *
  *   order        POST /orders writes the order and publishes OrderPlaced;
- *                cancels an order whose payment failed (compensation)
+ *                once per Idempotency-Key; cancels an order whose payment
+ *                failed (compensation)
  *   payment      charges the order once, publishes PaymentAuthorized or PaymentFailed
  *   kitchen      accepts and cooks a paid order: OrderAccepted, FoodReady
  *   dispatch     assigns a courier and delivers: CourierAssigned, OrderDelivered
@@ -29,6 +30,7 @@
 import { hashKey } from './bus.js';
 import { TransientError } from './consumer.js';
 import { causedBy, CURRENCY_OF, eventBytes, makeEvent, round2, TOPIC_OF } from './events.js';
+import { IDEMPOTENCY_KEY, IdempotencyKeys } from './idempotency.js';
 import { silentLogger } from './log.js';
 import { SchemaError } from './schema.js';
 
@@ -138,6 +140,7 @@ export class OrderService {
     this.clock = o.clock;
     this.orders = new Map();
     this.cancelled = new Set();
+    this.keys = new IdempotencyKeys({ clock: o.clock, ...o.idempotency });
     /** Which OrderPlaced version the service writes (a deploy changes it). */
     this.writeVersion = o.writeVersion ?? 2;
     /** Write the breaking v3 (no `total`) instead of the compatible one. */
@@ -145,6 +148,7 @@ export class OrderService {
     /** The read API that thin events make everyone call. */
     this.readApiDown = false;
     this.stats.placed = 0;
+    this.stats.replays = 0;
     this.stats.apiCalls = 0;
     this.stats.apiFailures = 0;
   }
@@ -182,13 +186,28 @@ export class OrderService {
    * publish (the transactional outbox), or a crash in between loses the
    * event or invents one. Here a publish that fails takes the order back,
    * because the client gets an error for it.
+   *
+   * With an `idempotencyKey`, a repeat of an order that was placed returns
+   * that order and publishes nothing. There is no await in here, so of two
+   * equal requests at once the second always finds the first one finished,
+   * and nothing can come between the order and the memory of its key. In
+   * production the key goes into the same transaction, and its unique index
+   * makes the second request wait or fail.
    * @param {object} input {customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}
-   * @param {{correlationId?: string, poison?: boolean}} [o] `poison`: a legacy writer that bypasses the registry and sends `items: null`
-   * @returns {{order: object, event: object}}
+   * @param {{correlationId?: string, poison?: boolean, idempotencyKey?: string}} [o] `poison`: a legacy writer that bypasses the registry and sends `items: null`
+   * @returns {{order: object, event: object|null, correlationId: string, replayed: boolean}} `event` is null for a repeat
+   * @throws {ValidationError|import('./idempotency.js').KeyReusedError}
    */
-  place(input, { correlationId, poison = false } = {}) {
+  place(input, { correlationId, poison = false, idempotencyKey } = {}) {
     const problems = OrderService.validate(input);
+    const keyed = idempotencyKey !== undefined;
+    if (keyed && (typeof idempotencyKey !== 'string' || !IDEMPOTENCY_KEY.test(idempotencyKey))) problems.push('Idempotency-Key must be 1 to 64 letters, digits, ., _, : or -');
     if (problems.length) throw new ValidationError(problems);
+    const first = keyed ? this.keys.find(input, idempotencyKey) : null;
+    if (first) {
+      this.stats.replays++;
+      return { ...first, event: null, replayed: true };
+    }
     const orderId = this.ids.order();
     const total = round2(input.items.reduce((s, it) => s + it.qty * it.price, 0));
     const order = {
@@ -211,7 +230,9 @@ export class OrderService {
       throw err;
     }
     this.stats.placed++;
-    return { order, event };
+    const placed = { order, correlationId: event.correlationId };
+    if (keyed) this.keys.remember(input, idempotencyKey, placed);
+    return { ...placed, event, replayed: false };
   }
 
   /** The read API that thin events make others call: a method call here, an HTTP GET between services in production. */

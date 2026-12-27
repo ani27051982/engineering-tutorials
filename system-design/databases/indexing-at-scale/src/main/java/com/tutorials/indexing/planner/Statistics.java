@@ -18,7 +18,9 @@ import java.util.SplittableRandom;
  * sample of rows.
  *
  * <p>Without statistics ({@link #none}) the planner falls back to PostgreSQL's default guesses:
- * an equality matches 0.5% of rows and a range one third. That is exactly when it picks an index
+ * an equality matches 0.5% of rows and a range one third (PostgreSQL's guess for a one-sided
+ * range such as {@code amount > 100}; this lesson uses it for every range, where PostgreSQL would
+ * guess 0.5% for one with two bounds). That is exactly when it picks an index
  * for {@code status = 'paid'} (70% of the table) and reads far more pages than a scan would.
  *
  * @author Animesh Kumar Dubey
@@ -27,7 +29,7 @@ public final class Statistics {
 
     /** Default selectivity of {@code col = value} with no statistics (PostgreSQL DEFAULT_EQ_SEL). */
     public static final double DEFAULT_EQ = 0.005;
-    /** Default selectivity of a range with no statistics (PostgreSQL DEFAULT_INEQ_SEL). */
+    /** Default selectivity of a range with no statistics (PostgreSQL DEFAULT_INEQ_SEL, its guess for a one-sided range). */
     public static final double DEFAULT_RANGE = 1.0 / 3.0;
 
     private final long rows;
@@ -246,7 +248,9 @@ public final class Statistics {
         if (to < from) {
             return 0;
         }
-        double sel = cdf(s.histogram(), to + 1) - cdf(s.histogram(), from);
+        // "up to the largest long" means no upper bound; to + 1 would wrap round to the smallest one
+        double below = to == Long.MAX_VALUE ? 1 : cdf(s.histogram(), to + 1);
+        double sel = below - cdf(s.histogram(), from);
         return Math.max(1.0 / Math.max(1, rows), Math.min(1, sel));
     }
 
@@ -263,7 +267,8 @@ public final class Statistics {
             long lo = h.get(b);
             long hi = h.get(b + 1);
             if (v <= hi) {
-                double within = hi == lo ? 1 : (double) (v - lo) / (hi - lo);
+                // subtract as doubles: two values more than Long.MAX_VALUE apart would overflow
+                double within = hi == lo ? 1 : ((double) v - lo) / ((double) hi - lo);
                 return (b + within) / buckets;
             }
         }

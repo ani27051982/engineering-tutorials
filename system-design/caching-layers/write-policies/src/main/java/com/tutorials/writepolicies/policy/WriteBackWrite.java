@@ -15,9 +15,9 @@ import java.util.List;
  *           durability    NONE: store dirty, ack
  *                         WAL: append + fsync on the node's disk
  *                         REPLICATED: copy to the replica node
- *   step 2  store dirty on the owner, ack
+ *   step 2  store dirty on the owner, ack (the key moved meanwhile: back to step 1)
  *   step 4  (inline flush) commit a batch, then back to step 1
- *   step 5  (owner unreachable) write the database directly, queue an invalidation
+ *   step 5  (owner or replica unreachable) write the database directly, invalidate the owner
  * </pre>
  * Without durability, everything acknowledged but not yet flushed is lost when the node
  * crashes. The log keeps it on disk (replayed at restart); the replica keeps it in a second
@@ -29,14 +29,15 @@ final class WriteBackWrite extends Operation {
 
     private final CacheSystem sys;
     private final String value;
-    private final long version;
+    private long version;
     private int phase;
     private CacheNode node;
+    private long nodeRestarts;
     private List<Row> inline;
     private int inlineRounds;
 
     WriteBackWrite(CacheSystem sys, String key, String value) {
-        super(Kind.WRITE, key);
+        super(Kind.WRITE, key, sys.membership());
         this.sys = sys;
         this.value = value;
         this.version = sys.versions().next();
@@ -49,6 +50,7 @@ final class WriteBackWrite extends Operation {
             case 0 -> {
                 try {
                     node = sys.cluster().owner(key);
+                    nodeRestarts = node.restarts();
                     if (!node.isUp()) {
                         throw new CacheUnavailableException(node.id() + " is down");
                     }
@@ -75,9 +77,11 @@ final class WriteBackWrite extends Operation {
                         }
                         case REPLICATED -> {
                             CacheNode replica = sys.cluster().replica(key);
-                            if (replica != null) {
-                                replica.storeReplica(node.id(), row);
+                            if (replica == null) {
+                                // Alone on the ring: an acknowledgement would rest on one copy.
+                                throw new CacheUnavailableException("no second node for the copy");
                             }
+                            replica.storeReplica(node.id(), row);
                             phase = 1;
                             return 2 * s.cacheRttMicros;
                         }
@@ -95,6 +99,17 @@ final class WriteBackWrite extends Operation {
             }
             case 1 -> {
                 try {
+                    if (sys.cluster().owner(key) != node) {
+                        // The key moved while the log or the copy was written. Readers ask the new
+                        // owner, so start over there. A node that is down keeps the record: it took
+                        // the place of an older one, which may be an acknowledged write that only
+                        // this log still has.
+                        if (node.isUp()) {
+                            node.wal().trim(key, version);
+                        }
+                        startOver();
+                        return 0;
+                    }
                     node.writeDirty(key, value, version, s.ttlMicros, now);
                     acked();
                 } catch (CacheUnavailableException e) {
@@ -106,16 +121,14 @@ final class WriteBackWrite extends Operation {
             case 4 -> {
                 try {
                     sys.db().writeBatch(inline);
-                    node.flushSucceeded(inline);
-                    sys.afterFlush(inline);
-                    sys.stats().flushedRows.addAndGet(inline.size());
+                    sys.batchLanded(node, nodeRestarts, inline, now);
                 } catch (DbException e) {
                     node.flushFailed(inline, now + s.retry.delay(1, sys.random()));
                     sys.stats().writeErrors.incrementAndGet();
                     finish(Outcome.failed("write-back buffer full and the inline flush failed: " + e.getMessage()));
                     return 0;
                 }
-                phase = 0;
+                startOver();
                 return 0;
             }
             case 5 -> {
@@ -132,13 +145,25 @@ final class WriteBackWrite extends Operation {
                     finish(Outcome.failed(e.getMessage()));
                     return e.micros();
                 }
-                // If the owner comes back with an older copy (cached or dirty), drop it.
-                sys.queueInvalidation(key, version, now, 1);
+                // The owner may hold an older copy (cached or dirty): drop it, now if it answers
+                // (only the replica was unreachable), else when it does.
+                try {
+                    sys.cluster().owner(key).invalidate(key, version, s.tombstoneTtlMicros, now);
+                    sys.dropCopies(key, version);
+                } catch (CacheUnavailableException e) {
+                    sys.queueInvalidation(key, version, now, 1);
+                }
                 sys.stats().writesAcked.incrementAndGet();
                 finish(Outcome.written(version, "db-fallback"));
-                return 0;
+                return s.cacheRttMicros;
             }
         }
+    }
+
+    /** Back to step 1 as a new write: while this one waited, newer ones may have come and gone. */
+    private void startOver() {
+        version = sys.versions().next();
+        phase = 0;
     }
 
     private void acked() {

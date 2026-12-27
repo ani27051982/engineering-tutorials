@@ -1,6 +1,7 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.payments.ledger.AccountType;
@@ -72,6 +73,22 @@ class ReconcilerTest {
         assertEquals(2000, mismatch.ledgerMinor());
         assertEquals(1999, mismatch.providerMinor());
         assertEquals("amount", mismatch.note());
+    }
+
+    @Test
+    void anIdTwiceOnOneSideIsADiscrepancyNotAMatch() {
+        // Bug: both sides went into maps by id, so a capture booked twice, or a charge the
+        // provider was about to pay out twice, vanished and the report was clean.
+        capture("pay_1", "ch_1", 2000);
+        capture("pay_1", "ch_1", 2000);
+        capture("pay_2", "ch_2", 3000);
+        ReconciliationReport r = run(List.of(charge("ch_1", "pay_1", 2000), charge("ch_2", "pay_2", 3000),
+                charge("ch_2", "pay_2", 3000)), T);
+        assertEquals(List.of("ch_1", "ch_2"), r.matched());
+        assertFalse(r.clean());
+        assertEquals(List.of("DUPLICATE_IN_LEDGER ch_1 2000 0", "DUPLICATE_IN_REPORT ch_2 0 3000"),
+                r.discrepancies().stream().map(d -> d.kind() + " " + d.externalId() + " " + d.ledgerMinor() + " "
+                        + d.providerMinor()).toList());
     }
 
     @Test

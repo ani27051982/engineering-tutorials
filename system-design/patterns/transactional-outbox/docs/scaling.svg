@@ -203,11 +203,11 @@
 <text x="930" y="758" font-size="15" fill="#1f2937" xml:space="preserve">Broker down: the outbox held 250 rows, back-pressure refused 50 writes (503 + Retry-After); back up, it</text>
 <text x="930" y="780" font-size="15" fill="#1f2937" xml:space="preserve">drained in 1,570 ms. Publish calls while down:</text>
 <text x="930" y="812" font-size="15" fill="#1f2937" xml:space="preserve">jittered back-off</text>
-<rect x="1180" y="794" width="11.2" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
-<text x="1199.2" y="812" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">32</text>
+<rect x="1180" y="794" width="11.3" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1199.3" y="812" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">32</text>
 <text x="930" y="846" font-size="15" fill="#1f2937" xml:space="preserve">retry every poll</text>
 <rect x="1180" y="828" width="420" height="26" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
-<text x="1608" y="846" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,200</text>
+<text x="1608" y="846" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,194</text>
 <text x="930" y="884" font-size="15" fill="#1f2937" xml:space="preserve">Poison message: 1 row to outbox_dlq; a DeadLettered marker took its place so the order's next event still</text>
 <text x="930" y="906" font-size="15" fill="#1f2937" xml:space="preserve">waits for it. Consumer applied 3, 0 out of order.</text>
 <text x="930" y="928" font-size="15" fill="#1f2937" xml:space="preserve">Lost acks: 3 timeouts after the broker stored the message, so 3 duplicates; 12 events, 12 applied, 0 twice.</text>

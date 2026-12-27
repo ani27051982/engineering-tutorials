@@ -9,7 +9,7 @@
 <text x="40" y="203" font-size="15" fill="#4b5563" xml:space="preserve">Measured: 400 clients hammering the database through one pool of each size:</text>
 <text x="90" y="233" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">4</text>
 <rect x="100" y="218" width="112.2" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="220.2" y="233" font-size="14" fill="#4b5563" xml:space="preserve">1,618 q/s</text>
+<text x="220.2" y="233" font-size="14" fill="#4b5563" xml:space="preserve">1,619 q/s</text>
 <text x="860" y="233" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 260 ms</text>
 <text x="90" y="263" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">8</text>
 <rect x="100" y="248" width="224.4" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -21,11 +21,11 @@
 <text x="860" y="293" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 92 ms</text>
 <text x="90" y="323" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">16</text>
 <rect x="100" y="308" width="405.6" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="513.6" y="323" font-size="14" fill="#4b5563" xml:space="preserve">5,852 q/s</text>
+<text x="513.6" y="323" font-size="14" fill="#4b5563" xml:space="preserve">5,853 q/s</text>
 <text x="860" y="323" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 76 ms</text>
 <text x="90" y="353" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">17</text>
 <rect x="100" y="338" width="418.3" height="20" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
-<text x="526.3" y="353" font-size="14" fill="#4b5563" xml:space="preserve">6,034 q/s</text>
+<text x="526.3" y="353" font-size="14" fill="#4b5563" xml:space="preserve">6,035 q/s</text>
 <text x="860" y="353" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 75 ms</text>
 <text x="90" y="383" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">20</text>
 <rect x="100" y="368" width="430" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
@@ -33,7 +33,7 @@
 <text x="860" y="383" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 75 ms</text>
 <text x="90" y="413" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">24</text>
 <rect x="100" y="398" width="401.3" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="509.3" y="413" font-size="14" fill="#4b5563" xml:space="preserve">5,790 q/s</text>
+<text x="509.3" y="413" font-size="14" fill="#4b5563" xml:space="preserve">5,791 q/s</text>
 <text x="860" y="413" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 83 ms</text>
 <text x="90" y="443" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">32</text>
 <rect x="100" y="428" width="340.5" height="20" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -53,7 +53,7 @@
 <text x="860" y="533" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 461 ms</text>
 <text x="90" y="563" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">256</text>
 <rect x="100" y="548" width="66.4" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="174.4" y="563" font-size="14" fill="#4b5563" xml:space="preserve">958 q/s</text>
+<text x="174.4" y="563" font-size="14" fill="#4b5563" xml:space="preserve">959 q/s</text>
 <text x="860" y="563" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">p99 1,161 ms</text>
 <text x="40" y="600" font-size="15" fill="#4b5563" xml:space="preserve">The peak is 20 connections; past it, more sessions only contend for the same 8 cores and p99 explodes.</text>
 <rect x="910" y="130" width="870" height="570" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
@@ -156,8 +156,8 @@
 <text x="262" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">53</text>
 <rect x="300" y="1082.5" width="44" height="23.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="322" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">47</text>
-<rect x="360" y="1084" width="44" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="382" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">44</text>
+<rect x="360" y="1083.5" width="44" height="22.5" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="382" y="1123" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">45</text>
 <text x="860" y="1071" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">smallest pool 17 of 20</text>
 <text x="40" y="1162" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Firewall drops idle &gt; 350 s; 20 requests every 10 min for 1 h:</text>
 <text x="40" y="1189" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">validation</text>
@@ -180,7 +180,7 @@
 <rect x="40" y="1255" width="90.3" height="26" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
 <text x="85.2" y="1272.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">KEEPALIVE</text>
 <text x="330" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
-<text x="470" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2 ms</text>
+<text x="470" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">2.5 ms</text>
 <text x="600" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">160</text>
 <text x="760" y="1273" font-size="14" fill="#1f2937" text-anchor="end" xml:space="preserve">0</text>
 <rect x="910" y="720" width="870" height="600" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>

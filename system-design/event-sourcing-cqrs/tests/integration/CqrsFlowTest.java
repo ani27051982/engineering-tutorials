@@ -155,4 +155,26 @@ class CqrsFlowTest {
         assertEquals(viaReplay.version(), viaSnapshot.version());
         assertEquals(2, app.repository().lastReplayedEvents()); // snapshot at 12, events 13 and 14
     }
+
+    @Test
+    void rebuildingTheProjectionWhileCommandsRunNeitherHangsNorLosesEvents() throws Exception {
+        app.commands().handle(new Command.OpenAccount("busy", "Ada"));
+        Future<?> writer = pool.submit(() -> {
+            for (int i = 0; i < 2_000; i++) {
+                app.commands().handle(new Command.Deposit("busy", 1));
+            }
+        });
+        Future<Integer> rebuilder = pool.submit(() -> {
+            int rebuilds = 0;
+            while (!writer.isDone() || rebuilds == 0) {
+                app.projection().rebuild();
+                rebuilds++;
+            }
+            return rebuilds;
+        });
+        writer.get(60, TimeUnit.SECONDS);
+        assertTrue(rebuilder.get(60, TimeUnit.SECONDS) > 0);
+        assertEquals(2_000, app.projection().find("busy").orElseThrow().balanceCents());
+        assertEquals(2_001, app.projection().lastPosition());
+    }
 }

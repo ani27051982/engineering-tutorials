@@ -5,10 +5,11 @@ package com.tutorials.outbox.order;
  * reach {@code high}, accept again once they fall to {@code low}.
  *
  * <p>Why refuse at all, when the outbox exists to absorb broker outages? Because the
- * backlog is not free: every pending row is scanned by every claim query, the table and its
- * indexes grow, and a backlog of hours means consumers act on hours-old events. The high
- * mark is sized for the longest outage the business accepts (here, minutes of peak
- * traffic); past it, failing fast is kinder than silently queueing.
+ * backlog is not free: the table and its indexes grow (in CDC mode the log does), a claim
+ * query has to step over every row it may not take yet, and a backlog of hours means
+ * consumers act on hours-old events. Size the high mark for the longest outage the business
+ * accepts (the service's default of 50,000 is only about 17 s of 3,000 events/s); past it,
+ * failing fast is kinder than silently queueing.
  *
  * @author Animesh Kumar Dubey
  */
@@ -43,15 +44,27 @@ public final class BackPressure {
      * @return true if a write may go ahead
      */
     public synchronized boolean admit(long pending) {
+        if (refusing(pending)) {
+            refused++;
+        }
+        return !engaged;
+    }
+
+    /**
+     * Brings the gate up to date with the backlog without counting a refusal. Metrics read the
+     * gate through this: if only writes moved it, it would look closed for as long as no
+     * client writes, however empty the outbox is.
+     *
+     * @param pending pending outbox rows now
+     * @return true if a write would be refused now
+     */
+    public synchronized boolean refusing(long pending) {
         if (engaged && pending <= low) {
             engaged = false;
         } else if (!engaged && pending >= high) {
             engaged = true;
         }
-        if (engaged) {
-            refused++;
-        }
-        return !engaged;
+        return engaged;
     }
 
     /** @return true while refusing writes */

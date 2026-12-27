@@ -114,14 +114,14 @@ class PspRoutingTest {
         Instant t = clock.instant();
         for (int i = 0; i < 10; i++) {
             assertTrue(cb.tryAcquire(t));
-            cb.record(t, i % 2 == 0);
+            cb.record(t, i % 2 == 0, cb.generation());
         }
         assertEquals(CircuitBreaker.State.OPEN, cb.state());
         assertFalse(cb.tryAcquire(t.plusSeconds(1)));
         assertTrue(cb.tryAcquire(t.plusSeconds(6)), "half open after 5 s");
         assertEquals(CircuitBreaker.State.HALF_OPEN, cb.state());
         for (int i = 0; i < 3; i++) {
-            cb.record(t.plusSeconds(6), true);
+            cb.record(t.plusSeconds(6), true, cb.generation());
             if (i < 2) {
                 assertTrue(cb.tryAcquire(t.plusSeconds(6)));
             }

@@ -38,9 +38,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * the ticket signer and gate scanners, a waiting room per hot show, a seat-map cache with
  * a change feed, a per-user rate limiter and a priority load shedder.
  *
- * <p>Time is the wall clock in microseconds since the platform started. Two background
- * threads: a reaper that frees expired holds every second, and the waiting rooms' tick
- * every 200 ms.
+ * <p>Time is the wall clock in microseconds since the platform started. One background
+ * thread runs two jobs: every second it frees expired holds, finishes bookings that stopped
+ * halfway and forgets idle rate-limit buckets; every 200 ms it ticks the waiting rooms.
  *
  * @author Animesh Kumar Dubey
  */
@@ -50,6 +50,10 @@ public final class TicketPlatform {
     public static final class Settings {
         /** Hold lifetime. */
         public long holdTtlMicros = 10 * 60 * 1_000_000L;
+        /** Most seats one person may hold or own per show, and most seats in one hold. */
+        public int maxSeatsPerUser = 6;
+        /** A booking without a final state is finished by the background job after this. */
+        public long recoverAfterMicros = 30_000_000;
         /** Seat-map snapshot lifetime. */
         public long seatMapTtlMicros = 1_000_000;
         /** Per-user bucket on holds and bookings: burst. */
@@ -62,9 +66,14 @@ public final class TicketPlatform {
         public double admitPerSec = 200;
         /** Waiting room: shoppers at once. */
         public int maxActive = 1_000;
+        /** Waiting room: people in line at once. */
+        public int maxWaiting = 1_000_000;
         /** Seed of the payment fake and the signing key. */
         public long seed = 18143;
     }
+
+    /** Gate scanners per show; their ids come from the caller, so there must be an end. */
+    private static final int MAX_GATES_PER_SHOW = 200;
 
     private final long t0 = System.nanoTime();
     private final Settings settings;
@@ -105,6 +114,9 @@ public final class TicketPlatform {
         db = InventoryDb.sync();
         HoldService.Config hc = new HoldService.Config();
         hc.ttlMicros = settings.holdTtlMicros;
+        hc.maxSeatsPerUser = settings.maxSeatsPerUser;
+        hc.maxSeatsPerHold = settings.maxSeatsPerUser;
+        hc.firstVersion = System.currentTimeMillis();
         SecureRandom random = new SecureRandom();
         holds = new HoldService(catalog, router, db, hc, () -> {
             byte[] b = new byte[12];
@@ -124,11 +136,12 @@ public final class TicketPlatform {
                 WaitingRoom.Config rc = new WaitingRoom.Config();
                 rc.admitPerSec = settings.admitPerSec;
                 rc.maxActive = settings.maxActive;
+                rc.maxWaiting = settings.maxWaiting;
                 rc.admissionTtlMicros = settings.holdTtlMicros;
                 rooms.put(s.id(), new WaitingRoom(s.id(), rc, roomKey, nowMicros()));
             }
         }
-        background.scheduleWithFixedDelay(this::reap, 1, 1, TimeUnit.SECONDS);
+        background.scheduleWithFixedDelay(this::everySecond, 1, 1, TimeUnit.SECONDS);
         background.scheduleWithFixedDelay(this::tickRooms, 200, 200, TimeUnit.MILLISECONDS);
     }
 
@@ -137,11 +150,16 @@ public final class TicketPlatform {
         return (System.nanoTime() - t0) / 1_000;
     }
 
-    private void reap() {
-        try {
-            holds.reapExpired(nowMicros());
-        } catch (RuntimeException e) {
-            // keep the reaper alive; the next pass retries
+    private void everySecond() {
+        List<Runnable> jobs = List.of(() -> holds.reapExpired(nowMicros()),
+                () -> bookings.recover(settings.recoverAfterMicros, this::nowMicros),
+                () -> userLimiter.evictIdle(nowMicros()));
+        for (Runnable job : jobs) {
+            try {
+                job.run();
+            } catch (RuntimeException e) {
+                // keep the thread alive; the next pass retries
+            }
         }
     }
 
@@ -238,6 +256,11 @@ public final class TicketPlatform {
         return ok;
     }
 
+    /** @return accounts with a rate-limit bucket right now */
+    public int limitedUsers() {
+        return userLimiter.keys();
+    }
+
     /** @return the load shedder */
     public LoadShedder shedder() {
         return shedder;
@@ -252,8 +275,13 @@ public final class TicketPlatform {
      * @param showId show
      * @param gateId gate
      * @return the gate's scanner (created on first use with the signer's public key)
+     * @throws IllegalArgumentException when the show already has as many gates as it may have
      */
     public GateVerifier gate(String showId, String gateId) {
+        if (!gates.containsKey(showId + "/" + gateId)
+                && gates.keySet().stream().filter(k -> k.startsWith(showId + "/")).count() >= MAX_GATES_PER_SHOW) {
+            throw new IllegalArgumentException("at most " + MAX_GATES_PER_SHOW + " gates per show");
+        }
         return gates.computeIfAbsent(showId + "/" + gateId, k -> {
             // a gate device downloads the revocation list when it boots, then works offline
             GateVerifier g = new GateVerifier(gateId, showId, Map.of(signer.keyId(), signer.publicKey()));

@@ -3,7 +3,8 @@ package com.tutorials.eventsourcing.domain;
 import java.util.Objects;
 
 /**
- * The account was opened for {@code owner}. Always the first event of a stream.
+ * The account was opened for {@code owner}. The first event of a stream, except when a
+ * transfer to the account was cancelled before it existed ({@link TransferCreditCancelled}).
  *
  * @param accountId the new account's id
  * @param owner     the account holder's name

@@ -78,7 +78,9 @@ public final class BankAccount {
         account.owner = snapshot.owner();
         account.balanceCents = snapshot.balanceCents();
         account.version = snapshot.version();
-        account.opened = snapshot.version() > 0;
+        // Not "version > 0": a cancelled transfer can be the first event of an account
+        // that was never opened. An open account always has an owner.
+        account.opened = snapshot.owner() != null;
         account.transferRefs.addAll(snapshot.transferRefs());
         return account;
     }
@@ -116,11 +118,13 @@ public final class BankAccount {
      *
      * @param amountCents positive amount in cents
      * @return a single {@link MoneyDeposited}
-     * @throws DomainException if the account is not open or the amount is not positive
+     * @throws DomainException if the account is not open, the amount is not positive or the
+     *                         balance would no longer fit in a {@code long}
      */
     public List<AccountEvent> deposit(long amountCents) {
         requireOpen();
         requirePositive(amountCents);
+        requireRoomFor(amountCents);
         return List.of(new MoneyDeposited(id, amountCents));
     }
 
@@ -183,7 +187,8 @@ public final class BankAccount {
      * @param fromAccountId the source account
      * @param amountCents   positive amount in cents
      * @return one {@link TransferCredited}, or no events if this credit was already applied
-     * @throws DomainException if this account does not exist (the process manager then compensates)
+     * @throws DomainException if this account does not exist, cannot hold the amount or the
+     *                         credit was cancelled (the process manager then compensates)
      */
     public List<AccountEvent> creditForTransfer(String transferId, String fromAccountId, long amountCents) {
         requireOpen();
@@ -191,7 +196,33 @@ public final class BankAccount {
         if (transferRefs.contains("credit:" + transferId)) {
             return List.of();
         }
+        if (transferRefs.contains("cancel:" + transferId)) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT,
+                    "the credit of transfer " + transferId + " was cancelled");
+        }
+        requireRoomFor(amountCents);
         return List.of(new TransferCredited(id, transferId, fromAccountId, amountCents));
+    }
+
+    /**
+     * Decides that a transfer's credit will never happen, which must be certain before the
+     * source is refunded. The manager may not know whether an earlier credit was written
+     * (its answer got lost), but this stream does: if the credit is here, there is nothing
+     * to cancel and {@link TransferCredited} is the outcome; if not, the new event makes
+     * {@link #creditForTransfer} refuse it from now on.
+     *
+     * <p>The account need not be open: a transfer to an unknown account is cancelled too.
+     *
+     * @param transferId the transfer to give up on
+     * @param reason     why, for the audit trail
+     * @return one {@link TransferCreditCancelled}, or no events if this transfer was already
+     *         credited or cancelled here
+     */
+    public List<AccountEvent> cancelCredit(String transferId, String reason) {
+        if (transferRefs.contains("credit:" + transferId) || transferRefs.contains("cancel:" + transferId)) {
+            return List.of();
+        }
+        return List.of(new TransferCreditCancelled(id, transferId, reason));
     }
 
     /**
@@ -212,6 +243,7 @@ public final class BankAccount {
             throw new DomainException(DomainException.Reason.INVALID_ARGUMENT,
                     "transfer " + transferId + " was never debited from " + id);
         }
+        requireRoomFor(amountCents);
         return List.of(new TransferRefunded(id, transferId, amountCents));
     }
 
@@ -224,6 +256,18 @@ public final class BankAccount {
     private static void requirePositive(long amountCents) {
         if (amountCents <= 0) {
             throw new DomainException(DomainException.Reason.INVALID_ARGUMENT, "amount must be positive");
+        }
+    }
+
+    /**
+     * A {@code long} wraps around silently: without this check two huge deposits would add
+     * up to a negative balance. It belongs here and not in {@link #apply}, which must accept
+     * every event that was ever stored.
+     */
+    private void requireRoomFor(long amountCents) {
+        if (amountCents > Long.MAX_VALUE - balanceCents) {
+            throw new DomainException(DomainException.Reason.INVALID_ARGUMENT,
+                    "the balance cannot hold " + amountCents + " more");
         }
     }
 
@@ -254,6 +298,7 @@ public final class BankAccount {
                 balanceCents += e.amountCents();
                 transferRefs.add("credit:" + e.transferId());
             }
+            case TransferCreditCancelled e -> transferRefs.add("cancel:" + e.transferId());
             case TransferRefunded e -> {
                 balanceCents += e.amountCents();
                 transferRefs.add("refund:" + e.transferId());

@@ -1,6 +1,7 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.saga.bus.Kind;
 import com.tutorials.saga.bus.MessageBus;
@@ -8,7 +9,10 @@ import com.tutorials.saga.core.Mode;
 import com.tutorials.saga.core.SagaConfig;
 import com.tutorials.saga.core.SagaState;
 import com.tutorials.saga.orchestration.SagaRecord;
+import com.tutorials.saga.participants.ShippingService;
 import com.tutorials.saga.system.SagaSystem;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -57,5 +61,19 @@ class ChoreographyTest {
         assertEquals(1, s.payment().chargesFor(r.sagaId));
         assertEquals(1, s.shipping().bookingsFor(r.sagaId));
         assertEquals(0, s.check().inconsistent());
+    }
+
+    @Test
+    void aStuckChoreographedSagaIsFlaggedOnceAndLogged() {
+        List<String> logs = new ArrayList<>();
+        SagaSystem s = new SagaSystem(World.quiet(), logs::add);
+        s.inventory().stock("sku-1", 100);
+        s.start();
+        SagaRecord r = World.run(s, Mode.CHOREOGRAPHY,
+                World.order("o-5", "sku-1", 1, null, ShippingService.POISON_ADDRESS), 60_000);
+        assertTrue(r.stuck);
+        assertEquals(1, s.tracker().stuckFlagged());
+        assertEquals(1, logs.stream().filter(l -> l.contains("\"msg\":\"saga stuck\"")
+                && l.contains("\"sagaId\":\"saga-o-5\"")).count());
     }
 }

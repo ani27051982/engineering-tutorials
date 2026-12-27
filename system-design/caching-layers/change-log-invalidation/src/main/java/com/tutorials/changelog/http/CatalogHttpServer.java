@@ -29,6 +29,10 @@ public final class CatalogHttpServer {
         // The JDK server sends headers and body in two writes. With Nagle's algorithm on, the
         // second one waits for the client's delayed ACK, about 40 ms per request.
         System.setProperty("sun.net.httpserver.nodelay", "true");
+        // Off by default in the JDK: sixteen clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected. With this limit the server
+        // closes a connection whose request has not arrived completely after 10 seconds.
+        System.setProperty("sun.net.httpserver.maxReqTime", "10");
     }
 
     private static final int MAX_BODY = 16 * 1024;

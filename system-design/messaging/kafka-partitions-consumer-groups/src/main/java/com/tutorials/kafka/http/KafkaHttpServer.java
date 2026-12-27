@@ -49,12 +49,32 @@ import java.util.function.Consumer;
  */
 public final class KafkaHttpServer {
 
+    static {
+        // Off by default in the JDK: sixteen clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected. With this limit the server
+        // closes a connection whose request has not arrived completely after 10 seconds.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        }
+    }
+
     /** Request id header. */
     public static final String REQUEST_ID = "X-Request-Id";
 
     // Per-request state lives in locals and this ThreadLocal, never in HttpExchange
     // attributes: those are shared by the whole context on JDK 21.
     private static final ThreadLocal<Integer> STATUS = new ThreadLocal<>();
+
+    /** Largest request body: 10,000 records of 800 bytes each. More is answered with 413. */
+    static final int MAX_BODY_BYTES = 8 * 1024 * 1024;
+
+    /** Every route there is, as metric labels and log lines name it. */
+    private static final List<String> ROUTES = List.of("GET /health", "GET /metrics", "GET /topics", "POST /topics",
+            "GET /topics/{topic}", "POST /topics/{topic}/partitions", "POST /topics/{topic}/produce",
+            "GET /topics/{topic}/partitions/{p}/records", "POST /groups/{group}/members",
+            "DELETE /groups/{group}/members/{member}", "POST /groups/{group}/members/{member}/poll",
+            "POST /groups/{group}/members/{member}/commit", "GET /groups/{group}", "GET /brokers",
+            "POST /brokers/{id}/crash", "POST /brokers/{id}/restart");
 
     private final HttpServer server;
     private final ExecutorService executor;
@@ -102,10 +122,17 @@ public final class KafkaHttpServer {
         String requestId = requestId(ex);
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
-        String[] p = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        String path = ex.getRequestURI().getPath();
+        String[] p = path.split("/"); // drops empty parts at the end
         String route = routeLabel(ex.getRequestMethod(), p);
-        try {
-            dispatch(ex, ex.getRequestMethod(), p);
+        String failure = null;
+        try (ex) {
+            try {
+                dispatch(ex, ex.getRequestMethod(), p);
+            } catch (RuntimeException e) { // a bug in here: the caller still gets an answer, the log the reason
+                failure = e.toString();
+                send(ex, 500, error("internal error"));
+            }
         } finally {
             int status = STATUS.get();
             STATUS.remove();
@@ -120,10 +147,13 @@ public final class KafkaHttpServer {
             line.put("msg", "request");
             line.put("requestId", requestId);
             line.put("method", ex.getRequestMethod());
-            line.put("path", ex.getRequestURI().getPath());
+            line.put("path", path);
             line.put("route", route);
             line.put("status", status);
             line.put("latencyMs", micros / 1000.0);
+            if (failure != null) {
+                line.put("error", failure);
+            }
             log.accept(Json.write(line));
         }
     }
@@ -139,52 +169,50 @@ public final class KafkaHttpServer {
     /**
      * @param method HTTP method
      * @param p      path split on '/'
-     * @return the route with ids replaced, for metric labels
+     * @return the matching entry of {@link #ROUTES}, or {@code other}: every label value costs a
+     *         histogram, so a caller must not be able to make up new ones
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
-        }
-        StringBuilder b = new StringBuilder(method).append(' ');
-        for (int i = 1; i < p.length; i++) {
-            String part = p[i];
-            if (i == 2 && p[1].equals("topics")) {
-                part = "{topic}";
-            } else if (i == 2 && p[1].equals("groups")) {
-                part = "{group}";
-            } else if (i == 2 && p[1].equals("brokers")) {
-                part = "{id}";
-            } else if (i == 4 && p[1].equals("groups")) {
-                part = "{member}";
-            } else if (i == 4 && p[1].equals("topics")) {
-                part = "{p}";
+        for (String route : ROUTES) {
+            String[] want = route.split("[ /]+");
+            boolean same = want[0].equals(method) && want.length == p.length;
+            for (int i = 1; same && i < p.length; i++) {
+                same = want[i].startsWith("{") || want[i].equals(p[i]);
             }
-            b.append('/').append(part);
+            if (same) {
+                return route;
+            }
         }
-        return b.toString();
+        return "other";
     }
 
     private void dispatch(HttpExchange ex, String method, String[] p) throws IOException {
-        try (ex) {
-            try {
-                String head = p.length < 2 ? "" : p[1];
-                switch (head) {
-                    case "health" -> send(ex, 200, Map.of("status", "ok"));
-                    case "metrics" -> metricsEndpoint(ex, method);
-                    case "topics" -> topics(ex, method, p);
-                    case "groups" -> groups(ex, method, p);
-                    case "brokers" -> brokers(ex, method, p);
-                    default -> send(ex, 404, error("unknown route"));
-                }
-            } catch (NoSuchElementException e) {
-                send(ex, 404, error(e.getMessage()));
-            } catch (WrongMethod e) {
-                send(ex, 405, error(e.getMessage()));
-            } catch (IllegalArgumentException e) {
-                send(ex, 400, error(e.getMessage()));
-            } catch (IllegalStateException e) {
-                send(ex, 409, error(e.getMessage()));
+        try {
+            String head = p.length < 2 ? "" : p[1];
+            if (p.length > 2 && (head.equals("health") || head.equals("metrics"))) {
+                throw new NoSuchElementException("unknown route");
             }
+            switch (head) {
+                case "health" -> {
+                    requireMethod(method, "GET");
+                    send(ex, 200, Map.of("status", "ok"));
+                }
+                case "metrics" -> metricsEndpoint(ex, method);
+                case "topics" -> topics(ex, method, p);
+                case "groups" -> groups(ex, method, p);
+                case "brokers" -> brokers(ex, method, p);
+                default -> send(ex, 404, error("unknown route"));
+            }
+        } catch (NoSuchElementException e) {
+            send(ex, 404, error(e.getMessage()));
+        } catch (WrongMethod e) {
+            send(ex, 405, error(e.getMessage()));
+        } catch (BodyTooLarge e) {
+            send(ex, 413, error(e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            send(ex, 400, error(e.getMessage()));
+        } catch (IllegalStateException e) {
+            send(ex, 409, error(e.getMessage()));
         }
     }
 
@@ -194,8 +222,8 @@ public final class KafkaHttpServer {
                 send(ex, 200, Map.of("topics", service.topics()));
             } else if (method.equals("POST")) {
                 Map<String, Object> b = body(ex);
-                send(ex, 201, service.createTopic(requireString(b, "name"), (int) longField(b, "partitions", 6),
-                        (int) longField(b, "replicationFactor", 3), (int) longField(b, "minInsyncReplicas", 2)));
+                send(ex, 201, service.createTopic(requireString(b, "name"), intField(b, "partitions", 6),
+                        intField(b, "replicationFactor", 3), intField(b, "minInsyncReplicas", 2)));
             } else {
                 send(ex, 405, error("use GET or POST"));
             }
@@ -219,6 +247,8 @@ public final class KafkaHttpServer {
                     Map<String, Object> rm = (Map<String, Object>) m;
                     records.add(record(rm));
                 }
+            } else if (b.containsKey("records")) {
+                throw new IllegalArgumentException("records must be a list");
             } else {
                 records.add(record(b));
             }
@@ -233,7 +263,7 @@ public final class KafkaHttpServer {
             send(ex, anyError ? 503 : 200, out);
         } else if (p.length == 4 && p[3].equals("partitions")) {
             requireMethod(method, "POST");
-            send(ex, 200, service.addPartitions(topic, (int) longField(body(ex), "total", -1)));
+            send(ex, 200, service.addPartitions(topic, intField(body(ex), "total", -1)));
         } else if (p.length == 6 && p[3].equals("partitions") && p[5].equals("records")) {
             requireMethod(method, "GET");
             Map<String, String> q = query(ex);
@@ -245,6 +275,9 @@ public final class KafkaHttpServer {
     }
 
     private static LogService.Produce record(Map<String, Object> m) {
+        if (!m.containsKey("key") && !m.containsKey("value")) {
+            throw new IllegalArgumentException("a record needs a key or a value"); // else a typo writes a tombstone
+        }
         Object key = m.get("key");
         Object value = m.get("value");
         if (key != null && !(key instanceof String)) {
@@ -256,8 +289,8 @@ public final class KafkaHttpServer {
         Object part = m.get("partition");
         int partition = -1;
         if (part != null) {
-            if (!(part instanceof Long l) || l < 0) {
-                throw new IllegalArgumentException("partition must be a whole number");
+            if (!(part instanceof Long l) || l < 0 || l > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("partition must be a partition number");
             }
             partition = (int) (long) l;
         }
@@ -308,6 +341,8 @@ public final class KafkaHttpServer {
                     }
                     offsets.put(String.valueOf(e.getKey()), l);
                 }
+            } else if (b.containsKey("offsets")) {
+                throw new IllegalArgumentException("offsets must be an object such as {\"events-0\": 42}");
             }
             send(ex, 200, service.commit(group, p[4], offsets));
         } else {
@@ -349,6 +384,15 @@ public final class KafkaHttpServer {
         }
     }
 
+    /** Thrown for a body over the limit; answered with 413. */
+    private static final class BodyTooLarge extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
+
+        BodyTooLarge() {
+            super("a body has at most " + MAX_BODY_BYTES + " bytes");
+        }
+    }
+
     private static void requireMethod(String method, String wanted) {
         if (!method.equals(wanted)) {
             throw new WrongMethod("use " + wanted);
@@ -358,7 +402,12 @@ public final class KafkaHttpServer {
     private static Map<String, Object> body(HttpExchange ex) throws IOException {
         String raw;
         try (InputStream in = ex.getRequestBody()) {
-            raw = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                in.transferTo(OutputStream.nullOutputStream()); // read on, so that the caller gets the answer
+                throw new BodyTooLarge();
+            }
+            raw = new String(bytes, StandardCharsets.UTF_8);
         }
         if (raw.isBlank()) {
             return Map.of();
@@ -432,6 +481,14 @@ public final class KafkaHttpServer {
             return l;
         }
         throw new IllegalArgumentException(field + " must be a whole number");
+    }
+
+    private static int intField(Map<String, Object> body, String field, int dflt) {
+        long v = longField(body, field, dflt);
+        if (v < Integer.MIN_VALUE || v > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(field + " is out of range");
+        }
+        return (int) v;
     }
 
     private static void send(HttpExchange exchange, int status, Object body) throws IOException {

@@ -86,7 +86,10 @@ public final class IndexingService {
     private Statistics stats;
     private long changesSinceAnalyze;
     private long analyzeRuns;
+    private long asyncIndexLagMaxMicros;
     private ScheduledExecutorService background;
+    /** Set by {@link #stop}: running online builds end after their current batch. */
+    private volatile boolean stopped;
 
     /**
      * Creates the table, its indexes and the sharded cluster, and runs ANALYZE.
@@ -138,13 +141,23 @@ public final class IndexingService {
         });
         background.scheduleWithFixedDelay(() -> {
             synchronized (lock) {
-                asyncCluster.deliver(clock.nowMicros());
+                applyIndexUpdates(clock.nowMicros());
             }
         }, 2, 2, TimeUnit.MILLISECONDS);
     }
 
-    /** Stops background work. */
+    /**
+     * Applies the async index updates that are due. The lag is measured to this moment and not to
+     * the moment a message was due, so an applier that runs late shows in the metric.
+     */
+    private void applyIndexUpdates(long now) {
+        asyncIndexLagMaxMicros = Math.max(asyncIndexLagMaxMicros, asyncCluster.oldestDueAgeMicros(now));
+        asyncCluster.deliver(now);
+    }
+
+    /** Stops background work: the applier at once, a running online build after its current batch. */
     public void stop() {
+        stopped = true;
         if (background != null) {
             background.shutdownNow();
         }
@@ -169,14 +182,16 @@ public final class IndexingService {
                 }
                 cols[Schema.index(c)] = value(c, e.getValue());
             }
+            if (cols[Schema.index("userId")] < 1 || cols[Schema.index("amount")] < 0) {
+                throw new IllegalArgumentException("userId must be positive and amount not negative");
+            }
             long entriesBefore = orders.indexEntryWrites();
             BufferPool.Snapshot before = pool.snapshot();
             Row row = orders.insert(cols);
             BufferPool.Snapshot d = pool.snapshot().minus(before);
             long entries = orders.indexEntryWrites() - entriesBefore;
             changed(1);
-            metrics.counter("indexing_index_entry_writes_total", "Index entries written by inserts, updates and deletes")
-                    .add(entries);
+            countEntryWrites(entries);
             Map<String, Object> out = new LinkedHashMap<>(row.toMap());
             out.put("indexEntriesWritten", entries);
             out.put("pagesTouched", d.logical());
@@ -209,24 +224,39 @@ public final class IndexingService {
      */
     public Map<String, Object> delete(long id) {
         synchronized (lock) {
+            long entriesBefore = orders.indexEntryWrites();
             Row r = orders.delete(id);
             if (r == null) {
                 throw new NoSuchElementException("no order " + id);
             }
+            countEntryWrites(orders.indexEntryWrites() - entriesBefore);
             changed(1);
             return r.toMap();
         }
     }
 
-    private static long value(String column, Object v) {
+    private void countEntryWrites(long entries) {
+        metrics.counter("indexing_index_entry_writes_total", "Index entries written by inserts and removed by deletes")
+                .add(entries);
+    }
+
+    /**
+     * A column value from JSON or a query string: a status by name or code, otherwise a whole
+     * number. A number with a fraction or an exponent is refused, never cut off: 19.99 must not
+     * be stored as 19.
+     *
+     * @param column the column (named in the error)
+     * @param v      a parsed JSON value or a query-string value
+     * @return the stored value
+     * @throws IllegalArgumentException if it is not a value of that column
+     */
+    public static long value(String column, Object v) {
         if (column.equals("status")) {
             return Schema.status(String.valueOf(v));
         }
-        if (v instanceof Number n) {
-            return n.longValue();
-        }
         try {
-            return Long.parseLong(String.valueOf(v));
+            // Json.parse makes whole numbers Long and all others Double, and "1.5" does not parse here
+            return v instanceof Long n ? n : Long.parseLong(String.valueOf(v));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(column + " must be a whole number");
         }
@@ -316,7 +346,7 @@ public final class IndexingService {
     private static CostModel cost(Double randomPageCost) {
         CostModel m = CostModel.postgres();
         if (randomPageCost != null) {
-            if (randomPageCost < 0.1 || randomPageCost > 100) {
+            if (!(randomPageCost >= 0.1 && randomPageCost <= 100)) { // written so that NaN is refused too
                 throw new IllegalArgumentException("randomPageCost must be 0.1 to 100");
             }
             m = m.withRandomPage(randomPageCost);
@@ -444,7 +474,7 @@ public final class IndexingService {
     }
 
     private void runBuild(String name, IndexBuild build) {
-        while (true) {
+        while (!stopped) {
             synchronized (lock) {
                 if (orders.index(name) == null || orders.index(name).build() != build) {
                     return; // dropped while building
@@ -546,7 +576,7 @@ public final class IndexingService {
         }
         synchronized (lock) {
             long now = clock.nowMicros();
-            asyncCluster.deliver(now);
+            applyIndexUpdates(now);
             ShardedOrders.WriteResult s = syncCluster.insert(userId, amount, now);
             ShardedOrders.WriteResult a = asyncCluster.insert(userId, amount, now);
             if (!s.ok() || !a.ok()) {
@@ -576,7 +606,7 @@ public final class IndexingService {
      */
     public Map<String, Object> shardedQuery(long userId, String index, boolean covering) {
         synchronized (lock) {
-            asyncCluster.deliver(clock.nowMicros());
+            applyIndexUpdates(clock.nowMicros());
             ShardedOrders.QueryResult r = switch (index) {
                 case "local" -> syncCluster.queryLocal(userId, false);
                 case "global" -> asyncCluster.queryGlobal(userId, covering);
@@ -637,7 +667,7 @@ public final class IndexingService {
             sh.put("rows", syncCluster.rows());
             sh.put("crossShardWritesGlobalSync", syncCluster.crossShardWrites());
             sh.put("pendingAsyncIndexUpdates", asyncCluster.pending());
-            sh.put("asyncIndexLagMaxMs", asyncCluster.maxLagMicros() / 1000.0);
+            sh.put("asyncIndexLagMaxMs", asyncIndexLagMaxMicros / 1000.0);
             m.put("sharded", sh);
             return m;
         }
@@ -666,7 +696,7 @@ public final class IndexingService {
         metrics.gauge("indexing_index_leaf_pages", "Leaf pages per index", () -> indexGauge(s -> s.leafPages()));
         metrics.gauge("indexing_index_leaf_fill_ratio", "Average leaf fill per index (bloat shows as a low fill)",
                 () -> indexGauge(BPlusTree.Stats::leafFill));
-        metrics.gauge("indexing_index_build_progress", "Online build progress, 0 to 1 (1 when ready)", () -> {
+        metrics.gauge("indexing_index_build_progress", "Online build progress, 0 to 1 (1 only when the index is ready)", () -> {
             synchronized (lock) {
                 List<Metrics.Sample> out = new ArrayList<>();
                 for (Table.Index idx : orders.indexes()) {
@@ -694,7 +724,7 @@ public final class IndexingService {
                 });
         metrics.gauge("indexing_global_index_lag_max_seconds", "Longest write-to-index delay seen", () -> {
             synchronized (lock) {
-                return asyncCluster.maxLagMicros() / 1e6;
+                return asyncIndexLagMaxMicros / 1e6;
             }
         });
     }

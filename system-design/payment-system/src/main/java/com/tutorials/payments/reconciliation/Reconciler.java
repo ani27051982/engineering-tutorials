@@ -22,6 +22,9 @@ import java.util.function.Function;
  *   <li><b>unexpected in report</b>: the provider moved money we never booked; the classic
  *       cause is a charge that succeeded after our request timed out and we marked the
  *       payment failed;</li>
+ *   <li><b>duplicate</b>, in our ledger or in the report: the same provider id twice on one
+ *       side. The first one is compared as usual, every further one is a discrepancy: money
+ *       booked twice, or about to be paid out twice;</li>
  *   <li><b>pending</b>: booked after the report's cutoff; settlement files lag by a day, so
  *       these are not errors yet.</li>
  * </ul>
@@ -45,22 +48,28 @@ public final class Reconciler {
     public static ReconciliationReport reconcile(List<LedgerTransaction> ledgerRows,
                                                  Function<String, String> receivableOf,
                                                  List<SettlementLine> report, Instant cutoff) {
+        List<Discrepancy> problems = new ArrayList<>();
         Map<String, LedgerTransaction> ours = new TreeMap<>();
         for (LedgerTransaction tx : ledgerRows) {
             if ((tx.kind().equals("CAPTURE") || tx.kind().equals("REFUND")) && tx.externalId() != null) {
-                ours.put(tx.externalId(), tx);
+                if (ours.putIfAbsent(tx.externalId(), tx) != null) {
+                    problems.add(new Discrepancy(Discrepancy.Kind.DUPLICATE_IN_LEDGER, tx.externalId(),
+                            tx.reference(), amount(tx, receivableOf), 0, tx.kind()));
+                }
             }
         }
         Map<String, SettlementLine> theirs = new LinkedHashMap<>();
         for (SettlementLine line : report) {
-            theirs.put(line.externalId(), line);
+            if (theirs.putIfAbsent(line.externalId(), line) != null) {
+                problems.add(new Discrepancy(Discrepancy.Kind.DUPLICATE_IN_REPORT, line.externalId(),
+                        line.reference(), 0, line.grossMinor(), line.type().name()));
+            }
         }
         List<String> matched = new ArrayList<>();
         List<String> pending = new ArrayList<>();
-        List<Discrepancy> problems = new ArrayList<>();
         for (Map.Entry<String, LedgerTransaction> e : ours.entrySet()) {
             LedgerTransaction tx = e.getValue();
-            long amount = Math.abs(tx.netDebit(receivableOf.apply(tx.currency())));
+            long amount = amount(tx, receivableOf);
             SettlementLine line = theirs.remove(e.getKey());
             if (line == null) {
                 if (tx.postedAt().isAfter(cutoff)) {
@@ -95,5 +104,9 @@ public final class Reconciler {
         }
         problems.sort((a, b) -> a.externalId().compareTo(b.externalId()));
         return new ReconciliationReport(List.copyOf(matched), List.copyOf(pending), List.copyOf(problems));
+    }
+
+    private static long amount(LedgerTransaction tx, Function<String, String> receivableOf) {
+        return Math.abs(tx.netDebit(receivableOf.apply(tx.currency())));
     }
 }

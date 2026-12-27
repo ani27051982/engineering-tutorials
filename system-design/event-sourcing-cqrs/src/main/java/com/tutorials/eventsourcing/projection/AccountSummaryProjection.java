@@ -3,6 +3,7 @@ package com.tutorials.eventsourcing.projection;
 import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
 import com.tutorials.eventsourcing.domain.MoneyWithdrawn;
+import com.tutorials.eventsourcing.domain.TransferCreditCancelled;
 import com.tutorials.eventsourcing.domain.TransferCredited;
 import com.tutorials.eventsourcing.domain.TransferDebited;
 import com.tutorials.eventsourcing.domain.TransferRefunded;
@@ -28,7 +29,13 @@ import java.util.function.Consumer;
  * <p>Delivery may repeat events (at-least-once) or skip ahead (a subscriber that
  * missed some). The projection therefore tracks the last global position it
  * applied: events at or below it are ignored (idempotency), and a gap triggers a
- * catch-up read from the store before the new event is applied.
+ * catch-up read from the store before the new event is applied. An event that a
+ * subscription gave up on is not a gap: {@link #skip} moves the position over it.
+ *
+ * <p><b>Lock order.</b> A store may deliver events while it holds its own lock (the
+ * in-memory one does), so this class never calls the store while it holds the
+ * projection's lock. Doing both would let an append and a rebuild wait for each other for
+ * ever (see {@code bugRebuildAndAppendWaitedForEachOtherForever}).
  *
  * <p>A second, independent guard makes the rows themselves idempotent: every row keeps
  * the stream version it reflects, and an event whose version is not newer than the row's
@@ -66,33 +73,66 @@ public final class AccountSummaryProjection implements Consumer<StoredEvent>, Ac
      * @param stored the event with its global position
      */
     @Override
-    public synchronized void accept(StoredEvent stored) {
-        if (stored.globalPosition() <= lastPosition) {
-            return; // duplicate delivery: already applied
+    public void accept(StoredEvent stored) {
+        // A duplicate is ignored and the next position applied. Anything else is a gap: we
+        // missed something, so read it in order from the store (which has this event too).
+        if (!applyIfNext(stored)) {
+            catchUp();
         }
-        if (stored.globalPosition() > lastPosition + 1) {
-            catchUp(); // we missed something; read it in order first
-            if (stored.globalPosition() <= lastPosition) {
+    }
+
+    /** Applies every event stored by now after {@link #lastPosition()}. */
+    public void catchUp() {
+        long head = store.headPosition();
+        while (lastPosition() < head) {
+            List<StoredEvent> missing = store.readAll(lastPosition());
+            if (missing.isEmpty()) {
                 return;
             }
-        }
-        applyInOrder(stored);
-    }
-
-    /** Applies every stored event after {@link #lastPosition()}. */
-    public synchronized void catchUp() {
-        for (StoredEvent e : store.readAll(lastPosition)) {
-            applyInOrder(e);
+            for (StoredEvent e : missing) {
+                if (!applyIfNext(e)) {
+                    break; // another thread started a rebuild: read again from its position
+                }
+            }
         }
     }
 
-    /** Example 3 on the read side: throw the read model away and replay everything. */
-    public synchronized void rebuild() {
-        rows.clear();
-        lastPosition = 0;
-        totalDepositedCents = 0;
-        totalWithdrawnCents = 0;
+    /**
+     * Example 3 on the read side: throw the read model away and replay everything. Queries
+     * see half-built rows meanwhile; {@link ProjectionRebuild} avoids that.
+     */
+    public void rebuild() {
+        synchronized (this) {
+            rows.clear();
+            lastPosition = 0;
+            totalDepositedCents = 0;
+            totalWithdrawnCents = 0;
+        }
         catchUp();
+    }
+
+    /**
+     * The subscription gave up on this event: go on without it. Its account's row stays
+     * wrong until the bug is fixed and the read model rebuilt, every other row stays right.
+     *
+     * @param parked the event that will not be applied
+     */
+    public synchronized void skip(StoredEvent parked) {
+        if (parked.globalPosition() == lastPosition + 1) {
+            lastPosition = parked.globalPosition();
+            notifyAll();
+        }
+    }
+
+    /** Applies the event if it is the next one; false means that events before it are missing. */
+    private synchronized boolean applyIfNext(StoredEvent stored) {
+        if (stored.globalPosition() > lastPosition + 1) {
+            return false;
+        }
+        if (stored.globalPosition() == lastPosition + 1) {
+            applyInOrder(stored);
+        }
+        return true;
     }
 
     /**
@@ -126,6 +166,8 @@ public final class AccountSummaryProjection implements Consumer<StoredEvent>, Ac
                 }
                 case TransferDebited e -> rows.computeIfPresent(id, (k, row) -> transaction(row, -e.amountCents(), stored));
                 case TransferCredited e -> rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
+                case TransferCreditCancelled e -> rows.computeIfPresent(id, (k, row) -> new AccountSummary(id,
+                        row.owner(), row.balanceCents(), row.transactionCount(), stored.version(), stored.recordedAt()));
                 case TransferRefunded e -> rows.computeIfPresent(id, (k, row) -> transaction(row, e.amountCents(), stored));
             }
         }

@@ -1,7 +1,9 @@
 package com.tutorials.kafka.consumer;
 
 import com.tutorials.kafka.core.TopicPartition;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +40,9 @@ import java.util.function.Supplier;
  */
 public final class GroupCoordinator {
 
+    /** Finished rounds kept for {@link #history}: a group that rebalances for months must not grow. */
+    private static final int HISTORY = 100;
+
     /** Rebalance protocol. */
     public enum Protocol {
         /** Revoke everything, then reassign. */
@@ -69,7 +74,8 @@ public final class GroupCoordinator {
      *
      * @param generation  new generation
      * @param assignments member to its partitions
-     * @param moved       partitions whose owner changed (or that were withheld this round)
+     * @param moved       eager: partitions that went to another member than before; cooperative:
+     *                    partitions withheld this round, until their owner gives them up
      * @param members     group size
      */
     public record Round(int generation, Map<String, List<TopicPartition>> assignments, int moved, int members) {
@@ -107,7 +113,8 @@ public final class GroupCoordinator {
     private long partitionsMoved;
     private long expired;
     private long refusedCommits;
-    private final List<Round> history = new ArrayList<>();
+    private final Map<TopicPartition, String> lastOwner = new HashMap<>();
+    private final ArrayDeque<Round> history = new ArrayDeque<>();
 
     /**
      * @param group                  group id
@@ -173,7 +180,7 @@ public final class GroupCoordinator {
     public Round join(String memberId, List<TopicPartition> owned, long now) {
         Member m = members.get(memberId);
         if (m == null) {
-            if (members.isEmpty() && history.isEmpty()) {
+            if (members.isEmpty() && rounds == 0) {
                 notBeforeMicros = now + initialDelayMicros;
             }
             m = new Member(memberId, now);
@@ -296,8 +303,10 @@ public final class GroupCoordinator {
                     moved++; // withheld until its owner revokes it
                     continue;
                 }
-                if (protocol == Protocol.EAGER && !previousOwner(tp, id)) {
-                    moved++;
+                String before = lastOwner.put(tp, id);
+                if (before != null && !before.equals(id)) {
+                    partitionsMoved++;
+                    moved += protocol == Protocol.EAGER ? 1 : 0;
                 }
                 give.add(tp);
             }
@@ -305,26 +314,23 @@ public final class GroupCoordinator {
         }
         generation++;
         rounds++;
-        partitionsMoved += moved;
         rebalancing = false;
         for (Member m : members.values()) {
             m.assignment = List.copyOf(result.get(m.id));
+            if (protocol == Protocol.EAGER) {
+                m.owned = m.assignment; // it gave up the rest before joining, so it may not commit it
+            }
             m.joined = false;
         }
         Round r = new Round(generation, result, moved, members.size());
-        history.add(r);
+        history.addLast(r);
+        if (history.size() > HISTORY) {
+            history.pollFirst();
+        }
         event("rebalance completed", "generation", generation, "members", members.size(), "moved", moved,
                 "pauseMs", (now - roundStartedMicros) / 1000.0);
         roundListener.accept(r);
         return r;
-    }
-
-    private boolean previousOwner(TopicPartition tp, String id) {
-        if (history.isEmpty()) {
-            return false;
-        }
-        List<TopicPartition> before = history.get(history.size() - 1).assignments().get(id);
-        return before != null && before.contains(tp);
     }
 
     /**
@@ -430,7 +436,7 @@ public final class GroupCoordinator {
         return rounds;
     }
 
-    /** @return partitions moved (or withheld) over all rounds */
+    /** @return partitions given to another member than their last owner, over all rounds */
     public long partitionsMoved() {
         return partitionsMoved;
     }
@@ -445,7 +451,7 @@ public final class GroupCoordinator {
         return refusedCommits;
     }
 
-    /** @return completed rounds, oldest first */
+    /** @return the latest completed rounds (at most 100), oldest first */
     public List<Round> history() {
         return List.copyOf(history);
     }

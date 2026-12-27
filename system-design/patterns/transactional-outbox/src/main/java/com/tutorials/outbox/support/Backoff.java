@@ -4,8 +4,8 @@ import java.util.Random;
 
 /**
  * Exponential back-off with full jitter: wait a random time in
- * {@code [0, min(cap, base * 2^attempt)]}. The jitter matters when a broker comes back
- * after an outage: without it, every relay retries every partition at the same instant
+ * {@code [1, min(cap, base * 2^(attempt - 1))]} ms, with attempts counted from 1. The
+ * jitter matters when a broker comes back after an outage: without it, every relay retries every partition at the same instant
  * and the first seconds after recovery look like a second outage (a retry storm).
  *
  * @param baseMs first ceiling in milliseconds

@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  *
  * <p>In-process: the bus, inventory, payment and shipping, the order service with its
  * choreography tracker, four orchestrator instances sharing 16 partitions by lease, and
- * the saga log, all on one {@link RealTimeDriver} thread. The bus starts quiet (no drops,
+ * the saga log, all on one clock kept by a {@link RealTimeDriver}. The bus starts quiet (no drops,
  * no duplicates); {@code POST /faults} turns faults on. One JSON log line per request and
  * per saga event goes to standard output.
  *

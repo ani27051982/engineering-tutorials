@@ -10,6 +10,7 @@ import com.tutorials.controlplane.FrontDoor;
 import com.tutorials.controlplane.control.Fleet;
 import com.tutorials.controlplane.control.Pointer;
 import com.tutorials.controlplane.control.Publisher;
+import com.tutorials.controlplane.control.Rejected;
 import com.tutorials.controlplane.control.SettingsService;
 import com.tutorials.controlplane.data.Agent;
 import com.tutorials.controlplane.data.HopSigner;
@@ -76,6 +77,63 @@ class BugRegressionTest {
         publisher.cycle();
         assertEquals(Agent.Outcome.IN_USE, agent.poll());
         assertEquals(3, agent.live().version());
+    }
+
+    @Test
+    void twoSmallDeletionsLockOutAServerThatMissedTheFirst() {
+        publisher.cycle();
+        Agent agent = agent(w.disk(), null);
+        agent.start();
+        // 40, then 25, then 13 customers: no step deletes half, but for this server both are one step.
+        SettingsService service = new SettingsService(w.db, w.layout, () -> "", w.clock);
+        long first = service.draft();
+        for (int i = 26; i <= 40; i++) {
+            service.change(first, Map.of("op", "remove_customer", "name", "c-" + i));
+        }
+        assertEquals(2, service.publish(first, false, true, "pat", ""));
+        long second = service.draft();
+        for (int i = 14; i <= 25; i++) {
+            service.change(second, Map.of("op", "remove_customer", "name", "c-" + i));
+        }
+        Rejected asked = assertThrows(Rejected.class, () -> service.publish(second, false, true, "pat", ""));
+        assertEquals("big_deletion", asked.reason());
+        assertEquals(3, service.publish(second, true, true, "pat", ""));
+        publisher.cycle();
+        assertEquals(Agent.Outcome.IN_USE, agent.poll());
+        assertEquals(3, agent.live().version());
+        // From here on 13 is the measure and not 40.
+        long third = service.draft();
+        service.change(third, Map.of("op", "remove_customer", "name", "c-13"));
+        assertEquals(4, service.publish(third, false, true, "pat", ""));
+        assertEquals(3, w.db.newest().bigDeletionAt());
+    }
+
+    @Test
+    void aVeryLongRoutePrefixOverflowsTheStack() {
+        // 16 KB fit into one change. The pattern for prefixes calls itself once for each part of the text.
+        SettingsService service = new SettingsService(w.db, w.layout, () -> "", w.clock);
+        long d = service.draft();
+        service.change(d, Map.of("op", "put_route", "prefix", "/a".repeat(8_000), "backend", "orders"));
+        List<String> problems = service.problems(d);
+        assertEquals(1, problems.size());
+        assertTrue(problems.getFirst().endsWith("longer than 64 characters"));
+    }
+
+    @Test
+    void requestsFromBeforeTheChangeSpeakForTheNewVersion() {
+        // An idle server gets the new version. Its report must not claim that it has served anybody with it.
+        publisher.cycle();
+        World.Server s = w.server(agent(w.disk(), null));
+        s.agent.start();
+        for (int i = 0; i < 100; i++) {
+            s.send(World.keyOf("c-1"), "GET", "/orders");
+        }
+        w.commit(World.shop(41));
+        publisher.cycle();
+        s.tick();
+        Report report = new Fleet(w.store).reports().getFirst();
+        assertEquals(2, report.version());
+        assertEquals(0, report.requests());
     }
 
     @Test
@@ -241,7 +299,7 @@ class BugRegressionTest {
     void aDamagedReportStopsTheControlPlane() throws Exception {
         w.store.put("report-gateway-1", "{\"server\":".getBytes(StandardCharsets.UTF_8));
         w.store.put("report-gateway-2", "{\"server\":\"x\"}".getBytes(StandardCharsets.UTF_8));
-        w.agent("gateway-3", w.checks(Group.REST), w.disk(), null).report(7, 1);
+        w.agent("gateway-3", w.checks(Group.REST), w.disk(), null).report(new long[] {7, 1, 0});
         List<Report> reports = new Fleet(w.store).reports();
         assertEquals(1, reports.size());
         assertEquals("gateway-3", reports.getFirst().server());

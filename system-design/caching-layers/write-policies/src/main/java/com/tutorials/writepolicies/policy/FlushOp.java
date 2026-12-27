@@ -18,11 +18,12 @@ final class FlushOp extends Operation {
 
     private final CacheSystem sys;
     private final CacheNode node;
+    private long nodeRestarts;
     private List<Row> batch;
     private int phase;
 
     FlushOp(CacheSystem sys, CacheNode node) {
-        super(Kind.FLUSH, null);
+        super(Kind.FLUSH, null, sys.membership());
         this.sys = sys;
         this.node = node;
     }
@@ -32,6 +33,7 @@ final class FlushOp extends Operation {
         Settings s = sys.settings();
         if (phase == 0) {
             try {
+                nodeRestarts = node.restarts();
                 batch = node.takeFlushBatch(s.flushBatch, s.orderedFlush, now);
             } catch (CacheUnavailableException e) {
                 batch = List.of();
@@ -48,10 +50,8 @@ final class FlushOp extends Operation {
         boolean ok;
         try {
             sys.db().writeBatch(batch);
-            node.flushSucceeded(batch);
-            sys.afterFlush(batch);
+            sys.batchLanded(node, nodeRestarts, batch, now);
             sys.stats().flushes.incrementAndGet();
-            sys.stats().flushedRows.addAndGet(batch.size());
             ok = true;
         } catch (DbException e) {
             sys.stats().flushFailures.incrementAndGet();

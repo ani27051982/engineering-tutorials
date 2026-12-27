@@ -40,18 +40,19 @@ public final class LoadTestMain {
         System.out.printf(Locale.ROOT, "%-22s %7s %8s %8s %7s %7s %8s %8s %8s %9s %9s%n", "configuration", "sold",
                 "90% at s", "seats/s", "order%", "bots%", "stale%", "stale ppl", "chk p99", "peak req/s",
                 "shed");
-        boolean bad = false;
+        int soldTwice = 0;
+        int withoutTickets = 0;
         for (FlashSaleSimulation.Result r : results) {
             System.out.printf(Locale.ROOT, "%-22s %,7d %8.0f %8.1f %7.1f %7.1f %8.1f %,8d %8.1f %,9d %,9d%n",
                     r.config(), r.seatsSold(), r.sold90Sec(), r.avgSeatsPerSec(), r.orderKeptPct(), r.botSeatPct(),
                     r.staleRefusalPct(), r.staleUsers(), r.checkoutP99Ms(), r.peakRequestsPerSec(),
                     r.browseShed() + r.checkoutShed());
-            if (r.seatsSoldTwice() != 0 || r.paidWithoutTickets() != 0) {
-                bad = true;
-            }
+            soldTwice += r.seatsSoldTwice();
+            withoutTickets += r.paidWithoutTickets();
         }
-        System.out.printf(Locale.ROOT, "    seats sold twice: 0 in every row; paid without tickets: 0 in every row%n"
-                + "    simulation wall time %.1f s%n%n", simSeconds);
+        boolean bad = soldTwice != 0 || withoutTickets != 0;
+        System.out.printf(Locale.ROOT, "    all rows together: seats sold twice %d, paid without tickets %d%n"
+                + "    simulation wall time %.1f s%n%n", soldTwice, withoutTickets, simSeconds);
 
         int clients = args.length > 0 ? Integer.parseInt(args[0]) : 8;
         int requests = args.length > 1 ? Integer.parseInt(args[1]) : 4000;

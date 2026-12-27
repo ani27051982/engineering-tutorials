@@ -13,7 +13,8 @@ import java.util.Map;
  * @param shard          the product-database shard of the SKU
  * @param level          brownout level in force when it was rendered (0 to 3)
  * @param status         full, degraded or failed
- * @param failure        why it failed ({@code catalogue_missing}, {@code queue_timeout}); null otherwise
+ * @param failure        why it failed ({@code catalogue_missing}, or over its budget: {@code shed},
+ *                       {@code queue_timeout}, {@code client_timeout}); null otherwise
  * @param readOnly       true when the write path is down (no add to cart, no checkout)
  * @param buyable        true when the buy box is shown (price known and the site writable)
  * @param components     one component per page dependency, in {@link Dependency#PAGE} order

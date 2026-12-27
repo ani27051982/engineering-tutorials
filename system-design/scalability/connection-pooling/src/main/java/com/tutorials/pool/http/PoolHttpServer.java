@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -23,7 +24,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * HTTP API of the pooled service (real time, one {@link RealTimeDriver} thread).
+ * HTTP API of the pooled service (real time; 32 handler threads and the {@link RealTimeDriver}
+ * take turns under one lock).
  *
  * <ul>
  *   <li>{@code GET /health}</li>
@@ -42,9 +44,9 @@ import java.util.stream.Collectors;
  *   <li>{@code GET /metrics}: Prometheus text</li>
  * </ul>
  *
- * <p>Every response carries {@code X-Request-Id} (the caller's when it is safe, otherwise a
- * new {@code req-000001}); every request writes one JSON log line with it, and the pools'
- * own warnings carry the same id.
+ * <p>Every response carries {@code X-Request-Id} (the caller's when it is safe and does not look
+ * like one of ours, otherwise a new {@code req-000001}); every request writes one JSON log line
+ * with it, and the pools' own warnings carry the same id.
  *
  * @author Animesh Kumar Dubey
  */
@@ -59,6 +61,14 @@ public final class PoolHttpServer {
     private static final ThreadLocal<Map<String, Object>> EXTRA = ThreadLocal.withInitial(LinkedHashMap::new);
 
     private static final long WAIT_MS = 5_000;
+
+    /** Longest a client may take to send a request: slow bodies must not hold the handler threads. */
+    private static final int MAX_REQUEST_SECONDS = 10;
+
+    /** The route labels. Fixed, because every label is a metric series that is never dropped. */
+    private static final Set<String> ROUTES = Set.of("GET /health", "GET /metrics", "GET /pools", "GET /reports",
+            "POST /orders", "GET /orders/{user}", "POST /admin/failover", "POST /admin/leak");
+    private static final String OTHER = "other";
 
     private final HttpServer server;
     private final ExecutorService executor;
@@ -81,6 +91,9 @@ public final class PoolHttpServer {
     public PoolHttpServer(int port, PoolSystem system, RealTimeDriver driver, Metrics metrics,
                           Consumer<String> log) throws IOException {
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) { // off by default in the JDK
+            System.setProperty("sun.net.httpserver.maxReqTime", Integer.toString(MAX_REQUEST_SECONDS));
+        }
         this.system = system;
         this.driver = driver;
         this.metrics = metrics;
@@ -113,7 +126,7 @@ public final class PoolHttpServer {
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
         EXTRA.get().clear();
-        String[] p = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        String[] p = ex.getRequestURI().getPath().split("/"); // drops empty parts at the end, in linear time
         String route = routeLabel(ex.getRequestMethod(), p);
         try {
             dispatch(ex, ex.getRequestMethod(), p, requestId);
@@ -144,7 +157,7 @@ public final class PoolHttpServer {
 
     private String requestId(HttpExchange ex) {
         String given = ex.getRequestHeaders().getFirst(REQUEST_ID);
-        if (given != null && given.matches("[A-Za-z0-9._-]{1,64}")) {
+        if (given != null && given.matches("[A-Za-z0-9._-]{1,64}") && !given.matches("req-\\d{6,}")) {
             return given;
         }
         return String.format("req-%06d", requestIds.incrementAndGet());
@@ -153,29 +166,23 @@ public final class PoolHttpServer {
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label: user ids replaced by {user}
+     * @return the route, user ids replaced by {user}; {@code other} for everything that is not a
+     *         route, so that a scan of random paths cannot fill the memory with metric series
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
-        }
-        StringBuilder b = new StringBuilder(method).append(' ');
-        for (int i = 1; i < p.length; i++) {
-            boolean id = i == 2 && p[1].equals("orders");
-            b.append('/').append(id ? "{user}" : p[i]);
-        }
-        return b.toString();
+        boolean oneUser = p.length == 3 && p[1].equals("orders");
+        String label = method + " " + (oneUser ? "/orders/{user}" : String.join("/", p));
+        return ROUTES.contains(label) ? label : OTHER;
     }
 
     private void dispatch(HttpExchange ex, String method, String[] p, String requestId) throws IOException {
         try (ex) {
             try {
-                String head = p.length < 2 ? "" : p[1];
                 String path = String.join("/", p);
-                switch (head) {
-                    case "health" -> send(ex, 200, Map.of("status", "ok"));
-                    case "metrics" -> metricsEndpoint(ex, method);
-                    case "pools" -> {
+                switch (path) {
+                    case "/health" -> send(ex, 200, Map.of("status", "ok"));
+                    case "/metrics" -> metricsEndpoint(ex, method);
+                    case "/pools" -> {
                         requireMethod(method, "GET");
                         Object v;
                         synchronized (system) {
@@ -184,14 +191,19 @@ public final class PoolHttpServer {
                         }
                         send(ex, 200, v);
                     }
-                    case "orders" -> orders(ex, method, p, requestId);
-                    case "reports" -> {
+                    case "/reports" -> {
                         requireMethod(method, "GET");
                         Outcome o = await(done -> system.report(requestId, done));
                         answer(ex, o, 200, Map.of());
                     }
-                    case "admin" -> admin(ex, method, path, requestId);
-                    default -> send(ex, 404, error("unknown route"));
+                    case "/admin/failover", "/admin/leak" -> admin(ex, method, path, requestId);
+                    default -> {
+                        if (p.length > 1 && p[1].equals("orders")) {
+                            orders(ex, method, p, requestId);
+                        } else {
+                            send(ex, 404, error("unknown route"));
+                        }
+                    }
                 }
             } catch (MethodException e) {
                 send(ex, 405, error(e.getMessage()));
@@ -200,6 +212,9 @@ public final class PoolHttpServer {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 send(ex, 503, error("interrupted"));
+            } catch (RuntimeException e) { // our bug, not the client's: answer all the same
+                EXTRA.get().put("exception", e + " at " + (e.getStackTrace().length > 0 ? e.getStackTrace()[0] : "?"));
+                send(ex, 500, error("internal error"));
             }
         }
     }
@@ -222,7 +237,7 @@ public final class PoolHttpServer {
     }
 
     /**
-     * Starts an asynchronous operation on the driver's thread model and waits for its callback.
+     * Starts an asynchronous operation under the lock and waits for its callback.
      *
      * @param start starts the operation with a callback
      * @param <T>   result type
@@ -314,7 +329,7 @@ public final class PoolHttpServer {
                 system.notifyAll();
             }
             send(ex, 200, Map.of("failedOver", name, "downMs", downMs));
-        } else if (path.equals("/admin/leak")) {
+        } else {
             long holdMs = number(body, "holdMs", 3_000, 0, 60_000);
             String origin = origin();
             Boolean ok = await(done -> system.leak(requestId, origin, holdMs * 1000, done));
@@ -324,8 +339,6 @@ public final class PoolHttpServer {
                 ex.getResponseHeaders().set("Retry-After", "1");
                 send(ex, 503, error("no reports connection free"));
             }
-        } else {
-            send(ex, 404, error("unknown route"));
         }
     }
 

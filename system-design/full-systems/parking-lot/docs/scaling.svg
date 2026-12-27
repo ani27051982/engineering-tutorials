@@ -144,7 +144,8 @@
 <text x="900" y="1090" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Gate offline 26 min, journal replayed on reconnect:</text>
 <text x="900" y="1112" font-size="15" fill="#4b5563" xml:space="preserve">DUPLICATE_ACK_LOST 1, ACCEPTED 1, CONFLICT_REASSIGNED 1, FLOATING_BOUND 1, DUPLICATE_PLATE 1,</text>
 <text x="900" y="1134" font-size="15" fill="#4b5563" xml:space="preserve">EXITED_PREPAID 1, EXITED_CHARGED_LATER 1.</text>
-<text x="900" y="1156" font-size="15" fill="#059669" xml:space="preserve">afterwards: 0 spots given twice, 0 double charges.</text>
+<text x="900" y="1156" font-size="15" fill="#059669" xml:space="preserve">afterwards: 0 double-assigned bays in the ledger, 0 double charges;</text>
+<text x="900" y="1178" font-size="15" fill="#dc2626" xml:space="preserve">1 bay printed on two tickets (its lease was cancelled while the gate was offline).</text>
 <rect x="20" y="1236" width="1760" height="48" rx="12" fill="#eff6ff"/>
 <text x="40" y="1266" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
 <rect x="140.5" y="1249" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>

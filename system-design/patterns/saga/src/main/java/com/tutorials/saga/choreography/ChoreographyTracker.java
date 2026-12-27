@@ -8,6 +8,7 @@ import com.tutorials.saga.core.SagaState;
 import com.tutorials.saga.core.Scheduler;
 import com.tutorials.saga.core.Scheduler.Timer;
 import com.tutorials.saga.order.OrderService;
+import com.tutorials.saga.orchestration.OrchestratorCluster.EventLog;
 import com.tutorials.saga.orchestration.SagaRecord;
 import java.util.Collection;
 import java.util.HashMap;
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
  * timeout it <b>re-publishes that last event</b> (same id) with jittered back-off. The
  * consumer either acts (the first copy was lost) or replays its answer from its inbox (its
  * answer was lost). Out-of-order and duplicate events are recognised by their state rank
- * and ignored. Its timers also flag stuck sagas.
+ * and ignored. Its timers also flag stuck sagas: a saga is checked when it is re-published.
  *
  * <p>The price, visible in the code: the flow is spread over four classes, the tracker
  * still has to know the whole flow to re-drive it, and a cancel cannot be honoured
@@ -49,6 +50,7 @@ public final class ChoreographyTracker {
     private final SplittableRandom rng;
     private final OrderService orders;
     private final Consumer<SagaRecord> onTerminal;
+    private final EventLog events;
     private final Map<String, SagaRecord> sagas = new LinkedHashMap<>();
     private final Map<String, Timer> timers = new HashMap<>();
     private long republished;
@@ -62,15 +64,17 @@ public final class ChoreographyTracker {
      * @param rng        random source (jitter)
      * @param orders     the order service this tracker belongs to
      * @param onTerminal called when a saga ends
+     * @param events     structured event log
      */
     public ChoreographyTracker(Scheduler scheduler, MessageBus bus, SagaConfig config, SplittableRandom rng,
-                               OrderService orders, Consumer<SagaRecord> onTerminal) {
+                               OrderService orders, Consumer<SagaRecord> onTerminal, EventLog events) {
         this.scheduler = scheduler;
         this.bus = bus;
         this.config = config;
         this.rng = rng;
         this.orders = orders;
         this.onTerminal = onTerminal;
+        this.events = events;
         for (Kind k : Kind.values()) {
             if (k.isEvent() && k != Kind.ORDER_CREATED) {
                 bus.subscribe(k.name(), "order-service", this::onEvent);
@@ -171,6 +175,7 @@ public final class ChoreographyTracker {
             r.stuck = true;
             stuckFlagged++;
             r.note(now, "flagged STUCK: " + r.state + " for " + (now - r.stepStartedAt) / 1_000_000 + " s");
+            events.event(sagaId, "saga stuck", "state", r.state.name(), "attempts", r.attempts);
         }
         bus.publish(r.lastEvent.topic(), r.lastEvent);
         arm(r);

@@ -39,8 +39,9 @@ import java.util.function.Consumer;
  * lease table and saga log. Both coordination styles run side by side on the same
  * participants, so they can be compared on the same traffic.
  *
- * <p>Single-threaded by design: everything runs on the scheduler's thread. The HTTP server
- * holds this object's monitor around every call (see {@link RealTimeDriver}).
+ * <p>One thread at a time by design: apart from the metrics, nothing here takes a lock. The
+ * HTTP server's threads and its driver hold this object's monitor around every call (see
+ * {@link RealTimeDriver}).
  *
  * @author Animesh Kumar Dubey
  */
@@ -52,6 +53,8 @@ public final class SagaSystem {
         WILL_CANCEL_BEFORE_PAYMENT,
         /** The pivot has started: the order will complete; a return is the way back. */
         TOO_LATE_PAYMENT_STARTED,
+        /** The saga is already being rolled back (nothing was charged): the order will be rejected. */
+        ALREADY_COMPENSATING,
         /** The saga has already ended. */
         ALREADY_ENDED,
         /** Choreography has no single place to honour a cancel before the pivot. */
@@ -96,7 +99,7 @@ public final class SagaSystem {
         this.cluster = new OrchestratorCluster(scheduler, bus, config, new SplittableRandom(config.seed * 31 + 5),
                 log, leases, orders, this::terminal, this::event);
         this.tracker = new ChoreographyTracker(scheduler, bus, config, new SplittableRandom(config.seed * 31 + 6),
-                orders, this::terminal);
+                orders, this::terminal, this::event);
         for (Mode m : Mode.values()) {
             started.put(m, 0L);
             durations.put(m, new LatencyHistogram(1 << 17));
@@ -178,6 +181,9 @@ public final class SagaSystem {
         }
         if (o.mode() == Mode.CHOREOGRAPHY) {
             return CancelResult.NOT_SUPPORTED;
+        }
+        if (r.state == SagaState.COMPENSATING) {
+            return CancelResult.ALREADY_COMPENSATING;
         }
         if (r.state.rank() >= SagaState.CHARGING.rank()) {
             return CancelResult.TOO_LATE_PAYMENT_STARTED;

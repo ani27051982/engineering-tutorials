@@ -192,4 +192,26 @@ class TableAndBuildTest {
         assertThrows(IllegalArgumentException.class, () -> t.createIndex(IndexDef.on("x", "amount")));
         assertThrows(IllegalArgumentException.class, () -> t.dropIndex("orders_pkey"));
     }
+
+    @Test
+    void progressIsOneOnlyWhenTheIndexIsReady() {
+        Table t = table(1_000, 1 << 20);
+        IndexBuild b = t.startOnlineBuild(IndexDef.on("orders_product", "productId"), 1_000, true);
+        RowGenerator g = new RowGenerator(11, 1_000);
+        for (int i = 0; i < 2_500; i++) {
+            t.insert(g.next(t.nextId()));
+        }
+        assertEquals(IndexBuild.Phase.CATCH_UP, b.step());
+        assertTrue(b.progress() < 1, "2,500 changes are still in the log: " + b.progress());
+        b.runToCompletion();
+        assertEquals(1.0, b.progress());
+        for (long id = 3_001; id <= 3_500; id++) {
+            t.delete(id); // the backfill's cursor cannot reach the snapshot any more
+        }
+        IndexBuild second = t.startOnlineBuild(IndexDef.on("orders_country", "country"), 1_000, true);
+        second.runToCompletion();
+        assertEquals(1.0, second.progress());
+        IndexBuild empty = table(0, 64).startOnlineBuild(IndexDef.on("x", "country"), 10, true);
+        assertTrue(empty.progress() < 1);
+    }
 }

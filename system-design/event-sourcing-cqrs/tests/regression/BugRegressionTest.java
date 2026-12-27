@@ -187,4 +187,17 @@ class BugRegressionTest {
         assertEquals(1, ok);
         assertEquals(1, app.store().currentVersion("dup"));
     }
+
+    /**
+     * Bug: the balance is a {@code long} and nobody checked that a deposit still fits, so two
+     * huge deposits wrapped it around to -2, for ever, because events are never edited.
+     */
+    @Test
+    void bugTwoHugeDepositsWrappedToANegativeBalance() {
+        BankApplication app = app(0);
+        app.commands().handle(new Command.OpenAccount("a", "Ada"));
+        app.commands().handle(new Command.Deposit("a", Long.MAX_VALUE));
+        assertThrows(DomainException.class, () -> app.commands().handle(new Command.Deposit("a", Long.MAX_VALUE)));
+        assertEquals(Long.MAX_VALUE, app.repository().load("a").balanceCents());
+    }
 }

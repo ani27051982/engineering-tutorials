@@ -17,13 +17,16 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * HTTP API of the saga system (real time, one {@link RealTimeDriver} thread).
+ * HTTP API of the saga system (real time, the clock is a {@link RealTimeDriver}).
  *
  * <ul>
  *   <li>{@code GET /health}</li>
@@ -32,7 +35,8 @@ import java.util.function.Consumer;
  *       (idempotent by order id); with {@code wait} (the default) it answers when the saga
  *       ends or after {@code waitMs} (default 5000): 201 ended, 202 still running, 200 the
  *       same order again (header {@code Idempotent-Replayed: true}), 422 the same order id
- *       with different details</li>
+ *       with different details. At most 12 requests wait at a time: one more is answered at
+ *       once, so waiting clients never hold every request thread</li>
  *   <li>{@code GET /orders/{orderId}}, {@code POST /orders/{orderId}/cancel}</li>
  *   <li>{@code GET /sagas/{sagaId}}: state, owner, fencing token, effects in every service,
  *       consistency, history</li>
@@ -58,6 +62,25 @@ public final class SagaHttpServer {
     private static final ThreadLocal<Integer> STATUS = new ThreadLocal<>();
     private static final ThreadLocal<String> SAGA = new ThreadLocal<>();
 
+    private static final int THREADS = 16;
+    /** Requests that may wait for their saga at a time; the other threads stay free for quick answers. */
+    private static final int MAX_WAITING = 12;
+    /** Longest time a request may wait for its saga. */
+    private static final long MAX_WAIT_MS = 30_000;
+    /** Largest request body read into memory. */
+    private static final int MAX_BODY_BYTES = 64 * 1024;
+    /** A request, body included, must have arrived within this time or its connection is closed. */
+    private static final int MAX_REQUEST_SECONDS = 10;
+    /** The only route labels in the metrics; anything a client makes up counts as "other". */
+    private static final Set<String> ROUTES = Set.of("GET /health", "POST /orders", "GET /orders/{id}",
+            "POST /orders/{id}/cancel", "GET /sagas/{id}", "GET /instances", "POST /instances/{id}/crash",
+            "POST /instances/{id}/restart", "GET /inventory", "GET /consistency", "POST /faults", "GET /metrics");
+
+    /** A request body over the limit: answered 413. */
+    private static final class BodyTooLarge extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
     private final HttpServer server;
     private final ExecutorService executor;
     private final SagaSystem system;
@@ -65,7 +88,7 @@ public final class SagaHttpServer {
     private final com.tutorials.saga.metrics.Metrics metrics;
     private final Consumer<String> log;
     private final AtomicLong requestIds = new AtomicLong();
-    private final AtomicLong orderIds = new AtomicLong();
+    private final Semaphore waiting = new Semaphore(MAX_WAITING);
 
     /**
      * Creates and binds (but does not start) the server.
@@ -80,12 +103,17 @@ public final class SagaHttpServer {
     public SagaHttpServer(int port, SagaSystem system, RealTimeDriver driver,
                           com.tutorials.saga.metrics.Metrics metrics, Consumer<String> log) throws IOException {
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        // Off by default in the JDK: sixteen clients that announce a body and never send it would
+        // hold every request thread for as long as they stay connected.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", Integer.toString(MAX_REQUEST_SECONDS));
+        }
         this.system = system;
         this.driver = driver;
         this.metrics = metrics;
         this.log = log;
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        this.executor = Executors.newFixedThreadPool(16);
+        this.executor = Executors.newFixedThreadPool(THREADS);
         server.setExecutor(executor);
         server.createContext("/", this::route);
     }
@@ -112,10 +140,12 @@ public final class SagaHttpServer {
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
         SAGA.remove();
-        String[] p = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        // (?<!/): try each run of slashes once. Plain "/+$" starts again at every slash of a run,
+        // so a path of 60,000 slashes would keep this thread busy for many seconds.
+        String[] p = ex.getRequestURI().getPath().replaceAll("(?<!/)/+$", "").split("/");
         String route = routeLabel(ex.getRequestMethod(), p);
         try {
-            dispatch(ex, ex.getRequestMethod(), p);
+            dispatch(ex, ex.getRequestMethod(), p, requestId);
         } finally {
             int status = STATUS.get();
             String sagaId = SAGA.get();
@@ -154,21 +184,20 @@ public final class SagaHttpServer {
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label: ids replaced by {id}
+     * @return the matched route with ids replaced by {id}, or "other" for anything unknown: every
+     *         label costs memory for as long as the server runs, so clients must not invent them
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
-        }
         StringBuilder b = new StringBuilder(method).append(' ');
         for (int i = 1; i < p.length; i++) {
             boolean id = i == 2 && (p[1].equals("orders") || p[1].equals("sagas") || p[1].equals("instances"));
             b.append('/').append(id ? "{id}" : p[i]);
         }
-        return b.toString();
+        String label = b.toString();
+        return ROUTES.contains(label) ? label : "other";
     }
 
-    private void dispatch(HttpExchange ex, String method, String[] p) throws IOException {
+    private void dispatch(HttpExchange ex, String method, String[] p, String requestId) throws IOException {
         try (ex) {
             try {
                 String head = p.length < 2 ? "" : p[1];
@@ -189,9 +218,21 @@ public final class SagaHttpServer {
                 send(ex, 400, error(e.getMessage()));
             } catch (IllegalStateException e) {
                 send(ex, 409, error(e.getMessage()));
+            } catch (BodyTooLarge e) {
+                send(ex, 413, error("body over " + MAX_BODY_BYTES + " bytes"));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 send(ex, 503, error("interrupted"));
+            } catch (RuntimeException e) {
+                // A bug in this server: say so to the client, and give the cause only to the log.
+                Map<String, Object> line = new LinkedHashMap<>();
+                line.put("ts", Instant.now().toString());
+                line.put("level", "ERROR");
+                line.put("msg", "unexpected exception");
+                line.put("requestId", requestId);
+                line.put("error", e.toString());
+                log.accept(Json.write(line));
+                send(ex, 500, error("internal error"));
             }
         }
     }
@@ -258,16 +299,19 @@ public final class SagaHttpServer {
 
     private void createOrder(HttpExchange ex) throws IOException, InterruptedException {
         Map<String, Object> body = Json.parseObject(rawBody(ex));
-        String orderId = body.get("orderId") instanceof String s && !s.isBlank() ? s
-                : "o-" + orderIds.incrementAndGet();
+        String given = optString(body, "orderId");
+        // A random id: a counter (o-1, o-2, ...) would run into ids that clients chose, and this
+        // new order would be taken for a retry of somebody else's.
+        String orderId = given != null ? given : "o-" + UUID.randomUUID();
         if (!orderId.matches("[A-Za-z0-9._-]{1,64}")) {
             throw new IllegalArgumentException("orderId: 1-64 letters, digits, '.', '_' or '-'");
         }
-        OrderDetails details = new OrderDetails(orderId, requireString(body, "sku"), (int) longField(body, "qty", 1),
+        OrderDetails details = new OrderDetails(orderId, requireString(body, "sku"), quantity(body),
                 longField(body, "amountMinor", -1), optString(body, "card"), optString(body, "address"));
-        Mode mode = body.get("mode") instanceof String m ? Mode.parse(m) : Mode.ORCHESTRATION;
-        boolean wait = !(body.get("wait") instanceof Boolean b) || b;
-        long waitMs = Math.min(longField(body, "waitMs", 5_000), 30_000);
+        String modeName = optString(body, "mode");
+        Mode mode = modeName == null ? Mode.ORCHESTRATION : Mode.parse(modeName);
+        boolean wait = optBoolean(body, "wait", true);
+        long waitMs = Math.clamp(longField(body, "waitMs", 5_000), 0, MAX_WAIT_MS);
         String sagaId;
         boolean replay;
         synchronized (system) {
@@ -282,14 +326,18 @@ public final class SagaHttpServer {
             sagaId = system.startSaga(mode, details).sagaId;
             SAGA.set(sagaId);
             system.notifyAll();
-            if (wait) {
-                long deadline = System.nanoTime() + waitMs * 1_000_000;
-                while (!system.saga(sagaId).state.terminal()) {
-                    long left = (deadline - System.nanoTime()) / 1_000_000;
-                    if (left <= 0) {
-                        break;
+            if (wait && waiting.tryAcquire()) {
+                try {
+                    long deadline = System.nanoTime() + waitMs * 1_000_000;
+                    while (!system.saga(sagaId).state.terminal()) {
+                        long left = (deadline - System.nanoTime()) / 1_000_000;
+                        if (left <= 0) {
+                            break;
+                        }
+                        system.wait(left);
                     }
-                    system.wait(left);
+                } finally {
+                    waiting.release();
                 }
             }
         }
@@ -363,11 +411,17 @@ public final class SagaHttpServer {
         Map<String, Object> now = new LinkedHashMap<>();
         synchronized (system) {
             var c = system.config();
-            c.drop = rate(body, "drop", c.drop);
-            c.duplicate = rate(body, "duplicate", c.duplicate);
-            c.inventoryTransient = rate(body, "inventoryTransient", c.inventoryTransient);
-            c.paymentTransient = rate(body, "paymentTransient", c.paymentTransient);
-            c.shippingTransient = rate(body, "shippingTransient", c.shippingTransient);
+            // Check every field before changing any: a refused request changes nothing.
+            double drop = rate(body, "drop", c.drop);
+            double duplicate = rate(body, "duplicate", c.duplicate);
+            double inventory = rate(body, "inventoryTransient", c.inventoryTransient);
+            double payment = rate(body, "paymentTransient", c.paymentTransient);
+            double shipping = rate(body, "shippingTransient", c.shippingTransient);
+            c.drop = drop;
+            c.duplicate = duplicate;
+            c.inventoryTransient = inventory;
+            c.paymentTransient = payment;
+            c.shippingTransient = shipping;
             now.put("drop", c.drop);
             now.put("duplicate", c.duplicate);
             now.put("inventoryTransient", c.inventoryTransient);
@@ -407,8 +461,31 @@ public final class SagaHttpServer {
 
     private static String rawBody(HttpExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                throw new BodyTooLarge();
+            }
+            return new String(bytes, StandardCharsets.UTF_8);
         }
+    }
+
+    private static int quantity(Map<String, Object> body) {
+        long qty = longField(body, "qty", 1);
+        if (qty < 1 || qty > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("qty must be between 1 and " + Integer.MAX_VALUE);
+        }
+        return (int) qty;
+    }
+
+    private static boolean optBoolean(Map<String, Object> body, String field, boolean dflt) {
+        Object v = body.get(field);
+        if (v == null) {
+            return dflt;
+        }
+        if (v instanceof Boolean b) {
+            return b;
+        }
+        throw new IllegalArgumentException(field + " must be true or false");
     }
 
     private static String requireString(Map<String, Object> body, String field) {

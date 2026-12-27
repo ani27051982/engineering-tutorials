@@ -2,6 +2,7 @@ package com.tutorials.outbox.broker;
 
 import com.tutorials.outbox.support.Hashing;
 import com.tutorials.outbox.support.TimeSource;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -60,7 +61,7 @@ public final class MessageBroker {
             refusedUnavailable++;
             throw new PublishException("BROKER_UNAVAILABLE", true);
         }
-        if (m.payload().length() > maxPayloadBytes) {
+        if (m.payload().getBytes(StandardCharsets.UTF_8).length > maxPayloadBytes) {
             refusedTooLarge++;
             throw new PublishException("MESSAGE_TOO_LARGE", false);
         }

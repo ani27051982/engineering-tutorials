@@ -58,7 +58,7 @@ class ConsumerGroupTest {
         assertEquals(2, b.generation());
         assertEquals(List.of(new TopicPartition("t", 2), new TopicPartition("t", 3)), b.partitions());
         assertEquals(2, g.assignment("c1").partitions().size());
-        assertEquals(2, g.join("c2").generation(), "joining again is only a heartbeat");
+        assertEquals(2, g.join("c2").generation(), "joining again moves no partition");
         assertEquals(List.of("c1", "c2"), g.members());
     }
 

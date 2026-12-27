@@ -14,8 +14,8 @@ import java.util.function.Supplier;
  * <p>Three kinds of metric:
  * <ul>
  *   <li>{@link Counter}: location pings, trip requests and match outcomes;</li>
- *   <li>gauges read at scrape time from a supplier: drivers by status, trips by status,
- *       surge per zone;</li>
+ *   <li>gauges read at scrape time from a supplier: drivers by status, trips by
+ *       status;</li>
  *   <li>{@link LatencyHistogram}: request latency per operation, exposed as buckets plus
  *       a {@code _quantile_seconds} gauge with p50/p95/p99.</li>
  * </ul>

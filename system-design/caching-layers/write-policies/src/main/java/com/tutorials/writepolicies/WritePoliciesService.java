@@ -199,7 +199,7 @@ public final class WritePoliciesService {
 
     private static Result result(Deployment d, String key, Runner.Result r, boolean stale) {
         var o = r.outcome();
-        String node = d.system().cluster().ring().nodes().isEmpty() ? null : d.system().cluster().owner(key).id();
+        String node = d.system().cluster().ring().owner(key); // null when no node is on the ring
         return new Result(d.policy().id(), o.ok(), o.value(), o.version(), o.source(), o.error(),
                 o.backPressure(), stale, r.micros(), node);
     }
@@ -235,12 +235,11 @@ public final class WritePoliciesService {
      */
     public Map<String, Object> crash(String policyId, String node) {
         Deployment d = deployment(policyId);
-        d.system().cluster().node(node);
-        d.system().crashNode(node);
+        int dirty = d.system().crashNode(node);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("policy", d.policy().id());
         m.put("crashed", node);
-        m.put("lostDirtyRecordsUnlessLoggedOrReplicated", d.system().cluster().node(node).dirtyCount());
+        m.put("lostDirtyRecordsUnlessLoggedOrReplicated", dirty);
         event("node_crashed", m);
         return m;
     }
@@ -251,10 +250,10 @@ public final class WritePoliciesService {
      * @param policyId policy id
      * @param node     node id
      * @return what happened
+     * @throws IllegalStateException if the node still answers
      */
     public Map<String, Object> detect(String policyId, String node) {
         Deployment d = deployment(policyId);
-        d.system().cluster().node(node);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("policy", d.policy().id());
         m.putAll(d.system().detectFailure(node, time.micros()));
@@ -271,7 +270,6 @@ public final class WritePoliciesService {
      */
     public Map<String, Object> restart(String policyId, String node) {
         Deployment d = deployment(policyId);
-        d.system().cluster().node(node);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("policy", d.policy().id());
         m.putAll(d.system().restartNode(node, time.micros()));
@@ -289,13 +287,14 @@ public final class WritePoliciesService {
      */
     public Map<String, Object> database(String policyId, Boolean down, Double failureRate) {
         Deployment d = deployment(policyId);
+        // Check first: a refused call must change nothing.
+        if (failureRate != null && (failureRate < 0 || failureRate > 1)) {
+            throw new IllegalArgumentException("failureRate must be between 0 and 1");
+        }
         if (down != null) {
             d.system().db().setDown(down);
         }
         if (failureRate != null) {
-            if (failureRate < 0 || failureRate > 1) {
-                throw new IllegalArgumentException("failureRate must be between 0 and 1");
-            }
             d.system().db().setFailureRate(failureRate);
         }
         return d.system().db().stats();

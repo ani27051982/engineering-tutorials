@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import integration.TestServer.Answer;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -218,5 +222,24 @@ class HttpApiTest {
         assertEquals(1, s.metric("db_reads_total"));
         assertEquals("text/plain; version=0.0.4; charset=utf-8",
                 s.get("/metrics").raw().headers().firstValue("Content-Type").orElseThrow());
+    }
+
+    /** Takes as long as the server gives a request to arrive (10 s); waits for the answer, not for a fixed time. */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver() throws Exception {
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 16; i++) { // as many as the server has threads
+                Socket c = new Socket("127.0.0.1", s.port());
+                stalled.add(c);
+                c.getOutputStream().write("PUT /items/a HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            assertEquals(200, s.get("/health").status());
+        } finally {
+            for (Socket c : stalled) {
+                c.close();
+            }
+        }
     }
 }

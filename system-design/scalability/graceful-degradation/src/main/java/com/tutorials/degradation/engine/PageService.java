@@ -277,12 +277,16 @@ public final class PageService {
             StaleCache cache = caches.get(region).get(d);
             Object value = o.value();
             long end = o.endMicros();
+            // Only what a fallback may read later is kept. It is stamped with the time the call was
+            // sent, not the time its answer arrived: a slow answer read before a price change must
+            // not win over the newer answer that a faster call already stored.
+            boolean keep = ok && cfg.spec(d).staleBoundMicros() > 0;
             deferred.at(end, () -> {
                 if (key != null) {
                     breakers.get(key).record(end, ok);
                 }
-                if (ok) {
-                    cache.put(req.sku(), value, end);
+                if (keep) {
+                    cache.put(req.sku(), value, o.sentMicros());
                 }
             });
             if (ok) {
@@ -388,7 +392,8 @@ public final class PageService {
                 if (e != null) {
                     yield new Component(d, Source.STALE, reason, present(d, e.value(), false), e.age(at));
                 }
-                long snapshotAge = cfg.snapshotAgeMicros + Math.max(0, at);
+                // the nightly job replaces the snapshot, so its age starts again every rebuild
+                long snapshotAge = (cfg.snapshotAgeMicros + Math.max(0, at)) % cfg.snapshotRebuildMicros;
                 if (cfg.staticSnapshot && snapshotAge <= cfg.snapshotBoundMicros) {
                     Map<String, Object> v = new LinkedHashMap<>(Backends.catalogue(req.sku()));
                     v.put("fromStaticSnapshot", true);

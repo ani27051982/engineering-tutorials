@@ -143,6 +143,79 @@ class HoldServiceTest {
     }
 
     @Test
+    void aCrashPublishesTheSeatsOfTheLostHoldsAsFree() {
+        World w = new World();
+        SeatMapCache feed = new SeatMapCache(w.holds, SEC, 100);
+        w.holds.hold(SHOW, List.of("E7", "E8"), "a", 0);
+        long clientVersion = feed.snapshot(SHOW, 0).version();
+        w.holds.crash(w.router.nodeFor(SHOW), SEC);
+        w.holds.restart(w.router.nodeFor(SHOW), 2 * SEC);
+        List<SeatMapCache.Delta> missed = feed.deltasSince(SHOW, clientVersion);
+        assertEquals(List.of(SeatStatus.FREE, SeatStatus.FREE), missed.stream().map(SeatMapCache.Delta::status).toList(),
+                "without these changes a client shows the two seats as held for ever");
+    }
+
+    @Test
+    void anExpiredHoldThatIsNotReapedYetDoesNotCountAgainstTheCap() {
+        HoldService.Config hc = new HoldService.Config();
+        hc.maxSeatsPerUser = 6;
+        hc.ttlMicros = MIN;
+        World w = new World(hc);
+        assertEquals(Outcome.HELD, w.holds.hold(SHOW, List.of("A1", "A2", "A3", "A4"), "a", 0).outcome());
+        assertEquals(Outcome.HELD, w.holds.hold(SHOW, List.of("B1", "B2", "B3", "B4"), "a", MIN + 1).outcome());
+        assertEquals(Outcome.LIMIT, w.holds.hold(SHOW, List.of("C1", "C2", "C3", "C4"), "a", MIN + 2).outcome(),
+                "a live hold still counts");
+    }
+
+    @Test
+    void confirmingTheSameBookingAgainIsTheSameSaleEvenWhileTheNodeIsDown() {
+        World w = new World();
+        String t = w.holds.hold(SHOW, List.of("E7", "E8"), "a", 0).token();
+        assertEquals(ConfirmOutcome.CONFIRMED,
+                w.holds.confirm(SHOW, List.of("E7", "E8"), t, "bk-1", "a", SEC).outcome());
+        assertEquals(ConfirmOutcome.CONFIRMED,
+                w.holds.confirm(SHOW, List.of("E7", "E8"), t, "bk-1", "a", 2 * SEC).outcome());
+        w.holds.crash(w.router.nodeFor(SHOW), 3 * SEC);
+        assertEquals(ConfirmOutcome.CONFIRMED,
+                w.holds.confirm(SHOW, List.of("E7", "E8"), t, "bk-1", "a", 4 * SEC).outcome());
+        assertEquals(1L, w.holds.counters().get("confirmed"), "sold once");
+    }
+
+    @Test
+    void theSlicesOfASplitShowPublishTheirChangesInVersionOrder() throws Exception {
+        World w = new World();
+        w.router.pin("shw-concert", 4, List.of("hold-hot-1", "hold-hot-2", "hold-hot-3", "hold-hot-4"));
+        w.holds.rebalance();
+        ConcurrentLinkedQueue<Long> seen = new ConcurrentLinkedQueue<>();
+        w.holds.addListener((show, seat, status, version, now) -> seen.add(version));
+        CountDownLatch go = new CountDownLatch(1);
+        List<Thread> ts = new ArrayList<>();
+        for (String section : List.of("S001", "S030", "S060", "S090")) {
+            ts.add(Thread.ofPlatform().start(() -> {
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                for (int i = 0; i < 5_000; i++) {
+                    List<String> seats = List.of(section + "-R01-1", section + "-R01-2");
+                    String t = w.holds.hold("shw-concert", seats, section, i).token();
+                    w.holds.release("shw-concert", t, i);
+                }
+            }));
+        }
+        go.countDown();
+        for (Thread t : ts) {
+            t.join();
+        }
+        List<Long> order = List.copyOf(seen);
+        assertEquals(80_000, order.size());
+        for (int i = 0; i < order.size(); i++) {
+            assertEquals(i + 1, order.get(i), "a reader of the feed would miss a change that comes late");
+        }
+    }
+
+    @Test
     void rebalancingMovesUnitsWithTheirHolds() {
         World w = new World();
         int made = 0;

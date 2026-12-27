@@ -132,7 +132,7 @@ public final class ShardedOrders {
      *
      * @param rows            matching rows, by id
      * @param shardsTouched   shards asked
-     * @param partial         some shard did not answer (local index), so rows may be missing
+     * @param partial         some shard did not answer, so rows are missing
      * @param error           set when the query failed
      * @param indexEntries    index entries read
      * @param recheckDropped  entries dropped because the fetched row no longer matched
@@ -407,7 +407,10 @@ public final class ShardedOrders {
 
     /**
      * Orders of a user through the global index: one index shard, then the rows' shards (none if
-     * {@code covering}: the index entry already holds id and amount).
+     * {@code covering}: the index entry already holds id and amount). A covering read has no row
+     * to check an entry against, so on an asynchronous index it can also return an order that has
+     * moved to another user, until the update is applied. A row fetch fails when the row's shard is
+     * down.
      *
      * @param userId   the user
      * @param covering answer from the index entries alone
@@ -431,7 +434,11 @@ public final class ShardedOrders {
             }
             int home = map.shardOf(id);
             Shard rs = touch(home, touched);
-            Order row = rs.down ? null : rs.rows.get(id);
+            if (rs.down) {
+                // The index knows the row exists: leaving it out silently would be a wrong answer.
+                return new QueryResult(List.of(), touched, true, "shard " + home + " is down", hits.size(), dropped);
+            }
+            Order row = rs.rows.get(id);
             if (row == null) {
                 dropped++;
                 continue;
@@ -598,6 +605,23 @@ public final class ShardedOrders {
         return oldest == Long.MAX_VALUE ? 0 : Math.max(0, now - oldest);
     }
 
+    /**
+     * Age of the oldest message that {@link #deliver} would apply at {@code now}: how late the
+     * index update really is, however late the applier runs.
+     *
+     * @param now current time
+     * @return microseconds, 0 when nothing is due
+     */
+    public long oldestDueAgeMicros(long now) {
+        long age = 0;
+        for (Msg m : outbox) {
+            if (m.deliverAt() <= now) {
+                age = Math.max(age, now - m.enqueuedAt());
+            }
+        }
+        return age;
+    }
+
     /** @return requests per shard so far */
     public long[] requestsPerShard() {
         long[] r = new long[shards.size()];
@@ -632,12 +656,12 @@ public final class ShardedOrders {
         return staleIgnored;
     }
 
-    /** @return the largest delay from a write to its index update, microseconds */
+    /** @return the largest delay of an index message, from the write to the moment it was due, microseconds */
     public long maxLagMicros() {
         return maxLagMicros;
     }
 
-    /** @return the mean delay from a write to its index update, microseconds */
+    /** @return the mean delay of an index message, from the write to the moment it was due, microseconds */
     public double meanLagMicros() {
         return lagSamples == 0 ? 0 : (double) lagTotal / lagSamples;
     }

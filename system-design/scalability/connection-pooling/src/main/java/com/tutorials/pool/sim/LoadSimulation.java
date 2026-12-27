@@ -20,7 +20,7 @@ import java.util.SplittableRandom;
 /**
  * The deterministic load test ({@code make load-test}, part a). A fleet of application
  * instances sends checkout queries (exponential, 1 ms CPU and 1 ms I/O on average) to one
- * database on a virtual clock: steady load, a burst to twice the rate, then a failover.
+ * database on a virtual clock: steady load, a burst to 2.6 times the rate, then a failover.
  * Each configuration runs the same arrivals with the same seed; only the pooling differs.
  *
  * @author Animesh Kumar Dubey

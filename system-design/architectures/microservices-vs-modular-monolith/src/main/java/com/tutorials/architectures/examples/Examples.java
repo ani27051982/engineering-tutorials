@@ -266,6 +266,11 @@ public final class Examples {
             public Optional<Payment> payment(String id) {
                 return w.payments.payment(id);
             }
+
+            @Override
+            public List<Payment> unsettled() {
+                return w.payments.unsettled();
+            }
         };
         SagaOrders orders = Orders.saga(new Database("orders-db-2").claimSchema(Orders.MODULE, Orders.MODULE),
                 w.catalog, w.cart, w.inventory, lossy, SagaOptions.defaults(), w.clock);
@@ -406,10 +411,10 @@ public final class Examples {
         return map("setup", "the monolith's checkout code, unchanged, with each module in its own service and "
                         + "database; the cart service fails on the last step (clear the cart)",
                 "checkout", result(r),
-                "order stored", orders.order(p.orderId()).isPresent(),
+                "order", orders.order(p.orderId()).map(o -> o.status().name()).orElse("none"),
                 "sku-001 available (was 10, cart had 2)", inventory.available("sku-001"),
                 "result", "the orders database rolled back, but the inventory service had already committed: "
-                        + "2 units sold for an order that does not exist");
+                        + "2 units sold for an order that was cancelled and refunded");
     }
 
     // ------------------------------------------------------------------ 4

@@ -28,6 +28,9 @@ import java.util.function.Function;
  *   <li>when a partition changes owner (a member joins, leaves or stops heartbeating), the
  *       new owner starts at the committed offset, so records polled but not committed by
  *       the old owner are delivered again. Processing must therefore be idempotent.</li>
+ *   <li>the same holds for a member that restarts: {@link #join} under an id that is still
+ *       in the group puts its partitions back to the committed offsets, because the new
+ *       process does not know what the old one had polled.</li>
  * </ul>
  *
  * <p>Every rebalance bumps the <em>generation</em>. Polls and commits must quote the
@@ -42,6 +45,9 @@ import java.util.function.Function;
  */
 public final class ConsumerGroup {
 
+    /** Group and member ids are parts of a URL path and metric labels, so they get a topic name's rules. */
+    private static final String ID_PATTERN = "[A-Za-z0-9._-]{1,100}";
+
     private final String groupId;
     private final List<String> topics;
     private final Assignor assignor;
@@ -55,27 +61,33 @@ public final class ConsumerGroup {
     private final Map<TopicPartition, String> owners = new HashMap<>();
     private final Map<TopicPartition, Long> positions = new HashMap<>();
     private final Map<TopicPartition, Long> committed = new TreeMap<>();
+    /** Where in its assignment each member's next poll begins (see {@link #poll}). */
+    private final Map<String, Integer> pollStart = new HashMap<>();
     private int generation;
     private int offsetResets;
 
     /**
      * Creates an empty group.
      *
-     * @param groupId        group name
-     * @param topics         topics every member subscribes to
+     * @param groupId        group name, 1-100 of [A-Za-z0-9._-]
+     * @param topics         topics every member subscribes to (a repeated name counts once)
      * @param assignor       assignment strategy
      * @param topicLookup    finds a topic by name (the broker)
      * @param clock          injected clock for session timeouts
-     * @param sessionTimeout a member silent for longer than this is removed
+     * @param sessionTimeout a member silent for longer than this is removed, at least 1 ms
      * @param reset          where to start without a usable committed offset
      */
     public ConsumerGroup(String groupId, List<String> topics, Assignor assignor, Function<String, Topic> topicLookup,
                          Clock clock, Duration sessionTimeout, OffsetReset reset) {
+        requireId("groupId", groupId);
         if (topics.isEmpty()) {
             throw new IllegalArgumentException("a group must subscribe to at least one topic");
         }
+        if (sessionTimeout.toMillis() < 1) {
+            throw new IllegalArgumentException("sessionTimeout must be at least 1 ms");
+        }
         this.groupId = groupId;
-        this.topics = List.copyOf(topics);
+        this.topics = topics.stream().distinct().toList();
         this.assignor = assignor;
         this.topicLookup = topicLookup;
         this.clock = clock;
@@ -85,21 +97,23 @@ public final class ConsumerGroup {
     }
 
     /**
-     * Adds a member (or refreshes an existing one) and returns its assignment. A new
-     * member triggers a rebalance.
+     * Adds a member and returns its assignment. A new member triggers a rebalance. A member
+     * that is already in the group keeps its partitions and the generation, but starts again
+     * at the committed offsets: joining is what a restarted consumer does first (or one that
+     * never got the answer to a poll), and it must see its uncommitted records again.
      *
-     * @param memberId member id
+     * @param memberId member id, 1-100 of [A-Za-z0-9._-]
      * @return the member's partitions in the (possibly new) generation
      */
     public synchronized MemberAssignment join(String memberId) {
-        if (memberId == null || memberId.isBlank()) {
-            throw new IllegalArgumentException("memberId is required");
-        }
+        requireId("memberId", memberId);
         expireMembers();
         boolean isNew = !lastSeen.containsKey(memberId);
         lastSeen.put(memberId, now());
         if (isNew) {
             rebalance();
+        } else {
+            assignment.getOrDefault(memberId, List.of()).forEach(positions::remove);
         }
         return assignmentOf(memberId);
     }
@@ -158,8 +172,13 @@ public final class ConsumerGroup {
     }
 
     /**
-     * Fetches up to {@code max} records from the member's partitions, in partition order,
-     * and advances the positions past them. Nothing is committed.
+     * Fetches up to {@code max} records from the member's partitions and advances the
+     * positions past them. Nothing is committed. A poll that is cut off by {@code max} makes
+     * the next one begin at the following partition, so a partition that always has records
+     * waiting cannot starve the others.
+     *
+     * <p>The positions move when the records are handed out, not when they arrive. A client
+     * that got no answer must {@link #join} again before it polls or commits.
      *
      * @param memberId   member id
      * @param generation current generation, as returned by join or assignment
@@ -172,10 +191,11 @@ public final class ConsumerGroup {
         }
         touch(memberId, generation);
         List<Delivery> out = new ArrayList<>();
-        for (TopicPartition tp : assignment.getOrDefault(memberId, List.of())) {
-            if (out.size() >= max) {
-                break;
-            }
+        List<TopicPartition> mine = assignment.getOrDefault(memberId, List.of());
+        int start = pollStart.getOrDefault(memberId, 0);
+        for (int i = 0; i < mine.size() && out.size() < max; i++) {
+            int at = (start + i) % mine.size();
+            TopicPartition tp = mine.get(at);
             PartitionLog log = log(tp);
             long position = position(tp, log);
             for (Record r : log.read(position, max - out.size())) {
@@ -183,6 +203,9 @@ public final class ConsumerGroup {
                 position = r.offset() + 1;
             }
             positions.put(tp, position);
+            if (out.size() >= max) {
+                pollStart.put(memberId, (at + 1) % mine.size());
+            }
         }
         return out;
     }
@@ -209,7 +232,9 @@ public final class ConsumerGroup {
 
     /**
      * Commits explicit offsets (the next offset to read) for some of the member's
-     * partitions, for consumers that commit after each processed record.
+     * partitions, for consumers that commit after each processed record. The positions
+     * stay where they are: to read again from an older offset, commit it and then
+     * {@link #join} again.
      *
      * @param memberId   member id
      * @param generation current generation
@@ -311,6 +336,7 @@ public final class ConsumerGroup {
         owners.clear();
         owners.putAll(nextOwners);
         assignment = new TreeMap<>(next);
+        pollStart.clear();
         generation++;
     }
 
@@ -338,6 +364,12 @@ public final class ConsumerGroup {
             throw new IllegalGenerationException(memberId, quoted, generation);
         }
         lastSeen.put(memberId, now());
+    }
+
+    private static void requireId(String field, String id) {
+        if (id == null || !id.matches(ID_PATTERN)) {
+            throw new IllegalArgumentException(field + " must be 1-100 of [A-Za-z0-9._-]");
+        }
     }
 
     private void requireMember(String memberId) {

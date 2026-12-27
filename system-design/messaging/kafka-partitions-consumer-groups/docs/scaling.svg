@@ -26,7 +26,7 @@
 <text x="920" y="230" font-size="16" fill="#4b5563" xml:space="preserve">805 ms</text>
 <text x="1060" y="230" font-size="16" fill="#4b5563" xml:space="preserve">1.29</text>
 <text x="1170" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.791</text>
-<text x="1290" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.527</text>
+<text x="1290" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.771</text>
 <text x="1440" y="230" font-size="16" fill="#4b5563" xml:space="preserve">1,842</text>
 <text x="1600" y="230" font-size="16" fill="#4b5563" xml:space="preserve">0.099</text>
 <text x="55" y="262" font-size="16" fill="#4b5563" xml:space="preserve">linger 5 ms</text>
@@ -38,7 +38,7 @@
 <text x="920" y="262" font-size="16" fill="#4b5563" xml:space="preserve">941 ms</text>
 <text x="1060" y="262" font-size="16" fill="#4b5563" xml:space="preserve">4.21</text>
 <text x="1170" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.524</text>
-<text x="1290" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.301</text>
+<text x="1290" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.440</text>
 <text x="1440" y="262" font-size="16" fill="#4b5563" xml:space="preserve">2,087</text>
 <text x="1600" y="262" font-size="16" fill="#4b5563" xml:space="preserve">0.098</text>
 <text x="55" y="294" font-size="16" fill="#dc2626" xml:space="preserve">hot key 30%</text>
@@ -50,7 +50,7 @@
 <text x="920" y="294" font-size="16" fill="#dc2626" xml:space="preserve">5,438 ms</text>
 <text x="1060" y="294" font-size="16" fill="#dc2626" xml:space="preserve">4.56</text>
 <text x="1170" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.471</text>
-<text x="1290" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.280</text>
+<text x="1290" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.409</text>
 <text x="1440" y="294" font-size="16" fill="#dc2626" xml:space="preserve">36,754</text>
 <text x="1600" y="294" font-size="16" fill="#dc2626" xml:space="preserve">0.358</text>
 <text x="55" y="326" font-size="16" fill="#4b5563" xml:space="preserve">hot key salted x8</text>
@@ -62,10 +62,10 @@
 <text x="920" y="326" font-size="16" fill="#4b5563" xml:space="preserve">1,059 ms</text>
 <text x="1060" y="326" font-size="16" fill="#4b5563" xml:space="preserve">4.35</text>
 <text x="1170" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.497</text>
-<text x="1290" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.289</text>
+<text x="1290" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.422</text>
 <text x="1440" y="326" font-size="16" fill="#4b5563" xml:space="preserve">4,378</text>
 <text x="1600" y="326" font-size="16" fill="#4b5563" xml:space="preserve">0.171</text>
-<text x="55" y="370" font-size="16" fill="#4b5563" xml:space="preserve">linger 5 ms sends 74,753 requests instead of 159,790 and cuts broker time from 53% to 30%, at the price of a few ms on the median.</text>
+<text x="55" y="370" font-size="16" fill="#4b5563" xml:space="preserve">linger 5 ms sends 74,753 requests instead of 159,790 and cuts broker time from 77% to 44%, at the price of a few ms on the median.</text>
 <text x="55" y="394" font-size="16" fill="#4b5563" xml:space="preserve">Every row: 4 leader elections, 8 ISR shrinks, 4 rebalance rounds, about 2.5 partition-seconds unconsumed after the consumer crash, no record lost.</text>
 <rect x="30" y="450" width="1070" height="510" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="48" y="478" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">2. Lag of the busiest partition, each second (hot key vs salted)</text>
@@ -120,7 +120,7 @@
 <text x="986" y="901" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">19 s</text>
 <rect x="1013" y="848.2" width="20" height="31.8" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
 <rect x="1034" y="879" width="20" height="1" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
-<text x="110" y="514" font-size="15" fill="#4b5563" xml:space="preserve">max 36,754 records behind (hot key, red); salted over 8 sub-keys (green) peaks at 2,988</text>
+<text x="110" y="514" font-size="15" fill="#4b5563" xml:space="preserve">max 36,754 records behind (hot key, red); salted over 8 sub-keys (green): highest bar 2,988, peak at any time 4,378</text>
 <text x="110" y="934" font-size="15" fill="#4b5563" xml:space="preserve">The producers stop at 15 s; the hot partition is still draining at 20 s.</text>
 <rect x="1130" y="450" width="640" height="510" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="1148" y="478" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Hot keys and repartitioning</text>

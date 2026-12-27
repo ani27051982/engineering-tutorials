@@ -97,4 +97,13 @@ class JsonCodecTest {
         assertEquals("\"PT1S\"", Json.write(java.time.Duration.ofSeconds(1)));
     }
 
+    @Test
+    void refusesWhatOnlyLooksLikeJson() {
+        for (String bad : List.of("\u0661\u0662", "01", "-01", "1.", "1.e3", "2e", "2e+", "\"\\u+123\"", "\"a\nb\"",
+                "\u000b1", "\u20281")) {
+            assertThrows(IllegalArgumentException.class, () -> Json.parse(bad), bad);
+        }
+        assertEquals(0L, Json.parse("0"));
+        assertEquals(0.5, Json.parse("0.5"));
+    }
 }

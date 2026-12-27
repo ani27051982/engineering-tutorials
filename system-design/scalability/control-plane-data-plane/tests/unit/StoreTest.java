@@ -23,6 +23,7 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpRequest;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -192,6 +193,16 @@ class StoreTest {
         assertThrows(StoreException.class, () -> store.list(""));
     }
 
+    /** Sends a target as it is, which the client of the JDK does not do. */
+    private static String raw(Door door, String target, Charset charset) throws IOException {
+        String[] at = door.address().split(":");
+        try (Socket s = new Socket(at[0], Integer.parseInt(at[1]))) {
+            s.getOutputStream().write(("GET " + target + " HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                    .getBytes(charset));
+            return new String(s.getInputStream().readAllBytes(), StandardCharsets.US_ASCII).split("\r\n\r\n")[1];
+        }
+    }
+
     @Test
     void aDoorAnswersEvenIfTheHandlerFails() throws IOException {
         Function<Http.Request, Http.Reply> handler = r -> {
@@ -202,13 +213,15 @@ class StoreTest {
         };
         try (Door door = new Door(0, 10, handler)) {
             HttpRequest bug = HttpRequest.newBuilder(URI.create("http://" + door.address() + "/bug")).build();
-            assertEquals("internal error", new String(Http.send(Http.client(30_000), bug).body(),
-                    StandardCharsets.UTF_8));
+            assertEquals("{\"reason\":\"internal\",\"error\":\"internal error\"}",
+                    new String(Http.send(Http.client(30_000), bug).body(), StandardCharsets.UTF_8));
             HttpRequest large = HttpRequest.newBuilder(URI.create("http://" + door.address() + "/?a=b"))
                     .header("Authorization", "Basic x").POST(HttpRequest.BodyPublishers.ofString("x".repeat(50)))
                     .build();
             assertEquals("a=b,11,null", new String(Http.send(Http.client(30_000), large).body(),
                     StandardCharsets.UTF_8));
+            assertEquals("a=%C3%A9,0,null", raw(door, "/?a=\u00e9", StandardCharsets.UTF_8));
+            assertEquals("a=%E9,0,null", raw(door, "/?a=\u00e9", StandardCharsets.ISO_8859_1));
             Thread.currentThread().interrupt();
             assertThrows(IOException.class, () -> Http.send(Http.client(30_000), large));
             assertTrue(Thread.interrupted());

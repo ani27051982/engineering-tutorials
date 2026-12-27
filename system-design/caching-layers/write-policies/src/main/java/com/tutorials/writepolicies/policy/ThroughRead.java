@@ -28,12 +28,13 @@ final class ThroughRead extends Operation {
     private final Policy.ReadPath path;
     private int phase;
     private CacheNode loadNode;
+    private long loadNodeRestarts;
     private Row row;
     private int waits;
     private boolean direct;
 
     ThroughRead(CacheSystem sys, String key) {
-        super(Kind.READ, key);
+        super(Kind.READ, key, sys.membership());
         this.sys = sys;
         this.path = sys.policy().read();
     }
@@ -46,6 +47,7 @@ final class ThroughRead extends Operation {
                 try {
                     CacheNode node = sys.cluster().owner(key);
                     loadNode = node;
+                    loadNodeRestarts = node.restarts();
                     CacheNode.Entry e = path == Policy.ReadPath.WRITE_BACK
                             ? node.getIncludingDirty(key, now) : node.get(key, now);
                     if (e != null) {
@@ -93,8 +95,9 @@ final class ThroughRead extends Operation {
             }
             case 2 -> {
                 try {
-                    // Fill only if the node still owns the key (the ring may have changed).
-                    if (sys.cluster().owner(key) == loadNode) {
+                    // Fill only if the node still owns the key and did not restart meanwhile: another
+                    // node (or an emptied one) does not hold the tombstone that would refuse an old row.
+                    if (sys.stillServes(loadNode, loadNodeRestarts, key)) {
                         loadNode.setIfNewer(key, row.value(), row.version(), s.ttlMicros, now);
                     }
                 } catch (CacheUnavailableException e) {

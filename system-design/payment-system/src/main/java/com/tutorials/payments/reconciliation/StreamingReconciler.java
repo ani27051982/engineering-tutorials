@@ -27,6 +27,10 @@ import java.util.concurrent.Future;
  * report, plus duplicate (reported twice). The result is the same whatever {@code P} and
  * {@code threads} are: partitions are merged in order.
  *
+ * <p>Limits, checked while reading (the sort key packs the id and the row number into one
+ * {@code long}): ids from 0 to 2^39 - 1, and at most 2^24 (16,777,216) lines of one side in
+ * one partition. Beyond that, use more partitions.
+ *
  * @author Animesh Kumar Dubey
  */
 public final class StreamingReconciler {
@@ -37,12 +41,25 @@ public final class StreamingReconciler {
     /** How many breaks of each kind the report lists by id. */
     public static final int SAMPLES = 5;
 
+    /** Largest id the packed sort key can order: 39 bits. */
+    static final long MAX_ID = (1L << 39) - 1;
+
+    /** Most lines of one side in one partition: the row number has 24 bits. */
+    static final int MAX_ROWS = 1 << 24;
+
     /** A growable spill buffer of packed lines: id, amount, meta. */
     private static final class Spill {
         long[] data = new long[3 * 1024];
         int rows;
 
         void add(StreamLine l) {
+            if (l.id() < 0 || l.id() > MAX_ID) {
+                throw new IllegalArgumentException("line id " + l.id() + " is outside 0 to " + MAX_ID);
+            }
+            if (rows == MAX_ROWS) {
+                throw new IllegalArgumentException("more than " + MAX_ROWS + " lines in one partition: use more"
+                        + " partitions");
+            }
             if (3 * rows + 3 > data.length) {
                 data = Arrays.copyOf(data, data.length * 2);
             }

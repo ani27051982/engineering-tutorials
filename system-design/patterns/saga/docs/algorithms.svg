@@ -23,17 +23,24 @@
 <polygon points="461.3,217 446.7,223.5 446.7,210.5" fill="#646e7d"/>
 <polyline points="593.7,217 613.7,217" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="623.7,217 609.1,223.5 609.1,210.5" fill="#646e7d"/>
-<text x="242.2" y="258" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">the pivot</text>
-<rect x="40" y="320" width="152.4" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="116.2" y="342" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATING</text>
-<rect x="232.4" y="320" width="144.7" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
-<text x="304.7" y="342" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATED</text>
-<polyline points="194.4,337 220.4,337" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="230.4,337 215.8,343.5 215.8,330.5" fill="#646e7d"/>
-<polyline points="242.2,264 242.2,290 116.2,290 116.2,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
-<polygon points="116.2,320 109.7,305.4 122.7,305.4" fill="#646e7d"/>
-<text x="397" y="324" font-size="15" fill="#4b5563" xml:space="preserve">declined, out of stock, no answer from</text>
-<text x="397" y="346" font-size="15" fill="#4b5563" xml:space="preserve">inventory, or cancelled before the pivot</text>
+<text x="242.2" y="193" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">the pivot</text>
+<rect x="40" y="322" width="144.7" height="34" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="112.3" y="344" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATED</text>
+<rect x="350" y="322" width="152.4" height="34" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="426.2" y="344" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">COMPENSATING</text>
+<polyline points="348,339 196.7,339" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="186.7,339 201.3,332.5 201.3,345.5" fill="#646e7d"/>
+<polyline points="62,236 62,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="62,320 55.5,305.4 68.5,305.4" fill="#646e7d"/>
+<text x="72" y="311" font-size="14" fill="#4b5563" xml:space="preserve">out of stock</text>
+<polyline points="135,236 135,290 375,290 375,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="375,320 368.5,305.4 381.5,305.4" fill="#646e7d"/>
+<text x="148" y="281" font-size="14" fill="#4b5563" xml:space="preserve">no answer from inventory, or cancelled</text>
+<polyline points="270,236 270,254 460,254 460,310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="460,320 453.5,305.4 466.5,305.4" fill="#646e7d"/>
+<text x="472" y="285" font-size="14" fill="#4b5563" xml:space="preserve">card declined</text>
+<text x="522.4" y="332" font-size="15" fill="#4b5563" xml:space="preserve">COMPENSATING gives the reserved stock</text>
+<text x="522.4" y="354" font-size="15" fill="#4b5563" xml:space="preserve">back; out of stock has nothing to give back</text>
 <text x="40" y="394" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">Before the pivot every step can be undone, so a failure compensates.</text>
 <text x="40" y="416" font-size="15" fill="#4b5563" xml:space="preserve">After the pivot (the card is charged) the saga only goes forward: shipping and commit are</text>
 <text x="40" y="438" font-size="15" fill="#4b5563" xml:space="preserve">retried until they work, and a step that never works is flagged stuck for a person.</text>

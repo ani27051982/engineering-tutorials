@@ -29,9 +29,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * A short load run against the real HTTP server of the ride service on a free port. N
- * client threads mix driver location pings (60%), nearby searches (10%), trip requests
- * (10%, each sent twice with the same {@code Idempotency-Key}, as a client retry would)
- * and the trip lifecycle (20%: arrive, start, complete) over a few hundred drivers in
+ * client threads mix driver location pings (60%), nearby searches (15%), trip requests
+ * (5%, each sent twice with the same {@code Idempotency-Key}, as a client retry would) and
+ * trip actions (arrive, start, complete) or surge reads (20%) over a few hundred drivers in
  * central Berlin.
  *
  * <p>Speed depends on the machine and is only printed. Correctness is checked: no errors,
@@ -79,7 +79,7 @@ public final class HttpLoadRun {
      * Runs the load.
      *
      * @param clients  concurrent client threads
-     * @param requests total requests (about; a trip request counts its retry too)
+     * @param requests requests to plan (the retry of each trip request comes on top)
      * @return the outcome
      * @throws Exception if the server cannot start
      */

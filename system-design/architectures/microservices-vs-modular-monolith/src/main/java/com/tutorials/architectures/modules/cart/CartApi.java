@@ -1,5 +1,7 @@
 package com.tutorials.architectures.modules.cart;
 
+import java.util.List;
+
 /**
  * The cart module's public API.
  *
@@ -27,9 +29,15 @@ public interface CartApi {
     Cart cart(String userId);
 
     /**
-     * Empties the cart. Idempotent: clearing an empty cart is not an error.
+     * Clears the bought lines out of the cart, all or nothing. Units and products the user added
+     * after the checkout read the cart stay in it. Idempotent by order id: a repeated call does
+     * not take the units a second time.
      *
-     * @param userId the user
+     * @param orderId the order that bought them (idempotency key)
+     * @param userId  the user
+     * @param lines   what was bought
+     * @return false (and nothing changed) if the cart no longer holds these units, because
+     *         another checkout bought them first
      */
-    void clear(String userId);
+    boolean clear(String orderId, String userId, List<CartLine> lines);
 }

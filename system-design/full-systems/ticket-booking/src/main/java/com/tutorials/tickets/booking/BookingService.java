@@ -31,12 +31,14 @@ import java.util.function.LongSupplier;
  *
  * <ul>
  *   <li>Checkout is idempotent per {@code (user, idempotency key)}: a client that retries
- *       after a lost response gets the same booking, never a second one.</li>
+ *       after a lost response gets the same booking, never a second one. The same key with
+ *       another hold is a client mistake and is refused (422).</li>
  *   <li>The payment's idempotency key is the booking id, so a charge retried after a
  *       timeout is charged at most once.</li>
  *   <li>Payment is not the pivot, confirming the seats is: once a seat is sold to the
- *       booking, everything after it (issuing tickets) is retried until it works. Before it,
- *       every failure has a compensation: release the hold, or refund the charge.</li>
+ *       booking, everything after it (issuing tickets) is retried until it works, by the
+ *       client's retry or by {@link #recover}. Before it, every failure has a compensation:
+ *       release the hold, or refund the charge.</li>
  *   <li>At checkout start the hold is extended to cover the payment window. That makes the
  *       race (the hold expires while the payment is in flight) rare, not impossible: a
  *       payment can always take longer than any window. The confirm step handles it.</li>
@@ -112,13 +114,16 @@ public final class BookingService {
     private final Config config;
     private final Map<String, Map<String, Booking>> shards = new ConcurrentHashMap<>();
     private final Map<String, Booking> byId = new ConcurrentHashMap<>();
-    private final Map<String, String> byIdempotencyKey = new ConcurrentHashMap<>();
+    private final Map<String, Booking> byIdempotencyKey = new ConcurrentHashMap<>();
+    /** Bookings not in a final state yet, for {@link #recover}. */
+    private final Map<String, Booking> unfinished = new ConcurrentHashMap<>();
     private final Set<String> revoked = ConcurrentHashMap.newKeySet();
     private final AtomicLong ids = new AtomicLong();
     private final Map<BookingStatus, AtomicLong> ended = new ConcurrentHashMap<>();
     private final AtomicLong replays = new AtomicLong();
     private final AtomicLong paymentRetries = new AtomicLong();
     private final AtomicLong ticketsIssued = new AtomicLong();
+    private final AtomicLong cancelled = new AtomicLong();
 
     /**
      * @param catalog shows
@@ -165,14 +170,14 @@ public final class BookingService {
      * @param idempotencyKey client key; the same key returns the same booking
      * @param now            microseconds
      * @return the booking and whether it is a replay
-     * @throws CheckoutException 404 unknown show, 409 hold unknown or expired, 403 hold of another user
+     * @throws CheckoutException 404 unknown show, 409 hold unknown or expired, 403 hold of
+     *                           another user, 422 key already used for another hold
      */
     public Started start(String userId, String showId, String holdToken, String idempotencyKey, long now) {
         String dedupe = userId + "|" + idempotencyKey;
-        String existing = byIdempotencyKey.get(dedupe);
+        Booking existing = byIdempotencyKey.get(dedupe);
         if (existing != null) {
-            replays.incrementAndGet();
-            return new Started(byId.get(existing), true);
+            return replay(existing, showId, holdToken);
         }
         Show show = catalog.show(showId);
         if (show == null) {
@@ -190,18 +195,30 @@ public final class BookingService {
         String id = "bk-" + ids.incrementAndGet();
         Booking b = new Booking(id, userId, showId, show.cityId(), seats, holdToken, (Long) hold.get("amountMinor"),
                 idempotencyKey, now);
-        String raced = byIdempotencyKey.putIfAbsent(dedupe, id);
-        if (raced != null) {
-            replays.incrementAndGet();
-            return new Started(byId.get(raced), true);
+        // The booking's monitor is held until it is complete: a second request with the same key
+        // gets the booking from the map at once, and its first step waits here.
+        synchronized (b) {
+            Booking raced = byIdempotencyKey.putIfAbsent(dedupe, b);
+            if (raced != null) {
+                return replay(raced, showId, holdToken);
+            }
+            byId.put(id, b);
+            unfinished.put(id, b);
+            shards.computeIfAbsent(ShowRouter.bookingShard(catalog.city(show.cityId()).region()),
+                    k -> new ConcurrentHashMap<>()).put(id, b);
+            holds.extend(showId, holdToken, now + config.paymentWindowMicros, now);
+            b.log(now, "booking " + id + " for " + seats + " (" + b.amountMinor + " minor), hold " + holdToken
+                    + " extended for the payment window");
         }
-        byId.put(id, b);
-        shards.computeIfAbsent(ShowRouter.bookingShard(catalog.city(show.cityId()).region()),
-                k -> new ConcurrentHashMap<>()).put(id, b);
-        holds.extend(showId, holdToken, now + config.paymentWindowMicros, now);
-        b.log(now, "booking " + id + " for " + seats + " (" + b.amountMinor + " minor), hold " + holdToken
-                + " extended for the payment window");
         return new Started(b, false);
+    }
+
+    private Started replay(Booking b, String showId, String holdToken) {
+        if (!b.showId.equals(showId) || !b.holdToken.equals(holdToken)) {
+            throw new CheckoutException(422, "this Idempotency-Key was already used for another hold");
+        }
+        replays.incrementAndGet();
+        return new Started(b, true);
     }
 
     /**
@@ -266,9 +283,12 @@ public final class BookingService {
             HoldService.ConfirmResult r = holds.confirm(b.showId, b.seatIds, b.holdToken, b.id, b.userId, now);
             switch (r.outcome()) {
                 case CONFIRMED, REACQUIRED -> {
-                    b.log(now, "seats " + b.seatIds + " sold to " + b.id
-                            + (r.outcome() == HoldService.ConfirmOutcome.REACQUIRED
-                            ? " (the hold had lapsed but the seats were still free)" : " (hold token matched)"));
+                    if (!b.seatsSold) { // a repeated confirm is the same sale
+                        b.seatsSold = true;
+                        b.log(now, "seats " + b.seatIds + " sold to " + b.id
+                                + (r.outcome() == HoldService.ConfirmOutcome.REACQUIRED
+                                ? " (the hold had lapsed but the seats were still free)" : " (hold token matched)"));
+                    }
                     return Next.ISSUE;
                 }
                 case NODE_DOWN -> {
@@ -341,6 +361,7 @@ public final class BookingService {
         b.reason = reason;
         b.endedAt = now;
         ended.get(s).incrementAndGet();
+        unfinished.remove(b.id);
         b.log(now, s + (reason == null ? " with " + b.tickets.size() + " tickets" : ": " + reason));
     }
 
@@ -375,8 +396,35 @@ public final class BookingService {
     }
 
     /**
+     * Finishes bookings that stopped halfway, for example because the ticket signer did not
+     * answer: the customer has paid and must get the tickets (or the refund) even if the
+     * client never asks again. Every step is safe to repeat, so a booking whose request is
+     * only slow is not harmed.
+     *
+     * @param idleMicros only bookings whose last step is at least this long ago
+     * @param clock      microseconds
+     * @return bookings that reached a final state now
+     */
+    public int recover(long idleMicros, LongSupplier clock) {
+        int n = 0;
+        for (Booking b : unfinished.values()) {
+            if (clock.getAsLong() - b.lastStepAt() < idleMicros) {
+                continue;
+            }
+            try {
+                runToEnd(b, clock);
+                n++;
+            } catch (RuntimeException e) {
+                b.touch(clock.getAsLong()); // still broken: try again after another idle time
+            }
+        }
+        return n;
+    }
+
+    /**
      * Cancels a confirmed booking: refunds it and revokes its tickets (gates learn on sync).
-     * The seats are not resold in this lesson.
+     * The seats are not resold in this lesson. Counted on its own, not with the refunds after
+     * lost seats, which are a sign of trouble.
      *
      * @param bookingId booking
      * @param now       microseconds
@@ -397,7 +445,11 @@ public final class BookingService {
                 revoked.add(t.ticketId());
                 ids.add(t.ticketId());
             }
-            end(b, BookingStatus.REFUNDED, "cancelled by the user; tickets revoked " + ids, now);
+            b.status = BookingStatus.REFUNDED;
+            b.reason = "cancelled by the user; tickets revoked " + ids;
+            b.endedAt = now;
+            cancelled.incrementAndGet();
+            b.log(now, b.status + ": " + b.reason);
             return ids;
         }
     }
@@ -432,7 +484,7 @@ public final class BookingService {
     /** @return counter name to value */
     public Map<String, Long> counters() {
         Map<String, Long> m = new LinkedHashMap<>();
-        m.put("started", ids.get());
+        m.put("started", (long) byId.size());
         m.put("replays", replays.get());
         m.put("payment_retries", paymentRetries.get());
         m.put("tickets_issued", ticketsIssued.get());
@@ -441,6 +493,7 @@ public final class BookingService {
                 m.put("ended_" + s.name().toLowerCase(java.util.Locale.ROOT), ended.get(s).get());
             }
         }
+        m.put("cancelled", cancelled.get());
         return m;
     }
 

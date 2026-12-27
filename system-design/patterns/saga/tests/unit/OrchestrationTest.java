@@ -11,6 +11,7 @@ import com.tutorials.saga.core.Mode;
 import com.tutorials.saga.core.SagaConfig;
 import com.tutorials.saga.core.SagaState;
 import com.tutorials.saga.core.Scheduler;
+import com.tutorials.saga.orchestration.OrchestratorInstance;
 import com.tutorials.saga.order.OrderService;
 import com.tutorials.saga.orchestration.SagaRecord;
 import com.tutorials.saga.participants.ShippingService;
@@ -103,6 +104,21 @@ class OrchestrationTest {
     }
 
     @Test
+    void aChargeWithoutAnAnswerIsRetriedAndNeverGivenUp() {
+        SagaSystem s = World.system(World.quiet());
+        // Payment is down long enough for more than five attempts and for the sweeper.
+        s.payment().scriptUnavailable(m -> true, 20);
+        SagaRecord r = World.run(s, Mode.ORCHESTRATION, World.order("o-1"), 40_000);
+        assertEquals(SagaState.CHARGING, r.state);
+        assertTrue(r.attempts > 5, "attempts " + r.attempts);
+        assertTrue(r.stuck);
+        assertEquals(1, s.inventory().pendingUnits(), "the stock stays reserved");
+        s.scheduler().runFor(Scheduler.ms(120_000));
+        assertEquals(SagaState.COMPLETED, s.saga(r.sagaId).state);
+        assertEquals(1, s.payment().chargesFor(r.sagaId));
+    }
+
+    @Test
     void cancelBeforeThePivotCompensatesAndCancelAfterItIsRefused() {
         SagaConfig c = World.quiet();
         c.paymentService = Scheduler.ms(500);
@@ -150,5 +166,75 @@ class OrchestrationTest {
         assertTrue(s.cluster().instance("orch-2").resumed() > 0);
         assertFalse(s.cluster().ownership().containsValue("-"));
         assertEquals(0, s.check().inconsistent());
+    }
+
+    @Test
+    void aCancelWhileTheSagaIsRollingBackDoesNotClaimThatPaymentStarted() {
+        SagaSystem s = World.system(World.quiet());
+        // Inventory never answers: reserve gives up, and the release is still being retried.
+        s.bus().script(m -> m.kind() == Kind.RESERVE_INVENTORY || m.kind() == Kind.RELEASE_INVENTORY,
+                MessageBus.Action.DROP, 0, 8);
+        s.startSaga(Mode.ORCHESTRATION, World.order("o-1"));
+        while (s.saga("saga-o-1").state != SagaState.COMPENSATING) {
+            s.scheduler().runNext();
+        }
+        assertEquals("ALREADY_COMPENSATING", s.cancel("o-1").name());
+        s.scheduler().runFor(Scheduler.ms(30_000));
+        assertEquals(SagaState.COMPENSATED, s.saga("saga-o-1").state);
+        assertEquals(0, s.payment().charges());
+    }
+
+    @Test
+    void aTimerOfAnEarlierStepDoesNotTimeOutTheNextOne() {
+        SagaSystem s = World.system(World.quiet());
+        s.startSaga(Mode.ORCHESTRATION, World.order("o-1"));
+        s.scheduler().runUntil(Scheduler.ms(1));
+        OrchestratorInstance one = s.cluster().instance("orch-1");
+        one.pause();
+        // The reserve's reply (3.6 ms) and its timeout (300 ms) both queue up during the pause.
+        s.scheduler().runUntil(Scheduler.ms(400));
+        one.resume();
+        s.scheduler().runFor(Scheduler.ms(2_000));
+        assertEquals(SagaState.COMPLETED, s.saga("saga-o-1").state);
+        assertEquals(0, one.timeouts(), String.join("\n", s.saga("saga-o-1").history));
+        assertEquals(0, one.retries());
+    }
+
+    @Test
+    void theRetryCounterCountsCommandsSentAgainNotBackOffsStarted() {
+        SagaSystem s = World.system(World.quiet());
+        s.startSaga(Mode.ORCHESTRATION, World.order("o-5", "sku-1", 1, null, ShippingService.POISON_ADDRESS));
+        OrchestratorInstance one = s.cluster().instance("orch-1");
+        SagaRecord r = s.saga("saga-o-5");
+        // Stop while a back-off is running: the third shipping attempt failed, the fourth is not sent yet.
+        while (r.attempts < 3 || !r.history.get(r.history.size() - 1).contains("attempt 3")
+                || one.staleReplies() + s.shipping().transientFailures() < 3) {
+            s.scheduler().runNext();
+            r = s.saga("saga-o-5");
+        }
+        s.scheduler().runFor(Scheduler.ms(20));
+        assertEquals(3, s.saga("saga-o-5").attempts);
+        assertEquals(2, one.retries());
+    }
+
+    @Test
+    void aRestartedInstanceCarriesItsStartNumberInItsSession() {
+        SagaSystem s = World.system(World.quiet());
+        assertEquals("orch-1/1", s.cluster().instance("orch-1").session());
+        s.cluster().crash("orch-1");
+        s.scheduler().runFor(Scheduler.ms(100));
+        s.cluster().restart("orch-1");
+        assertEquals("orch-1/2", s.cluster().instance("orch-1").session());
+    }
+
+    @Test
+    void theHistoryOfASagaThatNeverEndsStaysBounded() {
+        SagaSystem s = World.system(World.quiet());
+        SagaRecord r = World.run(s, Mode.ORCHESTRATION,
+                World.order("o-5", "sku-1", 1, null, ShippingService.POISON_ADDRESS), 3_600_000);
+        assertTrue(r.attempts > 500, "attempts " + r.attempts);
+        assertTrue(r.history.size() <= 200, "history lines " + r.history.size());
+        assertTrue(r.history.get(0).contains("created PENDING"), r.history.get(0));
+        assertTrue(String.join("\n", r.history).contains("attempt " + r.attempts + ":"), "the latest lines are kept");
     }
 }

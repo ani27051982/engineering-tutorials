@@ -9,7 +9,7 @@ import java.time.Instant;
  * @param accountId        the account
  * @param owner            owner name
  * @param balanceCents     current balance
- * @param transactionCount deposits plus withdrawals
+ * @param transactionCount events that moved money: deposits, withdrawals and transfer debits, credits and refunds
  * @param version          stream version this row reflects (lets clients detect
  *                         a read model that lags behind their own write)
  * @param lastActivity     when the latest event was recorded

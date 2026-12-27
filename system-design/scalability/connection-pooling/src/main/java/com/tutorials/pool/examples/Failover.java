@@ -39,7 +39,7 @@ public final class Failover {
         List<String> summary = new ArrayList<>();
         summary.add("Stale connections: one instance, pool 17, 3,000 requests/s; the primary fails over at 3 s:");
         summary.add(f("%-40s %8s %7s %9s %10s %9s %10s %11s", "config", "downtime", "broken", "timeouts",
-                "attempts", "retried", "recovered", "flushes"));
+                "attempts", "retried", "last error", "flushes"));
         List<Object> stale = new ArrayList<>();
         for (long down : new long[] {0, 500 * MS}) {
             for (boolean fixed : new boolean[] {false, true}) {
@@ -47,7 +47,7 @@ public final class Failover {
                 stale.add(r);
                 summary.add(f("%-40s %8s %7d %9d %10d %9d %10s %11d", r.get("config"), (down / 1000) + " ms",
                         r.get("broken"), r.get("acquireTimeouts"), r.get("connectAttempts"), r.get("retried"),
-                        r.get("recoveredAfterMs") + " ms", r.get("flushes")));
+                        r.get("lastErrorAfterMs") + " ms", r.get("flushes")));
             }
         }
         summary.add("Reconnect storm: 50 instances * pool 20 = 1,000 sessions, 2,000 requests/s; the new primary "
@@ -75,15 +75,9 @@ public final class Failover {
         ConnectionPool pool = new ConnectionPool(db, pc, l -> { }).start();
         QueryRunner runner = new QueryRunner(db, pool, fixed ? new QueryRunner.Options() : QueryRunner.Options.naive());
         Recorder rec = Common.openLoad(s, rnd, runner, SEC, 7 * SEC, t -> 3_000, () -> Common.checkout(rnd),
-                "checkout", 0, 10 * MS);
+                "checkout", 0, 0);
         s.at(3 * SEC, () -> db.failover(down));
         s.runUntil(9 * SEC);
-        long lastBad = 3 * SEC;
-        for (Map.Entry<Long, long[]> e : rec.timeline().entrySet()) {
-            if (e.getValue()[1] > 0) {
-                lastBad = Math.max(lastBad, (e.getKey() + 1) * 10 * MS);
-            }
-        }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("config", fixed ? "flush + retry once + back-off" : "naive (no flush, no retry, 10 ms loop)");
         m.put("downtimeMs", down / 1000);
@@ -94,7 +88,8 @@ public final class Failover {
         m.put("retried", rec.retried());
         m.put("connectAttempts", pool.connectAttempts() - 17);
         m.put("flushes", pool.flushes());
-        m.put("recoveredAfterMs", (lastBad - 3 * SEC) / 1000);
+        // when the last error went out, counted from the failover
+        m.put("lastErrorAfterMs", rec.lastErrorAt() < 0 ? 0 : Math.round((rec.lastErrorAt() - 3 * SEC) / 1000.0));
         m.put("p99Ms", rec.latency().ms(0.99));
         return m;
     }

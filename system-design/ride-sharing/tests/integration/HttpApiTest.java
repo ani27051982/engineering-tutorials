@@ -8,12 +8,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tutorials.ridesharing.RideService;
 import com.tutorials.ridesharing.http.RideHttpServer;
 import com.tutorials.ridesharing.support.ManualClock;
+import java.io.InputStream;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -139,5 +144,64 @@ class HttpApiTest {
         Reply bad = send("POST", "/trips", "{not json");
         assertEquals(400, bad.status());
         assertTrue(bad.body().get("error").asText().length() > 0);
+    }
+
+    @Test
+    void oversizedOddAndOverflowingInputIsRefused() throws Exception {
+        String trip = "{\"riderId\":\"%s\",\"pickup\":" + PICKUP + ",\"dropoff\":" + DROPOFF + "}";
+        Reply big = send("POST", "/trips", trip.formatted("r".repeat(100_000)));
+        assertEquals(413, big.status());
+        assertEquals("the body must be at most 65536 bytes", big.body().get("error").asText());
+        assertEquals(400, send("POST", "/trips", trip.formatted("r".repeat(129))).status());
+        assertEquals(201, send("POST", "/trips", trip.formatted("r".repeat(128))).status());
+        assertEquals(400, send("POST", "/trips/trip-1/cancel", "{\"reason\":\"" + "x".repeat(129) + "\"}").status());
+        for (String id : List.of("", "%20", "nearby", "d".repeat(129))) {
+            assertEquals(400, send("PUT", "/drivers/" + id + "/location", PICKUP).status(), "driver id '" + id + "'");
+        }
+        // 2^32 + 6 and 2^32 + 1: cast to int they would be 6 and 1.
+        assertEquals(400, send("GET", "/geohash?lat=1&lon=1&precision=4294967302", null).status());
+        assertEquals(400, send("GET", "/drivers/nearby?lat=1&lon=1&k=4294967297", null).status());
+    }
+
+    /**
+     * Trailing slashes were once cut with the regular expression {@code /+$}, which takes
+     * quadratic time on a run of slashes in the middle: this path held a request thread for more
+     * than 20 s. The client here waits 10 s at most.
+     */
+    @Test
+    void aPathFullOfSlashesIsAnsweredAtOnce() throws Exception {
+        assertEquals(404, send("GET", "/a" + "/".repeat(60_000) + "x", null).status());
+        assertEquals(200, send("GET", "/geohash///?lat=1&lon=1", null).status(), "trailing slashes are still cut");
+        assertEquals(404, send("GET", "/", null).status());
+    }
+
+    /**
+     * Eight clients announce a body and send none, so they hold all eight request threads. The
+     * server closes them after 10 s, and the ninth client gets its answer.
+     */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotBlockEverybodyElse() throws Exception {
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 8; i++) {
+                Socket s = new Socket("127.0.0.1", server.port());
+                stalled.add(s);
+                s.getOutputStream().write("POST /quotes HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\n"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            HttpRequest ask = HttpRequest.newBuilder(URI.create(base + "/geohash?lat=1&lon=1"))
+                    .timeout(Duration.ofSeconds(60)).build();
+            assertEquals(200, client.send(ask, HttpResponse.BodyHandlers.ofString()).statusCode());
+            for (Socket s : stalled) {
+                s.setSoTimeout(60_000);
+                try (InputStream in = s.getInputStream()) {
+                    assertEquals(-1, in.read(), "closed by the server");
+                }
+            }
+        } finally {
+            for (Socket s : stalled) {
+                s.close();
+            }
+        }
     }
 }

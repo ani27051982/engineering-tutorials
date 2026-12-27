@@ -140,7 +140,7 @@ public final class Json {
         }
 
         void skipWhitespace() {
-            while (!atEnd() && Character.isWhitespace(s.charAt(pos))) {
+            while (!atEnd() && " \t\n\r".indexOf(s.charAt(pos)) >= 0) {
                 pos++;
             }
         }
@@ -225,24 +225,34 @@ public final class Json {
             return result;
         }
 
+        /** Skips ASCII digits ({@code Character.isDigit} would take the digits of every script). */
+        int digits() {
+            int from = pos;
+            while (!atEnd() && s.charAt(pos) >= '0' && s.charAt(pos) <= '9') {
+                pos++;
+            }
+            return pos - from;
+        }
+
         Object number() {
             int start = pos;
             if (!atEnd() && s.charAt(pos) == '-') {
                 pos++;
             }
-            int digits = pos;
-            while (!atEnd() && Character.isDigit(s.charAt(pos))) {
-                pos++;
-            }
-            if (digits == pos) {
+            int first = pos;
+            int whole = digits();
+            if (whole == 0) {
                 throw new IllegalArgumentException("unsupported value at " + start);
+            }
+            if (whole > 1 && s.charAt(first) == '0') {
+                throw new IllegalArgumentException("leading zero at " + first);
             }
             boolean fraction = false;
             if (!atEnd() && s.charAt(pos) == '.') {
                 fraction = true;
                 pos++;
-                while (!atEnd() && Character.isDigit(s.charAt(pos))) {
-                    pos++;
+                if (digits() == 0) {
+                    throw new IllegalArgumentException("expected a digit at " + pos);
                 }
             }
             if (!atEnd() && (s.charAt(pos) == 'e' || s.charAt(pos) == 'E')) {
@@ -251,8 +261,8 @@ public final class Json {
                 if (!atEnd() && (s.charAt(pos) == '+' || s.charAt(pos) == '-')) {
                     pos++;
                 }
-                while (!atEnd() && Character.isDigit(s.charAt(pos))) {
-                    pos++;
+                if (digits() == 0) {
+                    throw new IllegalArgumentException("expected a digit at " + pos);
                 }
             }
             String text = s.substring(start, pos);
@@ -287,18 +297,16 @@ public final class Json {
                         case 'b' -> out.append('\b');
                         case 'f' -> out.append('\f');
                         case 'u' -> {
-                            if (pos + 4 > s.length()) {
+                            if (pos + 4 > s.length() || !s.substring(pos, pos + 4).matches("[0-9a-fA-F]{4}")) {
                                 throw new IllegalArgumentException("bad unicode escape");
                             }
-                            try {
-                                out.append((char) Integer.parseInt(s.substring(pos, pos + 4), 16));
-                            } catch (NumberFormatException e) {
-                                throw new IllegalArgumentException("bad unicode escape");
-                            }
+                            out.append((char) Integer.parseInt(s.substring(pos, pos + 4), 16));
                             pos += 4;
                         }
                         default -> throw new IllegalArgumentException("bad escape \\" + esc);
                     }
+                } else if (c < 0x20) {
+                    throw new IllegalArgumentException("unescaped control character at " + (pos - 1));
                 } else {
                     out.append(c);
                 }

@@ -45,7 +45,10 @@ it delivers again, and consumers must be idempotent.
 **Non-functional**
 
 - No record is lost once acknowledged to the producer (in memory here; replicated disk in real
-  systems), and none is skipped by a group because of a rebalance or a crash.
+  systems), and none is skipped by a group because of a rebalance or a crash. (One exception, the
+  same in Kafka: with `offsetReset` `latest`, a consumer that crashes or joins again before the first
+  commit starts at the log end again and skips every record written before that. The default here is
+  `earliest`.)
 - Duplicates are allowed but bounded: at most what was processed after the last commit.
 - Offsets are never reused, even after retention deletes data.
 - A stale member (paused past its session timeout) cannot commit or poll.
@@ -201,7 +204,7 @@ jobs.delete(m.receiptHandle());
 
 | Choice in this code | Alternative | Why this one here |
 |---|---|---|
-| Positions reset to the committed offset only for partitions that change owner | eager rebalance: everyone restarts from committed | fewer duplicates; same rule Kafka's cooperative protocol is built on |
+| Positions reset to the committed offset only for partitions that change owner, and for a member that joins again | eager rebalance: everyone restarts from committed | fewer duplicates; same rule Kafka's cooperative protocol is built on |
 | Generation checked on poll and commit | check only on commit | a zombie must not even advance positions (regression test) |
 | Out-of-range offsets reset by policy | fail the poll | a group behind retention would otherwise be stuck forever |
 | Retention keeps at least `retentionBytes` | delete while over the limit | never deletes data that is still within the promise |
@@ -218,7 +221,7 @@ consumer processes 5 MB/s.
   the cluster.
 - Storage: 100 MB/s x 604,800 s = **~60 TB** per copy, **~180 TB** with replicas.
 - Partitions: 100 MB/s / 5 MB/s per consumer = 20 consumers, so at least 20 partitions; with 2-3x
-  headroom for growth and rebalances, **48-64 partitions** (a group can never use more consumers
+  headroom for growth and rebalances, **40-60 partitions** (a group can never use more consumers
   than partitions).
 - Duplicates after a crash: committing every 1,000 records (or every 5 s) bounds redelivery to
   about that much per partition the crashed consumer owned.
@@ -232,12 +235,16 @@ consumer processes 5 MB/s.
 | Failure | Symptom | Mitigation (and where it is tested) |
 |---|---|---|
 | Consumer crashes after processing, before committing | records processed twice | at-least-once by design; idempotent consumers (`aCrashedConsumersUncommittedRecordsAreRedeliveredToTheSurvivor`, `redelivery.json`) |
+| Consumer crashes and is back under the same member id before the session timeout | what it had polled and not committed is never seen again, and lag says 0 | joining again restarts the member at the committed offsets (`bugAMemberThatRestartedSkippedWhatItHadNotCommitted`) |
+| The answer to a poll is lost on the network | the client polls again, gets the next records, and its commit covers the lost ones too | after a poll without an answer, join again before polling or committing (`bugALostPollAnswerCouldNotBeReadAgain`) |
+| One partition always has records waiting | the member's other partitions are never read | a poll cut off by `max` makes the next one start at the following partition (`bugABusyPartitionStarvedTheOthers`) |
 | Paused consumer ("zombie") wakes after a rebalance | overwrites offsets of the new owner | generation fencing on poll and commit (`zombieMemberCannotCommitAfterRebalance`, `stalePollIsRejectedToo`) |
 | New owner starts at 0 or skips | duplicates of everything, or lost records | resume at the committed offset (`movedPartitionResumesAtTheCommittedOffset`) |
 | Group falls behind retention | every poll fails with offset out of range | reset by policy and count it (`committedOffsetDeletedByRetentionResetsInsteadOfFailingForever`) |
 | Hash sign bug | negative partition, exception or data in the wrong place | mask the sign bit (`keysWithNegativeHashMapToAValidPartition`) |
 | Assignor drops remainder partitions | some partitions never consumed | blocks plus extras (`rangeAssignorCoversEveryPartitionWhenTheyDoNotDivideEvenly`) |
 | Retention deletes the active segment | offsets reused, consumers skip new data | stop at the active segment (`retentionNeverDeletesTheActiveSegmentAndNeverReusesOffsets`) |
+| Visibility timeout so large that it overflows | the message is visible at once and handed out twice | at most 12 hours, as in SQS (`bugAHugeVisibilityTimeoutHidNothing`) |
 | Worker slower than the visibility timeout | two workers process the same message; the slow one deletes the other's lease | stale handles refused; extend with `changeVisibility` (`staleReceiptHandleCannotDeleteARedeliveredMessage`) |
 | Poison message | retried forever, blocks capacity | receive count + DLQ after exactly `maxReceiveCount` (`poisonMessageMovesToTheDeadLetterQueueAfterExactlyMaxReceives`) |
 | Broker crash | in-memory data lost | out of scope here: real brokers write segments to disk and replicate each partition |
@@ -249,24 +256,27 @@ Start it with `mvn -q compile && java -cp target/classes com.tutorials.messagequ
 
 ```
 POST   /topics                              {"name":"orders","partitions":3}          -> 201
-       (optional segmentBytes, retentionBytes, retentionMs)
+       (optional segmentBytes, retentionBytes, retentionMs; applied only by POST /admin/retention)
 GET    /topics/orders                       partitions: start/end offsets, bytes, segments
 POST   /topics/orders/records               {"key":"user-1","value":"..."}            -> 201 {partition, offset}
 GET    /topics/orders/partitions/2/records?offset=0&max=10                            -> 200 | 416
-POST   /groups                              {"groupId":"billing","topics":["orders"],"assignor":"range"}
+POST   /groups                              {"groupId":"billing","topics":["orders"],"assignor":"range"}  -> 201
+       (optional sessionTimeoutMs 10000, offsetReset "earliest" or "latest")
 GET    /groups/billing                      generation, members, assignment, committed offsets
 POST   /groups/billing/members              {"memberId":"c1"}           -> {generation, partitions}
+       (joining again restarts c1 at the committed offsets: do it after a restart or a poll without an answer)
 GET    /groups/billing/members/c1           current assignment (also a heartbeat)
 POST   /groups/billing/members/c1/poll      {"generation":1,"max":10}   -> records | 409 stale generation
 POST   /groups/billing/members/c1/commit    {"generation":1}            -> committed offsets
+       (commits everything polled so far; or only {"generation":1,"offsets":{"orders-2":4}}, the next offset to read)
 POST   /groups/billing/members/c1/heartbeat {"generation":1}
 DELETE /groups/billing/members/c1           leave (rebalance)
-POST   /admin/retention                     run retention now
+POST   /admin/retention                     run retention; nothing else runs it here (a real broker has a timer)
 POST   /queues                              {"name":"jobs","visibilityTimeoutMs":30000,"maxReceiveCount":3}
 POST   /queues/jobs/messages                {"body":"..."}              -> 201 {messageId}
 POST   /queues/jobs/receive                 {"max":1}                   -> [{messageId, receiptHandle, body, receiveCount}]
 POST   /queues/jobs/delete                  {"receiptHandle":"jobs-1#1"} -> {"deleted":true|false}
-POST   /queues/jobs/visibility              {"receiptHandle":"...","visibilityTimeoutMs":0}
+POST   /queues/jobs/visibility              {"receiptHandle":"...","visibilityTimeoutMs":0}   0 to 43200000 (12 hours)
 GET    /queues/jobs                         visible, inFlight, movedToDeadLetter
 GET    /topics/orders/partitions/2/offsets?timestamp=1797537533136   first offset at or after the time
 GET    /topics/orders/partitions/2/index?offset=7    segment file, index entry used, records scanned
@@ -275,24 +285,34 @@ GET    /metrics                             Prometheus text (see Going deeper, o
 # Replicated partitions on 3 simulated brokers (see Going deeper)
 GET    /cluster                             brokers (alive, leaderOf), under-replicated and offline counts
 POST   /cluster/topics                      {"name":"payments","partitions":1}  -> 201
-       (optional replicationFactor 3, minInsyncReplicas 2, uncleanLeaderElection false, replicaLagMs 10000)
+       (optional replicationFactor 3, minInsyncReplicas 2, uncleanLeaderElection false, replicaLagMs 10000, which
+        only the load simulation puts to use: over HTTP every live follower catches up in one call)
 GET    /cluster/topics/payments             per partition: replicas, leader, leaderEpoch, isr, highWatermark, logEndOffsets
 POST   /cluster/producers                   -> {producerId, producerEpoch}
 POST   /cluster/topics/payments/records     {"key":"k","value":"a","acks":"all"}  -> 201 {partition, offset, highWatermark}
-       (acks "0", "1" or "all"; optional producerId, producerEpoch, sequence for the idempotent producer)
+       (acks "0", "1" or "all"; "0" is answered like "1" here, because an HTTP request always gets an answer;
+        optional partition; optional producerId, producerEpoch, sequence for the idempotent producer)
 GET    /cluster/topics/payments/partitions/0/records?offset=0&max=10   records below the high watermark
-POST   /cluster/replicate                   one follower fetch round on every partition
+POST   /cluster/replicate                   live followers copy what is missing and report it, on every partition
 POST   /cluster/preferred-leaders           move leadership back to the first replica
 POST   /cluster/brokers/1/crash
-POST   /cluster/brokers/1/restart           {"diskLost":false}
+POST   /cluster/brokers/1/restart           {"diskLost":false}          409 when the broker is up
 ```
 
 Status codes: 400 bad input, 404 unknown topic/group/member/queue, 409 already exists or stale
-generation (the body carries `currentGeneration`), 416 offset out of range (the body carries
-`logStartOffset` and `logEndOffset`). For `/cluster` produce: 503 `NOT_ENOUGH_REPLICAS`,
+generation (the body carries `currentGeneration`), 413 body over 1 MiB, 416 offset out of range (the
+body carries `logStartOffset` and `logEndOffset`), 500 unexpected error (the reason is only in the log
+line). Topic, group and member names are 1 to 100 of `A-Z a-z 0-9 . _ -`, queue names at most 80
+without the dot. For `/cluster` produce: 503 `NOT_ENOUGH_REPLICAS`,
 `LEADER_NOT_AVAILABLE` or `NOT_LEADER_OR_FOLLOWER` (retriable), 409 `OUT_OF_ORDER_SEQUENCE` or
-`INVALID_PRODUCER_EPOCH`, 504 `REQUEST_TIMED_OUT` (`acks=all` could not reach the high watermark); a
-read of an offline partition is 503. Every response carries an `X-Request-Id` header.
+`INVALID_PRODUCER_EPOCH`, 504 `REQUEST_TIMED_OUT` (`acks=all` could not reach the high watermark; a
+guard that cannot fire here, because the followers fetch inside the produce call); a
+read of an offline partition is 503. Every response of the application carries an `X-Request-Id`
+header; the JDK server answers a malformed request line, such as `/topics/%zz`, itself with a bare 400.
+
+A request that has not arrived completely after 10 seconds is cut off. The server has eight request
+threads, so eight clients that send slowly on purpose can still hold it up for that long: put a proxy
+that buffers requests in front of a real one.
 
 ## Going deeper: running it at scale
 
@@ -343,15 +363,15 @@ The producer's `acks` decides when it hears "success":
 | acks | Answered when | Lost if | Cost |
 |---|---|---|---|
 | `0` | sent | anything fails | none, and no error is ever reported |
-| `1` | the leader appended it | the leader dies before a follower fetched it | one network round trip |
+| `1` | the leader appended it | the leader dies, or leadership moves on purpose, before the next leader fetched it | one network round trip |
 | `all` | the HW passed it (every ISR member has it) | every ISR member dies with its disk | one more follower fetch round trip; waits for slow followers until they leave the ISR |
 
-`acks=all` alone is not enough: if the ISR shrank to the leader alone, "every ISR member" is one broker. **`min.insync.replicas=2`** makes the leader refuse `acks=all` writes (`NOT_ENOUGH_REPLICAS`, HTTP 503) while the ISR is smaller than 2. The usual production setting is replication factor 3, `min.insync.replicas=2`, `acks=all`: any one broker can die with no data loss and no downtime.
+`acks=all` alone is not enough: if the ISR shrank to the leader alone, "every ISR member" is one broker. **`min.insync.replicas=2`** makes the leader refuse `acks=all` writes (`NOT_ENOUGH_REPLICAS`, HTTP 503) while the ISR is smaller than 2. The usual production setting is replication factor 3, `min.insync.replicas=2`, `acks=all`: any one broker can die with no data loss and only a short pause for the partitions it led, until the controller has elected new leaders.
 
 Worked runs from [`replication.json`](tests/regression/golden/replication.json) (one partition on brokers 0, 1 and 2, drawn in part 1 and 2 of the image):
 
 - **acks=1, leader crash.** `a b c` are committed (HW 3). `d` and `e` are acknowledged by leader 0 alone; then broker 0 crashes. Broker 1 leads in leader epoch 1 and appends `f` at offset 3. When broker 0 returns it asks broker 1 where epoch 0 ends (offset 3) and truncates `d e`: the final log is `a b c f`, and two **acknowledged** messages are gone. The same run with `acks=all` keeps `a b c d e f`.
-- **The only ISR member dies, `min.insync.replicas=1`.** Brokers 1 and 2 crash, so the ISR is `{0}` and `acks=all` still accepts `d e` (HW 5). Broker 1 comes back with only `a b c`, then broker 0 crashes. With **unclean election off** (the default) the partition is offline, `f` is refused with `LEADER_NOT_AVAILABLE`, and when broker 0 returns nothing is lost. With **unclean election on**, out-of-sync broker 1 leads at once and the committed `d e` are lost for good (final `a b c f`). With **`min.insync.replicas=2`**, `d e` are refused while the ISR is `{0}`: never acknowledged, so never lost.
+- **The only ISR member dies, `min.insync.replicas=1`.** Brokers 1 and 2 crash, so the ISR is `{0}` and `acks=all` still accepts `d e` (HW 5). Broker 1 comes back with only `a b c`, then broker 0 crashes. With **unclean election off** (the default) the partition is offline, `f` is refused with `LEADER_NOT_AVAILABLE`, and when broker 0 returns with its disk nothing is lost. (If its disk is gone too, the partition stays offline: an empty leader would make brokers 1 and 2 truncate the records they still have. This lesson has no call that gives up on them; in Kafka an operator starts an unclean election by hand.) With **unclean election on**, out-of-sync broker 1 leads at once and the committed `d e` are lost for good (final `a b c f`). With **`min.insync.replicas=2`**, `d e` are refused while the ISR is `{0}`: never acknowledged, so never lost.
 
 Every election bumps the **leader epoch**, and every record carries the epoch of the leader that wrote it. A follower that rejoins asks the new leader where its own latest epoch ends and truncates exactly there (Kafka's KIP-101); truncating to its own high watermark instead can drop committed records or keep a divergent tail (`bugFollowerTruncatedToItsOwnStaleHighWatermarkInsteadOfTheEpochBoundary`, `bugDivergentTailOfTheOldLeaderSurvivedItsReturn`).
 
@@ -367,15 +387,15 @@ A producer that times out cannot know whether the broker appended the record, so
 | plain, 1 in flight, request `A` lost | `B` waits until `A` is answered | `A B` (but one request at a time) |
 | idempotent, 2 in flight, request `A` lost | `B#1` refused `OUT_OF_ORDER_SEQUENCE`, retried after `A#0` | `A B` |
 
-The **idempotent producer** gets a producer id (`POST /cluster/producers`, Kafka's `InitProducerId`) and numbers its records per partition. The leader keeps the last 5 batches of each producer id: a batch it already has is answered with the original offset and not appended; a batch whose sequence skips ahead is refused, so the producer retries in sequence order and up to 5 requests may stay in flight without reordering. The producer state is rebuilt from the log, so the new leader after a failover recognises a retry just as the old one would have (`dedupeSurvivesALeaderFailoverBecauseProducerStateIsRebuiltFromTheLog`, and a batch that reached the follower in two fetches in `bugIdempotentRetryOfABatchSplitAcrossTwoFetchesWasRefusedOnTheNewLeader`). A restarted producer instance with a higher **producer epoch** fences the old one: the zombie gets `INVALID_PRODUCER_EPOCH`, which is not retriable. This makes each partition's writes duplicate-free; exactly-once across a consume-transform-produce loop also needs transactions, covered in [exactly-once processing](../messaging/exactly-once/).
+The **idempotent producer** gets a producer id (`POST /cluster/producers`, Kafka's `InitProducerId`) and numbers its records per partition. So a retry has to go to the partition of the first try: give such a record a key, or choose the `partition` yourself as Kafka's producer does before it sends (without either, a topic with several partitions answers 400, because round robin would store the retry a second time elsewhere: `bugIdempotentRetryWithoutAKeyWentToAnotherPartition`). The leader keeps the last 5 batches of each producer id: a batch it already has is answered with the original offset and not appended; a batch whose sequence skips ahead is refused, so the producer retries in sequence order and up to 5 requests may stay in flight without reordering. The producer state is rebuilt from the log, so the new leader after a failover recognises a retry just as the old one would have (`dedupeSurvivesALeaderFailoverBecauseProducerStateIsRebuiltFromTheLog`, and a batch that reached the follower in two fetches in `bugIdempotentRetryOfABatchSplitAcrossTwoFetchesWasRefusedOnTheNewLeader`). A restarted producer instance with a higher **producer epoch** fences the old one: the zombie gets `INVALID_PRODUCER_EPOCH`, which is not retriable. This makes each partition's writes duplicate-free; exactly-once across a consume-transform-produce loop also needs transactions, covered in [exactly-once processing](../messaging/exactly-once/).
 
 ### 3. Segment files and the offset index
 
-A partition is a directory of segment files named after their base offset (`00000000000000000015.log`). Next to each one the broker keeps a sparse **offset index** (one entry, offset to byte position, every `index.interval.bytes`, 4,096 by default) and a **time index** (largest timestamp so far to offset, at the same points). A fetch at offset `o` binary-searches the segment list, then the segment's index, and scans forward at most one interval. A dense index would be as large as the data; the sparse one is small enough to stay memory-mapped.
+A partition is a directory of segment files named after their base offset (`00000000000000000015.log`). Next to each one the broker keeps a sparse **offset index** (one entry, offset to byte position, every `index.interval.bytes`, 4,096 by default) and a **time index** (largest timestamp so far to offset, at the same points). A fetch at offset `o` binary-searches the segment list, then the segment's index, and scans forward about one interval. (That is a broker with files. The log here is in memory, so a read takes the record straight from a list, and only `GET .../index` walks the index to show the steps.) A dense index, one entry per record, would be several times larger for 1 KB records and as large as the data itself for records of a few bytes; the sparse one is small enough to stay memory-mapped.
 
-From [`offset_index.json`](tests/regression/golden/offset_index.json) (30 records, 200-byte segments, an index entry every 40 bytes): the segments start at offsets 0, 15 and 29. Offset 7 is found from index entry `4@52` (offset 4 at byte 52) after scanning 3 records, at byte 91; offset 21 is itself an index entry (0 records scanned). The time index answers "first offset at or after t": `t=1550` gives offset 6 and `t=4000` gives nothing, because no record is that new yet. That is how a consumer group is rewound to a point in time after a bad deploy (`GET /topics/{t}/partitions/{p}/offsets?timestamp=...`).
+From [`offset_index.json`](tests/regression/golden/offset_index.json) (30 records, 200-byte segments, an index entry every 40 bytes): the segments start at offsets 0, 15 and 29. Offset 7 is found from index entry `4@52` (offset 4 at byte 52) after scanning 3 records, at byte 91; offset 21 is itself an index entry (0 records scanned). The time index answers "first offset at or after t": `t=1550` gives offset 6 and `t=4000` gives nothing, because no record is that new yet. That is how a consumer group is rewound to a point in time after a bad deploy: look the offset up (`GET /topics/{t}/partitions/{p}/offsets?timestamp=...`), commit it with `offsets`, then let the owner of the partition join again so that it starts there.
 
-At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an index is about 2 MB per segment, and any offset is found with one binary search over memory plus a read of at most 4 KB from the file.
+At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an index is about 2 MB per segment, and any offset is found with one binary search over memory plus a read of about 4 KB from the file.
 
 ### 4. Scaling and partitioning
 
@@ -383,7 +403,7 @@ At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an i
 - **Leaders are spread** by placement: partition `p` lives on brokers `p, p+1, ..., p+rf-1`, so with 3 brokers and 6 partitions each broker leads 2 and follows 4 (`placementSpreadsLeadersOverBrokers`). A broker failure moves only its own 2 leaderships, to brokers that already hold full copies.
 - **Rebalancing leadership**: after a failure the surviving brokers lead everything. Once the replacement is back in the ISR, preferred leader election moves leadership back (`preferredLeaderElectionRebalancesLeadershipAfterARestart`; the load test does it every second, which is 2 of its 4 elections). Rebalancing *consumers* over partitions is example 2.
 - **Adding partitions** is cheap for unkeyed data and expensive for keyed data: growing 3 to 4 partitions moves 734 of 1,000 keys (`partitioning.json`), so per-key order breaks during the switch. Size the partition count for the next two to three years up front.
-- **Hot keys and skew**: the load test draws keys from a Zipf(1.1) distribution over 1,000 keys, and 32.8% of records land on the busiest of 6 partitions (an even spread would be 16.7%). That partition's leader and its consumer are the bottleneck, and adding partitions does not help, because one key always maps to one partition. Fixes: salt the hot key (`key#0..key#7`) when per-key order is not needed, move a hot tenant to its own topic, or give the hot partition's leader the least loaded broker.
+- **Hot keys and skew**: the load test draws keys from a Zipf(1.1) distribution over 1,000 keys, and 32.8% of records land on the busiest of 6 partitions (an even spread would be 16.7%). That partition's leader and its consumer are the bottleneck. More partitions separate the hot key from its neighbours, but one key always maps to one partition, so the share never falls below that of the hottest key (about 18% here). Fixes: salt the hot key (`key#0..key#7`) when per-key order is not needed, move a hot tenant to its own topic, or give the hot partition's leader the least loaded broker.
 
 ### 5. Consistency choices
 
@@ -393,7 +413,7 @@ At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an i
 | One total order per partition (linearizable appends) | one leader per partition and epoch; requests to an old leader are refused | a stale producer writing to the old leader would fork the log (`requestToTheOldLeaderIsFenced`) |
 | Read committed: consumers never see a record that can disappear | reads stop at the high watermark | reading to the leader's log end shows a record that the next failover removes (`bugConsumerReadPastTheHighWatermarkAndSawARecordThatLaterVanished`) |
 | Read-your-writes for a producer | only with `acks=all` (the ack means the HW passed it) | with `acks=1` the producer's own consumer does not see the write yet (`consumersSeeOnlyCommittedRecordsSoReadYourWritesNeedsAcksAll`) |
-| Consistency over availability when every in-sync replica is gone | unclean election off: offline until an ISR member returns | unclean election on: available at once, committed records lost (`uncleanElectionLosesCommittedRecordsCleanElectionWaits`) |
+| Consistency over availability when every in-sync replica is gone | unclean election off: offline until an ISR member returns with its disk | unclean election on: available at once, committed records lost (`uncleanElectionLosesCommittedRecordsCleanElectionWaits`) |
 | No order across partitions or keys | by design | two keys may be consumed in either order; put records that must stay ordered under one key |
 
 ### 6. Failure handling
@@ -402,7 +422,7 @@ At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an i
 |---|---|---|---|
 | Leader broker crashes | controller: broker session times out (200 ms in the simulation, 9 to 18 s in Kafka) | clean election from the ISR, epoch bump; producers refresh metadata and retry | `cleanFailoverKeepsEveryCommittedRecord`; load test: 0 lost with `acks=all` |
 | Leader dies holding records only it had | nothing on the broker; an end-to-end canary sees the gap | `acks=all` + `min.insync.replicas=2` | `acksOneLosesAnAcknowledgedRecordWhenTheLeaderDiesBeforeReplicating`, `leader_crash_acks_1` in `replication.json` |
-| Every in-sync replica down | `mq_offline_partitions > 0` | wait for an ISR member (unclean election off) | `uncleanElectionLosesCommittedRecordsCleanElectionWaits` |
+| Every in-sync replica down | `mq_offline_partitions > 0` | wait for an ISR member that still has its disk (unclean election off) | `uncleanElectionLosesCommittedRecordsCleanElectionWaits`, `bugTheLastInSyncReplicaCameBackEmptyAndWipedTheOthers` |
 | Follower stalls (GC pause, slow disk) | no catch-up for `replica.lag.time.max.ms` | shrink the ISR so the HW and `acks=all` move on; rejoin when caught up | `slowFollowerLeavesTheIsrAfterTheLagTimeAndTheHighWatermarkMovesOn` |
 | Healthy follower under steady load looks behind | it never reaches the log end at the instant it fetches | "caught up" means reaching the log end of the previous fetch | `healthyFollowerUnderSteadyLoadStaysInTheIsr` |
 | Too few replicas left | ISR size below `min.insync.replicas` | refuse `acks=all` with `NOT_ENOUGH_REPLICAS` (503) instead of accepting an unsafe write | `acksAllIsRefusedWhenTheIsrIsSmallerThanMinInsyncReplicas`, HTTP test |
@@ -416,7 +436,7 @@ At Kafka's defaults (1 GB segments, an entry every 4 KB, 8 bytes per entry) an i
 
 ### 7. Observability
 
-`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/messagequeue/metrics/Metrics.java)). Real output after producing one record to `orders` (group `billing` has not read it yet), creating the replicated topic `payments`, writing `a` with `acks=all`, crashing brokers 1 and 2, having `b` refused with `acks=all` (503 `NOT_ENOUGH_REPLICAS`) and writing `c` with `acks=1` (comments and most buckets left out):
+`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/messagequeue/metrics/Metrics.java)). Real output after producing one record to `orders` (group `billing` has not read it yet), creating the replicated topic `payments`, writing `a` with `acks=all`, crashing brokers 1 and 2, having `b` refused with `acks=all` (503 `NOT_ENOUGH_REPLICAS`), writing `c` with `acks=1` and reading `payments` once, which returns `a` and `c` (comments, most buckets, idle partitions and the other operations left out):
 
 ```text
 mq_consumer_lag{group="billing",partition="orders-2"} 1
@@ -434,7 +454,7 @@ mq_request_latency_seconds_count{op="produce"} 4
 mq_under_replicated_partitions 1
 ```
 
-`mq_fetch_requests_total` counts reads (direct, group polls and replicated reads) and `mq_records_fetched_total` the records they returned. `mq_request_latency_seconds` is a histogram per operation (produce, fetch, admin) with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across many brokers; the `_quantile_seconds` gauge is the exact p50/p95/p99 of one process. Every response carries an `X-Request-Id` header (the caller's, or a new `req-000009`), and every request writes one JSON line with it:
+`mq_fetch_requests_total` counts reads (direct, group polls and replicated reads) and `mq_records_fetched_total` the records they returned. `mq_request_latency_seconds` is a histogram per operation (produce, fetch, admin) with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across many brokers; the `_quantile_seconds` gauge is the exact p50/p95/p99 of one process over its latest 65,536 requests per operation. Every response of the application carries an `X-Request-Id` header (the caller's, or a new `req-000009`), and every request that reaches it writes one JSON line with it:
 
 ```json
 {"ts":"2026-12-17T19:58:58.523Z","level":"ERROR","msg":"request","requestId":"req-000009","method":"POST","path":"/cluster/topics/payments/records","op":"produce","status":503,"latencyMs":0.297}
@@ -451,6 +471,8 @@ mq_under_replicated_partitions 1
 | Replication health: `mq_offline_partitions` | 0 | above 0 for 1 minute (data unavailable) |
 | Replication health: `mq_under_replicated_partitions` | 0 outside maintenance | above 0 for 10 minutes (one more failure loses data or availability) |
 
+The first two rows need a little more than this server exports: `op="produce"` mixes every `acks` setting, and `mq_produce_requests_total{result="error"}` counts 4xx answers too. A production broker adds an `acks` label and the class of the status code.
+
 ### 8. Load test
 
 `make load-test` first runs [`ReplicationSimulation`](src/main/java/com/tutorials/messagequeue/loadtest/ReplicationSimulation.java): a discrete-event simulation on a virtual clock in microseconds that drives the real `ReplicationCluster`, `ReplicatedPartition` and `LatencyHistogram`. The workload: Poisson arrivals at 5,000 records/s for 10 s, Zipf(1.1) over 1,000 keys, 3 brokers, 6 partitions, garbage-collection pauses of 20 to 160 ms on each broker (0.3 per second), and broker 1's machine fails at 4.0 s (the controller notices 200 ms later) and is replaced by an empty one at 7.0 s. The network is modelled (0.25 ms one way plus jitter, follower fetch round trip about 1.3 ms), and so is the producer: batches of whatever queued while its 5 in-flight slots were busy, 300 ms request timeout, jittered exponential backoff, 2 s delivery timeout. The same numbers come out on every machine and are checked against `golden/load_test.json`.
@@ -462,9 +484,9 @@ RF=3, acks=1                       4985.6    0.00%      3      0     0.70     8.
 RF=3, acks=all, min.insync=2       4985.6    0.00%      0      0     3.05    55.23   127.82       41
 ```
 
-(`ISR -` counts followers dropped from an ISR.) Read it from the bottom: `acks=all` with three replicas acknowledges all 49,856 records and loses none, at the price of a follower round trip on every write (p50 3.05 ms against 0.70 ms) and a p99 of 128 ms, because a GC-paused follower holds every `acks=all` write until it is dropped from the ISR after 100 ms. `acks=1` on the same cluster is as fast as one replica but loses the 3 records that broker 1 had acknowledged and not yet copied when it died. Replication factor 1 loses everything broker 1 held (8,004 acknowledged records), fails 4.34% of writes (its partitions are offline for 3 s and the producer gives up after 2 s), and its p95 and p99 are retries against an offline partition.
+(`ISR -` counts followers dropped from an ISR.) Read it from the bottom: `acks=all` with three replicas acknowledges all 49,856 records and loses none, at the price of a follower round trip on every write (p50 3.05 ms against 0.70 ms) and a p95 of 55 ms against 9 ms, because a GC-paused follower holds every `acks=all` write until it is dropped from the ISR after 100 ms. The p99 of about 125 ms is nearly the same with `acks=1`: it comes mostly from paused leaders and the failover, which both settings have to wait out. `acks=1` on the same cluster is as fast as one replica but loses the 3 records that broker 1 had acknowledged and not yet copied when it died. Replication factor 1 loses everything broker 1 held (8,004 acknowledged records), fails 4.34% of writes (its partitions are offline for 3 s and the producer gives up after 2 s), and its p95 and p99 are retries against an offline partition.
 
-Then it starts the real HTTP server in-process on a free port and sends 4,000 requests (80% produce, 20% direct fetch) from 8 client threads. Only correctness is checked (no errors, every produced record is in the log, the server's `/metrics` produce counter equals the client's count). A sample run, **machine-dependent** (4 shared cores):
+Then it starts the real HTTP server in-process on a free port and sends 4,000 requests (80% produce, 20% direct fetch) from 8 client threads. Only correctness is checked (no errors, every produced record is read back from the log, the server's `/metrics` produce counter equals the client's count). A sample run, **machine-dependent** (4 shared cores):
 
 ```text
 (b) Real HTTP run (machine-dependent): 8 clients, 4000 requests (3200 produce, 800 fetch) in 2.04 s
@@ -479,9 +501,9 @@ A large event pipeline: 300,000 records/s on average, a peak factor of 3 (**900,
 - **Ingress**: 900 MB/s at peak. Replication writes it three times: **2.7 GB/s** of disk writes across the cluster, and 1.8 GB/s of broker-to-broker traffic (two followers fetch every byte).
 - **Egress**: three consumer groups read 2.7 GB/s at peak, plus the 1.8 GB/s of follower fetches: about 4.5 GB/s out of the brokers. Keep producers, brokers and consumers in the same zones where you can: with replicas in three zones, two of the three copies cross a zone boundary, which is often the largest line on the bill.
 - **Storage per day**: 300 MB/s x 86,400 s = **25.9 TB per copy**, 77.8 TB with three replicas; 7 days is **about 545 TB**; a year in tiered (object) storage is 9.5 PB of one logical copy.
-- **Brokers**: with 24 TB of usable disk per broker kept below 70% full, 545 TB needs **about 32 brokers**; network per broker is then about 85 MB/s in and 140 MB/s out at peak, far below a 25 Gbit/s NIC. Storage, not throughput, sets the size, which is why tiered storage (Kafka's KIP-405: old segments in object storage, hours on local disk) cuts the cluster to the size its network needs.
+- **Brokers**: with 24 TB of usable disk per broker kept below 70% full, 545 TB needs **about 33 brokers**; network per broker is then about 82 MB/s in and 136 MB/s out at peak, far below a 25 Gbit/s NIC. Storage, not throughput, sets the size, which is why tiered storage (Kafka's KIP-405: old segments in object storage, hours on local disk) cuts the cluster to the size its network needs.
 - **Partitions**: if one consumer handles 10 MB/s, 900 MB/s needs 90 consumers, so at least 90 partitions; with headroom for growth (adding partitions to a keyed topic is painful) choose **256**. Across all topics, a few thousand partitions times 3 replicas is a few hundred replicas per broker, well within what one KRaft controller handles.
-- **Failover**: one broker leads about 1/32 of the partitions. With a session timeout of 9 s, a crash makes those partitions unavailable for about 10 s (the producers buffer and retry; set `delivery.timeout.ms` above that), and the load test shows what `acks=1` would lose in that moment.
+- **Failover**: one broker leads about 1/33 of the partitions. With a session timeout of 9 s, a crash makes those partitions unavailable for about 10 s (the producers buffer and retry; set `delivery.timeout.ms` above that), and the load test shows what `acks=1` would lose in that moment.
 - **Consumer lag budget**: a group that stops for a 10-minute deploy at 900,000 records/s comes back 540 million records (540 GB) behind and needs spare capacity to catch up: at 2x its normal rate it takes another 10 minutes.
 
 **What changes at 10x** (9 million records/s, 9 GB/s): local disks cannot hold 7 days (5.4 PB), so tiered storage is no longer optional and local retention drops to hours. Cross-zone replication traffic (18 GB/s) dominates the cost, so consumers fetch from the replica in their own zone (KIP-392) and producers compress batches (zstd often shrinks JSON 4 to 5 times). 2,500 partitions per topic make consumer rebalances slow, so groups move to the incremental rebalance protocol (KIP-848) where only moved partitions pause. A noisy tenant can now saturate a broker, so per-client quotas become mandatory.
@@ -517,7 +539,8 @@ curl -s $B/metrics | grep -v '^#'
 ```
 
 Followers copy records only during an `acks=all` write or a `POST /cluster/replicate` (the HTTP
-service has no background threads), so call it after `acks=1` writes and after a restart. The
+service has no background threads), so call it after `acks=1` writes and after a restart. For the
+same reason retention runs only on `POST /admin/retention`; without it the log grows for ever. The
 server prints one JSON log line per request to standard output.
 
 ## Tests
@@ -538,10 +561,14 @@ make load-test          # simulation table plus a real HTTP run (prints, checks 
   [`GoldenScenarios`](tests/regression/GoldenScenarios.java): key-to-partition mappings and
   hashes, both assignors plus a rebalance timeline, the redelivery run, size and age retention,
   and a queue timeline. [`GoldenFilesTest`](tests/regression/GoldenFilesTest.java) compares.
-- Named bug regressions: [`BugRegressionTest`](tests/regression/BugRegressionTest.java) and
+- Named bug regressions: [`BugRegressionTest`](tests/regression/BugRegressionTest.java),
   [`ReplicationBugRegressionTest`](tests/regression/ReplicationBugRegressionTest.java) (stale
   high watermark truncation, divergent tail, reading past the high watermark, high watermark
-  counting a follower that left the ISR, split idempotent batch, misplaced index entry).
+  counting a follower that left the ISR, split idempotent batch, a broker that crashes twice or
+  comes back empty, healthy followers dropped after a quiet time, misplaced index entry) and
+  [`HttpBugRegressionTest`](tests/regression/HttpBugRegressionTest.java) (lost poll answers, retries
+  without a key, invented producer ids, oversized or stalled bodies, a path full of slashes,
+  numbers out of range, unexpected errors).
 - Going deeper: [`ReplicationTest`](tests/unit/ReplicationTest.java),
   [`IdempotentProducerTest`](tests/unit/IdempotentProducerTest.java),
   [`SegmentIndexTest`](tests/unit/SegmentIndexTest.java) and [`MetricsTest`](tests/unit/MetricsTest.java)
@@ -555,7 +582,8 @@ make load-test          # simulation table plus a real HTTP run (prints, checks 
 - The HTTP integration test ([`HttpApiTest`](tests/integration/HttpApiTest.java)) runs
   `com.sun.net.httpserver` on a free port of 127.0.0.1 and calls it with `java.net.http.HttpClient`.
 - No test sleeps: session timeouts, retention ages and visibility timeouts all run on a
-  `ManualClock` that the tests move.
+  `ManualClock` that the tests move. One test waits in real time, for the server to cut off request
+  bodies that never arrive (`bugBodiesThatNeverArriveStoppedTheServer`, about 10 s).
 
 ## Common mistakes
 

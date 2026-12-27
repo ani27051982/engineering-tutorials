@@ -156,4 +156,42 @@ class LsmTreeTest {
         assertEquals("x", t.get(Key.of(1)));
         assertEquals(0, pool.snapshot().minus(before).logical());
     }
+
+    @ParameterizedTest
+    @EnumSource(LsmTree.Compaction.class)
+    void aRangeThatEndsBeforeItStartsIsEmpty(LsmTree.Compaction c) {
+        LsmTree t = lsm(c, 100);
+        for (int i = 0; i < 250; i++) {
+            t.put(Key.of(i), i);
+        }
+        assertEquals(0, t.scan(Key.of(50), Key.of(10), 10, (k, v) -> true));
+    }
+
+    @Test
+    void theWalReplayRestoresTheNewestValueAndTheDeletes() {
+        LsmTree t = lsm(LsmTree.Compaction.LEVELED, 1_000);
+        for (int i = 0; i < 1_000; i++) {
+            t.put(Key.of(i), "flushed"); // the 1,000th write flushes the memtable
+        }
+        t.put(Key.of(1), "old");
+        t.put(Key.of(1), "new");
+        t.delete(Key.of(2));
+        assertEquals(0, t.crash());
+        assertEquals("new", t.get(Key.of(1)));
+        assertNull(t.get(Key.of(2)), "the tombstone was in the log too");
+        assertEquals("flushed", t.get(Key.of(3)));
+        t.put(Key.of(1), "after the restart");
+        assertEquals("after the restart", t.get(Key.of(1)));
+    }
+
+    @Test
+    void aFewKeysWrittenAgainAndAgainStillEmptyTheLog() {
+        LsmTree t = lsm(LsmTree.Compaction.TIERED, 100);
+        for (int i = 0; i < 1_000; i++) {
+            t.put(Key.of(i % 3), i);
+        }
+        assertTrue(t.stats().flushedBytes() > 0, "the memtable never fills with 3 keys, so the log's length flushes it");
+        assertEquals(0, t.crash());
+        assertEquals(999, t.get(Key.of(0)));
+    }
 }

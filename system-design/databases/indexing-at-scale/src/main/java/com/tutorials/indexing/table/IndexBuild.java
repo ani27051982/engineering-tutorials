@@ -12,10 +12,11 @@ import java.util.ArrayDeque;
  *       insert, delete or update of the table is appended to a change log instead.</li>
  *   <li><b>Backfill.</b> {@link #step()} reads the next {@code batchRows} rows with an id up to the
  *       snapshot taken at the start (in id order, which is heap order) and inserts their entries.
- *       The caller runs other statements between steps; the persisted cursor is the last id done.</li>
- *   <li><b>Catch-up.</b> When the backfill reaches the snapshot, the last step applies the change
- *       log in order (the only moment writers wait, and only for the log's length) and marks the
- *       index {@code READY}.</li>
+ *       The caller runs other statements between steps; the saved cursor is the last id done (a
+ *       real engine writes it to disk, here it is a field).</li>
+ *   <li><b>Catch-up.</b> When the backfill reaches the snapshot, each further step applies up to
+ *       {@code batchRows} logged changes in order; the step that empties the log marks the index
+ *       {@code READY}. Writers wait only while a step runs, in both phases.</li>
  * </ol>
  * Inserting an entry that is already there replaces it, so a batch repeated after a crash adds
  * nothing twice ({@link #crashMidBatch}). Without the change log ({@code catchUp = false}, the bug
@@ -80,7 +81,7 @@ public final class IndexBuild {
     }
 
     /**
-     * Does one unit of work: one backfill batch, or the final catch-up.
+     * Does one unit of work: one backfill batch, or one catch-up step.
      *
      * @return the phase after the step
      */
@@ -172,9 +173,12 @@ public final class IndexBuild {
         return phase;
     }
 
-    /** @return share of the snapshot backfilled, 0 to 1 */
+    /** @return share of the snapshot backfilled, at most 0.99 until the index is ready, then 1 */
     public double progress() {
-        return snapshotMaxId == 0 ? 1.0 : Math.min(1.0, (double) cursor / snapshotMaxId);
+        if (phase == Phase.READY) {
+            return 1.0; // also when the last rows of the snapshot were deleted before the cursor got there
+        }
+        return snapshotMaxId == 0 ? 0 : Math.min(0.99, (double) cursor / snapshotMaxId);
     }
 
     /** @return the largest row id the backfill copies */

@@ -29,6 +29,7 @@ export { EventBus, ConsumerGroup, hashKey, partitionFor } from './bus.js';
 export { mulberry32, realClock, SimClock } from './clock.js';
 export { ConsumerInstance, TransientError, backoffMs } from './consumer.js';
 export { causedBy, makeEvent, FLOW, STEP, STATUS } from './events.js';
+export { IdempotencyKeys, KeyReusedError } from './idempotency.js';
 export { LogStore, createLogger } from './log.js';
 export { Registry, percentile } from './metrics.js';
 export { AnalyticsProjection, NaiveView, OrderView } from './projections.js';

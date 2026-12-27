@@ -31,7 +31,8 @@ final class Remote {
         }
     }
 
+    /** Encodes one path segment (URLEncoder writes a space as "+", which only a query understands). */
     static String enc(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+        return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20");
     }
 }

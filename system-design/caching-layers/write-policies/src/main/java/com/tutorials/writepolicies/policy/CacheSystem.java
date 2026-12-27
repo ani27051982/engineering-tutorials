@@ -2,8 +2,8 @@ package com.tutorials.writepolicies.policy;
 
 import com.tutorials.writepolicies.cache.CacheCluster;
 import com.tutorials.writepolicies.cache.CacheNode;
-import com.tutorials.writepolicies.cache.CacheUnavailableException;
 import com.tutorials.writepolicies.db.Database;
+import com.tutorials.writepolicies.db.DbException;
 import com.tutorials.writepolicies.db.Row;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Predicate;
 
 /**
  * One cache deployment: a policy, a partitioned cache tier and the database behind it.
@@ -27,8 +31,13 @@ import java.util.Set;
  *       invalidations that could not reach it are queued and retried;</li>
  *   <li>write-back: acknowledged writes still in the node's dirty buffer are lost, unless
  *       the node logged them (replayed at restart) or copied them to a replica (written to
- *       the database when the failure is detected).</li>
+ *       the database when the failure is detected, or when the node restarts before that).</li>
  * </ul>
+ * A change of the ring writes what must not be lost to the database first and forgets it only
+ * after the commit: when that write fails, nothing is lost, the ring stays as it was, and
+ * the call can be repeated. No operation runs a step during the change, so no reader can
+ * cache an old row between the two. (One process can lock its operations out; a real cluster
+ * blocks the moving keys, or gives every node a membership epoch, for the same reason.)
  *
  * @author Animesh Kumar Dubey
  */
@@ -50,6 +59,8 @@ public final class CacheSystem {
     private final Set<String> refreshing = new LinkedHashSet<>();
     private final Map<String, Integer> activeFlushes = new HashMap<>();
     private final Map<String, Integer> flushFailuresInARow = new HashMap<>();
+    /** Shared by every operation step, exclusive while the ring changes. Taken before the monitor. */
+    private final ReadWriteLock membership = new ReentrantReadWriteLock();
 
     /**
      * Wires a deployment.
@@ -142,6 +153,8 @@ public final class CacheSystem {
      * shutdown, the end of a test). Admin path: no latency is modelled.
      *
      * @return rows written
+     * @throws com.tutorials.writepolicies.db.DbException if the database refuses a batch; its
+     *         records are dirty again and the background flush retries them
      */
     public synchronized int flushAll() {
         int rows = 0;
@@ -152,7 +165,13 @@ public final class CacheSystem {
             }
             List<Row> batch;
             while (!(batch = n.takeFlushBatch(Integer.MAX_VALUE, false, Long.MAX_VALUE)).isEmpty()) {
-                db.writeBatch(batch);
+                try {
+                    db.writeBatch(batch);
+                } catch (DbException e) {
+                    stats.flushFailures.incrementAndGet();
+                    n.flushFailed(batch, 0);
+                    throw e;
+                }
                 n.flushSucceeded(batch);
                 afterFlush(batch);
                 stats.flushedRows.addAndGet(batch.size());
@@ -169,48 +188,76 @@ public final class CacheSystem {
      * {@link #detectFailure}.
      *
      * @param id node id
+     * @return dirty records that were in its memory
      */
-    public void crashNode(String id) {
-        cluster.node(id).crash();
+    public int crashNode(String id) {
+        return cluster.node(id).crash();
     }
 
     /**
      * The failure detector removes a node from the ring: its keys move to the next nodes
      * clockwise. With a replicated write-back buffer, the replicas write the dead node's
-     * dirty records to the database now.
+     * dirty records to the database first.
      *
      * @param id  node id
      * @param now current time
      * @return what happened
+     * @throws IllegalStateException if the node answers: removing a live node would strand its
+     *                               dirty records
+     * @throws DbException           if the replicas' rows cannot be written: the copies are kept
+     *                               and the node stays on the ring, so call it again
      */
-    public synchronized Map<String, Object> detectFailure(String id, long now) {
+    public Map<String, Object> detectFailure(String id, long now) {
+        membership.writeLock().lock();
+        try {
+            return removeFromRing(id);
+        } finally {
+            membership.writeLock().unlock();
+        }
+    }
+
+    private synchronized Map<String, Object> removeFromRing(String id) {
+        if (cluster.node(id).isUp()) {
+            throw new IllegalStateException(id + " still answers");
+        }
+        List<Row> copies = replicaCopiesOf(id);
+        writeFirst(copies);
+        stats.replicaPromoted.addAndGet(copies.size());
         cluster.ring().remove(id);
         activeFlushes.remove(id);
-        int promoted = 0;
-        if (policy.durability() == Policy.Durability.REPLICATED) {
-            List<Row> rows = new ArrayList<>();
-            for (CacheNode n : cluster.nodes()) {
-                if (!n.id().equals(id)) {
-                    rows.addAll(n.takeReplicasOf(id));
-                }
-            }
-            if (!rows.isEmpty()) {
-                db.writeBatch(rows);
-                promoted = rows.size();
-                stats.replicaPromoted.addAndGet(promoted);
-            }
-        }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("removed", id);
         m.put("ring", cluster.ring().nodes());
-        m.put("replicaRowsWritten", promoted);
+        m.put("replicaRowsWritten", copies.size());
         return m;
     }
 
+    /** The dirty records other nodes keep for {@code id} (none unless the buffer is replicated). */
+    private List<Row> replicaCopiesOf(String id) {
+        List<Row> rows = new ArrayList<>();
+        for (CacheNode n : cluster.nodes()) {
+            if (!n.id().equals(id)) {
+                rows.addAll(n.replicasOf(id));
+            }
+        }
+        return rows;
+    }
+
+    /** One transaction for rows a node change must not lose; then their replica copies can go. */
+    private void writeFirst(List<Row> rows) {
+        if (!rows.isEmpty()) {
+            db.writeBatch(rows);
+            afterFlush(rows);
+        }
+    }
+
     /**
-     * Brings a node back: replay its write-ahead log to the database, put it back on the
-     * ring, and make the nodes that covered for it hand its keys back (flushing their dirty
-     * records of those keys first and dropping their cached copies).
+     * Brings a node back. First everything only this node or its replicas know goes to the
+     * database: its write-ahead log, the dirty records it still has (it was only cut off, not
+     * dead) and the copies its replicas hold (it restarted before the failure was detected).
+     * Then it rejoins the ring, and the nodes that covered for it hand its keys back: their
+     * dirty records of those keys, also those whose flush is on its way, go to the database
+     * and their cached copies are dropped.
      *
      * @param id           node id
      * @param now          current time
@@ -218,33 +265,60 @@ public final class CacheSystem {
      * @param drainHandoff flush and drop the keys other nodes held meanwhile (false only to
      *                     show the bug)
      * @return what happened
+     * @throws DbException if the database refuses the rows: nothing is lost, the node is as it
+     *                     was before (on or off the ring), so call it again
      */
-    public synchronized Map<String, Object> restartNode(String id, long now, boolean keepEntries,
-                                                        boolean drainHandoff) {
+    public Map<String, Object> restartNode(String id, long now, boolean keepEntries, boolean drainHandoff) {
+        membership.writeLock().lock();
+        try {
+            return rejoin(id, keepEntries, drainHandoff);
+        } finally {
+            membership.writeLock().unlock();
+        }
+    }
+
+    private synchronized Map<String, Object> rejoin(String id, boolean keepEntries, boolean drainHandoff) {
         CacheNode node = cluster.node(id);
         List<Row> log = node.wal().pending();
-        if (!log.isEmpty()) {
-            db.writeBatch(log);
-            node.wal().clear();
-            stats.walReplayed.addAndGet(log.size());
-        }
-        node.resume(keepEntries);
+        List<Row> buffered = node.unflushed(k -> true);
+        List<Row> copies = replicaCopiesOf(id);
+        List<Row> own = new ArrayList<>(log);
+        own.addAll(buffered);
+        own.addAll(copies);
+        writeFirst(own);
+        node.wal().clear();
+        stats.walReplayed.addAndGet(log.size());
+        stats.replicaPromoted.addAndGet(copies.size());
+
+        boolean wasOnTheRing = cluster.ring().nodes().contains(id);
         cluster.ring().add(id);
         List<Row> moved = new ArrayList<>();
         if (drainHandoff) {
+            Map<CacheNode, Predicate<String>> stillOwned = new LinkedHashMap<>();
             for (CacheNode other : cluster.nodes()) {
-                if (!other.id().equals(id) && other.isUp()) {
-                    moved.addAll(other.handOff(k -> other.id().equals(cluster.ring().owner(k))));
+                if (other != node && other.isUp()) {
+                    Predicate<String> owns = k -> other.id().equals(cluster.ring().owner(k));
+                    stillOwned.put(other, owns);
+                    moved.addAll(other.unflushed(owns.negate()));
                 }
             }
-            if (!moved.isEmpty()) {
-                db.writeBatch(moved);
-                stats.handoffFlushed.addAndGet(moved.size());
+            try {
+                writeFirst(moved);
+            } catch (DbException e) {
+                if (!wasOnTheRing) {
+                    cluster.ring().remove(id);
+                }
+                throw e;
             }
+            stillOwned.forEach(CacheNode::handOff);
+            stats.handoffFlushed.addAndGet(moved.size());
         }
+        node.resume(keepEntries);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("restarted", id);
         m.put("walRecordsReplayed", log.size());
+        m.put("bufferedRowsWritten", buffered.size());
+        m.put("replicaRowsWritten", copies.size());
         m.put("handoffRowsFlushed", moved.size());
         m.put("ring", cluster.ring().nodes());
         return m;
@@ -301,20 +375,50 @@ public final class CacheSystem {
         return flushFailuresInARow.getOrDefault(node.id(), 0);
     }
 
+    /**
+     * The database committed a batch that {@code node} handed out before it had restarted more
+     * than {@code restarts} times.
+     */
+    void batchLanded(CacheNode node, long restarts, List<Row> batch, long now) {
+        node.flushSucceeded(batch);
+        afterFlush(batch);
+        stats.flushedRows.addAndGet(batch.size());
+        for (Row r : batch) {
+            // The node crashed or lost the key while the batch was on its way: whoever serves the
+            // key now may have loaded the row from before this commit.
+            if (!stillServes(node, restarts, r.key())) {
+                queueInvalidation(r.key(), r.version(), now, 1);
+            }
+        }
+    }
+
     void afterFlush(List<Row> batch) {
+        for (Row r : batch) {
+            dropCopies(r.key(), r.version());
+        }
+    }
+
+    /** The database has this version of a key: replicas can forget it. */
+    void dropCopies(String key, long version) {
         if (policy.durability() != Policy.Durability.REPLICATED) {
             return;
         }
-        for (Row r : batch) {
-            CacheNode replica = cluster.replica(r.key());
-            if (replica != null) {
-                try {
-                    replica.dropReplica(r.key(), r.version());
-                } catch (CacheUnavailableException ignored) {
-                    // the copy is dropped when that node restarts empty
-                }
-            }
+        for (CacheNode n : cluster.nodes()) { // every node: the ring may have changed since the copy was made
+            n.dropReplica(key, version);
         }
+    }
+
+    /** Held (shared) by an operation during each step; the ring changes only between steps. */
+    Lock membership() {
+        return membership.readLock();
+    }
+
+    /**
+     * Whether a fill for a miss on {@code node} may still be stored there: the node owns the
+     * key and did not restart since, so it still holds the lease or tombstone that decides.
+     */
+    boolean stillServes(CacheNode node, long restarts, String key) {
+        return node.id().equals(cluster.ring().owner(key)) && node.restarts() == restarts;
     }
 
     synchronized Random random() {

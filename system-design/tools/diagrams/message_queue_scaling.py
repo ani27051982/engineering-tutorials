@@ -77,7 +77,9 @@ def scaling() -> Canvas:
     allx = rep["leader_crash_acks_all"]
     c.text(50, 172, "acks=1: answered by the leader alone", 18, bold=True)
     log_rows(c, 50, 230, step_named(one, "produce d,e"))
-    c.text(50, 392, f"Broker 1 takes over (epoch 1) with HW 3, broker 0 returns and truncates to the epoch "
+    crash = step_named(one, "broker 0 (leader) crashes")
+    c.text(50, 392, f"Broker {crash['leader']} takes over (epoch {crash['leaderEpoch']}) with "
+           f"{' '.join(crash['logs'][str(crash['leader'])])}; broker 0 returns and truncates to the epoch "
            f"boundary:", 16, color=QUIET)
     c.text(50, 416, f"acknowledged {', '.join(one['lostAcknowledged'])} are lost; final log "
            f"{' '.join(one['committedAtEnd'])}.", 16, color=PAL["red"][0], bold=True)
@@ -145,7 +147,8 @@ def scaling() -> Canvas:
            f"copied were lost. acks=all lost {rfall['lost']} and failed {rfall['failed']}.", 16, color=QUIET)
     c.text(50, 1084, f"acks=all costs a follower round trip (p50 {rfall['p50Ms']:.1f} ms vs {rf3['p50Ms']:.1f} ms) "
            f"and waits out GC-paused followers until they leave the ISR ({w['replicaLagMs']} ms): "
-           f"p99 {rfall['p99Ms']:.0f} ms.", 16, color=QUIET)
+           f"p95 {rfall['p95Ms']:.0f} ms vs {rf3['p95Ms']:.0f} ms. The p99 is alike: paused leaders, failover.",
+           16, color=QUIET)
     c.text(50, 1110, f"Zipf key skew put {rfall['hottestPartitionShare'] * 100:.0f}% of records on the busiest of "
            f"{w['partitions']} partitions (an even spread would be {100 / w['partitions']:.0f}%).", 16, color=QUIET)
     c.text(50, 1136, "Markers: green p50, amber p95, red p99.", 16, color=QUIET)

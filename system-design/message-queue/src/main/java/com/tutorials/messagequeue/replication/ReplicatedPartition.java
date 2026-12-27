@@ -284,6 +284,12 @@ public final class ReplicatedPartition {
      * A broker came back. Its log is reconciled on its first fetch. If the partition was
      * offline and this broker may lead, it takes over.
      *
+     * <p>A broker that lost its disk is no longer in sync, even if it was the last one that
+     * was. Were it to lead, the other replicas would truncate to its empty log and lose the
+     * committed records they still hold. So the partition stays offline unless unclean
+     * election is on. The exceptions have nothing to save: a partition with a single
+     * replica, and one that never had a record.
+     *
      * @param broker   the broker
      * @param diskLost true when it comes back empty (machine replaced)
      * @param nowMs    current time
@@ -293,7 +299,11 @@ public final class ReplicatedPartition {
             return;
         }
         if (diskLost) {
+            boolean hadRecords = logs.get(broker).logEndOffset() > 0;
             logs.get(broker).clear();
+            if (hadRecords && replicas.size() > 1 && isr.remove(broker)) {
+                isrShrinks++;
+            }
         }
         followerEpoch.put(broker, -1);
         if (leader == NO_LEADER) {
@@ -327,7 +337,7 @@ public final class ReplicatedPartition {
             }
         }
         // Offline. The ISR keeps the last leader: it holds every committed record, so it
-        // is the one replica allowed to lead cleanly when it returns.
+        // is the one replica allowed to lead cleanly when it returns (with its disk).
         leader = NO_LEADER;
     }
 

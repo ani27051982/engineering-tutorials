@@ -35,7 +35,8 @@ public final class Router {
     }
 
     /**
-     * Moves a region's traffic to others.
+     * Moves a region's traffic to others: its own users, and the users it was serving for
+     * regions evacuated earlier. A region that is itself evacuated cannot be a target.
      *
      * @param from    region to evacuate
      * @param targets serving region to weight (weights are normalised)
@@ -46,13 +47,17 @@ public final class Router {
         }
         double sum = 0;
         for (Map.Entry<String, Double> e : targets.entrySet()) {
-            if (!routes.containsKey(e.getKey()) || e.getKey().equals(from) || e.getValue() < 0) {
+            if (!routes.containsKey(e.getKey()) || e.getKey().equals(from)
+                    || !Double.isFinite(e.getValue()) || e.getValue() < 0) {
                 throw new IllegalArgumentException("bad target " + e.getKey());
+            }
+            if (!routes.get(e.getKey()).containsKey(e.getKey())) {
+                throw new IllegalArgumentException("target " + e.getKey() + " is itself evacuated");
             }
             sum += e.getValue();
         }
-        if (sum <= 0) {
-            throw new IllegalArgumentException("weights must add up to more than 0");
+        if (sum <= 0 || !Double.isFinite(sum)) {
+            throw new IllegalArgumentException("weights must add up to a number above 0");
         }
         // Fixed order (the region list), whatever map the caller passed: a user's slot in
         // [0, 1) must land in the same region on every run, and Map.of has no fixed order.
@@ -64,6 +69,20 @@ public final class Router {
             }
         }
         routes.put(from, norm);
+        for (Map.Entry<String, Map<String, Double>> e : routes.entrySet()) {
+            Double moved = e.getValue().get(from);
+            if (moved != null) { // evacuated here earlier: its users must leave this region too
+                Map<String, Double> split = new LinkedHashMap<>();
+                for (String r : regions) {
+                    double w = (r.equals(from) ? 0 : e.getValue().getOrDefault(r, 0.0))
+                            + moved * norm.getOrDefault(r, 0.0);
+                    if (w > 0) {
+                        split.put(r, w);
+                    }
+                }
+                e.setValue(split);
+            }
+        }
     }
 
     /**

@@ -45,6 +45,10 @@ final class TestServer implements AutoCloseable {
         server.start();
     }
 
+    int port() {
+        return server.port();
+    }
+
     Answer call(String method, String path, String body, String... headers) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path))
                 .method(method, HttpRequest.BodyPublishers.ofString(body));

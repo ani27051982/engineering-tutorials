@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Routes charges over several providers by health and cost, with a circuit breaker per
@@ -143,13 +144,19 @@ public final class PspRouter {
         return healthy;
     }
 
-    synchronized boolean acquire(RoutedPsp p, Instant now) {
-        return !settings.breakers() || breakers.get(p.name()).tryAcquire(now);
+    /** @return the breaker generation the call starts in, or -1 when the breaker refuses it */
+    synchronized long acquire(RoutedPsp p, Instant now) {
+        CircuitBreaker b = breakers.get(p.name());
+        return settings.breakers() && !b.tryAcquire(now) ? -1 : b.generation();
     }
 
-    synchronized void observe(RoutedPsp p, Instant now, boolean success) {
+    synchronized void release(RoutedPsp p, long startedIn) {
+        breakers.get(p.name()).release(startedIn);
+    }
+
+    synchronized void observe(RoutedPsp p, Instant now, boolean success, long startedIn) {
         if (settings.breakers()) {
-            breakers.get(p.name()).record(now, success);
+            breakers.get(p.name()).record(now, success, startedIn);
         }
         double h = health(p.name(), now);
         health.put(p.name(), h + settings.alpha() * ((success ? 1.0 : 0.0) - h));
@@ -177,6 +184,22 @@ public final class PspRouter {
      * @return the outcome
      */
     public RoutedCharge charge(ChargeRequest request, Clock clock, Sleeper sleeper) {
+        return charge(request, clock, sleeper, psp -> { });
+    }
+
+    /**
+     * As {@link #charge(ChargeRequest, Clock, Sleeper)}, telling the caller which provider is
+     * next <em>before</em> anything is sent there, so that it can write the name down: after a
+     * crash that is the provider to ask.
+     *
+     * @param request    the charge
+     * @param clock      the clock
+     * @param sleeper    spends the latency and the waits
+     * @param beforeCall gets the provider's name before each call; when it throws, that call is
+     *                   not made and the exception goes to the caller
+     * @return the outcome
+     */
+    public RoutedCharge charge(ChargeRequest request, Clock clock, Sleeper sleeper, Consumer<String> beforeCall) {
         RoutingAttempt attempt = begin(request);
         RoutingAttempt.Action a = attempt.start(clock.instant());
         while (true) {
@@ -185,7 +208,19 @@ public final class PspRouter {
                     return d.result();
                 }
                 case RoutingAttempt.Call c -> {
-                    PspAttempt r = c.psp().attempt(request, clock.instant());
+                    try {
+                        beforeCall.accept(c.psp().name());
+                    } catch (RuntimeException stopped) {
+                        attempt.notSent();
+                        throw stopped;
+                    }
+                    PspAttempt r;
+                    try {
+                        r = c.psp().attempt(request, clock.instant());
+                    } catch (RuntimeException broken) {
+                        // A reset connection, an unreadable answer: as open as a timeout, so ask.
+                        r = new PspAttempt(PspAttempt.Kind.TIMED_OUT, null, 0);
+                    }
                     sleeper.sleep(Duration.ofNanos(r.latencyMicros() * 1000));
                     a = attempt.onCall(clock.instant(), r);
                 }
@@ -210,7 +245,7 @@ public final class PspRouter {
         Optional<ProviderCharge> found;
         try {
             found = psp.statusOf(key, now);
-        } catch (ProviderUnavailableException down) {
+        } catch (RuntimeException down) { // whatever went wrong, it was no answer
             return attempt.onQuery(now, Optional.empty(), false);
         }
         return attempt.onQuery(now, found, true);

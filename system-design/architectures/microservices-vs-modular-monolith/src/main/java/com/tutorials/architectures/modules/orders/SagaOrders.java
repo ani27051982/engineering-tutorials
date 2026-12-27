@@ -9,8 +9,8 @@ package com.tutorials.architectures.modules.orders;
  *   <li>{@link #start}: read the cart and prices, write the order as {@code PENDING};</li>
  *   <li>{@link #reserve}: inventory holds the stock (idempotency key = order id);</li>
  *   <li>{@link #charge}: payments charges the card (same key);</li>
- *   <li>{@link #complete}: inventory sells the held stock, the order becomes
- *       {@code CONFIRMED}, the cart is cleared.</li>
+ *   <li>{@link #complete}: inventory sells the held stock, the bought lines leave the cart, the
+ *       order becomes {@code CONFIRMED}.</li>
  * </ol>
  * Compensations ({@link #compensate}): refund or void the payment, release the stock, mark
  * the order {@code CANCELLED} (or {@code REJECTED} when nothing had been taken).
@@ -20,11 +20,21 @@ package com.tutorials.architectures.modules.orders;
 public interface SagaOrders extends OrdersApi {
 
     /**
+     * The sagas that are not finished: running, or waiting for recovery.
+     *
+     * @param sagas           how many
+     * @param oldestAgeMicros time since the oldest of them started (0 if there is none)
+     */
+    record Backlog(int sagas, long oldestAgeMicros) {
+    }
+
+    /**
      * Step 1.
      *
      * @param userId     the customer
      * @param checkoutId idempotency key or null
-     * @return the run (failed with {@code EMPTY_CART} when there is nothing to buy)
+     * @return the run (failed with {@code EMPTY_CART} when there is nothing to buy, or with
+     *         {@code CART_CHANGED} when another saga is buying this cart or has just bought it)
      */
     SagaRun start(String userId, String checkoutId);
 
@@ -62,7 +72,8 @@ public interface SagaOrders extends OrdersApi {
 
     /**
      * After a restart: finishes every saga the log shows as unfinished, forward if the money
-     * was taken, backward otherwise.
+     * was taken, backward otherwise. A saga that cannot be finished does not stop the others; its
+     * exception is thrown once all of them were tried.
      *
      * @return how many sagas were finished
      */
@@ -76,4 +87,7 @@ public interface SagaOrders extends OrdersApi {
      * @return how many sagas were finished
      */
     int recoverOlderThan(long ageMicros);
+
+    /** @return the unfinished sagas, for metrics and alerts */
+    Backlog backlog();
 }

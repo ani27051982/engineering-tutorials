@@ -130,6 +130,20 @@ public final class IdempotencyStore {
     }
 
     /**
+     * Drops the answers that are older than the limit. {@link #begin} already treats them as
+     * gone; without this they would stay in memory for ever, because a gate never sends an old
+     * key again. A request that is still running keeps its key.
+     *
+     * @param nowMillis now
+     * @return keys dropped
+     */
+    public int purge(long nowMillis) {
+        int before = entries.size();
+        entries.values().removeIf(e -> e.answer != null && nowMillis - e.createdMillis > ttlMillis);
+        return Math.max(0, before - entries.size());
+    }
+
+    /**
      * @param key key
      * @return whether the key was ever used (and is still kept)
      */

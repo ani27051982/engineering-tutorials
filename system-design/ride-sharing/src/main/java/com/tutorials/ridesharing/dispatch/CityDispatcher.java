@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -131,6 +132,8 @@ public final class CityDispatcher {
     private final LinkedHashMap<String, Waiting> waiting = new LinkedHashMap<>();
     private final Map<String, Offer> outstanding = new TreeMap<>();
     private final Map<String, Waiting> offeredFrom = new TreeMap<>();
+    /** Trips with a driver on the way or on board, and the token of their assignment. */
+    private final Map<String, Long> assigned = new HashMap<>();
     private Set<String> busyView = new HashSet<>();
     private Instant viewAt = Instant.MIN;
     private Instant nextBatch = Instant.MIN;
@@ -157,14 +160,21 @@ public final class CityDispatcher {
 
     /**
      * A new request. Greedy mode offers a driver at once; batched mode waits for the batch.
+     * A trip that is already waiting, offered or assigned is ignored: the queue in front of
+     * dispatch may deliver a request twice, and the lease protects the driver from a second
+     * trip, not the trip from a second driver.
      *
      * @param request the request
      * @return offers sent now
      */
     public List<Offer> submit(Request request) {
-        waiting.put(request.tripId(), new Waiting(request));
+        String trip = request.tripId();
+        if (waiting.containsKey(trip) || outstanding.containsKey(trip) || assigned.containsKey(trip)) {
+            return List.of();
+        }
+        waiting.put(trip, new Waiting(request));
         if (config.mode() == Mode.GREEDY) {
-            return matchGreedy(List.of(waiting.get(request.tripId())));
+            return matchGreedy(List.of(waiting.get(trip)));
         }
         return List.of();
     }
@@ -208,6 +218,7 @@ public final class CityDispatcher {
         if (lease.isPresent() && cur != null && cur.token() == offer.token()) {
             outstanding.remove(offer.tripId());
             offeredFrom.remove(offer.tripId());
+            assigned.put(offer.tripId(), offer.token());
         }
         return lease;
     }
@@ -230,7 +241,8 @@ public final class CityDispatcher {
     }
 
     /**
-     * Riders who waited longer than {@code maxWait} without an offer give up.
+     * Riders who asked at least {@code maxWait} ago and have neither a driver nor an open offer
+     * give up, also those whose earlier offers were declined or lapsed.
      *
      * @param maxWait patience
      * @return the abandoned requests
@@ -256,6 +268,7 @@ public final class CityDispatcher {
      * @return true if the lease was released
      */
     public boolean tripEnded(String driverId, long token) {
+        assigned.values().remove(token);
         return leases.release(driverId, token);
     }
 

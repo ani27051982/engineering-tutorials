@@ -62,7 +62,8 @@ public final class ScaledBankApplication implements AutoCloseable {
         this.repository = new AccountRepository(store, snapshots, snapshotEvery);
         this.commands = new CommandHandler(repository, 5);
         this.readModel = new SwitchableReadModel(new AccountSummaryProjection(store));
-        this.subscription = new CatchUpSubscription(SUBSCRIPTION, store, checkpoints, readModel, 100, 3);
+        this.subscription = new CatchUpSubscription(SUBSCRIPTION, store, checkpoints, readModel, 100, 3,
+                readModel::skip);
         // Wake the worker as soon as an event is published instead of polling in a tight loop.
         store.subscribe(e -> {
             Thread w = worker;

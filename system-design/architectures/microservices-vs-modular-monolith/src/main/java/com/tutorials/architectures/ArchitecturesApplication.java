@@ -48,7 +48,9 @@ public final class ArchitecturesApplication {
         TimeSource clock = TimeSource.system();
         Tracer tracer = new Tracer(clock, System.nanoTime());
         Map<String, Shop> shops = new LinkedHashMap<>();
-        shops.put("monolith", new MonolithApp(50, 1_000));
+        MonolithApp monolith = new MonolithApp(50, 1_000);
+        monolith.startReconciliation(5_000, System.out::println);
+        shops.put("monolith", monolith);
         shops.put("microservices", new MicroservicesApp(MicroservicesApp.Config.defaults(), clock, metrics, tracer,
                 System.out::println));
         ShopHttpServer server = new ShopHttpServer(port, shops, mode, metrics, tracer, System.out::println);

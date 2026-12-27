@@ -56,8 +56,8 @@ def architecture() -> Canvas:
     table = cc["table"]
     amber = PAL["amber"][0]
     c = Canvas(1520, "Indexing at scale: B+ trees, LSM trees, a planner and sharded indexes",
-               "databases/indexing-at-scale/ (Java 21). Every page access goes through a buffer pool over a "
-               "simulated disk, so page I/O is counted, not guessed.")
+               "databases/indexing-at-scale/ (Java 21). The table reads and writes its pages through a buffer pool "
+               "over a simulated disk, so page I/O is counted.")
     cl = box(c, 30, 140, 240, 290, "Client", ["POST /orders", "GET /query, /explain", "POST /indexes"], "gray",
              title_size=20, line_size=17)
     api = box(c, 310, 140, 610, 290, "HTTP API and service", ["X-Request-Id, JSON logs", "503 + Retry-After",
@@ -121,9 +121,9 @@ def architecture() -> Canvas:
     c.text(ob.cx - 14, 602, "new index entries", 17, color=amber, anchor="r")
 
     # Pages and disk.
-    zone(c, 1340, 130, 1770, 930, "Storage under every engine", "green")
+    zone(c, 1340, 130, 1770, 930, "Storage: pages and a disk", "green")
     lv = bt["lsmTree"]["levelled"]
-    lsm = box(c, 1360, 180, 1750, 400, "LSM tree (storage examples)",
+    lsm = box(c, 1360, 180, 1750, 400, "LSM tree (only compared)",
               ["memtable + WAL, SSTables with", "fence keys and Bloom filters,",
                f"levelled (here {len(lv['levels'])} levels) or tiered;", "measured against a B+ tree with",
                f"{bt['bplusTree']['leafCapacity']} entries per leaf, fanout {bt['bplusTree']['fanout']}"],
@@ -139,6 +139,8 @@ def architecture() -> Canvas:
     c.arrow([(bp.cx, bp.y1), (bp.cx, ps.y0)])
     c.text(bp.cx + 14, 689, "miss, write back", 17, color=QUIET)
     c.arrow([(lsm.cx, lsm.y1), (lsm.cx, bp.y0)], dash=True)
+    c.text(lsm.cx + 14, 417, "reads; flushes and", 17, color=QUIET)
+    c.text(lsm.cx + 14, 440, "merges bypass it", 17, color=QUIET)
 
     # The sharded copy.
     lg = sh["localVsGlobal"]
@@ -172,12 +174,12 @@ def architecture() -> Canvas:
         ("An index on userId stays with the rows (local: cheap writes, scatter-gather reads) or is partitioned by "
          "userId (global: one-shard reads, a second shard per write).", INK, False),
         ("The asynchronous index is eventually consistent: a read right after a write can miss it, and a stale entry "
-         "can point at a row that moved, so every fetched row is checked again.", QUIET, False),
+         "can point at a row that moved, so every fetched row is checked again (a covering read fetches none).", QUIET, False),
     ], size=16, step=24, width=1690)
     legend(c, [("gray", "client, API, metrics"), ("purple", "planner and executor"), ("blue", "table and B+ trees"),
                ("amber", "online build"), ("green", "pages and disk"), ("red", "LSM, only compared"),
                ("teal", "sharded copy"), ("arrow", "call or lookup"), ("arrow-amber", "index build"),
-               ("dash", "in the examples only"), ("arrow-teal", "index write, at once"),
+               ("dash", "examples, simulation"), ("arrow-teal", "index write, at once"),
                ("dash-teal", "index write, later")])
     return c
 
@@ -306,13 +308,14 @@ def _planner(c, cc):
     ], size=15, step=22, width=830, gap=6)
     rp = cc["randomPageCost"]
     hdd, ssd = rp["randomPageCost4"], rp["randomPageCost1_1"]
-    sq = cc["statusEquality"][1]
+    best = {k: next(p for p in v["plans"] if p["plan"] == v["bestByActualCost"])["actualCost"]
+            for k, v in (("cancelled", hdd), ("shipped", cc["statusEquality"][1]))}
     _lines(c, 40, y + 4, [
-        (f"status = cancelled ({hdd['actualRows']:,} rows): random_page_cost 4 picks the full scan, 1.1 (an SSD) "
-         f"picks the index, which really is cheaper ({ssd['plans'][0]['actualCost']:,.0f} vs 4,281).", QUIET, False),
-        (f"status = shipped: the planner still scans, though the index costs "
-         f"{next(p for p in sq['plans'] if p['plan'] == sq['bestByActualCost'])['actualCost']:,.0f}: its heap fetches "
-         "come in id order, so read-ahead makes them nearly sequential (a bitmap scan's trick).", QUIET, False),
+        (f"Two misses with random_page_cost 4: for status = shipped and cancelled it scans (4,281), though the index "
+         f"costs {best['shipped']:,.0f} and {best['cancelled']:,.0f}: the heap fetches come in id order, so read-ahead "
+         "makes them nearly sequential.", QUIET, False),
+        (f"With 1.1 (an SSD) it picks the index for cancelled ({hdd['actualRows']:,} rows), which really is cheaper "
+         f"({ssd['plans'][0]['actualCost']:,.0f} vs 4,281).", QUIET, False),
     ], size=15, step=22, width=830, gap=6)
 
 
@@ -407,9 +410,9 @@ def scaling() -> Canvas:
         c.text(1560, y, f"{r['writeStalls']}", 15, color=INK)
         y += 28
     _lines(c, 40, y + 4, [
-        "The B+ tree rewrites a 4 KiB page for every 100-byte insert (write amplification above 40) but reads "
-        "3 pages per lookup and has the lowest point-read p99; tiered compaction writes the least and has the worst "
-        "read tail, levelled sits between.",
+        "The B+ tree rewrites a 4 KiB page for every 100-byte insert (write amplification above 40) and has the "
+        "fastest range scans; tiered compaction writes the least and has the slowest, levelled sits between. Point reads "
+        "cost about the same in all three: Bloom filters leave the LSM one page to read.",
     ], size=15, step=22, width=1700)
 
     wc = lt["secondaryIndexWriteCost"]
@@ -451,8 +454,8 @@ def scaling() -> Canvas:
         f"cross-shard; the asynchronous one lags (up to {asy['indexLagMaxMs']:g} ms here), so a read 5 ms after "
         "a write often misses it.",
         (f"Shard requests per second: local {ss['runs'][0]['shardRequestsPerSec']:,.0f}, global sync "
-         f"{ss['runs'][1]['shardRequestsPerSec']:,.0f}, global async {ss['runs'][2]['shardRequestsPerSec']:,.0f}: "
-         "the scatter-gather costs 16 shard reads per query.", INK, False),
+         f"{ss['runs'][1]['shardRequestsPerSec']:,.0f}, global async {ss['runs'][2]['shardRequestsPerSec']:,.0f} "
+         "(a follow-up read per insert included): the scatter-gather costs 16 shard reads per query.", INK, False),
     ], size=15, step=22, width=840, gap=6)
 
     zone(c, 20, 800, 880, 1190, "4. Hot index pages: which key to index (hot_pages.json)", "red")
@@ -481,7 +484,7 @@ def scaling() -> Canvas:
     zone(c, 900, 800, 1780, 1190, "5. Failures and growth (secondary_indexes_sharded.json)", "gray")
     y = 842
     down = sh["indexShardDown"]
-    c.text(920, y, f"Index shard {down['globalSync']['downShard']} down for {down['globalSync']['downForMs']} ms "
+    c.text(920, y, f"Shard {down['globalSync']['downShard']} (rows and index) down for {down['globalSync']['downForMs']} ms "
                    f"during {down['globalSync']['inserts']:,} inserts", 15, bold=True)
     y += 28
     for label, r, kind in (("global sync", down["globalSync"], "red"), ("global async", down["globalAsync"], "amber")):
@@ -504,7 +507,7 @@ def scaling() -> Canvas:
          f"{dup['missingEntries']} missing.", INK, False),
         (f"Grow 16 to 20 shards: {gr['slotsMoved']} of {gr['slots']} slots, {gr['rowsMoved']:,} of {gr['rows']:,} "
          f"rows move (hash mod N would move {gr['hashModNWouldMove']:,}).", INK, False),
-        (f"One hot user (Zipf 1.1) puts {hu['hottestShardShare']:.0%} of global index reads on one shard "
+        (f"Skewed users (Zipf 1.1): the busiest shard gets {hu['hottestShardShare']:.0%} of global index reads "
          f"(even share {hu['evenShare']:.1%}).", INK, False),
     ], size=15, step=22, width=840, gap=6)
     legend(c, [("blue", "B+ tree"), ("teal", "LSM levelled"), ("green", "LSM tiered, good"),

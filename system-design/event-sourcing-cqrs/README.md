@@ -26,7 +26,8 @@ from read models (projections) built from those events and shaped for the screen
 
 **Functional**
 
-- Open an account, deposit, withdraw; never allow a negative balance.
+- Open an account, deposit, withdraw; never allow a negative balance (neither by a withdrawal nor
+  by an amount so large that the `long` wraps around).
 - Full history per account, in order, with a timestamp per event (audit trail).
 - Query an account summary (balance, owner, transaction count) and a list of accounts.
 - Rebuild any state, or a brand-new read model, from the history.
@@ -35,7 +36,8 @@ from read models (projections) built from those events and shaped for the screen
 
 - No lost updates under concurrent writes to the same account (optimistic concurrency).
 - Append is atomic: a batch of events is stored completely or not at all.
-- Loading a busy account stays fast however long its history (snapshots).
+- Loading a busy account stays fast however long its history (snapshots; accounts with very many
+  transfers need [one more step](#5-process-manager-saga-across-two-aggregates-with-compensation)).
 - Read side tolerates duplicate and out-of-order delivery (idempotent projection).
 - Deterministic tests: injected `Clock`, no randomness.
 
@@ -112,7 +114,7 @@ sequenceDiagram
 
 | # | Example | Source | Pick it when |
 |---|---|---|---|
-| 1 | **Aggregate and events** (decide / evolve) | [`domain/BankAccount.java`](src/main/java/com/tutorials/eventsourcing/domain/BankAccount.java), [`domain/AccountEvent.java`](src/main/java/com/tutorials/eventsourcing/domain/AccountEvent.java) and the three event records | Always: this is the unit of consistency. Keep aggregates small (one account, not "the bank"). |
+| 1 | **Aggregate and events** (decide / evolve) | [`domain/BankAccount.java`](src/main/java/com/tutorials/eventsourcing/domain/BankAccount.java), [`domain/AccountEvent.java`](src/main/java/com/tutorials/eventsourcing/domain/AccountEvent.java) and its seven event records (the four transfer events belong to [Going deeper](#5-process-manager-saga-across-two-aggregates-with-compensation)) | Always: this is the unit of consistency. Keep aggregates small (one account, not "the bank"). |
 | 2 | **Append-only event store with optimistic concurrency** | [`store/EventStore.java`](src/main/java/com/tutorials/eventsourcing/store/EventStore.java), [`store/InMemoryEventStore.java`](src/main/java/com/tutorials/eventsourcing/store/InMemoryEventStore.java) | Always. Expected-version checks replace row locks; real stores: EventStoreDB, Postgres with a unique `(stream_id, version)` index, DynamoDB conditional writes. |
 | 3 | **Rebuild state by replay** | `BankAccount.replay`, `AccountRepository.load`, `AccountSummaryProjection.rebuild` | Debugging ("what was the balance on 3 March?"), fixing a projection bug, adding a new read model later. |
 | 4 | **Snapshots every N events** | [`snapshot/AccountRepository.java`](src/main/java/com/tutorials/eventsourcing/snapshot/AccountRepository.java), [`snapshot/SnapshotStore.java`](src/main/java/com/tutorials/eventsourcing/snapshot/SnapshotStore.java) | Only for long, busy streams (hundreds+ events). Measure first; a snapshot is a cache with its own bugs. |
@@ -144,9 +146,15 @@ POST /accounts                     {"accountId":"acc-1","owner":"Ada"}     -> 20
 POST /accounts/acc-1/deposits      {"amountCents":5000}  [If-Match: "1"]   -> 200, ETag "2"
 POST /accounts/acc-1/withdrawals   {"amountCents":1500}                    -> 200 | 422 | 409
 GET  /accounts/acc-1               read model                              -> 200 | 404
-GET  /accounts/acc-1/events        raw event stream (audit)
+GET  /accounts/acc-1/events        raw event stream (audit), read from the event store
 GET  /accounts                     all summaries
 ```
+
+An `accountId` is 1 to 64 letters, digits, `.`, `_` or `-`, starting with a letter or digit: it becomes
+part of the URL, so it is checked before the event is stored. Bad input is a 400, a body over 64 KB a
+413, and an unexpected exception a 500 with the same `{"error": ...}` shape. A request that has not
+arrived completely after 10 seconds loses its connection. Many slow senders can still hold the 16
+server threads for that long, so a real deployment puts a proxy in front that buffers requests.
 
 ## Real-world examples
 
@@ -198,8 +206,11 @@ GET  /accounts                     all summaries
 | Duplicate event delivery | read model double counts | projection tracks last global position (`projectionIgnoresRedeliveredEvents`) |
 | Missed events / gap | read model silently wrong | gap triggers catch-up from `readAll` (`AccountSummaryProjectionTest`) |
 | Projection throws | write side fails although events were stored | store isolates subscriber failures; projection catches up later |
+| Rebuild while commands run | append holds the store's lock and waits for the projection's, rebuild the other way round: every command hangs | the projection never calls the store while it holds its own lock (`bugRebuildAndAppendWaitedForEachOtherForever`) |
+| Huge amounts | the balance wraps around to a negative number, for ever | the aggregate refuses an amount that no longer fits, before the event exists (`bugTwoHugeDepositsWrappedToANegativeBalance`) |
+| A path of thousands of slashes | trimming them with the pattern `/+$` takes quadratic time: 60,000 slashes held a server thread for over 20 s | a pattern that starts only at the first slash of a run (`aPathOfManySlashesIsAnsweredAtOnce`) |
 | Snapshot skipped or applied twice | slow loads, or wrong balance | block-crossing check; read strictly after snapshot version (`snapshotIsTakenWhenABatchJumpsOverAMultipleOfN`, `eventsAfterSnapshotAreAppliedExactlyOnce`) |
-| Racing creates | two `AccountOpened` events | expected version 0 for new streams (`racingOpensYieldExactlyOneAccountOpened`) |
+| Racing creates | two `AccountOpened` events | the second append fails the version check, and its retry finds the account open (`racingOpensYieldExactlyOneAccountOpened`) |
 | Event schema change | old events no longer deserialise | stable `type()` names checked by the golden event log; versioned events and upcasters, never edit history (`SchemaEvolutionTest`, see [Going deeper](#3-event-schema-evolution-with-upcasters)) |
 | Read-your-own-write | client reads the projection before it caught up | return the new version (ETag) and global position (`X-Position`); the client asks for `?minPosition=` and gets 504 instead of stale data (`ScaledHttpApiTest`) |
 
@@ -207,26 +218,28 @@ GET  /accounts                     all summaries
 
 ![Event sourcing at scale: four partitions routed through 256 slots with the global sequencer and its publish watermark holding back a reader at a hole; streams moved by adding one partition with slots versus hash mod N; a transfer saga between two accounts with its compensation; the load-test table for 1, 4 and 16 partitions and a slow projection, with a log-scale latency strip and the projection lag](docs/scaling.png)
 
-*Every route, position, balance and number in this image and in the tables below is read from `tests/regression/golden/` (`partitioning.json`, `subscriptions.json`, `consistency.json`, `saga.json`, `load_test.json`), so `make test` fails if the code stops producing them.*
+*Every route, position, balance and number in this image and in the tables of sections 1 to 5 and 9 comes from `tests/regression/golden/` (`partitioning.json`, `subscriptions.json`, `schema_evolution.json`, `consistency.json`, `saga.json`, `load_test.json`), so `make test` fails if the code stops producing them. The metrics sample, the HTTP run and the capacity numbers are not golden.*
 
 The five examples keep every stream in one in-memory list behind one lock and call the projection inside that lock. That is correct, and it stops working at the first of these: more appends per second than one lock can order, a projection slower than the write rate, a read model that must be rebuilt while it serves, an event shape that has to change, a business action that spans two aggregates, or an on-call engineer who needs to know which of those is happening right now. This section adds each piece as code you can run and test.
+
+What `make run` really wires is a part of this: the partitioned store with 4 partitions, one projection worker, read-your-writes, metrics and logs. There is no HTTP route for a transfer, a rebuild or a rebalance: these three and the upcasters run in the tests, and that is where to watch them. Everything lives in memory, so events, snapshots and checkpoints are gone when the process stops; "restart" and "crash" below mean a new subscription or manager on the same store object.
 
 | Package | What it adds |
 |---|---|
 | [`store/PartitionMap.java`](src/main/java/com/tutorials/eventsourcing/store/PartitionMap.java) | 256 fixed slots (FNV-1a hash of the aggregate id), a slot-to-partition table and a rebalance that moves as few slots as possible |
-| [`store/PartitionedEventStore.java`](src/main/java/com/tutorials/eventsourcing/store/PartitionedEventStore.java) | Per-partition streams and locks, one global position sequencer with a publish **watermark**, online rebalancing that moves streams with their history |
-| [`subscription/`](src/main/java/com/tutorials/eventsourcing/subscription/) | Pull-based **catch-up subscriptions** with a checkpoint store, at-least-once redelivery after a crash, poison events retried then parked |
+| [`store/PartitionedEventStore.java`](src/main/java/com/tutorials/eventsourcing/store/PartitionedEventStore.java) | Per-partition streams and locks, one global position sequencer with a publish **watermark**, rebalancing that moves streams with their history (writes wait while it runs) |
+| [`subscription/`](src/main/java/com/tutorials/eventsourcing/subscription/) | Pull-based **catch-up subscriptions** with a checkpoint store, at-least-once redelivery after a crash, poison events retried then parked, outages waited out |
 | [`projection/AccountSummaryProjection.java`](src/main/java/com/tutorials/eventsourcing/projection/AccountSummaryProjection.java), [`SwitchableReadModel.java`](src/main/java/com/tutorials/eventsourcing/projection/SwitchableReadModel.java), [`ProjectionRebuild.java`](src/main/java/com/tutorials/eventsourcing/projection/ProjectionRebuild.java) | Idempotent rows (a per-row stream version guard), `awaitPosition` for **read-your-writes**, and a blue-green **rebuild** that switches only when the new model has caught up |
 | [`serialization/`](src/main/java/com/tutorials/eventsourcing/serialization/) | Versioned stored events (`type`, `schemaVersion`, JSON) and chained **upcasters** that read every old version |
-| [`saga/TransferProcessManager.java`](src/main/java/com/tutorials/eventsourcing/saga/TransferProcessManager.java) | A **process manager** that moves money between two accounts with events, retries with backoff and compensates with a refund |
+| [`saga/TransferProcessManager.java`](src/main/java/com/tutorials/eventsourcing/saga/TransferProcessManager.java) | A **process manager** that moves money between two accounts with events, retries with backoff, and compensates by cancelling the credit and then refunding |
 | [`metrics/`](src/main/java/com/tutorials/eventsourcing/metrics/), [`ScaledBankApplication.java`](src/main/java/com/tutorials/eventsourcing/ScaledBankApplication.java) | Counters, gauges and latency histograms in Prometheus text on `GET /metrics`; the wiring that `make run` serves (4 partitions, a projection worker thread) |
-| [`loadtest/`](src/main/java/com/tutorials/eventsourcing/loadtest/) | `make load-test`: the virtual-clock simulation that drives the real store, repository and command code, then a real HTTP run |
+| [`loadtest/`](src/main/java/com/tutorials/eventsourcing/loadtest/) | `make load-test`: the virtual-clock simulation that drives the real store, repository and aggregate (the retry loop with its backoff is modelled), then a real HTTP run |
 
 Related lessons: [sharding](../sharding/) and [consistent hashing](../consistent-hashing/) (other ways to route keys), [message queue](../message-queue/) (a replicated log with a high watermark, the same idea as the watermark below), [payment system](../payment-system/) (idempotency keys and ledgers) and [unique ID generator](../unique-id-generator/) (ordering without one sequencer).
 
 ### 1. Partitioning by aggregate id, and one global order
 
-Every command touches exactly one aggregate, and the expected-version check only has to be atomic within one stream. So streams can live on different partitions with different locks, and appends to different accounts no longer wait for each other. [`PartitionMap`](src/main/java/com/tutorials/eventsourcing/store/PartitionMap.java) hashes the id to one of **256 slots** and a table maps slots to partitions. From `partitioning.json`, with 4 partitions: `acc-ada` is slot 43 on partition 3, `acc-bob` slot 68 on partition 0, `acc-cy`, `acc-dee` and `acc-eve` all on partition 1.
+Every command touches exactly one aggregate, and the expected-version check only has to be atomic within one stream. So streams can live on different partitions with different locks, and appends to accounts on different partitions share only two short steps, reserving and publishing a position. Accounts on the same partition still wait for each other. [`PartitionMap`](src/main/java/com/tutorials/eventsourcing/store/PartitionMap.java) hashes the id to one of **256 slots** and a table maps slots to partitions. From `partitioning.json`, with 4 partitions: `acc-ada` is slot 43 on partition 3, `acc-bob` slot 68 on partition 0, `acc-cy`, `acc-dee` and `acc-eve` all on partition 1.
 
 **Rebalancing.** Adding a partition reassigns whole slots, and only as many as the new partition's fair share. `hash mod N` instead changes the home of almost every key:
 
@@ -236,7 +249,7 @@ Every command touches exactly one aggregate, and the expected-version check only
 | 4 to 8 partitions | 128 | 4,941 | 5,002 |
 | 16 to 17 partitions | 15 | 539 | 9,425 |
 
-Doubling moves half the data either way; any other step is where slots win. `rebalance(n)` takes the topology write lock, copies each moved stream with its history and its global positions unchanged, then switches the table (`rebalanceMovesStreamsWithTheirHistoryAndKeepsPositions`; the bug it guards against, `bugStreamsMovedByARebalanceLostTheirHistory`, made moved accounts look brand new). Production stores do the same with a fixed number of virtual shards (Cassandra vnodes, DynamoDB partitions, Vitess and Citus shards), copying in the background and fencing writes only for the final switch.
+Doubling moves half the data either way; any other step is where slots win. `rebalance(n)` takes the topology write lock, copies each moved stream with its history and its global positions unchanged, then switches the table (`rebalanceMovesStreamsWithTheirHistoryAndKeepsPositions`; the bug it guards against, `bugStreamsMovedByARebalanceLostTheirHistory`, made moved accounts look brand new). Citus (a fixed number of shards per table) and Redis Cluster (16,384 hash slots) also move fixed slots; DynamoDB and Vitess split key ranges instead. Production stores copy in the background and stop writes only for the final switch; here every append waits until the whole move is done.
 
 **Readers still need one order.** Projections and sagas read "everything after position p". The store hands out positions from one **sequencer**, but two appends on two partitions can finish in either order. If `acc-ada` reserves position 1 and is still writing while `acc-bob` takes position 2 and finishes, a reader that sees 2 and checkpoints it will never read 1. The store therefore publishes positions only up to a **watermark**: the highest position below which every reserved position is written (EventStoreDB's commit position and Marten's high water mark play the same role, as does Kafka's high watermark in the [message queue](../message-queue/) lesson).
 
@@ -265,11 +278,13 @@ In the five examples the store pushes events to the projection inside the append
 
 Saving the checkpoint after every event costs a write per event; saving it less often means **at-least-once** delivery. From `subscriptions.json` (one account, ten events, checkpoint every 4): the worker applies all 10 events, the saved checkpoint is 8, and then it crashes. The restarted worker starts at 8 and gets positions 9 and 10 again. A projection that simply adds each deposit ends with **6,200** cents; the real one ends with **4,500** because each row remembers the stream version it last applied and skips anything not newer (2 events skipped). That guard is what makes redelivery harmless (`projectionRowsIgnoreRedeliveredEventsAfterARestart`, `bugWorkerCrashBetweenRowWriteAndCheckpointDoubleCounted`). In a real database, write the row and the checkpoint in one transaction when they share a database, and use the version guard when they do not.
 
-A **poison event** (one the handler always throws on) would block the subscription forever, because nothing after it can be delivered in order. The subscription retries it on the next poll and after 3 failures parks it (a dead letter, `es_subscription_parked_events`) and moves on: in the golden run the polls handle 3, 0, 7 and 0 events and position 4 is parked (`aPoisonEventIsRetriedThenParked`). Parking trades correctness of one row for availability of all others, so it must page someone.
+A **poison event** (one the handler always throws on) would block the subscription forever, because nothing after it can be delivered in order. The subscription tries it once per poll, and on the 3rd failure parks it (a dead letter, `es_subscription_parked_events`) and moves on: in the golden run the polls handle 3, 0, 7 and 0 events and position 4 is parked (`subscriptions.json`; `aPoisonEventIsRetriedThenParked` tests the rule). The projection must hear about it. It checks for gaps itself, so without `skip` it would take the parked position for a missed event, read it from the store again, fail again, and every later event would be parked too (`bugParkedEventBlockedTheProjectionBehindIt`). Parking trades correctness of one row for availability of all others, so it must page someone, and the fix is a rebuild with the corrected projection.
+
+**An outage is not a poison event.** The three attempts come milliseconds apart. If a read database that is down for a second counted as three failures, every healthy event of that second would be parked. A handler whose storage is unreachable therefore throws [`HandlerUnavailableException`](src/main/java/com/tutorials/eventsourcing/subscription/HandlerUnavailableException.java): the subscription waits at that event for as long as it takes and parks nothing (`anOutageOfTheReadModelParksNothing`). The projection of this lesson is a map in memory and never needs it; one that writes to a database must map its connection errors to it.
 
 ### 3. Event schema evolution with upcasters
 
-Events are stored forever, so code must read every shape any older release wrote. Each stored event carries its type and a **schema version** ([`SerializedEvent`](src/main/java/com/tutorials/eventsourcing/serialization/SerializedEvent.java)); [`EventSerializer`](src/main/java/com/tutorials/eventsourcing/serialization/EventSerializer.java) runs a chain of [`Upcaster`](src/main/java/com/tutorials/eventsourcing/serialization/Upcaster.java)s (v1 to v2, v2 to v3, ...) on read, so the domain code knows only the newest shape and history is never rewritten. From `schema_evolution.json`:
+Events are stored forever, so code must read every shape any older release wrote. The stores of this lesson keep Java objects in memory; a store on disk keeps each event with its type and a **schema version** ([`SerializedEvent`](src/main/java/com/tutorials/eventsourcing/serialization/SerializedEvent.java)); [`EventSerializer`](src/main/java/com/tutorials/eventsourcing/serialization/EventSerializer.java) runs a chain of [`Upcaster`](src/main/java/com/tutorials/eventsourcing/serialization/Upcaster.java)s (v1 to v2, v2 to v3, ...) on read, so the domain code knows only the newest shape and history is never rewritten. From `schema_evolution.json`:
 
 | Stored | Stored JSON | Read as |
 |---|---|---|
@@ -283,7 +298,9 @@ Six upcast steps, and the replayed account is Ada with **1,805** cents. Two rule
 
 ### 4. Rebuilding a projection, and read-your-writes
 
-**Rebuild without downtime.** Fixing a projection bug or adding a read model means replaying the whole history. Clearing the live model and replaying into it serves half-built balances until the replay ends (`bugRebuildingInPlaceServedPartialBalancesDuringTheReplay`). [`ProjectionRebuild`](src/main/java/com/tutorials/eventsourcing/projection/ProjectionRebuild.java) replays into a **new** projection in batches while the old one keeps serving and keeps receiving live events, then [`SwitchableReadModel`](src/main/java/com/tutorials/eventsourcing/projection/SwitchableReadModel.java) switches when the new one is within a threshold of the head, and the new one catches up the rest. From `consistency.json`: the head was at 303 when the rebuild started, 35 commands arrived during it, the rebuild read 7 batches (333 events) and switched at 333; after the switch it caught up to the head at 338, and the balance went from 1,800 to 1,835 with no answer in between that was partial. At scale, rebuild by slot in parallel (each worker replays its slots' streams), because one reader of the global stream is limited to one machine's speed (see capacity planning).
+**Rebuild without downtime.** Fixing a projection bug or adding a read model means replaying the whole history. Clearing the live model and replaying into it serves half-built balances until the replay ends (`bugRebuildingInPlaceServedPartialBalancesDuringTheReplay`). [`ProjectionRebuild`](src/main/java/com/tutorials/eventsourcing/projection/ProjectionRebuild.java) replays into a **new** projection in batches while the old one keeps serving and keeps receiving live events, then [`SwitchableReadModel`](src/main/java/com/tutorials/eventsourcing/projection/SwitchableReadModel.java) lets it catch up the rest and only then moves the queries over. From `consistency.json`: the head was at 303 when the rebuild started, 35 commands arrived during it, the rebuild read 7 batches (333 events), caught up the last 5 and switched at 338; the balance went from 1,800 to 1,835 with no answer in between that was partial.
+
+Two details of the switch are easy to get wrong. Switching first and catching up afterwards serves balances that go back in time (`bugRebuildSwitchedBeforeCatchingUpAndBalancesWentBack`), so during the switch every live event goes to the new projection before the old one (`anEventDeliveredInTheMiddleOfASwitchIsNotLost`). And a reader that is already waiting must not wait on the old projection, which gets no more events (`bugReaderWaitingDuringASwitchTimedOut`). At scale, rebuild by slot in parallel (each worker replays its slots' streams), because one reader of the global stream is limited to one machine's speed (see capacity planning).
 
 **Read-your-writes.** A command's response carries the global position of its last event (`X-Position` header and `position` in the body). A plain query reads whatever the projection has (eventual consistency). A query with `?minPosition=p&timeoutMs=t` waits until the projection has applied position `p`, or answers **504** after `t` (default 2 s, at most 10 s) instead of returning stale data. From `consistency.json`, with the worker stopped:
 
@@ -294,7 +311,7 @@ Six upcast steps, and the replayed account is Ada with **1,805** cents. Two rule
 | `GET /accounts/acc?minPosition=3` | 504 after the timeout, never stale |
 | (worker applies position 3) same request | balance 1,500, version 3 |
 
-`aPlainReadIsStaleButAMinPositionReadIsNot` and `aWaitingReadReturnsAsSoonAsTheProjectionCatchesUp` check this over HTTP; the wait uses `wait`/`notifyAll` on the projection, so a waiting request returns the moment the event is applied. The wait costs a server thread, so the timeout must stay short and the client must treat 504 as "retry later", not as "the write failed".
+`aPlainReadIsStaleButAMinPositionReadIsNot` and `aWaitingReadReturnsAsSoonAsTheProjectionCatchesUp` check this over HTTP; the wait uses `wait`/`notifyAll` on the projection, so a waiting request returns the moment the event is applied (after a switch within 20 ms). The wait costs a server thread, and the client chooses the position, so waits are limited: the server has 16 threads and lets at most 8 requests wait. One more is answered **503** with `Retry-After: 1` at once, and the other 8 threads stay free for commands and plain reads (`readsThatWaitLeaveThreadsForCommands`). Keep the timeout short, and treat 503 and 504 as "read again later", not as "the write failed".
 
 ### 5. Process manager (saga) across two aggregates, with compensation
 
@@ -310,10 +327,15 @@ sequenceDiagram
     PM->>B: CreditForTransfer t1 2500
     alt credit accepted
         B-->>PM: TransferCredited: COMPLETED
-    else rejected (no such account)
-        PM->>A: RefundTransfer t1: COMPENSATED
-    else timeout
-        PM->>PM: retry after 100 ms, then 200 ms, and after 3 failures refund: COMPENSATED
+    else rejected (no such account), or no answer 3 times (retries after 100 ms, then 200 ms)
+        PM->>B: CancelCredit t1
+        alt the credit was not there
+            B-->>PM: TransferCreditCancelled
+            PM->>A: RefundTransfer t1
+            A-->>PM: TransferRefunded: COMPENSATED
+        else it was written, only the answer got lost
+            B-->>PM: TransferCredited: COMPLETED
+        end
     end
 ```
 
@@ -322,12 +344,23 @@ From `saga.json` (Ada starts with 10,000 cents, Bob with 0):
 | Transfer | What happened | Status |
 |---|---|---|
 | t1, 2,500 to Bob | debited, credited | COMPLETED |
-| t2, 1,000 to `acc-ghost` | debited, credit rejected `NOT_FOUND`, refunded | COMPENSATED |
+| t2, 1,000 to `acc-ghost` | debited, credit rejected `NOT_FOUND`, credit cancelled, refunded | COMPENSATED |
 | t3, 99,999 from Bob to Ada | debit rejected `INSUFFICIENT_FUNDS` (Bob had nothing yet), nothing to undo | FAILED |
 | t4, 300 to Bob | credit timed out twice, succeeded on attempt 3 | COMPLETED |
-| t5, 700 to Bob | credit timed out 3 times, refunded | COMPENSATED |
+| t5, 700 to Bob | credit timed out 3 times, credit cancelled, refunded | COMPENSATED |
 
-Final balances are Ada 7,200 and Bob 2,800: no cent created or lost. Three details make it safe under redelivery and crashes. Every step is **idempotent at the account**: the aggregate keeps the transfer ids it has applied (`debit:t1`, `credit:t1`, `refund:t1`), so a repeated command writes nothing, and the ids survive in snapshots (`bugSnapshotWithoutTransferRefsLetARedeliveredCreditPayTwice`). A credit that "timed out" after it was written is retried as a no-op (`bugCreditThatTimedOutAfterSucceedingWasPaidTwiceOnRetry`). The manager sends the next command and then saves its state, so a crash in between resends a command the account ignores; a full redelivery of every event wrote **0** new events. The anomaly a saga allows is visible: while t1 is in flight the 2,500 cents are in neither balance (`aTransferDebitsThenCreditsDrivenByEvents`), so a report that sums balances must also count transfers in flight.
+Final balances are Ada 7,200 and Bob 2,800: no cent created or lost. The rule behind it is short: **for every debit there is in the end exactly one credit or one refund**. Four decisions keep it true when answers get lost, messages come twice or late, and the manager dies between any two steps:
+
+1. **Every step is idempotent at the account.** The aggregate keeps the transfer steps it has applied (`debit:t1`, `credit:t1`, `cancel:t1`, `refund:t1`), so a repeated command writes nothing, and the steps survive in snapshots (`bugSnapshotWithoutTransferRefsLetARedeliveredCreditPayTwice`). A credit that "timed out" after it was written is retried as a no-op (`bugCreditThatTimedOutAfterSucceedingWasPaidTwiceOnRetry`). One id is one transfer for ever: `start` refuses an id that already belongs to another amount or other accounts (`aTransferIdCannotBeReusedForAnotherTransfer`).
+2. **A timeout is not a "no".** After a timeout nobody knows whether the credit was written. Refunding at that point pays both accounts if it was (`bugRefundAfterALostCreditAnswerPaidBothAccounts`). So the manager first asks the one place that knows, the target's own stream, to cancel the credit. Credit and cancellation go through the same expected-version check, so the stream holds one of them and never both: a credit that arrives late is refused after a cancellation, and a cancellation is a no-op after a credit. The refund is sent only when the manager has seen `TransferCreditCancelled`. This also works for an account that does not exist: the cancellation is then the first event of its stream, and opening the account later does not let the old credit in (`aCancelledTransferToAnUnknownAccountStaysOutWhenTheAccountIsOpenedLater`).
+3. **Nothing is forgotten.** `start` stores the transfer before it sends the debit, and a debit without an answer is sent again by `tick`. The other way round, a timeout after the write left money that nobody would credit or refund (`bugDebitWithoutAnAnswerWasForgottenAndTheMoneyVanished`). Later steps follow from an event or a stored retry time, so there the manager sends the command and then saves its state, and a crash in between only sends again something the account ignores (`bugCrashBetweenRefundAndSaveSentTheCreditNext`). Debit, cancellation and refund are retried with a doubling delay (at most 64 times the first) until they get an answer.
+4. **The state can be rebuilt from the event log.** The four transfer events carry everything the manager decides on, even the reason for giving up. If its state table is lost, a manager with an empty table and a subscription from position 0 reads the log again, repeats steps the accounts ignore, and arrives at the same statuses. In `saga.json` that wrote **0** new events, as did a full redelivery to the old manager; only t3 is unknown afterwards, because its debit was never written (`theStateIsRebuiltFromTheEventLogWithoutMovingMoney`). Table and checkpoint belong together: an empty table with the old checkpoint would miss the debits in between.
+
+`TransferSagaSearchTest` tries to break this: 1,000 seeded random histories with lost commands, lost answers, commands that arrive late and out of order, crashes at any command or state write, and lost state tables. After every step balances plus money in flight must equal the money paid in, and at the end nothing may be in flight.
+
+What it costs: one more event per failed transfer, and a longer time until the refund when the target is unreachable, because the refund waits until the target has answered the cancellation. That is the price of not guessing. A transfer whose event is parked (section 2) stands still too, so a dead letter on the manager's subscription needs a person. The anomaly every saga allows stays visible: while t1 is in flight the 2,500 cents are in neither balance (`aTransferDebitsThenCreditsDrivenByEvents`), so a report that sums balances must also count transfers in flight.
+
+**The limit of this version:** the applied steps are never removed, and every load copies them out of the snapshot. Loading an account with 1,000,000 deposits takes microseconds; with 1,000,000 received transfers it took 150 to 320 ms here (machine-dependent). A real ledger keeps the steps in an index keyed by account and transfer id, or forgets ids older than the longest possible retry.
 
 ### 6. Consistency choices
 
@@ -337,31 +370,36 @@ Final balances are Ada 7,200 and Bob 2,800: no cent created or lost. Three detai
 | Gap-free, ordered global stream for readers | sequencer plus publish watermark | a reader checkpoints past a hole and never sees that event (`bugSubscriberThatReadPastTheWatermarkSkippedAnEventForever`) |
 | Read-your-writes (opt in) | `minPosition` wait with a timeout, 504 instead of stale | the default eventual read shows the old balance (`aPlainReadIsStaleButAMinPositionReadIsNot`; the slow-projection load test row is up to 4 s stale) |
 | Effectively-once projection | at-least-once delivery plus per-row version guard | double counting after a crash (`bugWorkerCrashBetweenRowWriteAndCheckpointDoubleCounted`) |
-| Complete answers during a rebuild | blue-green switch after catch-up | partial balances served while replaying in place (`bugRebuildingInPlaceServedPartialBalancesDuringTheReplay`) |
-| Atomicity across two aggregates | none: a saga with compensation | money in flight is in neither balance; a credit can fail after the debit and must be refunded (`aRejectedCreditIsCompensatedByARefund`) |
+| Complete answers during a rebuild, and never older ones after it | catch up, then blue-green switch | partial balances served while replaying in place (`bugRebuildingInPlaceServedPartialBalancesDuringTheReplay`); balances that go back (`bugRebuildSwitchedBeforeCatchingUpAndBalancesWentBack`) |
+| Atomicity across two aggregates | none: a saga with compensation | money in flight is in neither balance; a credit can fail after the debit and must be cancelled and refunded (`aRejectedCreditIsCompensatedByARefund`) |
 
 ### 7. Failure handling
 
 | Failure | How it is detected | Mitigation | Test that proves it |
 |---|---|---|---|
 | Two commands race on one account | `ConcurrencyException` from the expected-version check | reload and re-decide, up to 5 attempts with doubling, jittered backoff in the simulation; a client that sent `If-Match` gets 409 | `concurrentAppendsWithSameExpectedVersionOnlyOneWins`; load test: 2,024 commands give up with 1 partition, 0 with 4 |
-| Hot aggregate | `es_command_conflicts_total{outcome="retried"}` high on few ids | split the aggregate, batch commands | `morePartitionsDoNotFixAHotAggregate` |
+| Hot aggregate | `es_store_conflicts` rises (every rejected append); the 409 lines of the request log name the accounts | split the aggregate, batch commands | `morePartitionsDoNotFixAHotAggregate` |
 | Partition saturated | `es_partition_events` skew, command p99 | more partitions (slot rebalance), smaller appends | `onePartitionSaturatesAndConflictsPileUp` |
 | Append finishes out of order across partitions | position above the watermark | publish only up to the watermark | `watermarkHidesPositionsAboveAnUnpublishedAppend`, `ConcurrentPartitionedStoreTest` |
 | Projection worker crashes | checkpoint stops moving, `es_projection_lag_events` grows | restart from the saved checkpoint, redelivery is idempotent | `aRestartRedeliversEverythingAfterTheSavedCheckpoint`, `projectionRowsIgnoreRedeliveredEventsAfterARestart` |
 | Projection slower than the write rate | lag grows without bound | batch writes, partition the projection by slot, scale workers | `aSlowProjectionHurtsReadersNotWriters` (lag 20,097 events after 10 s) |
-| Poison event | the same position fails on every poll | retry 3 times, then park and alert | `aPoisonEventIsRetriedThenParked` |
+| Poison event | the same position fails on every poll | try 3 times, then park, tell the projection and alert | `aPoisonEventIsRetriedThenParked`, `bugParkedEventBlockedTheProjectionBehindIt` |
+| Read model's storage is down | `HandlerUnavailableException` from the handler, lag grows | wait at that event, park nothing | `anOutageOfTheReadModelParksNothing` |
 | Client needs its own write | stale read | `minPosition`, 504 on timeout | `aPlainReadIsStaleButAMinPositionReadIsNot` |
+| Many reads wait for a lagging read model | `es_read_your_writes_waits_total{result="refused"}` | at most 8 wait, the next gets 503 | `readsThatWaitLeaveThreadsForCommands` |
 | Projection bug found in production | wrong numbers | blue-green rebuild and switch | `rebuildReplaysInBatchesThenSwitchesWithoutDowntime` |
 | Old event shape in the store | deserialisation would fail | upcaster chain | `anOldStreamOfEveryVersionReplaysToTheRightBalance` |
 | Old release reads a newer event | schema version above current | fail loudly, deploy readers first | `aVersionFromTheFutureFailsLoudly` |
-| Credit fails or times out mid-transfer | exception from the command | retry with backoff, then refund | `transientCreditFailuresAreRetriedWithBackoffThenCompensated` |
-| Saga crashes after sending, before saving | redelivered event | idempotent steps keyed by transfer id | `aRedeliveredDebitAfterLostStateDoesNotPayTwice` |
+| Credit fails or times out mid-transfer | exception from the command | retry with backoff, then cancel the credit, then refund | `transientCreditFailuresAreRetriedWithBackoffThenCompensated` |
+| The credit was written, its answer got lost every time | `TransferCredited` instead of `TransferCreditCancelled` | the target's stream decides, no refund | `bugRefundAfterALostCreditAnswerPaidBothAccounts` |
+| The debit was written, its answer got lost | transfer stays `REQUESTED` | stored before the send, sent again | `bugDebitWithoutAnAnswerWasForgottenAndTheMoneyVanished` |
+| Saga crashes after sending, before saving | redelivered event | idempotent steps keyed by transfer id | `aRedeliveredDebitAfterLostStateDoesNotPayTwice`, `bugCrashBetweenRefundAndSaveSentTheCreditNext` |
+| Saga's state table is lost | manager knows no transfer | read the log again from position 0 | `theStateIsRebuiltFromTheEventLogWithoutMovingMoney` |
 | Rebalance | streams on moved slots | copy with history under the topology lock | `bugStreamsMovedByARebalanceLostTheirHistory` |
 
 ### 8. Observability
 
-`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/eventsourcing/metrics/Metrics.java)). Real output from `make run` after opening `acc-1`, a deposit, a withdrawal, a `minPosition` read, a deposit refused with 409 (stale `If-Match`) and a withdrawal refused with 422 (comments, latency buckets and most quantiles left out):
+`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/eventsourcing/metrics/Metrics.java)). Real output from `make run` after opening `acc-1`, a deposit, a withdrawal, a `minPosition` read, a deposit refused with 409 (stale `If-Match`) and a withdrawal refused with 422 (a selection: comments, latency buckets and sums, most quantiles and some label sets are left out):
 
 ```text
 es_command_conflicts_total{outcome="retried"} 0
@@ -380,11 +418,12 @@ es_projection_lag_events 0
 es_projection_position 3
 es_read_model_generation 1
 es_read_your_writes_waits_total{result="reached"} 1
+es_store_conflicts 0
 es_store_head_position 3
 es_subscription_parked_events 0
 ```
 
-`es_command_latency_seconds` and `es_query_latency_seconds` are histograms with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across instances; the `_quantile_seconds` gauges are the exact p50/p95/p99 of one process. Every response carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000006`), and every request writes one JSON log line with it:
+`es_command_latency_seconds` and `es_query_latency_seconds` are histograms with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across instances; the `_quantile_seconds` gauges are the exact p50/p95/p99 of one process over its latest 65,536 requests per label set. The latency starts when a server thread picks the request up: time spent queueing for a thread is not in it, so measure at the load balancer too. Every response of the bank API carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000006`), and every such request writes one JSON log line with it (only a target that the JDK server cannot parse or that has no path, like `//` or `*`, is turned away by the JDK itself, without either):
 
 ```json
 {"ts":"2026-12-17T20:34:12.996730182Z","level":"WARN","msg":"request","requestId":"req-000006","method":"POST","path":"/accounts/acc-1/withdrawals","op":"withdraw","status":422,"latencyMs":3.012}
@@ -396,7 +435,7 @@ es_subscription_parked_events 0
 |---|---|---|
 | Command availability: share of commands answered without a 5xx | 99.95% over 30 days | the 1 h burn rate of the error budget is above 14 |
 | Command latency: p99 of `es_command_latency_seconds` | under 50 ms | above 50 ms for 10 minutes |
-| Conflict give-ups: `es_commands_total{result="conflict"}` plus retries exhausted, per minute | under 0.1% of commands | above 1% for 10 minutes (a hot aggregate) |
+| Conflict give-ups: `es_commands_total{result="conflict"}` per minute (retries exhausted, and stale `If-Match` answers) | under 0.1% of commands | above 1% for 10 minutes (a hot aggregate) |
 | Read freshness: projection lag in seconds | under 1 s at p99 | above 5 s and growing for 5 minutes |
 | Read-your-writes timeouts: `es_read_your_writes_waits_total{result="timeout"}` | under 0.1% of waits | above 1% for 5 minutes |
 | Dead letters: `es_subscription_parked_events` | 0 | any increase (a read model row is now wrong) |
@@ -428,16 +467,16 @@ Then it starts the real HTTP server in-process on a free port with 4 partitions 
 A national payments ledger: 200 million accounts, 1.5 billion events per day (about **17,400 events/s** on average, **52,000 events/s** at a peak factor of 3), about 300 bytes per stored event with its metadata and indexes, three replicas.
 
 - **Storage**: 1.5 billion x 300 B = **450 GB per day** per copy, **164 TB per year**, about 490 TB a year with three replicas. Events are never deleted, so year 5 holds 2.5 PB of replicas: old streams go to cheaper storage and only snapshots plus recent events stay hot.
-- **Partitions**: the simulation's partition takes about 130 microseconds per append, so it saturates near 7,700 appends/s; at 50% busy (the 4-partition row's comfort zone) one partition carries about 3,800/s. 52,000 / 3,800 is 14 partitions; start with **32** for hot-key skew and growth, and with 256 slots there is room to grow to 256 partitions without rehashing.
+- **Partitions**: the simulation's partition takes about 130 microseconds per append, so it saturates near 7,700 appends/s; at a target of 50% busy (the 4-partition row ran at 30%) one partition carries about 3,800/s. 52,000 / 3,800 is 14 partitions; start with **32** for hot-key skew and growth, and with 256 slots there is room to grow to 256 partitions without rehashing.
 - **Global sequencer**: one lock that hands out positions and publishes the watermark. In memory it is a few hundred nanoseconds per append, but a durable one (a database sequence or a single leader) is usually good for tens of thousands of positions per second. At 52,000/s it is close to the limit, which is why the sequencer batches: reserve a whole append's positions at once and publish many appends per watermark move.
 - **Projections**: at 20 microseconds per event one worker applies 50,000 events/s, just under the peak. Real read models write to a database (closer to the slow row's 200 microseconds), so a single worker would fall behind exactly as the slow row did. Split each projection by slot range into 8 to 16 workers that each read the global stream and keep only their slots, and write rows in batches of a few hundred per round trip.
-- **Snapshots**: a busy merchant account with 1 million events loads in one snapshot read plus fewer than 100 events with a snapshot every 100 events; without snapshots it is seconds per command.
+- **Snapshots**: a busy merchant account with 1 million events loads in one snapshot read plus fewer than 100 events with a snapshot every 100 events; without snapshots it is seconds per command. If those events are transfers, first move the applied transfer ids out of the snapshot (section 5).
 - **Rebuild time**: one year is 550 billion events. A single reader at 50,000 events/s needs **127 days**; 256 workers, one per slot, need about **12 hours**. Plan rebuilds around this: replay from read-model snapshots, keep projections small, and never let a fix depend on a full replay you cannot afford.
-- **Read-your-writes waits**: with a lag of 100 ms, a client waiting on `minPosition` holds a connection for 100 ms; at 10,000 such reads per second that is 1,000 connections parked at once, which is why the wait is opt-in and bounded.
+- **Read-your-writes waits**: with a lag of 100 ms, a client waiting on `minPosition` holds a connection for 100 ms; at 10,000 such reads per second that is 1,000 connections parked at once, which is why the wait is opt-in and bounded. One server of this lesson allows 8; a server for this load needs asynchronous waiting instead of a thread per waiting read.
 
 **What changes at 10x** (520,000 events/s): one global sequencer cannot keep up, so the store gives up the single total order. Each partition keeps its own position and subscribers keep a vector of checkpoints, one per partition, as Kafka consumers do; projections that need cross-account order (a fraud model over a merchant's payers) read one partition per worker and accept that order exists only within a partition. Projections become independent services with their own databases, each with its own lag SLO, and rebuilds become routine jobs that run on a separate replay cluster against archived segments.
 
-**What changes at 100x**: one region is no longer enough. Each account gets a **home region** that owns its stream (writes for an account are linearizable only there), events are replicated asynchronously to other regions for reads, and a transfer between accounts homed in different regions is a cross-region saga with the same compensation as example 5, now with seconds of latency. Personal data in immutable events needs crypto-shredding (encrypt each person's data with their own key and delete the key) at a volume where key management is a system of its own.
+**What changes at 100x**: one region is no longer enough. Each account gets a **home region** that owns its stream (writes for an account are linearizable only there), events are replicated asynchronously to other regions for reads, and a transfer between accounts homed in different regions is a cross-region saga with the same compensation as in section 5, now with seconds of latency. Personal data in immutable events needs crypto-shredding (encrypt each person's data with their own key and delete the key) at a volume where key management is a system of its own.
 
 ## How to run
 
@@ -491,16 +530,20 @@ make load-test          # simulation table plus a real HTTP run (prints, checks 
   [`TransferProcessManagerTest`](tests/unit/TransferProcessManagerTest.java) and
   [`MetricsTest`](tests/unit/MetricsTest.java) (unit);
   [`ScaledHttpApiTest`](tests/integration/ScaledHttpApiTest.java) (stale read, `minPosition`, 504,
-  `/metrics`, request ids and log lines), [`ConcurrentPartitionedStoreTest`](tests/integration/ConcurrentPartitionedStoreTest.java)
+  `/metrics`, request ids and log lines, limits on waiting reads, bodies and account ids, a path of 60,000 slashes), [`ConcurrentPartitionedStoreTest`](tests/integration/ConcurrentPartitionedStoreTest.java)
   (4 writer threads, gap-free positions) and [`HttpLoadRunTest`](tests/integration/HttpLoadRunTest.java)
   (the real HTTP load run on port 0, checked for correctness only);
   [`AdvancedGoldenScenarios`](tests/regression/AdvancedGoldenScenarios.java) writes `partitioning.json`,
   `subscriptions.json`, `schema_evolution.json`, `consistency.json`, `saga.json` and `load_test.json`;
   [`LoadSimulationTest`](tests/regression/LoadSimulationTest.java) checks that the simulation is
   deterministic and that its conclusions hold; [`AdvancedBugRegressionTest`](tests/regression/AdvancedBugRegressionTest.java)
-  holds seven named bugs (reading past the watermark, double counting after a crash, euros parsed as a
+  holds fourteen named bugs (reading past the watermark, double counting after a crash, euros parsed as a
   `double`, snapshots without transfer ids, a credit paid twice on retry, an in-place rebuild, a
-  rebalance that lost history).
+  rebalance that lost history; a refund after a lost credit answer, a forgotten debit, a credit after a
+  refund, a rebuild that deadlocked with an append, a switch before the catch-up, a reader stranded by a
+  switch, a projection stuck behind a parked event);
+  [`TransferSagaSearchTest`](tests/regression/TransferSagaSearchTest.java) runs 1,000 random histories of
+  crashes, lost answers and late commands against the rule that no cent is lost or created.
 - The HTTP integration tests run `com.sun.net.httpserver` on a free port of 127.0.0.1 and call it
   with `java.net.http.HttpClient`.
 

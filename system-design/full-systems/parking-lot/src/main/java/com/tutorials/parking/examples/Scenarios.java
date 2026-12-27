@@ -357,7 +357,8 @@ public final class Scenarios {
         out.add("09:20 " + id2 + " arrives late: " + late.status() + " " + late.str("error"));
         int quota = (int) Math.floor(s.garage("s1").layout().capacity(SpotType.EV) * cfg.reservationQuota);
         out.add("quota: at most " + quota + " of " + s.garage("s1").layout().capacity(SpotType.EV)
-                + " EV bays can be booked at once; walk-ins cannot take a bay due for a booking in the next 30 min");
+                + " EV bays can be booked at once; walk-ins leave the last bays to bookings that start within "
+                + (cfg.holdLeadMinutes + cfg.protectWindowMinutes) + " min");
         return out;
     }
 
@@ -638,6 +639,9 @@ public final class Scenarios {
         Map<String, Object> audit = s.audit();
         Map<String, Object> a = new LinkedHashMap<>();
         a.put("doubleAssignedSpots", audit.get("doubleAssignedSpots"));
+        // the ledger is right again, but a cancelled lease left one bay number on two printed tickets
+        a.put("baysPrintedOnTwoTickets", report.stream()
+                .filter(r -> "CONFLICT_REASSIGNED".equals(r.get("resolution"))).count());
         a.put("doubleCharges", audit.get("doubleCharges"));
         a.put("activeTickets", audit.get("activeTickets"));
         a.put("unpaidExitChargedMinor", s.ticket(unpaid).paidMinor());

@@ -81,6 +81,16 @@ class LoadSimulationTest {
     }
 
     @Test
+    void bugTheDeletesOfTheFirstInsertsMustNotCountAsUselessDeletes() {
+        // The same writes and the same reads: it must not matter much who deletes.
+        double app = golden(Strategy.APP, false).usefulPercent();
+        assertEquals(app, golden(Strategy.LOG_UNBATCHED, false).usefulPercent(), 2);
+        assertEquals(app, golden(Strategy.LOG_BATCHED, false).usefulPercent(), 2);
+        // With both, every key is deleted twice, so about half of the deletes find nothing to remove.
+        assertEquals(app / 2, golden(Strategy.BOTH, false).usefulPercent(), 2);
+    }
+
+    @Test
     void databaseLoadDoesNotDependOnWhoDeletes() {
         double app = golden(Strategy.APP, false).dbReadsPerSecond();
         for (SimResult r : GoldenScenarios.SIMULATION) {

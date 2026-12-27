@@ -71,7 +71,7 @@ public final class PricingEngine {
      * @param t                ticket
      * @param nowMillis        now
      * @param utcOffsetMinutes site offset
-     * @param kWh              charging energy
+     * @param kWh              charging energy (never less than what was already paid for)
      * @return the quote
      */
     public Quote quote(Ticket t, long nowMillis, int utcOffsetMinutes, double kWh) {
@@ -95,12 +95,70 @@ public final class PricingEngine {
             s = p.before();
         }
         boolean lost = s instanceof TicketState.Lost;
-        long until = nowMillis;
-        if (s instanceof TicketState.Paid paid) {
-            long graceEnd = paid.paidAtMillis() + tariff.paidGraceMinutes() * 60_000L;
-            until = nowMillis <= graceEnd ? Math.min(nowMillis, paid.paidAtMillis()) : nowMillis - tariff.paidGraceMinutes() * 60_000L;
+        long until = paysUpTo(s, nowMillis);
+        return price(t.entryMillis(), Math.max(until, t.entryMillis()), utcOffsetMinutes, lost,
+                Math.max(kWh, t.paidKWh()), t.surge(), t.reservationId() != null, t.paidMinor());
+    }
+
+    /**
+     * The moment up to which money taken now pays for the stay: now, or for a ticket that is paid
+     * already the end of the last payment (within its grace period) or now minus the grace
+     * period. The new payment is recorded with this moment and not with now, so the exit honours
+     * exactly what was quoted and never asks for the free minutes afterwards.
+     *
+     * @param s         state to price from
+     * @param nowMillis now
+     * @return the moment the price is made for
+     */
+    public long paysUpTo(TicketState s, long nowMillis) {
+        if (!(s instanceof TicketState.Paid paid)) {
+            return nowMillis;
         }
-        return price(t.entryMillis(), Math.max(until, t.entryMillis()), utcOffsetMinutes, lost, kWh, t.surge(),
-                t.reservationId() != null, t.paidMinor());
+        long grace = tariff.paidGraceMinutes() * 60_000L;
+        return nowMillis <= paid.paidAtMillis() + grace ? Math.min(nowMillis, paid.paidAtMillis()) : nowMillis - grace;
+    }
+
+    /**
+     * What a ticket would still owe now if the payment in flight went through. More than 0 when
+     * the driver stayed on after that payment was priced.
+     *
+     * @param t                ticket
+     * @param p                its payment in flight
+     * @param nowMillis        now
+     * @param utcOffsetMinutes site offset
+     * @param kWh              charging energy
+     * @return amount due beyond the payment
+     */
+    public long dueBeyond(Ticket t, TicketState.Paying p, long nowMillis, int utcOffsetMinutes, double kWh) {
+        Quote q = quote(t, new TicketState.Paid(p.pricedAtMillis()), nowMillis, utcOffsetMinutes, Math.max(kWh, p.kWh()));
+        return Math.max(0, q.totalMinor() - t.paidMinor() - p.amountMinor());
+    }
+
+    /**
+     * How long a ticket that owes nothing now can still leave without paying: the promise a pay
+     * station may print. Never longer than the paid grace period, and never longer than the exit
+     * honours.
+     *
+     * @param t                ticket that owes nothing at {@code nowMillis}
+     * @param nowMillis        now
+     * @param utcOffsetMinutes site offset
+     * @param kWh              charging energy
+     * @return the last moment at which nothing is due
+     */
+    public long nothingDueUntil(Ticket t, long nowMillis, int utcOffsetMinutes, double kWh) {
+        long free = nowMillis;
+        long end = nowMillis + tariff.paidGraceMinutes() * 60_000L;
+        if (quote(t, end, utcOffsetMinutes, kWh).dueMinor() == 0) {
+            return end;
+        }
+        while (end - free > 1) { // the amount due never falls with time, so halve the interval
+            long mid = free + (end - free) / 2;
+            if (quote(t, mid, utcOffsetMinutes, kWh).dueMinor() == 0) {
+                free = mid;
+            } else {
+                end = mid;
+            }
+        }
+        return free;
     }
 }

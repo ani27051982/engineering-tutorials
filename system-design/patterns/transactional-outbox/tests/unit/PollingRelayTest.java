@@ -1,11 +1,13 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.outbox.broker.Message;
 import com.tutorials.outbox.broker.MessageBroker;
+import com.tutorials.outbox.broker.PublishException;
 import com.tutorials.outbox.order.BackPressure;
 import com.tutorials.outbox.order.OrderService;
 import com.tutorials.outbox.outbox.Outbox;
@@ -165,5 +167,29 @@ class PollingRelayTest {
         assertEquals(1, c.retried(), "the second publish timed out (stored, ack lost)");
         assertEquals(2, c.released());
         assertEquals(2, broker.accepted());
+    }
+
+    @Test
+    void aRowAnotherRelayIsClaimingRightNowIsNotMarkedSent() {
+        orders.create("o-1", "c", 1);
+        PollingRelay late = relay("late");
+        PollingRelay.Published p = late.publish(late.claim(0));
+        clock.advance(1_000); // its lease is over
+        Transaction takeover = db.begin(); // another relay's claim query holds the row lock
+        assertTrue(takeover.tryLock(Outbox.TABLE, Outbox.key(0, 1)));
+        PollingRelay.Completion c = late.complete(p);
+        takeover.abort();
+        assertEquals(1, c.fenced(), "the token still matches, but the row is being taken over");
+        assertEquals(0, c.markedSent());
+        assertEquals(1, outbox.pendingCount());
+    }
+
+    @Test
+    void thePayloadLimitCountsBytesNotCharacters() {
+        broker.setMaxPayloadBytes(100);
+        String accents = "\u00e9".repeat(60); // 60 characters, 120 bytes in UTF-8
+        PublishException e = assertThrows(PublishException.class,
+                () -> broker.publish(Message.of("e-1", "o-1", 1, "OrderCreated", accents, 0, "r")));
+        assertFalse(e.retryable());
     }
 }

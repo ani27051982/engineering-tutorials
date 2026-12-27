@@ -7,11 +7,11 @@ import java.util.Map;
  * A provider event, parsed only after its signature was verified.
  *
  * @param id          the event id (deduplicate on it: delivery is at least once)
- * @param type        {@code charge.succeeded} or {@code charge.failed}
- * @param chargeId    the provider's charge id
- * @param paymentId   our payment id (the idempotency key we sent)
- * @param amountMinor amount
- * @param currency    currency
+ * @param type        what happened; we act on {@code charge.succeeded} and {@code charge.failed}
+ * @param chargeId    the provider's charge id (null for any other type)
+ * @param paymentId   our payment id, the idempotency key we sent (null for any other type)
+ * @param amountMinor amount (0 for any other type)
+ * @param currency    currency (null for any other type)
  *
  * @author Animesh Kumar Dubey
  */
@@ -25,8 +25,20 @@ public record WebhookEvent(String id, String type, String chargeId, String payme
      */
     public static WebhookEvent parse(String rawBody) {
         Map<String, Object> m = Json.parseObject(rawBody);
-        return new WebhookEvent(str(m, "id"), str(m, "type"), str(m, "chargeId"), str(m, "paymentId"),
-                m.get("amountMinor") instanceof Long l ? l : 0, str(m, "currency"));
+        String id = str(m, "id");
+        String type = str(m, "type");
+        if (!type.equals("charge.succeeded") && !type.equals("charge.failed")) {
+            return new WebhookEvent(id, type, null, null, 0, null); // other types have other fields
+        }
+        if (!(m.get("amountMinor") instanceof Long amount)) {
+            throw new IllegalArgumentException("webhook field amountMinor is required");
+        }
+        return new WebhookEvent(id, type, str(m, "chargeId"), str(m, "paymentId"), amount, str(m, "currency"));
+    }
+
+    /** @return true for the two types that settle a payment; every other type is acknowledged and ignored */
+    public boolean settlesACharge() {
+        return paymentId != null;
     }
 
     private static String str(Map<String, Object> m, String field) {

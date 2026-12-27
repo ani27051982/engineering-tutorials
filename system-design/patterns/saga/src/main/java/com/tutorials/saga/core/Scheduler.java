@@ -3,8 +3,8 @@ package com.tutorials.saga.core;
 import java.util.PriorityQueue;
 
 /**
- * A discrete-event scheduler: the one clock and the one thread every part of the saga
- * system runs on.
+ * A discrete-event scheduler: the one clock every part of the saga system runs on, one task
+ * at a time.
  *
  * <p>Time is a {@code long} of microseconds. Tasks run in time order, and tasks due at the
  * same microsecond run in the order they were scheduled, so a run is a pure function of
@@ -109,12 +109,10 @@ public final class Scheduler {
      * @param time microseconds
      */
     public void runUntil(long time) {
-        while (true) {
-            Timer next = queue.peek();
-            if (next == null || next.at > time) {
-                break;
-            }
-            runNext();
+        // nextTime() drops cancelled tasks first. Looking at the head of the queue alone would
+        // let a cancelled task that is due pull in the next live one, however far in the future.
+        while (nextTime() <= time && runNext()) {
+            // runNext() did the work
         }
         now = Math.max(now, time);
     }

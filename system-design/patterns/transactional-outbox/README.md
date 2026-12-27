@@ -54,14 +54,14 @@ An order service saves an order in its database and must tell the rest of the co
 | Effects applied twice | 0 | 0 (246 and 52 duplicates published under faults) |
 | Out-of-order applies per order | 0 | 0 |
 | Publish lag (commit to broker ack), p99, normal operation | under 500 ms with polling, under 50 ms with CDC | 253 ms (4 relays, 100 ms polls), 11 ms (CDC) |
-| Throughput | 3,000 events/s on one primary | 2,925 to 2,972 events/s published |
-| Database load of polling | under 200 claim queries/s | 174 queries/s (4 relays, 100 ms) |
+| Throughput | 3,000 events/s on one primary | 2,925 to 2,972 events/s published (4 or 8 relays, or CDC, without faults) |
+| Database load of polling | under 200 claim and mark-sent transactions/s | 174 per second, half of them claims (4 relays, 100 ms) |
 | Recovery from a relay crash | partitions reassigned within 1 lease (3 s) | 2 s partition lease in the simulation |
 | Outbox growth | bounded by retention (60 s of sent rows) | cleanup every 1 s |
 
 ## Architecture
 
-The service runs in one process for the lesson: [`OutboxService`](src/main/java/com/tutorials/outbox/OutboxService.java) wires an in-memory transactional database with a write-ahead log ([`store/`](src/main/java/com/tutorials/outbox/store/)), the order service, the outbox, relays, a partitioned broker and an inbox consumer; [`OutboxHttpServer`](src/main/java/com/tutorials/outbox/http/OutboxHttpServer.java) exposes it on port 18102. In production the database is PostgreSQL or MySQL, the broker is Kafka (or similar), and the relays and the consumer are separate processes.
+The service runs in one process for the lesson: [`OutboxService`](src/main/java/com/tutorials/outbox/OutboxService.java) wires an in-memory transactional database with a write-ahead log ([`store/`](src/main/java/com/tutorials/outbox/store/)), the order service, the outbox, relays, a partitioned broker and an inbox consumer; [`OutboxHttpServer`](src/main/java/com/tutorials/outbox/http/OutboxHttpServer.java) exposes it on port 18102. In production the database is PostgreSQL or MySQL, the broker is Kafka (or similar), and the relays and the consumer are separate processes. Two parts exist for learning and never shrink: the in-memory broker keeps every message, and the consumer keeps a list of everything it applied, so that tests can count duplicates. Do not leave the process running for days.
 
 ```mermaid
 flowchart LR
@@ -81,10 +81,12 @@ flowchart LR
     PR -->|key = order id| BR[Broker, 16 partitions]
     CDC --> BR
     PR -->|refused for good| DLQ
+    CDC -->|refused for good| DLQ
     RP <-->|heartbeat, rebalance| PR
     BR -->|poll, commit offset| CON[Consumer: inbox + positions + parked]
     CON --> V[(order_view)]
     CJ[Cleanup job] -. delete sent rows .-> OB
+    CJ -. delete old inbox rows .-> CON
     API --> M[GET /metrics, /outbox/stats]
 ```
 
@@ -119,23 +121,23 @@ A crash anywhere in this sequence either loses nothing or repeats a step: before
 
 ![Transactional outbox algorithms: (1) dual write loses or invents events at a crash while the outbox keeps the order and the event together; (2) polling relays claim with SKIP LOCKED and leases, a crash after publish leads to a takeover and two duplicates that the inbox skips; (3) log tailing reads committed transactions in commit order, a crash before storing the position republishes 3 events, a cursor poller skips an event committed late, a stopped reader pins 2,500 log records; (4) the inbox consumer skips duplicates, parks early messages and applies in order](docs/algorithms.png)
 
-**1. One transaction, one log.** [`Database`](src/main/java/com/tutorials/outbox/store/Database.java) appends every change of a transaction to a write-ahead log, then a `COMMIT` record, then applies the changes to its tables. Recovery replays only transactions whose `COMMIT` record is in the log. So a crash before the `COMMIT` record loses the order **and** its event; a crash after it keeps both (`crashBeforeTheCommitRecordLosesTheWholeTransaction`, `crashAfterTheCommitRecordKeepsTheWholeTransaction`). [`OrderService.create`](src/main/java/com/tutorials/outbox/order/OrderService.java) writes the order row and calls [`Outbox.append`](src/main/java/com/tutorials/outbox/outbox/Outbox.java) inside the same transaction. The outbox row carries an id from a sequence, a partition (`fnv1a(orderId) mod 16`), the order id, the order's version as a per-aggregate sequence, the event type and a JSON payload. Updates use an optimistic version check, so two concurrent status changes cannot both win (`optimisticVersionCheckPreventsTheLostUpdateABlindWriteAllows`).
+**1. One transaction, one log.** [`Database`](src/main/java/com/tutorials/outbox/store/Database.java) appends every change of a transaction to a write-ahead log, then a `COMMIT` record, then applies the changes to its tables. Recovery replays only transactions whose `COMMIT` record is in the log. So a crash before the `COMMIT` record loses the order **and** its event; a crash after it keeps both (`crashBeforeTheCommitRecordLosesTheWholeTransaction`, `crashAfterTheCommitRecordKeepsTheWholeTransaction`). [`OrderService.create`](src/main/java/com/tutorials/outbox/order/OrderService.java) writes the order row and calls [`Outbox.append`](src/main/java/com/tutorials/outbox/outbox/Outbox.java) inside the same transaction. The outbox row carries an id from a sequence, a partition (`fnv1a(orderId) mod 16`), the order id, the order's version as a per-aggregate sequence, the event type and a JSON payload. Updates use an optimistic version check, so neither of two concurrent status changes can overwrite the other: the loser reads the order again and checks the transition again (`optimisticVersionCheckPreventsTheLostUpdateABlindWriteAllows`).
 
 **2. Polling publisher with SKIP LOCKED and leases.** [`PollingRelay`](src/main/java/com/tutorials/outbox/relay/PollingRelay.java) works in three steps per partition:
 
 1. **Claim** (one short transaction): scan the partition's rows in id order like `SELECT ... WHERE status = 'PENDING' AND next_attempt_at <= now ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 100`. A row whose lock is held by another open transaction is skipped, not waited for. Rows claimed by another relay whose lease has not expired are skipped too. **Per-aggregate rule:** once an order's oldest pending row is not claimable, every later row of that order is skipped as well, so two relays never publish one order's events in parallel (`anAggregateWithAClaimedHeadIsNotClaimedByAnotherRelay`). Each claimed row gets `claimed_by`, a lease (`lease_until = now + 5 s`) and a fresh **claim token**.
 2. **Publish** (no transaction open): send the claimed rows in order. Stop at the first retryable failure. A non-retryable refusal (payload too large) blocks only that order's later rows in this batch.
-3. **Complete** (one transaction, fenced): mark acknowledged rows `SENT` only if the row still carries **this** claim token. A relay that stalled past its lease and finds another relay's token does nothing (`expiredLeasesAreTakenOverAndTheLateMarkIsFenced`). The failed row gets a jittered exponential back-off (`next_attempt_at`), refused rows go to `outbox_dlq` and are replaced by a `DeadLettered` marker with the same sequence number, and the rest of the batch is released.
+3. **Complete** (one transaction, fenced): mark acknowledged rows `SENT` only if the row still carries **this** claim token. The row is locked before the token is checked, as `UPDATE ... WHERE claim_token = :mine` does, so no other claim can slip in between (`bugMarkSentRacingATakeoverOverwroteTheNewClaim`). A relay that stalled past its lease and finds another relay's token does nothing (`expiredLeasesAreTakenOverAndTheLateMarkIsFenced`). The failed row gets a jittered exponential back-off (`next_attempt_at`), refused rows go to `outbox_dlq` and are replaced by a `DeadLettered` marker with the same event id and sequence number, and the rest of the batch is released. The marker uses that number up: publishing the event again later has no effect, because every consumer skips it as a duplicate. A repaired change goes out as a new write with the order's next number (`replayingADeadLetteredEventIsSkippedButANewEventRepairsIt`).
 
 A relay that crashes between steps 2 and 3 leaves its rows claimed; when the lease expires another relay claims and publishes them **again**. That is the at-least-once duplicate the consumer must absorb.
 
-**3. Partitions owned by relays.** [`PartitionLeases`](src/main/java/com/tutorials/outbox/relay/PartitionLeases.java) keeps two tables in the same database: `relay_members` (heartbeat per relay) and `relay_partitions` (owner, lease, epoch per partition). Every heartbeat (1 s) is one transaction that renews the relay's leases, gives up partitions above its fair share `ceil(16 / live relays)`, and takes free or expired ones, lowest first. A crashed relay stops heartbeating; after its 3 s lease the survivors take its partitions (epoch + 1). A joining relay takes what the others shed at their next heartbeat (a cooperative rebalance). Because every claim also checks the row's lease and token, a short overlap during a rebalance can cause a duplicate but never a lost or reordered event.
+**3. Partitions owned by relays.** [`PartitionLeases`](src/main/java/com/tutorials/outbox/relay/PartitionLeases.java) keeps two tables in the same database: `relay_members` (heartbeat per relay) and `relay_partitions` (owner, lease, epoch per partition). Every heartbeat (1 s) is one transaction that renews the relay's leases, gives up partitions above its fair share `ceil(16 / live relays)`, and takes free or expired ones, lowest first. Each lease is written only if its row is still at the version this relay read, so two heartbeats at the same moment cannot both take a partition (`bugTwoHeartbeatsAtTheSameMomentGaveOnePartitionToBothRelays`). A crashed relay stops heartbeating; after its 3 s lease the survivors take its partitions (epoch + 1). A joining relay takes what the others shed at their next heartbeat (a cooperative rebalance). Because every claim also checks the row's lease and token, a short overlap during a rebalance can cause a duplicate but never a lost or reordered event.
 
-**4. Log tailing (CDC).** [`CdcRelay`](src/main/java/com/tutorials/outbox/relay/CdcRelay.java) reads the write-ahead log from its stored position, buffers each transaction's changes until its `COMMIT` record, and publishes the outbox inserts of committed transactions in **commit order**. In this mode the service inserts the outbox row and deletes it again in the same transaction (the trick Debezium's outbox router documents): the table stays empty and the log still carries the event (`insertThenDeleteInOneTransactionIsTwoLogRecords`). After publishing, the relay stores its position in a replication **slot**; a crash in between republishes from the slot (`aCrashBeforeStoringThePositionRepublishesFromTheSlot`). The slot also tells the database which log it may delete: a stopped reader keeps the log growing (`aSlotPinsTheLogUntilItsReaderAdvances`). A refused event is written to `outbox_dlq` and the relay publishes the marker itself, because a marker row written later would reach the log after the order's newer events.
+**4. Log tailing (CDC).** [`CdcRelay`](src/main/java/com/tutorials/outbox/relay/CdcRelay.java) reads the write-ahead log from its stored position, buffers each transaction's changes until its `COMMIT` record (reading on past its usual 2,000 records if one transaction is longer: `aTransactionLongerThanOneReadIsStillPublished`), and publishes the outbox inserts of committed transactions in **commit order**. In this mode the service inserts the outbox row and deletes it again in the same transaction (the trick Debezium's outbox router documents): the table stays empty and the log still carries the event (`insertThenDeleteInOneTransactionIsTwoLogRecords`). After publishing, the relay stores its position in a replication **slot**; a crash in between republishes from the slot (`aCrashBeforeStoringThePositionRepublishesFromTheSlot`). The slot also tells the database which log it may delete: a stopped reader keeps the log growing (`aSlotPinsTheLogUntilItsReaderAdvances`). A refused event is written to `outbox_dlq` and the relay publishes the marker itself, because a marker row written later would reach the log after the order's newer events.
 
 **Why not `WHERE id > :cursor`?** Ids are handed out at insert time but transactions commit in another order. A poller that remembers the highest id it saw skips a row with a lower id that commits later, forever (`bugCursorPollerSkipsARowCommittedLateWithALowerId`). Scanning by status, or reading the log in commit order, does not have the problem.
 
-**5. Back-off and back-pressure.** Each failure pauses the partition for a jittered delay (full jitter: uniform between 1 ms and `min(5,000, 50 x 2^(n-1))` ms), and the failed row's own `next_attempt_at` moves the same way ([`Backoff`](src/main/java/com/tutorials/outbox/support/Backoff.java)). While the broker is down a relay therefore probes a few times instead of retrying every row on every poll. [`BackPressure`](src/main/java/com/tutorials/outbox/order/BackPressure.java) refuses new writes with `503` and `Retry-After: 1` when pending rows reach a high mark (50,000) and accepts again below a low mark (40,000), so a long broker outage cannot fill the database disk.
+**5. Back-off and back-pressure.** Each failure pauses the partition for a jittered delay (full jitter: uniform between 1 ms and `min(5,000, 50 x 2^(n-1))` ms), and the failed row's own `next_attempt_at` moves the same way ([`Backoff`](src/main/java/com/tutorials/outbox/support/Backoff.java)). The log-tailing relay pauses as a whole in the same way, because its log is one ordered stream. While the broker is down a relay therefore probes a few times instead of retrying every row on every poll. [`BackPressure`](src/main/java/com/tutorials/outbox/order/BackPressure.java) refuses new writes with `503` and `Retry-After: 1` when pending events reach a high mark (50,000) and accepts again once they are down to a low mark (40,000), so a long broker outage cannot fill the database disk. In CDC mode the outbox table is always empty, so counting its rows would say 0 while nothing goes out: there [`SlotBacklog`](src/main/java/com/tutorials/outbox/relay/SlotBacklog.java) counts the events in the log after the slot's position, for back-pressure and for the pending metrics (`inCdcModeAnOutageStillShowsInTheBacklogAndStopsNewWrites`).
 
 **6. The inbox consumer.** [`InboxConsumer`](src/main/java/com/tutorials/outbox/consumer/InboxConsumer.java) keeps its own tables (in its own database): `inbox` (event id), `aggregate_positions` (last applied sequence per order), `parked` and `consumer_dlq`. For each delivered message, in one transaction:
 
@@ -143,7 +145,7 @@ A relay that crashes between steps 2 and 3 leaves its rows claimed; when the lea
 - `seq > last + 1`: arrived early, park it;
 - otherwise: apply the effect, insert the inbox row, set the position, commit; then apply any parked successors.
 
-A handler that keeps failing is retried on redelivery and moved to `consumer_dlq` after 3 attempts, which advances the position so the order is not blocked forever. The broker offset is committed only after the whole batch was handled, so a consumer crash replays the batch and the inbox skips what was applied.
+A handler that keeps failing is retried on redelivery and moved to `consumer_dlq` after 3 attempts, which advances the position so the order is not blocked forever. The broker offset is committed only after the whole batch was handled, so a consumer crash replays the batch and the inbox skips what was applied. Every 10 s the service deletes inbox rows older than 10 minutes and trims the consumer database's own log.
 
 ## Worked examples
 
@@ -205,7 +207,7 @@ Three relays split 16 partitions as `relay-1: 0-5`, `relay-2: 6-11`, `relay-3: 1
 
 ```json
 "brokerDown" : { "writesAccepted" : 250, "writesRefusedByBackPressure" : 50, "pendingAtPeak" : 250,
-  "publishCallsFailedWhileDown" : 32, "publishCallsWithoutBackoffWouldBe" : 1200,
+  "publishCallsFailedWhileDown" : 32, "publishCallsWithoutBackoffWouldBe" : 1194,
   "backoffCeilingsMs" : [ 50, 100, 200, 400, 800, 1600, 2000 ], "drainedInMs" : 1570, "acceptsWritesAgain" : true },
 "poisonMessage" : { "firstPoll" : { "deadLettered" : 1, "markedSent" : 2, "released" : 1 }, "dlqRows" : 1,
   "broker" : [ "evt-1 o-1#1 by relay-1", "evt-4 o-3#1 by relay-1", "evt-2 o-2#1 by relay-1", "evt-3 o-2#2 by relay-1" ],
@@ -245,13 +247,13 @@ These are descriptions of publicly documented designs; details change between ve
 | Choice | Benefit | Cost |
 |---|---|---|
 | Outbox row in the business transaction | no lost or phantom events, no distributed transaction | one more insert (and log record) per business write |
-| Polling publisher | works on any SQL database, simple to operate, easy to inspect (`SELECT` the table) | lag of up to one polling interval; claim queries and index scans on the primary; updates and deletes per row |
+| Polling publisher | works on any SQL database, simple to operate, easy to inspect (`SELECT` the table) | lag of about one polling interval plus the time to work through the relay's partitions (p50 111 ms, p99 253 ms at 100 ms); claim queries and index scans on the primary; updates and deletes per row |
 | Log tailing (CDC) | lowest lag (11 ms p99 in the simulation), no table scans, commit order for free | needs log access and a connector to run; a stopped reader pins the log; schema changes and failover of the slot need care |
 | Several relays with partition leases | throughput and failover | rebalancing logic; duplicates during takeover |
 | Per-aggregate ordering rule | consumers see each order's events in order | one slow or poisoned event holds back its order (not others); a hot order cannot be parallelised |
 | At-least-once plus inbox | simple relays, exactly-once effect | every consumer keeps an inbox and positions; storage per event |
 | Mark sent and delete later (retention) | rows available for debugging and replay | table and index grow with retention |
-| Short polling interval | lower lag (96 ms p99 at 20 ms) | 494 claim queries/s and 106,790 rows scanned/s instead of 174 and 43,801 |
+| Short polling interval | lower lag (96 ms p99 at 20 ms) | 494 claim and mark-sent transactions/s and 106,790 rows scanned/s instead of 174 and 43,801 |
 | Back-pressure on writes | bounded database growth during a broker outage | the business API returns 503 while the broker is down |
 
 ## Back-of-the-envelope numbers
@@ -259,7 +261,7 @@ These are descriptions of publicly documented designs; details change between ve
 - One outbox row: about 100 bytes of payload JSON plus about 120 bytes of columns (ids, partition, sequence, type, timestamps, status, claim) plus index entries: about **300 bytes** on disk.
 - At 3,000 events/s: 900 KB/s of outbox rows, about 78 GB/day if never deleted. With 60 s retention of sent rows the table holds about 180,000 rows (54 MB).
 - Polling costs per event: insert, claim update, mark-sent update, delete = 4 row writes (and their log records) for one business write. Log tailing: insert plus delete in the same transaction = 2 log records, no updates, no scans.
-- One relay at a 100 ms interval with batches of 200 and a 4 ms broker round trip published 1,688 events/s in the simulation: one round trip per batch plus 0.05 ms per message. Four relays reach 2,925/s, the arrival rate.
+- One relay at a 100 ms interval with batches of 200 and a 4 ms broker round trip published 1,688 events/s in the simulation. Most of its time goes into the database, not the broker: 0.2 ms to claim each row and 0.2 ms to mark it sent, against one round trip per batch plus 0.05 ms per message. Four relays reach 2,925/s, the arrival rate.
 - Publish lag is about half a polling interval plus the queue in front of the relay: 111 ms p50 at 100 ms polls, 44 ms at 20 ms polls, 8 ms with CDC (the 10 ms tail interval).
 - A broker outage of T seconds at R events/s leaves R x T pending rows (250 in the failure example, 3,000 per second of outage in the simulation); back-pressure at 50,000 rows starts after about 17 s at 3,000/s.
 
@@ -271,14 +273,14 @@ These are descriptions of publicly documented designs; details change between ve
 - **Lost acknowledgement**: the broker stored the message but the relay saw a timeout; the retry stores it again.
 - **Poison message**: refused for good; it goes to `outbox_dlq` and a marker keeps the order's sequence intact.
 - **Reordered or redelivered delivery**: the consumer parks early messages and skips duplicates.
-- **A stopped CDC reader**: the log cannot be truncated and grows until the disk fills.
+- **A stopped CDC reader**: the log cannot be truncated and grows until the disk fills. Back-pressure stops new orders at 50,000 unread events here, but every other write to that database still adds to the log.
 - **Cleanup stopped**: the table and its index grow, every claim scan gets slower.
 - **Hot aggregate**: one order with thousands of events loads one partition and one relay.
 - **Wrong cursor design**: `id > last_id` skips rows that commit late (fixed by status scans or log tailing).
 
 ## Going deeper: running it at scale
 
-![Transactional outbox at scale: the virtual-clock load test at 3,000 writes/s with publish lag p99 on a log scale for 1, 4 and 8 polling relays, a 20 ms interval, CDC and both with faults, with database queries and rows scanned per second; partitions owned by 3 relays, after relay-2 dies and after relay-4 joins, and a hot partition holding 20.1% of the events; and broker down, poison, lost acks and cleanup with 32 instead of 1,200 publish calls and 4,000 instead of 0 rows scanned](docs/scaling.png)
+![Transactional outbox at scale: the virtual-clock load test at 3,000 writes/s with publish lag p99 on a log scale for 1, 4 and 8 polling relays, a 20 ms interval, CDC and both with faults, with database queries and rows scanned per second; partitions owned by 3 relays, after relay-2 dies and after relay-4 joins, and a hot partition holding 20.1% of the events; and broker down, poison, lost acks and cleanup with 32 instead of 1,194 publish calls and 4,000 instead of 0 rows scanned](docs/scaling.png)
 
 *Every number in this image and in the tables below is read from `tests/regression/golden/` (`load_test.json`, `partitions_and_cleanup.json`, `failures.json`), so `make test` fails if the code stops producing them.*
 
@@ -288,11 +290,11 @@ The five examples run one service in one process. This section covers the six pa
 
 **Partition by aggregate id, end to end.** The outbox row's partition is `fnv1a(orderId) mod 16`, the relays own outbox partitions, and the broker key is the same order id. All events of one order therefore travel one path: one outbox partition, one relay at a time, one broker partition, one consumer thread. Ordering is per order, never global; that is what makes the work divisible.
 
-**Relays own partitions; rows carry leases.** Partition ownership (heartbeat 1 s, lease 3 s, fair share `ceil(P / live)`) keeps relays from scanning each other's rows, so adding relays adds throughput instead of lock contention: 1 relay publishes 1,688 events/s and falls behind (backlog 10,968, p99 9.6 s); 4 relays keep up (2,925/s, p99 253 ms); 8 relays lower the lag a little more (p99 186 ms) but cost 239 instead of 174 claim queries/s. The row lease and claim token are the safety net for the moments when ownership is changing (`aJoiningRelayGetsTheSurplusOthersShed`, `aCrashedRelaysPartitionsMoveAfterItsLeaseExpires`).
+**Relays own partitions; rows carry leases.** Partition ownership (heartbeat 1 s, lease 3 s, fair share `ceil(P / live)`) keeps relays from scanning each other's rows, so adding relays adds throughput instead of lock contention: 1 relay publishes 1,688 events/s and falls behind (backlog 10,968, p99 9.6 s); 4 relays keep up (2,925/s, p99 253 ms); 8 relays lower the lag a little more (p99 186 ms) but cost 239 instead of 174 claim and mark-sent transactions/s. The row lease and claim token are the safety net for the moments when ownership is changing (`aJoiningRelayGetsTheSurplusOthersShed`, `aCrashedRelaysPartitionsMoveAfterItsLeaseExpires`).
 
-**Choose the partition count once, generously.** Partitions bound the parallelism: 16 partitions can use 16 relays at most. Changing the count re-hashes every order, so in-flight events of one order could land in two partitions and overtake each other. Start with more partitions than relays (64 or 256 is cheap: a partition is a column value) and rebalance relays, not partitions.
+**Choose the partition count once, generously.** Partitions bound the parallelism: 16 partitions can use 16 relays at most. The simple `ceil` share is also uneven: with 5 live relays four take 4 partitions each and the fifth owns none, and with 9 to 15 relays only 8 have work. The spare ones are standbys, so a relay count that divides the partitions uses them best. Changing the count re-hashes every order, so in-flight events of one order could land in two partitions and overtake each other. Start with more partitions than relays (64 or 256 is cheap: a partition is a column value) and rebalance relays, not partitions.
 
-**Hot aggregates do not split.** In example 4 one order holds 20.1% of the events of its partition (even share 6.25%). More partitions or relays do not help; reduce events per aggregate (coalesce status updates), or split the aggregate (per line item) if the domain allows.
+**Hot aggregates do not split.** In example 4 one order has 645 of the 4,000 events, so its partition holds 20.1% of all events (even share 6.25%). More partitions or relays do not help; reduce events per aggregate (coalesce status updates), or split the aggregate (per line item) if the domain allows.
 
 **Log tailing scales differently.** A single CDC reader reads the whole log in commit order (14,860 log records/s for 2,972 events/s in the simulation, because every business write produces 5 records). It does not scan tables, so it costs the database almost nothing, but it is one stream: beyond one reader's throughput, shard the database (one connector per shard) or publish from the log to the broker unordered and repartition by key there.
 
@@ -310,10 +312,11 @@ The five examples run one service in one process. This section covers the six pa
 | Crash after commit, before publish (dual write) | reconciliation: orders without events | outbox row in the same transaction | `bugDualWriteCommitThenCrashLosesTheEvent`, `crashAfterTheCommitRecordKeepsTheWholeTransaction` |
 | Publish, then failed commit (phantom) | consumers reference missing orders | publish only committed rows | `bugDualWritePublishThenFailedCommitLeavesAPhantomEvent`, `bugCdcMustNotPublishUncommittedChanges` |
 | Relay crash after publish, before mark sent | `outbox_broker_duplicates`, `outbox_consumer_duplicates_skipped` | claim lease expires, another relay republishes; inbox dedupes | `expiredLeasesAreTakenOverAndTheLateMarkIsFenced`, `aDeadRelaysPartitionsMoveAndNoEventIsLost` |
-| Stalled relay wakes after its lease | `fencedRows` in `/outbox/stats` | claim token checked when marking sent | `bugMarkSentWithoutFencingWouldOverwriteANewerClaim` |
+| Stalled relay wakes after its lease | `fencedRows` in `/outbox/stats` | claim token checked when marking sent | `bugMarkSentWithoutFencingWouldOverwriteANewerClaim`, `aRowAnotherRelayIsClaimingRightNowIsNotMarkedSent`, `bugMarkSentRacingATakeoverOverwroteTheNewClaim` |
 | Relay process dies | its partitions stop moving: `outbox_pending_rows{partition}` and oldest pending age rise | partition leases expire, survivors take over; restart rejoins | `aCrashedRelaysPartitionsMoveAfterItsLeaseExpires`, `aJoiningRelayGetsTheSurplusOthersShed` |
+| Two relays heartbeat at the same moment | one partition in both relays' `ownedPartitions` | lease written only at the version that was read; the loser tries again at its next heartbeat | `bugTwoHeartbeatsAtTheSameMomentGaveOnePartitionToBothRelays` |
 | CDC relay crash before storing its position | duplicates after restart | republish from the slot; inbox dedupes | `aCrashBeforeStoringThePositionRepublishesFromTheSlot`, `cdcRelayResumesFromItsStoredPositionAfterACrash` |
-| Broker down | `publishFailures`, `outbox_oldest_pending_age_seconds` | jittered back-off per partition and row; back-pressure 503 with Retry-After | `aDownBrokerBacksOffThePartitionAndTheRow`, `bugRetryStormAgainstADownBroker`, `backPressureRefusesWritesWithRetryAfter` |
+| Broker down | `publishFailures`, `outbox_oldest_pending_age_seconds` | jittered back-off per partition and row (CDC: the whole relay); back-pressure 503 with Retry-After | `aDownBrokerBacksOffThePartitionAndTheRow`, `bugRetryStormAgainstADownBroker`, `bugCdcRetryStormAgainstADownBroker`, `backPressureRefusesWritesWithRetryAfter`, `inCdcModeAnOutageStillShowsInTheBacklogAndStopsNewWrites` |
 | Ack lost after the broker stored the message | broker duplicates | retry; inbox dedupes | `retryableFailureStopsTheBatchAndReleasesTheRest`, `failures.json` lostAcks |
 | Poison message (refused for good) | `outbox_dead_letter_rows` | move to `outbox_dlq`, publish a marker in its place | `aMessageTheBrokerRefusesGoesToTheDeadLetterTableAndAMarkerTakesItsPlace`, `aRefusedEventIsDeadLetteredAndAMarkerPublishedInItsPlace` |
 | Consumer handler keeps failing | `deadLettered` in consumer stats | retry on redelivery, then `consumer_dlq`; parked successors retried | `aMessageTheHandlerKeepsRefusingGoesToTheConsumerDlq`, `bugParkedMessageStuckAfterHandlerFailureDuringDrain` |
@@ -322,7 +325,8 @@ The five examples run one service in one process. This section covers the six pa
 | Two relays publish one order in parallel | consumer `parked` rises | per-aggregate claim rule | `bugPlainSkipLockedReordersEventsOfOneAggregate`, `anAggregateWithAClaimedHeadIsNotClaimedByAnotherRelay` |
 | Cursor poller skips a late commit | events missing downstream | status scan or log tailing | `bugCursorPollerSkipsARowCommittedLateWithALowerId`, `eventsComeOutInCommitOrderNotIdOrder` |
 | Insert and delete in one transaction lost by CDC | no events in CDC mode | read inserts from the log, not the table | `bugInsertThenDeleteInOneTransactionMustStillReachTheLog` |
-| Cleanup stopped, outbox grows | `outbox_sent_rows_not_deleted`, `outbox_db_rows_scanned` | retention job every 1 s | `cleanupDeletesSentRowsAfterTheRetentionPeriod` |
+| Cleanup stopped, outbox or inbox grows | `outbox_sent_rows_not_deleted`, `outbox_db_rows_scanned` | retention job every 1 s (inbox: every 10 s) | `cleanupDeletesSentRowsAfterTheRetentionPeriod`, `theConsumersInboxAndLogAreCleanedUpToo` |
+| Clients that never finish their request | `GET /health` stops answering | the server closes a connection whose request, body included, has not arrived after 10 s | `clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver` |
 | Stopped CDC reader pins the log | `outbox_wal_records`, slot lag | alert; cap retained log; drop and resnapshot as a last resort | `aSlotPinsTheLogUntilItsReaderAdvances` |
 | Lost update on concurrent status changes | `conflicts` in database stats | optimistic version check, retry | `optimisticVersionCheckPreventsTheLostUpdateABlindWriteAllows` |
 | Hot aggregate | `pendingPerPartition` skew | fewer events per aggregate; split aggregates | `eventsOfOneOrderShareAPartitionAndCountUpTheSequence`, `partitions_and_cleanup.json` keySkew |
@@ -335,14 +339,14 @@ The five examples run one service in one process. This section covers the six pa
 |---|---|---|
 | `outbox_events_published_total` | counter | events acknowledged by the broker (includes republished duplicates) |
 | `outbox_publish_lag_seconds` | histogram | commit to broker acknowledgement, with p50/p95/p99 |
-| `outbox_pending_rows{partition}` | gauge | backlog per partition: shows a stuck relay or a hot partition |
-| `outbox_oldest_pending_age_seconds` | gauge | age of the oldest unpublished row: **the** alert metric |
+| `outbox_pending_rows{partition}` | gauge | events not yet published, per partition (CDC: in the log after the slot's position): shows a stuck relay or a hot partition |
+| `outbox_oldest_pending_age_seconds` | gauge | age of the oldest unpublished event, in both modes: **the** alert metric |
 | `outbox_dead_letter_rows` | gauge | rows in `outbox_dlq` |
 | `outbox_sent_rows_not_deleted` | gauge | sent rows waiting for cleanup |
 | `outbox_broker_duplicates` | gauge | messages the broker stored more than once |
 | `outbox_consumer_applied`, `outbox_consumer_duplicates_skipped`, `outbox_consumer_duplicate_applies` | gauge | consumer outcomes; duplicate applies must stay 0 |
 | `outbox_db_statements`, `outbox_db_rows_scanned`, `outbox_wal_records` | gauge | database cost of polling and log retention |
-| `outbox_backpressure_engaged` | gauge | 1 while writes are refused |
+| `outbox_backpressure_engaged` | gauge | 1 while a write would be refused; back to 0 when the backlog has drained, even if no client writes |
 | `outbox_orders_total{result}` | counter | `created`, `replayed`, `updated`, `conflict`, `refused` |
 | `outbox_request_latency_seconds{op}` | histogram | HTTP latency for `write`, `read`, `admin` |
 
@@ -369,7 +373,7 @@ Every request writes one JSON log line with the `X-Request-Id` (echoed if the cl
 - **Page**: `outbox_consumer_duplicate_applies > 0` or reconciliation finds a lost event (a correctness bug, not an outage).
 - **Page**: `outbox_backpressure_engaged == 1` (the business API is refusing orders).
 - **Page**: CDC slot lag (retained log) above 50% of free disk.
-- **Ticket**: `increase(outbox_dead_letter_rows[1h]) > 0` (someone must look at the payload and replay or discard it).
+- **Ticket**: `increase(outbox_dead_letter_rows[1h]) > 0` (someone must look at the payload and discard it, or send the repaired change as a new event; replaying the old one changes nothing).
 - **Ticket**: `outbox_sent_rows_not_deleted` above 2 x (retention x event rate) (cleanup is behind or stopped).
 - **Ticket**: one partition's `outbox_pending_rows` above 5 x the median for 15 minutes (hot aggregate or an unowned partition).
 - **Dashboard**: publish rate against write rate, broker duplicates per hour, claim queries/s and rows scanned/s.
@@ -378,7 +382,7 @@ Every request writes one JSON log line with the `X-Request-Id` (echoed if the cl
 
 `make load-test` runs two parts in about 6 s.
 
-**(a) Deterministic simulation** ([`OutboxSimulation.java`](src/main/java/com/tutorials/outbox/loadtest/OutboxSimulation.java)). A discrete-event simulation on a virtual clock drives the real `OrderService`, `PollingRelay`, `PartitionLeases`, `CdcRelay`, broker and `InboxConsumer`: 3,000 writes/s (Poisson arrivals) for 10 s on 20,000 orders with Zipf 1.1 skew (29,737 events), 16 partitions, claim batch 200, row lease 1 s, partition lease 2 s. A cost model charges virtual time: 0.5 ms per claim query plus 0.002 ms per row scanned, 4 ms per broker round trip plus 0.05 ms per message, 0.5 ms plus 0.2 ms per row written to complete. The fault runs add: a relay crashes after publishing (3 s), another stalls for 2.5 s (6 s), the broker is down from 7 s to 8 s, every 997th acknowledgement is lost, every 5,000th write is an order too large for the broker, and the consumer sees batches shuffled in windows of 4 with every 50th batch redelivered.
+**(a) Deterministic simulation** ([`OutboxSimulation.java`](src/main/java/com/tutorials/outbox/loadtest/OutboxSimulation.java)). A discrete-event simulation on a virtual clock drives the real `OrderService`, `PollingRelay`, `PartitionLeases`, `CdcRelay`, broker and `InboxConsumer`: 3,000 writes/s (Poisson arrivals) for 10 s on 20,000 orders with Zipf 1.1 skew (29,737 events), 16 partitions, claim batch 200, row lease 1 s, partition lease 2 s. A cost model charges virtual time: 0.5 ms per claim query plus 0.002 ms per row scanned and 0.2 ms per row claimed, 4 ms per broker round trip plus 0.05 ms per message, 0.5 ms plus 0.2 ms per row written to complete. The fault runs add: a relay crashes after publishing (3 s), another stalls for 2.5 s (6 s), the broker is down from 7 s to 8 s, every 997th acknowledgement is lost, every 5,000th write is an order too large for the broker, and the consumer sees batches shuffled in windows of 4 with every 50th batch redelivered.
 
 ```
 configuration                 events/s   p50 ms   p95 ms   p99 ms  backlog dup pub dup app  lost order queries/s rows scan/s
@@ -395,9 +399,9 @@ log tailing (CDC) + faults        2972       11     1551     1817     5548     5
       log tailing (CDC) + faults   52 duplicates, 5 dead-lettered, 3516 parked, 0 fenced mark-sent
 ```
 
-- **Relay count.** One relay cannot keep up (1,688 of 3,000 events/s; the backlog reaches 10,968 rows and p99 9.6 s). Four keep up with p99 253 ms; eight lower it to 186 ms at 37% more claim queries.
-- **Polling interval against CDC.** A 20 ms interval cuts p99 to 96 ms but costs 494 queries/s and 106,790 rows scanned/s (2.8 and 2.4 times the 100 ms run). CDC reaches 11 ms with no queries and no scans; it reads 14,860 log records/s instead.
-- **Faults.** Crashes, the stall and lost acks publish 246 (polling) and 52 (CDC) duplicates; the inbox applies none of them twice; a consumer without an inbox would apply every one. 200 mark-sent attempts by the crashed and the stalled relay were fenced. All 5 poison writes went to the dead letter table; nothing was lost and no order was applied out of order. The one-second broker outage shows as the p95 and p99 tail.
+- **Relay count.** One relay cannot keep up (1,688 of 3,000 events/s; the backlog reaches 10,968 rows and p99 9.6 s). Four keep up with p99 253 ms; eight lower it to 186 ms at 38% more claim and mark-sent transactions.
+- **Polling interval against CDC.** A 20 ms interval cuts p99 to 96 ms but costs 494 claim and mark-sent transactions/s and 106,790 rows scanned/s (2.8 and 2.4 times the 100 ms run). CDC reaches 11 ms with no queries and no scans; it reads 14,860 log records/s instead.
+- **Faults.** Crashes, the stall and lost acks publish 246 (polling) and 52 (CDC) duplicates; the inbox applies none of them twice; a consumer without an inbox would apply every one. 200 mark-sent attempts by the stalled relay were fenced (the crashed one never tried). All 5 poison writes went to the dead letter table; nothing was lost and no order was applied out of order. In the polling run the p95 and p99 tail comes mostly from partitions and rows that wait for the leases of the crashed and the stalled relay: with those two faults and no broker outage p99 is still 3.0 s, with only the outage it is 1.4 s. In the CDC run the tail is the one-second outage.
 
 The regression test compares every number against `tests/regression/golden/load_test.json` and asserts the properties (`LoadSimulationTest`).
 
@@ -425,12 +429,12 @@ A retailer with **50 million orders a day**, 4 events per order (created, paid, 
 | Outbox growth if cleanup stops | 200M x 300 B = **60 GB/day**, and every claim scan slows down |
 | Log pinned by a stopped CDC reader | the whole database log: at 50 MB/s of log, 180 GB/hour |
 | Polling relays | one relay publishes about 1,700 events/s (simulation cost model); 12,000 / (1,700 x 50% headroom) = 14, so **16 relays** over **64 partitions** (4 each, room to grow to 64) |
-| Claim load at 100 ms polls | about 45 claim queries/s per relay x 16 = 700 queries/s and about 175,000 index rows visited/s (14.6 per event, as in the simulation) |
+| Claim load at 100 ms polls | about 22 claim queries/s per relay x 16 = 350 claim queries/s, as many mark-sent transactions, and about 180,000 index rows visited/s (15 per event, as in the simulation) |
 | Broker | 12,000 msgs/s x 300 B = 3.6 MB/s in, times the replication factor |
-| Consumer inbox (per consumer) | 200M rows/day x 60 B = 12 GB/day; keep 7 days (84 GB), positions table one row per active order |
+| Consumer inbox (per consumer) | 200M rows/day x 60 B = 12 GB/day; keep 7 days (84 GB); the positions table has one row per order and is never cleaned here, because it catches the duplicates that outlive the inbox |
 | Back-pressure mark | 50,000 rows = about 4 s of peak traffic; raise to 10 minutes of peak (7.2M rows, 2 GB) so a short broker failover never reaches customers |
 
-The database, not the relays, is the scarce resource: polling roughly doubles the write load of each business transaction. At this scale log tailing is worth its operational cost.
+The database, not the relays, is the scarce resource: polling adds four row writes per event to the business transaction's own. At this scale log tailing is worth its operational cost.
 
 #### What changes at 10x and 100x
 
@@ -438,7 +442,7 @@ The database, not the relays, is the scarce resource: polling roughly doubles th
 
 - Polling would add about 480,000 row writes/s to the primary: switch to log tailing (CDC), which reads the log the database writes anyway.
 - One primary database will not hold the business load either: shard the order database by order id, one outbox and one CDC connector per shard. Order within an order is still guaranteed (one shard per order); there is no global order, and none is needed.
-- Consumers: 7 days of inbox at 120,000 events/s is 4.3 TB per consumer. Keep the inbox short (hours) and rely on the per-order sequence for older duplicates, as this lesson's consumer already does after inbox cleanup.
+- Consumers: 7 days of inbox (2 billion rows a day x 60 B) is about 840 GB per consumer. Keep the inbox short (hours) and rely on the per-order sequence for older duplicates, as this lesson's consumer already does after inbox cleanup.
 - Hot orders: rare, but marketplaces have hot sellers; key by the smallest aggregate that needs ordering.
 
 **100x (5 billion orders a day, 1.2 million events/s at peak).**
@@ -453,9 +457,9 @@ The database, not the relays, is the scarce resource: polling roughly doubles th
 
 | Method and path | Body | Answers |
 |---|---|---|
-| `POST /orders` | `{"orderId":"o-42","customerId":"c-7","amountCents":2500}` | 201 created (with `eventId`, `eventType`, `partition`); 200 identical replay; 400 invalid; 409 same id, other details; 503 back-pressure with `Retry-After: 1` |
+| `POST /orders` | `{"orderId":"o-42","customerId":"c-7","amountCents":2500}` | 201 created (with `eventId`, `eventType`, `partition`); 200 identical replay; 400 invalid (an `orderId` has letters, digits, `.`, `_` and `-` only, starts with a letter or digit, at most 128 characters); 409 same id, other details; 503 back-pressure with `Retry-After: 1` |
 | `GET /orders/{id}` | | 200 the order; 404 |
-| `POST /orders/{id}/status` | `{"status":"PAID"}` | 200 with the new event; 409 transition not allowed; 404; 503 |
+| `POST /orders/{id}/status` | `{"status":"PAID"}` | 200 with the new event; 400 `status` missing or not text; 409 transition not allowed (or an unknown status); 404; 503 |
 | `GET /outbox/stats` | | backlog per partition, oldest pending age, relays and their partitions, broker, consumer, database counters |
 | `GET /metrics` | | Prometheus text format |
 | `GET /health` | | `{"status":"ok"}` |
@@ -463,14 +467,14 @@ The database, not the relays, is the scarce resource: polling roughly doubles th
 | `POST /admin/broker` | `{"down":true}` | take the broker down or bring it back |
 | `POST /admin/relays/{id}/crash`, `.../restart` | | crash or restart `relay-1` to `relay-3` (or `cdc-1` in CDC mode) |
 
-Every answer is JSON (except `/metrics`) and carries `X-Request-Id`.
+Every answer is JSON (except `/metrics`) and carries `X-Request-Id`. Only a malformed request line, such as `GET //`, never reaches the lesson's code: the JDK server answers it with its own plain 400 page.
 
 ## How to run
 
 Requirements: JDK 21 and Maven 3.9. From this folder:
 
 ```bash
-make test             # unit, integration and regression tests (about 20 s)
+make test             # unit, integration and regression tests (about 30 s)
 make run              # the service with three polling relays on http://127.0.0.1:18102
 make run-all          # every worked example, then a real smoke check on port 18102
 make load-test        # simulation table plus a real HTTP run (about 6 s)
@@ -485,7 +489,7 @@ With `make run` in another terminal:
 ```bash
 curl -s -X POST localhost:18102/orders -H 'Content-Type: application/json' \
   -d '{"orderId":"o-42","customerId":"c-7","amountCents":2500}'
-# HTTP/1.1 201 Created
+# 201 Created:
 # {"orderId":"o-42","customerId":"c-7","amountCents":2500,"status":"NEW","version":1,"replayed":false,"eventId":"evt-1","eventType":"OrderCreated","partition":15}
 
 # the same request again: a replay, no second event
@@ -531,11 +535,11 @@ tests/
   regression/   golden files for the five examples and the load simulation, load properties, named bug regressions
 ```
 
-- **Unit** (`make test-unit`): commit records and crash points, recovery, optimistic versions, SKIP LOCKED scans and slots; outbox partitioning, sequences, replays, cleanup and back-pressure; claiming, the per-aggregate rule, leases and fencing, back-off, dead letters; fair shares, crash and join; commit-order reading, slot resume, dead letters in CDC; inbox duplicates, parking, inbox cleanup, consumer DLQ, redelivery; metrics.
-- **Integration** (`make test-integration`): idempotent create and the event in the same transaction over HTTP, relays publishing and the consumer applying once, 400, 404 and 409, 503 with `Retry-After` while the broker is down and recovery, `/metrics` and `X-Request-Id`; a relay crash with its partitions moving and nothing lost; the CDC relay resuming after a crash; 4 concurrent clients with every event applied exactly once.
-- **Regression** (`make test-regression`): `GoldenFilesTest` regenerates the examples and the simulation and compares them with `tests/regression/golden/`; `LoadSimulationTest` asserts the properties (nothing lost, nothing applied twice, order kept in every configuration; one relay falls behind, four keep up; shorter polls trade database load for lag; CDC has the lowest lag and no queries; faults cause duplicates that the inbox absorbs; same seed, same numbers); `BugRegressionTest` holds one test per bug this design must not have, for example `bugDualWriteCommitThenCrashLosesTheEvent`, `bugCursorPollerSkipsARowCommittedLateWithALowerId`, `bugPlainSkipLockedReordersEventsOfOneAggregate`, `bugMarkSentWithoutFencingWouldOverwriteANewerClaim`, `bugParkedMessageStuckAfterHandlerFailureDuringDrain` and `bugRetryStormAgainstADownBroker`.
+- **Unit** (`make test-unit`): commit records and crash points, recovery, optimistic versions, SKIP LOCKED scans and slots; outbox partitioning, sequences, replays, cleanup and back-pressure; claiming, the per-aggregate rule, leases and fencing, back-off, dead letters; fair shares, crash and join; commit-order reading, slot resume, long transactions, back-off, backlog and dead letters in CDC; inbox duplicates, parking, inbox cleanup, consumer DLQ, redelivery; metrics.
+- **Integration** (`make test-integration`): idempotent create and the event in the same transaction over HTTP, relays publishing and the consumer applying once, 400, 404 and 409, 503 with `Retry-After` while the broker is down and recovery, `/metrics` and `X-Request-Id`; a path full of slashes and requests that never arrive completely; a relay crash with its partitions moving and nothing lost; the CDC relay resuming after a crash; back-pressure and the pending metrics in CDC mode; the back-pressure gauge clearing by itself; inbox cleanup; 4 concurrent clients with every event applied exactly once.
+- **Regression** (`make test-regression`): `GoldenFilesTest` regenerates the examples and the simulation and compares them with `tests/regression/golden/`; `LoadSimulationTest` asserts the properties (nothing lost, nothing applied twice, order kept in every configuration; one relay falls behind, four keep up; shorter polls trade database load for lag; CDC has the lowest lag and no queries; faults cause duplicates that the inbox absorbs; same seed, same numbers); `BugRegressionTest` holds one test per bug this design must not have, for example `bugDualWriteCommitThenCrashLosesTheEvent`, `bugCursorPollerSkipsARowCommittedLateWithALowerId`, `bugPlainSkipLockedReordersEventsOfOneAggregate`, `bugMarkSentWithoutFencingWouldOverwriteANewerClaim`, `bugParkedMessageStuckAfterHandlerFailureDuringDrain`, `bugRetryStormAgainstADownBroker` and `bugCdcRetryStormAgainstADownBroker`.
 
-Tests are deterministic: time is a `VirtualClock` everywhere except the real HTTP load test, crash points are injected, every random choice has a seed, HTTP tests bind port 0, and no test asserts wall-clock speed.
+Tests are deterministic: time is a `VirtualClock` everywhere except the real HTTP load test, crash points are injected, every random choice has a seed, HTTP tests bind port 0, and no test asserts wall-clock speed (two HTTP tests only give up, after 10 s and 60 s, on a server that no longer answers). Two bug tests race two real threads for 4,000 rounds; they check a rule that must hold in every order the threads can take, so they cannot fail by bad luck.
 
 ## Further reading
 

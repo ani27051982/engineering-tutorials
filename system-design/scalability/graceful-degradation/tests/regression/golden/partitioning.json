@@ -92,6 +92,7 @@
     "cacheEntriesPerRegion" : 4000,
     "skusCachedPct" : 20.0,
     "requestsCoveredPct" : 84.645,
+    "lruHitPct" : 78.2,
     "hottestSkuRequestPct" : 9.541,
     "hottestSkuShard" : 0,
     "top100RequestPctByShard" : [ 18.685, 11.506, 9.768, 9.535 ]

@@ -48,6 +48,16 @@ public final class FileChecks {
         return new FileChecks(layout, trusted, group, left);
     }
 
+    /**
+     * The same checks for the servers of another group.
+     *
+     * @param other the group
+     * @return new checks
+     */
+    public FileChecks forGroup(Group other) {
+        return new FileChecks(layout, trusted, other, checks);
+    }
+
     /** @return the layout that this server expects */
     public Layout layout() {
         return layout;

@@ -143,4 +143,36 @@ class CoreTest {
         assertEquals(1, api.handshakes(), "one connection, reused 50 times");
         assertEquals(50, api.requests());
     }
+
+    @Test
+    void bugRetryReportedTheWholeRequestAsAcquireWait() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s);
+        PoolConfig c = Fixtures.fixed(1);
+        c.acquireTimeoutMicros = 250_000;
+        QueryRunner runner = new QueryRunner(db, Fixtures.pool(db, c, null), new QueryRunner.Options());
+        s.runUntil(100_000);
+        Outcome[] o = new Outcome[1];
+        runner.run("r", "test", Query.work(1_000, 5_000_000), x -> o[0] = x);
+        s.runUntil(1_000_000); // the statement has run for 0.9 s
+        db.failover(60_000_000);
+        s.runUntil(3_000_000);
+        assertEquals(Outcome.Status.ACQUIRE_TIMEOUT, o[0].status());
+        assertEquals(2, o[0].attempts());
+        assertEquals(250_000, o[0].waitMicros(), "only the retry waited for a connection");
+        assertTrue(o[0].totalMicros() > 1_100_000, "the request itself took longer: " + o[0].totalMicros());
+    }
+
+    @Test
+    void bugClosedPoolWasReportedAsABusyFailFastPool() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s);
+        ConnectionPool p = Fixtures.pool(db, Fixtures.fixed(1), null);
+        s.runUntil(100_000);
+        p.close();
+        Outcome[] o = new Outcome[1];
+        new QueryRunner(db, p, new QueryRunner.Options()).run("r", "test", Query.ping(), x -> o[0] = x);
+        assertEquals(Outcome.Status.REJECTED, o[0].status());
+        assertEquals("the pool is closed", o[0].detail());
+    }
 }

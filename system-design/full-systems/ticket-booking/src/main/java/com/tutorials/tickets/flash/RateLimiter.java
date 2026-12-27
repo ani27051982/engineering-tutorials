@@ -63,6 +63,11 @@ public final class RateLimiter {
         return n;
     }
 
+    /** @return keys that have a bucket right now */
+    public int keys() {
+        return buckets.size();
+    }
+
     /** @return requests allowed */
     public long allowed() {
         return allowed.get();

@@ -1,6 +1,7 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.payments.reconciliation.BreakReport;
@@ -42,6 +43,17 @@ class StreamingReconcilerTest {
         assertEquals(1, r.breaks().get(Kind.DUPLICATE_IN_REPORT));
         assertEquals(1, r.breaks().get(Kind.UNEXPECTED_IN_REPORT));
         assertTrue(r.text().contains("UNEXPECTED_IN_REPORT"));
+    }
+
+    @Test
+    void anIdTheSortKeyCannotHoldIsRefusedNotMatchedWithAnother() {
+        // Bug: the key kept 40 bits of the id, so 5 and 5 + 2^40 counted as the same charge.
+        List<StreamLine> ours = List.of(new StreamLine(5, false, 0, 1_000, 100));
+        for (long id : new long[] {5 + (1L << 40), 1L << 39, -1}) {
+            List<StreamLine> theirs = List.of(new StreamLine(id, false, 0, 1_000, 0));
+            assertThrows(IllegalArgumentException.class,
+                    () -> StreamingReconciler.run(ours.iterator(), theirs.iterator(), 80_000, 1, 1));
+        }
     }
 
     @Test

@@ -143,7 +143,8 @@ def _file_panel(c: Canvas) -> None:
         w = 900 * n / 10_000
         c.rect(240, y - 2, 240 + max(w, 2), y + 26, 4, PAL["purple"][0], PAL["purple"][0], 1)
         y += 40
-    _para(c, 1360, 322, "Dark: slots in use. Reading, hashing and checking cost the same on every day.", 390, 16)
+    _para(c, 1360, 322, "Dark: slots in use. Reading and hashing cost the same on every day. The checks grow with the "
+                         "slots in use, up to a known limit.", 390, 16)
 
 
 def _cold_panel(c: Canvas) -> None:

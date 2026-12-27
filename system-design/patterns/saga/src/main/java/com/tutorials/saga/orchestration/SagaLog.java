@@ -16,14 +16,17 @@ import java.util.Set;
  * deduplicate it.
  *
  * <p><b>Fencing.</b> The log remembers the highest fencing token it has seen per partition
- * and refuses a write with a lower one. Lease tokens only grow, so once a new owner has
- * written with token 8, the old owner (paused for longer than its lease, then waking up
- * with token 7) cannot overwrite anything, and since it writes before it sends, it sends
- * nothing either. The storage enforces this, not the orchestrator: an orchestrator that
- * does not know it has lost its lease is exactly the one that cannot be trusted to check.
+ * and refuses a write with a lower one. A new owner first {@link #fence raises} that token
+ * and only then reads the open rows, so once it holds token 8, the old owner (paused for
+ * longer than its lease, then waking up with token 7) cannot change a row the new owner has
+ * read, and since it writes before it sends, it sends nothing either. The storage enforces
+ * this, not the orchestrator: an orchestrator that does not know it has lost its lease is
+ * exactly the one that cannot be trusted to check.
  *
- * <p>In production this is a table keyed by saga id (or a compacted log) in a replicated
- * database; the token check is a conditional write ({@code ... WHERE token <= :token}).
+ * <p>Here the log is a map in memory that outlives an orchestrator instance, not the server.
+ * In production this is a table keyed by saga id (or a compacted log) in a replicated
+ * database, with one row per partition that holds its token; a write checks that row in the
+ * same transaction ({@code ... WHERE token <= :token}).
  *
  * @author Animesh Kumar Dubey
  */
@@ -62,11 +65,23 @@ public final class SagaLog {
     }
 
     /**
+     * Raises a partition's token before its new owner reads the open rows. Without this the
+     * log would learn the new token only at the new owner's first write, and a zombie that
+     * woke up before it could still change a saga the new owner is about to resume.
+     *
+     * @param partition partition
+     * @param token     the new owner's fencing token
+     */
+    public void fence(int partition, long token) {
+        highestToken[partition] = Math.max(highestToken[partition], token);
+    }
+
+    /**
      * Writes a row, fenced by the writer's lease token.
      *
      * @param r     the new row
      * @param token the writer's fencing token for the row's partition
-     * @throws FencedException if a newer token has written to this partition
+     * @throws FencedException if a newer token has fenced or written to this partition
      */
     public void write(SagaRecord r, long token) {
         int p = r.partition;
@@ -136,7 +151,7 @@ public final class SagaLog {
 
     /**
      * @param partition partition
-     * @return highest fencing token written
+     * @return highest fencing token seen
      */
     public long highestToken(int partition) {
         return highestToken[partition];

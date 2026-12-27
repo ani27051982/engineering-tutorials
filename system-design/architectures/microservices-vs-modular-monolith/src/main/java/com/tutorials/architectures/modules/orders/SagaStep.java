@@ -18,7 +18,7 @@ public enum SagaStep {
     CHARGING,
     /** Money taken. */
     CHARGED,
-    /** Selling the stock, confirming the order, clearing the cart. */
+    /** Selling the stock, clearing the cart, confirming the order. */
     COMPLETING,
     /** Finished forward. */
     DONE,

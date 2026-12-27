@@ -23,8 +23,8 @@
 <text x="378" y="158" font-size="19" fill="#2563eb" font-weight="bold" xml:space="preserve">Edge</text>
 <rect x="374" y="180" width="372" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="560" y="220.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Waiting room (hot shows)</text>
-<text x="560" y="245.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admit 2,000 per second,</text>
-<text x="560" y="269.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 10,000 shopping;</text>
+<text x="560" y="245.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admit 200 per second,</text>
+<text x="560" y="269.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">at most 1,000 shopping;</text>
 <text x="560" y="293.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">HMAC admission token per user</text>
 <rect x="374" y="390" width="372" height="690" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
 <text x="560" y="478" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">HTTP API (port 18143)</text>
@@ -44,8 +44,8 @@
 <text x="560" y="815" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">DELETE /holds/{token}</text>
 <text x="560" y="839" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
 <text x="560" y="863" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /bookings with Idempotency-Key:</text>
-<text x="560" y="887" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">201, 402, 409 refunded, 502</text>
-<text x="560" y="911" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /bookings/{id}</text>
+<text x="560" y="887" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">201, 402, 409, 422, 502</text>
+<text x="560" y="911" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">with X-Hold-Token: GET /bookings/{id},</text>
 <text x="560" y="935" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /bookings/{id}/cancel</text>
 <text x="560" y="959" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
 <text x="560" y="983" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">POST /gate/verify, /gate/sync</text>

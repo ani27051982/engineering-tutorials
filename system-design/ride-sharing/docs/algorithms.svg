@@ -184,7 +184,7 @@
 <text x="1450" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">4</text>
 <text x="1545" y="876" font-size="17" fill="#1f2937" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">49</text>
 <text x="715" y="946" font-size="17" fill="#4b5563" xml:space="preserve">Cells looked up after rings 0, 1, 2, 3: 1, 9, 25, 49 ((2r + 1) squared); the grid is drawn to scale.</text>
-<text x="715" y="1016" font-size="17" fill="#4b5563" xml:space="preserve">k = 1 finds d2 at 55 m after 9 cells; the edge cost one extra ring, not a wrong answer.</text>
+<text x="715" y="1016" font-size="17" fill="#4b5563" xml:space="preserve">k = 1 finds d2 at 55 m after 9 cells: one extra ring to prove that nothing is closer.</text>
 <rect x="20" y="1120" width="1760" height="350" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>
 <text x="38" y="1148" font-size="19" fill="#d97706" font-weight="bold" xml:space="preserve">3. Matching with reservations (matching.json) and surge in one zone (surge_pricing.json)</text>
 <text x="50" y="1175" font-size="16" fill="#4b5563" font-weight="bold" xml:space="preserve">event</text>

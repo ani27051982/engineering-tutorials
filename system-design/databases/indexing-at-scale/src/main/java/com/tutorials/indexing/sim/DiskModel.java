@@ -6,8 +6,11 @@ package com.tutorials.indexing.sim;
  *
  * <ul>
  *   <li><b>Foreground reads</b> (buffer-pool misses of a query or an insert) run one after the
- *       other for one request (each needs the page before it), each on the channel that frees up
- *       first: {@link #READ_MICROS} each plus any queueing behind other requests.</li>
+ *       other for one request (each needs the page before it), so a request uses one channel at a
+ *       time: it takes the channel that frees up first and keeps it for all its reads.
+ *       {@link #READ_MICROS} each, plus any queueing behind earlier requests. (Booking every read
+ *       on another channel would block all of them until the last read ends, although three are
+ *       idle.)</li>
  *   <li><b>Background I/O</b> (checkpoints and dirty-page write-back of a B+ tree, flushes and
  *       compactions of an LSM tree) is added to a backlog that channel 0 works through; while the
  *       backlog is not empty, foreground requests lose that channel. That is how compaction shows
@@ -93,19 +96,18 @@ public final class DiskModel {
      * @return when the last read completes
      */
     public long read(long start, long reads) {
-        long t = start;
-        for (long i = 0; i < reads; i++) {
-            int best = backlog > 0 ? 1 : 0;
-            for (int c = best + 1; c < free.length; c++) {
-                if (free[c] < free[best]) {
-                    best = c;
-                }
-            }
-            long begin = Math.max(t, free[best]);
-            t = begin + READ_MICROS;
-            free[best] = t;
+        if (reads <= 0) {
+            return start;
         }
-        return t;
+        int best = backlog > 0 ? 1 : 0;
+        for (int c = best + 1; c < free.length; c++) {
+            if (free[c] < free[best]) {
+                best = c;
+            }
+        }
+        long end = Math.max(start, free[best]) + reads * READ_MICROS;
+        free[best] = end;
+        return end;
     }
 
     /**

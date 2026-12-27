@@ -14,7 +14,7 @@
       "compensations" : [ ],
       "order" : "ord-first",
       "outcome" : "CONFIRMED",
-      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "orders: order PENDING + saga log STARTED (one local commit)", "inventory: RESERVED", "payments: APPROVED", "inventory: committed (stock sold)", "orders: CONFIRMED, saga log DONE", "cart: cleared" ]
+      "steps" : [ "cart: read 2 lines, 3 units", "catalog: priced 2 SKUs, total 1600 cents", "orders: order PENDING + saga log STARTED (one local commit)", "inventory: RESERVED", "payments: APPROVED", "inventory: committed (stock sold)", "cart: cleared", "orders: CONFIRMED, saga log DONE" ]
     },
     "transactions_committed" : {
       "cart-db" : 1,

@@ -10,7 +10,7 @@ import java.util.function.UnaryOperator;
  * One visit: who, where, since when, at which surge multiplier, and the lifecycle state. The
  * row in the data model is
  * {@code tickets(ticket_id, site_id, plate, vehicle, spot_id, entry_ts, entry_gate,
- * surge_multiplier, reservation_id, state, paid_minor, payments, version)}.
+ * surge_multiplier, reservation_id, state, paid_minor, paid_kwh, payments, version)}.
  *
  * @author Animesh Kumar Dubey
  */
@@ -28,6 +28,7 @@ public final class Ticket {
     private final AtomicLong paidMinor = new AtomicLong();
     private final AtomicInteger payments = new AtomicInteger();
     private final AtomicInteger closedIntents = new AtomicInteger();
+    private volatile double paidKWh;
 
     /**
      * @param id            ticket id
@@ -96,6 +97,19 @@ public final class Ticket {
      * @return payments recorded so far
      */
     public int recordPayment(long amountMinor) {
+        return recordPayment(amountMinor, 0);
+    }
+
+    /**
+     * Records a confirmed payment that included charging energy. The energy is kept: a later
+     * quote that leaves it out would count the money paid for it as money paid for parking.
+     *
+     * @param amountMinor amount
+     * @param kWh         energy up to now, all of it (a meter reading, not a difference)
+     * @return payments recorded so far
+     */
+    public synchronized int recordPayment(long amountMinor, double kWh) {
+        paidKWh = Math.max(paidKWh, kWh);
         paidMinor.addAndGet(amountMinor);
         closedIntents.incrementAndGet();
         return payments.incrementAndGet();
@@ -167,6 +181,11 @@ public final class Ticket {
     /** @return total paid so far */
     public long paidMinor() {
         return paidMinor.get();
+    }
+
+    /** @return charging energy already paid for (the highest meter reading of a payment) */
+    public double paidKWh() {
+        return paidKWh;
     }
 
     /** @return number of confirmed payments (the next payment's sequence number) */

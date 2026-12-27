@@ -1,6 +1,7 @@
 package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -8,11 +9,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tutorials.payments.checkout.CheckoutSystem;
 import com.tutorials.payments.http.PaymentHttpServer;
 import com.tutorials.payments.metrics.Metrics;
+import com.tutorials.payments.sharding.ShardedLedger;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
@@ -112,7 +117,7 @@ class ScaledHttpApiTest {
         assertTrue(call("POST", "/ledger/rollup", "").json().get("movedMinor").asLong() > 0);
         JsonNode after = call("GET", "/ledger/shards", null).json();
         assertEquals(0, after.get("imbalance").asLong());
-        assertEquals(0, after.get("clearingInFlight").asLong());
+        assertEquals(0, after.get("clearingInFlight").get("USD").asLong());
     }
 
     @Test
@@ -134,5 +139,117 @@ class ScaledHttpApiTest {
         assertEquals("trace-42", line.get("requestId").asText());
         assertEquals("POST /checkouts", line.get("route").asText());
         assertEquals(201, line.get("status").asInt());
+    }
+
+    private String metrics() throws Exception {
+        return call("GET", "/metrics", null).body();
+    }
+
+    private static long series(String metrics) {
+        return metrics.lines().filter(l -> l.startsWith("payments_http_request_seconds_count{")).count();
+    }
+
+    @Test
+    void threeHundredUnknownPathsAddOneMetricSeries() throws Exception {
+        // Bug: every unknown path became a label of its own, each with a 512 KB histogram: a few
+        // hundred 404s used up the memory of the server.
+        metrics();
+        long before = series(metrics());
+        for (int i = 0; i < 300; i++) {
+            assertEquals(404, call("GET", "/x" + i, null).status());
+        }
+        assertEquals(404, call("PURGE", "/payments", null).status());
+        assertEquals(404, call("GET", "/payments/a/b/c", null).status());
+        String after = metrics();
+        assertEquals(before + 1, series(after));
+        assertTrue(after.contains("payments_http_requests_total{route=\"other\",status=\"404\"} 302\n"), after);
+        assertTrue(after.contains("route=\"GET /metrics\""));
+    }
+
+    @Test
+    void aPathWithALongRunOfSlashesIsAnsweredAtOnce() throws Exception {
+        // Bug: the pattern "/+$" took time that grows with the square of the run: 60,000 slashes kept
+        // a request thread busy for half a minute, and eight such requests stopped the server.
+        assertEquals(404, call("GET", "/x" + "/".repeat(150_000) + "y", null).status());
+        assertEquals(200, call("GET", "/psps///", null).status());
+    }
+
+    @Test
+    void aBodyOver64KilobytesIsRefusedWith413() throws Exception {
+        String padded = checkout("o-1", "m_1", 2_000, "tok_visa");
+        assertEquals(201, call("POST", "/checkouts", padded + " ".repeat(65_536 - padded.length())).status());
+        Reply tooLong = call("POST", "/checkouts", padded + " ".repeat(65_537 - padded.length()));
+        assertEquals(413, tooLong.status());
+        assertEquals("the body is at most 65536 bytes", tooLong.json().get("error").asText());
+    }
+
+    /**
+     * Eight clients announce a body and send none, so they hold all eight request threads. The
+     * server closes them after 10 s, and the ninth client gets its answer.
+     */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotBlockEverybodyElse() throws Exception {
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 8; i++) {
+                Socket s = new Socket("127.0.0.1", server.port());
+                stalled.add(s);
+                s.getOutputStream().write("POST /checkouts HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\n"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            assertEquals(200, call("GET", "/psps", null).status());
+            for (Socket s : stalled) {
+                s.setSoTimeout(60_000);
+                assertEquals(-1, s.getInputStream().read(), "closed by the server");
+            }
+        } finally {
+            for (Socket s : stalled) {
+                s.close();
+            }
+        }
+    }
+
+    @Test
+    void anOrderIsCheckedBeforeAnythingIsCharged() throws Exception {
+        assertEquals(201, call("POST", "/checkouts", checkout("o-1", "m_1", 2_000, "tok_visa")).status());
+        assertEquals(422, call("POST", "/checkouts", checkout("o-1", "m_2", 2_000, "tok_visa")).status());
+        assertEquals(422, call("POST", "/checkouts", checkout("o-1", "m_1", 9_000, "tok_visa")).status());
+        assertEquals(400, call("POST", "/checkouts", checkout("o-2", "m_1", 20, "tok_visa")).status());
+        assertEquals(400, call("POST", "/checkouts", checkout("o-2", "m_1", Long.MAX_VALUE, "tok_visa")).status());
+        assertEquals(400, call("POST", "/checkouts", checkout("o-2", "m_1", 2_000, "tok_visa")
+                .replace("USD", "dollars?")).status());
+        // An id with a slash could be charged, but GET /checkouts/{id} and .../approve would never find it.
+        assertEquals(400, call("POST", "/checkouts", checkout("o/2", "m_1", 200_000, "tok_visa")).status());
+        Reply dots = call("POST", "/checkouts", checkout("..", "m_1", 200_000, "tok_visa")); // a path to elsewhere
+        assertEquals("orderId must be 1 to 128 letters, digits, '.', '_', ':' or '-', the first a letter or a digit",
+                dots.json().get("error").asText());
+        assertEquals(404, call("GET", "/checkouts/o-2", null).status());
+    }
+
+    @Test
+    void anExpiryAgeOutsideAYearIsRefused() throws Exception {
+        for (String age : List.of("-5", "31536001", "9223372036854775807", "\"5\"")) {
+            assertEquals(400, call("POST", "/checkouts/expire", "{\"maxAgeSeconds\":" + age + "}").status(), age);
+        }
+        assertEquals("{\"cancelled\":0}", call("POST", "/checkouts/expire", "{\"maxAgeSeconds\":0}").body());
+    }
+
+    @Test
+    void moneyInFlightIsReportedPerCurrency() throws Exception {
+        String from = system.ledger().merchantAccount("m_1", "EUR");
+        String to = null;
+        for (int i = 2; to == null; i++) {
+            String a = system.ledger().merchantAccount("m_" + i, "EUR");
+            to = system.ledger().shardOf(a) == system.ledger().shardOf(from) ? null : a;
+        }
+        String target = to;
+        system.ledger().crashBetweenLegs(id -> true);
+        assertThrows(ShardedLedger.SimulatedCrash.class,
+                () -> system.ledger().move("mv-1", from, target, 700, "EUR"));
+        String text = metrics();
+        assertTrue(text.contains("ledger_clearing_in_flight_minor{currency=\"EUR\"} 700\n"), text);
+        assertTrue(text.contains("ledger_clearing_in_flight_minor{currency=\"USD\"} 0\n"), text);
+        JsonNode shards = call("GET", "/ledger/shards", null).json();
+        assertEquals(700, shards.get("clearingInFlight").get("EUR").asLong());
     }
 }

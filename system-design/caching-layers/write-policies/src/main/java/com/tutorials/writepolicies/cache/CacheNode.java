@@ -5,8 +5,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 
 /**
  * One cache server (think one memcached or Redis process): a bounded LRU of versioned
@@ -91,13 +95,15 @@ public final class CacheNode {
     private final Map<String, Lease> leases = new HashMap<>();
     private final Map<String, Long> loads = new HashMap<>();
     private final LinkedHashMap<String, Dirty> dirty = new LinkedHashMap<>();
-    private final Map<String, Integer> inFlight = new HashMap<>();
+    /** Rows on their way to the database, by key (one per key when flushes are ordered). */
+    private final Map<String, List<Row>> inFlight = new HashMap<>();
     private final LinkedHashMap<String, Replica> replicas = new LinkedHashMap<>();
     private final WriteAheadLog wal = new WriteAheadLog();
     private boolean flushOnEviction = true;
     private boolean up = true;
     private int failNext;
     private long leaseSeq;
+    private long restarts;
 
     private long hits;
     private long misses;
@@ -158,8 +164,12 @@ public final class CacheNode {
     /**
      * The process dies: memory (entries, leases, dirty buffer, replica copies) is lost;
      * the write-ahead log on disk is kept.
+     *
+     * @return dirty records that were in memory (lost unless logged, replicated or already
+     *         on their way to the database)
      */
-    public synchronized void crash() {
+    public synchronized int crash() {
+        int dirtyRecords = dirtyCount();
         up = false;
         crashes++;
         entries.clear();
@@ -168,6 +178,7 @@ public final class CacheNode {
         dirty.clear();
         inFlight.clear();
         replicas.clear();
+        return dirtyRecords;
     }
 
     /** The node stops answering but keeps its memory (a partition or a long pause). */
@@ -178,15 +189,30 @@ public final class CacheNode {
     /**
      * Answers again (after a restart or a pause).
      *
-     * @param keepEntries false: drop every cached entry first (the safe rejoin); true: serve
-     *                    what it held before, which may have missed invalidations
+     * @param keepEntries false: drop entries, leases and dirty records first (the safe rejoin;
+     *                    the caller has written the {@link #unflushed} rows to the database);
+     *                    true: serve what it held before, which may have missed invalidations
      */
     public synchronized void resume(boolean keepEntries) {
         if (!keepEntries) {
             entries.clear();
             leases.clear();
+            loads.clear();
+            dirty.clear();
+            inFlight.clear();
         }
+        restarts++;
         up = true;
+    }
+
+    /**
+     * How often the node came back. A slow fill that began before a restart must not land
+     * after it: the tombstone or lease that would have refused it is gone.
+     *
+     * @return the number of {@link #resume} calls
+     */
+    public synchronized long restarts() {
+        return restarts;
     }
 
     // ------------------------------------------------------------------ reads
@@ -212,6 +238,8 @@ public final class CacheNode {
     /**
      * Write-back read: the cached entry, or the dirty record when the entry was evicted or
      * expired before its flush (the dirty buffer always has the newest acknowledged value).
+     * A record whose flush is on its way still answers: until the commit, a miss would load
+     * (and cache) the older row.
      *
      * @param key item id
      * @param now current time
@@ -220,10 +248,10 @@ public final class CacheNode {
     public synchronized Entry getIncludingDirty(String key, long now) {
         check();
         Entry e = live(key, now);
-        Dirty d = dirty.get(key);
-        if (d != null && (e == null || e.version() < d.version)) {
+        Row r = newestUnflushed(key);
+        if (r != null && (e == null || e.version() < r.version())) {
             hits++;
-            return new Entry(d.value, d.version, d.firstDirtyAt, Long.MAX_VALUE, false);
+            return new Entry(r.value(), r.version(), now, Long.MAX_VALUE, false);
         }
         if (e == null || e.tombstone()) {
             misses++;
@@ -231,6 +259,18 @@ public final class CacheNode {
         }
         hits++;
         return e;
+    }
+
+    /** The newest version of a key the database may not have yet: dirty or being flushed. */
+    private Row newestUnflushed(String key) {
+        Dirty d = dirty.get(key);
+        Row newest = d == null ? null : new Row(key, d.value, d.version);
+        for (Row r : inFlight.getOrDefault(key, List.of())) {
+            if (newest == null || r.version() > newest.version()) {
+                newest = r;
+            }
+        }
+        return newest;
     }
 
     private Entry live(String key, long now) {
@@ -259,20 +299,21 @@ public final class CacheNode {
     }
 
     /**
-     * Stores a value only if it is not older than what the node holds (value or tombstone):
-     * compare-and-set on the version.
+     * Stores a value only if it is not older than what the node holds (value, tombstone or
+     * unflushed write-back record): compare-and-set on the version.
      *
      * @param key     item id
      * @param value   value
      * @param version its version
      * @param ttl     time to live
      * @param now     current time
-     * @return false if a newer value or tombstone is cached (the set is refused)
+     * @return false if the node holds something newer (the set is refused)
      */
     public synchronized boolean setIfNewer(String key, String value, long version, long ttl, long now) {
         check();
         Entry old = live(key, now);
-        if (old != null && old.version() > version) {
+        Row unflushed = newestUnflushed(key);
+        if ((old != null && old.version() > version) || (unflushed != null && unflushed.version() > version)) {
             staleSetsRejected++;
             return false;
         }
@@ -294,7 +335,7 @@ public final class CacheNode {
     /**
      * Replaces the key with a tombstone that carries the writer's version, unless the node
      * already holds something newer. Also cancels a lease, and drops a dirty write-back
-     * record the database has now overtaken.
+     * record and its log record, which the database has now overtaken.
      *
      * @param key          item id
      * @param version      the write's version
@@ -308,6 +349,7 @@ public final class CacheNode {
         if (d != null && d.version <= version) {
             dirty.remove(key);
         }
+        wal.trim(key, version);
         Entry old = live(key, now);
         if (old != null && old.version() > version) {
             return;
@@ -386,6 +428,20 @@ public final class CacheNode {
         leases.remove(key);
         put(key, new Entry(value, version, now, now + ttl, false));
         return true;
+    }
+
+    /**
+     * Gives a lease back unused (the holder's database read failed), so the next reader does
+     * not wait for it to expire and it does not stay in memory.
+     *
+     * @param key   item id
+     * @param token the lease token
+     */
+    public synchronized void releaseLease(String key, long token) {
+        Lease l = leases.get(key);
+        if (l != null && l.token() == token) {
+            leases.remove(key);
+        }
     }
 
     // ------------------------------------------------------- single-flight loads
@@ -529,8 +585,9 @@ public final class CacheNode {
                 if (ordered && inFlight.containsKey(e.getKey())) {
                     continue;
                 }
-                batch.add(new Row(e.getKey(), d.value, d.version));
-                inFlight.merge(e.getKey(), 1, Integer::sum);
+                Row row = new Row(e.getKey(), d.value, d.version);
+                batch.add(row);
+                inFlight.computeIfAbsent(row.key(), k -> new ArrayList<>(1)).add(row);
                 it.remove();
             }
         }
@@ -544,26 +601,34 @@ public final class CacheNode {
      */
     public synchronized void flushSucceeded(List<Row> batch) {
         for (Row r : batch) {
-            inFlight.computeIfPresent(r.key(), (k, n) -> n > 1 ? n - 1 : null);
+            endFlight(r);
             wal.trim(r.key(), r.version());
         }
     }
 
+    /** Forgets that a row is on its way; false if a crash or a hand-off already did. */
+    private boolean endFlight(Row row) {
+        List<Row> rows = inFlight.get(row.key());
+        if (rows == null || !rows.remove(row)) {
+            return false;
+        }
+        if (rows.isEmpty()) {
+            inFlight.remove(row.key());
+        }
+        return true;
+    }
+
     /**
-     * The batch failed: put each row back as dirty (unless a newer write replaced it),
-     * not before {@code retryAt}.
+     * The batch failed: put each row back as dirty, not before {@code retryAt}, unless a newer
+     * write replaced it or the node gave it up meanwhile (a crash, or a hand-off that wrote
+     * it to the database).
      *
      * @param batch   the rows
-     * @param retryAt earliest retry time (jittered back-off)
+     * @param retryAt earliest retry time (jittered back-off; 0 for at once)
      */
     public synchronized void flushFailed(List<Row> batch, long retryAt) {
-        if (!up) {
-            return;
-        }
         for (Row r : batch) {
-            inFlight.computeIfPresent(r.key(), (k, n) -> n > 1 ? n - 1 : null);
-            Dirty newer = dirty.get(r.key());
-            if (newer == null) {
+            if (endFlight(r) && !dirty.containsKey(r.key())) {
                 Dirty d = new Dirty(r.value(), r.version(), retryAt);
                 d.notBefore = retryAt;
                 dirty.put(r.key(), d);
@@ -572,22 +637,40 @@ public final class CacheNode {
     }
 
     /**
-     * Moves the dirty records (and in a crash-free handoff, the cached entries) of keys this
-     * node no longer owns out of the node, for the cluster to flush before the new owner
-     * serves them.
+     * The newest version of every key the database may not have yet: dirty records and rows
+     * whose flush is on its way. Nothing is removed: the caller writes them to the database
+     * first, so a failed write loses nothing.
+     *
+     * @param which the keys wanted
+     * @return the rows
+     */
+    public synchronized List<Row> unflushed(Predicate<String> which) {
+        Set<String> keys = new LinkedHashSet<>(dirty.keySet());
+        keys.addAll(new TreeSet<>(inFlight.keySet()));
+        List<Row> out = new ArrayList<>();
+        for (String k : keys) {
+            if (which.test(k)) {
+                out.add(newestUnflushed(k));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Forgets everything about the keys this node no longer owns: dirty records, flushes on
+     * their way, log records, cached entries and leases. Call it once the database has the
+     * {@link #unflushed} rows of those keys and before the new owner serves them.
      *
      * @param stillOwned decides, per key, whether this node still owns it
-     * @return the dirty rows that must reach the database first
+     * @return the unflushed rows it held for them
      */
-    public synchronized List<Row> handOff(java.util.function.Predicate<String> stillOwned) {
-        List<Row> out = new ArrayList<>();
-        dirty.entrySet().removeIf(e -> {
-            if (stillOwned.test(e.getKey())) {
-                return false;
-            }
-            out.add(new Row(e.getKey(), e.getValue().value, e.getValue().version));
-            return true;
-        });
+    public synchronized List<Row> handOff(Predicate<String> stillOwned) {
+        List<Row> out = unflushed(stillOwned.negate());
+        for (Row r : out) {
+            dirty.remove(r.key());
+            inFlight.remove(r.key());
+            wal.trim(r.key(), r.version());
+        }
         entries.keySet().removeIf(k -> !stillOwned.test(k));
         leases.keySet().removeIf(k -> !stillOwned.test(k));
         return out;
@@ -596,7 +679,8 @@ public final class CacheNode {
     // ---------------------------------------------------------------- replicas
 
     /**
-     * Keeps a copy of another node's dirty record (write-back with a replicated buffer).
+     * Keeps a copy of another node's dirty record (write-back with a replicated buffer): the
+     * newest version of the key, under the node that owns the key now.
      *
      * @param primary the node that owns the key
      * @param row     the write
@@ -604,9 +688,8 @@ public final class CacheNode {
     public synchronized void storeReplica(String primary, Row row) {
         check();
         Replica old = replicas.get(row.key());
-        if (old == null || old.row().version() < row.version()) {
-            replicas.put(row.key(), new Replica(primary, row));
-        }
+        Row newest = old != null && old.row().version() > row.version() ? old.row() : row;
+        replicas.put(row.key(), new Replica(primary, newest));
     }
 
     /**
@@ -623,20 +706,19 @@ public final class CacheNode {
     }
 
     /**
-     * Removes and returns every copy held for a primary (when that primary died).
+     * Every copy held for a primary (when that primary died). The copies stay until
+     * {@link #dropReplica} is told that the database has them.
      *
      * @param primary the dead node
      * @return its dirty rows
      */
-    public synchronized List<Row> takeReplicasOf(String primary) {
+    public synchronized List<Row> replicasOf(String primary) {
         List<Row> out = new ArrayList<>();
-        replicas.values().removeIf(r -> {
+        for (Replica r : replicas.values()) {
             if (r.primary().equals(primary)) {
                 out.add(r.row());
-                return true;
             }
-            return false;
-        });
+        }
         return out;
     }
 

@@ -2,18 +2,22 @@ package regression;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.payments.PaymentService;
 import com.tutorials.payments.idempotency.IdempotencyKeyReusedException;
 import com.tutorials.payments.idempotency.RequestInProgressException;
 import com.tutorials.payments.ledger.AccountType;
 import com.tutorials.payments.ledger.Entry;
 import com.tutorials.payments.ledger.Ledger;
 import com.tutorials.payments.ledger.UnbalancedTransactionException;
+import com.tutorials.payments.payment.FeeSchedule;
 import com.tutorials.payments.payment.IllegalPaymentTransitionException;
 import com.tutorials.payments.payment.PaymentRequest;
 import com.tutorials.payments.payment.PaymentStatus;
+import com.tutorials.payments.payment.RetryPolicy;
 import com.tutorials.payments.psp.ChargeRequest;
 import com.tutorials.payments.psp.FakePaymentProvider.Behavior;
 import com.tutorials.payments.psp.PaymentProvider;
@@ -24,13 +28,18 @@ import com.tutorials.payments.support.ManualClock;
 import com.tutorials.payments.webhook.WebhookOutcome;
 import com.tutorials.payments.webhook.WebhookSigner;
 import com.tutorials.payments.webhook.WebhookVerificationException;
+import com.tutorials.payments.webhook.WebhookVerifier;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -104,20 +113,202 @@ class BugRegressionTest {
     }
 
     @Test
-    void anUnexpectedProviderErrorReleasesTheKey() {
-        // Bug: the claim stayed IN_PROGRESS forever and every retry got 409.
-        AtomicBoolean failOnce = new AtomicBoolean(true);
+    void anUnexpectedErrorAfterTheChargeEndsUnknownAndNeverChargesTwice() {
+        // Bug: a connection reset after the card was charged released the key; the retry with the
+        // same key was a new payment with a new provider key, and the card was charged again.
+        AtomicBoolean broken = new AtomicBoolean(true);
         World w = new World(real -> new Gate(real, null, null) {
             @Override
             public ProviderCharge charge(ChargeRequest r) {
-                if (failOnce.getAndSet(false)) {
-                    throw new IllegalStateException("bug in the client library");
+                ProviderCharge charged = super.charge(r);
+                if (broken.get()) {
+                    throw new IllegalStateException("connection reset");
+                }
+                return charged;
+            }
+        });
+        // The first call must answer, not throw, and must not leave the key in progress forever.
+        assertEquals(PaymentStatus.UNKNOWN, w.service.createPayment("k", World.request(2000)).value().status());
+        broken.set(false);
+        var retry = w.service.createPayment("k", World.request(2000));
+        assertTrue(retry.replayed());
+        assertEquals("pay_1", retry.value().id());
+        assertEquals(1, w.psp.successfulCharges());
+        assertEquals(PaymentStatus.SUCCEEDED, w.service.resolve("pay_1").status());
+        assertEquals(1, captures(w));
+    }
+
+    @Test
+    void aWebhookThatSettlesThePaymentDuringTheRetriesStands() {
+        // Bug: the last timeout tried SUCCEEDED -> UNKNOWN; the exception released the key and the
+        // client's retry charged the card a second time.
+        World[] self = new World[1];
+        AtomicInteger calls = new AtomicInteger();
+        World w = new World(real -> new Gate(real, null, null) {
+            @Override
+            public ProviderCharge charge(ChargeRequest r) {
+                if (calls.incrementAndGet() == 3) { // the webhook of the first, lost answer comes in now
+                    String[] e = self[0].psp.webhookFor("evt_1", "ch_1");
+                    assertEquals(WebhookOutcome.APPLIED, self[0].service.handleWebhook(e[0], e[1]));
                 }
                 return super.charge(r);
             }
         });
-        assertThrows(IllegalStateException.class, () -> w.service.createPayment("k", World.request(2000)));
-        assertFalse(w.service.createPayment("k", World.request(2000)).replayed());
+        self[0] = w;
+        w.psp.script(Behavior.TIMEOUT_AFTER_PROCESSING, Behavior.TIMEOUT_AFTER_PROCESSING,
+                Behavior.TIMEOUT_AFTER_PROCESSING);
+        var first = w.service.createPayment("k", World.request(2000));
+        assertEquals(PaymentStatus.SUCCEEDED, first.value().status());
+        assertNull(first.value().failureReason());
+        assertTrue(w.service.createPayment("k", World.request(2000)).replayed());
+        assertEquals(1, w.psp.successfulCharges());
+        assertEquals(1, captures(w));
+    }
+
+    @Test
+    void aSettledPaymentIsNotSentToTheProviderAgain() {
+        // Bug: the retries went on although a webhook had settled the payment in the back-off.
+        World[] self = new World[1];
+        World w = new World(real -> new Gate(real, null, null) {
+            @Override
+            public ProviderCharge charge(ChargeRequest r) {
+                try {
+                    return super.charge(r);
+                } finally {
+                    String[] e = self[0].psp.webhookFor("evt_1", "ch_1");
+                    self[0].service.handleWebhook(e[0], e[1]);
+                }
+            }
+        });
+        self[0] = w;
+        w.psp.script(Behavior.TIMEOUT_AFTER_PROCESSING);
+        assertEquals(PaymentStatus.SUCCEEDED, w.service.createPayment("k", World.request(2000)).value().status());
+        assertEquals(1, w.psp.calls());
+    }
+
+    @Test
+    void aRefundTheProviderRemembersLongerThanWeDoIsNotBookedTwice() {
+        // Bug: after 24 h our store had forgotten the key, the provider returned the old refund, and
+        // the ledger took the merchant's money a second time.
+        World w = new World();
+        w.service.createPayment("k", World.request(2000));
+        w.service.refund("r1", "pay_1", 500);
+        w.clock.advance(Duration.ofHours(24));
+        assertEquals(500, w.service.refund("r1", "pay_1", 500).value().refundedMinor());
+        assertEquals(1, w.service.ledger().journal().stream().filter(t -> t.kind().equals("REFUND")).count());
+        w.clock.advance(Duration.ofHours(24));
+        assertThrows(IdempotencyKeyReusedException.class, () -> w.service.refund("r1", "pay_1", 700));
+        assertEquals(1500, w.service.ledger().balance("psp_receivable:USD"));
+        assertTrue(w.service.reconcile(w.clock.instant()).clean());
+    }
+
+    /** One payment whose every answer was lost: UNKNOWN, charged once as ch_1. */
+    private static World unknownPayment() {
+        World w = new World();
+        w.psp.script(Behavior.TIMEOUT_AFTER_PROCESSING, Behavior.TIMEOUT_AFTER_PROCESSING,
+                Behavior.TIMEOUT_AFTER_PROCESSING);
+        w.service.createPayment("k", World.request(2000));
+        return w;
+    }
+
+    private static WebhookOutcome deliver(World w, String body) {
+        return w.service.handleWebhook(body, new WebhookSigner(World.SECRET).header(body,
+                w.clock.instant().getEpochSecond()));
+    }
+
+    @Test
+    void aWebhookOfAnotherTypeIsIgnoredNotTakenForADecline() {
+        // Bug: every type but charge.succeeded counted as a decline, so "charge.pending" failed a paid payment.
+        World w = unknownPayment();
+        String pending = w.psp.webhookFor("evt_1", "ch_1")[0].replace("charge.succeeded", "charge.pending");
+        assertEquals("IGNORED", deliver(w, pending).name());
+        assertEquals("IGNORED", deliver(w, "{\"id\":\"evt_2\",\"type\":\"payout.paid\"}").name());
+        assertEquals(PaymentStatus.UNKNOWN, w.service.payment("pay_1").status());
+        assertEquals(PaymentStatus.SUCCEEDED, w.service.resolve("pay_1").status());
+    }
+
+    @Test
+    void aWebhookForAnotherAmountOrCurrencyIsAConflictAndNeverBooked() {
+        // Bug: an event for 99.00 EUR on a 20.00 USD payment was booked as 99.00 EUR.
+        World w = unknownPayment();
+        String body = w.psp.webhookFor("evt_1", "ch_1")[0];
+        assertEquals(WebhookOutcome.CONFLICT, deliver(w, body.replace("2000", "9900")));
+        assertEquals(WebhookOutcome.CONFLICT, deliver(w, body.replace("evt_1", "evt_2").replace("USD", "EUR")));
+        assertEquals(PaymentStatus.UNKNOWN, w.service.payment("pay_1").status());
+        assertEquals(0, captures(w));
+    }
+
+    @Test
+    void aWebhookThatCouldNotBeHandledIsHandledOnItsRedelivery() {
+        // Bug: the event id was remembered before the effect, so the redelivery after an error was
+        // answered DUPLICATE_EVENT and the outcome was lost.
+        World w = new World();
+        World other = unknownPayment();
+        String body = other.psp.webhookFor("evt_1", "ch_1")[0];
+        assertThrows(NoSuchElementException.class, () -> deliver(w, body));
+        w.psp.script(Behavior.TIMEOUT_AFTER_PROCESSING, Behavior.TIMEOUT_AFTER_PROCESSING,
+                Behavior.TIMEOUT_AFTER_PROCESSING);
+        w.service.createPayment("k", World.request(2000));
+        String noAmount = body.replace("\"amountMinor\":2000,", "");
+        assertThrows(IllegalArgumentException.class, () -> deliver(w, noAmount));
+        assertEquals(PaymentStatus.UNKNOWN, w.service.payment("pay_1").status());
+        assertEquals(WebhookOutcome.APPLIED, deliver(w, body));
+        assertEquals(1, captures(w));
+    }
+
+    @Test
+    void aSettlementLineWithoutAFeeIsBookedAndNoLineIsLost() {
+        // Bug: a fee of 0 made the posting fail after the line was marked settled: never booked, report clean.
+        World w = new World(real -> new Gate(real, null, null) {
+            @Override
+            public List<SettlementLine> settlementReport() {
+                return super.settlementReport().stream().map(l -> new SettlementLine(l.externalId(), l.reference(),
+                        l.type(), l.grossMinor(), 0, l.currency())).toList();
+            }
+        });
+        w.service.createPayment("k", World.request(2000));
+        w.service.reconcile(w.clock.instant());
+        assertEquals(2000, w.service.ledger().balance("cash:USD"));
+        assertEquals(0, w.service.ledger().balance("psp_receivable:USD"));
+    }
+
+    @Test
+    void aSettlementLineWithAnUnusualFeeIsBookedAndHoldsUpNoOther() {
+        // A fee above the amount, and a negative one (a rebate): the ledger takes positive amounts only,
+        // so the sign must become the side, or this line stops every reconciliation from now on.
+        long[] fees = {2_500, -100, 60};
+        World w = new World(real -> new Gate(real, null, null) {
+            @Override
+            public List<SettlementLine> settlementReport() {
+                List<SettlementLine> lines = super.settlementReport();
+                return IntStream.range(0, lines.size()).mapToObj(i -> new SettlementLine(lines.get(i).externalId(),
+                        lines.get(i).reference(), lines.get(i).type(), lines.get(i).grossMinor(), fees[i],
+                        lines.get(i).currency())).toList();
+            }
+        });
+        for (int i = 0; i < fees.length; i++) {
+            w.service.createPayment("k" + i, World.request(2000));
+        }
+        assertTrue(w.service.reconcile(w.clock.instant()).clean());
+        assertEquals(0, w.service.ledger().balance("psp_receivable:USD"));
+        assertEquals(2_460, w.service.ledger().balance("psp_fees:USD"));
+        assertEquals(6_000 - 2_460, w.service.ledger().balance("cash:USD"));
+    }
+
+    @Test
+    void aPaymentThatCouldBeChargedButNotBookedIsRefusedBeforeTheProviderIsCalled() {
+        // Bug: with a fixed fee above the amount the card was charged and the ledger refused the capture.
+        World w = new World();
+        PaymentService dear = new PaymentService(w.clock, w.psp, w.clock::advance, RetryPolicy.DEFAULT,
+                new FeeSchedule(290, 100), new WebhookVerifier(List.of(World.SECRET), w.clock,
+                WebhookVerifier.DEFAULT_TOLERANCE));
+        assertThrows(IllegalArgumentException.class, () -> dear.createPayment("k", World.request(100)));
+        assertEquals(0, w.psp.calls());
+        PaymentService free = new PaymentService(w.clock, w.psp, w.clock::advance, RetryPolicy.DEFAULT,
+                new FeeSchedule(0, 0), new WebhookVerifier(List.of(World.SECRET), w.clock,
+                WebhookVerifier.DEFAULT_TOLERANCE));
+        assertEquals(PaymentStatus.SUCCEEDED, free.createPayment("k", World.request(100)).value().status());
+        assertEquals(100, free.ledger().balance("merchant_payable:USD"));
     }
 
     @Test

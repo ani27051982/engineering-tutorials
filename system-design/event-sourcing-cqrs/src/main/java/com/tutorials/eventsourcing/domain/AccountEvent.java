@@ -16,7 +16,7 @@ package com.tutorials.eventsourcing.domain;
  * @author Animesh Kumar Dubey
  */
 public sealed interface AccountEvent permits AccountOpened, MoneyDeposited, MoneyWithdrawn,
-        TransferDebited, TransferCredited, TransferRefunded {
+        TransferDebited, TransferCredited, TransferCreditCancelled, TransferRefunded {
 
     /** The account (and event stream) this event belongs to. */
     String accountId();
@@ -34,6 +34,7 @@ public sealed interface AccountEvent permits AccountOpened, MoneyDeposited, Mone
             case MoneyWithdrawn e -> "MoneyWithdrawn";
             case TransferDebited e -> "TransferDebited";
             case TransferCredited e -> "TransferCredited";
+            case TransferCreditCancelled e -> "TransferCreditCancelled";
             case TransferRefunded e -> "TransferRefunded";
         };
     }

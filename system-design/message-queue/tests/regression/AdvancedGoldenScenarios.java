@@ -104,7 +104,6 @@ final class AdvancedGoldenScenarios {
             s.produce(Acks.ALL, "f");
             s.step("broker 0 restarts with its disk", () -> s.cluster.restart(0, false));
             s.step("replication round", s.cluster::replicate);
-            s.step("replication round", s.cluster::replicate);
             out.put("leader_crash_acks_" + acks.label(), s.finish());
         }
         for (int minIsr : new int[] {1, 2}) {
@@ -123,7 +122,6 @@ final class AdvancedGoldenScenarios {
                 s.step("broker 0 (the only in-sync replica) crashes", () -> s.cluster.crash(0));
                 s.produce(Acks.ALL, "f");
                 s.step("broker 0 restarts with its disk", () -> s.cluster.restart(0, false));
-                s.step("replication round", s.cluster::replicate);
                 s.step("replication round", s.cluster::replicate);
                 out.put("min_insync_" + minIsr + "_unclean_" + unclean, s.finish());
             }

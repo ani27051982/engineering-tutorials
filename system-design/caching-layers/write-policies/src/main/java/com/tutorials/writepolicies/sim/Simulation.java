@@ -4,6 +4,7 @@ import com.tutorials.writepolicies.cache.CacheCluster;
 import com.tutorials.writepolicies.cache.CacheNode;
 import com.tutorials.writepolicies.consistency.ConsistencyChecker;
 import com.tutorials.writepolicies.db.Database;
+import com.tutorials.writepolicies.db.DbException;
 import com.tutorials.writepolicies.db.LatencyModel;
 import com.tutorials.writepolicies.db.Row;
 import com.tutorials.writepolicies.metrics.LatencyHistogram;
@@ -37,6 +38,8 @@ public final class Simulation {
 
     /** Background work is polled this often. */
     static final long TICK_MICROS = 5_000;
+    /** A node change the database refused is tried again after this long. */
+    static final long RETRY_MICROS = 100_000;
     /** The run starts at 1 s on the virtual clock. */
     static final long START = 1_000_000;
 
@@ -146,9 +149,11 @@ public final class Simulation {
         at(START, this::tick);
         if (faults.node() != null) {
             at(START + faults.crashAtMicros(), () -> system.crashNode(faults.node()));
-            at(START + faults.crashAtMicros() + faults.detectAfterMicros(),
-                    () -> system.detectFailure(faults.node(), now));
-            at(START + faults.restartAtMicros(), () -> system.restartNode(faults.node(), now));
+            // Detected, then restarted, each repeated while the database refuses the rows it must save.
+            nodeChange(START + faults.crashAtMicros() + faults.detectAfterMicros(),
+                    () -> system.detectFailure(faults.node(), now),
+                    () -> nodeChange(START + faults.restartAtMicros(),
+                            () -> system.restartNode(faults.node(), now), () -> { }));
         }
         // After the last arrival the database stops failing, so the system can drain.
         at(end, () -> system.db().setFailureRate(0));
@@ -170,6 +175,18 @@ public final class Simulation {
 
     private boolean onlyTicksLeft() {
         return events.size() <= 1;
+    }
+
+    private void nodeChange(long t, Runnable change, Runnable then) {
+        at(Math.max(t, now), () -> {
+            try {
+                change.run();
+            } catch (DbException e) {
+                nodeChange(now + RETRY_MICROS, change, then);
+                return;
+            }
+            then.run();
+        });
     }
 
     private void arrival() {

@@ -100,7 +100,8 @@ Functional:
 * Book a hold: pay once even if the client retries, confirm the seats, and
   issue one signed ticket per seat. Refund if the seats could not be
   confirmed.
-* Cancel a booking: refund and revoke its tickets.
+* Cancel a booking: refund and revoke its tickets (this lesson does not put
+  the seats back on sale).
 * Verify a ticket at the gate offline; sync gates later to spot duplicates
   and revoked tickets.
 * For a hot show: a waiting room that admits people in order, at a pace.
@@ -125,8 +126,12 @@ Non-functional (the numbers this design is sized for, see
 
 ![Ticket booking architecture: buyers, bots and gate scanners; the edge with the waiting room and the HTTP API with rate limits, priority shedding and its endpoints; the catalogue, the seat map cache, the hold service partitioned by show, the booking saga and the ticket signer; inventory databases per region and the payment provider; plus the data model](docs/architecture.png)
 
-*Every number in this image is read from the golden files in
-[tests/regression/golden](tests/regression/golden/).*
+*The picture shows the design. The counts of cities, venues, shows and
+partitions are read from the golden files in
+[tests/regression/golden](tests/regression/golden/); the port, limits,
+lifetimes and status codes are those of the service. The code runs all of it
+in one process, with one in-memory inventory database that stands for one of
+the three regional ones.*
 
 ```mermaid
 flowchart LR
@@ -154,7 +159,7 @@ flowchart LR
 | service | owns | consistency | scales by |
 | --- | --- | --- | --- |
 | Catalogue | cities, venues, screens and their seat layouts, shows | read-mostly; cached for minutes | replicas and a CDN |
-| Seat map cache | a snapshot of each show's seat states and a change feed | eventual, at most 1 s behind (TTL) or about 300 ms with pushed changes | replicas; one snapshot serves everybody |
+| Seat map cache | a snapshot of each show's seat states and a change feed | eventual: at most 1 s behind (TTL), or as old as the client's last request to the change feed | replicas; one snapshot serves everybody |
 | Hold service | who holds which seat until when (the "SET NX PX" store) | linearizable per show: one node owns a show's seats | partitions by show id; a hot show gets its own nodes, split by section |
 | Booking saga | bookings and their state machine; idempotency keys | strong (primary database) | sharded with the inventory by region |
 | Inventory database | which seats are SOLD, bookings, payments, tickets | strong, synchronous replica | one primary per region; partitioned by show inside it |
@@ -188,6 +193,11 @@ built for exactly that churn. The database learns about a seat only when
 it is sold. After a hold node crash, the node reloads SOLD seats from the
 database and starts with no holds (or takes over its replica's holds).
 
+The `revoked` column belongs to a system that sells a cancelled seat again:
+it frees the row in `show_seats` and lets a new ticket replace the revoked
+one. The code here does not do that. It keeps one ticket per seat, revoked or
+not, and a cancelled seat stays SOLD.
+
 Seat layouts are part of the catalogue: a screen has rows, each row has
 blocks separated by aisles (`A 4 | 10 | 4`), and a category with a price
 (SILVER, GOLD, PLATINUM). An arena has sections of rows (`S001-R01-1` is
@@ -198,26 +208,30 @@ concert `shw-concert`.
 ### API design
 
 All bodies are JSON. Every response carries `X-Request-Id` (the client's,
-or a generated one). Money is in minor units (paise or cents).
+or a generated one). Money is in minor units (paise or cents). Errors are
+`{"error": "..."}` (a refused hold has an `outcome` and a `detail` instead):
+400 for a request that is not valid, 413 for a body over
+64 KB, 429 and 503 with `Retry-After` when a request rate is too high or
+load is shed, 500 for a failure nobody expected (the reason is in the log).
 
 | method and path | what it does | answers |
 | --- | --- | --- |
 | `GET /cities` | the cities | 200 |
 | `GET /shows?city=MUM` | shows in a city | 200, 400 unknown city |
 | `GET /shows/{id}` | one show with free, held and sold counts and its hold node | 200, 404 |
-| `GET /shows/{id}/seats` | the cached seat map: one string per row, `F` free, `H` held, `S` sold, plus `version` and `ageMs` | 200 |
-| `GET /shows/{id}/seats?since=V` | the changes since version V: `[version, seat, letter]` | 200, 410 when V is too old (fetch the whole map) |
-| `POST /waiting-room/{id}/join` `{"userId"}` | join the line of a hot show | 202 with position and estimated wait |
-| `GET /waiting-room/{id}/status?userId=` | position, or `ADMITTED` with an `admissionToken` | 200 |
-| `POST /holds` `{"userId","showId","seats":[...]}` | hold seats for 10 minutes; a hot show needs header `X-Admission-Token` | 201 with `holdToken`; 409 taken (with `conflicts`); 422 orphan; 429 over the per-person seat limit or the request rate; 403 no admission token; 503 hold node down |
+| `GET /shows/{id}/seats` | the cached seat map: one string per row, `F` free, `H` held, `S` sold, plus `version` and `ageMs` | 200, 404 |
+| `GET /shows/{id}/seats?since=V` | the changes since version V: `[version, seat, letter]` | 200; 410 when V is too old (the last 10,000 changes are kept) or from before a restart: fetch the whole map; 400 if V is not a number |
+| `POST /waiting-room/{id}/join` `{"userId"}` | join the line of a hot show; again after `EXPIRED`, at its end | 202 with position and estimated wait; 404 for a show without a waiting room; 503 when the line is full (one million people) |
+| `GET /waiting-room/{id}/status?userId=` | position, or `ADMITTED` with an `admissionToken`; `EXPIRED` when the 10 minutes are over; `SOLD_OUT`; `UNKNOWN` before joining | 200, 404 |
+| `POST /holds` `{"userId","showId","seats":[...]}` | hold seats for 10 minutes; a hot show needs header `X-Admission-Token` | 201 with `holdToken`; 400 no such seat, or more than 6; 409 taken (with `conflicts`); 422 orphan; 429 over the per-person seat limit or the request rate; 403 no admission token; 503 hold node down |
 | `DELETE /holds/{token}?showId=` | release a hold | 200, 404 |
-| `POST /bookings` `{"userId","showId","holdToken"}` with header `Idempotency-Key` | run the booking saga | 201 confirmed with tickets; 200 and `Idempotent-Replayed: true` for a repeat; 402 card declined; 409 refunded (the seats were lost); 502 payment provider unavailable; 400 without the key |
-| `GET /bookings/{id}` | the booking, its tickets and its history | 200, 404 |
-| `POST /bookings/{id}/cancel` | refund and revoke the tickets | 200, 409 if not confirmed |
-| `POST /gate/verify` `{"showId","gateId","qr"}` | the offline gate check | 200 with `verdict` |
+| `POST /bookings` `{"userId","showId","holdToken"}` with header `Idempotency-Key` | run the booking saga | 201 confirmed with tickets; 200 and `Idempotent-Replayed: true` for a repeat; 402 card declined; 409 with only an `error`: the hold has expired, nothing was charged; 409 with a booking in state `REFUNDED`: the seats were lost after paying; 502 payment provider unavailable; 403 someone else's hold; 422 the key was already used for another hold; 400 without the key |
+| `GET /bookings/{id}` with header `X-Hold-Token` | the booking, its tickets and its history | 200; 404 for an unknown id or without the hold token the booking was made with |
+| `POST /bookings/{id}/cancel` with header `X-Hold-Token` | refund and revoke the tickets; the seats stay sold | 200, 404 as above, 409 if not confirmed |
+| `POST /gate/verify` `{"showId","gateId","qr"}` | the offline gate check, at `atEpochSec` if given, else as if half an hour before the show; at most 200 gates per show | 200 with `verdict`, 400 |
 | `POST /gate/sync` `{"showId"}` | gates exchange scans and learn revocations | 200 with duplicates found |
 | `GET /nodes`, `POST /nodes/{id}/crash`, `POST /nodes/{id}/restart` | hold nodes, for failure drills | 200 |
-| `POST /faults` `{"paymentDecline","paymentTimeout"}` | fault injection in the payment fake | 200 |
+| `POST /faults` `{"paymentDecline","paymentTimeout"}` | fault injection in the payment fake | 200, 400 for a rate outside 0 to 1 |
 | `GET /audit` | the invariants: seats sold twice, confirmed without tickets, paid not confirmed, charged twice | 200 |
 | `GET /health`, `GET /metrics` | health and Prometheus text | 200 |
 
@@ -232,7 +246,19 @@ Why these shapes:
 * **409 versus 422 versus 429** tell the client what to do next: pick other
   seats, pick a different combination, or slow down.
 * Seat maps are **versioned** so a client can ask for only what changed;
-  410 is the signal to start over.
+  410 is the signal to start over. The counters live in memory, so they start
+  from the clock when the service starts: a number from before a restart is
+  never reached again and cannot be mistaken for a current one.
+
+**Who is calling?** There is no login in this lesson. The `userId` in a
+request stands in for a signed-in session, and a client can write any name
+there. What protects something is a secret: the random hold token to release
+a hold, to book it, and later to read or cancel that booking (booking ids are
+just counted, `bk-1`, `bk-2`, so knowing one proves nothing), and the
+admission token for a hot show. A real service adds a login, so that customers
+see their bookings on another device too. It also keeps `/nodes`, `/faults`,
+`/audit`, `/metrics` and the gate endpoints on an internal network. Here they
+are open, and the server listens on 127.0.0.1 only.
 
 ## How it works
 
@@ -276,18 +302,20 @@ From `seat_holds.json`, the rush (10,000 holds per second):
 
 | strategy | holds per second | p50 | p99 | what went wrong |
 | --- | --- | --- | --- | --- |
-| pessimistic, seat order | 1,765.3 | 588.7 ms | 1,001 ms | 472 lock timeouts; 15,726 requests waited for a connection |
-| pessimistic, click order | 1,764.3 | 585.0 ms | 1,001 ms | 465 lock timeouts and **634 deadlocks** |
+| pessimistic, seat order | 1,765.3 | 588.7 ms | 1,001 ms | 472 requests gave up after 1 s waiting for a connection; up to 15,726 waited for one at once |
+| pessimistic, click order | 1,764.3 | 585.0 ms | 1,001 ms | 465 gave up waiting for a connection, and **634 deadlocks** |
 | optimistic (version check) | 1,881.3 | 1.0 ms | 2.198 ms | 91 lost at commit and retried |
-| hold table (unique key) | 1,882.0 | 1.0 ms | 1.299 ms | none; 1.0 round trips per hold |
+| hold table (unique key) | 1,882.0 | 1.0 ms | 1.299 ms | none; 1.0 round trips per attempt |
 | in-memory holds (SET NX PX) | 1,879.7 | 0.32 ms | 0.379 ms | none |
 
 At a steady 2,000 per second every strategy has a p99 of 3 ms or less
 (pessimistic 3 ms, in-memory 0.338 ms) and the click-order deadlocks drop
-to 25. All five sell each seat once; "holds per second" is capped by how
-many seats are left that buyers want, not by the strategy. The difference
-is who waits: the lock-based designs turn contention into queues of
-connections and then timeouts, which is exactly the flash-sale failure.
+to 25. All five sell each seat once. "Holds per second" is capped mostly by
+buyers who choose the same seats from a map that is 500 ms old, not by the
+strategy: most of the 20,000 seats of the steady run are still free at its
+end. The difference is who waits: the lock-based designs turn contention into
+queues of connections and then timeouts, which is exactly the flash-sale
+failure.
 
 The lesson uses option 4 for holds and keeps the database for sales,
 where a **conditional write** (FREE to SOLD) is the backstop. The
@@ -298,8 +326,9 @@ where a **conditional write** (FREE to SOLD) is the backstop. The
 * gives each hold a random **token** and an expiry (10 minutes); expired
   holds read as free at once (lazy expiry), and a **reaper** every second
   removes them and publishes the change so seat maps update;
-* allows at most **6 seats per person per show**;
-* applies the **orphan seat rule** (deep dive 4);
+* allows at most **6 seats per person per show** (when a hot show is split
+  by section, each slice counts on its own);
+* applies the **orphan seat rule** ([worked example 1](#1-seat-maps-holds-and-the-orphan-rule-seat_map_and_orphansjson));
 * runs one show's seats on one node, so a multi-seat hold is a single
   synchronized step with no distributed transaction.
 
@@ -368,7 +397,11 @@ explicitly.
 **The idempotency key.** A client that loses the response to `POST
 /bookings` retries. The booking is keyed by `(user_id, Idempotency-Key)`,
 so the retry returns the same booking (`200`, `Idempotent-Replayed:
-true`). The payment call uses the booking id as its key, so a payment
+true`). If the first request is still running, or broke off halfway, the
+retry carries the booking on to its end; every step is safe to repeat. The
+same key with another hold is a mistake in the client and answers `422`:
+returning the old booking would look like the new seats were bought. The
+payment call uses the booking id as its key, so a payment
 timeout can be retried without a second charge; after the last retry the
 saga asks the provider for the payment's status by key before giving up.
 From `booking_saga.json`: a timeout retried with the same key took 2
@@ -378,7 +411,12 @@ attempts and made 1 charge; the same run without keys charged booking
 **Compensations.** Declined card: release the hold (the seats are free
 again at once). Payment provider down: `PAYMENT_FAILED`, no charge, hold
 released. Seats lost at confirm: refund. Cancel: refund and revoke the
-tickets. Every booking ends in exactly one of CONFIRMED, PAYMENT_DECLINED,
+tickets; the seats do not go back on sale. After the seats are sold there is
+no way back, only forward: if the ticket signer does not answer, the booking
+stays PAID and is finished by the client's retry or by a background job that
+looks every second for bookings without a step for 30 seconds
+(`aBookingWhoseTicketsCouldNotBeSignedIsFinishedLaterAndNotRefunded`).
+Every booking ends in exactly one of CONFIRMED, PAYMENT_DECLINED,
 PAYMENT_FAILED or REFUNDED, and `/audit` checks that no payment is left
 charged without a confirmed booking.
 
@@ -422,35 +460,46 @@ adds one defence at a time:
    tier is busy, the [shedder](src/main/java/com/tutorials/tickets/flash/LoadShedder.java)
    drops browse first (at 50% of the in-flight limit), then queue (80%),
    and checkout last. A person who is paying is worth more than a person
-   refreshing. See [load shedding](../../scalability/load-shedding/).
-2. **Per-account and per-IP limits.** A [token bucket](src/main/java/com/tutorials/tickets/flash/RateLimiter.java)
-   per account (10 requests burst, 5 per second in the service), and in
-   the simulation also per IP address, plus the seat cap per person (6 in
-   the service, 4 in the simulation). Bots are
-   fast and many, but they share a few IP addresses and need many accounts;
-   limits by both take away their speed advantage.
+   refreshing. In the service the limit is 64 requests in flight, so browsing
+   is refused from 32 on, the waiting room from 51 and checkout from 64. The
+   server has four times as many threads as that limit: a request must reach a
+   thread before the shedder can count it, and with fewer threads the rest
+   would wait unseen in a queue. See [load shedding](../../scalability/load-shedding/).
+2. **Per-account and per-IP limits.** The service has a [token bucket](src/main/java/com/tutorials/tickets/flash/RateLimiter.java)
+   per account (10 requests burst, 5 per second); the simulation has one per
+   IP address instead (10 burst, 2 per second). Both have a seat cap per
+   person (6 in the service, 4 in the simulation). Bots are fast and many,
+   but they share a few IP addresses and need many accounts; limits by both
+   take away their speed advantage. The simulation checks only the bots'
+   addresses, because a person alone on an address never sends a burst of 10.
+   In real life many people can share one address (an office, a mobile
+   network), so an IP limit must be loose enough for them.
 3. **A waiting room.** People who arrive before or during the sale join a
    line; the [waiting room](src/main/java/com/tutorials/tickets/flash/WaitingRoom.java)
    admits them in arrival order at a fixed pace (2,000 per second in the
    simulation, 200 in the service) with at most N shopping at once, and
    gives each an **HMAC-signed admission token** bound to the user and
    valid for 10 minutes. The hold endpoint of a hot show refuses requests
-   without a valid token (403). While the people already inside could take
+   without a valid token (403). A shopper who lets the 10 minutes pass
+   is told `EXPIRED` and may join again, at the end of the line. While the
+   people already inside could take
    every free seat (2.5 seats each), the room admits nobody else; it admits
    more when holds expire unbought, and once no seat is free or held it
    tells everyone still in line "sold out".
 4. **Pushed seat map changes.** A seat map cached for a few seconds shows
    seats that are already held. The [seat map cache](src/main/java/com/tutorials/tickets/flash/SeatMapCache.java)
-   keeps a change feed; a client that has a map asks for (or is pushed) the
-   changes since its version, about 300 ms behind instead of up to the TTL.
+   keeps a change feed; a client that has a map asks for the changes since
+   its version. The service answers such requests (polling); it has no push
+   channel. Pushing the changes over SSE or a WebSocket is modelled only in the
+   simulation, with an assumed delay of 300 ms.
 
 From `load_test.json` (1,000,000 people and 500 bots on 25 IP addresses;
 60% arrive in the first seconds with a median of 3 s, the rest over
 minutes; 40 web workers; seat map 2 ms, hold 1 ms, checkout 2 ms of work;
 people think for 6 s and pay for 40 s at the median; 5% abandon, 3% are
-declined):
+declined; the orphan rule is off, so its refusals are not in the numbers):
 
-| configuration | seats sold | 90% sold at | arrival order kept | bots' share | people shown a gone seat | checkout p99 | peak requests/s | requests shed |
+| configuration | seats sold | 90% sold at | arrival order kept | bots' share | people shown a gone seat | checkout p99 | peak requests/s to the web tier | requests shed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | free-for-all | 45,162 | 200 s | 46.0% | 21.5% | 463,239 | 760.6 ms | 170,342 | 3,429,833 |
 | + priority shedding | 47,899 | 115 s | 62.0% | 19.3% | 533,320 | 2.0 ms | 184,113 | 3,415,838 |
@@ -470,15 +519,23 @@ How to read it:
 * **Priority shedding** takes checkout p99 from 760.6 ms to 2.0 ms with no
   checkout shed, and sells to 90% in 115 s instead of 200 s. Browsing is
   shed instead, which is the right victim.
-* **Per-account limits** take the bots from 19.3% of the seats to 0.6%;
+* **Per-account limits** (the seat cap and the buckets of the bots' addresses)
+  take the bots from 19.3% of the seats to 0.6%;
   23,222 people get seats instead of 19,165.
-* **The waiting room** keeps arrival order (100%), cuts the peak from
-  about 185,000 to 8,700 requests per second and the number of people who
-  click a seat that is already gone from 534,268 to 43,631; it tells
-  950,534 people that the show is sold out instead of letting them try.
+* **The waiting room** keeps arrival order (100%), cuts the peak at the web
+  tier from about 185,000 to 8,700 requests per second and the number of
+  people who click a seat that is already gone from 534,268 to 43,631; it
+  tells 950,534 people that the show is sold out instead of letting them try.
+  The load does not vanish, it moves: up to 956,682 people stand in line at
+  once, and with one status request every 5 s, as in the model, that is about
+  190,000 cheap requests per second. A real waiting room answers them from a
+  CDN or the edge, away from the web tier; the simulation does not count them,
+  and in this lesson's server the same API answers them.
   The price: 90% sold at 236 s instead of 128 s, because admission is paced
   at 2,000 per second and admitted people take time to choose and pay.
-  Seats sold rise to 49,727 because fewer holds are abandoned in the chaos.
+  Seats sold rise to 49,727 because people are still in line when the holds of
+  those who walked away expire after 10 minutes; without the room everybody
+  has given up by then.
 * **Pushed deltas** let admitted people see changes within 300 ms instead
   of 5 s; people shown a gone seat fall to 17,773 and 90% are sold at
   148 s, because fewer holds are wasted on seats that were already taken.
@@ -494,10 +551,11 @@ How to read it:
 * **The seat map** is served from a snapshot per show, rebuilt at most
   once per TTL (1 s in the service) however many people read it. A stale
   map costs a retry, never a double sale (`staleSeatMap` in
-  `failures_and_consistency.json`: Ana's map shows E7 free 0.4 s after
-  Ben held it; her hold returns `TAKEN [E7, E8]`; with pushed changes her
+  `failures_and_consistency.json`: the cached map shows E7 free 0.2 s after
+  Ben held it; Ana's hold returns `TAKEN [E7, E8]`; with the change feed her
   map applies 2 deltas and shows them held).
-* **Partitioning** is in deep dive 5 of [Going deeper](#going-deeper-running-it-at-scale).
+* **Partitioning** is in [section 1 of Going deeper](#1-scaling-and-partitioning)
+  and in [worked example 4](#4-partitioning-and-the-hot-show-partitioningjson).
 
 ## Worked examples
 
@@ -509,7 +567,8 @@ How to read it:
 ### 1. Seat maps, holds and the orphan rule (`seat_map_and_orphans.json`)
 
 Row E of a cinema screen has blocks `4 | 10 | 4` (E1 to E4, E5 to E14, E15
-to E18), with E5, E10 and E11 taken:
+to E18), with E5, E10 and E11 taken. A selection is refused when it leaves a
+free seat alone, with a taken seat or the end of its block on each side:
 
 ```
 E7,E8 -> refused: strands E6
@@ -540,13 +599,17 @@ Holds and expiry (TTL 600 s, at most 6 seats per person):
 The rush table is in [deep dive 1](#deep-dive-1-how-to-hold-a-seat). The
 steady run (2,000 per second) for comparison:
 
-| strategy | p50 | p99 | deadlocks | late conflicts | round trips per hold |
+| strategy | p50 | p99 | deadlocks | late conflicts | round trips per attempt |
 | --- | --- | --- | --- | --- | --- |
 | pessimistic, seat order | 2.0 ms | 3.0 ms | 0 | 0 | 2.19 |
 | pessimistic, click order | 2.0 ms | 3.0 ms | 25 | 0 | 2.19 |
 | optimistic | 1.0 ms | 2.0 ms | 0 | 24 | 1.19 |
 | hold table | 1.0 ms | 1.0 ms | 0 | 0 | 1.0 |
 | in-memory holds | 0.32 ms | 0.338 ms | 0 | 0 | 1.0 |
+
+An attempt that is refused needs one round trip less, which pulls the
+average down: a hold that succeeds costs 3 round trips with row locks and 2
+with the version check.
 
 ### 3. The booking saga (`booking_saga.json`)
 
@@ -584,9 +647,13 @@ shw-del-13 -> partition 45 -> hold-3
 shw-concert -> pinned -> hold-hot-1
 ```
 
-Adding a fifth node moves 18 of 64 partitions and 12 shows' hold units with
-their 192 live holds (none lost; a seat held before the move is still
-`TAKEN` after it). Splitting the concert in four by section:
+Adding a fifth node moves 18 of 64 partitions: 13, its fair share, to the new
+node, and 5 between the old ones to keep every node at 13 or fewer. 12 shows'
+hold units move with their holds; all 192 live holds are still there
+afterwards, and a seat held before the move is still `TAKEN` after it. The
+example sends no requests while the units move. A live system has to pause the
+moving shows for that moment, or a request in between would find an empty unit
+on the new node. Splitting the concert in four by section:
 
 ```
 shw-concert#0: sections 1-25 on hold-hot-1
@@ -702,16 +769,17 @@ company's real figures):
 * Tickets: 3 million a day at about 500 bytes (payload, signature,
   status) is **about 550 GB a year** before indexes; archive after the
   show.
-* An Ed25519 signature takes tens of microseconds; one core signs well
-  over 10,000 tickets per second.
+* An Ed25519 signature takes tens of microseconds with a native library such
+  as OpenSSL, and about half a millisecond with the JDK used here: about
+  2,000 tickets per second on one core. The normal peak needs under 400.
 
 The flash sale is different in kind, not just in size:
 
 * 1,000,000 people, most in the first seconds, each refreshing every few
   seconds: **over 100,000 requests per second** at the edge (the
   simulation's free-for-all peaks at 170,342).
-* 50,000 seats sell in about 2 to 4 minutes: **a few hundred seats per
-  second** (peak 3,392 per second with priority shedding), so a few
+* 90% of the 50,000 seats sell in about 2 to 4 minutes: **a few hundred seats
+  per second** (peak 3,392 per second with priority shedding), so a few
   hundred bookings and payment calls per second.
 * The hot show's hold node sees every hold attempt for 50,000 seats, most
   of them refused: **tens of thousands of operations per second** on one
@@ -726,18 +794,26 @@ The flash sale is different in kind, not just in size:
   still free; otherwise refund (`409 REFUNDED`).
 * **Client retries a booking after a lost response.** Idempotency key:
   the same booking comes back.
+* **The ticket signer does not answer after the payment.** The booking stays
+  PAID with its seats; the retry or the background job issues the tickets.
 * **Payment provider times out.** Retry with the same key, then ask for
   status by key; never a second charge.
 * **Card declined.** Release the hold at once.
 * **Hold node crash.** Holds on it are lost (or kept by its replica); the
-  node refuses with 503 until it restarts; sold seats reload from the
-  database; in-flight bookings reacquire or refund.
+  node refuses with 503 until it restarts; its held seats are published as
+  free, so clients that follow the change feed see it; sold seats reload from
+  the database; in-flight bookings reacquire or refund.
 * **Database failover.** With a synchronous replica, nothing lost; with an
   asynchronous one, sales in the lag window vanish and seats can be sold
   twice: do not use async replication for inventory.
 * **Seat map stale.** Costs a retry; the hold is the check.
 * **Thundering herd at on-sale.** Waiting room, priority shedding,
   rate limits.
+* **Hostile or broken clients.** A body over 64 KB is refused; a request that
+  has not arrived after 10 seconds, or an answer that is not taken after 30, is
+  cut off; paths that do not exist share one metric label; rate-limit buckets
+  of idle accounts are forgotten. Slow clients still occupy threads until they
+  are cut off, so a proxy that buffers requests belongs in front.
 * **Bots.** Per-account and per-IP limits, seat caps, the admission token
   bound to a user, and (outside this lesson) verified registration and
   challenges.
@@ -760,19 +836,26 @@ code and tests behind each.
   one local atomic step. [ShowRouter](src/main/java/com/tutorials/tickets/routing/ShowRouter.java)
   hashes the show id to one of **64 partitions** and assigns partitions to
   nodes (16 each on 4 nodes); `partitionsAreSpreadEvenlyAndAJoiningNodeTakesAFairShare`.
-  Adding a node moves a fair share of partitions (18 of 64), and the hold
-  units move with their holds (`rebalancingMovesUnitsWithTheirHolds`).
+  Adding a node moves its fair share of 13 partitions, plus 5 between the old
+  nodes to keep them even (18 of 64), and the hold units move with their holds
+  (`rebalancingMovesUnitsWithTheirHolds`).
 * **Hot shows.** A show marked hot is **pinned** to its own nodes and can
   be **split by section** (row ranges) so that several nodes serve one
   show (`aPinnedHotShowLeavesThePoolAndSplitsByRows`,
   `aSplitShowRefusesAHoldAcrossItsSlices`). The queueing numbers are in
   worked example 4: pinning protects other shows (433 ms to 0.03 ms p99),
-  splitting protects the hot show itself (387 ms to 0.06 ms).
-* **Bookings by region.** Bookings, payments and tickets are sharded by the
-  show's region (`MUM` to `bookings-west`, `DEL` to `bookings-north`,
-  `BLR` and `CHE` to `bookings-south`), so a city's traffic stays together
-  and a regional outage stays regional (`bookingsAreShardedByRegion`).
-  Inside a region, every table is keyed by show and can be split further.
+  splitting protects the hot show itself (387 ms to 0.06 ms). The seat cap per
+  person then counts per slice: with four slices one account can hold four
+  times 6 seats, unless the counts move to one shared place.
+* **Bookings by region.** In the design, bookings, payments and tickets are
+  sharded by the show's region (`MUM` to `bookings-west`, `DEL` to
+  `bookings-north`, `BLR` and `CHE` to `bookings-south`), so a city's traffic
+  stays together and a regional outage stays regional. The code groups the
+  bookings that way (`bookingsAreShardedByRegion` checks the names,
+  `theHappyPathPaysConfirmsAndIssuesOneTicketPerSeat` a real booking); sold
+  seats and tickets live in one `InventoryDb`, which stands for one regional
+  database. Inside a region, every table is keyed by show and can be split
+  further.
 * **Read side.** The catalogue and seat maps are cached and replicated;
   one snapshot per show per TTL serves every reader.
 * **Stateless edge.** The API, waiting room front end and signer scale
@@ -783,12 +866,12 @@ code and tests behind each.
 * **Strong (linearizable per show)**: holds, confirms, sales, tickets.
   One node owns a show's holds; the database primary owns sales with a
   conditional write and a unique key.
-* **Eventual**: seat maps (snapshot TTL 1 s, or pushed changes about 300
-  ms behind), catalogue, gate scan logs (until sync), "my bookings" lists
+* **Eventual**: seat maps (snapshot TTL 1 s, or the change feed, as old as
+  the client's last request), catalogue, gate scan logs (until sync), "my bookings" lists
   if served from a replica.
 * **What the alternative costs**, shown by tests:
-  `bugConfirmWithoutTokenCheckSoldASeatTwice` (no token check and no
-  conditional write: two valid tickets for one seat),
+  `bugConfirmWithoutTokenCheckSoldASeatTwice` (no token check, no
+  conditional write and no unique ticket key: two valid tickets for one seat),
   `bugConfirmWithoutTokenCheckTookSeatsFromALiveHold` (no token check:
   the wrong buyer wins), `bugAsyncFailoverLostASaleAndSoldTheSeatAgain`
   (an async replica for inventory),
@@ -805,13 +888,18 @@ Failures are injected in the code and over HTTP (`POST /nodes/{id}/crash`,
 | hold expires during payment | confirm finds the token no longer owns the seats | reacquire if free, else refund (409) | `confirmChecksTheTokenReacquiresFreeSeatsAndOtherwiseLoses`, `bugConfirmWithoutTokenCheckSoldASeatTwice` |
 | payment timeout | no answer within the timeout | retry with the same key, then status by key; `PAYMENT_FAILED` without a charge | `lostAnswersAreRetriedWithTheSameKeyAndChargeOnce`, `aProviderThatNeverAnswersFailsTheBookingWithoutACharge`, `bugPaymentRetryWithoutIdempotencyKeyChargedTwice` |
 | card declined | provider answer | release the seats at once (402) | `aDeclinedCardReleasesTheSeats`, `declinedCardAndTimedOutPaymentEndCleanly` |
-| client resends a booking | same idempotency key | return the same booking (200, `Idempotent-Replayed`) | `theSameIdempotencyKeyReturnsTheSameBooking`, `holdBookReplayCancelAndScanAtTheGate` |
-| hold node crash | node marked down; holds refused with 503; `tickets_hold_node_up` 0 | replica takes over, or restart empty and reload SOLD; in-flight bookings reacquire or refund | `aCrashLosesHoldsAndRefusesUntilRestartButNeverLosesASale`, `aReplicatedNodeKeepsItsHoldsThroughACrash`, `bugHoldNodeCrashLostHoldsUnlessReplicated`, `aCrashedHoldNodeAnswers503UntilItRestarts` |
+| client resends a booking | same idempotency key | return the same booking (200, `Idempotent-Replayed`); 422 if it names another hold | `theSameIdempotencyKeyReturnsTheSameBooking`, `simultaneousRequestsWithOneKeyAllGetTheBooking`, `aKeyUsedAgainForAnotherHoldIsRefused`, `holdBookReplayCancelAndScanAtTheGate` |
+| the signer fails after the seats are sold | a booking without a final state for 30 s | finish it later: every step can be repeated, the own sale is recognised | `aBookingWhoseTicketsCouldNotBeSignedIsFinishedLaterAndNotRefunded`, `confirmingTheSameBookingAgainIsTheSameSaleEvenWhileTheNodeIsDown` |
+| someone asks for another person's booking | the hold token does not match | 404, the same as for an unknown id | `aBookingIsReadAndCancelledOnlyWithItsHoldToken` |
+| hold node crash | node marked down; holds refused with 503; `tickets_hold_node_up` 0 | replica takes over, or restart empty and reload SOLD; the lost holds are published as free; in-flight bookings reacquire or refund | `aCrashLosesHoldsAndRefusesUntilRestartButNeverLosesASale`, `aCrashPublishesTheSeatsOfTheLostHoldsAsFree`, `aReplicatedNodeKeepsItsHoldsThroughACrash`, `bugHoldNodeCrashLostHoldsUnlessReplicated`, `aCrashedHoldNodeAnswers503UntilItRestarts` |
 | database failover | primary unreachable; replica promoted | synchronous replica: nothing lost | `anAsyncReplicaLosesTheLastLagWindowOnFailover`, `bugAsyncFailoverLostASaleAndSoldTheSeatAgain` |
 | two buyers race | hold service refuses the second (409) | one owner per seat; unique ticket key as a backstop | `manyThreadsRacingForTheSameSeatsGetExactlyOneHold`, `theDatabaseRefusesASecondSaleAndASecondTicketForASeat`, the real HTTP run |
 | lock-order deadlock (database holds) | deadlock detector aborts | lock in seat order, or do not lock rows at all | `bugClickOrderRowLocksDeadlocked` |
-| overload at on-sale | in-flight requests over limits | shed browse, then queue, then checkout; waiting room | `priorityShedsBrowsingFirstAndCheckoutLast`, `prioritySheddingKeepsCheckoutFastWhenBrowsingFloodsTheWebTier` |
+| the service restarts | a client asks for changes since a version from before | 410, fetch the whole map | `aSeatMapFromBeforeARestartIsTooOldWhateverItsVersion` |
+| overload at on-sale | in-flight requests over limits | shed browse, then queue, then checkout; waiting room | `priorityShedsBrowsingFirstAndCheckoutLast`, `browsingIsShedFirstWhileCheckoutGoesOn`, `prioritySheddingKeepsCheckoutFastWhenBrowsingFloodsTheWebTier` |
 | bots | request rates per account and IP | token buckets; seat cap; admission token bound to a user | `perAccountLimitsTakeTheSeatsAwayFromBots`, `perUserRateLimitAnswers429WithRetryAfter`, `anAdmissionTokenIsForOneUserAndExpires` |
+| an admission runs out before the hold | the token's time is over | `EXPIRED`; join again at the end of the line | `aShopperWhoseAdmissionRanOutIsToldSoAndCanJoinAgainAtTheEnd` |
+| hostile or broken client | body size, seconds to arrive, unknown path | 413; the connection is cut off; one metric label for all | `aBodyOverTheLimitIsRefused`, `aRequestThatNeverArrivesCompletelyIsCutOff`, `unknownPathsShareOneMetricSeries`, `aPathOfManySlashesIsAnsweredAtOnce` |
 | forged or edited ticket | signature check at the gate | Ed25519 | `bugGateTrustedAnEditedTicketPayload`, `theSameSeedSignsTheSameTicketAndOtherKeysDoNotVerify` |
 | refunded ticket at the gate | revocation list | sync at boot and periodically | `holdBookReplayCancelAndScanAtTheGate` |
 | stranded single seats | orphan check on hold | refuse with 422 | `bugSingleSeatStrandedWithoutTheOrphanRule` |
@@ -824,13 +912,13 @@ counters, gauges and histograms in Prometheus text at `GET /metrics`:
 * `tickets_http_requests_total{route,status}` and
   `tickets_http_request_seconds{route}` (buckets, sum, count) with
   `tickets_http_request_quantile_seconds{route,quantile}` for p50, p95 and
-  p99;
+  p99 (`route` is one of the API's routes with `{id}` for ids, or `other`);
 * `tickets_holds_total{event}` (created, refused_taken, refused_orphan,
   refused_limit, refused_node_down, released, expired, confirmed,
   reacquired, lost, lost_in_crash) and `tickets_holds_live`;
 * `tickets_bookings_total{event}` (started, replays, payment_retries,
   tickets_issued, ended_confirmed, ended_payment_declined,
-  ended_payment_failed, ended_refunded) and
+  ended_payment_failed, ended_refunded, cancelled) and
   `tickets_payments_total{result}`;
 * `tickets_seats_sold` and the gauges that must stay **0**:
   `tickets_seats_sold_twice`, `tickets_paid_without_tickets`,
@@ -841,7 +929,9 @@ counters, gauges and histograms in Prometheus text at `GET /metrics`:
 
 Every request writes one JSON log line with `requestId` (from
 `X-Request-Id` or generated), `method`, `path`, `route`, `status`,
-`latencyMs` and, for bookings, `bookingId`:
+`latencyMs` and, for bookings, `bookingId`. A 500 also has the `error`. A
+hold token in a path is written as `{token}`, because it is a key to the hold
+and its booking:
 
 ```
 {"ts":"2026-12-18T03:59:14.540198225Z","level":"INFO","msg":"request","requestId":"req-000011","method":"GET","path":"/audit","route":"GET /audit","status":200,"latencyMs":5.588}
@@ -858,7 +948,7 @@ counters after a booking.
 | booking latency (excluding the provider) | `tickets_http_request_seconds{route="POST /bookings"}` minus provider time | p99 under 1 s |
 | checkout availability | non-5xx share of `POST /holds` and `POST /bookings`, 503 from shedding counted as failure | 99.95% per month |
 | seat map freshness | `ageMs` of served maps | p99 under 1 s |
-| refunds after payment | `ended_refunded` / `ended_confirmed` | under 0.5% (the expiry race is rare when the hold is extended) |
+| refunds after lost seats | `ended_refunded` / `ended_confirmed` | under 0.5% (the expiry race is rare when the hold is extended); a customer who cancels is counted apart, as `cancelled` |
 | waiting room | time from join to admission | shown to the user; alert when the estimate is badly wrong |
 
 Alerts: **any** of the must-be-zero gauges above 0 (page at once: a seat
@@ -918,17 +1008,21 @@ From the back-of-the-envelope numbers and the simulation:
 * **Web tier.** Seat map 2 ms, hold 1 ms, checkout 2 ms of work: one
   worker does 500 to 1,000 requests per second. 40 workers (20,000 seat
   map requests per second) serve a waiting-room flash sale (peak 8,700
-  requests per second) with headroom, and normal days easily. Without the
+  requests per second) with headroom, and normal days easily. The status
+  requests of the people in line, about 190,000 per second in that run, are not
+  in this number: they need a CDN or an edge tier of their own, or a longer
+  interval that the server sends along. Without the
   waiting room no affordable fleet keeps up with 170,000 requests per
   second; shed browse instead.
 * **Waiting room.** Admission rate is the knob: about the number of
   buyers the checkout path can serve, times the seats they take, should
   not exceed what can be sold per second. 2,000 admitted per second with
-  10,000 shopping sold 50,000 seats in about 4 minutes.
+  10,000 shopping sold 90% of the 50,000 seats in about 4 minutes.
 * **Database.** About 6 writes per booking (seats, booking, payment,
   tickets). A flash sale at 400 seats per second (about 180 bookings) is
-  about 1,100 writes per second on one regional primary; normal peaks are
-  a tenth of that.
+  about 1,100 writes per second on one regional primary. A normal peak of 150
+  bookings per second is 900 writes, about 300 for each of the three regional
+  databases: a quarter of that.
 * **Payment provider.** A few hundred calls per second at a flash-sale
   peak; agree a rate limit with the provider and queue behind it rather
   than fail.
@@ -991,6 +1085,9 @@ With `make run` in one terminal:
 curl -s http://127.0.0.1:18143/shows/shw-mum-1
 {"id":"shw-mum-1","title":"The Last Light","city":"MUM","venue":"Mumbai Cinema 1","screen":"ven-mum-1-audi1","startsAt":"2027-01-15T10:00:00Z","seats":168,"waitingRoom":false,"holdNode":"hold-1","free":168,"held":0,"sold":0}
 
+curl -s http://127.0.0.1:18143/shows/shw-mum-1/seats
+{"showId":"shw-mum-1","version":1798373399712,"ageMs":0,"counts":{"free":168,"held":0,"sold":0},"rows":[{"row":"A","category":"SILVER","priceMinor":18000,"firstSeat":"A1","blocks":[4,10,4],"seats":"FFFFFFFFFFFFFFFFFF"},...]}
+
 curl -s -X POST http://127.0.0.1:18143/holds -d '{"userId":"u-ana","showId":"shw-mum-1","seats":["E7","E8"]}'
 {"outcome":"HELD","holdToken":"h_j49tkv-rtlmsKe07","showId":"shw-mum-1","seats":["E7","E8"],"expiresInSec":600,"detail":"held"}
 
@@ -1000,8 +1097,8 @@ curl -s -X POST http://127.0.0.1:18143/holds -d '{"userId":"u-ben","showId":"shw
 curl -s -X POST http://127.0.0.1:18143/holds -d '{"userId":"u-ben","showId":"shw-mum-1","seats":["E10"]}'
 {"outcome":"ORPHAN","conflicts":["E9"],"detail":"this selection would leave seat E9 empty and alone"}
 
-curl -s 'http://127.0.0.1:18143/shows/shw-mum-1/seats?since=0'
-{"showId":"shw-mum-1","version":2,"changes":[[1,"E7","H"],[2,"E8","H"]]}
+curl -s 'http://127.0.0.1:18143/shows/shw-mum-1/seats?since=1798373399712'
+{"showId":"shw-mum-1","version":1798373399714,"changes":[[1798373399713,"E7","H"],[1798373399714,"E8","H"]]}
 
 curl -s -i -X POST http://127.0.0.1:18143/bookings -H 'Idempotency-Key: ana-1' \
   -d '{"userId":"u-ana","showId":"shw-mum-1","holdToken":"h_j49tkv-rtlmsKe07"}'
@@ -1009,6 +1106,12 @@ HTTP/1.1 201 Created
 X-request-id: req-000007
 {"bookingId":"bk-1","status":"CONFIRMED","userId":"u-ana","showId":"shw-mum-1","seats":["E7","E8"],"amountMinor":50000,
  "paymentAttempts":1,"tickets":[{"ticketId":"bk-1-E7","seatId":"E7","qr":"djF8YmstMS1FN3xz..."},...],"history":[...]}
+
+curl -s http://127.0.0.1:18143/bookings/bk-1
+{"error":"no booking bk-1 for this X-Hold-Token header"}
+
+curl -s http://127.0.0.1:18143/bookings/bk-1 -H 'X-Hold-Token: h_j49tkv-rtlmsKe07'
+{"bookingId":"bk-1","status":"CONFIRMED","userId":"u-ana",...}
 
 curl -s -X POST http://127.0.0.1:18143/holds -d '{"userId":"fan","showId":"shw-concert","seats":["S001-R01-1"]}'
 {"error":"this show has a waiting room: join it and send X-Admission-Token"}
@@ -1025,7 +1128,9 @@ curl -s http://127.0.0.1:18143/audit
 curl -s http://127.0.0.1:18143/metrics | grep tickets_seats_sold
 ```
 
-Hold tokens and admission tokens are random per run, so yours will differ.
+Hold tokens, admission tokens and the version numbers of a seat map differ per
+run, so put in your own. The service keeps everything in memory, the inventory
+database included: a restart starts from nothing.
 The ticket signing key is derived from a fixed seed so that the examples
 are reproducible; a real deployment keeps the private key in a KMS or HSM
 and publishes the public key to gates.
@@ -1042,22 +1147,28 @@ refuses to start if something already answers on port 18143.
 `make test` runs three JUnit 5 tags (about a minute in total, most of it
 the flash-sale simulation, which runs once per JVM):
 
-* **unit** (`tests/unit`, 43 tests): the catalogue and routing
+* **unit** (`tests/unit`, 53 tests): the catalogue and routing
   (partitions, pinning, splitting, region shards); the hold service (all or
   nothing, limits, expiry and the reaper, confirm with token,
-  reacquire and lose, crash and replica, rebalancing, cross-slice holds,
+  reacquire and lose, a repeated confirm, crash and replica, the change feed
+  after a crash and from a split show, rebalancing, cross-slice holds,
   16 threads racing); bookings and tickets (happy path, idempotency,
-  declines, timeouts, the provider that never answers, the database
-  backstops, async failover, cancel, signing, the gate window and scans);
-  the flash-sale tools (token bucket, priority shedder, waiting room order,
-  caps and sold-out, admission tokens, seat map cache and change feed);
+  four threads with the same keys, a key reused for another hold, declines,
+  timeouts, the provider that never answers, a signer that is down, the
+  database backstops, async failover, cancel, signing, the gate window and
+  scans); the flash-sale tools (token bucket, priority shedder, waiting room
+  order, caps and sold-out, a full line, admission tokens and what happens
+  when they run out, seat map cache, change feed and restarts);
   the simulation and contention bench (determinism, no double sale);
   metrics and JSON.
 * **integration** (`tests/integration`, real HTTP on a free port):
   `HttpApiTest` (health and catalogue, seat map and deltas; hold, book,
-  replay, cancel, gate verify and revocation; release; declined and timed
-  out payments; the waiting room and admission token; a crashed hold node;
-  per-user 429 with `Retry-After`; request ids, JSON logs and metrics) and
+  replay, cancel, gate verify and revocation; a booking only for the owner of
+  its hold token; release; the seat cap; declined and timed out payments; the
+  waiting room and admission token; a crashed hold node; per-user 429 with
+  `Retry-After`; browsing shed while a hold still answers; bodies that are too
+  large or never arrive, unknown paths, unexpected errors; request ids, JSON
+  logs and metrics) and
   `HttpLoadRunTest` (the real HTTP load run, correctness only).
 * **regression** (`tests/regression`): `GoldenFilesTest` compares every
   worked example with its golden JSON; `LoadSimulationTest` checks the

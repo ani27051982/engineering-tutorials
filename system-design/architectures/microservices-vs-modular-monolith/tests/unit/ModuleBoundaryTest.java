@@ -55,6 +55,8 @@ class ModuleBoundaryTest {
     void touchingTheDatabaseObjectInsteadOfTheOwnSchemaFails() {
         assertEquals(List.of("database-handle"), rules("a.java", P + "cart.internal;\n" + I
                 + "db.Database;\nclass A {}\n"));
+        assertEquals(List.of("database-handle"), rules("w.java", P + "cart.internal;\n" + I
+                + "db.*;\nclass W {}\n"), "a wildcard import brings in Database too");
         assertEquals(List.of(), rules("b.java", P + "cart.internal;\n" + I + "db.Schema;\nclass B {}\n"));
     }
 

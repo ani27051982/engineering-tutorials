@@ -16,7 +16,7 @@ public final class DomainException extends RuntimeException {
         NOT_FOUND,
         /** An account with this id was already opened. */
         ALREADY_EXISTS,
-        /** The amount is zero or negative, or the owner is blank. */
+        /** The amount is not positive or does not fit, the owner is blank, or a transfer step is refused. */
         INVALID_ARGUMENT,
         /** A withdrawal larger than the balance. */
         INSUFFICIENT_FUNDS

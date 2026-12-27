@@ -260,6 +260,15 @@ public final class PollingRelay {
         try {
             for (OutboxEvent ev : claim.events()) {
                 String key = Outbox.key(partition, ev.id());
+                // Lock the row before checking the token, so check and write are one step (as in
+                // UPDATE ... WHERE claim_token = ?). Only a relay that is claiming the row this
+                // very moment can hold the lock: then our lease is over and the row is theirs.
+                if (!tx.tryLock(Outbox.TABLE, key)) {
+                    if (ok.contains(ev.eventId())) {
+                        fenced++;
+                    }
+                    continue;
+                }
                 OutboxEvent current = (OutboxEvent) tx.get(Outbox.TABLE, key);
                 if (current == null || !claim.token().equals(current.claimToken())
                         || current.status() != OutboxEvent.Status.PENDING) {

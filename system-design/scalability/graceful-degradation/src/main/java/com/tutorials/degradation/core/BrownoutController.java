@@ -63,6 +63,7 @@ public final class BrownoutController {
     private int badStreak;
     private int goodStreak;
     private long lastChange = Long.MIN_VALUE / 2;
+    private boolean changedInWindow;
     private long lastDown = Long.MIN_VALUE / 2;
     private long lastHalved = Long.MIN_VALUE / 2;
     private long dwell;
@@ -138,13 +139,17 @@ public final class BrownoutController {
         last = w;
         pages = 0;
         failures = 0;
+        // A window during which the level changed measured neither level. This is a flag, not a
+        // comparison of times: real ticks are a few microseconds more or less than a tick apart.
+        boolean straddles = changedInWindow;
+        changedInWindow = false;
         if (windows.size() < 3_600) {
             windows.add(w);
         }
         if (override != null) {
             set(override, nowMicros, w, "override");
         } else if (w.pages() > 0) {
-            decide(nowMicros, w);
+            decide(nowMicros, w, straddles);
         }
         if (timeline.size() < 3_600) {
             timeline.add(level);
@@ -152,7 +157,7 @@ public final class BrownoutController {
         return level;
     }
 
-    private void decide(long now, Window w) {
+    private void decide(long now, Window w, boolean straddles) {
         long budget = cfg.budgetMicros;
         boolean bad = w.errorRate() > cfg.upErrorRate || w.p95Micros() > cfg.upP95Fraction * budget;
         if (!cfg.hysteresis) {
@@ -163,8 +168,7 @@ public final class BrownoutController {
             }
             return;
         }
-        if (now - lastChange <= cfg.tickMicros) {
-            // this window straddles the last change, so it measures neither level: let it settle
+        if (straddles) { // let the new level settle
             badStreak = 0;
             goodStreak = 0;
             return;
@@ -203,6 +207,7 @@ public final class BrownoutController {
         }
         level = to;
         lastChange = now;
+        changedInWindow = true;
         changes++;
         maxLevel = Math.max(maxLevel, level);
     }
@@ -210,15 +215,16 @@ public final class BrownoutController {
     /**
      * Pins the level, or resumes automatic control.
      *
-     * @param level a level 0 to 3, or null for automatic
+     * @param level     a level 0 to 3, or null for automatic
+     * @param nowMicros current time (when a pin changes the level)
      */
-    public synchronized void override(Integer level) {
+    public synchronized void override(Integer level, long nowMicros) {
         if (level != null && (level < 0 || level > Levels.MAX)) {
             throw new IllegalArgumentException("level must be 0 to " + Levels.MAX);
         }
         this.override = level;
         if (level != null) {
-            set(level, lastChange, last, "override");
+            set(level, nowMicros, last, "override");
         }
     }
 

@@ -27,7 +27,8 @@ import java.util.List;
  * @param avgBatchRecords      records per batch
  * @param compressionRatio     bytes on the wire / uncompressed bytes
  * @param wireMBps             produce bytes on the wire per second
- * @param brokerUtilization    share of broker time spent serving requests (0 to 1)
+ * @param brokerUtilization    share of their time that the brokers spent serving requests (0 to 1),
+ *                             while records arrive and counting only brokers that are up
  * @param maxLag               largest total consumer lag seen (records)
  * @param maxPartitionLag      largest lag of a single partition
  * @param finalLag             total lag at the end of the run
@@ -36,7 +37,7 @@ import java.util.List;
  * @param leaderElections      leader elections
  * @param isrShrinks           ISR removals
  * @param rebalanceRounds      completed rebalance rounds
- * @param partitionsMoved      partitions that changed owner
+ * @param partitionsMoved      partitions that changed owner (the first assignment is not a change)
  * @param pausedPartitionSec   total partition-seconds with no active consumer (after the first assignment)
  * @param maxPartitionPauseMs  longest single pause of one partition
  * @param lagSeries            once a second: seconds, total lag, largest partition lag

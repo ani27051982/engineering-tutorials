@@ -56,7 +56,7 @@ def architecture() -> Canvas:
                line_size=16)
     retry = box(c, 1050, 210, 1420, 330, "Charge with retries", ["provider key = payment id",
                                                                   "back-off 200 ms x 2^(n-1), 3 tries",
-                                                                  "timed out every time: UNKNOWN"], "amber",
+                                                                  "no answer after a timeout: UNKNOWN"], "amber",
                 line_size=16)
     hook = box(c, 570, 390, 940, 510, "WebhookVerifier", ["HMAC-SHA256(t.body), |now - t| <= 300 s",
                                                            "then dedupe the event id"], "purple", line_size=16)
@@ -67,7 +67,7 @@ def architecture() -> Canvas:
     pay = box(c, 570, 570, 940, 690, "Payment", ["state machine + history", "of every move with its reason"],
               "blue", line_size=16)
     rec = box(c, 1050, 570, 1420, 690, "Reconciler", ["join on provider id: matched, pending,",
-                                                       "missing, mismatched, unexpected"], "teal", line_size=16)
+                                                       "missing, mismatched, unexpected, twice"], "teal", line_size=16)
     psp = box(c, 1540, 210, 1780, 690, "Payment provider", ["(fake PSP, scripted)", "", "dedupes charges",
                                                              "on the key", "", "ok, decline, 503,",
                                                              "request lost,", "answer lost"], "gray",
@@ -117,7 +117,7 @@ def architecture() -> Canvas:
     c.arrow([(failed.cx, proc.y1), (failed.cx, failed.y0)], color=move)
     c.text(failed.cx - 12, 922, "decline, 503 x 3", 16, color=QUIET, anchor="r")
     c.arrow([(proc.x1 - 30, proc.y1), (proc.x1 - 30, lane), (unknown.cx, lane), (unknown.cx, unknown.y0)], color=move)
-    c.text_c((proc.x1 + unknown.cx) / 2 + 4, lane - 18, "all timed out", 16, color=QUIET)
+    c.text_c((proc.x1 + unknown.cx) / 2 + 4, lane - 18, "no answer, a timeout", 16, color=QUIET)
     c.arrow([(unknown.x0, base), (failed.x1, base)], color=move)
     c.text_c((unknown.x0 + failed.x1) / 2, base + 20, "none found", 16, color=QUIET)
     c.arrow([(unknown.x1, base), (ok.x0 + 30, base), (ok.x0 + 30, ok.y1)], color=move)
@@ -234,7 +234,8 @@ def algorithms() -> Canvas:
         label = status if "afterResolve" not in cc else f"{status} -> {cc['afterResolve']}"
         final = cc.get("afterResolve", status)
         chip(c, 1420, yy - 15, label, STATUS_KIND[final], size=14, h=30, pad=8)
-        c.text(1770, yy - 10, f"{cc['chargesCreated']} charge" + ("" if cc["chargesCreated"] == 1 else "s"), 15,
+        charges = cc["successfulCharges"]  # a declined card was not charged
+        c.text(1770, yy - 10, f"{charges} charge" + ("" if charges == 1 else "s"), 15,
                color=QUIET, anchor="r")
 
     # 4. Reconciliation.

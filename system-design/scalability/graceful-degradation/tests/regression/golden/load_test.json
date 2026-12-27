@@ -180,39 +180,39 @@
     }
   }, {
     "configuration" : "full design, DB fallback",
-    "pages" : 81242,
-    "successPct" : 42.92,
-    "fullPct" : 15.147,
-    "degradedPct" : 27.773,
-    "failedPct" : 57.08,
-    "revenuePct" : 41.811,
-    "p50Ms" : 198.15,
-    "p95Ms" : 520.032,
-    "p99Ms" : 570.404,
+    "pages" : 81121,
+    "successPct" : 42.826,
+    "fullPct" : 25.003,
+    "degradedPct" : 17.823,
+    "failedPct" : 57.174,
+    "revenuePct" : 42.204,
+    "p50Ms" : 198.178,
+    "p95Ms" : 584.672,
+    "p99Ms" : 702.691,
     "levelChanges" : 6,
-    "breakerOpens" : 20,
-    "shed" : 23052,
-    "staleServed" : 73794,
+    "breakerOpens" : 8,
+    "shed" : 23092,
+    "staleServed" : 67051,
     "regions" : {
       "eu" : {
-        "pages" : 24311,
-        "successPct" : 17.107,
-        "revenuePct" : 16.871,
-        "p99Ms" : 572.853,
+        "pages" : 24028,
+        "successPct" : 16.701,
+        "revenuePct" : 16.653,
+        "p99Ms" : 704.827,
         "maxLevel" : 3
       },
       "us" : {
-        "pages" : 45046,
-        "successPct" : 41.791,
-        "revenuePct" : 40.255,
-        "p99Ms" : 522.287,
+        "pages" : 45185,
+        "successPct" : 41.651,
+        "revenuePct" : 40.788,
+        "p99Ms" : 586.875,
         "maxLevel" : 3
       },
       "ap" : {
-        "pages" : 11885,
+        "pages" : 11908,
         "successPct" : 100.0,
-        "revenuePct" : 98.721,
-        "p99Ms" : 152.399,
+        "revenuePct" : 99.137,
+        "p99Ms" : 152.125,
         "maxLevel" : 0
       }
     }

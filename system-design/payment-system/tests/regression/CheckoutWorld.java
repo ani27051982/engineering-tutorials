@@ -6,12 +6,14 @@ import com.tutorials.payments.risk.RiskGate;
 import com.tutorials.payments.risk.SimulatedRiskService;
 import com.tutorials.payments.routing.PspProfile;
 import com.tutorials.payments.routing.PspRouter;
+import com.tutorials.payments.routing.RoutedPsp;
 import com.tutorials.payments.routing.SimulatedPsp;
 import com.tutorials.payments.sharding.ShardedLedger;
 import com.tutorials.payments.support.ManualClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * A small checkout system for tests: two providers that always answer at once (until
@@ -36,7 +38,12 @@ final class CheckoutWorld {
     }
 
     CheckoutWorld(boolean notificationInbox, PspRouter.Policy policy) {
-        router = new PspRouter(List.of(pspA, pspB), PspRouter.Settings.standard().withPolicy(policy));
+        this(notificationInbox, policy, psp -> psp);
+    }
+
+    /** @param wrap lets a test put a faulty connection between the router and a provider */
+    CheckoutWorld(boolean notificationInbox, PspRouter.Policy policy, UnaryOperator<RoutedPsp> wrap) {
+        router = new PspRouter(List.of(wrap.apply(pspA), wrap.apply(pspB)), PspRouter.Settings.standard().withPolicy(policy));
         risk = new RiskGate(riskService, Duration.ofMillis(150), 5_000);
         system = new CheckoutSystem(clock, clock::advance, ledger, router, risk, FeeSchedule.DEFAULT,
                 notificationInbox);

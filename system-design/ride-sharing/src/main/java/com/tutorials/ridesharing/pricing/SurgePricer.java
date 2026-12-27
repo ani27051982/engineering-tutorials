@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -24,7 +25,7 @@ import java.util.TreeMap;
  * keeps the price from flickering with every single request; the cap bounds what a
  * rider can be asked to pay. The formula is a teaching model, not any company's.
  *
- * <p>Cells are coarser than the driver index (precision 5, about 4.9 km, by default),
+ * <p>Cells are coarser than the driver index (precision 5, about 4.9 km at the equator, by default),
  * because a surge zone must contain enough drivers for the ratio to mean anything.
  *
  * @author Animesh Kumar Dubey
@@ -38,6 +39,7 @@ public final class SurgePricer {
     private final Duration window;
     private final long capPercent;
     private final Map<String, Deque<Instant>> requests = new HashMap<>();
+    private Instant nextSweep = Instant.MIN;
 
     /**
      * Creates a pricer.
@@ -83,12 +85,23 @@ public final class SurgePricer {
     }
 
     /**
-     * Counts one ride request as demand in a cell.
+     * Counts one ride request as demand in a cell. Once per window it also drops the cells
+     * nobody asked about again, so the map holds the cells of about two windows, not of all time.
      *
      * @param cell the pickup's surge cell
      */
     public synchronized void recordRequest(String cell) {
-        requests.computeIfAbsent(cell, c -> new ArrayDeque<>()).addLast(clock.instant());
+        Instant now = clock.instant();
+        if (!now.isBefore(nextSweep)) {
+            List.copyOf(requests.keySet()).forEach(this::demand);
+            nextSweep = now.plus(window);
+        }
+        requests.computeIfAbsent(cell, c -> new ArrayDeque<>()).addLast(now);
+    }
+
+    /** @return the cells held in memory, some of them perhaps without a request in the window */
+    public synchronized int trackedCells() {
+        return requests.size();
     }
 
     /**

@@ -3,6 +3,7 @@
     "AccountOpened" : 2,
     "MoneyDeposited" : 3,
     "MoneyWithdrawn" : 1,
+    "TransferCreditCancelled" : 1,
     "TransferCredited" : 1,
     "TransferDebited" : 1,
     "TransferRefunded" : 1

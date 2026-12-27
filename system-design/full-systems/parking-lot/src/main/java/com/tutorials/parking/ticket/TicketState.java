@@ -7,12 +7,12 @@ package com.tutorials.parking.ticket;
  * gates racing to exit the same ticket cannot both win.
  *
  * <pre>
- *   ISSUED --pay--> PAYING --ok--> PAID --exit--> EXITED
+ *   ISSUED --pay--> PAYING --ok--> PAID --exit--> EXITED   (an exit gate does "ok" and "exit" in one step)
  *     |               |  \--declined--> (back to where it came from)
  *     |--lost--> LOST |
  *     |            \--pay--> PAYING
  *     |--exit (nothing due, e.g. within the grace period)--> EXITED
- *     |--void (duplicate found by reconciliation)--> VOIDED
+ *     |--void (cancelled by hand; no code of this lesson does it)--> VOIDED
  *   PAID --pay (overstay top-up)--> PAYING
  * </pre>
  *
@@ -41,7 +41,7 @@ public sealed interface TicketState permits TicketState.Issued, TicketState.Payi
     }
 
     /**
-     * @param atMillis when the provider confirmed
+     * @param atMillis the moment the confirmed amount pays up to
      * @return the next state
      */
     default TicketState paymentSucceeded(long atMillis) {
@@ -120,8 +120,49 @@ public sealed interface TicketState permits TicketState.Issued, TicketState.Payi
      * @param intentKey provider idempotency key; a retry must reuse it
      * @param by        idempotency key of the request that started it
      * @param before    state to return to if the payment is declined
+     * @param pricedAtMillis the moment the amount pays up to; it stays fixed with the key
+     * @param amountMinor    what the provider is asked for under this key, or 0 while the
+     *                       request has the slot but has not priced the stay yet. Every retry
+     *                       and every takeover sends the same key with the same amount, because
+     *                       the provider answers a known key with the first charge
+     * @param kWh            charging energy the amount includes
      */
-    record Paying(String intentKey, String by, TicketState before) implements TicketState {
+    record Paying(String intentKey, String by, TicketState before, long pricedAtMillis, long amountMinor, double kWh)
+            implements TicketState {
+
+        /**
+         * The payment slot was taken; the stay is not priced yet.
+         *
+         * @param intentKey provider key
+         * @param by        request
+         * @param before    state before
+         */
+        public Paying(String intentKey, String by, TicketState before) {
+            this(intentKey, by, before, 0, 0, 0);
+        }
+
+        /**
+         * @param atMillis priced up to
+         * @param amount   amount due
+         * @param energy   energy included
+         * @return the same payment with its amount fixed
+         */
+        public Paying priced(long atMillis, long amount, double energy) {
+            return new Paying(intentKey, by, before, atMillis, amount, energy);
+        }
+
+        /**
+         * The request that carries this payment on: the one that started it, retried, or another
+         * one after it gave up. Always a new object, so that of two requests that try this at the
+         * same moment only one wins the compare-and-set.
+         *
+         * @param requestKey the request
+         * @return the same payment, owned by that request
+         */
+        public Paying continuedBy(String requestKey) {
+            return new Paying(intentKey, requestKey, before, pricedAtMillis, amountMinor, kWh);
+        }
+
         @Override
         public String name() {
             return "PAYING";
@@ -158,7 +199,7 @@ public sealed interface TicketState permits TicketState.Issued, TicketState.Payi
     /**
      * Paid up to {@code paidAtMillis}; the driver has a short grace period to leave.
      *
-     * @param paidAtMillis when the last payment was confirmed
+     * @param paidAtMillis the moment the last payment was priced for
      */
     record Paid(long paidAtMillis) implements TicketState {
         @Override
@@ -206,7 +247,7 @@ public sealed interface TicketState permits TicketState.Issued, TicketState.Payi
      *
      * @param atMillis      when
      * @param gate          which exit gate
-     * @param deferredMinor amount still to be collected (deferred billing), usually 0
+     * @param deferredMinor amount that was open when the car left (billed later), usually 0
      */
     record Exited(long atMillis, String gate, long deferredMinor) implements TicketState {
         @Override
@@ -231,7 +272,8 @@ public sealed interface TicketState permits TicketState.Issued, TicketState.Payi
     }
 
     /**
-     * Cancelled by reconciliation (a duplicate). Terminal.
+     * Cancelled (for example a ticket printed by mistake). Terminal. The reconciler does not need
+     * it: an offline ticket that turns out to be a duplicate never becomes a ticket here.
      *
      * @param reason why
      */

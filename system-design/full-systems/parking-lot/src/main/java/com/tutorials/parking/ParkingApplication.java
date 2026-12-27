@@ -4,6 +4,7 @@ import com.tutorials.parking.core.OffsetClock;
 import com.tutorials.parking.core.Rand;
 import com.tutorials.parking.core.SiteLayout;
 import com.tutorials.parking.events.EventBus;
+import com.tutorials.parking.http.Json;
 import com.tutorials.parking.http.ParkingHttpServer;
 import com.tutorials.parking.metrics.Metrics;
 import com.tutorials.parking.model.GeoPoint;
@@ -72,9 +73,9 @@ public final class ParkingApplication {
     public static List<SiteLayout> demoSites() {
         int[] floor = SiteLayout.standardFloor();
         return List.of(
-                SiteLayout.uniform("s1", "Central Station", CITY.offsetKm(0.2, 0.1), 3, floor).withGates(2, 1),
-                SiteLayout.uniform("s2", "Riverside Mall", CITY.offsetKm(-1.5, 0.8), 2, floor).withGates(2, 1),
-                SiteLayout.uniform("s3", "Tech Park", CITY.offsetKm(2.4, -1.9), 2, floor).withGates(2, 1));
+                SiteLayout.uniform("s1", "Central Station", CITY.offsetKm(0.2, 0.1), 3, floor).withGates(2, 2),
+                SiteLayout.uniform("s2", "Riverside Mall", CITY.offsetKm(-1.5, 0.8), 2, floor).withGates(2, 2),
+                SiteLayout.uniform("s3", "Tech Park", CITY.offsetKm(2.4, -1.9), 2, floor).withGates(2, 2));
     }
 
     /**
@@ -123,7 +124,13 @@ public final class ParkingApplication {
             sensors.put(s.id(), new SensorService(service.garage(s.id()), false, 3));
         }
         PartitionMap partitions = new PartitionMap(4, 64);
-        background.scheduleAtFixedRate(service::tick, 1, 1, TimeUnit.SECONDS);
+        background.scheduleAtFixedRate(() -> {
+            try {
+                service.tick();
+            } catch (RuntimeException e) { // an exception would silently end the schedule: no more holds, no more releases
+                log.accept(Json.write(Map.of("level", "ERROR", "msg", "tick failed", "exception", e.toString())));
+            }
+        }, 1, 1, TimeUnit.SECONDS);
         ParkingHttpServer server = new ParkingHttpServer(port, service, search, sensors, partitions, clock, metrics,
                 FEED_LAG_MILLIS, log);
         server.start();

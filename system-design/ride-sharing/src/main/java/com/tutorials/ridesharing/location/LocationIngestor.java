@@ -55,7 +55,7 @@ public final class LocationIngestor {
         SHED
     }
 
-    /** Fine cells used to measure load (precision 6, about 0.6 x 1.2 km). */
+    /** Fine cells used to measure load (precision 6, about 0.6 x 1.2 km at the equator). */
     public static final int LOAD_PRECISION = 6;
 
     private final CellPartitionMap map;
@@ -153,18 +153,26 @@ public final class LocationIngestor {
                 continue;
             }
             // Per-driver order holds across partitions too: a late ping from the cell the
-            // driver just left must not move it back.
-            Long last = appliedSeq.get(driver);
-            if ((last != null && r.seq() <= last) || store.put(r) == LatestLocationStore.PutResult.STALE) {
+            // driver just left must not move it back. Check and writes are one step per driver
+            // (compute runs alone for its key), because the workers of two partitions can hold
+            // pings of the same driver at the same moment.
+            boolean[] fresh = {false};
+            appliedSeq.compute(driver, (id, last) -> {
+                if ((last != null && r.seq() <= last) || store.put(r) == LatestLocationStore.PutResult.STALE) {
+                    return last;
+                }
+                Integer before = owner.put(id, partition);
+                if (before != null && before != partition) {
+                    stores.get(before).remove(id); // the driver crossed into this partition's cells
+                }
+                index.upsert(id, r.point());
+                fresh[0] = true;
+                return r.seq();
+            });
+            if (!fresh[0]) {
                 stale.increment();
                 continue;
             }
-            appliedSeq.put(driver, r.seq());
-            Integer before = owner.put(driver, partition);
-            if (before != null && before != partition) {
-                stores.get(before).remove(driver); // the driver crossed into this partition's cells
-            }
-            index.upsert(driver, r.point());
             applyLag.record(Math.max(0, Duration.between(r.receivedAt(), now).toNanos() / 1_000));
             n++;
         }
@@ -198,11 +206,16 @@ public final class LocationIngestor {
         List<String> gone = new ArrayList<>();
         for (int p = 0; p < stores.size(); p++) {
             for (String driver : stores.get(p).expire(now)) {
-                if (owner.remove(driver, p)) {
-                    appliedSeq.remove(driver); // a restarted app may count from 1 again
-                    index.remove(driver);
-                    gone.add(driver);
-                }
+                int partition = p;
+                // The same per-driver step as in drain(): a ping applied since the sweep keeps the driver.
+                appliedSeq.computeIfPresent(driver, (id, last) -> {
+                    if (stores.get(partition).get(id, now).isPresent() || !owner.remove(id, partition)) {
+                        return last;
+                    }
+                    index.remove(id);
+                    gone.add(id);
+                    return null; // forget the sequence: a restarted app may count from 1 again
+                });
             }
         }
         gone.sort(null);

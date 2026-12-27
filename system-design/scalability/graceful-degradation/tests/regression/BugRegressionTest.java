@@ -70,14 +70,14 @@ class BugRegressionTest {
         Config bug = Config.defaults();
         bug.recsFallback = RecsFallback.DB_TOP_SELLERS;
         World wb = World.eu(bug);
-        wb.pages().controller("eu").override(1); // level 1 drops recommendations to save capacity
+        wb.pages().controller("eu").override(1, wb.now()); // level 1 drops recommendations to save capacity
         double before = dbUnits(wb);
         wb.render("eu", "sku-1", 1);
         assertEquals(2.0 + bug.dbFallbackUnits, dbUnits(wb) - before, 1e-9,
                 "dropping the widget still paid for its fallback query");
 
         World wf = World.eu(Config.defaults());
-        wf.pages().controller("eu").override(1);
+        wf.pages().controller("eu").override(1, wf.now());
         before = dbUnits(wf);
         Page p = wf.render("eu", "sku-1", 1);
         assertEquals(2.0, dbUnits(wf) - before, 1e-9, "only the catalogue and inventory reads");
@@ -231,18 +231,36 @@ class BugRegressionTest {
 
     @Test
     void bugHalfOpenProbeWasLeakedWhenThePageRanOutOfBudget() {
+        // The bug, on a bare breaker: every probe is taken by a page that then has no time to call.
         Config cfg = Config.defaults();
-        Breaker b = new Breaker("x", cfg, null);
+        Breaker leaky = new Breaker("x", cfg, null);
         for (int i = 0; i < cfg.breakerMinCalls; i++) {
-            assertTrue(b.allow(i * 1_000L));
-            b.record(i * 1_000L, false);
+            assertTrue(leaky.allow(i * 1_000L));
+            leaky.record(i * 1_000L, false);
         }
-        assertEquals(Breaker.State.OPEN, b.state());
         long later = cfg.breakerOpenMicros + 1_000_000L;
         for (int i = 0; i < cfg.breakerProbes; i++) {
-            assertTrue(b.allow(later));
-            b.release(); // the page gave up before making the call
+            assertTrue(leaky.allow(later));
         }
-        assertTrue(b.allow(later), "without release() the breaker would wait forever for probes never sent");
+        assertFalse(leaky.allow(later + 3_600_000_000L), "an hour later it still waits for probes never sent");
+
+        // The fix, through the page service: a page without budget gives its probe back.
+        World w = World.eu(cfg);
+        w.pages().controller("eu").override(0, 0); // keep the brownout out of it
+        w.fault(Fault.errors("eu", Dependency.ADS, 0, 6, 1.0));
+        for (int i = 0; i < cfg.breakerMinCalls; i++) {
+            w.render("eu", "sku-1", 1 + i * 0.2);
+        }
+        Breaker ads = w.pages().breakers().get("ads@eu");
+        assertEquals(Breaker.State.OPEN, ads.state());
+        for (int i = 0; i < cfg.breakerProbes; i++) {
+            Page late = w.render("eu", "sku-1", 12_000_000L + i * 10_000L, cfg.budgetMicros - 2_000); // queued 198 ms
+            assertEquals("no_budget", late.components().get(Dependency.ADS).reason());
+        }
+        assertEquals(Breaker.State.HALF_OPEN, ads.state());
+        for (int i = 0; i < cfg.breakerProbes; i++) {
+            assertEquals(Source.LIVE, w.render("eu", "sku-1", 13 + i).components().get(Dependency.ADS).source());
+        }
+        assertEquals(Breaker.State.CLOSED, ads.state());
     }
 }

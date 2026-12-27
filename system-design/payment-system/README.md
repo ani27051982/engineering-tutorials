@@ -40,15 +40,16 @@ what everything else missed.
   first result (and makes no second charge); the same key with a different request is refused; a
   duplicate arriving while the first is still running is told to retry later.
 - Charge the card through a provider with retries and exponential back-off on timeouts and 503s;
-  declines are final and not retried; after the last timeout the payment is `UNKNOWN`, resolved by
-  a lookup or a webhook.
+  declines are final and not retried; when no attempt is answered and at least one may have reached
+  the provider, the payment is `UNKNOWN`, resolved by a lookup or a webhook.
 - Post every money movement to a double-entry ledger in integer minor units: capture, refund,
   settlement. Every transaction balances (debits = credits) or is rejected whole.
 - Refund all or part of a payment, also idempotently, never more than what is left.
 - Verify provider webhooks (HMAC-SHA256 over timestamp and raw body, 5-minute tolerance, several
   secrets during rotation), ignore duplicate events, and never flip a final state.
-- Reconcile the ledger with the provider's settlement report: matched, pending, and three kinds of
-  discrepancy (missing, mismatched, unexpected); book the settlement of matched lines exactly once.
+- Reconcile the ledger with the provider's settlement report: matched, pending, and five kinds of
+  discrepancy (missing, mismatched, unexpected, booked twice, reported twice); book the settlement
+  of matched lines exactly once.
 - An HTTP API for all of the above.
 
 **Non-functional**
@@ -77,7 +78,7 @@ flowchart LR
     V --> S
     X -->|settlement report| R[Reconciler]
     L -->|journal| R
-    R -->|matched / pending /<br/>missing / mismatched / unexpected| S
+    R -->|matched / pending /<br/>missing / mismatched /<br/>unexpected / duplicate| S
 ```
 
 ### A payment whose first answer is lost (sequence)
@@ -138,7 +139,7 @@ stateDiagram-v2
     CREATED --> PROCESSING: sent to provider
     PROCESSING --> SUCCEEDED: charge succeeded (capture posted)
     PROCESSING --> FAILED: declined, or 503 on every attempt
-    PROCESSING --> UNKNOWN: timed out on every attempt
+    PROCESSING --> UNKNOWN: no answer, at least one attempt timed out
     UNKNOWN --> SUCCEEDED: lookup or webhook found the charge
     UNKNOWN --> FAILED: provider has no charge for the key
     SUCCEEDED --> PARTIALLY_REFUNDED
@@ -183,8 +184,12 @@ that serves on port 18021 with the fake provider, plus the scaled checkout of
    `COMPLETED`. A later request with the same key and fingerprint gets that snapshot back with
    `replayed = true` and nothing runs; a different fingerprint is a client bug (422); a request
    that finds `IN_PROGRESS` is told to retry (409) instead of waiting or running a second time. If
-   the operation throws, the claim is removed so the client can retry. Keys are scoped by merchant
-   and expire after 24 hours.
+   the operation throws, the claim is removed so the client can retry. That is right only while
+   nothing has left for the provider: the retry would be a new payment with a new provider key, a
+   second charge. So a bad request is refused before the key is claimed, and from the first
+   provider call on `createPayment` never throws: an error in the call is recorded like a timeout,
+   the payment ends `UNKNOWN`, and the retry gets that answer. Keys are scoped by merchant and
+   expire after 24 hours; claiming a new key drops the expired ones, so memory stays bounded.
 2. **Ledger.** Five accounts per currency: `psp_receivable` (asset: the PSP owes us),
    `merchant_payable` (liability: we owe merchants), `fee_revenue` (our fee), `cash` (our bank) and
    `psp_fees` (expense). A transaction is a list of entries, each a debit or a credit of a positive
@@ -196,23 +201,37 @@ that serves on port 18021 with the fake provider, plus the scaled checkout of
    provider call, and the payment id is sent as the provider's idempotency key, so every retry of
    this payment can only return the same charge. Each attempt is recorded. A decline ends at
    `FAILED` at once; a 503 or a timeout is retried after `200 ms x 2^(n-1)` (capped at 2 s), up to
-   3 attempts. If any attempt timed out the request may have been processed, so the payment ends in
-   `UNKNOWN`, not `FAILED`; only when every attempt was refused outright (503) is it safe to say
-   `FAILED`. `resolve` asks the provider by key; the success path moves to `SUCCEEDED` and posts
-   the capture under the payment's lock, so a lookup and a webhook arriving together post once.
+   3 attempts. If any attempt timed out (or broke in another way, such as a reset connection) the
+   request may have been processed, so the payment ends in `UNKNOWN`, not `FAILED`; only when every
+   attempt was refused outright (503) is it safe to say `FAILED`. A webhook can settle the payment
+   while the retries still run: then they stop, and what the webhook recorded stands. `resolve`
+   asks the provider by key; the success path posts the capture and moves to `SUCCEEDED` under the
+   payment's lock, so a lookup and a webhook arriving together post once. "Nothing here" leads to
+   `FAILED`, and that is safe only at a provider that closes the key when it says so, as the
+   providers of [section 3](#3-several-providers-health-cost-breakers-and-the-unknown-outcome) do.
+   This simple fake does not: if the lost request arrives after the lookup, the card is charged for
+   a payment we called failed. The webhook then gives `CONFLICT` and reconciliation `unexpected`,
+   and a person refunds it. **Refunds** send their idempotency key to the provider, too. It may
+   remember the key for longer than our 24 hours and answer with the old refund; a refund id that
+   is already in the ledger is not booked again.
 4. **Reconciliation.** Join our `CAPTURE` and `REFUND` rows with the report's lines on the
    provider id (`ch_..`, `re_..`). Same amount, currency and type: **matched**. In our ledger only:
    **missing from provider**, or **pending** if we posted it after the report's cutoff. In both,
    but different: **mismatched**. In the report only: **unexpected** (money moved that we did not
-   record). Matched lines are then settled (`Dr cash, Dr psp_fees / Cr psp_receivable`) exactly once,
-   however often reconciliation runs.
+   record). The same id twice on one side: **duplicate** in our ledger or in the report; the first
+   one is compared as usual and every further one is reported, because a map by id would hide money
+   booked or paid out twice. Matched lines are then settled (`Dr cash, Dr psp_fees / Cr
+   psp_receivable`) exactly once, however often reconciliation runs.
 5. **Webhooks.** The header is `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t + "." + raw body)>`.
    Verification, in order: header present; it has a `t` and at least one `v1`; `|now - t| <= 300
    s` (an old, captured request cannot be replayed later); some accepted secret produces one of the
    `v1` values, compared with `MessageDigest.isEqual` (constant time). The HMAC covers the **raw
-   bytes**, so the body is parsed only after verification. Then the event id is deduplicated, and
-   the outcome applied only from `PROCESSING` or `UNKNOWN`; a success for a payment we recorded as
-   `FAILED` is reported as `CONFLICT` for a person to look at, never applied.
+   bytes**, so the body is parsed only after verification. Then the event id is deduplicated (it
+   counts as seen only after it was handled, so an error leaves the redelivery its chance), and
+   the outcome applied only from `PROCESSING` or `UNKNOWN`. Only `charge.succeeded` and
+   `charge.failed` settle a payment; any other type is acknowledged as `IGNORED`. A success for a
+   payment we recorded as `FAILED`, or an event with another amount or currency than we asked for,
+   is reported as `CONFLICT` for a person to look at, never applied.
 
 ### Worked numbers (from the golden files)
 
@@ -287,7 +306,7 @@ ReconciliationReport report = payments.reconcile(clock.instant());   // clean, s
 | Store the response snapshot | re-read the current payment on replay | a replay is exactly the first answer (Stripe-style); clients call `GET /payments/{id}` for fresh state |
 | Payment id as the PSP's idempotency key | a new key per attempt | a lost answer can never become a second charge |
 | `UNKNOWN` after timeouts, resolved later | fail fast, or retry forever | never tells a customer "failed" for money that left their account; never blocks a request for minutes |
-| Retry only timeouts and 503s, 3 attempts | retry every error | a decline is an answer, retrying it annoys issuers and can look like card testing |
+| Retry timeouts, 503s and broken calls, 3 attempts, always with the same key | retry a decline, too | a decline is an answer, retrying it annoys issuers and can look like card testing |
 | Integer minor units in `long` | `BigDecimal`, or `double` | exact, fast, and checked; `double` cannot represent 0.10; `BigDecimal` works but invites scale mistakes. Three-decimal currencies (KWD) and zero-decimal ones (JPY) fit; the minor unit per currency must be known |
 | Fee kept on refunds (merchant balance can go negative) | refund our fee too | a common policy; it is visible in the ledger as a negative `merchant_payable` (merchant owes us) |
 | Reconcile on provider id, compare amount, currency, type | fuzzy matching by amount and time | exact and explainable; fuzzy matching is for reports without ids |
@@ -321,17 +340,22 @@ Assumptions: 10 million payments a day, a 10x peak over the average, a PSP that 
 | Two copies of a request at the same time | both charge | atomic claim, the second gets 409 (`aConcurrentDuplicateIsRefusedWhileTheFirstIsStillCharging`, `manyClientsRetryingConcurrentlyChargeEachOrderExactlyOnce`) |
 | Key reused for a different request | the wrong payment returned | fingerprint check, 422 (`aKeyReusedWithADifferentAmountIsRefusedNotReplayed`) |
 | PSP charged but the answer was lost | retry charges again | payment id as the PSP's key (`retryAfterATimeoutDoesNotChargeTheCardTwice`) |
-| Every attempt timed out | "failed" shown for money that moved | `UNKNOWN`, then lookup or webhook (`aTimeoutIsRecordedAsUnknownNeverAsFailed`, `payment_retries.json`) |
-| Unexpected exception mid-call | key stuck in progress forever | claim released on failure (`anUnexpectedProviderErrorReleasesTheKey`) |
+| No answer, and an attempt timed out | "failed" shown for money that moved | `UNKNOWN`, then lookup or webhook (`aTimeoutIsRecordedAsUnknownNeverAsFailed`, `payment_retries.json`) |
+| Unexpected exception mid-call | key stuck in progress forever, or released so that the retry charges again | counted as "may have charged": the payment ends `UNKNOWN` and the key keeps that answer (`anUnexpectedErrorAfterTheChargeEndsUnknownAndNeverChargesTwice`) |
+| Webhook settles the payment while the retries still run | the last timeout overwrites the outcome, the key is lost, the retry charges again | the recorded outcome stands, the retries stop (`aWebhookThatSettlesThePaymentDuringTheRetriesStands`, `aSettledPaymentIsNotSentToTheProviderAgain`) |
+| Fixed fee above the amount | card charged, then the ledger refuses the capture | refused before the key is claimed (`aPaymentThatCouldBeChargedButNotBookedIsRefusedBeforeTheProviderIsCalled`) |
 | Bug posts unbalanced or overflowing entries | books stop adding up | rejected whole before any write (`anUnbalancedTransactionIsRejectedAndNothingIsPosted`, `aPostingWhoseSumsOverflowIsRejectedNotWrapped`) |
 | Forged or edited webhook | fake "succeeded" marks an unpaid order paid | HMAC over the raw body, constant-time compare (`changingOneByteOfTheBodyBreaksTheSignature`, `theWebhookSignatureIsCheckedOnTheRawBytes`) |
 | Captured webhook replayed later | old event re-applied | 5-minute tolerance, event-id dedupe (`timestampsOutsideTheToleranceAreRejectedInBothDirections`, `aReplayedWebhookDoesNotPostTheCaptureTwice`) |
+| Webhook of a type we do not know, or for another amount | paid payment marked failed, or the wrong money booked | `IGNORED`, `CONFLICT` (`aWebhookOfAnotherTypeIsIgnoredNotTakenForADecline`, `aWebhookForAnotherAmountOrCurrencyIsAConflictAndNeverBooked`) |
+| Handling a webhook fails | its redelivery is dropped as a duplicate, the outcome is lost | the event id counts as seen only afterwards (`aWebhookThatCouldNotBeHandledIsHandledOnItsRedelivery`) |
 | Webhook contradicts a final state | FAILED payment silently becomes SUCCEEDED | state machine forbids it, `CONFLICT` surfaced (`aFailedPaymentIsNeverFlippedToSucceededByAWebhook`) |
 | Partial refunds add up past the charge | refunding more than was paid | check against what is left, under the payment's lock (`refundsCannotExceedWhatIsLeftOrTouchAFailedPayment`) |
-| Reconciliation run twice | payout booked twice | settled ids remembered (`settlementIsBookedOnceHoweverOftenReconciliationRuns`) |
-| PSP report disagrees with the ledger | money lost or invented silently | missing / mismatched / unexpected buckets (`eachKindOfDiscrepancyLandsInItsBucket`, `reconciliation.json`) |
+| Refund key retried after our store forgot it | merchant debited twice for one refund | a refund id already in the ledger is not booked again (`aRefundTheProviderRemembersLongerThanWeDoIsNotBookedTwice`) |
+| Reconciliation run twice | payout booked twice | settled ids remembered (`settlementIsBookedOnceHoweverOftenReconciliationRuns`), after the posting, so a line that fails is tried again (`aSettlementLineWithoutAFeeIsBookedAndNoLineIsLost`, `aSettlementLineWithAnUnusualFeeIsBookedAndHoldsUpNoOther`) |
+| PSP report disagrees with the ledger | money lost or invented silently | missing / mismatched / unexpected / duplicate buckets (`eachKindOfDiscrepancyLandsInItsBucket`, `anIdTwiceOnOneSideIsADiscrepancyNotAMatch`, `reconciliation.json`) |
 | Webhook secret leaked | attacker can sign events | rotate: accept old and new secrets during the switch (`duringRotationEitherSecretAndAnyOfSeveralSignaturesIsAccepted`) |
-| Service crash between provider answer and ledger post | charge without a ledger row | not modelled in the five examples: production writes payment state, ledger rows and the idempotency result in one database transaction, and a sweeper resolves `PROCESSING` / `UNKNOWN` payments by lookup; reconciliation reports anything left as unexpected. The scaled checkout does exactly this with a transactional outbox ([Going deeper](#going-deeper-running-it-at-scale), section 2) |
+| Service crash between provider answer and ledger post | charge without a ledger row | not modelled in the five examples: production writes payment state, ledger rows and the idempotency result in one database transaction, and a sweeper resolves `PROCESSING` / `UNKNOWN` payments by lookup; reconciliation reports anything left as unexpected. The scaled checkout does this, with a transactional outbox and a sweeper that also takes over payments whose process died during the provider call ([Going deeper](#going-deeper-running-it-at-scale), section 2) |
 
 ## API
 
@@ -341,6 +365,8 @@ Start it with `mvn -q compile && java -cp target/classes com.tutorials.payments.
 ```
 POST /payments                Idempotency-Key: order-1
      {"merchantId":"m_coffee","amountMinor":2000,"currency":"USD","cardToken":"tok_visa"}
+                              (50 to 100,000,000 minor units, a three-letter currency, a merchantId of up to
+                              64 letters, digits, . _ -)
                               -> 201 {id, status, providerChargeId, failureReason, refundedMinor, attempts}
                                  (a replay: same body, header Idempotent-Replayed: true)
 GET  /payments/pay_1
@@ -348,7 +374,8 @@ POST /payments/pay_1/resolve                        ask the provider about an UN
 POST /payments/pay_1/refunds  Idempotency-Key: r1   {"amountMinor":500}
 GET  /ledger/accounts                               -> {balances, totalDebits, totalCredits, balanced}
 GET  /ledger/transactions?reference=pay_1           -> {transactions:[{id, kind, entries, ...}]}
-POST /webhooks/psp            Psp-Signature: t=...,v1=...   (raw event body)  -> {outcome}
+POST /webhooks/psp            Psp-Signature: t=...,v1=...   (raw event body)
+                              -> {outcome}: APPLIED, DUPLICATE_EVENT, ALREADY_KNOWN, CONFLICT or IGNORED
 POST /reconciliation          {"cutoff":"2026-05-01T09:00:00Z"} (optional, default now)
                               -> {clean, matched, pending, discrepancies}
 POST /fake-psp/script         {"behaviors":["TIMEOUT_AFTER_PROCESSING","OK"]}   drive the fake PSP
@@ -358,27 +385,40 @@ POST /fake-psp/webhooks       {"eventId":"evt_1","chargeId":"ch_1"}  -> {payload
 Status codes: 400 bad input (amounts must be whole minor units: `20.00` is refused, not rounded)
 or a webhook that fails verification (the body names the `reason`), 404 unknown id or route, 409
 the same key still in progress or a move the payment's state does not allow (the body carries the
-current `status`), 422 an idempotency key reused with a different request.
+current `status`), 413 a body over 64 KB, 422 an idempotency key or an order id reused with a
+different request. A request that has not arrived completely after 10 seconds gets no answer: its
+connection is closed, so eight clients that never send their body cannot hold the server's eight
+request threads for ever (`clientsThatNeverSendTheirBodyDoNotBlockEverybodyElse`).
+
+There is **no authentication** here: the server listens on 127.0.0.1 only, and `merchantId` comes
+from the body. In production the merchant comes from the caller's API key, never from the body
+(the idempotency keys are scoped by it), and approve, sweep, expire, script and roll-up are
+internal routes.
 
 The scaled checkout ([Going deeper](#going-deeper-running-it-at-scale)) adds:
 
 ```
 POST /checkouts               {"orderId":"o-1","merchantId":"m_hot","amountMinor":2000,"currency":"USD","cardToken":"tok_visa"}
                               -> 201 {orderId, status, history, payment:{status, psp, chargeId, risk, trail}, notifications}
-                                 (idempotent by orderId: a retry returns the same order; tok_risky and amounts
-                                 above 1,000.00 go to review, tok_fraud is declined)
+                                 (orderId: 1 to 128 letters, digits, . _ : -, the first a letter or a digit;
+                                 idempotent by it: a retry returns the same order, another request with that
+                                 id gets 422; the other fields follow
+                                 the rules of POST /payments; tok_risky and amounts above 1,000.00 go to
+                                 review, tok_fraud is declined)
 GET  /checkouts/o-1
 POST /checkouts/o-1/approve                         charge a payment held for review
-POST /checkouts/sweep                               ask the pinned provider about every UNKNOWN payment
-POST /checkouts/expire        {"maxAgeSeconds":300} cancel orders still waiting for their payment
+POST /checkouts/sweep                               finish payments left halfway: UNKNOWN, interrupted, refund open
+POST /checkouts/expire        {"maxAgeSeconds":300} cancel orders still waiting for their payment (0 to a year)
 GET  /psps                                          health, breaker state and call counts per provider
 POST /psps/psp_a/script       {"outcomes":["SLOW"]} next calls: OK, DECLINE, UNAVAILABLE, BLACKHOLE, SLOW
-GET  /ledger/shards                                 postings, debits and credits per shard, imbalance, clearing
+GET  /ledger/shards                                 postings, debits and credits per shard, imbalance, clearing per currency
 POST /ledger/rollup                                 roll the hot merchant's sub-accounts up now -> {movedMinor}
 GET  /metrics                                       Prometheus text
 ```
 
-Every response carries `X-Request-Id` (send your own to trace a request through the log).
+Every response of the API carries `X-Request-Id` (send your own to trace a request through the log). A
+malformed target such as `/payments/a|b` never reaches it: the JDK's server answers that with a plain 400,
+with no request id, log line or metric.
 
 ## Going deeper: running it at scale
 
@@ -405,17 +445,17 @@ The patterns this section leans on have their own lessons: [saga](../patterns/sa
 
 **Routing.** [`ShardMap`](src/main/java/com/tutorials/payments/sharding/ShardMap.java) hashes an account name to one of **256 slots** and a table maps slots to shards, so a merchant's payable account always lives on one shard. The accounts every capture touches besides the merchant's (`psp_receivable`, `fee_revenue`, `cash`, `psp_fees` and the clearing account) are **shard-local**: each shard keeps its own copy and the totals are summed across shards. A capture (`Dr psp_receivable / Cr merchant / Cr fee_revenue`) is therefore one balanced transaction on the merchant's home shard, with no distributed transaction. An entry that names two accounts on two shards is refused (`anEntryThatSpansTwoShardsIsRejected`).
 
-**Moving money between shards.** A payout or a transfer between two merchants on different shards is a **move**: leg one on the source shard (`Dr source / Cr inter_shard_clearing`), leg two on the target shard (`Dr inter_shard_clearing / Cr target`). Each leg is balanced on its own shard, so the books balance at every instant, and the clearing balance is exactly the money in flight. Moves are idempotent by id. From `sharding.json`: a crash after the first leg of a 10.00 move from `m_1` (shard 3) to `m_2` (shard 2) leaves **10.00 in clearing** with an imbalance of 0; the recovery job finds the move by its first leg and posts the second, and clearing is back to 0 (`aCrashBetweenLegsLeavesMoneyInClearingUntilRecoveryPostsTheSecondLeg`, `bugCrashBetweenLegsLeftMoneyInClearingUntilRecoveryRan`).
+**Moving money between shards.** A payout or a transfer between two merchants on different shards is a **move**: leg one on the source shard (`Dr source / Cr inter_shard_clearing`), leg two on the target shard (`Dr inter_shard_clearing / Cr target`). Each leg is balanced on its own shard, so the books balance at every instant, and the clearing balance is exactly the money in flight. Moves are idempotent by id, and the order of the bookkeeping matters: a move counts as in flight only once its first leg is posted, and as completed only once its last one is. The other way round, a refused first leg would let recovery credit money that nobody was debited, and a retry by id would do nothing (`aMoveWhoseFirstLegIsRefusedInventsNoMoneyAndCanBeRetried`). Both accounts are checked before the first leg, because a second leg that can never be posted would leave the money in clearing (`aMoveWhoseSecondLegCouldNeverBePostedIsRefusedBeforeItsFirst`). From `sharding.json`: a crash after the first leg of a 10.00 move from `m_1` (shard 3) to `m_2` (shard 2) leaves **10.00 in clearing** with an imbalance of 0; recovery (`completeInFlightMoves`) finds the move by its first leg and posts the second, and clearing is back to 0 (`aCrashBetweenLegsLeavesMoneyInClearingUntilRecoveryPostsTheSecondLeg`, `bugCrashBetweenLegsLeftMoneyInClearingUntilRecoveryRan`). Every roll-up starts with this recovery, so the server runs it once a second. The list of moves in flight is kept in memory here; production reads it from the first legs in the ledger.
 
-**Adding a shard.** Growing from 4 to 5 shards reassigns **51 of 256 slots**, which moves **2,069 of 10,000** merchant accounts; re-hashing with `hash mod N` would move **7,979**. `rebalance(5)` carries each moved balance to its new home with the same two-leg move (46 accounts in the golden run) and the balances, the trial balance and later captures are unchanged (`growingTheLedgerCarriesBalancesToTheirNewShardsWithoutChangingThem`). Production ledgers do this with a fixed number of virtual shards too, copying in the background and fencing writes only for the switch.
+**Adding a shard.** Growing from 4 to 5 shards reassigns **51 of 256 slots**, which moves **2,069 of 10,000** merchant accounts; re-hashing with `hash mod N` would move **7,979**. `rebalance(5)` first completes the moves in flight, whose second leg names a shard of the old map (`growingTheLedgerFinishesTheMovesInFlightFirst`), then carries each moved balance to its new home with the same two-leg move (46 accounts in the golden run), and the balances, the trial balance and later captures are unchanged (`growingTheLedgerCarriesBalancesToTheirNewShardsWithoutChangingThem`). Production ledgers do this with a fixed number of virtual shards too, copying in the background and fencing writes only for the switch.
 
 **Hot merchants.** Sharding spreads merchants, not the load on one merchant. A capture holds the merchant's balance row for the length of its transaction (1.2 ms in the simulation), so one row serializes at about 830 captures per second, and a marketplace or a ticket sale can send more than that. [`ShardedLedger.splitHotAccount`](src/main/java/com/tutorials/payments/sharding/ShardedLedger.java) gives the merchant `k` **sub-accounts** (`merchant_payable:m_hot:USD#0` to `#7`), each with its own home shard; a capture credits the sub-account picked by a hash of its payment id, so retries land on the same row. A periodic **roll-up** moves each sub-account's balance into the main account with ordinary moves. From `sharding.json`, 1,000 captures to `m_hot` with 8 sub-accounts: each sub-account holds between 3,503.80 and 3,650.78, spread over all 4 shards; the main row reads **0.00** until the roll-up, which moves **28,422.32**, exactly what main plus subs held all along; imbalance and clearing are 0 (`hotAccountSubAccountsSpreadCapturesAndTheRollUpKeepsTheBooksBalanced`). Refunds debit the main account, which may go negative between roll-ups; the roll-up handles that too (`aRefundAfterTheSplitDebitsTheMainAccountAndTheRollUpHandlesTheDifference`).
 
-The price is a read rule: between roll-ups the main row is stale, so anything that pays money out must read `exactBalance` (main plus every sub-account) or roll up first. `bugPayoutReadOnlyTheMainRowOfASplitMerchantAndUnderpaid` is that bug. The alternative design, a buffered balance (append credits to a log and apply them in batches), has the same rule; sub-accounts were chosen here because every credit is still an ordinary posting that reconciliation can match.
+The price is a read rule: between roll-ups the main row is stale, so anything that pays money out must read `exactBalance` (main plus every sub-account) or roll up first. Both are safe while other roll-ups run: one roll-up runs at a time, because two would read the same sub-balance and move it twice (`twoRollUpsAtOnceMoveEveryBalanceOnce`), and `exactBalance` reads every row at one instant, with postings held off for it, because adding up rows while money moves between them misses what is on its way (`anExactReadDuringARollUpWaitsForItInsteadOfMissingTheMoneyOnItsWay`). A database gives the same with a snapshot read. `bugPayoutReadOnlyTheMainRowOfASplitMerchantAndUnderpaid` is that bug. The alternative design, a buffered balance (append credits to a log and apply them in batches), has the same rule; sub-accounts were chosen here because every credit is still an ordinary posting that reconciliation can match.
 
 ### 2. The checkout saga with a transactional outbox
 
-A checkout spans three services that each own a database: orders (stock and order status), payments (risk, provider, ledger) and notifications. No transaction covers all three, so the checkout is a **saga**: a sequence of local transactions that each change one service's data **and** write the next message to that service's **outbox** table in the same transaction ([`ServiceDatabase.transaction`](src/main/java/com/tutorials/payments/checkout/ServiceDatabase.java)). A relay publishes outbox rows to the bus and marks them sent. If the service crashes after committing, the message is still in the outbox; if the relay crashes after publishing but before marking, the message goes out again. So delivery is **at least once**, and every consumer records the ids it has handled in an **inbox** in the same transaction as its effect, which makes the user-visible effect (a charge, an email) happen exactly once.
+A checkout spans three services that each own a database: orders (stock and order status), payments (risk, provider, ledger) and notifications. No transaction covers all three, so the checkout is a **saga**: a sequence of local transactions that each change one service's data **and** write the next message to that service's **outbox** table in the same transaction ([`ServiceDatabase.transaction`](src/main/java/com/tutorials/payments/checkout/ServiceDatabase.java)). A relay publishes outbox rows to the bus and marks them sent. If the service crashes after committing, the message is still in the outbox; if the relay crashes after publishing but before marking, the message goes out again. So delivery is **at least once**, and every consumer records the ids it has handled in an **inbox** in the same transaction as its effect, which makes the user-visible effect (a charge, an email) happen exactly once. When a handler fails, its transaction takes back the inbox entry too, so the redelivery is handled, not skipped as a copy; after five failures the message is parked as a dead letter (`bugMessageWhoseHandlerFailedOnceWasSkippedAsACopyAndLost`).
 
 ```mermaid
 sequenceDiagram
@@ -426,7 +466,9 @@ sequenceDiagram
     O->>O: tx: reserve stock, order PAYMENT_PENDING, outbox ChargeRequested
     R->>P: ChargeRequested (at least once)
     P->>P: tx 1: inbox check, payment PROCESSING
-    P->>P: risk gate (150 ms budget), router (status queries on timeout)
+    P->>P: risk gate (150 ms budget)
+    P->>P: tx: write down which provider is called next
+    P->>P: router calls it (status queries on timeout)
     P->>P: tx 2: ledger capture + outbox PaymentCaptured
     R->>O: PaymentCaptured (at least once)
     O->>O: tx: inbox check, order CONFIRMED, outbox SendNotification
@@ -436,7 +478,9 @@ sequenceDiagram
         O->>O: release stock (compensation), email payment_failed
     else captured after the order expired
         O->>P: RefundRequested (compensation)
-        P->>P: refund at the same provider, ledger refund, PaymentRefunded
+        P->>P: tx 1: payment REFUNDING
+        P->>P: refund at the same provider (fixed key)
+        P->>P: tx 2: ledger refund, payment REFUNDED, outbox PaymentRefunded
     end
 ```
 
@@ -451,18 +495,30 @@ From `saga.json`, with the relay crashing after publishing every `PaymentCapture
 | o-5 | risk service slow, 40.00: fallback approves | CONFIRMED | order_confirmed |
 | o-6 | psp_a answer lost and its status API down: UNKNOWN; the order expires after 5 s (stock released); the sweeper then learns psp_a did charge, so the capture triggers a refund | CANCELLED_REFUNDED | order_expired, payment_refunded |
 
-The relay published 27 times, 4 of them again after a crash; the inboxes dropped **13** copies; 8 emails went out, one per order change, and the card was charged 4 times for 4 captures. Stock went from 100 to 96. The ledger holds the refund for o-6 and balances. Without the inbox in the notification service the same crash sends the confirmation twice (`bugConsumerWithoutInboxSentTheConfirmationEmailTwiceOnRedelivery`); with it, 40 orders under crashes, duplicates and reordering get exactly one email each (`relayCrashesDuplicatesAndReorderingStillGiveExactlyOneEmailPerOrder`). Placing the same order id twice charges once (`placingTheSameOrderTwiceChargesOnce`).
+The relay published 27 times, 4 of them again after a crash; the inboxes dropped **13** copies; 8 emails went out, one per order change, and the card was charged 4 times for 4 captures. Stock went from 100 to 96. The ledger holds the refund for o-6 and balances. Without the inbox in the notification service the same crash sends the confirmation twice (`bugConsumerWithoutInboxSentTheConfirmationEmailTwiceOnRedelivery`); with it, 40 orders under crashes, duplicates and reordering get exactly one email each (`relayCrashesDuplicatesAndReorderingStillGiveExactlyOneEmailPerOrder`). Placing the same order id twice charges once (`placingTheSameOrderTwiceChargesOnce`); the same id for another merchant, amount, currency or card is refused with 422 (`bugSameOrderIdFromAnotherMerchantReturnedTheFirstMerchantsOrder`). An order that could be charged but not booked, such as one below our own fixed fee, is refused before it exists (`bugOrderBelowOurFeeWasChargedButNeverBooked`).
 
-Two design points. The payment step is split into two local transactions around the provider call, because a database transaction must never stay open across a network call that can take 5 seconds; the payment row (PROCESSING, then UNKNOWN or SUCCEEDED) is what makes that safe. And the compensation for "captured after the order was cancelled" is a **refund**, not a delete: money that moved is moved back with a new posting, so the history stays auditable (`bugCaptureAfterOrderExpiryKeptTheCustomersMoney`).
+Three design points. The payment step is split into local transactions around the provider call, because a database transaction must never stay open across a network call that can take 5 seconds; the payment row (PROCESSING, then UNKNOWN or SUCCEEDED) is what makes that safe.
+
+Second, **every step that can be cut off has a row that says so, and a sweeper that carries on**. The process can die, or a connection can break, at any point of a provider call, and the redelivered message does not help: its inbox entry was committed in tx 1. So the name of the provider is written to the payment row *before* each call, and the sweeper ([`resolveUnknown`](src/main/java/com/tutorials/payments/checkout/PaymentParticipant.java)) looks for three kinds of row:
+
+| Row | What it means | What the sweeper does |
+|---|---|---|
+| PROCESSING, no step for a minute | the process that was charging is gone (a call with its status queries takes 14 s at most) | makes it UNKNOWN; if no provider had been called yet, nothing was charged: fail, release the stock |
+| UNKNOWN | the provider on the row may hold a charge | asks that provider: capture, or fail once the key is closed |
+| REFUNDING | a refund was due and is not confirmed | asks for it again with the same key, so the provider refunds once |
+
+A process that was only slow, not dead, cannot do harm when it wakes up: before its next provider call it finds that the payment is no longer PROCESSING and sends nothing, and a late "review" from the risk check does not reopen a payment that was settled meanwhile. One payment that cannot be finished never stops the sweeper from looking at the others. The tests: `bugPaymentWhoseProcessDiedInTheProviderCallWasNeverResolved`, `bugSweeperDidNotKnowWhichProviderWasBeingCalled`, `bugPaymentWhoseProcessDiedBeforeAnyCallHeldTheOrderForever`, `aSlowProcessTheSweeperTookOverFromSendsNothingMore`, `aSlowProcessTheSweeperTookOverFromHoldsNothingForReview`, `bugRefundThatFailedOnceWasNeverTriedAgain`, `bugOnePaymentTheSweeperCouldNotFinishStoppedEveryOther`.
+
+Third, the compensation for "captured after the order was cancelled" is a **refund**, not a delete: money that moved is moved back with a new posting, so the history stays auditable (`bugCaptureAfterOrderExpiryKeptTheCustomersMoney`).
 
 ### 3. Several providers: health, cost, breakers and the unknown outcome
 
-[`PspRouter.rank`](src/main/java/com/tutorials/payments/routing/PspRouter.java) orders the providers for each charge: providers whose success score (an exponentially weighted average of answers versus refusals and timeouts, weight 0.1) is at least 0.8, cheapest first; then the unhealthy ones, best score first; providers whose circuit breaker is open are left out. A provider ranked last gets no calls, so its score also heals with time (the distance to 1 halves every 2 s without calls) and the cheap provider is tried again once it has been quiet for a while (`anUnhealthyProviderDropsToLastAndHealsWithTimeSoItIsTriedAgain`). The [`CircuitBreaker`](src/main/java/com/tutorials/payments/routing/CircuitBreaker.java) counts the last 20 calls and opens when at least 10 are known and half of them failed; after 5 s it lets 3 trial calls through and closes if all succeed.
+[`PspRouter.rank`](src/main/java/com/tutorials/payments/routing/PspRouter.java) orders the providers for each charge: providers whose success score (an exponentially weighted average of answers versus refusals and timeouts, weight 0.1) is at least 0.8, cheapest first; then the unhealthy ones, best score first; providers whose circuit breaker is open are left out. A provider ranked last gets no calls, so its score also heals with time (the distance to 1 halves every 2 s without calls) and the cheap provider is tried again once it has been quiet for a while (`anUnhealthyProviderDropsToLastAndHealsWithTimeSoItIsTriedAgain`). The [`CircuitBreaker`](src/main/java/com/tutorials/payments/routing/CircuitBreaker.java) counts the last 20 calls and opens when at least 10 are known and half of them failed; after 5 s it lets 3 trial calls through and closes if all succeed. Only the trial calls count then: answers to calls that started before the breaker opened, which arrive just as late as a timeout takes, are ignored (`bugLateAnswersOfOldCallsClosedTheBreakerBeforeATrialHadAnswered`).
 
 What the router does after a call depends on what the caller actually knows:
 
 - **Refused** (503 before processing): nothing was charged, so the next provider is tried at once.
-- **Timed out**: the provider may or may not have charged the card. Calling another provider now could charge it twice. The router asks the **same** provider for the payment's idempotency key after 0.5 s, then 1 s, then 2 s. "Charged" ends the payment there. "Never processed" is an authoritative answer: the provider closes that key, so a late copy of the lost request is refused, and only then is the next provider tried. If every status query fails too, the payment is **UNKNOWN and pinned to that provider**: no other provider is ever called for it, and the sweeper asks the same provider again later.
+- **Timed out**, or the call broke in any other way: the provider may or may not have charged the card. Calling another provider now could charge it twice. The router asks the **same** provider for the payment's idempotency key after 0.5 s, then 1 s, then 2 s. "Charged" ends the payment there. "Never processed" is an authoritative answer: the provider closes that key, so a late copy of the lost request is refused, and only then is the next provider tried. If every status query fails too, the payment is **UNKNOWN and pinned to that provider**: no other provider is ever called for it, and the sweeper asks the same provider again later.
 
 From `psp_routing.json` (psp_a costs 1.8% + 0.20, psp_b 2.2% + 0.20, client timeout 5 s):
 
@@ -482,7 +538,7 @@ The blind retry is half a second faster and charges the customer twice; the load
 
 ### 4. The fraud check on a strict time budget
 
-The risk service scores every payment before the provider is called. Its answer is only useful if it arrives in time: a checkout that waits 4 s for a fraud model has lost the customer. [`RiskGate`](src/main/java/com/tutorials/payments/risk/RiskGate.java) waits at most **150 ms**. A score of 90 or more declines, 70 or more sends the payment to review, anything else approves. When the answer is late or the service throws, a **fallback** decides from the amount alone: up to 50.00 is approved (a small loss is cheaper than a lost sale), larger amounts go to manual review (an order held for an hour is cheaper than a large fraud). Every fallback decision is counted (`risk_fallbacks`) and marked on the payment (`APPROVE (fallback)`), so it can be scored again later.
+The risk service scores every payment before the provider is called. Its answer is only useful if it arrives in time: a checkout that waits 4 s for a fraud model has lost the customer. [`RiskGate`](src/main/java/com/tutorials/payments/risk/RiskGate.java) waits at most **150 ms**. A score of 90 or more declines, 70 or more sends the payment to review, anything else approves. The simulated service answers at once and *reports* how long it took, and the gate compares that with the budget, so the same code runs on the virtual clock; with a real service the budget must be a timeout on the call (`CompletableFuture.orTimeout`), or the checkout waits as long as the service takes. When the answer is late or the service throws, a **fallback** decides from the amount alone: up to 50.00 is approved (a small loss is cheaper than a lost sale), larger amounts go to manual review (an order held for an hour is cheaper than a large fraud). Every fallback decision is counted (`risk_fallbacks`) and marked on the payment (`APPROVE (fallback)`), so it can be scored again later.
 
 The fallback is blind: during the slow spell a small payment with a fraudulent card is approved (`aLateAnswerIsIgnoredAndTheFallbackApprovesSmallAmountsAndReviewsLargeOnes` asserts exactly that). That is the trade, and why the limit is low, the fallback rate is alerted on, and the review queue is part of the saga (`aRiskyPaymentWaitsForReviewThenIsChargedOnApproval`). `bugSlowRiskServiceStalledEveryCheckoutForItsFullLatency` checks that a 4 s risk answer costs the checkout 150 ms, not 4 s. In the load test the risk service is slow from 8 s to 11 s: 5,834 checks used the fallback and 2,441 payments went to review.
 
@@ -490,10 +546,10 @@ The fallback is blind: during the slow spell a small payment with a fraudulent c
 
 The [example 4 reconciler](src/main/java/com/tutorials/payments/reconciliation/Reconciler.java) holds both sides in hash maps, which is fine for thousands of lines and not for a provider's 100-million-line daily file. [`StreamingReconciler`](src/main/java/com/tutorials/payments/reconciliation/StreamingReconciler.java) works in two passes:
 
-1. **Spill.** Read our ledger lines and the provider's settlement lines as streams and append each to one of N partitions by a hash of its charge or refund id, packed into `long` arrays (24 bytes a line; production writes each partition to a file).
+1. **Spill.** Read our ledger lines and the provider's settlement lines as streams and append each to one of N partitions by a hash of its charge or refund id, packed into `long` arrays (24 bytes a line; production writes each partition to a file). The sort key packs the id and the row number into one `long`, so ids go up to 2^39 - 1 and one side of a partition to 16,777,216 lines; beyond either limit the run stops with an error instead of matching the wrong lines.
 2. **Match.** For each partition, on a pool of worker threads: sort both sides by id and merge. Same id, same amount, currency and type: **matched**. Ours only: **pending** if we posted it after the provider's cutoff (23:45), otherwise **missing from provider**. Theirs only: **unexpected in report** (the classic charge whose answer we never got). Same id, different amount, currency or type: **mismatched**. Theirs twice: **duplicate in report**.
 
-Because both sides of an id land in the same partition, partitions are independent: the answer is the same for 1 partition on 1 thread or 16 on 4 (`thePartitionCountAndThreadCountDoNotChangeTheResult`), and only one partition per worker needs to be in memory. From `reconciliation_at_scale.json` (200,000 lines, 16 partitions, largest 24,907 lines):
+Because both sides of an id land in the same partition, partitions are independent: the answer is the same for 1 partition on 1 thread or 16 on 4 (`thePartitionCountAndThreadCountDoNotChangeTheResult`), and with partitions spilled to files a worker needs only one of them in memory (here all of them are arrays in memory). From `reconciliation_at_scale.json` (200,000 lines, 16 partitions, largest 24,907 lines):
 
 | Bucket | Lines |
 |---|---|
@@ -523,11 +579,11 @@ Reconciliation: 200,000 ledger lines, 198,046 settlement lines, 16 partitions (l
 |---|---|---|
 | A capture is atomic | one local transaction on the merchant's home shard (platform accounts are shard-local) | a capture spread over two shards could commit half; such an entry is refused (`anEntryThatSpansTwoShardsIsRejected`) |
 | Books balance at every instant, across shards | two balanced legs through a clearing account, idempotent by move id | money in flight shows in neither merchant's balance until recovery posts leg two (`bugCrashBetweenLegsLeftMoneyInClearingUntilRecoveryRan`) |
-| A hot merchant's balance is exact on demand | `exactBalance` = main plus sub-accounts; the main row alone is eventually consistent (roll-up every second) | reading the main row underpays (`bugPayoutReadOnlyTheMainRowOfASplitMerchantAndUnderpaid`, `readingOnlyTheMainAccountOfASplitMerchantIsStaleUntilTheRollUp`) |
+| A hot merchant's balance is exact on demand | `exactBalance` = main plus sub-accounts, read at one instant; the main row alone is eventually consistent (roll-up every second) | reading the main row underpays (`bugPayoutReadOnlyTheMainRowOfASplitMerchantAndUnderpaid`, `readingOnlyTheMainAccountOfASplitMerchantIsStaleUntilTheRollUp`) |
 | A state change and its message commit together | transactional outbox | (dual write) a crash between the commit and the publish loses the message; the outbox makes it at least once instead |
 | Exactly-once user-visible effects | at-least-once relay plus an inbox per consumer | duplicate emails (`bugConsumerWithoutInboxSentTheConfirmationEmailTwiceOnRedelivery`) |
 | At most one charge per payment | idempotency key per payment, status query on timeout, failover only after an authoritative "never processed" | double charge (`bugBlindRetryOnTimeoutChargedTheCardAtTwoProviders`; 53 double charges in the load test) |
-| Atomicity across services | none: a saga with compensations | stock reserved for a failed payment, or money kept for an expired order, unless compensated (`aDeclineCompensatesByReleasingTheStock`, `aCaptureThatArrivesAfterTheOrderExpiredIsRefunded`) |
+| Atomicity across services | none: a saga with compensations, and a sweeper for steps cut off halfway | stock reserved for a failed payment, or money kept for an expired order, unless compensated (`aDeclineCompensatesByReleasingTheStock`, `aCaptureThatArrivesAfterTheOrderExpiredIsRefunded`, `bugRefundThatFailedOnceWasNeverTriedAgain`) |
 | A risk decision within 150 ms | fallback by amount | small fraud is approved while the service is slow (`aLateAnswerIsIgnoredAndTheFallbackApprovesSmallAmountsAndReviewsLargeOnes`) |
 
 ### 7. Failure handling
@@ -539,13 +595,16 @@ Reconciliation: 200,000 ledger lines, 198,046 settlement lines, 16 partitions (l
 | Answer lost after the provider charged | client timeout (5 s) | status query to the same provider, never a blind retry | `aTimeoutAfterProcessingIsResolvedByAStatusQueryNotARetry`, `bugBlindRetryOnTimeoutChargedTheCardAtTwoProviders` |
 | Request lost before the provider saw it | timeout, then a status query that says "never processed" | the provider closes the key; fail over | `aTimeoutBeforeProcessingClosesTheKeyAndOnlyThenFailsOver`, `bugFailoverAfterATimeoutBeforeClosingTheKeyLetTheLateRequestChargeToo` |
 | Status API down too | three failed status queries | UNKNOWN, pinned to the provider; the sweeper asks again | `anUnknownOutcomeWaitsForTheSweeperWhichAsksThePinnedProvider`, `bugRoutingIgnoredUnknownPinAndAskedTheOtherProvider` |
+| Process dies, or stands still, during the provider call | payment PROCESSING without a step for a minute | the sweeper asks the provider written on the row before the call | `bugPaymentWhoseProcessDiedInTheProviderCallWasNeverResolved`, `aSlowProcessTheSweeperTookOverFromSendsNothingMore` |
 | Order expires while the payment is UNKNOWN, then the charge turns out to have succeeded | the sweeper's status query | `PaymentCaptured` on a cancelled order triggers `RefundRequested` | `aCaptureThatArrivesAfterTheOrderExpiredIsRefunded`, `bugCaptureAfterOrderExpiryKeptTheCustomersMoney` |
+| Refund API down | payment stays REFUNDING | the sweeper asks again with the same key | `bugRefundThatFailedOnceWasNeverTriedAgain` |
 | Risk service slow or down | answer later than 150 ms, or an exception | approve up to 50.00, review above | `aLateAnswerIsIgnored...`, `anErrorFromTheRiskServiceAlsoUsesTheFallback`, `bugSlowRiskServiceStalledEveryCheckoutForItsFullLatency` |
 | Card declined | the provider's answer | compensate: release stock, tell the customer | `aDeclineCompensatesByReleasingTheStock` |
 | Every provider refuses | no provider left in the plan | fail the payment, compensate | `whenEveryProviderRefusesTheOrderFailsAndNothingIsBooked` |
 | Relay crashes after publishing | the same message id published again | inbox in every consumer | `relayCrashesDuplicatesAndReorderingStillGiveExactlyOneEmailPerOrder` |
-| A consumer keeps throwing on a message | 5 failed deliveries | dead letter, `bus_dead_letters` alerts | `relayCrashesDuplicatesAndReorderingStillGiveExactlyOneEmailPerOrder` (none expected) |
-| Crash between the two legs of a cross-shard move | `ledger_clearing_in_flight_minor` above 0, `inFlightMoves` | recovery posts the missing second leg, by move id | `aCrashBetweenLegsLeavesMoneyInClearingUntilRecoveryPostsTheSecondLeg` |
+| A consumer keeps throwing on a message | 5 failed deliveries | dead letter, `bus_dead_letters` alerts | `bugMessageWhoseHandlerFailedOnceWasSkippedAsACopyAndLost` |
+| A run of a background job fails | an ERROR line in the log | it runs again next time; without the guard Java's scheduler cancels it for good at the first exception | `bugBackgroundJobStoppedForGoodAtItsFirstException` |
+| Crash between the two legs of a cross-shard move | `ledger_clearing_in_flight_minor` above 0, `inFlightMoves` | recovery posts the missing second leg, by move id, before the next roll-up or rebalance | `aCrashBetweenLegsLeavesMoneyInClearingUntilRecoveryPostsTheSecondLeg` |
 | Hot merchant row contention | row-lock wait p99 (load test `hot p99`) | sub-accounts plus roll-up | `subAccountsRemoveTheHotMerchantQueue`, `hotAccountSubAccountsSpreadCapturesAndTheRollUpKeepsTheBooksBalanced` |
 | A shard runs full or hot | `ledger_shard_postings` skew | add a shard, move the fewest slots, carry balances | `growingTheLedgerCarriesBalancesToTheirNewShardsWithoutChangingThem` |
 | Settlement file disagrees with the ledger | the daily break report | finance operations chase each break by id | `eachKindOfBreakIsFoundOnAHandMadeDay`, `reconciliation_at_scale.json` |
@@ -562,7 +621,7 @@ checkout_orders{status="CONFIRMED"} 2
 checkout_orders{status="IN_REVIEW"} 1
 checkout_payments{status="UNKNOWN"} 0
 inbox_duplicates_skipped{service="notifications"} 0
-ledger_clearing_in_flight_minor 0
+ledger_clearing_in_flight_minor{currency="USD"} 0
 ledger_imbalance_minor 0
 ledger_shard_postings{shard="0"} 1
 ledger_shard_postings{shard="3"} 2
@@ -580,13 +639,13 @@ risk_checks 4
 risk_fallbacks 0
 ```
 
-`payments_http_request_seconds` is a histogram with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across instances; the `_quantile_seconds` gauges are the exact p50/p95/p99 of one process. Route labels replace ids with `{id}` so the number of series stays bounded. Every response carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000001`), and every request writes one JSON log line with it:
+`payments_http_request_seconds` is a histogram with buckets from 0.1 ms to 10 s, so `histogram_quantile` works across instances; the `_quantile_seconds` gauges are the exact p50/p95/p99 of one process. Route labels replace ids with `{id}`, and everything that matches no route gets the one label `other`, so callers cannot add series: each one holds a 512 KB histogram, and a few hundred made-up paths would fill the memory (`threeHundredUnknownPathsAddOneMetricSeries`). Every response carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000001`), and every request writes one JSON log line with it:
 
 ```json
 {"ts":"2026-12-17T21:25:09.772245996Z","level":"INFO","msg":"request","requestId":"demo-1","method":"POST","path":"/checkouts","route":"POST /checkouts","status":201,"latencyMs":75.078}
 ```
 
-`ScaledHttpApiTest` checks the counters, the gauges, the request id (given and generated) and the log line.
+A request that ends in a 500 adds the exception as `error`. `ScaledHttpApiTest` checks the counters, the gauges, the request id (given and generated) and the log line.
 
 | SLI | SLO | Page when |
 |---|---|---|
@@ -595,8 +654,8 @@ risk_fallbacks 0
 | Checkout latency: p99 of `payments_http_request_seconds{route="POST /checkouts"}` | under 1.5 s | above 3 s for 10 minutes |
 | Double charges: a charge id at two providers for one payment key, or an `UNEXPECTED_IN_REPORT` break | 0 | any (it is money taken twice from a customer) |
 | Ledger integrity: `ledger_imbalance_minor` | 0 | any value but 0, at once |
-| Money in flight: `ledger_clearing_in_flight_minor` | 0 within 1 minute of any move | above 0 for 5 minutes (a move lost its second leg) |
-| Unknown outcomes: `checkout_payments{status="UNKNOWN"}` | resolved within 15 minutes | more than 100, or any older than 1 hour |
+| Money in flight: `ledger_clearing_in_flight_minor`, per currency | 0 within 1 minute of any move | above 0 for 5 minutes (a move lost its second leg) |
+| Payments left halfway: `checkout_payments` with status `UNKNOWN` or `REFUNDING` | resolved within 15 minutes | more than 100, or any older than 1 hour |
 | Outbox health: `outbox_backlog_messages`, `bus_dead_letters` | backlog under 1,000, no dead letters | backlog growing for 5 minutes, any dead letter |
 | Risk fallback rate: `risk_fallbacks` / `risk_checks` | under 1% | above 5% for 5 minutes (fail-open exposure) |
 | Provider breakers: `psp_circuit_state` | closed | open for more than 2 minutes (notify, routing copes) |
@@ -616,7 +675,7 @@ blind retry on timeout       1806.9   96.91%    311.2    716.7   1136.2      53 
 
 (`success` is authorizations over the checkouts the risk gate approved, so card declines count as failures; `hot p99` is the wait for the hot merchant's row lock; `unknown` is "charged according to the sweeper / UNKNOWN when traffic stopped"; `on A` is psp_a's share of authorizations.) In every row: 39,799 checkouts, 5,834 risk fallbacks, 2,441 reviews.
 
-- With **one provider** every degraded call is a failure or a 5 s wait: 16% of checkouts fail and p99 is 5.7 s.
+- With **one provider**, 45% of the calls are refused, lost or left without an answer while it is degraded. Over the whole run 16% of the approved checkouts are not charged (13% because no provider took them, 3% are card declines), and p99 is 5.7 s, the 5 s timeout and the status query after it.
 - With **two providers, health ranking and breakers**, 96.9% succeed and p99 is 1.1 s. psp_a's breaker opened twice, routing shifted to psp_b during the bad spell and back afterwards (psp_a still carries 46.7% because it is cheaper); 124 status queries resolved lost answers without a single double charge.
 - **Without sub-accounts** the same traffic queues on the hot merchant's row: about 900 captures per second at 1.2 ms each keep the row more than 100% busy, the wait grows through the run to a p99 of **1.5 s**, and checkout p99 rises to 2.0 s. The books still balance; only the latency suffers (`subAccountsRemoveTheHotMerchantQueue`).
 - **Blind retry on timeout** looks as fast and as successful as the safe router, and charged **53 customers twice**. Only the double-charge column, or the customers, would tell you.
@@ -656,7 +715,7 @@ A large payment platform: **100 million checkouts a day** (about 1,160/s on aver
 
 ## How to run
 
-`make run` compiles the project and starts the payment service in `PaymentApplication` on port 18021: the five examples wired to the fake provider, and the scaled checkout (`CheckoutSystem.demo`: the saga with outboxes, two routed providers, the risk gate, a 4-shard ledger and `m_hot` split into 8 sub-accounts), with `GET /metrics` and one JSON log line per request on standard output. A background thread rolls the hot merchant up every second and sweeps UNKNOWN payments every 5 s. See [API](#api) for the routes. Its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
+`make run` compiles the project and starts the payment service in `PaymentApplication` on port 18021: the five examples wired to the fake provider, and the scaled checkout (`CheckoutSystem.demo`: the saga with outboxes, two routed providers, the risk gate, a 4-shard ledger and `m_hot` split into 8 sub-accounts), with `GET /metrics` and one JSON log line per request on standard output. A background thread rolls the hot merchant up every second and finishes payments left halfway every 5 s. See [API](#api) for the routes. Its `main` serves until stopped, so `make run-all` starts it, waits for it to answer and stops it (commands run from this folder):
 
 ```bash
 make run        # mvn -q compile && java -cp target/classes com.tutorials.payments.PaymentApplication (Ctrl-C to stop)
@@ -711,14 +770,16 @@ make load-test          # simulation table, 2,000,000-line reconciliation, real 
   correctness only); [`AdvancedGoldenScenarios`](tests/regression/AdvancedGoldenScenarios.java) writes
   `sharding.json`, `saga.json`, `psp_routing.json`, `reconciliation_at_scale.json` and `load_test.json`;
   [`LoadSimulationTest`](tests/regression/LoadSimulationTest.java) checks that the simulation's conclusions
-  hold; [`AdvancedBugRegressionTest`](tests/regression/AdvancedBugRegressionTest.java) holds eight named bugs
-  (a blind retry that charged twice, a consumer without an inbox that emailed twice, a crash between ledger
-  legs, a payout that read only the main row, a failover before the key was closed, a risk check that waited
-  for a slow service, a capture after expiry that was not refunded, an UNKNOWN payment asked of the wrong
-  provider).
+  hold; [`AdvancedBugRegressionTest`](tests/regression/AdvancedBugRegressionTest.java) holds the named bugs
+  of the scale layer (a blind retry that charged twice, a consumer without an inbox that emailed twice, a
+  crash between ledger legs, a payout that read only the main row, a failover before the key was closed, a
+  risk check that waited for a slow service, a capture after expiry that was not refunded, an UNKNOWN payment
+  asked of the wrong provider, and more), with [`FaultyPsp`](tests/regression/FaultyPsp.java) for the process
+  that dies in the middle of a call, the connection that breaks and the refund API that is down.
 - The HTTP integration test ([`HttpApiTest`](tests/integration/HttpApiTest.java)) runs
   `com.sun.net.httpserver` on a free port of 127.0.0.1 and calls it with `java.net.http.HttpClient`.
-- No test sleeps: provider timeouts and back-off advance a `ManualClock`. The concurrent-duplicate
+- No test sleeps: provider timeouts and back-off advance a `ManualClock`. One test waits for real time: the
+  server's 10 s limit for an unfinished request. The concurrent-duplicate
   test parks the first request inside the provider on a latch and releases it after checking the
   second; the many-clients test checks only outcomes (40 orders, 120 requests, 40 charges).
 
@@ -729,6 +790,10 @@ make load-test          # simulation table, 2,000,000-line reconciliation, real 
 - Checking "have I seen this key?" and inserting it in two steps: two simultaneous requests both
   pass the check.
 - Treating a timeout as a failure, and letting the customer pay again.
+- Releasing the idempotency key after an error that came once the request may have left: the retry is
+  then a new payment.
+- Marking work as done (an inbox entry, a settled line, a completed move) before its effect is safe: a
+  crash or an error in between loses it, and the redelivery is skipped as a copy.
 - Money as `double` (0.1 + 0.2 != 0.3), or rounding fees per line differently from the provider.
 - Updating a balance column without a matching entry, or editing old ledger rows to fix mistakes.
 - Verifying a webhook signature on re-serialised JSON, comparing signatures with `equals`, or not

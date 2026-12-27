@@ -8,9 +8,6 @@ import com.tutorials.eventsourcing.domain.AccountEvent;
 import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.BankAccount;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
-import com.tutorials.eventsourcing.domain.TransferCredited;
-import com.tutorials.eventsourcing.domain.TransferDebited;
-import com.tutorials.eventsourcing.domain.TransferRefunded;
 import com.tutorials.eventsourcing.http.BankHttpServer;
 import com.tutorials.eventsourcing.loadtest.CommandSimulation;
 import com.tutorials.eventsourcing.projection.AccountSummary;
@@ -322,8 +319,7 @@ final class AdvancedGoldenScenarios {
                 "acc-bob", app.projection().find("acc-bob").orElseThrow().balanceCents()));
         List<Map<String, Object>> transferEvents = new ArrayList<>();
         for (StoredEvent e : app.store().readAll(0)) {
-            if (e.event() instanceof TransferDebited || e.event() instanceof TransferCredited
-                    || e.event() instanceof TransferRefunded) {
+            if (e.event().type().startsWith("Transfer")) {
                 transferEvents.add(BankHttpServer.eventJson(e));
             }
         }
@@ -333,6 +329,18 @@ final class AdvancedGoldenScenarios {
         long before = app.store().headPosition();
         app.store().readAll(0).forEach(pm);
         out.put("eventsWrittenByFullRedelivery", app.store().headPosition() - before);
+        // Recovery: the state table is lost, a new manager reads the log from position 0.
+        TransferProcessManager recovered = new TransferProcessManager(new ConcurrentHashMap<>(), flaky, pmClock, 3,
+                Duration.ofMillis(100));
+        new CatchUpSubscription("transfers", app.store(), new CheckpointStore(), recovered, 10, 3).catchUp(100, 10);
+        Map<String, Object> recovery = new LinkedHashMap<>();
+        for (String id : List.of("t1", "t2", "t3", "t4", "t5")) {
+            TransferProcessManager.Transfer t = recovered.get(id);
+            recovery.put(id, t == null ? "unknown: its debit was never written" : t.equals(pm.get(id))
+                    ? "same as before" : t.toString());
+        }
+        out.put("recoveredFromTheLog", recovery);
+        out.put("eventsWrittenByRecovery", app.store().headPosition() - before);
         out.put("moneyConserved", app.projection().find("acc-ada").orElseThrow().balanceCents()
                 + app.projection().find("acc-bob").orElseThrow().balanceCents() == 10_000);
         return out;

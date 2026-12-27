@@ -27,7 +27,7 @@
 <text x="40" y="297" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside-leases</text>
 <rect x="290" y="280" width="33.7" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="331.7" y="296" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.99</text>
-<text x="620" y="297" font-size="15" fill="#059669" xml:space="preserve">4.29 / 39.66</text>
+<text x="620" y="297" font-size="15" fill="#059669" xml:space="preserve">4.28 / 39.51</text>
 <text x="820" y="297" font-size="15" fill="#1f2937" xml:space="preserve">68.2</text>
 <rect x="920" y="280" width="21.9" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="949.9" y="296" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">248</text>
@@ -45,14 +45,14 @@
 <text x="1360" y="329" font-size="15" fill="#059669" xml:space="preserve">0</text>
 <text x="1560" y="329" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="361" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-through</text>
-<rect x="290" y="344" width="30.9" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
-<text x="328.9" y="360" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.74</text>
-<text x="620" y="361" font-size="15" fill="#059669" xml:space="preserve">4.27 / 38.71</text>
+<rect x="290" y="344" width="30.8" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="328.8" y="360" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.73</text>
+<text x="620" y="361" font-size="15" fill="#059669" xml:space="preserve">4.28 / 39.91</text>
 <text x="820" y="361" font-size="15" fill="#1f2937" xml:space="preserve">71.7</text>
 <rect x="920" y="344" width="21.9" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="949.9" y="360" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">248</text>
 <text x="1250" y="361" font-size="15" fill="#1f2937" xml:space="preserve">247</text>
-<text x="1360" y="361" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">9</text>
+<text x="1360" y="361" font-size="15" fill="#059669" xml:space="preserve">0</text>
 <text x="1560" y="361" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="393" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">refresh-ahead</text>
 <rect x="290" y="376" width="30.8" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
@@ -71,7 +71,7 @@
 <text x="820" y="425" font-size="15" fill="#1f2937" xml:space="preserve">71.7</text>
 <rect x="920" y="408" width="3" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="931" y="424" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">6</text>
-<text x="1250" y="425" font-size="15" fill="#1f2937" xml:space="preserve">186</text>
+<text x="1250" y="425" font-size="15" fill="#1f2937" xml:space="preserve">187</text>
 <text x="1360" y="425" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">436</text>
 <text x="1560" y="425" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">42</text>
 <text x="40" y="457" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-wal</text>
@@ -81,13 +81,13 @@
 <text x="820" y="457" font-size="15" fill="#1f2937" xml:space="preserve">71.7</text>
 <rect x="920" y="440" width="3" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="931" y="456" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">6</text>
-<text x="1250" y="457" font-size="15" fill="#1f2937" xml:space="preserve">192</text>
+<text x="1250" y="457" font-size="15" fill="#1f2937" xml:space="preserve">191</text>
 <text x="1360" y="457" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">317</text>
 <text x="1560" y="457" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="489" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-replicated</text>
 <rect x="290" y="472" width="30.8" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="328.8" y="488" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.73</text>
-<text x="620" y="489" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.5 / 3.94</text>
+<text x="620" y="489" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.5 / 4.19</text>
 <text x="820" y="489" font-size="15" fill="#1f2937" xml:space="preserve">71.7</text>
 <rect x="920" y="472" width="3" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="931" y="488" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">9</text>
@@ -114,13 +114,13 @@
 <text x="1360" y="589" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">1,439</text>
 <text x="1560" y="589" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="621" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">cache-aside-leases</text>
-<rect x="290" y="604" width="196.2" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
-<text x="494.2" y="620" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">17.39</text>
-<text x="620" y="621" font-size="15" fill="#059669" xml:space="preserve">4.27 / 40.22</text>
+<rect x="290" y="604" width="199" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="497" y="620" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">17.64</text>
+<text x="620" y="621" font-size="15" fill="#059669" xml:space="preserve">4.27 / 39.81</text>
 <text x="820" y="621" font-size="15" fill="#1f2937" xml:space="preserve">40.1</text>
 <rect x="920" y="604" width="220" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-<text x="1148" y="620" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">2,491</text>
-<text x="1250" y="621" font-size="15" fill="#1f2937" xml:space="preserve">2,404</text>
+<text x="1148" y="620" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">2,492</text>
+<text x="1250" y="621" font-size="15" fill="#1f2937" xml:space="preserve">2,406</text>
 <text x="1360" y="621" font-size="15" fill="#059669" xml:space="preserve">0</text>
 <text x="1560" y="621" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="653" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">read-through</text>
@@ -137,7 +137,7 @@
 <rect x="290" y="668" width="30.6" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="328.6" y="684" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.71</text>
 <text x="620" y="685" font-size="15" fill="#059669" xml:space="preserve">4.28 / 40.51</text>
-<text x="820" y="685" font-size="15" fill="#1f2937" xml:space="preserve">83.2</text>
+<text x="820" y="685" font-size="15" fill="#1f2937" xml:space="preserve">83.3</text>
 <rect x="920" y="668" width="219.9" height="22" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
 <text x="1147.9" y="684" font-size="14" fill="#059669" font-weight="bold" xml:space="preserve">2,490</text>
 <text x="1250" y="685" font-size="15" fill="#1f2937" xml:space="preserve">2,399</text>
@@ -156,8 +156,8 @@
 <text x="40" y="749" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back</text>
 <rect x="290" y="732" width="30.6" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="328.6" y="748" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.71</text>
-<text x="620" y="749" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.25 / 4.01</text>
-<text x="820" y="749" font-size="15" fill="#1f2937" xml:space="preserve">83.2</text>
+<text x="620" y="749" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.25 / 4.26</text>
+<text x="820" y="749" font-size="15" fill="#1f2937" xml:space="preserve">83.3</text>
 <rect x="920" y="732" width="3.7" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="931.7" y="748" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">42</text>
 <text x="1250" y="749" font-size="15" fill="#1f2937" xml:space="preserve">846</text>
@@ -166,22 +166,22 @@
 <text x="40" y="781" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-wal</text>
 <rect x="290" y="764" width="30.6" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="328.6" y="780" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.71</text>
-<text x="620" y="781" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.75 / 4</text>
-<text x="820" y="781" font-size="15" fill="#1f2937" xml:space="preserve">83.2</text>
+<text x="620" y="781" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.75 / 4.25</text>
+<text x="820" y="781" font-size="15" fill="#1f2937" xml:space="preserve">83.3</text>
 <rect x="920" y="764" width="3.7" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="931.7" y="780" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">42</text>
-<text x="1250" y="781" font-size="15" fill="#1f2937" xml:space="preserve">860</text>
-<text x="1360" y="781" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">80</text>
+<text x="1250" y="781" font-size="15" fill="#1f2937" xml:space="preserve">859</text>
+<text x="1360" y="781" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">79</text>
 <text x="1560" y="781" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="813" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">write-back-replicated</text>
 <rect x="290" y="796" width="30.6" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="328.6" y="812" font-size="14" fill="#2563eb" font-weight="bold" xml:space="preserve">2.71</text>
-<text x="620" y="813" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.5 / 4.48</text>
+<text x="620" y="813" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">0.5 / 4.72</text>
 <text x="820" y="813" font-size="15" fill="#1f2937" xml:space="preserve">82.9</text>
 <rect x="920" y="796" width="5.5" height="22" rx="4" fill="#fff7ed" stroke="#d97706" stroke-width="1.4"/>
 <text x="933.5" y="812" font-size="14" fill="#d97706" font-weight="bold" xml:space="preserve">63</text>
 <text x="1250" y="813" font-size="15" fill="#1f2937" xml:space="preserve">869</text>
-<text x="1360" y="813" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">39</text>
+<text x="1360" y="813" font-size="15" fill="#dc2626" font-weight="bold" xml:space="preserve">31</text>
 <text x="1560" y="813" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="847" font-size="14" fill="#4b5563" xml:space="preserve">Crash: cache-2 crashes at 6.0 s, detected 500 ms later, restarts at 8.0 s. Stale: a read older than an acknowledged write. Lost: acknowledged, never in the database. Plain cache-aside's stale reads come from the read/write race; every other</text>
 <text x="40" y="867" font-size="14" fill="#4b5563" xml:space="preserve">policy's come from the node-loss window (without the crash they are 0).</text>

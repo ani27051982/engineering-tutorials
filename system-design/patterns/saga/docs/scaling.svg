@@ -119,7 +119,7 @@
 <rect x="390" y="621" width="44" height="50" rx="8" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="412" y="638" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">15</text>
 <text x="412" y="660" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
-<text x="470" y="550" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">after orch-2 crashes (2.68 s)</text>
+<text x="470" y="550" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">after orch-2 crashes (2.67 s)</text>
 <rect x="470" y="563" width="44" height="50" rx="8" fill="#f5f0ff" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="492" y="580" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
 <text x="492" y="602" font-size="13" fill="#4b5563" text-anchor="middle" xml:space="preserve">t1</text>
@@ -223,9 +223,9 @@
 <text x="470" y="808" font-size="15" fill="#4b5563" xml:space="preserve">owner and were recovered by resending.</text>
 <text x="470" y="830" font-size="15" fill="#4b5563" xml:space="preserve">Slowest saga: 5,107 ms in an abandoned partition,</text>
 <text x="470" y="852" font-size="15" fill="#4b5563" xml:space="preserve">1,522 ms elsewhere.</text>
-<text x="40" y="884" font-size="15" fill="#4b5563" xml:space="preserve">tN is the fencing token: it goes up every time a partition gets a new owner session, so the restart hands back</text>
-<text x="40" y="906" font-size="15" fill="#4b5563" xml:space="preserve">10 partitions with token 3. Bounded load also moves healthy partitions (10, 13, 15) to keep every instance at</text>
-<text x="40" y="928" font-size="15" fill="#4b5563" xml:space="preserve">its share.</text>
+<text x="40" y="884" font-size="15" fill="#4b5563" xml:space="preserve">tN is the fencing token: it goes up every time a partition gets a new owner session, so the 7 partitions that</text>
+<text x="40" y="906" font-size="15" fill="#4b5563" xml:space="preserve">moved twice have token 3 after the restart. Bounded load also moves healthy partitions (10, 13, 15) to keep</text>
+<text x="40" y="928" font-size="15" fill="#4b5563" xml:space="preserve">every instance at its share.</text>
 <rect x="920" y="490" width="860" height="470" rx="18" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/>
 <text x="938" y="518" font-size="19" fill="#dc2626" font-weight="bold" xml:space="preserve">3. Zombie orchestrator: paused, then wakes up</text>
 <text x="940" y="549" font-size="15" fill="#1f2937" xml:space="preserve">orch-1 owns z-4 with token 1, pauses at 493.9 ms (think a long GC).</text>
@@ -239,8 +239,8 @@
 <text x="1015.5" y="760" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">without fencing</text>
 <text x="1105" y="759" font-size="15" fill="#1f2937" xml:space="preserve">saga FAILED, order PENDING, reservation RELEASED, charges 1, shipments 1</text>
 <text x="960" y="793" font-size="14" fill="#dc2626" xml:space="preserve">problem: failed: commit refused after the pivot: no live reservation to commit</text>
-<text x="940" y="844" font-size="15" fill="#4b5563" xml:space="preserve">Every write carries the writer's token; the log keeps the highest token per partition and</text>
-<text x="940" y="866" font-size="15" fill="#4b5563" xml:space="preserve">refuses lower ones. The zombie's first write fails, it drops the partition and sends nothing.</text>
+<text x="940" y="844" font-size="15" fill="#4b5563" xml:space="preserve">Every write carries the writer's token; a new owner first raises the partition's token in the</text>
+<text x="940" y="866" font-size="15" fill="#4b5563" xml:space="preserve">log, which refuses lower ones. The zombie's first write fails and it sends nothing.</text>
 <rect x="20" y="980" width="1760" height="190" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="1008" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">4. Which instance owns a partition: plain versus bounded-load rendezvous</text>
 <text x="40" y="1039" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">partitions</text>

@@ -4,13 +4,17 @@ import com.tutorials.architectures.modules.payments.Payment;
 import com.tutorials.architectures.modules.payments.PaymentResult;
 import com.tutorials.architectures.modules.payments.PaymentStatus;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
  * The strangler fig seam for extracting payments from the monolith. The orders module keeps
  * calling {@link PaymentsApi}; this router sends a growing share of NEW payments to the
  * extracted payments service and keeps every existing payment where it lives (a refund of an
- * old payment must find it). At 100% the monolith's payments module only serves old rows,
+ * old payment must find it). The monolith's own table is asked first, and the new
+ * service only for payments that may live there, so an outage of the new service hurts no more
+ * than the share it was given. At 100% the monolith's payments module only serves old rows,
  * and once those are backfilled or aged out it can be deleted.
  *
  * <p>Payments is the right first candidate in this shop: the monolith already calls it
@@ -24,6 +28,8 @@ public final class StranglerPayments implements PaymentsApi {
     private PaymentsApi legacy;
     private final PaymentsApi extracted;
     private volatile int percent;
+    /** The largest share so far: only payments below it can live in the extracted service. */
+    private volatile int highest;
     private long toLegacy;
     private long toExtracted;
 
@@ -47,11 +53,18 @@ public final class StranglerPayments implements PaymentsApi {
         return this;
     }
 
-    /** @param percent share of new payments sent to the extracted service, 0 to 100 */
+    /**
+     * Sets the share. After the share was lowered, the router still looks for existing payments in
+     * the extracted service. That needs the highest share so far, so after a restart set the
+     * highest share first and then the current one (a real router keeps both in its configuration).
+     *
+     * @param percent share of new payments sent to the extracted service, 0 to 100
+     */
     public void setPercent(int percent) {
         if (percent < 0 || percent > 100) {
             throw new IllegalArgumentException("percent must be 0 to 100");
         }
+        highest = Math.max(highest, percent);
         this.percent = percent;
     }
 
@@ -66,14 +79,13 @@ public final class StranglerPayments implements PaymentsApi {
     }
 
     private PaymentsApi home(String paymentId) {
-        if (extracted.payment(paymentId).isPresent()) {
-            return extracted;
-        }
-        if (legacy.payment(paymentId).isPresent()) {
+        // a stable hash of the id decides about a new payment, so a retry goes to the same side
+        int bucket = Math.floorMod(paymentId.hashCode(), 100);
+        if (bucket >= highest || legacy.payment(paymentId).isPresent()) {
             return legacy;
         }
-        // a new payment: a stable hash of its id decides, so a retry goes to the same side
-        return Math.floorMod(paymentId.hashCode(), 100) < percent ? extracted : legacy;
+        // between the two shares: extracted if it was charged there before the share was lowered
+        return bucket < percent || extracted.payment(paymentId).isPresent() ? extracted : legacy;
     }
 
     @Override
@@ -96,7 +108,21 @@ public final class StranglerPayments implements PaymentsApi {
 
     @Override
     public Optional<Payment> payment(String paymentId) {
-        Optional<Payment> p = extracted.payment(paymentId);
-        return p.isPresent() ? p : legacy.payment(paymentId);
+        return home(paymentId).payment(paymentId);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>While the extracted service is down this fails, so the reconciliation waits: a list
+     * without its payments would look complete. No checkout depends on it.
+     */
+    @Override
+    public List<Payment> unsettled() {
+        List<Payment> out = new ArrayList<>(legacy.unsettled());
+        if (highest > 0) {
+            out.addAll(extracted.unsettled());
+        }
+        return out;
     }
 }

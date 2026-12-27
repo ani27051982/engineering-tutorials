@@ -19,8 +19,9 @@ import java.util.SplittableRandom;
  * <p>The table is modelled as 10 million rows of 100 bytes (16-byte key, 84-byte value) and
  * sampled 1 in 100: 100,000 entries are loaded, and the buffer pool (or block cache) holds 10% of
  * the B+ tree's pages, the same share of memory a 10-million-row table would get from a pool one
- * tenth of its size. Upper tree levels are cached either way, so the page reads per operation are
- * those of the full-size table; the full-size tree has one more level, which is always in memory.
+ * tenth of its size. Upper tree levels are cached either way, so the disk reads per operation are
+ * about those of the full-size table. Its tree has one more level, always in memory, so a lookup
+ * there would touch one page more than counted here.
  *
  * @author Animesh Kumar Dubey
  */

@@ -18,7 +18,7 @@ import java.util.Optional;
  * </ul>
  *
  * <p>Approximate cell sizes: precision 5 is about 4.9 km x 4.9 km, 6 about 1.2 km x 0.6 km,
- * 7 about 153 m x 153 m (widths shrink with cos(latitude)).
+ * 7 about 153 m x 153 m at the equator (widths shrink with cos(latitude)).
  *
  * @author Animesh Kumar Dubey
  */
@@ -27,7 +27,7 @@ public final class Geohash {
     /** The geohash alphabet: digits and letters without a, i, l and o. */
     public static final String BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
 
-    /** Longest hash accepted: 12 characters = 60 bits, finer than a centimetre. */
+    /** Longest hash accepted: 12 characters = 60 bits, a cell of about 2 x 4 cm at the equator. */
     public static final int MAX_PRECISION = 12;
 
     private Geohash() {

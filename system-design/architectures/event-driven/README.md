@@ -49,6 +49,8 @@ the same idea:
 * **eventual consistency in the UI**: read-model lag measured, and a
   read-your-own-write token that waits briefly, then answers from the
   write model;
+* an **`Idempotency-Key`** on `POST /orders`: a client that repeats an order
+  after a lost answer gets the first one back and is charged once;
 * a **virtual-clock simulation** at 5,000 orders a minute with a consumer
   that falls behind and catches up, a thin-event outage, a schema rollout
   and a breaking one, and a one hour replay into a fresh projection.
@@ -104,6 +106,8 @@ Functional:
   `OrderPlaced`; payment, kitchen, dispatch, notification, the order view
   and analytics react through the log until `OrderDelivered` (or
   `PaymentFailed` then `OrderCancelled`).
+* `POST /orders` with an `Idempotency-Key` can be repeated safely: one
+  order, one charge. The header is optional.
 * Topics are partitioned by order id; each consumer group owns its
   offsets; members can join, leave, crash and restart.
 * Every consumer is idempotent; the order view applies events in version
@@ -172,6 +176,7 @@ Files:
 | [src/events.js](src/events.js) | The envelope (`id`, `type`, `version`, `key`, `correlationId`, `causationId`, `orderVersion`, `data`), topics, cities |
 | [src/schema.js](src/schema.js) | Compatibility checks, `SchemaRegistry`, `Upcasters`, `EventReader`, the lesson's schemas |
 | [src/services.js](src/services.js) | `Producer` (validates), order, payment, kitchen, dispatch, notification, orchestrator |
+| [src/idempotency.js](src/idempotency.js) | `IdempotencyKeys`: which order each `Idempotency-Key` made, bounded, with an expiry |
 | [src/projections.js](src/projections.js) | `OrderView` (version-checked), `NaiveView` (the anti-pattern), `AnalyticsProjection` |
 | [src/system.js](src/system.js) | Wires services, groups and projections for one style and flow; rebuilds analytics by replay |
 | [src/tracing.js](src/tracing.js) | `reconstructFlow`: the causation tree of one correlation id from log lines |
@@ -325,6 +330,51 @@ reached that version; otherwise the server polls the view for up to
 store), marked `X-Read-Source: write-model`. A version the write model
 cannot vouch for (2 and up) answers `503` with `Retry-After`. Without the
 token, the client gets whatever the view has, including `404`.
+
+### Placing an order once
+
+Idempotent consumers do not protect the front door. They dedupe by order
+id, and every `POST /orders` makes a new id. So a client that repeats a
+request after a timeout gets a second order, and the customer a second
+charge. `Idempotency-Key` closes that gap. The client makes one key for each
+order that the customer wants (when the checkout opens, not at each try) and
+sends the same key with every try.
+
+* **What is compared.** The memory is per customer and key: two customers
+  may use the same key. With it goes a SHA-256 hash of everything that the
+  order is made from (restaurant, city, items, promo code). The order of
+  the JSON fields and fields that the service ignores do not count.
+* **Same key, same order:** the first answer again, byte for byte (`201`,
+  the same order id and correlation id), with `Idempotent-Replayed: true`.
+  Nothing is published. The body still says `PLACED`: it is the first
+  answer, not today's status, which `GET /orders/{id}` gives. A new
+  `X-Correlation-Id` on the repeat is not used, because the flow that
+  exists has the first one.
+* **Same key, another order:** `422`. The client has a bug, and either
+  order as an answer would hide it.
+* **Two at once** (a double click): `place()` has no `await`, so the second
+  request always finds the first one finished and gets its answer. There is
+  no "still running" state here, so no `409`.
+* **A try that failed is not remembered.** A `400`, or a publish that
+  failed (`500`, the order is taken back), leaves the key free for the next
+  try.
+
+The order and its key are remembered in one step, only once `OrderPlaced` is
+in the log. In production both go into one transaction with the outbox row:
+a key saved before the order can point to an order that a crash lost, and a
+key saved after it can be lost itself, and then the repeat charges again. A
+unique index on (customer, key) makes the second of two requests on
+different servers wait or fail.
+
+The limits of this version: the memory is in one process, like the orders,
+and gone after a restart. It holds the newest 100,000 keys for up to 24
+hours. That many orders come in 20 minutes at the average rate of the
+capacity plan and in 400 s at its peak, so there the 24 hours need a table:
+7.2 million keys a day. A repeat that comes after its key was forgotten is a
+new order. The customer id comes from the body, because this lesson has no
+login; in production take it from the login. Stored answers, requests that
+crash half way and moving keys between shards are in
+[idempotency keys](../../patterns/idempotency-keys/).
 
 ## Worked examples
 
@@ -608,6 +658,11 @@ For the 1x row of the capacity plan (assumptions in
 * **Duplicate publishes** (a producer retry after a lost acknowledgement).
   Consumers dedupe by entity and step, not by event id, because the
   retry may carry a new id in real systems.
+* **A client repeats `POST /orders`** after a timeout or a lost answer.
+  With the same `Idempotency-Key` it gets the first order. Without the
+  header, or with a new key for each try (a common mistake in clients), it
+  is a second order and a second charge, and no consumer can see that the
+  two belong together.
 * **Lost events between the database and the log.** If the order is
   stored and the process dies before publishing, the event is lost; if
   it publishes first and the commit fails, the event lies. Use the
@@ -669,6 +724,7 @@ For the 1x row of the capacity plan (assumptions in
 | Old events read with defaults | `schema_upcasts_total` without an upcaster registered | Upcasters per version step | `bug_v1_event_defaults_to_wrong_currency_without_upcaster` |
 | Out-of-order or duplicate events | `read_model_parked_total`, `read_model_open_gaps`, `duplicates_absorbed_total` | Version check, parking, dedupe | `the order view parks an early event ...`, `bug_late_event_moves_status_backwards`, `bug_repartition_breaks_per_key_order` |
 | Duplicate publish | `producer_duplicates_total`, `duplicates_absorbed_total` | Idempotent consumers keyed by order | `bug_duplicate_payment_charged_twice`, `bug_same_push_twice_when_the_retry_has_a_new_event_id` |
+| Client repeats `POST /orders` | `idempotency_replays_total` | The same `Idempotency-Key` gets the first order; another body `422` | `bug_repeated_post_charges_the_customer_twice`, `20 equal POSTs at once with one Idempotency-Key ...`, `a refused first try does not use up its key` |
 | Publish fails after the effect | `consumer_retries_total` | The outgoing events are kept with the mark; the retry publishes them | `bug_failed_publish_after_the_charge_loses_the_order`, `bug_failed_publish_of_a_cancellation_leaves_the_order_open` |
 | Payment arrives before the kitchen's copy of the order | kitchen parked count | Park the payment until the copy arrives | `bug_payment_before_order_copy_lost_in_kitchen` |
 | Consumer far behind | `consumer_lag_events` | Restart or add members, catch up from committed offsets | load test "analytics crashes", `pause lets lag grow; resume catches up` |
@@ -689,6 +745,7 @@ fixed sets (topic, group, consumer, event type), never an order id.
 | `consumer_lag_events{group}`, `consumer_group_members{group}` | gauge | Lag in events; live members |
 | `consumer_rebalances_total{group}`, `consumer_commits_fenced_total{group}` | counter | Membership churn; zombie commits refused |
 | `duplicates_absorbed_total{consumer}` | counter | Deliveries recognised and ignored |
+| `idempotency_replays_total` | counter | `POST /orders` repeated with its `Idempotency-Key` (these count as `201` in `http_requests_total` too) |
 | `read_model_parked_total`, `read_model_open_gaps` | counter, gauge | Out-of-order events parked; orders waiting for a version |
 | `schema_upcasts_total{consumer}`, `schema_forward_reads_total{consumer}`, `schema_read_failures_total{consumer}` | counter | Older events upcast, newer events read, unreadable events |
 | `producer_rejected_total{service}`, `producer_duplicates_total{service}` | counter | Refused by the registry; written twice |
@@ -911,7 +968,8 @@ request arrives, and the request is lost.
 
 | Method and path | Answer |
 |---|---|
-| `POST /orders` | Body `{customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}`; `201` with `Location`, `X-Correlation-Id` (yours, if safe) and `X-Order-Version: 1`; `400` with `problems` (a price must be in whole cents, 0.01 to 1,000). Every `POST` is a new order: a client that repeats one after a timeout is charged twice, so production needs an `Idempotency-Key` here |
+| `POST /orders` | Body `{customerId, restaurantId, city, items: [{sku, qty, price}], promoCode?}`; `201` with `Location`, `X-Correlation-Id` (yours, if safe) and `X-Order-Version: 1`; `400` with `problems` (a price must be in whole cents, 0.01 to 1,000). Without an `Idempotency-Key`, every `POST` is a new order: a client that repeats one after a timeout is charged twice |
+| `POST /orders` with `Idempotency-Key: k` | 1 to 64 letters, digits, `.`, `_`, `:` or `-` (`400` otherwise). The first request as above; a repeat by the same customer with the same body: the first answer again with `Idempotent-Replayed: true`, no second order; with another body `422`. A failed request does not use up its key. Kept for 24 hours, the newest 100,000 keys, gone after a restart |
 | `GET /orders/{id}` | The read model: `200` with `X-Read-Source: read-model` and `X-Order-Version`, or `404` if the view has not seen it |
 | `GET /orders/{id}` with `X-Min-Version: n` (or `?minVersion=n`) | Waits up to 200 ms for version n; then the write model for n = 1 (`X-Read-Source: write-model`); `503` with `Retry-After` for n from 2 to 6; `400` above 6; `404` for an unknown order |
 | `GET /flows/{correlationId}` | The flow rebuilt from logs: `complete`, `outcome`, `steps` (with causation), `tree`, `deadLettered`, `stuck` |
@@ -961,6 +1019,12 @@ curl -s -o /dev/null -w '%{http_code}\n' $B/orders/ord-000002
 curl -s -D - -o /dev/null -H 'X-Min-Version: 1' $B/orders/ord-000002 | grep -i x-read-source
 curl -s -X POST -H "$T" $B/admin/consumers/view/resume
 
+# Send one order twice: the second answer is the first one again
+for i in 1 2; do
+  curl -s -i -X POST -H 'content-type: application/json' -H 'Idempotency-Key: dinner-1' \
+    -d '{"customerId":"c-44","restaurantId":"r-7","city":"Madrid","items":[{"sku":"paella","qty":1,"price":14}]}' $B/orders
+done
+
 # Rebuild analytics from the log
 curl -s -X POST -H "$T" $B/admin/replay
 curl -s $B/health
@@ -989,6 +1053,26 @@ x-order-version: 1
 x-read-source: write-model
 ```
 
+The order sent twice with `Idempotency-Key: dinner-1`. The first answer has
+the same body and the same headers without `idempotent-replayed`; this is
+the second (the `Date`, `Connection`, `Keep-Alive` and `content-length`
+headers left out, as above):
+
+```text
+HTTP/1.1 201 Created
+content-type: application/json; charset=utf-8
+cache-control: no-store
+location: /orders/ord-000003
+x-correlation-id: flow-ord-000003
+x-order-version: 1
+idempotent-replayed: true
+
+{"orderId":"ord-000003","correlationId":"flow-ord-000003","status":"PLACED","version":1,"total":14,"currency":"EUR","links":{"self":"/orders/ord-000003","flow":"/flows/flow-ord-000003"}}
+```
+
+With `"qty":2` and the same key the answer is `422`:
+`{"error":"this Idempotency-Key was used with another body"}`.
+
 The flow's `tree` field for `demo-1` on real timers:
 
 ```text
@@ -1002,7 +1086,7 @@ OrderPlaced [order, orders/6@0, +0 ms] -> payment, kitchen, analytics, view
 
 ## Tests
 
-`make test` runs 104 tests in about 12 s. Every timing test runs on the
+`make test` runs 121 tests in about 12 s. Every timing test runs on the
 virtual clock (`SimClock`), so nothing depends on the speed of the
 machine; HTTP tests bind port 0.
 
@@ -1020,10 +1104,14 @@ machine; HTTP tests bind port 0.
   during an outage, producer duplicates, invalid orders, refused settings
   (style, flow, partitions), the reason of a cancel command, tracing (a full
   tree, a stuck poison flow, torn lines), the log store, correlation ids;
+  `Idempotency-Key` (a repeat, another body, another customer, the format,
+  a failed first try, the expiry on the virtual clock, the bound);
   the virtual clock, the order stream, a short simulation run (and its
   determinism), capacity, metrics.
 * **Integration** ([tests/integration/](tests/integration/)): the HTTP API
-  over real sockets: health, `POST` headers and validation, an order
+  over real sockets: health, `POST` headers and validation,
+  `Idempotency-Key` (a repeat, `422`, `400`, a failed first try, 20 equal
+  requests at once in three style and flow combinations), an order
   reaching `DELIVERED` with its flow rebuilt, id validation, read your own
   write with the view paused (404 without the token, the write model with
   it, 503 for a later version), a request target that is not a URL, how long
@@ -1031,7 +1119,7 @@ machine; HTTP tests bind port 0.
   replay, `/metrics`, `/analytics`; and a small real load run (8 clients, 300 orders).
 * **Regression** ([tests/regression/](tests/regression/)): every worked
   example and the load simulation against the golden files, the README's
-  headline claims, and 19 named bugs:
+  headline claims, and 20 named bugs:
   `bug_redelivered_event_double_counts_revenue`,
   `bug_poison_event_blocks_partition_forever`,
   `bug_late_event_moves_status_backwards`,
@@ -1050,7 +1138,8 @@ machine; HTTP tests bind port 0.
   `bug_rebalance_counts_lost_records_twice_or_not_at_all`,
   `bug_shared_correlation_id_hides_a_stuck_order`,
   `bug_replay_leaves_the_damaged_copy_in_place`,
-  `bug_replay_after_retention_forgets_history`.
+  `bug_replay_after_retention_forgets_history`,
+  `bug_repeated_post_charges_the_customer_twice`.
 
 ## Further reading
 

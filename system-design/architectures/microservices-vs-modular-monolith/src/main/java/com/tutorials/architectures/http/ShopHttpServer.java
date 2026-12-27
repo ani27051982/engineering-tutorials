@@ -25,8 +25,9 @@ import java.util.function.Consumer;
  * <ul>
  *   <li>{@code GET /products?limit=20}, {@code GET /products/{sku}}</li>
  *   <li>{@code POST /cart/{user}/items} {@code {"sku":"sku-001","qty":2}}, {@code GET /cart/{user}}</li>
- *   <li>{@code POST /checkout} {@code {"userId":"u1","checkoutId":"c-1"}}: 201 confirmed, 202 paid and
- *       finishing, 402 declined, 409 out of stock or empty cart, 503 failed</li>
+ *   <li>{@code POST /checkout} {@code {"userId":"u1","checkoutId":"c-1"}}: 201 confirmed, 202 not finished
+ *       yet (ask {@code GET /orders/ord-c-1}), 402 declined, 409 out of stock, empty or changed cart,
+ *       503 failed, 504 outcome unknown (no answer in time and no checkoutId to ask for)</li>
  *   <li>{@code GET /orders/{id}}, {@code GET /stock/{sku}}</li>
  *   <li>{@code GET /topology}, {@code GET /stats}, {@code GET /traces/{traceId}}</li>
  *   <li>{@code POST /admin/stop/{component}}, {@code POST /admin/start/{component}}
@@ -71,7 +72,8 @@ public final class ShopHttpServer {
 
     /**
      * Gauges read at scrape time from each deployment: commits, rollbacks and conflicts per
-     * database, orders by status and processes up, all labelled by mode.
+     * database, orders by status and processes up, all labelled by mode; and the sagas that are
+     * not finished (the monolith has none).
      */
     private void gauges(Metrics metrics) {
         for (String[] g : new String[][] {{"commits", "Committed transactions"},
@@ -103,6 +105,18 @@ public final class ShopHttpServer {
             });
             return out;
         });
+        for (String[] g : new String[][] {{"unfinished_sagas", "unfinished", "Sagas running or waiting for recovery"},
+                {"oldest_unfinished_saga_seconds", "oldestSeconds", "Age of the oldest unfinished saga"}}) {
+            metrics.gauge(g[0], g[2], () -> {
+                List<Metrics.Sample> out = new ArrayList<>();
+                shops.forEach((mode, shop) -> {
+                    if (shop.stats().get("sagas") instanceof Map<?, ?> m) {
+                        out.add(new Metrics.Sample(labels("mode", mode), ((Number) m.get(g[1])).doubleValue()));
+                    }
+                });
+                return out;
+            });
+        }
         metrics.gauge("processes_up", "Application processes that are up", () -> {
             List<Metrics.Sample> out = new ArrayList<>();
             shops.forEach((mode, shop) -> {

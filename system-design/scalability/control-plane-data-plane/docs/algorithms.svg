@@ -30,8 +30,9 @@
 <rect x="240" y="364" width="900" height="28" rx="4" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
 <text x="1148" y="383.5" font-size="17" fill="#4b5563" xml:space="preserve">1,308,896 bytes</text>
 <rect x="240" y="364" width="900" height="28" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1"/>
-<text x="1360" y="337" font-size="16" fill="#4b5563" xml:space="preserve">Dark: slots in use. Reading, hashing and</text>
-<text x="1360" y="359" font-size="16" fill="#4b5563" xml:space="preserve">checking cost the same on every day.</text>
+<text x="1360" y="337" font-size="16" fill="#4b5563" xml:space="preserve">Dark: slots in use. Reading and hashing cost the</text>
+<text x="1360" y="359" font-size="16" fill="#4b5563" xml:space="preserve">same on every day. The checks grow with the</text>
+<text x="1360" y="381" font-size="16" fill="#4b5563" xml:space="preserve">slots in use, up to a known limit.</text>
 <rect x="20" y="450" width="870" height="510" rx="18" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="38" y="478" font-size="19" fill="#7c3aed" font-weight="bold" xml:space="preserve">2. A server starts, and there is no control plane (cold_start.json)</text>
 <text x="40" y="509" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">disk</text>

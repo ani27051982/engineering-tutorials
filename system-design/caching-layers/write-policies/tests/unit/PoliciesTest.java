@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.writepolicies.examples.World;
+import com.tutorials.writepolicies.policy.Operation;
 import com.tutorials.writepolicies.policy.Outcome;
 import com.tutorials.writepolicies.policy.Policy;
 import com.tutorials.writepolicies.policy.Settings;
+import com.tutorials.writepolicies.sim.Scheduler;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.api.Tag;
@@ -122,9 +124,15 @@ class PoliciesTest {
     @Test
     void readThroughLoadsOnceForConcurrentMisses() {
         World w = new World(Policy.READ_THROUGH, World.settings(), 1, 100, 10);
-        w.read(K);
-        w.read(K);
+        Scheduler s = new Scheduler(w.clock);
+        for (int i = 0; i < 5; i++) {
+            s.start(w.sys.read(K), 0); // all miss before the first load has returned
+        }
+        for (Operation op : s.runAll()) {
+            assertEquals("v0", op.outcome().value());
+        }
         assertEquals(1, w.db.reads());
+        assertTrue(w.sys.stats().waits.get() >= 4, "the other four waited for that load");
     }
 
     @Test

@@ -1,14 +1,16 @@
 package com.tutorials.payments.checkout;
 
+import com.tutorials.payments.idempotency.IdempotencyKeyReusedException;
+import com.tutorials.payments.payment.PaymentRequest;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The order service and the saga's orchestrator.
@@ -42,9 +44,9 @@ public final class OrderService {
         private final String cardToken;
         private final String sku;
         private final Instant placedAt;
-        private OrderStatus status;
+        private volatile OrderStatus status;
         private boolean stockReserved;
-        private final List<String> history = new ArrayList<>();
+        private final List<String> history = new CopyOnWriteArrayList<>(); // read while the saga appends
 
         Order(String orderId, String merchantId, long amountMinor, String currency, String cardToken, String sku,
               Instant placedAt) {
@@ -92,6 +94,11 @@ public final class OrderService {
             return List.copyOf(history);
         }
 
+        boolean sameRequest(Order other) {
+            return merchantId.equals(other.merchantId) && amountMinor == other.amountMinor
+                    && currency.equals(other.currency) && cardToken.equals(other.cardToken) && sku.equals(other.sku);
+        }
+
         void moveTo(OrderStatus s, String reason) {
             history.add((status == null ? "" : status + " -> ") + s + ": " + reason);
             status = s;
@@ -136,7 +143,9 @@ public final class OrderService {
 
     /**
      * Step 1. Idempotent by order id: placing the same order again returns it unchanged
-     * and requests no second charge (a double-clicked checkout).
+     * and requests no second charge (a double-clicked checkout). The same id for a different
+     * order is refused, and so is an order that could be charged but not booked (an amount
+     * below our own fee, a currency that is none): both before anything happens.
      *
      * @param orderId    the client's order id
      * @param merchantId the merchant
@@ -145,18 +154,21 @@ public final class OrderService {
      * @param cardToken  card token
      * @param sku        the item bought
      * @return the order
+     * @throws IllegalArgumentException      if a field breaks the rules of {@link PaymentRequest}
+     * @throws IdempotencyKeyReusedException if the id belongs to a different order
      */
     public Order place(String orderId, String merchantId, long amountMinor, String currency, String cardToken,
                        String sku) {
-        if (amountMinor <= 0) {
-            throw new IllegalArgumentException("amountMinor must be positive");
-        }
+        new PaymentRequest(merchantId, amountMinor, currency, cardToken); // throws on a bad field
+        Order o = new Order(orderId, merchantId, amountMinor, currency, cardToken, sku, clock.instant());
         return db.transaction(tx -> {
             Order existing = orders.get(orderId);
             if (existing != null) {
+                if (!existing.sameRequest(o)) {
+                    throw new IdempotencyKeyReusedException(orderId);
+                }
                 return existing;
             }
-            Order o = new Order(orderId, merchantId, amountMinor, currency, cardToken, sku, clock.instant());
             long left = stock.getOrDefault(sku, Long.MAX_VALUE);
             if (left <= 0) {
                 o.moveTo(OrderStatus.REJECTED, "out of stock");

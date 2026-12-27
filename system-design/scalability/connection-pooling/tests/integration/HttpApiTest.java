@@ -3,16 +3,21 @@ package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.pool.PoolApplication;
 import com.tutorials.pool.http.Json;
 import com.tutorials.pool.system.PoolSystem;
+import java.net.Socket;
+import java.net.SocketException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -86,7 +91,7 @@ class HttpApiTest {
         Map<String, Object> rv = json(r);
         assertEquals(List.of("book"), rv.get("rows"));
         assertEquals(false, rv.get("stale"));
-        assertTrue(logs.stream().anyMatch(l -> l.contains("\"requestId\":\"abc-1\"") && l.contains("\"status\":201")),
+        assertTrue(logged(l -> l.contains("\"requestId\":\"abc-1\"") && l.contains("\"status\":201")),
                 "one JSON log line per request, with the request id");
     }
 
@@ -124,10 +129,8 @@ class HttpApiTest {
     @Test
     void metricsExposePoolsAndDatabases() throws Exception {
         call("POST", "/orders", "{\"user\":\"carol\",\"item\":\"cup\"}");
-        Thread.sleep(200);
-        HttpResponse<String> m = call("GET", "/metrics", null);
-        assertEquals(200, m.statusCode());
-        String t = m.body();
+        String t = metricsOnce(x -> x.contains("http_requests_total{route=\"POST /orders\"")
+                && x.contains("db_connections{server=\"s0-replica\"} 10"));
         assertTrue(t.contains("# TYPE pool_connections gauge"), t);
         assertTrue(t.contains("pool_connections{pool=\"s0-primary\",server=\"s0-primary\",state=\"idle\"} "), t);
         assertTrue(t.contains("pool_pending{pool=\"reports\",server=\"s0-replica\"} 0"), t);
@@ -198,5 +201,103 @@ class HttpApiTest {
         assertEquals(405, call("DELETE", "/orders/u", null).statusCode());
         assertEquals(404, call("GET", "/nothing", null).statusCode());
         assertEquals(400, call("POST", "/admin/failover", "{\"shard\":9}").statusCode());
+    }
+
+    @Test
+    void bugEveryUnknownPathAddedAMetricSeries() throws Exception {
+        for (int i = 0; i < 300; i++) {
+            assertEquals(404, call("GET", "/nothing-" + i, null).statusCode());
+        }
+        assertEquals(405, call("BREW", "/orders", null).statusCode());
+        String other = "http_requests_total{route=\"other\",status=\"404\"} 300";
+        String text = metricsOnce(t -> t.contains(other));
+        long routes = text.lines().filter(l -> l.startsWith("http_request_seconds_count{")).count();
+        assertTrue(routes <= 2, "300 unknown paths and an odd method share one series, got " + routes);
+        assertTrue(text.contains(other), text);
+        assertEquals(404, call("GET", "/health/deeper", null).statusCode(), "below a route is not the route");
+    }
+
+    /** Waits for a log line: the server writes the request's line just after its answer. */
+    private boolean logged(java.util.function.Predicate<String> line) throws InterruptedException {
+        for (long until = System.nanoTime() + 10_000_000_000L; System.nanoTime() < until; Thread.sleep(10)) {
+            if (logs.stream().anyMatch(line)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Scrapes until the condition holds: a request is counted just after its answer went out. */
+    private String metricsOnce(java.util.function.Predicate<String> ready) throws Exception {
+        String text = "";
+        for (long until = System.nanoTime() + 10_000_000_000L; System.nanoTime() < until; Thread.sleep(20)) {
+            text = call("GET", "/metrics", null).body();
+            if (ready.test(text)) {
+                break;
+            }
+        }
+        return text;
+    }
+
+    @Test
+    void bugUnexpectedExceptionClosedTheConnectionWithoutAnAnswer() throws Exception {
+        synchronized (app.system()) {
+            app.system().pools().add(null); // makes every view of the pools fail
+        }
+        HttpResponse<String> r = call("GET", "/pools", null, "broken-1");
+        assertEquals(500, r.statusCode());
+        assertEquals("internal error", json(r).get("error"));
+        assertTrue(logged(l -> l.contains("\"requestId\":\"broken-1\"") && l.contains("NullPointerException")),
+                logs.toString());
+        assertEquals(200, call("GET", "/health", null).statusCode());
+    }
+
+    @Test
+    void bugUnfinishedBodiesHeldEveryHandlerThread() throws Exception {
+        List<Socket> slow = new ArrayList<>();
+        try {
+            for (int i = 0; i < 32; i++) { // as many as the server has handler threads
+                Socket socket = new Socket("127.0.0.1", app.server().port());
+                socket.getOutputStream().write("POST /orders HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{"
+                        .getBytes(StandardCharsets.US_ASCII));
+                slow.add(socket);
+            }
+            for (Socket socket : slow) {
+                socket.setSoTimeout(60_000);
+                try {
+                    assertEquals(-1, socket.getInputStream().read(), "the server gives up on the unfinished request");
+                } catch (SocketException reset) {
+                    // a reset is the other way to be cut off; a SocketTimeoutException fails the test
+                }
+            }
+            assertEquals(200, call("GET", "/health", null).statusCode());
+        } finally {
+            for (Socket socket : slow) {
+                socket.close();
+            }
+        }
+    }
+
+    @Test
+    void bugPathOfManySlashesKeptAHandlerThreadBusy() throws Exception {
+        long started = System.nanoTime();
+        try (Socket socket = new Socket("127.0.0.1", app.server().port())) {
+            socket.setSoTimeout(60_000);
+            socket.getOutputStream().write(("GET /x" + "/".repeat(60_000) + "y HTTP/1.1\r\nHost: x\r\n"
+                    + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+            String answer = new String(socket.getInputStream().readNBytes(12), StandardCharsets.US_ASCII);
+            assertEquals("HTTP/1.1 404", answer);
+        }
+        long seconds = (System.nanoTime() - started) / 1_000_000_000;
+        assertTrue(seconds < 5, "answered after " + seconds + " s; a quadratic pattern needs far longer");
+        assertEquals(200, call("GET", "/health///", null).statusCode(), "slashes at the end do not matter");
+    }
+
+    @Test
+    void bugClientCouldSendOneOfTheServersOwnRequestIds() throws Exception {
+        String own = call("GET", "/health", null).headers().firstValue("X-Request-Id").orElse("");
+        HttpResponse<String> r = call("GET", "/health", null, own);
+        assertNotEquals(own, r.headers().firstValue("X-Request-Id").orElse(""), "two requests, two ids");
+        assertEquals("req-37", call("GET", "/health", null, "req-37").headers().firstValue("X-Request-Id").orElse(""));
     }
 }

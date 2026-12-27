@@ -11,8 +11,11 @@ import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -21,7 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * A short load run against the real HTTP server on a free port: N client threads send
  * produce requests (80%) and direct fetches (20%). Speed depends on the machine and is
- * only printed; correctness is checked: no errors, every produced record is in the log,
+ * only printed; correctness is checked: no errors, every produced record is in the log
+ * (each value is read back),
  * and the server's own {@code /metrics} counters agree with the client's counts.
  *
  * @author Animesh Kumar Dubey
@@ -69,6 +73,7 @@ public final class HttpLoadRun {
         AtomicInteger fetched = new AtomicInteger();
         AtomicInteger errors = new AtomicInteger();
         java.util.concurrent.atomic.AtomicReference<String> firstError = new java.util.concurrent.atomic.AtomicReference<>();
+        Set<String> acknowledged = ConcurrentHashMap.newKeySet();
         List<String> problems = new ArrayList<>();
         try {
             call(http, "POST", base + "/topics", "{\"name\":\"load\",\"partitions\":6}");
@@ -80,6 +85,7 @@ public final class HttpLoadRun {
                 futures.add(pool.submit(() -> {
                     for (int i = 0; i < share; i++) {
                         boolean fetch = i % 5 == 4;
+                        String value = "c" + client + "-" + i;
                         long t0 = System.nanoTime();
                         int status;
                         try {
@@ -87,8 +93,8 @@ public final class HttpLoadRun {
                                     ? call(http, "GET", base + "/topics/load/partitions/" + (i % 6)
                                             + "/records?offset=0&max=10", null)
                                     : call(http, "POST", base + "/topics/load/records",
-                                            "{\"key\":\"user-" + (client * 1000 + i) % 500 + "\",\"value\":\"c"
-                                                    + client + "-" + i + "\"}");
+                                            "{\"key\":\"user-" + (client * 1000 + i) % 500 + "\",\"value\":\""
+                                                    + value + "\"}");
                         } catch (Exception e) {
                             status = -1;
                             firstError.compareAndSet(null, e.toString());
@@ -98,6 +104,8 @@ public final class HttpLoadRun {
                         if (status < 200 || status >= 300) {
                             firstError.compareAndSet(null, "HTTP " + status);
                             errors.incrementAndGet();
+                        } else if (!fetch) {
+                            acknowledged.add(value);
                         }
                     }
                     return null;
@@ -112,11 +120,21 @@ public final class HttpLoadRun {
             }
             long stored = 0;
             Object topic = Json.parse(get(http, base + "/topics/load"));
+            Set<String> missing = new HashSet<>(acknowledged);
             for (Object p : (List<?>) ((Map<?, ?>) topic).get("partitions")) {
-                stored += (Long) ((Map<?, ?>) p).get("logEndOffset");
+                long end = (Long) ((Map<?, ?>) p).get("logEndOffset");
+                stored += end;
+                Object records = Json.parse(get(http, base + "/topics/load/partitions/"
+                        + ((Map<?, ?>) p).get("partition") + "/records?offset=0&max=" + (end + 1)));
+                for (Object r : (List<?>) records) {
+                    missing.remove(((Map<?, ?>) r).get("value"));
+                }
             }
             if (stored != produced.get()) {
                 problems.add("produced " + produced.get() + " records but the log holds " + stored);
+            }
+            if (!missing.isEmpty()) {
+                problems.add(missing.size() + " acknowledged records are not in the log");
             }
             String scrape = get(http, base + "/metrics");
             String expected = "mq_produce_requests_total{result=\"ok\"} " + produced.get();

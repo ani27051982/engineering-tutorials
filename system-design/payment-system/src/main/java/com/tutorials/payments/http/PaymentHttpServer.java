@@ -31,10 +31,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * HTTP API for the payment service (the service around the five examples).
@@ -58,7 +60,7 @@ import java.util.function.Consumer;
  *       "currency":"USD","cardToken":"tok_visa"}} - the checkout saga (order, risk, routed charge,
  *       sharded ledger, notification), idempotent by order id; {@code GET /checkouts/{orderId}};
  *       {@code POST /checkouts/{orderId}/approve} (a held review); {@code POST /checkouts/sweep}
- *       (resolve UNKNOWN payments); {@code POST /checkouts/expire} {@code {"maxAgeSeconds":900}}</li>
+ *       (finish payments left halfway); {@code POST /checkouts/expire} {@code {"maxAgeSeconds":900}}</li>
  *   <li>{@code GET /ledger/shards}, {@code POST /ledger/rollup} - the sharded ledger</li>
  *   <li>{@code GET /psps}, {@code POST /psps/{name}/script} {@code {"outcomes":["SLOW"]}} - the
  *       routed providers: health, breakers, and scripted failures</li>
@@ -69,8 +71,13 @@ import java.util.function.Consumer;
  * new {@code req-000001}) and every request writes one JSON log line with it.
  *
  * <p>Status codes: 400 bad input or a webhook that fails verification, 404 unknown id,
- * 409 the same key still in progress or a transition the state does not allow, 422 an
- * idempotency key reused with a different body.
+ * 409 the same key still in progress or a transition the state does not allow, 413 a body
+ * over 64 KB, 422 an idempotency key or order id reused with a different body. A request that
+ * has not arrived completely after 10 s gets no answer: its connection is closed.
+ *
+ * <p>There is no authentication: the server listens on 127.0.0.1 only and shows the payment
+ * logic. In production the merchant comes from the caller's API key, never from the body, and
+ * approve, sweep, expire, script and roll-up are internal routes.
  *
  * @author Animesh Kumar Dubey
  */
@@ -88,9 +95,35 @@ public final class PaymentHttpServer {
     /** Header carrying the request id. */
     public static final String REQUEST_ID = "X-Request-Id";
 
+    /** Largest request body read, in bytes; every body of this API fits in a fraction of it. */
+    static final int MAX_BODY = 64 * 1024;
+
+    /** Longest wait {@code POST /checkouts/expire} accepts: a year. */
+    private static final long MAX_AGE_SECONDS = 31_536_000;
+
+    /** An order id is part of a path, so no {@code /} or other characters a URL gives a meaning. */
+    private static final Pattern ORDER_ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
+
+    /** Every route label there is: the metrics hold one series per label, so callers must not invent any. */
+    private static final Set<String> ROUTES = Set.of("POST /payments", "GET /payments/{id}",
+            "POST /payments/{id}/resolve", "POST /payments/{id}/refunds", "GET /ledger/accounts",
+            "GET /ledger/transactions", "GET /ledger/shards", "POST /ledger/rollup", "POST /webhooks/psp",
+            "POST /reconciliation", "POST /fake-psp/script", "POST /fake-psp/webhooks", "POST /checkouts",
+            "GET /checkouts/{id}", "POST /checkouts/{id}/approve", "POST /checkouts/sweep",
+            "POST /checkouts/expire", "GET /psps", "POST /psps/{id}/script", "GET /metrics");
+
+    /** The request body is over {@link #MAX_BODY}. */
+    private static final class BodyTooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
+    /** What a handler wants sent; {@link #route} counts and logs the request, then sends it. */
+    private record Answer(int status, String contentType, byte[] body) {
+    }
+
     // Per-request state lives in locals and this ThreadLocal, never in HttpExchange
     // attributes: those are shared by the whole context on JDK 21.
-    private static final ThreadLocal<Integer> STATUS = new ThreadLocal<>();
+    private static final ThreadLocal<Answer> ANSWER = new ThreadLocal<>();
 
     private final HttpServer server;
     private final ExecutorService executor;
@@ -132,6 +165,11 @@ public final class PaymentHttpServer {
     public PaymentHttpServer(int port, PaymentService payments, FakePaymentProvider fakeProvider, Clock clock,
                              CheckoutSystem checkout, Metrics metrics, Consumer<String> log) throws IOException {
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            // Seconds a request may take to arrive completely: without a limit, eight clients that
+            // announce a body and never send it hold all eight request threads for ever.
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        }
         this.payments = payments;
         this.fakeProvider = fakeProvider;
         this.clock = clock;
@@ -180,18 +218,25 @@ public final class PaymentHttpServer {
     }
 
     private void route(HttpExchange exchange) throws IOException {
-        long started = System.nanoTime();
-        String requestId = requestId(exchange);
-        exchange.getResponseHeaders().set(REQUEST_ID, requestId);
-        STATUS.set(500);
-        String[] parts = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
-        String route = routeLabel(exchange.getRequestMethod(), parts);
-        try {
-            dispatch(exchange);
-        } finally {
-            int status = STATUS.get();
-            STATUS.remove();
+        try (exchange) {
+            long started = System.nanoTime();
+            String requestId = requestId(exchange);
+            exchange.getResponseHeaders().set(REQUEST_ID, requestId);
+            String[] parts = parts(exchange);
+            String route = routeLabel(exchange.getRequestMethod(), parts);
+            String failure = null;
+            try {
+                dispatch(exchange, parts);
+            } catch (IOException | RuntimeException | Error unexpected) {
+                failure = unexpected.toString();
+                answer(500, error("internal error: " + unexpected.getClass().getSimpleName()));
+            }
+            Answer answer = ANSWER.get();
+            ANSWER.remove();
+            int status = answer.status();
             long micros = (System.nanoTime() - started) / 1000;
+            // Counted and logged before the answer goes out: a client that has its answer and
+            // then reads /metrics finds its own request there.
             metrics.counter("payments_http_requests_total", "HTTP requests by route and status", "route", route,
                     "status", Integer.toString(status)).inc();
             metrics.histogram("payments_http_request_seconds", "HTTP request latency by route", "route", route)
@@ -206,7 +251,15 @@ public final class PaymentHttpServer {
             line.put("route", route);
             line.put("status", status);
             line.put("latencyMs", micros / 1000.0);
+            if (failure != null) {
+                line.put("error", failure);
+            }
             log.accept(Json.write(line));
+            exchange.getResponseHeaders().set("Content-Type", answer.contentType());
+            exchange.sendResponseHeaders(status, answer.body().length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(answer.body());
+            }
         }
     }
 
@@ -218,60 +271,68 @@ public final class PaymentHttpServer {
         return String.format("req-%06d", requestIds.incrementAndGet());
     }
 
+    /** @return the path split on "/", without trailing slashes (a loop: "/+$" takes quadratic time on a long run) */
+    private static String[] parts(HttpExchange exchange) {
+        String path = exchange.getRequestURI().getPath();
+        int end = path.length();
+        while (end > 0 && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return path.substring(0, end).split("/");
+    }
+
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label: ids replaced by {id}
+     * @return the matched route with ids replaced by {id}, or {@code other} for anything else
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
+        if (p.length < 2 || p.length > 4) {
+            return "other";
         }
         StringBuilder b = new StringBuilder(method).append(' ');
         for (int i = 1; i < p.length; i++) {
-            boolean id = i == 2 && (p[1].equals("payments") || (p[1].equals("checkouts") && !p[2].equals("sweep")
-                    && !p[2].equals("expire")) || p[1].equals("psps"));
+            boolean job = method.equals("POST") && p.length == 3; // POST /checkouts/sweep and /expire
+            boolean id = i == 2 && (p[1].equals("payments") || p[1].equals("psps")
+                    || p[1].equals("checkouts") && !job);
             b.append('/').append(id ? "{id}" : p[i]);
         }
-        return b.toString();
+        return ROUTES.contains(b.toString()) ? b.toString() : "other";
     }
 
-    private void dispatch(HttpExchange exchange) throws IOException {
-        try (exchange) {
-            String[] p = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
-            String method = exchange.getRequestMethod();
-            try {
-                String head = p.length < 2 ? "" : p[1];
-                switch (head) {
-                    case "payments" -> payments(exchange, method, p);
-                    case "ledger" -> ledger(exchange, method, p);
-                    case "webhooks" -> webhooks(exchange, method, p);
-                    case "reconciliation" -> reconciliation(exchange, method, p);
-                    case "fake-psp" -> fakePsp(exchange, method, p);
-                    case "checkouts" -> checkouts(exchange, method, p);
-                    case "psps" -> psps(exchange, method, p);
-                    case "metrics" -> metricsEndpoint(exchange, method, p);
-                    default -> notFound(exchange);
-                }
-            } catch (IdempotencyKeyReusedException reused) {
-                send(exchange, 422, error(reused.getMessage()));
-            } catch (RequestInProgressException inProgress) {
-                send(exchange, 409, error(inProgress.getMessage()));
-            } catch (IllegalPaymentTransitionException illegal) {
-                Map<String, Object> body = error(illegal.getMessage());
-                body.put("status", illegal.from().name());
-                send(exchange, 409, body);
-            } catch (WebhookVerificationException bad) {
-                Map<String, Object> body = error("webhook rejected");
-                body.put("reason", bad.reason().name());
-                send(exchange, 400, body);
-            } catch (NoSuchElementException missing) {
-                send(exchange, 404, error(missing.getMessage()));
-            } catch (IllegalArgumentException bad) {
-                send(exchange, 400, error(bad.getMessage()));
-            } catch (RuntimeException unexpected) {
-                send(exchange, 500, error("internal error: " + unexpected.getClass().getSimpleName()));
+    private void dispatch(HttpExchange exchange, String[] p) throws IOException {
+        String method = exchange.getRequestMethod();
+        try {
+            String head = p.length < 2 ? "" : p[1];
+            switch (head) {
+                case "payments" -> payments(exchange, method, p);
+                case "ledger" -> ledger(exchange, method, p);
+                case "webhooks" -> webhooks(exchange, method, p);
+                case "reconciliation" -> reconciliation(exchange, method, p);
+                case "fake-psp" -> fakePsp(exchange, method, p);
+                case "checkouts" -> checkouts(exchange, method, p);
+                case "psps" -> psps(exchange, method, p);
+                case "metrics" -> metricsEndpoint(exchange, method, p);
+                default -> notFound();
             }
+        } catch (IdempotencyKeyReusedException reused) {
+            answer(422, error(reused.getMessage()));
+        } catch (RequestInProgressException inProgress) {
+            answer(409, error(inProgress.getMessage()));
+        } catch (IllegalPaymentTransitionException illegal) {
+            Map<String, Object> body = error(illegal.getMessage());
+            body.put("status", illegal.from().name());
+            answer(409, body);
+        } catch (WebhookVerificationException bad) {
+            Map<String, Object> body = error("webhook rejected");
+            body.put("reason", bad.reason().name());
+            answer(400, body);
+        } catch (BodyTooLargeException tooLarge) {
+            answer(413, error("the body is at most " + MAX_BODY + " bytes"));
+        } catch (NoSuchElementException missing) {
+            answer(404, error(missing.getMessage()));
+        } catch (IllegalArgumentException bad) {
+            answer(400, error(bad.getMessage()));
         }
     }
 
@@ -283,72 +344,72 @@ public final class PaymentHttpServer {
                     requireString(b, "currency"), requireString(b, "cardToken"));
             sendResult(ex, 201, payments.createPayment(key, request));
         } else if (p.length == 3 && method.equals("GET")) {
-            send(ex, 200, Views.payment(payments.payment(p[2]).view()));
+            answer(200, Views.payment(payments.payment(p[2]).view()));
         } else if (p.length == 4 && method.equals("POST") && p[3].equals("resolve")) {
-            send(ex, 200, Views.payment(payments.resolve(p[2])));
+            answer(200, Views.payment(payments.resolve(p[2])));
         } else if (p.length == 4 && method.equals("POST") && p[3].equals("refunds")) {
             String key = idempotencyKey(ex);
             Map<String, Object> b = Json.parseObject(rawBody(ex));
             sendResult(ex, 201, payments.refund(key, p[2], requireLong(b, "amountMinor")));
         } else {
-            notFound(ex);
+            notFound();
         }
     }
 
     private void ledger(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length == 3 && method.equals("GET") && p[2].equals("accounts")) {
-            send(ex, 200, Views.balances(payments.ledger()));
+            answer(200, Views.balances(payments.ledger()));
         } else if (p.length == 3 && method.equals("GET") && p[2].equals("shards") && checkout != null) {
-            send(ex, 200, Views.shards(checkout.ledger()));
+            answer(200, Views.shards(checkout.ledger()));
         } else if (p.length == 3 && method.equals("POST") && p[2].equals("rollup") && checkout != null) {
-            send(ex, 200, Map.of("movedMinor", checkout.rollUpHotAccounts()));
+            answer(200, Map.of("movedMinor", checkout.rollUpHotAccounts()));
         } else if (p.length == 3 && method.equals("GET") && p[2].equals("transactions")) {
             String reference = query(ex).get("reference");
             List<LedgerTransaction> txs = reference == null ? payments.ledger().journal()
                     : payments.transactionsFor(reference);
             List<Object> out = new ArrayList<>();
             txs.forEach(tx -> out.add(Views.transaction(tx)));
-            send(ex, 200, Map.of("transactions", out));
+            answer(200, Map.of("transactions", out));
         } else {
-            notFound(ex);
+            notFound();
         }
     }
 
     private void webhooks(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length != 3 || !method.equals("POST") || !p[2].equals("psp")) {
-            notFound(ex);
+            notFound();
             return;
         }
         // Verify the bytes exactly as received: re-serialising parsed JSON changes them.
         String raw = rawBody(ex);
         WebhookOutcome outcome = payments.handleWebhook(raw, ex.getRequestHeaders().getFirst(SIGNATURE));
         metrics.counter("payments_webhooks_total", "Verified webhooks by outcome", "outcome", outcome.name()).inc();
-        send(ex, 200, Map.of("outcome", outcome.name()));
+        answer(200, Map.of("outcome", outcome.name()));
     }
 
     private void reconciliation(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length != 2 || !method.equals("POST")) {
-            notFound(ex);
+            notFound();
             return;
         }
         String raw = rawBody(ex);
         Instant cutoff = clock.instant();
         if (!raw.isBlank()) {
             Object c = Json.parseObject(raw).get("cutoff");
-            if (c instanceof String s) {
+            if (c != null) { // never fall back to "now" for a cutoff we could not read
                 try {
-                    cutoff = Instant.parse(s);
+                    cutoff = Instant.parse(String.valueOf(c));
                 } catch (DateTimeParseException e) {
                     throw new IllegalArgumentException("cutoff must be an ISO-8601 instant");
                 }
             }
         }
-        send(ex, 200, Views.reconciliation(payments.reconcile(cutoff)));
+        answer(200, Views.reconciliation(payments.reconcile(cutoff)));
     }
 
     private void fakePsp(HttpExchange ex, String method, String[] p) throws IOException {
         if (fakeProvider == null || p.length != 3 || !method.equals("POST")) {
-            notFound(ex);
+            notFound();
             return;
         }
         Map<String, Object> b = Json.parseObject(rawBody(ex));
@@ -365,54 +426,59 @@ public final class PaymentHttpServer {
                 }
             }
             fakeProvider.script(behaviors.toArray(FakePaymentProvider.Behavior[]::new));
-            send(ex, 200, Map.of("scripted", behaviors.size()));
+            answer(200, Map.of("scripted", behaviors.size()));
         } else if (p[2].equals("webhooks")) {
             String[] hook = fakeProvider.webhookFor(requireString(b, "eventId"), requireString(b, "chargeId"));
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("payload", hook[0]);
             out.put("signature", hook[1]);
-            send(ex, 200, out);
+            answer(200, out);
         } else {
-            notFound(ex);
+            notFound();
         }
     }
 
     private void checkouts(HttpExchange ex, String method, String[] p) throws IOException {
         if (checkout == null) {
-            notFound(ex);
+            notFound();
             return;
         }
         if (p.length == 2 && method.equals("POST")) {
             Map<String, Object> b = Json.parseObject(rawBody(ex));
             String orderId = requireString(b, "orderId");
-            if (orderId.length() > 128) {
-                throw new IllegalArgumentException("orderId is at most 128 characters");
+            if (!ORDER_ID.matcher(orderId).matches()) {
+                throw new IllegalArgumentException("orderId must be 1 to 128 letters, digits, '.', '_', ':' or '-', the"
+                        + " first a letter or a digit");
             }
             checkout.checkout(orderId, requireString(b, "merchantId"), requireLong(b, "amountMinor"),
                     requireString(b, "currency"), requireString(b, "cardToken"));
-            send(ex, 201, Views.checkout(checkout, orderId));
+            answer(201, Views.checkout(checkout, orderId));
         } else if (p.length == 3 && method.equals("POST") && p[2].equals("sweep")) {
-            send(ex, 200, Map.of("resolved", checkout.sweep()));
+            answer(200, Map.of("resolved", checkout.sweep()));
         } else if (p.length == 3 && method.equals("POST") && p[2].equals("expire")) {
             Map<String, Object> b = Json.parseObject(rawBody(ex));
-            send(ex, 200, Map.of("cancelled", checkout.expire(Duration.ofSeconds(requireLong(b, "maxAgeSeconds")))));
+            long maxAge = requireLong(b, "maxAgeSeconds");
+            if (maxAge < 0 || maxAge > MAX_AGE_SECONDS) {
+                throw new IllegalArgumentException("maxAgeSeconds must be between 0 and " + MAX_AGE_SECONDS);
+            }
+            answer(200, Map.of("cancelled", checkout.expire(Duration.ofSeconds(maxAge))));
         } else if (p.length == 3 && method.equals("GET")) {
-            send(ex, 200, Views.checkout(checkout, p[2]));
+            answer(200, Views.checkout(checkout, p[2]));
         } else if (p.length == 4 && method.equals("POST") && p[3].equals("approve")) {
             checkout.approveReview(p[2]);
-            send(ex, 200, Views.checkout(checkout, p[2]));
+            answer(200, Views.checkout(checkout, p[2]));
         } else {
-            notFound(ex);
+            notFound();
         }
     }
 
     private void psps(HttpExchange ex, String method, String[] p) throws IOException {
         if (checkout == null) {
-            notFound(ex);
+            notFound();
             return;
         }
         if (p.length == 2 && method.equals("GET")) {
-            send(ex, 200, Views.psps(checkout.router()));
+            answer(200, Views.psps(checkout.router()));
         } else if (p.length == 4 && method.equals("POST") && p[3].equals("script")
                 && checkout.router().provider(p[2]) instanceof SimulatedPsp psp) {
             Map<String, Object> b = Json.parseObject(rawBody(ex));
@@ -428,24 +494,19 @@ public final class PaymentHttpServer {
                 }
             }
             psp.script(outcomes.toArray(SimulatedPsp.Scripted[]::new));
-            send(ex, 200, Map.of("scripted", outcomes.size()));
+            answer(200, Map.of("scripted", outcomes.size()));
         } else {
-            notFound(ex);
+            notFound();
         }
     }
 
     private void metricsEndpoint(HttpExchange ex, String method, String[] p) throws IOException {
         if (p.length != 2 || !method.equals("GET")) {
-            notFound(ex);
+            notFound();
             return;
         }
-        byte[] bytes = metrics.scrape().getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
-        STATUS.set(200);
-        ex.sendResponseHeaders(200, bytes.length);
-        try (OutputStream out = ex.getResponseBody()) {
-            out.write(bytes);
-        }
+        ANSWER.set(new Answer(200, "text/plain; version=0.0.4; charset=utf-8",
+                metrics.scrape().getBytes(StandardCharsets.UTF_8)));
     }
 
     /** @return the metrics registry served on {@code /metrics} */
@@ -460,7 +521,7 @@ public final class PaymentHttpServer {
                     .inc();
             ex.getResponseHeaders().set(REPLAYED, "true");
         }
-        send(ex, status, Views.payment(result.value()));
+        answer(status, Views.payment(result.value()));
     }
 
     private static String idempotencyKey(HttpExchange ex) {
@@ -473,7 +534,11 @@ public final class PaymentHttpServer {
 
     private static String rawBody(HttpExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] body = in.readNBytes(MAX_BODY + 1);
+            if (body.length > MAX_BODY) {
+                throw new BodyTooLargeException();
+            }
+            return new String(body, StandardCharsets.UTF_8);
         }
     }
 
@@ -507,18 +572,12 @@ public final class PaymentHttpServer {
         throw new IllegalArgumentException(field + " must be a whole number of minor units");
     }
 
-    private static void notFound(HttpExchange ex) throws IOException {
-        send(ex, 404, error("unknown route"));
+    private static void notFound() {
+        answer(404, error("unknown route"));
     }
 
-    private static void send(HttpExchange exchange, int status, Object body) throws IOException {
-        STATUS.set(status);
-        byte[] bytes = Json.write(body).getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.sendResponseHeaders(status, bytes.length);
-        try (OutputStream out = exchange.getResponseBody()) {
-            out.write(bytes);
-        }
+    private static void answer(int status, Object body) {
+        ANSWER.set(new Answer(status, "application/json", Json.write(body).getBytes(StandardCharsets.UTF_8)));
     }
 
     private static Map<String, Object> error(String message) {

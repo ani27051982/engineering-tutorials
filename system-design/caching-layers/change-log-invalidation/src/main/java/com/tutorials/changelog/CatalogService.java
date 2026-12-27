@@ -54,6 +54,12 @@ public final class CatalogService implements AutoCloseable {
         }
     }
 
+    /**
+     * Records that each log partition keeps. A log that only grows would fill the memory in the end;
+     * an invalidator that falls further behind than this flushes the cache nodes.
+     */
+    public static final int LOG_RETENTION = 10_000;
+
     private final Config config;
     private final TimeSource clock;
     private final Pause pause;
@@ -139,7 +145,9 @@ public final class CatalogService implements AutoCloseable {
      * @throws SimulatedCrash if a crash was asked for with {@link #crashNextWrite}
      */
     public Change write(String id, String category, String value, boolean deleteKeys) {
-        return app.write(id, category, value, deleteKeys, nextWrite.getAndSet(CrashPlan.none()));
+        Change change = app.write(id, category, value, deleteKeys, nextWrite.getAndSet(CrashPlan.none()));
+        dropOldRecords(change);
+        return change;
     }
 
     /**
@@ -150,7 +158,13 @@ public final class CatalogService implements AutoCloseable {
      * @return the change, or empty if there was no such item
      */
     public Optional<Change> remove(String id, boolean deleteKeys) {
-        return app.remove(id, deleteKeys);
+        Optional<Change> change = app.remove(id, deleteKeys);
+        change.ifPresent(this::dropOldRecords);
+        return change;
+    }
+
+    private void dropOldRecords(Change newest) {
+        db.log(newest.partition()).truncateBefore(newest.position() + 1 - LOG_RETENTION);
     }
 
     /**
@@ -164,7 +178,7 @@ public final class CatalogService implements AutoCloseable {
     // ---- breaking things -----------------------------------------------------------------------
 
     /**
-     * The app server that handles the next write dies on the way.
+     * The app server that handles the next {@link #write} dies on the way. Deletes of items are not hit.
      *
      * @param step at which step, from 1 (2 is right after the commit)
      */
@@ -200,6 +214,11 @@ public final class CatalogService implements AutoCloseable {
         } catch (SimulatedCrash crash) {
             running = false;
             event("invalidator " + crash.getMessage());
+        } catch (RuntimeException bug) {
+            // Whatever it was, its state can no longer be trusted. It counts as dead, so that
+            // invalidator_up tells the truth and the next one starts from the saved position.
+            running = false;
+            event("invalidator failed: " + bug);
         }
     }
 

@@ -131,5 +131,7 @@ class HttpApiTest {
         assertTrue(report.get("clean").asBoolean());
         assertEquals("ch_1", report.get("matched").get(0).asText());
         assertEquals(404, call("GET", "/nowhere", null).status());
+        assertEquals(400, call("POST", "/reconciliation", "{\"cutoff\":12345}").status(), "never read as \"now\"");
+        assertEquals(400, call("POST", "/reconciliation", "{\"cutoff\":\"yesterday\"}").status());
     }
 }

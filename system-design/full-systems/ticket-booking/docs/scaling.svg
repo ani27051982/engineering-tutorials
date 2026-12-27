@@ -12,7 +12,7 @@
 <text x="900" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">bots' share</text>
 <text x="1060" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">people shown a gone seat</text>
 <text x="1340" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">checkout p99</text>
-<text x="1520" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">peak requests/s</text>
+<text x="1520" y="193" font-size="14" fill="#1f2937" font-weight="bold" xml:space="preserve">peak requests/s, web tier</text>
 <text x="40" y="230" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">free-for-all</text>
 <text x="330" y="230" font-size="15" fill="#1f2937" xml:space="preserve">45,162</text>
 <text x="500" y="230" font-size="15" fill="#1f2937" xml:space="preserve">200 s</text>

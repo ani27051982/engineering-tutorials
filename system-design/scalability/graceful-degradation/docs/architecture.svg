@@ -2,7 +2,7 @@
 <title>Graceful degradation: a product page that bends instead of breaking</title>
 <rect x="0" y="0" width="1800" height="1438" rx="0" fill="#ffffff"/>
 <text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Graceful degradation: a product page that bends instead of breaking</text>
-<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/graceful-degradation/ (Java 21). GET /products/{sku} calls eight services under one 200 ms budget and serves whatever came back in time.</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/graceful-degradation/ (Java 21). GET /products/{sku} calls eight services under one budget, 200 ms (demo server: 60 ms, shorter timeouts).</text>
 <rect x="30" y="170" width="230" height="120" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="145" y="201" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Client</text>
 <text x="145" y="226" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">home region</text>
@@ -15,9 +15,9 @@
 <text x="610" y="274" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">(static stability)</text>
 <rect x="1060" y="170" width="340" height="120" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="1230" y="201" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Checkout</text>
-<text x="1230" y="226" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">re-reads the live price;</text>
-<text x="1230" y="250" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">conditional stock decrement;</text>
-<text x="1230" y="274" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">never trusts the page</text>
+<text x="1230" y="226" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">re-reads the live price; asks</text>
+<text x="1230" y="250" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the cart to take the order;</text>
+<text x="1230" y="274" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">conditional stock decrement</text>
 <rect x="1470" y="170" width="310" height="120" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
 <text x="1625" y="201" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Product database</text>
 <text x="1625" y="226" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4 shards per region;</text>
@@ -28,9 +28,9 @@
 <text x="942" y="368" font-size="19" fill="#0d9488" font-weight="bold" text-anchor="end" xml:space="preserve">Page service, one per region (eu, us, ap)</text>
 <rect x="95" y="386" width="260" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="225" y="422" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admission</text>
-<text x="225" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU backlog longer</text>
-<text x="225" y="471" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">than the budget left:</text>
-<text x="225" y="495" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">fail fast (shed)</text>
+<text x="225" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">budget gone after the wait</text>
+<text x="225" y="471" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">for a worker (or, simulated,</text>
+<text x="225" y="495" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">for the CPU): fail fast</text>
 <rect x="385" y="386" width="270" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="520" y="422" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Brownout controller</text>
 <text x="520" y="447" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">levels 0 to 3 from error</text>
@@ -54,49 +54,50 @@
 <rect x="480" y="770" width="455" height="130" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
 <text x="707.5" y="806" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Assemble the page</text>
 <text x="707.5" y="831" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">live, else fallback, within the deadline</text>
-<text x="707.5" y="855" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">catalogue missing means 503; anything</text>
-<text x="707.5" y="879" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">else is a 200, the gaps in X-Degraded</text>
+<text x="707.5" y="855" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">no catalogue, or over budget: 503;</text>
+<text x="707.5" y="879" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">else a 200, the gaps in X-Degraded</text>
 <rect x="1060" y="340" width="720" height="670" rx="18" fill="#f8fafc" stroke="#6b7280" stroke-width="1.6"/>
-<text x="1078" y="368" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Dependencies by class, timeout and fallback</text>
-<rect x="1086" y="382" width="650" height="58" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-<text x="1100" y="406" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">catalogue</text>
-<text x="1100" y="429" font-size="16" fill="#1f2937" xml:space="preserve">critical, 80 ms</text>
-<text x="1284" y="405" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (1 h), then the static snapshot (24 h), else</text>
-<text x="1284" y="428" font-size="16" fill="#4b5563" xml:space="preserve">the page fails</text>
-<rect x="1086" y="450" width="650" height="58" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1100" y="474" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">price</text>
-<text x="1100" y="497" font-size="16" fill="#1f2937" xml:space="preserve">purchase, 60 ms</text>
-<text x="1284" y="473" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (10 min), marked stale and re-validated at</text>
-<text x="1284" y="496" font-size="16" fill="#4b5563" xml:space="preserve">checkout; else no buy box</text>
-<rect x="1086" y="518" width="650" height="58" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
-<text x="1100" y="542" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">inventory</text>
-<text x="1100" y="565" font-size="16" fill="#1f2937" xml:space="preserve">purchase, 60 ms</text>
-<text x="1284" y="541" font-size="16" fill="#4b5563" xml:space="preserve">approximate: cached count (2 min), "in stock" only at</text>
-<text x="1284" y="564" font-size="16" fill="#4b5563" xml:space="preserve">or above a safe threshold; re-checked at checkout</text>
-<rect x="1086" y="586" width="650" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1100" y="610" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">reviews</text>
-<text x="1100" y="633" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
-<text x="1284" y="621" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (1 h), else hide the widget</text>
-<rect x="1086" y="654" width="650" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1100" y="678" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">recommendations</text>
-<text x="1100" y="701" font-size="16" fill="#1f2937" xml:space="preserve">optional, 100 ms</text>
-<text x="1284" y="689" font-size="16" fill="#4b5563" xml:space="preserve">static default: the region's precomputed top sellers</text>
-<rect x="1086" y="722" width="650" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1100" y="746" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">personalisation</text>
-<text x="1100" y="769" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
-<text x="1284" y="757" font-size="16" fill="#4b5563" xml:space="preserve">static default: the generic, non-personal page</text>
-<rect x="1086" y="790" width="650" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1100" y="814" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ads</text>
-<text x="1100" y="837" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
-<text x="1284" y="825" font-size="16" fill="#4b5563" xml:space="preserve">hide the widget</text>
-<rect x="1086" y="858" width="650" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
-<text x="1100" y="882" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">shipping</text>
-<text x="1100" y="905" font-size="16" fill="#1f2937" xml:space="preserve">optional, 60 ms</text>
-<text x="1284" y="893" font-size="16" fill="#4b5563" xml:space="preserve">static default: a conservative "ships in 3 to 5 days"</text>
-<rect x="1086" y="926" width="650" height="58" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1100" y="950" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">cart</text>
-<text x="1100" y="973" font-size="16" fill="#1f2937" xml:space="preserve">write, 50 ms</text>
-<text x="1284" y="961" font-size="16" fill="#4b5563" xml:space="preserve">read-only mode: browse, no add to cart, no checkout</text>
+<text x="1078" y="368" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve"></text>
+<text x="1096" y="368" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">Dependencies by class, timeout and fallback</text>
+<rect x="1096" y="382" width="640" height="58" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="1110" y="406" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">catalogue</text>
+<text x="1110" y="429" font-size="16" fill="#1f2937" xml:space="preserve">critical, 80 ms</text>
+<text x="1294" y="405" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (1 h), then the static snapshot (24 h),</text>
+<text x="1294" y="428" font-size="16" fill="#4b5563" xml:space="preserve">else the page fails</text>
+<rect x="1096" y="450" width="640" height="58" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1110" y="474" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">price</text>
+<text x="1110" y="497" font-size="16" fill="#1f2937" xml:space="preserve">purchase, 60 ms</text>
+<text x="1294" y="473" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (10 min), marked stale and re-validated</text>
+<text x="1294" y="496" font-size="16" fill="#4b5563" xml:space="preserve">at checkout; else no buy box</text>
+<rect x="1096" y="518" width="640" height="58" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1110" y="542" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">inventory</text>
+<text x="1110" y="565" font-size="16" fill="#1f2937" xml:space="preserve">purchase, 60 ms</text>
+<text x="1294" y="541" font-size="16" fill="#4b5563" xml:space="preserve">approximate: cached count (2 min), "in stock" only at</text>
+<text x="1294" y="564" font-size="16" fill="#4b5563" xml:space="preserve">or above a safe threshold; re-checked at checkout</text>
+<rect x="1096" y="586" width="640" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1110" y="610" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">reviews</text>
+<text x="1110" y="633" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
+<text x="1294" y="621" font-size="16" fill="#4b5563" xml:space="preserve">stale cache (1 h), else hide the widget</text>
+<rect x="1096" y="654" width="640" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1110" y="678" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">recommendations</text>
+<text x="1110" y="701" font-size="16" fill="#1f2937" xml:space="preserve">optional, 100 ms</text>
+<text x="1294" y="689" font-size="16" fill="#4b5563" xml:space="preserve">static default: the region's precomputed top sellers</text>
+<rect x="1096" y="722" width="640" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1110" y="746" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">personalisation</text>
+<text x="1110" y="769" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
+<text x="1294" y="757" font-size="16" fill="#4b5563" xml:space="preserve">static default: the generic, non-personal page</text>
+<rect x="1096" y="790" width="640" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1110" y="814" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">ads</text>
+<text x="1110" y="837" font-size="16" fill="#1f2937" xml:space="preserve">optional, 80 ms</text>
+<text x="1294" y="825" font-size="16" fill="#4b5563" xml:space="preserve">hide the widget</text>
+<rect x="1096" y="858" width="640" height="58" rx="12" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1110" y="882" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">shipping</text>
+<text x="1110" y="905" font-size="16" fill="#1f2937" xml:space="preserve">optional, 60 ms</text>
+<text x="1294" y="893" font-size="16" fill="#4b5563" xml:space="preserve">static default: a conservative "ships in 3 to 5 days"</text>
+<rect x="1096" y="926" width="640" height="58" rx="12" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1110" y="950" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">cart</text>
+<text x="1110" y="973" font-size="16" fill="#1f2937" xml:space="preserve">write, 50 ms</text>
+<text x="1294" y="961" font-size="16" fill="#4b5563" xml:space="preserve">read-only mode: browse, no add to cart, no checkout</text>
 <rect x="70" y="1010" width="490" height="130" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
 <text x="315" y="1046" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Response headers</text>
 <text x="315" y="1071" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">X-Degradation-Level: 1, X-Read-Only,</text>
@@ -112,16 +113,19 @@
 <text x="887" y="1071" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">requestId, region,</text>
 <text x="887" y="1095" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">brownoutLevel,</text>
 <text x="887" y="1119" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">degraded parts</text>
-<rect x="1086" y="1070" width="650" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
-<text x="1411" y="1109" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write-path monitor</text>
-<text x="1411" y="1135" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">probes the cart each second: 2 fails = read-only, 3 passes = back</text>
+<rect x="1096" y="1070" width="640" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1416" y="1109" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Write-path monitor</text>
+<text x="1416" y="1135" font-size="17" fill="#1f2937" text-anchor="middle" xml:space="preserve">probes the cart each second: 2 fails = read-only, 3 passes = back</text>
 <polyline points="260,230 450,230" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="460,230 445.4,236.5 445.4,223.5" fill="#646e7d"/>
 <text x="360" y="217.5" font-size="17" fill="#4b5563" text-anchor="middle" xml:space="preserve">GET /products/{sku}</text>
-<polyline points="150,170 150,138 1230,138 1230,160" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1230,170 1223.5,155.4 1236.5,155.4" fill="#7c3aed"/>
-<rect x="480.4" y="125.5" width="419.3" height="25" rx="6" fill="#ffffff"/>
-<text x="690" y="143.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">POST /checkout with the price the page showed</text>
+<polyline points="150,170 150,138 610,138 610,160" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="610,170 603.5,155.4 616.5,155.4" fill="#7c3aed"/>
+<rect x="307.5" y="125.5" width="145" height="25" rx="6" fill="#ffffff"/>
+<text x="380" y="143.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">POST /checkout</text>
+<polyline points="760,230 1050,230" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1060,230 1045.4,236.5 1045.4,223.5" fill="#7c3aed"/>
+<text x="910" y="217.5" font-size="17" fill="#7c3aed" text-anchor="middle" xml:space="preserve">same region, price shown</text>
 <polyline points="610,290 610,316 225,316 225,376" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="225,386 218.5,371.4 231.5,371.4" fill="#646e7d"/>
 <polyline points="225,516 225,570" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -157,10 +161,12 @@
 <polyline points="70,1075 45,1075 45,300" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="45,290 51.5,304.6 38.5,304.6" fill="#646e7d"/>
 <text x="56" y="319" font-size="17" fill="#4b5563" xml:space="preserve">200 or 503</text>
-<polyline points="1060,230 1032,230 1032,479 1076,479" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1086,479 1071.4,485.5 1071.4,472.5" fill="#7c3aed"/>
-<polyline points="1032,479 1032,547 1076,547" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="1086,547 1071.4,553.5 1071.4,540.5" fill="#7c3aed"/>
+<polyline points="1077,290 1077,479 1086,479" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1096,479 1081.4,485.5 1081.4,472.5" fill="#7c3aed"/>
+<polyline points="1077,479 1077,547 1086,547" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1096,547 1081.4,553.5 1081.4,540.5" fill="#7c3aed"/>
+<polyline points="1077,547 1077,955 1086,955" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1096,955 1081.4,961.5 1081.4,948.5" fill="#7c3aed"/>
 <polyline points="1736,547 1758,547 1758,300" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="1758,290 1764.5,304.6 1751.5,304.6" fill="#059669"/>
 <polyline points="1736,411 1758,411" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -168,7 +174,7 @@
 <polyline points="1411,1070 1411,994" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="1411,984 1417.5,998.6 1404.5,998.6" fill="#7c3aed"/>
 <text x="1423" y="1046" font-size="17" fill="#7c3aed" xml:space="preserve">probe</text>
-<polyline points="1086,1115 1010,1115 1010,835 945,835" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1096,1115 1010,1115 1010,835 945,835" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
 <polygon points="935,835 949.6,828.5 949.6,841.5" fill="#7c3aed"/>
 <text x="1022" y="1046" font-size="17" fill="#7c3aed" xml:space="preserve">read-only</text>
 <text x="40" y="1202" font-size="17" fill="#1f2937" font-weight="bold" xml:space="preserve">Under the chaos load test the design served 99.98% of 80,280 pages (41.5% full,</text>

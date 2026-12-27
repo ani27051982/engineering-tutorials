@@ -12,7 +12,9 @@ scaling:      (1) the flash sale on a virtual clock, one row per configuration; 
               over time; (3) a hot show on a shared node, its own node and split by section;
               (4) the failure runs (hold node crash, database failover, payment outage).
 
-Every number drawn is read from full-systems/ticket-booking/tests/regression/golden/.
+Every measured number is read from full-systems/ticket-booking/tests/regression/golden/. The
+architecture picture also names settings of the running service (port, limits, lifetimes,
+status codes), which are in TicketPlatform.Settings and TicketHttpServer.
 
 Author: Animesh Kumar Dubey
 """
@@ -54,8 +56,6 @@ def _ms(v):
 def architecture() -> Canvas:
     cat = golden(PATTERN, "seat_map_and_orphans.json")
     part = golden(PATTERN, "partitioning.json")
-    load = golden(PATTERN, "load_test.json")
-    w = load["workload"]
     amber = PAL["amber"][0]
     c = Canvas(1476, "Ticket booking: strong seat inventory, eventual seat maps, a gate that works offline",
                "full-systems/ticket-booking/ (Java 21). A seat is decided by one hold node and one conditional "
@@ -71,8 +71,8 @@ def architecture() -> Canvas:
                title_size=18, line_size=16)
 
     zone(c, 360, 130, 760, 1100, "Edge", "blue")
-    room = box(c, 374, 180, 746, 320, "Waiting room (hot shows)", [f"admit {w['admitPerSec']:,.0f} per second,",
-                                                                    f"at most {_n(w['maxActive'])} shopping;",
+    room = box(c, 374, 180, 746, 320, "Waiting room (hot shows)", ["admit 200 per second,",
+                                                                    "at most 1,000 shopping;",
                                                                     "HMAC admission token per user"],
                "purple", title_size=19, line_size=16)
     api = box(c, 374, 390, 746, 1080, "HTTP API (port 18143)", [
@@ -80,7 +80,7 @@ def architecture() -> Canvas:
         "X-Request-Id, JSON logs", "", "GET /cities, /shows?city=, /shows/{id}", "GET /shows/{id}/seats[?since=V]", "",
         "POST /waiting-room/{id}/join", "GET /waiting-room/{id}/status", "", "POST /holds: 201, 409 taken,",
         "422 orphan, 429, 403 no token, 503", "DELETE /holds/{token}", "", "POST /bookings with Idempotency-Key:",
-        "201, 402, 409 refunded, 502", "GET /bookings/{id}", "POST /bookings/{id}/cancel", "",
+        "201, 402, 409, 422, 502", "with X-Hold-Token: GET /bookings/{id},", "POST /bookings/{id}/cancel", "",
         "POST /gate/verify, /gate/sync", "GET /audit, /health, /metrics"],
         "blue", title_size=20, line_size=16)
 
@@ -210,20 +210,20 @@ def _strategies(c, sh):
         c.text(50 + wbar, y + 26, _ms(r["p99Ms"]), 14)
         notes = []
         if r["timeouts"]:
-            notes.append(f"{_n(r['timeouts'])} lock timeouts")
+            notes.append(f"{_n(r['timeouts'])} gave up waiting for a connection")
         if r["deadlocks"]:
             notes.append(f"{_n(r['deadlocks'])} deadlocks")
         if r["peakPoolWait"] > 100:
-            notes.append(f"{_n(r['peakPoolWait'])} waiting for a connection")
+            notes.append(f"up to {_n(r['peakPoolWait'])} waiting at once")
         if r["lateConflicts"]:
             notes.append(f"{_n(r['lateConflicts'])} lost at commit, retried")
         if not notes:
-            notes.append(f"{r['roundTrips']} round trips per hold")
+            notes.append(f"{r['roundTrips']} round trips per attempt")
         _lines(c, 560, y + 24, ["; ".join(notes)], size=13, step=18, color=PAL[kind][0] if bad else QUIET,
                width=300)
     c.text(40, 548, "Every strategy sells each seat once; they differ in who waits and for how long.", 14,
            bold=True, color=INK)
-    c.text(40, 574, f"At {sh['workload']['steadyRatePerSec']:,} per second all five stay under "
+    c.text(40, 574, f"At {sh['workload']['steadyRatePerSec']:,} per second all five stay at or under "
                     f"{max(r['p99Ms'] for r in sh['steady']):.0f} ms p99.", 13, color=QUIET)
 
 
@@ -314,8 +314,9 @@ def _orphans(c, so):
         c.text(1060, y, verdict, 14, color=PAL["green" if ok else "red"][0], bold=not ok)
     _lines(c, 1330, 780, [
         ("Why", INK, True),
-        "A single empty seat between taken ones rarely sells, so the hold service refuses a selection "
-        "that would strand one (422). Seats at an aisle or next to a taken seat are fine.",
+        "A free seat with a taken seat or an aisle on both sides rarely sells, so the hold service "
+        "refuses a selection that would strand one (422). Starting at an aisle or next to a taken "
+        "seat is fine as long as no single seat is left on the other side.",
         "The check runs on the hold node, inside the same step that takes the seats.",
     ], size=13, step=19, width=430)
 
@@ -345,7 +346,7 @@ def _flash(c, lt):
                                 f"{_n(w['seats'])} seats (virtual clock)", "blue")
     cols = [(40, "configuration"), (330, "seats sold"), (500, "90% sold at"), (680, "arrival order kept"),
             (900, "bots' share"), (1060, "people shown a gone seat"), (1340, "checkout p99"),
-            (1520, "peak requests/s")]
+            (1520, "peak requests/s, web tier")]
     for x, label in cols:
         c.text(x, 180, label, 14, bold=True)
     res = lt["results"]

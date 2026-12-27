@@ -82,9 +82,9 @@ def location_path(c, ingest, load):
         (f"{ing['pingsReceived']:,} pings in {w['durationSec']} s ({ing['pingsPerSec']:,.0f}/s); "
          f"{ing['coalesced']:,} coalesced, {ing['stale']:,} stale or duplicate dropped, {ing['shed']} shed.",
          QUIET, False),
-        (f"Ping to index: p50 {ing['applyLagP50Ms']:.0f} ms, p99 {ing['applyLagP99Ms']:.0f} ms, worst "
-         f"{ing['applyLagMaxMs'] / 1000:.1f} s while one partition stalled 10 s (coalescing keeps one ping per "
-         f"driver).", QUIET, False),
+        (f"Ping to index: p50 {ing['applyLagP50Ms']:.0f} ms, p99 {ing['applyLagP99Ms']:.0f} ms. After a 10 s stall "
+         f"of one partition the oldest ping applied had waited {ing['applyLagMaxMs'] / 1000:.1f} s: one per driver, "
+         f"no backlog.", QUIET, False),
         (f"Busiest partition {ing['busiestShareHashOnly'] * 100:.1f}% of pings by hash alone, "
          f"{ing['busiestShareAfterSplit'] * 100:.1f}% after splitting {len(ing['splitCells'])} hot cells and "
          f"moving {ing['movedCells']}.", PAL["green"][0], True),
@@ -258,9 +258,10 @@ def load_table(c, load):
         c.line([(px, y - 4), (px, y + 26)], stroke, 4)
     blind, greedy, b2, b5 = load["results"]
     lines(c, 50, 1714, [
-        (f"Blind writes look fast because {blind['doubleAssignments']} drivers were promised to two riders. With "
-         f"leases: greedy {greedy['pickupMeanSec']:.0f} s mean pickup, batched {b2['pickupMeanSec']:.0f} s (2 s "
-         f"window) and {b5['pickupMeanSec']:.0f} s (5 s), at the cost of a longer wait before the offer.",
+        (f"Blind writes look fast because {blind['doubleAssignments']} times a busy driver was promised to a second "
+         f"rider. With leases: greedy {greedy['pickupMeanSec']:.0f} s mean pickup, batched "
+         f"{b2['pickupMeanSec']:.0f} s (2 s window) and {b5['pickupMeanSec']:.0f} s (5 s), at the cost of a longer "
+         f"median wait for a driver ({greedy['waitP50Sec']} s greedy, {b2['waitP50Sec']} s and {b5['waitP50Sec']} s batched).",
          QUIET, False),
     ], width=1700)
 

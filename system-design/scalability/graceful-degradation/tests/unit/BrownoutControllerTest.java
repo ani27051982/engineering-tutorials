@@ -37,6 +37,28 @@ class BrownoutControllerTest {
     }
 
     @Test
+    void ignoresTheStraddlingWindowAlsoWhenTicksComeLate() {
+        BrownoutController c = new BrownoutController("eu", Config.defaults());
+        int[] expected = {1, 1, 2, 2, 3};
+        for (int i = 0; i < expected.length; i++) {
+            for (int p = 0; p < 100; p++) {
+                c.observe(30_000, p < 5);
+            }
+            // on a real clock two ticks are never exactly one second apart: here each is 50 us late
+            assertEquals(expected[i], c.tick((i + 1) * (S + 50)), "window " + i);
+        }
+    }
+
+    @Test
+    void aPinIsRecordedAtTheTimeItWasMade() {
+        BrownoutController c = new BrownoutController("eu", Config.defaults());
+        c.override(2, 7 * S);
+        assertEquals(7 * S, c.history().get(0).atMicros());
+        c.override(1, 9 * S);
+        assertEquals(9 * S, c.history().get(1).atMicros());
+    }
+
+    @Test
     void aSlowP95AloneAlsoStepsUp() {
         Config cfg = Config.defaults();
         BrownoutController c = new BrownoutController("eu", cfg);
@@ -106,11 +128,11 @@ class BrownoutControllerTest {
     @Test
     void aManualPinHoldsUntilAutoIsRestored() {
         BrownoutController c = new BrownoutController("eu", Config.defaults());
-        c.override(3);
+        c.override(3, 0);
         assertEquals(3, window(c, 1, 0, 10));
         assertEquals(3, window(c, 2, 0, 10));
-        c.override(null);
+        c.override(null, 3 * S);
         assertEquals(null, c.overridden());
-        assertThrows(IllegalArgumentException.class, () -> c.override(4));
+        assertThrows(IllegalArgumentException.class, () -> c.override(4, 3 * S));
     }
 }

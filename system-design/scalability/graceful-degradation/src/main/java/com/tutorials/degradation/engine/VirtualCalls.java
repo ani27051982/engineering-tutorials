@@ -36,15 +36,15 @@ public final class VirtualCalls implements CallRunner {
             long timeout = c.giveUpAt(start) - start;
             Outcome o;
             if (timeout <= 0) {
-                o = new Outcome(c, Kind.TIMEOUT, null, start);
+                o = new Outcome(c, Kind.TIMEOUT, null, 0, start);
             } else {
                 Backends.Sample s = backends.call(c.dependency(), req.region(), req.sku(), req.user(), shard, start);
                 if (s.latencyMicros() > timeout) {
-                    o = new Outcome(c, Kind.TIMEOUT, null, start + timeout);
+                    o = new Outcome(c, Kind.TIMEOUT, null, 0, start + timeout);
                 } else if (s.error()) {
-                    o = new Outcome(c, Kind.ERROR, null, start + s.latencyMicros());
+                    o = new Outcome(c, Kind.ERROR, null, 0, start + s.latencyMicros());
                 } else {
-                    o = new Outcome(c, Kind.OK, s.value(), start + s.latencyMicros());
+                    o = new Outcome(c, Kind.OK, s.value(), start, start + s.latencyMicros());
                 }
             }
             out.add(o);

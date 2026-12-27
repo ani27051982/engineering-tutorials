@@ -2,6 +2,8 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static unit.Fixtures.MS;
 import static unit.Fixtures.SEC;
@@ -110,5 +112,60 @@ class PoolerTest {
         QueryResult r = executeOnTheOtherSession(true, p);
         assertTrue(r.ok(), String.valueOf(r));
         assertEquals(1, p[0].rePrepares());
+    }
+
+    @Test
+    void bugClientThatGaveUpOnADeadSessionTookItAwayForGood() {
+        for (ExternalPooler.Mode mode : ExternalPooler.Mode.values()) {
+            Scheduler s = new Scheduler();
+            DatabaseServer db = Fixtures.db(s, d -> d.firewallIdleMicros = 5 * SEC);
+            ExternalPooler p = pooler(s, db, mode, 1, false);
+            s.runUntil(60 * SEC); // the firewall forgets the pooler's only session: no answer, no reset
+            List<Conn> cs = clients(s, p, 2);
+            assertNull(run(s, p, cs.get(0), Query.ping()));
+            p.close(cs.get(0)); // the application's query timeout closes its connection
+            QueryResult r = run(s, p, cs.get(1), Query.ping());
+            assertNotNull(r, mode + ": the next client gets a fresh session");
+            assertTrue(r.ok(), mode + ": " + r);
+        }
+    }
+
+    @Test
+    void bugSessionWasPinnedToAClientThatHadAlreadyLeft() {
+        Scheduler s = new Scheduler();
+        ExternalPooler p = pooler(s, Fixtures.db(s), ExternalPooler.Mode.SESSION, 1, false);
+        List<Conn> cs = clients(s, p, 3);
+        assertTrue(run(s, p, cs.get(0), Query.ping()).ok());
+        assertNull(run(s, p, cs.get(1), Query.ping()), "waits: the only session is pinned to the first client");
+        p.close(cs.get(1));
+        p.close(cs.get(0));
+        QueryResult r = run(s, p, cs.get(2), Query.ping());
+        assertNotNull(r, "the session is free again");
+        assertTrue(r.ok(), String.valueOf(r));
+    }
+
+    @Test
+    void bugSessionModeHandedOneClientsSettingsToTheNext() {
+        Scheduler s = new Scheduler();
+        ExternalPooler p = pooler(s, Fixtures.db(s), ExternalPooler.Mode.SESSION, 1, false);
+        List<Conn> cs = clients(s, p, 2);
+        run(s, p, cs.get(0), Query.set("timezone", "Asia/Kolkata"));
+        run(s, p, cs.get(0), Query.prepare("get_order"));
+        p.close(cs.get(0));
+        assertEquals("default", run(s, p, cs.get(1), Query.show("timezone")).value());
+        assertEquals(QueryResult.Status.ERROR, run(s, p, cs.get(1), Query.execute("get_order")).status());
+    }
+
+    @Test
+    void bugPoolerTriedEveryStaleSessionOnAClientAfterAFailover() {
+        Scheduler s = new Scheduler();
+        DatabaseServer db = Fixtures.db(s);
+        ExternalPooler p = pooler(s, db, ExternalPooler.Mode.TRANSACTION, 4, false);
+        List<Conn> cs = clients(s, p, 2);
+        db.failover(0);
+        assertEquals(QueryResult.Status.BROKEN, run(s, p, cs.get(0), Query.ping()).status());
+        assertTrue(run(s, p, cs.get(1), Query.ping()).ok(), "the first reset flushed the other stale sessions");
+        assertEquals(1, p.serverPool().flushes());
+        assertEquals(4, db.connections());
     }
 }

@@ -16,6 +16,7 @@ import com.tutorials.outbox.order.OrderService;
 import com.tutorials.outbox.outbox.Outbox;
 import com.tutorials.outbox.outbox.OutboxEvent;
 import com.tutorials.outbox.relay.CdcRelay;
+import com.tutorials.outbox.relay.PartitionLeases;
 import com.tutorials.outbox.relay.PollingRelay;
 import com.tutorials.outbox.relay.PublishObserver;
 import com.tutorials.outbox.relay.RelayConfig;
@@ -27,6 +28,11 @@ import com.tutorials.outbox.support.Backoff;
 import com.tutorials.outbox.support.VirtualClock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -252,5 +258,110 @@ class BugRegressionTest {
         }
         assertTrue(broker.publishCalls() < 30, "jittered exponential back-off: " + broker.publishCalls()
                 + " calls instead of 1,000");
+    }
+
+    @Test
+    void bugCdcRetryStormAgainstADownBroker() {
+        Outbox ob = outbox(Outbox.Mode.CDC);
+        CdcRelay cdc = new CdcRelay("cdc", ob, broker, "slot", 100, PublishObserver.NONE, new Backoff(50, 2_000), 1);
+        new OrderService(db, ob, BackPressure.off()).create("o-1", "c-1", 100);
+        broker.setDown(true);
+        for (int i = 0; i < 1_000; i++) { // one step every 10 ms for 10 s
+            cdc.step();
+            clock.advance(10);
+        }
+        assertTrue(broker.publishCalls() < 30, "the log-tailing relay backs off too: " + broker.publishCalls()
+                + " calls instead of 1,000");
+        broker.setDown(false);
+        clock.advance(2_000);
+        assertEquals(1, cdc.step(), "and publishes once the broker is back");
+    }
+
+    @Test
+    void bugTwoHeartbeatsAtTheSameMomentGaveOnePartitionToBothRelays() throws Exception {
+        // The lease was read first and its version later: a heartbeat committed in between was
+        // overwritten by one that never saw it. Two real threads, so one round proves little:
+        // the old code failed in a handful of these 4,000.
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 4_000; round++) {
+                Database shared = new Database(clock);
+                PartitionLeases one = new PartitionLeases(shared, 16, 3_000, 3_000);
+                PartitionLeases two = new PartitionLeases(shared, 16, 3_000, 3_000);
+                one.join("r1");
+                two.join("r2");
+                CyclicBarrier start = new CyclicBarrier(2);
+                Future<List<Integer>> a = pool.submit(() -> {
+                    start.await();
+                    return one.heartbeat("r1");
+                });
+                Future<List<Integer>> b = pool.submit(() -> {
+                    start.await();
+                    return two.heartbeat("r2");
+                });
+                List<Integer> both = new ArrayList<>(a.get());
+                both.retainAll(b.get());
+                assertEquals(List.of(), both, "partitions owned by both relays in round " + round);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void bugMarkSentRacingATakeoverOverwroteTheNewClaim() throws Exception {
+        // The token was checked without holding the row, so a claim could commit between the
+        // check and the write. Two real threads; the old code failed in a handful of rounds.
+        Outbox ob = outbox(Outbox.Mode.POLLING);
+        AtomicInteger stolen = new AtomicInteger();
+        AtomicInteger revived = new AtomicInteger();
+        db.addListener((table, key, before, after) -> {
+            if (before instanceof OutboxEvent was && after instanceof OutboxEvent is) {
+                boolean wasSent = was.status() == OutboxEvent.Status.SENT;
+                boolean isSent = is.status() == OutboxEvent.Status.SENT;
+                if (isSent && !wasSent && !is.claimToken().equals(was.claimToken())) {
+                    stolen.incrementAndGet();
+                }
+                if (wasSent && !isSent) {
+                    revived.incrementAndGet();
+                }
+            }
+        });
+        OrderService orders = new OrderService(db, ob, BackPressure.off());
+        RelayConfig cfg = new RelayConfig(50, 1_000, new Backoff(1, 1));
+        PollingRelay late = new PollingRelay("late", ob, broker, cfg, 1, PublishObserver.NONE);
+        PollingRelay next = new PollingRelay("next", ob, broker, cfg, 2, PublishObserver.NONE);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 4_000; round++) {
+                for (int i = 0; i < 5; i++) {
+                    orders.create("o-" + round + "-" + i, "c", 1);
+                }
+                PollingRelay.Published p = late.publish(late.claim(0));
+                clock.advance(1_000); // the lease has just expired
+                CyclicBarrier start = new CyclicBarrier(2);
+                Future<PollingRelay.Completion> done = pool.submit(() -> {
+                    start.await();
+                    return late.complete(p);
+                });
+                Future<PollingRelay.Claim> taken = pool.submit(() -> {
+                    start.await();
+                    return next.claim(0);
+                });
+                done.get();
+                PollingRelay.Claim c = taken.get();
+                if (!c.isEmpty()) {
+                    next.complete(next.publish(c));
+                }
+                clock.advance(1_000);
+                next.pollOnce(0); // rows the claim skipped while they were locked
+                assertEquals(0, ob.pendingCount(), "every row is sent in the end");
+                ob.cleanup(clock.millis(), 0, 100);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(0, stolen.get(), "rows marked SENT over another relay's claim");
+        assertEquals(0, revived.get(), "SENT rows put back to PENDING by a claim");
     }
 }

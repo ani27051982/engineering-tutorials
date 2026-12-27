@@ -12,6 +12,6 @@ public enum OrderStatus {
     CONFIRMED,
     /** Refused (out of stock or card declined) before anything was taken. */
     REJECTED,
-    /** A saga that failed after some steps; every step was compensated. */
+    /** A checkout that failed after some steps; every step is compensated (at once, or by the background job). */
     CANCELLED
 }

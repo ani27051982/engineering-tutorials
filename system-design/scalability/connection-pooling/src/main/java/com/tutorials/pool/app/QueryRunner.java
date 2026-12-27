@@ -96,6 +96,7 @@ public final class QueryRunner {
 
     private void pooled(long start, String requestId, String origin, Query q, int attempt, long waitedBefore,
                         Consumer<Outcome> done) {
+        long asked = s.now();
         pool.acquire(requestId, origin, lease -> {
             long waited = waitedBefore + lease.waitedMicros();
             exec(lease.conn(), q, r -> {
@@ -126,9 +127,13 @@ public final class QueryRunner {
                 done.accept(new Outcome(st, s.now() - start, waited, attempt, r, r.detail()));
             });
         }, failure -> done.accept(new Outcome(failure == Failure.TIMEOUT ? Outcome.Status.ACQUIRE_TIMEOUT
-                : Outcome.Status.REJECTED, s.now() - start, s.now() - start, attempt, null,
-                failure == Failure.TIMEOUT ? "connection is not available, request timed out after "
-                        + pool.acquireTimeoutMicros() / 1000 + " ms" : "no idle connection (fail fast)")));
+                : Outcome.Status.REJECTED, s.now() - start, waitedBefore + s.now() - asked, attempt, null,
+                switch (failure) {
+                    case TIMEOUT -> "connection is not available, request timed out after "
+                            + pool.acquireTimeoutMicros() / 1000 + " ms";
+                    case REJECTED -> "no idle connection (fail fast)";
+                    case CLOSED -> "the pool is closed";
+                })));
     }
 
     private void direct(long start, Query q, Consumer<Outcome> done) {

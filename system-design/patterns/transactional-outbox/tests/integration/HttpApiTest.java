@@ -9,11 +9,15 @@ import com.tutorials.outbox.OutboxService;
 import com.tutorials.outbox.http.OutboxHttpServer;
 import com.tutorials.outbox.metrics.Metrics;
 import com.tutorials.outbox.support.VirtualClock;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -182,5 +186,47 @@ class HttpApiTest {
         assertTrue(text.contains("outbox_oldest_pending_age_seconds 0"));
         assertTrue(text.contains("outbox_consumer_duplicate_applies 0\n"));
         assertTrue(text.contains("outbox_request_latency_seconds_count{op=\"write\"} 1\n"));
+    }
+
+    @Test
+    void anOrderIdThatCannotBeReadBackIsRefused() throws Exception {
+        start(OutboxService.Settings.defaults());
+        for (String id : List.of("a/b", "..", "a b", "a?b", "-a")) {
+            assertEquals(400, send("POST", "/orders", order(id, 100)).status(), id);
+        }
+        assertEquals(201, send("POST", "/orders", order("2026_o-1.b", 100)).status());
+        assertEquals(200, send("GET", "/orders/2026_o-1.b", null).status());
+        assertEquals(400, send("POST", "/orders/2026_o-1.b/status", "{}").status());
+    }
+
+    /** With the old pattern this path kept a request thread busy for minutes; the client gives up after 10 s. */
+    @Test
+    void aPathFullOfSlashesIsAnsweredAtOnce() throws Exception {
+        start(OutboxService.Settings.defaults());
+        assertEquals(404, send("GET", "/orders" + "/".repeat(200_000) + "x", null).status());
+        assertEquals(200, send("GET", "/health///", null).status(), "trailing slashes are still cut");
+        assertEquals(404, send("GET", "/", null).status());
+    }
+
+    /** Takes as long as the server gives a request to arrive (10 s); waits for the answer, not for a fixed time. */
+    @Test
+    void clientsThatNeverSendTheirBodyDoNotHoldEveryThreadForEver() throws Exception {
+        start(OutboxService.Settings.defaults());
+        List<Socket> stalled = new ArrayList<>();
+        try {
+            for (int i = 0; i < 8; i++) { // as many as the server has threads
+                Socket s = new Socket("127.0.0.1", server.port());
+                stalled.add(s);
+                s.getOutputStream().write("POST /orders HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{"
+                        .getBytes(StandardCharsets.US_ASCII));
+            }
+            HttpRequest health = HttpRequest.newBuilder(URI.create(base + "/health"))
+                    .timeout(Duration.ofSeconds(60)).build();
+            assertEquals(200, client.send(health, HttpResponse.BodyHandlers.ofString()).statusCode());
+        } finally {
+            for (Socket s : stalled) {
+                s.close();
+            }
+        }
     }
 }

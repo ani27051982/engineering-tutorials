@@ -19,7 +19,7 @@ public record PspAttempt(Kind kind, ProviderCharge charge, long latencyMicros) {
         ANSWERED,
         /** Refused before processing (503, connection refused, breaker open): nothing charged. */
         UNAVAILABLE,
-        /** No answer within the timeout: the card may or may not have been charged. */
+        /** No answer within the timeout (or a broken call): the card may or may not have been charged. */
         TIMED_OUT
     }
 }

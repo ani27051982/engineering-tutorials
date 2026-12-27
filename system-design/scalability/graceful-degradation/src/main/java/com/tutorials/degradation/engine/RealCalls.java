@@ -2,7 +2,6 @@ package com.tutorials.degradation.engine;
 
 import com.tutorials.degradation.backend.Backends;
 import com.tutorials.degradation.core.Config;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -19,14 +18,16 @@ import java.util.function.LongSupplier;
  * Calls on real threads for the HTTP service. Every call runs on its own virtual thread
  * (cheap, so a hung dependency costs a parked thread, not a pool slot); the fake dependency
  * sleeps for its sampled latency. The page waits for each call until that call's absolute
- * deadline ({@code start + timeout}), so waiting for one call never extends another's, and
- * a call still running at its deadline is cancelled (its thread is interrupted).
+ * deadline ({@code start + timeout}), and a call still running at its deadline is cancelled
+ * (its thread is interrupted). The calls are awaited one after another, so a call may already
+ * have answered when its turn comes; an answer given after the call's own deadline still counts
+ * as a timeout, or waiting for one call would extend another's.
  *
  * @author Animesh Kumar Dubey
  */
 public final class RealCalls implements CallRunner, AutoCloseable {
 
-    private record Answer(Object value, long endMicros) {
+    private record Answer(boolean error, Object value, long sentMicros, long endMicros) {
     }
 
     private final Backends backends;
@@ -60,7 +61,7 @@ public final class RealCalls implements CallRunner, AutoCloseable {
             long t = startMicros;
             for (Call c : calls) {
                 long deadline = c.giveUpAt(t);
-                Outcome o = deadline <= t ? new Outcome(c, Kind.TIMEOUT, null, t)
+                Outcome o = deadline <= t ? new Outcome(c, Kind.TIMEOUT, null, 0, t)
                         : await(c, executor.submit(() -> invoke(req, shard, c)), deadline);
                 out.add(o);
                 t = clock.getAsLong();
@@ -69,30 +70,31 @@ public final class RealCalls implements CallRunner, AutoCloseable {
         return out;
     }
 
-    private Answer invoke(PageRequest req, int shard, Call c) throws IOException {
-        Backends.Sample s = backends.call(c.dependency(), req.region(), req.sku(), req.user(), shard,
-                clock.getAsLong());
+    private Answer invoke(PageRequest req, int shard, Call c) {
+        long sent = clock.getAsLong();
+        Backends.Sample s = backends.call(c.dependency(), req.region(), req.sku(), req.user(), shard, sent);
         sleepMicros(s.latencyMicros());
-        if (s.error()) {
-            throw new IOException(c.dependency().label() + " failed");
-        }
-        return new Answer(s.value(), clock.getAsLong());
+        return new Answer(s.error(), s.value(), sent, clock.getAsLong());
     }
 
     private Outcome await(Call c, Future<Answer> f, long deadlineMicros) {
         try {
             long wait = Math.max(0, deadlineMicros - clock.getAsLong());
             Answer a = f.get(wait, TimeUnit.MICROSECONDS);
-            return new Outcome(c, Kind.OK, a.value(), a.endMicros());
+            if (a.endMicros() > deadlineMicros) {
+                return new Outcome(c, Kind.TIMEOUT, null, 0, deadlineMicros);
+            }
+            return a.error() ? new Outcome(c, Kind.ERROR, null, 0, a.endMicros())
+                    : new Outcome(c, Kind.OK, a.value(), a.sentMicros(), a.endMicros());
         } catch (TimeoutException | CancellationException e) {
             f.cancel(true);
-            return new Outcome(c, Kind.TIMEOUT, null, Math.max(deadlineMicros, 0));
+            return new Outcome(c, Kind.TIMEOUT, null, 0, Math.max(deadlineMicros, 0));
         } catch (ExecutionException e) {
-            return new Outcome(c, Kind.ERROR, null, clock.getAsLong());
+            return new Outcome(c, Kind.ERROR, null, 0, clock.getAsLong());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             f.cancel(true);
-            return new Outcome(c, Kind.TIMEOUT, null, clock.getAsLong());
+            return new Outcome(c, Kind.TIMEOUT, null, 0, clock.getAsLong());
         }
     }
 

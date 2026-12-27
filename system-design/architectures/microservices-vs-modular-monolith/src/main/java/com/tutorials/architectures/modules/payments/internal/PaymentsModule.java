@@ -7,6 +7,7 @@ import com.tutorials.architectures.modules.payments.PaymentResult;
 import com.tutorials.architectures.modules.payments.PaymentStatus;
 import com.tutorials.architectures.modules.payments.PaymentsApi;
 import com.tutorials.architectures.modules.payments.ProviderCharge;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -46,6 +47,12 @@ public final class PaymentsModule implements PaymentsApi {
         }
         Payment pending = schema.inTransaction(5, () -> {
             Payment p = schema.get(PAYMENTS, paymentId, Payment.class);
+            if (p != null && p.providerCalls() > 0 && (p.amountCents() != amountCents
+                    || !p.userId().equals(userId))) {
+                // The provider answers a known key with the FIRST charge, so the caller would sell
+                // this cart for the amount of another one.
+                throw new IllegalStateException("payment " + paymentId + " was started for another cart");
+            }
             if (p != null && p.status() != PaymentStatus.PENDING) {
                 return p;
             }
@@ -74,18 +81,16 @@ public final class PaymentsModule implements PaymentsApi {
     @Override
     public PaymentStatus refundIfCharged(String paymentId) {
         checkId(paymentId);
-        Payment p = schema.get(PAYMENTS, paymentId, Payment.class);
-        if (p == null) {
-            // Nothing known: void it here and at the provider so a late charge cannot succeed.
-            provider.refund(paymentId);
-            schema.inTransaction(5, () -> {
-                if (schema.get(PAYMENTS, paymentId, Payment.class) == null) {
-                    schema.put(PAYMENTS, paymentId, new Payment(paymentId, "?", 1, PaymentStatus.VOIDED, 0, null));
-                }
-                return null;
-            });
-            return schema.get(PAYMENTS, paymentId, Payment.class).status();
-        }
+        Payment p = schema.inTransaction(5, () -> {
+            Payment known = schema.get(PAYMENTS, paymentId, Payment.class);
+            if (known == null) {
+                // Nothing known: leave a tombstone. A charge writes its row before it calls the
+                // provider, so a late one finds the tombstone and never gets there.
+                known = new Payment(paymentId, "?", 1, PaymentStatus.VOIDED, 0, null);
+                schema.put(PAYMENTS, paymentId, known);
+            }
+            return known;
+        });
         return switch (p.status()) {
             case DECLINED, REFUNDED, VOIDED -> p.status();
             case APPROVED, PENDING -> {
@@ -101,6 +106,12 @@ public final class PaymentsModule implements PaymentsApi {
     @Override
     public Optional<Payment> payment(String paymentId) {
         return Optional.ofNullable(schema.get(PAYMENTS, paymentId, Payment.class));
+    }
+
+    @Override
+    public List<Payment> unsettled() {
+        return schema.scan(PAYMENTS, Payment.class).stream()
+                .filter(p -> p.status() == PaymentStatus.APPROVED || p.status() == PaymentStatus.PENDING).toList();
     }
 
     private static void checkId(String id) {

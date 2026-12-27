@@ -60,7 +60,11 @@ import java.util.function.Consumer;
  *
  * <p>Status codes: 400 bad input, 403 a driver acting on someone else's trip, 404 unknown
  * driver or trip, 409 a transition the trip's state does not allow (the body carries
- * {@code status}) or a driver going offline mid-trip.
+ * {@code status}) or a driver going offline mid-trip, 413 a body above 64 KB, 422 an
+ * {@code Idempotency-Key} reused for another pickup or drop-off, 500 a bug in the server.
+ *
+ * <p>There is no login: the rider and driver ids in the path and body are taken as they come.
+ * A real service reads them from a verified token before it moves, matches or cancels anything.
  *
  * @author Animesh Kumar Dubey
  */
@@ -72,7 +76,19 @@ public final class RideHttpServer {
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
         }
+        // Without a limit, eight clients that announce a body and never send it hold all eight
+        // request threads for as long as they stay connected. The JDK server closes a connection
+        // whose request has not arrived completely after this many seconds.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10");
+        }
     }
+
+    /** Largest request body read into memory; every valid body is far smaller. */
+    static final int MAX_BODY_BYTES = 64 * 1024;
+
+    /** Longest rider id, driver id, cancel reason or idempotency key. */
+    static final int MAX_TEXT = 128;
 
     private final HttpServer server;
     private final ExecutorService executor;
@@ -92,6 +108,15 @@ public final class RideHttpServer {
         String requestId;
         String op = "other";
         Integer status;
+        String error;
+    }
+
+    private static final class BodyTooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        BodyTooLargeException() {
+            super("the body must be at most " + MAX_BODY_BYTES + " bytes");
+        }
     }
 
     private final ThreadLocal<RequestState> current = new ThreadLocal<>();
@@ -181,17 +206,43 @@ public final class RideHttpServer {
         state.requestId = requestId;
         exchange.getResponseHeaders().set("X-Request-Id", requestId);
         try (exchange) {
-            handle(exchange);
+            handleOrFail(exchange, state);
         } finally {
             if (state.status == null) {
-                observe(exchange, 500); // an unexpected exception: no response was written
+                observe(exchange, 500); // the connection broke while the body was read
             }
             current.remove();
         }
     }
 
+    /** Not a catch on route()'s try: that one runs after the exchange is closed, too late to answer. */
+    private void handleOrFail(HttpExchange exchange, RequestState state) throws IOException {
+        try {
+            handle(exchange);
+        } catch (RuntimeException bug) {
+            // Without an answer the client could not tell a bug in here from a lost connection.
+            if (state.status == null) {
+                state.error = bug.toString();
+                send(exchange, 500, error("internal error"));
+            }
+        }
+    }
+
+    /**
+     * The path between its slashes, without trailing ones; element 0 is the empty text before
+     * the first slash. A loop, because the regular expression {@code /+$} takes quadratic
+     * time on a long run of slashes in the middle of a path.
+     */
+    private static String[] segments(String path) {
+        int end = path.length();
+        while (end > 0 && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return path.substring(0, end).split("/");
+    }
+
     private void handle(HttpExchange exchange) throws IOException {
-        String[] p = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        String[] p = segments(exchange.getRequestURI().getPath());
         String method = exchange.getRequestMethod();
         try {
             if (p.length < 2) {
@@ -213,6 +264,10 @@ public final class RideHttpServer {
             send(exchange, 409, body);
         } catch (NotYourTripException notYours) {
             send(exchange, 403, error(notYours.getMessage()));
+        } catch (BodyTooLargeException tooLarge) {
+            send(exchange, 413, error(tooLarge.getMessage()));
+        } catch (RideService.KeyReusedException reused) {
+            send(exchange, 422, error(reused.getMessage()));
         } catch (NoSuchElementException missing) {
             send(exchange, 404, error(missing.getMessage()));
         } catch (IllegalStateException conflict) {
@@ -255,6 +310,9 @@ public final class RideHttpServer {
         line.put("op", state.op);
         line.put("status", status);
         line.put("latencyMs", micros / 1000.0);
+        if (state.error != null) {
+            line.put("error", state.error);
+        }
         log.accept(Json.write(line));
     }
 
@@ -266,7 +324,7 @@ public final class RideHttpServer {
         current.get().op = "geohash";
         Map<String, String> q = query(ex);
         GeoPoint point = new GeoPoint(parseDouble(q.get("lat"), "lat"), parseDouble(q.get("lon"), "lon"));
-        int precision = q.containsKey("precision") ? (int) parseLong(q.get("precision"), "precision") : 6;
+        int precision = q.containsKey("precision") ? parseInt(q.get("precision"), "precision") : 6;
         String hash = Geohash.encode(point, precision);
         BoundingBox box = Geohash.decode(hash);
         long[] size = Geohash.cellSizeMetres(hash);
@@ -285,12 +343,16 @@ public final class RideHttpServer {
             current.get().op = "nearby";
             Map<String, String> q = query(ex);
             GeoPoint point = new GeoPoint(parseDouble(q.get("lat"), "lat"), parseDouble(q.get("lon"), "lon"));
-            int k = q.containsKey("k") ? (int) parseLong(q.get("k"), "k") : 3;
+            int k = q.containsKey("k") ? parseInt(q.get("k"), "k") : 3;
             send(ex, 200, searchJson(rides.nearbyDrivers(point, k)));
             return;
         }
         if (p.length == 4 && p[3].equals("location") && method.equals("PUT")) {
             current.get().op = "ping";
+            if (p[2].isBlank() || p[2].length() > MAX_TEXT || p[2].equals("nearby")) {
+                throw new IllegalArgumentException("a driver id has 1 to " + MAX_TEXT
+                        + " characters and is not \"nearby\", which is the search's path");
+            }
             GeoPoint at = point(body(ex), null);
             String cell = rides.updateLocation(p[2], at);
             metrics.counter("rides_location_pings_total", "Driver location pings applied").inc();
@@ -345,8 +407,8 @@ public final class RideHttpServer {
             current.get().op = "request_trip";
             Map<String, Object> b = body(ex);
             String key = ex.getRequestHeaders().getFirst("Idempotency-Key");
-            if (key != null && (key.isBlank() || key.length() > 128)) {
-                throw new IllegalArgumentException("Idempotency-Key must be 1 to 128 characters");
+            if (key != null && (key.isBlank() || key.length() > MAX_TEXT)) {
+                throw new IllegalArgumentException("Idempotency-Key must be 1 to " + MAX_TEXT + " characters");
             }
             RideService.Requested r = rides.requestRide(requireString(b, "riderId"), point(b, "pickup"),
                     point(b, "dropoff"), key);
@@ -377,6 +439,9 @@ public final class RideHttpServer {
                 case "complete" -> rides.complete(id, requireString(body(ex), "driverId"));
                 case "cancel" -> {
                     Object reason = body(ex).get("reason");
+                    if (reason instanceof String s && s.length() > MAX_TEXT) {
+                        throw new IllegalArgumentException("reason must be at most " + MAX_TEXT + " characters");
+                    }
                     yield rides.cancel(id, reason instanceof String s ? s : null);
                 }
                 default -> null;
@@ -482,7 +547,11 @@ public final class RideHttpServer {
 
     private static Map<String, Object> body(HttpExchange ex) throws IOException {
         try (InputStream in = ex.getRequestBody()) {
-            return Json.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                throw new BodyTooLargeException();
+            }
+            return Json.parseObject(new String(bytes, StandardCharsets.UTF_8));
         }
     }
 
@@ -503,6 +572,9 @@ public final class RideHttpServer {
 
     private static String requireString(Map<String, Object> body, String field) {
         if (body.get(field) instanceof String value && !value.isBlank()) {
+            if (value.length() > MAX_TEXT) {
+                throw new IllegalArgumentException(field + " must be at most " + MAX_TEXT + " characters");
+            }
             return value;
         }
         throw new IllegalArgumentException(field + " is required");
@@ -519,11 +591,11 @@ public final class RideHttpServer {
         }
     }
 
-    private static long parseLong(String s, String what) {
+    private static int parseInt(String s, String what) {
         try {
-            return Long.parseLong(s);
+            return Integer.parseInt(s); // refuses what does not fit an int, instead of cutting bits off
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(what + " must be a whole number");
+            throw new IllegalArgumentException(what + " must be a whole number of at most 32 bits");
         }
     }
 

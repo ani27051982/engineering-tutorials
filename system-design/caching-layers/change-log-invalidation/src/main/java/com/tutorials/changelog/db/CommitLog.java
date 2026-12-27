@@ -67,6 +67,17 @@ public final class CommitLog {
     }
 
     /**
+     * Looks at one record without the danger that the log is cut between two calls.
+     *
+     * @param position position wanted
+     * @return the change there, the oldest one left if that one was removed, or null at the end of the log
+     */
+    public synchronized Change oldestFrom(long position) {
+        long index = Math.max(position, first) - first;
+        return index < records.size() ? records.get((int) index) : null;
+    }
+
+    /**
      * Removes old records.
      *
      * @param position the oldest position to keep

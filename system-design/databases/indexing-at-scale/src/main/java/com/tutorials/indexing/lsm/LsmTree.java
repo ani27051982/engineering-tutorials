@@ -22,8 +22,8 @@ import java.util.TreeMap;
  *       straight from flushes; every deeper level is one sorted run, {@code sizeRatio} times larger
  *       than the one above. A level that grows past its target pushes one SSTable down, merged with
  *       the SSTables it overlaps there. At most one SSTable per level can hold a key, so reads and
- *       space stay low; every byte is rewritten about {@code sizeRatio} times per level, so writes
- *       are amplified most.</li>
+ *       space stay low; every byte is rewritten several times per level (up to about
+ *       {@code sizeRatio}), so writes are amplified most.</li>
  *   <li><b>Tiered</b> (size-tiered, Cassandra's STCS, RocksDB's universal): runs accumulate per
  *       tier; when a tier holds {@code tierFanIn} runs they are merged into one run of the next
  *       tier. Every byte is rewritten once per tier, so writes are cheap; a key can be in a run of
@@ -128,6 +128,10 @@ public final class LsmTree {
     record Cell(Object value, long seq, boolean tombstone) {
     }
 
+    /** One write in the write-ahead log. */
+    private record LogRecord(Key key, Cell cell) {
+    }
+
     /** One page of an SSTable. */
     record Block(SSTable table, int index) {
     }
@@ -226,6 +230,8 @@ public final class LsmTree {
     private final PageStore store;
     private final int perPage;
     private final TreeMap<Key, Cell> memtable = new TreeMap<>();
+    /** The write-ahead log since the last flush (a list that survives {@link #crash}, standing for a file on disk). */
+    private final List<LogRecord> log = new ArrayList<>();
     /** Levelled: index 0 is level 0 (newest first, overlapping), deeper levels sorted by key. Tiered: runs per tier, newest first. */
     private final List<List<SSTable>> levels = new ArrayList<>();
     private final List<Key> compactCursor = new ArrayList<>();
@@ -291,10 +297,13 @@ public final class LsmTree {
     private void write(Key key, Cell cell, int bytes) {
         userBytes += bytes;
         if (config.wal()) {
+            log.add(new LogRecord(key, cell)); // before the memtable: that is what "write-ahead" means
             walBytes += bytes;
         }
         memtable.put(key, cell);
-        if (memtable.size() >= config.memtableEntries()) {
+        // The second bound is for a few keys overwritten again and again: the memtable stays small
+        // then, but the log must not grow for ever (RocksDB's max_total_wal_size).
+        if (memtable.size() >= config.memtableEntries() || log.size() >= 4L * config.memtableEntries()) {
             flush();
         }
     }
@@ -307,6 +316,7 @@ public final class LsmTree {
         SSTable t = new SSTable(++tableIds, new ArrayList<>(memtable.keySet()), new ArrayList<>(memtable.values()));
         flushedBytes += t.bytes();
         memtable.clear();
+        log.clear(); // the SSTable holds these writes now
         levels.get(0).add(0, t);
         order = null;
         if (config.compaction() == Compaction.LEVELED) {
@@ -569,6 +579,9 @@ public final class LsmTree {
      * @return entries visited
      */
     public int scan(Key from, Key to, int limit, BPlusTree.Visitor visitor) {
+        if (from.compareTo(to) > 0) {
+            return 0; // an empty range, as in the B+ tree
+        }
         // Merge in chunks: each chunk takes at most cap entries from any one source, so a chunk
         // is exact up to its bound; if tombstones or older versions used up the chunk before
         // `limit` live entries were found, the next chunk starts just after the bound.
@@ -659,19 +672,19 @@ public final class LsmTree {
     // ------------------------------------------------------------------ failures and stats
 
     /**
-     * A crash: the block cache is lost, and so is the memtable unless the WAL is on (then it is
-     * replayed from the log).
+     * A crash and a restart: the block cache and the memtable are lost, then the memtable is
+     * rebuilt from the write-ahead log, if there is one.
      *
-     * @return acknowledged writes lost
+     * @return keys whose last acknowledged write was lost
      */
     public int crash() {
         pool.clear();
-        if (config.wal()) {
-            return 0;
-        }
-        int lost = memtable.size();
+        int before = memtable.size();
         memtable.clear();
-        return lost;
+        for (LogRecord r : log) {
+            memtable.put(r.key(), r.cell());
+        }
+        return before - memtable.size();
     }
 
     /** @return live entries (newest version present and not a tombstone), without page I/O */

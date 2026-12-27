@@ -1,6 +1,7 @@
 package com.tutorials.controlplane.control;
 
 import com.tutorials.controlplane.settings.Group;
+import com.tutorials.controlplane.settings.Rules;
 import com.tutorials.controlplane.settings.Settings;
 import com.tutorials.controlplane.support.TimeSource;
 import java.util.List;
@@ -18,6 +19,8 @@ public final class SettingsDatabase {
 
     /** Older versions are forgotten. */
     static final int KEPT = 100;
+    /** At most this many numbers are left out at once. Numbers only grow, so a slip of the hand cannot be undone. */
+    static final long MAX_SKIP = 1_000_000;
 
     /**
      * One version. It never changes once it is written.
@@ -47,6 +50,9 @@ public final class SettingsDatabase {
     private long first;
     private long rest;
     private long firstSince;
+    private long lastDraft;
+    private int mostCustomers;
+    private int mostRoutes;
     private String holder = "";
     private Lease lease = new Lease(0, 0);
 
@@ -62,6 +68,7 @@ public final class SettingsDatabase {
         next = 2;
         first = 1;
         rest = 1;
+        measure(initial, true);
     }
 
     /**
@@ -89,6 +96,7 @@ public final class SettingsDatabase {
         Version v = new Version(next++, settings, confirmDeletion ? next - 1 : newest.bigDeletionAt(), author, note,
                 clock.nowMs());
         versions.put(v.number(), v);
+        measure(settings, confirmDeletion);
         first = v.number();
         firstSince = v.at();
         if (everywhere) {
@@ -98,6 +106,32 @@ public final class SettingsDatabase {
             versions.pollFirstEntry();
         }
         return v;
+    }
+
+    private void measure(Settings s, boolean fromHereOn) {
+        mostCustomers = Math.max(fromHereOn ? 0 : mostCustomers, s.customers().size());
+        mostRoutes = Math.max(fromHereOn ? 0 : mostRoutes, s.routes().size());
+    }
+
+    /**
+     * Whether some server may refuse these settings because too much would be gone. It is not enough to look at the
+     * version before: a server may have missed that one, and compares with an older one that had more in it.
+     *
+     * @param next the new settings
+     * @return the problem, or null; measured against the most entries since the last confirmed deletion
+     */
+    public synchronized String shrunk(Settings next) {
+        return Rules.shrunk(mostCustomers, mostRoutes, next);
+    }
+
+    /**
+     * Gives a number to a draft. The drafts are in the memory of the admin system, but their numbers come from here:
+     * after a restart, number 1 must not mean the draft of somebody else.
+     *
+     * @return a number that no other draft has
+     */
+    public synchronized long nextDraft() {
+        return ++lastDraft;
     }
 
     /**
@@ -118,8 +152,13 @@ public final class SettingsDatabase {
      * behind what the servers already have.
      *
      * @param number the next version gets a number above this one
+     * @throws Rejected with 422 if that is more than a million numbers away
      */
     public synchronized void skipTo(long number) {
+        if (number > next + MAX_SKIP) {
+            throw new Rejected(422, "too_far", "the next version is " + next + ", and at most " + MAX_SKIP
+                    + " numbers can be left out at once");
+        }
         next = Math.max(next, number + 1);
     }
 
@@ -179,5 +218,23 @@ public final class SettingsDatabase {
         lease = new Lease(mine ? lease.term() : lease.term() + 1, now + ttlMs);
         holder = who;
         return Optional.of(lease);
+    }
+
+    /**
+     * Whether a pointer was written under a lease that this database knows nothing of. That happens when it came back
+     * from a backup. The present lease then gets a higher term, or no publisher could ever move the pointer again.
+     *
+     * @param term the term in the pointer
+     * @return true if no lease of this database had such a high term
+     */
+    public synchronized boolean behind(long term) {
+        if (term <= lease.term()) {
+            return false;
+        }
+        // The pointer is not signed. A term from far away was not written by a publisher of ours.
+        if (term - lease.term() <= MAX_SKIP) {
+            lease = new Lease(term + 1, lease.until());
+        }
+        return true;
     }
 }

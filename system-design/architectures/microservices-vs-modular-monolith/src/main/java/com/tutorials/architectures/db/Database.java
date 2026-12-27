@@ -47,6 +47,8 @@ public final class Database {
     private final String name;
     private final boolean validateReads;
     private final Map<String, TreeMap<String, Row>> tables = new HashMap<>();
+    /** The last row version handed out (guarded by this). */
+    private long versions;
     private final Map<String, String> schemaOwners = new LinkedHashMap<>();
     private final ThreadLocal<Tx> current = new ThreadLocal<>();
     private final AtomicLong txIds = new AtomicLong();
@@ -216,7 +218,8 @@ public final class Database {
 
     /**
      * Commits: checks every version the transaction read (when validation is on), then applies
-     * every write atomically with version + 1.
+     * every write atomically. Versions come from one counter for the whole database, so a row
+     * that was deleted and inserted again never gets back a version an older transaction saw.
      *
      * @param tx the transaction
      * @throws ConflictException if a row read by the transaction changed since
@@ -238,12 +241,10 @@ public final class Database {
         }
         for (Map.Entry<Tx.Key, Object> w : tx.writes.entrySet()) {
             TreeMap<String, Row> t = tables.computeIfAbsent(w.getKey().table(), k -> new TreeMap<>());
-            Row old = t.get(w.getKey().key());
-            long version = old == null ? 1 : old.version() + 1;
             if (w.getValue() == Tx.DELETED) {
                 t.remove(w.getKey().key());
             } else {
-                t.put(w.getKey().key(), new Row(w.getValue(), version));
+                t.put(w.getKey().key(), new Row(w.getValue(), ++versions));
             }
             rowsWritten.incrementAndGet();
         }

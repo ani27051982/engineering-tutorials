@@ -193,10 +193,12 @@ public final class Backends {
 
     /**
      * @param sku product
-     * @return live price in minor units
+     * @return live price in minor units (a product whose price was never set has a fixed one
+     *         computed from its SKU; looking it up stores nothing)
      */
     public long price(String sku) {
-        return prices.computeIfAbsent(sku, s -> 500 + Math.floorMod(Hashing.fnv(s) >>> 17, 9_500L));
+        Long set = prices.get(sku);
+        return set != null ? set : 500 + Math.floorMod(Hashing.fnv(sku) >>> 17, 9_500L);
     }
 
     /**
@@ -215,7 +217,8 @@ public final class Backends {
      * @return live units in stock (negative means oversold)
      */
     public int stock(String sku) {
-        return stock.computeIfAbsent(sku, Backends::defaultStock);
+        Integer set = stock.get(sku);
+        return set != null ? set : defaultStock(sku);
     }
 
     private static int defaultStock(String sku) {
@@ -242,7 +245,7 @@ public final class Backends {
         stock.compute(sku, (s, v) -> {
             int have = v == null ? defaultStock(s) : v;
             ok[0] = have >= qty;
-            return ok[0] ? have - qty : have;
+            return ok[0] ? Integer.valueOf(have - qty) : v;
         });
         return ok[0];
     }
@@ -255,8 +258,7 @@ public final class Backends {
      * @return stock after (may be negative: oversold)
      */
     public int forceTake(String sku, int qty) {
-        stock(sku);
-        return stock.merge(sku, -qty, Integer::sum);
+        return stock.compute(sku, (s, v) -> (v == null ? defaultStock(s) : v) - qty);
     }
 
     /**

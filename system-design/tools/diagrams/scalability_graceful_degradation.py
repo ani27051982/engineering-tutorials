@@ -13,7 +13,8 @@ scaling:      (1) the chaos load test, five configurations; (2) the full design 
               second; (3) degrading per shard and per region instead of globally; (4) consistency:
               stale price at checkout and the inventory oversell risk.
 
-Every number drawn is read from scalability/graceful-degradation/tests/regression/golden/.
+The measured results are read from scalability/graceful-degradation/tests/regression/golden/; a few
+settings (revenue shares, CPU units, the reserve, the fault times) are typed in here.
 
 Author: Animesh Kumar Dubey
 """
@@ -42,6 +43,16 @@ def _num(n) -> str:
     return f"{n:,}"
 
 
+def _value(v) -> str:
+    """Two decimals, or three where two would cut the value (0.975)."""
+    return f"{v:.2f}" if abs(v * 100 - round(v * 100)) < 1e-6 else f"{v:.3f}"
+
+
+def _in_force(at_end, start):
+    """The golden files hold the state at the END of each second; the state during it is the one before."""
+    return [start] + list(at_end[:-1])
+
+
 def _pct(v) -> str:
     return f"{v:.2f}%" if v < 99.995 else "100%"
 
@@ -53,22 +64,22 @@ def architecture() -> Canvas:
     fm = golden(PATTERN, "fallback_matrix.json")
     load = golden(PATTERN, "load_test.json")
     c = Canvas(1438, "Graceful degradation: a product page that bends instead of breaking",
-               "scalability/graceful-degradation/ (Java 21). GET /products/{sku} calls eight services under one "
-               f"{fm['budgetMs']:.0f} ms budget and serves whatever came back in time.")
+               "scalability/graceful-degradation/ (Java 21). GET /products/{sku} calls eight services under one budget, "
+               f"{fm['budgetMs']:.0f} ms (demo server: 60 ms, shorter timeouts).")
     teal, green, purple = PAL["teal"][0], PAL["green"][0], PAL["purple"][0]
     cl = box(c, 30, 170, 260, 290, "Client", ["home region", "user id picks the", "route (sticky)"], "gray",
              title_size=20, line_size=16)
     rt = box(c, 460, 170, 760, 290, "Region router", ["region weights;", "evacuate a region", "(static stability)"],
              "teal", title_size=20, line_size=16)
-    ck = box(c, 1060, 170, 1400, 290, "Checkout", ["re-reads the live price;", "conditional stock decrement;",
-                                                   "never trusts the page"], "purple", title_size=20, line_size=16)
+    ck = box(c, 1060, 170, 1400, 290, "Checkout", ["re-reads the live price; asks", "the cart to take the order;",
+                                                   "conditional stock decrement"], "purple", title_size=20, line_size=16)
     db = box(c, 1470, 170, 1780, 290, "Product database", ["4 shards per region;", "catalogue and inventory",
                                                            "read 1 unit each"], "green", title_size=20, line_size=16)
 
     # the page service
     zone(c, 70, 340, 960, 924, "", "teal")
     c.text(942, 350, "Page service, one per region (eu, us, ap)", 19, bold=True, color=teal, anchor="r")
-    ad = box(c, 95, 386, 355, 516, "Admission", ["CPU backlog longer", "than the budget left:", "fail fast (shed)"],
+    ad = box(c, 95, 386, 355, 516, "Admission", ["budget gone after the wait", "for a worker (or, simulated,", "for the CPU): fail fast"],
              "teal", title_size=20, line_size=16)
     bo = box(c, 385, 386, 655, 516, "Brownout controller", ["levels 0 to 3 from error", "rate and p95, per region;",
                                                              "fast up, slow down"], "teal", title_size=20,
@@ -82,23 +93,24 @@ def architecture() -> Canvas:
     sc = box(c, 95, 770, 355, 900, "Stale cache", ["last good value per", "SKU with its age; LRU,",
                                                    "bounded per dependency"], "green", title_size=20, line_size=16)
     asm = box(c, 480, 770, 935, 900, "Assemble the page", [
-        "live, else fallback, within the deadline", "catalogue missing means 503; anything",
-        "else is a 200, the gaps in X-Degraded"], "teal", title_size=20, line_size=16)
+        "live, else fallback, within the deadline", "no catalogue, or over budget: 503;",
+        "else a 200, the gaps in X-Degraded"], "teal", title_size=20, line_size=16)
 
     # what the page calls, one box per dependency
-    zone(c, 1060, 340, 1780, 1010, "Dependencies by class, timeout and fallback", "gray")
+    zone(c, 1060, 340, 1780, 1010, "", "gray")
+    c.text(1096, 350, "Dependencies by class, timeout and fallback", 19, bold=True, color=PAL["gray"][0])
     dep = {}
     for i, d in enumerate(fm["dependencies"]):
         y = 382 + i * 68
         stroke, fill = PAL[CLASS_KIND[d["criticality"]]]
-        c.rect(1086, y, 1736, y + 58, 12, fill, stroke, 2.5)
-        c.text(1100, y + 8, d["dependency"], 17, bold=True)
-        c.text(1100, y + 32, f"{d['criticality']}, {d['timeoutMs']:.0f} ms", 16, color=INK)
-        parts = wrap(d["fallback"], 16, 440)
+        c.rect(1096, y, 1736, y + 58, 12, fill, stroke, 2.5)
+        c.text(1110, y + 8, d["dependency"], 17, bold=True)
+        c.text(1110, y + 32, f"{d['criticality']}, {d['timeoutMs']:.0f} ms", 16, color=INK)
+        parts = wrap(d["fallback"], 16, 432)
         if len(parts) > 2:
             c.problems.append(f"fallback of {d['dependency']} needs {len(parts)} lines")
         for k, p in enumerate(parts):
-            c.text(1284, y + (20 if len(parts) == 1 else 8 + 23 * k), p, 16, color=QUIET)
+            c.text(1294, y + (20 if len(parts) == 1 else 8 + 23 * k), p, 16, color=QUIET)
         dep[d["dependency"]] = y + 29
 
     # what leaves the page service
@@ -110,13 +122,15 @@ def architecture() -> Canvas:
              "gray", title_size=20, line_size=16)
     lg = box(c, 798, 1010, 976, 1140, "JSON logs", ["requestId, region,", "brownoutLevel,", "degraded parts"],
              "gray", title_size=20, line_size=16)
-    wp = box(c, 1086, 1070, 1736, 1160, "Write-path monitor", [
+    wp = box(c, 1096, 1070, 1736, 1160, "Write-path monitor", [
         "probes the cart each second: 2 fails = read-only, 3 passes = back"], "purple", title_size=20, line_size=17)
 
     c.arrow([(cl.x1, 230), (rt.x0, 230)])
     c.text_c(360, 212, "GET /products/{sku}", 17, color=QUIET)
-    c.arrow([(150, cl.y0), (150, 138), (1230, 138), (1230, ck.y0)], "POST /checkout with the price the page showed",
+    c.arrow([(150, cl.y0), (150, 138), (rt.cx, 138), (rt.cx, rt.y0)], "POST /checkout",
             color=purple, label_size=17, label_color=purple)
+    c.arrow([(rt.x1, 230), (ck.x0, 230)], color=purple)
+    c.text_c(910, 212, "same region, price shown", 17, color=purple)
     c.arrow([(rt.cx, rt.y1), (rt.cx, 316), (ad.cx, 316), (ad.cx, ad.y0)])
     c.arrow([(ad.cx, ad.y1), (ad.cx, fan.y0)])
     c.text(ad.cx + 12, 538, "in budget", 17, color=QUIET)
@@ -140,9 +154,10 @@ def architecture() -> Canvas:
     c.text(lg.cx + 12, 958, "one line", 17, color=QUIET)
     c.arrow([(rh.x0, rh.cy), (45, rh.cy), (45, cl.y1)])
     c.text(56, 303, "200 or 503", 17, color=QUIET)
-    # checkout and the database reach two rows each
-    c.arrow([(ck.x0, 230), (1032, 230), (1032, dep["price"]), (1086, dep["price"])], color=purple)
-    c.arrow([(1032, dep["price"]), (1032, dep["inventory"]), (1086, dep["inventory"])], color=purple)
+    # checkout reaches three rows, the database two
+    c.arrow([(1077, ck.y1), (1077, dep["price"]), (1096, dep["price"])], color=purple)
+    c.arrow([(1077, dep["price"]), (1077, dep["inventory"]), (1096, dep["inventory"])], color=purple)
+    c.arrow([(1077, dep["inventory"]), (1077, dep["cart"]), (1096, dep["cart"])], color=purple)
     c.arrow([(1736, dep["inventory"]), (1758, dep["inventory"]), (1758, db.y1)], color=green)
     c.line([(1736, dep["catalogue"]), (1758, dep["catalogue"])], green, 3)
     c.text(1746, 304, "2 services read it", 17, color=green, anchor="r")
@@ -232,17 +247,17 @@ def _matrix(c, fm):
             if comp.get("ageS", 0) >= 3_600:
                 label = f"stale, {comp['ageS'] // 3_600} h snapshot"
             ch = chip(c, x, y, label, SOURCE_KIND[comp["source"]], size=14, h=28, pad=7)
-            c.text(ch.x1 + 10, y + 5, f"{page['httpStatus']}, value {page['revenueFraction']:.2f}"
+            c.text(ch.x1 + 10, y + 5, f"{page['httpStatus']}, value {_value(page['revenueFraction'])}"
                                       f"{'' if page['buyable'] else ', no buy box'}", 14, color=QUIET)
         y += 38
     other = {o["case"]: o for o in fm["otherCases"]}
     snap = next(o for k, o in other.items() if k.startswith("catalogue down"))
     ro = next(o for k, o in other.items() if k.startswith("cart"))
     _lines(c, 930, y + 8, [
-        ("Only the catalogue can fail the page, and only if neither the cache nor the 6 h "
+        ("Of the dependencies only the catalogue can fail the page, and only if neither the cache nor the 6 h "
          f"static snapshot has it: {snap['page']['httpStatus']}.", INK, True),
         f"Cart down: read-only mode, page still 200 (value {ro['page']['revenueFraction']:.2f}).",
-        "Approximate stock says \"in stock\" only above a safe threshold; checkout re-checks.",
+        "Approximate stock says \"in stock\" only at or above a safe threshold; checkout re-checks.",
     ], size=15, step=21, width=840)
 
 
@@ -258,7 +273,7 @@ def _levels(c, bh):
         r = bh["configurations"][name]
         c.text(40, y + 4, short, 15, bold=True, color=INK)
         c.text(40, y + 26, f"{r['levelChanges']} changes", 14, color=QUIET)
-        for s, lvl in enumerate(r["levelBySecond"]):
+        for s, lvl in enumerate(_in_force(r["levelBySecond"], 0)):
             stroke, _ = PAL[LEVEL_KIND[lvl]]
             h = 8 + 12 * lvl
             c.rect(x0 + s * w, y + 44 - h, x0 + s * w + w - 1, y + 44, 1, stroke, None)
@@ -271,8 +286,8 @@ def _levels(c, bh):
     c.text(x0, y - 18, "0 s", 13, color=QUIET)
     c.text(x0 + 60 * w, y - 18, "60 s", 13, color=QUIET, anchor="r")
     _lines(c, 40, y + 6, [
-        ("Bar height is the level; red underneath is the share of pages failed that second.", INK, True),
-        "Naive (one threshold, one window) drops a level, overloads, climbs again: every second.",
+        ("Bar height is the level that second; red underneath is the share of pages failed that second.", INK, True),
+        "Naive (one threshold, one window) drops, overloads and climbs again, a full cycle every four seconds.",
         "Hysteresis: up after one bad window, down after five good ones, a dwell that doubles after",
         "a flap, and only if the lower level's predicted load fits under 80% of capacity.",
     ], size=15, step=21, width=840)
@@ -366,7 +381,7 @@ def _load_table(c, load):
             c.text(x, y, v, 15, color=col, bold=good)
         y += 30
     _lines(c, 40, y + 8, [
-        ("Revenue-weighted availability counts a page by what it can still sell: a missing price loses 40%, "
+        ("Revenue-weighted availability counts a page by what it can still sell: a missing price loses 70% (no buy box), "
          "hidden ads 5%, a 503 everything.", INK, True),
         "Timeouts and fallbacks turn most failures into degraded pages; breakers and the brownout add the "
         "capacity to survive the flash sale; a database fallback undoes all of it; a global scope browns out "
@@ -382,10 +397,12 @@ def _per_second(c, load):
     y = 552
     for reg in ("eu", "us", "ap"):
         t = tl[reg]
+        level = _in_force(t["levelBySecond"], 0)
+        read_only = _in_force(t["readOnlyBySecond"], False)
         c.text(40, y + 14, reg, 16, bold=True, color=INK)
         for s, v in enumerate(t["revenuePctBySecond"]):
-            lvl = t["levelBySecond"][s]
-            ro = t["readOnlyBySecond"][s]
+            lvl = level[s]
+            ro = read_only[s]
             kind = "purple" if ro else LEVEL_KIND[lvl]
             h = 60 * v / 100
             stroke, fill = PAL[kind]
@@ -393,13 +410,13 @@ def _per_second(c, load):
         y += 84
     c.text(x0, y - 16, "0 s", 13, color=QUIET)
     c.text(x0 + 60 * w, y - 16, "60 s", 13, color=QUIET, anchor="r")
-    ro = [s for s, v in enumerate(tl["eu"]["readOnlyBySecond"]) if v]
-    l1 = [s for s, v in enumerate(tl["us"]["levelBySecond"]) if v > 0]
+    ro = [s for s, v in enumerate(_in_force(tl["eu"]["readOnlyBySecond"], False)) if v]
+    l1 = [s for s, v in enumerate(_in_force(tl["us"]["levelBySecond"], 0)) if v > 0]
     _lines(c, 40, y + 4, [
         ("Bar: revenue-weighted value served that second. Amber: brownout level 1; purple: read-only.",
          INK, True),
         f"eu loses recommendations (10 to 25 s) then its cart: read-only from {ro[0]} s to {ro[-1] + 1} s. us "
-        f"goes to level 1 from {l1[0]} s to {l1[-1] + 1} s for the flash sale. ap only notices shard 2.",
+        f"goes to level 1 from {l1[0]} s to {l1[-1] + 1} s for the flash sale. ap loses only the slow reviews (15 to 30 s) and shard 2 (40 to 50 s).",
     ], size=15, step=21, width=840)
 
 
@@ -447,8 +464,8 @@ def _partitioning(c, part):
                        f"{r['totalRevenuePct']:.1f}%", 14, color=col)
         y += 22
     hk = part["hotKeys"]
-    c.text(940, y + 6, f"Hot keys: a {_num(hk['cacheEntriesPerRegion'])}-entry cache holds "
-                       f"{hk['skusCachedPct']:.0f}% of SKUs and covers {hk['requestsCoveredPct']:.1f}% of requests.",
+    c.text(940, y + 6, f"Hot keys: a {_num(hk['cacheEntriesPerRegion'])}-entry LRU holds {hk['skusCachedPct']:.0f}% of "
+                       f"SKUs and answers {hk['lruHitPct']:.1f}% of requests (at best {hk['requestsCoveredPct']:.1f}%).",
            14, color=QUIET)
 
 

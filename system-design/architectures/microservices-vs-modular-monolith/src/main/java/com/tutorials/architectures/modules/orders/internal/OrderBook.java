@@ -2,7 +2,9 @@ package com.tutorials.architectures.modules.orders.internal;
 
 import com.tutorials.architectures.db.Schema;
 import com.tutorials.architectures.modules.cart.CartLine;
+import com.tutorials.architectures.modules.orders.CheckoutOutcome;
 import com.tutorials.architectures.modules.orders.Order;
+import com.tutorials.architectures.modules.orders.OrderStatus;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +24,10 @@ final class OrderBook {
     }
 
     static final String ORDERS = "orders";
+    /** Why an order was refused: a repeated checkout is answered from the stored reason. */
+    static final String OUT_OF_STOCK = "out of stock";
+    static final String CART_CHANGED = "cart changed";
+    static final String DECLINED = "payment DECLINED";
     private static final String SEQUENCES = "sequences";
 
     private final Schema schema;
@@ -47,15 +53,58 @@ final class OrderBook {
             schema.put(SEQUENCES, "order", new Sequence(next + 1));
             return next;
         });
-        return String.format("ord-%06d", n);
+        // "ordn-", not "ord-": the client chooses what follows "ord-", so with one prefix it could
+        // take a number that this sequence hands to the next customer.
+        return String.format("ordn-%06d", n);
     }
 
     Optional<Order> get(String id) {
         return Optional.ofNullable(schema.get(ORDERS, id, Order.class));
     }
 
+    /**
+     * The stored order of a repeated checkout.
+     *
+     * @throws IllegalStateException if it is another customer's: ids are chosen by clients, so two
+     *                               can pick the same one, and one must not see the other's order
+     */
+    Optional<Order> repeated(String id, String userId) {
+        Optional<Order> o = get(id);
+        if (o.isPresent() && !o.get().userId().equals(userId)) {
+            throw new IllegalStateException("order " + id + " belongs to another customer; use a new checkoutId");
+        }
+        return o;
+    }
+
+    /** What a repeated checkout is told: what the first one ended with. */
+    static CheckoutOutcome outcomeOf(Order o) {
+        if (o.status() == OrderStatus.CONFIRMED) {
+            return CheckoutOutcome.CONFIRMED;
+        }
+        if (o.status() == OrderStatus.PENDING) {
+            return CheckoutOutcome.PENDING;
+        }
+        return switch (o.reason() == null ? "" : o.reason()) {
+            case OUT_OF_STOCK -> CheckoutOutcome.OUT_OF_STOCK;
+            case CART_CHANGED -> CheckoutOutcome.CART_CHANGED;
+            case DECLINED -> CheckoutOutcome.PAYMENT_DECLINED;
+            default -> CheckoutOutcome.FAILED;
+        };
+    }
+
     void put(Order o) {
         schema.put(ORDERS, o.id(), o);
+    }
+
+    /** Writes the order unless this id already has one; the first writer decides. Returns the stored one. */
+    Order putIfAbsent(Order o) {
+        return schema.inTransaction(5, () -> {
+            Optional<Order> stored = get(o.id());
+            if (stored.isEmpty()) {
+                put(o);
+            }
+            return stored.orElse(o);
+        });
     }
 
     List<Order> all() {

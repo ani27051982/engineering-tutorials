@@ -1,5 +1,6 @@
 package com.tutorials.kafka.producer;
 
+import com.tutorials.kafka.broker.Errors;
 import com.tutorials.kafka.core.Lz;
 import com.tutorials.kafka.core.Message;
 import com.tutorials.kafka.core.TopicPartition;
@@ -27,10 +28,14 @@ public final class Batch {
     int bytes = HEADER;
     int attempts;
     int firstSeq = -1;
+    long producerId = -1;
     long retryAtMicros;
     boolean closed;
     int wireBytes = -1;
     long sendIndex = -1;
+    /** No earlier batch of the partition had an open outcome when this one was last sent. */
+    boolean sentAsOldest;
+    Errors lastError;
 
     Batch(long id, TopicPartition tp, long createdMicros) {
         this.id = id;
@@ -87,6 +92,11 @@ public final class Batch {
     /** @return sequence number of the first record (idempotent producer), or -1 */
     public int firstSeq() {
         return firstSeq;
+    }
+
+    /** @return id that {@link #firstSeq} counts for (idempotent producer), or -1 */
+    public long producerId() {
+        return producerId;
     }
 
     /**

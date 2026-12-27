@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * One replica of one partition: an append-only log split into segments.
@@ -53,6 +54,8 @@ public final class PartitionLog {
 
     private final LogConfig config;
     private final List<Segment> segments = new ArrayList<>();
+    /** Leader epoch to the first offset written in it (Kafka's leader epoch checkpoint). */
+    private final TreeMap<Integer, Long> epochStart = new TreeMap<>();
     private long logStartOffset;
     private long logEndOffset;
 
@@ -122,6 +125,7 @@ public final class PartitionLog {
             segments.add(active);
         }
         active.add(r);
+        epochStart.putIfAbsent(r.leaderEpoch(), r.offset());
         logEndOffset = r.offset() + 1;
     }
 
@@ -217,6 +221,7 @@ public final class PartitionLog {
             break;
         }
         logEndOffset = Math.max(offset, logStartOffset);
+        epochStart.values().removeIf(start -> start >= logEndOffset);
         return removed;
     }
 
@@ -227,12 +232,24 @@ public final class PartitionLog {
      * @return what was deleted
      */
     public RetentionResult enforceRetention(long now) {
+        return enforceRetention(now, Long.MAX_VALUE);
+    }
+
+    /**
+     * The same, but only for segments whose records are all below {@code committed}: a record
+     * that is not committed yet must not be deleted, however old its timestamp is.
+     *
+     * @param now       current time in microseconds
+     * @param committed the partition's high watermark
+     * @return what was deleted
+     */
+    public RetentionResult enforceRetention(long now, long committed) {
         int deleted = 0;
         long records = 0;
         long bytes = 0;
         if (!config.compact()) {
             long total = sizeBytes();
-            while (segments.size() > 1 && segments.get(0).sealed) {
+            while (segments.size() > 1 && segments.get(0).sealed && segments.get(1).baseOffset <= committed) {
                 Segment first = segments.get(0);
                 boolean tooOld = config.retentionMicros() >= 0 && now - first.maxTimestamp > config.retentionMicros();
                 boolean tooBig = config.retentionBytes() >= 0 && total - first.bytes >= config.retentionBytes();
@@ -259,12 +276,25 @@ public final class PartitionLog {
      * @return before and after counts
      */
     public CompactionResult compact(long now) {
+        return compact(now, Long.MAX_VALUE);
+    }
+
+    /**
+     * The same, but only for sealed segments whose records are all below {@code committed}, and
+     * only committed records replace older ones: a newer record that may still be truncated
+     * must not remove the committed value before it.
+     *
+     * @param now       current time in microseconds
+     * @param committed the partition's high watermark
+     * @return before and after counts
+     */
+    public CompactionResult compact(long now, long committed) {
         long recordsBefore = recordCount();
         long bytesBefore = sizeBytes();
         Map<String, Long> newest = new HashMap<>();
         for (Segment seg : segments) {
             for (Record r : seg.records) {
-                if (r.key() != null) {
+                if (r.key() != null && r.offset() < committed) {
                     newest.put(r.key(), r.offset());
                 }
             }
@@ -272,7 +302,7 @@ public final class PartitionLog {
         long tombstones = 0;
         for (int s = 0; s < segments.size(); s++) {
             Segment seg = segments.get(s);
-            if (!seg.sealed) {
+            if (!seg.sealed || seg.lastOffset() >= committed) {
                 continue;
             }
             List<Record> kept = new ArrayList<>();
@@ -303,6 +333,7 @@ public final class PartitionLog {
      */
     public void resetTo(long offset) {
         segments.clear();
+        epochStart.clear();
         logStartOffset = offset;
         logEndOffset = offset;
     }
@@ -330,14 +361,39 @@ public final class PartitionLog {
         return Collections.unmodifiableList(segments);
     }
 
-    /** @return leader epoch of the last record, or -1 for an empty log */
-    public int lastEpoch() {
-        for (int s = segments.size() - 1; s >= 0; s--) {
-            List<Record> rs = segments.get(s).records;
-            if (!rs.isEmpty()) {
-                return rs.get(rs.size() - 1).leaderEpoch();
+    /**
+     * Where the history this log shares with another replica's log ends. One leader writes all
+     * records of an epoch, so two logs agree up to the end of the last epoch both hold, or to
+     * where the shorter of the two copies of that epoch stops.
+     *
+     * @param other the current leader's log
+     * @return the first offset at which the logs may differ
+     */
+    public long sharedEnd(PartitionLog other) {
+        for (int epoch : epochStart.descendingKeySet()) {
+            if (other.epochStart.containsKey(epoch)) {
+                return Math.min(epochEnd(epoch), other.epochEnd(epoch));
             }
         }
-        return -1;
+        return Math.min(logStartOffset, other.logEndOffset);
+    }
+
+    /**
+     * Takes over where the leader's epochs start, for the part that has been copied. The copied
+     * records alone may not show it: compaction can have removed the first ones of an epoch.
+     *
+     * @param lead the current leader's log
+     */
+    public void copyEpochs(PartitionLog lead) {
+        lead.epochStart.forEach((epoch, start) -> {
+            if (start < logEndOffset) {
+                epochStart.put(epoch, start);
+            }
+        });
+    }
+
+    private long epochEnd(int epoch) {
+        Map.Entry<Integer, Long> next = epochStart.higherEntry(epoch);
+        return next == null ? logEndOffset : next.getValue();
     }
 }

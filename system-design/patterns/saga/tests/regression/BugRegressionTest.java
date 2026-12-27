@@ -6,11 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.tutorials.saga.bus.Kind;
 import com.tutorials.saga.bus.MessageBus;
 import com.tutorials.saga.bus.OrderDetails;
+import com.tutorials.saga.core.Hashing;
 import com.tutorials.saga.core.Mode;
 import com.tutorials.saga.core.SagaConfig;
 import com.tutorials.saga.core.SagaState;
 import com.tutorials.saga.core.Scheduler;
 import com.tutorials.saga.examples.Scenarios;
+import com.tutorials.saga.orchestration.OrchestratorInstance;
 import com.tutorials.saga.order.OrderService;
 import com.tutorials.saga.participants.InventoryService.ReservationState;
 import com.tutorials.saga.system.SagaSystem;
@@ -162,5 +164,45 @@ class BugRegressionTest {
         int peakWith = (int) with.get("busiest10msWindow");
         assertEquals(200, peakWithout, "every saga retries at the same instant");
         assertTrue(peakWith * 4 < peakWithout, "jitter spreads them: peak " + peakWith);
+    }
+
+    /**
+     * The log used to learn a partition's new token only at the new owner's first write. A
+     * zombie that woke up in the 0 to 50 ms before that write was still accepted: it released
+     * the stock of a saga whose card the new owner then charged. This one only has the
+     * "fixed" half: fencing was on when the bug happened.
+     */
+    @Test
+    void bugZombieThatWokeBeforeTheNewOwnersFirstWriteSlippedPastTheFence() {
+        SagaConfig c = quiet();
+        c.instances = 2;
+        c.maxReserveAttempts = 2;
+        SagaSystem s = system(c, x -> { });
+        s.scheduler().runUntil(Scheduler.ms(100));
+        int i = 1;
+        while (!s.cluster().liveOwner(Hashing.partition("z-" + i, c.partitions)).id().equals("orch-1")) {
+            i++;
+        }
+        String sagaId = "saga-z-" + i;
+        int p = Hashing.partition("z-" + i, c.partitions);
+        s.bus().script(m -> m.kind() == Kind.REPLY && (sagaId + "/reserve").equals(m.replyTo()),
+                MessageBus.Action.DROP, 0, 2);
+        s.startSaga(Mode.ORCHESTRATION, order("z-" + i));
+        OrchestratorInstance zombie = s.cluster().instance("orch-1");
+        while (zombie.cached(sagaId) == null || zombie.cached(sagaId).attempts < 2) {
+            s.scheduler().runNext();
+        }
+        zombie.pause();
+        while (s.cluster().liveOwner(p) == null || !s.cluster().liveOwner(p).id().equals("orch-2")) {
+            s.scheduler().runNext();
+        }
+        assertEquals("orch-1", s.saga(sagaId).writer, "orch-2 has the lease but has written nothing yet");
+        zombie.resume();
+        s.scheduler().runFor(Scheduler.ms(10_000));
+        assertEquals(SagaState.COMPLETED, s.saga(sagaId).state, String.join("\n", s.saga(sagaId).history));
+        assertEquals(1, s.payment().chargesFor(sagaId));
+        assertEquals(ReservationState.COMMITTED, s.inventory().reservation(sagaId).state());
+        assertEquals(1, s.log().fencedWrites());
+        assertEquals(0, s.check().inconsistent());
     }
 }

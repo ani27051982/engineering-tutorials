@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -36,8 +35,8 @@ public final class PartitionState {
     final Map<Integer, Long> lastCaughtUp = new HashMap<>();
     final Map<Integer, Long> lastFetchTime = new HashMap<>();
     final Map<Integer, Long> lastFetchLeaderLeo = new HashMap<>();
-    /** Leader epoch to the first offset written in it (for truncating diverged replicas). */
-    final TreeMap<Integer, Long> epochStart = new TreeMap<>();
+    /** The leader's log end offset when it was elected: a follower must have copied up to there. */
+    long leaderStartOffset;
     /** Producer id to its last few runs of sequence numbers. */
     final Map<Long, ArrayDeque<SeqRun>> producers = new HashMap<>();
 
@@ -47,7 +46,6 @@ public final class PartitionState {
         this.minIsr = minIsr;
         this.leader = replicas.get(0);
         this.isr.addAll(replicas);
-        this.epochStart.put(0, 0L);
     }
 
     /** @return the partition */

@@ -86,7 +86,7 @@ public final class Metrics {
 
     /**
      * Registers a metric whose samples are computed at scrape time, with an explicit type.
-     * The saga engine keeps its own counts (it runs on one thread, on a virtual or a real
+     * The saga engine keeps its own counts (it runs on one thread at a time, on a virtual or a real
      * clock), so its counters are read this way instead of through {@link Counter}.
      *
      * @param name    metric name

@@ -82,6 +82,7 @@ class LoadSimulationTest {
         assertTrue(s.smoothedReversals() < s.rawReversals());
         assertTrue(s.smoothed().stream().mapToLong(Long::longValue).max().orElse(0) >= 250,
                 "the spike still raises the price");
+        assertEquals(100, s.smoothed().getLast(), "and the price is normal again when the crowd has gone");
     }
 
     @Test

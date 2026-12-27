@@ -46,6 +46,15 @@ public final class FaultSchedule {
         faults.add(f);
     }
 
+    /**
+     * Forgets the faults that are over, so a server that injects many keeps only the live ones.
+     *
+     * @param now current time
+     */
+    public synchronized void removeEnded(long now) {
+        faults.removeIf(f -> f.toMicros() <= now);
+    }
+
     /** Removes every fault. */
     public synchronized void clear() {
         faults.clear();

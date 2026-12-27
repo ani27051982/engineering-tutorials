@@ -40,7 +40,7 @@ public final class Publisher {
         STANDBY,
         /** Somebody else has published in the meantime; this one was too slow. */
         OVERTAKEN,
-        /** The store holds a newer version than the database: the database has lost something. */
+        /** The store holds a newer version or a higher term than the database: the database has lost something. */
         DATABASE_BEHIND,
         /** The object store did not answer. */
         STORE_DOWN
@@ -113,7 +113,9 @@ public final class Publisher {
         SettingsDatabase.Version wanted = db.wanted(group);
         hook.after("the pointer is read");
         if (before.isPresent() && before.get().term() > term) {
-            return Outcome.OVERTAKEN;
+            // A higher term belongs to a publisher that took over. If the database has never given it to anybody, the
+            // database is the one that is late.
+            return db.behind(before.get().term()) ? Outcome.DATABASE_BEHIND : Outcome.OVERTAKEN;
         }
         if (before.isPresent() && before.get().version() > wanted.number()) {
             return Outcome.DATABASE_BEHIND;

@@ -18,6 +18,8 @@ Every number drawn is read from caching-layers/write-policies/tests/regression/g
 Author: Animesh Kumar Dubey
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 from render_diagrams import INK, PAL, QUIET, Canvas, box, chip, golden, legend, wrap, zone
 
 PATTERN = "caching-layers/write-policies"
@@ -41,6 +43,11 @@ def _ms(v: float) -> str:
     return f"{v:g} ms"
 
 
+def _round(v: float, digits: int, scale: int = 1) -> str:
+    """Halves go up, as in the table `make load-test` prints (Python's format rounds 83.25 to 83.2)."""
+    return f"{(Decimal(str(v)) * scale).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP):,}"
+
+
 # ---------------------------------------------------------------------------
 # architecture
 # ---------------------------------------------------------------------------
@@ -56,8 +63,9 @@ def architecture() -> Canvas:
     api = box(c, 340, 140, 660, 260, "HTTP API and service", ["X-Request-Id, JSON logs,", "503 + Retry-After; runs the",
                                                               "operations of every policy"],
               "blue", title_size=20, line_size=16)
-    chk = box(c, 830, 140, 1200, 260, "Consistency checker", ["stale read: older than", "an acknowledged write;",
-                                                              "lost write: never in the database"], "purple",
+    chk = box(c, 830, 140, 1200, 260, "Consistency checker", ["counts stale reads: older than",
+                                                              "an acknowledged write (lost writes:",
+                                                              "only in the simulation and tests)"], "purple",
               title_size=20, line_size=16)
     met = box(c, 1340, 140, 1770, 260, "GET /metrics", ["served by the HTTP API: latency per policy,",
                                                         "stale reads, dirty entries, database calls,",
@@ -79,14 +87,15 @@ def architecture() -> Canvas:
     for i, nid in enumerate(["cache-1", "cache-2", "cache-3"]):
         x0 = 436 + i * 248
         box(c, x0, 395, x0 + 232, 590, nid, ["entries: value + version,", "LRU, TTL", "tombstones + leases",
-                                             "write-back dirty buffer", "write-ahead log on disk",
+                                             "write-back dirty buffer", "write-ahead log",
                                              "replicas of a peer"], "blue", title_size=19, line_size=16)
     _lines(c, 440, 605, [
         ("owner(key) = first virtual node clockwise of hash(key); the next distinct node holds the replica.",
          INK, False),
         ("A node lost: its keys move to the next nodes; the rest stay put (about 1/N of the keys move).",
          QUIET, False),
-        (f"Round trip {_ms(setup['cacheRttMs'])}; log append {_ms(setup['walAppendMs'])}.", QUIET, False),
+        (f"Round trip {_ms(setup['cacheRttMs'])}; log append {_ms(setup['walAppendMs'])} (the log models a disk in "
+         "memory).", QUIET, False),
     ], size=17, step=24, width=720, gap=4)
     fl = box(c, 1280, 395, 1500, 550, "Flusher", ["write-back: a batch", "every interval or when", "it is full; evicted",
                                                   "records first"], "amber", title_size=19, line_size=16)
@@ -335,11 +344,11 @@ def _load_table(c, lt):
             c.rect(290, y, 290 + bw, y + 22, 4, PAL["blue"][1], PAL["blue"][0], 1.4)
             c.text(298 + bw, y + 3, f"{r['readP99Ms']:g}", 14, bold=True, color=PAL["blue"][0])
             c.text(620, y + 3, f"{r['writeP50Ms']:g} / {r['writeP99Ms']:g}", 15, color=PAL[kind][0], bold=back)
-            c.text(820, y + 3, f"{r['hitRatio'] * 100:.1f}", 15)
+            c.text(820, y + 3, _round(r["hitRatio"], 1, 100), 15)
             ww = max(3, 220 * r["dbWritesPerSec"] / peak_wr)
             c.rect(920, y, 920 + ww, y + 22, 4, PAL[kind][1], PAL[kind][0], 1.4)
-            c.text(928 + ww, y + 3, f"{r['dbWritesPerSec']:,.0f}", 14, bold=True, color=PAL[kind][0])
-            c.text(1250, y + 3, f"{r['dbRowsPerSec']:,.0f}", 15)
+            c.text(928 + ww, y + 3, _round(r["dbWritesPerSec"], 0), 14, bold=True, color=PAL[kind][0])
+            c.text(1250, y + 3, _round(r["dbRowsPerSec"], 0), 15)
             st = r["staleReads"]
             c.text(1360, y + 3, f"{st:,}", 15, bold=st > 0, color=PAL["red" if st > 0 else "green"][0])
             lo = r["lostWrites"]

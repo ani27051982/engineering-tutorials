@@ -22,6 +22,10 @@ public record Discrepancy(Kind kind, String externalId, String reference, long l
         /** In the report, not in our ledger: money moved that we did not record. */
         UNEXPECTED_IN_REPORT,
         /** In both, but amount, currency or type differ. */
-        MISMATCHED
+        MISMATCHED,
+        /** Our ledger booked the same provider id more than once (one entry per extra row). */
+        DUPLICATE_IN_LEDGER,
+        /** The report lists the same provider id more than once (one entry per extra line). */
+        DUPLICATE_IN_REPORT
     }
 }

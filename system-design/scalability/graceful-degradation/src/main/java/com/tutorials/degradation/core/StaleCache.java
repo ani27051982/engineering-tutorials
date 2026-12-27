@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * The last known good value per key, kept for fallbacks: every successful call stores its
- * answer with the time it was produced, and a fallback serves it only while its age is
+ * answer with the time its call was sent, and a fallback serves it only while its age is
  * within the dependency's staleness bound. Bounded LRU: hot SKUs stay, cold ones fall out,
  * so the cache covers most requests but only a minority of SKUs.
  *
@@ -17,7 +17,8 @@ public final class StaleCache {
      * One cached value.
      *
      * @param value          the value
-     * @param producedMicros when the dependency produced it (not when it was last read)
+     * @param producedMicros when the call that fetched it was sent (not when its answer arrived,
+     *                       and not when it was last read)
      */
     public record Entry(Object value, long producedMicros) {
 
@@ -55,7 +56,7 @@ public final class StaleCache {
      *
      * @param key            cache key
      * @param value          value
-     * @param producedMicros when it was produced
+     * @param producedMicros when the call that fetched it was sent
      */
     public synchronized void put(String key, Object value, long producedMicros) {
         Entry old = map.get(key);

@@ -187,8 +187,8 @@ def reconciliation(c, rc):
     zone(c, 910, 690, 1780, 1150, "4. Streaming reconciliation: spill by id, sort-merge per partition", "teal")
     lines(c, 940, 730, [
         f"{rc['ourLines']:,} ledger lines and {rc['reportLines']:,} settlement lines, {rc['partitions']} "
-        f"partitions (largest {rc['largestPartition']:,} lines), matched in parallel; only one partition is in "
-        f"memory per worker.",
+        f"partitions (largest {rc['largestPartition']:,} lines), matched in parallel; spilled to files, a "
+        f"worker needs only one in memory.",
     ], size=15, step=22, width=820)
     total = rc["ourLines"]
     rows = [("matched", rc["matched"], "green"), ("pending (after the cutoff)", rc["pending"], "gray")]
@@ -257,8 +257,9 @@ def load_test(c, load):
         c.text_c(px(ms), 1458, label, 14, color=QUIET)
     one, two, nosub, blind = load["results"]
     lines(c, 50, 1482, [
-        f"One provider: {(1 - one['successRate']) * 100:.0f}% of checkouts fail while psp_a degrades and the "
-        f"slow ones wait out the {w['pspTimeoutMs'] // 1000} s timeout. Two with health and breakers: "
+        f"One provider: {(1 - one['successRate']) * 100:.0f}% of approved checkouts are not charged "
+        f"({one['declined'] / one['authorizations'] * one['successRate'] * 100:.0f}% are card declines), "
+        f"unanswered calls wait out the {w['pspTimeoutMs'] // 1000} s timeout. Two with health and breakers: "
         f"{two['successRate'] * 100:.1f}% succeed, p99 {two['p99Ms']:,.0f} ms, psp_a carries "
         f"{two['pspAShare'] * 100:.0f}% (it is cheaper).",
         f"Without sub-accounts the hot merchant's row queues ({nosub['hotLockWaitP99Ms']:,.0f} ms at p99). "

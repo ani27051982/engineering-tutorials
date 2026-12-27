@@ -18,7 +18,7 @@ public final class LoadTestMain {
     /**
      * Entry point.
      *
-     * @param args optional: HTTP clients and requests (defaults 8 and 4000)
+     * @param args optional: HTTP clients (at most 8) and requests (defaults 8 and 4000)
      * @throws Exception if the HTTP run cannot start
      */
     public static void main(String[] args) throws Exception {

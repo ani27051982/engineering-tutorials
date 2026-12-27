@@ -1,6 +1,7 @@
 package com.tutorials.payments;
 
 import com.tutorials.payments.checkout.CheckoutSystem;
+import com.tutorials.payments.http.Json;
 import com.tutorials.payments.http.PaymentHttpServer;
 import com.tutorials.payments.metrics.Metrics;
 import com.tutorials.payments.payment.FeeSchedule;
@@ -12,10 +13,14 @@ import com.tutorials.payments.webhook.WebhookVerifier;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * Starts the payment service on port 18021 (or the port given as the first argument):
@@ -25,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * checkout ({@link CheckoutSystem#demo}: saga with outbox, two routed providers, risk gate,
  * four ledger shards, hot merchant {@code m_hot} with sub-accounts), plus {@code /metrics}.
  * A background thread rolls the hot merchant's sub-accounts up every second and sweeps
- * UNKNOWN payments every five seconds. One JSON log line per request goes to stdout.
+ * payments left halfway every five seconds. One JSON log line per request goes to stdout.
  *
  * <p>The webhook secret here is a demo value; a real one comes from a secret store.
  *
@@ -61,9 +66,36 @@ public final class PaymentApplication {
             t.setDaemon(true);
             return t;
         });
-        background.scheduleAtFixedRate(checkout::rollUpHotAccounts, 1, 1, TimeUnit.SECONDS);
-        background.scheduleAtFixedRate(checkout::sweep, 5, 5, TimeUnit.SECONDS);
+        background.scheduleAtFixedRate(guarded("roll-up", checkout::rollUpHotAccounts, System.out::println), 1, 1,
+                TimeUnit.SECONDS);
+        background.scheduleAtFixedRate(guarded("sweep", checkout::sweep, System.out::println), 5, 5,
+                TimeUnit.SECONDS);
         server.start();
         System.out.println("payment system listening on http://127.0.0.1:" + server.port());
+    }
+
+    /**
+     * Wraps a periodic job so that a failure is logged and the next run still happens: a
+     * {@link ScheduledExecutorService} silently cancels a job for good at its first exception.
+     *
+     * @param name name of the job in the log line
+     * @param job  the job
+     * @param log  receives one JSON line per failed run
+     * @return the job, which never throws
+     */
+    public static Runnable guarded(String name, Runnable job, Consumer<String> log) {
+        return () -> {
+            try {
+                job.run();
+            } catch (RuntimeException | Error e) { // an Error cancels the job just as silently
+                Map<String, Object> line = new LinkedHashMap<>();
+                line.put("ts", Instant.now().toString());
+                line.put("level", "ERROR");
+                line.put("msg", "background job failed, it runs again next time");
+                line.put("job", name);
+                line.put("error", e.toString());
+                log.accept(Json.write(line));
+            }
+        };
     }
 }

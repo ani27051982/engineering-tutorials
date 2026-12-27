@@ -55,13 +55,17 @@ public final class JsonHttpServer {
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
         }
+        // Off by default in the JDK server: half a body would hold a thread for ever.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", "10"); // seconds, body included
+        }
     }
 
     /**
      * One request.
      *
      * @param method     HTTP method
-     * @param path       the path
+     * @param path       the path, still percent-encoded
      * @param route      the matched pattern
      * @param params     path parameters by name
      * @param query      query parameters (first value of each)
@@ -289,7 +293,9 @@ public final class JsonHttpServer {
         }
         REQUEST_ID.set(requestId);
         String method = ex.getRequestMethod();
-        String path = ex.getRequestURI().getPath();
+        // Matched while still encoded, then each segment is decoded once: decoding first would turn
+        // %2F into a separator and decode %2525 twice.
+        String path = ex.getRequestURI().getRawPath();
         Map<String, String> query = query(ex.getRequestURI().getRawQuery());
         String body;
         try (InputStream in = ex.getRequestBody()) {
@@ -443,7 +449,8 @@ public final class JsonHttpServer {
     }
 
     private static Map<String, String> match(Route r, String path) {
-        String[] got = path.replaceAll("/+$", "").split("/");
+        // Without the look-behind a path of many slashes takes quadratic time: 60,000 of them, 20 s per route.
+        String[] got = path.replaceAll("(?<!/)/+$", "").split("/");
         String[] want = r.parts();
         if (path.equals("/") && r.pattern().equals("/")) {
             return new LinkedHashMap<>();
@@ -457,8 +464,9 @@ public final class JsonHttpServer {
                 if (got[i].isEmpty()) {
                     return null;
                 }
+                // in a path, unlike in a query, "+" is a plain character
                 params.put(want[i].substring(1, want[i].length() - 1),
-                        URLDecoder.decode(got[i], StandardCharsets.UTF_8));
+                        URLDecoder.decode(got[i].replace("+", "%2B"), StandardCharsets.UTF_8));
             } else if (!want[i].equals(got[i])) {
                 return null;
             }

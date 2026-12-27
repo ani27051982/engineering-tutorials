@@ -85,6 +85,8 @@ public final class Simulation {
     private long appCrashes;
     private long packets;
     private long deletes;
+    /** What the cache nodes had counted before the first request. */
+    private CacheNode.Stats before;
 
     private Simulation(Strategy strategy, boolean stops, long seed) {
         this.strategy = strategy;
@@ -159,13 +161,17 @@ public final class Simulation {
                 loop.after(FIRST_REQUEST + BACK_AT * SECOND, this::startInvalidator);
             }
         }
-        loop.after(FIRST_REQUEST, this::request);
+        loop.after(FIRST_REQUEST, () -> {
+            before = cluster.stats();
+            request();
+        });
         loop.run();
         CacheNode.Stats s = cluster.stats();
         List<Long> perSecond = Arrays.stream(staleBySecond).boxed().toList();
         return new SimResult(strategy, stops, reads, writes, appCrashes, percent(hits, reads), tracker.staleReads(),
-                tracker.longestMicros() / 1_000.0, packets, deletes, percent(s.removed(), s.deletes()),
-                s.refusedFills(), db.reads() / SECONDS, Audit.staleKeys(db, cluster, loop.now()).size(), perSecond);
+                tracker.longestMicros() / 1_000.0, packets, deletes,
+                percent(s.removed() - before.removed(), s.deletes() - before.deletes()), s.refusedFills(),
+                db.reads() / SECONDS, Audit.staleKeys(db, cluster, loop.now()).size(), perSecond);
     }
 
     private static double percent(long part, long all) {

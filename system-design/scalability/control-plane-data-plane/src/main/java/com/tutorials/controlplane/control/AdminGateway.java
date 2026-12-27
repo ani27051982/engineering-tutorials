@@ -60,7 +60,7 @@ public final class AdminGateway {
      */
     public Http.Reply handle(Http.Request request) {
         String call = request.method() + " " + request.path();
-        String who = "unknown";
+        String who = AuditLog.NOBODY;
         Http.Reply reply;
         String reason = "ok";
         try {

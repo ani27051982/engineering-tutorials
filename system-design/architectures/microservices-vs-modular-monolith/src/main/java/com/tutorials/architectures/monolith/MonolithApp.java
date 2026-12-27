@@ -24,6 +24,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -47,6 +51,7 @@ public final class MonolithApp implements Shop {
     private final TransactionalOrders orders;
     private final FakePaymentProvider psp;
     private volatile boolean down;
+    private ScheduledExecutorService reconciliation;
 
     /**
      * Creates and seeds a monolith.
@@ -76,6 +81,32 @@ public final class MonolithApp implements Shop {
         this.orders = Orders.transactional(db.claimSchema(Orders.MODULE, Orders.MODULE), catalog, cart, inventory,
                 payments);
         Seed.apply(catalog, inventory, products, stock);
+    }
+
+    /**
+     * Starts the background job that refunds payments whose checkout never finished (see
+     * {@link TransactionalOrders#reconcile}). The server runs it, tests and examples call the job
+     * themselves.
+     *
+     * @param everyMillis pause between two passes; longer than a checkout can take
+     * @param log         receives one JSON line when a pass fails
+     */
+    public synchronized void startReconciliation(long everyMillis, Consumer<String> log) {
+        reconciliation = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "reconciliation");
+            t.setDaemon(true);
+            return t;
+        });
+        reconciliation.scheduleWithFixedDelay(() -> {
+            try {
+                if (!down) {
+                    orders.reconcile();
+                }
+            } catch (RuntimeException e) {
+                log.accept("{\"level\":\"WARN\",\"msg\":\"reconciliation failed\",\"error\":\""
+                        + e.getClass().getSimpleName() + "\"}");
+            }
+        }, everyMillis, everyMillis, TimeUnit.MILLISECONDS);
     }
 
     /** @return the shared database */
@@ -198,7 +229,9 @@ public final class MonolithApp implements Shop {
     }
 
     @Override
-    public void close() {
-        // Nothing to release: one in-memory process.
+    public synchronized void close() {
+        if (reconciliation != null) {
+            reconciliation.shutdownNow();
+        }
     }
 }

@@ -111,4 +111,40 @@ class BankAccountTest {
         assertEquals("MoneyWithdrawn", new MoneyWithdrawn("a1", 1).type());
         assertThrows(IllegalArgumentException.class, () -> BankAccount.empty("a1").apply(new AccountOpened("b2", "x")));
     }
+
+    @Test
+    void anAmountThatWouldOverflowTheBalanceIsRefused() {
+        BankAccount account = openWith(Long.MAX_VALUE - 10);
+        for (Runnable tooMuch : List.<Runnable>of(() -> account.deposit(11),
+                () -> account.creditForTransfer("t1", "b", 11))) {
+            assertEquals(DomainException.Reason.INVALID_ARGUMENT,
+                    assertThrows(DomainException.class, tooMuch::run).reason());
+        }
+        account.deposit(10).forEach(account::apply);
+        assertEquals(Long.MAX_VALUE, account.balanceCents());
+    }
+
+    @Test
+    void aStreamHoldsEitherTheCreditOrItsCancellation() {
+        BankAccount credited = openWith(0);
+        credited.creditForTransfer("t1", "b", 5).forEach(credited::apply);
+        assertTrue(credited.cancelCredit("t1", "gave up").isEmpty(), "too late to cancel: the money is here");
+
+        BankAccount cancelled = openWith(0);
+        cancelled.cancelCredit("t1", "gave up").forEach(cancelled::apply);
+        assertTrue(cancelled.cancelCredit("t1", "gave up").isEmpty(), "a repeat is a no-op");
+        assertThrows(DomainException.class, () -> cancelled.creditForTransfer("t1", "b", 5));
+        assertEquals(1, cancelled.creditForTransfer("t2", "b", 5).size(), "other transfers are not affected");
+    }
+
+    @Test
+    void anAccountCanBeOpenedAfterATransferToItWasCancelled() {
+        BankAccount unknown = BankAccount.empty("a1");
+        unknown.cancelCredit("t1", "NOT_FOUND").forEach(unknown::apply);
+        BankAccount loaded = BankAccount.fromSnapshot(unknown.toSnapshot());
+        assertFalse(loaded.isOpen(), "a cancelled transfer does not open an account");
+        loaded.open("Ada").forEach(loaded::apply);
+        assertTrue(loaded.isOpen());
+        assertThrows(DomainException.class, () -> loaded.creditForTransfer("t1", "b", 5), "the old credit stays out");
+    }
 }

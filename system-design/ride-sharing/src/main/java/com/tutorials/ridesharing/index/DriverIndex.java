@@ -37,7 +37,7 @@ import java.util.function.Predicate;
  */
 public final class DriverIndex {
 
-    /** Safety stop: about 30 km at precision 6, beyond any sensible pickup. */
+    /** After this many rings (about 30 km at precision 6) one pass over all cells in use is cheaper. */
     private static final int MAX_RINGS = 50;
 
     private final int precision;
@@ -48,7 +48,7 @@ public final class DriverIndex {
     /**
      * Creates an empty index.
      *
-     * @param precision geohash length of a bucket; 6 (about 1.2 x 0.6 km) suits city traffic
+     * @param precision geohash length of a bucket; 6 (about 1.2 x 0.6 km at the equator) suits city traffic
      */
     public DriverIndex(int precision) {
         if (precision < 1 || precision > Geohash.MAX_PRECISION) {
@@ -163,15 +163,7 @@ public final class DriverIndex {
                 if (!scanned.add(cell)) {
                     continue; // near a pole or the antimeridian rings can overlap
                 }
-                for (String id : cells.getOrDefault(cell, new TreeSet<>())) {
-                    if (!eligible.test(id)) {
-                        continue;
-                    }
-                    long d = Distance.metres(point, locations.get(id));
-                    if (d <= maxDistance) {
-                        found.add(new NearbyDriver(id, locations.get(id), d));
-                    }
-                }
+                collect(cell, point, eligible, maxDistance, found);
             }
             found.sort(order);
             long proven = ring * minSide; // nothing unseen can be closer than this
@@ -180,8 +172,31 @@ public final class DriverIndex {
                 break;
             }
         }
+        if (ring > MAX_RINGS) {
+            // Small cells (precision 7 and up, or near a pole) and a wide search: a driver within
+            // maxDistance may be farther out than the rings went. Look at every cell in use once.
+            for (String cell : cells.keySet()) {
+                if (scanned.add(cell)) {
+                    collect(cell, point, eligible, maxDistance, found);
+                }
+            }
+            found.sort(order);
+        }
         List<NearbyDriver> top = found.size() > k ? List.copyOf(found.subList(0, k)) : List.copyOf(found);
         return new SearchResult(top, Math.min(ring, MAX_RINGS) + 1, scanned.size());
+    }
+
+    private void collect(String cell, GeoPoint point, Predicate<String> eligible, long maxDistance,
+                         List<NearbyDriver> found) {
+        for (String id : cells.getOrDefault(cell, new TreeSet<>())) {
+            if (!eligible.test(id)) {
+                continue;
+            }
+            long d = Distance.metres(point, locations.get(id));
+            if (d <= maxDistance) {
+                found.add(new NearbyDriver(id, locations.get(id), d));
+            }
+        }
     }
 
     /** Cells at Chebyshev distance exactly r from the centre cell (ring 0 is the centre). */

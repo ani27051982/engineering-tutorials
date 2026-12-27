@@ -30,13 +30,15 @@ final class AsideRead extends Operation {
     private final CacheSystem sys;
     private final Policy.ReadPath path;
     private int phase;
+    private CacheNode missNode;
+    private long missNodeRestarts;
     private Row row;
     private long token;
     private int waits;
     private boolean skipFill;
 
     AsideRead(CacheSystem sys, String key) {
-        super(Kind.READ, key);
+        super(Kind.READ, key, sys.membership());
         this.sys = sys;
         this.path = sys.policy().read();
     }
@@ -48,6 +50,8 @@ final class AsideRead extends Operation {
             case 0 -> {
                 try {
                     CacheNode node = sys.cluster().owner(key);
+                    missNode = node;
+                    missNodeRestarts = node.restarts();
                     if (path == Policy.ReadPath.ASIDE_LEASES) {
                         LeaseResult r = node.getOrLease(key, now, s.leaseMicros);
                         if (r instanceof LeaseResult.Hit hit) {
@@ -91,6 +95,9 @@ final class AsideRead extends Operation {
                     }
                     return r.micros();
                 } catch (DbException e) {
+                    if (path == Policy.ReadPath.ASIDE_LEASES && !skipFill) {
+                        missNode.releaseLease(key, token);
+                    }
                     sys.stats().readErrors.incrementAndGet();
                     finish(Outcome.failed(e.getMessage()));
                     return e.micros();
@@ -98,11 +105,16 @@ final class AsideRead extends Operation {
             }
             default -> {
                 try {
-                    CacheNode node = sys.cluster().owner(key);
-                    switch (path) {
-                        case ASIDE -> node.set(key, row.value(), row.version(), s.ttlMicros, now);
-                        case ASIDE_VERSIONED -> node.setIfNewer(key, row.value(), row.version(), s.ttlMicros, now);
-                        default -> node.setWithLease(key, row.value(), row.version(), token, s.ttlMicros, now);
+                    if (path == Policy.ReadPath.ASIDE) {
+                        sys.cluster().owner(key).set(key, row.value(), row.version(), s.ttlMicros, now);
+                    } else if (sys.stillServes(missNode, missNodeRestarts, key)) {
+                        // Only the node that saw the miss can judge the fill: it holds the lease,
+                        // or the tombstone of a write that happened meanwhile.
+                        if (path == Policy.ReadPath.ASIDE_VERSIONED) {
+                            missNode.setIfNewer(key, row.value(), row.version(), s.ttlMicros, now);
+                        } else {
+                            missNode.setWithLease(key, row.value(), row.version(), token, s.ttlMicros, now);
+                        }
                     }
                 } catch (CacheUnavailableException e) {
                     sys.stats().cacheErrors.incrementAndGet();

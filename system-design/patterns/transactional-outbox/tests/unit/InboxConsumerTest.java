@@ -110,4 +110,15 @@ class InboxConsumerTest {
         }
         assertEquals(20, naive.duplicateApplies(), "the naive consumer applies a replay again");
     }
+
+    @Test
+    void replayingADeadLetteredEventIsSkippedButANewEventRepairsIt() {
+        consumer.handle(msg("e1", "o-1", 1, OutboxEvent.DEAD_LETTERED));
+        assertEquals(Outcome.DUPLICATE, consumer.handle(msg("e1", "o-1", 1, "OrderCreated")));
+        assertEquals(Outcome.DUPLICATE, consumer.handle(msg("e1-fixed", "o-1", 1, "OrderCreated")),
+                "a new event id does not help: sequence 1 is done");
+        assertEquals(0, consumer.applied());
+        assertEquals(Outcome.APPLIED, consumer.handle(msg("e2", "o-1", 2, "OrderCreated")));
+        assertEquals(1, consumer.applied());
+    }
 }

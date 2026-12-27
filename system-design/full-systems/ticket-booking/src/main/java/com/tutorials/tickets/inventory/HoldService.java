@@ -62,6 +62,12 @@ public final class HoldService {
         public boolean reacquireOnConfirm = true;
         /** Each node has a synchronous replica that takes over on a crash. */
         public boolean replicated = false;
+        /**
+         * Every show's version starts here. The counters live in memory, so the service sets
+         * this to the clock at start-up: versions then never repeat after a restart, and a seat
+         * map from before it is seen as too old. 0 in the simulations.
+         */
+        public long firstVersion = 0;
     }
 
     /** Outcome of a hold attempt. */
@@ -297,9 +303,9 @@ public final class HoldService {
         return u;
     }
 
-    private long nextVersion(String showId) {
+    private AtomicLong versionOf(String showId) {
         synchronized (versions) {
-            return versions.computeIfAbsent(showId, k -> new AtomicLong()).incrementAndGet();
+            return versions.computeIfAbsent(showId, k -> new AtomicLong(config.firstVersion));
         }
     }
 
@@ -308,16 +314,17 @@ public final class HoldService {
      * @return the show's current version (one per seat change)
      */
     public long version(String showId) {
-        synchronized (versions) {
-            AtomicLong v = versions.get(showId);
-            return v == null ? 0 : v.get();
-        }
+        return versionOf(showId).get();
     }
 
+    /** One change at a time per show: the slices of a split show publish from several nodes. */
     private void publish(String showId, int seat, SeatStatus status, long now) {
-        long v = nextVersion(showId);
-        for (SeatListener l : listeners) {
-            l.onChange(showId, seat, status, v, now);
+        AtomicLong version = versionOf(showId);
+        synchronized (version) {
+            long v = version.incrementAndGet();
+            for (SeatListener l : listeners) {
+                l.onChange(showId, seat, status, v, now);
+            }
         }
     }
 
@@ -379,8 +386,10 @@ public final class HoldService {
                 refusedTaken.incrementAndGet();
                 return new HoldResult(Outcome.TAKEN, null, 0, conflicts, "already taken");
             }
-            int owned = u.seatsByUser.getOrDefault(userId, 0);
-            if (config.maxSeatsPerUser > 0 && owned + seats.length > config.maxSeatsPerUser) {
+            if (overCap(u, userId, seats.length)) {
+                reap(n, u, now); // holds that ran out, but were not reaped yet, must not count
+            }
+            if (overCap(u, userId, seats.length)) {
                 refusedLimit.incrementAndGet();
                 return new HoldResult(Outcome.LIMIT, null, 0, List.of(),
                         "at most " + config.maxSeatsPerUser + " seats per person for this show");
@@ -407,6 +416,11 @@ public final class HoldService {
             }
             return new HoldResult(Outcome.HELD, token, expiresAt, List.of(), "held");
         }
+    }
+
+    private boolean overCap(Unit u, String userId, int more) {
+        return config.maxSeatsPerUser > 0
+                && u.seatsByUser.getOrDefault(userId, 0) + more > config.maxSeatsPerUser;
     }
 
     private static HoldResult invalid(String why) {
@@ -594,7 +608,8 @@ public final class HoldService {
     }
 
     /**
-     * Sells the seats of a hold to a booking.
+     * Sells the seats of a hold to a booking. Safe to repeat: when the database already has
+     * every seat sold to this booking, the answer is {@code CONFIRMED} again.
      *
      * @param showId    show
      * @param seatIds   the booking's seats (the booking row keeps them, so a hold lost in a
@@ -616,6 +631,10 @@ public final class HoldService {
         Node n = node(unitKey);
         synchronized (n) {
             n.ops++;
+            if (soldTo(showId, seats, bookingId)) {
+                // A repeat after a break: its own sale must not look like somebody else's.
+                return new ConfirmResult(ConfirmOutcome.CONFIRMED, List.of());
+            }
             if (!n.up) {
                 return new ConfirmResult(ConfirmOutcome.NODE_DOWN, List.of());
             }
@@ -683,6 +702,16 @@ public final class HoldService {
             }
             return new ConfirmResult(outcome, List.of());
         }
+    }
+
+    private boolean soldTo(String showId, int[] seats, String bookingId) {
+        for (int s : seats) {
+            InventoryDb.Sale sale = db.sale(showId, s);
+            if (sale == null || !sale.bookingId().equals(bookingId)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -771,7 +800,8 @@ public final class HoldService {
 
     /**
      * Crashes a node. Without a replica its holds are gone (SOLD is in the database and
-     * comes back); with one, the replica takes over and nothing is lost.
+     * comes back), and their seats are published as free, as the seat map now shows them;
+     * with one, the replica takes over and nothing is lost.
      *
      * @param nodeId node
      * @param now    microseconds
@@ -797,6 +827,10 @@ public final class HoldService {
                 for (Hold h : u.holds.values()) {
                     if (h.expiresAt > now) {
                         lostHolds++;
+                    }
+                    tokenUnit.remove(h.token);
+                    for (int s : h.seats) {
+                        publish(u.showId, s, SeatStatus.FREE, now);
                     }
                 }
             }
@@ -824,6 +858,10 @@ public final class HoldService {
     /**
      * After the router changed (a node added or removed), moves every unit to its new
      * owner with its holds: the old owner stops serving it, the new one gets a copy.
+     *
+     * <p>Not a live move: between the router change and the end of this call a request would
+     * find an empty unit on the new owner and could hold a seat that is already held. Stop
+     * requests for the moving shows first. The HTTP service never adds a node.
      *
      * @return units moved
      */

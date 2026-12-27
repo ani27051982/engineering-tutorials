@@ -54,7 +54,7 @@ public final class RpcClient {
      */
     public record Options(Duration timeout, int maxAttempts, Backoff backoff, long seed) {
 
-        /** @return 2 s deadline, 3 attempts, back-off 10 to 100 ms */
+        /** @return 2 s deadline, 3 attempts, random back-off of up to 10 ms, then up to 20 ms (cap 100 ms) */
         public static Options defaults() {
             return new Options(Duration.ofSeconds(2), 3, new Backoff(10, 100), 7);
         }

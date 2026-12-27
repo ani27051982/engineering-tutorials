@@ -19,7 +19,7 @@ final class CacheFirstWrite extends Operation {
     private int phase;
 
     CacheFirstWrite(CacheSystem sys, String key, String value) {
-        super(Kind.WRITE, key);
+        super(Kind.WRITE, key, sys.membership());
         this.sys = sys;
         this.value = value;
         this.version = sys.versions().next();

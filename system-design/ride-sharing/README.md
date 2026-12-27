@@ -62,8 +62,9 @@ the 8 cells around it", a handful of hash-map lookups.
 - Deterministic tests: injected `Clock`, sequential trip ids, no sleeps.
 
 **At scale** ([Going deeper](#going-deeper-running-it-at-scale)): 1.5 million drivers online pinging
-every 4 s (375,000 pings/s) without a ping ever waiting for matching; a silent driver out of the
-index within 15 s; an offer answered or re-offered within 10 s; a match for 99% of requests; zero
+every 4 s (375,000 pings/s) without a ping ever waiting for matching; a silent driver offered no
+more trips 15 s after its last ping (and out of the index within 20 s); an unanswered offer lapses
+after 10 s and is re-offered at the next tick or batch; a match for 99% of requests; zero
 double assignments; a completed trip charged exactly once through crashes; a city that survives the
 loss of its region with only the unreplicated writes to reconcile.
 
@@ -100,7 +101,7 @@ sequenceDiagram
     S->>P: recordRequest(u33dc)
     S->>X: match(trip-1)
     X->>I: nearest(pickup, k=5, available and not declined)
-    I-->>X: d2 55 m, d1 449 m, d3 501 m, ... (2 rings, 9 cells)
+    I-->>X: d2 55 m, d1 449 m, d3 501 m, ... (4 rings, 49 cells)
     X->>G: tryReserve(d2, trip-1)
     G-->>X: true (AVAILABLE -> RESERVED)
     X->>X: ETA = 55 m x 1.4 at 30 km/h = 10 s
@@ -189,7 +190,9 @@ registry, dispatcher, pricer and trips on one injected clock) and
 4. **State machine.** The allowed moves are one table (`TripStateMachine`); `Trip.moveTo` checks it
    under the trip's lock and records each transition with its time. Completed and cancelled are
    final, so a retried "complete" is rejected instead of releasing the driver or charging again.
-   Actions also check that the caller is the trip's driver.
+   Actions also check that the driver named in the request is the trip's driver, and check and change
+   are one step under that lock: with two steps, a second match or a retried decline could slip in
+   between and erase the driver the trip had just been given.
 5. **Surge and fare.** Demand is the number of requests in the pickup's precision-5 zone (about
    4.9 x 3.0 km in Berlin) during the last 5 minutes; supply is the number of available drivers in
    the zone. `ratio = demand x 100 / supply`; `surge = 100 + (ratio - 100) / 2` when the ratio is
@@ -263,12 +266,12 @@ rides.complete(trip.id(), "d1");                                  // d1 is avail
 
 | Choice in this code | Alternative | Why this one here |
 |---|---|---|
-| Precision 6 buckets (610 x 743 m here) | precision 5 or 7 | a city search touches 9-49 cells; 7 would mean hundreds of rings for a 5 km search, 5 would put thousands of drivers in a bucket |
+| Precision 6 buckets (610 x 743 m here) | precision 5 or 7 | a city search touches 9-49 cells; 7 would take 55 rings (about 12,000 cells) to cover 5 km, 5 would put hundreds of drivers in every bucket |
 | Ring-by-ring search with a proven radius | stop at the first ring with k drivers | correct next to an edge (regression test) at the cost of one extra ring |
 | Equirectangular integer distance | haversine in doubles | exact, repeatable ranking; error far below the road-vs-straight-line gap |
 | Nearest straight line | road ETA from a routing engine; batch matching | keeps the five examples small; [Going deeper](#going-deeper-running-it-at-scale) adds a cached road-graph ETA and batched matching that minimises total pickup time |
 | Reservation as compare-and-set | lock the whole index during matching | searches stay concurrent; only the final step is serialised |
-| Upfront fare from estimates | metered fare after the trip | the rider sees the price before confirming; the estimate's error is the operator's risk |
+| Upfront fare from estimates | metered fare after the trip | the price is fixed when the trip is requested; the estimate's error is the operator's risk. `POST /quotes` is only a preview: `POST /trips` prices again, and the surge may have moved in between. A real app sends back the id of a quote that stays valid for a few minutes |
 | Surge on precision-5 zones, 5-minute window | per precision-6 cell, shorter window | enough drivers per zone for the ratio to mean something; less flicker |
 
 ## Back-of-the-envelope numbers
@@ -283,8 +286,8 @@ ping; 500,000 trips per day with a 3x evening peak; 2 s budget to match.
   drivers is ~100 MB. Locations are ephemeral: after a restart the index refills from pings within
   one ping interval.
 - **Requests:** 500,000 / 86,400 s = 6 trips/s on average, ~18/s at peak. Each search reads 9-49
-  cells; with 20,000 drivers spread over ~300 precision-6 cells, that is a few hundred distance
-  computations per request, microseconds of CPU.
+  cells; with 20,000 drivers spread over ~2,000 precision-6 cells (a 30 x 30 km city), that is a few
+  hundred distance computations per request, microseconds of CPU.
 - **Reservations:** at 18 requests/s the chance that two requests race for the same driver within
   a few milliseconds is small but not zero; the compare-and-set makes the rare race harmless.
 - **Surge zones:** a 30 x 30 km city at 4.9 x 3.0 km per zone is ~60 zones; recomputing all of them
@@ -299,12 +302,16 @@ ping; 500,000 trips per day with a 3x evening peak; 2 s budget to match.
 | Driver moves cells | ghost entries at old positions, duplicates in results | remove from the old cell on every ping (`driverWhoMovedIsNotFoundInItsOldCell`) |
 | Driver declines | the same driver is offered again | remember declines per trip (`declinedDriverIsNotOfferedTheSameTripAgain`) |
 | Client retries "complete" | driver released twice, fare charged twice | final states reject every move (`completingATripTwiceIsRejected`) |
+| Two matches of one trip at once (a double-tapped rematch), or a retried decline | a matched trip without a driver, and a driver reserved for ever | the trip checks its state and changes its driver in one step; whoever comes second releases only the driver it reserved itself (`bugSecondMatchOfOneTripErasedTheFirstMatchsDriver`, `bugRepeatedDeclineLeftTheNextDriverReservedForEver`) |
 | Rider cancels after matching | driver stays reserved forever | cancel releases the driver; a cancel racing with matching releases the new reservation (`cancelledTripReleasesItsDriver`) |
 | Late, duplicated release for an old trip | frees a driver already on a new trip | release only the trip the driver holds (`lateReleaseForAnOldTripDoesNotFreeADriverOnANewTrip`) |
 | Location ping from a busy driver | driver becomes available mid-trip | a ping never changes RESERVED or ON_TRIP (`locationPingDoesNotMakeAReservedDriverAvailable`) |
 | No drivers in a zone | division by zero in the surge ratio | no supply means the cap (`surgeWithNoDriversIsCappedInsteadOfDividingByZero`) |
 | Trips across the antimeridian (Fiji) | invalid neighbour, distances the long way round | wrap longitude, take the short way (`antimeridianIsCrossedTheShortWay`) |
 | Overflow in the integer square root | the search never returns | compare by division, not by squaring (`integerSquareRootOfHugeValuesTerminates`) |
+| A client announces a body and never sends it | eight of them hold all eight request threads, nobody else gets an answer | the server closes a connection whose request is not complete after 10 s (`clientsThatNeverSendTheirBodyDoNotBlockEverybodyElse`) |
+| A path of 60,000 slashes | cutting the trailing ones with the regular expression `/+$` took more than 20 s and held a request thread | cut them with a loop (`aPathFullOfSlashesIsAnsweredAtOnce`) |
+| Trips and idempotency keys pile up | memory grows with every request ever made | trips that ended or never found a driver, and their keys, are forgotten 24 hours after the request (`bugEveryTripAndKeyWasKeptForEver`); a real service keeps the trips in a database |
 | Driver app goes silent | stale position, driver offered but never answers | the scaled path expires positions after 15 s without a ping and re-offers an unanswered offer after 10 s ([Going deeper, failure handling](#8-failure-handling)) |
 | Service crash | index and trips lost, or a charge lost or doubled | trips as idempotent events in one transaction with an outbox row for the payment; the index is soft state rebuilt from pings ([Going deeper, durable trips](#3-durable-trips-idempotent-events-and-a-transactional-outbox)) |
 
@@ -323,6 +330,7 @@ POST   /quotes   {"pickup":{"lat":..,"lon":..},"dropoff":{..}}      -> {roadMetr
 GET    /surge/u33dc                                                -> {demand, supply, surgePercent}
 POST   /trips    {"riderId":"r1","pickup":{..},"dropoff":{..}}      -> 201 {tripId, status, driverId, etaSeconds, quote, history}
                  header Idempotency-Key: k (optional)               a retry with the same key -> 200, Idempotent-Replay: true, same trip
+                                                                   the same key for another pickup or dropoff -> 422
 GET    /trips/trip-1
 POST   /trips/trip-1/rematch                                       try again while REQUESTED
 POST   /trips/trip-1/decline | arrive | start | complete  {"driverId":"d1"}
@@ -336,7 +344,14 @@ request writes one JSON log line with it on standard output.
 Status codes: 400 bad input (out-of-range coordinates, missing fields, wrong surge-zone length),
 403 a driver acting on someone else's trip, 404 unknown driver, trip or route, 409 a move the
 trip's state does not allow (the body carries the current `status`) or a driver going offline
-mid-trip.
+mid-trip, 413 a body above 64 KB, 422 an `Idempotency-Key` reused for another pickup or dropoff, 500 a bug
+in the server (the log line has the error). Ids, the cancel reason and the key are at most 128
+characters long, and no driver can be called `nearby`, the path of the search.
+
+**There is no login.** The rider and driver ids in the path and body are taken as they come, and
+`GET /trips/trip-1` tells anybody who the driver is, so any caller can move a driver, complete a trip or
+cancel it. A real service takes the rider or driver from a verified token and checks it before every one
+of these calls.
 
 ## Going deeper: running it at scale
 
@@ -348,7 +363,7 @@ This lesson is the repository's **Uber** full-system example. The five examples 
 
 | Package | What it adds |
 |---|---|
-| [`location/CellPartitionMap.java`](src/main/java/com/tutorials/ridesharing/location/CellPartitionMap.java) | Geo cell (geohash precision 5) to partition: FNV-1a hash plus an explicit table, **hot cells split** into their 32 children, a greedy **rebalance** that moves as few cells as possible |
+| [`location/CellPartitionMap.java`](src/main/java/com/tutorials/ridesharing/location/CellPartitionMap.java) | Geo cell (geohash precision 5) to partition: FNV-1a hash plus an explicit table, **hot cells split** into their 32 children, a greedy **rebalance** that moves a few cells |
 | [`location/LocationIngestor.java`](src/main/java/com/tutorials/ridesharing/location/LocationIngestor.java), [`LatestLocationStore.java`](src/main/java/com/tutorials/ridesharing/location/LatestLocationStore.java) | A ping that never blocks: per-partition mailboxes that **coalesce** (newest sequence number wins), shed when full, drained in batches into a latest-location store with a **TTL** and into the index |
 | [`dispatch/DriverLeases.java`](src/main/java/com/tutorials/ridesharing/dispatch/DriverLeases.java) | The assignment table: an offer is a **lease** with a timeout and a fencing token, taken with a conditional write; a blind-write mode shows the anomaly |
 | [`dispatch/CityDispatcher.java`](src/main/java/com/tutorials/ridesharing/dispatch/CityDispatcher.java), [`Hungarian.java`](src/main/java/com/tutorials/ridesharing/dispatch/Hungarian.java) | **Greedy** or **batched** matching (an optimal assignment every N seconds, split into independent groups), offers with an accept timeout, re-offers, declines, abandonment |
@@ -357,16 +372,18 @@ This lesson is the repository's **Uber** full-system example. The five examples 
 | [`outbox/`](src/main/java/com/tutorials/ridesharing/outbox/) | The trip as a durable state machine with **idempotent events**, and payment hand-off through a **transactional outbox**; two naive designs that lose or double a charge |
 | [`region/`](src/main/java/com/tutorials/ridesharing/region/) | Each city lives in one home region with an **epoch**; asynchronous replication to a standby, failover, fencing of the old home |
 | [`metrics/`](src/main/java/com/tutorials/ridesharing/metrics/), [`http/RideHttpServer.java`](src/main/java/com/tutorials/ridesharing/http/RideHttpServer.java) | Counters, gauges and latency histograms in Prometheus text on `GET /metrics`, request ids, JSON log lines, `Idempotency-Key` on `POST /trips` |
-| [`loadtest/`](src/main/java/com/tutorials/ridesharing/loadtest/) | `make load-test`: a discrete-event simulation of a city on a virtual clock that drives the real classes above, then a real HTTP run |
+| [`loadtest/`](src/main/java/com/tutorials/ridesharing/loadtest/) | `make load-test`: a discrete-event simulation of a city on a virtual clock that drives the real location, dispatch, ETA and surge classes above, then a real HTTP run |
 
 Related lessons: [sharding](../sharding/) and [consistent hashing](../consistent-hashing/) (other ways to route keys), [message queue](../message-queue/) (partitioned logs like the ping stream), [payment system](../payment-system/) (idempotency keys and ledgers), [event sourcing + CQRS](../event-sourcing-cqrs/) (events, projections and sagas) and [leader election](../leader-election/) (fencing tokens and epochs).
+
+**The chart below is the target design, not the server you start.** `make run` serves the five examples plus `Idempotency-Key`, `/metrics` and the log lines: there `POST /trips` goes to `RideService` and the simple `Dispatcher`, a driver whose app goes silent stays available until `DELETE /drivers/{id}`, a reservation does not time out, nobody is charged, and a restart loses all trips. The location path, `CityDispatcher`, the leases, the ETA service and the surge smoother run together in the city simulation of `make load-test`. The outbox and the regions run in the tests and golden scenarios only, and no code connects `CityDispatcher` to the outbox.
 
 ```mermaid
 flowchart LR
     P[Driver phones<br/>ping every 4 s] -->|cell to partition| M["Mailboxes per partition<br/>coalesce: newest seq wins"]
     M -->|drain in batches| L["Latest location<br/>TTL 15 s"]
     L --> I[Driver index per city]
-    R[Rider app] -->|POST /trips, Idempotency-Key| D["CityDispatcher<br/>greedy or batched"]
+    R[Rider app] -->|ride request| D["CityDispatcher<br/>greedy or batched"]
     D -->|nearest candidates| I
     D -->|ETA| E["EtaService<br/>cached trees, fallback"]
     D -->|offer and accept:<br/>conditional write| A[("DriverLeases<br/>assignment table")]
@@ -380,17 +397,17 @@ flowchart LR
 
 Every online driver pings every 4 s with its position and a sequence number that its app increases. The ping path does three cheap things and returns: it counts the ping for load accounting, finds the partition that owns the driver's cell (`CellPartitionMap.partitionOf`: the routing cell is the precision-5 geohash, or its precision-6 child when the base cell is split; an explicit table entry wins, otherwise FNV-1a of the cell modulo N), and merges the ping into that partition's **mailbox**, a map from driver to its newest pending ping. A second ping from the same driver before the drain replaces the first (coalescing: dispatch only needs the latest position), an older one is dropped as stale, and a new driver arriving at a full mailbox is shed (it will ping again in 4 s). Nothing on this path touches the driver index or waits for matching: `aPingNeverWaitsForTheIndexLockThatDispatchHolds` holds the index lock in one thread and checks that a ping still returns at once.
 
-A drain worker per partition (every 500 ms in the simulation) applies the mailbox in one batch: it writes the latest-location store and the index, and records the lag from receipt to index. A **global per-driver sequence check** keeps order when a driver crosses into a cell owned by another partition: a late ping still waiting in the old partition's mailbox must not move the driver back (`bugLatePingFromTheOldPartitionTeleportedTheDriverBack`). Every 5 s, drivers whose last ping is older than the **15 s TTL** leave the store and the index, so a phone that went into a tunnel or crashed is no longer offered trips (`silentDriversExpireFromTheIndexAfterTheTtl`). Expiry also forgets the driver's last sequence number, because a restarted app counts from 1 again (`bugRestartedDriverAppWasIgnoredForeverAfterItsTtlExpired`).
+A drain worker per partition (every 500 ms in the simulation) applies the mailbox in one batch: it writes the latest-location store and the index, and records the lag from receipt to index. A **global per-driver sequence check** keeps order when a driver crosses into a cell owned by another partition: a late ping still waiting in the old partition's mailbox must not move the driver back (`bugLatePingFromTheOldPartitionTeleportedTheDriverBack`). The check and the writes after it are one step per driver, because the workers of both partitions can hold a ping of the same driver at the same moment (`bugTwoPartitionWorkersCouldWriteTheOlderPositionLast`). Dispatch skips a driver whose last ping is older than the **15 s TTL**, and a sweep every 5 s removes such drivers from the store and the index, so a phone that went into a tunnel or crashed is no longer offered trips (`silentDriversExpireFromTheIndexAfterTheTtl`). Expiry also forgets the driver's last sequence number, because a restarted app counts from 1 again (`bugRestartedDriverAppWasIgnoredForeverAfterItsTtlExpired`).
 
-From [`location_ingest.json`](tests/regression/golden/location_ingest.json): in one mailbox of capacity 2, d1's pings 1 and 2 coalesce into one, a late ping 1 is stale, d2 is queued and d3 is shed. **Hot cells**: a stadium's base cell `u33dc` takes 3,600 of 3,800 pings on 4 partitions, so partition 3 carries 95% of the load. `splitHot` splits every base cell above a share threshold into its 32 children (they start on the parent's partition, so nothing moves yet), and `rebalance` then moves the heaviest routing cells from the busiest partition to the lightest until every partition is within the tolerance: 200 / 0 / 0 / 3,600 becomes **1,000 / 900 / 900 / 1,000** (busiest share 94.7% to 26.3%). In the city simulation the busiest of 8 partitions falls from 17.9% to 13.9% after the four hot cells around the centre are split and 5 cells moved; moving a cell means its drivers' next pings go to the new partition and their old records expire there.
+From [`location_ingest.json`](tests/regression/golden/location_ingest.json): in one mailbox of capacity 2, d1's pings 1 and 2 coalesce into one, a late ping 1 is stale, d2 is queued and d3 is shed. **Hot cells**: a stadium's base cell `u33dc` takes 3,200 of 3,800 pings (84%) on 4 partitions; with two quiet cells that hash to the same partition, partition 3 carries 3,600, 95% of the load. `splitHot` splits every base cell above a share threshold into its 32 children (they start on the parent's partition, so nothing moves yet), and `rebalance` then moves routing cells from the busiest partition to the lightest, one at a time and each time the cell that makes the two most even, until the busiest is within the tolerance or no single move helps: 200 / 0 / 0 / 3,600 becomes **1,000 / 900 / 900 / 1,000** (busiest share 94.7% to 26.3%). In the city simulation the busiest of 8 partitions falls from 17.9% to 13.9% after the four hot cells around the centre are split and 5 cells moved; moving a cell means its drivers' next pings go to the new partition, whose worker deletes their record in the old one when it applies them.
 
 ### 2. Dispatch: greedy versus batched, offers, exactly one driver per trip
 
 **Greedy** matching offers each request, in arrival order, its best driver by ETA. It is simple and fast, but short-sighted in a crowd. On one street ([`dispatch.json`](tests/regression/golden/dispatch.json)): rider r2 at 0 m, driver A at 1,000 m, rider r1 at 1,500 m, driver B at 2,500 m. Greedy gives r1 its nearest driver A (77 s) and leaves r2 with B (**317 s**), 394 s in all. **Batched** matching collects requests for a window (2 or 5 s), builds a cost matrix of pickup ETAs for each rider's 8 nearest candidates and solves the assignment that minimises the total ([`Hungarian.java`](src/main/java/com/tutorials/ridesharing/dispatch/Hungarian.java), O(n^2 m), with dummy columns so a rider may stay unmatched). Here it gives each rider a 137 s pickup, **274 s** in all. Riders who share no candidate driver are independent, so the batch is split into connected components with union-find and each is solved alone: a crowd at the stadium does not make the airport's batch slower. The cost is the wait for the window, and the gain grows with density.
 
-**Offers.** A match is an offer to the driver's phone, which has 10 s to accept. An unanswered offer lapses: the lease is released and the trip is re-offered with that driver excluded (`anUnansweredOfferLapsesAndGoesToTheNextDriver`). A decline re-offers at once. A rider who gets no offer within 2 minutes gives up. A decline that arrives after the offer already lapsed is ignored, so it cannot free the next driver (`bugDeclineAfterTheOfferLapsedFreedTheNextDriver`).
+**Offers.** A match is an offer to the driver's phone, which has 10 s to accept. An unanswered offer lapses: the lease is released and the trip is re-offered with that driver excluded (`anUnansweredOfferLapsesAndGoesToTheNextDriver`). A decline re-offers at once in greedy mode and with the next batch in batched mode. A rider who has neither a driver nor an open offer 2 minutes after the request gives up. A decline that arrives after the offer already lapsed is ignored, so it cannot free the next driver (`bugDeclineAfterTheOfferLapsedFreedTheNextDriver`).
 
-**Exactly-once assignment.** Dispatch works from a view of which drivers are busy that is refreshed once a second, so two matching rounds can both believe a driver is free. The single source of truth is the assignment table in [`DriverLeases`](src/main/java/com/tutorials/ridesharing/dispatch/DriverLeases.java): an offer is a conditional write (`compute` on one key: write only if there is no live lease), it carries a **fencing token**, and the accept is another conditional write that succeeds only for the same trip and token before the lease expires. Sixteen threads racing for one driver produce exactly one assignment and 15 conflicts (`underConcurrentRequestsExactlyOneTripGetsTheDriver`). In production the same table is a row with a version column (`UPDATE ... WHERE driver_id = ? AND lease_until < now()`), a Redis `SET NX PX`, or a single-writer actor per driver.
+**Exactly-once assignment.** Dispatch works from a view of which drivers are busy that is refreshed once a second, so two matching rounds can both believe a driver is free. The single source of truth is the assignment table in [`DriverLeases`](src/main/java/com/tutorials/ridesharing/dispatch/DriverLeases.java): an offer is a conditional write (`compute` on one key: write only if there is no live lease), it carries a **fencing token**, and the accept is another conditional write that succeeds only for the same trip and token before the lease expires. Sixteen threads racing for one driver produce exactly one assignment and 15 conflicts (`underConcurrentRequestsExactlyOneTripGetsTheDriver`). The lease protects the driver, not the trip: a request that the queue delivers twice must not get two drivers, so `CityDispatcher` ignores a trip that is already waiting, offered or assigned (`bugRequestDeliveredTwiceGotTwoDrivers`). In production the same table is a row with a version column (`UPDATE ... WHERE driver_id = ? AND lease_until < now()`), a Redis `SET NX PX`, or a single-writer actor per driver.
 
 ### 3. Durable trips: idempotent events and a transactional outbox
 
@@ -406,7 +423,7 @@ The outbox turns "change state and send a message" into one local transaction pl
 
 ### 4. Surge per cell, smoothed
 
-The raw surge from example 5 follows every change in demand and supply. A rider who sees 1.4x, then 1.1x, then 1.5x a few seconds apart learns to wait or to reopen the app, and drivers chase prices that are gone when they arrive. [`SurgeSmoother`](src/main/java/com/tutorials/ridesharing/pricing/SurgeSmoother.java) publishes a value per cell from three rules: an exponential moving average (alpha 0.4 per 5 s sample), a **dead band** (publish only when the average moved at least 0.3x from the published value) and a **minimum hold** of 30 s between changes, floored to a step of 0.1x and capped at 3.0x. In [`surge_smoothing.json`](tests/regression/golden/surge_smoothing.json) a spike and a noisy tail give 16 raw changes with 12 reversals, and 3 smoothed changes with 1 reversal. In the city simulation the stadium zone `u336x` gets 12 raw changes and 7 reversals against **4 changes and 1 reversal**. The price of smoothing is lag: it reaches 2.9x 20 s after the raw value hit the cap, and it can stay a step above 1.0x after the crowd has gone (1.2x here) until the average moves a full band. Both are cheaper than flapping.
+The raw surge from example 5 follows every change in demand and supply. A rider who sees 1.4x, then 1.1x, then 1.5x a few seconds apart learns to wait or to reopen the app, and drivers chase prices that are gone when they arrive. [`SurgeSmoother`](src/main/java/com/tutorials/ridesharing/pricing/SurgeSmoother.java) publishes a value per cell from three rules: an exponential moving average (alpha 0.4 per 5 s sample), a **dead band** (publish only when the average, floored to a step of 0.1x and capped at 3.0x, is at least 0.3x away from the published value) and a **minimum hold** of 30 s between changes. The way back to 1.0x has no dead band: a published 1.1x or 1.2x is closer to 1.0x than 0.3x, so with the band riders would pay it for ever after the crowd has gone (`bugSurgeNeverCameBackToNormalAfterTheCrowdHadGone`). In [`surge_smoothing.json`](tests/regression/golden/surge_smoothing.json) a spike and a noisy tail give 16 raw changes with 12 reversals, and 3 smoothed changes with 1 reversal. In the city simulation, which counts demand over the last 20 s instead of 5 minutes, the stadium zone `u336x` gets 12 raw changes and 7 reversals against **5 changes and 1 reversal**. The price of smoothing is lag: it reaches 2.9x 20 s after the raw value hit the cap, and it is back at 1.0x 45 s after the raw value (by way of 2.1x and 1.2x, each held for 30 s). Both are cheaper than flapping.
 
 ### 5. ETA from a cached road graph, with a fallback
 
@@ -425,7 +442,7 @@ Matching needs one authoritative assignment table per city, and the latency betw
 | Driver location | eventual, last writer wins by per-driver sequence number, expires after 15 s | without the sequence check a late ping moves a driver back (`aLatePingFromThePartitionTheDriverLeftDoesNotMoveItBack`); without the TTL a dead phone gets offers |
 | Trip state | serializable per trip: one transaction with a version check, idempotent by event id | a redelivered event applied twice, or a lost update (`aRedeliveredEventIsAppliedOnceAndAnIllegalOneIsRejected`, `aCrashInsideTheTransactionWritesNothing`) |
 | Payment | at-least-once delivery from the outbox, effectively once by idempotency key | lost or double charges (`commitThenCallLosesTheChargeWhenTheServiceDiesInBetween`, `callThenCommitChargesTwiceWhenTheServiceDiesInBetween`) |
-| Trip request from the rider app | idempotent by `Idempotency-Key` | a retried request creates a second trip and reserves a second driver (`bugRetriedTripRequestReservedASecondDriver`) |
+| Trip request from the rider app | idempotent by `Idempotency-Key` | a retried request creates a second trip and reserves a second driver (`bugRetriedTripRequestReservedASecondDriver`); a key without the route would answer a new ride with the old trip (`bugReusedKeyForAnotherRouteGotTheOldTrip`) |
 | A city across regions | single home region, async replication, epoch fencing | split brain: both regions assign drivers after a failover (`bugOldRegionKeptAcceptingWritesAfterFailover`) |
 | Surge | eventual, smoothed per cell | flapping prices (`passThroughFollowsEveryWobbleTheSmootherDoesNot`) |
 
@@ -435,7 +452,7 @@ Matching needs one authoritative assignment table per city, and the latency betw
 |---|---|---|---|
 | Driver's phone goes silent | no ping for 15 s | TTL expiry from store and index; an outstanding offer lapses after 10 s and is re-offered | `silentDriversExpireFromTheIndexAfterTheTtl`, `anUnansweredOfferLapsesAndGoesToTheNextDriver`; load test: 59 expired, 2 offers reached a silent phone before its TTL |
 | Duplicate or reordered pings | sequence number not above the last applied | drop as stale, also across partitions | `pingsCoalesceInTheMailboxNewestWins`, `bugLatePingFromTheOldPartitionTeleportedTheDriverBack` |
-| Ping burst or slow drain | mailbox size, `applyLag` p99 | coalesce per driver, shed new drivers when full | `aFullMailboxShedsNewDriversButStillTakesUpdatesForQueuedOnes`; load test: a partition stalled 10 s, worst lag 4.0 s, 0 shed |
+| Ping burst, slow or stuck drain | mailbox size; `applyLag` p99 for a slow worker, `appliedByPartition` that stops growing for a stuck one (it records no lag) | coalesce per driver, shed new drivers when full | `aFullMailboxShedsNewDriversButStillTakesUpdatesForQueuedOnes`; load test: a partition stalled 10 s, its positions in the index were up to 14.5 s old, 0 shed |
 | Hot cell (stadium, airport) | one partition's share of pings | split into 32 children, rebalance | `splitHotAndRebalanceSpreadAHotCellOverPartitions` |
 | Two trips race for one driver | conditional write refused (conflict counter) | try the next candidate | `underConcurrentRequestsExactlyOneTripGetsTheDriver` |
 | Driver accepts after the offer lapsed | token or trip does not match | refuse the late accept | `aLateAcceptAfterTheOfferLapsedIsRefusedAndAStaleTokenCannotRelease`, `bugLateAcceptOfALapsedOfferStoleTheDriverFromTheNextTrip` |
@@ -448,7 +465,7 @@ Matching needs one authoritative assignment table per city, and the latency betw
 
 ### 9. Observability
 
-`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/ridesharing/metrics/Metrics.java)). Real output from `make run` after two location pings, a trip request and its retry with the same `Idempotency-Key`, an arrive and a complete refused with 409 because the trip had not started (comments, latency buckets and most quantiles left out):
+`GET /metrics` returns Prometheus text ([`metrics/Metrics.java`](src/main/java/com/tutorials/ridesharing/metrics/Metrics.java)). Real output from `make run` after two location pings, a trip request and its retry with the same `Idempotency-Key`, an arrive and a complete refused with 409 because the trip had not started (comments, rows with value 0, latency sums and buckets, other counts and most quantiles left out):
 
 ```text
 rides_drivers{status="AVAILABLE"} 1
@@ -466,20 +483,20 @@ rides_trip_requests_total{result="replay"} 1
 rides_trips{status="ARRIVED"} 1
 ```
 
-`rides_request_latency_seconds` is a histogram per operation with buckets from 0.1 ms to 10 s; the `_quantile_seconds` gauges are the exact p50/p95/p99 of one process. Every response carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000006`), and every request writes one JSON log line with it:
+`rides_request_latency_seconds` is a histogram per operation with buckets from 0.1 ms to 10 s; the `_quantile_seconds` gauges are the exact p50/p95/p99 of the latest 65,536 samples of one process. Every response carries an `X-Request-Id` (the caller's if it is safe, otherwise a new `req-000006`), and every request writes one JSON log line with it:
 
 ```json
 {"ts":"2026-12-17T21:29:57.986584490Z","level":"WARN","msg":"request","requestId":"demo-7","method":"POST","path":"/trips/trip-1/complete","op":"trip_action","status":409,"latencyMs":14.947}
 ```
 
-The scaled-out pieces expose the numbers an on-call engineer needs as counters on the classes themselves (the load test prints them): pings received, coalesced, stale, shed and expired, and the ping-to-index lag histogram (`LocationIngestor`); offers, lapses, declines and batches (`CityDispatcher`); lease conflicts and late accepts (`DriverLeases`); ETA answers by source, router failures and breaker opens (`EtaService`); published surge changes per cell (`SurgeSmoother`); unsent outbox rows (`TripDatabase.unsent`); replication lag in writes (`ReplicatedTripStore`). `HttpObservabilityTest` checks the counters, gauges, request ids and log lines; `MetricsTest` checks the text format.
+The scaled-out pieces expose the numbers an on-call engineer needs as counters on the classes themselves (the load test prints the ping counters, the lag, re-offers, conflicts, ETA sources, breaker opens and surge changes): pings received, coalesced, stale, shed and expired, and the ping-to-index lag histogram (`LocationIngestor`); offers, lapses, declines and batches (`CityDispatcher`); lease conflicts and late accepts (`DriverLeases`); ETA answers by source, router failures and breaker opens (`EtaService`); published surge changes per cell (`SurgeSmoother`); unsent outbox rows (`TripDatabase.unsent`); replication lag in writes (`ReplicatedTripStore`). `HttpObservabilityTest` checks the counters, gauges, request ids and log lines; `MetricsTest` checks the text format.
 
 | SLI | SLO | Page when |
 |---|---|---|
 | Match rate: requests with an accepted offer within 2 minutes | 99% per city per hour | below 97% for 10 minutes (no supply, or dispatch is broken) |
 | Time to offer: request to first offer, p95 | under 3 s | above 5 s for 10 minutes |
 | Pickup ETA p95 per city | a baseline per city and hour of the week | 50% above baseline for 15 minutes |
-| Location freshness: ping-to-index lag p99 | under 2 s | above 5 s for 5 minutes (a stuck drain worker) |
+| Location freshness: ping-to-index lag p99, and time since each partition last applied a ping | under 2 s | a partition that receives pings has applied none for 5 s (a stuck drain worker; the lag alone never shows it, because it is recorded only when a ping is applied), or lag above 3 s for 5 minutes (a slow one) |
 | Double assignments | 0 | any |
 | Payments: oldest unsent outbox row | under 1 minute | above 10 minutes |
 | ETA quality: share of ETAs from the fallback | under 1% | above 10% for 5 minutes (router down) |
@@ -500,12 +517,12 @@ Location ingestion: 544,430 pings (756/s), 735 coalesced, 10,621 stale or duplic
     apply lag p50 254 ms, p99 499 ms, max 3997 ms (one partition stalled 10 s);
     busiest partition 17.9% of pings with hash placement, 13.9% after splitting u33d8, u33d9, u33db, u33dc and moving 5 cells
 ETA during the routing outage: 903 stale-cache answers, 39 straight-line fallbacks, breaker opened 3 times
-Surge in zone u336x (batched 2 s run): raw 12 changes / 7 reversals, smoothed 4 changes / 1 reversals
+Surge in zone u336x (batched 2 s run): raw 12 changes / 7 reversals, smoothed 5 changes / 1 reversals
 ```
 
-(`pickup` is the mean pickup ETA of matched trips; `wait` is request to accepted offer.) The **blind-write** row looks best and is wrong: 353 drivers were promised to two riders at once, so half of those riders get no car. With **conditional leases** the same greedy matching has **0 double assignments**; the stale busy view produces 17,921 refused offers, which cost only a retry each. **Batching** lowers the mean pickup from 176 s to 153 s (2 s window) and **137 s** (5 s window), and the p95 from 630 s to 480 s, because the optimum stops wasting nearby drivers on riders who had other options. The price is visible too: riders wait for the window (wait p50 6.0 s greedy, 8.4 s with 5 s batches) and a few more give up before an offer (40 of 4,355 with 5 s batches). Ingestion takes all 756 pings/s with no shedding; the 10 s stall of one partition leaves those drivers at most 4.0 s stale, because coalescing keeps one pending ping per driver instead of a queue.
+(`pickup` is the mean pickup ETA of matched trips; `wait` is request to accepted offer; the apply lag percentiles cover the latest 65,536 pings, about the last 87 s.) The **blind-write** row looks best and is wrong: 353 times a driver who already had a rider was promised to a second one (243 different drivers), and that rider gets no car. With **conditional leases** the same greedy matching has **0 double assignments**; the stale busy view produces 17,921 refused offers, which cost only a retry each. **Batching** lowers the mean pickup from 176 s to 153 s (2 s window) and **137 s** (5 s window), and the p95 from 630 s to 480 s, because the optimum stops wasting nearby drivers on riders who had other options. The price is visible too: riders wait for the window (wait p50 6.0 s greedy, 8.4 s with 5 s batches) and a few more give up (40 of 4,355 with 5 s batches). Ingestion takes all 756 pings/s with no shedding; during the 10 s stall of one partition its drivers' positions in the index grow up to 14.5 s old (the stall plus one ping interval and one drain interval), just inside the 15 s TTL. When the worker is back it is up to date with its first drain, because coalescing keeps one pending ping per driver instead of a queue: the oldest ping it applies has waited 4.0 s, the `max` in the table.
 
-Then it starts the real HTTP server in-process on a free port, places 400 drivers and sends 4,000 requests from 8 client threads: 60% location pings, 10% nearby searches, 10% trip requests (each sent twice with the same `Idempotency-Key`, as a client that timed out would), 20% trip actions (arrive, start, complete) and surge reads. Only correctness is checked: no errors, every retry got its original trip back and created nothing, no driver was ever on two active trips (checked while it runs and in the service's trips at the end), and the server's `/metrics` counters match the client's counts. A sample run, **machine-dependent** (4 shared cores):
+Then it starts the real HTTP server in-process on a free port, places 400 drivers and sends 4,000 requests from 8 client threads: 60% location pings, 15% nearby searches, 5% trip requests (each sent twice with the same `Idempotency-Key`, as a client that timed out would, so 200 more requests), 20% trip actions (arrive, start, complete) and surge reads. Only correctness is checked: no errors, every retry got its original trip back and created nothing, no driver was ever on two active trips (checked while it runs and in the service's trips at the end), and the server's `/metrics` counters match the client's counts. A sample run, **machine-dependent** (4 shared cores):
 
 ```text
 (b) Real HTTP run (machine-dependent): 8 clients, 4200 requests (2400 pings, 200 trips each retried once, 200 completed) in 2.12 s
@@ -521,9 +538,9 @@ Assumptions, round and public-order-of-magnitude: **1.5 million drivers online**
 - **Latest-location store**: 1.5 million drivers x 100 bytes is **150 MB**; it fits in memory on every dispatch node of a city several times over. It is soft state with a 15 s TTL, so it needs no backup: after a restart it refills within one ping interval.
 - **Location history** (for disputes, fraud, ETA training): 375,000 x 86,400 = 32 billion pings a day; at 40 bytes compressed that is about **1.3 TB per day**, 470 TB a year, written to an append-only store partitioned by day and city, never on the dispatch path.
 - **Trips**: 30 million / 86,400 = 350 trips/s on average, **about 1,000/s at peak**. Each trip is about 6 state changes plus 1.25 offers (the simulation's ratio), so about 8,000 trip writes/s at peak, spread over cities. At 2 KB per trip with its history and fare, trips are **60 GB per day**, 22 TB a year.
-- **ETAs**: each request scores 8 candidates, about 8,000 ETA lookups/s at peak, but the cached tree per pickup cell turns them into a few hundred route computations per second per big city. A real road graph has millions of nodes, so production routers use precomputed hierarchies (contraction hierarchies) that answer a query in about a millisecond.
+- **ETAs**: each request scores 8 candidates, about 8,000 ETA lookups/s at peak, but one tree per pickup cell answers all candidates of a request, so that is at most one route computation per request: about 1,000/s worldwide and 50/s in the biggest city, fewer when pickups share a cached cell. A real road graph has millions of nodes, so production routers use precomputed hierarchies (contraction hierarchies) that answer a query in about a millisecond.
 - **Batches**: the biggest city at peak gets about 50 requests/s; a 2 s batch is 100 riders with 8 candidates each, which the independent groups keep to tens of riders per assignment problem: microseconds to milliseconds each.
-- **Surge**: a 30 x 30 km city has about 60 precision-5 zones (about 2,000 H3 resolution-8 hexagons); recomputing them all every 5 s is trivial.
+- **Surge**: a 30 x 30 km city has about 60 precision-5 zones (about 1,200 H3 resolution-8 hexagons); recomputing them all every 5 s is trivial.
 - **Payments**: 30 million charges per day is 350/s, 1,000/s at peak, each through the outbox with a key.
 
 **What changes at 10x** (15 million drivers online, 3.75 million pings/s): pings no longer go to the dispatch service at all but into a partitioned log (one topic per region, keyed by cell) that both the location store and history consumers read; hot cells are split automatically from live load, not once. Matching becomes a service per city cluster with its own assignment store, and the biggest cities are themselves split into dispatch zones with drivers handed over at the border. Batching gains more as density grows, so windows and candidate counts become per-zone tuning parameters.
@@ -589,14 +606,18 @@ make load-test          # simulation table plus a real HTTP run (prints, checks 
   `surge_smoothing.json`, `region_failover.json` and `load_test.json`;
   [`LoadSimulationTest`](tests/regression/LoadSimulationTest.java) checks that the simulation is
   deterministic and that its conclusions hold; [`AdvancedBugRegressionTest`](tests/regression/AdvancedBugRegressionTest.java)
-  holds seven named bugs (a late ping that moved a driver back, a restarted app ignored forever, a
+  holds twelve named bugs (a late ping that moved a driver back, a restarted app ignored forever, a
   late accept that stole a driver, a stale decline that freed the next driver, a relay that charged
-  twice, an old region that kept writing, a retried request that reserved a second driver).
+  twice, an old region that kept writing, a retried request that reserved a second driver, a key
+  reused for another route, a surge that never ended, a request delivered twice, two partition
+  workers writing one driver, a sweep that removed a driver who had just pinged).
 - The HTTP integration tests ([`HttpApiTest`](tests/integration/HttpApiTest.java) and the two above) run
   `com.sun.net.httpserver` on a free port of 127.0.0.1 and calls it with `java.net.http.HttpClient`.
 - No test sleeps: the demand window, TTLs, offer timeouts and trip times run on a `ManualClock` that
   the tests move, and the simulation runs on its own virtual clock with a fixed seed. The race tests
-  start threads on a latch and check only the outcome (no driver used twice), never timing.
+  start threads on a latch, or hold a lock until both threads wait for it, and check only the outcome (no
+  driver used twice), never timing. One test waits for real time: the server's 10 s limit for an
+  unfinished request.
 
 ## Common mistakes
 

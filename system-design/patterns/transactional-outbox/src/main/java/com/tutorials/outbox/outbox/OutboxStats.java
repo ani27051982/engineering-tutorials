@@ -3,8 +3,9 @@ package com.tutorials.outbox.outbox;
 import java.util.List;
 
 /**
- * A snapshot of the outbox table, behind {@code GET /outbox/stats} and the back-pressure
- * check.
+ * A snapshot of the outbox, behind {@code GET /outbox/stats} and the gauges. The table fills
+ * it; in CDC mode, where the table is empty, {@code SlotBacklog} replaces the pending part with
+ * the events waiting in the log.
  *
  * @param pendingPerPartition pending rows per partition
  * @param rowsPerPartition    all rows per partition (sent rows wait for the cleanup job)

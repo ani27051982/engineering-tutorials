@@ -2,6 +2,7 @@ package com.tutorials.controlplane.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import com.tutorials.controlplane.support.Json;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.ExecutorService;
@@ -20,6 +21,8 @@ public final class Door implements AutoCloseable {
         // second one waits for the client's delayed ACK, about 40 ms per request.
         System.setProperty("sun.net.httpserver.nodelay", "true");
     }
+
+    private static final System.Logger LOG = System.getLogger(Door.class.getName());
 
     private final HttpServer server;
     private final ExecutorService workers = Executors.newVirtualThreadPerTaskExecutor();
@@ -52,7 +55,7 @@ public final class Door implements AutoCloseable {
         try (ex) {
             String query = ex.getRequestURI().getRawQuery();
             Http.Request request = new Http.Request(ex.getRequestMethod(), ex.getRequestURI().getPath(),
-                    query == null ? "" : query, ex.getRequestHeaders()::getFirst,
+                    query == null ? "" : ascii(query), ex.getRequestHeaders()::getFirst,
                     ex.getRequestBody().readNBytes(maxBody + 1));
             Http.Reply reply = answer(request);
             ex.getResponseHeaders().set("Content-Type", reply.type());
@@ -63,12 +66,25 @@ public final class Door implements AutoCloseable {
         }
     }
 
-    /** A bug must give an answer and not a hanging client. Its message stays inside. */
+    /**
+     * Other bytes than ASCII become percent signs here. Otherwise the HTTP client would do it on the next way, and the
+     * receiver of a signed call would not see what was signed. The JDK server makes one character of each byte.
+     */
+    private static String ascii(String query) {
+        StringBuilder out = new StringBuilder();
+        for (char c : query.toCharArray()) {
+            out.append(c < 128 ? String.valueOf(c) : String.format("%%%02X", (int) c));
+        }
+        return out.toString();
+    }
+
+    /** A bug must give an answer and not a hanging client. Its message stays inside, in the log. */
     private Http.Reply answer(Http.Request request) {
         try {
             return handler.apply(request);
         } catch (RuntimeException e) {
-            return Http.Reply.text(500, "internal error");
+            LOG.log(System.Logger.Level.ERROR, "a bug: " + request.method() + " " + request.path(), e);
+            return Http.Reply.json(500, Json.map("reason", "internal", "error", "internal error"));
         }
     }
 

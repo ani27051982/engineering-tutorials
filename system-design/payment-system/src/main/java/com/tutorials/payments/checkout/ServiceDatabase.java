@@ -26,8 +26,10 @@ import java.util.function.Function;
  * effects, and skips an id it has seen.
  *
  * <p>Here a transaction is a lock: messages staged with {@link Tx#send} are appended to the
- * outbox only when the work returns normally. Work that throws commits no message; handlers
- * make their checks first and change state last, so a throw also leaves state unchanged.
+ * outbox only when the work returns normally. Work that throws commits no message and no
+ * inbox entry, so the redelivery is handled again instead of being skipped as a copy;
+ * handlers make their checks first and change state last, so a throw also leaves state
+ * unchanged.
  *
  * @author Animesh Kumar Dubey
  */
@@ -46,6 +48,7 @@ public final class ServiceDatabase {
     /** The handle a transaction's work receives. */
     public final class Tx {
         private final List<Message> staged = new ArrayList<>();
+        private final List<String> received = new ArrayList<>();
 
         private Tx() {
         }
@@ -65,7 +68,8 @@ public final class ServiceDatabase {
         }
 
         /**
-         * Records that this database's service handled {@code message}.
+         * Records that this database's service handled {@code message}, if the transaction
+         * commits.
          *
          * @param message an incoming message
          * @return true the first time, false for a redelivery (skip it)
@@ -75,6 +79,7 @@ public final class ServiceDatabase {
                 duplicates++;
                 return false;
             }
+            received.add(message.id());
             return true;
         }
     }
@@ -107,7 +112,13 @@ public final class ServiceDatabase {
         lock.lock();
         try {
             Tx tx = new Tx();
-            T result = work.apply(tx);
+            T result;
+            try {
+                result = work.apply(tx);
+            } catch (RuntimeException | Error rolledBack) {
+                tx.received.forEach(inbox::remove);
+                throw rolledBack;
+            }
             for (Message m : tx.staged) {
                 outbox.add(new OutboxRow(m));
             }

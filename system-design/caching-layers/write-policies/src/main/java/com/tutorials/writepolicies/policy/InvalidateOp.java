@@ -17,7 +17,7 @@ final class InvalidateOp extends Operation {
     private final int attempt;
 
     InvalidateOp(CacheSystem sys, String key, long version, int attempt) {
-        super(Kind.INVALIDATE, key);
+        super(Kind.INVALIDATE, key, sys.membership());
         this.sys = sys;
         this.version = version;
         this.attempt = attempt;
@@ -28,6 +28,7 @@ final class InvalidateOp extends Operation {
         Settings s = sys.settings();
         try {
             sys.cluster().owner(key).invalidate(key, version, s.tombstoneTtlMicros, now);
+            sys.dropCopies(key, version);
             sys.stats().invalidationsRepaired.incrementAndGet();
             finish(Outcome.written(version, "invalidated"));
         } catch (CacheUnavailableException e) {

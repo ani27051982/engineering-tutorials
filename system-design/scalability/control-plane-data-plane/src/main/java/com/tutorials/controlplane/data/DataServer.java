@@ -56,8 +56,7 @@ public final class DataServer implements AutoCloseable {
         if (outcome == Agent.Outcome.IN_USE) {
             gateway.forgetOldServers(agent.live());
         }
-        long[] counts = gateway.sinceLastChange();
-        agent.report(counts[0], counts[1]);
+        agent.report(gateway.sinceLastChange());
         return outcome;
     }
 

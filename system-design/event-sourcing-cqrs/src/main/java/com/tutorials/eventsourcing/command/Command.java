@@ -13,7 +13,8 @@ package com.tutorials.eventsourcing.command;
  * @author Animesh Kumar Dubey
  */
 public sealed interface Command permits Command.OpenAccount, Command.Deposit, Command.Withdraw,
-        Command.DebitForTransfer, Command.CreditForTransfer, Command.RefundTransfer {
+        Command.DebitForTransfer, Command.CreditForTransfer, Command.CancelCredit,
+        Command.RefundTransfer {
 
     /** @return the target account id */
     String accountId();
@@ -30,7 +31,10 @@ public sealed interface Command permits Command.OpenAccount, Command.Deposit, Co
     record OpenAccount(String accountId, String owner) implements Command {
         @Override
         public Long expectedVersion() {
-            return 0L; // a new stream: must not exist yet
+            // Not 0: the stream of an account that was never opened may already hold a
+            // cancelled transfer. The aggregate refuses a second opening, and the store
+            // refuses an append that was decided on an older version.
+            return null;
         }
     }
 
@@ -107,7 +111,23 @@ public sealed interface Command permits Command.OpenAccount, Command.Deposit, Co
     }
 
     /**
-     * Compensation: refund the source account of a transfer whose credit failed.
+     * First half of the compensation: make sure that the target account never gets the
+     * credit. A no-op if the credit was written after all.
+     *
+     * @param accountId  the target account
+     * @param transferId the transfer to give up on
+     * @param reason     why the manager gives up
+     */
+    record CancelCredit(String accountId, String transferId, String reason) implements Command {
+        @Override
+        public Long expectedVersion() {
+            return null;
+        }
+    }
+
+    /**
+     * Second half of the compensation: refund the source account of a transfer whose
+     * credit was cancelled.
      *
      * @param accountId   the source account
      * @param transferId  the failed transfer

@@ -10,8 +10,10 @@ import com.tutorials.outbox.order.BackPressure;
 import com.tutorials.outbox.order.OrderService;
 import com.tutorials.outbox.outbox.Outbox;
 import com.tutorials.outbox.outbox.OutboxEvent;
+import com.tutorials.outbox.outbox.OutboxStats;
 import com.tutorials.outbox.relay.CdcRelay;
 import com.tutorials.outbox.relay.PublishObserver;
+import com.tutorials.outbox.relay.SlotBacklog;
 import com.tutorials.outbox.store.Database;
 import com.tutorials.outbox.store.SimulatedCrashException;
 import com.tutorials.outbox.store.Transaction;
@@ -109,5 +111,68 @@ class CdcRelayTest {
         CdcRelay.Batch b = cdc.read();
         assertTrue(b.events().isEmpty());
         assertEquals(db.wal().lastLsn(), b.endLsn());
+    }
+
+    @Test
+    void aTransactionLongerThanOneReadIsStillPublished() {
+        CdcRelay small = new CdcRelay("small", outbox, broker, "small-slot", 3, PublishObserver.NONE);
+        Transaction tx = db.begin();
+        for (int i = 0; i < 20; i++) {
+            tx.put("import", "row-" + i, i);
+        }
+        outbox.append(tx, "o-1", 1, "OrderCreated", "{}");
+        tx.commit();
+        orders.create("o-2", "c", 1);
+        for (int i = 0; i < 5; i++) {
+            small.step();
+        }
+        assertEquals(List.of("evt-1", "evt-2"), published(), "a read of 3 records never reached the COMMIT");
+        assertEquals(db.wal().lastLsn(), small.position());
+        assertThrows(IllegalArgumentException.class,
+                () -> new CdcRelay("none", outbox, broker, "no-slot", 0, PublishObserver.NONE));
+    }
+
+    @Test
+    void aFailedPublishBacksOffAndARestartForgetsThePause() {
+        orders.create("o-1", "c", 1);
+        broker.setDown(true);
+        assertEquals(0, cdc.step());
+        broker.setDown(false);
+        assertEquals(0, cdc.step(), "still backing off, no publish call");
+        assertEquals(1, broker.publishCalls());
+        clock.advance(50); // the first ceiling is 50 ms
+        assertEquals(1, cdc.step());
+
+        orders.create("o-2", "c", 1);
+        broker.setDown(true);
+        assertEquals(0, cdc.step());
+        broker.setDown(false);
+        cdc.restart();
+        assertEquals(1, cdc.step(), "the back-off lives in memory: a restarted relay tries at once");
+    }
+
+    @Test
+    void theSlotBacklogCountsWhatTheEmptyTableHides() {
+        SlotBacklog backlog = new SlotBacklog(db, "slot", outbox.partitions());
+        orders.create("o-1", "c", 1);
+        clock.advance(4_000);
+        orders.create("o-2", "c", 1);
+        assertEquals(0, outbox.pendingCount(), "the table is empty in CDC mode");
+        assertEquals(2, backlog.pendingCount());
+        OutboxStats s = backlog.stats(outbox.stats(clock.millis()), clock.millis());
+        assertEquals(4_000, s.oldestPendingAgeMs());
+        assertEquals(2, s.pendingPerPartition().stream().mapToLong(Long::longValue).sum());
+        cdc.crashAfterNextPublish();
+        assertThrows(SimulatedCrashException.class, cdc::step);
+        assertEquals(2, backlog.pendingCount(), "published, but the position was not stored: still pending");
+        cdc.restart();
+        cdc.step();
+        db.checkpoint(); // truncates the log up to the slot
+        assertEquals(0, backlog.pendingCount());
+        orders.create("o-3", "c", 1);
+        cdc.step();
+        db.checkpoint();
+        orders.create("o-4", "c", 1);
+        assertEquals(1, backlog.pendingCount(), "reads on from the slot when its own place was truncated");
     }
 }

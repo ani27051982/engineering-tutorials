@@ -25,8 +25,12 @@ public interface PaymentProvider {
     /**
      * Looks a charge up by our idempotency key: how an unknown outcome is resolved.
      *
+     * <p>An empty answer says only "not so far". It is final only at a provider that closes
+     * the key when it answers (as {@code RoutedPsp.statusOf} does); at any other, a copy of
+     * the request still under way can charge the card later.
+     *
      * @param idempotencyKey our key
-     * @return the charge, or empty if the provider never processed that key
+     * @return the charge, or empty if the provider has not processed that key
      */
     Optional<ProviderCharge> lookup(String idempotencyKey);
 

@@ -40,11 +40,19 @@ import java.util.function.LongSupplier;
  * <p>Clients consume through the server: {@code poll} returns records from the member's
  * partitions and advances its position, {@code commit} stores the positions. A partition
  * that moves to another member restarts from its last committed offset, so anything polled
- * but not committed is delivered again (at least once).
+ * but not committed is delivered again (at least once). The position lives on the server, so
+ * when a poll answer gets lost on the way, the next poll goes on behind those records.
+ *
+ * <p>{@link #maintain} runs retention and compaction; the application calls it once a minute.
  *
  * @author Animesh Kumar Dubey
  */
 public final class LogService {
+
+    /** Most partitions over all topics: anybody can create topics, and each one costs memory. */
+    static final int MAX_PARTITIONS = 10_000;
+    /** Most groups: a group is created by the first join under a new name and stays. */
+    static final int MAX_GROUPS = 1_000;
 
     private final Cluster cluster;
     private final OffsetStore offsets = new OffsetStore();
@@ -97,6 +105,7 @@ public final class LogService {
      * @return the topic
      */
     public synchronized Map<String, Object> createTopic(String name, int partitions, int rf, int minIsr) {
+        checkRoomFor(partitions);
         cluster.createTopic(name, partitions, rf, minIsr, LogConfig.defaults());
         return topic(name);
     }
@@ -107,8 +116,15 @@ public final class LogService {
      * @return the topic
      */
     public synchronized Map<String, Object> addPartitions(String name, int total) {
+        checkRoomFor((long) total - cluster.topic(name).partitions());
         cluster.addPartitions(name, total);
         return topic(name);
+    }
+
+    private void checkRoomFor(long more) {
+        if (cluster.partitions().size() + more > MAX_PARTITIONS) {
+            throw new IllegalStateException("this service holds at most " + MAX_PARTITIONS + " partitions");
+        }
     }
 
     /** @return topic names with their partition counts */
@@ -184,7 +200,7 @@ public final class LogService {
             } else if (r.key() != null) {
                 p = Murmur2.partition(r.key(), n);
             } else {
-                p = roundRobin.merge(topic, 1, Integer::sum) % n;
+                p = Math.floorMod(roundRobin.merge(topic, 1, Integer::sum), n); // the counter overflows
             }
             byPartition.computeIfAbsent(p, k -> new ArrayList<>()).add(i);
         }
@@ -328,26 +344,30 @@ public final class LogService {
      * Adds a member to a group (creating the group on first use) and rebalances.
      *
      * @param group    group id
-     * @param topics   topics to consume (must match the group's topics if it exists)
+     * @param topics   topics to consume, in any order; a topic named twice counts once (must
+     *                 match the group's topics if it exists)
      * @param assignor assignor name, or null for cooperative-sticky
      * @param protocol eager or cooperative, or null for cooperative
      * @return the member id and assignment
      */
     public synchronized Map<String, Object> join(String group, List<String> topics, String assignor, String protocol) {
         long now = clock.getAsLong();
-        for (String t : topics) {
+        List<String> ts = topics.stream().distinct().sorted().toList();
+        for (String t : ts) {
             cluster.topic(t);
         }
         Group g = groups.get(group);
         if (g == null) {
-            List<String> ts = List.copyOf(topics);
+            if (groups.size() >= MAX_GROUPS) {
+                throw new IllegalStateException("this service holds at most " + MAX_GROUPS + " groups");
+            }
             GroupCoordinator c = new GroupCoordinator(group,
                     Assignor.named(assignor == null ? "cooperative-sticky" : assignor),
                     GroupCoordinator.Protocol.parse(protocol == null ? "cooperative" : protocol),
                     sessionTimeoutMicros, sessionTimeoutMicros, () -> groupPartitions(ts), offsets);
             g = new Group(c, ts);
             groups.put(group, g);
-        } else if (!g.topics.equals(topics)) {
+        } else if (!g.topics.equals(ts)) {
             throw new IllegalArgumentException("group " + group + " consumes " + g.topics);
         }
         expire(g, now);
@@ -572,6 +592,24 @@ public final class LogService {
                 return;
             }
         }
+    }
+
+    // ------------------------------------------------------------------ retention
+
+    /**
+     * Deletes what retention allows from every topic and compacts the log of committed offsets.
+     *
+     * @return records removed, counting each replica
+     */
+    public synchronized long maintain() {
+        long now = clock.getAsLong();
+        PartitionLog.CompactionResult c = offsets.compact(now);
+        return cluster.maintain(now) + c.recordsBefore() - c.recordsAfter();
+    }
+
+    /** @return records in the log of committed offsets */
+    public synchronized long offsetRecords() {
+        return offsets.log().recordCount();
     }
 
     // ------------------------------------------------------------------ metrics

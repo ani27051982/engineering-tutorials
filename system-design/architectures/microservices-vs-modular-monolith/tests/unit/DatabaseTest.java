@@ -98,6 +98,22 @@ class DatabaseTest {
     }
 
     @Test
+    void aRowDeletedAndInsertedAgainIsAnotherVersion() {
+        Database db = new Database("shop-db");
+        Schema s = db.claimSchema("cart", "cart");
+        s.put("carts", "ann", "kettle");
+        Tx slow = db.begin();
+        db.bind(slow, () -> {
+            s.put("carts", "ann", s.get("carts", "ann", String.class) + " and mug");
+            return null;
+        });
+        s.delete("carts", "ann");
+        s.put("carts", "ann", "lamp");
+        assertThrows(ConflictException.class, () -> db.commit(slow), "it read a cart that no longer exists");
+        assertEquals("lamp", s.get("carts", "ann", String.class));
+    }
+
+    @Test
     void withoutReadValidationBothCommitAndOneDecrementIsLost() {
         Database db = new Database("shop-db", false);
         Schema s = db.claimSchema("inventory", "inventory");

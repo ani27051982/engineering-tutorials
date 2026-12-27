@@ -5,7 +5,6 @@ import com.tutorials.ridesharing.dispatch.DriverRegistry;
 import com.tutorials.ridesharing.dispatch.DriverStatus;
 import com.tutorials.ridesharing.dispatch.EtaEstimator;
 import com.tutorials.ridesharing.dispatch.Match;
-import com.tutorials.ridesharing.dispatch.NotYourTripException;
 import com.tutorials.ridesharing.geo.GeoPoint;
 import com.tutorials.ridesharing.geo.Geohash;
 import com.tutorials.ridesharing.index.DriverIndex;
@@ -15,14 +14,19 @@ import com.tutorials.ridesharing.pricing.FareQuote;
 import com.tutorials.ridesharing.pricing.FareSchedule;
 import com.tutorials.ridesharing.pricing.SurgePricer;
 import com.tutorials.ridesharing.pricing.SurgeSnapshot;
+import com.tutorials.ridesharing.trip.IllegalTransitionException;
 import com.tutorials.ridesharing.trip.Trip;
 import com.tutorials.ridesharing.trip.TripStatus;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -41,8 +45,8 @@ public final class RideService {
     /**
      * Tunables, with defaults that suit a city.
      *
-     * @param indexPrecision  geohash length of a driver-index bucket (6: about 1.2 x 0.6 km)
-     * @param surgePrecision  geohash length of a surge zone (5: about 4.9 x 4.9 km)
+     * @param indexPrecision  geohash length of a driver-index bucket (6: about 1.2 x 0.6 km at the equator)
+     * @param surgePrecision  geohash length of a surge zone (5: about 4.9 x 4.9 km at the equator)
      * @param candidates      nearest drivers tried per search
      * @param maxPickupMetres farthest straight-line pickup offered
      * @param demandWindow    how long a request counts as surge demand
@@ -58,6 +62,12 @@ public final class RideService {
                 SurgePricer.DEFAULT_CAP_PERCENT, FareSchedule.CITY, EtaEstimator.CITY);
     }
 
+    /**
+     * How long after its request a trip that ended, or never found a driver, stays readable
+     * and its idempotency key is remembered. Without a limit both maps would grow for ever.
+     */
+    public static final Duration RETENTION = Duration.ofHours(24);
+
     private final Clock clock;
     private final Config config;
     private final DriverIndex index;
@@ -68,6 +78,11 @@ public final class RideService {
     private final Map<String, Trip> trips = new ConcurrentHashMap<>();
     private final AtomicLong tripIds = new AtomicLong();
     private final Map<String, Trip> byIdempotencyKey = new ConcurrentHashMap<>();
+    /** Every trip in {@link #trips}, oldest first, with its idempotency entry if it has one. */
+    private final Queue<Kept> kept = new ArrayDeque<>();
+
+    private record Kept(Trip trip, String idempotencyEntry, Instant since) {
+    }
 
     /**
      * @param clock injected clock
@@ -175,7 +190,7 @@ public final class RideService {
     // ---------------------------------------------------------------- trips
 
     /**
-     * A rider asks for a ride: count the demand, price it, then try to match at once.
+     * A rider asks for a ride: price it, count the demand, then try to match at once.
      *
      * @param riderId the rider
      * @param pickup  where
@@ -183,44 +198,105 @@ public final class RideService {
      * @return the trip, {@code MATCHED} if a driver was reserved, else {@code REQUESTED}
      */
     public Trip requestRide(String riderId, GeoPoint pickup, GeoPoint dropoff) {
-        if (riderId == null || riderId.isBlank()) {
-            throw new IllegalArgumentException("riderId is required");
-        }
-        // Price first, then count this request: the rider is quoted the surge they saw.
+        return requestRide(riderId, pickup, dropoff, null).trip();
+    }
+
+    private Trip create(String riderId, GeoPoint pickup, GeoPoint dropoff, String idempotencyEntry) {
+        // Price first, then count this request: a rider's own request does not raise their price.
+        // It is priced now, not at an earlier quote(): the surge may have moved in between.
         FareQuote quote = quote(pickup, dropoff);
         surge.recordRequest(quote.surgeCell());
         Trip trip = new Trip("trip-" + tripIds.incrementAndGet(), riderId, pickup, dropoff, quote, clock.instant());
         trips.put(trip.id(), trip);
-        dispatcher.match(trip);
+        synchronized (kept) {
+            kept.add(new Kept(trip, idempotencyEntry, clock.instant()));
+        }
+        matchIfWaiting(trip);
         return trip;
+    }
+
+    /**
+     * Matches a trip on behalf of a request whose own work is already done (the trip exists,
+     * or the decline is recorded). If another request cancelled or matched the trip first,
+     * that is the trip's state and not an error of this request.
+     */
+    private void matchIfWaiting(Trip trip) {
+        try {
+            dispatcher.match(trip);
+        } catch (IllegalTransitionException overtaken) {
+            // The dispatcher released what it had reserved; the caller returns the trip as it is.
+        }
+    }
+
+    /** Forgets trips (and their idempotency keys) requested longer than {@link #RETENTION} ago. */
+    private void forgetOldTrips() {
+        Instant now = clock.instant();
+        Instant cutoff = now.minus(RETENTION);
+        List<Kept> old = new ArrayList<>();
+        synchronized (kept) {
+            while (!kept.isEmpty() && !kept.peek().since().isAfter(cutoff)) {
+                old.add(kept.remove());
+            }
+        }
+        // Outside the lock: create() takes it while computeIfAbsent holds a part of the key map.
+        for (Kept k : old) {
+            if (!k.trip().endIfWaiting(now, "no driver found")) {
+                synchronized (kept) { // a driver still holds it: look again later
+                    kept.add(new Kept(k.trip(), k.idempotencyEntry(), now));
+                }
+                continue;
+            }
+            trips.remove(k.trip().id());
+            if (k.idempotencyEntry() != null) {
+                byIdempotencyKey.remove(k.idempotencyEntry(), k.trip());
+            }
+        }
     }
 
     /**
      * {@link #requestRide} that a client may safely retry: the first call with a given
      * rider and key creates the trip, every later call returns that same trip. Without it a
      * client whose request timed out after the server had created the trip would create a
-     * second trip (and reserve a second driver) on retry.
+     * second trip (and reserve a second driver) on retry. A key is remembered for
+     * {@link #RETENTION}.
      *
      * @param riderId        the rider
      * @param pickup         where
      * @param dropoff        to
      * @param idempotencyKey chosen by the client once per ride request, or null for none
      * @return the trip, and whether it was created by this call
+     * @throws KeyReusedException if the rider used the key before for another pickup or drop-off
      */
     public Requested requestRide(String riderId, GeoPoint pickup, GeoPoint dropoff, String idempotencyKey) {
-        if (idempotencyKey == null) {
-            return new Requested(requestRide(riderId, pickup, dropoff), true);
-        }
         if (riderId == null || riderId.isBlank()) {
             throw new IllegalArgumentException("riderId is required");
+        }
+        forgetOldTrips(); // before computeIfAbsent, which must not change its own map
+        if (idempotencyKey == null) {
+            return new Requested(create(riderId, pickup, dropoff, null), true);
         }
         boolean[] created = {false};
         // computeIfAbsent runs the creation at most once per key, even for concurrent retries.
         Trip trip = byIdempotencyKey.computeIfAbsent(riderId + "\u0000" + idempotencyKey, k -> {
             created[0] = true;
-            return requestRide(riderId, pickup, dropoff);
+            return create(riderId, pickup, dropoff, k);
         });
+        if (!trip.pickup().equals(pickup) || !trip.dropoff().equals(dropoff)) {
+            throw new KeyReusedException();
+        }
         return new Requested(trip, created[0]);
+    }
+
+    /**
+     * An idempotency key was sent again with another route: a new ride with an old key, not a
+     * retry. Answering with the old trip would send a car to the wrong place.
+     */
+    public static final class KeyReusedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        KeyReusedException() {
+            super("this Idempotency-Key was used for another pickup or dropoff");
+        }
     }
 
     /**
@@ -252,12 +328,9 @@ public final class RideService {
      */
     public Trip decline(String tripId, String driverId) {
         Trip trip = trip(tripId);
-        requireDriver(trip, driverId);
-        trip.moveTo(TripStatus.REQUESTED, clock.instant(), "declined by " + driverId);
-        trip.addDecline(driverId);
-        trip.setDriver(null, 0, 0);
+        trip.decline(driverId, clock.instant());
         registry.release(driverId, tripId);
-        dispatcher.match(trip);
+        matchIfWaiting(trip);
         return trip;
     }
 
@@ -270,8 +343,7 @@ public final class RideService {
      */
     public Trip arrive(String tripId, String driverId) {
         Trip trip = trip(tripId);
-        requireDriver(trip, driverId);
-        trip.moveTo(TripStatus.ARRIVED, clock.instant(), driverId);
+        trip.moveByDriver(TripStatus.ARRIVED, driverId, clock.instant());
         return trip;
     }
 
@@ -284,8 +356,7 @@ public final class RideService {
      */
     public Trip start(String tripId, String driverId) {
         Trip trip = trip(tripId);
-        requireDriver(trip, driverId);
-        trip.moveTo(TripStatus.IN_PROGRESS, clock.instant(), driverId);
+        trip.moveByDriver(TripStatus.IN_PROGRESS, driverId, clock.instant());
         registry.startTrip(driverId, tripId);
         return trip;
     }
@@ -299,8 +370,7 @@ public final class RideService {
      */
     public Trip complete(String tripId, String driverId) {
         Trip trip = trip(tripId);
-        requireDriver(trip, driverId);
-        trip.moveTo(TripStatus.COMPLETED, clock.instant(), driverId);
+        trip.moveByDriver(TripStatus.COMPLETED, driverId, clock.instant());
         registry.release(driverId, tripId);
         return trip;
     }
@@ -315,9 +385,7 @@ public final class RideService {
     public Trip cancel(String tripId, String reason) {
         Trip trip = trip(tripId);
         String why = reason == null || reason.isBlank() ? "cancelled" : reason;
-        trip.moveTo(TripStatus.CANCELLED, clock.instant(), why);
-        trip.setCancelReason(why);
-        String driver = trip.driverId();
+        String driver = trip.cancel(clock.instant(), why);
         if (driver != null) {
             registry.release(driver, tripId);
         }
@@ -337,7 +405,7 @@ public final class RideService {
         return t;
     }
 
-    /** @return all trips by id */
+    /** @return the trips by id (those that ended or never matched for {@link #RETENTION}) */
     public Map<String, Trip> trips() {
         return new TreeMap<>(trips);
     }
@@ -360,11 +428,5 @@ public final class RideService {
     /** @return trips in a given status, by id */
     public List<Trip> tripsIn(TripStatus status) {
         return trips().values().stream().filter(t -> t.status() == status).toList();
-    }
-
-    private static void requireDriver(Trip trip, String driverId) {
-        if (driverId == null || !driverId.equals(trip.driverId())) {
-            throw new NotYourTripException(trip.id(), driverId);
-        }
     }
 }

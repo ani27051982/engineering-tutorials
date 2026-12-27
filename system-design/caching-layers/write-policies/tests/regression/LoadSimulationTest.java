@@ -48,6 +48,7 @@ class LoadSimulationTest {
             assertEquals(0, r("cache-aside-leases", w).staleReads(), w);
             assertEquals(0, r("read-through", w).staleReads(), w);
             assertEquals(0, r("refresh-ahead", w).staleReads(), w);
+            assertEquals(0, r("write-through", w).staleReads(), w + ": a late, overtaken write is not cached");
         }
         assertTrue(r("cache-aside-leases", READ_HEAVY).staleSetsRejected() > 0, "leases refused the stale fills");
     }
@@ -104,6 +105,18 @@ class LoadSimulationTest {
                 assertEquals(0, x.staleReads(), p.id() + ": its stale reads all came from the node loss");
             }
             assertEquals(0, x.lostWrites(), p.id());
+        }
+    }
+
+    @Test
+    void bugOneRefusedDatabaseCallDuringANodeChangeEndedTheRun() {
+        // One database call in three fails, so detection or restart needs more than one try.
+        Faults unlucky = new Faults("cache-2", 600_000, 50_000, 800_000, 0.34);
+        for (Policy p : List.of(Policy.WRITE_BACK_WAL, Policy.WRITE_BACK_REPLICATED)) {
+            for (long seed = 1; seed <= 5; seed++) {
+                Workload w = new Workload("unlucky", 1_000, 0.5, 500, 0.9, 1_000_000, seed);
+                assertEquals(0, Simulation.run(p, w, unlucky).lostWrites(), p.id() + " seed " + seed);
+            }
         }
     }
 

@@ -33,14 +33,14 @@ public final class HttpBackendCaller implements BackendCaller {
 
     @Override
     public Http.Reply call(String address, HopSigner.Call call, String signature, long timeoutMs) throws Failed {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://" + address + call.target()))
-                .timeout(Duration.ofMillis(timeoutMs))
-                .method(call.method(), HttpRequest.BodyPublishers.ofByteArray(call.body()))
-                .headers("X-Customer", call.customer(), "X-Plan", call.plan(), "X-Features", call.features(),
-                        "X-Request-Id", call.requestId(), "X-Settings-Version", Long.toString(call.version()),
-                        "X-Sent-At", Long.toString(call.at()), "X-Nonce", call.nonce(), "X-Signature", signature)
-                .build();
         try {
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://" + address + call.target()))
+                    .timeout(Duration.ofMillis(timeoutMs))
+                    .method(call.method(), HttpRequest.BodyPublishers.ofByteArray(call.body()))
+                    .headers("X-Customer", call.customer(), "X-Plan", call.plan(), "X-Features", call.features(),
+                            "X-Request-Id", call.requestId(), "X-Settings-Version", Long.toString(call.version()),
+                            "X-Sent-At", Long.toString(call.at()), "X-Nonce", call.nonce(), "X-Signature", signature)
+                    .build();
             HttpResponse<byte[]> r = Http.send(http, request);
             return new Http.Reply(r.statusCode(), r.headers().firstValue("Content-Type").orElse("text/plain"),
                     r.body(), Map.of());
@@ -48,6 +48,9 @@ public final class HttpBackendCaller implements BackendCaller {
             Why why = e instanceof ConnectException || e instanceof HttpConnectTimeoutException ? Why.NOT_SENT
                     : e instanceof HttpTimeoutException ? Why.TIMEOUT : Why.BROKEN;
             throw new Failed(why, address + ": " + e);
+        } catch (IllegalArgumentException e) {
+            // An address that cannot exist is a server that cannot be reached, so the next one is asked.
+            throw new Failed(Why.NOT_SENT, address + ": " + e);
         }
     }
 }

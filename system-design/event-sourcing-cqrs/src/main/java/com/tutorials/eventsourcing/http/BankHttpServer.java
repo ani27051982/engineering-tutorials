@@ -10,6 +10,7 @@ import com.tutorials.eventsourcing.domain.AccountOpened;
 import com.tutorials.eventsourcing.domain.DomainException;
 import com.tutorials.eventsourcing.domain.MoneyDeposited;
 import com.tutorials.eventsourcing.domain.MoneyWithdrawn;
+import com.tutorials.eventsourcing.domain.TransferCreditCancelled;
 import com.tutorials.eventsourcing.domain.TransferCredited;
 import com.tutorials.eventsourcing.domain.TransferDebited;
 import com.tutorials.eventsourcing.domain.TransferRefunded;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
@@ -58,26 +60,46 @@ import java.util.function.Consumer;
  *       most {@code timeoutMs} (default 2000, at most 10000); 504 if it does not get there
  *       in time. Without {@code minPosition} the read is eventually consistent and may be
  *       stale.</li>
- *   <li>{@code GET /accounts/{id}/events} - the raw event stream (audit view)</li>
+ *   <li>{@code GET /accounts/{id}/events} - the raw event stream (audit view), the one
+ *       query that is read from the event store</li>
  *   <li>{@code GET /metrics} - Prometheus text: commands, conflicts, events appended,
  *       projection lag, command latency histogram</li>
  * </ul>
- * Query responses carry {@code X-Projection-Position}, the position the read model has
+ * Read-model responses carry {@code X-Projection-Position}, the position the read model has
  * reached. Every response carries {@code X-Request-Id} (the caller's or a new one) and
  * every request writes one JSON log line with it.
  *
- * <p>Status codes: 400 bad input, 404 unknown account, 409 conflict or duplicate,
- * 422 business rule (insufficient funds), 504 read model did not reach {@code minPosition}.
+ * <p>Status codes: 400 bad input, 404 unknown account or route, 409 conflict or duplicate,
+ * 413 body too large, 422 business rule (insufficient funds), 500 unexpected error, 503 too
+ * many reads are already waiting, 504 read model did not reach {@code minPosition}.
+ *
+ * <p>One fixed pool of 16 threads serves everything. A client could occupy all
+ * of them by waiting for a position that never comes or by sending a body very slowly, so
+ * at most {@link #MAX_WAITING_READS} requests may wait and a request must arrive within
+ * 10 seconds.
  *
  * @author Animesh Kumar Dubey
  */
 public final class BankHttpServer {
+
+    /** Threads that serve requests. */
+    static final int THREADS = 16;
+    /** Reads that may wait for {@code minPosition} at once; the other threads stay free for commands. */
+    public static final int MAX_WAITING_READS = 8;
+    /** Largest request body; the commands of this API need well under 1 KB. */
+    static final int MAX_BODY_BYTES = 64 * 1024;
+    /** A request, body included, must have arrived within this time or its connection is closed. */
+    static final int MAX_REQUEST_SECONDS = 10;
 
     static {
         // The JDK server sends headers and body in two writes; with Nagle's algorithm on,
         // the second waits for the client's delayed ACK (about 40 ms per request).
         if (System.getProperty("sun.net.httpserver.nodelay") == null) {
             System.setProperty("sun.net.httpserver.nodelay", "true");
+        }
+        // Off by default in the JDK server: half a body would hold a thread for ever.
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", Integer.toString(MAX_REQUEST_SECONDS));
         }
     }
 
@@ -86,6 +108,7 @@ public final class BankHttpServer {
     /** Read-your-writes wait when the client sends {@code minPosition} without {@code timeoutMs}. */
     static final Duration DEFAULT_WAIT = Duration.ofSeconds(2);
 
+    private static final String ACCOUNT_ID = "[A-Za-z0-9][A-Za-z0-9._-]{0,63}";
     private static final String CONFLICT_HELP =
             "Optimistic concurrency conflicts: retried by the handler or returned to the client";
 
@@ -98,6 +121,7 @@ public final class BankHttpServer {
     private final Consumer<String> log;
     private final Clock clock;
     private final AtomicLong requestIds = new AtomicLong();
+    private final Semaphore waitingReads = new Semaphore(MAX_WAITING_READS);
     private final Counter eventsAppended;
     private final Counter conflictsRetried;
     private final Counter conflictsReturned;
@@ -113,6 +137,7 @@ public final class BankHttpServer {
         String requestId;
         String op = "other";
         Integer status;
+        String failure;
     }
 
     private final ThreadLocal<RequestState> current = new ThreadLocal<>();
@@ -161,10 +186,9 @@ public final class BankHttpServer {
         metrics.gauge("es_store_head_position", "Newest global position readers can see",
                 () -> store.headPosition());
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-        this.executor = Executors.newFixedThreadPool(8);
+        this.executor = Executors.newFixedThreadPool(THREADS);
         server.setExecutor(executor);
-        server.createContext("/accounts", this::route);
-        server.createContext("/metrics", this::route);
+        server.createContext("/", this::route); // unknown paths too: they get our 404, id and log line
     }
 
     /** Starts accepting requests on a background thread pool. */
@@ -208,7 +232,8 @@ public final class BankHttpServer {
     }
 
     private void handle(HttpExchange exchange) throws IOException {
-        String[] parts = exchange.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        // Without the look-behind a path of many slashes takes quadratic time: 60,000 of them, 20 s.
+        String[] parts = exchange.getRequestURI().getPath().replaceAll("(?<!/)/+$", "").split("/");
         // parts: ["", "accounts", id?, action?]
         String method = exchange.getRequestMethod();
         try {
@@ -264,11 +289,21 @@ public final class BankHttpServer {
             Map<String, Object> body = error(conflict.getMessage());
             body.put("currentVersion", conflict.actualVersion());
             send(exchange, 409, body);
+        } catch (BodyTooLargeException tooLarge) {
+            exchange.getResponseHeaders().set("Connection", "close"); // the rest of the body is not read
+            send(exchange, 413, error(tooLarge.getMessage()));
+        } catch (RuntimeException bug) {
+            // Without an answer the client could not tell a bug from a lost connection.
+            if (current.get().status != null) {
+                throw bug; // an answer is already on its way
+            }
+            current.get().failure = bug.toString(); // for the log line, not for the client
+            send(exchange, 500, error("internal error"));
         }
     }
 
     /**
-     * Read-your-writes. Returns true when the query may run now; otherwise a 504 was sent.
+     * Read-your-writes. Returns true when the query may run now; otherwise a 503 or 504 was sent.
      */
     private boolean waitForPosition(HttpExchange exchange) throws IOException {
         Map<String, String> params = query(exchange.getRequestURI().getRawQuery());
@@ -281,15 +316,23 @@ public final class BankHttpServer {
             if (timeout.compareTo(MAX_WAIT) > 0) {
                 timeout = MAX_WAIT;
             }
-            boolean reached;
-            try {
-                reached = queries.lastPosition() >= position || queries.awaitPosition(position, timeout);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                reached = false;
+            boolean reached = queries.lastPosition() >= position;
+            if (!reached) {
+                if (!waitingReads.tryAcquire()) {
+                    countWait("refused");
+                    exchange.getResponseHeaders().set("Retry-After", "1");
+                    send(exchange, 503, error("too many reads are waiting for the read model"));
+                    return false;
+                }
+                try {
+                    reached = queries.awaitPosition(position, timeout);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    waitingReads.release();
+                }
             }
-            metrics.counter("es_read_your_writes_waits_total", "Queries that waited for minPosition, by result",
-                    "result", reached ? "reached" : "timeout").inc();
+            countWait(reached ? "reached" : "timeout");
             if (!reached) {
                 Map<String, Object> body = error("read model did not reach position " + position + " within "
                         + timeout.toMillis() + " ms");
@@ -301,6 +344,11 @@ public final class BankHttpServer {
         }
         exchange.getResponseHeaders().set("X-Projection-Position", Long.toString(queries.lastPosition()));
         return true;
+    }
+
+    private void countWait(String result) {
+        metrics.counter("es_read_your_writes_waits_total", "Queries with minPosition, by result",
+                "result", result).inc();
     }
 
     private static Map<String, String> query(String raw) {
@@ -328,6 +376,12 @@ public final class BankHttpServer {
     private void open(HttpExchange exchange) throws IOException {
         Map<String, Object> body = Json.parseObject(readBody(exchange));
         String id = requireString(body, "accountId");
+        if (!id.matches(ACCOUNT_ID)) {
+            // The id becomes a path segment and the Location header. Checked before the event
+            // is written, because an account stored under another id could never be reached.
+            throw new IllegalArgumentException("accountId must be 1 to 64 letters, digits, '.', '_' or '-',"
+                    + " starting with a letter or digit");
+        }
         CommandResult result = execute("open", new Command.OpenAccount(id, requireString(body, "owner")));
         exchange.getResponseHeaders().set("Location", "/accounts/" + id);
         respondWithResult(exchange, 201, result);
@@ -359,6 +413,8 @@ public final class BankHttpServer {
             throw rejected;
         } catch (ConcurrencyException conflict) {
             result = "conflict";
+            // The attempts before the last one were retried here, whether or not that helped.
+            conflictsRetried.add(command.expectedVersion() == null ? commands.maxAttempts() - 1L : 0);
             conflictsReturned.inc();
             throw conflict;
         } finally {
@@ -402,7 +458,20 @@ public final class BankHttpServer {
 
     private static String readBody(HttpExchange exchange) throws IOException {
         try (InputStream in = exchange.getRequestBody()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] bytes = in.readNBytes(MAX_BODY_BYTES + 1);
+            if (bytes.length > MAX_BODY_BYTES) {
+                throw new BodyTooLargeException();
+            }
+            return new String(bytes, StandardCharsets.UTF_8);
+        }
+    }
+
+    /** The request body is larger than this API ever needs. */
+    private static final class BodyTooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        BodyTooLargeException() {
+            super("the body must not be larger than " + MAX_BODY_BYTES + " bytes");
         }
     }
 
@@ -424,6 +493,9 @@ public final class BankHttpServer {
         line.put("op", state.op);
         line.put("status", status);
         line.put("latencyMs", micros / 1000.0);
+        if (state.failure != null) {
+            line.put("error", state.failure);
+        }
         log.accept(Json.write(line));
     }
 
@@ -501,6 +573,10 @@ public final class BankHttpServer {
                 m.put("transferId", t.transferId());
                 m.put("fromAccountId", t.fromAccountId());
                 m.put("amountCents", t.amountCents());
+            }
+            case TransferCreditCancelled t -> {
+                m.put("transferId", t.transferId());
+                m.put("reason", t.reason());
             }
             case TransferRefunded t -> {
                 m.put("transferId", t.transferId());

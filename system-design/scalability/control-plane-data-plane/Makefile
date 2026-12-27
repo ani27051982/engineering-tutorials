@@ -39,7 +39,8 @@ load-test:
 	$(JAVA) -cp target/classes com.tutorials.controlplane.sim.LoadTestMain
 
 # Compile and start the whole system: customers use 127.0.0.1:18157. Addresses of the other doors
-# and all logins are in target/run/env, readable by you only and worthless after the end (Ctrl-C).
+# and all logins are in target/run/env, readable by you only and worthless after the end (Ctrl-C),
+# unless you set ADMIN_LOGIN_KEY and STOP_LIST_LOGIN_KEY: then they are good for eight hours.
 run:
 	$(MVN) -q compile
 	$(JAVA) -cp target/classes $(MAIN) $(PORT) $(RUN_DIR)

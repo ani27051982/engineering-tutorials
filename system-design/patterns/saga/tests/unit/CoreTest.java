@@ -113,4 +113,17 @@ class CoreTest {
             }
         }
     }
+
+    @Test
+    void runUntilStopsAtItsTimeEvenWhenACancelledTaskIsFirstInLine() {
+        Scheduler s = new Scheduler();
+        List<Long> at = new ArrayList<>();
+        s.schedule(50, () -> at.add(-1L)).cancel();
+        s.schedule(1_000_000, () -> at.add(s.now()));
+        s.runUntil(100);
+        assertEquals(List.of(), at, "a task due at 1,000,000 must not run before its time");
+        assertEquals(100, s.now());
+        s.runUntil(1_000_000);
+        assertEquals(List.of(1_000_000L), at);
+    }
 }

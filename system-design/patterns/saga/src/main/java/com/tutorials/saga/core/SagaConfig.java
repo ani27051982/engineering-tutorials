@@ -35,7 +35,7 @@ public final class SagaConfig {
             Step.COMMIT, 300_000L, Step.RELEASE, 300_000L));
     /** Attempts at the reservation before the saga gives up and compensates. */
     public int maxReserveAttempts = 5;
-    /** How often each instance (and the choreography tracker) runs the stuck-saga sweeper. */
+    /** How often each instance runs the stuck-saga sweeper (the choreography tracker checks at each re-publish). */
     public long sweepInterval = 5_000_000;
     /** A step that has not finished after this long is flagged as stuck (and alerted on). */
     public long stuckAfter = 30_000_000;

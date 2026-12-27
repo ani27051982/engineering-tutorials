@@ -148,13 +148,20 @@ public final class HttpLoadRun {
         double seconds = (System.nanoTime() - t0) / 1e9;
         int sent = writes.get() + reads.get() + reports.get();
 
-        String metrics = http.send(HttpRequest.newBuilder(URI.create(base + "/metrics")).GET().build(),
-                HttpResponse.BodyHandlers.ofString()).body();
-        check(problems, metrics, "http_requests_total{route=\"POST /orders\",status=\"201\"}", writes.get());
-        check(problems, metrics, "http_requests_total{route=\"GET /orders/{user}\",status=\"200\"}", reads.get());
-        if (reports.get() > 0) {
-            check(problems, metrics, "http_requests_total{route=\"GET /reports\",status=\"200\"}", reports.get());
-        }
+        // The server counts a request just after its answer went out, so the last ones may be missing at first.
+        List<String> miscounted;
+        long until = System.nanoTime() + 5_000_000_000L;
+        do {
+            miscounted = new ArrayList<>();
+            String metrics = http.send(HttpRequest.newBuilder(URI.create(base + "/metrics")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString()).body();
+            check(miscounted, metrics, "http_requests_total{route=\"POST /orders\",status=\"201\"}", writes.get());
+            check(miscounted, metrics, "http_requests_total{route=\"GET /orders/{user}\",status=\"200\"}", reads.get());
+            if (reports.get() > 0) {
+                check(miscounted, metrics, "http_requests_total{route=\"GET /reports\",status=\"200\"}", reports.get());
+            }
+        } while (!miscounted.isEmpty() && System.nanoTime() < until);
+        miscounted.forEach(m -> note(problems, m));
         long created = 0;
         synchronized (app.system()) {
             for (ConnectionPool p : app.system().pools()) {
@@ -188,16 +195,16 @@ public final class HttpLoadRun {
         }
     }
 
-    private static void check(ConcurrentLinkedQueue<String> problems, String metrics, String series, long expected) {
+    private static void check(List<String> miscounted, String metrics, String series, long expected) {
         for (String line : metrics.split("\n")) {
             if (line.startsWith(series + " ")) {
                 long got = (long) Double.parseDouble(line.substring(series.length() + 1));
                 if (got != expected) {
-                    note(problems, series + " is " + got + ", the clients counted " + expected);
+                    miscounted.add(series + " is " + got + ", the clients counted " + expected);
                 }
                 return;
             }
         }
-        note(problems, series + " is missing from /metrics");
+        miscounted.add(series + " is missing from /metrics");
     }
 }

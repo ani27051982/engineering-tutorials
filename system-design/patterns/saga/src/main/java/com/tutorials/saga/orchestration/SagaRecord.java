@@ -21,6 +21,11 @@ import java.util.Locale;
  */
 public final class SagaRecord {
 
+    /** History lines kept per saga: a stuck saga retries for days and must not fill the memory. */
+    private static final int MAX_HISTORY = 200;
+    /** Lines at the start that are never dropped (how the saga got where it is). */
+    private static final int KEEP_FIRST = 20;
+
     /** Saga id, {@code saga-<orderId>}. */
     public String sagaId;
     /** How it is coordinated. */
@@ -83,13 +88,17 @@ public final class SagaRecord {
     }
 
     /**
-     * Appends a history line if tracing is on.
+     * Appends a history line if tracing is on. Past {@code MAX_HISTORY} lines the oldest one
+     * after the first {@code KEEP_FIRST} is dropped.
      *
      * @param now  time in microseconds
      * @param line what happened
      */
     public void note(long now, String line) {
         if (history != null) {
+            if (history.size() >= MAX_HISTORY) {
+                history.remove(KEEP_FIRST);
+            }
             history.add(String.format(Locale.ROOT, "%9.1f ms  %s", now / 1000.0, line));
         }
     }

@@ -7,17 +7,21 @@ import com.tutorials.kafka.core.Message;
 import com.tutorials.kafka.core.TopicPartition;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.LongSupplier;
 
 /**
  * The producer client: partitioner, record accumulator and sender, with no network of its
  * own. The caller moves requests: {@link #drain} hands out the requests that are ready,
  * and the caller reports back with {@link #onResponse} or {@link #onTimeout}. The
- * simulation delivers them over a modelled network; the HTTP service delivers them at once.
+ * simulation delivers them over a modelled network. The HTTP service does not use this
+ * class: its clients post records straight to the brokers.
  *
  * <ul>
  *   <li><b>Batching:</b> records for a partition collect in a batch until it holds
@@ -33,7 +37,13 @@ import java.util.TreeMap;
  *       leader refuses a gap (OUT_OF_ORDER_SEQUENCE, retried after the earlier batch) and
  *       answers a repeat with the old offset (DUPLICATE_SEQUENCE), so retries keep order and
  *       never duplicate.</li>
+ *   <li><b>Giving up:</b> a batch older than {@code delivery.timeout.ms} fails, sent or not. Its
+ *       sequence numbers are used up, so the leader sees a gap in front of every later batch.
+ *       The producer then starts that partition again with a fresh id and sequence number 0
+ *       (Kafka raises the producer's epoch for the same purpose).</li>
  * </ul>
+ * The queues have no size limit of their own ({@code buffer.memory} is not modelled); only the
+ * delivery timeout keeps them from growing for ever.
  *
  * @author Animesh Kumar Dubey
  */
@@ -67,10 +77,16 @@ public final class Producer {
     private final ProducerConfig cfg;
     private final Metadata metadata;
     private final Partitioner partitioner;
+    private final LongSupplier newProducerIds;
     private final long producerId;
     private final Listener listener;
     private final Map<TopicPartition, LinkedList<Batch>> queues = new TreeMap<>();
     private final Map<TopicPartition, Integer> nextSeq = new HashMap<>();
+    /** Partitions that were started again with an id other than {@link #producerId}. */
+    private final Map<TopicPartition, Long> partitionId = new HashMap<>();
+    private final Set<TopicPartition> startAgain = new HashSet<>();
+    /** Batches sent and not yet answered or timed out, per partition. */
+    private final Map<TopicPartition, Integer> batchesInFlight = new HashMap<>();
     private final Map<Integer, Integer> inFlight = new HashMap<>();
     /** Per partition: send index of every batch sent and not yet resolved (idempotent only). */
     private final Map<TopicPartition, java.util.TreeSet<Long>> unresolved = new HashMap<>();
@@ -90,17 +106,23 @@ public final class Producer {
     private long outOfOrderAnswers;
 
     /**
-     * @param cfg        settings
-     * @param metadata   partition counts and leaders
-     * @param producerId id from the cluster for an idempotent producer (ignored otherwise)
-     * @param seed       random seed for the sticky partitioner
-     * @param listener   batch outcomes
+     * @param cfg            settings
+     * @param metadata       partition counts and leaders
+     * @param newProducerIds gives a new, unused id from the cluster on every call (not called
+     *                       when the producer is not idempotent)
+     * @param seed           random seed for the sticky partitioner
+     * @param listener       batch outcomes
      */
-    public Producer(ProducerConfig cfg, Metadata metadata, long producerId, long seed, Listener listener) {
+    public Producer(ProducerConfig cfg, Metadata metadata, LongSupplier newProducerIds, long seed,
+                    Listener listener) {
+        if (cfg.idempotent() && cfg.acks() != Acks.ALL) {
+            throw new IllegalArgumentException("an idempotent producer needs acks=all");
+        }
         this.cfg = cfg;
         this.metadata = metadata;
         this.partitioner = new Partitioner(cfg.nullKeys(), seed);
-        this.producerId = cfg.idempotent() ? producerId : -1;
+        this.newProducerIds = newProducerIds;
+        this.producerId = cfg.idempotent() ? newProducerIds.getAsLong() : -1;
         this.listener = listener;
     }
 
@@ -109,7 +131,10 @@ public final class Producer {
         return cfg;
     }
 
-    /** @return the producer id, or -1 when not idempotent */
+    /**
+     * @return the id the producer started with, or -1 when not idempotent; a partition that was
+     *         started again has another one, so a request uses {@link Batch#producerId()}
+     */
     public long producerId() {
         return producerId;
     }
@@ -174,10 +199,11 @@ public final class Producer {
      * @return requests to deliver, at most one per broker
      */
     public List<ProduceRequest> drain(long now) {
+        giveUpOldBatches(now);
         Map<Integer, List<Batch>> byBroker = new TreeMap<>();
         for (Map.Entry<TopicPartition, LinkedList<Batch>> e : queues.entrySet()) {
             LinkedList<Batch> q = e.getValue();
-            if (q.isEmpty()) {
+            if (q.isEmpty() || startAgain.contains(e.getKey())) {
                 continue;
             }
             Batch head = q.peekFirst();
@@ -211,7 +237,12 @@ public final class Producer {
             if (producerId >= 0 && head.firstSeq < 0) {
                 int seq = nextSeq.getOrDefault(head.tp, 0);
                 head.firstSeq = seq;
+                head.producerId = partitionId.getOrDefault(head.tp, producerId);
                 nextSeq.put(head.tp, seq + head.size());
+            }
+            if (producerId >= 0) {
+                head.sentAsOldest = unresolved.get(head.tp).first() == head.sendIndex;
+                batchesInFlight.merge(head.tp, 1, Integer::sum);
             }
             byBroker.computeIfAbsent(leader, k -> new ArrayList<>()).add(head);
         }
@@ -241,6 +272,46 @@ public final class Producer {
             }
         }
         return out;
+    }
+
+    /** Fails every waiting batch older than the delivery timeout, also one that was never sent. */
+    private void giveUpOldBatches(long now) {
+        List<Batch> expired = new ArrayList<>();
+        for (LinkedList<Batch> q : queues.values()) {
+            while (!q.isEmpty() && now - q.peekFirst().createdMicros >= cfg.deliveryTimeoutMicros()) {
+                expired.add(q.pollFirst());
+            }
+        }
+        for (Batch b : expired) {
+            close(b, b.messages.get(0).key() == null, metadata.partitions(b.tp.topic()));
+            Errors why = b.lastError != null ? b.lastError
+                    : metadata.leader(b.tp) < 0 ? Errors.LEADER_NOT_AVAILABLE : Errors.REQUEST_TIMED_OUT;
+            fail(b, ProduceResult.failed(why), now);
+        }
+    }
+
+    private void fail(Batch b, ProduceResult res, long now) {
+        if (b.attempts > 0) {
+            resolved(b);
+        }
+        failedRecords += b.size();
+        listener.onComplete(b, res, now);
+    }
+
+    /**
+     * Gives a partition a fresh producer id and sequence number 0 once none of its batches is in
+     * flight any more. The batches still queued behind the gap were refused, so they are not in
+     * the log, and they are numbered again in the order they were first sent.
+     */
+    private void startAgainIfQuiet(TopicPartition tp) {
+        if (batchesInFlight.getOrDefault(tp, 0) > 0 || !startAgain.remove(tp)) {
+            return;
+        }
+        partitionId.put(tp, newProducerIds.getAsLong());
+        nextSeq.put(tp, 0);
+        for (Batch b : queues.getOrDefault(tp, new LinkedList<>())) {
+            b.firstSeq = -1;
+        }
     }
 
     /**
@@ -305,6 +376,19 @@ public final class Producer {
     }
 
     private void handle(Batch b, ProduceResult res, long now) {
+        if (producerId >= 0) {
+            batchesInFlight.merge(b.tp, -1, Integer::sum);
+        }
+        // Refused for a gap although no earlier batch was open when it was sent: what is missing
+        // will never come, because the producer gave it up (or the brokers lost it).
+        if (res.error() == Errors.OUT_OF_ORDER_SEQUENCE && b.sentAsOldest) {
+            startAgain.add(b.tp);
+        }
+        complete(b, res, now);
+        startAgainIfQuiet(b.tp);
+    }
+
+    private void complete(Batch b, ProduceResult res, long now) {
         if (res.error() == Errors.DUPLICATE_SEQUENCE) {
             duplicateAnswers++;
         }
@@ -319,18 +403,17 @@ public final class Producer {
         boolean retry = res.error().retriable() && b.attempts <= cfg.retries()
                 && now - b.createdMicros < cfg.deliveryTimeoutMicros();
         if (!retry) {
-            resolved(b);
-            failedRecords += b.size();
-            listener.onComplete(b, res, now);
+            fail(b, res, now);
             return;
         }
+        b.lastError = res.error();
         retries++;
         b.retryAtMicros = now + cfg.retryBackoffMicros();
         b.closed = true;
         LinkedList<Batch> q = queues.computeIfAbsent(b.tp, k -> new LinkedList<>());
         int at = 0;
-        if (b.firstSeq >= 0) {
-            while (at < q.size() && q.get(at).firstSeq >= 0 && q.get(at).firstSeq < b.firstSeq) {
+        if (b.sendIndex >= 0) {
+            while (at < q.size() && q.get(at).sendIndex >= 0 && q.get(at).sendIndex < b.sendIndex) {
                 at++;
             }
         }

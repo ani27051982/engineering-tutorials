@@ -2,12 +2,12 @@ package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.controlplane.control.Role;
 import com.tutorials.controlplane.data.DataServer;
 import java.io.IOException;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
@@ -106,22 +106,53 @@ class PlatformTest {
         t.platform.stopControlPlane();
         String door = t.platform.stopListAddress();
         String onCall = t.platform.stopListLogin();
-        assertEquals("1", t.call(door, "POST", "/stop", onCall, "{\"customer\":\"acme\"}").text("stopList"));
+        long stopped = t.call(door, "POST", "/stop", onCall, "{\"customer\":\"acme\"}").json().get("stopList").asLong();
         t.platform.servers().forEach(s -> assertTrue(s.agent().pollStopList()));
         assertEquals("key_stopped", t.shop(t.acme, "GET", "/orders").text("reason"));
         assertEquals(200, t.shop(t.platform.customerKeys().get("globex"), "GET", "/orders").status());
 
-        assertEquals("2", t.call(door, "POST", "/allow", onCall, "{\"customer\":\"acme\"}").text("stopList"));
+        assertTrue(t.call(door, "POST", "/allow", onCall, "{\"customer\":\"acme\"}").json().get("stopList").asLong()
+                > stopped);
         t.platform.servers().forEach(s -> s.agent().pollStopList());
         assertEquals(200, t.shop(t.acme, "GET", "/orders").status());
 
-        assertEquals("3", t.call(door, "POST", "/stop", onCall, "{\"key\":\"" + t.acme + "\"}").text("stopList"));
+        assertEquals(200, t.call(door, "POST", "/stop", onCall, "{\"key\":\"" + t.acme + "\"}").status());
+        assertEquals(200, t.call(door, "POST", "/allow", onCall, "{\"unused\":true}").status());
+        t.platform.servers().forEach(s -> s.agent().pollStopList());
+        assertEquals("key_stopped", t.shop(t.acme, "GET", "/orders").text("reason"), "this key is still in use");
         assertEquals("login", t.call(door, "POST", "/stop", publisher, "{\"customer\":\"acme\"}").text("reason"),
                 "each door has its own logins");
         assertEquals(404, t.call(door, "POST", "/stop", onCall, "{\"customer\":\"nobody\"}").status());
         assertEquals(400, t.call(door, "POST", "/allow", onCall, "{\"key\":\"x\"}").status());
         assertEquals(400, t.call(door, "POST", "/stop", onCall, "what?").status());
-        assertTrue(t.log.stream().anyMatch(line -> line.contains("\"stop list\"") && line.contains("on-call")));
+        assertTrue(t.log.stream().anyMatch(line -> line.contains("\"stop list\"") && line.contains("on-call")
+                && line.contains("\"customer\":\"acme\"")));
+        assertTrue(t.log.stream().anyMatch(line -> line.contains("\"stop list\"")
+                && line.contains("\"outcome\":\"login\"")), "refused attempts are in the log as well");
+    }
+
+    @Test
+    void anAddressThatCannotExistIsNotPublishedAndCostsNoRequest() throws IOException {
+        String good = t.platform.database().newest().settings().backends().stream().filter(b -> b.name().equals(
+                "orders")).findFirst().orElseThrow().addresses().getFirst();
+        t.admin(editor, "POST", "/admin/drafts", "");
+        for (String wrong : new String[] {"10.0.0.300:80", "10.0.0:80", "orders-1:99999"}) {
+            t.admin(editor, "POST", "/admin/drafts/1/changes", "{\"op\":\"put_backend\",\"name\":\"orders\","
+                    + "\"addresses\":\"" + wrong + "," + good + "\"}");
+            assertEquals("false", t.admin(editor, "POST", "/admin/drafts/1/validate", "").text("valid"), wrong);
+        }
+        assertEquals(422, t.admin(publisher, "POST", "/admin/drafts/1/publish", "").status());
+    }
+
+    @Test
+    void aQueryWithOtherCharactersReachesTheBackend() throws IOException {
+        String[] server = t.platform.servers().get(0).address().split(":");
+        try (Socket s = new Socket(server[0], Integer.parseInt(server[1]))) {
+            s.getOutputStream().write(("GET /orders?name=\u00e9 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
+                    + "Authorization: Bearer " + t.acme + "\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+            String answer = new String(s.getInputStream().readAllBytes(), StandardCharsets.ISO_8859_1);
+            assertTrue(answer.startsWith("HTTP/1.1 200"), answer);
+        }
     }
 
     @Test
@@ -173,11 +204,9 @@ class PlatformTest {
     }
 
     @Test
-    void restartedPartsGetNewPorts() throws IOException {
-        String before = t.platform.adminAddress();
+    void aLoginIsStillGoodAfterARestartOfTheAdminSystem() throws IOException {
         t.platform.stopControlPlane();
         t.platform.startControlPlane();
-        assertNotEquals("", before);
-        assertEquals(200, t.admin(editor, "GET", "/admin/versions", "").status(), "the login is still good");
+        assertEquals(200, t.admin(editor, "GET", "/admin/versions", "").status());
     }
 }

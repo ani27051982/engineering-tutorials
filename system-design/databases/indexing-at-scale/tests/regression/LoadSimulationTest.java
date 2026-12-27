@@ -3,6 +3,7 @@ package regression;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.indexing.sim.DiskModel;
 import com.tutorials.indexing.sim.IndexWriteSim;
 import com.tutorials.indexing.sim.ShardSim;
 import com.tutorials.indexing.sim.Simulation;
@@ -43,7 +44,14 @@ class LoadSimulationTest {
             // B+ tree pays for half-full pages after random-key splits
             assertTrue(levelled.spaceAmplification() < btree.spaceAmplification(), w);
             assertTrue(tiered.pagesPerRange() > btree.pagesPerRange(), "a range scan merges every run: " + w);
-            assertTrue(tiered.point()[2] > btree.point()[2], "point p99 on tiered: " + w);
+            assertTrue(tiered.range()[2] > btree.range()[2], "range p99 on tiered: " + w);
+            // Bloom filters leave about one data page to read, as in the B+ tree with cached inner
+            // pages, so point reads cost about the same in all three engines.
+            for (StorageSim.Result e : List.of(levelled, tiered)) {
+                assertTrue(e.diskReadsPerPoint() < 1 && btree.diskReadsPerPoint() < 1, w);
+                assertEquals(btree.point()[0], e.point()[0], 0.02, "point p50 (ms) of " + e.engine() + ": " + w);
+                assertTrue(e.point()[2] < btree.range()[2], "point p99 of " + e.engine() + ": " + w);
+            }
         }
     }
 
@@ -54,6 +62,17 @@ class LoadSimulationTest {
         assertTrue(w.get(0).insertsPerSec() > 2 * w.get(1).insertsPerSec());
         assertTrue(w.get(1).insertsPerSec() > 2 * w.get(2).insertsPerSec());
         assertTrue(w.get(2).pageWritesPerInsert() > w.get(1).pageWritesPerInsert());
+    }
+
+    @Test
+    void sixteenWritersKeepTheDiskBusyWhenIndexesMissTheCache() {
+        // Reads and write-back of the inserts, as a share of what four channels can do: a disk model
+        // that loses idle time between dependent reads cannot get near 1.
+        for (IndexWriteSim.Result r : R.writes().subList(1, 3)) {
+            double busy = r.insertsPerSec() * (r.diskReadsPerInsert() * DiskModel.READ_MICROS
+                    + r.pageWritesPerInsert() * DiskModel.RANDOM_WRITE_MICROS) / (4 * 1e6);
+            assertTrue(busy > 0.95 && busy < 1.02, r.indexes() + " indexes: " + busy);
+        }
     }
 
     @Test

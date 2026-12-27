@@ -73,7 +73,7 @@ def architecture() -> Canvas:
               title_size=19, line_size=17)
 
     zone(c, 70, 325, 1370, 1050, "", "blue")
-    c.text(502, 336, "Site service, one per site", 19, bold=True, color=PAL["blue"][0])
+    c.text(490, 336, "Site service (per partition)", 19, bold=True, color=PAL["blue"][0])
     api = box(c, 95, 372, 1345, 457, "HTTP API and idempotency store", [
         "entries, exits and payments carry an Idempotency-Key; a resend gets the stored answer"],
         "blue", title_size=20, line_size=17)
@@ -128,8 +128,8 @@ def architecture() -> Canvas:
     c.text_c(1405, 810, "charge", 17, color=QUIET)
     zone(c, 1420, 925, 1780, 1265, "Central (all sites)", "green")
     idx = box(c, 1440, 962, 1762, 1105, "Search index", [
-        "free counts per site and type;", "lags the sites by the feed delay;", "a margin hides the last few bays;",
-        "a search may place a hold"], "green", title_size=19, line_size=17)
+        "free counts per site and type;", "lags the sites by the feed delay;", "a margin for garages that fill up;",
+        "hold at search: simulated only"], "green", title_size=19, line_size=17)
     pm = box(c, 1440, 1130, 1762, 1245, "Partition map", ["hash ring, 64 virtual nodes;", "big sites split into zones",
                                                           "and placed by weight"], "green", title_size=19, line_size=17)
     c.arrow([(ev.x1, ev.cy + 10), (idx.x0, ev.cy + 10)], "feed (async)", at=(1190, ev.cy + 10), dash=True)
@@ -139,7 +139,7 @@ def architecture() -> Canvas:
     c.text_c(1330, 1207, "which node", 17, color=QUIET)
     c.text_c(1330, 1229, "owns a site", 17, color=QUIET)
 
-    zone(c, 70, 1120, 1130, 1300, "When the link to the site service is down", "gray")
+    zone(c, 70, 1120, 1130, 1300, "Link down (examples and tests only)", "gray")
     off = box(c, 95, 1164, 570, 1282, "Offline gate", ["keeps a lease of HELD bays; prints its own",
                                                        "tickets; opens on a signed paid token;",
                                                        "journals every car"], "gray", title_size=19,
@@ -229,9 +229,9 @@ def _states(c, conc, y0):
         f"{nv['chargesForTicket']} charges, {nv['barriersOpened']} barriers opened.",
         (f"with it: X1 {sm['gateX1']}; X2 {sm['gateX2WhileX1Pays']}, then {sm['gateX2Again']}; "
          f"{sm['chargesForTicket']} charge, {sm['barriersOpened']} barrier.", PAL["green"][0], True),
-        "Each transition is one compare-and-set on the ticket. A payment left in PAYING by a request "
-        "that gave up is taken over with the SAME provider key, so a charge that timed out is found, "
-        "not repeated. The price is read after taking the PAYING slot, never before."],
+        "Each step is one compare-and-set; an exit gate goes from PAYING to EXITED in one. A payment "
+        "left open by a request that gave up is taken over with the SAME provider key and amount: the "
+        "old charge is found, not repeated. The price is read after taking the PAYING slot."],
            size=15, step=22, width=790)
 
 
@@ -410,8 +410,10 @@ def _failures(c, fl, y0):
     _lines(c, 900, y0 + 146, [
         ("Gate offline 26 min, journal replayed on reconnect:", INK, True),
         ", ".join(f"{k} {v}" for k, v in kinds.items()) + ".",
-        (f"afterwards: {og['afterwards']['doubleAssignedSpots']} spots given twice, "
-         f"{og['afterwards']['doubleCharges']} double charges.", PAL["green"][0], False)],
+        (f"afterwards: {og['afterwards']['doubleAssignedSpots']} double-assigned bays in the ledger, "
+         f"{og['afterwards']['doubleCharges']} double charges;", PAL["green"][0], False),
+        (f"{og['afterwards']['baysPrintedOnTwoTickets']} bay printed on two tickets (its lease was cancelled "
+         "while the gate was offline).", PAL["red"][0], False)],
            size=15, step=22, width=840)
 
 

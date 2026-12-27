@@ -100,14 +100,14 @@ public final class Agent {
      * @return true if the server can take requests now
      */
     public boolean start() {
-        Live local = candidate(config.disk().load(SETTINGS, config.checks().layout().fileSize()).orElse(null),
+        Live disk = candidate(config.disk().load(SETTINGS, config.checks().layout().fileSize()).orElse(null),
                 Live.Source.DISK, null);
         Live image = candidate(config.builtIn(), Live.Source.IMAGE, null);
-        if (local == null || image != null && image.version() > local.version()) {
-            local = image;
-        }
-        if (local != null) {
-            use(local);
+        Live local = disk == null || image != null && image.version() > disk.version() ? image : disk;
+        if (local != null && !use(local)) {
+            // The image is the newest, and the disk is full. The copy that is on the disk already is good, too. With
+            // none there, the image may be used as it is: it is part of the release, so a restart finds it again.
+            live.set(disk == null ? image : disk);
         }
         // The file from the store is measured against the local one: it must not be older or suddenly half empty.
         poll();
@@ -223,14 +223,13 @@ public final class Agent {
     /**
      * Tells the control plane what this server does. If that fails, nothing happens.
      *
-     * @param requests requests answered with the current version
-     * @param failed   how many of them got an error
+     * @param counts see {@link DataGateway#sinceLastChange}
      */
-    public void report(long requests, long failed) {
+    public void report(long[] counts) {
         Live now = live.get();
         try {
             store.put(Report.PREFIX + config.server(), new Report(config.server(), config.checks().group(),
-                    now == null ? 0 : now.version(), requests, failed, problem, clock.nowMs()).text()
+                    now == null ? 0 : now.version(), counts[0], counts[1], counts[2], problem, clock.nowMs()).text()
                     .getBytes(StandardCharsets.UTF_8));
         } catch (StoreException e) {
             // The next report will do.

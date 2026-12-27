@@ -29,7 +29,8 @@ import java.util.stream.Stream;
  *   <li>{@code undeclared-dependency}: module A may use module B's API only if A to B is in
  *       {@link #ALLOWED}. The graph has no cycles, so modules can be extracted one by one.</li>
  *   <li>{@code database-handle}: modules may use {@code db.Schema} (their own schema) but not
- *       {@code db.Database} or {@code db.Tx}, which reach every schema: no cross-module joins.</li>
+ *       {@code db.Database} or {@code db.Tx}, which reach every schema, nor {@code db.*}: no cross-module
+ *       joins.</li>
  *   <li>{@code platform-dependency}: modules may use only {@code shared}, {@code support} and
  *       {@code db}; never {@code micro}, {@code monolith}, {@code http}, {@code sim}, ... A module
  *       must not know how it is deployed, or the same code could not run both ways.</li>
@@ -158,7 +159,8 @@ public final class ModuleDependencyChecker {
         if (!MODULE_MAY_USE.contains(top)) {
             return "platform-dependency";
         }
-        if (top.equals("db") && parts.length >= 2 && FORBIDDEN_DB_CLASSES.contains(parts[1])) {
+        // parts is just "db" for the wildcard import db.*, which brings in Database and Tx too
+        if (top.equals("db") && (parts.length == 1 || FORBIDDEN_DB_CLASSES.contains(parts[1]))) {
             return "database-handle";
         }
         return null;

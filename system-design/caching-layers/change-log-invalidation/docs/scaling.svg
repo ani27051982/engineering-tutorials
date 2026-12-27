@@ -28,7 +28,7 @@
 <text x="720" y="272" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">2.9 ms</text>
 <rect x="920" y="256" width="177.5" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1105.5" y="272" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">10,128</text>
-<text x="1290" y="272" font-size="15" fill="#1f2937" xml:space="preserve">29.8%</text>
+<text x="1290" y="272" font-size="15" fill="#1f2937" xml:space="preserve">73.9%</text>
 <text x="1450" y="272" font-size="15" fill="#1f2937" xml:space="preserve">837</text>
 <text x="1580" y="272" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="300" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, batched</text>
@@ -37,7 +37,7 @@
 <text x="720" y="300" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.8 ms</text>
 <rect x="920" y="284" width="92.5" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1020.5" y="300" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">5,274</text>
-<text x="1290" y="300" font-size="15" fill="#1f2937" xml:space="preserve">30.4%</text>
+<text x="1290" y="300" font-size="15" fill="#1f2937" xml:space="preserve">74.7%</text>
 <text x="1450" y="300" font-size="15" fill="#1f2937" xml:space="preserve">834</text>
 <text x="1580" y="300" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="328" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log batched, no versions</text>
@@ -46,7 +46,7 @@
 <text x="720" y="328" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">99.4 ms</text>
 <rect x="920" y="312" width="92.1" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1020.1" y="328" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">5,255</text>
-<text x="1290" y="328" font-size="15" fill="#1f2937" xml:space="preserve">30.4%</text>
+<text x="1290" y="328" font-size="15" fill="#1f2937" xml:space="preserve">75.1%</text>
 <text x="1450" y="328" font-size="15" fill="#1f2937" xml:space="preserve">833</text>
 <text x="1580" y="328" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="356" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both</text>
@@ -55,7 +55,7 @@
 <text x="720" y="356" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.2 ms</text>
 <rect x="920" y="340" width="270" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1198" y="356" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">15,402</text>
-<text x="1290" y="356" font-size="15" fill="#1f2937" xml:space="preserve">21.6%</text>
+<text x="1290" y="356" font-size="15" fill="#1f2937" xml:space="preserve">37.3%</text>
 <text x="1450" y="356" font-size="15" fill="#1f2937" xml:space="preserve">836</text>
 <text x="1580" y="356" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="384" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both, no versions</text>
@@ -64,7 +64,7 @@
 <text x="720" y="384" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">7.7 ms</text>
 <rect x="920" y="368" width="262.2" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1190.2" y="384" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,957</text>
-<text x="1290" y="384" font-size="15" fill="#1f2937" xml:space="preserve">22.5%</text>
+<text x="1290" y="384" font-size="15" fill="#1f2937" xml:space="preserve">39.4%</text>
 <text x="1450" y="384" font-size="15" fill="#1f2937" xml:space="preserve">849</text>
 <text x="1580" y="384" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="425" font-size="16" fill="#2563eb" font-weight="bold" xml:space="preserve">The invalidator is down from second 8 to 10</text>
@@ -81,7 +81,7 @@
 <text x="720" y="478" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">2.0 s</text>
 <rect x="920" y="462" width="169.8" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1097.8" y="478" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">9,684</text>
-<text x="1290" y="478" font-size="15" fill="#1f2937" xml:space="preserve">28.7%</text>
+<text x="1290" y="478" font-size="15" fill="#1f2937" xml:space="preserve">73.2%</text>
 <text x="1450" y="478" font-size="15" fill="#1f2937" xml:space="preserve">813</text>
 <text x="1580" y="478" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="506" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log deletes, batched</text>
@@ -90,7 +90,7 @@
 <text x="720" y="506" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.9 s</text>
 <rect x="920" y="490" width="82.7" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1010.7" y="506" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">4,715</text>
-<text x="1290" y="506" font-size="15" fill="#1f2937" xml:space="preserve">29.2%</text>
+<text x="1290" y="506" font-size="15" fill="#1f2937" xml:space="preserve">74.2%</text>
 <text x="1450" y="506" font-size="15" fill="#1f2937" xml:space="preserve">808</text>
 <text x="1580" y="506" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="534" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">log batched, no versions</text>
@@ -99,7 +99,7 @@
 <text x="720" y="534" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">2.0 s</text>
 <rect x="920" y="518" width="83" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1011" y="534" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">4,734</text>
-<text x="1290" y="534" font-size="15" fill="#1f2937" xml:space="preserve">29.7%</text>
+<text x="1290" y="534" font-size="15" fill="#1f2937" xml:space="preserve">75.3%</text>
 <text x="1450" y="534" font-size="15" fill="#1f2937" xml:space="preserve">814</text>
 <text x="1580" y="534" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="562" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both</text>
@@ -108,7 +108,7 @@
 <text x="720" y="562" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.6 s</text>
 <rect x="920" y="546" width="256" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1184" y="562" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,604</text>
-<text x="1290" y="562" font-size="15" fill="#1f2937" xml:space="preserve">21.9%</text>
+<text x="1290" y="562" font-size="15" fill="#1f2937" xml:space="preserve">38.4%</text>
 <text x="1450" y="562" font-size="15" fill="#1f2937" xml:space="preserve">834</text>
 <text x="1580" y="562" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <text x="40" y="590" font-size="15" fill="#1f2937" font-weight="bold" xml:space="preserve">both, no versions</text>
@@ -117,7 +117,7 @@
 <text x="720" y="590" font-size="15" fill="#d97706" font-weight="bold" xml:space="preserve">1.8 s</text>
 <rect x="920" y="574" width="254.4" height="22" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="1.4"/>
 <text x="1182.4" y="590" font-size="15" fill="#2563eb" font-weight="bold" xml:space="preserve">14,510</text>
-<text x="1290" y="590" font-size="15" fill="#1f2937" xml:space="preserve">23.5%</text>
+<text x="1290" y="590" font-size="15" fill="#1f2937" xml:space="preserve">41.4%</text>
 <text x="1450" y="590" font-size="15" fill="#1f2937" xml:space="preserve">860</text>
 <text x="1580" y="590" font-size="15" fill="#059669" font-weight="bold" xml:space="preserve">0</text>
 <rect x="20" y="646" width="1060" height="504" rx="18" fill="#f8fafc" stroke="#d97706" stroke-width="1.6"/>

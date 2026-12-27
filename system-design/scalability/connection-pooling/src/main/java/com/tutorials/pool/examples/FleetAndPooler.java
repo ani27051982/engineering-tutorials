@@ -40,7 +40,7 @@ public final class FleetAndPooler {
     public static Map<String, Object> run() {
         List<String> summary = new ArrayList<>();
         summary.add("50 instances * pool 20 = 1,000 connections wanted; database max_connections 500; 4,000 "
-                + "requests/s for 6 s with a burst to 8,000/s from 3 s to 4 s; clients give up after 1 s:");
+                + "requests/s for 6 s with a burst to 8,000/s from 1 s to 2 s; clients give up after 1 s:");
         summary.add(f("%-28s %8s %8s %7s %9s %9s %8s %8s %10s", "setup", "sessions", "refused", "db MB",
                 "db active", "goodput/s", "errors", "p99 ms", "wait p99"));
         List<Object> fleet = new ArrayList<>();

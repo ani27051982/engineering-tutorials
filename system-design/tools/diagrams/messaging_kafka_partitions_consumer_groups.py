@@ -243,8 +243,8 @@ def _ordering_panel(c, prod):
     _lines(c, 55, y, [
         (f"Lost reply, then retry: log holds {len(dup_bug['partitionLog'])} copies without idempotence, "
          f"{len(dup_fix['partitionLog'])} with it (DUPLICATE_SEQUENCE).", QUIET, True),
-        "The broker keeps the last 5 batches per producer and partition, so max.in.flight must stay at 5 or "
-        "less."], size=15, step=22, width=800)
+        "The broker keeps at least the last 5 batches per producer and partition, so max.in.flight must stay "
+        "at 5 or less."], size=15, step=22, width=800)
 
 
 def _group_panel(c, cg):
@@ -339,8 +339,9 @@ def _lag_chart(c, load):
         c.rect(x + 21, y0 - max(hb, 1), x + 41, y0, 3, PAL["green"][1], PAL["green"][0], 1.5)
         if i % 2 == 0:
             c.text(x + 20, y0 + 8, f"{a[0]} s", 14, anchor="m", color=QUIET)
-    c.text(x0, y0 - h - 40, f"max {_num(top)} records behind (hot key, red); salted over 8 sub-keys "
-           f"(green) peaks at {_num(max(p[2] for p in salted))}", 15, color=QUIET)
+    peak = _row(load["results"], "config", "hot key salted x8")["maxPartitionLag"]
+    c.text(x0, y0 - h - 40, f"max {_num(top)} records behind (hot key, red); salted over 8 sub-keys (green): highest "
+           f"bar {_num(max(p[2] for p in salted))}, peak at any time {_num(peak)}", 15, color=QUIET)
     c.text(x0, y0 + 40, "The producers stop at 15 s; the hot partition is still draining at 20 s.", 15, color=QUIET)
 
 

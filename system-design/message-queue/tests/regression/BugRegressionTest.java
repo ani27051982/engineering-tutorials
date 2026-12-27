@@ -11,6 +11,7 @@ import com.tutorials.messagequeue.group.Delivery;
 import com.tutorials.messagequeue.group.IllegalGenerationException;
 import com.tutorials.messagequeue.group.OffsetReset;
 import com.tutorials.messagequeue.group.RangeAssignor;
+import com.tutorials.messagequeue.group.UnknownMemberException;
 import com.tutorials.messagequeue.log.Partitioner;
 import com.tutorials.messagequeue.log.PartitionLog;
 import com.tutorials.messagequeue.log.RetentionPolicy;
@@ -21,6 +22,7 @@ import com.tutorials.messagequeue.support.ManualClock;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
@@ -56,8 +58,70 @@ class BugRegressionTest {
         int gen = g.join("fresh").generation();
         g.poll("fresh", gen, 5);
         g.commit("fresh", gen);
-        assertThrows(RuntimeException.class, () -> g.commit("zombie", oldGen));
+        assertThrows(UnknownMemberException.class, () -> g.commit("zombie", oldGen), "expired");
+        g.join("zombie"); // "fresh" sorts first and keeps the only partition
+        assertThrows(IllegalGenerationException.class, () -> g.commit("zombie", oldGen), "a member again, but late");
         assertEquals(5, g.committed(new TopicPartition("t", 0)).getAsLong());
+    }
+
+    /**
+     * Bug: a consumer that crashed and came back under the same member id within the
+     * session timeout went on from its old in-memory position. What it had polled but not
+     * committed was never delivered again, and the next commit hid the hole (lag 0).
+     */
+    @Test
+    void bugAMemberThatRestartedSkippedWhatItHadNotCommitted() {
+        broker.createTopic("t", 1, RetentionPolicy.keepForever(1 << 20));
+        for (int i = 0; i < 5; i++) {
+            broker.produce("t", null, "v" + i);
+        }
+        ConsumerGroup g = broker.createGroup("g", List.of("t"), "range", Duration.ofSeconds(10), OffsetReset.EARLIEST);
+        int gen = g.join("c1").generation();
+        g.poll("c1", gen, 1);
+        g.commit("c1", gen);  // 1
+        g.poll("c1", gen, 2); // offsets 1 and 2, then the process dies
+        assertEquals(gen, g.join("c1").generation(), "same member, same partitions: no rebalance");
+        assertEquals(List.of(1L, 2L, 3L, 4L),
+                g.poll("c1", gen, 10).stream().map(d -> d.record().offset()).toList());
+    }
+
+    /**
+     * Bug: every poll began at the member's first partition, so while that one always had
+     * {@code max} records waiting, the member's other partitions were never read.
+     */
+    @Test
+    void bugABusyPartitionStarvedTheOthers() {
+        broker.createTopic("t", 3, RetentionPolicy.keepForever(1 << 20));
+        ConsumerGroup g = broker.createGroup("g", List.of("t"), "range", Duration.ofSeconds(10), OffsetReset.EARLIEST);
+        int gen = g.join("c1").generation();
+        broker.topic("t").partition(1).append(null, "waiting", 0);
+        broker.topic("t").partition(2).append(null, "waiting", 0);
+        List<String> seen = new ArrayList<>();
+        for (int round = 0; round < 4; round++) {
+            for (int i = 0; i < 2; i++) {
+                broker.topic("t").partition(0).append(null, "busy", 0);
+            }
+            g.poll("c1", gen, 2).forEach(d -> seen.add(d.partition().partition() + "@" + d.record().offset()));
+        }
+        assertEquals(List.of("0@0", "0@1", "1@0", "2@0", "0@2", "0@3", "0@4", "0@5"), seen);
+    }
+
+    /**
+     * Bug: a huge visibility timeout overflowed to a time in the past, so the message was
+     * handed to a second worker at once. SQS allows 12 hours at most.
+     */
+    @Test
+    void bugAHugeVisibilityTimeoutHidNothing() {
+        VisibilityQueue q = broker.createQueue("q", Duration.ofSeconds(30), 0);
+        q.send("job");
+        Duration huge = Duration.ofMillis(Long.MAX_VALUE);
+        assertThrows(IllegalArgumentException.class, () -> q.receive(1, huge));
+        assertThrows(IllegalArgumentException.class, () -> q.receive(1, Duration.ofMillis(-1)));
+        ReceivedMessage m = q.receive(1, Duration.ofHours(12)).getFirst();
+        assertThrows(IllegalArgumentException.class, () -> q.changeVisibility(m.receiptHandle(), huge));
+        assertThrows(IllegalArgumentException.class, () -> broker.createQueue("r", huge, 0));
+        assertTrue(q.receive(1).isEmpty(), "still leased");
+        assertEquals(1, m.receiveCount(), "the refused calls did not count");
     }
 
     /**

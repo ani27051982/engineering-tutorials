@@ -45,12 +45,14 @@ public interface CallRunner {
     /**
      * What a call did.
      *
-     * @param call      the call
-     * @param kind      ok, error or timeout
-     * @param value     the answer when ok
-     * @param endMicros when the caller stopped waiting for it
+     * @param call       the call
+     * @param kind       ok, error or timeout
+     * @param value      the answer when ok
+     * @param sentMicros when an ok call was sent (0 otherwise). The dependency read its answer after
+     *                   that, so an age counted from here never makes the answer look too fresh
+     * @param endMicros  when the caller stopped waiting for it
      */
-    record Outcome(Call call, Kind kind, Object value, long endMicros) {
+    record Outcome(Call call, Kind kind, Object value, long sentMicros, long endMicros) {
     }
 
     /**

@@ -97,7 +97,7 @@ Non-functional (all measured in this lesson):
 | what a server serves | one complete, published version; never an older one than before, as long as it has its disk | `RandomHistoriesTest` |
 | work of the control plane | the same on every day | example 4 |
 | a change is on all servers | about 10 s after it is meant for them, at most two rounds after the last fault | the simulated day, `RandomHistoriesTest` |
-| a wrong change that passes all checks | reaches the first group only | example 6 |
+| a wrong change that passes all checks and spoils a good part of the requests | reaches the first group only | example 6 |
 
 ## Architecture
 
@@ -195,8 +195,9 @@ servers come back at once, they read what they read every five seconds anyway. T
 missed change 4,711", and no code that only runs in an emergency. A lost or damaged round is repaired by the next round, by the
 same few lines. This is known as *constant work*. Example 4 says what it costs, and it is not little.
 
-Constant means constant: the agent does not look whether the file has changed before it checks and saves it. That also repairs a
-damaged copy on the disk within one round.
+Constant means constant: the agent does not look whether the file has changed before it checks and saves it. That also repairs
+a damaged copy on the disk within one round. One part does grow, up to a known limit: the names and references of the slots
+*in use* are checked, and they go into the look-up tables. In one run that took 3 ms with 10 customers and 18 ms with 10,000.
 
 A fixed size is a **limit**, and it is better to have it in the open. Customer 10,001 is refused in the admin system, with a
 clear message, while everything goes on. A file that is allowed to grow is refused by nobody, until one day it does not fit into
@@ -210,7 +211,7 @@ The servers do not look for a file. They read a small object, the **pointer**, w
 2. Read the pointer. Stop if it was written under a newer lease, or if it leads to a newer version than the database has.
 3. Write the new file under a new name. Nobody looks at it yet.
 4. Move the pointer, but only **if it is still the one from step 2** (compare-and-set, `If-Match` in HTTP).
-5. Remove files from more than five rounds ago.
+5. Remove all files except the last five.
 
 If the publisher dies anywhere in there, the pointer leads either to the old complete file or to the new one.
 
@@ -234,7 +235,7 @@ whole file; nobody uses "the good half".
 | signature | signed by a key that this server trusts? | whoever can write to the store |
 | group | is it for this group of servers? | a trial version that is shown to everybody |
 | version | not older, and no other content under the same number? | old files, old publishers, a store from a backup |
-| schema | valid names and limits, no entry twice, unused slots empty? | bugs in the publisher |
+| schema | valid names, addresses and limits, no entry twice, unused slots empty? | bugs in the publisher |
 | references | does each route lead to a backend that exists? | the same |
 | shrunk | not suddenly less than half of the customers or routes? | a query that returned one page, an empty table |
 
@@ -242,6 +243,11 @@ whole file; nobody uses "the good half".
 "confirmed", a server that slept through version 6 (confirmed) would refuse version 7 for ever: compared with its version 5,
 almost everything is gone, and version 7 says nothing about it. So the file carries the *number* of the last confirmed deletion,
 and the check is skipped if that is newer than what the server has.
+
+The same trap opens without any big deletion. A step from 100 customers to 60 and one from 60 to 35 each take less than half
+away, but a server that missed the 60 sees 35 of 100. So the admin side does not compare a draft with the version before it.
+It compares with the most customers and routes that any version has had since the last confirmed deletion, and asks for
+`confirmDeletion` if some server could refuse the file.
 
 A good file is then **saved on disk first and used second**. The other way round, a server could serve version 8, lose its
 power, and come back with version 7. A save is a write next to the old file, a force to the disk, and a rename; at each moment
@@ -263,9 +269,10 @@ together do not ask together.
 3. The copy in the **release image**. The build puts the settings of that day into it.
 
 The newest good one wins. A server that was off for three days should not begin with three-day-old keys if the store has newer
-ones, and that is worth the short wait. If there is nothing good at all, the server starts, says that it is not **ready**, and
-gets no traffic until a round brings a file. It never serves empty settings: with those it would tell every good customer that
-their key is wrong (401), instead of letting the balancer ask another server (503).
+ones, and that is worth the short wait. If the image is the newest, but the disk is full, the server starts with the copy that
+is on the disk already, or, if there is none, with the image. If there is nothing good at all, the server starts, says that it
+is not **ready**, and gets no traffic until a round brings a file. It never serves empty settings: with those it would tell
+every good customer that their key is wrong (401), instead of letting the balancer ask another server (503).
 
 ### Old settings never expire
 
@@ -277,6 +284,7 @@ it. The table shows which clock is used for what, and that no clock decides whet
 |---|---|---|
 | settings database | its own | the lease of the publishers |
 | publisher | its server's | the time in the file. For people |
+| stop list tool | its server's | the number of the list, so that it grows even if the store has lost the old one |
 | agent | its server's | the pause between rounds; the age of the file, as a metric |
 | data gateway | its server's | limits, breakers, the end of customer keys, the age of signed calls (10 s of tolerance) |
 
@@ -284,8 +292,9 @@ it. The table shows which clock is used for what, and that no clock decides whet
 
 Operators have logins of their own, and one of three roles. An *editor* starts a **draft** from the newest version and changes
 it. A *publisher* makes it a version. That succeeds only if no other version has come in between (compare-and-set again);
-otherwise the second of two editors would silently undo the work of the first. The rules that the agents check are applied here
-first, with messages that help.
+otherwise the second of two editors would silently undo the work of the first. Drafts are in the memory of the admin system
+and end with it. Their numbers come from the database, so that after a restart `publish draft 1` cannot mean the draft of
+somebody else. The rules that the agents check are applied here first, with messages that help.
 
 **A rollback is a new version** with old content. Going back to the old *number* would be refused by every server, and rightly
 so: from the outside it cannot be told from an attack with an old file.
@@ -293,9 +302,17 @@ so: from the outside it cannot be told from an attack with an old file.
 ### Correct and still wrong
 
 "Orders go to the catalog service" passes every check. Only customers notice. So a new version goes to a small **first group**
-of servers. They write a report into the store now and then: version, requests, failed requests. The rollout controller compares
-the first group with the others. If it is clearly worse, the old content comes back at once. If all is well for two minutes and
-at least 100 requests, everybody gets the new version. Without reports nothing moves, which is the safe side. For waves, longer
+of servers. They write a report into the store now and then: version, requests, failed requests, and requests that were turned
+away with 401 or 429. The rollout controller compares both shares with those of the other servers in the same time. If one of
+them is clearly worse (five requests and five points more), the old content comes back at once. If all is well for two minutes
+and at least 100 requests, everybody gets the new version. If the other servers have answered fewer than 100 requests in that
+time, all that they have counted before is asked as well, and the controller waits as long as the two do not agree. Without
+reports nothing moves, which is the safe side.
+
+The requests that were turned away are counted by themselves because most of them are the caller's doing. But a version
+without half of the customers, or with a limit of 1 instead of 1,000, shows up only there. Wrong keys and floods hit both
+groups alike, so the difference is what counts. What hurts only a few customers stays below the five points and goes to
+everybody: 20 missing customers of 10,000 are found by these customers and not by the controller. For waves, longer
 observation and tests of the size of a group see [cell-based architecture](../cell-based-architecture/#releases-cell-by-cell).
 
 ### Stopping a key without the control plane
@@ -305,6 +322,11 @@ fine. For a leaked key it is not. So there is a second, much smaller file: the *
 KB, always the same size, read five times as often as the settings. It is written by a tool that needs neither the database nor
 the publisher, only the store and a signing key of its own. An agent uses a new stop list even if it cannot save it: a key that
 shall stop must stop. The price is a second writer, a second key and a second login, and somebody has to practise it.
+
+The tool looks a customer up in the files of both groups, so a key that is only being tried out is stopped as well. The number
+of a list is the time, or one more than the old number if that is higher. If the store loses the list, or has it from a
+backup, the next one still counts for every server. But then the keys that were stopped since the backup are not on it: stop
+them again. The log lines of the tool say who stopped which customer.
 
 ## Worked examples
 
@@ -533,8 +555,8 @@ another one is left.
 | a stop list | 0 minutes | 0 minutes | 0% | 0 |
 
 * **Keys with a short life** sound like the elegant answer. But somebody has to renew them, and that is the control plane. With
-  15 minutes, all good customers are locked out for most of the hour. They must live longer than the longest outage that you
-  want to survive, and then a stolen one does, too.
+  15 minutes, all good customers are locked out for most of the hour. Here keys are renewed after half of their life, so they
+  must live at least twice as long as the longest outage that you want to survive, and then a stolen one does, too.
 * **The stop list** works within a second. Its price is in [How it works](#stopping-a-key-without-the-control-plane): a second
   small path that must be kept simple and must be practised.
 
@@ -620,15 +642,20 @@ Two things in our file did not come from these pages: the signature, and the che
 | A publisher wakes up after its lease | Its compare-and-set fails | `BugRegressionTest.aSleepingPublisherWakesUpAndMovesThePointerBack` |
 | A file is damaged, forged, old, for others or nearly empty | It is refused; the last good one stays; metric and `/health` say why | `SettingsFileTest`, `DataPlaneTest.aRoundSaysWhatCameOfIt` |
 | A server slept through a confirmed deletion | It takes the newer file | `BugRegressionTest.aServerThatSleptThroughAConfirmedDeletionRefusesTheSettingsForEver` |
-| The disk of a server is full | It stays with the old version, and says so | `BugRegressionTest.theNewVersionIsServedBeforeItIsOnTheDisk` |
+| Several small deletions add up to a big one | The admin side asks for a confirmation, so nobody is locked out | `BugRegressionTest.twoSmallDeletionsLockOutAServerThatMissedTheFirst` |
+| The disk of a server is full | It stays with the old version, and says so. It also starts again with it | `BugRegressionTest.theNewVersionIsServedBeforeItIsOnTheDisk`, `DataPlaneTest.aFullDiskDoesNotKeepAServerFromStarting` |
 | The power fails during a save | The old or the new copy is there, complete | `DataPlaneTest.aSaveIsCompleteOrNotThere` |
 | The copy on the disk is damaged | It is refused at the start, and replaced by the next round | `DataPlaneTest.aDamagedDiskIsRefusedAndReplaced` |
-| The database comes back from a backup and is behind the servers | The publisher stops and says `database_behind`. An operator skips the numbers that are used up and publishes again | `ControlPlaneTest.aDatabaseFromABackupIsNoticed` |
+| The database comes back from a backup and is behind the servers | The publisher stops and says `database_behind`. An operator skips the numbers that are used up and publishes again. The terms of the leases are behind as well; the publisher raises them by itself | `ControlPlaneTest.aDatabaseFromABackupIsNoticed`, `ControlPlaneTest.theTermsOfADatabaseFromABackupAreBehindAsWell` |
+| The store loses the stop list, or has it from a backup | The next list still counts. Keys that were stopped since the backup must be stopped again | `ControlPlaneTest.aStopListCountsAlsoAfterTheStoreHasLostTheOldOne` |
 | Two editors publish drafts from the same version | The second one gets 409 | `ControlPlaneTest.theSecondOfTwoEditorsIsTold` |
 | The settings file is full | The change is refused with 422, everything else goes on | `ControlPlaneTest.aFullFileIsSaidAtOnce` |
-| A wrong change passes all checks | The first group fails more, and it is taken back | `ControlPlaneTest.aBadVersionIsTakenBackAtOnce` |
+| A wrong change passes all checks | The first group fails more or turns more requests away, and it is taken back | `ControlPlaneTest.aBadVersionIsTakenBackAtOnce`, `ControlPlaneTest.aVersionThatTurnsGoodCustomersAwayIsTakenBack` |
+| A flood of wrong keys begins while a version is tried out | It hits both groups, and the version goes on | `ControlPlaneTest.aFloodThatHitsBothGroupsIsNotTheFaultOfTheNewVersion` |
 | The reports are lost | No version is promoted. Customers notice nothing | `ControlPlaneTest.aGoodVersionIsPromotedAfterItsTime`, `PlatformTest.theFleetReportsItsVersions` |
 | A key leaks during an outage | The stop list stops it | `PlatformTest.theStopListWorksWithoutTheControlPlane` |
+| An address that cannot exist, such as `10.0.0.300:80` | The admin side and every server refuse it | `PlatformTest.anAddressThatCannotExistIsNotPublishedAndCostsNoRequest` |
+| A bug in the request path | 500, a log line, and it counts as failed for the rollout | `DataPlaneTest.aBugIsAnsweredCountedAndLogged` |
 | A backend server dies | The next one is asked, and the breaker opens | `PlatformTest.aBackendServerDies` |
 | All servers restart while a request looks for one | The balancer reads the list of servers again before each try, so it finds the new addresses | `BugRegressionTest.aRequestOnlyKnowsTheAddressesFromBeforeAllServersRestarted` |
 | A server dies while it works on an order | 502, and the order is not sent again. A read is | `DataPlaneTest.aReadIsSentToTheNextServerAndAnOrderIsNot` |
@@ -641,14 +668,19 @@ that a key can be changed without a gap.
 
 **Two doors, two kinds of logins.** A customer key opens nothing in the admin system, an operator's login is no customer key,
 and the stop list tool has a login of its own. Operators can read, prepare or publish, and nobody gets the hash of a key from
-the admin system. Each attempt to change something is in the audit log.
+the admin system. Each attempt to change something is in the audit log, the refused ones as well. It keeps the last 1,000
+lines of operators and, apart from them, the last 100 calls without a good login, so that a stranger cannot push the others
+out. It is in memory and ends with the admin system. The stop list tool does not need that system, so its calls are in the log
+lines.
 
 **The store is not trusted.** Whoever can write to it can hold files back, and the servers then go on with the old ones: watch
-the age. They cannot make a server believe a new file, an older one, or one for the other group. The pointer is not signed. It
-only says where to look, and it can only name settings files.
+the age. They cannot make a server believe a new file, one for the other group, or an older one than it has. A new server has
+nothing to compare with except the release image, so it would take an old file, and a customer who was removed since then gets
+in there. The pointer is not signed. It only says where to look, and it can only name settings files.
 
 **A data server cannot harm the others.** It has the *public* half of the signing key, may read the store, and may write only
-its own report. It could write lies into that report, and so delay a rollout or bring one back.
+its own report. It could write lies into that report, and so delay a rollout, bring a good version back or push a bad one
+through to everybody.
 
 **Backends serve only gateways.** Each call is signed (HMAC-SHA256) over the service, the one server it is for, method, path,
 query, body, customer, time and a number that is used once. The address of the server matters: each backend server remembers
@@ -686,12 +718,14 @@ them. And an audit log that operators cannot change.
   accepts anything new; so let the servers trust a second one that is locked away), the code of the agent (release it to a few
   servers first), and the settings themselves.
 * **A rollback takes back everything** since that version, including the removal of a key. Put a leaked key on the stop list as
-  well, and leave it there.
+  well, and leave it there until every server has left the versions with it (`gateway_settings_version`) and you will not go
+  back to one of them. Then `POST /allow` with `unused` takes all keys off the list that are in no published settings.
 
 ### 4. Observability
 
-Every request is one JSON line with request id, customer, route, backend server, settings version, status, reason and time. `GET
-/metrics` has:
+Every customer request that reaches a data server is one JSON line with request id, customer, route, backend server, settings
+version, status, reason and time. What the balancer answers itself (404 for a path with other characters than letters, digits,
+`/`, `_` and `-`, 405, 502, 503 `no_server`) has none. `GET /metrics` has:
 
 | Metric | What to look at |
 |---|---|
@@ -702,7 +736,7 @@ Every request is one JSON line with request id, customer, route, backend server,
 | `gateway_ready{server}` | servers without any settings |
 | slots in use (`GET /admin/settings`) | an alarm at 80%, because the limit is hard |
 | `gateway_stop_list_version{server}` | all the same a few seconds after a key was stopped |
-| `publisher_rounds_total{publisher,outcome}` | one publishes, one stands by. `overtaken` now and then is fine, `database_behind` is an alarm |
+| `publisher_rounds_total{publisher,outcome}` | one publishes, one stands by. `overtaken` now and then is fine, `database_behind` is an alarm, also if it was only one round |
 | `gateway_requests_total{server,route,status}`, `gateway_request_seconds`, `gateway_open_breakers` | the usual three for the customers |
 
 ### 5. Load test
@@ -801,13 +835,15 @@ Customers use `Authorization: Bearer <customer key>`, operators their login. The
 | admin, viewer | `GET /admin/settings`, `/admin/versions`, `/admin/fleet`, `/admin/audit` | the newest settings; what was published; which server has what; who tried what |
 | admin, editor | `POST /admin/drafts`, `/admin/drafts/{n}/changes`, `/admin/drafts/{n}/validate` | a draft from the newest version; one change; all problems |
 | admin, publisher | `POST /admin/drafts/{n}/publish` | `note`, `everywhere`, `confirmDeletion` |
-| admin, publisher | `POST /admin/rollback` (`to`, `expected`), `/admin/promote` (`version`), `/admin/skip` (`to`) | old content as a new version; ends the trial at once; leaves out numbers after a restore |
-| stop list | `POST /stop` (`customer` or `key`), `POST /allow` (`customer`) | works without the admin system |
+| admin, publisher | `POST /admin/rollback` (`to`, `expected`), `/admin/promote` (`version`), `/admin/skip` (`to`) | old content as a new version; ends the trial at once; leaves out numbers after a restore, at most a million at once |
+| stop list | `POST /stop` (`customer` or `key`), `POST /allow` (`customer`, or `"unused":true`) | works without the admin system. `customer` takes back a false alarm, `unused` removes the keys that are in no published settings |
 | lab | `/control-plane/stop`, `/control-plane/start`, `/store/stop`, `/store/start`, `/servers/restart` | breaks things and repairs them |
 
 The changes of a draft: `put_backend` (`name`, `addresses` with commas), `put_route` (`prefix`, `backend`, `onlyIf`),
 `set_switch` (`name`, `on`), `put_customer` (`name`, `plan`, `perSecond`, `expiresAt`), `new_key` (`name`, `keepOldMs`),
-`remove_backend`, `remove_route`, `remove_switch`, `remove_customer`.
+`remove_backend`, `remove_route`, `remove_switch`, `remove_customer`. `put_customer` for a customer who is there keeps the
+key, and its end too if `expiresAt` is left out; 0 takes the end away, and the latest end is in 2106. `new_key` keeps the old
+key for `keepOldMs` (30 days at most), but never longer than it was good for.
 
 ```text
 POST /orders                    (acme)
@@ -816,14 +852,16 @@ POST /orders                    (acme)
 
 GET /health                     (one server of the list, after a restart without store and control plane)
 200                             {"server":"gateway-3","group":"rest","ready":true,"settings":2,"from":"disk",
-                                 "ageSeconds":2,"stopList":1,"problem":"store: the object store does not
-                                 answer: java.net.ConnectException","openBreakers":[]}
+                                 "ageSeconds":3,"stopList":1798373623569,"problem":"store: the object store does
+                                 not answer: java.net.ConnectException","openBreakers":[]}
 ```
 
 Status codes for customers: 401 (`key`, `key_expired`, `key_stopped`), 404 no route, 405 method, 413 body above 16 KB, 429 too
-many requests, 502 the server stopped while it worked on the request, 503 not ready or no backend server (with `Retry-After`),
-504 no answer in time. For operators: 400 bad request, 401 login, 403 role, 404 unknown, 409 somebody was faster, 422 invalid,
-too big a deletion, or full.
+many requests, 500 a bug, 502 the server stopped while it worked on the request, 503 not ready or no backend server (with
+`Retry-After`), 504 no answer in time. For operators: 400 bad request, 401 login, 403 role, 404 unknown, 409 somebody was
+faster, or the version before is still being tried out, 413 body above 16 KB, 422 invalid, too big a deletion, full, or too
+many numbers left out, 429 more than 20 calls a second. The stop list tool also has 503: the store does not answer, or there
+is no settings file to look a customer up in, and 409 if others change the list all the time.
 
 ## How to run
 
@@ -866,8 +904,9 @@ curl -s $LAB/control-plane/start; . target/run/env    # the admin system has a n
 `make run` makes a round every 2 seconds and tries a version out for 10. Secrets come from `SETTINGS_SIGNING_KEY`,
 `STOP_LIST_SIGNING_KEY`, `ADMIN_LOGIN_KEY`, `STOP_LIST_LOGIN_KEY` and `HOP_KEYS` (see
 [Secrets.java](src/main/java/com/tutorials/controlplane/Secrets.java)). What is not set is random and ends with the process.
-`target/run/env` holds the logins, can be read only by you, and is worth nothing once the process has ended. The folder is
-emptied at each start, because the database starts at version 1 again.
+`target/run/env` holds the logins and can be read only by you. It is worth nothing once the process has ended, unless you have
+set the two login keys yourself: then its logins are good for eight hours, in the next process as well. The folder is emptied
+at each start, because the database starts at version 1 again.
 
 ## Tests
 

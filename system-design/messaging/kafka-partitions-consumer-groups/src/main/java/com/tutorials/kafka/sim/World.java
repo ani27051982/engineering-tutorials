@@ -70,6 +70,8 @@ public final class World {
     private final Set<Integer> down = new HashSet<>();
     private final Map<Integer, Long> busyUntil = new HashMap<>();
     private long brokerBusyMicros;
+    private long brokerDownMicros;
+    private final Map<Integer, Long> downSince = new HashMap<>();
     private final Map<Long, Long> lastArrival = new HashMap<>();
     private final List<ProducerSim> producers = new ArrayList<>();
     private final List<ConsumerSim> consumers = new ArrayList<>();
@@ -207,7 +209,7 @@ public final class World {
         };
         for (int i = 0; i < s.producers; i++) {
             ProducerSim ph = new ProducerSim(i);
-            ph.producer = new Producer(s.producer, meta, cluster.initProducerId(), s.seed * 31 + i, ph::completed);
+            ph.producer = new Producer(s.producer, meta, cluster::initProducerId, s.seed * 31 + i, ph::completed);
             producers.add(ph);
         }
         sched.schedule(gap(s.ratePerSec), this::arrival);
@@ -252,6 +254,8 @@ public final class World {
         switch (f.kind()) {
             case CRASH_BROKER -> {
                 down.add(f.target());
+                downSince.put(f.target(), now);
+                brokerBusyMicros -= underLoad(now, busyUntil.get(f.target())); // queued work it never did
                 sched.schedule(s.detectMicros, () -> {
                     if (down.contains(f.target()) && cluster.alive(f.target())) {
                         cluster.crashBroker(f.target(), sched.now());
@@ -264,6 +268,7 @@ public final class World {
             }
             case RESTART_BROKER -> {
                 down.remove(f.target());
+                brokerDownMicros += underLoad(downSince.remove(f.target()), now);
                 busyUntil.put(f.target(), now);
                 if (!cluster.alive(f.target())) {
                     cluster.restartBroker(f.target(), now);
@@ -405,8 +410,13 @@ public final class World {
     private long serve(int broker, long micros) {
         long start = Math.max(sched.now(), busyUntil.get(broker));
         busyUntil.put(broker, start + micros);
-        brokerBusyMicros += micros;
+        brokerBusyMicros += underLoad(start, start + micros);
         return start + micros;
+    }
+
+    /** The part of a time span that falls into the period in which records arrive. */
+    private long underLoad(long from, long to) {
+        return Math.max(0, Math.min(to, s.durationMicros) - from);
     }
 
     private final class Pending {
@@ -443,7 +453,7 @@ public final class World {
         Pending pd = new Pending(ph, r);
         Acks acks = s.producer.acks();
         for (Batch batch : r.batches()) {
-            ProduceResult res = cluster.produce(b, batch.tp(), batch.messages(), acks, ph.producer.producerId(),
+            ProduceResult res = cluster.produce(b, batch.tp(), batch.messages(), acks, batch.producerId(),
                     batch.firstSeq(), now);
             if (acks == Acks.ALL && res.written()) {
                 Cluster.Commit c = cluster.commitStatus(batch.tp(), res.lastOffset(), res.leaderEpoch());
@@ -1000,12 +1010,16 @@ public final class World {
             raw += ph.producer.uncompressedBytes();
             retries += ph.producer.retries();
         }
+        for (long since : downSince.values()) {
+            brokerDownMicros += underLoad(since, end);
+        }
+        double brokerUpMicros = s.durationMicros * (double) s.brokers - brokerDownMicros;
         double seconds = s.durationMicros / 1e6;
         return new Result(s.name, produced, ackedCount, failed, ms(produceLatency, 0.5), ms(produceLatency, 0.95),
                 ms(produceLatency, 0.99), ms(e2eLatency, 0.5), ms(e2eLatency, 0.95), ms(e2eLatency, 0.99), consumed,
                 duplicatesProcessed, outOfOrder, outOfOrderOriginal, lost, backlog, logDuplicates, requests, round2((double) sent / batches),
                 round3((double) wire / raw), round2(wire / seconds / 1e6),
-                round3((double) brokerBusyMicros / (end * (double) s.brokers)), maxLag, maxPartitionLag, totalLag(),
+                round3(brokerBusyMicros / brokerUpMicros), maxLag, maxPartitionLag, totalLag(),
                 round3(total == 0 ? 0 : (double) hottest / total), retries, cluster.leaderElections(),
                 cluster.isrShrinks(), coordinator.rounds(), coordinator.partitionsMoved(),
                 round2(pausedMicros / 1e6), round2(maxPauseMicros / 1000.0), lagSeries);

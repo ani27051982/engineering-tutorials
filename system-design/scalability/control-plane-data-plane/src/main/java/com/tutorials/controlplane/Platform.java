@@ -190,10 +190,15 @@ public final class Platform implements AutoCloseable {
 
     /** The stop list tool has a door of its own: it must work when the admin system does not. */
     private Http.Reply stopKey(StopListTool tool, Http.Request request) {
+        String who = "unknown";
+        Object whom = "";
+        String outcome;
+        Http.Reply reply;
         try {
-            AdminTokens.Operator operator = stopTokens.check(request.bearer());
+            who = stopTokens.check(request.bearer()).user();
             Map<String, Object> body = Json.parseFlat(new String(request.body(), StandardCharsets.UTF_8));
             String call = request.method() + " " + request.path();
+            whom = body.getOrDefault("customer", "");
             long version;
             if (call.equals("POST /stop") && body.get("customer") instanceof String customer) {
                 version = tool.stopCustomer(customer);
@@ -201,17 +206,25 @@ public final class Platform implements AutoCloseable {
                 version = tool.stopKey(key);
             } else if (call.equals("POST /allow") && body.get("customer") instanceof String customer) {
                 version = tool.allowCustomer(customer);
+            } else if (call.equals("POST /allow") && Boolean.TRUE.equals(body.get("unused"))) {
+                version = tool.allowUnused();
             } else {
-                throw new Rejected(400, "bad_request", "use POST /stop or /allow with a customer, or /stop with a key");
+                throw new Rejected(400, "bad_request", "use POST /stop with a customer or a key, or POST /allow with a "
+                        + "customer or with unused");
             }
-            config.log().accept(Json.write(Json.map("msg", "stop list", "who", operator.user(), "what",
-                    request.path(), "version", version)));
-            return Http.Reply.json(200, Json.map("stopList", version));
+            outcome = "version " + version;
+            reply = Http.Reply.json(200, Json.map("stopList", version));
         } catch (Rejected e) {
-            return Http.Reply.json(e.status(), Json.map("reason", e.reason(), "error", e.getMessage()));
+            outcome = e.reason();
+            reply = Http.Reply.json(e.status(), Json.map("reason", e.reason(), "error", e.getMessage()));
         } catch (IllegalArgumentException e) {
-            return Http.Reply.json(400, Json.map("reason", "bad_request", "error", String.valueOf(e.getMessage())));
+            outcome = "bad_request";
+            reply = Http.Reply.json(400, Json.map("reason", "bad_request", "error", String.valueOf(e.getMessage())));
         }
+        // The audit log is a part of the admin system, and that may be away. No key gets into this line.
+        config.log().accept(Json.write(Json.map("msg", "stop list", "who", who, "what", request.path(), "customer",
+                whom, "outcome", outcome)));
+        return reply;
     }
 
     // ---- switching parts off and on ------------------------------------------------------------

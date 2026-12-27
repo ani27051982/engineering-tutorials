@@ -52,7 +52,8 @@ class LoadSimulationTest {
         Result one = named("RF=3, acks=1");
         Result all = named("RF=3, acks=all");
         assertTrue(all.p50Ms() > 2 * one.p50Ms(), "acks=all waits for a follower fetch round trip");
-        assertTrue(all.p99Ms() > 100, "a GC-paused follower holds acks=all until it leaves the ISR (100 ms)");
+        // The p99 would not show it: paused leaders and the failover put it above 100 ms for both.
+        assertTrue(all.p95Ms() > 5 * one.p95Ms(), "a GC-paused follower holds acks=all until it leaves the ISR");
         assertTrue(all.isrShrinks() > 0);
     }
 }

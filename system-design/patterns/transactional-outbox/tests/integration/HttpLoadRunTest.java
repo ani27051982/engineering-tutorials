@@ -21,6 +21,9 @@ class HttpLoadRunTest {
         assertEquals(400, r.requests());
         assertEquals(0, r.errors());
         assertTrue(r.problems().isEmpty(), r.problems().toString());
-        assertTrue(r.events() >= r.creates());
+        // Each client: 3 creates, 1 status change and 1 read out of every 5 requests.
+        assertEquals(240, r.creates());
+        assertEquals(80, r.updates());
+        assertEquals(320, r.events());
     }
 }

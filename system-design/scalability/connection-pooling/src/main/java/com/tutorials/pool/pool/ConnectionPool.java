@@ -39,8 +39,8 @@ import java.util.function.Consumer;
  * are retried with back-off; {@link #softEvictAll} flushes every connection after a
  * failover.
  *
- * <p>Single-threaded: every call runs on the {@link Scheduler}'s thread (the simulation's,
- * or the real-time driver's under its lock).
+ * <p>Not thread-safe: one call at a time. The simulation has one thread; in the HTTP service
+ * the real-time driver and the request handlers take turns under one lock.
  *
  * @author Animesh Kumar Dubey
  */
@@ -94,6 +94,7 @@ public final class ConnectionPool {
     private final ArrayDeque<Waiter> waiters = new ArrayDeque<>();
     private int creating;
     private int consecutiveFailures;
+    private int retryRound;
     private Scheduler.Timer retryTimer;
     private Scheduler.Timer housekeeper;
     private boolean closed;
@@ -172,6 +173,7 @@ public final class ConnectionPool {
                 w.done = true;
                 rejected++;
                 maybeCreate();
+                growAfterReject();
                 failed.accept(Failure.REJECTED);
                 return;
             }
@@ -183,6 +185,17 @@ public final class ConnectionPool {
         if (!w.done) {
             peakPending = Math.max(peakPending, waiters.size());
             maybeCreate();
+        }
+    }
+
+    /**
+     * A rejected caller does not queue, so {@link #maybeCreate} sees no waiter for it. Without
+     * this a fail-fast pool that holds less than its maximum would reject for ever.
+     */
+    private void growAfterReject() {
+        if (!closed && retryTimer == null && creating < cfg.maxConcurrentCreates
+                && all.size() + creating < cfg.maxSize) {
+            create();
         }
     }
 
@@ -219,7 +232,10 @@ public final class ConnectionPool {
         p.inUse = true;
         ping(p, alive -> {
             p.inUse = false;
-            if (alive) {
+            if (closed) {
+                closeConn(p, "pool closed");
+                failClosed(w);
+            } else if (alive) {
                 handOut(w, p);
             } else {
                 closeConn(p, "validation failed");
@@ -249,7 +265,7 @@ public final class ConnectionPool {
 
     private void handOut(Waiter w, Pooled p) {
         if (w.done || !all.contains(p)) {
-            if (all.contains(p)) {
+            if (all.contains(p) && !closeIfUnwanted(p)) {
                 offer(p);
             }
             return;
@@ -306,7 +322,20 @@ public final class ConnectionPool {
         if (lease.broken) {
             closeConn(p, "broken");
             maybeCreate();
-        } else if (closed) {
+        } else if (!closeIfUnwanted(p)) {
+            offer(p);
+        }
+    }
+
+    /**
+     * Every connection that is about to go idle passes here, whoever had it: a borrower, a
+     * ping, or the creator. While it was out of the idle queue the pool may have been closed,
+     * flushed or shrunk, or its lifetime may have ended.
+     *
+     * @return true if the pool did not want it back and closed it
+     */
+    private boolean closeIfUnwanted(Pooled p) {
+        if (closed) {
             closeConn(p, "pool closed");
         } else if (p.evict) {
             closeConn(p, p.evictReason);
@@ -314,8 +343,9 @@ public final class ConnectionPool {
         } else if (all.size() > cfg.maxSize) {
             closeConn(p, "resized");
         } else {
-            offer(p);
+            return false;
         }
+        return true;
     }
 
     private void offer(Pooled p) {
@@ -377,11 +407,11 @@ public final class ConnectionPool {
             log("INFO", "connected again", null, extra);
         }
         consecutiveFailures = 0;
+        retryRound = 0;
         created++;
         Pooled p = new Pooled(conn, s.now());
         all.add(p);
-        if (closed) {
-            closeConn(p, "pool closed");
+        if (closeIfUnwanted(p)) {
             return;
         }
         if (cfg.maxLifetimeMicros > 0) {
@@ -408,7 +438,9 @@ public final class ConnectionPool {
             log("WARN", "cannot open connection", null, extra);
         }
         if (retryTimer == null && !closed) {
-            long delay = cfg.reconnect.delay(consecutiveFailures, rnd);
+            // Several opens run at a time and fail together. They are one round: counting each of
+            // them would jump from the first delay to the cap in two rounds.
+            long delay = cfg.reconnect.delay(++retryRound, rnd);
             retryTimer = s.schedule(delay, () -> {
                 retryTimer = null;
                 maybeCreate();
@@ -470,13 +502,13 @@ public final class ConnectionPool {
                 if (!all.contains(p)) {
                     return;
                 }
-                if (alive) {
+                if (!alive) {
+                    closeConn(p, "keepalive failed");
+                    maybeCreate();
+                } else if (!closeIfUnwanted(p)) {
                     idle.addLast(p);
                     scheduleKeepalive(p);
                     dispatch();
-                } else {
-                    closeConn(p, "keepalive failed");
-                    maybeCreate();
                 }
             });
         });
@@ -580,18 +612,23 @@ public final class ConnectionPool {
             housekeeper.cancel();
         }
         for (Waiter w : new ArrayList<>(waiters)) {
-            if (!w.done) {
-                w.done = true;
-                if (w.timeout != null) {
-                    w.timeout.cancel();
-                }
-                w.failed.accept(Failure.CLOSED);
-            }
+            failClosed(w);
         }
         waiters.clear();
         for (Pooled p : new ArrayList<>(idle)) {
             closeConn(p, "pool closed");
         }
+    }
+
+    private void failClosed(Waiter w) {
+        if (w.done) {
+            return;
+        }
+        w.done = true;
+        if (w.timeout != null) {
+            w.timeout.cancel();
+        }
+        w.failed.accept(Failure.CLOSED);
     }
 
     private void log(String level, String msg, Lease lease, Map<String, Object> extra) {
@@ -780,6 +817,7 @@ public final class ConnectionPool {
         m.put("rejected", rejected);
         m.put("connectFailures", connectFailures);
         m.put("leaksSuspected", leaks);
+        m.put("doubleReturns", doubleReturns);
         m.put("closed", closedBy());
         m.put("acquireWaitP99Ms", acquireWait.percentileMicros(0.99) / 1000.0);
         return m;

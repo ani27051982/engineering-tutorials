@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -44,6 +45,16 @@ public final class ParkingHttpServer {
     public static final String REQUEST_ID = "X-Request-Id";
     /** Header carrying the idempotency key. */
     public static final String IDEMPOTENCY_KEY = "Idempotency-Key";
+
+    private static final Set<String> ROUTES = Set.of("GET /health", "GET /metrics", "GET /search", "GET /sites",
+            "GET /sites/{site}/boards", "POST /sites/{site}/entries", "POST /sites/{site}/exits",
+            "POST /sites/{site}/reservations", "POST /sites/{site}/sensors", "GET /tickets/{id}",
+            "GET /tickets/{id}/quote", "POST /tickets/{id}/payments", "POST /tickets/{id}/lost",
+            "GET /reservations/{id}", "GET /admin/audit", "GET /admin/faults", "POST /admin/faults",
+            "DELETE /admin/faults", "POST /admin/clock");
+
+    /** Seconds a client has to send a complete request, headers and body. */
+    static final int MAX_REQUEST_SECONDS = 10;
 
     // Per-request state lives in locals and these ThreadLocals, never in HttpExchange
     // attributes: on JDK 21 those belong to the shared HttpContext, not to the request.
@@ -79,7 +90,10 @@ public final class ParkingHttpServer {
     public ParkingHttpServer(int port, ParkingService service, SearchService search, Map<String, SensorService> sensors,
                              PartitionMap partitions, OffsetClock clock, Metrics metrics, long feedLagMillis,
                              Consumer<String> log) throws IOException {
+        // Both are read once, when the first HttpServer of the JVM is created.
         System.setProperty("sun.net.httpserver.nodelay", "true"); // no 40 ms Nagle delay on keep-alive
+        // Without a limit, 32 clients that never finish their body hold all 32 threads for ever.
+        System.setProperty("sun.net.httpserver.maxReqTime", Integer.toString(MAX_REQUEST_SECONDS));
         this.service = service;
         this.search = search;
         this.sensors = sensors;
@@ -116,7 +130,9 @@ public final class ParkingHttpServer {
         ex.getResponseHeaders().set(REQUEST_ID, requestId);
         STATUS.set(500);
         EXTRA.set(new LinkedHashMap<>());
-        String[] p = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
+        // The look-behind matters: without it a path of thousands of slashes and one letter costs the
+        // regex engine a try from every slash, which is minutes of CPU for one request.
+        String[] p = ex.getRequestURI().getPath().replaceAll("(?<!/)/+$", "").split("/");
         String routeLabel = routeLabel(ex.getRequestMethod(), p);
         try {
             dispatch(ex, ex.getRequestMethod(), p);
@@ -156,12 +172,11 @@ public final class ParkingHttpServer {
     /**
      * @param method HTTP method
      * @param p      path split on "/"
-     * @return a low-cardinality route label (ids replaced by placeholders)
+     * @return the route with its ids replaced by placeholders, or {@code other} for anything the
+     *         API does not have: a label made from what clients send would add a time series, and
+     *         a histogram, for every path a scanner tries
      */
     static String routeLabel(String method, String[] p) {
-        if (p.length < 2) {
-            return method + " /";
-        }
         StringBuilder b = new StringBuilder(method).append(' ');
         for (int i = 1; i < p.length; i++) {
             String seg = p[i];
@@ -172,7 +187,8 @@ public final class ParkingHttpServer {
             }
             b.append('/').append(seg);
         }
-        return b.toString();
+        String label = b.toString();
+        return ROUTES.contains(label) ? label : "other";
     }
 
     private void dispatch(HttpExchange ex, String method, String[] p) throws IOException {
@@ -196,7 +212,8 @@ public final class ParkingHttpServer {
             } catch (IllegalArgumentException | ClassCastException e) {
                 send(ex, 400, error("BAD_REQUEST", e.getMessage()));
             } catch (RuntimeException e) {
-                send(ex, 500, error("INTERNAL", e.toString()));
+                EXTRA.get().put("exception", e.toString()); // for the log, not for the client
+                send(ex, 500, error("INTERNAL", "unexpected error; the log has it under this X-Request-Id"));
             }
         }
     }
@@ -249,7 +266,11 @@ public final class ParkingHttpServer {
                 requirePost(method);
                 Map<String, Object> b = Json.parseObject(body(ex));
                 String gate = str(b, "gateId", "X1");
-                Response r = service.exit(site, gate, str(b, "ticketId", null), number(b, "kWh"),
+                String ticketId = str(b, "ticketId", null);
+                if (ticketId == null) {
+                    throw new IllegalArgumentException("ticketId is required");
+                }
+                Response r = service.exit(site, gate, ticketId, number(b, "kWh"),
                         ex.getRequestHeaders().getFirst(IDEMPOTENCY_KEY));
                 extra.put("gate", gate);
                 reply(ex, r, extra);
@@ -299,7 +320,7 @@ public final class ParkingHttpServer {
             case "quote" -> {
                 requireGet(method);
                 String kwh = query(ex).get("kWh");
-                reply(ex, service.quote(id, kwh == null ? 0 : Double.parseDouble(kwh)), extra);
+                reply(ex, service.quote(id, kwh == null ? 0 : inRange("kWh", Double.parseDouble(kwh))), extra);
             }
             case "payments" -> {
                 requirePost(method);
@@ -495,7 +516,10 @@ public final class ParkingHttpServer {
         if (!(v instanceof Number n)) {
             throw new IllegalArgumentException(key + " must be a number");
         }
-        double d = n.doubleValue();
+        return inRange(key, n.doubleValue());
+    }
+
+    private static double inRange(String key, double d) {
         if (d < 0 || Double.isNaN(d) || d > 1e9) {
             throw new IllegalArgumentException(key + " must be between 0 and 1e9");
         }

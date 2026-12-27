@@ -7,8 +7,9 @@ package com.tutorials.pool.system;
  * <p>One daemon thread holds the system's monitor while it runs every task that is due,
  * then waits on the same monitor until the next task is due or another thread schedules
  * something (HTTP handlers call {@code notifyAll} after starting a query). Waiting clients
- * wait on the monitor too and are woken after each batch. Every piece of pool and database code
- * therefore runs on this one thread, exactly as in the simulation.
+ * wait on the monitor too and are woken after each batch. A handler also runs what is due
+ * before it starts its own statement, so pool and database code runs on the driver and on the
+ * handler threads, but always under this one lock: one at a time, as in the simulation.
  *
  * @author Animesh Kumar Dubey
  */

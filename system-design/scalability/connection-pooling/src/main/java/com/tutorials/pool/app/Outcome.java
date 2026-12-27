@@ -24,7 +24,7 @@ public record Outcome(Status status, long totalMicros, long waitMicros, int atte
         OK,
         /** No pooled connection within the acquire timeout. */
         ACQUIRE_TIMEOUT,
-        /** Fail-fast pool had nothing idle. */
+        /** Fail-fast pool had nothing idle, or the pool is closed. */
         REJECTED,
         /** Without a pool: the server refused or did not finish the new connection. */
         CONNECT_FAILED,

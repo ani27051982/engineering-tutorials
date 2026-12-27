@@ -128,7 +128,7 @@
 <circle cx="460" cy="812" r="8" fill="#dc2626"/>
 <rect x="1420" y="797" width="63.9" height="30" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
 <text x="1451.9" y="816.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">FAILED</text>
-<text x="1770" y="816" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">1 charge</text>
+<text x="1770" y="816" font-size="15" fill="#4b5563" text-anchor="end" xml:space="preserve">0 charges</text>
 <text x="50" y="860" font-size="16" fill="#1f2937" xml:space="preserve">503, 503, 503</text>
 <circle cx="460" cy="856" r="8" fill="#6b7280"/>
 <polyline points="460,856 466,856" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

@@ -121,7 +121,7 @@ public final class CitySimulation {
      * @param reoffers          offers that lapsed or were declined and went to the next driver
      * @param leaseConflicts    offers refused because another trip held the driver
      * @param lateAccepts       accepts refused (offer lapsed or was given away)
-     * @param doubleAssignments drivers assigned to a second trip while on one (must be 0)
+     * @param doubleAssignments times a driver on a trip was assigned to a second one (must be 0)
      * @param etaFallbacks      ETAs from the straight-line fallback
      * @param etaStale          ETAs from an expired cached tree during the outage
      * @param breakerOpens      times the routing breaker opened

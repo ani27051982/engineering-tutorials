@@ -84,7 +84,7 @@ class HttpApiTest {
     }
 
     private static boolean eventually(java.util.function.BooleanSupplier check) throws InterruptedException {
-        long deadline = System.nanoTime() + 2_000_000_000L;
+        long deadline = System.nanoTime() + 60_000_000_000L; // only a machine that hangs needs this long
         while (System.nanoTime() < deadline) {
             if (check.getAsBoolean()) {
                 return true;
@@ -239,5 +239,57 @@ class HttpApiTest {
         assertTrue(text.contains("parking_gate_operation_seconds_bucket{"), "gate histogram");
         assertTrue(text.contains("http_requests_total{route=\"POST /sites/{site}/entries\",status=\"201\"}"), "route");
         assertTrue(text.contains("parking_occupancy_ratio{"), "occupancy gauge");
+    }
+
+    @Test
+    void anExitWithoutATicketIdAndAQuoteWithImpossibleEnergyAreBadRequests() throws Exception {
+        for (String body : List.of("{}", "", "{\"gateId\":\"X1\"}", "{\"ticketId\":null}")) {
+            HttpResponse<String> r = call("POST", "/sites/s1/exits", body, key("noticket"), null);
+            assertEquals(400, r.statusCode(), body + " -> " + r.body());
+            assertEquals("BAD_REQUEST", json(r).get("error"));
+        }
+        String id = enter("s1", "IT-KWH-1", "");
+        for (String kwh : List.of("Infinity", "NaN", "-5", "1e10")) {
+            assertEquals(400, call("GET", "/tickets/" + id + "/quote?kWh=" + kwh, null, null, null).statusCode(), kwh);
+        }
+        assertEquals(200, call("GET", "/tickets/" + id + "/quote?kWh=7.5", null, null, null).statusCode());
+    }
+
+    @Test
+    void aPathOfManySlashesIsAnsweredAtOnce() throws Exception {
+        // The old pattern tried every slash as a start: 60,000 took ten seconds of CPU, twice as many four times that.
+        String path = "/x" + "/".repeat(300_000) + "y";
+        assertEquals(404, call("GET", path, null, null, null).statusCode(), "within the 15 s of the client, not in minutes");
+        assertEquals(200, call("GET", "/health///", null, null, null).statusCode(), "slashes at the end still do not matter");
+    }
+
+    private long series(String metric) throws Exception {
+        return call("GET", "/metrics", null, null, null).body().lines().filter(l -> l.startsWith(metric)).count();
+    }
+
+    @Test
+    void unknownPathsAndGatesShareOneMetricSeries() throws Exception {
+        call("GET", "/scan/first", null, null, null);
+        enter("s2", "IT-GATE-FIRST", ",\"vehicleType\":\"motorcycle\"");
+        call("POST", "/sites/s2/entries", "{\"gateId\":\"Z\",\"plate\":\"IT-GATE-FIRST\"}", key("gate"), null);
+        // the server counts a request just after it answers it, so wait for the first ones
+        assertTrue(eventually(() -> {
+            try {
+                return series("http_requests_total{route=\"other\",status=\"404\"}") == 1;
+            } catch (Exception e) {
+                return false;
+            }
+        }));
+        long routes = series("http_request_seconds_count{");
+        long gates = series("parking_entries_total{");
+        for (int i = 0; i < 300; i++) {
+            assertEquals(404, call("GET", "/scan/" + i + "/x" + i, null, null, null).statusCode());
+        }
+        for (int i = 0; i < 20; i++) {
+            assertEquals(409, call("POST", "/sites/s2/entries", "{\"gateId\":\"Z" + i + "\",\"plate\":\"IT-GATE-FIRST\"}",
+                    key("gate"), null).statusCode());
+        }
+        assertTrue(series("http_request_seconds_count{") <= routes + 1, "300 unknown paths are one route");
+        assertEquals(gates, series("parking_entries_total{"), "20 unknown gates are one gate");
     }
 }

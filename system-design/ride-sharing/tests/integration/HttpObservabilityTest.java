@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.DoubleSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -143,5 +144,30 @@ class HttpObservabilityTest {
                 "# TYPE rides_request_latency_seconds histogram\n")) {
             assertTrue(text.contains(expected), "missing " + expected.trim() + " in\n" + text);
         }
+    }
+
+    @Test
+    void aKeyReusedForAnotherRouteIsRefused() throws Exception {
+        assertEquals(201, send("POST", "/trips", TRIP, "Idempotency-Key", "k-1").statusCode());
+        HttpResponse<String> reused = send("POST", "/trips", TRIP.replace("52.57", "52.50"), "Idempotency-Key", "k-1");
+        assertEquals(422, reused.statusCode());
+        assertEquals("this Idempotency-Key was used for another pickup or dropoff",
+                JSON.readTree(reused.body()).get("error").asText());
+        assertEquals(1, rides.trips().size());
+    }
+
+    @Test
+    void aBugInAHandlerIsAnsweredWith500AndLogged() throws Exception {
+        server.metrics().gauge("rides_broken", "Fails when it is read", (DoubleSupplier) () -> {
+            throw new UnsupportedOperationException("a bug");
+        });
+        HttpResponse<String> failed = send("GET", "/metrics", null, "X-Request-Id", "bug-1");
+        assertEquals(500, failed.statusCode());
+        assertEquals("internal error", JSON.readTree(failed.body()).get("error").asText(), "no details to the client");
+        JsonNode line = JSON.readTree(log.get(0));
+        assertEquals("bug-1", line.get("requestId").asText());
+        assertEquals("ERROR", line.get("level").asText());
+        assertEquals("java.lang.UnsupportedOperationException: a bug", line.get("error").asText());
+        assertEquals(200, send("GET", "/geohash?lat=1&lon=1", null).statusCode(), "the server goes on");
     }
 }

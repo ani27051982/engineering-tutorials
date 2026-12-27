@@ -11,7 +11,7 @@
     "atMs" : 2000,
     "partitionsAbandoned" : [ 1, 2, 3, 11 ],
     "sagasInFlightThere" : 6,
-    "everyPartitionOwnedAgainAfterMs" : 2676,
+    "everyPartitionOwnedAgainAfterMs" : 2670,
     "ownershipAfter" : {
       "orch-1" : [ 1, 3, 8, 14 ],
       "orch-2" : [ ],

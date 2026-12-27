@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.degradation.backend.Backends;
+import com.tutorials.degradation.backend.Fault;
+import com.tutorials.degradation.backend.FaultSchedule;
 import com.tutorials.degradation.core.Config;
 import com.tutorials.degradation.core.FeatureFlags;
 import com.tutorials.degradation.core.Hashing;
@@ -107,6 +110,58 @@ class CoreTest {
     }
 
     @Test
+    void evacuatingARegionAlsoMovesTheUsersItTookOverEarlier() {
+        Router r = new Router(List.of("eu", "us", "ap"));
+        r.evacuate("ap", Map.of("eu", 1.0, "us", 1.0));
+        assertThrows(IllegalArgumentException.class, () -> r.evacuate("eu", Map.of("ap", 1.0)),
+                "ap is evacuated itself");
+        r.evacuate("eu", Map.of("us", 1.0));
+        for (int i = 0; i < 100; i++) {
+            assertEquals("us", r.route("ap", i / 100.0), "nobody is left in eu");
+            assertEquals("us", r.route("eu", i / 100.0));
+        }
+    }
+
+    @Test
+    void theRouterRefusesWeightsThatAreNotFinite() {
+        Router r = new Router(List.of("eu", "us", "ap"));
+        for (double bad : new double[] {Double.POSITIVE_INFINITY, Double.NaN, -1}) {
+            assertThrows(IllegalArgumentException.class, () -> r.evacuate("ap", Map.of("eu", bad)), "weight " + bad);
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> r.evacuate("ap", Map.of("eu", Double.MAX_VALUE, "us", Double.MAX_VALUE)), "an infinite sum");
+        assertEquals("ap", r.route("ap", 0.5));
+    }
+
+    @Test
+    void endedFaultsAreForgotten() {
+        FaultSchedule f = new FaultSchedule();
+        f.add(Fault.hang("eu", Dependency.ADS, 0, 1));
+        f.add(Fault.hang("eu", Dependency.ADS, 0, 9));
+        f.removeEnded(1_000_000);
+        assertEquals(1, f.all().size());
+        assertTrue(f.effect("eu", Dependency.ADS, 0, 2_000_000).hang());
+    }
+
+    @Test
+    void lookingAtManyProductsStoresNothing() throws Exception {
+        Backends b = new Backends(Config.defaults(), new Rand(1), new FaultSchedule(), Map.of("eu", 1_000.0));
+        for (int i = 0; i < 1_000; i++) {
+            b.price("made-up-" + i);
+            b.stock("made-up-" + i);
+            assertFalse(b.tryReserve("made-up-" + i, 1_000_000));
+        }
+        for (String field : List.of("prices", "stock")) {
+            var f = Backends.class.getDeclaredField(field);
+            f.setAccessible(true);
+            assertEquals(0, ((Map<?, ?>) f.get(b)).size(), field);
+        }
+        int before = b.stock("sold");
+        assertTrue(b.tryReserve("sold", 1));
+        assertEquals(before - 1, b.stock("sold"));
+    }
+
+    @Test
     void theWritePathMonitorNeedsTwoFailuresToGoDownAndThreeSuccessesToComeBack() {
         WritePathMonitor w = new WritePathMonitor(Config.defaults());
         assertFalse(w.probe(false));
@@ -154,6 +209,16 @@ class CoreTest {
         assertEquals(2_000, q.admit(0, 1), "the second unit waits for the first");
         assertEquals(0, q.backlogMicros(5_000));
         assertEquals(0.002, q.utilisation(0), 1e-9);
+    }
+
+    @Test
+    void workBookedForLaterDoesNotHoldUpWorkThatArrivesBeforeIt() {
+        ServiceQueue q = new ServiceQueue(1_000);
+        assertEquals(2_000, q.admit(100_000, 2), "a fallback query booked for 100 ms from now");
+        assertEquals(1_000, q.admit(0, 1), "the shard is idle until then");
+        assertEquals(1_500, q.admit(98_500, 1.5), "exactly fits in front of the booking");
+        assertEquals(4_000, q.admit(99_000, 1), "no gap left: served behind it");
+        assertEquals(1_000, q.admit(50_000, 1), "the rest of the gap is still there");
     }
 
     @Test
