@@ -684,6 +684,7 @@ fast this machine is.
 
 ## Further reading
 
+- Next lesson here: [Metastable failures](../../scalability/metastable-failures/README.md), when retries keep a system down after the cause is gone, and how to get it back.
 - Marc Brooker, "Exponential Backoff And Jitter", AWS Architecture Blog,
   2015, and "Timeouts, retries, and backoff with jitter", Amazon Builders'
   Library.

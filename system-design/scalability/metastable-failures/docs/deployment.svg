@@ -1,0 +1,406 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2134" viewBox="0 0 1800 2134" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Metastable failures: how it would run on AWS">
+<title>Metastable failures: how it would run on AWS</title>
+<rect x="0" y="0" width="1800" height="2134" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Metastable failures: how it would run on AWS</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Not deployed: this is the plan. One region, three zones, every service in private subnets. Red numbers: AWS settings that matter for the loops.</text>
+<rect x="200" y="124" width="1584" height="1486" rx="18" fill="none" stroke="#6b7280" stroke-width="2"/>
+<text x="218" y="152" font-size="19" fill="#6b7280" font-weight="bold" xml:space="preserve">AWS region</text>
+<rect x="214" y="252" width="1248" height="1252" rx="16" fill="#f8fafc" stroke="#6b7280" stroke-width="2"/>
+<text x="230" y="278" font-size="18" fill="#6b7280" font-weight="bold" xml:space="preserve">VPC</text>
+<polygon points="320,262 616,262 616,1490 320,1490" fill="#e8ecf2"/>
+<text x="334" y="285" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">Zone a</text>
+<polygon points="628,262 924,262 924,1490 628,1490" fill="#e8ecf2"/>
+<text x="642" y="285" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">Zone b</text>
+<polygon points="936,262 1232,262 1232,1490 936,1490" fill="#e8ecf2"/>
+<text x="950" y="285" font-size="17" fill="#6b7280" font-weight="bold" xml:space="preserve">Zone c</text>
+<rect x="20" y="170" width="160" height="76" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="100" y="202.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Route 53</text>
+<text x="100" y="226.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">name to address</text>
+<rect x="20" y="306" width="160" height="78" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="100" y="339.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customers</text>
+<text x="100" y="364.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">wait 3 s</text>
+<rect x="600" y="158" width="352" height="66" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="776" y="185" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AWS WAF</text>
+<text x="776" y="210" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">web ACL: a rate limit for each address</text>
+<rect x="334" y="306" width="884" height="78" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="776" y="339.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Application Load Balancer</text>
+<text x="776" y="364.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a node in the public subnet of each zone; asks GET /health of every gateway task</text>
+<rect x="1148" y="314" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1161" y="331" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1182" y="314" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1195" y="331" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+<polyline points="100,306 100,256" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="100,246 106.5,260.6 93.5,260.6" fill="#646e7d"/>
+<polyline points="180,345 324,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="334,345 319.4,351.5 319.4,338.5" fill="#646e7d"/>
+<polyline points="776,296 776,234" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,224 782.5,238.6 769.5,238.6" fill="#646e7d"/>
+<polygon points="776,306 769.5,291.4 782.5,291.4" fill="#646e7d"/>
+<rect x="298" y="414" width="956" height="834" rx="14" fill="none" stroke="#0d9488" stroke-width="2"/>
+<text x="622" y="437" font-size="15" fill="#0d9488" font-weight="bold" text-anchor="middle" xml:space="preserve">ECS on Fargate, private subnets</text>
+<rect x="310" y="452" width="932" height="104" rx="12" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="334" y="462" width="268" height="84" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="468" y="486" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gateway task</text>
+<text x="468" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors.py: login</text>
+<text x="468" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway.py: limits</text>
+<rect x="642" y="462" width="268" height="84" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="776" y="486" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gateway task</text>
+<text x="776" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors.py: login</text>
+<text x="776" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway.py: limits</text>
+<rect x="950" y="462" width="268" height="84" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1084" y="486" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Gateway task</text>
+<text x="1084" y="511" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">doors.py: login</text>
+<text x="1084" y="535" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">gateway.py: limits</text>
+<rect x="310" y="658" width="932" height="86" rx="12" fill="none" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="334" y="668" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="468" y="695" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shop task</text>
+<text x="468" y="720" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shop_service.py, breaker.py</text>
+<rect x="642" y="668" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="776" y="695" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shop task</text>
+<text x="776" y="720" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shop_service.py, breaker.py</text>
+<rect x="950" y="668" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1084" y="695" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shop task</text>
+<text x="1084" y="720" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">shop_service.py, breaker.py</text>
+<rect x="310" y="846" width="932" height="86" rx="12" fill="none" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="334" y="856" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="468" y="883" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price task</text>
+<text x="468" y="908" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">price_service.py</text>
+<rect x="642" y="856" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="776" y="883" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price task</text>
+<text x="776" y="908" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">price_service.py</text>
+<rect x="950" y="856" width="268" height="66" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1084" y="883" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price task</text>
+<text x="1084" y="908" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">price_service.py</text>
+<polyline points="468,384 468,452" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,462 461.5,447.4 474.5,447.4" fill="#646e7d"/>
+<polyline points="776,384 776,452" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,462 769.5,447.4 782.5,447.4" fill="#646e7d"/>
+<polyline points="1084,384 1084,452" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,462 1077.5,447.4 1090.5,447.4" fill="#646e7d"/>
+<rect x="334" y="584" width="884" height="42" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="776" y="610.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service Connect: the proxy in each gateway task picks a shop task (POST /pages)</text>
+<rect x="1184" y="593" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1197" y="610" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="468,546 468,574" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,584 461.5,569.4 474.5,569.4" fill="#646e7d"/>
+<polyline points="468,626 468,658" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,668 461.5,653.4 474.5,653.4" fill="#646e7d"/>
+<polyline points="776,546 776,574" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,584 769.5,569.4 782.5,569.4" fill="#646e7d"/>
+<polyline points="776,626 776,658" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,668 769.5,653.4 782.5,653.4" fill="#646e7d"/>
+<polyline points="1084,546 1084,574" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,584 1077.5,569.4 1090.5,569.4" fill="#646e7d"/>
+<polyline points="1084,626 1084,658" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,668 1077.5,653.4 1090.5,653.4" fill="#646e7d"/>
+<rect x="334" y="772" width="884" height="42" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="776" y="798.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Service Connect: the proxy in each shop task picks a price task (POST /prices)</text>
+<rect x="1184" y="781" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1197" y="798" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<polyline points="468,734 468,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,772 461.5,757.4 474.5,757.4" fill="#646e7d"/>
+<polyline points="468,814 468,846" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,856 461.5,841.4 474.5,841.4" fill="#646e7d"/>
+<polyline points="776,734 776,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,772 769.5,757.4 782.5,757.4" fill="#646e7d"/>
+<polyline points="776,814 776,846" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="776,856 769.5,841.4 782.5,841.4" fill="#646e7d"/>
+<polyline points="1084,734 1084,762" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,772 1077.5,757.4 1090.5,757.4" fill="#646e7d"/>
+<polyline points="1084,814 1084,846" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,856 1077.5,841.4 1090.5,841.4" fill="#646e7d"/>
+<rect x="310" y="1024" width="624" height="94" rx="12" fill="none" stroke="#059669" stroke-width="1.6"/>
+<rect x="334" y="1034" width="268" height="74" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="468" y="1065" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard task 1, acts</text>
+<text x="468" y="1090" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">guard.py, watching.py</text>
+<rect x="642" y="1034" width="268" height="74" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="776" y="1065" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard task 2, stands by</text>
+<text x="776" y="1090" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">guard.py, watching.py</text>
+<rect x="310" y="1142" width="624" height="94" rx="12" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<rect x="334" y="1152" width="268" height="74" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="468" y="1183" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API task</text>
+<text x="468" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admin.py: /admin/...</text>
+<rect x="642" y="1152" width="268" height="74" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="776" y="1183" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API task</text>
+<text x="776" y="1208" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">admin.py: /admin/...</text>
+<polyline points="310,1166 268,1166 268,504 300,504" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,504 295.4,510.5 295.4,497.5" fill="#059669"/>
+<polyline points="310,1071 268,1071" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="268" cy="1071" r="6" fill="#059669"/>
+<polyline points="268,701 300,701" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,701 295.4,707.5 295.4,694.5" fill="#059669"/>
+<circle cx="268" cy="701" r="6" fill="#059669"/>
+<polyline points="268,889 300,889" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,889 295.4,895.5 295.4,882.5" fill="#059669"/>
+<circle cx="268" cy="889" r="6" fill="#059669"/>
+<polyline points="468,922 468,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="776,922 776,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="468,970 1084,970" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1084,922 1084,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1084,1320 1077.5,1305.4 1090.5,1305.4" fill="#646e7d"/>
+<polyline points="1084,1292 468,1292 468,1310" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,1320 461.5,1305.4 474.5,1305.4" fill="#646e7d"/>
+<circle cx="776" cy="970" r="6" fill="#646e7d"/>
+<circle cx="1084" cy="970" r="6" fill="#646e7d"/>
+<circle cx="1084" cy="1292" r="6" fill="#646e7d"/>
+<rect x="334" y="1320" width="268" height="66" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="468" y="1347" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">RDS Proxy</text>
+<text x="468" y="1372" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">few connections, others wait</text>
+<rect x="570" y="1326" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="583" y="1343" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="950" y="1320" width="268" height="66" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1084" y="1347" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ElastiCache, primary</text>
+<text x="1084" y="1372" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Valkey: the price cache</text>
+<rect x="642" y="1320" width="208" height="66" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="746" y="1347" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Replica</text>
+<text x="746" y="1372" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a copy, slightly behind</text>
+<rect x="334" y="1420" width="268" height="62" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="468" y="1445" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">RDS for PostgreSQL</text>
+<text x="468" y="1470" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">prices, stock, versions</text>
+<rect x="682" y="1420" width="228" height="62" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="796" y="1445" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">RDS standby</text>
+<text x="796" y="1470" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">synchronous copy</text>
+<rect x="878" y="1426" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="891" y="1443" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">7</text>
+<polyline points="468,1386 468,1410" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="468,1420 461.5,1405.4 474.5,1405.4" fill="#646e7d"/>
+<polyline points="602,1451 672,1451" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="682,1451 667.4,1457.5 667.4,1444.5" fill="#646e7d"/>
+<polyline points="950,1353 860,1353" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="850,1353 864.6,1346.5 864.6,1359.5" fill="#646e7d"/>
+<rect x="1312" y="480" width="124" height="1010" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1374" y="894.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Endpoints</text>
+<text x="1374" y="919.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the private</text>
+<text x="1374" y="943.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">way to the</text>
+<text x="1374" y="967.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">services of</text>
+<text x="1374" y="991.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the region.</text>
+<text x="1374" y="1015.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve"></text>
+<text x="1374" y="1039.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">No NAT, no</text>
+<text x="1374" y="1063.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">way to the</text>
+<text x="1374" y="1087.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">internet</text>
+<polyline points="1242,504 1302,504" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1312,504 1297.4,510.5 1297.4,497.5" fill="#646e7d"/>
+<polyline points="1242,701 1302,701" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1312,701 1297.4,707.5 1297.4,694.5" fill="#646e7d"/>
+<polyline points="1242,889 1302,889" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1312,889 1297.4,895.5 1297.4,882.5" fill="#646e7d"/>
+<rect x="1080" y="1048" width="8" height="18" rx="0" fill="#e8ecf2"/>
+<polyline points="934,1057 1302,1057" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1312,1057 1297.4,1063.5 1297.4,1050.5" fill="#646e7d"/>
+<rect x="1080" y="1076" width="8" height="18" rx="0" fill="#e8ecf2"/>
+<polyline points="934,1085 1302,1085" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1312,1085 1297.4,1091.5 1297.4,1078.5" fill="#646e7d"/>
+<rect x="1080" y="1166" width="8" height="18" rx="0" fill="#e8ecf2"/>
+<polyline points="934,1175 1302,1175" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1312,1175 1297.4,1181.5 1297.4,1168.5" fill="#646e7d"/>
+<rect x="1080" y="1194" width="8" height="18" rx="0" fill="#e8ecf2"/>
+<polyline points="934,1203 1302,1203" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1312,1203 1297.4,1209.5 1297.4,1196.5" fill="#646e7d"/>
+<text x="948" y="1040" font-size="14" fill="#4b5563" xml:space="preserve">image, keys, logs</text>
+<text x="948" y="1105" font-size="14" fill="#4b5563" xml:space="preserve">the notebook</text>
+<rect x="1512" y="150" width="240" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1632" y="177" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CodePipeline</text>
+<text x="1632" y="202" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">builds the image, runs the</text>
+<text x="1632" y="226" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">tests, starts the deploy</text>
+<rect x="1512" y="290" width="240" height="162" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1632" y="317" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ECS scheduler</text>
+<text x="1632" y="342" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">starts and replaces tasks,</text>
+<text x="1632" y="366" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the new one first. With</text>
+<text x="1632" y="390" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">Application Auto Scaling:</text>
+<text x="1632" y="414" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">more price tasks, up to a</text>
+<text x="1632" y="438" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">maximum</text>
+<rect x="1518" y="297" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1531" y="314" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1720" y="297" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1733" y="314" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="1512" y="494" width="240" height="88" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1632" y="520" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Amazon ECR</text>
+<text x="1632" y="545" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the images, each a</text>
+<text x="1632" y="569" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">list of layers</text>
+<rect x="1512" y="622" width="240" height="88" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1632" y="648" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Amazon S3</text>
+<text x="1632" y="673" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the layers of the images,</text>
+<text x="1632" y="697" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">by a gateway endpoint</text>
+<rect x="1512" y="750" width="240" height="90" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1632" y="777" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Secrets Manager</text>
+<text x="1632" y="802" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">LOGIN, ADMIN, HOP and</text>
+<text x="1632" y="826" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">CONTROL key</text>
+<rect x="1512" y="880" width="240" height="114" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1632" y="908.5" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">DynamoDB</text>
+<text x="1632" y="932.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the guard's notebook: lease,</text>
+<text x="1632" y="955.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">term, step; written only if</text>
+<text x="1632" y="978.5" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the term is still right</text>
+<rect x="1720" y="887" width="26" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1733" y="904" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1512" y="1036" width="240" height="90" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1632" y="1063" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">CloudWatch Logs</text>
+<text x="1632" y="1088" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">one JSON line a page,</text>
+<text x="1632" y="1112" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">steps, who pressed what</text>
+<rect x="1512" y="1168" width="240" height="114" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1632" y="1194.5" font-size="17" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Managed Prometheus</text>
+<text x="1632" y="1219.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">GET /metrics, collected by</text>
+<text x="1632" y="1243.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a sidecar in each task;</text>
+<text x="1632" y="1267.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the alerts</text>
+<rect x="1512" y="1330" width="240" height="66" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1632" y="1357" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Amazon SNS</text>
+<text x="1632" y="1382" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">wakes somebody up</text>
+<polyline points="1632,240 1632,280" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1632,290 1625.5,275.4 1638.5,275.4" fill="#d97706"/>
+<polyline points="1752,195 1770,195 1770,538 1762,538" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1752,538 1766.6,531.5 1766.6,544.5" fill="#d97706"/>
+<polyline points="1512,432 1264,432" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1254,432 1268.6,425.5 1268.6,438.5" fill="#d97706"/>
+<polyline points="1436,538 1502,538" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1512,538 1497.4,544.5 1497.4,531.5" fill="#646e7d"/>
+<polyline points="1436,666 1502,666" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1512,666 1497.4,672.5 1497.4,659.5" fill="#646e7d"/>
+<polyline points="1436,795 1502,795" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1512,795 1497.4,801.5 1497.4,788.5" fill="#646e7d"/>
+<polyline points="1436,1081 1502,1081" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1512,1081 1497.4,1087.5 1497.4,1074.5" fill="#646e7d"/>
+<polyline points="1436,1225 1502,1225" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1512,1225 1497.4,1231.5 1497.4,1218.5" fill="#646e7d"/>
+<polyline points="1436,937 1502,937" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1512,937 1497.4,943.5 1497.4,930.5" fill="#646e7d"/>
+<polyline points="1632,1282 1632,1320" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1632,1330 1625.5,1315.4 1638.5,1315.4" fill="#d97706"/>
+<rect x="20" y="1522" width="160" height="68" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="100" y="1550.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="100" y="1575.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">on call</text>
+<rect x="262" y="1522" width="398" height="68" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="461" y="1550" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">AWS Client VPN</text>
+<text x="461" y="1575" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the only way to the admin API (/admin/...)</text>
+<polyline points="180,1556 252,1556" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="262,1556 247.4,1562.5 247.4,1549.5" fill="#646e7d"/>
+<polyline points="284,1522 284,1212 300,1212" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,1212 295.4,1218.5 295.4,1205.5" fill="#646e7d"/>
+<polyline points="1632,1396 1632,1636 100,1636 100,1600" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="100,1590 106.5,1604.6 93.5,1604.6" fill="#d97706"/>
+<text x="700" y="1539" font-size="16" fill="#4b5563" xml:space="preserve">Two copies of each store are enough: zone c has no database.</text>
+<text x="700" y="1561" font-size="16" fill="#4b5563" xml:space="preserve">RDS Proxy has subnets in two zones and is drawn once.</text>
+<text x="700" y="1583" font-size="16" fill="#4b5563" xml:space="preserve">A dot joins lines. Where one has a gap, they only cross.</text>
+<text x="620" y="1279.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">after a miss</text>
+<text x="1146" y="1279.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">each price</text>
+<rect x="20" y="1662" width="1760" height="350" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<rect x="20" y="1662" width="1760" height="42" rx="16" fill="#dc2626"/>
+<rect x="20" y="1688" width="1760" height="16" rx="0" fill="#dc2626"/>
+<text x="40" y="1689" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">AWS settings that feed or break a loop: the defaults come from the AWS documentation (links in the guide)</text>
+<text x="60" y="1732.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve"></text>
+<text x="209" y="1732.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">where</text>
+<text x="618" y="1732.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">what AWS does by default</text>
+<text x="1017" y="1732.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">which loop</text>
+<text x="1448" y="1732.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">what this shop would set</text>
+<rect x="40" y="1744" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1763" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="84" y="1744" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1763" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">load balancer</text>
+<rect x="338" y="1744" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1763" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">keeps a silent connection for 60 s</text>
+<rect x="902" y="1744" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1763" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3, late work</text>
+<rect x="1136" y="1744" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1763" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the gateway answers after 3 s at the latest; leave the 60 s</text>
+<rect x="40" y="1776" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1795" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="84" y="1776" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1795" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Service Connect</text>
+<rect x="338" y="1776" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1795" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">tries a failed connection 2 more times; waits 15 s for an answer</text>
+<rect x="902" y="1776" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1795" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1, retries</text>
+<rect x="1136" y="1776" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1795" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">wait 3 s for the shop, 1 s for a price; count its tries as well</text>
+<rect x="40" y="1808" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1827" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="84" y="1808" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1827" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">health check of a container</text>
+<rect x="338" y="1808" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1827" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">none; one that you add: 5 s, 3 tries, 30 s apart, then a new task</text>
+<rect x="902" y="1808" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1827" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a trigger</text>
+<rect x="1136" y="1808" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1827" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">/health does no work and asks nobody, so a busy task stays</text>
+<rect x="40" y="1840" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="84" y="1840" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">health check, load balancer</text>
+<rect x="338" y="1840" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5 s, 2 failures in a row, 30 s apart, then it is unhealthy</text>
+<rect x="902" y="1840" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a trigger</text>
+<rect x="1136" y="1840" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the same /health: fewer gateways would be the next trigger</text>
+<rect x="40" y="1872" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1891" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="84" y="1872" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1891" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">Application Auto Scaling</text>
+<rect x="338" y="1872" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1891" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing, until you set it up; then more tasks, up to a maximum</text>
+<rect x="902" y="1872" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1891" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2, cold cache</text>
+<rect x="1136" y="1872" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1891" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a maximum that the database can feed; three times was too few</text>
+<rect x="40" y="1904" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1923" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="84" y="1904" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1923" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">RDS Proxy</text>
+<rect x="338" y="1904" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1923" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a caller waits up to 120 s for a free connection</text>
+<rect x="902" y="1904" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1923" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2, cold cache</text>
+<rect x="1136" y="1904" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1923" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1 s is still too long: the price service gives up after 0.5 s</text>
+<rect x="40" y="1936" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1955" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="84" y="1936" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1955" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">failover to the standby</text>
+<rect x="338" y="1936" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1955" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">takes 60 to 120 s</text>
+<rect x="902" y="1936" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1955" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">a trigger</text>
+<rect x="1136" y="1936" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1955" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">old prices meanwhile (serve_old), and the guard afterwards</text>
+<rect x="40" y="1968" width="40" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="60" y="1987" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="84" y="1968" width="250" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="209" y="1987" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">SDK, for DynamoDB</text>
+<rect x="338" y="1968" width="560" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="618" y="1987" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">makes 4 attempts</text>
+<rect x="902" y="1968" width="230" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1017" y="1987" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">none</text>
+<rect x="1136" y="1968" width="624" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1448" y="1987" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">only guards and admin tasks use it; all tries within the lease of 5 s</text>
+<polyline points="1700,1662 1700,1620" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1700,1610 1706.5,1624.6 1693.5,1624.6" fill="#dc2626"/>
+<rect x="20" y="2036" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="2066" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="2049" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">people, network</text>
+<rect x="358" y="2049" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="400" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">doors, ways</text>
+<rect x="537.5" y="2049" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="579.5" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">services</text>
+<rect x="683.3" y="2049" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="725.3" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">guard</text>
+<rect x="807.7" y="2049" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="849.7" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">stores</text>
+<rect x="934.6" y="2049" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="976.6" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">deploys, measures, alerts</text>
+<rect x="1238.3" y="2049" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1280.3" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">see the table</text>
+<polyline points="1428.4,2060 1464.4,2060" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1474.4,2060 1459.8,2066.5 1459.8,2053.5" fill="#646e7d"/>
+<text x="1486.4" y="2066" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="140.5,2094 176.5,2094" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,2094 171.9,2100.5 171.9,2087.5" fill="#646e7d"/>
+<text x="198.5" y="2100" font-size="18" fill="#4b5563" xml:space="preserve">at the start, logs, copies</text>
+<polyline points="447,2094 483,2094" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="493,2094 478.3,2100.5 478.3,2087.5" fill="#059669"/>
+<text x="505" y="2100" font-size="18" fill="#4b5563" xml:space="preserve">orders and counters, to every task</text>
+<polyline points="846,2094 882,2094" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="892,2094 877.4,2100.5 877.4,2087.5" fill="#d97706"/>
+<text x="904" y="2100" font-size="18" fill="#4b5563" xml:space="preserve">deploy, start, alert</text>
+<polyline points="1101,2094 1137,2094" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1147,2094 1132.4,2100.5 1132.4,2087.5" fill="#dc2626"/>
+<text x="1159" y="2100" font-size="18" fill="#4b5563" xml:space="preserve">detail of</text>
+</svg>

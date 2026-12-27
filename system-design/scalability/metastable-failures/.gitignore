@@ -1,0 +1,9 @@
+# Files that no lesson keeps in git. Author: Animesh Kumar Dubey
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.coverage
+coverage.xml
+.coverage-badges/
+.run/

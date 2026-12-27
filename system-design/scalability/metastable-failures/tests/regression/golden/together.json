@@ -1,0 +1,107 @@
+{
+ "dominoes": [
+  {
+   "at_s": 2,
+   "what": "queries wait longer than the price service does"
+  },
+  {
+   "at_s": 4,
+   "what": "the shop sends more attempts than pages"
+  },
+  {
+   "at_s": 6,
+   "what": "the cache answers less than half"
+  },
+  {
+   "at_s": 8,
+   "what": "prices that are in the cache come too late as well"
+  },
+  {
+   "at_s": 12,
+   "what": "people press reload: more pages than visits"
+  }
+ ],
+ "rows": [
+  {
+   "advertised": 100.0,
+   "attempts": 3,
+   "formula": 33.3,
+   "limit": "price",
+   "loops": "retries (3 attempts)",
+   "measured": 32.0,
+   "pages": 1.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 1,
+   "formula": 25.0,
+   "limit": "database",
+   "loops": "cold cache",
+   "measured": 24.6,
+   "pages": 1.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 1,
+   "formula": 50.0,
+   "limit": "price",
+   "loops": "late work, with reloads",
+   "measured": 49.1,
+   "pages": 2.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 3,
+   "formula": 8.3,
+   "limit": "database",
+   "loops": "retries and cold cache",
+   "measured": 8.2,
+   "pages": 1.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 3,
+   "formula": 16.7,
+   "limit": "price",
+   "loops": "retries and reloads",
+   "measured": 16.0,
+   "pages": 2.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 1,
+   "formula": 12.5,
+   "limit": "database",
+   "loops": "cold cache and reloads",
+   "measured": 12.3,
+   "pages": 2.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 3,
+   "formula": 4.2,
+   "limit": "database",
+   "loops": "all three",
+   "measured": 3.7,
+   "pages": 2.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 1.1,
+   "formula": 90.9,
+   "limit": "price",
+   "loops": "retries, with a budget of 10%",
+   "measured": 89.3,
+   "pages": 1.0
+  },
+  {
+   "advertised": 100.0,
+   "attempts": 1.1,
+   "formula": 11.4,
+   "limit": "database",
+   "loops": "all three, with a budget of 10%",
+   "measured": 11.2,
+   "pages": 2.0
+  }
+ ]
+}

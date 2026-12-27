@@ -1,0 +1,1256 @@
+{
+ "queries_per_second": 25,
+ "ratios": [
+  {
+   "advertised": 23.4,
+   "advertised_formula": 25.0,
+   "hidden": 22.9,
+   "hidden_formula": 25.0,
+   "hit_pct": 0,
+   "ttl_s": 0
+  },
+  {
+   "advertised": 41.9,
+   "advertised_formula": 45.1,
+   "hidden": 23.5,
+   "hidden_formula": 25.0,
+   "hit_pct": 45,
+   "ttl_s": 5
+  },
+  {
+   "advertised": 60.5,
+   "advertised_formula": 68.4,
+   "hidden": 22.9,
+   "hidden_formula": 25.0,
+   "hit_pct": 63,
+   "ttl_s": 10
+  },
+  {
+   "advertised": 96.1,
+   "advertised_formula": 108.1,
+   "hidden": 22.9,
+   "hidden_formula": 25.0,
+   "hit_pct": 77,
+   "ttl_s": 15
+  },
+  {
+   "advertised": 125.8,
+   "advertised_formula": 143.8,
+   "hidden": 22.9,
+   "hidden_formula": 25.0,
+   "hit_pct": 83,
+   "ttl_s": 18
+  }
+ ],
+ "runs": [
+  {
+   "late_rows": 0,
+   "load": 20.0,
+   "queries": 204,
+   "seconds": 0,
+   "shock": "cache lost",
+   "timeline": [
+    {
+     "answers": 20,
+     "attempts": 21,
+     "database_line": 0,
+     "done": 20,
+     "from": -5,
+     "hit_pct": 68,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 21
+    },
+    {
+     "answers": 24,
+     "attempts": 24,
+     "database_line": 0,
+     "done": 24,
+     "from": 0,
+     "hit_pct": 29,
+     "price_line": 0,
+     "queries": 17,
+     "visits": 24
+    },
+    {
+     "answers": 18,
+     "attempts": 18,
+     "database_line": 0,
+     "done": 18,
+     "from": 5,
+     "hit_pct": 53,
+     "price_line": 0,
+     "queries": 9,
+     "visits": 18
+    },
+    {
+     "answers": 20,
+     "attempts": 20,
+     "database_line": 0,
+     "done": 19,
+     "from": 10,
+     "hit_pct": 66,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 20
+    },
+    {
+     "answers": 22,
+     "attempts": 23,
+     "database_line": 0,
+     "done": 23,
+     "from": 15,
+     "hit_pct": 61,
+     "price_line": 0,
+     "queries": 9,
+     "visits": 23
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 0,
+   "load": 20.0,
+   "queries": 173,
+   "seconds": 0,
+   "shock": "half of the cache lost",
+   "timeline": [
+    {
+     "answers": 20,
+     "attempts": 21,
+     "database_line": 0,
+     "done": 20,
+     "from": -5,
+     "hit_pct": 68,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 21
+    },
+    {
+     "answers": 24,
+     "attempts": 24,
+     "database_line": 0,
+     "done": 24,
+     "from": 0,
+     "hit_pct": 49,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 24
+    },
+    {
+     "answers": 18,
+     "attempts": 18,
+     "database_line": 0,
+     "done": 18,
+     "from": 5,
+     "hit_pct": 58,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 18
+    },
+    {
+     "answers": 20,
+     "attempts": 20,
+     "database_line": 0,
+     "done": 19,
+     "from": 10,
+     "hit_pct": 66,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 20
+    },
+    {
+     "answers": 22,
+     "attempts": 23,
+     "database_line": 0,
+     "done": 23,
+     "from": 15,
+     "hit_pct": 65,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 23
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 145,
+   "load": 20.0,
+   "queries": 339,
+   "seconds": 5,
+   "shock": "database stops 10 s",
+   "timeline": [
+    {
+     "answers": 20,
+     "attempts": 21,
+     "database_line": 0,
+     "done": 20,
+     "from": -5,
+     "hit_pct": 68,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 21
+    },
+    {
+     "answers": 15,
+     "attempts": 24,
+     "database_line": 44,
+     "done": 24,
+     "from": 0,
+     "hit_pct": 63,
+     "price_line": 0,
+     "queries": 9,
+     "visits": 24
+    },
+    {
+     "answers": 9,
+     "attempts": 18,
+     "database_line": 83,
+     "done": 18,
+     "from": 5,
+     "hit_pct": 51,
+     "price_line": 0,
+     "queries": 9,
+     "visits": 18
+    },
+    {
+     "answers": 8,
+     "attempts": 20,
+     "database_line": 13,
+     "done": 19,
+     "from": 10,
+     "hit_pct": 44,
+     "price_line": 0,
+     "queries": 11,
+     "visits": 20
+    },
+    {
+     "answers": 19,
+     "attempts": 19,
+     "database_line": 0,
+     "done": 19,
+     "from": 15,
+     "hit_pct": 41,
+     "price_line": 0,
+     "queries": 11,
+     "visits": 19
+    },
+    {
+     "answers": 22,
+     "attempts": 23,
+     "database_line": 0,
+     "done": 22,
+     "from": 20,
+     "hit_pct": 54,
+     "price_line": 0,
+     "queries": 10,
+     "visits": 22
+    },
+    {
+     "answers": 22,
+     "attempts": 22,
+     "database_line": 0,
+     "done": 22,
+     "from": 25,
+     "hit_pct": 51,
+     "price_line": 0,
+     "queries": 11,
+     "visits": 22
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 1045,
+   "load": 20.0,
+   "queries": 1258,
+   "seconds": 41,
+   "shock": "cache lost, database stops 10 s",
+   "timeline": [
+    {
+     "answers": 20,
+     "attempts": 21,
+     "database_line": 0,
+     "done": 20,
+     "from": -5,
+     "hit_pct": 68,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 21
+    },
+    {
+     "answers": 0,
+     "attempts": 24,
+     "database_line": 119,
+     "done": 24,
+     "from": 0,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 24,
+     "visits": 24
+    },
+    {
+     "answers": 0,
+     "attempts": 18,
+     "database_line": 203,
+     "done": 18,
+     "from": 5,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 18,
+     "visits": 18
+    },
+    {
+     "answers": 0,
+     "attempts": 20,
+     "database_line": 175,
+     "done": 19,
+     "from": 10,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 19,
+     "visits": 20
+    },
+    {
+     "answers": 0,
+     "attempts": 19,
+     "database_line": 145,
+     "done": 19,
+     "from": 15,
+     "hit_pct": 1,
+     "price_line": 0,
+     "queries": 19,
+     "visits": 19
+    },
+    {
+     "answers": 0,
+     "attempts": 23,
+     "database_line": 131,
+     "done": 22,
+     "from": 20,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 22,
+     "visits": 22
+    },
+    {
+     "answers": 0,
+     "attempts": 22,
+     "database_line": 118,
+     "done": 22,
+     "from": 25,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 22,
+     "visits": 22
+    },
+    {
+     "answers": 0,
+     "attempts": 18,
+     "database_line": 88,
+     "done": 18,
+     "from": 30,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 18,
+     "visits": 18
+    },
+    {
+     "answers": 0,
+     "attempts": 18,
+     "database_line": 53,
+     "done": 18,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 18,
+     "visits": 18
+    },
+    {
+     "answers": 0,
+     "attempts": 24,
+     "database_line": 44,
+     "done": 23,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 23,
+     "visits": 24
+    },
+    {
+     "answers": 0,
+     "attempts": 21,
+     "database_line": 25,
+     "done": 21,
+     "from": 45,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 21,
+     "visits": 21
+    },
+    {
+     "answers": 16,
+     "attempts": 21,
+     "database_line": 0,
+     "done": 21,
+     "from": 50,
+     "hit_pct": 10,
+     "price_line": 0,
+     "queries": 19,
+     "visits": 21
+    },
+    {
+     "answers": 22,
+     "attempts": 22,
+     "database_line": 0,
+     "done": 22,
+     "from": 55,
+     "hit_pct": 52,
+     "price_line": 0,
+     "queries": 10,
+     "visits": 22
+    }
+   ],
+   "verdict": "slowly"
+  },
+  {
+   "late_rows": 0,
+   "load": 30.0,
+   "queries": 265,
+   "seconds": 0,
+   "shock": "cache lost",
+   "timeline": [
+    {
+     "answers": 33,
+     "attempts": 33,
+     "database_line": 0,
+     "done": 33,
+     "from": -5,
+     "hit_pct": 75,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 33
+    },
+    {
+     "answers": 29,
+     "attempts": 29,
+     "database_line": 0,
+     "done": 30,
+     "from": 0,
+     "hit_pct": 30,
+     "price_line": 0,
+     "queries": 20,
+     "visits": 29
+    },
+    {
+     "answers": 32,
+     "attempts": 32,
+     "database_line": 0,
+     "done": 32,
+     "from": 5,
+     "hit_pct": 52,
+     "price_line": 0,
+     "queries": 15,
+     "visits": 32
+    },
+    {
+     "answers": 28,
+     "attempts": 28,
+     "database_line": 0,
+     "done": 28,
+     "from": 10,
+     "hit_pct": 71,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 28
+    },
+    {
+     "answers": 38,
+     "attempts": 37,
+     "database_line": 0,
+     "done": 38,
+     "from": 15,
+     "hit_pct": 87,
+     "price_line": 0,
+     "queries": 5,
+     "visits": 37
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 0,
+   "load": 30.0,
+   "queries": 222,
+   "seconds": 0,
+   "shock": "half of the cache lost",
+   "timeline": [
+    {
+     "answers": 33,
+     "attempts": 33,
+     "database_line": 0,
+     "done": 33,
+     "from": -5,
+     "hit_pct": 75,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 33
+    },
+    {
+     "answers": 30,
+     "attempts": 29,
+     "database_line": 0,
+     "done": 30,
+     "from": 0,
+     "hit_pct": 53,
+     "price_line": 0,
+     "queries": 13,
+     "visits": 29
+    },
+    {
+     "answers": 32,
+     "attempts": 32,
+     "database_line": 0,
+     "done": 32,
+     "from": 5,
+     "hit_pct": 54,
+     "price_line": 0,
+     "queries": 14,
+     "visits": 32
+    },
+    {
+     "answers": 28,
+     "attempts": 28,
+     "database_line": 0,
+     "done": 28,
+     "from": 10,
+     "hit_pct": 74,
+     "price_line": 0,
+     "queries": 7,
+     "visits": 28
+    },
+    {
+     "answers": 39,
+     "attempts": 37,
+     "database_line": 0,
+     "done": 38,
+     "from": 15,
+     "hit_pct": 87,
+     "price_line": 0,
+     "queries": 5,
+     "visits": 37
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 995,
+   "load": 30.0,
+   "queries": 1178,
+   "seconds": null,
+   "shock": "database stops 10 s",
+   "timeline": [
+    {
+     "answers": 33,
+     "attempts": 33,
+     "database_line": 0,
+     "done": 33,
+     "from": -5,
+     "hit_pct": 75,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 33
+    },
+    {
+     "answers": 20,
+     "attempts": 29,
+     "database_line": 50,
+     "done": 30,
+     "from": 0,
+     "hit_pct": 65,
+     "price_line": 0,
+     "queries": 10,
+     "visits": 29
+    },
+    {
+     "answers": 16,
+     "attempts": 32,
+     "database_line": 121,
+     "done": 32,
+     "from": 5,
+     "hit_pct": 52,
+     "price_line": 0,
+     "queries": 15,
+     "visits": 32
+    },
+    {
+     "answers": 13,
+     "attempts": 28,
+     "database_line": 71,
+     "done": 28,
+     "from": 10,
+     "hit_pct": 46,
+     "price_line": 0,
+     "queries": 15,
+     "visits": 28
+    },
+    {
+     "answers": 11,
+     "attempts": 32,
+     "database_line": 48,
+     "done": 32,
+     "from": 15,
+     "hit_pct": 35,
+     "price_line": 0,
+     "queries": 20,
+     "visits": 32
+    },
+    {
+     "answers": 6,
+     "attempts": 31,
+     "database_line": 49,
+     "done": 31,
+     "from": 20,
+     "hit_pct": 18,
+     "price_line": 0,
+     "queries": 25,
+     "visits": 31
+    },
+    {
+     "answers": 3,
+     "attempts": 29,
+     "database_line": 53,
+     "done": 29,
+     "from": 25,
+     "hit_pct": 9,
+     "price_line": 0,
+     "queries": 26,
+     "visits": 29
+    },
+    {
+     "answers": 0,
+     "attempts": 29,
+     "database_line": 76,
+     "done": 29,
+     "from": 30,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 29,
+     "visits": 29
+    },
+    {
+     "answers": 0,
+     "attempts": 28,
+     "database_line": 96,
+     "done": 29,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 29,
+     "visits": 28
+    },
+    {
+     "answers": 0,
+     "attempts": 30,
+     "database_line": 122,
+     "done": 30,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 30,
+     "visits": 30
+    },
+    {
+     "answers": 0,
+     "attempts": 28,
+     "database_line": 136,
+     "done": 28,
+     "from": 45,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 28,
+     "visits": 28
+    }
+   ],
+   "verdict": "stuck"
+  },
+  {
+   "late_rows": 995,
+   "load": 30.0,
+   "queries": 1516,
+   "seconds": null,
+   "shock": "cache lost, database stops 10 s",
+   "timeline": [
+    {
+     "answers": 33,
+     "attempts": 33,
+     "database_line": 0,
+     "done": 33,
+     "from": -5,
+     "hit_pct": 75,
+     "price_line": 0,
+     "queries": 8,
+     "visits": 33
+    },
+    {
+     "answers": 0,
+     "attempts": 29,
+     "database_line": 148,
+     "done": 30,
+     "from": 0,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 30,
+     "visits": 29
+    },
+    {
+     "answers": 1,
+     "attempts": 32,
+     "database_line": 298,
+     "done": 32,
+     "from": 5,
+     "hit_pct": 2,
+     "price_line": 0,
+     "queries": 31,
+     "visits": 32
+    },
+    {
+     "answers": 0,
+     "attempts": 28,
+     "database_line": 313,
+     "done": 28,
+     "from": 10,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 28,
+     "visits": 28
+    },
+    {
+     "answers": 0,
+     "attempts": 32,
+     "database_line": 346,
+     "done": 32,
+     "from": 15,
+     "hit_pct": 1,
+     "price_line": 0,
+     "queries": 32,
+     "visits": 32
+    },
+    {
+     "answers": 1,
+     "attempts": 31,
+     "database_line": 373,
+     "done": 31,
+     "from": 20,
+     "hit_pct": 2,
+     "price_line": 0,
+     "queries": 30,
+     "visits": 31
+    },
+    {
+     "answers": 0,
+     "attempts": 29,
+     "database_line": 391,
+     "done": 29,
+     "from": 25,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 29,
+     "visits": 29
+    },
+    {
+     "answers": 0,
+     "attempts": 29,
+     "database_line": 414,
+     "done": 29,
+     "from": 30,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 29,
+     "visits": 29
+    },
+    {
+     "answers": 0,
+     "attempts": 28,
+     "database_line": 434,
+     "done": 29,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 29,
+     "visits": 28
+    },
+    {
+     "answers": 0,
+     "attempts": 30,
+     "database_line": 460,
+     "done": 30,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 30,
+     "visits": 30
+    },
+    {
+     "answers": 0,
+     "attempts": 28,
+     "database_line": 474,
+     "done": 28,
+     "from": 45,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 28,
+     "visits": 28
+    }
+   ],
+   "verdict": "stuck"
+  },
+  {
+   "late_rows": 993,
+   "load": 60.0,
+   "queries": 2013,
+   "seconds": null,
+   "shock": "cache lost",
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 62,
+     "database_line": 0,
+     "done": 61,
+     "from": -5,
+     "hit_pct": 80,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 62
+    },
+    {
+     "answers": 21,
+     "attempts": 60,
+     "database_line": 100,
+     "done": 60,
+     "from": 0,
+     "hit_pct": 25,
+     "price_line": 0,
+     "queries": 45,
+     "visits": 60
+    },
+    {
+     "answers": 15,
+     "attempts": 63,
+     "database_line": 210,
+     "done": 62,
+     "from": 5,
+     "hit_pct": 25,
+     "price_line": 0,
+     "queries": 47,
+     "visits": 63
+    },
+    {
+     "answers": 18,
+     "attempts": 57,
+     "database_line": 282,
+     "done": 57,
+     "from": 10,
+     "hit_pct": 31,
+     "price_line": 0,
+     "queries": 39,
+     "visits": 57
+    },
+    {
+     "answers": 17,
+     "attempts": 58,
+     "database_line": 363,
+     "done": 58,
+     "from": 15,
+     "hit_pct": 29,
+     "price_line": 0,
+     "queries": 41,
+     "visits": 58
+    },
+    {
+     "answers": 17,
+     "attempts": 58,
+     "database_line": 443,
+     "done": 58,
+     "from": 20,
+     "hit_pct": 30,
+     "price_line": 0,
+     "queries": 41,
+     "visits": 58
+    },
+    {
+     "answers": 14,
+     "attempts": 66,
+     "database_line": 573,
+     "done": 65,
+     "from": 25,
+     "hit_pct": 23,
+     "price_line": 2,
+     "queries": 51,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 58,
+     "database_line": 740,
+     "done": 59,
+     "from": 30,
+     "hit_pct": 1,
+     "price_line": 0,
+     "queries": 58,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 56,
+     "database_line": 897,
+     "done": 56,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 56
+    },
+    {
+     "answers": 0,
+     "attempts": 58,
+     "database_line": 926,
+     "done": 54,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 54,
+     "visits": 58
+    }
+   ],
+   "verdict": "stuck"
+  },
+  {
+   "late_rows": 0,
+   "load": 60.0,
+   "queries": 316,
+   "seconds": 0,
+   "shock": "half of the cache lost",
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 62,
+     "database_line": 0,
+     "done": 61,
+     "from": -5,
+     "hit_pct": 80,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 62
+    },
+    {
+     "answers": 60,
+     "attempts": 60,
+     "database_line": 0,
+     "done": 60,
+     "from": 0,
+     "hit_pct": 64,
+     "price_line": 0,
+     "queries": 22,
+     "visits": 60
+    },
+    {
+     "answers": 62,
+     "attempts": 63,
+     "database_line": 0,
+     "done": 62,
+     "from": 5,
+     "hit_pct": 74,
+     "price_line": 0,
+     "queries": 16,
+     "visits": 63
+    },
+    {
+     "answers": 58,
+     "attempts": 57,
+     "database_line": 0,
+     "done": 57,
+     "from": 10,
+     "hit_pct": 81,
+     "price_line": 0,
+     "queries": 11,
+     "visits": 57
+    },
+    {
+     "answers": 54,
+     "attempts": 52,
+     "database_line": 0,
+     "done": 54,
+     "from": 15,
+     "hit_pct": 81,
+     "price_line": 0,
+     "queries": 10,
+     "visits": 52
+    }
+   ],
+   "verdict": "at once"
+  },
+  {
+   "late_rows": 995,
+   "load": 60.0,
+   "queries": 2246,
+   "seconds": null,
+   "shock": "database stops 10 s",
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 62,
+     "database_line": 0,
+     "done": 61,
+     "from": -5,
+     "hit_pct": 80,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 62
+    },
+    {
+     "answers": 49,
+     "attempts": 60,
+     "database_line": 61,
+     "done": 60,
+     "from": 0,
+     "hit_pct": 80,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 60
+    },
+    {
+     "answers": 40,
+     "attempts": 63,
+     "database_line": 168,
+     "done": 62,
+     "from": 5,
+     "hit_pct": 64,
+     "price_line": 0,
+     "queries": 22,
+     "visits": 63
+    },
+    {
+     "answers": 30,
+     "attempts": 57,
+     "database_line": 180,
+     "done": 57,
+     "from": 10,
+     "hit_pct": 52,
+     "price_line": 0,
+     "queries": 27,
+     "visits": 57
+    },
+    {
+     "answers": 24,
+     "attempts": 58,
+     "database_line": 227,
+     "done": 58,
+     "from": 15,
+     "hit_pct": 41,
+     "price_line": 0,
+     "queries": 34,
+     "visits": 58
+    },
+    {
+     "answers": 17,
+     "attempts": 58,
+     "database_line": 306,
+     "done": 58,
+     "from": 20,
+     "hit_pct": 29,
+     "price_line": 0,
+     "queries": 41,
+     "visits": 58
+    },
+    {
+     "answers": 5,
+     "attempts": 66,
+     "database_line": 484,
+     "done": 65,
+     "from": 25,
+     "hit_pct": 8,
+     "price_line": 2,
+     "queries": 61,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 58,
+     "database_line": 658,
+     "done": 59,
+     "from": 30,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 59,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 56,
+     "database_line": 815,
+     "done": 56,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 56
+    },
+    {
+     "answers": 0,
+     "attempts": 57,
+     "database_line": 972,
+     "done": 56,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 57
+    },
+    {
+     "answers": 0,
+     "attempts": 68,
+     "database_line": 1184,
+     "done": 67,
+     "from": 45,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 67,
+     "visits": 68
+    }
+   ],
+   "verdict": "stuck"
+  },
+  {
+   "late_rows": 995,
+   "load": 60.0,
+   "queries": 2893,
+   "seconds": null,
+   "shock": "cache lost, database stops 10 s",
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 62,
+     "database_line": 0,
+     "done": 61,
+     "from": -5,
+     "hit_pct": 80,
+     "price_line": 0,
+     "queries": 12,
+     "visits": 62
+    },
+    {
+     "answers": 5,
+     "attempts": 60,
+     "database_line": 280,
+     "done": 60,
+     "from": 0,
+     "hit_pct": 6,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 60
+    },
+    {
+     "answers": 5,
+     "attempts": 63,
+     "database_line": 560,
+     "done": 62,
+     "from": 5,
+     "hit_pct": 9,
+     "price_line": 0,
+     "queries": 57,
+     "visits": 63
+    },
+    {
+     "answers": 7,
+     "attempts": 57,
+     "database_line": 688,
+     "done": 57,
+     "from": 10,
+     "hit_pct": 12,
+     "price_line": 0,
+     "queries": 51,
+     "visits": 57
+    },
+    {
+     "answers": 7,
+     "attempts": 58,
+     "database_line": 820,
+     "done": 58,
+     "from": 15,
+     "hit_pct": 11,
+     "price_line": 0,
+     "queries": 51,
+     "visits": 58
+    },
+    {
+     "answers": 7,
+     "attempts": 58,
+     "database_line": 952,
+     "done": 58,
+     "from": 20,
+     "hit_pct": 11,
+     "price_line": 0,
+     "queries": 51,
+     "visits": 58
+    },
+    {
+     "answers": 5,
+     "attempts": 66,
+     "database_line": 1131,
+     "done": 65,
+     "from": 25,
+     "hit_pct": 7,
+     "price_line": 2,
+     "queries": 61,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 58,
+     "database_line": 1305,
+     "done": 59,
+     "from": 30,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 59,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 56,
+     "database_line": 1462,
+     "done": 56,
+     "from": 35,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 56
+    },
+    {
+     "answers": 0,
+     "attempts": 57,
+     "database_line": 1619,
+     "done": 56,
+     "from": 40,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 56,
+     "visits": 57
+    },
+    {
+     "answers": 0,
+     "attempts": 68,
+     "database_line": 1831,
+     "done": 67,
+     "from": 45,
+     "hit_pct": 0,
+     "price_line": 0,
+     "queries": 67,
+     "visits": 68
+    }
+   ],
+   "verdict": "stuck"
+  }
+ ]
+}

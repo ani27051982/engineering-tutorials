@@ -78,7 +78,8 @@ Every system-design lesson folder (`system-design/<pattern>/` and
 `system-design/<section>/<lesson>/`) has these four targets plus `make golden`,
 `make run`, `make run-all` and `make load-test`, serves its metrics at
 `GET /metrics`, and keeps three rendered images in `docs/`: `architecture.png`,
-`algorithms.png` and `scaling.png` (each with an `.svg`), written by
+`algorithms.png` and `scaling.png` (each with an `.svg`; new lessons add
+`deployment.png` and `lld.png`), written by
 `system-design/tools/render_diagrams.py`.
 
 ## 3. Three kinds of tests

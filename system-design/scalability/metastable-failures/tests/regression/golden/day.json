@@ -1,0 +1,1050 @@
+{
+ "runs": [
+  {
+   "attempts_per_page": 2.78,
+   "down_min": 839.7,
+   "hours": [
+    {
+     "down_min": 0.0,
+     "hour": 0,
+     "load": 12,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 1,
+     "load": 8,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.1,
+     "hour": 2,
+     "load": 5,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 97.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 3,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 4,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 5,
+     "load": 6,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.4
+    },
+    {
+     "down_min": 0.0,
+     "hour": 6,
+     "load": 15,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 7,
+     "load": 28,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 8,
+     "load": 42,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 9,
+     "load": 55,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 59.6,
+     "hour": 10,
+     "load": 62,
+     "simulated_s": 300,
+     "trouble": "a rolling restart",
+     "useful_pct": 0.8
+    },
+    {
+     "down_min": 60.0,
+     "hour": 11,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 12,
+     "load": 70,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 13,
+     "load": 68,
+     "simulated_s": 60,
+     "trouble": "somebody flushes the cache",
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 14,
+     "load": 64,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 15,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 16,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": "the database is slow for 30 s",
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 17,
+     "load": 72,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 18,
+     "load": 78,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 19,
+     "load": 80,
+     "simulated_s": 60,
+     "trouble": "twice the people for 20 s",
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 20,
+     "load": 74,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 21,
+     "load": 58,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 22,
+     "load": 36,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    },
+    {
+     "down_min": 60.0,
+     "hour": 23,
+     "load": 20,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 0.0
+    }
+   ],
+   "p50_ms": 44,
+   "p95_ms": 253,
+   "p99_ms": 483,
+   "queries": 108504,
+   "queries_per_answer": 8.71,
+   "recoveries": 0,
+   "useful": 637828,
+   "useful_pct": 16.82,
+   "version": "as usually built",
+   "visits": 3792595
+  },
+  {
+   "attempts_per_page": 0.69,
+   "down_min": 7.1,
+   "hours": [
+    {
+     "down_min": 0.0,
+     "hour": 0,
+     "load": 12,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 1,
+     "load": 8,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.1,
+     "hour": 2,
+     "load": 5,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 97.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 3,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 4,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 5,
+     "load": 6,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.4
+    },
+    {
+     "down_min": 0.0,
+     "hour": 6,
+     "load": 15,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 7,
+     "load": 28,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 8,
+     "load": 42,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 9,
+     "load": 55,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 1.5,
+     "hour": 10,
+     "load": 62,
+     "simulated_s": 140,
+     "trouble": "a rolling restart",
+     "useful_pct": 97.2
+    },
+    {
+     "down_min": 0.0,
+     "hour": 11,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 12,
+     "load": 70,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 2.8,
+     "hour": 13,
+     "load": 68,
+     "simulated_s": 210,
+     "trouble": "somebody flushes the cache",
+     "useful_pct": 96.7
+    },
+    {
+     "down_min": 0.0,
+     "hour": 14,
+     "load": 64,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.7
+    },
+    {
+     "down_min": 0.0,
+     "hour": 15,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 2.3,
+     "hour": 16,
+     "load": 66,
+     "simulated_s": 180,
+     "trouble": "the database is slow for 30 s",
+     "useful_pct": 96.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 17,
+     "load": 72,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 18,
+     "load": 78,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.4,
+     "hour": 19,
+     "load": 80,
+     "simulated_s": 60,
+     "trouble": "twice the people for 20 s",
+     "useful_pct": 95.2
+    },
+    {
+     "down_min": 0.0,
+     "hour": 20,
+     "load": 74,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 21,
+     "load": 58,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 22,
+     "load": 36,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 23,
+     "load": 20,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    }
+   ],
+   "p50_ms": 47,
+   "p95_ms": 443,
+   "p99_ms": 1418,
+   "queries": 17587,
+   "queries_per_answer": 0.27,
+   "recoveries": 0,
+   "useful": 3754135,
+   "useful_pct": 98.98,
+   "version": "with the usual fixes",
+   "visits": 3792776
+  },
+  {
+   "attempts_per_page": 1.26,
+   "down_min": 3.3,
+   "hours": [
+    {
+     "down_min": 0.0,
+     "hour": 0,
+     "load": 12,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 1,
+     "load": 8,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.1,
+     "hour": 2,
+     "load": 5,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 97.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 3,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 4,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 5,
+     "load": 6,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.4
+    },
+    {
+     "down_min": 0.0,
+     "hour": 6,
+     "load": 15,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 7,
+     "load": 28,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 8,
+     "load": 42,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 9,
+     "load": 55,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.6,
+     "hour": 10,
+     "load": 62,
+     "simulated_s": 90,
+     "trouble": "a rolling restart",
+     "useful_pct": 99.3
+    },
+    {
+     "down_min": 0.0,
+     "hour": 11,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 12,
+     "load": 70,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.6,
+     "hour": 13,
+     "load": 68,
+     "simulated_s": 70,
+     "trouble": "somebody flushes the cache",
+     "useful_pct": 97.3
+    },
+    {
+     "down_min": 0.0,
+     "hour": 14,
+     "load": 64,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 15,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 1.1,
+     "hour": 16,
+     "load": 66,
+     "simulated_s": 100,
+     "trouble": "the database is slow for 30 s",
+     "useful_pct": 97.6
+    },
+    {
+     "down_min": 0.0,
+     "hour": 17,
+     "load": 72,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 18,
+     "load": 78,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.9,
+     "hour": 19,
+     "load": 80,
+     "simulated_s": 90,
+     "trouble": "twice the people for 20 s",
+     "useful_pct": 95.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 20,
+     "load": 74,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 21,
+     "load": 58,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 22,
+     "load": 36,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 23,
+     "load": 20,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.5
+    }
+   ],
+   "p50_ms": 44,
+   "p95_ms": 264,
+   "p99_ms": 731,
+   "queries": 18211,
+   "queries_per_answer": 0.3,
+   "recoveries": 4,
+   "useful": 3763914,
+   "useful_pct": 99.24,
+   "version": "as usually built, with the guard",
+   "visits": 3792592
+  },
+  {
+   "attempts_per_page": 1.0,
+   "down_min": 0.7,
+   "hours": [
+    {
+     "down_min": 0.0,
+     "hour": 0,
+     "load": 12,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 1,
+     "load": 8,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.1,
+     "hour": 2,
+     "load": 5,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 97.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 3,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.1,
+     "hour": 4,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 5,
+     "load": 6,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.4
+    },
+    {
+     "down_min": 0.0,
+     "hour": 6,
+     "load": 15,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 7,
+     "load": 28,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 8,
+     "load": 42,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 9,
+     "load": 55,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.1,
+     "hour": 10,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": "a rolling restart",
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 11,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 12,
+     "load": 70,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.1,
+     "hour": 13,
+     "load": 68,
+     "simulated_s": 60,
+     "trouble": "somebody flushes the cache",
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 14,
+     "load": 64,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 15,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 16,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": "the database is slow for 30 s",
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 17,
+     "load": 72,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 18,
+     "load": 78,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.4,
+     "hour": 19,
+     "load": 80,
+     "simulated_s": 60,
+     "trouble": "twice the people for 20 s",
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.0,
+     "hour": 20,
+     "load": 74,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 21,
+     "load": 58,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 22,
+     "load": 36,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 23,
+     "load": 20,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    }
+   ],
+   "p50_ms": 44,
+   "p95_ms": 339,
+   "p99_ms": 755,
+   "queries": 12913,
+   "queries_per_answer": 0.2,
+   "recoveries": 0,
+   "useful": 3788076,
+   "useful_pct": 99.88,
+   "version": "with every fix",
+   "visits": 3792551
+  },
+  {
+   "attempts_per_page": 1.0,
+   "down_min": 0.7,
+   "hours": [
+    {
+     "down_min": 0.0,
+     "hour": 0,
+     "load": 12,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 1,
+     "load": 8,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.1,
+     "hour": 2,
+     "load": 5,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 97.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 3,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.1,
+     "hour": 4,
+     "load": 3,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 5,
+     "load": 6,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.4
+    },
+    {
+     "down_min": 0.0,
+     "hour": 6,
+     "load": 15,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.8
+    },
+    {
+     "down_min": 0.0,
+     "hour": 7,
+     "load": 28,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 8,
+     "load": 42,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 9,
+     "load": 55,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.1,
+     "hour": 10,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": "a rolling restart",
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 11,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 12,
+     "load": 70,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.1,
+     "hour": 13,
+     "load": 68,
+     "simulated_s": 60,
+     "trouble": "somebody flushes the cache",
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 14,
+     "load": 64,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 15,
+     "load": 62,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 16,
+     "load": 66,
+     "simulated_s": 60,
+     "trouble": "the database is slow for 30 s",
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 17,
+     "load": 72,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 99.9
+    },
+    {
+     "down_min": 0.0,
+     "hour": 18,
+     "load": 78,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.4,
+     "hour": 19,
+     "load": 80,
+     "simulated_s": 60,
+     "trouble": "twice the people for 20 s",
+     "useful_pct": 99.6
+    },
+    {
+     "down_min": 0.0,
+     "hour": 20,
+     "load": 74,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 21,
+     "load": 58,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 22,
+     "load": 36,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    },
+    {
+     "down_min": 0.0,
+     "hour": 23,
+     "load": 20,
+     "simulated_s": 60,
+     "trouble": null,
+     "useful_pct": 100.0
+    }
+   ],
+   "p50_ms": 44,
+   "p95_ms": 344,
+   "p99_ms": 755,
+   "queries": 12905,
+   "queries_per_answer": 0.2,
+   "recoveries": 1,
+   "useful": 3789463,
+   "useful_pct": 99.92,
+   "version": "with every fix and the guard",
+   "visits": 3792623
+  }
+ ],
+ "trouble": {
+  "10": "a rolling restart",
+  "13": "somebody flushes the cache",
+  "16": "the database is slow for 30 s",
+  "19": "twice the people for 20 s"
+ }
+}

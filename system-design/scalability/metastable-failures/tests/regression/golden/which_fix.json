@@ -1,0 +1,1259 @@
+{
+ "load": 80.0,
+ "rows": [
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "nothing",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 225.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3396,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2866,
+     "line_at_the_end_s": 67.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 59.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "retry budget, 10%",
+   "loops": {
+    "all three": {
+     "failed": 3387,
+     "line_at_the_end_s": 119.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3396,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2866,
+     "line_at_the_end_s": 67.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 2776,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 30,
+     "served_at_the_end_pct": 52,
+     "verdict": "slowly"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.018,
+    "databases": 1,
+    "failed": 8,
+    "failed_pct": 0.03,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 476,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "fewer attempts: 2 instead of 3",
+   "loops": {
+    "all three": {
+     "failed": 3155,
+     "line_at_the_end_s": 167.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3396,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2866,
+     "line_at_the_end_s": 67.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3441,
+     "line_at_the_end_s": 28.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.0,
+    "databases": 1,
+    "failed": 448,
+    "failed_pct": 1.83,
+    "old_pct": 0.0,
+    "p50_ms": 58,
+    "p99_ms": 449,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "no retries at all",
+   "loops": {
+    "all three": {
+     "failed": 3348,
+     "line_at_the_end_s": 111.6,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3396,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2866,
+     "line_at_the_end_s": 67.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 1844,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 18,
+     "served_at_the_end_pct": 50,
+     "verdict": "slowly"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 61,
+    "p99_ms": 472,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "backoff with jitter",
+   "loops": {
+    "all three": {
+     "failed": 3094,
+     "line_at_the_end_s": 227.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3396,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2866,
+     "line_at_the_end_s": 67.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 58.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "circuit breaker, half of 20 calls",
+   "loops": {
+    "all three": {
+     "failed": 10971,
+     "line_at_the_end_s": 0.5,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 26,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 5213,
+     "line_at_the_end_s": 0.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": 75,
+     "served_at_the_end_pct": 61,
+     "verdict": "slowly"
+    },
+    "cold cache, database stopped": {
+     "failed": 4706,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 69,
+     "served_at_the_end_pct": 63,
+     "verdict": "slowly"
+    },
+    "late work and reloads": {
+     "failed": 415,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 79,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 504,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 1,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "circuit breaker, all of 50 calls",
+   "loops": {
+    "all three": {
+     "failed": 5045,
+     "line_at_the_end_s": 2.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 4,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3248,
+     "line_at_the_end_s": 12.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 11,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 5710,
+     "line_at_the_end_s": 33.5,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 18,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 453,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 1,
+     "served_at_the_end_pct": 78,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 569,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 2,
+     "served_at_the_end_pct": 74,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "deadline passed on",
+   "loops": {
+    "all three": {
+     "failed": 499,
+     "line_at_the_end_s": 0.6,
+     "refused_at_the_end_pct": 0,
+     "seconds": 38,
+     "served_at_the_end_pct": 108,
+     "verdict": "slowly"
+    },
+    "cold cache, all lost": {
+     "failed": 488,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 4,
+     "served_at_the_end_pct": 78,
+     "verdict": "at once"
+    },
+    "cold cache, database stopped": {
+     "failed": 218,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 91,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 227,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 89,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 234,
+     "line_at_the_end_s": 0.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 88,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "drop expired work",
+   "loops": {
+    "all three": {
+     "failed": 574,
+     "line_at_the_end_s": 0.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": 50,
+     "served_at_the_end_pct": 105,
+     "verdict": "slowly"
+    },
+    "cold cache, all lost": {
+     "failed": 488,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 4,
+     "served_at_the_end_pct": 78,
+     "verdict": "at once"
+    },
+    "cold cache, database stopped": {
+     "failed": 218,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 91,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 227,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 89,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 239,
+     "line_at_the_end_s": 0.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 88,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "the same, 1 s at the database",
+   "loops": {
+    "all three": {
+     "failed": 574,
+     "line_at_the_end_s": 0.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": 50,
+     "served_at_the_end_pct": 105,
+     "verdict": "slowly"
+    },
+    "cold cache, all lost": {
+     "failed": 3285,
+     "line_at_the_end_s": 2.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 7,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 1927,
+     "line_at_the_end_s": 2.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 39,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 227,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 89,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 239,
+     "line_at_the_end_s": 0.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 88,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.035,
+    "databases": 1,
+    "failed": 14,
+    "failed_pct": 0.06,
+    "old_pct": 0.0,
+    "p50_ms": 49,
+    "p99_ms": 1054,
+    "price_servers": 1,
+    "queries_per_second": 12.9,
+    "visits": 24532
+   },
+   "fix": "newest first",
+   "loops": {
+    "all three": {
+     "failed": 365,
+     "line_at_the_end_s": 44.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 2,
+     "served_at_the_end_pct": 83,
+     "verdict": "at once"
+    },
+    "cold cache, all lost": {
+     "failed": 497,
+     "line_at_the_end_s": 17.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": 4,
+     "served_at_the_end_pct": 78,
+     "verdict": "at once"
+    },
+    "cold cache, database stopped": {
+     "failed": 225,
+     "line_at_the_end_s": 6.5,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 90,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 292,
+     "line_at_the_end_s": 6.4,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 85,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 329,
+     "line_at_the_end_s": 11.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 84,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 10,
+    "failed_pct": 0.04,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 474,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "short line, half a second",
+   "loops": {
+    "all three": {
+     "failed": 633,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 6,
+     "served_at_the_end_pct": 74,
+     "verdict": "slowly"
+    },
+    "cold cache, all lost": {
+     "failed": 527,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 5,
+     "served_at_the_end_pct": 78,
+     "verdict": "at once"
+    },
+    "cold cache, database stopped": {
+     "failed": 243,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 1,
+     "served_at_the_end_pct": 90,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 343,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 83,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 402,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 80,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 210,
+    "failed_pct": 0.86,
+    "old_pct": 0.0,
+    "p50_ms": 58,
+    "p99_ms": 338,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "admission limit, 25 pages inside",
+   "loops": {
+    "all three": {
+     "failed": 3490,
+     "line_at_the_end_s": 7.5,
+     "refused_at_the_end_pct": 187,
+     "seconds": null,
+     "served_at_the_end_pct": 1,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 7179,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 28,
+     "seconds": 89,
+     "served_at_the_end_pct": 65,
+     "verdict": "slowly"
+    },
+    "cold cache, database stopped": {
+     "failed": 8421,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 29,
+     "seconds": 107,
+     "served_at_the_end_pct": 63,
+     "verdict": "slowly"
+    },
+    "late work and reloads": {
+     "failed": 422,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 41,
+     "seconds": 0,
+     "served_at_the_end_pct": 79,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 510,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 22,
+     "seconds": 1,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 3956,
+    "failed_pct": 16.13,
+    "old_pct": 0.0,
+    "p50_ms": 44,
+    "p99_ms": 269,
+    "price_servers": 1,
+    "queries_per_second": 12.2,
+    "visits": 24532
+   },
+   "fix": "admission limit, 10 pages inside",
+   "loops": {
+    "all three": {
+     "failed": 967,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 82,
+     "seconds": 12,
+     "served_at_the_end_pct": 68,
+     "verdict": "slowly"
+    },
+    "cold cache, all lost": {
+     "failed": 3076,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 16,
+     "seconds": null,
+     "served_at_the_end_pct": 85,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 3227,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 15,
+     "seconds": null,
+     "served_at_the_end_pct": 85,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 403,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 45,
+     "seconds": 0,
+     "served_at_the_end_pct": 79,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 507,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 23,
+     "seconds": 1,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 468,
+    "price_servers": 1,
+    "queries_per_second": 12.3,
+    "visits": 24532
+   },
+   "fix": "one fetch per product",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 185.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3382,
+     "line_at_the_end_s": 48.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 5,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2823,
+     "line_at_the_end_s": 34.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 8,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 59.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 476,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "serving old prices",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 225.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3274,
+     "line_at_the_end_s": 87.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 8,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 1415,
+     "line_at_the_end_s": 378.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 91,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 59.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 478,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "late answers fill the cache",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 145.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 5875,
+     "line_at_the_end_s": 72.4,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 46,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 6385,
+     "line_at_the_end_s": 74.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 52,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 59.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 60,
+    "p99_ms": 468,
+    "price_servers": 1,
+    "queries_per_second": 12.3,
+    "visits": 24532
+   },
+   "fix": "one fetch and late answers",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 145.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 785,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 12,
+     "served_at_the_end_pct": 74,
+     "verdict": "slowly"
+    },
+    "cold cache, database stopped": {
+     "failed": 364,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 5,
+     "served_at_the_end_pct": 85,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 3380,
+     "line_at_the_end_s": 28.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 59.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 44,
+    "p99_ms": 304,
+    "price_servers": 2,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "twice the price servers",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 259.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3393,
+     "line_at_the_end_s": 87.8,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2881,
+     "line_at_the_end_s": 68.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 6,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 1327,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 11,
+     "served_at_the_end_pct": 47,
+     "verdict": "slowly"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 11.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 2,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 44,
+    "p99_ms": 244,
+    "price_servers": 2,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "twice of everything",
+   "loops": {
+    "all three": {
+     "failed": 3055,
+     "line_at_the_end_s": 123.9,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 3393,
+     "line_at_the_end_s": 26.2,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 3,
+     "verdict": "stuck"
+    },
+    "cold cache, database stopped": {
+     "failed": 2882,
+     "line_at_the_end_s": 16.3,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 6,
+     "verdict": "stuck"
+    },
+    "late work and reloads": {
+     "failed": 1327,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 11,
+     "served_at_the_end_pct": 47,
+     "verdict": "slowly"
+    },
+    "retries": {
+     "failed": 3347,
+     "line_at_the_end_s": 11.7,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 0,
+     "verdict": "stuck"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.019,
+    "databases": 1,
+    "failed": 1,
+    "failed_pct": 0.0,
+    "old_pct": 0.0,
+    "p50_ms": 61,
+    "p99_ms": 472,
+    "price_servers": 1,
+    "queries_per_second": 12.8,
+    "visits": 24532
+   },
+   "fix": "the usual fixes",
+   "loops": {
+    "all three": {
+     "failed": 11453,
+     "line_at_the_end_s": 0.6,
+     "refused_at_the_end_pct": 0,
+     "seconds": null,
+     "served_at_the_end_pct": 24,
+     "verdict": "stuck"
+    },
+    "cold cache, all lost": {
+     "failed": 5133,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 0,
+     "seconds": 75,
+     "served_at_the_end_pct": 61,
+     "verdict": "slowly"
+    },
+    "cold cache, database stopped": {
+     "failed": 5235,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 81,
+     "served_at_the_end_pct": 64,
+     "verdict": "slowly"
+    },
+    "late work and reloads": {
+     "failed": 415,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 79,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 504,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 1,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    }
+   }
+  },
+  {
+   "day": {
+    "attempts_per_page": 1.018,
+    "databases": 1,
+    "failed": 43,
+    "failed_pct": 0.18,
+    "old_pct": 0.0,
+    "p50_ms": 61,
+    "p99_ms": 427,
+    "price_servers": 1,
+    "queries_per_second": 12.4,
+    "visits": 24532
+   },
+   "fix": "every fix",
+   "loops": {
+    "all three": {
+     "failed": 536,
+     "line_at_the_end_s": 0.1,
+     "refused_at_the_end_pct": 9,
+     "seconds": 4,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    },
+    "cold cache, all lost": {
+     "failed": 561,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 3,
+     "served_at_the_end_pct": 74,
+     "verdict": "at once"
+    },
+    "cold cache, database stopped": {
+     "failed": 86,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 0,
+     "seconds": 0,
+     "served_at_the_end_pct": 96,
+     "verdict": "at once"
+    },
+    "late work and reloads": {
+     "failed": 418,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 3,
+     "seconds": 0,
+     "served_at_the_end_pct": 79,
+     "verdict": "at once"
+    },
+    "retries": {
+     "failed": 512,
+     "line_at_the_end_s": 0.0,
+     "refused_at_the_end_pct": 2,
+     "seconds": 1,
+     "served_at_the_end_pct": 76,
+     "verdict": "at once"
+    }
+   }
+  }
+ ]
+}

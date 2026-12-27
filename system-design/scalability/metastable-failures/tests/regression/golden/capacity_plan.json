@@ -1,0 +1,72 @@
+{
+ "by_itself": [
+  {
+   "days": 6,
+   "fell": 6,
+   "load": 12,
+   "size": 0.2
+  },
+  {
+   "days": 6,
+   "fell": 0,
+   "load": 36,
+   "size": 0.6
+  },
+  {
+   "days": 6,
+   "fell": 0,
+   "load": 60,
+   "size": 1.0
+  }
+ ],
+ "plans": [
+  {
+   "advertised": 100,
+   "hidden": 4.2,
+   "hidden_with_every_fix": 100,
+   "pages_inside_healthy": 7,
+   "pages_inside_safe": 25,
+   "peak": 80,
+   "price_workers": 4,
+   "products": 500,
+   "queries_at_a_time": 5,
+   "queries_cold": 480,
+   "queries_healthy": 11.2,
+   "times": 1,
+   "warm_s": 20,
+   "warm_s_one_database": 20
+  },
+  {
+   "advertised": 1000,
+   "hidden": 41.7,
+   "hidden_with_every_fix": 1000,
+   "pages_inside_healthy": 72,
+   "pages_inside_safe": 250,
+   "peak": 800,
+   "price_workers": 40,
+   "products": 5000,
+   "queries_at_a_time": 50,
+   "queries_cold": 4800,
+   "queries_healthy": 112.0,
+   "times": 10,
+   "warm_s": 20,
+   "warm_s_one_database": 200
+  },
+  {
+   "advertised": 10000,
+   "hidden": 416.7,
+   "hidden_with_every_fix": 10000,
+   "pages_inside_healthy": 720,
+   "pages_inside_safe": 2500,
+   "peak": 8000,
+   "price_workers": 400,
+   "products": 50000,
+   "queries_at_a_time": 500,
+   "queries_cold": 48000,
+   "queries_healthy": 1120.0,
+   "times": 100,
+   "warm_s": 20,
+   "warm_s_one_database": 2000
+  }
+ ]
+}

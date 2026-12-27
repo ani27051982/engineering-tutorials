@@ -1,0 +1,343 @@
+{
+ "alarms": [
+  {
+   "alarm": "CPU above 80%",
+   "false": 0,
+   "first": 18,
+   "missed": 8,
+   "right": 3
+  },
+  {
+   "alarm": "errors above 1%",
+   "false": 0,
+   "first": null,
+   "missed": 11,
+   "right": 0
+  },
+  {
+   "alarm": "p99 above 500 ms",
+   "false": 2,
+   "first": 2,
+   "missed": 11,
+   "right": 0
+  },
+  {
+   "alarm": "load above the hidden capacity",
+   "false": 0,
+   "first": 11,
+   "missed": 0,
+   "right": 11
+  }
+ ],
+ "hours": [
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 0,
+   "cpu_pct": 19,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 0,
+   "load": 18,
+   "p99_ms": 244
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 0,
+   "cpu_pct": 13,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 1,
+   "load": 13,
+   "p99_ms": 244
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 2,
+   "cpu_pct": 13,
+   "error_pct": 0.0,
+   "hidden": 16.7,
+   "hour": 2,
+   "load": 12,
+   "p99_ms": 988
+  },
+  {
+   "after_a_shock": "slowly",
+   "after_a_shock_s": 11,
+   "cpu_pct": 12,
+   "error_pct": 0.0,
+   "hidden": 19.1,
+   "hour": 3,
+   "load": 12,
+   "p99_ms": 889
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 0,
+   "cpu_pct": 13,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 4,
+   "load": 13,
+   "p99_ms": 244
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 0,
+   "cpu_pct": 15,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 5,
+   "load": 15,
+   "p99_ms": 244
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 0,
+   "cpu_pct": 21,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 6,
+   "load": 22,
+   "p99_ms": 249
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 1,
+   "cpu_pct": 29,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 7,
+   "load": 29,
+   "p99_ms": 263
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 3,
+   "cpu_pct": 38,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 8,
+   "load": 39,
+   "p99_ms": 266
+  },
+  {
+   "after_a_shock": "slowly",
+   "after_a_shock_s": 8,
+   "cpu_pct": 44,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 9,
+   "load": 44,
+   "p99_ms": 258
+  },
+  {
+   "after_a_shock": "slowly",
+   "after_a_shock_s": 56,
+   "cpu_pct": 49,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 10,
+   "load": 50,
+   "p99_ms": 271
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 52,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 11,
+   "load": 52,
+   "p99_ms": 297
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 59,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 12,
+   "load": 58,
+   "p99_ms": 271
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 63,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 13,
+   "load": 63,
+   "p99_ms": 299
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 58,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 14,
+   "load": 57,
+   "p99_ms": 272
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 60,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 15,
+   "load": 60,
+   "p99_ms": 283
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 65,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 16,
+   "load": 66,
+   "p99_ms": 278
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 71,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 17,
+   "load": 72,
+   "p99_ms": 287
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 82,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 18,
+   "load": 82,
+   "p99_ms": 347
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 87,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 19,
+   "load": 87,
+   "p99_ms": 336
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 83,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 20,
+   "load": 82,
+   "p99_ms": 306
+  },
+  {
+   "after_a_shock": "stuck",
+   "after_a_shock_s": null,
+   "cpu_pct": 66,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 21,
+   "load": 66,
+   "p99_ms": 277
+  },
+  {
+   "after_a_shock": "slowly",
+   "after_a_shock_s": 8,
+   "cpu_pct": 45,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 22,
+   "load": 45,
+   "p99_ms": 271
+  },
+  {
+   "after_a_shock": "at once",
+   "after_a_shock_s": 1,
+   "cpu_pct": 29,
+   "error_pct": 0.0,
+   "hidden": 50.0,
+   "hour": 23,
+   "load": 28,
+   "p99_ms": 256
+  }
+ ],
+ "small_test": {
+  "instances": 10,
+  "levels": [
+   {
+    "back": true,
+    "load": 30
+   },
+   {
+    "back": true,
+    "load": 35
+   },
+   {
+    "back": true,
+    "load": 40
+   },
+   {
+    "back": true,
+    "load": 45
+   },
+   {
+    "back": false,
+    "load": 50
+   }
+  ],
+  "lost": 1613,
+  "lost_pct_of_the_fleet": 1.64,
+  "not_safe": 50,
+  "safe": 45,
+  "seconds": 164,
+  "visits_of_the_fleet": 98400
+ },
+ "surprises": [
+  {
+   "live": 50.0,
+   "measured": 48.0,
+   "on_paper": 50.0,
+   "what": "nothing is different"
+  },
+  {
+   "live": 50.0,
+   "measured": 48.0,
+   "on_paper": 50.0,
+   "what": "the hit ratio falls (time to live 10 s, not 30)"
+  },
+  {
+   "live": 35.7,
+   "measured": 34.3,
+   "on_paper": 50.0,
+   "what": "a release makes each price 40% slower"
+  },
+  {
+   "live": 37.5,
+   "measured": 36.0,
+   "on_paper": 50.0,
+   "what": "one of the four price servers is gone"
+  },
+  {
+   "live": 50.0,
+   "measured": 24.6,
+   "on_paper": 50.0,
+   "what": "people press reload, and nobody told the guard"
+  },
+  {
+   "live": 50.0,
+   "measured": 32.8,
+   "on_paper": 50.0,
+   "what": "somebody has set three attempts"
+  }
+ ]
+}

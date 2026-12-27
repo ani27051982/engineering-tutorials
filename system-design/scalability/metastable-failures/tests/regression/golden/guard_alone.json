@@ -1,0 +1,382 @@
+{
+ "deaths": [
+  {
+   "dies_in": null,
+   "down_s": 32,
+   "ends": "idle",
+   "finished_by": "guard-1",
+   "limit_at_the_end": null,
+   "lost": 1673,
+   "served_at_the_end": 60.7,
+   "steps_by": {
+    "guard-1": 15,
+    "guard-2": 0
+   },
+   "successor": true,
+   "term": 1
+  },
+  {
+   "dies_in": "cut",
+   "down_s": 36,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1905,
+   "served_at_the_end": 60.0,
+   "steps_by": {
+    "guard-1": 1,
+    "guard-2": 13
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "no_retries",
+   "down_s": 36,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1896,
+   "served_at_the_end": 60.2,
+   "steps_by": {
+    "guard-1": 2,
+    "guard-2": 13
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "empty",
+   "down_s": 36,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1891,
+   "served_at_the_end": 60.0,
+   "steps_by": {
+    "guard-1": 3,
+    "guard-2": 12
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "warm",
+   "down_s": 36,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1891,
+   "served_at_the_end": 60.0,
+   "steps_by": {
+    "guard-1": 4,
+    "guard-2": 11
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "raise",
+   "down_s": 34,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1758,
+   "served_at_the_end": 59.7,
+   "steps_by": {
+    "guard-1": 5,
+    "guard-2": 10
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "watch",
+   "down_s": 32,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1673,
+   "served_at_the_end": 60.7,
+   "steps_by": {
+    "guard-1": 13,
+    "guard-2": 2
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "lift",
+   "down_s": 32,
+   "ends": "idle",
+   "finished_by": "guard-2",
+   "limit_at_the_end": null,
+   "lost": 1673,
+   "served_at_the_end": 60.7,
+   "steps_by": {
+    "guard-1": 14,
+    "guard-2": 1
+   },
+   "successor": true,
+   "term": 2
+  },
+  {
+   "dies_in": "raise",
+   "down_s": null,
+   "ends": "raise",
+   "finished_by": "guard-1",
+   "limit_at_the_end": 2.5,
+   "lost": 10669,
+   "served_at_the_end": 2.5,
+   "steps_by": {
+    "guard-1": 5,
+    "guard-2": 0
+   },
+   "successor": false,
+   "term": 1
+  }
+ ],
+ "patience": [
+  {
+   "false": {
+    "lost": 1161,
+    "recoveries": 1
+   },
+   "rounds": 1,
+   "true": {
+    "lost": 1379,
+    "recoveries": 1
+   }
+  },
+  {
+   "false": {
+    "lost": 1284,
+    "recoveries": 1
+   },
+   "rounds": 3,
+   "true": {
+    "lost": 1504,
+    "recoveries": 1
+   }
+  },
+  {
+   "false": {
+    "lost": 1128,
+    "recoveries": 0
+   },
+   "rounds": 5,
+   "true": {
+    "lost": 1673,
+    "recoveries": 1
+   }
+  },
+  {
+   "false": {
+    "lost": 1128,
+    "recoveries": 0
+   },
+   "rounds": 10,
+   "true": {
+    "lost": 1877,
+    "recoveries": 1
+   }
+  },
+  {
+   "false": {
+    "lost": 1128,
+    "recoveries": 0
+   },
+   "rounds": 20,
+   "true": {
+    "lost": 2520,
+    "recoveries": 1
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "began_after_s": null,
+   "down_s": null,
+   "guard": "no guard",
+   "lost": 11027,
+   "recoveries": 0,
+   "scene": "stuck",
+   "states": [
+    "fragile",
+    "quiet",
+    "cause_still_there",
+    "broken",
+    "stuck"
+   ]
+  },
+  {
+   "began_after_s": 3,
+   "down_s": 30,
+   "guard": "hasty",
+   "lost": 1344,
+   "recoveries": 1,
+   "scene": "stuck",
+   "states": [
+    "healthy",
+    "stuck",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": 10,
+   "down_s": 32,
+   "guard": "careful",
+   "lost": 1673,
+   "recoveries": 1,
+   "scene": "stuck",
+   "states": [
+    "fragile",
+    "quiet",
+    "cause_still_there",
+    "broken",
+    "stuck",
+    "broken",
+    "fragile"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 18,
+   "guard": "no guard",
+   "lost": 1128,
+   "recoveries": 0,
+   "scene": "a line that drains by itself",
+   "states": [
+    "fragile",
+    "cause_still_there",
+    "broken",
+    "stuck",
+    "draining",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": 2,
+   "down_s": 29,
+   "guard": "hasty",
+   "lost": 1368,
+   "recoveries": 1,
+   "scene": "a line that drains by itself",
+   "states": [
+    "healthy",
+    "stuck",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 18,
+   "guard": "careful",
+   "lost": 1128,
+   "recoveries": 0,
+   "scene": "a line that drains by itself",
+   "states": [
+    "fragile",
+    "cause_still_there",
+    "broken",
+    "stuck",
+    "draining",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 27,
+   "guard": "no guard",
+   "lost": 840,
+   "recoveries": 0,
+   "scene": "more people than it can serve, 30 s",
+   "states": [
+    "healthy",
+    "stuck",
+    "too_much_load",
+    "fragile",
+    "too_much_load",
+    "fragile",
+    "too_much_load",
+    "fragile",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": 3,
+   "down_s": 30,
+   "guard": "hasty",
+   "lost": 1386,
+   "recoveries": 1,
+   "scene": "more people than it can serve, 30 s",
+   "states": [
+    "healthy",
+    "stuck",
+    "healthy",
+    "stuck",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 27,
+   "guard": "careful",
+   "lost": 840,
+   "recoveries": 0,
+   "scene": "more people than it can serve, 30 s",
+   "states": [
+    "healthy",
+    "stuck",
+    "too_much_load",
+    "fragile",
+    "too_much_load",
+    "fragile",
+    "too_much_load",
+    "fragile",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 30,
+   "guard": "no guard",
+   "lost": 763,
+   "recoveries": 0,
+   "scene": "a slow database, 30 s",
+   "states": [
+    "healthy",
+    "cause_still_there",
+    "stuck",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": 3,
+   "down_s": 30,
+   "guard": "hasty",
+   "lost": 781,
+   "recoveries": 1,
+   "scene": "a slow database, 30 s",
+   "states": [
+    "healthy",
+    "stuck",
+    "healthy"
+   ]
+  },
+  {
+   "began_after_s": null,
+   "down_s": 30,
+   "guard": "careful",
+   "lost": 763,
+   "recoveries": 0,
+   "scene": "a slow database, 30 s",
+   "states": [
+    "healthy",
+    "cause_still_there",
+    "stuck",
+    "healthy"
+   ]
+  }
+ ]
+}

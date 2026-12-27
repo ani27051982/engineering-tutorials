@@ -1,0 +1,377 @@
+{
+ "hidden": 4.2,
+ "how_fast": [
+  {
+   "cut_to": 2.5,
+   "down_s": 74,
+   "falls": 0,
+   "lost": 2468,
+   "pages_per_second_each_second": 0.8,
+   "raise_by": 0.025,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 41,
+   "falls": 0,
+   "lost": 1538,
+   "pages_per_second_each_second": 1.7,
+   "raise_by": 0.05,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 23,
+   "falls": 0,
+   "lost": 1058,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 15,
+   "falls": 0,
+   "lost": 812,
+   "pages_per_second_each_second": 6.7,
+   "raise_by": 0.2,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 12,
+   "falls": 0,
+   "lost": 684,
+   "pages_per_second_each_second": 13.3,
+   "raise_by": 0.4,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 11,
+   "falls": 0,
+   "lost": 618,
+   "pages_per_second_each_second": 33.3,
+   "raise_by": 1.0,
+   "warm": true
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 60,
+   "falls": 0,
+   "lost": 2204,
+   "pages_per_second_each_second": 0.8,
+   "raise_by": 0.025,
+   "warm": false
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 32,
+   "falls": 0,
+   "lost": 1216,
+   "pages_per_second_each_second": 1.7,
+   "raise_by": 0.05,
+   "warm": false
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 18,
+   "falls": 0,
+   "lost": 772,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 11,
+   "falls": 0,
+   "lost": 506,
+   "pages_per_second_each_second": 6.7,
+   "raise_by": 0.2,
+   "warm": false
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": 31,
+   "falls": 2,
+   "lost": 1372,
+   "pages_per_second_each_second": 13.3,
+   "raise_by": 0.4,
+   "warm": false
+  },
+  {
+   "cut_to": 2.5,
+   "down_s": null,
+   "falls": 22,
+   "lost": 8911,
+   "pages_per_second_each_second": 33.3,
+   "raise_by": 1.0,
+   "warm": false
+  }
+ ],
+ "how_low": [
+  {
+   "cut_to": 2.5,
+   "down_s": 18,
+   "falls": 0,
+   "lost": 772,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 12.5,
+   "down_s": 15,
+   "falls": 0,
+   "lost": 593,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 25.0,
+   "down_s": 12,
+   "falls": 0,
+   "lost": 361,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 30.0,
+   "down_s": 9,
+   "falls": 0,
+   "lost": 328,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 37.5,
+   "down_s": 7,
+   "falls": 0,
+   "lost": 247,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 50.0,
+   "down_s": 13,
+   "falls": 2,
+   "lost": 545,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  },
+  {
+   "cut_to": 100.0,
+   "down_s": null,
+   "falls": 40,
+   "lost": 4267,
+   "pages_per_second_each_second": 3.3,
+   "raise_by": 0.1,
+   "warm": false
+  }
+ ],
+ "load": 60.0,
+ "ways": [
+  {
+   "down_s": 23,
+   "falls": 0,
+   "lost": 1058,
+   "steps": [
+    {
+     "answers": 0,
+     "at_s": 0,
+     "database_line": 1512,
+     "hit_pct": 8,
+     "limit": null,
+     "price_line": 8549,
+     "step": "stuck",
+     "visits": 78
+    },
+    {
+     "answers": 0,
+     "at_s": 0.5,
+     "database_line": 1587,
+     "hit_pct": 0,
+     "limit": 2.5,
+     "price_line": 8739,
+     "step": "cut",
+     "visits": 47
+    },
+    {
+     "answers": 0,
+     "at_s": 1.0,
+     "database_line": 1662,
+     "hit_pct": 0,
+     "limit": 2.5,
+     "price_line": 8642,
+     "step": "no_retries",
+     "visits": 54
+    },
+    {
+     "answers": 2,
+     "at_s": 2.0,
+     "database_line": 0,
+     "hit_pct": 17,
+     "limit": 2.5,
+     "price_line": 0,
+     "step": "empty",
+     "visits": 72
+    },
+    {
+     "answers": 4,
+     "at_s": 3.0,
+     "database_line": 0,
+     "hit_pct": 33,
+     "limit": 2.5,
+     "price_line": 0,
+     "step": "warm",
+     "visits": 66
+    },
+    {
+     "answers": 3,
+     "at_s": 9.0,
+     "database_line": 0,
+     "hit_pct": 33,
+     "limit": 2.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 61
+    },
+    {
+     "answers": 13,
+     "at_s": 12.0,
+     "database_line": 0,
+     "hit_pct": 54,
+     "limit": 12.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 68
+    },
+    {
+     "answers": 24,
+     "at_s": 15.0,
+     "database_line": 0,
+     "hit_pct": 86,
+     "limit": 22.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 71
+    },
+    {
+     "answers": 35,
+     "at_s": 18.0,
+     "database_line": 0,
+     "hit_pct": 70,
+     "limit": 32.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 70
+    },
+    {
+     "answers": 40,
+     "at_s": 21.0,
+     "database_line": 0,
+     "hit_pct": 86,
+     "limit": 42.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 58
+    },
+    {
+     "answers": 55,
+     "at_s": 24.0,
+     "database_line": 0,
+     "hit_pct": 83,
+     "limit": 52.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 50
+    },
+    {
+     "answers": 52,
+     "at_s": 27.0,
+     "database_line": 0,
+     "hit_pct": 92,
+     "limit": 62.5,
+     "price_line": 0,
+     "step": "raise",
+     "visits": 50
+    },
+    {
+     "answers": 61,
+     "at_s": 30.0,
+     "database_line": 0,
+     "hit_pct": 84,
+     "limit": 62.5,
+     "price_line": 0,
+     "step": "watch",
+     "visits": 62
+    },
+    {
+     "answers": 64,
+     "at_s": 40.0,
+     "database_line": 0,
+     "hit_pct": 83,
+     "limit": null,
+     "price_line": 0,
+     "step": "lift",
+     "visits": 62
+    }
+   ],
+   "way": "the right order"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11687,
+   "way": "wait and hope"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11568,
+   "way": "restart everything"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11687,
+   "way": "three times the price servers"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11687,
+   "way": "flush the cache"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11597,
+   "way": "empty the lines, and nothing else"
+  },
+  {
+   "down_s": null,
+   "falls": 0,
+   "lost": 11648,
+   "way": "cut, empty, and everybody back at once"
+  },
+  {
+   "down_s": 18,
+   "falls": 0,
+   "lost": 772,
+   "way": "the right order, without warming"
+  },
+  {
+   "down_s": 29,
+   "falls": 0,
+   "lost": 1248,
+   "way": "the lines emptied before the retries stop"
+  }
+ ]
+}

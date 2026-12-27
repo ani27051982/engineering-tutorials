@@ -1,0 +1,1698 @@
+{
+ "maps": [
+  {
+   "loop": "retries",
+   "rows": [
+    {
+     "load": 90.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 80.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 70.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 60.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 50.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 40.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 30.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 29,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 68,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 87,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 166,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 261,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 20.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 5,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 12,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 24,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 41,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 10.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 5,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 9,
+       "verdict": "slowly"
+      }
+     ]
+    }
+   ],
+   "squares": 72,
+   "wrong": 5,
+   "wrong_about_stuck": 2
+  },
+  {
+   "loop": "cold cache",
+   "rows": [
+    {
+     "load": 90.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 80.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 70.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 60.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 50.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 40.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 30.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 9,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 20.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 4,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 7,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 38,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 87,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 10.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 3,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 7,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 14,
+       "verdict": "slowly"
+      }
+     ]
+    }
+   ],
+   "squares": 72,
+   "wrong": 6,
+   "wrong_about_stuck": 4
+  },
+  {
+   "loop": "late work",
+   "rows": [
+    {
+     "load": 90.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 14,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 23,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 38,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 70,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 99,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 171,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 254,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 80.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 3,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 9,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 18,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 27,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 43,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 78,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 115,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 70.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 4,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 10,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 17,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 26,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 43,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 70,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 60.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 3,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 5,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 10,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 16,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 28,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 42,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 50.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 3,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 6,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 10,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 19,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 28,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 40.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 4,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 7,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 12,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 19,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 30.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 4,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 8,
+       "verdict": "slowly"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 11,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 20.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 1,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 4,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "slowly",
+       "seconds": 6,
+       "verdict": "slowly"
+      }
+     ]
+    },
+    {
+     "load": 10.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 2,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 3,
+       "verdict": "at once"
+      }
+     ]
+    }
+   ],
+   "squares": 72,
+   "wrong": 0,
+   "wrong_about_stuck": 0
+  },
+  {
+   "loop": "all three",
+   "rows": [
+    {
+     "load": 90.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 80.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 70.0,
+     "squares": [
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 60.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 50.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 40.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 30.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 20.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    },
+    {
+     "load": 10.0,
+     "squares": [
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "at once",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 0,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": 3,
+       "verdict": "at once"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      },
+      {
+       "predicted": "stuck",
+       "seconds": null,
+       "verdict": "stuck"
+      }
+     ]
+    }
+   ],
+   "squares": 72,
+   "wrong": 8,
+   "wrong_about_stuck": 8
+  }
+ ],
+ "shocks": [
+  {
+   "depth": 0.5,
+   "seconds": 2.0,
+   "size": 1.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 2.0,
+   "size": 2.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 3.0,
+   "size": 3.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 5.0,
+   "size": 5.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 8.0,
+   "size": 8.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 12.0,
+   "size": 12.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 20.0,
+   "size": 20.0
+  },
+  {
+   "depth": 1.0,
+   "seconds": 30.0,
+   "size": 30.0
+  }
+ ]
+}

@@ -1,0 +1,297 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1739" viewBox="0 0 1800 1739" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Metastable failures: the cause is gone, and the shop stays down">
+<title>Metastable failures: the cause is gone, and the shop stays down</title>
+<rect x="0" y="0" width="1800" height="1739" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Metastable failures: the cause is gone, and the shop stays down</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">scalability/metastable-failures/ (Python 3.12, no dependencies). The product page of an online shop, and what keeps it down.</text>
+<rect x="20" y="124" width="1760" height="676" rx="16" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="20" y="124" width="1760" height="42" rx="16" fill="#2563eb"/>
+<rect x="20" y="150" width="1760" height="16" rx="0" fill="#2563eb"/>
+<text x="40" y="151" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Serving: the way of every request, and the three loops that can keep it down (red)</text>
+<rect x="40" y="345" width="160" height="140" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="120" y="386" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Customers</text>
+<text x="120" y="411" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">wait 3 s,</text>
+<text x="120" y="435" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">then press</text>
+<text x="120" y="459" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">reload</text>
+<rect x="255" y="300" width="275" height="230" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="392.5" y="350.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">API gateway</text>
+<text x="392.5" y="376.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1. signed login: who is it?</text>
+<text x="392.5" y="400.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2. limit for each customer</text>
+<text x="392.5" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">3. room? checkouts first</text>
+<text x="392.5" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">4. the limit of the guard</text>
+<text x="392.5" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">5. a deadline of 3 s</text>
+<text x="392.5" y="496.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">drops X-Attempt, X-Deadline</text>
+<rect x="590" y="300" width="240" height="230" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="710" y="374.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Shop service</text>
+<text x="710" y="400.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">waiting line, 4 workers</text>
+<text x="710" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">asks again when no</text>
+<text x="710" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">answer comes in 1 s</text>
+<text x="710" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">discount of the customer</text>
+<rect x="875" y="382" width="110" height="66" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="930" y="421" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Breaker</text>
+<rect x="1030" y="300" width="240" height="230" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<text x="1150" y="374.5" font-size="22" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price service</text>
+<text x="1150" y="400.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">waiting line, 4 workers</text>
+<text x="1150" y="424.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100 prices a second</text>
+<text x="1150" y="448.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a hit: 40 ms</text>
+<text x="1150" y="472.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">a miss asks the database</text>
+<rect x="1325" y="372" width="170" height="140" rx="14" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1410" y="412.5" font-size="19" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price cache</text>
+<text x="1410" y="437.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">in the memory of</text>
+<text x="1410" y="461.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">the price service,</text>
+<text x="1410" y="485.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">30 s for a price</text>
+<polygon points="1760,332 1760,498 1759.1,499.6 1756.5,501.1 1752.2,502.6 1746.3,504 1738.8,505.3 1730,506.5 1719.9,507.5 1708.8,508.4 1696.7,509.1 1684,509.6 1670.9,509.9 1657.5,510 1644.1,509.9 1631,509.6 1618.3,509.1 1606.2,508.4 1595.1,507.5 1585,506.5 1576.2,505.3 1568.7,504 1562.8,502.6 1558.5,501.1 1555.9,499.6 1555,498 1555,332" fill="#ffffff"/>
+<polyline points="1760,332 1760,498 1759.1,499.6 1756.5,501.1 1752.2,502.6 1746.3,504 1738.8,505.3 1730,506.5 1719.9,507.5 1708.8,508.4 1696.7,509.1 1684,509.6 1670.9,509.9 1657.5,510 1644.1,509.9 1631,509.6 1618.3,509.1 1606.2,508.4 1595.1,507.5 1585,506.5 1576.2,505.3 1568.7,504 1562.8,502.6 1558.5,501.1 1555.9,499.6 1555,498 1555,332" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1760,332 1759.1,333.6 1756.5,335.1 1752.2,336.6 1746.3,338 1738.8,339.3 1730,340.5 1719.9,341.5 1708.8,342.4 1696.7,343.1 1684,343.6 1670.9,343.9 1657.5,344 1644.1,343.9 1631,343.6 1618.3,343.1 1606.2,342.4 1595.1,341.5 1585,340.5 1576.2,339.3 1568.7,338 1562.8,336.6 1558.5,335.1 1555.9,333.6 1555,332 1555.9,330.4 1558.5,328.9 1562.8,327.4 1568.7,326 1576.2,324.7 1585,323.5 1595.1,322.5 1606.2,321.6 1618.3,320.9 1631,320.4 1644.1,320.1 1657.5,320 1670.9,320.1 1684,320.4 1696.7,320.9 1708.8,321.6 1719.9,322.5 1730,323.5 1738.8,324.7 1746.3,326 1752.2,327.4 1756.5,328.9 1759.1,330.4 1760,332" fill="#f5f0ff"/>
+<polyline points="1760,332 1759.1,333.6 1756.5,335.1 1752.2,336.6 1746.3,338 1738.8,339.3 1730,340.5 1719.9,341.5 1708.8,342.4 1696.7,343.1 1684,343.6 1670.9,343.9 1657.5,344 1644.1,343.9 1631,343.6 1618.3,343.1 1606.2,342.4 1595.1,341.5 1585,340.5 1576.2,339.3 1568.7,338 1562.8,336.6 1558.5,335.1 1555.9,333.6 1555,332 1555.9,330.4 1558.5,328.9 1562.8,327.4 1568.7,326 1576.2,324.7 1585,323.5 1595.1,322.5 1606.2,321.6 1618.3,320.9 1631,320.4 1644.1,320.1 1657.5,320 1670.9,320.1 1684,320.4 1696.7,320.9 1708.8,321.6 1719.9,322.5 1730,323.5 1738.8,324.7 1746.3,326 1752.2,327.4 1756.5,328.9 1759.1,330.4 1760,332" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1657.5" y="369" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Price database</text>
+<text x="1657.5" y="393" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">prices, stock, versions</text>
+<text x="1657.5" y="414" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">at most 5 queries</text>
+<text x="1657.5" y="435" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">at a time: 25 a second</text>
+<text x="1657.5" y="456" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">the rest waits</text>
+<polyline points="200,415 245,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="255,415 240.4,421.5 240.4,408.5" fill="#646e7d"/>
+<polyline points="530,415 580,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="590,415 575.4,421.5 575.4,408.5" fill="#646e7d"/>
+<polyline points="830,415 865,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="875,415 860.4,421.5 860.4,408.5" fill="#646e7d"/>
+<polyline points="985,415 1020,415" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1030,415 1015.4,421.5 1015.4,408.5" fill="#646e7d"/>
+<polyline points="1270,442 1315,442" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1325,442 1310.4,448.5 1310.4,435.5" fill="#646e7d"/>
+<polyline points="1270,345 1545,345" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1555,345 1540.4,351.5 1540.4,338.5" fill="#646e7d"/>
+<text x="1410" y="333.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">only after a miss</text>
+<text x="560" y="397.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">signed</text>
+<polyline points="1150,300 1150,222 710,222 710,290" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="710,300 703.5,285.4 716.5,285.4" fill="#dc2626"/>
+<rect x="728.9" y="209.5" width="402.2" height="25" rx="6" fill="#ebf2ff"/>
+<text x="930" y="227.5" font-size="17" fill="#dc2626" text-anchor="middle" xml:space="preserve">Loop 1, retries: no answer in 1 s, so ask again</text>
+<polyline points="1690,510 1690,600 1410,600 1410,522" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1410,512 1416.5,526.6 1403.5,526.6" fill="#dc2626"/>
+<text x="1762" y="632" font-size="17" fill="#dc2626" text-anchor="end" xml:space="preserve">Loop 2, cold cache: rows come after 0.8 s,</text>
+<text x="1762" y="655" font-size="17" fill="#dc2626" text-anchor="end" xml:space="preserve">are thrown away, and the next one misses again</text>
+<polyline points="330,530 330,600 120,600 120,495" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="120,485 126.5,499.6 113.5,499.6" fill="#dc2626"/>
+<text x="40" y="632" font-size="17" fill="#dc2626" xml:space="preserve">Loop 3, late work: the page is ready after</text>
+<text x="40" y="655" font-size="17" fill="#dc2626" xml:space="preserve">the customer has left, and they come again</text>
+<rect x="90" y="850" width="1690" height="420" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<rect x="90" y="850" width="1690" height="42" rx="16" fill="#d97706"/>
+<rect x="90" y="876" width="1690" height="16" rx="0" fill="#d97706"/>
+<text x="110" y="877" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">Watching: no request waits for this</text>
+<rect x="104" y="975" width="160" height="90" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<text x="184" y="1015" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Operators</text>
+<text x="184" y="1040" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">viewer, operator</text>
+<rect x="310" y="936" width="264" height="168" rx="14" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="442" y="967" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Admin API</text>
+<text x="442" y="992" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">own login and roles</text>
+<text x="442" y="1016" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">every order in the audit,</text>
+<text x="442" y="1040" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">refused ones in a list</text>
+<text x="442" y="1064" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">of their own</text>
+<text x="442" y="1088" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">recover, or levers by hand</text>
+<rect x="630" y="936" width="320" height="140" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="790" y="976" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard 1, in charge</text>
+<text x="790" y="1001" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">stuck for 5 s? then: cut, no</text>
+<text x="790" y="1025" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">retries, empty, warm, raise,</text>
+<text x="790" y="1049" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">watch, lift</text>
+<rect x="1155" y="936" width="270" height="140" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<text x="1290" y="977" font-size="20" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Judge</text>
+<text x="1290" y="1002" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hidden capacity from live</text>
+<text x="1290" y="1026" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">numbers; healthy, fragile,</text>
+<text x="1290" y="1050" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">too much load, stuck, ...</text>
+<polygon points="940,1140 940,1238 938.7,1239.6 934.9,1241.1 928.6,1242.6 919.9,1244 909,1245.3 896.1,1246.5 881.3,1247.5 865,1248.4 847.4,1249.1 828.8,1249.6 809.6,1249.9 790,1250 770.4,1249.9 751.2,1249.6 732.6,1249.1 715,1248.4 698.7,1247.5 683.9,1246.5 671,1245.3 660.1,1244 651.4,1242.6 645.1,1241.1 641.3,1239.6 640,1238 640,1140" fill="#ffffff"/>
+<polyline points="940,1140 940,1238 938.7,1239.6 934.9,1241.1 928.6,1242.6 919.9,1244 909,1245.3 896.1,1246.5 881.3,1247.5 865,1248.4 847.4,1249.1 828.8,1249.6 809.6,1249.9 790,1250 770.4,1249.9 751.2,1249.6 732.6,1249.1 715,1248.4 698.7,1247.5 683.9,1246.5 671,1245.3 660.1,1244 651.4,1242.6 645.1,1241.1 641.3,1239.6 640,1238 640,1140" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,1140 938.7,1141.6 934.9,1143.1 928.6,1144.6 919.9,1146 909,1147.3 896.1,1148.5 881.3,1149.5 865,1150.4 847.4,1151.1 828.8,1151.6 809.6,1151.9 790,1152 770.4,1151.9 751.2,1151.6 732.6,1151.1 715,1150.4 698.7,1149.5 683.9,1148.5 671,1147.3 660.1,1146 651.4,1144.6 645.1,1143.1 641.3,1141.6 640,1140 641.3,1138.4 645.1,1136.9 651.4,1135.4 660.1,1134 671,1132.7 683.9,1131.5 698.7,1130.5 715,1129.6 732.6,1128.9 751.2,1128.4 770.4,1128.1 790,1128 809.6,1128.1 828.8,1128.4 847.4,1128.9 865,1129.6 881.3,1130.5 896.1,1131.5 909,1132.7 919.9,1134 928.6,1135.4 934.9,1136.9 938.7,1138.4 940,1140" fill="#f5f0ff"/>
+<polyline points="940,1140 938.7,1141.6 934.9,1143.1 928.6,1144.6 919.9,1146 909,1147.3 896.1,1148.5 881.3,1149.5 865,1150.4 847.4,1151.1 828.8,1151.6 809.6,1151.9 790,1152 770.4,1151.9 751.2,1151.6 732.6,1151.1 715,1150.4 698.7,1149.5 683.9,1148.5 671,1147.3 660.1,1146 651.4,1144.6 645.1,1143.1 641.3,1141.6 640,1140 641.3,1138.4 645.1,1136.9 651.4,1135.4 660.1,1134 671,1132.7 683.9,1131.5 698.7,1130.5 715,1129.6 732.6,1128.9 751.2,1128.4 770.4,1128.1 790,1128 809.6,1128.1 828.8,1128.4 847.4,1128.9 865,1129.6 881.3,1130.5 896.1,1131.5 909,1132.7 919.9,1134 928.6,1135.4 934.9,1136.9 938.7,1138.4 940,1140" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="790" y="1177" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Notebook of the guard</text>
+<text x="790" y="1201" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">who is in charge: lease, term;</text>
+<text x="790" y="1222" font-size="15" fill="#4b5563" text-anchor="middle" xml:space="preserve">the step, written before it is done</text>
+<rect x="1155" y="1144" width="250" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+<text x="1280" y="1171" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">Guard 2, stands by</text>
+<text x="1280" y="1196" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">looks too; acts when the</text>
+<text x="1280" y="1220" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">lease has run out</text>
+<polyline points="1155,1189 950,1189" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="940,1189 954.6,1182.5 954.6,1195.5" fill="#646e7d"/>
+<text x="1048" y="1176.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">asks to lead</text>
+<text x="110" y="1155" font-size="16" fill="#4b5563" xml:space="preserve">If every guard dies, the shop goes on with the last orders it</text>
+<text x="110" y="1177" font-size="16" fill="#4b5563" xml:space="preserve">was given. The limit at the door then has to be lifted by hand:</text>
+<text x="110" y="1199" font-size="16" fill="#4b5563" xml:space="preserve">the admin API needs no guard for that.</text>
+<polyline points="264,1020 300,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="310,1020 295.4,1026.5 295.4,1013.5" fill="#646e7d"/>
+<polyline points="574,1020 620,1020" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="630,1020 615.4,1026.5 615.4,1013.5" fill="#646e7d"/>
+<polyline points="960,1040 1145,1040" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1155,1040 1140.4,1046.5 1140.4,1033.5" fill="#646e7d"/>
+<polygon points="950,1040 964.6,1033.5 964.6,1046.5" fill="#646e7d"/>
+<text x="1052" y="1063.5" font-size="16" fill="#4b5563" text-anchor="middle" xml:space="preserve">how is the shop?</text>
+<polyline points="785,1086 785,1118" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="785,1128 778.5,1113.4 791.5,1113.4" fill="#646e7d"/>
+<polygon points="785,1076 791.5,1090.6 778.5,1090.6" fill="#646e7d"/>
+<polyline points="660,936 660,778 430,778 430,540" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="430,530 436.5,544.6 423.5,544.6" fill="#059669"/>
+<polyline points="660,778 1045,778" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="550,936 550,778" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="710,778 710,540" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="710,530 716.5,544.6 703.5,544.6" fill="#059669"/>
+<polyline points="1045,778 1045,540" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1045,530 1051.5,544.6 1038.5,544.6" fill="#059669"/>
+<circle cx="550" cy="778" r="6" fill="#059669"/>
+<circle cx="660" cy="778" r="6" fill="#059669"/>
+<circle cx="710" cy="778" r="6" fill="#059669"/>
+<rect x="359.4" y="720.5" width="141.2" height="23" rx="6" fill="#ebf2ff"/>
+<text x="430" y="737.5" font-size="16" fill="#059669" text-anchor="middle" xml:space="preserve">limit at the door</text>
+<rect x="634.5" y="720.5" width="151" height="23" rx="6" fill="#ebf2ff"/>
+<text x="710" y="737.5" font-size="16" fill="#059669" text-anchor="middle" xml:space="preserve">retries off, empty</text>
+<rect x="985.8" y="720.5" width="118.3" height="23" rx="6" fill="#ebf2ff"/>
+<text x="1045" y="737.5" font-size="16" fill="#059669" text-anchor="middle" xml:space="preserve">empty, warm</text>
+<rect x="706" y="681" width="8" height="18" rx="0" fill="#ebf2ff"/>
+<rect x="1041" y="681" width="8" height="18" rx="0" fill="#ebf2ff"/>
+<polyline points="490,530 490,690 1115,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="812,530 812,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1220,530 1220,690 1115,690" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polyline points="1115,690 1115,980 960,980" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="950,980 964.6,973.5 964.6,986.5" fill="#646e7d"/>
+<text x="1240" y="694" font-size="16" fill="#4b5563" xml:space="preserve">counters, read by each guard once a second</text>
+<rect x="548" y="850" width="4" height="42" rx="0" fill="#ffffff"/>
+<rect x="658" y="850" width="4" height="42" rx="0" fill="#ffffff"/>
+<rect x="1113" y="850" width="4" height="42" rx="0" fill="#ffffff"/>
+<rect x="1113" y="859" width="4" height="9" rx="0" fill="#d97706"/>
+<rect x="1113" y="882" width="4" height="9" rx="0" fill="#d97706"/>
+<text x="1450" y="953" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Why it never ends by itself</text>
+<text x="1450" y="981" font-size="16" fill="#4b5563" xml:space="preserve">A page in the stuck shop costs 320 ms</text>
+<text x="1450" y="1003" font-size="16" fill="#4b5563" xml:space="preserve">of work for prices and queries, and all</text>
+<text x="1450" y="1025" font-size="16" fill="#4b5563" xml:space="preserve">320 ms are done after the customer</text>
+<text x="1450" y="1047" font-size="16" fill="#4b5563" xml:space="preserve">has left. So the price workers are busy</text>
+<text x="1450" y="1069" font-size="16" fill="#4b5563" xml:space="preserve">all the time, nobody gets a page, and</text>
+<text x="1450" y="1091" font-size="16" fill="#4b5563" xml:space="preserve">everybody asks again.</text>
+<rect x="20" y="1300" width="1760" height="320" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<rect x="20" y="1300" width="1760" height="42" rx="16" fill="#d97706"/>
+<rect x="20" y="1326" width="1760" height="16" rx="0" fill="#d97706"/>
+<text x="40" y="1327" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">The same page in three states of the shop, at 60 pages a second (one_request.json)</text>
+<polyline points="55,1300 55,810" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="55,800 61.5,814.6 48.5,814.6" fill="#d97706"/>
+<text x="145" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">the shop is</text>
+<text x="300" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">status</text>
+<text x="420" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">page took</text>
+<text x="550" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">attempt</text>
+<text x="675" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">sent at</text>
+<text x="880" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">waited for a price worker</text>
+<text x="1175" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">row came at</text>
+<text x="1547.5" y="1370.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">did the answer come in time?</text>
+<rect x="40" y="1382" width="210" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="145" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">healthy</text>
+<rect x="255" y="1382" width="90" height="28" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="300" y="1401" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">200</text>
+<rect x="350" y="1382" width="140" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="420" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.31 s</text>
+<rect x="495" y="1382" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="610" y="1382" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.00 s</text>
+<rect x="745" y="1382" width="270" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="880" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.01 s</text>
+<rect x="1020" y="1382" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1401" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.31 s</text>
+<rect x="1335" y="1382" width="425" height="28" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1401" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">yes</text>
+<rect x="40" y="1415" width="210" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="145" y="1434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">during the trigger</text>
+<rect x="255" y="1415" width="90" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="300" y="1434" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">504</text>
+<rect x="350" y="1415" width="140" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="420" y="1434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.00 s</text>
+<rect x="495" y="1415" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="610" y="1415" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.00 s</text>
+<rect x="745" y="1415" width="270" height="28" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1434" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.60 s</text>
+<rect x="1020" y="1415" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1434" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">5.12 s</text>
+<rect x="1335" y="1415" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1434" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 1.00 s</text>
+<rect x="495" y="1448" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1467" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="610" y="1448" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1467" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1.00 s</text>
+<rect x="745" y="1448" width="270" height="28" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1467" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.84 s</text>
+<rect x="1020" y="1448" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1467" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">was in the cache by then</text>
+<rect x="1335" y="1448" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1467" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 2.00 s</text>
+<rect x="495" y="1481" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1500" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="610" y="1481" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1500" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.00 s</text>
+<rect x="745" y="1481" width="270" height="28" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1500" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5.76 s</text>
+<rect x="1020" y="1481" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1500" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">was in the cache by then</text>
+<rect x="1335" y="1481" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1500" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 3.00 s</text>
+<rect x="40" y="1514" width="210" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="145" y="1533" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="255" y="1514" width="90" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="300" y="1533" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">504</text>
+<rect x="350" y="1514" width="140" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="420" y="1533" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3.00 s</text>
+<rect x="495" y="1514" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1533" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="610" y="1514" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1533" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.00 s</text>
+<rect x="745" y="1514" width="270" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1533" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">34.32 s</text>
+<rect x="1020" y="1514" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1533" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">34.56 s</text>
+<rect x="1335" y="1514" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1533" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 1.00 s</text>
+<rect x="495" y="1547" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1566" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="610" y="1547" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1566" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1.00 s</text>
+<rect x="745" y="1547" width="270" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1566" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">36.64 s</text>
+<rect x="1020" y="1547" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1566" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">was in the cache by then</text>
+<rect x="1335" y="1547" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1566" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 2.00 s</text>
+<rect x="495" y="1580" width="110" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="550" y="1599" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="610" y="1580" width="130" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="675" y="1599" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.00 s</text>
+<rect x="745" y="1580" width="270" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="880" y="1599" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">39.28 s</text>
+<rect x="1020" y="1580" width="310" height="28" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1175" y="1599" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">was in the cache by then</text>
+<rect x="1335" y="1580" width="425" height="28" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1547.5" y="1599" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">no, given up at 3.00 s</text>
+<rect x="20" y="1641" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="1671" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="1654" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="182.5" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">people</text>
+<rect x="273.5" y="1654" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="315.5" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">doors</text>
+<rect x="395.7" y="1654" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="437.7" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">services</text>
+<rect x="541.6" y="1654" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="583.6" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">stores</text>
+<rect x="668.5" y="1654" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="710.5" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">guard, brakes</text>
+<rect x="864.4" y="1654" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="906.4" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">measures</text>
+<polyline points="1024.3,1665 1060.3,1665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1070.3,1665 1055.7,1671.5 1055.7,1658.5" fill="#646e7d"/>
+<text x="1082.3" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">call</text>
+<polyline points="1143.2,1665 1179.2,1665" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1189.2,1665 1174.6,1671.5 1174.6,1658.5" fill="#dc2626"/>
+<text x="1201.2" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">a loop</text>
+<polyline points="1286.4,1665 1322.4,1665" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1332.4,1665 1317.8,1671.5 1317.8,1658.5" fill="#059669"/>
+<text x="1344.4" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">order: guard, or by hand</text>
+<polyline points="1594.9,1665 1630.9,1665" fill="none" stroke="#646e7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="1640.9,1665 1626.3,1671.5 1626.3,1658.5" fill="#646e7d"/>
+<text x="1652.9" y="1671" font-size="18" fill="#4b5563" xml:space="preserve">counters</text>
+<polyline points="140.5,1699 176.5,1699" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<polygon points="186.5,1699 171.9,1705.5 171.9,1692.5" fill="#d97706"/>
+<text x="198.5" y="1705" font-size="18" fill="#4b5563" xml:space="preserve">detail of</text>
+</svg>

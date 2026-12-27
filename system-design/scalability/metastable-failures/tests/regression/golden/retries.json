@@ -1,0 +1,639 @@
+{
+ "capacity": 100,
+ "danger": [
+  {
+   "attempts": 1,
+   "formula": 100.0,
+   "measured": 98.3,
+   "sent": 1,
+   "simple": 100.0,
+   "smallest_stop_formula_s": null,
+   "smallest_stop_s": null
+  },
+  {
+   "attempts": 2,
+   "formula": 50.0,
+   "measured": 48.0,
+   "sent": 2,
+   "simple": 50.0,
+   "smallest_stop_formula_s": 1.3,
+   "smallest_stop_s": 1.4
+  },
+  {
+   "attempts": 3,
+   "formula": 33.3,
+   "measured": 32.0,
+   "sent": 3,
+   "simple": 33.3,
+   "smallest_stop_formula_s": 1.3,
+   "smallest_stop_s": 1.4
+  },
+  {
+   "attempts": 4,
+   "formula": 33.3,
+   "measured": 32.0,
+   "sent": 3,
+   "simple": 25.0,
+   "smallest_stop_formula_s": 1.3,
+   "smallest_stop_s": 1.4
+  },
+  {
+   "attempts": 5,
+   "formula": 33.3,
+   "measured": 32.0,
+   "sent": 3,
+   "simple": 20.0,
+   "smallest_stop_formula_s": 1.3,
+   "smallest_stop_s": 1.4
+  }
+ ],
+ "load": 60.0,
+ "pauses": [
+  {
+   "formula": 33.3,
+   "measured": 32.0,
+   "page_deadline_s": 3.0,
+   "pause": "none",
+   "sent": 3,
+   "smallest_stop_s": 1.4
+  },
+  {
+   "formula": 33.3,
+   "measured": 32.0,
+   "page_deadline_s": 3.0,
+   "pause": "up to 0.1 s, doubling",
+   "sent": 3,
+   "smallest_stop_s": 1.4
+  },
+  {
+   "formula": 50.0,
+   "measured": 42.6,
+   "page_deadline_s": 3.0,
+   "pause": "up to 1 s, doubling",
+   "sent": 2,
+   "smallest_stop_s": 1.6
+  },
+  {
+   "formula": 33.3,
+   "measured": 32.0,
+   "page_deadline_s": 30.0,
+   "pause": "up to 8 s, the page waits 30 s",
+   "sent": 3,
+   "smallest_stop_s": 2.2
+  }
+ ],
+ "runs": [
+  {
+   "attempts": 1,
+   "failed": 619,
+   "seconds": 5,
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 60,
+     "from": -5,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 61
+    },
+    {
+     "answers": 1,
+     "attempts": 62,
+     "database_line": 0,
+     "done": 1,
+     "from": 0,
+     "hit_pct": 100,
+     "price_line": 305,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 58,
+     "database_line": 0,
+     "done": 100,
+     "from": 5,
+     "hit_pct": 100,
+     "price_line": 96,
+     "queries": 0,
+     "visits": 59
+    },
+    {
+     "answers": 61,
+     "attempts": 65,
+     "database_line": 0,
+     "done": 85,
+     "from": 10,
+     "hit_pct": 100,
+     "price_line": 0,
+     "queries": 0,
+     "visits": 64
+    },
+    {
+     "answers": 61,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 61,
+     "from": 15,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 62,
+     "attempts": 63,
+     "database_line": 0,
+     "done": 62,
+     "from": 20,
+     "hit_pct": 100,
+     "price_line": 3,
+     "queries": 0,
+     "visits": 63
+    }
+   ],
+   "useless_pct": 34,
+   "verdict": "at once"
+  },
+  {
+   "attempts": 2,
+   "failed": 2610,
+   "seconds": null,
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 60,
+     "from": -5,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 61
+    },
+    {
+     "answers": 1,
+     "attempts": 110,
+     "database_line": 0,
+     "done": 1,
+     "from": 0,
+     "hit_pct": 100,
+     "price_line": 547,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 118,
+     "database_line": 0,
+     "done": 100,
+     "from": 5,
+     "hit_pct": 100,
+     "price_line": 639,
+     "queries": 0,
+     "visits": 59
+    },
+    {
+     "answers": 0,
+     "attempts": 129,
+     "database_line": 0,
+     "done": 100,
+     "from": 10,
+     "hit_pct": 100,
+     "price_line": 785,
+     "queries": 0,
+     "visits": 64
+    },
+    {
+     "answers": 0,
+     "attempts": 122,
+     "database_line": 0,
+     "done": 100,
+     "from": 15,
+     "hit_pct": 100,
+     "price_line": 893,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 127,
+     "database_line": 0,
+     "done": 100,
+     "from": 20,
+     "hit_pct": 100,
+     "price_line": 1027,
+     "queries": 0,
+     "visits": 63
+    },
+    {
+     "answers": 0,
+     "attempts": 115,
+     "database_line": 0,
+     "done": 100,
+     "from": 25,
+     "hit_pct": 100,
+     "price_line": 1103,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 134,
+     "database_line": 0,
+     "done": 100,
+     "from": 30,
+     "hit_pct": 100,
+     "price_line": 1273,
+     "queries": 0,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 115,
+     "database_line": 0,
+     "done": 100,
+     "from": 35,
+     "hit_pct": 100,
+     "price_line": 1350,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 110,
+     "database_line": 0,
+     "done": 100,
+     "from": 40,
+     "hit_pct": 100,
+     "price_line": 1402,
+     "queries": 0,
+     "visits": 55
+    }
+   ],
+   "useless_pct": 93,
+   "verdict": "stuck"
+  },
+  {
+   "attempts": 3,
+   "failed": 2567,
+   "seconds": null,
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 60,
+     "from": -5,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 61
+    },
+    {
+     "answers": 1,
+     "attempts": 146,
+     "database_line": 0,
+     "done": 1,
+     "from": 0,
+     "hit_pct": 100,
+     "price_line": 728,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 177,
+     "database_line": 0,
+     "done": 100,
+     "from": 5,
+     "hit_pct": 100,
+     "price_line": 1111,
+     "queries": 0,
+     "visits": 59
+    },
+    {
+     "answers": 0,
+     "attempts": 193,
+     "database_line": 0,
+     "done": 100,
+     "from": 10,
+     "hit_pct": 100,
+     "price_line": 1577,
+     "queries": 0,
+     "visits": 64
+    },
+    {
+     "answers": 0,
+     "attempts": 185,
+     "database_line": 0,
+     "done": 100,
+     "from": 15,
+     "hit_pct": 100,
+     "price_line": 2000,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 189,
+     "database_line": 0,
+     "done": 100,
+     "from": 20,
+     "hit_pct": 100,
+     "price_line": 2444,
+     "queries": 0,
+     "visits": 63
+    },
+    {
+     "answers": 0,
+     "attempts": 175,
+     "database_line": 0,
+     "done": 100,
+     "from": 25,
+     "hit_pct": 100,
+     "price_line": 2817,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 199,
+     "database_line": 0,
+     "done": 100,
+     "from": 30,
+     "hit_pct": 100,
+     "price_line": 3311,
+     "queries": 0,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 176,
+     "database_line": 0,
+     "done": 100,
+     "from": 35,
+     "hit_pct": 100,
+     "price_line": 3693,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 164,
+     "database_line": 0,
+     "done": 100,
+     "from": 40,
+     "hit_pct": 100,
+     "price_line": 4012,
+     "queries": 0,
+     "visits": 55
+    }
+   ],
+   "useless_pct": 93,
+   "verdict": "stuck"
+  },
+  {
+   "attempts": 4,
+   "failed": 2567,
+   "seconds": null,
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 60,
+     "from": -5,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 61
+    },
+    {
+     "answers": 1,
+     "attempts": 146,
+     "database_line": 0,
+     "done": 1,
+     "from": 0,
+     "hit_pct": 100,
+     "price_line": 728,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 177,
+     "database_line": 0,
+     "done": 100,
+     "from": 5,
+     "hit_pct": 100,
+     "price_line": 1111,
+     "queries": 0,
+     "visits": 59
+    },
+    {
+     "answers": 0,
+     "attempts": 193,
+     "database_line": 0,
+     "done": 100,
+     "from": 10,
+     "hit_pct": 100,
+     "price_line": 1577,
+     "queries": 0,
+     "visits": 64
+    },
+    {
+     "answers": 0,
+     "attempts": 185,
+     "database_line": 0,
+     "done": 100,
+     "from": 15,
+     "hit_pct": 100,
+     "price_line": 2000,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 189,
+     "database_line": 0,
+     "done": 100,
+     "from": 20,
+     "hit_pct": 100,
+     "price_line": 2444,
+     "queries": 0,
+     "visits": 63
+    },
+    {
+     "answers": 0,
+     "attempts": 175,
+     "database_line": 0,
+     "done": 100,
+     "from": 25,
+     "hit_pct": 100,
+     "price_line": 2817,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 199,
+     "database_line": 0,
+     "done": 100,
+     "from": 30,
+     "hit_pct": 100,
+     "price_line": 3311,
+     "queries": 0,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 176,
+     "database_line": 0,
+     "done": 100,
+     "from": 35,
+     "hit_pct": 100,
+     "price_line": 3693,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 164,
+     "database_line": 0,
+     "done": 100,
+     "from": 40,
+     "hit_pct": 100,
+     "price_line": 4012,
+     "queries": 0,
+     "visits": 55
+    }
+   ],
+   "useless_pct": 93,
+   "verdict": "stuck"
+  },
+  {
+   "attempts": 5,
+   "failed": 2567,
+   "seconds": null,
+   "timeline": [
+    {
+     "answers": 60,
+     "attempts": 61,
+     "database_line": 0,
+     "done": 60,
+     "from": -5,
+     "hit_pct": 100,
+     "price_line": 1,
+     "queries": 0,
+     "visits": 61
+    },
+    {
+     "answers": 1,
+     "attempts": 146,
+     "database_line": 0,
+     "done": 1,
+     "from": 0,
+     "hit_pct": 100,
+     "price_line": 728,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 177,
+     "database_line": 0,
+     "done": 100,
+     "from": 5,
+     "hit_pct": 100,
+     "price_line": 1111,
+     "queries": 0,
+     "visits": 59
+    },
+    {
+     "answers": 0,
+     "attempts": 193,
+     "database_line": 0,
+     "done": 100,
+     "from": 10,
+     "hit_pct": 100,
+     "price_line": 1577,
+     "queries": 0,
+     "visits": 64
+    },
+    {
+     "answers": 0,
+     "attempts": 185,
+     "database_line": 0,
+     "done": 100,
+     "from": 15,
+     "hit_pct": 100,
+     "price_line": 2000,
+     "queries": 0,
+     "visits": 62
+    },
+    {
+     "answers": 0,
+     "attempts": 189,
+     "database_line": 0,
+     "done": 100,
+     "from": 20,
+     "hit_pct": 100,
+     "price_line": 2444,
+     "queries": 0,
+     "visits": 63
+    },
+    {
+     "answers": 0,
+     "attempts": 175,
+     "database_line": 0,
+     "done": 100,
+     "from": 25,
+     "hit_pct": 100,
+     "price_line": 2817,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 199,
+     "database_line": 0,
+     "done": 100,
+     "from": 30,
+     "hit_pct": 100,
+     "price_line": 3311,
+     "queries": 0,
+     "visits": 66
+    },
+    {
+     "answers": 0,
+     "attempts": 176,
+     "database_line": 0,
+     "done": 100,
+     "from": 35,
+     "hit_pct": 100,
+     "price_line": 3693,
+     "queries": 0,
+     "visits": 58
+    },
+    {
+     "answers": 0,
+     "attempts": 164,
+     "database_line": 0,
+     "done": 100,
+     "from": 40,
+     "hit_pct": 100,
+     "price_line": 4012,
+     "queries": 0,
+     "visits": 55
+    }
+   ],
+   "useless_pct": 93,
+   "verdict": "stuck"
+  }
+ ],
+ "shock_s": 5.0
+}

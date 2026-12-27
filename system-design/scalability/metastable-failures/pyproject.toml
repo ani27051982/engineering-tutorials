@@ -1,0 +1,17 @@
+# pytest configuration for the metastable-failures lesson.
+# Author: Animesh Kumar Dubey
+# Only pytest configuration lives here: the tutorial has no install step and
+# no third-party runtime dependencies. Run `make test` from this folder.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "unit: one part of the shop or of the guard in isolation",
+    "integration: all services over real localhost HTTP, the drill, and random histories",
+    "regression: golden files, README numbers and named bug regressions",
+]
+filterwarnings = [
+    "error::pytest.PytestUnhandledThreadExceptionWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]

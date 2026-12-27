@@ -887,6 +887,7 @@ make golden             # regenerate tests/regression/golden/*.json (review the 
 
 ## Further reading
 
+* Next lesson here: [Metastable failures](../../scalability/metastable-failures/README.md), a whole cache that stays cold because every row comes too late.
 * Rajesh Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013
   (section on leases and thundering herds).
 * Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein, "Optimal

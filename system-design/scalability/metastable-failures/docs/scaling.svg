@@ -1,0 +1,656 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2626" viewBox="0 0 1800 2626" font-family="DejaVu Sans, Verdana, Arial, sans-serif" role="img" aria-label="Metastable failures: what helps, what it costs, and one day">
+<title>Metastable failures: what helps, what it costs, and one day</title>
+<rect x="0" y="0" width="1800" height="2626" rx="0" fill="#ffffff"/>
+<text x="40" y="60" font-size="36" fill="#1f2937" font-weight="bold" xml:space="preserve">Metastable failures: what helps, what it costs, and one day</text>
+<text x="40" y="98" font-size="21" fill="#4b5563" xml:space="preserve">Every number is read from scalability/metastable-failures/tests/regression/golden/ (virtual clock, fixed seeds).</text>
+<rect x="20" y="124" width="1760" height="938" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+<rect x="20" y="124" width="1760" height="42" rx="16" fill="#0d9488"/>
+<rect x="20" y="150" width="1760" height="16" rx="0" fill="#0d9488"/>
+<text x="40" y="151" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">1. Which fix breaks which loop, at 80 pages/s? And what does it cost on an ordinary day? (which_fix.json)</text>
+<text x="40" y="193" font-size="16" fill="#4b5563" xml:space="preserve">30 s: that long after the shock the shop is well again. 26% served: after three minutes it is not over, and in the last half minute that many got a page.</text>
+<text x="40" y="215" font-size="16" fill="#4b5563" xml:space="preserve">Stuck: below 5%. Green: well within 15 s. Amber: later, or no line is left and the door sends people away, or nine of ten are served and the lines stay full. Red: down.</text>
+<text x="194" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">fix, alone</text>
+<text x="194" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve"></text>
+<text x="448" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">retries</text>
+<text x="448" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">price servers stop 5 s</text>
+<text x="686" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cold cache</text>
+<text x="686" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">cache lost, database stops 5 s</text>
+<text x="967" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">cold cache</text>
+<text x="967" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">database stops 10 s</text>
+<text x="1208" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">late work, reloads</text>
+<text x="1208" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">price servers stop 5 s</text>
+<text x="1421" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">all three</text>
+<text x="1421" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">both stop 5 s, cache lost</text>
+<text x="1648" y="246.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">ordinary day</text>
+<text x="1648" y="267.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">what it costs</text>
+<rect x="40" y="279" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="299" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="353" y="279" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="299" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="279" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="299" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="279" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="299" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="1110" y="279" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="299" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="279" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="299" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="279" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="299" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="314" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">retry budget, 10%</text>
+<rect x="353" y="314" width="190" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="334" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">30 s</text>
+<rect x="548" y="314" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="334" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="314" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="334" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="1110" y="314" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="334" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="314" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="334" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="314" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="334" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="349" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="369" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">fewer attempts: 2 instead of 3</text>
+<rect x="353" y="349" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="369" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="349" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="369" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="349" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="369" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="1110" y="349" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="369" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="349" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="369" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="349" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="369" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.03% fail</text>
+<rect x="40" y="384" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="404" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">no retries at all</text>
+<rect x="353" y="384" width="190" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">18 s</text>
+<rect x="548" y="384" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="384" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="1110" y="384" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="384" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="384" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="404" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1.83% fail</text>
+<rect x="40" y="419" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="439" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">backoff with jitter</text>
+<rect x="353" y="419" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="439" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="419" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="439" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="419" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="439" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="1110" y="419" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="439" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="419" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="439" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="419" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="439" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="454" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">circuit breaker, half of 20 calls</text>
+<rect x="353" y="454" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="474" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="548" y="454" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="474" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">75 s</text>
+<rect x="829" y="454" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="474" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">69 s</text>
+<rect x="1110" y="454" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="474" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="454" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="474" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">26% served</text>
+<rect x="1536" y="454" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="474" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="489" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="509" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">circuit breaker, all of 50 calls</text>
+<rect x="353" y="489" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2 s</text>
+<rect x="548" y="489" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11% served</text>
+<rect x="829" y="489" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">18% served</text>
+<rect x="1110" y="489" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="1311" y="489" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="509" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="489" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="509" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="524" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="544" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">deadline passed on</text>
+<rect x="353" y="524" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="544" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="548" y="524" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="544" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 s</text>
+<rect x="829" y="524" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="544" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1110" y="524" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="544" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="524" width="220" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="544" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">38 s</text>
+<rect x="1536" y="524" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="544" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="559" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="579" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">drop expired work</text>
+<rect x="353" y="559" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="579" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="548" y="559" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="579" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 s</text>
+<rect x="829" y="559" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="579" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1110" y="559" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="579" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="559" width="220" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="579" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">50 s</text>
+<rect x="1536" y="559" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="579" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="594" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="614" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the same, 1 s at the database</text>
+<rect x="353" y="594" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="614" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="548" y="594" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="614" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7% served</text>
+<rect x="829" y="594" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="614" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">39% served</text>
+<rect x="1110" y="594" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="614" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="594" width="220" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="614" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">50 s</text>
+<rect x="1536" y="594" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="614" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="629" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="649" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">newest first</text>
+<rect x="353" y="629" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="548" y="629" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 s</text>
+<rect x="829" y="629" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1110" y="629" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="629" width="220" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2 s</text>
+<rect x="1536" y="629" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="649" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.06% fail, p99 1,054 ms</text>
+<rect x="40" y="664" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="684" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">short line, half a second</text>
+<rect x="353" y="664" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="684" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="548" y="664" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="684" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5 s</text>
+<rect x="829" y="664" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="684" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="1110" y="664" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="684" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="664" width="220" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="684" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6 s</text>
+<rect x="1536" y="664" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="684" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.04% fail</text>
+<rect x="40" y="699" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="719" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">admission limit, 25 pages inside</text>
+<rect x="353" y="699" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="548" y="699" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">89 s</text>
+<rect x="829" y="699" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">107 s</text>
+<rect x="1110" y="699" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="699" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="699" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="719" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.86% fail</text>
+<rect x="40" y="734" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="754" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">admission limit, 10 pages inside</text>
+<rect x="353" y="734" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="548" y="734" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">85%, the door refuses the rest</text>
+<rect x="829" y="734" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">85%, the door refuses the rest</text>
+<rect x="1110" y="734" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="734" width="220" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12 s</text>
+<rect x="1536" y="734" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="754" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">16.13% fail</text>
+<rect x="40" y="769" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="789" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one fetch per product</text>
+<rect x="353" y="769" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="789" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="769" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="789" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5% served</text>
+<rect x="829" y="769" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="789" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8% served</text>
+<rect x="1110" y="769" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="789" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="769" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="789" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="769" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="789" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="804" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="824" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">serving old prices</text>
+<rect x="353" y="804" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="824" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="804" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="824" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8% served</text>
+<rect x="829" y="804" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="824" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">91% served</text>
+<rect x="1110" y="804" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="824" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="804" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="824" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="804" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="824" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="839" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">late answers fill the cache</text>
+<rect x="353" y="839" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="859" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="839" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="859" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">46% served</text>
+<rect x="829" y="839" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="859" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">52% served</text>
+<rect x="1110" y="839" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="859" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="839" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="859" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="839" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="859" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="874" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="894" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">one fetch and late answers</text>
+<rect x="353" y="874" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="894" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="874" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="894" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">12 s</text>
+<rect x="829" y="874" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="894" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">5 s</text>
+<rect x="1110" y="874" width="196" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="894" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1311" y="874" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="894" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="874" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="894" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="909" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="929" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">twice the price servers</text>
+<rect x="353" y="909" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="909" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="909" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6% served</text>
+<rect x="1110" y="909" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11 s</text>
+<rect x="1311" y="909" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="909" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="929" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">price servers x2</text>
+<rect x="40" y="944" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="964" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">twice of everything</text>
+<rect x="353" y="944" width="190" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="548" y="944" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="829" y="944" width="276" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">6% served</text>
+<rect x="1110" y="944" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11 s</text>
+<rect x="1311" y="944" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">stuck</text>
+<rect x="1536" y="944" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="964" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">twice the bill</text>
+<rect x="40" y="979" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="999" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">the usual fixes</text>
+<rect x="353" y="979" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="999" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="548" y="979" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="999" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">75 s</text>
+<rect x="829" y="979" width="276" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="999" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">81 s</text>
+<rect x="1110" y="979" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="999" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="979" width="220" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="999" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">24% served</text>
+<rect x="1536" y="979" width="224" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1648" y="999" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">nothing</text>
+<rect x="40" y="1014" width="308" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="194" y="1034" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">every fix</text>
+<rect x="353" y="1014" width="190" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="448" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1 s</text>
+<rect x="548" y="1014" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="686" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3 s</text>
+<rect x="829" y="1014" width="276" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="967" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1110" y="1014" width="196" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1208" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0 s</text>
+<rect x="1311" y="1014" width="220" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1421" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4 s</text>
+<rect x="1536" y="1014" width="224" height="30" rx="7" fill="#ffe8ba" stroke="#1f2937" stroke-width="2"/>
+<text x="1648" y="1034" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.18% fail</text>
+<rect x="20" y="1092" width="870" height="490" rx="16" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="20" y="1092" width="870" height="42" rx="16" fill="#7c3aed"/>
+<rect x="20" y="1118" width="870" height="16" rx="0" fill="#7c3aed"/>
+<text x="40" y="1119" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">2. A better hit ratio lifts the advertised capacity, not the hidden one</text>
+<polyline points="90,1478 850,1478" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1481" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="90,1388 850,1388" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1391" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">50</text>
+<polyline points="90,1298 850,1298" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1301" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="90,1208 850,1208" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1211" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">150</text>
+<rect x="114" y="1435.9" width="50" height="42.1" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="139" y="1427.4" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">23.4</text>
+<rect x="170" y="1436.8" width="50" height="41.2" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="195" y="1428.3" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">22.9</text>
+<text x="167" y="1499.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0%</text>
+<rect x="266" y="1402.6" width="50" height="75.4" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="291" y="1394.1" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">41.9</text>
+<rect x="322" y="1435.7" width="50" height="42.3" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="347" y="1427.2" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">23.5</text>
+<text x="319" y="1499.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">45%</text>
+<rect x="418" y="1369.1" width="50" height="108.9" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="443" y="1360.6" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">60.5</text>
+<rect x="474" y="1436.8" width="50" height="41.2" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="499" y="1428.3" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">22.9</text>
+<text x="471" y="1499.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">63%</text>
+<rect x="570" y="1305" width="50" height="173" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="595" y="1296.5" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">96.1</text>
+<rect x="626" y="1436.8" width="50" height="41.2" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="651" y="1428.3" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">22.9</text>
+<text x="623" y="1499.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">77%</text>
+<rect x="722" y="1251.6" width="50" height="226.4" rx="4" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="747" y="1243.1" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">125.8</text>
+<rect x="778" y="1436.8" width="50" height="41.2" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="803" y="1428.3" font-size="14" fill="#1f2937" text-anchor="middle" xml:space="preserve">22.9</text>
+<text x="775" y="1499.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">83%</text>
+<text x="40" y="1161" font-size="16" fill="#4b5563" xml:space="preserve">Pages/s, measured, for five hit ratios. Blue: served on a quiet day.</text>
+<text x="40" y="1183" font-size="16" fill="#4b5563" xml:space="preserve">Red: below this it comes back after any shock.</text>
+<text x="40" y="1529" font-size="16" fill="#4b5563" xml:space="preserve">The distance between the two is what one shock can take from you. A cache that got better has made</text>
+<text x="40" y="1551" font-size="16" fill="#4b5563" xml:space="preserve">the shop cheaper and more fragile.</text>
+<rect x="910" y="1092" width="870" height="490" rx="16" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+<rect x="910" y="1092" width="870" height="42" rx="16" fill="#d97706"/>
+<rect x="910" y="1118" width="870" height="16" rx="0" fill="#d97706"/>
+<text x="930" y="1119" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">3. A day of growing traffic: which alarm sees it coming?</text>
+<rect x="1322.9" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1355" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1387.1" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1419.2" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1451.2" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1483.3" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1515.4" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1547.5" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1579.6" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1611.7" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<rect x="1643.8" y="1192" width="32.1" height="170" rx="0" fill="#fccdcd"/>
+<polyline points="970,1362 1740,1362" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="962" y="1365" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0</text>
+<polyline points="970,1277 1740,1277" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="962" y="1280" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">50</text>
+<polyline points="970,1192 1740,1192" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="962" y="1195" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100</text>
+<polyline points="986,1331.4 1018.1,1339.9 1050.2,1341.6 1082.3,1341.6 1114.4,1339.9 1146.5,1336.5 1178.5,1324.6 1210.6,1312.7 1242.7,1295.7 1274.8,1287.2 1306.9,1277 1339,1273.6 1371,1263.4 1403.1,1254.9 1435.2,1265.1 1467.3,1260 1499.4,1249.8 1531.5,1239.6 1563.5,1222.6 1595.6,1214.1 1627.7,1222.6 1659.8,1249.8 1691.9,1285.5 1724,1314.4" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="970,1277 1002.1,1277 1002.1,1277 1034.2,1277 1034.2,1333.6 1066.2,1333.6 1066.2,1329.5 1098.3,1329.5 1098.3,1277 1130.4,1277 1130.4,1277 1162.5,1277 1162.5,1277 1194.6,1277 1194.6,1277 1226.7,1277 1226.7,1277 1258.8,1277 1258.8,1277 1290.8,1277 1290.8,1277 1322.9,1277 1322.9,1277 1355,1277 1355,1277 1387.1,1277 1387.1,1277 1419.2,1277 1419.2,1277 1451.2,1277 1451.2,1277 1483.3,1277 1483.3,1277 1515.4,1277 1515.4,1277 1547.5,1277 1547.5,1277 1579.6,1277 1579.6,1277 1611.7,1277 1611.7,1277 1643.8,1277 1643.8,1277 1675.8,1277 1675.8,1277 1707.9,1277 1707.9,1277 1740,1277" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="970" y="1384.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0:00</text>
+<text x="1162.5" y="1384.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">6:00</text>
+<text x="1355" y="1384.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">12:00</text>
+<text x="1547.5" y="1384.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">18:00</text>
+<text x="1740" y="1384.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">24:00</text>
+<text x="930" y="1161" font-size="16" fill="#4b5563" xml:space="preserve">Blue: pages/s. Dashed: hidden capacity, as the guard sees it. Red: a stop of 3 s is enough.</text>
+<text x="1095" y="1410.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">alarm</text>
+<text x="1330" y="1410.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">first at</text>
+<text x="1455" y="1410.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">right</text>
+<text x="1570" y="1410.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">missed</text>
+<text x="1685" y="1410.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">false</text>
+<rect x="930" y="1422" width="330" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1095" y="1442" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">CPU above 80%</text>
+<rect x="1265" y="1422" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1330" y="1442" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">18:00</text>
+<rect x="1400" y="1422" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1455" y="1442" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="1515" y="1422" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1570" y="1442" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="1630" y="1422" width="110" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1685" y="1442" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="930" y="1457" width="330" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1095" y="1477" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">errors above 1%</text>
+<rect x="1265" y="1457" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1330" y="1477" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">never</text>
+<rect x="1400" y="1457" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1455" y="1477" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1515" y="1457" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1570" y="1477" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1630" y="1457" width="110" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1685" y="1477" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="930" y="1492" width="330" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1095" y="1512" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">p99 above 500 ms</text>
+<rect x="1265" y="1492" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1330" y="1512" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2:00</text>
+<rect x="1400" y="1492" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1455" y="1512" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1515" y="1492" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1570" y="1512" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1630" y="1492" width="110" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="1685" y="1512" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="930" y="1527" width="330" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1095" y="1547" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">load above the hidden capacity</text>
+<rect x="1265" y="1527" width="130" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1330" y="1547" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">11:00</text>
+<rect x="1400" y="1527" width="110" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1455" y="1547" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">11</text>
+<rect x="1515" y="1527" width="110" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="1570" y="1547" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="1630" y="1527" width="110" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1685" y="1547" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="20" y="1612" width="1760" height="580" rx="16" fill="#ebf2ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="20" y="1612" width="1760" height="42" rx="16" fill="#2563eb"/>
+<rect x="20" y="1638" width="1760" height="16" rx="0" fill="#2563eb"/>
+<text x="40" y="1639" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">4. One day with four small troubles, and nobody to help (day.json, a simulation)</text>
+<polyline points="40,1680 80,1680" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="1684" font-size="17" fill="#1f2937" xml:space="preserve">as usually built</text>
+<polyline points="254.1,1680 294.1,1680" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="304.1" y="1684" font-size="17" fill="#1f2937" xml:space="preserve">with the usual fixes</text>
+<polyline points="505.5,1680 545.5,1680" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="555.5" y="1684" font-size="17" fill="#1f2937" xml:space="preserve">as usually built, with the guard</text>
+<polyline points="854.7,1680 894.7,1680" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="904.7" y="1684" font-size="17" fill="#1f2937" xml:space="preserve">with every fix</text>
+<polyline points="1056.3,1680 1096.3,1680" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1106.3" y="1684" font-size="17" fill="#1f2937" xml:space="preserve">with every fix and the guard</text>
+<polyline points="100,1928 1180,1928" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1931" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">0%</text>
+<polyline points="100,1838 1180,1838" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1841" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">50%</text>
+<polyline points="100,1748 1180,1748" fill="none" stroke="#d6dbe3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="1751" font-size="14" fill="#4b5563" text-anchor="end" xml:space="preserve">100%</text>
+<text x="100" y="1729" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">useful pages, hour by hour</text>
+<polyline points="122.5,1748 167.5,1748.7 212.5,1752 257.5,1748 302.5,1748 347.5,1749.1 392.5,1748.4 437.5,1748 482.5,1748.2 527.5,1748 572.5,1748 617.5,1748.2 662.5,1748.2 707.5,1748 752.5,1748.2 797.5,1748 842.5,1748 887.5,1748.2 932.5,1748 977.5,1748.7 1022.5,1748 1067.5,1748 1112.5,1748 1157.5,1748" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.5,1748 167.5,1748.7 212.5,1752 257.5,1748 302.5,1748 347.5,1749.1 392.5,1748.4 437.5,1748 482.5,1748.2 527.5,1748 572.5,1748 617.5,1748.2 662.5,1748.2 707.5,1748.4 752.5,1748 797.5,1748.4 842.5,1748.2 887.5,1748 932.5,1748 977.5,1748.7 1022.5,1748.4 1067.5,1748.4 1112.5,1748 1157.5,1748" fill="none" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.5,1748 167.5,1748.7 212.5,1752 257.5,1748 302.5,1748 347.5,1749.1 392.5,1748.4 437.5,1748 482.5,1748.4 527.5,1748.2 572.5,1749.3 617.5,1748 662.5,1748 707.5,1752.9 752.5,1748.2 797.5,1748.2 842.5,1752.3 887.5,1748 932.5,1748 977.5,1755.6 1022.5,1748 1067.5,1748.2 1112.5,1748 1157.5,1748.9" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.5,1748 167.5,1748.7 212.5,1752 257.5,1748 302.5,1748 347.5,1749.1 392.5,1748.4 437.5,1748 482.5,1748.4 527.5,1748.2 572.5,1753 617.5,1748 662.5,1748.4 707.5,1753.9 752.5,1748.5 797.5,1748 842.5,1753.6 887.5,1748.2 932.5,1748 977.5,1756.6 1022.5,1748.2 1067.5,1748.2 1112.5,1748.2 1157.5,1748" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.5,1748 167.5,1748.7 212.5,1752 257.5,1748 302.5,1748 347.5,1749.1 392.5,1748.4 437.5,1748 482.5,1748.4 527.5,1748.2 572.5,1926.6 617.5,1928 662.5,1928 707.5,1928 752.5,1928 797.5,1928 842.5,1928 887.5,1928 932.5,1928 977.5,1928 1022.5,1928 1067.5,1928 1112.5,1928 1157.5,1928" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">0:00</text>
+<text x="280" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">4:00</text>
+<text x="460" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">8:00</text>
+<text x="640" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">12:00</text>
+<text x="820" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">16:00</text>
+<text x="1000" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">20:00</text>
+<text x="1180" y="1950.5" font-size="14" fill="#4b5563" text-anchor="middle" xml:space="preserve">24:00</text>
+<text x="1230" y="1731" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">What goes wrong</text>
+<text x="1230" y="1761" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">10:00</text>
+<text x="1300" y="1761" font-size="16" fill="#1f2937" xml:space="preserve">a rolling restart</text>
+<text x="1230" y="1789" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">13:00</text>
+<text x="1300" y="1789" font-size="16" fill="#1f2937" xml:space="preserve">somebody flushes the cache</text>
+<text x="1230" y="1817" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">16:00</text>
+<text x="1300" y="1817" font-size="16" fill="#1f2937" xml:space="preserve">the database is slow for 30 s</text>
+<text x="1230" y="1845" font-size="16" fill="#1f2937" font-weight="bold" xml:space="preserve">19:00</text>
+<text x="1300" y="1845" font-size="16" fill="#1f2937" xml:space="preserve">twice the people for 20 s</text>
+<text x="1230" y="1879" font-size="16" fill="#4b5563" xml:space="preserve">As usually built, the first of them ends the day. The usual fixes</text>
+<text x="1230" y="1901" font-size="16" fill="#4b5563" xml:space="preserve">save it, with half a minute to three minutes of trouble each</text>
+<text x="1230" y="1923" font-size="16" fill="#4b5563" xml:space="preserve">time. The guard alone serves a little more and is down for half</text>
+<text x="1230" y="1945" font-size="16" fill="#4b5563" xml:space="preserve">as long. With every fix there is little left for it to do.</text>
+<text x="195" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">version</text>
+<text x="491" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">useful pages</text>
+<text x="687" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">share</text>
+<text x="813" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">down</text>
+<text x="994" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">p50, p95, p99</text>
+<text x="1195" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">attempts per page</text>
+<text x="1386" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">queries per useful page</text>
+<text x="1587" y="1986.5" font-size="14" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">recoveries by guard</text>
+<rect x="40" y="1998" width="310" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="195" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">as usually built</text>
+<rect x="356" y="1998" width="270" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="491" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">637,828 of 3,792,595</text>
+<rect x="632" y="1998" width="110" height="32" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="687" y="2019" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">16.82%</text>
+<rect x="748" y="1998" width="130" height="32" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="813" y="2019" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">839.7 min</text>
+<rect x="884" y="1998" width="220" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="994" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">44, 253, 483 ms</text>
+<rect x="1110" y="1998" width="170" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1195" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">2.78</text>
+<rect x="1286" y="1998" width="200" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1386" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">8.71</text>
+<rect x="1492" y="1998" width="190" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1587" y="2019" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="40" y="2036" width="310" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="195" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">with the usual fixes</text>
+<rect x="356" y="2036" width="270" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="491" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,754,135 of 3,792,776</text>
+<rect x="632" y="2036" width="110" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="687" y="2057" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">98.98%</text>
+<rect x="748" y="2036" width="130" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="813" y="2057" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">7.1 min</text>
+<rect x="884" y="2036" width="220" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="994" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">47, 443, 1,418 ms</text>
+<rect x="1110" y="2036" width="170" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1195" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.69</text>
+<rect x="1286" y="2036" width="200" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1386" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.27</text>
+<rect x="1492" y="2036" width="190" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1587" y="2057" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="40" y="2074" width="310" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="195" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">as usually built, with the guard</text>
+<rect x="356" y="2074" width="270" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="491" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,763,914 of 3,792,592</text>
+<rect x="632" y="2074" width="110" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="687" y="2095" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">99.24%</text>
+<rect x="748" y="2074" width="130" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="813" y="2095" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">3.3 min</text>
+<rect x="884" y="2074" width="220" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="994" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">44, 264, 731 ms</text>
+<rect x="1110" y="2074" width="170" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1195" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1.26</text>
+<rect x="1286" y="2074" width="200" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1386" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.3</text>
+<rect x="1492" y="2074" width="190" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1587" y="2095" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="40" y="2112" width="310" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="195" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">with every fix</text>
+<rect x="356" y="2112" width="270" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="491" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,788,076 of 3,792,551</text>
+<rect x="632" y="2112" width="110" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="687" y="2133" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">99.88%</text>
+<rect x="748" y="2112" width="130" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="813" y="2133" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.7 min</text>
+<rect x="884" y="2112" width="220" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="994" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">44, 339, 755 ms</text>
+<rect x="1110" y="2112" width="170" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1195" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1286" y="2112" width="200" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1386" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.2</text>
+<rect x="1492" y="2112" width="190" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1587" y="2133" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0</text>
+<rect x="40" y="2150" width="310" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="195" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">with every fix and the guard</text>
+<rect x="356" y="2150" width="270" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="491" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">3,789,463 of 3,792,623</text>
+<rect x="632" y="2150" width="110" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="687" y="2171" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">99.92%</text>
+<rect x="748" y="2150" width="130" height="32" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="813" y="2171" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">0.7 min</text>
+<rect x="884" y="2150" width="220" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="994" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">44, 344, 755 ms</text>
+<rect x="1110" y="2150" width="170" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1195" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="1286" y="2150" width="200" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1386" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">0.2</text>
+<rect x="1492" y="2150" width="190" height="32" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="1587" y="2171" font-size="15" fill="#1f2937" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="20" y="2222" width="1760" height="280" rx="16" fill="#f9fafb" stroke="#6b7280" stroke-width="2.5"/>
+<rect x="20" y="2222" width="1760" height="42" rx="16" fill="#6b7280"/>
+<rect x="20" y="2248" width="1760" height="16" rx="0" fill="#6b7280"/>
+<text x="40" y="2249" font-size="20" fill="#ffffff" font-weight="bold" xml:space="preserve">5. Capacity plan (capacity_plan.json)</text>
+<text x="210" y="2293" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve"></text>
+<text x="461" y="2293" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1x</text>
+<text x="617" y="2293" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10x</text>
+<text x="773" y="2293" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100x</text>
+<rect x="40" y="2304" width="340" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="210" y="2324.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">pages/s at the peak</text>
+<rect x="386" y="2304" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="461" y="2324.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">80</text>
+<rect x="542" y="2304" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="617" y="2324.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">800</text>
+<rect x="698" y="2304" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="773" y="2324.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">8,000</text>
+<rect x="40" y="2340" width="340" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="210" y="2360.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">advertised capacity</text>
+<rect x="386" y="2340" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="461" y="2360.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">100</text>
+<rect x="542" y="2340" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="617" y="2360.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">1,000</text>
+<rect x="698" y="2340" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="773" y="2360.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">10,000</text>
+<rect x="40" y="2376" width="340" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="210" y="2396.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hidden capacity, as usually built</text>
+<rect x="386" y="2376" width="150" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="461" y="2396.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">4.2</text>
+<rect x="542" y="2376" width="150" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="617" y="2396.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">41.7</text>
+<rect x="698" y="2376" width="150" height="30" rx="7" fill="#fccdcd" stroke="#1f2937" stroke-width="2"/>
+<text x="773" y="2396.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">416.7</text>
+<rect x="40" y="2412" width="340" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="210" y="2432.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">hidden capacity, with every fix</text>
+<rect x="386" y="2412" width="150" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="461" y="2432.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">100</text>
+<rect x="542" y="2412" width="150" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="617" y="2432.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">1,000</text>
+<rect x="698" y="2412" width="150" height="30" rx="7" fill="#beebd0" stroke="#1f2937" stroke-width="2"/>
+<text x="773" y="2432.5" font-size="16" fill="#1f2937" font-weight="bold" text-anchor="middle" xml:space="preserve">10,000</text>
+<rect x="40" y="2448" width="340" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="210" y="2468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">warming 60% with one database</text>
+<rect x="386" y="2448" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="461" y="2468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">20 s</text>
+<rect x="542" y="2448" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="617" y="2468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">200 s</text>
+<rect x="698" y="2448" width="150" height="30" rx="7" fill="#ffffff" stroke="#d6dbe3" stroke-width="1.3"/>
+<text x="773" y="2468.5" font-size="16" fill="#1f2937" text-anchor="middle" xml:space="preserve">2,000 s</text>
+<text x="920" y="2295" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">What changes with the size</text>
+<text x="920" y="2323" font-size="16" fill="#4b5563" xml:space="preserve">The two capacities grow in step, so the danger is the same share of the load at every size. What grows</text>
+<text x="920" y="2345" font-size="16" fill="#4b5563" xml:space="preserve">is the time to warm a cache from one database: it has to be split before the shop is a hundred times as</text>
+<text x="920" y="2367" font-size="16" fill="#4b5563" xml:space="preserve">large.</text>
+<text x="920" y="2399" font-size="16" fill="#4b5563" xml:space="preserve">A small shop is worse. At 0.2x the size and the same share of its capacity, it fell over by itself, without</text>
+<text x="920" y="2421" font-size="16" fill="#4b5563" xml:space="preserve">any cause, in 6 of 6 runs of ten minutes: with one query at a time, chance alone makes a line long</text>
+<text x="920" y="2443" font-size="16" fill="#4b5563" xml:space="preserve">enough.</text>
+<rect x="20" y="2528" width="1760" height="82" rx="12" fill="#eff6ff"/>
+<text x="40" y="2558" font-size="18" fill="#1f2937" font-weight="bold" xml:space="preserve">Legend</text>
+<rect x="140.5" y="2541" width="32" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="182.5" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">good</text>
+<rect x="257.3" y="2541" width="32" height="22" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="299.3" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">stuck, down</text>
+<rect x="437.5" y="2541" width="32" height="22" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<text x="479.5" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">usual fixes; slow, or a price to pay</text>
+<rect x="817" y="2541" width="32" height="22" rx="6" fill="#ebf2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="859" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">load, or advertised</text>
+<rect x="1058.6" y="2541" width="32" height="22" rx="6" fill="#f5f0ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1100.6" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">the guard alone</text>
+<rect x="1273.5" y="2541" width="32" height="22" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+<text x="1315.5" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">every fix, no guard</text>
+<rect x="1516" y="2541" width="32" height="22" rx="6" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="1558" y="2558" font-size="18" fill="#4b5563" xml:space="preserve">the plan</text>
+<polyline points="140.5,2586 176.5,2586" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 9"/>
+<text x="198.5" y="2592" font-size="18" fill="#4b5563" xml:space="preserve">hidden capacity</text>
+</svg>

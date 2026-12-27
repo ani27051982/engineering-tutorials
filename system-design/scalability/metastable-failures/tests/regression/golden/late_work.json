@@ -1,0 +1,694 @@
+{
+ "danger": [
+  {
+   "case": "alone",
+   "formula": 100.0,
+   "measured": 98.3
+  },
+  {
+   "case": "people press reload once",
+   "formula": 50.0,
+   "measured": 49.1
+  },
+  {
+   "case": "a long line makes work slower",
+   "formula": 62.5,
+   "measured": 60.1
+  }
+ ],
+ "drains": [
+  {
+   "formula_s": 12.5,
+   "load": 60.0
+  },
+  {
+   "formula_s": 35.0,
+   "load": 80.0
+  },
+  {
+   "formula_s": 80.0,
+   "load": 90.0
+  }
+ ],
+ "runs": [
+  {
+   "case": "alone",
+   "failed": 1465,
+   "line": "first come, first served",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 596,
+   "refused_at_the_end_pct": 0,
+   "seconds": 14,
+   "served_at_the_end_pct": 50,
+   "verdict": "slowly"
+  },
+  {
+   "case": "alone",
+   "failed": 545,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 543,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 70,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 581,
+   "line": "newest first",
+   "line_at_the_end_s": 2.1,
+   "load": 60.0,
+   "longest_line": 596,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 68,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 601,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 67,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 3623,
+   "line": "first come, first served",
+   "line_at_the_end_s": 0.0,
+   "load": 80.0,
+   "longest_line": 826,
+   "refused_at_the_end_pct": 0,
+   "seconds": 35,
+   "served_at_the_end_pct": 50,
+   "verdict": "slowly"
+  },
+  {
+   "case": "alone",
+   "failed": 749,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.0,
+   "load": 80.0,
+   "longest_line": 744,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 69,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 819,
+   "line": "newest first",
+   "line_at_the_end_s": 6.4,
+   "load": 80.0,
+   "longest_line": 826,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 67,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 830,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 80.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 66,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 8565,
+   "line": "first come, first served",
+   "line_at_the_end_s": 0.1,
+   "load": 90.0,
+   "longest_line": 937,
+   "refused_at_the_end_pct": 0,
+   "seconds": 85,
+   "served_at_the_end_pct": 51,
+   "verdict": "slowly"
+  },
+  {
+   "case": "alone",
+   "failed": 856,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.1,
+   "load": 90.0,
+   "longest_line": 855,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 69,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 941,
+   "line": "newest first",
+   "line_at_the_end_s": 8.5,
+   "load": 90.0,
+   "longest_line": 937,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 66,
+   "verdict": "at once"
+  },
+  {
+   "case": "alone",
+   "failed": 941,
+   "line": "short line",
+   "line_at_the_end_s": 0.1,
+   "load": 90.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 66,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 2784,
+   "line": "first come, first served",
+   "line_at_the_end_s": 17.4,
+   "load": 60.0,
+   "longest_line": 1796,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 0,
+   "verdict": "stuck"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 427,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 928,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 76,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 476,
+   "line": "newest first",
+   "line_at_the_end_s": 7.7,
+   "load": 60.0,
+   "longest_line": 1097,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 73,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 528,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 70,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 3807,
+   "line": "first come, first served",
+   "line_at_the_end_s": 36.4,
+   "load": 80.0,
+   "longest_line": 3977,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 0,
+   "verdict": "stuck"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 631,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.2,
+   "load": 80.0,
+   "longest_line": 1263,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 74,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 689,
+   "line": "newest first",
+   "line_at_the_end_s": 14.9,
+   "load": 80.0,
+   "longest_line": 1570,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 71,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 746,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 80.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 69,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 4218,
+   "line": "first come, first served",
+   "line_at_the_end_s": 44.2,
+   "load": 90.0,
+   "longest_line": 4774,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 0,
+   "verdict": "stuck"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 699,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.6,
+   "load": 90.0,
+   "longest_line": 1391,
+   "refused_at_the_end_pct": 0,
+   "seconds": 2,
+   "served_at_the_end_pct": 73,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 863,
+   "line": "newest first",
+   "line_at_the_end_s": 19.9,
+   "load": 90.0,
+   "longest_line": 2032,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 68,
+   "verdict": "at once"
+  },
+  {
+   "case": "people press reload once",
+   "failed": 865,
+   "line": "short line",
+   "line_at_the_end_s": 0.2,
+   "load": 90.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 68,
+   "verdict": "at once"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 12187,
+   "line": "first come, first served",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 620,
+   "refused_at_the_end_pct": 0,
+   "seconds": 193,
+   "served_at_the_end_pct": 49,
+   "verdict": "slowly"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 545,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 543,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 70,
+   "verdict": "at once"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 636,
+   "line": "newest first",
+   "line_at_the_end_s": 6.1,
+   "load": 60.0,
+   "longest_line": 620,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 65,
+   "verdict": "at once"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 605,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 60.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 0,
+   "served_at_the_end_pct": 67,
+   "verdict": "at once"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 3924,
+   "line": "first come, first served",
+   "line_at_the_end_s": 14.2,
+   "load": 80.0,
+   "longest_line": 1493,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 0,
+   "verdict": "stuck"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 914,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.2,
+   "load": 80.0,
+   "longest_line": 744,
+   "refused_at_the_end_pct": 0,
+   "seconds": 14,
+   "served_at_the_end_pct": 92,
+   "verdict": "slowly"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 5965,
+   "line": "newest first",
+   "line_at_the_end_s": 58.5,
+   "load": 80.0,
+   "longest_line": 5942,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 79,
+   "verdict": "stuck"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 841,
+   "line": "short line",
+   "line_at_the_end_s": 0.0,
+   "load": 80.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 1,
+   "served_at_the_end_pct": 66,
+   "verdict": "at once"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 4405,
+   "line": "first come, first served",
+   "line_at_the_end_s": 18.8,
+   "load": 90.0,
+   "longest_line": 1993,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 0,
+   "verdict": "stuck"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 6346,
+   "line": "drop expired work",
+   "line_at_the_end_s": 0.8,
+   "load": 90.0,
+   "longest_line": 855,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 78,
+   "verdict": "stuck"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 9082,
+   "line": "newest first",
+   "line_at_the_end_s": 89.9,
+   "load": 90.0,
+   "longest_line": 9092,
+   "refused_at_the_end_pct": 0,
+   "seconds": null,
+   "served_at_the_end_pct": 69,
+   "verdict": "stuck"
+  },
+  {
+   "case": "a long line makes work slower",
+   "failed": 1094,
+   "line": "short line",
+   "line_at_the_end_s": 0.2,
+   "load": 90.0,
+   "longest_line": 50,
+   "refused_at_the_end_pct": 0,
+   "seconds": 10,
+   "served_at_the_end_pct": 76,
+   "verdict": "slowly"
+  }
+ ],
+ "stop_s": 10,
+ "timelines": {
+  "alone": [
+   {
+    "answers": 60,
+    "attempts": 61,
+    "database_line": 0,
+    "done": 60,
+    "from": -5,
+    "hit_pct": 100,
+    "price_line": 1,
+    "queries": 0,
+    "visits": 61
+   },
+   {
+    "answers": 1,
+    "attempts": 62,
+    "database_line": 0,
+    "done": 1,
+    "from": 0,
+    "hit_pct": 100,
+    "price_line": 309,
+    "queries": 0,
+    "visits": 62
+   },
+   {
+    "answers": 0,
+    "attempts": 58,
+    "database_line": 0,
+    "done": 0,
+    "from": 5,
+    "hit_pct": null,
+    "price_line": 596,
+    "queries": 0,
+    "visits": 59
+   },
+   {
+    "answers": 0,
+    "attempts": 65,
+    "database_line": 0,
+    "done": 100,
+    "from": 10,
+    "hit_pct": 100,
+    "price_line": 421,
+    "queries": 0,
+    "visits": 64
+   },
+   {
+    "answers": 0,
+    "attempts": 61,
+    "database_line": 0,
+    "done": 100,
+    "from": 15,
+    "hit_pct": 100,
+    "price_line": 228,
+    "queries": 0,
+    "visits": 62
+   },
+   {
+    "answers": 7,
+    "attempts": 63,
+    "database_line": 0,
+    "done": 100,
+    "from": 20,
+    "hit_pct": 100,
+    "price_line": 42,
+    "queries": 0,
+    "visits": 63
+   },
+   {
+    "answers": 67,
+    "attempts": 58,
+    "database_line": 0,
+    "done": 67,
+    "from": 25,
+    "hit_pct": 100,
+    "price_line": 0,
+    "queries": 0,
+    "visits": 58
+   },
+   {
+    "answers": 65,
+    "attempts": 66,
+    "database_line": 0,
+    "done": 65,
+    "from": 30,
+    "hit_pct": 100,
+    "price_line": 1,
+    "queries": 0,
+    "visits": 66
+   },
+   {
+    "answers": 58,
+    "attempts": 58,
+    "database_line": 0,
+    "done": 58,
+    "from": 35,
+    "hit_pct": 100,
+    "price_line": 0,
+    "queries": 0,
+    "visits": 58
+   }
+  ],
+  "people press reload once": [
+   {
+    "answers": 60,
+    "attempts": 61,
+    "database_line": 0,
+    "done": 60,
+    "from": -5,
+    "hit_pct": 100,
+    "price_line": 1,
+    "queries": 0,
+    "visits": 61
+   },
+   {
+    "answers": 1,
+    "attempts": 93,
+    "database_line": 0,
+    "done": 1,
+    "from": 0,
+    "hit_pct": 100,
+    "price_line": 467,
+    "queries": 0,
+    "visits": 59
+   },
+   {
+    "answers": 0,
+    "attempts": 118,
+    "database_line": 0,
+    "done": 0,
+    "from": 5,
+    "hit_pct": null,
+    "price_line": 1055,
+    "queries": 0,
+    "visits": 59
+   },
+   {
+    "answers": 0,
+    "attempts": 125,
+    "database_line": 0,
+    "done": 100,
+    "from": 10,
+    "hit_pct": 100,
+    "price_line": 1178,
+    "queries": 0,
+    "visits": 60
+   },
+   {
+    "answers": 0,
+    "attempts": 115,
+    "database_line": 0,
+    "done": 100,
+    "from": 15,
+    "hit_pct": 100,
+    "price_line": 1254,
+    "queries": 0,
+    "visits": 58
+   },
+   {
+    "answers": 0,
+    "attempts": 129,
+    "database_line": 0,
+    "done": 100,
+    "from": 20,
+    "hit_pct": 100,
+    "price_line": 1399,
+    "queries": 0,
+    "visits": 66
+   },
+   {
+    "answers": 0,
+    "attempts": 117,
+    "database_line": 0,
+    "done": 100,
+    "from": 25,
+    "hit_pct": 100,
+    "price_line": 1486,
+    "queries": 0,
+    "visits": 58
+   },
+   {
+    "answers": 0,
+    "attempts": 106,
+    "database_line": 0,
+    "done": 100,
+    "from": 30,
+    "hit_pct": 100,
+    "price_line": 1515,
+    "queries": 0,
+    "visits": 51
+   },
+   {
+    "answers": 0,
+    "attempts": 129,
+    "database_line": 0,
+    "done": 100,
+    "from": 35,
+    "hit_pct": 100,
+    "price_line": 1661,
+    "queries": 0,
+    "visits": 67
+   },
+   {
+    "answers": 0,
+    "attempts": 116,
+    "database_line": 0,
+    "done": 100,
+    "from": 40,
+    "hit_pct": 100,
+    "price_line": 1739,
+    "queries": 0,
+    "visits": 55
+   },
+   {
+    "answers": 0,
+    "attempts": 111,
+    "database_line": 0,
+    "done": 100,
+    "from": 45,
+    "hit_pct": 100,
+    "price_line": 1796,
+    "queries": 0,
+    "visits": 59
+   }
+  ]
+ }
+}

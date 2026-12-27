@@ -2,14 +2,15 @@
 
 Author: Animesh Kumar Dubey
 
-Twelve lessons on growing a service and keeping it up under load. They cover the
+Thirteen lessons on growing a service and keeping it up under load. They cover the
 choices made before the traffic arrives (scale up or out, keep servers stateless or
 pin users to them, size the connection pools, split the data), the ones made while
 it grows (auto-scaling, rebalancing partitions) and the ones that matter when it is
 too much (measuring the tail, shedding load, degrading gracefully). Two more
 limit what one failure can reach: cells split the whole product, and a separate control
-plane may fail while the customers are served. The last one decides which customers share
-a server and which get their own. Each lesson measures the effect in a load test, so the
+plane may fail while the customers are served. One decides which customers share
+a server and which get their own, and the last one brings back a system that stays down
+after the cause is gone. Each lesson measures the effect in a load test, so the
 answer to "how many servers?" comes with the arithmetic behind it.
 
 Back to [the system-design index](../README.md).
@@ -30,9 +31,12 @@ Back to [the system-design index](../README.md).
 | [Cell-based architecture](cell-based-architecture/README.md) | Go | A complete copy of the product per group of customers: a thin router with a map that may be old, live moves with a fence and a journal, a tested cell size, and releases cell by cell |
 | [Control plane and data plane](control-plane-data-plane/README.md) | Java 21 | Serving customers while the admin system is down: one signed settings file of fixed size, written in full every few seconds, agents that check it and save it before they use it, cold starts without a control plane, and what constant work costs |
 | [Tenant placement](tenant-placement/README.md) | Node.js 22 | Which customer lives on which server: shared, own or mixed, sized by a high percentile, packed by four resources, protected by a fair queue and a cap, and moved or split while they write when they outgrow their place |
+| [Metastable failures](metastable-failures/README.md) | Python 3.12 | Outages that go on after their cause is gone: three loops (retries, a cold cache, work for people who have left), the load below which a system always comes back, which fix breaks which loop, and the recovery in the right order, by hand and by a guard |
 
 Every lesson has the same three images in `docs/` (`architecture.png`,
-`algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`.
+`algorithms.png` and `scaling.png`) and serves its metrics at `GET /metrics`. Metastable
+failures also has `deployment.png` (how it would run in the cloud) and `lld.png` (the
+classes and the calls inside).
 
 ## Suggested order
 
@@ -48,6 +52,7 @@ Every lesson has the same three images in `docs/` (`architecture.png`,
 10. **Cell-based architecture**: making sure that a failure reaches only a few customers.
 11. **Control plane and data plane**: letting the system that changes things fail without the one that serves.
 12. **Tenant placement**: deciding which customers share a server, and moving the one who has outgrown it.
+13. **Metastable failures**: getting back up when the cause is gone and the system keeps itself down.
 
 ## How to run
 

@@ -1,0 +1,109 @@
+{
+ "rows": [
+  {
+   "answer": {
+    "customer": "mia",
+    "price_cents": 944
+   },
+   "status": 200,
+   "what": "a page",
+   "who": "mia, a member"
+  },
+  {
+   "answer": {
+    "customer": "noor",
+    "price_cents": 1049
+   },
+   "status": 200,
+   "what": "the same page, from the cache",
+   "who": "noor"
+  },
+  {
+   "answer": {
+    "customer": "noor",
+    "price_cents": 1049
+   },
+   "status": 200,
+   "what": "buys three",
+   "who": "noor"
+  },
+  {
+   "answer": "too_late",
+   "attempts": 3,
+   "status": 504,
+   "what": "headers that ask for 99 retries and an hour, while nothing answers",
+   "who": "noor"
+  },
+  {
+   "answer": "login",
+   "status": 401,
+   "what": "no login",
+   "who": "nobody"
+  },
+  {
+   "answer": "login",
+   "status": 401,
+   "what": "noor's login with the name changed",
+   "who": "somebody"
+  },
+  {
+   "answer": "login_expired",
+   "status": 401,
+   "what": "a login that has ended",
+   "who": "mia, a member"
+  },
+  {
+   "answer": "bad_request",
+   "status": 400,
+   "what": "a field that nobody knows",
+   "who": "noor"
+  },
+  {
+   "answer": "no_such_product",
+   "status": 404,
+   "what": "a product that does not exist",
+   "who": "noor"
+  },
+  {
+   "answer": "rate_limit",
+   "reached_the_database": 8,
+   "refused": 52,
+   "status": 429,
+   "what": "60 more made-up products, one every 0.1 s",
+   "who": "noor"
+  },
+  {
+   "answer": "rate_limit",
+   "refused": 20,
+   "retry_after": "1",
+   "served": 10,
+   "status": 429,
+   "what": "30 pages in one moment",
+   "who": "noor"
+  },
+  {
+   "answer": "unsigned",
+   "status": 401,
+   "what": "a call to the price service, not signed",
+   "who": "inside the network"
+  },
+  {
+   "answer": "unsigned",
+   "status": 401,
+   "what": "a signed call with another product",
+   "who": "inside the network"
+  },
+  {
+   "answer": "old_signature",
+   "status": 401,
+   "what": "a recorded call, sent again after a minute",
+   "who": "inside the network"
+  },
+  {
+   "answer": "unsigned",
+   "status": 401,
+   "what": "an order of the guard, signed with the key for calls",
+   "who": "inside the network"
+  }
+ ]
+}

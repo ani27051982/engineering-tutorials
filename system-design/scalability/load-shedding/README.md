@@ -1035,6 +1035,7 @@ seed.
 
 ## Further reading
 
+* Next lesson here: [Metastable failures](../metastable-failures/README.md), why a system can stay down at a load it served before, and how far the load has to go down.
 * Betsy Beyer et al. (eds.), *Site Reliability Engineering* (Google,
   2016), chapters "Handling Overload" and "Addressing Cascading Failures".
 * David Yanacek, "Using load shedding to avoid overload", Amazon Builders'
