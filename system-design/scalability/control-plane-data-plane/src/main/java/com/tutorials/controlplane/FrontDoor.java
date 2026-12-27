@@ -10,8 +10,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
@@ -51,10 +53,10 @@ public final class FrontDoor {
         if (!request.path().matches("[A-Za-z0-9/_-]{1,200}")) {
             return failed(404, "no_route", "there is nothing at this path");
         }
-        List<String> now = servers.get();
         long start = turn.getAndIncrement();
-        for (int i = 0; i < now.size(); i++) {
-            String address = now.get((int) ((start + i) % now.size()));
+        Set<String> asked = new HashSet<>();
+        // The list is read again before each try: a server that restarts comes back at a new address.
+        for (String address = next(start, asked); address != null; address = next(start, asked)) {
             try {
                 Http.Reply reply = forward(address, request);
                 // This server has just started without any settings. The request was not worked on.
@@ -71,6 +73,18 @@ public final class FrontDoor {
             }
         }
         return failed(503, "no_server", "no server is ready");
+    }
+
+    /** The next server that this request has not asked yet, or null if it has asked all that exist now. */
+    private String next(long start, Set<String> asked) {
+        List<String> now = servers.get();
+        for (int i = 0; i < now.size(); i++) {
+            String address = now.get((int) ((start + i) % now.size()));
+            if (asked.add(address)) {
+                return address;
+            }
+        }
+        return null;
     }
 
     private static Http.Reply failed(int status, String reason, String text) {

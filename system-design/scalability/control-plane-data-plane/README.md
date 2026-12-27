@@ -630,6 +630,7 @@ Two things in our file did not come from these pages: the signature, and the che
 | The reports are lost | No version is promoted. Customers notice nothing | `ControlPlaneTest.aGoodVersionIsPromotedAfterItsTime`, `PlatformTest.theFleetReportsItsVersions` |
 | A key leaks during an outage | The stop list stops it | `PlatformTest.theStopListWorksWithoutTheControlPlane` |
 | A backend server dies | The next one is asked, and the breaker opens | `PlatformTest.aBackendServerDies` |
+| All servers restart while a request looks for one | The balancer reads the list of servers again before each try, so it finds the new addresses | `BugRegressionTest.aRequestOnlyKnowsTheAddressesFromBeforeAllServersRestarted` |
 | A server dies while it works on an order | 502, and the order is not sent again. A read is | `DataPlaneTest.aReadIsSentToTheNextServerAndAnOrderIsNot` |
 
 ## Security

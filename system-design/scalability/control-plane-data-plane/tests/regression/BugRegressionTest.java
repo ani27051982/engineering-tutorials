@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.controlplane.FrontDoor;
 import com.tutorials.controlplane.control.Fleet;
 import com.tutorials.controlplane.control.Pointer;
 import com.tutorials.controlplane.control.Publisher;
@@ -16,6 +17,7 @@ import com.tutorials.controlplane.data.Live;
 import com.tutorials.controlplane.data.MemoryDisk;
 import com.tutorials.controlplane.data.Report;
 import com.tutorials.controlplane.examples.World;
+import com.tutorials.controlplane.http.Door;
 import com.tutorials.controlplane.http.Http;
 import com.tutorials.controlplane.settings.Check;
 import com.tutorials.controlplane.settings.FileChecks;
@@ -264,6 +266,24 @@ class BugRegressionTest {
             }
         }
         return failed;
+    }
+
+    @Test
+    void aRequestOnlyKnowsTheAddressesFromBeforeAllServersRestarted() throws Exception {
+        Door gone = new Door(0, 10, r -> null);
+        String old = gone.address();
+        gone.close();
+        AtomicReference<List<String>> servers = new AtomicReference<>();
+        try (Door restarted = new Door(0, 10, r -> Http.Reply.text(200, "served"));
+             Door dies = new Door(0, 10, r -> {
+                 // While it holds the request, every server gets a new address.
+                 servers.set(List.of(restarted.address()));
+                 return null;
+             })) {
+            servers.set(List.of(dies.address(), old));
+            FrontDoor front = new FrontDoor(servers::get, 30_000);
+            assertEquals("served", front.handle(new Http.Request("GET", "/x", "", n -> null, new byte[0])).text());
+        }
     }
 
     @Test
