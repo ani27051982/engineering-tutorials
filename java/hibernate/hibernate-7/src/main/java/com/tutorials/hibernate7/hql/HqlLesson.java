@@ -28,7 +28,9 @@ import java.util.stream.Collectors;
  *   <li><b>Joins</b>: implicit ({@code b.author.name}, an inner join) or explicit
  *       ({@code join b.publisher p}, {@code left join} to keep rows without a match).</li>
  *   <li><b>Pagination</b>: {@code setFirstResult/setMaxResults} become the dialect's
- *       {@code offset/fetch}, {@code limit} or {@code top}. Always order the query you page.</li>
+ *       {@code offset/fetch}, {@code limit} or {@code top}. Always order the
+ *       query you page, by something unique at the end ({@code b.title, b.id}): among equal titles
+ *       the database may pick another order each time, so a row can show on two pages or on none.</li>
  *   <li><b>Bulk update/delete</b>: one SQL statement for many rows. They bypass the persistence
  *       context (loaded entities keep their old values; refresh or clear), cascades and
  *       {@code @Version} (unless you write {@code update versioned}).</li>
@@ -121,7 +123,7 @@ public final class HqlLesson {
      */
     public static List<String> page(Library library, int page, int size) {
         return library.fromTransaction(session -> session.createSelectionQuery(
-                        "select b.title from Book b order by b.title", String.class)
+                        "select b.title from Book b order by b.title, b.id", String.class)
                 .setFirstResult(page * size)
                 .setMaxResults(size)
                 .getResultList());

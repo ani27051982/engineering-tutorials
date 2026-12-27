@@ -27,7 +27,7 @@ import org.hibernate.cfg.AvailableSettings;
  * the database locks the row ({@code select ... for update}, or {@code with (updlock, rowlock)}
  * on SQL Server) until the transaction ends. Hibernate 5 sends a plain {@code for update} on
  * PostgreSQL; Hibernate 6 switched to the weaker {@code for no key update}, which does not block
- * inserts of rows that reference the locked one. Other writers wait; other writers wait. Use it for short, hot, contended
+ * inserts of rows that reference the locked one. Other writers wait. Use it for short, hot, contended
  * updates (a counter, a stock level) and always with a timeout
  * ({@code javax.persistence.lock.timeout}, 0 means NOWAIT) to avoid waiting forever.
  *

@@ -44,9 +44,10 @@ import java.util.Set;
  * database aborts one transaction so the others can go on, and the right reaction is to run the
  * <i>whole transaction</i> again (not just the failed statement, whose earlier reads may be stale).
  * Retry a few times with a growing, jittered delay, and make sure the work is safe to repeat.
- * SQLState {@code 40001} means "serialization failure" on all five databases (MySQL and SQL
- * Server also use it for deadlocks); PostgreSQL reports deadlocks as {@code 40P01}; Oracle uses
- * ORA-00060 (deadlock) and ORA-08177 (cannot serialize). Errors such as a unique violation will
+ * SQLState {@code 40001} means "serialization failure" on H2, PostgreSQL, MySQL and SQL Server (all
+ * but PostgreSQL also use it for deadlocks); PostgreSQL reports deadlocks as {@code 40P01}. Oracle
+ * does not use class 40: check its vendor codes ORA-00060 (deadlock, SQLState 61000) and ORA-08177
+ * (cannot serialize, SQLState 72000). Errors such as a unique violation will
  * fail again on every retry, so they must not be retried.
  *
  * @author Animesh Kumar Dubey
@@ -109,7 +110,7 @@ public final class ErrorHandlingExample {
     public static boolean isRetryable(SQLException e) {
         String state = e.getSQLState();
         return e instanceof SQLTransactionRollbackException
-                || "40001".equals(state)                       // serialization failure (all five)
+                || "40001".equals(state)                       // serialization failure (all but Oracle)
                 || "40P01".equals(state)                       // PostgreSQL deadlock
                 || e.getErrorCode() == 60 && "61000".equals(state)    // Oracle ORA-00060 deadlock
                 || e.getErrorCode() == 8177;                   // Oracle ORA-08177 cannot serialize

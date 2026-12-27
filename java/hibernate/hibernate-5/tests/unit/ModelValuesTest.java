@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.hibernate5.model.Address;
+import com.tutorials.hibernate5.model.KeywordsConverter;
 import com.tutorials.hibernate5.model.Publisher;
+import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -64,5 +67,14 @@ class ModelValuesTest {
         p.setName("Addison-Wesley");
         assertEquals("Addison-Wesley", p.getName());
         assertEquals("Publisher[Addison-Wesley]", p.toString());
+    }
+
+    /** Keywords share one comma-separated column, so a keyword with a comma would come back as two. */
+    @Test
+    void keywordWithACommaIsRejected() {
+        KeywordsConverter converter = new KeywordsConverter();
+        assertEquals(Set.of("api", "java"), converter.convertToEntityAttribute(
+                converter.convertToDatabaseColumn(Set.of("java", "api"))));
+        assertThrows(IllegalArgumentException.class, () -> converter.convertToDatabaseColumn(Set.of("a,b", "c")));
     }
 }

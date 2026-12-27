@@ -27,8 +27,10 @@ import org.hibernate.stat.Statistics;
  *       ({@code setCacheable(true)}). Any change to a table the query reads invalidates it, so it
  *       only pays off for queries over rarely changed tables.</li>
  * </ul>
- * Updates through Hibernate keep the L2 cache current. A bulk HQL update or native SQL cannot
- * know which rows it touched, so Hibernate evicts the whole region; SQL run behind Hibernate's
+ * Updates through Hibernate keep the L2 cache current. After a bulk HQL update Hibernate does not
+ * know which rows changed, so it evicts all of that entity's entries; after a native SQL update it
+ * does not even know the table, so it evicts every region unless you name the entity with
+ * {@code addSynchronizedEntityClass}. SQL run behind Hibernate's
  * back (another application, a database script) is not seen at all.
  *
  * @author Animesh Kumar Dubey

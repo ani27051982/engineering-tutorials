@@ -21,7 +21,8 @@ import java.util.Set;
  *
  * <p>{@link #equals} and {@link #hashCode} use the unique name (a natural key), not the id: the id
  * is null before persist and set after, so an id-based hashCode would change while the tag sits
- * in a {@code HashSet}, and the set would lose it.
+ * in a {@code HashSet}, and the set would lose it. {@code equals} calls {@link #getName()} on the
+ * other tag, because the fields of a lazy proxy are always null.
  *
  * @author Animesh Kumar Dubey
  */
@@ -69,7 +70,7 @@ public class Tag {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof Tag && Objects.equals(name, ((Tag) o).name));
+        return this == o || (o instanceof Tag && Objects.equals(name, ((Tag) o).getName()));
     }
 
     @Override

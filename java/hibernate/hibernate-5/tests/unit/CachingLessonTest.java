@@ -1,9 +1,11 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.hibernate5.caching.CachingLesson;
+import com.tutorials.hibernate5.model.Publisher;
 import com.tutorials.hibernate5.support.Library;
 import com.tutorials.hibernate5.support.SampleData;
 import org.junit.jupiter.api.Tag;
@@ -37,6 +39,21 @@ class CachingLessonTest {
             SampleData.seed(library);
             assertEquals("2 books, 1 SELECT, query cache hits 0, misses 1", CachingLesson.cachedQuery(library));
             assertEquals("2 books, 0 SELECT, query cache hits 1, misses 0", CachingLesson.cachedQuery(library));
+        }
+    }
+
+    /** A bulk HQL update evicts its entity's region; a native update without table names evicts every region. */
+    @Test
+    void nativeUpdateEvictsMoreThanHql() {
+        try (Library library = CachingLesson.open("unit_caching_evict")) {
+            SampleData.seed(library);
+            Long id = library.fromTransaction(s -> s.createQuery(
+                    "select p.id from Publisher p where p.name = 'Manning'", Long.class).getSingleResult());
+            library.fromTransaction(s -> s.find(Publisher.class, id));
+            library.inTransaction(s -> s.createQuery("update Book b set b.price = b.price + 1").executeUpdate());
+            assertTrue(library.sessionFactory().getCache().containsEntity(Publisher.class, id));
+            library.inTransaction(s -> s.createNativeQuery("update book set price = price - 1").executeUpdate());
+            assertFalse(library.sessionFactory().getCache().containsEntity(Publisher.class, id));
         }
     }
 }

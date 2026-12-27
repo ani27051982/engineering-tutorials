@@ -74,8 +74,9 @@ public final class ConnectionsExample {
     }
 
     /**
-     * Which registered driver would handle {@code url}: DriverManager asks each driver
-     * {@link Driver#acceptsURL} and takes the first that says yes.
+     * Which registered driver would handle {@code url}: {@link DriverManager#getDriver} asks each
+     * driver {@link Driver#acceptsURL} and takes the first that says yes. ({@code getConnection}
+     * instead calls {@link Driver#connect} on each; a driver answers {@code null} for a foreign URL.)
      *
      * @param url a JDBC URL
      * @return the driver's class name
@@ -120,7 +121,7 @@ public final class ConnectionsExample {
     }
 
     /**
-     * Wraps a connection so that closing it, or any statement or result set created from it,
+     * Wraps a connection so that closing it, or a prepared statement or result set created from it,
      * appends a line to {@code log}. Used to show the order in which try-with-resources closes.
      *
      * @param conn the real connection
@@ -195,7 +196,7 @@ public final class ConnectionsExample {
 
             // try-with-resources closes in the reverse order of opening: result set, statement,
             // connection, even when the body throws. Closing a connection also closes its
-            // statements, but with a pool close() only returns the connection, so close each one.
+            // statements, but until then a forgotten one keeps its cursor open, so close each one.
             List<String> log = new ArrayList<>();
             try (Connection conn = traced(db.connect(), log);
                  PreparedStatement ps = conn.prepareStatement("SELECT title FROM books WHERE stock > ? ORDER BY id");

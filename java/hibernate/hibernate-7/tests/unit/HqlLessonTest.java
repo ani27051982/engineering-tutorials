@@ -2,15 +2,20 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.hibernate7.criteria.CriteriaLesson;
 import com.tutorials.hibernate7.dto.AuthorStats;
 import com.tutorials.hibernate7.dto.BookSummary;
 import com.tutorials.hibernate7.hql.HqlLesson;
 import com.tutorials.hibernate7.model.Genre;
 import com.tutorials.hibernate7.support.Library;
 import com.tutorials.hibernate7.support.SampleData;
+import com.tutorials.hibernate7.support.SqlLog;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import org.hibernate.cfg.AvailableSettings;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +57,18 @@ class HqlLessonTest {
             SampleData.seed(library);
             assertArrayEquals(new String[] {"2", "14.99", "16.49"}, HqlLesson.bulkUpdate(library));
             assertEquals(1, HqlLesson.deleteUnusedTags(library));
+        }
+    }
+
+    /** Titles can repeat: without the id as a tie-breaker two pages may show the same book and skip another. */
+    @Test
+    void pagesAreOrderedBySomethingUnique() {
+        SqlLog log = new SqlLog();
+        try (Library library = Library.open("unit_hql_page", Map.of(AvailableSettings.STATEMENT_INSPECTOR, log))) {
+            HqlLesson.page(library, 0, 4);
+            assertTrue(log.last().matches(".* order by [^,]+, ?\\S+\\.id\\b.*"), log.last());
+            CriteriaLesson.page(library, 0, 4);
+            assertTrue(log.last().matches(".* order by [^,]+, ?\\S+\\.id\\b.*"), log.last());
         }
     }
 }

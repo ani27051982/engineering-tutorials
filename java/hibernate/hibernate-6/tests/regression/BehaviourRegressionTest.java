@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -108,6 +109,25 @@ class BehaviourRegressionTest {
             });
             // author_seq: 2 calls; book_seq: 3 calls for 60 ids (pooled optimizer), 61 inserts
             assertTrue(library.statements() < 61 + 10, "statements: " + library.statements());
+        }
+    }
+
+    /** A lazy proxy keeps its fields null: equals must call the getter, or a real book never equals its own proxy. */
+    @Test
+    void entityEqualsItsLazyProxy() {
+        try (Library library = Library.open("reg_proxy_equals")) {
+            SampleData.seed(library);
+            library.inTransaction(session -> {
+                Long bookId = session.createSelectionQuery("select b.id from Book b where b.isbn = 'B04'", Long.class)
+                        .getSingleResult();
+                Long tagId = session.createSelectionQuery("select t.id from Tag t where t.name = 'java'", Long.class)
+                        .getSingleResult();
+                Book bookProxy = session.getReference(Book.class, bookId);
+                Tag tagProxy = session.getReference(Tag.class, tagId);
+                assertFalse(Hibernate.isInitialized(bookProxy));
+                assertEquals(new Book("B04", "Same ISBN", Genre.PROGRAMMING, BigDecimal.ONE, null), bookProxy);
+                assertEquals(new Tag("java"), tagProxy);
+            });
         }
     }
 }

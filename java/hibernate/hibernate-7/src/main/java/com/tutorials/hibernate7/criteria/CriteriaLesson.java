@@ -135,7 +135,7 @@ public final class CriteriaLesson {
      * @param library a seeded library
      * @param genre genre or null
      * @param maxPrice inclusive maximum price or null
-     * @param titleContains case-insensitive title fragment or null
+     * @param titleContains case-insensitive title fragment (plain text, no wildcards) or null
      * @return matching titles
      */
     public static List<String> search(Library library, Genre genre, BigDecimal maxPrice, String titleContains) {
@@ -150,8 +150,11 @@ public final class CriteriaLesson {
             if (maxPrice != null) {
                 filters.add(cb.le(book.get(Book_.price), maxPrice));
             }
-            if (titleContains != null) {
-                filters.add(cb.like(cb.lower(book.get(Book_.title)), "%" + titleContains.toLowerCase(java.util.Locale.ROOT) + "%"));
+            if (titleContains != null && !titleContains.isEmpty()) {
+                // locate() takes the fragment as plain text; in a LIKE pattern a % or _ typed by the
+                // user would be a wildcard (and [ too on SQL Server) unless you escape it.
+                filters.add(cb.gt(cb.locate(cb.lower(book.get(Book_.title)),
+                        titleContains.toLowerCase(java.util.Locale.ROOT)), 0));
             }
             query.select(book.get(Book_.title)).where(filters.toArray(new Predicate[0]))
                     .orderBy(cb.asc(book.get(Book_.title)));
@@ -199,7 +202,8 @@ public final class CriteriaLesson {
             CriteriaBuilder cb = session.getCriteriaBuilder();
             CriteriaQuery<String> query = cb.createQuery(String.class);
             Root<Book> book = query.from(Book.class);
-            query.select(book.get(Book_.title)).orderBy(cb.asc(book.get(Book_.title)));
+            query.select(book.get(Book_.title))
+                    .orderBy(cb.asc(book.get(Book_.title)), cb.asc(book.get(Book_.id))); // id: a unique tie-breaker
             return session.createQuery(query).setFirstResult(page * size).setMaxResults(size).getResultList();
         });
     }

@@ -58,11 +58,12 @@ second-level cache on) and runs every lesson on a real database (`DatabaseIntegr
 `database`). The regression suite compares every demo with its H2 output in
 `tests/regression/golden/` (`GoldenOutputTest`) and pins behaviour that an upgrade could change
 silently (`BehaviourRegressionTest`: the second-level cache stays off outside lesson 9, an entity
-stays findable in a `HashSet` across `persist`, IDENTITY never batches, `join fetch` returns
+stays findable in a `HashSet` across `persist`, an entity equals its lazy proxy,
+IDENTITY never batches, `join fetch` returns
 each parent once, bulk updates leave loaded entities stale, `@ManyToOne` stays lazy, the sequence
 hands out 50 ids per call).
 
-Tests: 33 unit, 12 integration (9 of them need `DB=...`), 18 regression.
+Tests: 46 unit, 12 integration (9 of them need `DB=...`), 20 regression.
 
 ## What changed in Hibernate 6 (and what these lessons show of it)
 
@@ -98,6 +99,11 @@ Gotchas found while building this module:
 - `hibernate-jcache` on the class path turns the second-level cache on for every `@Cacheable`
   entity; `support/Library` sets `hibernate.cache.use_second_level_cache=false`, and lesson 9
   turns it back on.
+- A native SQL query does not see changes that are still waiting for a flush: Hibernate does not know
+  which tables the SQL reads, and with the native bootstrap it flushes nothing. Call
+  `addSynchronizedEntityClass(...)` or `flush()` first (`NativeQueryLessonTest`).
+- `equals` must read the other object through its getter, not its field: in a lazy proxy the fields
+  are always null, so a book would not equal its own proxy (`BehaviourRegressionTest`).
 - `delete from Tag t where t.books is empty` fails on MySQL (error 1093): Hibernate first deletes
   the join-table rows with a subquery on that same table. `HqlLesson.deleteUnusedTags` selects
   the ids first.

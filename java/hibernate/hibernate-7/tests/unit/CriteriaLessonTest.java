@@ -56,4 +56,19 @@ class CriteriaLessonTest {
             assertEquals(2, CriteriaLesson.discountFiction(library));
         }
     }
+
+    /** % and _ typed by a user are ordinary characters, not LIKE wildcards; no title contains them. */
+    @Test
+    void searchTreatsWildcardsAsText() {
+        try (Library library = Library.open("unit_criteria_wildcards")) {
+            SampleData.seed(library);
+            assertEquals(List.of(), CriteriaLesson.search(library, null, null, "_"));
+            assertEquals(List.of(), CriteriaLesson.search(library, null, null, "%"));
+            assertEquals(List.of(), CriteriaLesson.searchWithRestrictions(library, null, null, "_"));
+            assertEquals(List.of(), CriteriaLesson.searchWithRestrictions(library, null, null, "%"));
+            assertEquals(List.of("High-Performance Java Persistence"),
+                    CriteriaLesson.search(library, null, null, "high-"));
+            assertEquals(SampleData.BOOKS, CriteriaLesson.search(library, null, null, "").size());
+        }
+    }
 }

@@ -27,9 +27,11 @@ import java.util.stream.Collectors;
  *   <li><b>DTOs</b>: a {@code @SqlResultSetMapping} with {@code @ConstructorResult} (declared on
  *       {@link Book}) builds records from named columns.</li>
  * </ul>
- * A native query cannot know which tables it reads, so before running it in
- * {@code FlushMode.AUTO} Hibernate flushes all pending changes; tell it the tables with
- * {@code addSynchronizedEntityClass} to flush less.
+ * <b>Pending changes.</b> Hibernate does not parse native SQL, so it does not know which tables the
+ * query reads. With the native bootstrap used here it then flushes nothing in {@code FlushMode.AUTO}:
+ * the query misses changes that you made in this session and that are not flushed yet. Declare the
+ * tables with {@code addSynchronizedEntityClass(Book.class)}, or call {@code flush()} first. (Bootstrapped
+ * through JPA, Hibernate flushes every pending change before a native query.)
  *
  * <p>{@code session.doWork} / {@code doReturningWork} give you the session's JDBC
  * {@code Connection} for anything else (stored procedures with odd parameters, vendor APIs),

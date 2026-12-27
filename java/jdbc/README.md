@@ -71,12 +71,14 @@ try (Connection conn = ds.getConnection();
 - **Driver loading.** Each driver jar lists its `java.sql.Driver` in
   `META-INF/services/java.sql.Driver`; `DriverManager` loads them all through the ServiceLoader.
   `Class.forName("org.postgresql.Driver")` has not been needed since JDBC 4.0 (Java 6).
-  `DriverManager` asks each driver `acceptsURL(url)`; a URL nobody accepts fails with SQLState
-  `08001`, "No suitable driver".
+  `DriverManager.getConnection` offers the URL to each driver in turn (`Driver.connect` returns
+  null for a URL that is not its own); a URL nobody accepts fails with SQLState `08001`, "No
+  suitable driver".
 - **Why a DataSource.** Configuration lives in one place, tests can pass an H2 one, a pool
   (lesson 9) drops in without changing callers, and frameworks (Spring, Hibernate) take one.
-- **Closing.** Always try-with-resources. With a pool, `close()` only returns the connection, so
-  statements and result sets you forget stay open on a live connection.
+- **Closing.** Always try-with-resources, for statements and result sets too. Closing the connection
+  closes the statements you forgot (HikariCP does it when the connection goes back to the pool),
+  but until then each of them keeps its fetched rows in memory or a cursor open on the server.
 
 ## 2. Statement vs PreparedStatement
 
@@ -120,7 +122,7 @@ try {
     take.executeUpdate();   // UPDATE books SET stock = stock - ? WHERE isbn = ? AND stock >= ?
     give.executeUpdate();   // UPDATE books SET stock = stock + ? WHERE isbn = ?
     conn.commit();
-} catch (SQLException | RuntimeException e) {
+} catch (Throwable e) {         // every failure, not only a SQLException
     conn.rollback();
     throw e;
 } finally {
@@ -128,6 +130,10 @@ try {
 }
 ```
 
+- `setAutoCommit(true)` commits the open transaction. So every failure must roll back before it:
+  with `catch (SQLException e)` alone, a `NullPointerException` between the two updates would
+  commit the first one. `inTransaction` also covers a rollback that fails: it then leaves auto-commit
+  off, and the caller still gets the first error, with the failed rollback as a suppressed one.
 - In auto-commit mode the demo's "move 2 copies to a missing book" loses the 2 copies; in a
   transaction it rolls back.
 - Savepoints: `Savepoint sp = conn.setSavepoint("after_first"); ... conn.rollback(sp);`.

@@ -122,7 +122,7 @@ public final class StatementsExample {
     }
 
     /**
-     * Sets the price of every book cheaper than {@code below}, re-executing one prepared
+     * Sets the price of each book in {@code isbns}, re-executing one prepared
      * statement with different parameters (the point of preparing it).
      *
      * @param conn an open connection

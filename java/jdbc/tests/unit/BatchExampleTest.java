@@ -60,6 +60,16 @@ class BatchExampleTest {
         assertEquals(4, Books.count(conn));
     }
 
+    /** Error path: a failure that is no SQLException (here a null book) must not commit the chunks already sent. */
+    @Test
+    void unexpectedExceptionRollsBackTheChunksAlreadySent() throws SQLException {
+        List<Book> books = new ArrayList<>(BatchExample.generated(3));
+        books.add(null);
+        assertThrows(NullPointerException.class, () -> BatchExample.insertBatch(conn, books, 1));
+        assertEquals(4, Books.count(conn));
+        assertTrue(conn.getAutoCommit());
+    }
+
     /** -2 (SUCCESS_NO_INFO) is a success; -3 (EXECUTE_FAILED) is not. */
     @Test
     void countsInterpretation() {

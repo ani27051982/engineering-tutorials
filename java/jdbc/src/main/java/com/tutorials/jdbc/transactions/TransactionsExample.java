@@ -26,13 +26,17 @@ import java.util.List;
  * try {
  *     ... several statements ...
  *     conn.commit();
- * } catch (SQLException | RuntimeException e) {
+ * } catch (Throwable e) {          // an Error too, see below
  *     conn.rollback();
  *     throw e;
  * } finally {
  *     conn.setAutoCommit(true);   // a pooled connection goes back to the pool in this state
  * }
  * }</pre>
+ *
+ * <p>{@code setAutoCommit(true)} commits the open transaction, so every failure must roll back
+ * before it. With {@code catch (SQLException e)} alone, a {@code NullPointerException} between the
+ * two statements would commit the first one.
  *
  * <p><b>Savepoints</b> mark a point inside a transaction you can roll back to without losing the
  * work before it. <b>Isolation levels</b> decide what a transaction sees of other transactions'
@@ -62,8 +66,9 @@ public final class TransactionsExample {
     }
 
     /**
-     * Runs {@code work} as one transaction: commit if it returns, roll back if it throws, and
-     * always restore the connection's auto-commit mode.
+     * Runs {@code work} as one transaction: commit if it returns, roll back if it throws anything,
+     * and restore the connection's auto-commit mode. If the rollback itself fails, auto-commit
+     * stays off: switching it on would commit the half-done work.
      *
      * @param conn an open connection
      * @param work the statements to run
@@ -75,16 +80,16 @@ public final class TransactionsExample {
         try {
             work.run(conn);
             conn.commit();
-        } catch (SQLException | RuntimeException e) {
+        } catch (Throwable e) {
             try {
                 conn.rollback();
-            } catch (SQLException rollbackFailure) {
-                e.addSuppressed(rollbackFailure); // keep the original error as the main one
+                conn.setAutoCommit(autoCommit);
+            } catch (SQLException cleanupFailure) {
+                e.addSuppressed(cleanupFailure); // keep the original error as the main one
             }
             throw e;
-        } finally {
-            conn.setAutoCommit(autoCommit);
         }
+        conn.setAutoCommit(autoCommit);
     }
 
     /**
@@ -104,10 +109,15 @@ public final class TransactionsExample {
      * @param fromIsbn the book that gives stock
      * @param toIsbn the book that receives it
      * @param quantity copies to move, positive
+     * @throws IllegalArgumentException if {@code quantity} is not positive (a negative one would move
+     *     stock backwards, past the stock check)
      * @throws SQLException with SQLState 22003 if the source has too little stock, 02000 if the
      *     target does not exist (both after rolling back), or any database error
      */
     public static void moveStock(Connection conn, String fromIsbn, String toIsbn, int quantity) throws SQLException {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive, was " + quantity);
+        }
         inTransaction(conn, c -> {
             try (PreparedStatement take = c.prepareStatement(
                     "UPDATE books SET stock = stock - ? WHERE isbn = ? AND stock >= ?");

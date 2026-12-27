@@ -60,11 +60,12 @@ second-level cache on) and runs every lesson on a real database (`DatabaseIntegr
 `database`). The regression suite compares every demo with its H2 output in
 `tests/regression/golden/` (`GoldenOutputTest`) and pins behaviour that an upgrade could change
 silently (`BehaviourRegressionTest`: the second-level cache stays off outside lesson 9, an entity
-stays findable in a `HashSet` across `persist`, IDENTITY never batches, `join fetch` returns
+stays findable in a `HashSet` across `persist`, an entity equals its lazy proxy,
+IDENTITY never batches, `join fetch` returns
 each parent once, bulk updates leave loaded entities stale, `@ManyToOne` stays lazy, the sequence
 hands out 50 ids per call).
 
-Tests: 35 unit, 12 integration (9 of them need `DB=...`), 18 regression.
+Tests: 49 unit, 12 integration (9 of them need `DB=...`), 20 regression.
 
 ## What changed in Hibernate 7 (and what these lessons show of it)
 
@@ -85,6 +86,8 @@ Tests: 35 unit, 12 integration (9 of them need `DB=...`), 18 regression.
   Batch on purpose with `insertMultiple(List)` (and `updateMultiple`, `deleteMultiple`,
   `upsertMultiple`) or `setJdbcBatchSize(n)`. Lesson 11 counts it: 30 books with `insert()` are
   32 single statements; with `insertMultiple()` they are 2 batches.
+- **`StatelessSession` and the second-level cache.** In 7 a stateless session reads and fills it; in
+  5 and 6 it never touched it. For a bulk load call `setCacheMode(CacheMode.IGNORE)`.
 - **Restrictions (incubating).** `SelectionSpecification.create(Book.class)
   .restrict(Restriction.lessThanOrEqual(Book_.price, max)).sort(Order.asc(Book_.title))` builds
   a type-safe query from the metamodel without the Criteria builder. It is marked `@Incubating`:
@@ -102,6 +105,11 @@ Gotchas found while building this module (shared with 6):
 - `hibernate-jcache` on the class path turns the second-level cache on for every `@Cacheable`
   entity; `support/Library` sets `hibernate.cache.use_second_level_cache=false`, and lesson 9
   turns it back on.
+- A native SQL query does not see changes that are still waiting for a flush: Hibernate does not know
+  which tables the SQL reads, and with the native bootstrap it flushes nothing. Call
+  `addSynchronizedEntityClass(...)` or `flush()` first (`NativeQueryLessonTest`).
+- `equals` must read the other object through its getter, not its field: in a lazy proxy the fields
+  are always null, so a book would not equal its own proxy (`BehaviourRegressionTest`).
 - `delete from Tag t where t.books is empty` fails on MySQL (error 1093); `HqlLesson.deleteUnusedTags`
   selects the ids first.
 - Two `SessionFactory` objects with create-drop on the same real database namespace drop each

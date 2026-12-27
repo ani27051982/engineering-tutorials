@@ -3,6 +3,7 @@ package unit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.tutorials.hibernate5.model.Author;
 import com.tutorials.hibernate5.nativequery.NativeQueryLesson;
 import com.tutorials.hibernate5.support.Db;
 import com.tutorials.hibernate5.support.Library;
@@ -41,5 +42,19 @@ class NativeQueryLessonTest {
         assertTrue(NativeQueryLesson.tagListSql(Db.SQLSERVER).contains("string_agg(t.name, ',') within group"));
         assertTrue(NativeQueryLesson.tagListSql(Db.ORACLE).contains("listagg"));
         assertTrue(NativeQueryLesson.tagListSql(Db.H2).contains("listagg"));
+    }
+
+    /** A native query misses changes still waiting for a flush, unless it says which tables it reads. */
+    @Test
+    void nativeQueryNeedsItsTablesToSeePendingChanges() {
+        try (Library library = Library.open("unit_native_flush")) {
+            library.inTransaction(session -> {
+                session.persist(new Author("Unflushed", null));
+                String sql = "select count(*) from author where name = 'Unflushed'";
+                assertEquals(0, ((Number) session.createNativeQuery(sql).getSingleResult()).intValue());
+                assertEquals(1, ((Number) session.createNativeQuery(sql)
+                        .addSynchronizedEntityClass(Author.class).getSingleResult()).intValue());
+            });
+        }
     }
 }

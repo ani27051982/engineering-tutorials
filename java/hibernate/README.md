@@ -9,9 +9,9 @@ same running example in each, so comparing two folders shows exactly what an upg
 
 | Folder | Hibernate ORM | Persistence API | Java | Maven group | Tests (unit / integration / regression) |
 |---|---|---|---|---|---|
-| [`hibernate-5`](hibernate-5/README.md) | 5.6.15.Final (end of life) | `javax.persistence` (JPA 2.2) | 11 | `org.hibernate` | 35 / 12 / 18 |
-| [`hibernate-6`](hibernate-6/README.md) | 6.6.59.Final | `jakarta.persistence` 3.1 | 17 | `org.hibernate.orm` | 33 / 12 / 18 |
-| [`hibernate-7`](hibernate-7/README.md) | 7.4.18.Final | `jakarta.persistence` 3.2 | 21 | `org.hibernate.orm` | 35 / 12 / 18 |
+| [`hibernate-5`](hibernate-5/README.md) | 5.6.15.Final (end of life) | `javax.persistence` (JPA 2.2) | 11 | `org.hibernate` | 51 / 12 / 20 |
+| [`hibernate-6`](hibernate-6/README.md) | 6.6.59.Final | `jakarta.persistence` 3.1 | 17 | `org.hibernate.orm` | 46 / 12 / 20 |
+| [`hibernate-7`](hibernate-7/README.md) | 7.4.18.Final | `jakarta.persistence` 3.2 | 21 | `org.hibernate.orm` | 49 / 12 / 20 |
 
 Counts are test methods. Nine integration tests per module run only against a real database
 (`DB=postgresql|mysql|oracle|sqlserver`); everything else runs on H2 in memory with nothing

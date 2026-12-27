@@ -31,7 +31,8 @@ import org.hibernate.Session;
  *
  * <p><b>Flush.</b> Writing the pending changes as SQL. With {@link FlushMode#AUTO} (the default)
  * Hibernate flushes before commit and before a query that might read the changed tables, so
- * queries see your own changes. {@link FlushMode#COMMIT} flushes only at commit;
+ * HQL and Criteria queries see your own changes (native SQL needs help, see lesson 8).
+ * {@link FlushMode#COMMIT} flushes only at commit;
  * {@link FlushMode#MANUAL} only when you call {@code flush()}.
  *
  * <p><b>First-level cache.</b> Within one session, one row is one Java object: loading the same

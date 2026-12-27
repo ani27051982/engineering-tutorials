@@ -198,7 +198,7 @@ public final class Library implements AutoCloseable {
                 T result = work.apply(session);
                 tx.commit();
                 return result;
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) { // an Error too: the half-done work must not survive
                 // A failed commit may already have ended the transaction; only roll back an
                 // active one, or the rollback's own exception would hide the real cause.
                 if (tx.getStatus().canRollback()) {

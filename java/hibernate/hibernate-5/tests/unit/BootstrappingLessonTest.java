@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.hibernate5.bootstrapping.BootstrappingLesson;
+import com.tutorials.hibernate5.model.Author;
 import com.tutorials.hibernate5.support.Db;
 import java.util.List;
 import org.hibernate.SessionFactory;
@@ -81,5 +82,21 @@ class BootstrappingLessonTest {
         }
         assertEquals(Db.NAMESPACE, Db.ORACLE.user());
         assertTrue(Db.H2.url("lesson").startsWith("jdbc:h2:mem:lesson"));
+    }
+
+    /** Error path: an Error must roll back too, or the next user of the pooled connection commits the half-done work. */
+    @Test
+    void errorRollsBackTheTransaction() {
+        try (SessionFactory factory = BootstrappingLesson.programmatic(Db.current(), "unit_bootstrap_error", "create-drop")) {
+            org.junit.jupiter.api.Assertions.assertThrows(StackOverflowError.class,
+                    () -> BootstrappingLesson.inTransaction(factory, session -> {
+                        session.persist(new Author("Half done", null));
+                        session.flush();
+                        throw new StackOverflowError("simulated");
+                    }));
+            assertEquals("Jane Austen", BootstrappingLesson.roundTrip(factory));
+            assertEquals(1L, BootstrappingLesson.<Long>inTransaction(factory,
+                    session -> session.createQuery("select count(a) from Author a", Long.class).getSingleResult()));
+        }
     }
 }

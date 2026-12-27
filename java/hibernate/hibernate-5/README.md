@@ -64,11 +64,12 @@ second-level cache on) and runs every lesson on a real database (`DatabaseIntegr
 `database`). The regression suite compares every demo with its H2 output in
 `tests/regression/golden/` (`GoldenOutputTest`) and pins behaviour that an upgrade could change
 silently (`BehaviourRegressionTest`: the second-level cache stays off outside lesson 9, an entity stays
-findable in a `HashSet` across `persist`, IDENTITY never batches, `join fetch` duplicates
+findable in a `HashSet` across `persist`, an entity equals its lazy proxy,
+IDENTITY never batches, `join fetch` duplicates
 parents unless `distinct`, bulk updates leave loaded entities stale, `@ManyToOne` stays lazy,
 the sequence hands out 50 ids per call).
 
-Tests: 35 unit, 12 integration (9 of them need `DB=...`), 18 regression.
+Tests: 51 unit, 12 integration (9 of them need `DB=...`), 20 regression.
 
 ## What is specific to Hibernate 5
 
@@ -106,6 +107,10 @@ Tests: 35 unit, 12 integration (9 of them need `DB=...`), 18 regression.
 - **Mapping defaults.** `Instant` is a plain `TIMESTAMP` written in the JVM's time zone (set
   `hibernate.jdbc.time_zone=UTC` when servers differ); enums get no check constraint;
   `GenerationType.AUTO` without a generator shares one `hibernate_sequence` across entities.
+- **Native SQL and pending changes.** Hibernate does not know which tables native SQL reads, and with
+  the native bootstrap it flushes nothing before a scalar native query, so the query misses changes that
+  still wait for a flush. Call `addSynchronizedEntityClass(...)` or `flush()` first
+  (`NativeQueryLessonTest`; the same in 6 and 7).
 - **Second-level cache.** Since 5.3, `hibernate-jcache` on the class path is picked up as the
   region factory by itself, so every `@Cacheable` entity is cached unless
   `hibernate.cache.use_second_level_cache=false` (that is why `Library` sets it).

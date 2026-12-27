@@ -32,8 +32,10 @@ import org.hibernate.cfg.AvailableSettings;
  *       ordering groups them by table first.</li>
  *   <li><b>flush() and clear() every batch_size entities</b>: otherwise every saved entity stays
  *       in the persistence context, memory grows and each flush dirty-checks them all again.</li>
- *   <li><b>{@link StatelessSession}</b>: no persistence context, no dirty checking, no cascades,
- *       no first- or second-level cache; for ETL-style work. Hibernate 7 changed its batching:
+ *   <li><b>{@link StatelessSession}</b>: no persistence context (so no first-level cache), no dirty
+ *       checking, no cascades; for ETL-style work. Since Hibernate 7 it does read and fill the
+ *       second-level cache; bypass it with {@code setCacheMode(CacheMode.IGNORE)}. Hibernate 7 also
+ *       changed its batching:
  *       {@code insert()} now runs each statement at once and ignores
  *       {@code hibernate.jdbc.batch_size} (Hibernate 6.6 batched them). Ask for a batch
  *       explicitly with {@code insertMultiple(List)} (also {@code updateMultiple},

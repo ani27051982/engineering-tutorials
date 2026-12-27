@@ -1,6 +1,7 @@
 package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLTransientConnectionException;
+import java.sql.Statement;
 import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -51,6 +53,20 @@ class PoolingExampleTest {
         try (HikariDataSource pool = new HikariDataSource(PoolingExample.config(Databases.H2, 2, 250, 0))) {
             assertInstanceOf(SQLTransientConnectionException.class, PoolingExample.exhaust(pool, 2));
             assertEquals(0, pool.getHikariPoolMXBean().getActiveConnections());
+        }
+    }
+
+    /** HikariCP's close() returns the connection and closes the statements the borrower forgot. */
+    @Test
+    @SuppressWarnings("resource") // the statement is left open on purpose
+    void returningAConnectionClosesForgottenStatements() throws SQLException {
+        try (HikariDataSource pool = new HikariDataSource(PoolingExample.config(Databases.H2, 1, 1000, 0))) {
+            Statement forgotten;
+            try (Connection conn = pool.getConnection()) {
+                forgotten = conn.createStatement().unwrap(org.h2.jdbc.JdbcStatement.class);
+                assertFalse(forgotten.isClosed());
+            }
+            assertTrue(forgotten.isClosed());
         }
     }
 }

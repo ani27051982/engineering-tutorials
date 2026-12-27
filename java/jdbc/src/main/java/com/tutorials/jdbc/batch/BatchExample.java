@@ -3,6 +3,7 @@ package com.tutorials.jdbc.batch;
 import com.tutorials.jdbc.common.Book;
 import com.tutorials.jdbc.common.Books;
 import com.tutorials.jdbc.common.Databases;
+import com.tutorials.jdbc.transactions.TransactionsExample;
 import java.io.PrintStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -77,32 +78,27 @@ public final class BatchExample {
      * @param books the rows
      * @param chunkSize rows per {@code executeBatch()} call
      * @return the update counts of every row, in order
-     * @throws SQLException on a database error (the whole insert is rolled back)
+     * @throws SQLException on a database error (any failure rolls the whole insert back)
      */
     public static int[] insertBatch(Connection conn, List<Book> books, int chunkSize) throws SQLException {
-        boolean autoCommit = conn.getAutoCommit();
-        conn.setAutoCommit(false);
-        int[] all = new int[0];
-        try (PreparedStatement ps = conn.prepareStatement(INSERT)) {
-            int queued = 0;
-            for (Book book : books) {
-                Books.bind(ps, book);
-                ps.addBatch();
-                if (++queued % chunkSize == 0) {
-                    all = concat(all, ps.executeBatch());
+        List<int[]> chunks = new ArrayList<>();
+        // inTransaction (lesson 4) rolls back on every failure, not only on a SQLException.
+        TransactionsExample.inTransaction(conn, c -> {
+            try (PreparedStatement ps = c.prepareStatement(INSERT)) {
+                int queued = 0;
+                for (Book book : books) {
+                    Books.bind(ps, book);
+                    ps.addBatch();
+                    if (++queued % chunkSize == 0) {
+                        chunks.add(ps.executeBatch());
+                    }
+                }
+                if (queued % chunkSize != 0) {
+                    chunks.add(ps.executeBatch()); // the last, partial chunk
                 }
             }
-            if (queued % chunkSize != 0) {
-                all = concat(all, ps.executeBatch()); // the last, partial chunk
-            }
-            conn.commit();
-            return all;
-        } catch (SQLException e) {
-            conn.rollback();
-            throw e;
-        } finally {
-            conn.setAutoCommit(autoCommit);
-        }
+        });
+        return chunks.stream().flatMapToInt(Arrays::stream).toArray();
     }
 
     /**
@@ -197,12 +193,6 @@ public final class BatchExample {
      */
     public static boolean allSucceeded(int[] counts) {
         return Arrays.stream(counts).allMatch(c -> c >= 0 || c == Statement.SUCCESS_NO_INFO);
-    }
-
-    private static int[] concat(int[] a, int[] b) {
-        int[] r = Arrays.copyOf(a, a.length + b.length);
-        System.arraycopy(b, 0, r, a.length, b.length);
-        return r;
     }
 
     /**

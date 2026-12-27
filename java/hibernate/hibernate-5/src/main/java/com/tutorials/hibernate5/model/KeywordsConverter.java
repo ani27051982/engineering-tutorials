@@ -20,10 +20,21 @@ import java.util.stream.Collectors;
 @Converter
 public class KeywordsConverter implements AttributeConverter<Set<String>, String> {
 
-    /** Sorted on the way in, so the stored text is the same whatever order the set had. */
+    /**
+     * Sorted on the way in, so the stored text is the same whatever order the set had. A keyword with
+     * a comma is refused: it would come back as two keywords.
+     */
     @Override
     public String convertToDatabaseColumn(Set<String> keywords) {
-        return keywords == null || keywords.isEmpty() ? null : String.join(",", new TreeSet<>(keywords));
+        if (keywords == null || keywords.isEmpty()) {
+            return null;
+        }
+        for (String keyword : keywords) {
+            if (keyword.indexOf(',') >= 0) {
+                throw new IllegalArgumentException("a keyword must not contain a comma: " + keyword);
+            }
+        }
+        return String.join(",", new TreeSet<>(keywords));
     }
 
     @Override

@@ -126,11 +126,11 @@ public final class MetadataExample {
     }
 
     /**
-     * The primary key and unique constraints of a table, as {@code "column (index name)"}.
+     * The primary key of a table and, if it has one, its unique index on {@code isbn}.
      *
      * @param conn an open connection
      * @param table the unquoted table name
-     * @return primary key column(s) followed by unique-index columns
+     * @return {@code "primary key: column"} lines, then {@code "unique: isbn"}
      * @throws SQLException on a metadata error
      */
     public static List<String> keys(Connection conn, String table) throws SQLException {
@@ -155,7 +155,8 @@ public final class MetadataExample {
     }
 
     /**
-     * Describes the columns of a query's result without reading any rows.
+     * Describes the columns of a query's result. The query does run; only its rows are not read
+     * here.
      *
      * @param conn an open connection
      * @param sql a query

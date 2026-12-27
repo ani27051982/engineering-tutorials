@@ -245,7 +245,7 @@ public final class BootstrappingLesson {
                 T result = work.apply(session);
                 tx.commit();
                 return result;
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) { // an Error too: the half-done work must not survive
                 if (tx.getStatus().canRollback()) {
                     tx.rollback();
                 }

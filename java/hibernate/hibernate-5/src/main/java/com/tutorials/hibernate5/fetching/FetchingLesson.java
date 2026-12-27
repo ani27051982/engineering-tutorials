@@ -19,7 +19,8 @@ import org.hibernate.jpa.QueryHints;
  * to-one, a {@code PersistentBag}/{@code PersistentSet} for a collection); an eager one is loaded
  * with its owner, every time, whether you need it or not. JPA's defaults are EAGER for
  * {@code @ManyToOne}/{@code @OneToOne} and LAZY for collections. Make everything LAZY and fetch
- * what each use case needs in its query: you cannot make an EAGER mapping lazy per query.
+ * what each use case needs in its query: HQL and Criteria cannot make an EAGER mapping
+ * lazy (they load it with extra SELECTs); only a fetch graph that leaves it out can.
  *
  * <p><b>N+1.</b> Loading N authors (1 query) and then touching each author's books runs one more
  * query per author. With {@code hibernate.generate_statistics} you can count them. Three fixes:

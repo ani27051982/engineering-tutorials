@@ -49,7 +49,9 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
  * not map the other side, because the inverse side of a one-to-one cannot be lazy without
  * bytecode enhancement and would add one query per loaded book.
  *
- * <p>equals/hashCode use the ISBN, a natural key that exists before the row does.
+ * <p>equals/hashCode use the ISBN, a natural key that exists before the row does. equals reads the
+ * other book through its getter: a lazy proxy's own fields are always null, and only a method call
+ * reaches the real entity.
  *
  * @author Animesh Kumar Dubey
  */
@@ -228,7 +230,7 @@ public class Book {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof Book && Objects.equals(isbn, ((Book) o).isbn));
+        return this == o || (o instanceof Book && Objects.equals(isbn, ((Book) o).getIsbn()));
     }
 
     @Override

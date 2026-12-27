@@ -2,11 +2,13 @@ package unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tutorials.jdbc.common.Book;
 import com.tutorials.jdbc.common.Books;
+import com.tutorials.jdbc.common.Databases;
 import com.tutorials.jdbc.transactions.TransactionsExample;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -60,6 +62,43 @@ class TransactionsExampleTest {
         assertThrows(SQLException.class, () -> TransactionsExample.moveStock(conn, Books.EFFECTIVE_JAVA, "nope", 2));
         assertEquals(10, Books.stock(conn, Books.EFFECTIVE_JAVA));
         assertTrue(conn.getAutoCommit());
+    }
+
+    /** Error path: an Error rolls back too; restoring auto-commit without a rollback would commit half the work. */
+    @Test
+    void errorRollsBackToo() throws SQLException {
+        assertThrows(StackOverflowError.class, () -> TransactionsExample.inTransaction(conn, c -> {
+            Books.insert(c, Book.of("Half done", null, "000-1", null, null, 0));
+            throw new StackOverflowError("simulated");
+        }));
+        assertEquals(4, Books.count(conn));
+        assertTrue(conn.getAutoCommit());
+    }
+
+    /** Error path: when the connection dies, the caller sees the first error, not the failed clean-up. */
+    @Test
+    @SuppressWarnings("try") // the connection only keeps the in-memory database alive
+    void originalErrorSurvivesABrokenConnection() throws SQLException {
+        SQLException original = new SQLException("connection reset (simulated)", "08006");
+        try (Connection broken = Databases.H2.connect()) {
+            SQLException seen = assertThrows(SQLException.class, () -> TransactionsExample.inTransaction(broken, c -> {
+                c.close();
+                throw original;
+            }));
+            assertSame(original, seen);
+            assertEquals(1, seen.getSuppressed().length);
+        }
+    }
+
+    /** Error path: a negative quantity would move stock backwards and skip the stock check. */
+    @Test
+    void quantityMustBePositive() throws SQLException {
+        for (int quantity : new int[] {0, -5}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> TransactionsExample.moveStock(conn, Books.EFFECTIVE_JAVA, Books.REFACTORING, quantity));
+        }
+        assertEquals(10, Books.stock(conn, Books.EFFECTIVE_JAVA));
+        assertEquals(0, Books.stock(conn, Books.REFACTORING));
     }
 
     /** Without a transaction the first update stays: the bug the lesson warns about. */
